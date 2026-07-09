@@ -1,0 +1,237 @@
+/* ============================================
+   Typing Report Modal — Government Portal Style
+   ============================================ */
+
+.typing-report-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 16px;
+}
+
+.typing-report-modal {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  max-width: 740px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.18);
+  font-family: 'Roboto Serif', serif;
+  animation: reportSlideIn 0.22s ease-out;
+}
+
+@keyframes reportSlideIn {
+  from { opacity: 0; transform: translateY(-16px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---- Fixed header ---- */
+.typing-report-fixed-header {
+  flex-shrink: 0;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+}
+
+.typing-report-header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+}
+
+.typing-report-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: 'Roboto Serif', serif;
+}
+
+.typing-report-close {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: white;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  transition: background 0.2s ease;
+}
+
+.typing-report-close:hover {
+  background: rgba(220, 38, 38, 0.7);
+}
+
+/* Qualified / Not Qualified bar */
+.typing-report-qualify {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  font-family: 'Roboto Serif', serif;
+}
+
+.typing-report-qualify.pass {
+  background: #dcfce7;
+  color: #166534;
+  border-bottom: 1px solid #bbf7d0;
+}
+
+.typing-report-qualify.fail {
+  background: #fef2f2;
+  color: #dc2626;
+  border-bottom: 1px solid #fecaca;
+}
+
+.typing-report-qualify-detail {
+  font-weight: 500;
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+
+/* ---- Scrollable content ---- */
+.typing-report-scrollable-content {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.typing-report-scrollable-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---- Sections ---- */
+.typing-report-section {
+  padding: 14px 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.typing-report-section h3 {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1e3a8a;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-family: 'Roboto Serif', serif;
+}
+
+/* ---- Stats grid ---- */
+.typing-report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.typing-report-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+.typing-report-grid span {
+  font-size: 0.7rem;
+  color: #64748b;
+  font-weight: 500;
+  line-height: 1.2;
+  font-family: 'Roboto Serif', serif;
+}
+
+.typing-report-grid strong {
+  font-size: 1rem;
+  color: #1e3a8a;
+  font-weight: 700;
+  font-family: 'Roboto Serif', serif;
+}
+
+.typing-report-formula-note {
+  margin: 10px 0 0;
+  font-size: 0.75rem;
+  color: #64748b;
+  font-style: italic;
+  line-height: 1.5;
+  font-family: 'Roboto Serif', serif;
+}
+
+/* ---- Error log table ---- */
+.typing-report-log-wrap {
+  overflow-x: auto;
+  max-height: 220px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+.typing-report-log {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  font-family: 'Roboto Serif', serif;
+}
+
+.typing-report-log th {
+  background: #f8fafc;
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1e3a8a;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  border-bottom: 2px solid #e2e8f0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.typing-report-log td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #0f172a;
+}
+
+.typing-report-log tbody tr:hover {
+  background: #eff6ff;
+}
+
+/* ---- Footer ---- */
+.typing-report-footer {
+  padding: 12px 20px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+  background: #f8fafc;
+  border-radius: 0 0 12px 12px;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 600px) {
+  .typing-report-modal {
+    max-height: 95vh;
+  }
+
+  .typing-report-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .typing-report-section {
+    padding: 12px 14px;
+  }
+}

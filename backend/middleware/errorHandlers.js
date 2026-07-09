@@ -1,3 +1,42 @@
+const SENSITIVE_KEYS = new Set([
+  'password',
+  'pass',
+  'otp',
+  'token',
+  'accessToken',
+  'refreshToken',
+  'authorization',
+  'aadharNumber',
+  'aadhar',
+  'secret',
+  'signature',
+  'razorpay_signature',
+]);
+
+const redactValue = (value) => {
+  if (value === undefined || value === null) return value;
+  if (typeof value === 'string' && value.length <= 2) return '***';
+  return '[REDACTED]';
+};
+
+const redactObjectDeep = (input, depth = 0) => {
+  if (depth > 4) return '[TRUNCATED]';
+  if (Array.isArray(input)) return input.slice(0, 50).map((v) => redactObjectDeep(v, depth + 1));
+  if (input && typeof input === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(input)) {
+      const key = String(k);
+      if (SENSITIVE_KEYS.has(key) || /token|pass|otp|secret/i.test(key)) {
+        out[key] = redactValue(v);
+      } else {
+        out[key] = redactObjectDeep(v, depth + 1);
+      }
+    }
+    return out;
+  }
+  return input;
+};
+
 const errorHandler = (err, req, res, next) => {
   // Log error in development
   if (process.env.NODE_ENV === 'development') {
@@ -7,7 +46,7 @@ const errorHandler = (err, req, res, next) => {
       status: err.status || 500,
       path: req.path,
       method: req.method,
-      body: req.body,
+      body: redactObjectDeep(req.body),
       query: req.query,
       params: req.params
     });
@@ -33,9 +72,8 @@ const errorHandler = (err, req, res, next) => {
     const field = Object.keys(err.keyPattern)[0];
     return res.status(400).json({
       status: 'error',
-      message: 'Duplicate field value entered',
-      field: field,
-      value: err.keyValue[field]
+      message: `${field.charAt(0).toUpperCase() + field.slice(1)} already exists. Please use a different one.`,
+      field: field
     });
   }
 
@@ -94,5 +132,7 @@ const notFoundHandler = (req, res, next) => {
 
 module.exports = {
   errorHandler,
-  notFoundHandler
+  notFoundHandler,
+  // Exported for lightweight verification/testing
+  __redactObjectDeep: redactObjectDeep
 }; 

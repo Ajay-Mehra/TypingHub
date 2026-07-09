@@ -75,50 +75,79 @@ const EditPassage: React.FC = () => {
 
   return (
     <div className="edit-passage">
-      {error && <div className="error-message">{error}</div>}
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label htmlFor="title">Title</label>
-          <input
-            type="text"
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-            disabled={isLoading}
-          />
+      <div className="edit-passage-fixed-header">
+        <div className="edit-passage-header">
+          <h2>Edit Passage</h2>
+          <p>Update passage details and content</p>
         </div>
-        <div className="form-group">
-          <label htmlFor="content">Content</label>
-          <textarea
-            id="content"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            required
-            disabled={isLoading}
-          />
-        </div>
-        <div className="form-group">
-          <label htmlFor="category">Category</label>
-          <select
-            id="category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            required
-            disabled={isLoading}
-          >
-            <option value="">Select Category</option>
-            <option value="SSC-CGL">SSC-CGL</option>
-            <option value="SSC-CHSL">SSC-CHSL</option>
-            <option value="RRB-NTPC">RRB-NTPC</option>
-            <option value="Police">Police</option>
-            <option value="CPCT">CPCT</option>
-          </select>
-        </div>
-        <button type="submit" disabled={isLoading}>
-          {isLoading ? 'Updating...' : 'Update Passage'}
-        </button>
-      </form>
+      </div>
+      <div className="edit-passage-scrollable-content">
+        {error && <div className="error-message">{error}</div>}
+        
+        <form onSubmit={handleSubmit}>
+          <div className="edit-passage-form">
+            <div className="form-group">
+              <label htmlFor="title">Title</label>
+              <input
+                type="text"
+                id="title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+                disabled={isLoading}
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="content">Content</label>
+              <textarea
+                id="content"
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                required
+                disabled={isLoading}
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="category">Category</label>
+              <select
+                id="category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                required
+                disabled={isLoading}
+              >
+                <option value="">Select Category</option>
+                <option value="SSC-CGL">SSC-CGL</option>
+                <option value="SSC-CHSL">SSC-CHSL</option>
+                <option value="RRB-NTPC">RRB-NTPC</option>
+                <option value="Police">Police</option>
+                <option value="CPCT">CPCT</option>
+              </select>
+            </div>
+          </div>
+          
+          <div className="edit-passage-info">
+            <h3>Tips for Editing</h3>
+            <p>• Keep titles clear and descriptive</p>
+            <p>• Maintain consistent formatting in content</p>
+            <p>• Choose the appropriate category</p>
+          </div>
+          
+          <div className="edit-passage-actions">
+            <button 
+              type="button" 
+              onClick={() => navigate('/admin/view-passages')}
+              disabled={isLoading}
+              className="cancel-btn"
+            >
+              Cancel
+            </button>
+            <button type="submit" disabled={isLoading}>
+              {isLoading ? 'Updating...' : 'Update Passage'}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 };

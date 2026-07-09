@@ -13,6 +13,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import './AssignedPassages.css';
 import { API_CONFIG } from '../../../config/api';
+import { getAccessToken } from '../../../utils/authToken';
 
 interface AssignedPassagesProps {
   onClose: () => void;
@@ -120,7 +121,7 @@ const AssignedPassages: React.FC<AssignedPassagesProps> = ({ onClose, className 
     setIsLoading(true);
     setError(null);
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       if (!token) {
         setError('Authentication token not found. Please log in again.');
         return;
@@ -172,7 +173,7 @@ const AssignedPassages: React.FC<AssignedPassagesProps> = ({ onClose, className 
       type: 'warning',
       action: async () => {
         try {
-          const token = localStorage.getItem('accessToken');
+          const token = getAccessToken();
           if (!token) throw new Error('No authentication token found');
 
           const updatedTestTypes = passage.testTypes.filter((t: string) => t !== testType);

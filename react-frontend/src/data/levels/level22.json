@@ -1,0 +1,15 @@
+{
+  "level": 22,
+  "title": "Medium Paragraphs",
+  "duration": "10-15 min",
+  "allowedKeys": ["all"],
+  "targetAccuracy": 90,
+  "targetWPM": 48,
+  "practice": [
+    "The quick brown fox jumps over the lazy dog. This pangram contains all letters of the alphabet and is commonly used for typing practice.",
+    "We practice typing daily to improve our speed and accuracy. Regular practice makes perfect typing skills over time. Professional typists can type without looking at the keyboard.",
+    "In today's digital workplace, typing skills are essential for productivity. The ability to type quickly and accurately can save valuable time and improve work efficiency significantly.",
+    "Learning touch typing requires patience and consistent practice. Starting with proper finger placement on the home row, we gradually build muscle memory for all keys.",
+    "The quick brown fox jumps over the lazy dog. Professional typing skills matter in modern workplaces. We practice daily to improve speed and accuracy."
+  ]
+}

@@ -5,7 +5,14 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faExclamationTriangle,
   faTimes,
-  faTrophy
+  faTrophy,
+  faPlay,
+  faShieldAlt,
+  faClock,
+  faKeyboard,
+  faHourglassEnd,
+  faLock,
+  faWifi
 } from '@fortawesome/free-solid-svg-icons';
 import { useCompetition } from '../contexts/CompetitionContext';
 import TypingEngine from '../components/common/TypingEngine';
@@ -195,7 +202,6 @@ const CompetitionTypingTest: React.FC = () => {
             </div>
             <div className="header-right">
               <button className="exit-btn" onClick={handleExit}>
-                <FontAwesomeIcon icon={faTimes} />
                 Exit
               </button>
             </div>
@@ -208,14 +214,15 @@ const CompetitionTypingTest: React.FC = () => {
                 Important Instructions
               </h3>
               <ul>
-                <li>You can only attempt this test once</li>
-                <li>Test duration is 10 minutes</li>
-                <li>No backspace, delete, or arrow keys allowed</li>
-                <li>Test will end automatically when time expires</li>
-                <li>Results will be final and cannot be changed</li>
-                <li>Make sure you have a stable internet connection</li>
+                <li><FontAwesomeIcon icon={faShieldAlt} />You can only attempt this test once</li>
+                <li><FontAwesomeIcon icon={faClock} />Test duration is 10 minutes</li>
+                <li><FontAwesomeIcon icon={faKeyboard} />No backspace, delete, or arrow keys allowed</li>
+                <li><FontAwesomeIcon icon={faHourglassEnd} />Test will end automatically when time expires</li>
+                <li><FontAwesomeIcon icon={faLock} />Results will be final and cannot be changed</li>
+                <li><FontAwesomeIcon icon={faWifi} />Make sure you have a stable internet connection</li>
               </ul>
               <button className="start-test-btn" onClick={handleStartTest}>
+                <FontAwesomeIcon icon={faPlay} />
                 Start Test
               </button>
             </div>
@@ -225,38 +232,33 @@ const CompetitionTypingTest: React.FC = () => {
         </div>
       ) : (
         isSubmitting ? (
-          <div className="submission-loading" style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            height: '50vh',
-            background: 'white',
-            borderRadius: '15px',
-            padding: '40px',
-            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
-            border: '1px solid #e0e0e0'
-          }}>
-            <div className="loading-spinner" style={{
-              width: '50px',
-              height: '50px',
-              border: '4px solid #f3f3f3',
-              borderTop: '4px solid #1976d2',
-              borderRadius: '50%',
-              animation: 'spin 1s linear infinite',
-              marginBottom: '20px'
-            }}></div>
-            <h3 style={{ margin: '0 0 10px 0', color: '#333' }}>
-              Submitting Test Results...
-            </h3>
-            <p style={{ margin: '0', color: '#666', textAlign: 'center' }}>
-              Please wait while we process your results and redirect you to the home page.
-            </p>
+          <div className="submission-loading">
+            <div className="submission-loading-inner">
+              <div className="submission-icon-ring">
+                <div className="submission-spinner"></div>
+                <FontAwesomeIcon icon={faTrophy} className="submission-trophy-icon" />
+              </div>
+              <h3>Submitting Your Results...</h3>
+              <p>Please wait while we process your test results. Do not close this page.</p>
+              <div className="submission-steps">
+                <div className="submission-step active">
+                  <span className="step-dot"></span>
+                  Calculating speed &amp; accuracy
+                </div>
+                <div className="submission-step active">
+                  <span className="step-dot"></span>
+                  Saving to leaderboard
+                </div>
+                <div className="submission-step">
+                  <span className="step-dot"></span>
+                  Redirecting to home...
+                </div>
+              </div>
+            </div>
           </div>
         ) : (
           <TypingEngine 
             config={competitionConfig}
-            hideFeedbackModal={true}
             hideDurationSelector={true}
             onTestComplete={handleTestComplete}
           />

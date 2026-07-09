@@ -1,5 +1,6 @@
 const Admin = require('../models/Admin');
 const bcrypt = require('bcryptjs');
+const { removeAadharFileIfExists } = require('../utils/aadharSecurity');
 
 // Get all admin requests and approved admins
 const getAdminRequests = async (req, res) => {
@@ -82,6 +83,7 @@ const rejectAdmin = async (req, res) => {
       return res.status(404).json({ message: 'Admin not found' });
     }
 
+    removeAadharFileIfExists(admin.aadharImage);
     await Admin.findByIdAndDelete(id);
     res.status(200).json({ message: 'Admin rejected successfully' });
   } catch (error) {
@@ -110,6 +112,7 @@ const removeAdmin = async (req, res) => {
     }
 
     // For removal, we'll just delete the entry. Alternatively, you could set isApproved: false
+    removeAadharFileIfExists(admin.aadharImage);
     await Admin.findByIdAndDelete(id);
     res.status(200).json({ message: 'Admin removed successfully' });
   } catch (error) {

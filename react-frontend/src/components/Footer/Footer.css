@@ -1,25 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
 
 footer {
-  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
-  color: #333;
-  padding: 60px 20px 10px;
+  background: #f5f7fa;
+  color: #1f2937;
+  padding: 36px 20px 12px;
   font-family: 'Roboto Serif', serif;
-  width: 100vw;
-  max-width: none;
-  box-shadow: 0 -4px 12px rgba(0,0,0,0.1);
-  border-top: 1px solid #1976d2;
+  width: 100%;
+  max-width: 100%;
+  box-shadow: none;
+  border-top: 1px solid #cbd5e1;
   position: relative;
 }
 
 footer::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #4CAF50, #f44336, #2196F3);
+  content: none;
 }
 
 .footer-container {
@@ -40,11 +34,11 @@ footer::before {
   flex-direction: column;
   align-items: flex-start;
   border: none;
-  transition: transform 0.3s ease;
+  transition: none;
 }
 
 .footer-section:hover {
-  transform: translateY(-5px);
+  transform: none;
 }
 
 .footer-section.logo-section {
@@ -53,16 +47,51 @@ footer::before {
   margin-right: 40px;
 }
 
+.footer-section.logo-section .logo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border-radius: 4px;
+}
+
+.footer-section.logo-section .logo-link:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
+.footer-section.logo-section .brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+.footer-section.logo-section .brand-subtitle {
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.footer-section.logo-section .brand-subtitle-sep {
+  color: #94a3b8;
+}
+
 .footer-section.logo-section img {
-  width: 200px;
+  width: 120px;
   height: auto;
-  margin-bottom: 10px;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
-  transition: transform 0.3s ease;
+  margin-bottom: 0;
+  filter: none;
+  transition: none;
+  display: block;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
 }
 
 .footer-section.logo-section img:hover {
-  transform: scale(1.05);
+  transform: none;
 }
 
 .footer-section.legal-section,
@@ -73,11 +102,11 @@ footer::before {
 
 .footer-section h3 {
   font-family: 'Roboto Serif', serif;
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
   margin: 0 0 15px 0;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  text-transform: none;
+  letter-spacing: 0;
   white-space: nowrap;
   position: relative;
   padding-bottom: 8px;
@@ -88,26 +117,26 @@ footer::before {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 40px;
-  height: 2px;
-  background: currentColor;
-  transition: width 0.3s ease;
+  width: 32px;
+  height: 1px;
+  background: #94a3b8;
+  transition: none;
 }
 
 .footer-section:hover h3::after {
-  width: 60px;
+  width: 32px;
 }
 
 .legal-section h3 {
-  color: #4CAF50;
+  color: #0f172a;
 }
 
 .links-section h3 {
-  color: #f44336;
+  color: #0f172a;
 }
 
 .social-section h3 {
-  color: #2196F3;
+  color: #0f172a;
 }
 
 .link-container {
@@ -119,32 +148,33 @@ footer::before {
 
 .footer-section a {
   font-family: 'Roboto Serif', serif;
-  color: #333;
+  color: #334155;
   text-decoration: none;
-  font-size: 16px;
+  font-size: 15px;
   margin-bottom: 10px;
-  transition: all 0.3s ease;
+  transition: color 0.2s ease;
   position: relative;
   padding-left: 0;
 }
 
 .footer-section a:hover {
-  color: #1565c0;
-  transform: translateX(5px);
-  padding-left: 5px;
+  color: #0f172a;
+  transform: none;
+  padding-left: 0;
+  text-decoration: underline;
 }
 
 .footer-section p {
   font-family: 'Roboto Serif', serif;
-  font-size: 16px;
-  color: #555;
+  font-size: 15px;
+  color: #475569;
   margin-bottom: 10px;
-  white-space: nowrap;
-  transition: color 0.3s ease;
+  white-space: normal;
+  transition: color 0.2s ease;
 }
 
 .footer-section p:hover {
-  color: #1976d2;
+  color: #334155;
 }
 
 .social-section .social-icons {
@@ -155,131 +185,146 @@ footer::before {
 
 .social-section .social-icons a {
   font-size: 24px;
-  transition: all 0.3s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
 }
 
 .social-section .social-icons a:hover {
-  transform: translateY(-3px) scale(1.1);
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  transform: none;
+  box-shadow: none;
+  background: #f1f5f9;
+  border-color: #94a3b8;
 }
 
-.social-section .social-icons a .fa-whatsapp {
+.social-section .social-icons a .social-icon.whatsapp {
   color: #25D366;
 }
 
-.social-section .social-icons a .fa-instagram {
+.social-section .social-icons a .social-icon.instagram {
   color: #E4405F;
 }
 
-.social-section .social-icons a .fa-twitter {
+.social-section .social-icons a .social-icon.twitter {
   color: #1DA1F2;
 }
 
-.social-section .social-icons a .fa-youtube {
+.social-section .social-icons a .social-icon.youtube {
   color: #FF0000;
 }
 
-.social-section .social-icons a .fa-telegram-plane {
+.social-section .social-icons a .social-icon.telegram {
   color: #0088CC;
 }
 
 .social-section .email {
   font-family: 'Roboto Serif', serif;
-  font-size: 16px;
-  color: #555;
-  transition: all 0.3s ease;
+  font-size: 15px;
+  color: #475569;
+  transition: color 0.2s ease;
 }
 
 .social-section .email:hover {
-  color: #1976d2;
+  color: #334155;
 }
 
 .social-section .email a {
-  color: #1976d2;
+  color: #334155;
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition: color 0.2s ease;
   position: relative;
 }
 
 .social-section .email a::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 1px;
-  background: #1976d2;
-  transition: width 0.3s ease;
+  content: none;
 }
 
 .social-section .email a:hover {
-  color: #1565c0;
+  color: #0f172a;
+  text-decoration: underline;
 }
 
-.social-section .email a:hover::after {
-  width: 100%;
+.footer-bottom {
+  max-width: 1200px;
+  margin: 14px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+}
+
+.footer-disclaimer {
+  font-size: 13px;
+  color: #475569;
+  margin: 0 0 6px 0;
+  line-height: 1.4;
 }
 
 .copyright {
   font-family: 'Roboto Serif', serif;
-  font-size: 16px;
-  font-weight: 700;
-  color: #333;
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
   text-align: center;
-  margin: 20px 0 0;
-  padding: 15px 0;
+  margin: 0;
+  padding: 0;
   width: 100%;
   display: block;
   position: relative;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(5px);
+  background: transparent;
+  backdrop-filter: none;
+  border-top: none;
 }
 
+/* Brand block alignment (desktop: left, mobile: center) */
 .logo-section {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-start;
   gap: 0.3rem;
 }
 
 .logo-section .domain-link {
   font-family: 'Roboto Serif', serif;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
-  color: #1976d2;
+  color: #1e3a8a;
   text-decoration: none;
-  transition: all 0.3s ease;
-  padding: 8px 15px 0 15px;
-  border-radius: 8px;
+  transition: none;
+  padding: 0;
+  border-radius: 0;
   position: relative;
-  background: linear-gradient(45deg, #1976d2, #40c4ff);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
-  letter-spacing: -0.5px;
+  background: none;
+  -webkit-background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+  letter-spacing: 0;
   margin-top: 0.2rem;
   margin-bottom: 0.2rem;
-  display: block;
-  text-align: center;
+  display: inline-block;
+  text-align: left;
+  line-height: 1.2;
+  white-space: nowrap;
+  border-bottom: 1px solid transparent;
 }
 
 .logo-section .domain-link:hover {
-  transform: translateY(-2px);
-  text-shadow: 3px 3px 6px rgba(0,0,0,0.15);
+  transform: none;
+  text-shadow: none;
+  text-decoration: none;
+  border-bottom-color: #94a3b8;
 }
 
 @media (max-width: 600px) {
   .logo-section .domain-link {
     font-size: 20px;
-    padding: 6px 8px 0 8px;
+    padding: 0;
   }
 }
 
@@ -303,8 +348,21 @@ footer::before {
     align-items: center;
   }
 
+  .logo-section {
+    align-items: center;
+  }
+
+  .footer-section.logo-section .brand-row {
+    justify-content: center;
+  }
+
+  .footer-section.logo-section .brand-subtitle {
+    white-space: normal;
+    text-align: center;
+  }
+
   .footer-section.logo-section img {
-    width: 120px;
+    width: 110px;
   }
 
   .footer-section.legal-section,
@@ -351,7 +409,7 @@ footer::before {
 
 @media (max-width: 480px) {
   .footer-section.logo-section img {
-    width: 100px;
+    width: 95px;
   }
 
   .footer-section h3 {

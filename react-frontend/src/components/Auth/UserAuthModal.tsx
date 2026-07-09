@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { FaEnvelope, FaLock, FaEye, FaEyeSlash, FaUser, FaGoogle, FaPhone, FaArrowLeft } from 'react-icons/fa';
+import { FaEnvelope, FaLock, FaEye, FaEyeSlash, FaUser, FaGoogle, FaPhone, FaArrowLeft, FaCheck, FaTimes } from 'react-icons/fa';
 import './UserAuthModal.css';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface UserAuthModalProps {
   isOpen: boolean;
@@ -15,6 +16,7 @@ const API_BASE = '/api/auth';
 
 const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalType = 'login' }) => {
   const navigate = useNavigate();
+  const { login } = useAuth();
   // Step state
   const [step, setStep] = useState<AuthStep>(modalType);
   // Form states
@@ -23,6 +25,11 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [passwordValidation, setPasswordValidation] = useState({
+    isValid: false,
+    isMatched: false,
+    showValidation: false
+  });
   // Login/Register
   const [loginData, setLoginData] = useState({ email: '', password: '' });
   const [registerData, setRegisterData] = useState({ name: '', username: '', password: '', confirmPassword: '' });
@@ -102,7 +109,25 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
     setErrorMessage('');
     setSuccessMessage('');
     if (step === 'login') setLoginData(prev => ({ ...prev, [name]: value }));
-    if (step === 'register') setRegisterData(prev => ({ ...prev, [name]: value }));
+    if (step === 'register') {
+      setRegisterData(prev => ({ ...prev, [name]: value }));
+      
+      // Password validation logic
+      if (name === 'password' || name === 'confirmPassword') {
+        const newPassword = name === 'password' ? value : registerData.password;
+        const confirmPassword = name === 'confirmPassword' ? value : registerData.confirmPassword;
+        
+        const isValid = newPassword.length >= 6;
+        const isMatched = newPassword.length > 0 && newPassword === confirmPassword;
+        const showValidation = newPassword.length > 0 && confirmPassword.length > 0;
+        
+        setPasswordValidation({
+          isValid,
+          isMatched,
+          showValidation
+        });
+      }
+    }
     if (step === 'forgot') setResetTarget(value);
     if (step === 'reset') {
       if (name === 'newPassword') setNewPassword(value);
@@ -129,11 +154,15 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       });
       const data = await res.json();
       if (res.ok && data.success) {
+        console.log('UserAuthModal: Login successful, user data:', data.user);
         setSuccessMessage('Login successful!');
           setSuccessMessage('');
           onClose();
+          // Call AuthContext login function to set user state
+          login(data.token || '', data.user);
           navigate('/user/dashboard');
       } else {
+        console.log('UserAuthModal: Login failed:', data.message || data.error);
         setErrorMessage(data.message || data.error || 'Login failed');
       }
     } catch (err) {
@@ -162,9 +191,13 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       });
       const data = await res.json();
       if (res.ok && data.success) {
+        console.log('UserAuthModal: Registration successful, User data:', data.user);
         setSuccessMessage('Registration successful! You can now log in.');
         setTimeout(() => { setSuccessMessage(''); setStep('login'); }, 1200);
+        // Call AuthContext login function to set user state
+        login(data.token || '', data.user);
       } else {
+        console.log('UserAuthModal: Registration failed:', data.message || data.error);
         setErrorMessage(data.message || data.error || 'Registration failed');
       }
     } catch (err) {
@@ -353,34 +386,34 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           required
         />
       </div>
-      <div className="input-group">
-        <FaLock className="input-icon" />
+      <div className={`input-group ${passwordValidation.isValid && registerData.password.length >= 6 ? 'valid' : ''}`}>
+        <FaLock className={`input-icon ${passwordValidation.isValid && registerData.password.length >= 6 ? 'valid' : ''}`} />
         <input
           type={showPassword ? 'text' : 'password'}
           name="password"
           placeholder="Password"
           value={registerData.password}
-          onChange={e => setRegisterData(prev => ({ ...prev, password: e.target.value }))}
+          onChange={handleInputChange}
           autoComplete="new-password"
           required
         />
-        <span className="toggle-password" onClick={() => setShowPassword((prev) => !prev)}>
-          {showPassword ? <FaEyeSlash /> : <FaEye />}
+        <span className={`toggle-password ${passwordValidation.isValid && registerData.password.length >= 6 ? 'valid' : ''}`} onClick={() => setShowPassword((prev) => !prev)}>
+          {passwordValidation.isValid && registerData.password.length >= 6 ? <FaCheck /> : showPassword ? <FaEyeSlash /> : <FaEye />}
         </span>
       </div>
-      <div className="input-group">
-        <FaLock className="input-icon" />
+      <div className={`input-group ${passwordValidation.isMatched && passwordValidation.showValidation ? 'valid' : ''} ${passwordValidation.showValidation && !passwordValidation.isMatched ? 'invalid' : ''}`}>
+        <FaLock className={`input-icon ${passwordValidation.isMatched && passwordValidation.showValidation ? 'valid' : ''} ${passwordValidation.showValidation && !passwordValidation.isMatched ? 'invalid' : ''}`} />
         <input
           type={showConfirmPassword ? 'text' : 'password'}
           name="confirmPassword"
           placeholder="Confirm Password"
           value={registerData.confirmPassword}
-          onChange={e => setRegisterData(prev => ({ ...prev, confirmPassword: e.target.value }))}
+          onChange={handleInputChange}
           autoComplete="new-password"
           required
         />
-        <span className="toggle-password" onClick={() => setShowConfirmPassword((prev) => !prev)}>
-          {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+        <span className={`toggle-password ${passwordValidation.isMatched && passwordValidation.showValidation ? 'valid' : ''} ${passwordValidation.showValidation && !passwordValidation.isMatched ? 'invalid' : ''}`} onClick={() => setShowConfirmPassword((prev) => !prev)}>
+          {passwordValidation.isMatched && passwordValidation.showValidation ? <FaCheck /> : passwordValidation.showValidation && !passwordValidation.isMatched ? <FaTimes /> : showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
         </span>
       </div>
       {errorMessage && <div className="error-message">{errorMessage}</div>}

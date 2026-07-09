@@ -33,6 +33,19 @@ if (process.env.NODE_ENV === 'development') {
 
 const API_BASE_URL = getBackendUrl();
 
+const getCookie = (name) => {
+  const cookie = document.cookie || '';
+  const match = cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
+  return match ? decodeURIComponent(match[1]) : null;
+};
+
+const maybeAddCsrfHeader = (headers = {}) => {
+  // Double-submit CSRF: send header when csrfToken cookie exists.
+  const csrf = getCookie('csrfToken');
+  if (!csrf) return headers;
+  return { ...headers, 'X-CSRF-Token': csrf };
+};
+
 // API helper functions
 export const api = {
   // GET request
@@ -64,7 +77,7 @@ export const api = {
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
-        ...options.headers,
+        ...maybeAddCsrfHeader(options.headers),
       },
       body: JSON.stringify(data),
       ...options,
@@ -86,7 +99,7 @@ export const api = {
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
-        ...options.headers,
+        ...maybeAddCsrfHeader(options.headers),
       },
       body: JSON.stringify(data),
       ...options,
@@ -108,7 +121,7 @@ export const api = {
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
-        ...options.headers,
+        ...maybeAddCsrfHeader(options.headers),
       },
       ...options,
     });
@@ -128,7 +141,7 @@ export const api = {
       method: 'POST',
       credentials: 'include',
       headers: {
-        ...options.headers,
+        ...maybeAddCsrfHeader(options.headers),
       },
       body: formData,
       ...options,

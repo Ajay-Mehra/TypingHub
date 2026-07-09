@@ -1,0 +1,35 @@
+{
+  "level": 5,
+  "phase": 1,
+  "title": "Top Row Right",
+  "subtitle": "Learn Y U I O P keys",
+  "duration": "10–15 min",
+  "targetKeys": ["y","u","i","o","p"],
+  "allowedKeys": ["Y","U","I","O","P"],
+  "targetAccuracy": 72,
+  "targetWPM": 12,
+  "fingerHints": {
+    "y": { "finger": "right-index",  "color": "#e65100", "label": "Right Index (stretch)" },
+    "u": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
+    "i": { "finger": "right-middle", "color": "#2e7d32", "label": "Right Middle" },
+    "o": { "finger": "right-ring",   "color": "#1976d2", "label": "Right Ring" },
+    "p": { "finger": "right-pinky",  "color": "#8e24aa", "label": "Right Pinky" }
+  },
+  "practice": [
+    "yy yy yy",
+    "uu uu uu",
+    "ii ii ii",
+    "oo oo oo",
+    "pp pp pp",
+    "yu yu yu",
+    "ui ui ui",
+    "io io io",
+    "op op op",
+    "yuio yuio",
+    "uiop uiop",
+    "you you",
+    "pour pour",
+    "loop loop",
+    "pity pity"
+  ]
+}

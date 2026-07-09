@@ -26,6 +26,13 @@ const userAuthMiddleware = async (req, res, next) => {
       return res.status(401).json({ message: 'User not found' });
     }
 
+    // Token revocation via tokenVersion
+    const userTokenVersion = user.tokenVersion || 0;
+    const tokenTokenVersion = decoded.tokenVersion || 0;
+    if (userTokenVersion !== tokenTokenVersion) {
+      return res.status(401).json({ message: 'Token revoked' });
+    }
+
     // Add user to request object
     req.user = user;
     next();

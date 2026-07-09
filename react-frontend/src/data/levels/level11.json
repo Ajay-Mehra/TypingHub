@@ -1,0 +1,25 @@
+{
+  "level": 11,
+  "title": "Left Bottom Row",
+  "duration": "10-15 min",
+  "allowedKeys": ["Z","X","C","V"],
+  "targetAccuracy": 90,
+  "targetWPM": 25,
+  "practice": [
+    "zx zx zx",
+    "xc xc xc",
+    "cv cv cv",
+    "zebra zebra zebra",
+    "voice voice voice",
+    "zxcv zxcv zxcv",
+    "xcvb cvbn",
+    "zxcv zxcv",
+    "vcxz vcxz",
+    "zebra voice",
+    "voice zebra",
+    "zxcv zebra",
+    "xcvb voice",
+    "cvbn zebra",
+    "zxcv voice"
+  ]
+}

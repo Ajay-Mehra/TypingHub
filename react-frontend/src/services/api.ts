@@ -1,9 +1,10 @@
 import { api, API_BASE_URL } from '../utils/api';
 import { API_CONFIG } from '../config/api';
+import { clearAccessToken, getAccessToken, setAccessToken } from '../utils/authToken';
 
 // Helper function to add auth token to requests
 const addAuthToken = (options: any = {}) => {
-    const token = localStorage.getItem('accessToken');
+    const token = getAccessToken();
     if (token) {
     options.headers = {
       ...options.headers,
@@ -23,11 +24,11 @@ const handleTokenRefresh = async () => {
 
     if (response.ok) {
       const { accessToken } = await response.json();
-        localStorage.setItem('accessToken', accessToken);
+        setAccessToken(accessToken);
       return accessToken;
     }
   } catch (error) {
-        localStorage.removeItem('accessToken');
+        clearAccessToken();
         localStorage.removeItem('user');
         window.location.href = '/login';
     throw error;
@@ -47,7 +48,7 @@ export const authService = {
 
   logout: async () => {
     await api.post(API_CONFIG.ENDPOINTS.AUTH.LOGOUT);
-    localStorage.removeItem('accessToken');
+    clearAccessToken();
     localStorage.removeItem('user');
   }
 };

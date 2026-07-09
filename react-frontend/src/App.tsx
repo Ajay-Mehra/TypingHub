@@ -6,6 +6,7 @@ import Footer from './components/Footer/Footer';
 import LoadingSpinner from './components/LoadingSpinner/LoadingSpinner';
 import { AdminProvider } from './contexts/AdminContext';
 import { AuthProvider } from './contexts/AuthContext';
+import { CourseProvider } from './contexts/CourseContext';
 import { DeleteRequestProvider } from './contexts/DeleteRequestContext';
 import { TypingProvider } from './contexts/TypingContext';
 import { CompetitionProvider } from './contexts/CompetitionContext';
@@ -36,7 +37,7 @@ const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const ContactUs = lazy(() => import('./pages/ContactUs'));
 const FAQ = lazy(() => import('./pages/FAQ'));
-const UserDashboard = lazy(() => import('./components/UserDashboard/Dashboard'));
+const UserDashboard = lazy(() => import('./components/UserDashboard/UserDashboard'));
 const TypingLevelPractice = lazy(() => import('./pages/TypingLevelPractice'));
 const TypingEnginePractice = lazy(() => import('./pages/TypingEnginePractice'));
 const LiveTypingTest = lazy(() => import('./pages/LiveTypingTest'));
@@ -48,6 +49,20 @@ const LiveExamTest = lazy(() => import('./pages/LiveExamTest'));
 const CertificateVerification = lazy(() => import('./pages/CertificateVerification'));
 const CompetitionTypingTest = lazy(() => import('./pages/CompetitionTypingTest'));
 const CompetitionResults = lazy(() => import('./pages/CompetitionResults'));
+
+// Course Pages
+const SSCCGLCourse = lazy(() => import('./pages/courses/SSCCGLCourse'));
+const SSCCHSLCourse = lazy(() => import('./pages/courses/SSCCHSLCourse'));
+const RRBNTPCCourse = lazy(() => import('./pages/courses/RRBNTPCCourse'));
+const CompleteTypingCourse = lazy(() => import('./pages/courses/CompleteTypingCourse'));
+const CompleteTypingCourseLevel = lazy(() => import('./pages/courses/CompleteTypingCourseLevel'));
+const JuniorCourtAssistantCourse = lazy(() => import('./pages/courses/JuniorCourtAssistantCourse'));
+const JuniorAssistantCourse = lazy(() => import('./pages/courses/JuniorAssistantCourse'));
+const SuperintendentCourse = lazy(() => import('./pages/courses/SuperintendentCourse'));
+const UPPoliceCourse = lazy(() => import('./pages/courses/UPPoliceCourse'));
+const BiharPoliceCourse = lazy(() => import('./pages/courses/BiharPoliceCourse'));
+const AIIMSCRCCourse = lazy(() => import('./pages/courses/AIIMSCRCCourse'));
+const AllahabadHighCourtCourse = lazy(() => import('./pages/courses/AllahabadHighCourtCourse'));
 
 
 // Admin Components
@@ -161,10 +176,11 @@ const App = () => {
       <HelmetProvider>
         <Suspense fallback={<LoadingFallback />}>
           <AuthProvider>
-            <AdminProvider>
-              <DeleteRequestProvider>
-                <TypingProvider>
-                  <CompetitionProvider>
+            <CourseProvider>
+              <AdminProvider>
+                <DeleteRequestProvider>
+                  <TypingProvider>
+                    <CompetitionProvider>
                     <div className="app">
                       <Header />
                       <main>
@@ -195,8 +211,21 @@ const App = () => {
                           <Route path="/terms-of-service" element={<TermsOfService />} />
                           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                           <Route path="/contact-us" element={<ContactUs />} />
+                          <Route path="/faq" element={<FAQ />} />
                           <Route path="/faqs" element={<FAQ />} />
                           <Route path="/user/dashboard" element={<UserDashboard />} />
+                          <Route path="/courses/ssc-cgl" element={<SSCCGLCourse />} />
+                          <Route path="/courses/ssc-chsl" element={<SSCCHSLCourse />} />
+                          <Route path="/courses/rrb-ntpc" element={<RRBNTPCCourse />} />
+                          <Route path="/courses/complete-typing-course" element={<CompleteTypingCourse />} />
+                          <Route path="/courses/complete-typing-course/level/:levelId" element={<CompleteTypingCourseLevel />} />
+                          <Route path="/courses/junior-court-assistant" element={<JuniorCourtAssistantCourse />} />
+                          <Route path="/courses/junior-assistant" element={<JuniorAssistantCourse />} />
+                          <Route path="/courses/superintendent" element={<SuperintendentCourse />} />
+                          <Route path="/courses/up-police" element={<UPPoliceCourse />} />
+                          <Route path="/courses/bihar-police" element={<BiharPoliceCourse />} />
+                          <Route path="/courses/aiims-crc" element={<AIIMSCRCCourse />} />
+                          <Route path="/courses/allahabad-high-court" element={<AllahabadHighCourtCourse />} />
                           <Route path="/typing-level-practice" element={<TypingLevelPractice />} />
                           <Route path="/typing-engine-practice" element={<TypingEnginePractice />} />
                           <Route path="/live-typing-test" element={<LiveTypingTest />} />
@@ -240,7 +269,8 @@ const App = () => {
                 </TypingProvider>
               </DeleteRequestProvider>
             </AdminProvider>
-          </AuthProvider>
+          </CourseProvider>
+        </AuthProvider>
         </Suspense>
       </HelmetProvider>
     </ErrorBoundary>

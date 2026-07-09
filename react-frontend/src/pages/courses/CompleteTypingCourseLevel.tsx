@@ -1,0 +1,524 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowLeft, faTrophy, faRotateLeft, faArrowRight, faClock } from '@fortawesome/free-solid-svg-icons';
+import KeyboardFingerChart from '../../components/typing/KeyboardFingerChart';
+import './CompleteTypingCourseLevel.css';
+
+interface LevelData {
+  id: number;
+  title: string;
+  subtitle: string;
+  description: string;
+  duration: string;
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  phase: number;
+  phaseName: string;
+  targetWPM?: number;
+  targetAccuracy?: number;
+  practiceText?: string[];
+  practice?: string[];
+  allowedKeys?: string[];
+}
+
+const CompleteTypingCourseLevel: React.FC = () => {
+  const { levelId } = useParams<{ levelId: string }>();
+  const navigate = useNavigate();
+  const levelNumber = parseInt(levelId || '1');
+  
+  const [levelData, setLevelData] = useState<LevelData | null>(null);
+  const [typedText, setTypedText] = useState('');
+  const [currentCharIndex, setCurrentCharIndex] = useState(0);
+  const [currentWordIndex, setCurrentWordIndex] = useState(0);
+  const [startTime, setStartTime] = useState<number | null>(null);
+  const [errors, setErrors] = useState(0);
+  const [totalChars, setTotalChars] = useState(0);
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [charStatus, setCharStatus] = useState<{[key: number]: 'correct' | 'wrong' | 'pending'}>({});
+  const [textOffset, setTextOffset] = useState(0);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const loadLevelData = async (id: number) => {
+    try {
+      // Import the JSON file dynamically
+      const levelModule = await import(`../../data/levels/level${id}.json`);
+      const data = levelModule.default || levelModule;
+      
+      // Transform the JSON data to match our interface
+      const transformedData = {
+        ...data,
+        id: data.level || id,
+        subtitle: `Practice ${data.title}`,
+        description: `Master ${data.title} with ${data.duration} of focused practice`,
+        phase: Math.ceil(id / 5),
+        phaseName: `Phase ${Math.ceil(id / 5)}`,
+        practice: data.practice || []
+      };
+      
+      setLevelData(transformedData);
+      
+      // Set initial practice text and show finger guide for early levels
+      if (data.practice && data.practice.length > 0) {
+        setCurrentWordIndex(0);
+        setCurrentCharIndex(0);
+        setCharStatus({});
+      }
+    } catch (error) {
+      console.error('Failed to load level data:', error);
+      // Fallback to old method
+      const fallbackData = {
+        id,
+        title: `Level ${id} Title`,
+        subtitle: `Subtitle for Level ${id}`,
+        description: `This is a description for Level ${id}`,
+        duration: `${10 + Math.floor(Math.random() * 10)}–${20 + Math.floor(Math.random() * 10)} min`,
+        difficulty: id <= 10 ? 'Beginner' as const : id <= 20 ? 'Intermediate' as const : 'Advanced' as const,
+        phase: Math.ceil(id / 5),
+        phaseName: `Phase ${Math.ceil(id / 5)}`,
+        targetWPM: 15 + (id * 2),
+        targetAccuracy: 90,
+        practice: [
+          'Type this text to practice your typing skills. Focus on accuracy and proper finger placement.',
+          'Practice makes perfect. Keep your fingers on the home row and type without looking.',
+          'The quick brown fox jumps over the lazy dog. This pangram helps practice all letters.'
+        ],
+        allowedKeys: ['all']
+      };
+      setLevelData(fallbackData);
+    }
+  };
+
+  useEffect(() => {
+    loadLevelData(levelNumber);
+  }, [levelNumber]);
+
+  useEffect(() => {
+    // Auto-focus textarea
+    if (textareaRef.current) {
+      textareaRef.current.focus();
+    }
+  }, []);
+
+
+  const handleBackToCourse = () => {
+    navigate('/courses/complete-typing-course');
+  };
+
+  const updateTypedText = (newTypedText: string) => {
+    setTypedText(newTypedText);
+
+    if (!startTime && newTypedText.length > 0) {
+      setStartTime(Date.now());
+    }
+
+    if (levelData?.practice && levelData.practice.length > 0) {
+      const fullPracticeText = levelData.practice.join(' ');
+      const newCharStatus: {[key: number]: 'correct' | 'wrong' | 'pending'} = {};
+
+      for (let i = 0; i < fullPracticeText.length; i++) {
+        if (i < newTypedText.length) {
+          newCharStatus[i] = newTypedText[i] === fullPracticeText[i] ? 'correct' : 'wrong';
+        } else {
+          newCharStatus[i] = 'pending';
+        }
+      }
+
+      const wrongCount = Object.values(newCharStatus).filter(status => status === 'wrong').length;
+      setCharStatus(newCharStatus);
+      setErrors(wrongCount);
+      setCurrentCharIndex(newTypedText.length);
+      setTotalChars(newTypedText.length);
+
+      const avgCharWidth = 14;
+      const containerWidth = 600;
+      const scrollThreshold = containerWidth * 0.5;
+      const currentOffset = newTypedText.length * avgCharWidth;
+
+      if (currentOffset > scrollThreshold) {
+        setTextOffset(currentOffset - scrollThreshold);
+      } else {
+        setTextOffset(0);
+      }
+
+      if (newTypedText === fullPracticeText) {
+        setIsCompleted(true);
+      }
+    }
+  };
+
+  const handleTypingChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    updateTypedText(e.target.value);
+  };
+
+  const getKeyIdForCharacter = (char: string): string | null => {
+    const normalized = char.toLowerCase();
+    const keyMap: { [key: string]: string } = {
+      'a': 'a', 'b': 'b', 'c': 'c', 'd': 'd', 'e': 'e', 'f': 'f', 'g': 'g', 'h': 'h', 'i': 'i', 'j': 'j', 'k': 'k', 'l': 'l', 'm': 'm', 'n': 'n', 'o': 'o', 'p': 'p', 'q': 'q', 'r': 'r', 's': 's', 't': 't', 'u': 'u', 'v': 'v', 'w': 'w', 'x': 'x', 'y': 'y', 'z': 'z',
+      '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8', '9': '9', '0': '0',
+      ' ': ' ', '!': '1', '@': '2', '#': '3', '$': '4', '%': '5', '^': '6', '&': '7', '*': '8', '(':'9', ')':'0',
+      '-': 'minus', '=': 'equals', '[': 'bracket-left', ']': 'bracket-right', '\\': 'backslash',
+      ';': 'semicolon', "'": 'quote', ',': 'comma', '.': 'period', '/': 'slash', '`': 'backtick',
+      '"': 'quote', ':': 'semicolon', '+': 'equals', '?': 'slash', '_': 'minus', '{': 'bracket-left', '}': 'bracket-right', '|': 'backslash', '~': 'backtick', '<': 'comma', '>': 'period'
+    };
+
+    return keyMap[normalized] || null;
+  };
+
+  const handleVirtualKeyboardPress = (key: string) => {
+    if (!textareaRef.current) return;
+
+    const textarea = textareaRef.current;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const currentValue = textarea.value;
+    let newValue = currentValue;
+    let newCursorPos = start;
+
+    if (key === 'Backspace') {
+      if (start > 0) {
+        newValue = currentValue.slice(0, start - 1) + currentValue.slice(end);
+        newCursorPos = start - 1;
+      }
+    } else if (key === 'Tab') {
+      newValue = currentValue.slice(0, start) + '\t' + currentValue.slice(end);
+      newCursorPos = start + 1;
+    } else if (key === 'Enter') {
+      newValue = currentValue.slice(0, start) + '\n' + currentValue.slice(end);
+      newCursorPos = start + 1;
+    } else if (key === 'space' || key === ' ') {
+      newValue = currentValue.slice(0, start) + ' ' + currentValue.slice(end);
+      newCursorPos = start + 1;
+    } else {
+      const valueMap: { [key: string]: string } = {
+        'quote': "'",
+        'backslash': '\\',
+        'bracket-left': '[',
+        'bracket-right': ']',
+        'semicolon': ';',
+        'comma': ',',
+        'period': '.',
+        'slash': '/',
+        'minus': '-',
+        'equals': '=',
+        'backtick': '`'
+      };
+      const insertValue = valueMap[key] || key;
+      if (insertValue.length === 1) {
+        newValue = currentValue.slice(0, start) + insertValue + currentValue.slice(end);
+        newCursorPos = start + 1;
+      }
+    }
+
+    updateTypedText(newValue);
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.selectionStart = newCursorPos;
+        textareaRef.current.selectionEnd = newCursorPos;
+        textareaRef.current.focus();
+      }
+    }, 0);
+  };
+
+  const calculateWPM = () => {
+    if (!startTime) return 0;
+    const timeInMinutes = (Date.now() - startTime) / 60000;
+    if (timeInMinutes === 0) return 0;
+    const wordsTyped = totalChars / 5; // Standard: 5 chars = 1 word
+    return Math.round(wordsTyped / timeInMinutes);
+  };
+
+  const calculateAccuracy = () => {
+    if (totalChars === 0) return 100;
+    const correctChars = Object.values(charStatus).filter(status => status === 'correct').length;
+    return Math.round((correctChars / totalChars) * 100);
+  };
+
+  const calculateTime = () => {
+    if (!startTime) return '0s';
+    const seconds = Math.round((Date.now() - startTime) / 1000);
+    if (seconds < 60) return `${seconds}s`;
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}m ${remainingSeconds}s`;
+  };
+
+  const handleRetry = () => {
+    setTypedText('');
+    setCurrentCharIndex(0);
+    setCurrentWordIndex(0);
+    setCharStatus({});
+    setErrors(0);
+    setTotalChars(0);
+    setStartTime(null);
+    setIsCompleted(false);
+    setTextOffset(0);
+    if (textareaRef.current) {
+      textareaRef.current.focus();
+    }
+  };
+
+  const handleNextLevel = () => {
+    const nextLevel = levelNumber + 1;
+    // Save progress to localStorage
+    const savedProgress = localStorage.getItem('completeTypingCourseProgress');
+    const progressData = savedProgress ? JSON.parse(savedProgress) : {
+      completedLevels: [],
+      currentLevel: 1,
+      overallProgress: 0,
+      totalPracticeTime: 0,
+      currentWPM: 0,
+      bestAccuracy: 0,
+      dailyStreak: 0
+    };
+    
+    if (!progressData.completedLevels.includes(levelNumber)) {
+      progressData.completedLevels.push(levelNumber);
+    }
+    progressData.currentLevel = nextLevel;
+    progressData.overallProgress = (progressData.completedLevels.length / 30) * 100;
+    localStorage.setItem('completeTypingCourseProgress', JSON.stringify(progressData));
+    
+    navigate(`/courses/complete-typing-course/level/${nextLevel}`);
+  };
+
+  // Auto-focus textarea on mount and when level changes
+  useEffect(() => {
+    if (textareaRef.current && !isCompleted) {
+      textareaRef.current.focus();
+    }
+  }, [levelData, isCompleted]);
+
+  // Keep focus on textarea when clicking anywhere in typing area
+  useEffect(() => {
+    const handleGlobalClick = (e: MouseEvent) => {
+      const typingArea = document.querySelector('.typing-area');
+      if (typingArea && typingArea.contains(e.target as Node)) {
+        if (textareaRef.current && !isCompleted) {
+          textareaRef.current.focus();
+        }
+      }
+    };
+
+    document.addEventListener('click', handleGlobalClick);
+    return () => document.removeEventListener('click', handleGlobalClick);
+  }, [isCompleted]);
+
+  if (!levelData) {
+    return (
+      <div style={{ padding: 40, textAlign: 'center', fontFamily: 'Roboto Serif, serif', color: '#475569' }}>
+        Loading level {levelNumber}...
+      </div>
+    );
+  }
+
+  const fullPracticeText = levelData.practice ? levelData.practice.join(' ') : '';
+  const progressPct = fullPracticeText.length > 0
+    ? Math.round((typedText.length / fullPracticeText.length) * 100)
+    : 0;
+
+  return (
+    <>
+      <Helmet>
+        <title>{`Level ${levelData.id}: ${levelData.title} — Complete Typing Course | TypingHub`}</title>
+        <meta name="description" content={levelData.description} />
+      </Helmet>
+
+      <div className="typing-course-level">
+
+        {/* ── Top Nav ── */}
+        <nav className="level-nav level-card">
+          <div className="level-nav-left">
+            <button className="level-back-btn" onClick={() => navigate('/courses/complete-typing-course')}>
+              ⬅ Back to Course
+            </button>
+            <div className="level-breadcrumb">
+              <span>Complete Typing</span>
+              <span>›</span>
+              <strong>Level {levelData.id} — {levelData.title}</strong>
+            </div>
+          </div>
+          <div className="level-nav-right">
+            <span className="level-phase-badge">⌨️ Phase 1 — Virtual Keyboard</span>
+            <span className="level-counter-pill">Level {levelData.id} / 30</span>
+          </div>
+        </nav>
+
+        {/* ── Level Info Card — full width ── */}
+        <div className="level-info-card level-card">
+          <div className="level-info-title-group">
+            <div className="level-info-number">📌 Level {levelData.id}</div>
+            <h1 className="level-info-title">{levelData.title}</h1>
+            <span className="level-info-divider">—</span>
+            <p className="level-info-subtitle">{levelData.subtitle || levelData.description}</p>
+          </div>
+          <div className="level-info-stats">
+            <span className="level-stat-badge">
+              <FontAwesomeIcon icon={faClock} /> {levelData.duration}
+            </span>
+            <span className="level-stat-badge">🎯 {(levelData as any).targetWPM || 10} WPM</span>
+            <span className="level-stat-badge">✓ {(levelData as any).targetAccuracy || 70}% accuracy</span>
+          </div>
+        </div>
+
+        {/* ── 60/40 Body ── */}
+        <div className="level-body">
+
+          {/* ── LEFT — Typing + Keyboard ── */}
+          <div className="level-left">
+
+            {/* Typing Section */}
+            <section className="typing-section level-card">
+              <div className="typing-section-header">
+                <span className="typing-section-label">📄 Practice Text</span>
+                <span className="typing-section-hint">Type what you see — keyboard highlights the next key</span>
+              </div>
+              <div className="typing-area">
+                <div className="typing-container">
+                  <div className="text-display" onClick={() => textareaRef.current?.focus()}>
+                    <div className="text-content-wrapper" style={{ transform: `translateX(${-textOffset}px)` }}>
+                      <div className="text-flow">
+                        {fullPracticeText.split('').map((char: string, index: number) => (
+                          <span
+                            key={index}
+                            className={`char ${
+                              charStatus[index] === 'correct' ? 'correct' :
+                              charStatus[index] === 'wrong'   ? 'wrong'   :
+                              index === currentCharIndex      ? 'current' : 'pending'
+                            }`}
+                          >
+                            {char === ' ' ? '\u00A0' : char}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <textarea
+                    ref={textareaRef}
+                    className="typing-input-hidden"
+                    value={typedText}
+                    onChange={handleTypingChange}
+                    autoFocus
+                  />
+                </div>
+                {/* Progress */}
+                <div>
+                  <div className="level-progress-track">
+                    <div className="level-progress-fill" style={{ width: `${progressPct}%` }} />
+                  </div>
+                  <div className="level-progress-meta">
+                    <span>{typedText.length} / {fullPracticeText.length} chars</span>
+                    <span>{progressPct}% complete</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div className="keyboard-section level-card">
+              <div className="keyboard-section-header">
+                <span className="keyboard-section-title">⌨️ Virtual Keyboard</span>
+              </div>
+              <KeyboardFingerChart
+                showLegend={levelNumber <= 10}
+                highlightedKey={getKeyIdForCharacter(fullPracticeText[currentCharIndex] || ' ') }
+                onKeyPress={handleVirtualKeyboardPress}
+              />
+            </div>
+
+          </div>{/* end level-left */}
+
+          {/* ── RIGHT — Stats + Finger Guide ── */}
+          <div className="level-right">
+
+            {/* Live Stats */}
+            <div className="level-card level-stats-card">
+              <div className="level-right-header">
+                <span className="level-right-title">📊 Live Statistics</span>
+              </div>
+              <div className="level-live-stats">
+                <div className="level-live-stat">
+                  <div className="level-live-stat-icon">⌨️</div>
+                  <div className="level-live-stat-info">
+                    <div className="level-live-stat-value">{calculateWPM()}</div>
+                    <div className="level-live-stat-label">WPM</div>
+                  </div>
+                </div>
+                <div className="level-live-stat">
+                  <div className="level-live-stat-icon">✓</div>
+                  <div className="level-live-stat-info">
+                    <div className="level-live-stat-value">{calculateAccuracy()}%</div>
+                    <div className="level-live-stat-label">Accuracy</div>
+                  </div>
+                </div>
+                <div className="level-live-stat">
+                  <div className="level-live-stat-icon">✗</div>
+                  <div className="level-live-stat-info">
+                    <div className="level-live-stat-value">{errors}</div>
+                    <div className="level-live-stat-label">Errors</div>
+                  </div>
+                </div>
+                <div className="level-live-stat">
+                  <div className="level-live-stat-icon">⏱</div>
+                  <div className="level-live-stat-info">
+                    <div className="level-live-stat-value">{calculateTime()}</div>
+                    <div className="level-live-stat-label">Time</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Finger Guide */}
+
+          </div>{/* end level-right */}
+
+        </div>{/* end level-body */}
+
+      </div>
+
+      {/* ── Result Modal ── */}
+      {isCompleted && (
+        <div className="result-modal-overlay">
+          <div className="result-modal">
+            <div className="result-header">
+              <div className="completion-badge">
+                <FontAwesomeIcon icon={faTrophy} />
+                <span>Level Complete!</span>
+              </div>
+              <h2>{levelData.title}</h2>
+            </div>
+            <div className="result-stats">
+              <div className="stat-card">
+                <div className="stat-value">{calculateWPM()}</div>
+                <div className="stat-label">WPM</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-value">{calculateAccuracy()}%</div>
+                <div className="stat-label">Accuracy</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-value">{errors}</div>
+                <div className="stat-label">Errors</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-value">{calculateTime()}</div>
+                <div className="stat-label">Time</div>
+              </div>
+            </div>
+            <div className="result-actions">
+              <button className="btn-retry" onClick={handleRetry}>
+                <FontAwesomeIcon icon={faRotateLeft} /> Retry Level
+              </button>
+              {levelNumber < 30 && (
+                <button className="btn-next" onClick={handleNextLevel}>
+                  Next Level <FontAwesomeIcon icon={faArrowRight} />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+export default CompleteTypingCourseLevel;

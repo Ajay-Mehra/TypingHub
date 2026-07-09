@@ -1,697 +1,548 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-	faPlus, 
-	faEdit, 
-	faTrash, 
-	faEye, 
-	faSearch, 
-	faFilter,
-	faSort,
-	faImage,
-	faLink,
-	faTag,
-	faDollarSign,
-	faStar,
-	faCheck,
-	faTimes
+import {
+  faPlus,
+  faEdit,
+  faTrash,
+  faSearch,
+  faCheck,
+  faTimes
 } from '@fortawesome/free-solid-svg-icons';
 import { Product } from '../../../types/Product';
 import { productAPI } from '../../../services/api';
+import { getAccessToken } from '../../../utils/authToken';
 import './ProductManager.css';
 
 const ProductManager: React.FC = () => {
-	const [products, setProducts] = useState<Product[]>([]);
-	const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
-	const [searchTerm, setSearchTerm] = useState('');
-	const [selectedCategory, setSelectedCategory] = useState<string>('all');
-	const [sortBy, setSortBy] = useState<'name' | 'price' | 'date' | 'rating'>('name');
-	const [isModalOpen, setIsModalOpen] = useState(false);
-	const [editingProduct, setEditingProduct] = useState<Product | null>(null);
-	const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-	const [productToDelete, setProductToDelete] = useState<Product | null>(null);
-	const [checkingSlug, setCheckingSlug] = useState(false);
-	const [slugAvailable, setSlugAvailable] = useState<boolean | null>(null);
-	const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'name' | 'price' | 'date' | 'rating'>('name');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [productToDelete, setProductToDelete] = useState<Product | null>(null);
 
-	// Load products from backend
-	useEffect(() => {
-		const load = async () => {
-			try {
-				const resp = await productAPI.getAllProducts();
-				const items: Product[] = (resp.products || []).map((p: any) => ({ ...p, id: p._id }));
-				setProducts(items);
-				setFilteredProducts(items);
-			} catch (e) {
-				// keep empty state on failure
-				setProducts([]);
-				setFilteredProducts([]);
-			}
-		};
-		load();
-	}, []);
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const resp = await productAPI.getAllProducts();
+        const items: Product[] = (resp.products || []).map((p: any) => ({ ...p, id: p._id }));
+        setProducts(items);
+        setFilteredProducts(items);
+      } catch {
+        setProducts([]);
+        setFilteredProducts([]);
+      }
+    };
+    load();
+  }, []);
 
-	// Filter and sort products
-	useEffect(() => {
-		let filtered = products.filter(product => {
-			const matchesSearch = product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-								product.description.toLowerCase().includes(searchTerm.toLowerCase());
-			const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
-			return matchesSearch && matchesCategory;
-		});
+  useEffect(() => {
+    let filtered = products.filter(p => {
+      const matchSearch = p.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          p.description.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchCat = selectedCategory === 'all' || p.category === selectedCategory;
+      return matchSearch && matchCat;
+    });
+    switch (sortBy) {
+      case 'price': filtered.sort((a, b) => a.discountedPrice - b.discountedPrice); break;
+      case 'date':  filtered.sort((a, b) => new Date(b.createdAt || '').getTime() - new Date(a.createdAt || '').getTime()); break;
+      case 'rating': filtered.sort((a, b) => b.rating - a.rating); break;
+      default: filtered.sort((a, b) => a.title.localeCompare(b.title));
+    }
+    setFilteredProducts(filtered);
+  }, [products, searchTerm, selectedCategory, sortBy]);
 
-		// Sort products
-		switch (sortBy) {
-			case 'price':
-				filtered.sort((a, b) => a.discountedPrice - b.discountedPrice);
-				break;
-			case 'date':
-				filtered.sort((a, b) => new Date(b.createdAt || '').getTime() - new Date(a.createdAt || '').getTime());
-				break;
-			case 'rating':
-				filtered.sort((a, b) => b.rating - a.rating);
-				break;
-			default: // name
-				filtered.sort((a, b) => a.title.localeCompare(b.title));
-		}
+  const handleSaveProduct = async (productData: Partial<Product>) => {
+    const token = getAccessToken() || '';
+    const payload: any = { ...productData };
+    if (!payload.images || payload.images.length === 0 || !payload.images[0]) {
+      payload.images = ['/images/Main_LOGO.webp'];
+    }
+    try {
+      if (editingProduct) {
+        const updated = await productAPI.updateProduct(editingProduct._id, payload, token);
+        setProducts(products.map(p => p._id === editingProduct._id ? updated : p));
+        setFilteredProducts(filteredProducts.map(p => p._id === editingProduct._id ? updated : p));
+      } else {
+        const created = await productAPI.createProduct(payload, token);
+        setProducts([...products, created]);
+        setFilteredProducts([...filteredProducts, created]);
+      }
+    } finally {
+      setIsModalOpen(false);
+      setEditingProduct(null);
+    }
+  };
 
-		setFilteredProducts(filtered);
-	}, [products, searchTerm, selectedCategory, sortBy]);
+  const confirmDelete = async () => {
+    if (!productToDelete) return;
+    try {
+      const token = getAccessToken() || '';
+      await productAPI.deleteProduct(productToDelete._id, token);
+      setProducts(products.filter(p => p._id !== productToDelete._id));
+      setFilteredProducts(filteredProducts.filter(p => p._id !== productToDelete._id));
+    } finally {
+      setIsDeleteModalOpen(false);
+      setProductToDelete(null);
+    }
+  };
 
-	const handleAddProduct = () => {
-		setEditingProduct(null);
-		setIsModalOpen(true);
-	};
+  const getVendorColor = (vendor: string) => {
+    switch (vendor) {
+      case 'amazon': return '#ff9900';
+      case 'flipkart': return '#2874f0';
+      case 'meesho': return '#ff6b6b';
+      default: return '#6b7280';
+    }
+  };
 
-	const handleEditProduct = (product: Product) => {
-		setEditingProduct(product);
-		setIsModalOpen(true);
-	};
+  const categories = [
+    { id: 'all', name: 'All Categories' },
+    { id: 'keyboard', name: 'Keyboards' },
+    { id: 'mouse', name: 'Mouse & Mousepads' },
+    { id: 'furniture', name: 'Furniture' },
+    { id: 'electronics', name: 'Electronics' },
+    { id: 'books', name: 'Books & Study' },
+    { id: 'accessories', name: 'Accessories' },
+    { id: 'stationery', name: 'Stationery' },
+    { id: 'cables', name: 'Cables' },
+    { id: 'lighting', name: 'Lighting' },
+    { id: 'audio', name: 'Audio' },
+    { id: 'storage', name: 'Storage' },
+  ];
 
-	const handleDeleteProduct = (product: Product) => {
-		setProductToDelete(product);
-		setIsDeleteModalOpen(true);
-	};
+  return (
+    <div className="product-manager">
 
-	const confirmDelete = async () => {
-		if (!productToDelete) return;
-		try {
-			const token = localStorage.getItem('accessToken') || '';
-			await productAPI.deleteProduct(productToDelete._id, token);
-			setProducts(products.filter(p => p._id !== productToDelete._id));
-			setFilteredProducts(filteredProducts.filter(p => p._id !== productToDelete._id));
-		} finally {
-			setIsDeleteModalOpen(false);
-			setProductToDelete(null);
-		}
-	};
+      {/* Fixed Header */}
+      <div className="pm-fixed-header">
+        <div className="pm-page-header">
+          <h1>Product Manager</h1>
+          <p>Manage affiliate products, add new ones and track listings</p>
+        </div>
 
-	const handleSaveProduct = async (productData: Partial<Product>) => {
-		const token = localStorage.getItem('accessToken') || '';
-		const payload: any = { ...productData };
-		if (!payload.images || payload.images.length === 0 || !payload.images[0]) {
-			payload.images = ['/images/Main_LOGO.webp'];
-		}
-		try {
-		if (editingProduct) {
-				const updated = await productAPI.updateProduct(editingProduct._id, payload, token);
-				setProducts(products.map(p => p._id === editingProduct._id ? updated : p));
-				setFilteredProducts(filteredProducts.map(p => p._id === editingProduct._id ? updated : p));
-		} else {
-				const created = await productAPI.createProduct(payload, token);
-				setProducts([...products, created]);
-				setFilteredProducts([...filteredProducts, created]);
-			}
-		} finally {
-		setIsModalOpen(false);
-		setEditingProduct(null);
-		}
-	};
+        {/* Controls */}
+        <div className="pm-controls">
+          <div className="pm-search-wrap">
+            <FontAwesomeIcon icon={faSearch} className="pm-search-icon" />
+            <input
+              type="text"
+              placeholder="Search products..."
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+            />
+          </div>
 
-	const categories = [
-		{ id: 'all', name: 'All Categories' },
-		{ id: 'keyboard', name: 'Keyboards' },
-		{ id: 'mouse', name: 'Mouse & Mousepads' },
-		{ id: 'furniture', name: 'Furniture' },
-		{ id: 'electronics', name: 'Electronics' },
-		{ id: 'books', name: 'Books & Study Material' },
-		{ id: 'accessories', name: 'Accessories' },
-		{ id: 'stationery', name: 'Stationery' },
-		{ id: 'cables', name: 'Cables & Connectors' },
-		{ id: 'lighting', name: 'Lighting' },
-		{ id: 'audio', name: 'Audio Equipment' },
-		{ id: 'storage', name: 'Storage Solutions' }
-	];
+          <select value={selectedCategory} onChange={e => setSelectedCategory(e.target.value)}>
+            {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
 
-	const getVendorColor = (vendor: string) => {
-		switch (vendor) {
-			case 'amazon': return '#ff9900';
-			case 'flipkart': return '#2874f0';
-			case 'meesho': return '#ff6b6b';
-			default: return '#6b7280';
-		}
-	};
+          <select value={sortBy} onChange={e => setSortBy(e.target.value as any)}>
+            <option value="name">Sort: Name</option>
+            <option value="price">Sort: Price</option>
+            <option value="date">Sort: Date</option>
+            <option value="rating">Sort: Rating</option>
+          </select>
 
-	const getStatusBadge = (isActive: boolean) => (
-		<span className={`status-badge ${isActive ? 'active' : 'inactive'}`}>
-			<FontAwesomeIcon icon={isActive ? faCheck : faTimes} />
-			{isActive ? 'Active' : 'Inactive'}
-		</span>
-	);
+          <button className="pm-add-btn" onClick={() => { setEditingProduct(null); setIsModalOpen(true); }}>
+            Add Product
+          </button>
+        </div>
+      </div>
 
-	return (
-		<div className="product-manager">
-			<div className="product-manager-header">
-				<h1>Product Manager</h1>
-				<p>Manage your affiliate products, add new ones, and track performance</p>
-			</div>
+      {/* Scrollable content */}
+      <div className="pm-scrollable">
+        {/* Table */}
+        <div className="pm-table-container">
+        <table className="pm-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Vendor</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredProducts.length === 0 ? (
+              <tr>
+                <td colSpan={6}>
+                  <div className="pm-empty">No products found. Click "Add Product" to create one.</div>
+                </td>
+              </tr>
+            ) : (
+              filteredProducts.map(product => (
+                <tr key={product._id}>
+                  <td>
+                    <div className="pm-title-cell">
+                      <h4>{product.title}</h4>
+                      <span className="pm-slug">/{product.slug}</span>
+                    </div>
+                  </td>
+                  <td style={{ fontSize: '12px', color: '#475569', textTransform: 'capitalize' }}>
+                    {product.category}
+                  </td>
+                  <td>
+                    <span className="pm-vendor-tag" style={{ background: getVendorColor(product.vendor) }}>
+                      {product.vendor}
+                    </span>
+                  </td>
+                  <td>
+                    <div style={{ fontSize: '13px' }}>
+                      <span style={{ fontWeight: 700, color: '#059669' }}>₹{product.discountedPrice}</span>
+                      {product.originalPrice > product.discountedPrice && (
+                        <span style={{ color: '#94a3b8', textDecoration: 'line-through', marginLeft: 6, fontSize: '12px' }}>
+                          ₹{product.originalPrice}
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td>
+                    <span className={`pm-status-badge ${product.isActive ? 'active' : 'inactive'}`}>
+                      <FontAwesomeIcon icon={product.isActive ? faCheck : faTimes} />
+                      {product.isActive ? 'Active' : 'Inactive'}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="pm-actions">
+                      <button
+                        className="pm-action-btn edit"
+                        onClick={() => { setEditingProduct(product); setIsModalOpen(true); }}
+                        title="Edit"
+                      >
+                        <FontAwesomeIcon icon={faEdit} />
+                      </button>
+                      <button
+                        className="pm-action-btn delete"
+                        onClick={() => { setProductToDelete(product); setIsDeleteModalOpen(true); }}
+                        title="Delete"
+                      >
+                        <FontAwesomeIcon icon={faTrash} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+        </div>
+      </div>
 
-			{/* Controls Section */}
-			<div className="controls-section">
-				<div className="search-filters">
-					<div className="search-box">
-						<FontAwesomeIcon icon={faSearch} className="search-icon" />
-						<input
-							type="text"
-							placeholder="Search products..."
-							value={searchTerm}
-							onChange={(e) => setSearchTerm(e.target.value)}
-						/>
-					</div>
-					
-					<div className="filter-controls">
-						<select 
-							value={selectedCategory} 
-							onChange={(e) => setSelectedCategory(e.target.value)}
-						>
-							{categories.map(cat => (
-								<option key={cat.id} value={cat.id}>{cat.name}</option>
-							))}
-						</select>
-						
-						<select 
-							value={sortBy} 
-							onChange={(e) => setSortBy(e.target.value as any)}
-						>
-							<option value="name">Sort by Name</option>
-							<option value="price">Sort by Price</option>
-							<option value="date">Sort by Date</option>
-							<option value="rating">Sort by Rating</option>
-						</select>
-					</div>
-				</div>
+      {isModalOpen && (
+        <ProductModal
+          product={editingProduct}
+          onSave={handleSaveProduct}
+          onClose={() => setIsModalOpen(false)}
+        />
+      )}
 
-				<button className="add-product-btn" onClick={handleAddProduct}>
-					<FontAwesomeIcon icon={faPlus} />
-					Add New Product
-				</button>
-			</div>
-
-			{/* Products Table */}
-			<div className="products-table-container">
-				<table className="products-table">
-					<thead>
-						<tr>
-							<th>Title</th>
-							<th>Vendor</th>
-							<th>Actions</th>
-						</tr>
-					</thead>
-					<tbody>
-						{filteredProducts.map(product => (
-							<tr key={product._id}>
-								<td>
-									<h4>{product.title}</h4>
-								</td>
-								<td>
-									<span 
-										className="vendor-tag" 
-										style={{ backgroundColor: getVendorColor(product.vendor) }}
-									>
-										{product.vendor}
-									</span>
-								</td>
-								<td className="actions">
-									<button 
-										className="action-btn edit-btn" 
-										onClick={() => handleEditProduct(product)}
-										title="Edit Product"
-									>
-										<FontAwesomeIcon icon={faEdit} />
-									</button>
-									<button 
-										className="action-btn delete-btn" 
-										onClick={() => handleDeleteProduct(product)}
-										title="Delete Product"
-									>
-										<FontAwesomeIcon icon={faTrash} />
-									</button>
-								</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
-			</div>
-
-			{/* Add/Edit Product Modal */}
-			{isModalOpen && (
-				<ProductModal
-					product={editingProduct}
-					onSave={handleSaveProduct}
-					onClose={() => setIsModalOpen(false)}
-				/>
-			)}
-
-			{/* Delete Confirmation Modal */}
-			{isDeleteModalOpen && (
-				<DeleteModal
-					product={productToDelete}
-					onConfirm={confirmDelete}
-					onCancel={() => setIsDeleteModalOpen(false)}
-				/>
-			)}
-		</div>
-	);
+      {isDeleteModalOpen && (
+        <DeleteModal
+          product={productToDelete}
+          onConfirm={confirmDelete}
+          onCancel={() => setIsDeleteModalOpen(false)}
+        />
+      )}
+    </div>
+  );
 };
 
-// Product Modal Component
+/* ---- Product Modal ---- */
 interface ProductModalProps {
-	product: Product | null;
-	onSave: (productData: Partial<Product>) => void;
-	onClose: () => void;
+  product: Product | null;
+  onSave: (data: Partial<Product>) => void;
+  onClose: () => void;
 }
 
 const ProductModal: React.FC<ProductModalProps> = ({ product, onSave, onClose }) => {
-	const [formData, setFormData] = useState<Partial<Product>>({
-		title: '',
-		slug: '',
-		affiliateUrl: '',
-		vendor: 'amazon',
-		images: [''],
-		originalPrice: '' as any,
-		discountedPrice: '' as any,
-		currency: 'INR',
-		description: '',
-		features: [''],
-		category: 'keyboard',
-		isActive: true,
-		rating: '' as any,
-		reviewCount: '' as any,
-		tags: [],
-		metaTitle: '',
-		metaDescription: '',
-		keywords: [],
-		priority: 100,
-		isFeatured: false
-	});
+  const [form, setForm] = useState<Partial<Product>>({
+    title: '', slug: '', affiliateUrl: '', vendor: 'amazon',
+    images: [''], originalPrice: '' as any, discountedPrice: '' as any,
+    currency: 'INR', description: '', features: [''], category: 'keyboard',
+    isActive: true, rating: '' as any, reviewCount: '' as any,
+    tags: [], metaTitle: '', metaDescription: '', keywords: [],
+    priority: 100, isFeatured: false,
+  });
 
-	useEffect(() => {
-		document.body.classList.add('modal-open');
-		return () => {
-			document.body.classList.remove('modal-open');
-		};
-	}, []);
+  const toSlug = (t: string) => t.toLowerCase().trim()
+    .replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
 
-	useEffect(() => {
-		if (product) {
-			setFormData(product);
-		}
-	}, [product]);
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = ''; };
+  }, []);
 
-	// helpers
-	const toSlug = (text: string) => text.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
-	const isAmazonUrl = (url: string) => /^(https?:\/\/)?(www\.)?amazon\.[a-z.]+\//i.test(url || '');
-	const isFlipkartUrl = (url: string) => /^(https?:\/\/)?(www\.)?flipkart\.com\//i.test(url || '');
-	const isMeeshoUrl = (url: string) => /^(https?:\/\/)?(www\.)?meesho\.com\//i.test(url || '');
+  useEffect(() => {
+    if (product) setForm(product);
+  }, [product]);
 
-	// auto slug from title if slug empty
-	useEffect(() => {
-		if (!product && formData.title && !formData.slug) {
-			setFormData(prev => ({ ...prev, slug: toSlug(formData.title || '') }));
-		}
-	}, [formData.title]);
+  useEffect(() => {
+    if (!product && form.title && !form.slug) {
+      setForm(prev => ({ ...prev, slug: toSlug(form.title || '') }));
+    }
+  }, [form.title]);
 
-	const handleSubmit = (e: React.FormEvent) => {
-		e.preventDefault();
-		onSave(formData);
-	};
+  const set = (key: string, val: any) => setForm(prev => ({ ...prev, [key]: val }));
 
-	const addFeature = () => {
-		setFormData({
-			...formData,
-			features: [...(formData.features || []), '']
-		});
-	};
+  const handleSubmit = (e: React.FormEvent) => { e.preventDefault(); onSave(form); };
 
-	const removeFeature = (index: number) => {
-		setFormData({
-			...formData,
-			features: formData.features?.filter((_: string, i: number) => i !== index)
-		});
-	};
+  const categories = [
+    'keyboard','mouse','furniture','electronics','books',
+    'accessories','stationery','cables','lighting','audio','storage'
+  ];
 
-	const updateFeature = (index: number, value: string) => {
-		const newFeatures = [...(formData.features || [])];
-		newFeatures[index] = value;
-		setFormData({ ...formData, features: newFeatures });
-	};
+  return (
+    <div className="pm-modal-overlay" onClick={onClose}>
+      <div className="pm-modal" onClick={e => e.stopPropagation()}>
 
-	return (
-		<div className="modal-overlay">
-			<div className="product-modal">
-				<div className="modal-header">
-					<h2>{product ? 'Edit Product' : 'Add New Product'}</h2>
-					<button className="close-btn" onClick={onClose}>×</button>
-				</div>
+        <div className="pm-modal-header">
+          <h2>{product ? 'Edit Product' : 'Add New Product'}</h2>
+        </div>
 
-				<form onSubmit={handleSubmit} className="product-form compact">
-					<div className="form-grid">
-						<div className="form-group">
-							<label>Product Title *</label>
-							<input
-								type="text"
-								value={formData.title}
-								onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-								required
-								placeholder="Enter product title"
-							/>
-						</div>
+        <div className="pm-modal-body">
+          <form onSubmit={handleSubmit} id="pm-product-form">
+            <div className="pm-form-grid">
 
-						<div className="form-group">
-							<label>Slug *</label>
-							<input
-								type="text"
-								value={formData.slug}
-								onChange={(e) => setFormData({ ...formData, slug: toSlug(e.target.value) })}
-								required
-								placeholder="product-slug"
-							/>
-							{/* simple availability hint (client-side) */}
-							<small className="hint">Slug must be unique; server enforces it.</small>
-						</div>
+              {/* ── Section: Basic Info ── */}
+              <div className="pm-form-group full">
+                <span className="pm-section-label">Basic Info</span>
+              </div>
 
-						<div className="form-group">
-							<label>Affiliate URL *</label>
-							<input
-								type="url"
-								value={formData.affiliateUrl}
-								onChange={(e) => setFormData({ ...formData, affiliateUrl: e.target.value })}
-								required
-								placeholder="https://..."
-							/>
-							{formData.affiliateUrl && !isAmazonUrl(formData.affiliateUrl) && !isFlipkartUrl(formData.affiliateUrl) && !isMeeshoUrl(formData.affiliateUrl) && (
-								<small className="warn">Use an Amazon/Flipkart/Meesho product link with your affiliate tag.</small>
-							)}
-						</div>
+              <div className="pm-form-group span2">
+                <label>Product Title *</label>
+                <input type="text" value={form.title} onChange={e => set('title', e.target.value)} required placeholder="Enter product title" />
+              </div>
 
-						<div className="form-group">
-							<label>Vendor *</label>
-							<select
-								value={formData.vendor}
-								onChange={(e) => setFormData({ ...formData, vendor: e.target.value as any })}
-							>
-								<option value="amazon">Amazon</option>
-								<option value="flipkart">Flipkart</option>
-								<option value="meesho">Meesho</option>
-								<option value="other">Other</option>
-							</select>
-						</div>
+              <div className="pm-form-group">
+                <label>Slug *</label>
+                <input type="text" value={form.slug} onChange={e => set('slug', toSlug(e.target.value))} required placeholder="product-slug" />
+                <span className="pm-hint">Auto-generated from title. Must be unique.</span>
+              </div>
 
-						<div className="form-group full-width">
-							<label>Image URLs</label>
-							{(formData.images || ['']).map((src, i) => (
-								<div key={i} className="image-row">
-									<span className="drag-handle">⋮⋮</span>
-									<input
-										type="url"
-										value={src}
-										onChange={(e) => {
-											const imgs = [...(formData.images || [])];
-											imgs[i] = e.target.value;
-											setFormData({ ...formData, images: imgs });
-										}}
-										placeholder="https://..."
-									/>
-									<button type="button" className="remove-image" onClick={() => setFormData({ ...formData, images: (formData.images || []).filter((_, idx) => idx !== i) })}>×</button>
-									{src ? <div className="image-thumb"><img src={src} alt={`img-${i}`} /></div> : null}
-								</div>
-							))}
-							<button type="button" className="add-feature-btn" onClick={() => setFormData({ ...formData, images: [...(formData.images || []), ''] })}>
-								Add Image URL
-							</button>
-						</div>
+              <div className="pm-form-group full">
+                <label>Affiliate URL *</label>
+                <input type="url" value={form.affiliateUrl} onChange={e => set('affiliateUrl', e.target.value)} required placeholder="https://amazon.in/..." />
+              </div>
 
-						<div className="form-group">
-							<label>Category *</label>
-							<select
-								value={formData.category}
-								onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
-							>
-								<option value="keyboard">Keyboards</option>
-								<option value="mouse">Mouse & Mousepads</option>
-								<option value="furniture">Furniture</option>
-								<option value="electronics">Electronics</option>
-								<option value="books">Books & Study Material</option>
-								<option value="accessories">Accessories</option>
-								<option value="stationery">Stationery</option>
-								<option value="cables">Cables & Connectors</option>
-								<option value="lighting">Lighting</option>
-								<option value="audio">Audio Equipment</option>
-								<option value="storage">Storage Solutions</option>
-							</select>
-						</div>
+              <div className="pm-form-group">
+                <label>Vendor *</label>
+                <select value={form.vendor} onChange={e => set('vendor', e.target.value)}>
+                  <option value="amazon">Amazon</option>
+                  <option value="flipkart">Flipkart</option>
+                  <option value="meesho">Meesho</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
 
-						<div className="form-group">
-							<label>Original Price (₹) *</label>
-							<input
-								type="number"
-								value={formData.originalPrice}
-								onChange={(e) => setFormData({ ...formData, originalPrice: (e.target.value === '' ? '' as any : Number(e.target.value)) })}
-								required
-								min="0"
-							/>
-						</div>
+              <div className="pm-form-group">
+                <label>Category *</label>
+                <select value={form.category} onChange={e => set('category', e.target.value)}>
+                  {categories.map(c => (
+                    <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
+                  ))}
+                </select>
+              </div>
 
-						<div className="form-group">
-							<label>Discounted Price (₹) *</label>
-							<input
-								type="number"
-								value={formData.discountedPrice}
-								onChange={(e) => setFormData({ ...formData, discountedPrice: (e.target.value === '' ? '' as any : Number(e.target.value)) })}
-								required
-								min="0"
-							/>
-						</div>
+              <div className="pm-form-group">
+                <label>Description</label>
+                <textarea value={form.description} onChange={e => set('description', e.target.value)} rows={2} placeholder="Short product description" />
+              </div>
 
-						<div className="form-group">
-							<label>Rating</label>
-							<input
-								type="number"
-								value={formData.rating}
-								onChange={(e) => setFormData({ ...formData, rating: (e.target.value === '' ? '' as any : Number(e.target.value)) })}
-								min="0"
-								max="5"
-								step="0.1"
-							/>
-						</div>
+              {/* ── Section: Pricing ── */}
+              <div className="pm-form-group full">
+                <span className="pm-section-label">Pricing & Stats</span>
+              </div>
 
-						<div className="form-group">
-							<label>Review Count</label>
-							<input
-								type="number"
-								value={formData.reviewCount}
-								onChange={(e) => setFormData({ ...formData, reviewCount: (e.target.value === '' ? '' as any : Number(e.target.value)) })}
-								min="0"
-							/>
-						</div>
+              <div className="pm-form-group">
+                <label>Original Price (₹) *</label>
+                <input type="number" value={form.originalPrice} onChange={e => set('originalPrice', e.target.value === '' ? '' : Number(e.target.value))} required min="0" />
+              </div>
 
-						<div className="form-group full-width">
-							<label>Description</label>
-							<textarea
-								value={formData.description}
-								onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-								rows={3}
-								placeholder="Enter product description"
-							/>
-						</div>
+              <div className="pm-form-group">
+                <label>Discounted Price (₹) *</label>
+                <input type="number" value={form.discountedPrice} onChange={e => set('discountedPrice', e.target.value === '' ? '' : Number(e.target.value))} required min="0" />
+              </div>
 
-						<div className="form-group full-width">
-							<label>Features</label>
-							<div className="features-list">
-								{(formData.features || []).map((feature, index) => (
-									<div key={index} className="feature-item">
-										<input
-											type="text"
-											value={feature}
-											onChange={(e) => updateFeature(index, e.target.value)}
-											placeholder="Enter feature"
-										/>
-										<button
-											type="button"
-											className="remove-feature-btn"
-											onClick={() => removeFeature(index)}
-										>
-											×
-										</button>
-									</div>
-								))}
-								<button type="button" className="add-feature-btn" onClick={addFeature}>
-									<FontAwesomeIcon icon={faPlus} /> Add Feature
-								</button>
-							</div>
-						</div>
+              <div className="pm-form-group">
+                <label>Rating (0–5)</label>
+                <input type="number" value={form.rating} onChange={e => set('rating', e.target.value === '' ? '' : Number(e.target.value))} min="0" max="5" step="0.1" />
+              </div>
 
-						<div className="form-group">
-							<label className="checkbox-label">
-								<input
-									type="checkbox"
-									checked={formData.isActive}
-									onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-								/>
-								Active Product
-							</label>
-						</div>
+              <div className="pm-form-group">
+                <label>Review Count</label>
+                <input type="number" value={form.reviewCount} onChange={e => set('reviewCount', e.target.value === '' ? '' : Number(e.target.value))} min="0" />
+              </div>
 
-						<div className="form-group">
-							<label>Priority (1-1000)</label>
-							<input
-								type="number"
-								value={formData.priority || 100}
-								onChange={(e) => setFormData({ ...formData, priority: Number(e.target.value) })}
-								min="1"
-								max="1000"
-								placeholder="100"
-							/>
-							<small className="hint">Lower numbers = higher priority (1 = highest, 1000 = lowest)</small>
-						</div>
+              <div className="pm-form-group">
+                <label>Priority (1–1000)</label>
+                <input type="number" value={form.priority || 100} onChange={e => set('priority', Number(e.target.value))} min="1" max="1000" />
+                <span className="pm-hint">1 = highest priority</span>
+              </div>
 
-						<div className="form-group">
-							<label className="checkbox-label">
-								<input
-									type="checkbox"
-									checked={formData.isFeatured || false}
-									onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
-								/>
-								Featured Product
-							</label>
-							<small className="hint">Featured products appear first in listings</small>
-						</div>
+              <div className="pm-form-group" style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap', paddingTop: 18 }}>
+                <label className="pm-checkbox-label">
+                  <input type="checkbox" checked={form.isActive} onChange={e => set('isActive', e.target.checked)} />
+                  Active
+                </label>
+                <label className="pm-checkbox-label">
+                  <input type="checkbox" checked={form.isFeatured || false} onChange={e => set('isFeatured', e.target.checked)} />
+                  Featured
+                </label>
+              </div>
 
-						{/* SEO Fields Section */}
-						<div className="form-group full-width">
-							<label className="section-label">SEO Settings</label>
-						</div>
+              {/* ── Section: Images ── */}
+              <div className="pm-form-group full">
+                <span className="pm-section-label">Images</span>
+              </div>
 
-						<div className="form-group">
-							<label>Meta Title</label>
-							<input
-								type="text"
-								value={formData.metaTitle || ''}
-								onChange={(e) => setFormData({ ...formData, metaTitle: e.target.value })}
-								placeholder="SEO title for search engines"
-								maxLength={60}
-							/>
-							<small className="hint">Max 60 characters. Leave empty to use product title.</small>
-						</div>
+              <div className="pm-form-group full">
+                <label>Image URLs</label>
+                {(form.images || ['']).map((src, i) => (
+                  <div key={i} className="pm-image-row">
+                    <span className="pm-drag-handle">⋮⋮</span>
+                    <input
+                      type="url"
+                      value={src}
+                      onChange={e => {
+                        const imgs = [...(form.images || [])];
+                        imgs[i] = e.target.value;
+                        set('images', imgs);
+                      }}
+                      placeholder="https://..."
+                    />
+                    <button type="button" className="pm-remove-img"
+                      onClick={() => set('images', (form.images || []).filter((_, idx) => idx !== i))}>×</button>
+                    {src && (
+                      <div className="pm-img-thumb">
+                        <img src={src} alt={`img-${i}`} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                      </div>
+                    )}
+                  </div>
+                ))}
+                <button type="button" className="pm-add-item-btn"
+                  onClick={() => set('images', [...(form.images || []), ''])}>
+                  <FontAwesomeIcon icon={faPlus} /> Add Image URL
+                </button>
+              </div>
 
-						<div className="form-group">
-							<label>Meta Description</label>
-							<textarea
-								value={formData.metaDescription || ''}
-								onChange={(e) => setFormData({ ...formData, metaDescription: e.target.value })}
-								placeholder="SEO description for search engines"
-								rows={2}
-								maxLength={160}
-							/>
-							<small className="hint">Max 160 characters. Leave empty to use product description.</small>
-						</div>
+              {/* Features */}
+              <div className="pm-form-group full">
+                <span className="pm-section-label">Features</span>
+              </div>
+              <div className="pm-form-group full">
+                <label>Product Features</label>
+                <div className="pm-list-items">
+                  {(form.features || []).map((feat, i) => (
+                    <div key={i} className="pm-list-item">
+                      <input
+                        type="text"
+                        value={feat}
+                        onChange={e => {
+                          const f = [...(form.features || [])];
+                          f[i] = e.target.value;
+                          set('features', f);
+                        }}
+                        placeholder="Enter feature"
+                      />
+                      <button type="button" className="pm-remove-item"
+                        onClick={() => set('features', (form.features || []).filter((_, idx) => idx !== i))}>×</button>
+                    </div>
+                  ))}
+                  <button type="button" className="pm-add-item-btn"
+                    onClick={() => set('features', [...(form.features || []), ''])}>
+                    <FontAwesomeIcon icon={faPlus} /> Add Feature
+                  </button>
+                </div>
+              </div>
 
-						<div className="form-group full-width">
-							<label>Keywords</label>
-							<div className="keywords-input">
-								{(formData.keywords || []).map((keyword, index) => (
-									<div key={index} className="keyword-item">
-										<input
-											type="text"
-											value={keyword}
-											onChange={(e) => {
-												const newKeywords = [...(formData.keywords || [])];
-												newKeywords[index] = e.target.value;
-												setFormData({ ...formData, keywords: newKeywords });
-											}}
-											placeholder="Enter keyword"
-										/>
-										<button
-											type="button"
-											className="remove-keyword-btn"
-											onClick={() => {
-												const newKeywords = (formData.keywords || []).filter((_, idx) => idx !== index);
-												setFormData({ ...formData, keywords: newKeywords });
-											}}
-										>
-											×
-										</button>
-									</div>
-								))}
-								<button 
-									type="button" 
-									className="add-keyword-btn" 
-									onClick={() => setFormData({ 
-										...formData, 
-										keywords: [...(formData.keywords || []), ''] 
-									})}
-								>
-									<FontAwesomeIcon icon={faPlus} /> Add Keyword
-								</button>
-							</div>
-							<small className="hint">Add relevant keywords for better search engine visibility.</small>
-						</div>
-					</div>
+              {/* SEO */}
+              <div className="pm-form-group full">
+                <label className="pm-section-label">SEO Settings</label>
+              </div>
 
-					<div className="modal-actions">
-						<button type="button" className="btn-secondary" onClick={onClose}>
-							Cancel
-						</button>
-						<button type="submit" className="btn-primary">
-							{product ? 'Update Product' : 'Add Product'}
-						</button>
-					</div>
-				</form>
-			</div>
-		</div>
-	);
+              <div className="pm-form-group">
+                <label>Meta Title</label>
+                <input type="text" value={form.metaTitle || ''} onChange={e => set('metaTitle', e.target.value)} placeholder="SEO title" maxLength={60} />
+                <span className="pm-hint">Max 60 chars. Defaults to product title.</span>
+              </div>
+
+              <div className="pm-form-group">
+                <label>Meta Description</label>
+                <textarea value={form.metaDescription || ''} onChange={e => set('metaDescription', e.target.value)} placeholder="SEO description" rows={2} maxLength={160} />
+                <span className="pm-hint">Max 160 chars.</span>
+              </div>
+
+              <div className="pm-form-group full">
+                <label>Keywords</label>
+                <div className="pm-list-items">
+                  {(form.keywords || []).map((kw, i) => (
+                    <div key={i} className="pm-list-item">
+                      <input
+                        type="text"
+                        value={kw}
+                        onChange={e => {
+                          const k = [...(form.keywords || [])];
+                          k[i] = e.target.value;
+                          set('keywords', k);
+                        }}
+                        placeholder="Enter keyword"
+                      />
+                      <button type="button" className="pm-remove-item"
+                        onClick={() => set('keywords', (form.keywords || []).filter((_, idx) => idx !== i))}>×</button>
+                    </div>
+                  ))}
+                  <button type="button" className="pm-add-item-btn"
+                    onClick={() => set('keywords', [...(form.keywords || []), ''])}>
+                    <FontAwesomeIcon icon={faPlus} /> Add Keyword
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </form>
+        </div>
+
+        <div className="pm-modal-footer">
+          <button type="button" className="pm-btn-cancel" onClick={onClose}>Cancel</button>
+          <button type="submit" form="pm-product-form" className="pm-btn-save">
+            {product ? 'Update Product' : 'Add Product'}
+          </button>
+        </div>
+
+      </div>
+    </div>
+  );
 };
 
-// Delete Confirmation Modal
+/* ---- Delete Modal ---- */
 interface DeleteModalProps {
-	product: Product | null;
-	onConfirm: () => void;
-	onCancel: () => void;
+  product: Product | null;
+  onConfirm: () => void;
+  onCancel: () => void;
 }
 
-const DeleteModal: React.FC<DeleteModalProps> = ({ product, onConfirm, onCancel }) => {
-	return (
-		<div className="modal-overlay">
-			<div className="delete-modal">
-				<div className="modal-header">
-					<h2>Delete Product</h2>
-					<button className="close-btn" onClick={onCancel}>×</button>
-				</div>
-				<div className="modal-content">
-					<p>Are you sure you want to delete <strong>"{product?.title}"</strong>?</p>
-					<p>This action cannot be undone.</p>
-				</div>
-				<div className="modal-actions">
-					<button className="btn-secondary" onClick={onCancel}>
-						Cancel
-					</button>
-					<button className="btn-danger" onClick={onConfirm}>
-						Delete Product
-					</button>
-				</div>
-			</div>
-		</div>
-	);
-};
+const DeleteModal: React.FC<DeleteModalProps> = ({ product, onConfirm, onCancel }) => (
+  <div className="pm-modal-overlay" onClick={onCancel}>
+    <div className="pm-delete-modal" onClick={e => e.stopPropagation()}>
+      <div className="pm-modal-header">
+        <h2>Delete Product</h2>
+      </div>
+      <div className="pm-delete-body">
+        <p>Are you sure you want to delete <strong>"{product?.title}"</strong>?</p>
+        <p>This action cannot be undone.</p>
+      </div>
+      <div className="pm-modal-footer">
+        <button className="pm-btn-cancel" onClick={onCancel}>Cancel</button>
+        <button className="pm-btn-delete" onClick={onConfirm}>Delete Product</button>
+      </div>
+    </div>
+  </div>
+);
 
 export default ProductManager;

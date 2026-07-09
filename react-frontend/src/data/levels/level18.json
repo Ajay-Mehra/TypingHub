@@ -1,0 +1,23 @@
+{
+  "level": 18,
+  "title": "Mixed Character Training",
+  "duration": "10-15 min",
+  "allowedKeys": ["Q","W","E","R","T","Y","U","I","O","P","A","S","D","F","G","H","J","K","L",";","Z","X","C","V","B","N","M","1","2","3","4","5","6","7","8","9","0"],
+  "targetAccuracy": 90,
+  "targetWPM": 38,
+  "practice": [
+    "minimum minimum",
+    "necessary necessary",
+    "parallel parallel",
+    "successful successful",
+    "quickly quietly quickly",
+    "minimum necessary parallel",
+    "necessary parallel successful",
+    "parallel successful quickly",
+    "successful quickly quietly",
+    "quickly quietly minimum",
+    "quietly minimum necessary",
+    "minimum necessary parallel",
+    "necessary parallel successful"
+  ]
+}

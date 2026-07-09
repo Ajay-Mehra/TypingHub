@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faVideo, 
@@ -87,6 +88,15 @@ const Certificate: React.FC = () => {
 
   return (
     <div className="certificate-page">
+      <Helmet>
+        <title>Free Typing Certificate — Download Typing Speed Certificate | TypingHub</title>
+        <meta name="description" content="Earn a free typing certificate from TypingHub. Complete 3 typing tests and download your personalized PDF certificate with unique verification code. Valid for SSC, RRB, CPCT and Police exams." />
+        <meta name="keywords" content="free typing certificate, typing speed certificate, download typing certificate, CPCT typing certificate, SSC typing certificate, typing certificate online" />
+        <link rel="canonical" href="https://typinghub.in/certificate" />
+        <meta property="og:title" content="Free Typing Certificate — Download Typing Speed Certificate | TypingHub" />
+        <meta property="og:description" content="Earn a free typing certificate from TypingHub. Complete 3 tests and download your personalized certificate." />
+        <meta property="og:url" content="https://typinghub.in/certificate" />
+      </Helmet>
       <div className="certificate-content">
         <h1>Earn Your Free Typing Certificate</h1>
         <p>

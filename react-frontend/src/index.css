@@ -577,4 +577,225 @@ main {
   box-sizing: border-box;
   background: none;
   overflow-x: hidden;
+}
+
+/* ===== SHARED COURSE CARDS (दोनों pages में show) ===== */
+.shared-course-card {
+  background: #fff !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 16px !important;
+  padding: 20px !important;
+  text-align: center !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  height: 100% !important;
+  min-height: 260px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transition: all 0.3s ease !important;
+}
+
+.shared-course-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12) !important;
+}
+
+.shared-course-icon {
+  margin-bottom: 15px !important;
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+}
+
+.shared-course-icon svg {
+  font-size: 32px !important;
+  display: block !important;
+  margin: 0 auto !important;
+}
+
+.shared-course-content {
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 100px !important;
+  align-self: stretch !important;
+}
+
+.shared-course-title {
+  font-size: 16px !important;
+  font-family: 'Roboto Serif', serif !important;
+  color: #1a2a44 !important;
+  margin: 0 !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+
+.shared-course-description {
+  font-size: 13px !important;
+  color: #666 !important;
+  margin: 0 !important;
+  line-height: 1.4 !important;
+  max-width: 100% !important;
+}
+
+.shared-course-footer {
+  display: block !important;
+  width: 100% !important;
+  margin-top: auto !important;
+  padding-top: 16px !important;
+  border-top: 1px solid #e5e7eb !important;
+  min-height: 36px !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+.shared-course-footer::after {
+  content: "" !important;
+  display: table !important;
+  clear: both !important;
+}
+
+/* Price and Discount Section */
+.price-discount-section {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  float: left !important;
+  vertical-align: middle !important;
+}
+
+.shared-course-discount {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #e65100 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 36px !important;
+  padding: 0 8px !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+  vertical-align: middle !important;
+}
+
+.shared-course-price {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #2e7d32 !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 36px !important;
+  padding: 0 8px !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+  min-width: fit-content !important;
+  max-width: 120px !important;
+  margin: 0 !important;
+  float: left !important;
+  vertical-align: middle !important;
+}
+
+.shared-course-btn {
+  margin: 0 !important;
+  padding: 0 20px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  max-width: none !important;
+  flex: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 36px !important;
+  border-radius: 8px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  float: right !important;
+  vertical-align: middle !important;
+  width: calc(100% - 160px) !important;
+  min-width: 100px !important;
+  border: none !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  text-decoration: none !important;
+  font-family: 'Roboto Serif', serif !important;
+  background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 2px 8px rgba(25,118,210,0.25) !important;
+}
+
+.shared-course-btn:hover {
+  background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3) !important;
+}
+
+/* ===== DASHBOARD-ONLY CARDS (सिर्फ dashboard में show) ===== */
+.dashboard-only-card {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%) !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 12px !important;
+  padding: 16px !important;
+  text-align: center !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  height: 100% !important;
+  min-height: 200px !important;
+  transition: all 0.3s ease !important;
+}
+
+.dashboard-only-card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+}
+
+.dashboard-card-icon {
+  color: #64748b !important;
+  font-size: 28px !important;
+  margin-bottom: 12px !important;
+}
+
+.dashboard-card-title {
+  font-size: 14px !important;
+  color: #1e293b !important;
+  margin: 0 0 8px 0 !important;
+  font-weight: 600 !important;
+}
+
+.dashboard-card-description {
+  font-size: 12px !important;
+  color: #64748b !important;
+  margin: 0 !important;
+  line-height: 1.4 !important;
+}
+
+.dashboard-card-footer {
+  margin-top: auto !important;
+  width: 100% !important;
+}
+
+.dashboard-card-btn {
+  background: #64748b !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 6px !important;
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  font-family: 'Roboto Serif', serif !important;
+}
+
+.dashboard-card-btn:hover {
+  background: #475569 !important;
 } 

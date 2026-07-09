@@ -1,25 +1,43 @@
 import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faLink, faSpinner, faExclamationTriangle, faCheckCircle } from '@fortawesome/free-solid-svg-icons';
-import axios from 'axios';
+import { 
+  faLink, 
+  faExclamationTriangle, 
+  faCheckCircle,
+  faChevronDown,
+  faSearch,
+  faCheck
+} from '@fortawesome/free-solid-svg-icons';
 import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
-import Toast, { ToastType } from '../../../components/Toast/Toast';
+import Toast from '../../../components/Toast/Toast';
 import './AssignPassage.css';
-import { useAdmin } from '../../../contexts/AdminContext';
-import { Passage } from '../../../types/Passage';
 import { API_CONFIG } from '../../../config/api';
+import { getAccessToken } from '../../../utils/authToken';
+
+interface Passage {
+  _id: string;
+  title: string;
+  content: string;
+}
+
+interface TestCategory {
+  id: string;
+  name: string;
+}
+
+interface CourseCategory {
+  id: string;
+  name: string;
+}
 
 interface AssignPassageProps {
-  passages: Passage[];
-  onPassageAssigned: () => Promise<void>;
+  passages?: Passage[];
+  onPassageAssigned?: () => void;
 }
 
-interface ValidationErrors {
-  passage?: string;
-  categories?: string;
-}
-
-const TEST_CATEGORIES = [
+const TEST_CATEGORIES: TestCategory[] = [
+  { id: 'create-test', name: 'Create Test' },
+  { id: 'typing-test', name: 'Typing Test' },
   { id: 'ssc-cgl', name: 'SSC CGL' },
   { id: 'ssc-chsl', name: 'SSC CHSL' },
   { id: 'rrb-ntpc', name: 'RRB NTPC' },
@@ -27,272 +45,452 @@ const TEST_CATEGORIES = [
   { id: 'superintendent', name: 'Superintendent' },
   { id: 'junior-court-assistant', name: 'Junior Court Assistant' },
   { id: 'certificate-test', name: 'Certificate Test' },
-  { id: 'create-test', name: 'Create Test' },
-  { id: 'typing-test', name: 'Typing Test' },
   { id: 'up-police', name: 'UP Police' },
   { id: 'bihar-police', name: 'Bihar Police' },
   { id: 'aiims-crc', name: 'AIIMS CRC' },
   { id: 'allahabad-high-court', name: 'Allahabad High Court' }
 ];
 
+const COURSE_CATEGORIES: CourseCategory[] = [
+  { id: 'course-1', name: 'Course 1 (Coming Soon)' },
+  { id: 'course-2', name: 'Course 2 (Coming Soon)' },
+  { id: 'course-3', name: 'Course 3 (Coming Soon)' }
+];
+
 const API_BASE_URL = API_CONFIG.BASE_URL;
 
-const AssignPassage: React.FC<AssignPassageProps> = ({ passages, onPassageAssigned }) => {
+const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, onPassageAssigned }) => {
+  const [passages, setPassages] = useState<Passage[]>([]);
   const [selectedPassage, setSelectedPassage] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedCourseCategories, setSelectedCourseCategories] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errors, setErrors] = useState<ValidationErrors>({});
-  const [touched, setTouched] = useState<{ passage: boolean; categories: boolean }>({
-    passage: false,
-    categories: false
-  });
-  const [selectedPassageData, setSelectedPassageData] = useState<Passage | null>(null);
-  const [toast, setToast] = useState<{
-    show: boolean;
-    type: ToastType;
-    message: string;
-  }>({
-    show: false,
-    type: 'info',
-    message: ''
-  });
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string; show: boolean }>({ type: 'success', message: '', show: false });
+  const [isLoading, setIsLoading] = useState(true);
+  const [touched, setTouched] = useState({ passage: false, categories: false, courseCategories: false });
+  const [errors, setErrors] = useState<{ passage?: string; categories?: string; courseCategories?: string }>({});
+  
+  // Dropdown states
+  const [isCourseDropdownOpen, setIsCourseDropdownOpen] = useState(false);
+  const [isTestDropdownOpen, setIsTestDropdownOpen] = useState(false);
+  
+  // Search states
+  const [courseSearch, setCourseSearch] = useState('');
+  const [testSearch, setTestSearch] = useState('');
 
   useEffect(() => {
-    if (selectedPassage) {
-      const passage = passages.find((p: Passage) => p._id === selectedPassage);
-      setSelectedPassageData(passage || null);
+    if (propPassages && propPassages.length > 0) {
+      setPassages(propPassages);
+      setIsLoading(false);
     } else {
-      setSelectedPassageData(null);
+      fetchPassages();
     }
-  }, [selectedPassage, passages]);
+  }, [propPassages]);
 
-  // Validation functions
-  const validatePassage = (value: string): string | undefined => {
-    if (!value.trim()) return 'Please select a passage';
-    return undefined;
-  };
+  const fetchPassages = async () => {
+    try {
+      const token = getAccessToken();
+      if (!token) throw new Error('No authentication token found');
 
-  const validateCategories = (value: string[]): string | undefined => {
-    if (value.length === 0) return 'Please select at least one test category';
-    return undefined;
-  };
-
-  // Real-time validation
-  useEffect(() => {
-    if (touched.passage) {
-      const passageError = validatePassage(selectedPassage);
-      setErrors(prev => ({ ...prev, passage: passageError }));
+      const response = await fetch(`${API_BASE_URL}/passages`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch passages');
+      }
+      
+      const data = await response.json();
+      setPassages(data || []);
+    } catch (error) {
+      console.error('Error fetching passages:', error);
+      setPassages([]);
+    } finally {
+      setIsLoading(false);
     }
-  }, [selectedPassage, touched.passage]);
-
-  useEffect(() => {
-    if (touched.categories) {
-      const categoriesError = validateCategories(selectedCategories);
-      setErrors(prev => ({ ...prev, categories: categoriesError }));
-    }
-  }, [selectedCategories, touched.categories]);
-
-  const handleBlur = (field: 'passage' | 'categories') => {
-    setTouched(prev => ({ ...prev, [field]: true }));
-  };
-
-  const handlePassageChange = (value: string) => {
-    setSelectedPassage(value);
-    if (errors.passage) {
-      setErrors(prev => ({ ...prev, passage: undefined }));
-    }
-  };
-
-  const handleCategoryChange = (categoryName: string) => {
-    const newCategories = selectedCategories.includes(categoryName)
-      ? selectedCategories.filter(c => c !== categoryName)
-      : [...selectedCategories, categoryName];
-    
-    setSelectedCategories(newCategories);
-    
-    if (errors.categories) {
-      setErrors(prev => ({ ...prev, categories: undefined }));
-    }
-  };
-
-  const validateForm = (): boolean => {
-    const passageError = validatePassage(selectedPassage);
-    const categoriesError = validateCategories(selectedCategories);
-    
-    const newErrors: ValidationErrors = {};
-    if (passageError) newErrors.passage = passageError;
-    if (categoriesError) newErrors.categories = categoriesError;
-    
-    setErrors(newErrors);
-    setTouched({ passage: true, categories: true });
-    
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const showToast = (type: ToastType, message: string) => {
-    setToast({ show: true, type, message });
   };
 
   const hideToast = () => {
     setToast(prev => ({ ...prev, show: false }));
   };
 
+  const validate = () => {
+    const newErrors: { passage?: string; categories?: string } = {};
+    
+    if (!selectedPassage) {
+      newErrors.passage = 'Please select a passage';
+    }
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleBlur = (field: 'passage' | 'categories' | 'courseCategories') => {
+    setTouched(prev => ({ ...prev, [field]: true }));
+    validate();
+  };
+
+  const handlePassageChange = (value: string) => {
+    setSelectedPassage(value);
+    setTouched(prev => ({ ...prev, passage: true }));
+    if (value) {
+      setErrors(prev => ({ ...prev, passage: undefined }));
+    }
+  };
+
+  const handleCategoryToggle = (categoryName: string) => {
+    setTouched(prev => ({ ...prev, categories: true }));
+    
+    setSelectedCategories(prev => {
+      if (prev.includes(categoryName)) {
+        return prev.filter(name => name !== categoryName);
+      } else {
+        return [...prev, categoryName];
+      }
+    });
+    
+    setErrors(prev => ({ ...prev, categories: undefined }));
+  };
+
+  const handleCourseCategoryToggle = (categoryName: string) => {
+    setTouched(prev => ({ ...prev, courseCategories: true }));
+    
+    setSelectedCourseCategories(prev => {
+      if (prev.includes(categoryName)) {
+        return prev.filter(name => name !== categoryName);
+      } else {
+        return [...prev, categoryName];
+      }
+    });
+  };
+
   const handleAssign = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!validateForm()) {
-      showToast('error', 'Please fix the validation errors before submitting.');
+    if (!validate()) {
       return;
     }
-
+    
     setIsSubmitting(true);
-
     try {
-      const token = localStorage.getItem('accessToken');
-      if (!token) {
-        throw new Error('Authentication required');
-      }
+      const token = getAccessToken();
+      if (!token) throw new Error('No authentication token found');
 
-      // Assign passage to all selected categories in one request
-      const response = await fetch(`${API_BASE_URL}/passages/assign`, {
-        method: 'POST',
+      const passage = passages.find(p => p._id === selectedPassage);
+      if (!passage) throw new Error('Passage not found');
+
+      const allCategories = [...selectedCategories, ...selectedCourseCategories];
+      
+      const response = await fetch(`${API_BASE_URL}/passages/${selectedPassage}`, {
+        method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          passageId: selectedPassage,
-          categories: selectedCategories
+          title: passage.title,
+          content: passage.content,
+          testTypes: allCategories
         })
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to assign passage');
+        throw new Error('Failed to assign passage');
       }
 
-      const data = await response.json();
-      showToast('success', `Passage assigned successfully to ${selectedCategories.length} test category(ies)!`);
+      setToast({
+        type: 'success',
+        message: 'Passage assigned successfully!',
+        show: true
+      });
+
+      // Reset form
       setSelectedPassage('');
       setSelectedCategories([]);
-      setSelectedPassageData(null);
+      setSelectedCourseCategories([]);
+      setTouched({ passage: false, categories: false, courseCategories: false });
       setErrors({});
-      setTouched({ passage: false, categories: false });
-      await onPassageAssigned();
-    } catch (err: any) {
-      console.error('Assignment error:', err);
-      const errorMessage = err.message || 'Failed to assign passage. Please try again.';
-      showToast('error', errorMessage);
+      setIsCourseDropdownOpen(false);
+      setIsTestDropdownOpen(false);
+      setCourseSearch('');
+      setTestSearch('');
+
+      // Call the callback if provided
+      if (onPassageAssigned) {
+        onPassageAssigned();
+      }
+    } catch (error) {
+      console.error('Error assigning passage:', error);
+      setToast({
+        type: 'error',
+        message: error instanceof Error ? error.message : 'Failed to assign passage',
+        show: true
+      });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const isFormValid = !errors.passage && !errors.categories && selectedPassage && selectedCategories.length > 0;
+  // Filter categories based on search
+  const filteredCourseCategories = COURSE_CATEGORIES.filter(cat => 
+    cat.name.toLowerCase().includes(courseSearch.toLowerCase())
+  );
+  
+  const filteredTestCategories = TEST_CATEGORIES.filter(cat => 
+    cat.name.toLowerCase().includes(testSearch.toLowerCase())
+  );
+
+  const isFormValid = selectedPassage && (selectedCategories.length > 0 || selectedCourseCategories.length > 0);
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.dropdown-container')) {
+        setIsCourseDropdownOpen(false);
+        setIsTestDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   return (
     <div className="assign-passage">
-      <form onSubmit={handleAssign}>
-        <div className="form-group">
-          <label htmlFor="passage">
-            Select Passage <span className="required">*</span>
-          </label>
-          <div className="input-wrapper">
-            <select
-              id="passage"
-              value={selectedPassage}
-              onChange={(e) => handlePassageChange(e.target.value)}
-              onBlur={() => handleBlur('passage')}
-              required
-              disabled={isSubmitting}
-              className={`${errors.passage ? 'error' : ''} ${touched.passage && !errors.passage && selectedPassage ? 'valid' : ''}`}
-            >
-              <option value="">Select a Passage</option>
-              {passages.map((passage: Passage) => (
-                <option key={passage._id} value={passage._id}>
-                  {passage.title}
-                </option>
-              ))}
-            </select>
-            {touched.passage && errors.passage && (
-              <div className="error-icon">
-                <FontAwesomeIcon icon={faExclamationTriangle} />
-              </div>
-            )}
-            {touched.passage && !errors.passage && selectedPassage && (
-              <div className="valid-icon">
-                <FontAwesomeIcon icon={faCheckCircle} />
-              </div>
-            )}
+      <div className="assign-passage-fixed-header">
+        {/* Page Header Section */}
+        <div className="page-header-section">
+          <h2>Assign Passage to Test</h2>
+          <p className="page-description">Assign a passage to one or more test or course categories.</p>
+        </div>
+      </div>
+
+      {/* Scrollable Content */}
+      <div className="assign-passage-scrollable-content">
+        {/* Form Section */}
+        <div className="form-section">
+          <div className="section-title">
+            <h3>Assignment Details</h3>
           </div>
-          {errors.passage && (
-            <div className="error-message">
-              <FontAwesomeIcon icon={faExclamationTriangle} />
-              {errors.passage}
+          <form onSubmit={handleAssign}>
+            <div className="form-group">
+              <label htmlFor="passage">
+                Select Passage <span className="required">*</span>
+              </label>
+              <div className="select-wrapper">
+                <select
+                  id="passage"
+                  value={selectedPassage}
+                  onChange={(e) => handlePassageChange(e.target.value)}
+                  onBlur={() => handleBlur('passage')}
+                  required
+                  disabled={isSubmitting}
+                  className={`${errors.passage ? 'error' : ''} ${touched.passage && !errors.passage && selectedPassage ? 'valid' : ''}`}
+                >
+                  <option value="">Select a Passage</option>
+                  {passages.map((passage: Passage) => (
+                    <option key={passage._id} value={passage._id}>
+                      {passage.title}
+                    </option>
+                  ))}
+                </select>
+                {touched.passage && errors.passage && (
+                  <div className="error-icon">
+                    <FontAwesomeIcon icon={faExclamationTriangle} />
+                  </div>
+                )}
+                {touched.passage && !errors.passage && selectedPassage && (
+                  <div className="valid-icon">
+                    <FontAwesomeIcon icon={faCheckCircle} />
+                  </div>
+                )}
+              </div>
+              {errors.passage && (
+                <div className="error-message">
+                  <FontAwesomeIcon icon={faExclamationTriangle} />
+                  {errors.passage}
+                </div>
+              )}
+              {touched.passage && !errors.passage && selectedPassage && (
+                <div className="valid-message">
+                  <FontAwesomeIcon icon={faCheckCircle} />
+                  Passage selected!
+                </div>
+              )}
             </div>
-          )}
-          {touched.passage && !errors.passage && selectedPassage && (
-            <div className="valid-message">
-              <FontAwesomeIcon icon={faCheckCircle} />
-              Passage selected!
+
+            {/* Side-by-Side Categories */}
+            <div className="categories-container">
+              {/* Course Categories Dropdown */}
+              <div className="category-column">
+                <label>
+                  Select Mock Course Category
+                </label>
+                <div className="dropdown-container">
+                  <div 
+                    className={`dropdown-header ${isCourseDropdownOpen ? 'open' : ''}`}
+                    onClick={() => setIsCourseDropdownOpen(!isCourseDropdownOpen)}
+                  >
+                    <div className="dropdown-header-text">
+                      {selectedCourseCategories.length > 0 
+                        ? `${selectedCourseCategories.length} selected` 
+                        : 'Select courses'}
+                    </div>
+                    <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
+                  </div>
+                  
+                  {isCourseDropdownOpen && (
+                    <div className="dropdown-content">
+                      <div className="search-wrapper">
+                        <input
+                          type="text"
+                          placeholder="Search courses..."
+                          value={courseSearch}
+                          onChange={(e) => setCourseSearch(e.target.value)}
+                          onClick={(e) => e.stopPropagation()}
+                          className="search-input"
+                        />
+                      </div>
+                      <div className="options-list">
+                        {filteredCourseCategories.map((category) => (
+                          <div 
+                            key={category.id} 
+                            className="option-item"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCourseCategoryToggle(category.name);
+                            }}
+                          >
+                            <div className={`checkbox ${selectedCourseCategories.includes(category.name) ? 'checked' : ''}`}>
+                              {selectedCourseCategories.includes(category.name) && (
+                                <FontAwesomeIcon icon={faCheck} />
+                              )}
+                            </div>
+                            <span className="option-name">{category.name}</span>
+                          </div>
+                        ))}
+                        {filteredCourseCategories.length === 0 && (
+                          <div className="no-results">No courses found</div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div className="selection-count">
+                  {selectedCourseCategories.length}/{COURSE_CATEGORIES.length} courses selected
+                </div>
+              </div>
+
+              {/* Test Categories Dropdown */}
+              <div className="category-column">
+                <label>
+                  Select Test Categories <span className="required">*</span>
+                </label>
+                <div className="dropdown-container">
+                  <div 
+                    className={`dropdown-header ${isTestDropdownOpen ? 'open' : ''}`}
+                    onClick={() => setIsTestDropdownOpen(!isTestDropdownOpen)}
+                  >
+                    <div className="dropdown-header-text">
+                      {selectedCategories.length > 0 
+                        ? `${selectedCategories.length} selected` 
+                        : 'Select tests'}
+                    </div>
+                    <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
+                  </div>
+                  
+                  {isTestDropdownOpen && (
+                    <div className="dropdown-content">
+                      <div className="search-wrapper">
+                        <input
+                          type="text"
+                          placeholder="Search tests..."
+                          value={testSearch}
+                          onChange={(e) => setTestSearch(e.target.value)}
+                          onClick={(e) => e.stopPropagation()}
+                          className="search-input"
+                        />
+                      </div>
+                      <div className="options-list">
+                        {filteredTestCategories.map((category) => (
+                          <div 
+                            key={category.id} 
+                            className="option-item"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCategoryToggle(category.name);
+                            }}
+                          >
+                            <div className={`checkbox ${selectedCategories.includes(category.name) ? 'checked' : ''}`}>
+                              {selectedCategories.includes(category.name) && (
+                                <FontAwesomeIcon icon={faCheck} />
+                              )}
+                            </div>
+                            <span className="option-name">{category.name}</span>
+                          </div>
+                        ))}
+                        {filteredTestCategories.length === 0 && (
+                          <div className="no-results">No tests found</div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                {errors.categories && (
+                  <div className="error-message">
+                    <FontAwesomeIcon icon={faExclamationTriangle} />
+                    {errors.categories}
+                  </div>
+                )}
+                {touched.categories && !errors.categories && selectedCategories.length > 0 && (
+                  <div className="valid-message">
+                    <FontAwesomeIcon icon={faCheckCircle} />
+                    {selectedCategories.length} test(s) selected!
+                  </div>
+                )}
+                <div className="selection-count">
+                  {selectedCategories.length}/{TEST_CATEGORIES.length} tests selected
+                </div>
+              </div>
             </div>
-          )}
+
+            {/* Submit Section */}
+            <div className="submit-section">
+              <button 
+                type="submit" 
+                disabled={isSubmitting || !isFormValid}
+                className={`add-passage-btn ${!isFormValid ? 'disabled' : ''}`}
+              >
+                {isSubmitting ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <LoadingSpinner size="small" type="dots" text="" />
+                    Assigning Passage...
+                  </div>
+                ) : (
+                  <>
+                    <FontAwesomeIcon icon={faLink} />
+                    Assign Passage
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
         </div>
 
-        <div className="form-group">
-          <label>
-            Select Test Categories <span className="required">*</span>
-          </label>
-          <div 
-            className={`checkbox-group ${errors.categories ? 'error' : ''} ${touched.categories && !errors.categories && selectedCategories.length > 0 ? 'valid' : ''}`}
-            onBlur={() => handleBlur('categories')}
-          >
-            {TEST_CATEGORIES.map((category) => (
-              <label key={category.id} className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={selectedCategories.includes(category.name)}
-                  onChange={() => handleCategoryChange(category.name)}
-                  disabled={isSubmitting}
-                />
-                <span>{category.name}</span>
-              </label>
-            ))}
-          </div>
-          {errors.categories && (
-            <div className="error-message">
-              <FontAwesomeIcon icon={faExclamationTriangle} />
-              {errors.categories}
-            </div>
-          )}
-          {touched.categories && !errors.categories && selectedCategories.length > 0 && (
-            <div className="valid-message">
-              <FontAwesomeIcon icon={faCheckCircle} />
-              {selectedCategories.length} category(ies) selected!
-            </div>
-          )}
-          <div className="selection-count">
-            {selectedCategories.length}/9 categories selected
-          </div>
+        {/* Info Section */}
+        <div className="info-section">
+          <h4>Important Guidelines</h4>
+          <ul>
+            <li>You can assign the same passage to multiple test or course categories</li>
+            <li>Select at least one category (test or course) to assign</li>
+            <li>The passage will be available for users to practice in the selected categories</li>
+          </ul>
         </div>
-        
-        <button 
-          type="submit" 
-          disabled={isSubmitting || !isFormValid}
-          className={!isFormValid ? 'disabled' : ''}
-        >
-          {isSubmitting ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <LoadingSpinner size="small" type="dots" text="" />
-              Assigning Passage...
-            </div>
-          ) : (
-            <>
-              <FontAwesomeIcon icon={faLink} /> Assign Passage
-            </>
-          )}
-        </button>
-      </form>
+      </div>
 
       {/* Toast Notification */}
       <Toast
@@ -306,4 +504,4 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages, onPassageAssign
   );
 };
 
-export default AssignPassage; 
+export default AssignPassage;

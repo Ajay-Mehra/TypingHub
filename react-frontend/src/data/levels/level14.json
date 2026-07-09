@@ -1,0 +1,23 @@
+{
+  "level": 14,
+  "title": "Full Bottom Row",
+  "duration": "10-15 min",
+  "allowedKeys": ["Z","X","C","V","B","N","M"],
+  "targetAccuracy": 90,
+  "targetWPM": 30,
+  "practice": [
+    "zxcvbnm",
+    "zxcvbnm",
+    "music moves fast",
+    "zebra comes back",
+    "zxcv zxcv",
+    "bnm bnmb",
+    "cvbn zxcv",
+    "music zebra",
+    "moves fast zebra",
+    "comes back zxcv",
+    "zxcvbnm music",
+    "moves zebra fast",
+    "comes back zxcv"
+  ]
+}

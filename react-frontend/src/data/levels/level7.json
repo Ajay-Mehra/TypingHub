@@ -1,0 +1,35 @@
+{
+  "level": 7,
+  "phase": 1,
+  "title": "Bottom Row Left",
+  "subtitle": "Learn Z X C V B keys",
+  "duration": "10–15 min",
+  "targetKeys": ["z","x","c","v","b"],
+  "allowedKeys": ["Z","X","C","V","B"],
+  "targetAccuracy": 72,
+  "targetWPM": 12,
+  "fingerHints": {
+    "z": { "finger": "left-pinky",  "color": "#8e24aa", "label": "Left Pinky" },
+    "x": { "finger": "left-ring",   "color": "#1976d2", "label": "Left Ring" },
+    "c": { "finger": "left-middle", "color": "#2e7d32", "label": "Left Middle" },
+    "v": { "finger": "left-index",  "color": "#e65100", "label": "Left Index" },
+    "b": { "finger": "left-index",  "color": "#e65100", "label": "Left Index (stretch)" }
+  },
+  "practice": [
+    "zz zz zz",
+    "xx xx xx",
+    "cc cc cc",
+    "vv vv vv",
+    "bb bb bb",
+    "zx zx zx",
+    "xc xc xc",
+    "cv cv cv",
+    "vb vb vb",
+    "zxcv zxcv",
+    "xcvb xcvb",
+    "cave cave",
+    "verb verb",
+    "box box",
+    "civic civic"
+  ]
+}

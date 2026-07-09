@@ -64,8 +64,9 @@
 
 /* Test header with improved layout */
 .test-header {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between; /* Push left and right groups apart */
   gap: 8px;
   margin: 0;
   background: #e3f2fd;
@@ -80,13 +81,27 @@
   z-index: 2;
 }
 
+.test-header-left,
+.test-header-right {
+  display: flex;
+  gap: 12px; /* Normal gap for left side */
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.test-header-right {
+  gap: 6px; /* Reduced gap for right side items */
+  margin-left: auto; /* Push right group all the way to the right */
+}
+
 /* Selector group with improved styling */
 .selector-group {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-width: 160px;
+  min-width: auto;
   max-width: 100%;
+  width: fit-content;
 }
 
 .selector-label {
@@ -97,15 +112,25 @@
 }
 
 select {
-  padding: 5px 8px;
+  padding: 4px 24px 4px 6px; /* Reduced padding, keep space for arrow (we'll hide it) */
   font-size: 12px;
   border: 1px solid #90caf9;
   border-radius: 4px;
   background: #fff;
-  width: 100%;
+  width: auto; /* Fit content */
+  min-width: 0; /* Prevent default min-width */
   transition: all 0.3s ease;
   cursor: pointer;
   color: #1a2a44;
+  /* Remove default dropdown arrow */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+/* Hide default arrow for IE */
+select::-ms-expand {
+  display: none;
 }
 
 select:hover {
@@ -132,9 +157,10 @@ select:focus {
   font-weight: 600;
   color: #fff;
   background: #ef5350;
-  padding: 6px 12px;
+  padding: 4px 8px; /* Tighter padding */
   border-radius: 4px;
-  min-width: 80px;
+  min-width: auto; /* Fit content */
+  width: fit-content;
   text-align: center;
   transition: all 0.3s ease;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
@@ -171,33 +197,39 @@ select:focus {
   word-spacing: 0.1em;
   color: #333;
   font-family: 'Times New Roman', Times, serif;
+  /* Prevent word splitting - Real Exam Style */
+  word-break: keep-all;
+  overflow-wrap: normal;
+  hyphens: none;
 }
 
-/* Character highlighting styles */
-.sample-text span span {
+/* Word container styling - Keep words intact */
+.typing-test-container .sample-text .word {
   display: inline-block;
-  position: relative;
+  white-space: nowrap;
+}
+
+/* Character-level styling */
+.passage-char {
+  display: inline;
 }
 
 .correct-char {
-  color: #4caf50;
+  color: #2e7d32;
 }
 
 .incorrect-char {
-  color: #f44336;
+  color: #c62828;
 }
 
-/* Word completion feedback */
-.word-complete {
-  background-color: rgba(76, 175, 80, 0.1);
-  border-radius: 3px;
-  transition: background-color 0.3s ease;
+.btn-secondary {
+  background: #546e7a;
+  color: #fff;
+  border: none;
 }
 
-.word-incomplete {
-  background-color: rgba(244, 67, 54, 0.1);
-  border-radius: 3px;
-  transition: background-color 0.3s ease;
+.btn-secondary:hover {
+  background: #455a64;
 }
 
 /* Ensure proper spacing for punctuation */
@@ -255,12 +287,40 @@ select:focus {
   flex-wrap: wrap;
 }
 
+/* Back to settings (CreateTest) — keep visible */
+.control-buttons .create-test-back-btn {
+  margin-left: auto;
+  background: #ffffff;
+  color: #1e3a8a;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 160px;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.control-buttons .create-test-back-btn:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.control-buttons .create-test-back-btn:active {
+  transform: translateY(1px);
+}
+
 .btn {
   padding: 10px 20px;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
   display: inline-flex;
@@ -269,13 +329,15 @@ select:focus {
   min-width: 120px;
   justify-content: center;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  background: #1976d2;
+  background: linear-gradient(135deg, #1976d2, #1565c0);
   color: #fff;
+  font-family: 'Roboto Serif', serif;
 }
 
 .btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1565c0, #0d47a1);
   transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.2);
 }
 
 .btn:disabled {
@@ -287,12 +349,12 @@ select:focus {
 }
 
 .btn-primary {
-  background: #1976d2;
+  background: linear-gradient(135deg, #1976d2, #1565c0);
   color: #fff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #1565c0;
+  background: linear-gradient(135deg, #1565c0, #0d47a1);
 }
 
 .btn-danger {
@@ -697,6 +759,13 @@ body.feedback-open {
     justify-content: flex-start;
     width: 100%;
   }
+
+  /* Make Back button obvious on mobile */
+  .control-buttons .create-test-back-btn {
+    width: 100%;
+    margin-left: 0;
+    order: 99;
+  }
   
   .btn {
     flex: 1;
@@ -909,3 +978,137 @@ body.feedback-open {
 .stat-item.secondary-stat .stat-value {
   color: #f57c00;
 } 
+
+/* ==========================================================
+   Compact Exam-Like Override (single final layer)
+   Goal: reduce gaps, remove flashy cards, match exam feel
+   ========================================================== */
+.typing-test-container .test-container {
+  min-height: auto !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  padding: 8px !important;
+  box-shadow: none !important;
+}
+
+.typing-test-container .test-main {
+  gap: 8px !important;
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: auto !important;
+}
+
+.typing-test-container .test-header {
+  background: #eef4fb !important;
+  border: 1px solid #d8e4f3 !important;
+  box-shadow: none !important;
+  padding: 8px 10px !important;
+}
+
+.typing-test-container .sample-text-container,
+.typing-test-container .typing-area {
+  height: clamp(220px, 35vh, 280px) !important;
+  min-height: clamp(220px, 35vh, 280px) !important;
+  max-height: clamp(220px, 35vh, 280px) !important;
+  margin-bottom: 0 !important;
+}
+
+.typing-test-container .typing-area {
+  font-size: 17px !important;
+}
+
+.typing-test-container .control-buttons {
+  margin-top: 2px !important;
+  gap: 8px !important;
+  padding: 0 !important;
+}
+
+.typing-test-container .btn {
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.typing-test-container .btn:hover:not(:disabled) {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.typing-test-container .result-section {
+  height: auto !important;
+  max-width: 360px !important;
+  padding: 10px !important;
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  box-shadow: none !important;
+  border: 1px solid #dbe7f5 !important;
+  overflow-y: auto !important;
+}
+
+.typing-test-container .stats-header {
+  margin-bottom: 8px !important;
+  padding-bottom: 6px !important;
+  border-bottom: 2px solid #e3f2fd !important;
+}
+
+.typing-test-container .stats-header h3 {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #1976d2 !important;
+  text-align: center !important;
+  font-family: 'Roboto Serif', serif !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+
+.typing-test-container .metric-block {
+  margin: 0 !important;
+  margin-bottom: 6px !important;
+  min-height: 40px !important;
+  padding: 10px 12px !important;
+  font-size: 12px !important;
+  box-shadow: none !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  transform: none !important;
+}
+
+.typing-test-container .metric-block.primary-stat,
+.typing-test-container .metric-block.secondary-stat {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.typing-test-container .metric-block:hover,
+.typing-test-container .metric-block.primary-stat:hover,
+.typing-test-container .metric-block.secondary-stat:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  background: #ffffff !important;
+}
+
+.typing-test-container .metric-block span:first-child,
+.typing-test-container .metric-block span:last-child {
+  font-size: 12px !important;
+}
+
+@media (max-width: 992px) {
+  .typing-test-container .test-container {
+    gap: 8px !important;
+    padding: 6px !important;
+  }
+
+  .typing-test-container .result-section {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin-top: 8px !important;
+    padding: 10px !important;
+  }
+}

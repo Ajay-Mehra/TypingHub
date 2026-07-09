@@ -85,29 +85,38 @@ const TypingLevelPractice: React.FC = () => {
     return <div style={{ padding: 32 }}>No level data found.</div>;
   }
 
-  // Highlight logic for contentEditable
-  const getHighlightedHTML = () => {
+  // Highlight logic rendered as React nodes (no innerHTML injection)
+  const getHighlightedChars = () => {
     const chars = level.content.split('');
     const typed = userInput.split('');
     return chars.map((c, i) => {
-      let style = '';
+      let style: React.CSSProperties = { fontSize: 24 };
       if (typed[i] === undefined) {
-        style = 'color:#aaa;';
+        style = { ...style, color: '#aaa' };
       } else if (typed[i] === c) {
-        style = 'background:#c8e6c9;color:#222;';
+        style = { ...style, background: '#c8e6c9', color: '#222' };
       } else {
-        style = 'background:#ffcdd2;color:#b71c1c;';
+        style = { ...style, background: '#ffcdd2', color: '#b71c1c' };
       }
-      // Use &nbsp; for spaces
-      const char = c === ' ' ? '&nbsp;' : c;
-      return `<span style="${style}white-space:${c === ' ' ? 'pre' : 'normal'};font-size:24px;">${char}</span>`;
-    }).join('');
+
+      return (
+        <span
+          key={`${c}-${i}`}
+          style={{
+            ...style,
+            whiteSpace: c === ' ' ? 'pre' : 'normal'
+          }}
+        >
+          {c === ' ' ? '\u00A0' : c}
+        </span>
+      );
+    });
   };
 
-  // Handle user typing in contentEditable
-  const handleInput = (e: React.FormEvent<HTMLDivElement>) => {
+  // Handle user typing
+  const handleInput = (nextValue: string) => {
     if (!isRunning) return;
-    let value = e.currentTarget.innerText;
+    let value = nextValue;
     // Prevent adding/removing chars: always keep length same as passage
     if (value.length > level.content.length) value = value.slice(0, level.content.length);
     if (value.length < level.content.length) value = value.padEnd(level.content.length, ' ');
@@ -146,7 +155,7 @@ const TypingLevelPractice: React.FC = () => {
         <div style={{ position: 'relative', width: '100%', marginBottom: 32 }}>
           <div
             ref={editableRef}
-            contentEditable={isRunning}
+            contentEditable={false}
             suppressContentEditableWarning
             spellCheck={false}
             tabIndex={0}
@@ -168,8 +177,32 @@ const TypingLevelPractice: React.FC = () => {
               zIndex: 3,
               transition: 'border 0.2s',
             }}
-            dangerouslySetInnerHTML={{ __html: getHighlightedHTML() }}
-            onInput={handleInput}
+          >
+            {getHighlightedChars()}
+          </div>
+          <textarea
+            value={userInput}
+            onChange={(e) => handleInput(e.target.value)}
+            disabled={!isRunning}
+            spellCheck={false}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              minHeight: 110,
+              fontSize: 24,
+              padding: 18,
+              borderRadius: 12,
+              border: '2px solid transparent',
+              background: 'transparent',
+              color: 'transparent',
+              caretColor: '#1976d2',
+              resize: 'none',
+              outline: 'none',
+              zIndex: 4,
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word'
+            }}
             onPaste={e => e.preventDefault()}
             onDrop={e => e.preventDefault()}
           />

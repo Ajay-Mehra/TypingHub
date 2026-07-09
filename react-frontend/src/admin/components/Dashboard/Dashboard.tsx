@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import axios from 'axios';
 import { useAdmin } from '../../../contexts/AdminContext';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -34,6 +34,9 @@ import AdminCouponManager from './AdminCouponManager';
 import BlogManager from '../BlogManager/BlogManager';
 import CompetitionManager from './CompetitionManager';
 import ProductManager from '../ProductManager/ProductManager';
+import AdminRequests from '../AdminRequests/AdminRequests';
+import DeleteRequests from '../DeleteRequests/DeleteRequests';
+import { clearAccessToken, getAccessToken, getCsrfToken } from '../../../utils/authToken';
 
 import './Dashboard.css';
 import { API_CONFIG } from '../../../config/api';
@@ -139,7 +142,7 @@ const Dashboard: React.FC = () => {
       cancelText: 'Cancel',
       type: 'danger',
       action: () => {
-        localStorage.removeItem('accessToken');
+        clearAccessToken();
         localStorage.removeItem('user');
         sessionStorage.clear();
         navigate('/admin-secret-9382xj');
@@ -209,8 +212,11 @@ const Dashboard: React.FC = () => {
   // Token Management
   const refreshToken = async () => {
     try {
-      const response = await axios.post('/api/auth/refresh-token', {}, {
-        withCredentials: true
+      const response = await axios.post('/api/admin/auth/refresh-token', {}, {
+        withCredentials: true,
+        headers: {
+          'X-CSRF-Token': getCsrfToken() || ''
+        }
       });
       return response.data.accessToken;
     } catch (error) {
@@ -223,7 +229,7 @@ const Dashboard: React.FC = () => {
   // API Functions
   const fetchWithAuth = async (url: string, options: any = {}) => {
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       if (!token) throw new Error('No access token');
 
       const response = await axios({
@@ -418,6 +424,10 @@ const Dashboard: React.FC = () => {
         return <CompetitionManager />;
       case 'product-manager':
         return <ProductManager />;
+      case 'admin-requests':
+        return <AdminRequests />;
+      case 'delete-requests':
+        return <DeleteRequests />;
       default:
         return <Welcome />;
     }
@@ -456,90 +466,95 @@ const Dashboard: React.FC = () => {
       </Helmet>
       <div className="admin-dashboard">
         <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
-          <button 
-            onClick={() => handleSectionChange('welcome')}
-            className={activeSection === 'welcome' ? 'active' : ''}
-          >
-            <FontAwesomeIcon icon={faHome} /> Dashboard
-          </button>
-          <button 
-            onClick={() => handleSectionChange('add-passage')}
-            className={activeSection === 'add-passage' ? 'active' : ''}
-          >
-            <FontAwesomeIcon icon={faPlus} /> Add Passage
-          </button>
-          <button 
-            onClick={() => handleSectionChange('view-passages')}
-            className={activeSection === 'view-passages' ? 'active' : ''}
-          >
-            <FontAwesomeIcon icon={faList} /> View Passages
-          </button>
-          <button 
-            onClick={() => handleSectionChange('assign-passage')}
-            className={activeSection === 'assign-passage' ? 'active' : ''}
-          >
-            <FontAwesomeIcon icon={faUserPlus} /> Assign Passage to Tests
-          </button>
-          <button 
-            onClick={() => handleSectionChange('assigned-passages')}
-            className={activeSection === 'assigned-passages' ? 'active' : ''}
-          >
-            <FontAwesomeIcon icon={faClipboardList} /> Assigned Passages
-          </button>
-          <button 
-            onClick={() => handleSectionChange('live-exams')}
-            className={activeSection === 'live-exams' ? 'active' : ''}
-          >
-            <FontAwesomeIcon icon={faUserPlus} /> Live Exams
-          </button>
-          <button 
-            onClick={() => handleSectionChange('manage-cards')}
-            className={activeSection === 'manage-cards' ? 'active' : ''}
-          >
-            <FontAwesomeIcon icon={faList} /> Manage Cards
-          </button>
-          <button 
-            onClick={() => handleSectionChange('manage-coupons')}
-            className={activeSection === 'manage-coupons' ? 'active' : ''}
-          >
-            <FontAwesomeIcon icon={faList} /> Manage Coupons
-          </button>
-          <button 
-            onClick={() => handleSectionChange('blog-manager')}
-            className={activeSection === 'blog-manager' ? 'active' : ''}
-          >
-            <FontAwesomeIcon icon={faList} /> Blog Manager
-          </button>
-          <button 
-            onClick={() => handleSectionChange('competition-manager')}
-            className={activeSection === 'competition-manager' ? 'active' : ''}
-          >
-            <FontAwesomeIcon icon={faTrophy} /> Competition Manager
-          </button>
-          <button 
-            onClick={() => handleSectionChange('product-manager')}
-            className={activeSection === 'product-manager' ? 'active' : ''}
-          >
-            <FontAwesomeIcon icon={faBox} /> Product Manager
-          </button>
-          <button 
-            onClick={() => navigate('/admin/admin-requests')}
-            className="admin-requests-btn"
-          >
-            <FontAwesomeIcon icon={faUserPlus} /> Admin Requests
-          </button>
-          <button 
-            onClick={() => navigate('/admin/delete-requests')}
-            className="delete-requests-btn"
-          >
-            <FontAwesomeIcon icon={faTrash} /> Delete Requests
-          </button>
-          <button onClick={handleLogout}>
-            <FontAwesomeIcon icon={faSignOutAlt} /> Logout
-          </button>
-          <button onClick={forceLogout} style={{ backgroundColor: '#e63946', marginTop: '10px' }}>
-            <FontAwesomeIcon icon={faSignOutAlt} /> Force Logout (Clear Old Token)
-          </button>
+          {/* Fixed Header: Dashboard */}
+          <div className="sidebar-header">
+            <h3>Dashboard</h3>
+          </div>
+          
+          {/* Scrollable Content */}
+          <div className="sidebar-content">
+            <button 
+              onClick={() => handleSectionChange('welcome')}
+              className={`sidebar-item sidebar-home ${activeSection === 'welcome' ? 'active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faHome} /> Home
+            </button>
+            <button 
+              onClick={() => handleSectionChange('add-passage')}
+              className={`sidebar-item sidebar-add ${activeSection === 'add-passage' ? 'active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faPlus} /> Add Passage
+            </button>
+            <button 
+              onClick={() => handleSectionChange('view-passages')}
+              className={`sidebar-item sidebar-view ${activeSection === 'view-passages' ? 'active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faList} /> View Passages
+            </button>
+            <button 
+              onClick={() => handleSectionChange('assign-passage')}
+              className={`sidebar-item sidebar-assign ${activeSection === 'assign-passage' ? 'active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faUserPlus} /> Assign Passage to Tests
+            </button>
+            <button 
+              onClick={() => handleSectionChange('assigned-passages')}
+              className={`sidebar-item sidebar-assigned ${activeSection === 'assigned-passages' ? 'active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faClipboardList} /> Assigned Passages
+            </button>
+            <button 
+              onClick={() => handleSectionChange('live-exams')}
+              className={`sidebar-item sidebar-live ${activeSection === 'live-exams' ? 'active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faUserPlus} /> Live Exams
+            </button>
+            <button 
+              onClick={() => handleSectionChange('manage-cards')}
+              className={`sidebar-item sidebar-cards ${activeSection === 'manage-cards' ? 'active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faList} /> Manage Cards
+            </button>
+            <button 
+              onClick={() => handleSectionChange('manage-coupons')}
+              className={`sidebar-item sidebar-coupons ${activeSection === 'manage-coupons' ? 'active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faList} /> Manage Coupons
+            </button>
+            <button 
+              onClick={() => handleSectionChange('blog-manager')}
+              className={`sidebar-item sidebar-blog ${activeSection === 'blog-manager' ? 'active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faList} /> Blog Manager
+            </button>
+            <button 
+              onClick={() => handleSectionChange('competition-manager')}
+              className={`sidebar-item sidebar-competition ${activeSection === 'competition-manager' ? 'active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faTrophy} /> Competition Manager
+            </button>
+            <button 
+              onClick={() => handleSectionChange('product-manager')}
+              className={`sidebar-item sidebar-product ${activeSection === 'product-manager' ? 'active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faBox} /> Product Manager
+            </button>
+            <button 
+              onClick={() => handleSectionChange('admin-requests')}
+              className={`sidebar-item sidebar-admin-req admin-requests-btn ${activeSection === 'admin-requests' ? 'active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faUserPlus} /> Admin Requests
+            </button>
+            <button 
+              onClick={() => handleSectionChange('delete-requests')}
+              className={`sidebar-item sidebar-delete-req delete-requests-btn ${activeSection === 'delete-requests' ? 'active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faTrash} /> Delete Requests
+            </button>
+            <button onClick={handleLogout} className="sidebar-item logout-btn">
+              <FontAwesomeIcon icon={faSignOutAlt} /> Logout
+            </button>
+          </div>
         </aside>
 
         <main className="content">
@@ -550,9 +565,6 @@ const Dashboard: React.FC = () => {
         {isEditModalOpen && currentEditPassage && (
           <div className="edit-modal show">
             <div className="edit-modal-content">
-              <button className="close" onClick={() => setIsEditModalOpen(false)}>
-                <FontAwesomeIcon icon={faTimes} />
-              </button>
               <h2>Edit Passage</h2>
               <form onSubmit={(e) => {
                 e.preventDefault();

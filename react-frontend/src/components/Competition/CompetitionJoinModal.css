@@ -1,33 +1,49 @@
+/* ============================================
+   Competition Join Modal
+   Government Portal Design System
+   ============================================ */
 .competition-join-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(15, 23, 42, 0.65);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 9999;
-  backdrop-filter: blur(5px);
+  backdrop-filter: blur(4px);
 }
 
 .competition-join-modal {
-  background: white;
-  border-radius: 20px;
+  background: #ffffff;
+  border-radius: 12px;
   padding: 0;
-  max-width: 800px;
+  max-width: 560px;
   width: 95%;
   max-height: 90vh;
-  overflow-y: hidden;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-  animation: modalSlideIn 0.3s ease-out;
+  overflow-y: auto;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.08);
+  animation: compJoinModalSlideIn 0.25s ease-out;
+}
+
+@keyframes compJoinModalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .competition-join-modal-header {
-  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
-  padding: 20px 25px;
-  border-radius: 20px 20px 0 0;
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+  padding: 18px 22px;
+  border-radius: 12px 12px 0 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -36,240 +52,241 @@
 .competition-join-modal-header h2 {
   color: white;
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-family: 'Roboto Serif', serif;
 }
 
 .competition-join-modal-close {
-  background: rgba(255, 255, 255, 0.2);
-  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   color: white;
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
+  font-size: 0.85rem;
 }
 
 .competition-join-modal-close:hover {
   background: rgba(255, 255, 255, 0.3);
-  transform: scale(1.1);
 }
 
 .competition-join-modal-content {
-  padding: 15px;
-  background: white;
-  border-radius: 0 0 20px 20px;
-  max-height: calc(90vh - 80px);
-  overflow-y: hidden;
+  padding: 20px;
+  background: #ffffff;
+  border-radius: 0 0 12px 12px;
 }
 
 .competition-join-info {
-  margin-bottom: 25px;
+  margin-bottom: 18px;
 }
 
 .join-alert {
-  background: #fff3cd;
-  border-radius: 12px;
-  padding: 15px;
-  margin-bottom: 15px;
-  border-left: 4px solid #ffc107;
+  background: #fef3c7;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-left: 3px solid #d97706;
+  border: 1px solid #fde68a;
+  border-left: 3px solid #d97706;
 }
 
 .alert-icon {
-  color: #ffc107;
-  font-size: 1.2rem;
-  margin-bottom: 8px;
+  color: #d97706;
+  font-size: 1.1rem;
+  margin-bottom: 6px;
 }
 
 .alert-content h4 {
-  margin: 0 0 8px 0;
-  color: #856404;
-  font-size: 1rem;
-  font-weight: 600;
+  margin: 0 0 6px 0;
+  color: #92400e;
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-family: 'Roboto Serif', serif;
 }
 
 .alert-content ul {
   margin: 0;
-  padding-left: 20px;
-  color: #2d3436;
+  padding-left: 18px;
+  color: #0f172a;
 }
 
 .alert-content li {
   margin-bottom: 4px;
-  font-size: 0.85rem;
-  line-height: 1.3;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  font-family: 'Roboto Serif', serif;
 }
 
 .competition-status {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 15px;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
 .status-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 12px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  color: #333;
-  font-weight: 500;
-  font-size: 0.85rem;
-  border: 1px solid #e9ecef;
+  padding: 9px 12px;
+  background: #f8fafc;
+  border-radius: 6px;
+  color: #334155;
+  font-weight: 600;
+  font-size: 0.82rem;
+  border: 1px solid #e2e8f0;
+  font-family: 'Roboto Serif', serif;
 }
 
 .status-badge {
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
   text-transform: uppercase;
+  letter-spacing: 0.3px;
 }
 
 .status-badge.active {
-  background: rgba(46, 213, 115, 0.9);
+  background: #16a34a;
   color: white;
 }
 
 .status-badge.inactive {
-  background: rgba(255, 71, 87, 0.9);
+  background: #dc2626;
   color: white;
 }
 
 .competition-join-form {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
 }
 
-.form-group {
+.competition-join-form .form-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
-.form-group input {
-  padding: 8px 12px;
-  border: 2px solid #e1e5e9;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  transition: all 0.3s ease;
-  background: #f8f9fa;
+.competition-join-form .form-group input {
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  transition: all 0.2s ease;
+  background: #ffffff;
+  font-family: 'Roboto Serif', serif;
+  color: #0f172a;
 }
 
-.form-group input:focus {
+.competition-join-form .form-group input:focus {
   outline: none;
-  border-color: #667eea;
-  background: white;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  border-color: #1e3a8a;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
 }
 
-.form-group input::placeholder {
-  color: #6c757d;
+.competition-join-form .form-group input::placeholder {
+  color: #94a3b8;
 }
 
 .competition-join-btn {
-  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
   color: white;
   border: none;
-  padding: 12px 20px;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  padding: 11px 18px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  font-weight: 700;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
+  transition: all 0.2s ease;
+  font-family: 'Roboto Serif', serif;
 }
 
 .competition-join-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+  background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
+  transform: translateY(-1px);
 }
 
 .competition-join-btn:disabled {
-  opacity: 0.7;
+  opacity: 0.55;
   cursor: not-allowed;
-  background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+  background: #94a3b8;
 }
 
-.spinner {
-  width: 20px;
-  height: 20px;
+.competition-join-form .spinner {
+  width: 18px;
+  height: 18px;
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-top: 2px solid white;
   border-radius: 50%;
-  animation: spin 1s linear infinite;
+  animation: compJoinSpin 0.8s linear infinite;
 }
 
-@keyframes spin {
+@keyframes compJoinSpin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
 
 .competition-join-terms {
-  margin-top: 15px;
+  margin-top: 14px;
   padding: 12px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border-left: 4px solid #667eea;
+  background: #f8fafc;
+  border-radius: 6px;
+  border-left: 3px solid #1e3a8a;
 }
 
 .competition-join-terms p {
   margin: 0;
-  font-size: 0.8rem;
-  color: #6c757d;
-  line-height: 1.3;
+  font-size: 0.78rem;
+  color: #475569;
+  line-height: 1.5;
+  font-family: 'Roboto Serif', serif;
+}
+
+.competition-join-terms strong {
+  color: #1e3a8a;
 }
 
 /* Responsive Design */
 @media (max-width: 768px) {
   .competition-join-modal {
-    width: 95%;
-    margin: 10px;
-    max-width: 600px;
+    width: 96%;
+    margin: 8px;
+    max-width: 560px;
   }
-  
+
   .competition-join-modal-header {
-    padding: 15px 20px;
+    padding: 14px 18px;
   }
-  
+
   .competition-join-modal-header h2 {
-    font-size: 1.3rem;
+    font-size: 1.05rem;
   }
-  
+
   .competition-join-modal-content {
-    padding: 20px;
+    padding: 16px;
   }
-  
+
   .competition-status {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
-  
+
   .status-item {
-    padding: 10px 12px;
-    font-size: 0.85rem;
-  }
-  
-  .join-alert {
-    padding: 15px;
-  }
-  
-  .alert-content h4 {
-    font-size: 1rem;
-  }
-  
-  .alert-content li {
-    font-size: 0.85rem;
+    padding: 8px 10px;
+    font-size: 0.78rem;
   }
 }
 
@@ -280,67 +297,47 @@
     max-width: 90vw;
     width: 90%;
   }
-  
+
   .competition-join-modal-content {
-    padding: 15px;
+    padding: 14px;
   }
-  
+
   .competition-status {
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
-  
+
   .status-item {
-    padding: 8px 12px;
-    font-size: 0.8rem;
-  }
-  
-  .join-alert {
-    padding: 12px;
-    margin-bottom: 15px;
-  }
-  
-  .alert-content h4 {
-    font-size: 0.9rem;
-    margin-bottom: 8px;
-  }
-  
-  .alert-content li {
-    font-size: 0.8rem;
-    margin-bottom: 4px;
+    padding: 6px 10px;
+    font-size: 0.76rem;
   }
 }
 
 @media (max-width: 480px) {
   .competition-join-modal {
     width: 98%;
-    margin: 5px;
+    margin: 4px;
   }
-  
+
   .competition-join-modal-header {
-    padding: 12px 15px;
+    padding: 12px 14px;
   }
-  
+
   .competition-join-modal-content {
-    padding: 15px;
+    padding: 14px;
   }
-  
-  .form-group input {
-    padding: 10px 12px;
-    font-size: 0.9rem;
+
+  .competition-join-form .form-group input {
+    padding: 9px 10px;
+    font-size: 0.85rem;
   }
-  
+
   .competition-join-btn {
-    padding: 12px 20px;
-    font-size: 0.9rem;
+    padding: 10px 14px;
+    font-size: 0.85rem;
   }
-  
-  .join-alert {
-    padding: 12px;
-  }
-  
-  .alert-content ul {
-    padding-left: 15px;
+
+  .competition-status {
+    grid-template-columns: 1fr;
   }
 }
-

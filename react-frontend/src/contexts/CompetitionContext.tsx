@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
+import { getAccessToken } from '../utils/authToken';
 
 interface CompetitionStatus {
   isRegistrationActive: boolean;
@@ -262,7 +263,7 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
       setIsLoading(true);
       setError(null);
       
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       const response = await axios.get(`${API_CONFIG.BASE_URL}/competition/admin/registrations`, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -288,7 +289,7 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
       setIsLoading(true);
       setError(null);
       
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       const response = await axios.get(`${API_CONFIG.BASE_URL}/competition/admin/results`, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -316,7 +317,7 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
       
       console.log('CompetitionContext: Updating competition settings:', settings);
       
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       const response = await axios.put(`${API_CONFIG.BASE_URL}/competition/admin/settings`, settings, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -347,7 +348,7 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
       setIsLoading(true);
       setError(null);
       
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       const response = await axios.delete(`${API_CONFIG.BASE_URL}/competition/admin/registrations`, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -374,7 +375,7 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
       setIsLoading(true);
       setError(null);
       
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       const response = await axios.delete(`${API_CONFIG.BASE_URL}/competition/admin/results`, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -401,7 +402,7 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
       setIsLoading(true);
       setError(null);
       
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       const response = await axios.post(`${API_CONFIG.BASE_URL}/competition/admin/publish-results`, {}, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -430,7 +431,7 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
       
       console.log('CompetitionContext: Unpublishing results...');
       
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       const response = await axios.post(`${API_CONFIG.BASE_URL}/competition/admin/unpublish-results`, {}, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -460,7 +461,7 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
       setIsLoading(true);
       setError(null);
       
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       const response = await axios.get(`${API_CONFIG.BASE_URL}/competition/admin/download-results`, {
         headers: {
           Authorization: `Bearer ${token}`

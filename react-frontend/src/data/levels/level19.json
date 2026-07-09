@@ -1,0 +1,27 @@
+{
+  "level": 19,
+  "title": "Common Words",
+  "duration": "10-15 min",
+  "allowedKeys": ["all"],
+  "targetAccuracy": 90,
+  "targetWPM": 40,
+  "practice": [
+    "the and and",
+    "you was for",
+    "are not with",
+    "his her she",
+    "they have had",
+    "this that but",
+    "from they were",
+    "been said each",
+    "which their would",
+    "about when make",
+    "than first water",
+    "been called who",
+    "its oil now",
+    "find long down",
+    "day did get",
+    "come made may",
+    "part time over"
+  ]
+}

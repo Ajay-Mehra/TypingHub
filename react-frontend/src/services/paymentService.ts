@@ -117,6 +117,8 @@ class PaymentService {
       }
 
       const options = {
+        // RAZORPAY_KEY_ID is the publishable key — safe to expose in frontend
+        // Never put RAZORPAY_KEY_SECRET in frontend code
         key: process.env.REACT_APP_RAZORPAY_KEY_ID,
         amount: amount * 100, // Convert to paise
         currency,

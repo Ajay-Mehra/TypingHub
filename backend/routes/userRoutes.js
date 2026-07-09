@@ -4,6 +4,19 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const userAuthMiddleware = require('../middleware/auth');
 const userController = require('../controllers/userController');
+const {
+  createBruteForceProtection,
+  identifierFromBodyEmailOrMobile,
+} = require('../middleware/authBruteForce');
+
+const legacyUserLoginProtection = createBruteForceProtection({
+  name: 'user-auth-legacy',
+  identifierFromReq: identifierFromBodyEmailOrMobile,
+  windowMs: 15 * 60 * 1000,
+  maxFailures: 7,
+  lockMs: 10 * 60 * 1000,
+  shouldCountFailure: (res) => res.statusCode === 401 || res.statusCode === 403,
+});
 
 // Register new user
 router.post('/register', async (req, res) => {
@@ -42,7 +55,6 @@ router.post('/register', async (req, res) => {
     res.status(201).json({
       message: 'User registered successfully',
       accessToken,
-      refreshToken,
       user: {
         id: user._id,
         name: user.name,
@@ -57,7 +69,7 @@ router.post('/register', async (req, res) => {
 });
 
 // Login user
-router.post('/login', async (req, res) => {
+router.post('/login', legacyUserLoginProtection.limiter, legacyUserLoginProtection.shield, async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -93,7 +105,6 @@ router.post('/login', async (req, res) => {
     res.json({
       message: 'Login successful',
       accessToken,
-      refreshToken,
       user: {
         id: user._id,
         name: user.name,
@@ -110,7 +121,7 @@ router.post('/login', async (req, res) => {
 // Get user dashboard data
 router.get('/dashboard', userAuthMiddleware, async (req, res) => {
   try {
-    const user = await User.findById(req.user.userId)
+    const user = await User.findById(req.user._id)
       .select('-password')
       .lean();
 
@@ -138,7 +149,7 @@ router.get('/dashboard', userAuthMiddleware, async (req, res) => {
 router.put('/profile', userAuthMiddleware, async (req, res) => {
   try {
     const { name, mobile } = req.body;
-    const user = await User.findById(req.user.userId);
+    const user = await User.findById(req.user._id);
 
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
@@ -168,7 +179,7 @@ router.put('/profile', userAuthMiddleware, async (req, res) => {
 router.put('/stats', userAuthMiddleware, async (req, res) => {
   try {
     const { typingAccuracy, mockTestsTaken } = req.body;
-    const user = await User.findById(req.user.userId);
+    const user = await User.findById(req.user._id);
 
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
@@ -193,7 +204,7 @@ router.put('/stats', userAuthMiddleware, async (req, res) => {
   }
 });
 
-router.post('/:userId/purchase', userController.purchaseCourse);
-router.get('/:userId/purchased-courses', userController.getPurchasedCourses);
+router.post('/:userId/purchase', userAuthMiddleware, userController.purchaseCourse);
+router.get('/:userId/purchased-courses', userAuthMiddleware, userController.getPurchasedCourses);
 
 module.exports = router; 

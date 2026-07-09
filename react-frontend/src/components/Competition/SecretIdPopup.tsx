@@ -1,11 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-  faCopy, 
+import {
+  faCopy,
   faCheck,
-  faExclamationTriangle,
   faKey,
-  faShieldAlt
+  faShieldAlt,
+  faBookmark,
+  faClock,
+  faUserCheck,
+  faExclamationCircle,
+  faLightbulb
 } from '@fortawesome/free-solid-svg-icons';
 import './SecretIdPopup.css';
 
@@ -17,12 +21,11 @@ interface SecretIdPopupProps {
 
 const SecretIdPopup: React.FC<SecretIdPopupProps> = ({ isOpen, secretId, onClose }) => {
   const [copied, setCopied] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(30); // 30 seconds auto-close
+  const [timeLeft, setTimeLeft] = useState(60);
 
-  // Auto-close timer
   useEffect(() => {
     if (isOpen) {
-      setTimeLeft(30);
+      setTimeLeft(60);
       const timer = setInterval(() => {
         setTimeLeft((prev) => {
           if (prev <= 1) {
@@ -32,7 +35,6 @@ const SecretIdPopup: React.FC<SecretIdPopupProps> = ({ isOpen, secretId, onClose
           return prev - 1;
         });
       }, 1000);
-
       return () => clearInterval(timer);
     }
   }, [isOpen, onClose]);
@@ -50,66 +52,83 @@ const SecretIdPopup: React.FC<SecretIdPopupProps> = ({ isOpen, secretId, onClose
   if (!isOpen) return null;
 
   return (
-    <div className="secret-id-popup-overlay" onClick={onClose}>
-      <div className="secret-id-popup" onClick={(e) => e.stopPropagation()}>
-        <div className="secret-id-popup-header">
-          <FontAwesomeIcon icon={faKey} className="secret-id-icon" />
-          <h2>Your Secret ID</h2>
-          <div className="auto-close-timer">
-            Auto-close in {timeLeft}s
+    <div className="sid-overlay" onClick={onClose}>
+      <div className="sid-popup" onClick={(e) => e.stopPropagation()}>
+
+        {/* Header */}
+        <div className="sid-header">
+          <div className="sid-header-left">
+            <div className="sid-header-icon">
+              <FontAwesomeIcon icon={faKey} />
+            </div>
+            <div>
+              <h2 className="sid-title">Your Secret ID</h2>
+              <p className="sid-subtitle">Save this before the popup closes</p>
+            </div>
+          </div>
+          <div className="sid-timer-badge">
+            <FontAwesomeIcon icon={faClock} />
+            <span>{timeLeft}s</span>
           </div>
         </div>
 
-        <div className="secret-id-popup-content">
-          <div className="secret-id-alert">
-            <FontAwesomeIcon icon={faShieldAlt} className="alert-icon" />
-            <div className="alert-content">
-              <h4>🔐 Keep This Secret ID Safe!</h4>
-              <p>This is your unique access key for the live competition. Save it securely - you'll need it to join the competition when it goes live!</p>
-            </div>
-          </div>
+        {/* Body */}
+        <div className="sid-body">
 
-          <div className="secret-id-display">
-            <div className="secret-id-label">Your Secret ID:</div>
-            <div className="secret-id-value">
-              <span className="secret-id-text">{secretId}</span>
-              <button 
-                className="copy-btn"
-                onClick={handleCopy}
-                title="Copy Secret ID"
-              >
+          {/* Secret ID display — most prominent element */}
+          <div className="sid-id-block">
+            <div className="sid-id-label">
+              <FontAwesomeIcon icon={faShieldAlt} />
+              Your Unique Access Key
+            </div>
+            <div className="sid-id-value">
+              <span className="sid-id-text">{secretId}</span>
+              <button className="sid-copy-btn" onClick={handleCopy} title="Copy to clipboard">
                 <FontAwesomeIcon icon={copied ? faCheck : faCopy} />
-                {copied ? ' Copied!' : ' Copy'}
+                <span>{copied ? 'Copied!' : 'Copy'}</span>
               </button>
             </div>
           </div>
 
-          <div className="secret-id-instructions">
-            <h4>📋 Important Instructions:</h4>
-            <ul>
-              <li>✅ Save this Secret ID in a safe place</li>
-              <li>⏰ You'll need it when the competition goes live</li>
-              <li>🔑 Enter it along with your name to join the competition</li>
-              <li>⚠️ You can only attempt the competition once</li>
-              <li>💡 Don't share this ID with anyone else</li>
+          {/* Instructions */}
+          <div className="sid-instructions">
+            <div className="sid-instructions-title">What to do next</div>
+            <ul className="sid-checklist">
+              <li>
+                <FontAwesomeIcon icon={faBookmark} className="sid-check-icon" />
+                Save this Secret ID in a safe place
+              </li>
+              <li>
+                <FontAwesomeIcon icon={faClock} className="sid-check-icon" />
+                You'll need it when the competition goes live
+              </li>
+              <li>
+                <FontAwesomeIcon icon={faUserCheck} className="sid-check-icon" />
+                Enter it along with your name to join
+              </li>
+              <li>
+                <FontAwesomeIcon icon={faExclamationCircle} className="sid-check-icon warn" />
+                You can only attempt the competition once
+              </li>
+              <li>
+                <FontAwesomeIcon icon={faLightbulb} className="sid-check-icon" />
+                Don't share this ID with anyone else
+              </li>
             </ul>
           </div>
-
-          <div className="secret-id-warning">
-            <FontAwesomeIcon icon={faExclamationTriangle} className="warning-icon" />
-            <span>This popup will close automatically in {timeLeft} seconds</span>
-          </div>
         </div>
 
-        <div className="secret-id-popup-footer">
-          <button className="close-btn" onClick={onClose}>
-            Got it! Close Now
+        {/* Footer */}
+        <div className="sid-footer">
+          <button className="sid-close-btn" onClick={onClose}>
+            <FontAwesomeIcon icon={faCheck} />
+            Got it, I've saved my ID
           </button>
         </div>
+
       </div>
     </div>
   );
 };
 
 export default SecretIdPopup;
-

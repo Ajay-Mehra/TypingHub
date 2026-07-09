@@ -6,6 +6,7 @@ const multer = require('multer');
 const path = require('path');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const crypto = require('crypto');
 const mongoSanitize = require('express-mongo-sanitize');
 const xss = require('xss-clean');
 const hpp = require('hpp');
@@ -37,6 +38,15 @@ const { errorHandler, notFoundHandler } = require('./middleware/errorHandlers');
 // Initialize express app
 const app = express();
 
+const normalizeOrigin = (value) => (value || '').toString().trim().replace(/\/+$/, '');
+const isLocalDevOrigin = (origin) => {
+  if (!origin) return false;
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)
+    || /^https?:\/\/10\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?$/i.test(origin)
+    || /^https?:\/\/192\.168\.\d{1,3}\.\d{1,3}(:\d+)?$/i.test(origin)
+    || /^https?:\/\/172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}(:\d+)?$/i.test(origin);
+};
+
 // Security Configurations
 const securityConfig = {
   helmet: {
@@ -45,10 +55,13 @@ const securityConfig = {
         defaultSrc: ["'self'"],
         scriptSrc: [
           "'self'",
-          "'unsafe-inline'",
+          (req, res) => `'nonce-${res.locals.cspNonce}'`,
           'https://checkout.razorpay.com'
         ],
-        styleSrc: ["'self'", "'unsafe-inline'"],
+        styleSrc: [
+          "'self'",
+          (req, res) => `'nonce-${res.locals.cspNonce}'`,
+        ],
         imgSrc: [
           "'self'",
           'data:',
@@ -87,18 +100,23 @@ const securityConfig = {
     origin: function (origin, callback) {
       // Allow requests with no origin (like mobile apps or curl requests)
       if (!origin) return callback(null, true);
-      
-      const allowedOrigins = config.CORS_ORIGIN || ['http://localhost:3000', 'https://typinghub.in'];
-      
-      if (allowedOrigins.indexOf(origin) !== -1) {
+
+      const requestOrigin = normalizeOrigin(origin);
+      const allowedOrigins = (config.CORS_ORIGIN || ['http://localhost:3000', 'https://typinghub.in'])
+        .map(normalizeOrigin);
+      const inAllowList = allowedOrigins.includes(requestOrigin);
+      const isDev = config.NODE_ENV !== 'production';
+
+      // In development, allow local/LAN frontend origins to prevent false CORS blocks.
+      if (inAllowList || (isDev && isLocalDevOrigin(requestOrigin))) {
         callback(null, true);
       } else {
         callback(new Error('Not allowed by CORS'));
       }
     },
     credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
     exposedHeaders: ['Content-Range', 'X-Content-Range'],
     maxAge: 600
   },
@@ -116,6 +134,12 @@ const securityConfig = {
 };
 
 // Apply security middleware
+app.use((req, res, next) => {
+  // Per-request nonce for CSP (used by script-src/style-src).
+  // If you ever render HTML from this server, inject this into tags as nonce="<value>".
+  res.locals.cspNonce = crypto.randomBytes(16).toString('base64');
+  next();
+});
 app.use(helmet(securityConfig.helmet));
 app.use(cors(securityConfig.cors));
 app.use('/api', rateLimit(securityConfig.rateLimits.api));
@@ -165,7 +189,8 @@ const upload = multer({
   fileFilter
 });
 
-// Serve static files
+// Serve static files (public uploads only).
+// IMPORTANT: never store sensitive documents (e.g., Aadhar) in this folder.
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // API Routes
@@ -197,10 +222,7 @@ app.use(errorHandler);
 const connectDB = async (retries = 5, delay = 5000) => {
   for (let i = 0; i < retries; i++) {
     try {
-      await mongoose.connect(config.DB_URL, {
-        useNewUrlParser: true,
-        useUnifiedTopology: true,
-      });
+      await mongoose.connect(config.DB_URL);
       console.log('Connected to MongoDB Atlas');
       return;
     } catch (error) {
@@ -219,10 +241,23 @@ const startServer = async () => {
   try {
     await connectDB();
     
-    const PORT = config.PORT || 5000;
-    app.listen(PORT, () => {
+    const PORT = Number(config.PORT || 5000);
+    const server = app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
       console.log(`Environment: ${config.NODE_ENV}`);
+    });
+
+    server.on('error', (err) => {
+      if (err && err.code === 'EADDRINUSE') {
+        console.error(`Port ${PORT} is already in use.`);
+        console.error('Fix: stop the process using this port, then re-run `node server.js`.');
+        console.error('PowerShell: Get-NetTCPConnection -LocalPort 9501 -State Listen | Select OwningProcess');
+        console.error('PowerShell: Stop-Process -Id <PID> -Force');
+        process.exit(1);
+      }
+
+      console.error('Server listen error:', err);
+      process.exit(1);
     });
   } catch (error) {
     console.error('Failed to start server:', error);

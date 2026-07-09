@@ -1,5 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faWhatsapp, faInstagram, faTwitter, faYoutube, faTelegram } from '@fortawesome/free-brands-svg-icons';
 
 import './Footer.css';
 
@@ -8,24 +10,39 @@ const Footer: React.FC = () => {
     <footer>
       <div className="footer-container">
         <div className="footer-section logo-section">
-          <img 
-          src="/images/Main_LOGO.webp" 
-          alt="TypingHub Logo"
-          width={70}
-          height={70}
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            target.src = target.src.replace('.webp', '.png');
-          }}
-        />
-          <a 
-            href="https://typinghub.in" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className="domain-link"
+          <a
+            href="https://typinghub.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="logo-link"
+            aria-label="TypingHub homepage"
           >
-            TypingHub.in
+            <img 
+              src="/images/Main_LOGO.webp" 
+              alt="TypingHub Logo"
+              width={70}
+              height={70}
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                target.src = target.src.replace('.webp', '.png');
+              }}
+            />
           </a>
+          <div className="brand-text">
+            <a 
+              href="https://typinghub.in" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="domain-link"
+            >
+              TypingHub.in
+            </a>
+            <div className="brand-subtitle">
+              Typing Practice Portal
+              <span className="brand-subtitle-sep" aria-hidden="true"> • </span>
+              टाइपिंग अभ्यास पोर्टल
+            </div>
+          </div>
         </div>
         
         <div className="footer-section legal-section">
@@ -59,19 +76,19 @@ const Footer: React.FC = () => {
             <p>Connect for Exams & Typing Updates</p>
             <div className="social-icons">
               <a href= "https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
-                <i className="fab fa-whatsapp"></i>
+                <FontAwesomeIcon icon={faWhatsapp} className="social-icon whatsapp" />
               </a>
               <a href="https://www.instagram.com/typinghub.in/?hl=en" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                <i className="fab fa-instagram"></i>
+                <FontAwesomeIcon icon={faInstagram} className="social-icon instagram" />
               </a>
               <a href="https://x.com/typinghub?t=iMSzEgwq3aHVyKXyYtZ6NA&s=09" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
-                <i className="fab fa-twitter"></i>
+                <FontAwesomeIcon icon={faTwitter} className="social-icon twitter" />
               </a>
               <a href="https://www.youtube.com/@TypingHub-TypingPracticeforSSC" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-                <i className="fab fa-youtube"></i>
+                <FontAwesomeIcon icon={faYoutube} className="social-icon youtube" />
               </a>
               <a href="https://t.me/TypingHubOfficial"  target="_blank" rel="noopener noreferrer" aria-label="Telegram">
-                <i className="fab fa-telegram-plane"></i>
+                <FontAwesomeIcon icon={faTelegram} className="social-icon telegram" />
               </a>
             </div>
             <p className="email">
@@ -80,7 +97,12 @@ const Footer: React.FC = () => {
           </div>
         </div>
       </div>
-      <p className="copyright">Copyright © 2025 TypingHub.in. All Rights Reserved.</p>
+      <div className="footer-bottom">
+        <p className="footer-disclaimer">
+          यह एक निजी अभ्यास प्लेटफ़ॉर्म है, किसी सरकारी संस्था से संबद्ध नहीं है।
+        </p>
+        <p className="copyright">Copyright © 2025 TypingHub.in. All Rights Reserved.</p>
+      </div>
     </footer>
   );
 };

@@ -146,7 +146,6 @@ const competitionRegistrationSchema = new mongoose.Schema({
 });
 
 // Indexes for better query performance
-competitionRegistrationSchema.index({ secretId: 1 });
 competitionRegistrationSchema.index({ competitionId: 1, hasAttempted: 1 });
 competitionRegistrationSchema.index({ mobile: 1, competitionId: 1 });
 

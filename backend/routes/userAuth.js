@@ -14,19 +14,35 @@ const {
   resetPasswordWithOtp
 } = require('../controllers/userAuthController');
 const userAuthMiddleware = require('../middleware/auth');
+const { csrfDoubleSubmit } = require('../middleware/csrfDoubleSubmit');
+const {
+  createBruteForceProtection,
+  identifierFromBodyEmailOrMobile,
+} = require('../middleware/authBruteForce');
+
+const userAuthProtection = createBruteForceProtection({
+  name: 'user-auth',
+  identifierFromReq: identifierFromBodyEmailOrMobile,
+  windowMs: 15 * 60 * 1000,
+  maxFailures: 7,
+  lockMs: 10 * 60 * 1000,
+  shouldCountFailure: (res) => res.statusCode === 401 || res.statusCode === 403 || res.statusCode === 400,
+});
+
+const userCsrf = csrfDoubleSubmit();
 
 // Public routes
 router.post('/register', register);
-router.post('/login', login);
-router.post('/refresh-token', refreshToken);
+router.post('/login', userAuthProtection.limiter, userAuthProtection.shield, login);
+router.post('/refresh-token', userCsrf, refreshToken);
 
 // OTP-based password reset
-router.post('/request-otp', requestOtp);
-router.post('/verify-otp', verifyOtp);
-router.post('/reset-password-otp', resetPasswordWithOtp);
+router.post('/request-otp', userAuthProtection.limiter, userAuthProtection.shield, requestOtp);
+router.post('/verify-otp', userAuthProtection.limiter, userAuthProtection.shield, verifyOtp);
+router.post('/reset-password-otp', userAuthProtection.limiter, userAuthProtection.shield, resetPasswordWithOtp);
 
 // Protected routes
-router.post('/logout', userAuthMiddleware, logout);
+router.post('/logout', userCsrf, userAuthMiddleware, logout);
 router.get('/check-auth', userAuthMiddleware, checkAuth);
 
 module.exports = router; 

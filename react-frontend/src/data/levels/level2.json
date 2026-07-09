@@ -1,0 +1,31 @@
+{
+  "level": 2,
+  "phase": 1,
+  "title": "Right Hand Home Row",
+  "subtitle": "Learn J K L ; keys",
+  "duration": "10–15 min",
+  "targetKeys": ["j", "k", "l", "semicolon"],
+  "allowedKeys": ["J","K","L",";"],
+  "targetAccuracy": 70,
+  "targetWPM": 10,
+  "fingerHints": {
+    "j": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
+    "k": { "finger": "right-middle", "color": "#2e7d32", "label": "Right Middle" },
+    "l": { "finger": "right-ring",   "color": "#1976d2", "label": "Right Ring" },
+    ";": { "finger": "right-pinky",  "color": "#8e24aa", "label": "Right Pinky" }
+  },
+  "practice": [
+    "jj jj jj",
+    "kk kk kk",
+    "ll ll ll",
+    ";; ;; ;;",
+    "jk jk jk",
+    "kl kl kl",
+    "jkl jkl",
+    "lkj lkj",
+    "jkl; jkl;",
+    ";lkj ;lkj",
+    "jk kl jl",
+    "lj ;k jl"
+  ]
+}

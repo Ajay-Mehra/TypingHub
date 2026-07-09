@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState } from 'react';
 import { API_CONFIG } from '../config/api';
+import { getAccessToken } from '../utils/authToken';
 
 interface DeleteRequest {
   _id: string;
@@ -29,7 +30,7 @@ export const DeleteRequestProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const addDeleteRequest = async (request: Omit<DeleteRequest, '_id' | 'status' | 'createdAt'>) => {
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       if (!token) {
         throw new Error('No authentication token found');
       }
@@ -58,7 +59,7 @@ export const DeleteRequestProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const approveDeleteRequest = async (requestId: string) => {
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       if (!token) {
         throw new Error('No authentication token found');
       }
@@ -90,7 +91,7 @@ export const DeleteRequestProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const rejectDeleteRequest = async (requestId: string) => {
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       if (!token) {
         throw new Error('No authentication token found');
       }
@@ -122,7 +123,7 @@ export const DeleteRequestProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const fetchDeleteRequests = async () => {
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       if (!token) {
         throw new Error('No authentication token found');
       }

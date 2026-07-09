@@ -1,6 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { 
+  faPlus, 
+  faEdit, 
+  faTrash, 
+  faTag, 
+  faToggleOn, 
+  faToggleOff, 
+  faInfoCircle,
+  faFilter
+} from '@fortawesome/free-solid-svg-icons';
+import './AdminCouponManager.css';
 
-// Coupon and Card types
 interface Card {
   id: number;
   title: string;
@@ -14,10 +25,9 @@ interface Coupon {
   validFrom: string;
   validTo: string;
   isActive: boolean;
-  appliesTo: number[]; // card ids
+  appliesTo: number[];
 }
 
-// Mock data
 const mockCards: Card[] = [
   { id: 1, title: 'Typing Master Course' },
   { id: 2, title: 'Speed Booster' },
@@ -54,9 +64,9 @@ const AdminCouponManager: React.FC = () => {
   const [form, setForm] = useState<Partial<Coupon>>({ appliesTo: [] });
   const [courseFilter, setCourseFilter] = useState<number | 'all'>('all');
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -67,11 +77,9 @@ const AdminCouponManager: React.FC = () => {
     return () => { document.removeEventListener('mousedown', handleClickOutside); };
   }, []);
 
-  // Handle form field changes
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
     if (name === 'appliesTo') {
-      // Only checkboxes will trigger this, so safe to cast
       const checked = (e.target as HTMLInputElement).checked;
       const id = Number(value);
       setForm(prev => {
@@ -94,9 +102,12 @@ const AdminCouponManager: React.FC = () => {
     }
   };
 
-  // Add or update coupon
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.code || !form.discountValue || !form.validFrom || !form.validTo) {
+      setError('Please fill all required fields');
+      return;
+    }
     if (editingCoupon) {
       setCoupons(coupons.map(c => c.id === editingCoupon.id ? { ...editingCoupon, ...form, appliesTo: form.appliesTo as number[] } : c));
     } else {
@@ -117,187 +128,253 @@ const AdminCouponManager: React.FC = () => {
     setShowForm(false);
     setEditingCoupon(null);
     setForm({ appliesTo: [] });
+    setError(null);
   };
 
-  // Edit coupon
   const handleEdit = (coupon: Coupon) => {
     setEditingCoupon(coupon);
     setForm({ ...coupon });
     setShowForm(true);
   };
 
-  // Delete coupon
   const handleDelete = (id: number) => {
     if (!window.confirm('Delete this coupon?')) return;
     setCoupons(coupons.filter(c => c.id !== id));
   };
 
-  // Toggle active
   const handleToggleActive = (id: number) => {
     setCoupons(coupons.map(c => c.id === id ? { ...c, isActive: !c.isActive } : c));
   };
 
-  // Add new coupon
   const handleAddNew = () => {
     setEditingCoupon(null);
     setForm({ appliesTo: [] });
     setShowForm(true);
   };
 
-  // Filtered coupons based on courseFilter
   const filteredCoupons = courseFilter === 'all'
     ? coupons
     : coupons.filter(coupon => coupon.appliesTo.includes(courseFilter as number));
 
+  const formatDate = (d: string) => {
+    if (!d) return '';
+    return new Date(d).toLocaleDateString();
+  };
+
   return (
-    <div style={{ maxWidth: 900, margin: '0 auto', padding: 24 }}>
-      <h2 style={{ color: '#1976d2', marginBottom: 18 }}>Coupon Management</h2>
-      <button onClick={handleAddNew} style={{ background: '#1976d2', color: '#fff', border: 'none', borderRadius: 6, padding: '8px 18px', fontWeight: 600, marginBottom: 24, cursor: 'pointer' }}>Add New Coupon</button>
-      {/* Course filter dropdown */}
-      <div style={{ marginBottom: 18, display: 'flex', alignItems: 'center', gap: 12 }}>
-        <label style={{ fontWeight: 500 }}>Filter by Course:</label>
-        <select value={courseFilter} onChange={e => setCourseFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} style={{ padding: 7, borderRadius: 6, border: '1px solid #bdbdbd' }}>
-          <option value="all">All Courses</option>
-          {mockCards.map(card => (
-            <option key={card.id} value={card.id}>{card.title}</option>
-          ))}
-        </select>
-      </div>
-      {showForm && (
-        <div style={{ background: '#f8fafc', border: '1.5px solid #90caf9', borderRadius: 14, padding: 20, marginBottom: 32, boxShadow: '0 2px 12px rgba(25,118,210,0.07)', maxWidth: 520, marginLeft: 'auto', marginRight: 'auto' }}>
-          <h3 style={{ color: '#1976d2', marginBottom: 18, textAlign: 'center' }}>{editingCoupon ? 'Edit Coupon' : 'Add New Coupon'}</h3>
-          <form onSubmit={handleFormSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <div>
-              <label style={{ fontWeight: 500, display: 'block', marginBottom: 6 }}>Coupon Code</label>
-              <input name="code" value={form.code || ''} onChange={handleFormChange} required style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #bdbdbd' }} />
-            </div>
-            <div style={{ display: 'flex', gap: 16 }}>
-              <div style={{ flex: 1 }}>
-                <label style={{ fontWeight: 500, display: 'block', marginBottom: 6 }}>Discount Type</label>
-                <select name="discountType" value={form.discountType || 'percentage'} onChange={handleFormChange} style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #bdbdbd' }}>
-                  <option value="percentage">Percentage (%)</option>
-                  <option value="flat">Flat (₹)</option>
-                </select>
-              </div>
-              <div style={{ flex: 1 }}>
-                <label style={{ fontWeight: 500, display: 'block', marginBottom: 6 }}>Discount Value</label>
-                <input name="discountValue" type="number" value={form.discountValue || ''} onChange={handleFormChange} required style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #bdbdbd' }} />
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 16 }}>
-              <div style={{ flex: 1 }}>
-                <label style={{ fontWeight: 500, display: 'block', marginBottom: 6 }}>Valid From</label>
-                <input name="validFrom" type="date" value={form.validFrom || ''} onChange={handleFormChange} required style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #bdbdbd' }} />
-              </div>
-              <div style={{ flex: 1 }}>
-                <label style={{ fontWeight: 500, display: 'block', marginBottom: 6 }}>Valid To</label>
-                <input name="validTo" type="date" value={form.validTo || ''} onChange={handleFormChange} required style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #bdbdbd' }} />
-              </div>
-            </div>
-            <div>
-              <label style={{ fontWeight: 500, display: 'block', marginBottom: 6 }}>Applies To (Select Courses)</label>
-              <div ref={dropdownRef} style={{ position: 'relative', width: '100%' }}>
-                <div
-                  style={{
-                    border: '1px solid #bdbdbd',
-                    borderRadius: 6,
-                    padding: '8px',
-                    background: '#fff',
-                    minHeight: 40,
-                    cursor: 'pointer',
-                    userSelect: 'none',
-                  }}
-                  onClick={() => setDropdownOpen(open => !open)}
-                >
-                  {Array.isArray(form.appliesTo) && form.appliesTo.length > 0
-                    ? mockCards.filter(card => (Array.isArray(form.appliesTo) ? form.appliesTo.includes(card.id) : false)).map(card => card.title).join(', ')
-                    : <span style={{ color: '#888' }}>Select courses...</span>}
-                  <span style={{ float: 'right', fontWeight: 700, color: '#1976d2' }}>{dropdownOpen ? '\u25B2' : '\u25BC'}</span>
-                </div>
-                {dropdownOpen && (
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '100%',
-                      left: 0,
-                      right: 0,
-                      background: '#fff',
-                      border: '1px solid #bdbdbd',
-                      borderRadius: 6,
-                      boxShadow: '0 2px 8px rgba(25,118,210,0.08)',
-                      zIndex: 10,
-                      padding: 8,
-                      marginTop: 2,
-                      maxHeight: 180,
-                      overflowY: 'auto',
-                    }}
-                  >
-                    {mockCards.map(card => (
-                      <label key={card.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', cursor: 'pointer' }}>
-                        <input
-                          type="checkbox"
-                          checked={Array.isArray(form.appliesTo) && form.appliesTo.includes(card.id)}
-                          onChange={e => {
-                            const checked = e.target.checked;
-                            setForm(prev => {
-                              const arr = Array.isArray(prev.appliesTo) ? prev.appliesTo : [];
-                              if (checked) {
-                                return { ...prev, appliesTo: [...arr, card.id] };
-                              } else {
-                                return { ...prev, appliesTo: arr.filter(cid => cid !== card.id) };
-                              }
-                            });
-                          }}
-                        />
-                        {card.title}
-                      </label>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-              <label style={{ fontWeight: 500, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <input type="checkbox" name="isActive" checked={form.isActive ?? true} onChange={handleFormChange} />
-                Active
-              </label>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 8 }}>
-              <button type="submit" style={{ background: '#1976d2', color: '#fff', border: 'none', borderRadius: 6, padding: '8px 22px', fontWeight: 600, cursor: 'pointer' }}>{editingCoupon ? 'Update Coupon' : 'Add Coupon'}</button>
-              <button type="button" onClick={() => { setShowForm(false); setEditingCoupon(null); setForm({ appliesTo: [] }); }} style={{ background: '#bdbdbd', color: '#fff', border: 'none', borderRadius: 6, padding: '8px 18px', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
-            </div>
-          </form>
+    <div className="coupon-mgr-page">
+      <div className="coupon-mgr-fixed-header">
+        <div className="page-header-section">
+          <h2>Coupon Management</h2>
+          <p className="page-description">Create and manage discount coupons for your service cards.</p>
         </div>
-      )}
-      <div style={{ marginBottom: 18, fontWeight: 600, color: '#1976d2', fontSize: 18 }}>All Coupons</div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        {filteredCoupons.map(coupon => (
-          <div key={coupon.id} style={{ background: '#fff', border: '1.5px solid #e3f2fd', borderRadius: 12, boxShadow: '0 1px 8px rgba(25,118,210,0.04)', padding: 18, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 18 }}>
-            <div style={{ flex: 2, minWidth: 180 }}>
-              <div style={{ fontWeight: 700, fontSize: 16, color: '#1976d2' }}>{coupon.code}</div>
-              <div style={{ fontSize: 13, color: '#1a2a44', margin: '2px 0 6px 0' }}>
-                {coupon.discountType === 'percentage' ? `${coupon.discountValue}% off` : `₹${coupon.discountValue} off`}
-              </div>
-              <div style={{ fontSize: 13, color: '#333', marginBottom: 4 }}>
-                <b>Valid:</b> {coupon.validFrom} to {coupon.validTo}
-              </div>
-              <div style={{ fontSize: 13, color: '#333', marginBottom: 4 }}>
-                <b>Applies To:</b> {coupon.appliesTo.length === mockCards.length ? 'All Courses' : mockCards.filter(card => coupon.appliesTo.includes(card.id)).map(card => card.title).join(', ') || 'None'}
-              </div>
-              <div style={{ fontSize: 13, color: coupon.isActive ? '#43a047' : '#d6001c', fontWeight: 600 }}>{coupon.isActive ? 'Active' : 'Inactive'}</div>
-            </div>
-            <div style={{ flex: 1, minWidth: 120, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
-              <button onClick={() => handleToggleActive(coupon.id)} style={{ background: coupon.isActive ? '#43a047' : '#bdbdbd', color: '#fff', border: 'none', borderRadius: 6, padding: '7px 16px', fontWeight: 600, fontSize: 14, marginBottom: 6, cursor: 'pointer', boxShadow: coupon.isActive ? '0 2px 8px #43a04722' : undefined }}>
-                {coupon.isActive ? 'Deactivate' : 'Activate'}
-              </button>
-              <button onClick={() => handleEdit(coupon)} style={{ background: '#1976d2', color: '#fff', border: 'none', borderRadius: 6, padding: '7px 16px', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>Edit</button>
-              <button onClick={() => handleDelete(coupon.id)} style={{ background: '#d6001c', color: '#fff', border: 'none', borderRadius: 6, padding: '7px 16px', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>Delete</button>
-            </div>
+      </div>
+
+      <div className="coupon-mgr-scrollable-content">
+        {error && <div className="error-message">{error}</div>}
+
+        <div className="form-section">
+          <div className="section-title">
+            <h3>{editingCoupon ? 'Edit Coupon' : 'Add New Coupon'}</h3>
           </div>
-        ))}
+
+          {!showForm ? (
+            <button className="submit-btn" onClick={handleAddNew}>
+              <FontAwesomeIcon icon={faPlus} />
+              Add New Coupon
+            </button>
+          ) : (
+            <>
+              <p className="page-description">
+                {editingCoupon ? 'Update coupon details below.' : 'Fill in the details to create a new discount coupon.'}
+              </p>
+
+              <div className="info-section">
+                <h4><FontAwesomeIcon icon={faInfoCircle} /> Guidelines</h4>
+                <ul>
+                  <li><strong>Percentage:</strong> Discount as % of original price</li>
+                  <li><strong>Flat:</strong> Fixed ₹ discount amount</li>
+                  <li>Set validity dates to control when the coupon is usable</li>
+                </ul>
+              </div>
+
+              <form onSubmit={handleFormSubmit}>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Coupon Code</label>
+                    <input name="code" placeholder="e.g. SAVE20" value={form.code || ''} onChange={handleFormChange} required />
+                  </div>
+                  <div className="form-group">
+                    <label>Discount Type</label>
+                    <select name="discountType" value={form.discountType || 'percentage'} onChange={handleFormChange}>
+                      <option value="percentage">Percentage (%)</option>
+                      <option value="flat">Flat (₹)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Discount Value</label>
+                    <input name="discountValue" type="number" min="0" placeholder="Enter value" value={form.discountValue || ''} onChange={handleFormChange} required />
+                  </div>
+                  <div className="form-group" style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 0, cursor: 'pointer' }}>
+                      <input type="checkbox" name="isActive" checked={form.isActive ?? true} onChange={handleFormChange} style={{ width: 'auto' }} />
+                      Active
+                    </label>
+                  </div>
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Valid From</label>
+                    <input name="validFrom" type="date" value={form.validFrom || ''} onChange={handleFormChange} required />
+                  </div>
+                  <div className="form-group">
+                    <label>Valid To</label>
+                    <input name="validTo" type="date" value={form.validTo || ''} onChange={handleFormChange} required />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label>Applies To (Select Courses)</label>
+                  <div ref={dropdownRef} className="course-dropdown-wrapper">
+                    <div
+                      className="course-dropdown-trigger"
+                      onClick={() => setDropdownOpen(open => !open)}
+                    >
+                      {Array.isArray(form.appliesTo) && form.appliesTo.length > 0
+                        ? mockCards.filter(card => form.appliesTo!.includes(card.id)).map(card => card.title).join(', ')
+                        : <span style={{ color: '#999' }}>Select courses...</span>
+                      }
+                      <span className="dropdown-arrow">{dropdownOpen ? '\u25B2' : '\u25BC'}</span>
+                    </div>
+                    {dropdownOpen && (
+                      <div className="course-dropdown-menu">
+                        {mockCards.map(card => (
+                          <label key={card.id} className="course-dropdown-item">
+                            <input
+                              type="checkbox"
+                              checked={Array.isArray(form.appliesTo) && form.appliesTo.includes(card.id)}
+                              onChange={e => {
+                                const checked = e.target.checked;
+                                setForm(prev => {
+                                  const arr = Array.isArray(prev.appliesTo) ? prev.appliesTo : [];
+                                  if (checked) {
+                                    return { ...prev, appliesTo: [...arr, card.id] };
+                                  } else {
+                                    return { ...prev, appliesTo: arr.filter(cid => cid !== card.id) };
+                                  }
+                                });
+                              }}
+                            />
+                            {card.title}
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="button-group">
+                  <button type="submit" className="submit-btn">
+                    <FontAwesomeIcon icon={faPlus} />
+                    {editingCoupon ? 'Update Coupon' : 'Add Coupon'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setShowForm(false); setEditingCoupon(null); setForm({ appliesTo: [] }); setError(null); }}
+                    className="cancel-btn"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </>
+          )}
+        </div>
+
+        <div className="section-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+          <h3>All Coupons</h3>
+          <div className="filter-group">
+            <FontAwesomeIcon icon={faFilter} style={{ color: 'var(--gov-primary)', fontSize: 13 }} />
+            <select
+              value={courseFilter}
+              onChange={e => setCourseFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+              className="filter-select"
+            >
+              <option value="all">All Courses</option>
+              {mockCards.map(card => (
+                <option key={card.id} value={card.id}>{card.title}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {filteredCoupons.length === 0 ? (
+          <div className="no-items-text">No coupons found. Create your first coupon above.</div>
+        ) : (
+          filteredCoupons.map(coupon => (
+            <div key={coupon.id} className="item-card">
+              <div className="item-details">
+                <div className="item-name">
+                  <FontAwesomeIcon icon={faTag} style={{ color: 'var(--gov-primary)', fontSize: '16px' }} />
+                  {coupon.code}
+                  <span className={`status-pill ${coupon.isActive ? 'active' : 'inactive'}`}>
+                    {coupon.isActive ? 'Active' : 'Inactive'}
+                  </span>
+                </div>
+
+                <div className="item-info">
+                  <span className="label">Discount:</span>
+                  <span className="value">
+                    {coupon.discountType === 'percentage'
+                      ? <span className="offer-price">{coupon.discountValue}% off</span>
+                      : <span className="offer-price">₹{coupon.discountValue} off</span>
+                    }
+                  </span>
+                </div>
+
+                <div className="item-info">
+                  <span className="label">Valid:</span>
+                  <span className="value">{formatDate(coupon.validFrom)} to {formatDate(coupon.validTo)}</span>
+                </div>
+
+                <div className="item-info">
+                  <span className="label">Applies To:</span>
+                  <span className="value">
+                    {coupon.appliesTo.length === mockCards.length
+                      ? 'All Courses'
+                      : mockCards.filter(card => coupon.appliesTo.includes(card.id)).map(card => card.title).join(', ') || 'None'
+                    }
+                  </span>
+                </div>
+              </div>
+
+              <div className="item-actions">
+                <button
+                  onClick={() => handleToggleActive(coupon.id)}
+                  className={`action-btn ${coupon.isActive ? 'toggle-btn' : 'toggle-btn inactive'}`}
+                >
+                  <FontAwesomeIcon icon={coupon.isActive ? faToggleOn : faToggleOff} />
+                  {coupon.isActive ? 'Active' : 'Inactive'}
+                </button>
+                <button onClick={() => handleEdit(coupon)} className="action-btn edit-btn">
+                  <FontAwesomeIcon icon={faEdit} />
+                  Edit
+                </button>
+                <button onClick={() => handleDelete(coupon.id)} className="action-btn delete-btn">
+                  <FontAwesomeIcon icon={faTrash} />
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );
 };
 
-export default AdminCouponManager; 
+export default AdminCouponManager;

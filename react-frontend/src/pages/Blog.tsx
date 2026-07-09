@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
+import DOMPurify from 'dompurify';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -19,8 +20,11 @@ import {
   faChevronDown,
   faChevronUp,
   faCopy,
-  faCheck
+  faCheck,
+  faStar,
+  faBookmark as faBookmarkSolid
 } from '@fortawesome/free-solid-svg-icons';
+import { faBookmark as faBookmarkRegular } from '@fortawesome/free-regular-svg-icons';
 import './Blog.css';
 import { API_CONFIG } from '../config/api';
 
@@ -36,11 +40,14 @@ interface Blog {
   readTime?: number;
   views?: number;
   likes?: number;
+  featured?: boolean;
+  slug?: string;
 }
 
 const Blog: React.FC = () => {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [filteredBlogs, setFilteredBlogs] = useState<Blog[]>([]);
+  const [featuredBlogs, setFeaturedBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [expandedBlogs, setExpandedBlogs] = useState<Set<string>>(new Set());
@@ -54,10 +61,10 @@ const Blog: React.FC = () => {
   const [copiedBlogId, setCopiedBlogId] = useState<string | null>(null);
   const [likedBlogs, setLikedBlogs] = useState<Set<string>>(new Set());
   const [viewedBlogs, setViewedBlogs] = useState<Set<string>>(new Set());
+  const [bookmarkedBlogs, setBookmarkedBlogs] = useState<Set<string>>(new Set());
 
   const navigate = useNavigate();
 
-  // Categories for blogs
   const categories = [
     { id: 'all', name: 'All Categories', icon: '📚' },
     { id: 'typing-tips', name: 'Typing Tips', icon: '⌨️' },
@@ -67,7 +74,6 @@ const Blog: React.FC = () => {
     { id: 'practice-exercises', name: 'Practice Exercises', icon: '🎯' }
   ];
 
-  // Sort options
   const sortOptions = [
     { id: 'latest', name: 'Latest First', icon: '🕒' },
     { id: 'popular', name: 'Most Popular', icon: '🔥' },
@@ -99,21 +105,18 @@ const Blog: React.FC = () => {
   useEffect(() => {
     let filtered = [...blogs];
 
-    // Search filter
     if (searchTerm) {
       filtered = filtered.filter(blog =>
         blog.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        blog.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        blog.content.replace(/<[^>]+>/g, '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (blog.tags && blog.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase())))
       );
     }
 
-    // Category filter
     if (selectedCategory !== 'all') {
       filtered = filtered.filter(blog => blog.category === selectedCategory);
     }
 
-    // Sort blogs
     switch (sortBy) {
       case 'latest':
         filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -124,13 +127,14 @@ const Blog: React.FC = () => {
       case 'most-read':
         filtered.sort((a, b) => (b.views || 0) - (a.views || 0));
         break;
-      default:
-        break;
     }
 
     setFilteredBlogs(filtered);
     setCurrentPage(1);
     setHasMore(filtered.length > blogsPerPage);
+
+    // Separate featured blogs
+    setFeaturedBlogs(filtered.filter(b => b.featured));
   }, [blogs, searchTerm, selectedCategory, sortBy, blogsPerPage]);
 
   const fetchBlogs = async () => {
@@ -145,13 +149,15 @@ const Blog: React.FC = () => {
         headers: { 'Content-Type': 'application/json' }
       });
       
-      const blogsWithDefaults = res.data.map((blog: Blog) => ({
+      const blogList = res.data.blogs || res.data;
+      const blogsWithDefaults = blogList.map((blog: Blog) => ({
         ...blog,
         category: blog.category || 'typing-tips',
         tags: blog.tags || ['typing', 'practice'],
-        readTime: blog.readTime || Math.ceil(blog.content.split(' ').length / 200),
+        readTime: blog.readTime || Math.ceil(blog.content.replace(/<[^>]+>/g, '').split(/\s+/).length / 200),
         views: blog.views || 0,
-        likes: blog.likes || 0
+        likes: blog.likes || 0,
+        featured: blog.featured || false
       }));
       
       setBlogs(blogsWithDefaults);
@@ -197,12 +203,13 @@ const Blog: React.FC = () => {
   };
 
   const truncateContent = (content: string, maxLines: number = 6): string => {
+    const plainText = content.replace(/<[^>]+>/g, '');
     const estimatedCharsPerLine = 80;
     const maxChars = maxLines * estimatedCharsPerLine;
     
-    if (content.length <= maxChars) return content;
+    if (plainText.length <= maxChars) return plainText;
     
-    let truncated = content.substring(0, maxChars);
+    let truncated = plainText.substring(0, maxChars);
     const lastSpaceIndex = truncated.lastIndexOf(' ');
     
     if (lastSpaceIndex > 0) {
@@ -213,57 +220,51 @@ const Blog: React.FC = () => {
   };
 
   const isContentTruncated = (content: string, maxLines: number = 6): boolean => {
+    const plainText = content.replace(/<[^>]+>/g, '');
     const estimatedCharsPerLine = 80;
     const maxChars = maxLines * estimatedCharsPerLine;
-    return content.length > maxChars;
+    return plainText.length > maxChars;
   };
+
+  // Navigation helper - use slug if available
+  const getBlogUrl = (blog: Blog) => `/blog/${blog.slug || blog._id}`;
 
   // Share functionality
   const shareBlog = (blog: Blog, platform: string) => {
-    const url = `${window.location.origin}/blog/${blog._id}`;
+    const url = `${window.location.origin}${getBlogUrl(blog)}`;
     const title = blog.title;
-    const text = blog.content.substring(0, 100) + '...';
+    const text = blog.content.replace(/<[^>]+>/g, '').substring(0, 100) + '...';
     
     let shareUrl = '';
-    
     switch (platform) {
-      case 'whatsapp':
-        shareUrl = `https://wa.me/?text=${encodeURIComponent(`${title}\n\n${text}\n\n${url}`)}`;
-        break;
-      case 'facebook':
-        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
-        break;
-      case 'twitter':
-        shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
-        break;
-      case 'telegram':
-        shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`;
-        break;
-      default:
-        return;
+      case 'whatsapp': shareUrl = `https://wa.me/?text=${encodeURIComponent(`${title}
+
+${text}
+
+${url}`)}`; break;
+      case 'facebook': shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`; break;
+      case 'twitter': shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`; break;
+      case 'telegram': shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`; break;
+      default: return;
     }
-    
     window.open(shareUrl, '_blank', 'width=600,height=400');
   };
 
   // Copy link functionality
   const copyBlogLink = async (blog: Blog) => {
+    const blogUrl = `${window.location.origin}${getBlogUrl(blog)}`;
     try {
-      const blogUrl = `${window.location.origin}/blog/${blog._id}`;
       await navigator.clipboard.writeText(blogUrl);
-      
       setCopiedBlogId(blog._id);
       setTimeout(() => setCopiedBlogId(null), 2000);
     } catch (err) {
       console.error('Failed to copy link:', err);
-      // Fallback for older browsers
       const textArea = document.createElement('textarea');
-      textArea.value = `${window.location.origin}/blog/${blog._id}`;
+      textArea.value = blogUrl;
       document.body.appendChild(textArea);
       textArea.select();
       document.execCommand('copy');
       document.body.removeChild(textArea);
-      
       setCopiedBlogId(blog._id);
       setTimeout(() => setCopiedBlogId(null), 2000);
     }
@@ -272,7 +273,6 @@ const Blog: React.FC = () => {
   // Track blog view
   const trackBlogView = async (blogId: string) => {
     if (viewedBlogs.has(blogId)) return;
-    
     try {
       const apiUrl = `${API_CONFIG.BASE_URL}/blogs/${blogId}/view`;
       await axios.post(apiUrl, {
@@ -280,7 +280,6 @@ const Blog: React.FC = () => {
         userAgent: navigator.userAgent,
         referrer: document.referrer
       });
-      
       setViewedBlogs(prev => new Set(prev).add(blogId));
       await refreshBlogStats(blogId);
     } catch (err) {
@@ -288,20 +287,13 @@ const Blog: React.FC = () => {
     }
   };
 
-  // Refresh blog stats from database
   const refreshBlogStats = async (blogId: string) => {
     try {
       const apiUrl = `${API_CONFIG.BASE_URL}/blogs/${blogId}/stats`;
       const response = await axios.get(apiUrl);
       const { views, likes } = response.data;
-      
-      setBlogs(prev => prev.map(blog => 
-        blog._id === blogId ? { ...blog, views, likes } : blog
-      ));
-      
-      setFilteredBlogs(prev => prev.map(blog => 
-        blog._id === blogId ? { ...blog, views, likes } : blog
-      ));
+      setBlogs(prev => prev.map(blog => blog._id === blogId ? { ...blog, views, likes } : blog));
+      setFilteredBlogs(prev => prev.map(blog => blog._id === blogId ? { ...blog, views, likes } : blog));
     } catch (err) {
       console.error('Error refreshing blog stats:', err);
     }
@@ -312,39 +304,46 @@ const Blog: React.FC = () => {
     try {
       const isLiked = likedBlogs.has(blogId);
       const apiUrl = `${API_CONFIG.BASE_URL}/blogs/${blogId}/like`;
-      
       await axios.post(apiUrl, {
         action: isLiked ? 'unlike' : 'like',
         timestamp: new Date().toISOString(),
         userAgent: navigator.userAgent
       });
-      
+
       if (isLiked) {
-        setLikedBlogs(prev => {
-          const newSet = new Set(prev);
-          newSet.delete(blogId);
-          return newSet;
-        });
+        setLikedBlogs(prev => { const n = new Set(prev); n.delete(blogId); return n; });
       } else {
         setLikedBlogs(prev => new Set(prev).add(blogId));
       }
-      
       await refreshBlogStats(blogId);
     } catch (err) {
       console.error('Error toggling blog like:', err);
     }
   };
 
-  // Load user's liked blogs from localStorage
+  // Bookmark toggle
+  const toggleBookmark = (blogId: string) => {
+    setBookmarkedBlogs(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(blogId)) {
+        newSet.delete(blogId);
+      } else {
+        newSet.add(blogId);
+      }
+      localStorage.setItem('bookmarkedBlogs', JSON.stringify(Array.from(newSet)));
+      return newSet;
+    });
+  };
+
+  // Load user's liked/bookmarked blogs from localStorage
   useEffect(() => {
     const savedLikedBlogs = localStorage.getItem('likedBlogs');
     if (savedLikedBlogs) {
-      try {
-        const parsed = JSON.parse(savedLikedBlogs);
-        setLikedBlogs(new Set(parsed));
-      } catch (err) {
-        console.error('Error parsing liked blogs from localStorage:', err);
-      }
+      try { setLikedBlogs(new Set(JSON.parse(savedLikedBlogs))); } catch {}
+    }
+    const savedBookmarks = localStorage.getItem('bookmarkedBlogs');
+    if (savedBookmarks) {
+      try { setBookmarkedBlogs(new Set(JSON.parse(savedBookmarks))); } catch {}
     }
   }, []);
 
@@ -360,66 +359,114 @@ const Blog: React.FC = () => {
     localStorage.setItem('likedBlogs', JSON.stringify(Array.from(likedBlogs)));
   }, [likedBlogs]);
 
-  // Get related blogs
   const getRelatedBlogs = (currentBlog: Blog) => {
     return blogs
       .filter(blog => blog._id !== currentBlog._id && blog.category === currentBlog.category)
       .slice(0, 3);
   };
 
-  // Current blogs to display (for infinite scroll)
   const currentBlogs = filteredBlogs.slice(0, currentPage * blogsPerPage);
 
   return (
-    <main className="main-content blog-page">
+    <main id="blog-page" className="main-content">
       <Helmet>
-        <title>Blog - TypingHub.in 📚</title>
-        <meta name="description" content="Explore expert guides, tutorials, and success stories about typing skills, exam preparation, and professional development." />
-        <meta name="keywords" content="typing tutorials, typing guides, exam preparation, typing success stories" />
+        <title>Typing Tips, Guides & Exam Updates — TypingHub Blog</title>
+        <meta name="description" content="Read expert typing tips, SSC/RRB exam preparation guides, success stories, and government typing test updates on TypingHub's blog. Improve your typing speed and crack government exams." />
+        <meta name="keywords" content="typing tips, SSC typing guide, RRB typing preparation, government exam typing, typing speed improvement, Hindi typing tips, typing test blog" />
+        <link rel="canonical" href="https://typinghub.in/blog" />
+        <meta property="og:title" content="Typing Tips, Guides & Exam Updates — TypingHub Blog" />
+        <meta property="og:description" content="Expert typing tips, SSC/RRB exam guides, and government typing test updates on TypingHub Blog." />
+        <meta property="og:url" content="https://typinghub.in/blog" />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Blog",
+          "name": "TypingHub Blog",
+          "description": "Expert typing tips, government exam guides, and success stories for SSC, RRB, Police and other exam aspirants.",
+          "url": "https://typinghub.in/blog",
+          "publisher": {
+            "@type": "Organization",
+            "name": "TypingHub",
+            "url": "https://typinghub.in",
+            "logo": { "@type": "ImageObject", "url": "https://typinghub.in/images/Main_LOGO.webp" }
+          },
+          "inLanguage": ["en", "hi"],
+          "isPartOf": { "@type": "WebSite", "url": "https://typinghub.in" }
+        })}</script>
       </Helmet>
 
-      <div className="blog-hero-section">
+      <section className="blog-hero-section">
         <div className="blog-hero-content">
-          <h1>TypingHub Learning Center 📚</h1>
+          <h1>TypingHub Learning Center</h1>
           <p>Explore expert guides, comprehensive tutorials, and success stories to master typing and excel in your career.</p>
         </div>
-      </div>
+      </section>
 
       <div className="blog-main-content">
+        {/* Featured Blogs Banner */}
+        {featuredBlogs.length > 0 && !searchTerm && selectedCategory === 'all' && (
+          <section className="blog-featured-section">
+            <h2 className="blog-featured-title">
+              <FontAwesomeIcon icon={faStar} /> Featured Articles
+            </h2>
+            <div className="featured-blogs-grid">
+              {featuredBlogs.slice(0, 3).map(blog => (
+                <div
+                  key={`featured-${blog._id}`}
+                  className="featured-blog-card"
+                  onClick={() => navigate(getBlogUrl(blog))}
+                >
+                  {blog.image && (
+                    <img src={blog.image} alt={blog.title} className="featured-blog-img" loading="lazy" />
+                  )}
+                  <div className="featured-blog-info">
+                    <span className="featured-cat-badge">{blog.category?.replace('-', ' ').toUpperCase()}</span>
+                    <h3 className="featured-blog-title">{blog.title}</h3>
+                    <div className="featured-blog-meta">
+                      <span><FontAwesomeIcon icon={faClock} /> {blog.readTime} min</span>
+                      <span><FontAwesomeIcon icon={faEye} /> {blog.views?.toLocaleString()}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Search and Filter Section */}
-        <div className="blog-controls">
-          <div className="search-section">
-            <div className="search-box">
+        <section className="blog-controls">
+          <div className="blog-search-section">
+            <div className="blog-search-box">
               <input
                 type="text"
-                placeholder="Search blogs..."
+                placeholder="Search blogs by title, content, tags..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="search-input"
+                className="blog-search-input"
               />
-              <FontAwesomeIcon icon={faSearch} className="search-icon" />
+              <FontAwesomeIcon icon={faSearch} className="blog-search-icon" />
             </div>
           </div>
           
-          <div className="filter-section">
-            <div className="category-filters">
+          <div className="blog-filter-section">
+            <div className="blog-category-filters">
               {categories.map(category => (
                 <button
                   key={category.id}
-                  className={`category-btn ${selectedCategory === category.id ? 'active' : ''}`}
+                  className={`blog-category-btn ${selectedCategory === category.id ? 'active' : ''}`}
                   onClick={() => setSelectedCategory(category.id)}
                 >
-                  <span className="category-icon">{category.icon}</span>
-                  <span className="category-name">{category.name}</span>
+                  <span className="blog-cat-icon">{category.icon}</span>
+                  <span className="blog-cat-name">{category.name}</span>
                 </button>
               ))}
             </div>
             
-            <div className="sort-section">
+            <div className="blog-sort-section">
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="sort-select"
+                className="blog-sort-select"
               >
                 {sortOptions.map(option => (
                   <option key={option.id} value={option.id}>
@@ -429,19 +476,19 @@ const Blog: React.FC = () => {
               </select>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div className="blog-sections">
-          {loading && currentPage === 1 && <p>Loading blogs...</p>}
+        <div className="blog-list-section">
+          {loading && currentPage === 1 && <p className="blog-loading-text">Loading blogs...</p>}
           {error && (
-            <div className="error-message">
+            <div className="blog-error-message">
               <strong>Error loading blogs:</strong> {error}
-              <button onClick={fetchBlogs} className="retry-btn">Retry</button>
+              <button onClick={fetchBlogs} className="blog-retry-btn">Retry</button>
             </div>
           )}
           
           {currentBlogs.map(blog => (
-              <div key={blog._id} className="blog-card">
+            <div key={blog._id} className={`blog-card ${blog.featured ? 'blog-card-featured' : ''}`}>
               {blog.image && (
                 <div className="blog-image-container">
                   <img 
@@ -455,6 +502,7 @@ const Blog: React.FC = () => {
               <div className="blog-content-container">
                 <div className="blog-header">
                   <div className="blog-meta-top">
+                    {blog.featured && <span className="blog-featured-badge"><FontAwesomeIcon icon={faStar} /> Featured</span>}
                     <span className="blog-category">{blog.category?.replace('-', ' ').toUpperCase()}</span>
                     <span className="blog-read-time">
                       <FontAwesomeIcon icon={faClock} /> {blog.readTime} min read
@@ -462,7 +510,7 @@ const Blog: React.FC = () => {
                   </div>
                   <h3 
                     className="blog-title clickable"
-                    onClick={() => navigate(`/blog/${blog._id}`)}
+                    onClick={() => navigate(getBlogUrl(blog))}
                     title="Click to read full blog"
                   >
                     {blog.title}
@@ -475,9 +523,7 @@ const Blog: React.FC = () => {
                     <div className="blog-date">
                       <FontAwesomeIcon icon={faCalendar} className="date-icon" />
                       {new Date(blog.createdAt).toLocaleDateString('en-IN', {
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric'
+                        year: 'numeric', month: 'long', day: 'numeric'
                       })}
                     </div>
                   </div>
@@ -485,30 +531,7 @@ const Blog: React.FC = () => {
                 
                 <div className="blog-content-text">
                   {expandedBlogs.has(blog._id) ? (
-                    <div className="expanded-content">
-                      {blog.content
-                        .split(/\n+/)
-                        .filter(paragraph => paragraph.trim().length > 0)
-                        .map((paragraph, index) => {
-                          // Check if paragraph starts with common headers
-                          if (paragraph.trim().toLowerCase().startsWith('introduction:') || 
-                              paragraph.trim().toLowerCase().startsWith('content:') ||
-                              paragraph.trim().toLowerCase().startsWith('conclusion:')) {
-                            return (
-                              <div key={index} className="content-section">
-                                <h4 className="content-header">{paragraph.trim()}</h4>
-                              </div>
-                            );
-                          }
-                          
-                          // Regular paragraph
-                          return (
-                            <p key={index} className="content-paragraph">
-                              {paragraph.trim()}
-                            </p>
-                          );
-                        })}
-                    </div>
+                    <div className="expanded-content" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(blog.content) }} />
                   ) : (
                     <p>{truncateContent(blog.content)}</p>
                   )}
@@ -516,9 +539,7 @@ const Blog: React.FC = () => {
                 
                 <div className="blog-tags">
                   {blog.tags?.map((tag, index) => (
-                    <span key={index} className="blog-tag">
-                      #{tag}
-                    </span>
+                    <span key={index} className="blog-tag">#{tag}</span>
                   ))}
                 </div>
                 
@@ -552,51 +573,39 @@ const Blog: React.FC = () => {
                         <FontAwesomeIcon icon={faHeart} className="like-icon" />
                         <span className="like-count">{blog.likes || 0}</span>
                       </button>
+                      <button
+                        className={`bookmark-btn-sm ${bookmarkedBlogs.has(blog._id) ? 'is-bookmarked' : ''}`}
+                        onClick={() => toggleBookmark(blog._id)}
+                        title={bookmarkedBlogs.has(blog._id) ? 'Remove Bookmark' : 'Bookmark'}
+                      >
+                        <FontAwesomeIcon icon={bookmarkedBlogs.has(blog._id) ? faBookmarkSolid : faBookmarkRegular} />
+                      </button>
                     </div>
                     
                     {/* Share Buttons */}
                     <div className="share-section">
                       <span className="share-label">Share:</span>
                       <div className="share-buttons">
-                        <button 
-                          className="share-btn whatsapp"
-                          onClick={() => shareBlog(blog, 'whatsapp')}
-                          title="Share on WhatsApp"
-                        >
+                        <button className="share-btn whatsapp" onClick={() => shareBlog(blog, 'whatsapp')} title="Share on WhatsApp">
                           <FontAwesomeIcon icon={faWhatsapp} />
                         </button>
-                        <button 
-                          className="share-btn facebook"
-                          onClick={() => shareBlog(blog, 'facebook')}
-                          title="Share on Facebook"
-                        >
+                        <button className="share-btn facebook" onClick={() => shareBlog(blog, 'facebook')} title="Share on Facebook">
                           <FontAwesomeIcon icon={faFacebook} />
                         </button>
-                        <button 
-                          className="share-btn twitter"
-                          onClick={() => shareBlog(blog, 'twitter')}
-                          title="Share on Twitter"
-                        >
+                        <button className="share-btn twitter" onClick={() => shareBlog(blog, 'twitter')} title="Share on Twitter">
                           <FontAwesomeIcon icon={faTwitter} />
                         </button>
-                        <button 
-                          className="share-btn telegram"
-                          onClick={() => shareBlog(blog, 'telegram')}
-                          title="Share on Telegram"
-                        >
+                        <button className="share-btn telegram" onClick={() => shareBlog(blog, 'telegram')} title="Share on Telegram">
                           <FontAwesomeIcon icon={faTelegram} />
                         </button>
                       </div>
                       
-                      {/* Copy Link Button */}
                       <button 
                         className={`copy-link-btn ${copiedBlogId === blog._id ? 'copied' : ''}`}
                         onClick={() => copyBlogLink(blog)}
                         title={copiedBlogId === blog._id ? 'Link Copied!' : 'Copy Link'}
                       >
-                        <FontAwesomeIcon 
-                          icon={copiedBlogId === blog._id ? faCheck : faCopy} 
-                        />
+                        <FontAwesomeIcon icon={copiedBlogId === blog._id ? faCheck : faCopy} />
                         <span className="copy-text">
                           {copiedBlogId === blog._id ? 'Copied!' : 'Copy'}
                         </span>
@@ -621,7 +630,7 @@ const Blog: React.FC = () => {
                             />
                           )}
                           <div className="related-blog-content">
-                            <h5 className="related-blog-title clickable" onClick={() => navigate(`/blog/${relatedBlog._id}`)}>
+                            <h5 className="related-blog-title clickable" onClick={() => navigate(getBlogUrl(relatedBlog))}>
                               {relatedBlog.title}
                             </h5>
                             <span className="related-blog-category">{relatedBlog.category}</span>
@@ -631,18 +640,14 @@ const Blog: React.FC = () => {
                     </div>
                   </div>
                 )}
-                </div>
               </div>
-                ))}
+            </div>
+          ))}
           
           {currentBlogs.length === 0 && !loading && !error && (
             <div className="no-blogs">
               <p>No blogs found matching your criteria.</p>
-              <button onClick={() => {
-                setSearchTerm('');
-                setSelectedCategory('all');
-                setSortBy('latest');
-              }} className="reset-filters-btn">
+              <button onClick={() => { setSearchTerm(''); setSelectedCategory('all'); setSortBy('latest'); }} className="reset-filters-btn">
                 Reset Filters
               </button>
             </div>
@@ -658,9 +663,9 @@ const Blog: React.FC = () => {
             {loading && <p>Loading more blogs...</p>}
           </div>
         )}
-    </div>
+      </div>
     </main>
   );
 };
 
-export default Blog; 
+export default Blog;

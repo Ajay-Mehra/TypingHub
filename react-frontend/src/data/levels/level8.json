@@ -1,0 +1,35 @@
+{
+  "level": 8,
+  "phase": 1,
+  "title": "Bottom Row Right",
+  "subtitle": "Learn N M , . / keys",
+  "duration": "10–15 min",
+  "targetKeys": ["n","m","comma","period","slash"],
+  "allowedKeys": ["N","M",",",".","/"],
+  "targetAccuracy": 72,
+  "targetWPM": 12,
+  "fingerHints": {
+    "n": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
+    "m": { "finger": "right-index",  "color": "#e65100", "label": "Right Index (stretch)" },
+    ",": { "finger": "right-middle", "color": "#2e7d32", "label": "Right Middle" },
+    ".": { "finger": "right-ring",   "color": "#1976d2", "label": "Right Ring" },
+    "/": { "finger": "right-pinky",  "color": "#8e24aa", "label": "Right Pinky" }
+  },
+  "practice": [
+    "nn nn nn",
+    "mm mm mm",
+    ",, ,, ,,",
+    ".. .. ..",
+    "nm nm nm",
+    "mn mn mn",
+    "n. n. n.",
+    "m, m, m,",
+    "name name",
+    "moon moon",
+    "many many",
+    "norm norm",
+    "n,m. n,m.",
+    "noon noon",
+    "moan moan"
+  ]
+}

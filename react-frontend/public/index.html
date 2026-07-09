@@ -81,14 +81,15 @@
     
     <!-- Google AdSense -->
     <meta name="google-adsense-account" content="ca-pub-9840881106215536">
-    <meta name="google-site-verification" content="your-verification-code-here">
+    <meta name="google-site-verification" content="GeWuv075z7opeZWBYOkalRgVJGvObc4RWitRmHxf_ws">
     <meta name="adsense-google" content="ca-pub-9840881106215536">
     <!-- AdSense deferred/consent-gated loader -->
     <script>
       (function() {
         const ADS_CLIENT = 'ca-pub-9840881106215536';
         const ADS_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS_CLIENT}`;
-        const STATE = { consent: null, loaded: false, timer: null, interacted: false };
+        const CONSENT_KEY = 'typinghub_cookie_consent';
+        const STATE = { consent: null, loaded: false };
 
         function loadAdSenseScript() {
           if (STATE.loaded) return;
@@ -101,66 +102,50 @@
         }
 
         function maybeLoad() {
-          // Load if consent granted, or after interaction, or after timeout fallback
-          if (STATE.consent === true || STATE.interacted) {
+          if (STATE.consent === true) {
             loadAdSenseScript();
-            cleanup();
           }
         }
 
-        function cleanup() {
-          ['click','scroll','keydown','pointerdown'].forEach(evt => {
-            window.removeEventListener(evt, onFirstInteraction, { passive: true });
-          });
-          if (STATE.timer) clearTimeout(STATE.timer);
-        }
-
-        function onFirstInteraction() {
-          STATE.interacted = true;
-          maybeLoad();
-        }
-
-        // Simple consent dialog (non-blocking); customize/integrate with your CMP if needed
         function showConsent() {
           try {
             const bar = document.createElement('div');
-            bar.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#111;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;z-index:99999;font-size:14px;box-shadow:0 -2px 8px rgba(0,0,0,0.2)';
-            bar.innerHTML = '<span>This site uses ads (Google AdSense). Allow loading ad scripts?</span>';
+            bar.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#0f172a;color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;z-index:99999;font-size:14px;box-shadow:0 -2px 10px rgba(0,0,0,0.25)';
+            bar.innerHTML = '<span>We use cookies and Google AdSense ads to improve your experience. See our <a href="/privacy-policy#cookies" style="color:#93c5fd;text-decoration:underline">Privacy Policy</a>.</span>';
             const allowBtn = document.createElement('button');
-            allowBtn.textContent = 'Allow';
-            allowBtn.style.cssText = 'background:#4caf50;color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer';
+            allowBtn.textContent = 'Accept';
+            allowBtn.style.cssText = 'background:#16a34a;color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer';
             const denyBtn = document.createElement('button');
-            denyBtn.textContent = 'Deny';
-            denyBtn.style.cssText = 'background:#e53935;color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer';
+            denyBtn.textContent = 'Decline';
+            denyBtn.style.cssText = 'background:#475569;color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer';
             allowBtn.addEventListener('click', () => {
               STATE.consent = true;
+              localStorage.setItem(CONSENT_KEY, 'granted');
               bar.remove();
               maybeLoad();
             });
             denyBtn.addEventListener('click', () => {
-              STATE.consent = false; // keep ads disabled
+              STATE.consent = false;
+              localStorage.setItem(CONSENT_KEY, 'denied');
               bar.remove();
-              cleanup();
             });
             bar.appendChild(allowBtn);
             bar.appendChild(denyBtn);
             document.body.appendChild(bar);
           } catch (e) {
-            // If UI fails, fallback to non-interaction based deferral
+            // If UI fails, do not load ads without consent
           }
         }
 
-        // Auto-load ads on first interaction or after 3s timeout
-        ['click','scroll','keydown','pointerdown'].forEach(evt => {
-          window.addEventListener(evt, onFirstInteraction, { passive: true, once: true });
-        });
-        STATE.timer = setTimeout(() => {
-          STATE.interacted = true;
+        const savedConsent = localStorage.getItem(CONSENT_KEY);
+        if (savedConsent === 'granted') {
+          STATE.consent = true;
           maybeLoad();
-        }, 3000);
-
-        // Auto-load ads without consent banner (removed showConsent call)
-        // window.addEventListener('load', () => setTimeout(showConsent, 500));
+        } else if (savedConsent === 'denied') {
+          STATE.consent = false;
+        } else {
+          window.addEventListener('load', () => setTimeout(showConsent, 500));
+        }
       })();
     </script>
     
@@ -180,7 +165,7 @@
       ],
       "contactPoint": {
         "@type": "ContactPoint",
-        "email": "Contact@typinghub.in",
+        "url": "https://typinghub.in/contact-us",
         "contactType": "customer service"
       }
     }
@@ -236,16 +221,31 @@
         preloadCriticalResources();
       }
       
-      // Register service worker
-      if ('serviceWorker' in navigator) {
+      // Skip SW on localhost so dev always shows latest UI (no stale cache).
+      var isLocalDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      if (isLocalDev && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function(regs) {
+          regs.forEach(function(reg) { reg.unregister(); });
+        });
+      }
+      // Service worker: pick up new deploys (avoids sticky "old UI" from bad cache rules)
+      if (!isLocalDev && 'serviceWorker' in navigator) {
         window.addEventListener('load', function() {
           navigator.serviceWorker.register('/sw.js')
             .then(function(registration) {
               console.log('SW registered: ', registration);
+              registration.update();
             })
             .catch(function(registrationError) {
               console.log('SW registration failed: ', registrationError);
             });
+        });
+        document.addEventListener('visibilitychange', function() {
+          if (document.visibilityState === 'visible') {
+            navigator.serviceWorker.getRegistration().then(function(reg) {
+              if (reg) reg.update();
+            });
+          }
         });
       }
     </script>

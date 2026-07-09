@@ -1,16 +1,16 @@
 // OpenRouter API Configuration
+// NOTE: All AI calls must go through the backend proxy at /api/ai/
+// Never put API keys in REACT_APP_ variables — they are bundled into the JS bundle
 export const AI_CONFIG = {
-  // OpenRouter API key from environment variable
-  OPENROUTER_API_KEY: process.env.REACT_APP_OPENROUTER_API_KEY || '',
-  
-  // API Endpoints
+  // API Endpoints — proxy through backend only
   BASE_URL: 'https://openrouter.ai/api/v1',
-  
-  // Required headers for OpenRouter API
+
+  // Required headers (key is injected server-side — never client-side)
   HEADERS: {
-    'Authorization': `Bearer ${process.env.REACT_APP_OPENROUTER_API_KEY || ''}`,
     'Content-Type': 'application/json',
-    'HTTP-Referer': process.env.REACT_APP_DOMAIN ? `${process.env.REACT_APP_PROTOCOL}://${process.env.REACT_APP_DOMAIN}` : 'http://localhost:3000',
+    'HTTP-Referer': process.env.REACT_APP_DOMAIN
+      ? `${process.env.REACT_APP_PROTOCOL}://${process.env.REACT_APP_DOMAIN}`
+      : 'http://localhost:3000',
     'X-Title': 'TypingHub'
   },
   

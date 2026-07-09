@@ -31,7 +31,7 @@ const TypingEnginePractice: React.FC = () => {
 
   return (
     <div style={{ width: '100vw', height: '100vh', margin: 0, padding: 0, background: '#fff' }}>
-      <TypingEngine config={config} backButton={backButton} hideFeedbackModal={true} />
+      <TypingEngine config={config} backButton={backButton} />
     </div>
   );
 };

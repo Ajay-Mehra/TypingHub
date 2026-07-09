@@ -3,54 +3,335 @@ const router = express.Router();
 const Blog = require('../models/Blog');
 const BlogView = require('../models/BlogView');
 const BlogLike = require('../models/BlogLike');
+const BlogCategory = require('../models/BlogCategory');
 const { verifyAdmin } = require('../middleware/authMiddleware');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
 
-// Get all blogs
-router.get('/', async (req, res) => {
+// ─── Multer config for blog image uploads ────────────────────────────────────
+const blogImageStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = path.join(__dirname, '..', 'uploads', 'blog-images');
+    fs.mkdirSync(dir, { recursive: true });
+    cb(null, dir);
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    cb(null, `blog-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`);
+  }
+});
+
+const blogImageFilter = (req, file, cb) => {
+  const allowed = /jpeg|jpg|png|gif|webp/;
+  const extOk = allowed.test(path.extname(file.originalname).toLowerCase());
+  const mimeOk = allowed.test(file.mimetype);
+  cb(extOk && mimeOk ? null : new Error('Only image files (jpg, png, gif, webp) are allowed'), extOk && mimeOk);
+};
+
+const uploadBlogImage = multer({
+  storage: blogImageStorage,
+  fileFilter: blogImageFilter,
+  limits: { fileSize: 5 * 1024 * 1024 } // 5MB max
+});
+
+// ─── IMAGE UPLOAD (Admin only) ────────────────────────────────────────────────
+router.post('/upload-image', verifyAdmin, uploadBlogImage.single('image'), async (req, res) => {
   try {
-    const blogs = await Blog.find().sort({ createdAt: -1 });
-    res.json(blogs);
+    if (!req.file) {
+      return res.status(400).json({ message: 'No image file uploaded' });
+    }
+    const url = `/uploads/blog-images/${req.file.filename}`;
+    res.json({ url, filename: req.file.filename });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-// Get single blog
-router.get('/:id', async (req, res) => {
+// ─── CATEGORIES (must come before /:id) ────────────────────────────────────────
+
+// Get all blog categories (public)
+router.get('/categories', async (req, res) => {
   try {
-    const blog = await Blog.findById(req.params.id);
-    if (!blog) {
-      return res.status(404).json({ message: 'Blog not found' });
+    let categories = await BlogCategory.find().sort({ isDefault: -1, name: 1 });
+    // Seed default categories if none exist
+    if (categories.length === 0) {
+      const defaults = [
+        { id: 'typing-tips', name: 'Typing Tips', isDefault: true },
+        { id: 'exam-prep', name: 'Exam Preparation', isDefault: true },
+        { id: 'success-stories', name: 'Success Stories', isDefault: true },
+        { id: 'speed-techniques', name: 'Speed Techniques', isDefault: true },
+        { id: 'practice-exercises', name: 'Practice Exercises', isDefault: true }
+      ];
+      await BlogCategory.insertMany(defaults);
+      categories = await BlogCategory.find().sort({ isDefault: -1, name: 1 });
     }
+    res.json(categories);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Create custom category (Admin only)
+router.post('/categories', verifyAdmin, async (req, res) => {
+  try {
+    const { name } = req.body;
+    if (!name) return res.status(400).json({ message: 'Category name is required' });
+
+    const id = name.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/[\s_]+/g, '-').replace(/-+/g, '-').replace(/^-+|-+$/g, '');
+
+    const existing = await BlogCategory.findOne({ id });
+    if (existing) return res.status(400).json({ message: 'Category already exists' });
+
+    const category = new BlogCategory({ id, name: name.trim() });
+    await category.save();
+    res.status(201).json(category);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Delete custom category (Admin only)
+router.delete('/categories/:id', verifyAdmin, async (req, res) => {
+  try {
+    const category = await BlogCategory.findById(req.params.id);
+    if (!category) return res.status(404).json({ message: 'Category not found' });
+    if (category.isDefault) return res.status(400).json({ message: 'Cannot delete default categories' });
+    await category.deleteOne();
+    res.json({ message: 'Category deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// ─── SPECIFIC ROUTES (must come before /:id) ─────────────────────────────────
+
+// Get published blogs (public) with pagination, filters, featured support
+router.get('/', async (req, res) => {
+  try {
+    const {
+      page = 1, limit = 10, category, search, status, sort = 'latest', featured, includeTrash
+    } = req.query;
+
+    const filter = {};
+
+    // Exclude trashed by default unless admin explicitly asks
+    if (includeTrash === 'true') {
+      // admin wants all including trash
+    } else if (status === 'trashed') {
+      filter.trashed = true;
+    } else {
+      filter.trashed = { $ne: true };
+    }
+
+    if (status && status !== 'all' && status !== 'trashed') {
+      filter.status = status;
+    } else if (!status) {
+      filter.status = 'published';
+      // Don't show scheduled blogs publicly
+      filter.$or = [
+        { publishedAt: null },
+        { publishedAt: { $lte: new Date() } }
+      ];
+    }
+
+    if (category && category !== 'all') filter.category = category;
+    if (featured === 'true') filter.featured = true;
+
+    if (search) {
+      filter.$and = filter.$and || [];
+      filter.$and.push({
+        $or: [
+          { title: { $regex: search, $options: 'i' } },
+          { content: { $regex: search, $options: 'i' } },
+          { tags: { $regex: search, $options: 'i' } }
+        ]
+      });
+    }
+
+    let sortObj = { featured: -1, createdAt: -1 };
+    if (sort === 'popular') sortObj = { likes: -1 };
+    else if (sort === 'most-read') sortObj = { views: -1 };
+    else if (sort === 'oldest') sortObj = { createdAt: 1 };
+
+    const pageNum = Math.max(1, parseInt(page));
+    const limitNum = Math.min(50, Math.max(1, parseInt(limit)));
+    const skip = (pageNum - 1) * limitNum;
+
+    const [blogs, total] = await Promise.all([
+      Blog.find(filter).sort(sortObj).skip(skip).limit(limitNum),
+      Blog.countDocuments(filter)
+    ]);
+
+    res.json({
+      blogs, total, page: pageNum,
+      totalPages: Math.ceil(total / limitNum),
+      hasMore: pageNum * limitNum < total
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Get sitemap XML (public, for Google indexing)
+router.get('/sitemap.xml', async (req, res) => {
+  try {
+    const baseUrl = process.env.FRONTEND_URL || 'https://typinghub.in';
+    const blogs = await Blog.find({
+      status: 'published',
+      trashed: { $ne: true },
+      $or: [{ publishedAt: null }, { publishedAt: { $lte: new Date() } }]
+    }).select('slug updatedAt createdAt').lean();
+
+    let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+
+    const staticPages = ['/', '/blog', '/typing-test', '/typing-course', '/certificate', '/about-us', '/contact-us', '/faqs'];
+    staticPages.forEach(page => {
+      xml += `  <url>\n    <loc>${baseUrl}${page}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${page === '/' ? '1.0' : '0.8'}</priority>\n  </url>\n`;
+    });
+
+    blogs.forEach(blog => {
+      const slug = blog.slug || blog._id;
+      const lastmod = new Date(blog.updatedAt || blog.createdAt).toISOString().split('T')[0];
+      xml += `  <url>\n    <loc>${baseUrl}/blog/${slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+    });
+
+    xml += '</urlset>';
+    res.set('Content-Type', 'application/xml');
+    res.send(xml);
+  } catch (err) {
+    res.status(500).json({ message: 'Error generating sitemap' });
+  }
+});
+
+// Blog analytics summary (Admin only) — BEFORE /:id
+router.get('/analytics/summary', verifyAdmin, async (req, res) => {
+  try {
+    const [totalBlogs, publishedBlogs, draftBlogs, trashedBlogs, featuredBlogs] = await Promise.all([
+      Blog.countDocuments({}),
+      Blog.countDocuments({ status: 'published', trashed: { $ne: true } }),
+      Blog.countDocuments({ status: 'draft' }),
+      Blog.countDocuments({ trashed: true }),
+      Blog.countDocuments({ featured: true, status: 'published', trashed: { $ne: true } })
+    ]);
+
+    const topBlogs = await Blog.find({ status: 'published', trashed: { $ne: true } })
+      .sort({ views: -1 }).limit(5).select('title slug views likes');
+
+    const totalViews = await Blog.aggregate([
+      { $match: { status: 'published', trashed: { $ne: true } } },
+      { $group: { _id: null, total: { $sum: '$views' } } }
+    ]);
+    const totalLikes = await Blog.aggregate([
+      { $match: { status: 'published', trashed: { $ne: true } } },
+      { $group: { _id: null, total: { $sum: '$likes' } } }
+    ]);
+
+    res.json({
+      totalBlogs, publishedBlogs, draftBlogs, trashedBlogs, featuredBlogs,
+      totalViews: totalViews[0]?.total || 0,
+      totalLikes: totalLikes[0]?.total || 0,
+      topBlogs
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Bulk actions: trash, restore, delete permanently (Admin only) — BEFORE /:id
+router.post('/bulk-actions', verifyAdmin, async (req, res) => {
+  try {
+    const { blogIds, action } = req.body;
+    if (!blogIds || !Array.isArray(blogIds) || blogIds.length === 0) {
+      return res.status(400).json({ message: 'blogIds array is required' });
+    }
+
+    let result;
+    switch (action) {
+      case 'trash':
+        result = await Blog.updateMany(
+          { _id: { $in: blogIds } },
+          { trashed: true, trashedAt: new Date() }
+        );
+        break;
+      case 'restore':
+        result = await Blog.updateMany(
+          { _id: { $in: blogIds } },
+          { trashed: false, trashedAt: null }
+        );
+        break;
+      case 'delete':
+        result = await Blog.deleteMany({ _id: { $in: blogIds } });
+        await BlogView.deleteMany({ blogId: { $in: blogIds } });
+        await BlogLike.deleteMany({ blogId: { $in: blogIds } });
+        break;
+      default:
+        return res.status(400).json({ message: 'Invalid action. Use trash, restore, or delete' });
+    }
+
+    res.json({ message: `${action} completed`, modifiedCount: result.modifiedCount || result.deletedCount || 0 });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Create new blog (Admin only) — BEFORE /:id
+router.post('/', verifyAdmin, async (req, res) => {
+  try {
+    const {
+      title, content, image, category, tags, readTime, author, status,
+      featured, metaTitle, metaDescription, ogImage, publishedAt
+    } = req.body;
+
+    if (!title || !content) {
+      return res.status(400).json({ message: 'Title and content are required' });
+    }
+
+    const blog = new Blog({
+      title, content, image,
+      category: category || 'typing-tips',
+      tags: tags || [],
+      readTime: readTime || 0,
+      author: author || 'TypingHub',
+      status: status || 'published',
+      featured: featured || false,
+      metaTitle: metaTitle || '',
+      metaDescription: metaDescription || '',
+      ogImage: ogImage || null,
+      publishedAt: publishedAt || null
+    });
+
+    const savedBlog = await blog.save();
+    res.status(201).json(savedBlog);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Get blog by SLUG (public) — SEO-friendly route
+router.get('/slug/:slug', async (req, res) => {
+  try {
+    const blog = await Blog.findOne({
+      slug: req.params.slug,
+      status: 'published',
+      trashed: { $ne: true }
+    });
+    if (!blog) return res.status(404).json({ message: 'Blog not found' });
     res.json(blog);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-// Create new blog (Admin only)
-router.post('/', verifyAdmin, async (req, res) => {
+// ─── PARAMETERIZED ROUTES (/:id) ──────────────────────────────────────────────
+
+// Get single blog by ID (admin use)
+router.get('/:id', async (req, res) => {
   try {
-    const { title, content, image, category, tags, readTime, author, status } = req.body;
-    
-    // Validate required fields
-    if (!title || !content) {
-      return res.status(400).json({ message: 'Title and content are required' });
-    }
-    
-    const blog = new Blog({
-      title,
-      content,
-      image,
-      category: category || 'typing-tips',
-      tags: tags || [],
-      readTime: readTime || 0,
-      author: author || 'TypingHub',
-      status: status || 'published'
-    });
-    
-    const savedBlog = await blog.save();
-    res.status(201).json(savedBlog);
+    const blog = await Blog.findById(req.params.id);
+    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+    res.json(blog);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -59,113 +340,84 @@ router.post('/', verifyAdmin, async (req, res) => {
 // Update blog (Admin only)
 router.put('/:id', verifyAdmin, async (req, res) => {
   try {
-    const { title, content, image, category, tags, readTime, author, status } = req.body;
-    
-    // Validate required fields
+    const {
+      title, content, image, category, tags, readTime, author, status,
+      featured, metaTitle, metaDescription, ogImage, publishedAt
+    } = req.body;
+
     if (!title || !content) {
       return res.status(400).json({ message: 'Title and content are required' });
     }
-    
+
     const updatedBlog = await Blog.findByIdAndUpdate(
       req.params.id,
       {
-        title,
-        content,
-        image,
+        title, content, image,
         category: category || 'typing-tips',
         tags: tags || [],
         readTime: readTime || 0,
         author: author || 'TypingHub',
-        status: status || 'published'
+        status: status || 'published',
+        featured: featured || false,
+        metaTitle: metaTitle || '',
+        metaDescription: metaDescription || '',
+        ogImage: ogImage || null,
+        publishedAt: publishedAt || null
       },
       { new: true, runValidators: true }
     );
-    
-    if (!updatedBlog) {
-      return res.status(404).json({ message: 'Blog not found' });
-    }
-    
+
+    if (!updatedBlog) return res.status(404).json({ message: 'Blog not found' });
     res.json(updatedBlog);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-// Delete blog (Admin only)
+// Soft-delete blog (trash) (Admin only)
 router.delete('/:id', verifyAdmin, async (req, res) => {
   try {
-    const deletedBlog = await Blog.findByIdAndDelete(req.params.id);
-    
-    if (!deletedBlog) {
-      return res.status(404).json({ message: 'Blog not found' });
-    }
-    
-    // Also delete related views and likes
-    await BlogView.deleteMany({ blogId: req.params.id });
-    await BlogLike.deleteMany({ blogId: req.params.id });
-    
-    res.json({ message: 'Blog deleted successfully' });
+    const blog = await Blog.findByIdAndUpdate(
+      req.params.id,
+      { trashed: true, trashedAt: new Date() },
+      { new: true }
+    );
+    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+    res.json({ message: 'Blog moved to trash', blog });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
+
+// ─── BLOG INTERACTION (Public) ────────────────────────────────────────────────
 
 // Track blog view
 router.post('/:id/view', async (req, res) => {
   try {
     const { timestamp, userAgent, referrer } = req.body;
     const blogId = req.params.id;
-    
-    // Check if blog exists
     const blog = await Blog.findById(blogId);
-    if (!blog) {
-      return res.status(404).json({ message: 'Blog not found' });
-    }
-    
-    // Create unique identifier for this view
+    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+
     const viewIdentifier = `${userAgent}-${req.ip}-${blogId}`;
-    
-    // Check if this is a unique view (within last 24 hours)
     const existingView = await BlogView.findOne({
       identifier: viewIdentifier,
       createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) }
     });
-    
+
     if (!existingView) {
-      // Create new view record
-      const blogView = new BlogView({
-        blogId,
-        identifier: viewIdentifier,
-        userAgent,
-        referrer,
-        ipAddress: req.ip,
+      await new BlogView({
+        blogId, identifier: viewIdentifier,
+        userAgent, referrer, ipAddress: req.ip,
         timestamp: new Date(timestamp)
-      });
-      
-      await blogView.save();
-      
-      // Increment blog view count
+      }).save();
       await Blog.findByIdAndUpdate(blogId, { $inc: { views: 1 } });
-      
-      // Get updated blog
       const updatedBlog = await Blog.findById(blogId);
-      
-      res.json({ 
-        message: 'View tracked successfully',
-        views: updatedBlog.views,
-        blogId 
-      });
-    } else {
-      // View already exists, just return current count
-      const currentBlog = await Blog.findById(blogId);
-      res.json({ 
-        message: 'View already tracked',
-        views: currentBlog.views,
-        blogId 
-      });
+      return res.json({ message: 'View tracked', views: updatedBlog.views, blogId });
     }
+    const currentBlog = await Blog.findById(blogId);
+    return res.json({ message: 'View already tracked', views: currentBlog.views, blogId });
   } catch (err) {
-    console.error('Error tracking view:', err);
     res.status(500).json({ message: 'Error tracking view' });
   }
 });
@@ -175,55 +427,28 @@ router.post('/:id/like', async (req, res) => {
   try {
     const { action, timestamp, userAgent } = req.body;
     const blogId = req.params.id;
-    
-    // Check if blog exists
     const blog = await Blog.findById(blogId);
-    if (!blog) {
-      return res.status(404).json({ message: 'Blog not found' });
-    }
-    
-    // Create unique identifier for this like
+    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+
     const likeIdentifier = `${userAgent}-${req.ip}-${blogId}`;
-    
     if (action === 'like') {
-      // Check if already liked
       const existingLike = await BlogLike.findOne({ identifier: likeIdentifier });
-      
       if (!existingLike) {
-        // Create new like record
-        const blogLike = new BlogLike({
-          blogId,
-          identifier: likeIdentifier,
-          userAgent,
-          ipAddress: req.ip,
+        await new BlogLike({
+          blogId, identifier: likeIdentifier,
+          userAgent, ipAddress: req.ip,
           timestamp: new Date(timestamp)
-        });
-        
-        await blogLike.save();
-        
-        // Increment blog like count
+        }).save();
         await Blog.findByIdAndUpdate(blogId, { $inc: { likes: 1 } });
       }
     } else if (action === 'unlike') {
-      // Remove like record
       const deletedLike = await BlogLike.findOneAndDelete({ identifier: likeIdentifier });
-      
-      if (deletedLike) {
-        // Decrement blog like count
-        await Blog.findByIdAndUpdate(blogId, { $inc: { likes: -1 } });
-      }
+      if (deletedLike) await Blog.findByIdAndUpdate(blogId, { $inc: { likes: -1 } });
     }
-    
-    // Get updated blog
+
     const updatedBlog = await Blog.findById(blogId);
-    
-    res.json({ 
-      message: `Blog ${action === 'like' ? 'liked' : 'unliked'} successfully`,
-      likes: updatedBlog.likes,
-      blogId 
-    });
+    res.json({ message: `Blog ${action}d`, likes: updatedBlog.likes, blogId });
   } catch (err) {
-    console.error('Error toggling like:', err);
     res.status(500).json({ message: 'Error toggling like' });
   }
 });
@@ -232,18 +457,116 @@ router.post('/:id/like', async (req, res) => {
 router.get('/:id/stats', async (req, res) => {
   try {
     const blog = await Blog.findById(req.params.id);
-    if (!blog) {
-      return res.status(404).json({ message: 'Blog not found' });
-    }
-    
-    res.json({
-      blogId: blog._id,
-      views: blog.views || 0,
-      likes: blog.likes || 0
-    });
+    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+    res.json({ blogId: blog._id, views: blog.views || 0, likes: blog.likes || 0 });
   } catch (err) {
-    res.status(500).json({ message: 'Error fetching blog stats' });
+    res.status(500).json({ message: 'Error fetching stats' });
   }
 });
 
-module.exports = router; 
+// ─── COMMENTS ─────────────────────────────────────────────────────────────────
+
+// Add comment to a blog (public)
+router.post('/:id/comments', async (req, res) => {
+  try {
+    const { user, email, text } = req.body;
+    if (!user || !text) return res.status(400).json({ message: 'Name and comment are required' });
+
+    const blog = await Blog.findById(req.params.id);
+    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+
+    blog.comments.push({ user, email: email || '', text, approved: false });
+    await blog.save();
+    res.status(201).json({ message: 'Comment submitted for moderation' });
+  } catch (err) {
+    res.status(500).json({ message: 'Error adding comment' });
+  }
+});
+
+// Get approved comments for a blog (public)
+router.get('/:id/comments', async (req, res) => {
+  try {
+    const blog = await Blog.findById(req.params.id);
+    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+
+    const approvedComments = blog.comments
+      .filter(c => c.approved)
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+    res.json({ comments: approvedComments, total: approvedComments.length });
+  } catch (err) {
+    res.status(500).json({ message: 'Error fetching comments' });
+  }
+});
+
+// ─── ADMIN: Blog-specific actions ─────────────────────────────────────────────
+
+// Restore blog from trash (Admin only)
+router.post('/:id/restore', verifyAdmin, async (req, res) => {
+  try {
+    const blog = await Blog.findByIdAndUpdate(
+      req.params.id,
+      { trashed: false, trashedAt: null },
+      { new: true }
+    );
+    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+    res.json({ message: 'Blog restored from trash', blog });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Permanent delete blog (Admin only)
+router.delete('/:id/permanent', verifyAdmin, async (req, res) => {
+  try {
+    const deletedBlog = await Blog.findByIdAndDelete(req.params.id);
+    if (!deletedBlog) return res.status(404).json({ message: 'Blog not found' });
+    await BlogView.deleteMany({ blogId: req.params.id });
+    await BlogLike.deleteMany({ blogId: req.params.id });
+    res.json({ message: 'Blog permanently deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Toggle featured status (Admin only)
+router.post('/:id/featured', verifyAdmin, async (req, res) => {
+  try {
+    const blog = await Blog.findById(req.params.id);
+    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+    blog.featured = !blog.featured;
+    await blog.save();
+    res.json({ message: `Blog ${blog.featured ? 'featured' : 'unfeatured'}`, featured: blog.featured });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Comment moderation: approve (Admin only)
+router.put('/:id/comments/:commentId/approve', verifyAdmin, async (req, res) => {
+  try {
+    const blog = await Blog.findById(req.params.id);
+    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+    const comment = blog.comments.id(req.params.commentId);
+    if (!comment) return res.status(404).json({ message: 'Comment not found' });
+    comment.approved = true;
+    await blog.save();
+    res.json({ message: 'Comment approved' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Comment moderation: delete (Admin only)
+router.delete('/:id/comments/:commentId', verifyAdmin, async (req, res) => {
+  try {
+    const blog = await Blog.findById(req.params.id);
+    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+    blog.comments.id(req.params.commentId)?.deleteOne();
+    await blog.save();
+    res.json({ message: 'Comment deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+module.exports = router;

@@ -84,37 +84,40 @@ const Header: React.FC = () => {
 
           <div className={`nav-links ${isMenuOpen ? 'active' : ''}`}> 
             <Link to="/" title="Home" onClick={() => setIsMenuOpen(false)}>
-              <i className="fas fa-home"></i>
+              <FontAwesomeIcon icon={icons.faHome} className="nav-icon" />
               <span>Home</span>
             </Link>
 
             <Link to="/live-typing-test" className="live-typing-test-btn" onClick={() => setIsMenuOpen(false)}>
-              <span className="blinking-dot"></span>
+              <span className="live-badge" aria-label="Live">
+                <span className="live-dot" aria-hidden="true"></span>
+                LIVE
+              </span>
               <span>Live Typing Test</span>
             </Link>
 
             <Link to="/typing-test" title="Take a Typing Test" onClick={() => setIsMenuOpen(false)}>
-              <i className="fas fa-keyboard"></i>
+              <FontAwesomeIcon icon={icons.faKeyboard} className="nav-icon" />
               <span>Typing Test</span>
             </Link>
           
             <Link to="/exam-wise-test" title="Exam Specific Tests" onClick={() => setIsMenuOpen(false)}>
-              <i className="fas fa-file-alt"></i>
+              <FontAwesomeIcon icon={icons.faFileAlt} className="nav-icon" />
               <span>Exam Wise Test</span>
             </Link>
           
             <Link to="/create-test" title="Advanced Mode" onClick={() => setIsMenuOpen(false)}>
-              <i className="fas fa-cog"></i>
+              <FontAwesomeIcon icon={icons.faCog} className="nav-icon" />
               <span>Advanced Mode</span>
             </Link>
           
             <Link to="/typing-course" title="Learn Typing" onClick={() => setIsMenuOpen(false)}>
-              <i className="fas fa-graduation-cap"></i>
+              <FontAwesomeIcon icon={icons.faGraduationCap} className="nav-icon" />
               <span>Typing Course</span>
             </Link>
 
             <Link to="/products" title="Typing Essentials" onClick={() => setIsMenuOpen(false)}>
-              <i className="fas fa-shopping-bag"></i>
+              <FontAwesomeIcon icon={icons.faClipboardCheck} className="nav-icon" />
               <span>Typing Essential</span>
             </Link>
           </div>

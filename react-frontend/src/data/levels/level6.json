@@ -1,0 +1,39 @@
+{
+  "level": 6,
+  "phase": 1,
+  "title": "Full Top Row",
+  "subtitle": "Q W E R T Y U I O P together",
+  "duration": "15–20 min",
+  "targetKeys": ["q","w","e","r","t","y","u","i","o","p"],
+  "allowedKeys": ["Q","W","E","R","T","Y","U","I","O","P"],
+  "targetAccuracy": 74,
+  "targetWPM": 14,
+  "fingerHints": {
+    "q": { "finger": "left-pinky",   "color": "#8e24aa", "label": "Left Pinky" },
+    "w": { "finger": "left-ring",    "color": "#1976d2", "label": "Left Ring" },
+    "e": { "finger": "left-middle",  "color": "#2e7d32", "label": "Left Middle" },
+    "r": { "finger": "left-index",   "color": "#e65100", "label": "Left Index" },
+    "t": { "finger": "left-index",   "color": "#e65100", "label": "Left Index" },
+    "y": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
+    "u": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
+    "i": { "finger": "right-middle", "color": "#2e7d32", "label": "Right Middle" },
+    "o": { "finger": "right-ring",   "color": "#1976d2", "label": "Right Ring" },
+    "p": { "finger": "right-pinky",  "color": "#8e24aa", "label": "Right Pinky" }
+  },
+  "practice": [
+    "qwer yuio",
+    "wert uiop",
+    "type type",
+    "write write",
+    "power power",
+    "quiet quiet",
+    "pretty pretty",
+    "poetry poetry",
+    "we type words",
+    "your power grows",
+    "quite proper",
+    "write poetry",
+    "type it properly",
+    "pretty quiet work"
+  ]
+}

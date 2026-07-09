@@ -2,7 +2,9 @@ const User = require('../models/User');
 const {
   hashPassword,
   generateTokens,
+  hashRefreshToken,
   setCookies,
+  clearAuthCookies,
   formatAuthResponse,
   formatErrorResponse,
   sendResetEmail,
@@ -73,10 +75,12 @@ const register = async (req, res) => {
     await newUser.save();
 
     // Generate tokens
-    const { accessToken, refreshToken } = generateTokens(newUser._id, 'user');
+    const { accessToken, refreshToken } = generateTokens(newUser._id, 'user', newUser.tokenVersion || 0);
+    newUser.refreshTokenHash = hashRefreshToken(refreshToken);
+    await newUser.save();
 
     // Set refresh token cookie
-    setCookies(res, refreshToken);
+    setCookies(res, refreshToken, { refreshPath: '/api/auth', csrfPath: '/' });
 
     // Send response
     res.status(201).json(formatAuthResponse(newUser, accessToken, 'user'));
@@ -91,8 +95,6 @@ const login = async (req, res) => {
   try {
     const { email, mobile, password } = req.body;
 
-    console.log('Login attempt:', { email, mobile, hasPassword: !!password });
-
     // Validate input
     if (!password) {
       return res.status(400).json(formatErrorResponse('Please provide password'));
@@ -106,25 +108,18 @@ const login = async (req, res) => {
     let user = null;
     if (email) {
       user = await User.findOne({ email });
-      console.log('User found by email:', user ? 'Yes' : 'No');
     } else if (mobile) {
       user = await User.findOne({ mobile });
-      console.log('User found by mobile:', user ? 'Yes' : 'No');
     }
 
     if (!user) {
-      console.log('User not found');
       return res.status(401).json(formatErrorResponse('Invalid credentials', 401));
     }
 
-    console.log('User found:', { id: user._id, email: user.email, mobile: user.mobile });
-
     // Check password using User model's comparePassword method
     const isMatch = await user.comparePassword(password);
-    console.log('Password match:', isMatch);
 
     if (!isMatch) {
-      console.log('Password does not match');
       return res.status(401).json(formatErrorResponse('Invalid credentials', 401));
     }
 
@@ -133,12 +128,12 @@ const login = async (req, res) => {
     await user.save();
 
     // Generate tokens
-    const { accessToken, refreshToken } = generateTokens(user._id, 'user');
+    const { accessToken, refreshToken } = generateTokens(user._id, 'user', user.tokenVersion || 0);
+    user.refreshTokenHash = hashRefreshToken(refreshToken);
+    await user.save();
 
     // Set refresh token cookie
-    setCookies(res, refreshToken);
-
-    console.log('Login successful for user:', user._id);
+    setCookies(res, refreshToken, { refreshPath: '/api/auth', csrfPath: '/' });
 
     // Send response
     res.status(200).json(formatAuthResponse(user, accessToken, 'user'));
@@ -238,6 +233,7 @@ const resetPasswordWithOtp = async (req, res) => {
     user.otp = undefined;
     user.otpExpires = undefined;
     user.otpVerified = false;
+    user.refreshTokenHash = null;
     await user.save();
     res.status(200).json({ success: true, message: 'Password reset successful' });
   } catch (error) {
@@ -249,7 +245,13 @@ const resetPasswordWithOtp = async (req, res) => {
 // Logout
 const logout = async (req, res) => {
   try {
-    res.clearCookie('refreshToken');
+    if (req.user?._id) {
+      await User.findByIdAndUpdate(req.user._id, {
+        $set: { refreshTokenHash: null },
+        $inc: { tokenVersion: 1 },
+      });
+    }
+    clearAuthCookies(res, { refreshPath: '/api/auth', csrfPath: '/' });
     res.status(200).json({
       success: true,
       message: 'Logged out successfully'
@@ -288,9 +290,17 @@ const refreshToken = async (req, res) => {
     if (!user) {
       return res.status(401).json(formatErrorResponse('User not found'));
     }
+    if ((user.tokenVersion || 0) !== decoded.tokenVersion) {
+      return res.status(401).json(formatErrorResponse('Invalid refresh token'));
+    }
+    if (!user.refreshTokenHash || user.refreshTokenHash !== hashRefreshToken(refreshToken)) {
+      return res.status(401).json(formatErrorResponse('Refresh token revoked'));
+    }
 
-    const { accessToken: newAccessToken, refreshToken: newRefreshToken } = generateTokens(user._id, 'user');
-    setCookies(res, newRefreshToken);
+    const { accessToken: newAccessToken, refreshToken: newRefreshToken } = generateTokens(user._id, 'user', user.tokenVersion || 0);
+    user.refreshTokenHash = hashRefreshToken(newRefreshToken);
+    await user.save();
+    setCookies(res, newRefreshToken, { refreshPath: '/api/auth', csrfPath: '/' });
 
     res.status(200).json({
       success: true,
@@ -329,7 +339,7 @@ const requestOtp = async (req, res) => {
     // Send OTP (email only for now)
     if (user.email) await sendOtpEmail(user.email, otp);
     // Mock: Simulate SMS sending for mobile
-    if (user.mobile) {
+    if (user.mobile && process.env.NODE_ENV !== 'production') {
       console.log(`[MOCK SMS] OTP for ${user.mobile}: ${otp}`);
       // In production, integrate with SMS provider here
     }

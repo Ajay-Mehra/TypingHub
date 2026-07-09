@@ -2,16 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faFileAlt, 
-  faTimes,
-  faExternalLinkAlt,
+  faChevronDown,
   faExclamationTriangle,
   faInfoCircle,
   faUnlink,
-  faArrowLeft
+  faCheck,
+  faSearch
 } from '@fortawesome/free-solid-svg-icons';
-import { useNavigate } from 'react-router-dom';
+import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
 import './AssignedPassagesPage.css';
 import { API_CONFIG } from '../../../config/api';
+import { getAccessToken } from '../../../utils/authToken';
 
 interface Passage {
   _id: string;
@@ -20,7 +21,19 @@ interface Passage {
   testTypes: string[];
 }
 
-const TEST_CATEGORIES = [
+interface TestCategory {
+  id: string;
+  name: string;
+}
+
+interface CourseCategory {
+  id: string;
+  name: string;
+}
+
+const TEST_CATEGORIES: TestCategory[] = [
+  { id: 'create-test', name: 'Create Test' },
+  { id: 'typing-test', name: 'Typing Test' },
   { id: 'ssc-cgl', name: 'SSC CGL' },
   { id: 'ssc-chsl', name: 'SSC CHSL' },
   { id: 'rrb-ntpc', name: 'RRB NTPC' },
@@ -28,28 +41,39 @@ const TEST_CATEGORIES = [
   { id: 'superintendent', name: 'Superintendent' },
   { id: 'junior-court-assistant', name: 'Junior Court Assistant' },
   { id: 'certificate-test', name: 'Certificate Test' },
-  { id: 'create-test', name: 'Create Test' },
-  { id: 'typing-test', name: 'Typing Test' },
   { id: 'up-police', name: 'UP Police' },
   { id: 'bihar-police', name: 'Bihar Police' },
   { id: 'aiims-crc', name: 'AIIMS CRC' },
   { id: 'allahabad-high-court', name: 'Allahabad High Court' }
 ];
 
+const COURSE_CATEGORIES: CourseCategory[] = [
+  { id: 'course-1', name: 'Course 1 (Coming Soon)' },
+  { id: 'course-2', name: 'Course 2 (Coming Soon)' },
+  { id: 'course-3', name: 'Course 3 (Coming Soon)' }
+];
+
 const API_BASE_URL = API_CONFIG.BASE_URL;
 
 const AssignedPassagesPage: React.FC = () => {
-  const navigate = useNavigate();
   const [selectedTestType, setSelectedTestType] = useState<string | null>(null);
   const [assignedPassages, setAssignedPassages] = useState<Passage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  
+  // Dropdown states
+  const [isCourseDropdownOpen, setIsCourseDropdownOpen] = useState(false);
+  const [isTestDropdownOpen, setIsTestDropdownOpen] = useState(false);
+  
+  // Search states
+  const [courseSearch, setCourseSearch] = useState('');
+  const [testSearch, setTestSearch] = useState('');
 
   const fetchPassagesByTestType = async (testType: string) => {
     setIsLoading(true);
     setError(null);
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       if (!token) throw new Error('No authentication token found');
 
       const response = await fetch(`${API_BASE_URL}/passages/test/${encodeURIComponent(testType)}`, {
@@ -75,6 +99,8 @@ const AssignedPassagesPage: React.FC = () => {
 
   const handleTestTypeClick = (testType: string) => {
     setSelectedTestType(testType);
+    setIsTestDropdownOpen(false);
+    setIsCourseDropdownOpen(false);
     fetchPassagesByTestType(testType);
   };
 
@@ -84,7 +110,7 @@ const AssignedPassagesPage: React.FC = () => {
     }
 
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       if (!token) throw new Error('No authentication token found');
 
       const passage = assignedPassages.find(p => p._id === passageId);
@@ -116,46 +142,170 @@ const AssignedPassagesPage: React.FC = () => {
     }
   };
 
+  // Filter categories based on search
+  const filteredCourseCategories = COURSE_CATEGORIES.filter(cat => 
+    cat.name.toLowerCase().includes(courseSearch.toLowerCase())
+  );
+  
+  const filteredTestCategories = TEST_CATEGORIES.filter(cat => 
+    cat.name.toLowerCase().includes(testSearch.toLowerCase())
+  );
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.dropdown-container')) {
+        setIsCourseDropdownOpen(false);
+        setIsTestDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   return (
     <div className="assigned-passages-page">
-      <div className="page-content">
-        <div className="test-categories-section">
-          <h2>Select Test Category</h2>
-          <div className="test-categories-grid">
-            {TEST_CATEGORIES.map(category => (
-              <button 
-                key={category.id} 
-                className={`test-category-card ${selectedTestType === category.name ? 'active' : ''}`}
-                onClick={() => handleTestTypeClick(category.name)}
-              >
-                <div className="category-icon">
-                  <FontAwesomeIcon icon={faFileAlt} />
+      <div className="assigned-passages-fixed-header">
+        {/* Page Header Section */}
+        <div className="page-header-section">
+          <h2>Assigned Passages</h2>
+          <p className="page-description">View and manage passages assigned to different test and course categories.</p>
+        </div>
+      </div>
+
+      {/* Scrollable Content */}
+      <div className="assigned-passages-scrollable-content">
+        {/* Categories Section */}
+        <div className="form-section">
+          <div className="section-title">
+            <h3>Select Category</h3>
+          </div>
+          
+          {/* Side-by-Side Categories */}
+          <div className="categories-container">
+            {/* Course Categories Dropdown */}
+            <div className="category-column">
+              <label>Select Course Category</label>
+              <div className="dropdown-container">
+                <div 
+                  className={`dropdown-header ${isCourseDropdownOpen ? 'open' : ''}`}
+                  onClick={() => setIsCourseDropdownOpen(!isCourseDropdownOpen)}
+                >
+                  <div className="dropdown-header-text">
+                    {selectedTestType && COURSE_CATEGORIES.some(cat => cat.name === selectedTestType) 
+                      ? selectedTestType 
+                      : 'Select Course'}
+                  </div>
+                  <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
                 </div>
-                <div className="category-name prominent">{category.name}</div>
-                <div className="category-arrow">
-                  <FontAwesomeIcon icon={faExternalLinkAlt} />
+                
+                {isCourseDropdownOpen && (
+                  <div className="dropdown-content">
+                    <div className="search-wrapper">
+                      <input
+                        type="text"
+                        placeholder="Search courses..."
+                        value={courseSearch}
+                        onChange={(e) => setCourseSearch(e.target.value)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="search-input"
+                      />
+                    </div>
+                    <div className="options-list">
+                      {filteredCourseCategories.map((category) => (
+                        <div 
+                          key={category.id} 
+                          className={`option-item ${selectedTestType === category.name ? 'selected' : ''}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleTestTypeClick(category.name);
+                          }}
+                        >
+                          <div className={`checkbox ${selectedTestType === category.name ? 'checked' : ''}`}>
+                            {selectedTestType === category.name && (
+                              <FontAwesomeIcon icon={faCheck} />
+                            )}
+                          </div>
+                          <span className="option-name">{category.name}</span>
+                        </div>
+                      ))}
+                      {filteredCourseCategories.length === 0 && (
+                        <div className="no-results">No courses found</div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Test Categories Dropdown */}
+            <div className="category-column">
+              <label>Select Test Category</label>
+              <div className="dropdown-container">
+                <div 
+                  className={`dropdown-header ${isTestDropdownOpen ? 'open' : ''}`}
+                  onClick={() => setIsTestDropdownOpen(!isTestDropdownOpen)}
+                >
+                  <div className="dropdown-header-text">
+                    {selectedTestType && TEST_CATEGORIES.some(cat => cat.name === selectedTestType) 
+                      ? selectedTestType 
+                      : 'Select Test'}
+                  </div>
+                  <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
                 </div>
-              </button>
-            ))}
+                
+                {isTestDropdownOpen && (
+                  <div className="dropdown-content">
+                    <div className="search-wrapper">
+                      <input
+                        type="text"
+                        placeholder="Search tests..."
+                        value={testSearch}
+                        onChange={(e) => setTestSearch(e.target.value)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="search-input"
+                      />
+                    </div>
+                    <div className="options-list">
+                      {filteredTestCategories.map((category) => (
+                        <div 
+                          key={category.id} 
+                          className={`option-item ${selectedTestType === category.name ? 'selected' : ''}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleTestTypeClick(category.name);
+                          }}
+                        >
+                          <div className={`checkbox ${selectedTestType === category.name ? 'checked' : ''}`}>
+                            {selectedTestType === category.name && (
+                              <FontAwesomeIcon icon={faCheck} />
+                            )}
+                          </div>
+                          <span className="option-name">{category.name}</span>
+                        </div>
+                      ))}
+                      {filteredTestCategories.length === 0 && (
+                        <div className="no-results">No tests found</div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 
         {selectedTestType && (
-          <div className="passages-section">
-            <div className="section-header">
-              <h2>{selectedTestType} - Assigned Passages</h2>
-              {!isLoading && !error && (
-                <div className="passage-count">
-                  <FontAwesomeIcon icon={faInfoCircle} />
-                  <span>Total passages: {assignedPassages.length}</span>
-                </div>
-              )}
+          <div className="form-section">
+            <div className="section-title">
+              <h3>{selectedTestType} - Assigned Passages</h3>
             </div>
 
             {isLoading ? (
               <div className="loading-container">
-                <div className="spinner"></div>
-                <p>Loading assigned passages...</p>
+                <LoadingSpinner text="Loading assigned passages..." />
               </div>
             ) : error ? (
               <div className="error-container">
@@ -169,24 +319,30 @@ const AssignedPassagesPage: React.FC = () => {
                 <p>No passages have been assigned to {selectedTestType} yet.</p>
               </div>
             ) : (
-              <div className="passages-grid">
-                {assignedPassages.map(passage => (
-                  <div key={passage._id} className="passage-card">
-                    <div className="passage-content">
-                      <h3>{passage.title}</h3>
+              <>
+                <div className="modal-header-info">
+                  <FontAwesomeIcon icon={faInfoCircle} />
+                  <span>Total passages: {assignedPassages.length}</span>
+                </div>
+                <div className="passages-grid">
+                  {assignedPassages.map(passage => (
+                    <div key={passage._id} className="passage-card">
+                      <div className="passage-content">
+                        <h3>{passage.title}</h3>
+                      </div>
+                      <div className="passage-actions">
+                        <button 
+                          className="unassign-btn"
+                          onClick={() => handleUnassign(passage._id, selectedTestType)}
+                        >
+                          <FontAwesomeIcon icon={faUnlink} />
+                          Unassign
+                        </button>
+                      </div>
                     </div>
-                    <div className="passage-actions">
-                      <button 
-                        className="unassign-btn"
-                        onClick={() => handleUnassign(passage._id, selectedTestType)}
-                      >
-                        <FontAwesomeIcon icon={faUnlink} />
-                        Unassign
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         )}
@@ -195,4 +351,4 @@ const AssignedPassagesPage: React.FC = () => {
   );
 };
 
-export default AssignedPassagesPage; 
+export default AssignedPassagesPage;

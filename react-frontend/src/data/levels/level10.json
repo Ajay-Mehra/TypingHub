@@ -1,0 +1,36 @@
+{
+  "level": 10,
+  "phase": 1,
+  "title": "All Rows Revision",
+  "subtitle": "Home + Top + Bottom — complete keyboard",
+  "duration": "15–20 min",
+  "targetKeys": ["a","s","d","f","j","k","l","q","w","e","r","t","y","u","i","o","p","z","x","c","v","b","n","m"],
+  "allowedKeys": ["A","S","D","F","J","K","L","Q","W","E","R","T","Y","U","I","O","P","Z","X","C","V","B","N","M"],
+  "targetAccuracy": 76,
+  "targetWPM": 15,
+  "fingerHints": {
+    "a": { "finger": "left-pinky",   "color": "#8e24aa", "label": "Left Pinky" },
+    "s": { "finger": "left-ring",    "color": "#1976d2", "label": "Left Ring" },
+    "d": { "finger": "left-middle",  "color": "#2e7d32", "label": "Left Middle" },
+    "f": { "finger": "left-index",   "color": "#e65100", "label": "Left Index" },
+    "j": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
+    "k": { "finger": "right-middle", "color": "#2e7d32", "label": "Right Middle" },
+    "l": { "finger": "right-ring",   "color": "#1976d2", "label": "Right Ring" }
+  },
+  "practice": [
+    "the fox jumps",
+    "quick brown dog",
+    "lazy cat naps",
+    "type with care",
+    "slow and steady",
+    "mix top home",
+    "zone back cave",
+    "write move type",
+    "quick brown fox",
+    "the lazy dog naps",
+    "type well every day",
+    "mix all rows now",
+    "move back zone cave",
+    "write quick brown text"
+  ]
+}

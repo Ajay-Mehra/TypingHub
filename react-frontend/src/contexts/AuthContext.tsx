@@ -1,11 +1,16 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
+import { clearAccessToken, getAccessToken, getCsrfToken, setAccessToken } from '../utils/authToken';
+
+const isDev = process.env.NODE_ENV === 'development';
 
 interface User {
   id: string;
   email: string;
   name?: string;
+  mobile?: string;
+  createdAt?: string;
   role: string;
   hasPaid?: boolean;
 }
@@ -31,17 +36,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const isAdmin = user?.role === 'super_admin' || user?.role === 'sub_admin';
       const endpoint = isAdmin ? '/admin/auth/refresh-token' : '/auth/refresh-token';
-      
+
       const response = await axios.post(
         `${API_CONFIG.BASE_URL}${endpoint}`,
         {},
         {
-          withCredentials: true
+          withCredentials: true,
+          headers: {
+            'X-CSRF-Token': getCsrfToken() || ''
+          }
         }
       );
-      
+
       if (response.data.success && response.data.accessToken) {
-        localStorage.setItem('accessToken', response.data.accessToken);
+        setAccessToken(response.data.accessToken);
         return response.data.accessToken;
       }
       return null;
@@ -55,38 +63,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const checkAuth = async () => {
       setIsLoading(true);
       try {
-        const token = localStorage.getItem('accessToken');
+        const token = getAccessToken();
         const storedUser = localStorage.getItem('user');
-        
-        if (token && storedUser) {
+
+        if (storedUser) {
           const parsedUser = JSON.parse(storedUser);
           const isAdmin = parsedUser.role === 'super_admin' || parsedUser.role === 'sub_admin';
           const endpoint = isAdmin ? '/admin/auth/check-auth' : '/auth/check-auth';
-          
-          // Verify token with backend
-          const response = await axios.get(
-            `${API_CONFIG.BASE_URL}${endpoint}`,
-            {
-              headers: {
-                'Authorization': `Bearer ${token}`
-              },
-              withCredentials: true
-            }
-          );
+          let verified = false;
 
-          if (response.data.success) {
+          if (token) {
+            try {
+              const response = await axios.get(
+                `${API_CONFIG.BASE_URL}${endpoint}`,
+                {
+                  headers: { 'Authorization': `Bearer ${token}` },
+                  withCredentials: true
+                }
+              );
+              verified = !!response.data.success;
+            } catch {
+              verified = false;
+            }
+          }
+
+          if (!verified) {
+            const newToken = await refreshToken();
+            verified = !!newToken;
+          }
+
+          if (verified) {
             setIsAuthenticated(true);
             setUser(parsedUser);
           } else {
-            // Token might be expired, try to refresh
-            const newToken = await refreshToken();
-            if (newToken) {
-              setIsAuthenticated(true);
-              setUser(parsedUser);
-            } else {
-              // If refresh fails, logout
-              await logout();
-            }
+            await logout();
           }
         }
       } catch (error) {
@@ -101,39 +111,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = (token: string, userData: User) => {
-    console.log('AuthContext: login called with token:', token);
-    console.log('AuthContext: userData:', userData);
-    
-    localStorage.setItem('accessToken', token);
+    if (isDev) console.log('AuthContext: login called');
+
+    setAccessToken(token);
     localStorage.setItem('user', JSON.stringify(userData));
     setIsAuthenticated(true);
     setUser(userData);
-    
-    console.log('AuthContext: State updated - isAuthenticated:', true);
-    console.log('AuthContext: State updated - user:', userData);
   };
 
   const logout = async () => {
     try {
       const isAdmin = user?.role === 'super_admin' || user?.role === 'sub_admin';
       const endpoint = isAdmin ? '/admin/auth/logout' : '/auth/logout';
-      
-      // Call logout endpoint
+
       await axios.post(
         `${API_CONFIG.BASE_URL}${endpoint}`,
         {},
         {
           withCredentials: true,
           headers: {
-            'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
+            'Authorization': `Bearer ${getAccessToken() || ''}`,
+            'X-CSRF-Token': getCsrfToken() || ''
           }
         }
       );
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
-      // Clear local storage and state regardless of API call success
-      localStorage.removeItem('accessToken');
+      clearAccessToken();
       localStorage.removeItem('user');
       setIsAuthenticated(false);
       setUser(null);
@@ -163,4 +168,4 @@ export const useAuth = () => {
     throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
-}; 
+};

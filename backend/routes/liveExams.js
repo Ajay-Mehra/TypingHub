@@ -9,9 +9,11 @@ router.get('/', async (req, res) => {
     const now = new Date();
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
     const exams = await LiveExam.find({ isLive: true }).sort({ date: 1 });
-    // Filter by time window if startTime and endTime are set
+    // Filter by time window if startTime and endTime are set and different
     const filtered = exams.filter(exam => {
       if (!exam.startTime || !exam.endTime) return true;
+      // If startTime equals endTime, treat as no restriction (always available)
+      if (exam.startTime === exam.endTime) return true;
       // Parse 'HH:mm' format
       const [startH, startM] = exam.startTime.split(':').map(Number);
       const [endH, endM] = exam.endTime.split(':').map(Number);
@@ -49,11 +51,16 @@ router.get('/:id', async (req, res) => {
 // Add a new live exam (admin only)
 router.post('/', verifyAdmin, async (req, res) => {
   try {
-    const { name, date, isLive, joinLink, passage, timeLimit, startTime, endTime } = req.body;
-    if (!name || !date || !joinLink || !passage || !timeLimit) {
-      return res.status(400).json({ message: 'All fields are required.' });
+    const { name, date, isLive, examLink, passage, timeLimit, startTime, endTime } = req.body;
+    const missing = [];
+    if (!name) missing.push('name');
+    if (!date) missing.push('date');
+    if (!passage) missing.push('passage');
+    if (!timeLimit) missing.push('timeLimit');
+    if (missing.length > 0) {
+      return res.status(400).json({ message: `Missing required fields: ${missing.join(', ')}` });
     }
-    const exam = new LiveExam({ name, date, isLive, joinLink, passage, timeLimit, startTime, endTime });
+    const exam = new LiveExam({ name, date, isLive, examLink, passage, timeLimit, startTime, endTime });
     await exam.save();
     res.status(201).json(exam);
   } catch (err) {
@@ -64,19 +71,37 @@ router.post('/', verifyAdmin, async (req, res) => {
 // Update a live exam (admin only)
 router.put('/:id', verifyAdmin, async (req, res) => {
   try {
-    const { name, date, isLive, joinLink, passage, timeLimit, startTime, endTime } = req.body;
-    if (!name || !date || !joinLink || !passage || !timeLimit) {
-      return res.status(400).json({ message: 'All fields are required.' });
+    const { name, date, isLive, examLink, passage, timeLimit, startTime, endTime } = req.body;
+    const missing = [];
+    if (!name) missing.push('name');
+    if (!date) missing.push('date');
+    if (!passage) missing.push('passage');
+    if (!timeLimit) missing.push('timeLimit');
+    if (missing.length > 0) {
+      return res.status(400).json({ message: `Missing required fields: ${missing.join(', ')}` });
     }
     const exam = await LiveExam.findByIdAndUpdate(
       req.params.id,
-      { name, date, isLive, joinLink, passage, timeLimit, startTime, endTime },
+      { name, date, isLive, examLink, passage, timeLimit, startTime, endTime },
       { new: true }
     );
     if (!exam) return res.status(404).json({ message: 'Exam not found' });
     res.json(exam);
   } catch (err) {
     res.status(400).json({ message: 'Invalid data', error: err.message });
+  }
+});
+
+// Toggle live status (admin only) — dedicated endpoint
+router.patch('/:id/toggle-live', verifyAdmin, async (req, res) => {
+  try {
+    const exam = await LiveExam.findById(req.params.id);
+    if (!exam) return res.status(404).json({ message: 'Exam not found' });
+    exam.isLive = !exam.isLive;
+    await exam.save();
+    res.json(exam);
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
   }
 });
 

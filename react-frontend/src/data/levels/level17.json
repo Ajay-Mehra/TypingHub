@@ -1,0 +1,22 @@
+{
+  "level": 17,
+  "title": "Full Keyboard Practice",
+  "duration": "10-15 min",
+  "allowedKeys": ["Q","W","E","R","T","Y","U","I","O","P","A","S","D","F","G","H","J","K","L",";","Z","X","C","V","B","N","M"],
+  "targetAccuracy": 90,
+  "targetWPM": 35,
+  "practice": [
+    "Typing123 is fun!",
+    "We type faster daily.",
+    "My speed grows every day.",
+    "Practice builds accuracy.",
+    "The quick brown fox jumps.",
+    "We type with all fingers.",
+    "Speed and accuracy matter.",
+    "Daily practice improves skills.",
+    "Typing is a valuable skill.",
+    "We learn to type without looking.",
+    "Practice makes perfect typing.",
+    "Fast typing saves time daily."
+  ]
+}

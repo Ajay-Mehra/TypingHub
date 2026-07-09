@@ -1,930 +1,386 @@
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
+import './SSCCGLTest.css'; // reuse same gov-style CSS
 
-  const config = {
+const config = {
   testName: 'Junior Assistant',
   timeLimit: 600,
   passageCategory: 'Junior Assistant',
-    qualificationCriteria: {
-      minWpm: 25,
+  qualificationCriteria: {
+    minWpm: 25,
     minAccuracy: 85
-    }
-  };
+  }
+};
 
 const JuniorAssistantTest = () => (
   <div>
+    <Helmet>
+      <title>Junior Assistant Typing Test — Free CBSE Skill Test Practice | TypingHub</title>
+      <meta name="description" content="Practice Junior Assistant typing test online for free. CBSE, UPSSSC and state govt typing skill test. 35 WPM English and 30 WPM Hindi. Real exam pattern with speed and accuracy tracking." />
+      <meta name="keywords" content="Junior Assistant typing test, CBSE Junior Assistant typing, junior assistant skill test, CBSE typing test, UPSSSC typing test, junior assistant exam preparation" />
+      <link rel="canonical" href="https://typinghub.in/junior-assistant-test" />
+      <meta property="og:title" content="Junior Assistant Typing Test — Free CBSE Skill Test Practice | TypingHub" />
+      <meta property="og:description" content="Free Junior Assistant typing test practice for CBSE and state govt posts. 35 WPM English and 30 WPM Hindi." />
+      <meta property="og:url" content="https://typinghub.in/junior-assistant-test" />
+      <script type="application/ld+json">{JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "Junior Assistant Typing Test",
+        "description": "Free Junior Assistant typing skill test practice for CBSE and government posts",
+        "url": "https://typinghub.in/junior-assistant-test",
+        "isPartOf": { "@type": "WebSite", "url": "https://typinghub.in" }
+      })}</script>
+    </Helmet>
     <TypingEngine config={config} />
-    
-    {/* Comprehensive Junior Assistant Typing Test Information */}
-    <div style={{
-      maxWidth: '1200px',
-      margin: '40px auto',
-      padding: '0 20px'
-    }}>
-      {/* Main Header */}
-      <div style={{
-        background: 'linear-gradient(135deg, #1976d2, #1565c0)',
-        color: '#fff',
-        borderRadius: '16px',
-        padding: '40px',
-        textAlign: 'center',
-        marginBottom: '30px',
-        boxShadow: '0 8px 32px rgba(25, 118, 210, 0.3)'
-      }}>
-        <h1 style={{
-          fontSize: '36px',
-          fontWeight: '700',
-          marginBottom: '15px',
-          textShadow: '0 2px 4px rgba(0,0,0,0.3)'
-        }}>
-          Junior Assistant Typing Test
-        </h1>
-        <p style={{
-          fontSize: '18px',
-          opacity: '0.95',
-          lineHeight: '1.6',
-          maxWidth: '800px',
-          margin: '0 auto'
-        }}>
-          Qualifying skill test for LDC/JSA/PA/SA positions (CBSE/SSC CHSL Level). 
-          Assesses typing speed and accuracy in English or Hindi as chosen during application.
+
+    <div className="ssc-cgl-info">
+
+      {/* 1. Exam Overview */}
+      <div className="info-section">
+        <h2>📌 Junior Assistant Typing Test — Exam Overview</h2>
+        <p className="intro-text">
+          The <strong>Junior Assistant Typing Skill Test</strong> is a mandatory qualifying stage conducted by
+          organisations such as <strong>CBSE (Central Board of Secondary Education)</strong> and various state
+          government departments. It is held after the Tier-1 written (MCQ) examination. Candidates must clear
+          both the written stage and the skill test to be considered for final selection.
+        </p>
+        <p className="intro-text">
+          The post involves routine clerical duties — data entry, file handling, record maintenance, and
+          assisting senior officials. As per CBSE 2025 notification, candidates must have a typing speed of
+          <strong> 35 WPM in English</strong> or <strong>30 WPM in Hindi</strong> on computer. The skill test
+          is qualifying — it does not add to the merit score.
         </p>
       </div>
 
-      {/* Basic Details Section */}
-      <div style={{
-        background: '#fff',
-        border: '2px solid #e3f2fd',
-        borderRadius: '16px',
-        padding: '30px',
-        marginBottom: '30px',
-        boxShadow: '0 4px 20px rgba(25, 118, 210, 0.1)'
-      }}>
-        <h2 style={{
-          color: '#1976d2',
-          fontSize: '24px',
-          fontWeight: '700',
-          marginBottom: '20px',
-          borderBottom: '3px solid #1976d2',
-          paddingBottom: '10px'
-        }}>
-          📋 Junior Assistant Typing Test Basic Details
-        </h2>
-        
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-          gap: '20px',
-          marginBottom: '20px'
-        }}>
-          <div style={{
-            background: '#f8fafc',
-            padding: '20px',
-            borderRadius: '12px',
-            border: '1px solid #e3f2fd'
-          }}>
-            <h4 style={{
-              color: '#1565c0',
-              fontSize: '16px',
-              fontWeight: '600',
-              marginBottom: '10px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}>
-              ⏱️ Time Duration
-            </h4>
-            <p style={{ color: '#333', margin: 0, fontSize: '15px' }}>
-              <strong>10 minutes</strong> for the typing test
-            </p>
-            <p style={{ color: '#666', margin: '5px 0 0 0', fontSize: '14px' }}>
-              Standard time allocation for all candidates
-            </p>
+      {/* 2. Basic Details */}
+      <div className="info-section">
+        <h2>📋 Basic Details</h2>
+        <div className="details-grid">
+          <div className="detail-card">
+            <div className="detail-card-icon">⏱️</div>
+            <div className="detail-card-label">Time Duration</div>
+            <div className="detail-card-value">10 Minutes</div>
+            <div className="detail-card-sub">Standard for all general candidates</div>
           </div>
-          
-          <div style={{
-            background: '#f8fafc',
-            padding: '20px',
-            borderRadius: '12px',
-            border: '1px solid #e3f2fd'
-          }}>
-            <h4 style={{
-              color: '#1565c0',
-              fontSize: '16px',
-              fontWeight: '600',
-              marginBottom: '10px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}>
-              🎯 Test Nature
-            </h4>
-            <p style={{ color: '#333', margin: 0, fontSize: '15px' }}>
-              <strong>Qualifying only</strong> - No marks awarded
-            </p>
-            <p style={{ color: '#666', margin: '5px 0 0 0', fontSize: '14px' }}>
-              Must clear to proceed in selection process
-            </p>
+          <div className="detail-card">
+            <div className="detail-card-icon">⌨️</div>
+            <div className="detail-card-label">Key Depressions</div>
+            <div className="detail-card-value">~1750 Keys</div>
+            <div className="detail-card-sub">~10,500 KDPH English / ~9,000 KDPH Hindi</div>
           </div>
-          
-          <div style={{
-            background: '#f8fafc',
-            padding: '20px',
-            borderRadius: '12px',
-            border: '1px solid #e3f2fd'
-          }}>
-            <h4 style={{
-              color: '#1565c0',
-              fontSize: '16px',
-              fontWeight: '600',
-              marginBottom: '10px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}>
-              🌐 Language Options
-            </h4>
-            <p style={{ color: '#333', margin: 0, fontSize: '15px' }}>
-              <strong>English or Hindi</strong> - Choice available
-            </p>
-            <p style={{ color: '#666', margin: '5px 0 0 0', fontSize: '14px' }}>
-              Selected during application form filling
-            </p>
+          <div className="detail-card">
+            <div className="detail-card-icon">🌐</div>
+            <div className="detail-card-label">Language</div>
+            <div className="detail-card-value">English or Hindi</div>
+            <div className="detail-card-sub">Chosen at time of application — cannot be changed</div>
           </div>
-          
-          <div style={{
-            background: '#f8fafc',
-            padding: '20px',
-            borderRadius: '12px',
-            border: '1px solid #e3f2fd'
-          }}>
-            <h4 style={{
-              color: '#1565c0',
-              fontSize: '16px',
-              fontWeight: '600',
-              marginBottom: '10px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}>
-              💻 Test Platform
-            </h4>
-            <p style={{ color: '#333', margin: 0, fontSize: '15px' }}>
-              <strong>SSC/CBSE software</strong> provided
-            </p>
-            <p style={{ color: '#666', margin: '5px 0 0 0', fontSize: '14px' }}>
-              Computer-based typing interface
+          <div className="detail-card">
+            <div className="detail-card-icon">🏆</div>
+            <div className="detail-card-label">Nature</div>
+            <div className="detail-card-value">Qualifying Only</div>
+            <div className="detail-card-sub">No marks — must pass to proceed to DV</div>
+          </div>
+          <div className="detail-card">
+            <div className="detail-card-icon">💻</div>
+            <div className="detail-card-label">Mode</div>
+            <div className="detail-card-value">Computer-Based</div>
+            <div className="detail-card-sub">Organisation-provided computer and software</div>
+          </div>
+          <div className="detail-card">
+            <div className="detail-card-icon">📄</div>
+            <div className="detail-card-label">Passage Type</div>
+            <div className="detail-card-value">On-Screen Text</div>
+            <div className="detail-card-sub">Official / clerical content — moderate difficulty</div>
+          </div>
+          <div className="detail-card">
+            <div className="detail-card-icon">🖊️</div>
+            <div className="detail-card-label">Hindi Font</div>
+            <div className="detail-card-value">Krutidev / Mangal</div>
+            <div className="detail-card-sub">Hindi candidates must be familiar with either</div>
+          </div>
+          <div className="detail-card">
+            <div className="detail-card-icon">📋</div>
+            <div className="detail-card-label">Tier</div>
+            <div className="detail-card-value">After Tier-1 CBT</div>
+            <div className="detail-card-sub">Candidates must score min. 30% in Tier-1 to qualify</div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Recruiting Organisations */}
+      <div className="info-section">
+        <h2>🏛️ Organisations That Recruit Junior Assistants</h2>
+        <p>The Junior Assistant post is filled by several central and state government organisations:</p>
+        <div className="two-col" style={{ marginTop: '10px' }}>
+          <div className="inner-card">
+            <h3>Central Government Bodies</h3>
+            <div className="posts-list" style={{ marginTop: '8px' }}>
+              {[
+                'CBSE — Central Board of Secondary Education',
+                'UPSSSC — Uttar Pradesh Subordinate Services',
+                'DSSSB — Delhi Subordinate Services Board',
+                'SSC CHSL — LDC / JSA equivalent posts',
+                'Various PSUs and Central Ministries',
+              ].map(org => (
+                <span key={org} className="post-pill">{org}</span>
+              ))}
+            </div>
+          </div>
+          <div className="inner-card">
+            <h3>State Government Bodies</h3>
+            <div className="posts-list" style={{ marginTop: '8px' }}>
+              {[
+                'State Secretariat / Mantralaya',
+                'State PSC / RPSC / MPPSC affiliated depts',
+                'Revenue & Treasury Departments',
+                'Education & Health Departments',
+                'District level offices (Collectorate, etc.)',
+              ].map(org => (
+                <span key={org} className="post-pill">{org}</span>
+              ))}
+            </div>
+            <p style={{ fontSize: '12px', color: 'var(--gov-subtext)', marginTop: '8px' }}>
+              ℹ️ Speed requirements may slightly vary by organisation. Always check the specific notification.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Speed Requirements Section */}
-      <div style={{
-        background: '#fff',
-        border: '2px solid #4caf50',
-        borderRadius: '16px',
-        padding: '30px',
-        marginBottom: '30px',
-        boxShadow: '0 4px 20px rgba(76, 175, 80, 0.1)'
-      }}>
-        <h2 style={{
-          color: '#2e7d32',
-          fontSize: '24px',
-          fontWeight: '700',
-          marginBottom: '20px',
-          borderBottom: '3px solid #4caf50',
-          paddingBottom: '10px'
-        }}>
-          🚀 Speed Requirements & Standards
-        </h2>
-        
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))',
-          gap: '25px'
-        }}>
-          <div>
-            <h3 style={{
-              color: '#2e7d32',
-              fontSize: '20px',
-              fontWeight: '600',
-              marginBottom: '15px'
-            }}>
-              📊 Speed Requirements by Language
-            </h3>
-            <div style={{
-              background: '#f1f8e9',
-              padding: '20px',
-              borderRadius: '12px',
-              border: '1px solid #c8e6c9'
-            }}>
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr auto',
-                gap: '15px',
-                alignItems: 'center',
-                marginBottom: '15px',
-                padding: '12px 0',
-                borderBottom: '1px solid #e8f5e8'
-              }}>
-                <span style={{ fontWeight: '600', color: '#2e7d32' }}>🇬🇧 English</span>
-                <span style={{ background: '#4caf50', color: '#fff', padding: '6px 16px', borderRadius: '20px', fontSize: '14px' }}>35 WPM</span>
-              </div>
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr auto',
-                gap: '15px',
-                alignItems: 'center',
-                padding: '12px 0'
-              }}>
-                <span style={{ fontWeight: '600', color: '#2e7d32' }}>🇮🇳 Hindi</span>
-                <span style={{ background: '#ff9800', color: '#fff', padding: '6px 16px', borderRadius: '20px', fontSize: '14px' }}>30 WPM</span>
-              </div>
-            </div>
+      {/* 4. Qualifying Standards */}
+      <div className="info-section">
+        <h2>🎯 Speed Requirements & Qualifying Standards</h2>
+        <div className="two-col">
+          <div className="inner-card">
+            <h3>Minimum Speed Requirements (CBSE / Standard)</h3>
+            <table className="standards-table">
+              <thead>
+                <tr>
+                  <th>Language</th>
+                  <th>Min Speed</th>
+                  <th>Approx KDPH</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>English</strong></td>
+                  <td><span className="badge badge-green">35 WPM</span></td>
+                  <td>~10,500 KDPH</td>
+                </tr>
+                <tr>
+                  <td><strong>Hindi</strong></td>
+                  <td><span className="badge badge-yellow">30 WPM</span></td>
+                  <td>~9,000 KDPH</td>
+                </tr>
+              </tbody>
+            </table>
+            <p style={{ marginTop: '8px', fontSize: '12px', color: 'var(--gov-subtext)' }}>
+              KDPH = Key Depressions Per Hour. Some organisations may specify slightly different speeds —
+              always verify with the official notification.
+            </p>
           </div>
-          
-          <div>
-            <h3 style={{
-              color: '#2e7d32',
-              fontSize: '20px',
-              fontWeight: '600',
-              marginBottom: '15px'
-            }}>
-              ⌨️ Key Depressions per Hour
-            </h3>
-            <div style={{
-              background: '#f1f8e9',
-              padding: '20px',
-              borderRadius: '12px',
-              border: '1px solid #c8e6c9'
-            }}>
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr auto',
-                gap: '15px',
-                alignItems: 'center',
-                marginBottom: '15px',
-                padding: '12px 0',
-                borderBottom: '1px solid #e8f5e8'
-              }}>
-                <span style={{ fontWeight: '600', color: '#2e7d32' }}>🇬🇧 English</span>
-                <span style={{ background: '#4caf50', color: '#fff', padding: '6px 16px', borderRadius: '20px', fontSize: '14px' }}>~10,500 KDPH</span>
-              </div>
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr auto',
-                gap: '15px',
-                alignItems: 'center',
-                padding: '12px 0'
-              }}>
-                <span style={{ fontWeight: '600', color: '#2e7d32' }}>🇮🇳 Hindi</span>
-                <span style={{ background: '#ff9800', color: '#fff', padding: '6px 16px', borderRadius: '20px', fontSize: '14px' }}>~9,000 KDPH</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Required Skills Section */}
-      <div style={{
-        background: '#fff',
-        border: '2px solid #ff9800',
-        borderRadius: '16px',
-        padding: '30px',
-        marginBottom: '30px',
-        boxShadow: '0 4px 20px rgba(255, 152, 0, 0.1)'
-      }}>
-        <h2 style={{
-          color: '#e65100',
-          fontSize: '24px',
-          fontWeight: '700',
-          marginBottom: '20px',
-          borderBottom: '3px solid #ff9800',
-          paddingBottom: '10px'
-        }}>
-          🎯 Required Skills for Junior Assistant
-        </h2>
-        
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
-          gap: '25px'
-        }}>
-          <div>
-            <h3 style={{
-              color: '#e65100',
-              fontSize: '20px',
-              fontWeight: '600',
-              marginBottom: '15px'
-            }}>
-              💻 Technical Skills
-            </h3>
-            <ul style={{
-              listStyle: 'none',
-              padding: 0,
-              margin: 0
-            }}>
-              <li style={{
-                padding: '8px 0',
-                color: '#333',
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '10px'
-              }}>
-                <span style={{ color: '#ff9800', fontSize: '16px' }}>•</span>
-                <span><strong>Practical Knowledge:</strong> English/Hindi typing experience</span>
-              </li>
-              <li style={{
-                padding: '8px 0',
-                color: '#333',
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '10px'
-              }}>
-                <span style={{ color: '#ff9800', fontSize: '16px' }}>•</span>
-                <span><strong>Touch Typing:</strong> Basic practice for accuracy + speed</span>
-              </li>
-              <li style={{
-                padding: '8px 0',
-                color: '#333',
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '10px'
-              }}>
-                <span style={{ color: '#ff9800', fontSize: '16px' }}>•</span>
-                <span><strong>Keyboard Layout:</strong> QWERTY keyboard knowledge</span>
-              </li>
-              <li style={{
-                padding: '8px 0',
-                color: '#333',
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '10px'
-              }}>
-                <span style={{ color: '#ff9800', fontSize: '16px' }}>•</span>
-                <span><strong>Font Familiarity:</strong> Krutidev/Mangal for Hindi</span>
-              </li>
-            </ul>
-          </div>
-          
-          <div>
-            <h3 style={{
-              color: '#e65100',
-              fontSize: '20px',
-              fontWeight: '600',
-              marginBottom: '15px'
-            }}>
-              📝 Content Skills
-            </h3>
-            <ul style={{
-              listStyle: 'none',
-              padding: 0,
-              margin: 0
-            }}>
-              <li style={{
-                padding: '8px 0',
-                color: '#333',
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '10px'
-              }}>
-                <span style={{ color: '#ff9800', fontSize: '16px' }}>•</span>
-                <span><strong>Official Documents:</strong> Letters, reports, forms</span>
-              </li>
-              <li style={{
-                padding: '8px 0',
-                color: '#333',
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '10px'
-              }}>
-                <span style={{ color: '#ff9800', fontSize: '16px' }}>•</span>
-                <span><strong>Administrative:</strong> Office work and clerical tasks</span>
-              </li>
-              <li style={{
-                padding: '8px 0',
-                color: '#333',
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '10px'
-              }}>
-                <span style={{ color: '#ff9800', fontSize: '16px' }}>•</span>
-                <span><strong>Current Affairs:</strong> General knowledge topics</span>
-              </li>
-              <li style={{
-                padding: '8px 0',
-                color: '#333',
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '10px'
-              }}>
-                <span style={{ color: '#ff9800', fontSize: '16px' }}>•</span>
-                <span><strong>Simple Articles:</strong> Easy-to-understand content</span>
-              </li>
+          <div className="inner-card">
+            <h3>Selection Process (CBSE Junior Assistant)</h3>
+            <ul className="tips-list">
+              <li><span className="tip-num">1</span><strong>Tier-1 CBT:</strong> MCQ-based written exam — must score minimum 30% to proceed</li>
+              <li><span className="tip-num">2</span><strong>Skill Test:</strong> Typing test in chosen language — qualifying in nature</li>
+              <li><span className="tip-num">3</span><strong>Document Verification:</strong> Original certificates verified after clearing skill test</li>
+              <li><span className="tip-num">4</span><strong>Final Merit:</strong> Based on Tier-1 score only — skill test is qualifying, not scored</li>
             </ul>
           </div>
         </div>
       </div>
 
-      {/* Guidelines Section */}
-      <div style={{
-        background: '#fff',
-        border: '2px solid #9c27b0',
-        borderRadius: '16px',
-        padding: '30px',
-        marginBottom: '30px',
-        boxShadow: '0 4px 20px rgba(156, 39, 176, 0.1)'
-      }}>
-        <h2 style={{
-          color: '#6a1b9a',
-          fontSize: '24px',
-          fontWeight: '700',
-          marginBottom: '20px',
-          borderBottom: '3px solid #9c27b0',
-          paddingBottom: '10px'
-        }}>
-          📋 Guidelines for Junior Assistant Typing Test
-        </h2>
-        
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))',
-          gap: '25px'
-        }}>
-          <div>
-            <h3 style={{
-              color: '#6a1b9a',
-              fontSize: '20px',
-              fontWeight: '600',
-              marginBottom: '15px'
-            }}>
-              🖥️ Test Platform Rules
-            </h3>
-            <ul style={{
-              listStyle: 'none',
-              padding: 0,
-              margin: 0
-            }}>
-              <li style={{
-                padding: '10px 0',
-                borderBottom: '1px solid #e1bee7',
-                color: '#333',
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '10px'
-              }}>
-                <span style={{ color: '#9c27b0', fontSize: '18px' }}>✓</span>
-                <span><strong>Software:</strong> SSC/CBSE provided software only</span>
-              </li>
-              <li style={{
-                padding: '10px 0',
-                borderBottom: '1px solid #e1bee7',
-                color: '#333',
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '10px'
-              }}>
-                <span style={{ color: '#9c27b0', fontSize: '18px' }}>✓</span>
-                <span><strong>Language:</strong> Use only selected language from form</span>
-              </li>
-              <li style={{
-                padding: '10px 0',
-                borderBottom: '1px solid #e1bee7',
-                color: '#333',
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '10px'
-              }}>
-                <span style={{ color: '#9c27b0', fontSize: '18px' }}>✓</span>
-                <span><strong>Passage:</strong> Moderate difficulty level content</span>
-              </li>
-              <li style={{
-                padding: '10px 0',
-                color: '#333',
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '10px'
-              }}>
-                <span style={{ color: '#9c27b0', fontSize: '18px' }}>✓</span>
-                <span><strong>Retyping:</strong> Not required, use extra time for corrections</span>
-              </li>
+      {/* 5. Test Pattern */}
+      <div className="info-section">
+        <h2>🖥️ Test Pattern — How the Skill Test is Conducted</h2>
+        <div className="two-col">
+          <div className="inner-card">
+            <h3>Step-by-Step Process</h3>
+            <ul className="tips-list">
+              <li><span className="tip-num">1</span>Candidate seated at organisation-provided computer terminal</li>
+              <li><span className="tip-num">2</span>Login credentials given by invigilator</li>
+              <li><span className="tip-num">3</span>Personal details shown on screen — verify and click <strong>CONFIRM</strong></li>
+              <li><span className="tip-num">4</span>Passage displayed on screen in selected language</li>
+              <li><span className="tip-num">5</span>Timer starts — candidate types the passage within 10 minutes</li>
+              <li><span className="tip-num">6</span>Software locks after 10 minutes — no further input accepted</li>
+              <li><span className="tip-num">7</span>Net words typed and error percentage calculated automatically</li>
             </ul>
           </div>
-          
-          <div>
-            <h3 style={{
-              color: '#6a1b9a',
-              fontSize: '20px',
-              fontWeight: '600',
-              marginBottom: '15px'
-            }}>
-              🎯 Accuracy Requirements
-            </h3>
-            <div style={{
-              background: '#f3e5f5',
-          padding: '20px',
-              borderRadius: '12px',
-              border: '1px solid #ce93d8'
-            }}>
-              <p style={{ color: '#333', margin: '0 0 15px 0', lineHeight: '1.6' }}>
-                <strong>High Accuracy Priority:</strong> Only high speed is not sufficient for qualification.
-              </p>
-              <p style={{ color: '#333', margin: '0 0 15px 0', lineHeight: '1.6' }}>
-                <strong>Error Tolerance:</strong> Approximately 8-10% errors allowed (category-wise relaxation possible).
-              </p>
-              <p style={{ color: '#333', margin: 0, lineHeight: '1.6' }}>
-                <strong>Focus Areas:</strong> Both speed and accuracy must be maintained together.
-              </p>
-            </div>
+          <div className="inner-card">
+            <h3>Passage & Content Details</h3>
+            <ul className="checklist">
+              <li><span className="check info">i</span>Passages are typically <strong>official / administrative</strong> in nature — government letters, circulars, notices</li>
+              <li><span className="check info">i</span>Moderate difficulty level — no highly technical vocabulary</li>
+              <li><span className="check ok">✓</span>Backspace is generally <strong>allowed</strong> — candidates can correct errors during the test</li>
+              <li><span className="check ok">✓</span>Remaining time after completing passage can be used for corrections</li>
+              <li><span className="check info">i</span>Software calculates net words / keystrokes and error percentage automatically</li>
+              <li><span className="check warn">✗</span>Personal keyboards and external devices are not permitted</li>
+            </ul>
           </div>
         </div>
       </div>
 
-      {/* Preparation Tips Section */}
-      <div style={{
-        background: '#fff',
-        border: '2px solid #f44336',
-        borderRadius: '16px',
-        padding: '30px',
-        marginBottom: '30px',
-        boxShadow: '0 4px 20px rgba(244, 67, 54, 0.1)'
-      }}>
-        <h2 style={{
-          color: '#c62828',
-          fontSize: '24px',
-          fontWeight: '700',
-          marginBottom: '20px',
-          borderBottom: '3px solid #f44336',
-          paddingBottom: '10px'
-        }}>
-          🎯 Junior Assistant Typing Test Preparation Tips
-        </h2>
-        
-        <div style={{
-          background: '#ffebee',
-          padding: '25px',
-          borderRadius: '12px',
-          border: '1px solid #ffcdd2'
-        }}>
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
-            gap: '20px'
-          }}>
-            <div>
-              <h4 style={{
-                color: '#c62828',
-                fontSize: '18px',
-                fontWeight: '600',
-                marginBottom: '12px'
-              }}>
-                ⏰ Daily Practice Schedule
-              </h4>
-              <ul style={{
-                listStyle: 'none',
-                padding: 0,
-                margin: 0
-              }}>
-                <li style={{
-                  padding: '6px 0',
-                  color: '#333',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '8px'
-                }}>
-                  <span style={{ color: '#f44336', fontSize: '14px' }}>•</span>
-                  <span><strong>Daily Practice:</strong> Minimum 1-2 hours typing practice</span>
-                </li>
-                <li style={{
-                  padding: '6px 0',
-                  color: '#333',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '8px'
-                }}>
-                  <span style={{ color: '#f44336', fontSize: '14px' }}>•</span>
-                  <span><strong>Software Use:</strong> Typing software or online mock tests</span>
-                </li>
-                <li style={{
-                  padding: '6px 0',
-                  color: '#333',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '8px'
-                }}>
-                  <span style={{ color: '#f44336', fontSize: '14px' }}>•</span>
-                  <span><strong>Focus Priority:</strong> Accuracy over speed initially</span>
-                </li>
-              </ul>
-            </div>
-            
-            <div>
-              <h4 style={{
-                color: '#c62828',
-                fontSize: '18px',
-            fontWeight: '600',
-            marginBottom: '12px'
-          }}>
-                💡 Technical Tips
-              </h4>
-              <ul style={{
-                listStyle: 'none',
-                padding: 0,
-                margin: 0
-              }}>
-                <li style={{
-                  padding: '6px 0',
-                  color: '#333',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '8px'
-                }}>
-                  <span style={{ color: '#f44336', fontSize: '14px' }}>•</span>
-                  <span><strong>Proper Posture:</strong> Wrists lightly on keyboard, fingers positioned</span>
-                </li>
-                <li style={{
-                  padding: '6px 0',
-                  color: '#333',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '8px'
-                }}>
-                  <span style={{ color: '#f44336', fontSize: '14px' }}>•</span>
-                  <span><strong>Hindi Fonts:</strong> Practice Krutidev/Mangal fonts</span>
-                </li>
-                <li style={{
-                  padding: '6px 0',
-            color: '#333',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '8px'
-                }}>
-                  <span style={{ color: '#f44336', fontSize: '14px' }}>•</span>
-                  <span><strong>QWERTY Layout:</strong> Master keyboard positioning</span>
-                </li>
-              </ul>
-            </div>
+      {/* 6. Important Guidelines */}
+      <div className="info-section">
+        <h2>📜 Important Guidelines</h2>
+        <div className="two-col">
+          <div className="inner-card">
+            <h3>✅ What is Allowed</h3>
+            <ul className="checklist">
+              <li><span className="check ok">✓</span>Using Backspace / Delete to correct errors during the test</li>
+              <li><span className="check ok">✓</span>Using remaining time after passage completion for corrections</li>
+              <li><span className="check ok">✓</span>Choosing Hindi font (Krutidev or Mangal) as per preference</li>
+              <li><span className="check ok">✓</span>Requesting invigilator for technical or login assistance</li>
+              <li><span className="check ok">✓</span>PwBD accommodations (extra time / scribe) if pre-approved</li>
+            </ul>
+          </div>
+          <div className="inner-card">
+            <h3>❌ What is NOT Allowed</h3>
+            <ul className="checklist">
+              <li><span className="check warn">✗</span>Changing language medium on the day of the test</li>
+              <li><span className="check warn">✗</span>Using personal laptops, keyboards, or external devices</li>
+              <li><span className="check warn">✗</span>Using mobile phones or electronic gadgets inside the hall</li>
+              <li><span className="check warn">✗</span>Talking or communicating with other candidates</li>
+              <li><span className="check warn">✗</span>Leaving the seat without invigilator's permission</li>
+            </ul>
           </div>
         </div>
       </div>
 
-      {/* PwD Guidelines Section */}
-      <div style={{
-        background: '#fff',
-        border: '2px solid #00bcd4',
-        borderRadius: '16px',
-        padding: '30px',
-        marginBottom: '30px',
-        boxShadow: '0 4px 20px rgba(0, 188, 212, 0.1)'
-      }}>
-        <h2 style={{
-          color: '#00695c',
-          fontSize: '24px',
-          fontWeight: '700',
-          marginBottom: '20px',
-          borderBottom: '3px solid #00bcd4',
-          paddingBottom: '10px'
-        }}>
-          ♿ PwD / OH Candidate Guidelines
-        </h2>
-        
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: '25px'
-        }}>
-          <div style={{
-            background: '#e0f2f1',
-            padding: '20px',
-            borderRadius: '12px',
-            border: '1px solid #80cbc4'
-          }}>
-            <h4 style={{
-              color: '#00695c',
-              fontSize: '18px',
-              fontWeight: '600',
-              marginBottom: '12px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}>
-              🦴 Orthopedically Handicapped (OH)
-            </h4>
-            <p style={{ color: '#333', margin: 0, lineHeight: '1.6' }}>
-              <strong>Exemption:</strong> May be exempted from typing test with proper medical certificate.
-            </p>
+      {/* 7. Preparation Tips */}
+      <div className="info-section">
+        <h2>📚 Preparation Tips</h2>
+        <div className="two-col">
+          <div className="inner-card">
+            <h3>Speed & Accuracy Strategy</h3>
+            <ul className="tips-list">
+              <li><span className="tip-num">1</span><strong>Accuracy first:</strong> Aim for less than 5% errors before trying to push speed above 35 WPM</li>
+              <li><span className="tip-num">2</span><strong>Target buffer:</strong> Practice at 40+ WPM (English) / 35+ WPM (Hindi) for comfortable qualification</li>
+              <li><span className="tip-num">3</span><strong>Touch typing:</strong> Learn home row position — avoid looking at keyboard</li>
+              <li><span className="tip-num">4</span><strong>Daily sessions:</strong> 30–45 min daily timed practice is more effective than occasional long sessions</li>
+              <li><span className="tip-num">5</span><strong>Govt content:</strong> Practice with official letters, circulars, and administrative text — CBSE passages are clerical in nature</li>
+            </ul>
           </div>
-          
-          <div style={{
-            background: '#e0f2f1',
-            padding: '20px',
-            borderRadius: '12px',
-            border: '1px solid #80cbc4'
-          }}>
-            <h4 style={{
-              color: '#00695c',
-              fontSize: '18px',
-              fontWeight: '600',
-              marginBottom: '12px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}>
-              ♿ PwBD Candidates
-            </h4>
-            <p style={{ color: '#333', margin: 0, lineHeight: '1.6' }}>
-              <strong>Extra Time:</strong> May be provided up to 5 minutes additional time.
-            </p>
-          </div>
-          
-          <div style={{
-            background: '#e0f2f1',
-            padding: '20px',
-            borderRadius: '12px',
-            border: '1px solid #80cbc4'
-          }}>
-            <h4 style={{
-              color: '#00695c',
-              fontSize: '18px',
-              fontWeight: '600',
-              marginBottom: '12px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}>
-              👁️ Visually Handicapped
-            </h4>
-            <p style={{ color: '#333', margin: 0, lineHeight: '1.6' }}>
-              <strong>Support:</strong> Passage reader and scribe facilities available.
-            </p>
+          <div className="inner-card">
+            <h3>Hindi Medium Preparation</h3>
+            <ul className="tips-list">
+              <li><span className="tip-num">1</span><strong>Choose font early:</strong> Pick Krutidev or Mangal and practice only on that layout — don't switch mid-preparation</li>
+              <li><span className="tip-num">2</span><strong>Krutidev:</strong> Phonetic/Remington-style — commonly used in state govt offices, widely familiar</li>
+              <li><span className="tip-num">3</span><strong>Mangal:</strong> Unicode-based — used in modern central govt software; check which your exam center uses</li>
+              <li><span className="tip-num">4</span><strong>Matras and half-chars:</strong> Practice aa (आ), ee (ई), oo (ऊ) matras and half-letters — these cause the most errors</li>
+              <li><span className="tip-num">5</span><strong>Mock tests:</strong> Use Hindi typing simulators that match the actual exam interface</li>
+            </ul>
           </div>
         </div>
       </div>
 
-      {/* Important Instructions Section */}
-      <div style={{
-        background: '#fff',
-        border: '2px solid #ff5722',
-        borderRadius: '16px',
-        padding: '30px',
-        marginBottom: '30px',
-        boxShadow: '0 4px 20px rgba(255, 87, 34, 0.1)'
-      }}>
-        <h2 style={{
-          color: '#bf360c',
-          fontSize: '24px',
-          fontWeight: '700',
-          marginBottom: '20px',
-          borderBottom: '3px solid #ff5722',
-          paddingBottom: '10px'
-        }}>
-          ⚠️ Important Instructions
-        </h2>
-        
-        <div style={{
-          background: '#fff3e0',
-          padding: '25px',
-          borderRadius: '12px',
-          border: '1px solid #ffcc02'
-        }}>
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: '20px'
-          }}>
-            <div>
-              <h4 style={{
-                color: '#bf360c',
-                fontSize: '18px',
-                fontWeight: '600',
-                marginBottom: '12px'
-              }}>
-                📅 Before Test
-              </h4>
-              <ul style={{
-                listStyle: 'none',
-                padding: 0,
-                margin: 0
-              }}>
-                <li style={{
-                  padding: '6px 0',
-                  color: '#333',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '8px'
-                }}>
-                  <span style={{ color: '#ff5722', fontSize: '14px' }}>•</span>
-                  <span><strong>Documents:</strong> Admit Card + Photo ID mandatory</span>
-                </li>
-                <li style={{
-                  padding: '6px 0',
-                  color: '#333',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '8px'
-                }}>
-                  <span style={{ color: '#ff5722', fontSize: '14px' }}>•</span>
-                  <span><strong>Reporting:</strong> 30 minutes before test time</span>
-                </li>
-                <li style={{
-                  padding: '6px 0',
-                  color: '#333',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '8px'
-                }}>
-                  <span style={{ color: '#ff5722', fontSize: '14px' }}>•</span>
-                  <span><strong>Certificates:</strong> Educational, caste certificates required</span>
-                </li>
-              </ul>
-            </div>
-            
-            <div>
-              <h4 style={{
-                color: '#bf360c',
-                fontSize: '18px',
-                fontWeight: '600',
-                marginBottom: '12px'
-              }}>
-                📝 After Test
-              </h4>
-              <ul style={{
-                listStyle: 'none',
-                padding: 0,
-                margin: 0
-              }}>
-                <li style={{
-                  padding: '6px 0',
-                  color: '#333',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '8px'
-                }}>
-                  <span style={{ color: '#ff5722', fontSize: '14px' }}>•</span>
-                  <span><strong>Hand Writing:</strong> May be asked to write passage portion</span>
-                </li>
-                <li style={{
-                  padding: '6px 0',
-                  color: '#333',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '8px'
-                }}>
-                  <span style={{ color: '#ff5722', fontSize: '14px' }}>•</span>
-                  <span><strong>Verification:</strong> For authenticity confirmation</span>
-                </li>
-                <li style={{
-                  padding: '6px 0',
-                  color: '#333',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '8px'
-                }}>
-                  <span style={{ color: '#ff5722', fontSize: '14px' }}>•</span>
-                  <span><strong>Cooperation:</strong> Follow all instructions carefully</span>
-                </li>
-              </ul>
-            </div>
+      {/* 8. Test Day Instructions */}
+      <div className="info-section">
+        <h2>📅 Test Day Instructions</h2>
+        <div className="two-col">
+          <div className="inner-card">
+            <h3>Before the Test</h3>
+            <ul className="checklist">
+              <li><span className="check ok">✓</span>Arrive at least <strong>30 minutes early</strong> — late entry is typically not permitted</li>
+              <li><span className="check ok">✓</span>Carry Admit Card, original photo ID (Aadhaar / PAN / Passport), and a recent passport-size photo</li>
+              <li><span className="check ok">✓</span>Carry educational certificates, caste certificate (if applicable), and PwBD certificate if relevant</li>
+              <li><span className="check ok">✓</span>Do light finger warm-up exercises before the session</li>
+              <li><span className="check warn">✗</span>Do not carry mobile phones, smart watches, or electronic gadgets</li>
+            </ul>
+          </div>
+          <div className="inner-card">
+            <h3>During the Test</h3>
+            <ul className="checklist">
+              <li><span className="check ok">✓</span>Verify your personal details carefully before clicking <strong>CONFIRM</strong></li>
+              <li><span className="check ok">✓</span>Maintain proper posture — back straight, wrists relaxed, feet flat on floor</li>
+              <li><span className="check ok">✓</span>Type continuously — use remaining time to fix errors after completing the passage</li>
+              <li><span className="check ok">✓</span>Stay calm after errors — a few mistakes will not disqualify you</li>
+              <li><span className="check warn">✗</span>Do not retype the entire passage — only correct specific errors</li>
+            </ul>
           </div>
         </div>
       </div>
 
-      {/* Final Note Section */}
-      <div style={{
-        background: 'linear-gradient(135deg, #e3f2fd, #f8fafc)',
-        border: '2px solid #90caf9',
-        borderRadius: '16px',
-        padding: '30px',
-        textAlign: 'center',
-        boxShadow: '0 4px 20px rgba(144, 202, 249, 0.2)'
-      }}>
-        <h3 style={{
-          color: '#1565c0',
-          fontSize: '22px',
-          fontWeight: '600',
-          marginBottom: '15px'
-        }}>
-          💡 Key Points to Remember
-        </h3>
-        <p style={{
-          color: '#333',
-          fontSize: '16px',
-          lineHeight: '1.6',
-          margin: 0,
-          maxWidth: '800px',
-          marginLeft: 'auto',
-          marginRight: 'auto'
-        }}>
-          The Junior Assistant typing test is conducted for <strong>LDC/JSA/PA/SA</strong> positions at 
-          <strong>CBSE/SSC CHSL level</strong>. <strong>Choose your language carefully</strong> during application as it cannot be changed. 
-          Focus on <strong>both accuracy and speed</strong> - high speed alone is not sufficient for qualification. 
-          Practice regularly with proper typing software and maintain correct posture for better performance.
-        </p>
+      {/* 9. PWD / Special Accommodations */}
+      <div className="info-section">
+        <h2>♿ PWD & Special Accommodations</h2>
+        <div className="three-col">
+          <div className="inner-card">
+            <h3>🦴 Orthopedically Handicapped (OH)</h3>
+            <p>May be <strong>exempted from the typing test</strong> if a certificate from a competent medical authority confirms physical incapacity to type. Must be claimed at application stage.</p>
+          </div>
+          <div className="inner-card">
+            <h3>📝 PwBD — Scribe Eligible</h3>
+            <p>Candidates eligible for scribe during written exam may receive <strong>5 additional minutes</strong> in the skill test. Passage reader provided to VH candidates on similar terms.</p>
+          </div>
+          <div className="inner-card">
+            <h3>👁️ Visually Handicapped (VH)</h3>
+            <p>Extended time may be granted. Passage readers provided. Accommodations must be <strong>pre-approved</strong> during the application process — not claimable on exam day.</p>
+          </div>
+        </div>
       </div>
+
+      {/* 10. Common Mistakes to Avoid */}
+      <div className="info-section">
+        <h2>⚠️ Common Mistakes to Avoid</h2>
+        <div className="three-col">
+          <div className="inner-card">
+            <h3>During Practice</h3>
+            <ul className="checklist">
+              <li><span className="check warn">✗</span>Practicing only for speed and ignoring accuracy — errors reduce effective WPM</li>
+              <li><span className="check warn">✗</span>Practicing in wrong language — must match application choice</li>
+              <li><span className="check warn">✗</span>Not practicing on full 10-minute timed sessions</li>
+            </ul>
+          </div>
+          <div className="inner-card">
+            <h3>During Test</h3>
+            <ul className="checklist">
+              <li><span className="check warn">✗</span>Panicking after early errors and losing typing rhythm</li>
+              <li><span className="check warn">✗</span>Spending too long correcting minor errors mid-passage</li>
+              <li><span className="check warn">✗</span>Not using remaining time for corrections after completing passage</li>
+            </ul>
+          </div>
+          <div className="inner-card">
+            <h3>Application Stage</h3>
+            <ul className="checklist">
+              <li><span className="check warn">✗</span>Selecting wrong language medium — cannot be changed after submission</li>
+              <li><span className="check warn">✗</span>Not claiming PwBD accommodations at registration time</li>
+              <li><span className="check warn">✗</span>Missing Tier-1 minimum cutoff (30%) — skill test will not be applicable</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* 11. Pro Tips */}
+      <div className="info-section">
+        <h2>💡 Pro Tips for Success</h2>
+        <ul className="tips-list">
+          <li><span className="tip-num">1</span><strong>Tier-1 is merit-based:</strong> The skill test only qualifies you — your Tier-1 CBT score decides the final rank. Don't neglect written exam preparation in favour of only typing practice</li>
+          <li><span className="tip-num">2</span><strong>Practice at exam speed:</strong> Simulate 10-minute timed sessions on a desktop/laptop keyboard — not on phone or tablet</li>
+          <li><span className="tip-num">3</span><strong>Clerical content focus:</strong> CBSE / govt junior assistant passages are administrative — practice typing official letters, government notices, and formal correspondence</li>
+          <li><span className="tip-num">4</span><strong>35 WPM = ~58 keys per minute:</strong> That's roughly one word per 1.7 seconds. Track your per-minute word count in practice to gauge readiness</li>
+          <li><span className="tip-num">5</span><strong>Hindi font confirmation:</strong> Check the exam admit card or official notice for which Hindi font (Krutidev / Mangal) is supported at your exam center before the test</li>
+          <li><span className="tip-num">6</span><strong>Documents checklist:</strong> CBSE and similar organisations require original certificates at DV stage — keep educational, caste, and identity documents ready in advance</li>
+        </ul>
+      </div>
+
+      {/* 12. Disclaimer */}
+      <div className="info-section">
+        <h2>📢 Disclaimer & Latest Notification</h2>
+        <div className="disclaimer-box">
+          ⚠️ <strong>Always verify with the latest official notification before your exam.</strong> The Junior
+          Assistant post is recruited by multiple organisations (CBSE, UPSSSC, DSSSB, state departments, etc.)
+          and each may have slightly different speed requirements, error tolerances, and selection processes.
+          This page reflects general guidelines based on CBSE Junior Assistant recruitment (2024–2025). For
+          accurate and updated information, refer to the official CBSE website at{' '}
+          <a href="https://cbse.gov.in" target="_blank" rel="noopener noreferrer">cbse.gov.in</a>{' '}
+          or your specific recruiting organisation's official portal.
+        </div>
+      </div>
+
     </div>
   </div>
 );
 
-export default JuniorAssistantTest; 
- 
+export default JuniorAssistantTest;

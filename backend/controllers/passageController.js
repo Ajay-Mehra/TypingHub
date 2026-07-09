@@ -69,11 +69,10 @@ const sanitizeInput = (input) => {
 const getAllPassages = async (req, res) => {
   try {
     const passages = await Passage.find().sort({ createdAt: -1 });
-    console.log('Fetched all passages:', passages.length);
     res.status(200).json(passages);
   } catch (error) {
-    console.error('Error fetching passages:', error.message, error.stack);
-    res.status(500).json({ message: 'Server error', error: error.message });
+    console.error('Error fetching passages:', error.message);
+    res.status(500).json({ message: 'Server error' });
   }
 };
 
@@ -81,70 +80,52 @@ const getAllPassages = async (req, res) => {
 const getPassageById = async (req, res) => {
   try {
     const { id } = req.params;
-    
     if (!id || typeof id !== 'string') {
       return res.status(400).json({ message: 'Valid passage ID is required' });
     }
-    
     const passage = await Passage.findById(id);
     if (!passage) {
-      console.log(`Passage not found: ${id}`);
       return res.status(404).json({ message: 'Passage not found' });
     }
-    console.log('Fetched passage by ID:', passage._id);
     res.status(200).json(passage);
   } catch (error) {
-    console.error('Error fetching passage by ID:', error.message, error.stack);
-    res.status(500).json({ message: 'Server error', error: error.message });
+    console.error('Error fetching passage by ID:', error.message);
+    res.status(500).json({ message: 'Server error' });
   }
 };
 
 // Create a new passage (protected)
 const createPassage = async (req, res) => {
-  console.log('Create passage called', { title: req.body.title, by: req.user ? req.user.email : (req.admin ? req.admin.email : 'unknown') });
   try {
     const { title, content } = req.body;
 
-    // Validate title
     const titleValidation = validateTitle(title);
     if (!titleValidation.isValid) {
-      console.log('Create passage failed:', titleValidation.message);
       return res.status(400).json({ message: titleValidation.message });
     }
 
-    // Validate content
     const contentValidation = validateContent(content);
     if (!contentValidation.isValid) {
-      console.log('Create passage failed:', contentValidation.message);
       return res.status(400).json({ message: contentValidation.message });
     }
 
-    // Sanitize inputs
     const sanitizedTitle = sanitizeInput(titleValidation.value);
     const sanitizedContent = sanitizeInput(contentValidation.value);
 
-    // Check for duplicate titles (case-insensitive)
-    const existingPassage = await Passage.findOne({ 
-      title: { $regex: new RegExp(`^${sanitizedTitle}$`, 'i') } 
+    const existingPassage = await Passage.findOne({
+      title: { $regex: new RegExp(`^${sanitizedTitle}$`, 'i') }
     });
-    
+
     if (existingPassage) {
-      console.log('Create passage failed: Duplicate title');
       return res.status(409).json({ message: 'A passage with this title already exists' });
     }
 
-    const passage = new Passage({ 
-      title: sanitizedTitle, 
-      content: sanitizedContent, 
-      testTypes: [] 
-    });
-    
+    const passage = new Passage({ title: sanitizedTitle, content: sanitizedContent, testTypes: [] });
     await passage.save();
-    console.log('Passage created:', passage._id);
     res.status(201).json(passage);
   } catch (error) {
-    console.error('Error creating passage:', error.message, error.stack);
-    res.status(500).json({ message: 'Server error', error: error.message });
+    console.error('Error creating passage:', error.message);
+    res.status(500).json({ message: 'Server error' });
   }
 };
 
@@ -158,38 +139,30 @@ const updatePassage = async (req, res) => {
       return res.status(400).json({ message: 'Valid passage ID is required' });
     }
 
-    // Validate title
     const titleValidation = validateTitle(title);
     if (!titleValidation.isValid) {
-      console.log('Update passage failed:', titleValidation.message);
       return res.status(400).json({ message: titleValidation.message });
     }
 
-    // Validate content
     const contentValidation = validateContent(content);
     if (!contentValidation.isValid) {
-      console.log('Update passage failed:', contentValidation.message);
       return res.status(400).json({ message: contentValidation.message });
     }
 
-    // Sanitize inputs
     const sanitizedTitle = sanitizeInput(titleValidation.value);
     const sanitizedContent = sanitizeInput(contentValidation.value);
 
     const passage = await Passage.findById(id);
     if (!passage) {
-      console.log(`Passage not found for update: ${id}`);
       return res.status(404).json({ message: 'Passage not found' });
     }
 
-    // Check for duplicate titles (excluding current passage)
-    const existingPassage = await Passage.findOne({ 
+    const existingPassage = await Passage.findOne({
       title: { $regex: new RegExp(`^${sanitizedTitle}$`, 'i') },
       _id: { $ne: id }
     });
-    
+
     if (existingPassage) {
-      console.log('Update passage failed: Duplicate title');
       return res.status(409).json({ message: 'A passage with this title already exists' });
     }
 
@@ -198,14 +171,12 @@ const updatePassage = async (req, res) => {
     if (testTypes && Array.isArray(testTypes)) {
       passage.testTypes = testTypes;
     }
-    
-    await passage.save();
 
-    console.log('Passage updated:', passage._id);
+    await passage.save();
     res.status(200).json(passage);
   } catch (error) {
-    console.error('Error updating passage:', error.message, error.stack);
-    res.status(500).json({ message: 'Server error', error: error.message });
+    console.error('Error updating passage:', error.message);
+    res.status(500).json({ message: 'Server error' });
   }
 };
 
@@ -213,23 +184,18 @@ const updatePassage = async (req, res) => {
 const deletePassage = async (req, res) => {
   try {
     const { id } = req.params;
-    
     if (!id || typeof id !== 'string') {
       return res.status(400).json({ message: 'Valid passage ID is required' });
     }
-
     const passage = await Passage.findById(id);
     if (!passage) {
-      console.log(`Passage not found for deletion: ${id}`);
       return res.status(404).json({ message: 'Passage not found' });
     }
-
     await passage.deleteOne();
-    console.log('Passage deleted:', id);
     res.status(200).json({ message: 'Passage deleted successfully' });
   } catch (error) {
-    console.error('Error deleting passage:', error.message, error.stack);
-    res.status(500).json({ message: 'Server error', error: error.message });
+    console.error('Error deleting passage:', error.message);
+    res.status(500).json({ message: 'Server error' });
   }
 };
 
@@ -237,19 +203,15 @@ const deletePassage = async (req, res) => {
 const getPassagesByTestType = async (req, res) => {
   try {
     const { testType } = req.params;
-
     if (!testType || typeof testType !== 'string') {
-      console.log('Get passages by test type failed: Valid testType required');
       return res.status(400).json({ message: 'Valid test type is required' });
     }
-
     const sanitizedTestType = sanitizeInput(testType);
     const passages = await Passage.find({ testTypes: sanitizedTestType }).sort({ createdAt: -1 });
-    console.log(`Fetched passages for test type ${sanitizedTestType}:`, passages.length);
     res.status(200).json(passages);
   } catch (error) {
-    console.error('Error fetching passages by test type:', error.message, error.stack);
-    res.status(500).json({ message: 'Server error', error: error.message });
+    console.error('Error fetching passages by test type:', error.message);
+    res.status(500).json({ message: 'Server error' });
   }
 };
 
@@ -259,64 +221,40 @@ const assignPassage = async (req, res) => {
     const { passageId, categories } = req.body;
 
     if (!passageId || typeof passageId !== 'string') {
-      console.log('Assign passage failed: Valid passageId required');
       return res.status(400).json({ message: 'Valid passage ID is required' });
     }
-
     if (!categories || !Array.isArray(categories) || categories.length === 0) {
-      console.log('Assign passage failed: Valid categories array required');
       return res.status(400).json({ message: 'Valid categories array is required' });
     }
-    
-    // Validate all categories
+
     const validCategories = [
-      'SSC CGL',
-      'SSC CHSL',
-      'RRB NTPC',
-      'Junior Assistant',
-      'Junior Court Assistant',
-      'Superintendent',
-      'Certificate Test',
-      'Create Test',
-      'Typing Test',
-      'UP Police',
-      'Bihar Police',
-      'AIIMS CRC',
-      'Allahabad High Court'
+      'SSC CGL', 'SSC CHSL', 'RRB NTPC', 'Junior Assistant', 'Junior Court Assistant',
+      'Superintendent', 'Certificate Test', 'Create Test', 'Typing Test',
+      'UP Police', 'Bihar Police', 'AIIMS CRC', 'Allahabad High Court'
     ];
     const sanitizedCategories = categories.map(cat => sanitizeInput(cat));
-    
+
     for (const category of sanitizedCategories) {
       if (!validCategories.includes(category)) {
-      console.log('Assign passage failed: Invalid category');
-      return res.status(400).json({ message: 'Invalid category. Must be one of: ' + validCategories.join(', ') });
+        return res.status(400).json({ message: 'Invalid category. Must be one of: ' + validCategories.join(', ') });
       }
     }
 
     const passage = await Passage.findById(passageId);
     if (!passage) {
-      console.log(`Passage not found for assignment: ${passageId}`);
       return res.status(404).json({ message: 'Passage not found' });
     }
 
-    // Add categories to testTypes if not already present
     const newCategories = sanitizedCategories.filter(cat => !passage.testTypes.includes(cat));
     if (newCategories.length > 0) {
       passage.testTypes.push(...newCategories);
       await passage.save();
-      console.log(`Passage ${passageId} assigned to categories: ${newCategories.join(', ')}`);
-    } else {
-      console.log(`Passage ${passageId} already assigned to all requested categories`);
     }
 
-    res.status(200).json({ 
-      message: 'Passage assigned successfully', 
-      passage: passage,
-      newlyAssigned: newCategories
-    });
+    res.status(200).json({ message: 'Passage assigned successfully', passage, newlyAssigned: newCategories });
   } catch (error) {
-    console.error('Error assigning passage:', error.message, error.stack);
-    res.status(500).json({ message: 'Server error', error: error.message });
+    console.error('Error assigning passage:', error.message);
+    res.status(500).json({ message: 'Server error' });
   }
 };
 
@@ -326,70 +264,45 @@ const unassignPassage = async (req, res) => {
     const { passageId, categories } = req.body;
 
     if (!passageId || typeof passageId !== 'string') {
-      console.log('Unassign passage failed: Valid passageId required');
       return res.status(400).json({ message: 'Valid passage ID is required' });
     }
-
     if (!categories || !Array.isArray(categories) || categories.length === 0) {
-      console.log('Unassign passage failed: Valid categories array required');
       return res.status(400).json({ message: 'Valid categories array is required' });
     }
 
-    // Validate all categories
     const validCategories = [
-      'SSC CGL',
-      'SSC CHSL',
-      'RRB NTPC',
-      'Junior Assistant',
-      'Junior Court Assistant',
-      'Superintendent',
-      'Certificate Test',
-      'Create Test',
-      'Typing Test',
-      'UP Police',
-      'Bihar Police',
-      'AIIMS CRC',
-      'Allahabad High Court'
+      'SSC CGL', 'SSC CHSL', 'RRB NTPC', 'Junior Assistant', 'Junior Court Assistant',
+      'Superintendent', 'Certificate Test', 'Create Test', 'Typing Test',
+      'UP Police', 'Bihar Police', 'AIIMS CRC', 'Allahabad High Court'
     ];
     const sanitizedCategories = categories.map(cat => sanitizeInput(cat));
-    
+
     for (const category of sanitizedCategories) {
       if (!validCategories.includes(category)) {
-        console.log('Unassign passage failed: Invalid category');
         return res.status(400).json({ message: 'Invalid category. Must be one of: ' + validCategories.join(', ') });
       }
     }
 
     const passage = await Passage.findById(passageId);
     if (!passage) {
-      console.log(`Passage not found for unassignment: ${passageId}`);
       return res.status(404).json({ message: 'Passage not found' });
     }
 
-    // Remove categories from testTypes
     const originalLength = passage.testTypes.length;
     passage.testTypes = passage.testTypes.filter(cat => !sanitizedCategories.includes(cat));
-    
+
     if (passage.testTypes.length < originalLength) {
       await passage.save();
-      const removedCategories = sanitizedCategories.filter(cat => 
-        passage.testTypes.indexOf(cat) === -1
-      );
-      console.log(`Passage ${passageId} unassigned from categories: ${removedCategories.join(', ')}`);
-    } else {
-      console.log(`Passage ${passageId} was not assigned to any of the requested categories`);
     }
 
-    res.status(200).json({ 
-      message: 'Passage unassigned successfully', 
-      passage: passage,
-      removedCategories: sanitizedCategories.filter(cat => 
-        passage.testTypes.indexOf(cat) === -1
-      )
+    res.status(200).json({
+      message: 'Passage unassigned successfully',
+      passage,
+      removedCategories: sanitizedCategories.filter(cat => passage.testTypes.indexOf(cat) === -1)
     });
   } catch (error) {
-    console.error('Error unassigning passage:', error.message, error.stack);
-    res.status(500).json({ message: 'Server error', error: error.message });
+    console.error('Error unassigning passage:', error.message);
+    res.status(500).json({ message: 'Server error' });
   }
 };
 

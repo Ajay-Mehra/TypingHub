@@ -1,39 +1,32 @@
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheckCircle, faClipboardCheck, faShieldAlt, faBook, faUserTie, faArrowUp, faExclamationTriangle, faGavel, faUser, faBan, faFileContract, faMoneyBill, faTimesCircle, faBalanceScale, faCopyright, faEdit } from '@fortawesome/free-solid-svg-icons';
+import { faCheckCircle, faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 import './TermsOfService.css';
 
 const sidebarLinks = [
-  { id: 'acceptance', label: 'Acceptance of Terms' },
-  { id: 'services', label: 'Services' },
-  { id: 'accounts', label: 'User Accounts' },
-  { id: 'conduct', label: 'User Conduct' },
-  { id: 'content', label: 'Content' },
-  { id: 'payments', label: 'Payments' },
-  { id: 'termination', label: 'Termination' },
-  { id: 'liability', label: 'Liability' },
-  { id: 'intellectual', label: 'Intellectual Property' },
+  { id: 'acceptance',    label: 'Acceptance of Terms' },
+  { id: 'services',      label: 'Services' },
+  { id: 'accounts',      label: 'User Accounts' },
+  { id: 'conduct',       label: 'User Conduct' },
+  { id: 'content',       label: 'Content' },
+  { id: 'payments',      label: 'Payments' },
+  { id: 'termination',   label: 'Termination' },
+  { id: 'liability',     label: 'Liability' },
+  { id: 'intellectual',  label: 'Intellectual Property' },
   { id: 'modifications', label: 'Modifications' },
 ];
 
 const TermsOfService: React.FC = () => {
-  const [showScrollTop, setShowScrollTop] = useState(false);
   const [activeSection, setActiveSection] = useState('acceptance');
 
   useEffect(() => {
     window.scrollTo(0, 0);
     const handleScroll = () => {
-      const scrollTop = window.pageYOffset;
-      setShowScrollTop(scrollTop > 300);
-      // Highlight active section in sidebar
       let found = 'acceptance';
       for (const link of sidebarLinks) {
         const el = document.getElementById(link.id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 120) found = link.id;
-        }
+        if (el && el.getBoundingClientRect().top <= 120) found = link.id;
       }
       setActiveSection(found);
     };
@@ -41,46 +34,53 @@ const TermsOfService: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
-    <div id="terms-modern-page" className="terms-page">
+    <div id="tos-page">
       <Helmet>
-        <title>Terms of Service - TypingHub.in 📋</title>
-        <meta name="description" content="Read TypingHub.in's Terms of Service to understand your rights and responsibilities while using our platform." />
-        <meta name="keywords" content="TypingHub terms, typing test terms, typing course agreement" />
+        <title>Terms of Service — TypingHub</title>
+        <meta name="description" content="Review the Terms of Service for using TypingHub. Information on user accounts, platform usage, intellectual property, and guidelines." />
+        <meta name="keywords" content="TypingHub terms of service, terms and conditions, platform guidelines" />
+        <link rel="canonical" href="https://typinghub.in/terms-of-service" />
+        <meta property="og:title" content="Terms of Service — TypingHub" />
+        <meta property="og:description" content="Review the terms and conditions for using the TypingHub platform." />
+        <meta property="og:url" content="https://typinghub.in/terms-of-service" />
+        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="TypingHub" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Terms of Service — TypingHub" />
+        <meta name="twitter:description" content="Terms of service and user guidelines." />
+        <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
       </Helmet>
-      {/* Hero Section */}
-      <div className="terms-hero-section">
-        <div className="terms-hero-content">
-          <h1>Terms of Service 📋</h1>
-          <p>Please read these terms carefully before using TypingHub.in's services.</p>
+
+      {/* Hero */}
+      <div className="tos-hero">
+        <div className="tos-hero-inner">
+          <h1>Terms of Service</h1>
+          <p>Please read these terms carefully before using TypingHub's services.</p>
         </div>
       </div>
-      {/* Main Content Grid */}
-      <div className="terms-modern-content">
+
+      {/* Body */}
+      <div className="tos-body">
+
         {/* Sidebar */}
-        <aside className="terms-modern-sidebar">
-          <div className="terms-modern-sidebar-card">
-            <h2>Contents</h2>
-            <ul>
+        <aside className="tos-sidebar">
+          <div className="tos-sidebar-card">
+            <h2 className="tos-sidebar-title">Contents</h2>
+            <ul className="tos-sidebar-list">
               {sidebarLinks.map(link => (
                 <li key={link.id}>
                   <a
                     href={`#${link.id}`}
-                    className={activeSection === link.id ? 'active' : ''}
+                    className={`tos-sidebar-link ${activeSection === link.id ? 'active' : ''}`}
                     onClick={e => { e.preventDefault(); scrollToSection(link.id); }}
                   >
-                    <FontAwesomeIcon icon={faCheckCircle} style={{ marginRight: 8, color: '#1976d2' }} />
+                    <FontAwesomeIcon icon={faCheckCircle} className="tos-sidebar-icon" />
                     {link.label}
                   </a>
                 </li>
@@ -88,216 +88,197 @@ const TermsOfService: React.FC = () => {
             </ul>
           </div>
         </aside>
-        {/* Sections */}
-        <div className="terms-modern-sections">
-          {/* 1. Acceptance of Terms */}
-          <section id="acceptance" className="modern-panel-card terms-modern-section">
-            <div className="modern-panel-icon-wrapper" style={{ background: '#1976d2' }}>
-              <FontAwesomeIcon icon={faClipboardCheck} className="modern-panel-icon" />
-            </div>
-            <h2 className="modern-panel-title">Acceptance of Terms</h2>
-            <p>By accessing or using TypingHub.in, you agree to be bound by these Terms of Service and all applicable laws and regulations. If you do not agree with any of these terms, you are prohibited from using or accessing this site.</p>
-            <div className="important-notice">
-              <h4><FontAwesomeIcon icon={faExclamationTriangle} style={{ color: '#ff9800', marginRight: 8 }} /> Important Notice</h4>
+
+        {/* Content */}
+        <div className="tos-sections">
+
+          <section id="acceptance" className="tos-section">
+            <h2 className="tos-section-title">Acceptance of Terms</h2>
+            <p className="tos-body-text">By accessing or using TypingHub.in, you agree to be bound by these Terms of Service and all applicable laws and regulations. If you do not agree with any of these terms, you are prohibited from using or accessing this site.</p>
+            <div className="tos-notice">
+              <div className="tos-notice-header">
+                <FontAwesomeIcon icon={faExclamationTriangle} className="tos-notice-icon" />
+                <h4>Important Notice</h4>
+              </div>
               <p>These terms constitute a legally binding agreement between you and TypingHub.in. Please review them carefully before proceeding.</p>
             </div>
           </section>
-          {/* 2. Services */}
-          <section id="services" className="modern-panel-card terms-modern-section">
-            <div className="modern-panel-icon-wrapper" style={{ background: '#43a047' }}>
-              <FontAwesomeIcon icon={faBook} className="modern-panel-icon" />
-            </div>
-            <h2 className="modern-panel-title">Services</h2>
-            <h3>Service Description</h3>
-            <ul>
+
+          <section id="services" className="tos-section">
+            <h2 className="tos-section-title">Services</h2>
+            <h3 className="tos-sub-title">Service Description</h3>
+            <ul className="tos-list">
               <li>Online typing tests and practice sessions</li>
               <li>Typing courses and tutorials</li>
               <li>Performance tracking and analytics</li>
               <li>Typing certificates upon completion</li>
             </ul>
-            <h3>Service Availability</h3>
-            <p>While we strive to provide uninterrupted service, we do not guarantee that:</p>
-            <ul>
+            <h3 className="tos-sub-title">Service Availability</h3>
+            <p className="tos-body-text">While we strive to provide uninterrupted service, we do not guarantee that:</p>
+            <ul className="tos-list">
               <li>The service will be available at all times</li>
               <li>The service will be error-free</li>
               <li>Any defects will be corrected immediately</li>
             </ul>
-            <div className="important-notice">
-              <h4><FontAwesomeIcon icon={faEdit} style={{ color: '#ff9800', marginRight: 8 }} /> Service Modifications</h4>
+            <div className="tos-notice">
+              <div className="tos-notice-header">
+                <FontAwesomeIcon icon={faExclamationTriangle} className="tos-notice-icon" />
+                <h4>Service Modifications</h4>
+              </div>
               <p>We reserve the right to modify, suspend, or discontinue any part of our services without prior notice.</p>
             </div>
           </section>
-          {/* 3. User Accounts */}
-          <section id="accounts" className="modern-panel-card terms-modern-section">
-            <div className="modern-panel-icon-wrapper" style={{ background: '#fbc02d' }}>
-              <FontAwesomeIcon icon={faUser} className="modern-panel-icon" />
-            </div>
-            <h2 className="modern-panel-title">User Accounts</h2>
-            <h3>Account Creation</h3>
-            <ul>
+
+          <section id="accounts" className="tos-section">
+            <h2 className="tos-section-title">User Accounts</h2>
+            <h3 className="tos-sub-title">Account Creation</h3>
+            <ul className="tos-list">
               <li>You must provide accurate and complete information</li>
               <li>You are responsible for maintaining account security</li>
-              <li>You must be at least 13 years old to create an account</li>
+              <li>You must be at least 13 years of age to create an account</li>
             </ul>
-            <h3>Account Responsibilities</h3>
-            <p>You are responsible for:</p>
-            <ul>
+            <h3 className="tos-sub-title">Account Responsibilities</h3>
+            <p className="tos-body-text">You are responsible for:</p>
+            <ul className="tos-list">
               <li>All activities under your account</li>
               <li>Maintaining password confidentiality</li>
               <li>Updating your account information</li>
               <li>Reporting unauthorized access</li>
             </ul>
           </section>
-          {/* 4. User Conduct */}
-          <section id="conduct" className="modern-panel-card terms-modern-section">
-            <div className="modern-panel-icon-wrapper" style={{ background: '#8e24aa' }}>
-              <FontAwesomeIcon icon={faBan} className="modern-panel-icon" />
-            </div>
-            <h2 className="modern-panel-title">User Conduct</h2>
-            <h3>Prohibited Activities</h3>
-            <p>You agree not to:</p>
-            <ul>
+
+          <section id="conduct" className="tos-section">
+            <h2 className="tos-section-title">User Conduct</h2>
+            <h3 className="tos-sub-title">Prohibited Activities</h3>
+            <p className="tos-body-text">You agree not to:</p>
+            <ul className="tos-list">
               <li>Use automated tools or bots</li>
               <li>Attempt to manipulate test results</li>
               <li>Share account credentials</li>
               <li>Violate any applicable laws</li>
               <li>Interfere with platform security</li>
             </ul>
-            <div className="important-notice">
-              <h4><FontAwesomeIcon icon={faTimesCircle} style={{ color: '#ff9800', marginRight: 8 }} /> Zero Tolerance Policy</h4>
+            <div className="tos-notice">
+              <div className="tos-notice-header">
+                <FontAwesomeIcon icon={faExclamationTriangle} className="tos-notice-icon" />
+                <h4>Zero Tolerance Policy</h4>
+              </div>
               <p>Any violation of these conduct guidelines may result in immediate account termination.</p>
             </div>
           </section>
-          {/* 5. Content */}
-          <section id="content" className="modern-panel-card terms-modern-section">
-            <div className="modern-panel-icon-wrapper" style={{ background: '#1976d2' }}>
-              <FontAwesomeIcon icon={faFileContract} className="modern-panel-icon" />
-            </div>
-            <h2 className="modern-panel-title">Content</h2>
-            <h3>Platform Content</h3>
-            <ul>
+
+          <section id="content" className="tos-section">
+            <h2 className="tos-section-title">Content</h2>
+            <h3 className="tos-sub-title">Platform Content</h3>
+            <ul className="tos-list">
               <li>Protected by intellectual property rights</li>
               <li>For personal, non-commercial use only</li>
               <li>Subject to change without notice</li>
             </ul>
-            <h3>User-Generated Content</h3>
-            <p>By submitting content to our platform, you:</p>
-            <ul>
+            <h3 className="tos-sub-title">User-Generated Content</h3>
+            <p className="tos-body-text">By submitting content to our platform, you:</p>
+            <ul className="tos-list">
               <li>Grant us a license to use the content</li>
               <li>Warrant that you have necessary rights</li>
               <li>Accept responsibility for the content</li>
             </ul>
           </section>
-          {/* 6. Payments */}
-          <section id="payments" className="modern-panel-card terms-modern-section">
-            <div className="modern-panel-icon-wrapper" style={{ background: '#43a047' }}>
-              <FontAwesomeIcon icon={faMoneyBill} className="modern-panel-icon" />
-            </div>
-            <h2 className="modern-panel-title">Payments</h2>
-            <h3>Pricing</h3>
-            <ul>
+
+          <section id="payments" className="tos-section">
+            <h2 className="tos-section-title">Payments</h2>
+            <h3 className="tos-sub-title">Pricing</h3>
+            <ul className="tos-list">
               <li>All prices are in Indian Rupees (INR)</li>
               <li>Prices are subject to change</li>
               <li>Applicable taxes will be added</li>
             </ul>
-            <h3>Refunds</h3>
-            <div className="important-notice">
-              <h4><FontAwesomeIcon icon={faGavel} style={{ color: '#ff9800', marginRight: 8 }} /> Refund Policy</h4>
+            <h3 className="tos-sub-title">Refunds</h3>
+            <div className="tos-notice">
+              <div className="tos-notice-header">
+                <FontAwesomeIcon icon={faExclamationTriangle} className="tos-notice-icon" />
+                <h4>Refund Policy</h4>
+              </div>
               <p>Refunds are processed according to our refund policy, available upon request. Generally, refunds are only provided for technical issues preventing service access.</p>
             </div>
           </section>
-          {/* 7. Termination */}
-          <section id="termination" className="modern-panel-card terms-modern-section">
-            <div className="modern-panel-icon-wrapper" style={{ background: '#fbc02d' }}>
-              <FontAwesomeIcon icon={faTimesCircle} className="modern-panel-icon" />
-            </div>
-            <h2 className="modern-panel-title">Termination</h2>
-            <h3>Account Termination</h3>
-            <p>We may terminate or suspend your account if you:</p>
-            <ul>
+
+          <section id="termination" className="tos-section">
+            <h2 className="tos-section-title">Termination</h2>
+            <h3 className="tos-sub-title">Account Termination</h3>
+            <p className="tos-body-text">We may terminate or suspend your account if you:</p>
+            <ul className="tos-list">
               <li>Violate these terms</li>
               <li>Provide false information</li>
               <li>Engage in prohibited activities</li>
               <li>Fail to pay required fees</li>
             </ul>
-            <h3>Effect of Termination</h3>
-            <p>Upon termination:</p>
-            <ul>
+            <h3 className="tos-sub-title">Effect of Termination</h3>
+            <p className="tos-body-text">Upon termination:</p>
+            <ul className="tos-list">
               <li>Access to services will cease</li>
               <li>Unused credits may be forfeited</li>
               <li>Content may be deleted</li>
             </ul>
           </section>
-          {/* 8. Liability */}
-          <section id="liability" className="modern-panel-card terms-modern-section">
-            <div className="modern-panel-icon-wrapper" style={{ background: '#8e24aa' }}>
-              <FontAwesomeIcon icon={faBalanceScale} className="modern-panel-icon" />
-            </div>
-            <h2 className="modern-panel-title">Liability</h2>
-            <h3>Limitation of Liability</h3>
-            <ul>
+
+          <section id="liability" className="tos-section">
+            <h2 className="tos-section-title">Liability</h2>
+            <h3 className="tos-sub-title">Limitation of Liability</h3>
+            <ul className="tos-list">
               <li>Indirect or consequential damages</li>
               <li>Loss of data or profits</li>
               <li>Service interruptions</li>
               <li>Third-party actions</li>
             </ul>
-            <div className="important-notice">
-              <h4><FontAwesomeIcon icon={faShieldAlt} style={{ color: '#ff9800', marginRight: 8 }} /> Disclaimer</h4>
+            <div className="tos-notice">
+              <div className="tos-notice-header">
+                <FontAwesomeIcon icon={faExclamationTriangle} className="tos-notice-icon" />
+                <h4>Disclaimer</h4>
+              </div>
               <p>Our services are provided "as is" without any warranty, express or implied.</p>
             </div>
           </section>
-          {/* 9. Intellectual Property */}
-          <section id="intellectual" className="modern-panel-card terms-modern-section">
-            <div className="modern-panel-icon-wrapper" style={{ background: '#1976d2' }}>
-              <FontAwesomeIcon icon={faCopyright} className="modern-panel-icon" />
-            </div>
-            <h2 className="modern-panel-title">Intellectual Property</h2>
-            <h3>Ownership</h3>
-            <ul>
+
+          <section id="intellectual" className="tos-section">
+            <h2 className="tos-section-title">Intellectual Property</h2>
+            <h3 className="tos-sub-title">Ownership</h3>
+            <ul className="tos-list">
               <li>Platform design and layout</li>
               <li>Content and materials</li>
               <li>Logos and trademarks</li>
               <li>Software and technology</li>
             </ul>
-            <h3>Usage Rights</h3>
-            <ul>
+            <h3 className="tos-sub-title">Usage Rights</h3>
+            <ul className="tos-list">
               <li>Access and use services</li>
               <li>Download permitted materials</li>
               <li>Print certificates earned</li>
             </ul>
           </section>
-          {/* 10. Modifications to Terms */}
-          <section id="modifications" className="modern-panel-card terms-modern-section">
-            <div className="modern-panel-icon-wrapper" style={{ background: '#43a047' }}>
-              <FontAwesomeIcon icon={faEdit} className="modern-panel-icon" />
-            </div>
-            <h2 className="modern-panel-title">Modifications to Terms</h2>
-            <p>We reserve the right to modify these terms at any time. Changes will be effective immediately upon posting to the website.</p>
-            <h3>Notification of Changes</h3>
-            <ul>
+
+          <section id="modifications" className="tos-section">
+            <h2 className="tos-section-title">Modifications to Terms</h2>
+            <p className="tos-body-text">We reserve the right to modify these terms at any time. Changes will be effective immediately upon posting to the website.</p>
+            <h3 className="tos-sub-title">Notification of Changes</h3>
+            <ul className="tos-list">
               <li>Major changes will be announced via email</li>
               <li>Continued use implies acceptance</li>
               <li>Regular review is recommended</li>
             </ul>
-            <div className="important-notice">
-              <h4><FontAwesomeIcon icon={faExclamationTriangle} style={{ color: '#ff9800', marginRight: 8 }} /> Your Responsibility</h4>
+            <div className="tos-notice">
+              <div className="tos-notice-header">
+                <FontAwesomeIcon icon={faExclamationTriangle} className="tos-notice-icon" />
+                <h4>Your Responsibility</h4>
+              </div>
               <p>It is your responsibility to review these terms periodically for changes.</p>
             </div>
-            <p className="last-updated">Last Updated: March 15, 2024</p>
+            <p className="tos-last-updated">Last Updated: March 15, 2024</p>
           </section>
+
         </div>
       </div>
-      {/* Scroll to Top Button */}
-      <button 
-        className={`scroll-to-top ${showScrollTop ? 'visible' : ''}`}
-        onClick={scrollToTop}
-        aria-label="Scroll to top"
-      >
-        <FontAwesomeIcon icon={faArrowUp} />
-      </button>
     </div>
   );
 };
 
-export default TermsOfService; 
- 
+export default TermsOfService;

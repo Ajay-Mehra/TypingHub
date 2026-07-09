@@ -1,0 +1,25 @@
+{
+  "level": 12,
+  "title": "Right Bottom Row",
+  "duration": "10-15 min",
+  "allowedKeys": ["B","N","M"],
+  "targetAccuracy": 90,
+  "targetWPM": 28,
+  "practice": [
+    "bn bn bn",
+    "nm nm nm",
+    "music music music",
+    "number number number",
+    "banana banana banana",
+    "bnm bnmb nbm",
+    "music number",
+    "number banana",
+    "banana music",
+    "music bnmb",
+    "number banana",
+    "banana music",
+    "music number",
+    "number banana",
+    "banana music"
+  ]
+}

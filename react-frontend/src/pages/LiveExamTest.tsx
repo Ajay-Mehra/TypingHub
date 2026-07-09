@@ -7,7 +7,7 @@ interface LiveExam {
   name: string;
   date: string;
   isLive: boolean;
-  joinLink: string;
+  examLink?: string;
   passage: string;
   timeLimit: number;
 }

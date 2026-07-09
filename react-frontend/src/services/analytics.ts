@@ -115,9 +115,6 @@ class AnalyticsService {
         (window as any).gtag('event', eventName, event.properties);
       }
 
-      // Custom analytics logging
-      console.log('Analytics Event:', event);
-
       // Send to custom analytics endpoint (if needed)
       this.sendToCustomAnalytics(event);
 

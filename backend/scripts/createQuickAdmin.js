@@ -44,7 +44,7 @@ const createQuickAdmin = async () => {
       await newAdmin.save();
       console.log('Admin created successfully!');
       console.log(`Email: ${config.DEFAULT_ADMIN_EMAIL}`);
-      console.log(`Password: ${config.DEFAULT_ADMIN_PASSWORD}`);
+      // Password intentionally not logged — use DEFAULT_ADMIN_PASSWORD from .env
     }
 
     mongoose.connection.close();

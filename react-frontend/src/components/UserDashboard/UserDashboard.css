@@ -1,0 +1,653 @@
+/* ============================================================
+   UserDashboard — Government style, matches Home/ExamWiseTest
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
+
+.user-dashboard-landing {
+  --udb-bg:            #ffffff;
+  --udb-page-bg:       linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
+  --udb-surface:       #f8fafc;
+  --udb-border:        #cbd5e1;
+  --udb-text:          #0f172a;
+  --udb-subtext:       #475569;
+  --udb-primary:       #1e3a8a;
+  --udb-primary-hover: #1e40af;
+  --udb-primary-lt:    #eff6ff;
+  --udb-radius:        8px;
+  --udb-page-pad:      clamp(12px, 3vw, 28px);
+  --udb-gap:           12px;
+  --udb-card-pad:      14px;
+  --udb-h1:            20px;
+  --udb-h2:            16px;
+  --udb-body:          14px;
+  --icon-blue:         #1976d2;
+  --icon-green:        #2e7d32;
+  --icon-orange:       #e65100;
+  --icon-purple:       #8e24aa;
+
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 0 var(--udb-page-pad) 40px;
+  background: var(--udb-page-bg);
+  color: var(--udb-text);
+  font-family: 'Roboto Serif', serif;
+  font-size: var(--udb-body);
+  line-height: 1.6;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.user-dashboard-landing * { box-sizing: border-box; }
+
+/* ============================================================
+   HEADER — same card style as ExamWiseTest .panel
+   ============================================================ */
+.user-dashboard-landing .udb-header {
+  width: 100%;
+  max-width: min(1400px, 100%);
+  margin: 0 auto;
+  padding: 8px clamp(14px, 2.8vw, 22px);
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(203, 213, 225, 0.95);
+  border-radius: var(--udb-radius);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.user-dashboard-landing .udb-header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+/* Nav tabs — ExamWiseTest cat-tab style */
+.user-dashboard-landing .udb-nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--udb-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--udb-subtext);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Roboto Serif', serif;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.user-dashboard-landing .udb-nav-tab:hover {
+  border-color: var(--udb-primary);
+  color: var(--udb-primary);
+}
+
+.user-dashboard-landing .udb-nav-tab.active {
+  background: var(--udb-primary);
+  color: #fff;
+  border-color: var(--udb-primary);
+}
+
+.user-dashboard-landing .udb-welcome-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--udb-primary);
+  background: var(--udb-primary-lt);
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 3px 12px;
+  white-space: nowrap;
+  margin-left: 4px;
+}
+
+.user-dashboard-landing .udb-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Search inside header */
+.user-dashboard-landing .udb-header-search {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: #fff;
+  border: 1px solid var(--udb-border);
+  border-radius: 6px;
+  padding: 0 10px;
+  height: 32px;
+  width: 220px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.user-dashboard-landing .udb-header-search:focus-within {
+  border-color: var(--udb-primary);
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.08);
+}
+
+.user-dashboard-landing .udb-header-search-icon {
+  color: var(--udb-subtext);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.user-dashboard-landing .udb-header-search:focus-within .udb-header-search-icon {
+  color: var(--udb-primary);
+}
+
+.user-dashboard-landing .udb-header-search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  font-family: 'Roboto Serif', serif;
+  color: var(--udb-text);
+  padding: 0 6px;
+}
+
+.user-dashboard-landing .udb-header-search-input::placeholder { color: #94a3b8; }
+
+.user-dashboard-landing .udb-search-count {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--udb-primary);
+  background: var(--udb-primary-lt);
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+
+/* Profile dropdown */
+.user-dashboard-landing .udb-profile-wrap {
+  position: relative;
+  cursor: pointer;
+}
+
+.user-dashboard-landing .udb-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--udb-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--udb-primary);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Roboto Serif', serif;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.user-dashboard-landing .udb-profile-btn:hover {
+  background: var(--udb-primary-lt);
+}
+
+.user-dashboard-landing .udb-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: #fff;
+  border: 1px solid var(--udb-border);
+  border-radius: var(--udb-radius);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+  z-index: 200;
+  min-width: 190px;
+  overflow: hidden;
+}
+
+.user-dashboard-landing .udb-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'Roboto Serif', serif;
+  color: var(--udb-text);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.user-dashboard-landing .udb-dropdown-item:hover {
+  background: var(--udb-surface);
+  color: var(--udb-primary);
+}
+
+.user-dashboard-landing .udb-logout-item { color: #dc2626; }
+.user-dashboard-landing .udb-logout-item:hover { background: #fef2f2; color: #dc2626; }
+
+.user-dashboard-landing .udb-dropdown-divider {
+  height: 1px;
+  background: var(--udb-border);
+  margin: 2px 0;
+}
+
+/* ============================================================
+   MAIN AREA
+   ============================================================ */
+.user-dashboard-landing .udb-main {
+  width: 100%;
+  max-width: min(1400px, 100%);
+  margin: var(--udb-gap) auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--udb-gap);
+}
+
+/* ============================================================
+   SECTION CARD — same as Home/ExamWiseTest panel
+   ============================================================ */
+.user-dashboard-landing .udb-section {
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(203, 213, 225, 0.95);
+  border-radius: var(--udb-radius);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  padding: var(--udb-card-pad) clamp(14px, 2.8vw, 22px);
+}
+
+/* Section header — title left, count right */
+.user-dashboard-landing .udb-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: var(--udb-card-pad);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--udb-border);
+  flex-wrap: wrap;
+}
+
+.user-dashboard-landing .udb-section-title {
+  margin: 0 0 3px;
+  font-size: var(--udb-h1);
+  font-weight: 700;
+  color: var(--udb-text);
+}
+
+.user-dashboard-landing .udb-section-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--udb-subtext);
+}
+
+.user-dashboard-landing .udb-result-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--udb-primary);
+  background: var(--udb-primary-lt);
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   EXAM CARDS GRID — ExamWiseTest style
+   ============================================================ */
+.user-dashboard-landing .udb-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--udb-gap);
+}
+
+.user-dashboard-landing .udb-exam-card {
+  border: 1px solid var(--udb-border);
+  border-radius: var(--udb-radius);
+  background: var(--udb-surface);
+  padding: var(--udb-card-pad);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.user-dashboard-landing .udb-exam-card:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+}
+
+.user-dashboard-landing .udb-exam-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  border: 1px solid;
+  color: #fff;
+  margin: 0 auto 10px;
+  flex-shrink: 0;
+}
+
+.user-dashboard-landing .udb-exam-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+
+.user-dashboard-landing .udb-exam-content h5 {
+  margin: 0;
+  font-size: var(--udb-h2);
+  font-weight: 700;
+  color: var(--udb-text);
+  font-family: 'Roboto Serif', serif;
+  line-height: 1.3;
+}
+
+.user-dashboard-landing .udb-exam-content p {
+  margin: 0;
+  font-size: var(--udb-body);
+  color: var(--udb-subtext);
+  line-height: 1.5;
+}
+
+.user-dashboard-landing .udb-exam-category {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--udb-primary);
+  background: var(--udb-primary-lt);
+  border: 1px solid #bfdbfe;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.user-dashboard-landing .udb-exam-footer {
+  width: 100%;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--udb-border);
+}
+
+.user-dashboard-landing .udb-exam-price {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--icon-green);
+  white-space: nowrap;
+}
+
+.user-dashboard-landing .udb-exam-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  font-family: 'Roboto Serif', serif;
+  transition: opacity 0.15s, transform 0.15s;
+  white-space: nowrap;
+}
+
+.user-dashboard-landing .udb-exam-btn:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+/* Progress bar */
+.user-dashboard-landing .udb-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.user-dashboard-landing .udb-progress-bar {
+  flex: 1;
+  height: 5px;
+  background: #e2e8f0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.user-dashboard-landing .udb-progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.user-dashboard-landing .udb-progress-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--udb-subtext);
+  white-space: nowrap;
+}
+
+.user-dashboard-landing .udb-enrolled-date {
+  font-size: 11px;
+  color: var(--udb-subtext);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* No results */
+.user-dashboard-landing .udb-no-results {
+  text-align: center;
+  padding: 32px;
+  color: var(--udb-subtext);
+  font-size: var(--udb-body);
+}
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+.user-dashboard-landing .udb-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.user-dashboard-landing .udb-modal {
+  background: #fff;
+  border: 1px solid var(--udb-border);
+  border-radius: var(--udb-radius);
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.15);
+  width: 440px;
+  max-width: 95vw;
+  overflow: hidden;
+}
+
+.user-dashboard-landing .udb-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: var(--udb-primary);
+  color: #fff;
+}
+
+.user-dashboard-landing .udb-modal-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Roboto Serif', serif;
+}
+
+.user-dashboard-landing .udb-modal-close {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.8;
+  transition: opacity 0.15s;
+}
+
+.user-dashboard-landing .udb-modal-close:hover { opacity: 1; }
+
+.user-dashboard-landing .udb-modal-body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Profile info rows */
+.user-dashboard-landing .udb-profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.user-dashboard-landing .udb-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--udb-surface);
+  border: 1px solid var(--udb-border);
+  border-radius: 6px;
+  font-size: var(--udb-body);
+}
+
+.user-dashboard-landing .udb-info-row label {
+  font-weight: 700;
+  color: var(--udb-subtext);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.user-dashboard-landing .udb-info-row span {
+  font-weight: 600;
+  color: var(--udb-text);
+}
+
+/* Form */
+.user-dashboard-landing .udb-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.user-dashboard-landing .udb-form-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--udb-surface);
+  border: 1px solid var(--udb-border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  transition: border-color 0.2s;
+}
+
+.user-dashboard-landing .udb-form-field:focus-within {
+  border-color: var(--udb-primary);
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.08);
+}
+
+.user-dashboard-landing .udb-field-icon {
+  color: var(--udb-subtext);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.user-dashboard-landing .udb-form-field input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: var(--udb-body);
+  font-family: 'Roboto Serif', serif;
+  color: var(--udb-text);
+}
+
+.user-dashboard-landing .udb-submit-btn {
+  background: var(--udb-primary);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: var(--udb-body);
+  font-weight: 700;
+  font-family: 'Roboto Serif', serif;
+  padding: 9px 0;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: background 0.15s;
+}
+
+.user-dashboard-landing .udb-submit-btn:hover { background: var(--udb-primary-hover); }
+
+/* Terms */
+.user-dashboard-landing .udb-terms h4 {
+  margin: 10px 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--udb-text);
+}
+
+.user-dashboard-landing .udb-terms h4:first-child { margin-top: 0; }
+
+.user-dashboard-landing .udb-terms p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--udb-subtext);
+  line-height: 1.5;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1200px) {
+  .user-dashboard-landing .udb-cards-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .user-dashboard-landing { padding: 0 12px 32px; }
+  .user-dashboard-landing .udb-cards-grid { grid-template-columns: repeat(2, 1fr); }
+  .user-dashboard-landing .udb-header { flex-direction: column; align-items: stretch; }
+  .user-dashboard-landing .udb-header-right { justify-content: flex-end; }
+  .user-dashboard-landing .udb-header-search { width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .user-dashboard-landing { padding: 0 8px 24px; }
+  .user-dashboard-landing .udb-cards-grid { grid-template-columns: 1fr; }
+  .user-dashboard-landing .udb-header-left { gap: 4px; }
+  .user-dashboard-landing .udb-nav-tab { font-size: 12px; padding: 5px 9px; }
+}

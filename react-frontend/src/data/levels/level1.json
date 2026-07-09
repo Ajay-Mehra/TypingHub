@@ -1,0 +1,32 @@
+{
+  "level": 1,
+  "phase": 1,
+  "title": "Left Hand Home Row",
+  "subtitle": "Learn A S D F keys",
+  "duration": "10–15 min",
+  "targetKeys": ["a", "s", "d", "f"],
+  "allowedKeys": ["A","S","D","F"],
+  "targetAccuracy": 70,
+  "targetWPM": 10,
+  "fingerHints": {
+    "a": { "finger": "left-pinky",  "color": "#8e24aa", "label": "Left Pinky" },
+    "s": { "finger": "left-ring",   "color": "#1976d2", "label": "Left Ring" },
+    "d": { "finger": "left-middle", "color": "#2e7d32", "label": "Left Middle" },
+    "f": { "finger": "left-index",  "color": "#e65100", "label": "Left Index" }
+  },
+  "practice": [
+    "aa aa aa",
+    "ss ss ss",
+    "dd dd dd",
+    "ff ff ff",
+    "as as as",
+    "sd sd sd",
+    "df df df",
+    "asdf asdf",
+    "fdsa fdsa",
+    "sad sad",
+    "dad dad",
+    "fad fad",
+    "adds adds"
+  ]
+}

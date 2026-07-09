@@ -2,19 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-  faCheck, 
-  faTimes, 
-  faTrash,
-  faSpinner,
-  faExclamationTriangle,
-  faUserCheck,
-  faUserClock,
-  faEye,
-  faLock
+import {
+  faCheck, faTimes, faTrash, faSpinner,
+  faExclamationTriangle, faUserCheck, faUserClock, faEye, faLock
 } from '@fortawesome/free-solid-svg-icons';
 import './AdminRequests.css';
 import { API_CONFIG } from '../../../config/api';
+import { getAccessToken } from '../../../utils/authToken';
 
 interface Admin {
   _id: string;
@@ -52,29 +46,19 @@ const AdminRequests: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const token = localStorage.getItem('accessToken');
-      if (!token) {
-        throw new Error('Authentication required');
-      }
-
+      const token = getAccessToken();
+      if (!token) throw new Error('Authentication required');
       const response = await fetch(`${API_CONFIG.BASE_URL}/admin/requests`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
-
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `Failed to fetch admin requests (${response.status})`);
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || `Failed to fetch admin requests (${response.status})`);
       }
-
       const data = await response.json();
       setPendingAdmins(data.pendingAdmins || []);
       setApprovedAdmins(data.approvedAdmins || []);
-      setError(null);
     } catch (err: any) {
-      console.error('Error fetching admin requests:', err);
       setError(err.message || 'Failed to load admin requests');
     } finally {
       setLoading(false);
@@ -82,111 +66,51 @@ const AdminRequests: React.FC = () => {
   };
 
   const handleApprove = async (id: string) => {
-    if (!window.confirm('Are you sure you want to approve this admin?')) return;
+    if (!window.confirm('Approve this admin?')) return;
     setLoading(true);
     try {
-      const token = localStorage.getItem('accessToken');
-      if (!token) {
-        throw new Error('Authentication required');
-      }
-
-      const response = await fetch(`${API_CONFIG.BASE_URL}/admin/approve/${id}`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
+      const token = getAccessToken();
+      const res = await fetch(`${API_CONFIG.BASE_URL}/admin/approve/${id}`, {
+        method: 'PUT', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Failed to approve admin');
-      }
-
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || 'Failed');
       fetchAdminRequests();
-      setError(null);
-    } catch (err: any) {
-      console.error('Error approving admin:', err);
-      setError(err.message || 'Failed to approve admin');
-    } finally {
-      setLoading(false);
-    }
+    } catch (err: any) { setError(err.message); } finally { setLoading(false); }
   };
 
   const handleReject = async (id: string) => {
-    if (!window.confirm('Are you sure you want to reject this admin?')) return;
+    if (!window.confirm('Reject this admin?')) return;
     setLoading(true);
     try {
-      const token = localStorage.getItem('accessToken');
-      if (!token) {
-        throw new Error('Authentication required');
-      }
-
-      const response = await fetch(`${API_CONFIG.BASE_URL}/admin/reject/${id}`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
+      const token = getAccessToken();
+      const res = await fetch(`${API_CONFIG.BASE_URL}/admin/reject/${id}`, {
+        method: 'PUT', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Failed to reject admin');
-      }
-
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || 'Failed');
       fetchAdminRequests();
-      setError(null);
-    } catch (err: any) {
-      console.error('Error rejecting admin:', err);
-      setError(err.message || 'Failed to reject admin');
-    } finally {
-      setLoading(false);
-    }
+    } catch (err: any) { setError(err.message); } finally { setLoading(false); }
   };
 
   const handleRemove = async (id: string) => {
-    if (!window.confirm('Are you sure you want to remove this admin?')) return;
+    if (!window.confirm('Remove this admin?')) return;
     setLoading(true);
     try {
-      const token = localStorage.getItem('accessToken');
-      if (!token) {
-        throw new Error('Authentication required');
-      }
-
-      const response = await fetch(`${API_CONFIG.BASE_URL}/admin/remove/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
+      const token = getAccessToken();
+      const res = await fetch(`${API_CONFIG.BASE_URL}/admin/remove/${id}`, {
+        method: 'DELETE', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Failed to remove admin');
-      }
-
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || 'Failed');
       fetchAdminRequests();
-      setError(null);
-    } catch (err: any) {
-      console.error('Error removing admin:', err);
-      setError(err.message || 'Failed to remove admin');
-    } finally {
-      setLoading(false);
-    }
+    } catch (err: any) { setError(err.message); } finally { setLoading(false); }
   };
 
-  // Show access denied message if not super admin
   if (user && user.role !== 'super_admin') {
     return (
       <div className="access-denied">
         <FontAwesomeIcon icon={faLock} size="3x" />
         <h2>Access Denied</h2>
         <p>Only super administrators can access admin requests.</p>
-        <button onClick={() => navigate('/admin/dashboard')} className="back-btn">
-          Back to Dashboard
-        </button>
+        <button onClick={() => navigate('/admin/dashboard')} className="back-btn">Back to Dashboard</button>
       </div>
     );
   }
@@ -205,199 +129,121 @@ const AdminRequests: React.FC = () => {
       <div className="admin-requests-error">
         <FontAwesomeIcon icon={faExclamationTriangle} size="2x" />
         <p>{error}</p>
-        <button onClick={() => fetchAdminRequests()} className="retry-btn">
-          <FontAwesomeIcon icon={faSpinner} spin /> Retry
-        </button>
+        <button onClick={fetchAdminRequests} className="retry-btn">Retry</button>
       </div>
     );
   }
 
+  const currentList = showApproved ? approvedAdmins : pendingAdmins;
+
   return (
     <div className="admin-requests-container">
-      <div className="admin-requests-header">
-        <h2>Admin Requests Management</h2>
-        <div className="admin-list-toggle">
-          <button 
-            className={`toggle-btn ${!showApproved ? 'active' : ''}`}
+
+      {/* Fixed header */}
+      <div className="admin-requests-fixed-header">
+        <div className="ar-page-header">
+          <h2>Admin Requests Management</h2>
+          <p>Approve, reject or remove sub-administrator accounts</p>
+        </div>
+
+        <div className="ar-tabs">
+          <button
+            className={`ar-tab-btn ${!showApproved ? 'active' : ''}`}
             onClick={() => setShowApproved(false)}
           >
             <FontAwesomeIcon icon={faUserClock} />
-            Pending Requests ({pendingAdmins.length})
+            Pending ({pendingAdmins.length})
           </button>
-          <button 
-            className={`toggle-btn ${showApproved ? 'active' : ''}`}
+          <button
+            className={`ar-tab-btn ${showApproved ? 'active' : ''}`}
             onClick={() => setShowApproved(true)}
           >
             <FontAwesomeIcon icon={faUserCheck} />
-            Approved Admins ({approvedAdmins.length})
+            Approved ({approvedAdmins.length})
           </button>
         </div>
       </div>
 
-      {showApproved ? (
-        approvedAdmins.length === 0 ? (
-          <div className="no-requests">
-            <FontAwesomeIcon icon={faUserCheck} size="2x" />
-            <p>No approved admins found</p>
+      {/* Scrollable content */}
+      <div className="ar-scrollable">
+        {currentList.length === 0 ? (
+          <div className="ar-empty">
+            <FontAwesomeIcon icon={showApproved ? faUserCheck : faUserClock} size="2x" />
+            <p>{showApproved ? 'No approved admins found' : 'No pending admin requests'}</p>
           </div>
         ) : (
-          <div className="admin-requests-table-wrapper">
-            <div className="table-header">
-              <h3>Approved Admins</h3>
-              <div className="table-actions">
-                <input 
-                  type="text" 
-                  placeholder="Search admins..." 
-                  className="search-input"
-                />
-              </div>
+          <div className="ar-table-card">
+            <div className="ar-table-card-header">
+              <h3>{showApproved ? 'Approved Admins' : 'Pending Requests'}</h3>
             </div>
-            <table className="admin-requests-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                  <th>Address</th>
-                  <th>Aadhar Number</th>
-                  <th>Aadhar Image</th>
-                  <th>Registration Date</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {approvedAdmins.map((admin) => {
-                  const aadharFilename = admin.aadharImage 
-                    ? admin.aadharImage.replace(/^[\\/]?uploads[\\/]/, '') 
-                    : 'N/A';
-
-                  return (
-                    <tr key={admin._id} className="approved-row">
-                      <td>{admin.name}</td>
-                      <td>{admin.email}</td>
-                      <td>{admin.phone}</td>
-                      <td>{admin.address}</td>
-                      <td>{admin.aadharNumber}</td>
-                      <td>
-                        {admin.aadharImage && aadharFilename !== 'N/A' ? (
-                          <a 
-                            href={`${STATIC_FILE_BASE_URL}/${aadharFilename}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="aadhar-image-link"
-                          >
-                            <FontAwesomeIcon icon={faEye} /> View Image
-                          </a>
-                        ) : (
-                          'N/A'
-                        )}
-                      </td>
-                      <td>{new Date(admin.registrationDate).toLocaleDateString()}</td>
-                      <td>
-                        <div className="admin-actions">
-                          <button
-                            onClick={() => handleRemove(admin._id)}
-                            className="remove-btn"
-                            title="Remove Admin"
-                          >
-                            <FontAwesomeIcon icon={faTrash} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )
-      ) : (
-        pendingAdmins.length === 0 ? (
-          <div className="no-requests">
-            <FontAwesomeIcon icon={faUserClock} size="2x" />
-            <p>No pending admin requests</p>
-          </div>
-        ) : (
-          <div className="admin-requests-table-wrapper">
-            <div className="table-header">
-              <h3>Pending Admin Requests</h3>
-              <div className="table-actions">
-                <input 
-                  type="text" 
-                  placeholder="Search requests..." 
-                  className="search-input"
-                />
-              </div>
+            <div className="ar-table-wrap">
+              <table className="ar-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Aadhar No.</th>
+                    <th>Aadhar Image</th>
+                    <th>Registered</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {currentList.map(admin => {
+                    const aadharFilename = admin.aadharImage
+                      ? admin.aadharImage.replace(/^[\\/]?uploads[\\/]/, '')
+                      : null;
+                    return (
+                      <tr key={admin._id} className={showApproved ? 'approved-row' : 'pending-row'}>
+                        <td>{admin.name}</td>
+                        <td>{admin.email}</td>
+                        <td>{admin.phone}</td>
+                        <td>{admin.address}</td>
+                        <td>{admin.aadharNumber}</td>
+                        <td>
+                          {aadharFilename ? (
+                            <a
+                              href={`${STATIC_FILE_BASE_URL}/${aadharFilename}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="ar-aadhar-link"
+                            >
+                              <FontAwesomeIcon icon={faEye} /> View
+                            </a>
+                          ) : 'N/A'}
+                        </td>
+                        <td>{new Date(admin.registrationDate).toLocaleDateString('en-IN')}</td>
+                        <td>
+                          <div className="ar-actions">
+                            {showApproved ? (
+                              <button className="ar-btn remove" onClick={() => handleRemove(admin._id)} title="Remove">
+                                <FontAwesomeIcon icon={faTrash} />
+                              </button>
+                            ) : (
+                              <>
+                                <button className="ar-btn approve" onClick={() => handleApprove(admin._id)} title="Approve">
+                                  <FontAwesomeIcon icon={faCheck} />
+                                </button>
+                                <button className="ar-btn reject" onClick={() => handleReject(admin._id)} title="Reject">
+                                  <FontAwesomeIcon icon={faTimes} />
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
-            <table className="admin-requests-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                  <th>Address</th>
-                  <th>Aadhar Number</th>
-                  <th>Aadhar Image</th>
-                  <th>Registration Date</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pendingAdmins.map((admin) => {
-                  const aadharFilename = admin.aadharImage 
-                    ? admin.aadharImage.replace(/^[\\/]?uploads[\\/]/, '') 
-                    : 'N/A';
-
-                  return (
-                    <tr key={admin._id} className="pending-row">
-                      <td>{admin.name}</td>
-                      <td>{admin.email}</td>
-                      <td>{admin.phone}</td>
-                      <td>{admin.address}</td>
-                      <td>{admin.aadharNumber}</td>
-                      <td>
-                        {admin.aadharImage && aadharFilename !== 'N/A' ? (
-                          <a 
-                            href={`${STATIC_FILE_BASE_URL}/${aadharFilename}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="aadhar-image-link"
-                          >
-                            <FontAwesomeIcon icon={faEye} /> View Image
-                          </a>
-                        ) : (
-                          'N/A'
-                        )}
-                      </td>
-                      <td>{new Date(admin.registrationDate).toLocaleDateString()}</td>
-                      <td>
-                        <div className="admin-actions">
-                          <button
-                            onClick={() => handleApprove(admin._id)}
-                            className="approve-btn"
-                            title="Approve Admin"
-                          >
-                            <FontAwesomeIcon icon={faCheck} />
-                          </button>
-                          <button
-                            onClick={() => handleReject(admin._id)}
-                            className="reject-btn"
-                            title="Reject Admin"
-                          >
-                            <FontAwesomeIcon icon={faTimes} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
           </div>
-        )
-      )}
+        )}
+      </div>
     </div>
   );
 };
 
-export default AdminRequests; 
+export default AdminRequests;

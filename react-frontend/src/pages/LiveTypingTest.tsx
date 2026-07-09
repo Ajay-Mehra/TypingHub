@@ -11,7 +11,8 @@ import {
   faUsers,
   faTrophy,
   faCheckCircle,
-  faExclamationTriangle
+  faExclamationTriangle,
+  faShareFromSquare
 } from '@fortawesome/free-solid-svg-icons';
 import { 
   faWhatsapp, 
@@ -28,7 +29,7 @@ interface LiveExam {
   name: string;
   date: string; // ISO
   isLive: boolean;
-  joinLink: string;
+  examLink?: string;
   timeLimit: number; // minutes
   startTime?: string; // HH:mm
   endTime?: string; // HH:mm
@@ -47,19 +48,18 @@ const formatTime = (time?: string) => {
 
 const LiveTypingTest: React.FC = () => {
   const [exams, setExams] = useState<LiveExam[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const [selectedExam, setSelectedExam] = useState<LiveExam | null>(null);
   const [showTypingTest, setShowTypingTest] = useState<boolean>(false);
 
   useEffect(() => {
     let isMounted = true;
     const fetchExams = async () => {
-      setLoading(true);
       try {
         const res = await axios.get('/api/live-exams');
         if (!isMounted) return;
-        const live = (res.data as LiveExam[]).filter((e) => e.isLive);
-        setExams(live);
+        // Backend returns only isLive:true exams, filtered by time window
+        setExams(res.data as LiveExam[]);
       } catch (error) {
         console.error('Error fetching live exams:', error);
       } finally {
@@ -67,7 +67,9 @@ const LiveTypingTest: React.FC = () => {
       }
     };
     fetchExams();
-    return () => { isMounted = false; };
+    // Auto-refresh every 30s so live exams appear without manual page refresh
+    const interval = setInterval(fetchExams, 30000);
+    return () => { isMounted = false; clearInterval(interval); };
   }, []);
 
   const buildTestConfig = useMemo(() => {
@@ -86,12 +88,31 @@ const LiveTypingTest: React.FC = () => {
     };
   }, [selectedExam]);
 
+  const handleShareExam = async (exam: LiveExam) => {
+    const examUrl = `${window.location.origin}/live-exam/${exam._id}`;
+    const shareText = `Live Typing Test: ${exam.name}\nDate: ${new Date(exam.date).toLocaleDateString()}\nDuration: ${exam.timeLimit} min\n\nJoin now: ${examUrl}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${exam.name} - Live Typing Test`, text: shareText, url: examUrl });
+      } catch {
+        // User cancelled share sheet
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(shareText);
+        alert('Link copied! Share it with your friends.');
+      } catch {
+        window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
+      }
+    }
+  };
+
   if (showTypingTest && selectedExam && buildTestConfig) {
     return (
       <div className="lt-fullscreen">
         <TypingEngine
           config={buildTestConfig}
-          hideFeedbackModal={false}
           hideDurationSelector={true}
           onTestComplete={buildTestConfig.onTestComplete}
         />
@@ -109,39 +130,45 @@ const LiveTypingTest: React.FC = () => {
 
       <div className="live-typing-test-page">
         <div className="lt-container">
-          {/* Sliding Banner */}
-          <section className="lt-sliding-banner">
-            <div className="lt-banner-container">
-              <div className="lt-banner-slide">
-                <div className="lt-banner-content">
-                  <div className="lt-quote">
-                    <span className="lt-quote-text">"Practice makes perfect. Every keystroke brings you closer to your goal."</span>
-                    <span className="lt-quote-author">-TypingHub</span>
-                  </div>
-                </div>
+          {/* Desktop-only: Government-style notice board (replaces sliding banner) */}
+          <section className="lt-notice-board" aria-label="Important notice">
+            <div className="lt-notice-title">
+              <span className="lt-notice-title-hi">महत्वपूर्ण सूचना</span>
+              <span className="lt-notice-title-sep" aria-hidden="true">/</span>
+              <span className="lt-notice-title-en">Important Notice</span>
+            </div>
+
+            <div className="lt-notice-list">
+              <div className="lt-notice-item">
+                <span className="lt-notice-tag">LIVE</span>
+                <span className="lt-notice-text">
+                  Live exams only show during the active time window. If you see “CLOSED”, check the timing and try again.
+                </span>
               </div>
-              <div className="lt-banner-slide">
-                <div className="lt-banner-content">
-                  <div className="lt-social-links">
-                    <span className="lt-social-text">Join our community for updates:</span>
-                    <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="lt-social-link telegram">
-                      <FontAwesomeIcon icon={faTelegram} />
-                      <span>Telegram Group</span>
-                    </a>
-                    <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="lt-social-link whatsapp">
-                      <FontAwesomeIcon icon={faWhatsapp} />
-                      <span>WhatsApp Group</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-              <div className="lt-banner-slide">
-                <div className="lt-banner-content">
-                  <div className="lt-quote">
-                    <span className="lt-quote-text">"Speed comes with practice, accuracy comes with focus."</span>
-                    <span className="lt-quote-author">-TypingHub</span>
-                  </div>
-                </div>
+
+              <div className="lt-notice-item">
+                <span className="lt-notice-tag updates">UPDATES</span>
+                <span className="lt-notice-text">
+                  For exam notifications and updates, join our community:
+                  {' '}
+                  <a
+                    href="https://t.me/TypingHubOfficial"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="lt-notice-link"
+                  >
+                    Telegram
+                  </a>
+                  {' '}•{' '}
+                  <a
+                    href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="lt-notice-link"
+                  >
+                    WhatsApp
+                  </a>
+                </span>
               </div>
             </div>
           </section>
@@ -172,7 +199,6 @@ const LiveTypingTest: React.FC = () => {
                     const currentMinutes = now.getHours() * 60 + now.getMinutes();
                     let showJoin = true;
                     let liveTiming = 'N/A';
-                    let statusColor = '#666';
                     
                     if (exam.startTime && exam.endTime) {
                       liveTiming = `${formatTime(exam.startTime)} - ${formatTime(exam.endTime)}`;
@@ -181,50 +207,73 @@ const LiveTypingTest: React.FC = () => {
                       const startMinutes = sh * 60 + sm;
                       const endMinutes = eh * 60 + em;
                       showJoin = currentMinutes >= startMinutes && currentMinutes <= endMinutes;
-                      
-                      if (currentMinutes < startMinutes) {
-                        statusColor = '#f39c12'; // Orange for upcoming
-                      } else if (currentMinutes > endMinutes) {
-                        statusColor = '#e74c3c'; // Red for ended
-                      } else {
-                        statusColor = '#27ae60'; // Green for live
-                      }
                     }
 
                     return (
-                      <div key={exam._id} className="lt-exam-card">
-                        <div className="lt-exam-left">
-                          <div className="lt-exam-title">
-                            {exam.name}
+                      <div 
+                        key={exam._id} 
+                        className="lt-exam-card"
+                      >
+                        <div className="lt-exam-main">
+                          <div className="lt-exam-name-wrapper">
+                            <div className="lt-exam-name">
+                              {exam.name}
+                            </div>
                             <span className="lt-exam-status">
                               {showJoin ? (
-                                <span className="lt-status-live">LIVE</span>
+                                <span className="lt-status-live">
+                                  LIVE
+                                </span>
                               ) : (
-                                <span className="lt-status-closed">CLOSED</span>
+                                <span className="lt-status-closed">
+                                  CLOSED
+                                </span>
                               )}
                             </span>
                           </div>
-                          <div className="lt-exam-date">
-                            Official Exam Date: {new Date(exam.date).toLocaleDateString()}
+                          
+                          <div className="lt-exam-details">
+                            <div className="lt-exam-detail">
+                              <span className="label">Official Exam Date:</span>
+                              <span className="value">{new Date(exam.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                            </div>
+                            <div className="lt-exam-detail">
+                              <span className="label">Time:</span>
+                              <span className="value">{liveTiming}</span>
+                            </div>
+                            <div className="lt-exam-detail">
+                              <span className="label">Duration:</span>
+                              <span className="value">{exam.timeLimit} min</span>
+                            </div>
                           </div>
                         </div>
-                        <div className="lt-exam-right">
-                          <div className="lt-exam-timing">
-                            Live Timing: {liveTiming}
-                          </div>
-                          {showJoin ? (
+                        
+                        <div className="lt-exam-actions">
+                          <div className="lt-action-row">
+                            {showJoin ? (
+                              <button
+                                className="lt-start-btn"
+                                onClick={() => { setSelectedExam(exam); setShowTypingTest(true); }}
+                                aria-label={`Start ${exam.name} live typing test`}
+                              >
+                                <FontAwesomeIcon icon={faKeyboard} />
+                                Start Test
+                              </button>
+                            ) : (
+                              <span className="lt-start-btn-disabled" aria-disabled="true">
+                                <FontAwesomeIcon icon={faClock} />
+                                Not Available
+                              </span>
+                            )}
                             <button
-                              className="lt-start-btn"
-                              onClick={() => { setSelectedExam(exam); setShowTypingTest(true); }}
-                              aria-label={`Start ${exam.name} live typing test`}
+                              className="lt-share-btn"
+                              onClick={() => handleShareExam(exam)}
+                              aria-label={`Share ${exam.name}`}
+                              title="Share with friends"
                             >
-                              Start Typing Test
+                              <FontAwesomeIcon icon={faShareFromSquare} />
                             </button>
-                          ) : (
-                            <span className="lt-start-btn-disabled" aria-disabled="true">
-                              Test Closed
-                            </span>
-                          )}
+                          </div>
                         </div>
                       </div>
                     );

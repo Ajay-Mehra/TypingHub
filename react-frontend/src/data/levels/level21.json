@@ -1,0 +1,19 @@
+{
+  "level": 21,
+  "title": "Small Paragraphs",
+  "duration": "10-15 min",
+  "allowedKeys": ["all"],
+  "targetAccuracy": 90,
+  "targetWPM": 45,
+  "practice": [
+    "The quick brown fox jumps over the lazy dog. This is a common typing test sentence.",
+    "We practice typing daily to improve our speed and accuracy. Regular practice makes perfect.",
+    "Professional typing skills are essential in today's digital workplace. Speed matters.",
+    "Learning to type without looking at the keyboard is called touch typing. It saves time.",
+    "The quick brown fox jumps over the lazy dog. We practice typing daily.",
+    "Professional typing skills are essential. Learning to type without looking saves time.",
+    "Regular practice improves speed and accuracy. Touch typing is a valuable skill.",
+    "The quick brown fox jumps over the lazy dog. Professional typing skills matter.",
+    "We practice daily to improve speed. Learning to type without looking saves time."
+  ]
+}

@@ -1,125 +1,113 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faSearch, faCheckCircle, faGraduationCap, faTrain, faUserTie, faBriefcase,
+  faBalanceScale, faHospital, faShieldAlt, faGavel
+} from '@fortawesome/free-solid-svg-icons';
+import { faWhatsapp, faTelegramPlane } from '@fortawesome/free-brands-svg-icons';
 
 import './ExamWiseTest.css';
 
 const ExamWiseTest: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [activeCategory, setActiveCategory] = useState('All');
   const navigate = useNavigate();
 
   const examCards = [
     {
       id: 'ssc-cgl',
-      icon: 'fas fa-graduation-cap',
-      title: 'SSC-CGL Typing Test',
-      description: 'Practice for SSC-CGL with 2000 key depressions in 15 minutes.',
+      icon: faGraduationCap,
+      title: 'SSC CGL',
+      description: '2000 key depressions in 15 minutes. English & Hindi both.',
       link: '/ssc-cgl-test',
       category: 'SSC',
-      requirements: {
-        speed: '35 WPM (English), 30 WPM (Hindi)',
-        duration: '15 minutes',
-        keystrokes: '2000 key depressions',
-        accuracy: '95%'
-      }
     },
     {
       id: 'ssc-chsl',
-      icon: 'fas fa-graduation-cap',
-      title: 'SSC-CHSL Typing Test',
-      description: 'Prepare for SSC-CHSL with real exam passages and speed goals.',
+      icon: faGraduationCap,
+      title: 'SSC CHSL',
+      description: 'LDC/DEO posts. 35 WPM English, 30 WPM Hindi.',
       link: '/ssc-chsl-test',
       category: 'SSC',
-      requirements: {
-        speed: '35 WPM (English), 30 WPM (Hindi)',
-        duration: '15 minutes',
-        keystrokes: '2000 key depressions',
-        accuracy: '95%'
-      }
     },
     {
       id: 'rrb-ntpc',
-      icon: 'fas fa-train',
-      title: 'RRB-NTPC Typing Test',
-      description: 'Master RRB-NTPC typing with Hindi and English passages.',
+      icon: faTrain,
+      title: 'RRB NTPC',
+      description: '30 WPM, 10 minutes. Hindi and English passages.',
       link: '/rrb-ntpc-test',
       category: 'Railway',
-      requirements: {
-        speed: '30 WPM',
-        duration: '10 minutes',
-        keystrokes: '1500 key depressions',
-        accuracy: '90%'
-      }
     },
     {
       id: 'junior-assistant',
-      icon: 'fas fa-briefcase',
-      title: 'Junior Assistant Test',
-      description: 'Excel in Junior Assistant typing with accurate practice.',
+      icon: faBriefcase,
+      title: 'Junior Assistant',
+      description: 'State govt Junior Assistant typing with accurate practice.',
       link: '/junior-assistant-test',
-      category: 'Government'
+      category: 'Government',
     },
     {
       id: 'superintendent',
-      icon: 'fas fa-user-tie',
-      title: 'Superintendent Test',
-      description: 'Practice for Superintendent typing with exam-like conditions.',
+      icon: faUserTie,
+      title: 'Superintendent',
+      description: 'Superintendent level typing with exam-like conditions.',
       link: '/superintendent-test',
-      category: 'Government'
+      category: 'Government',
     },
     {
       id: 'junior-court-assistant',
-      icon: 'fas fa-gavel',
-      title: 'Jr. Court Assistant Test',
-      description: 'Master Junior Court Assistant typing with legal terms.',
+      icon: faGavel,
+      title: 'Jr. Court Assistant',
+      description: 'Junior Court Assistant typing with legal terminology.',
       link: '/junior-court-assistant-test',
-      category: 'Court'
+      category: 'Court',
     },
     {
       id: 'up-police',
-      icon: 'fas fa-shield-alt',
-      title: 'UP Police Typing Test',
-      description: 'Practice for UP Police typing test with real exam patterns.',
+      icon: faShieldAlt,
+      title: 'UP Police',
+      description: 'UP Police typing test with real exam patterns.',
       link: '/up-police-test',
-      category: 'Police'
+      category: 'Police',
     },
     {
       id: 'bihar-police',
-      icon: 'fas fa-shield-alt',
-      title: 'Bihar Police Typing Test',
-      description: 'Prepare for Bihar Police typing test with exam-like passages.',
+      icon: faShieldAlt,
+      title: 'Bihar Police',
+      description: 'Bihar Police typing test with exam-like passages.',
       link: '/bihar-police-test',
-      category: 'Police'
+      category: 'Police',
     },
     {
       id: 'aiims-crc',
-      icon: 'fas fa-hospital',
-      title: 'AIIMS CRC Typing Test',
-      description: 'Practice for AIIMS CRC typing test with medical terminology.',
+      icon: faHospital,
+      title: 'AIIMS CRC',
+      description: 'AIIMS Clinical Research Coordinator typing test.',
       link: '/aiims-crc-test',
-      category: 'Medical'
+      category: 'Medical',
     },
     {
       id: 'allahabad-high-court',
-      icon: 'fas fa-balance-scale',
-      title: 'Allahabad High Court Typing Test',
-      description: 'Prepare for Allahabad High Court typing test with legal passages.',
+      icon: faBalanceScale,
+      title: 'Allahabad High Court',
+      description: 'High Court typing test with legal passages.',
       link: '/allahabad-high-court-test',
-      category: 'Court'
-    }
+      category: 'Court',
+    },
   ];
+
+  // All unique categories
+  const categories = ['All', ...Array.from(new Set(examCards.map(e => e.category)))];
 
   // Structured data for SEO
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Government Exam Typing Tests - SSC, RRB, NTPC",
-    "description": "Free typing practice tests for SSC-CGL, SSC-CHSL, RRB-NTPC and other government exams. Practice in both Hindi and English with real exam patterns.",
-    "provider": {
-      "@type": "Organization",
-      "name": "TypingHub",
-      "url": "https://typinghub.in"
-    },
+    "description": "Free typing practice tests for SSC-CGL, SSC-CHSL, RRB-NTPC and other government exams.",
+    "provider": { "@type": "Organization", "name": "TypingHub", "url": "https://typinghub.in" },
     "offers": examCards.map(exam => ({
       "@type": "Offer",
       "name": exam.title,
@@ -139,14 +127,14 @@ const ExamWiseTest: React.FC = () => {
     }
   };
 
-  const filterExams = (exam: any) => {
-    return exam.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-           exam.category.toLowerCase().includes(searchTerm.toLowerCase());
-  };
-
-  const filteredExams = examCards.filter(filterExams);
-
-
+  const filteredExams = examCards.filter(exam => {
+    const matchesSearch =
+      exam.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      exam.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      exam.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = activeCategory === 'All' || exam.category === activeCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   // Preparation Tips Section Component
   const PreparationTipsSection = () => (
@@ -189,8 +177,6 @@ const ExamWiseTest: React.FC = () => {
     </section>
   );
 
-
-
   // FAQ Section Component
   const FAQSection = () => (
     <section className="faq-section">
@@ -231,59 +217,68 @@ const ExamWiseTest: React.FC = () => {
     <section className="study-groups-section">
       <div className="groups-container">
         <h2>Join Our Study Groups</h2>
-        <p>Connect with fellow aspirants, get exam updates, and share study tips in our active community groups</p>
+        <p>Connect with fellow aspirants, get exam updates, and share study tips in our active community groups.</p>
+        <ul className="groups-top-points">
+          <li>Daily updates</li>
+          <li>Peer support</li>
+          <li>Practice resources</li>
+        </ul>
         <div className="groups-grid">
           <div className="group-card whatsapp-group">
             <div className="group-icon">
-              <i className="fab fa-whatsapp"></i>
+              <FontAwesomeIcon icon={faWhatsapp} />
             </div>
             <div className="group-content">
               <h3>WhatsApp Study Group</h3>
-              <p>Join our active WhatsApp group for instant updates, daily practice reminders, and quick doubt solving</p>
+              <p>Instant updates, daily practice reminders, and quick doubt solving with fellow aspirants.</p>
               <ul className="group-features">
-                <li><i className="fas fa-check"></i> Daily exam updates</li>
-                <li><i className="fas fa-check"></i> Practice material sharing</li>
-                <li><i className="fas fa-check"></i> Expert guidance</li>
-                <li><i className="fas fa-check"></i> Success stories</li>
+                <li><FontAwesomeIcon icon={faCheckCircle} /> Daily exam updates</li>
+                <li><FontAwesomeIcon icon={faCheckCircle} /> Expert guidance</li>
+                <li><FontAwesomeIcon icon={faCheckCircle} /> Study material</li>
+                <li><FontAwesomeIcon icon={faCheckCircle} /> Exam notifications</li>
+                <li><FontAwesomeIcon icon={faCheckCircle} /> Practice tests</li>
+                <li><FontAwesomeIcon icon={faCheckCircle} /> Career guidance</li>
               </ul>
-              <a 
-                href="https://wa.me/919999999999?text=Hi! I want to join the TypingHub study group for government exam preparation" 
-                target="_blank" 
+              <a
+                href="https://wa.me/919999999999?text=Hi! I want to join the TypingHub study group for government exam preparation"
+                target="_blank"
                 rel="noopener noreferrer"
                 className="join-btn whatsapp-btn"
               >
-                <i className="fab fa-whatsapp"></i>
+                <FontAwesomeIcon icon={faWhatsapp} />
                 Join WhatsApp Group
               </a>
             </div>
           </div>
-          
+
           <div className="group-card telegram-group">
             <div className="group-icon">
-              <i className="fab fa-telegram-plane"></i>
+              <FontAwesomeIcon icon={faTelegramPlane} />
             </div>
             <div className="group-content">
               <h3>Telegram Study Channel</h3>
-              <p>Follow our Telegram channel for comprehensive study materials, exam notifications, and detailed guides</p>
+              <p>Comprehensive study materials, exam notifications, and detailed guides on our Telegram channel.</p>
               <ul className="group-features">
-                <li><i className="fas fa-check"></i> Study material updates</li>
-                <li><i className="fas fa-check"></i> Exam notifications</li>
-                <li><i className="fas fa-check"></i> Practice tests</li>
-                <li><i className="fas fa-check"></i> Career guidance</li>
+                <li><FontAwesomeIcon icon={faCheckCircle} /> Daily exam updates</li>
+                <li><FontAwesomeIcon icon={faCheckCircle} /> Expert guidance</li>
+                <li><FontAwesomeIcon icon={faCheckCircle} /> Study material</li>
+                <li><FontAwesomeIcon icon={faCheckCircle} /> Exam notifications</li>
+                <li><FontAwesomeIcon icon={faCheckCircle} /> Practice tests</li>
+                <li><FontAwesomeIcon icon={faCheckCircle} /> Career guidance</li>
               </ul>
-              <a 
-                href="https://t.me/typinghub_study" 
-                target="_blank" 
+              <a
+                href="https://t.me/typinghub_study"
+                target="_blank"
                 rel="noopener noreferrer"
                 className="join-btn telegram-btn"
               >
-                <i className="fab fa-telegram-plane"></i>
+                <FontAwesomeIcon icon={faTelegramPlane} />
                 Join Telegram Channel
               </a>
             </div>
           </div>
         </div>
-        
+
         <div className="groups-info">
           <div className="info-card">
             <i className="fas fa-users"></i>
@@ -306,189 +301,147 @@ const ExamWiseTest: React.FC = () => {
   );
 
   return (
-    <div className="exam-wise-test-page">
+    <div id="exam-wise-test-page" className="exam-wise-test-page">
       <Helmet>
         <title>Government Exam Typing Tests - SSC, RRB, NTPC | TypingHub</title>
         <meta name="description" content="Practice typing tests for SSC-CGL, SSC-CHSL, RRB-NTPC and other government exams. Free mock tests with real exam patterns in Hindi and English." />
         <meta name="keywords" content="SSC typing test, RRB typing test, NTPC typing test, government exam typing, Hindi typing practice, English typing practice, SSC-CGL typing, SSC-CHSL typing" />
         <link rel="canonical" href="https://typinghub.in/exam-wise-test" />
-        
-        {/* Open Graph / Social Media Meta Tags */}
         <meta property="og:title" content="Government Exam Typing Tests - SSC, RRB, NTPC" />
-        <meta property="og:description" content="Free typing practice tests for SSC-CGL, SSC-CHSL, RRB-NTPC and other government exams. Practice in both Hindi and English with real exam patterns." />
+        <meta property="og:description" content="Free typing practice tests for SSC-CGL, SSC-CHSL, RRB-NTPC and other government exams." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://typinghub.in/exam-wise-test" />
         <meta property="og:image" content="https://typinghub.in/images/exam-wise-test-og.webp" />
-        
-        {/* Twitter Card Meta Tags */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Government Exam Typing Tests - SSC, RRB, NTPC" />
         <meta name="twitter:description" content="Free typing practice tests for SSC-CGL, SSC-CHSL, RRB-NTPC and other government exams." />
         <meta name="twitter:image" content="https://typinghub.in/images/exam-wise-test-og.webp" />
-        
-        {/* Additional Meta Tags */}
         <meta name="robots" content="index, follow" />
-        <meta name="language" content="English" />
-        <meta name="revisit-after" content="1 days" />
         <meta name="author" content="TypingHub" />
-
-        {/* Structured Data */}
-        <script type="application/ld+json">
-          {JSON.stringify(structuredData)}
-        </script>
+        <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
       </Helmet>
-
-
 
       <div className="main-content">
         <div className="container">
-          {/* Breadcrumb structured data only, visually hidden */}
-          <script type="application/ld+json" style={{ display: 'none' }}>
-            {JSON.stringify(structuredData)}
-          </script>
           <div className="panel">
-            {/* Header Section */}
-            <div className="header-section">
-                <div className="logo-container">
-                  <div className="logo-item">
-                    <img 
-                      src="/images/SSC.webp" 
-                      className="logo-ssc" 
-                      alt="SSC Logo"
-                      width={70}
-                      height={70}
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        target.src = target.src.replace('.webp', '.png');
-                      }}
-                    />
-                    <span className="logo-label">SSC</span>
-                  </div>
-                  <div className="logo-item">
-                    <img 
-                      src="/images/RAILWAY.webp" 
-                      className="logo-railway" 
-                      alt="Railway Logo"
-                      width={70}
-                      height={70}
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        target.src = target.src.replace('.webp', '.png');
-                      }}
-                    />
-                    <span className="logo-label">RAILWAY</span>
-                  </div>
-                  <div className="logo-item">
-                    <img 
-                      src="/images/Cbse.webp" 
-                      className="logo-cbse" 
-                      alt="CBSE Logo"
-                      width={70}
-                      height={70}
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        target.src = target.src.replace('.webp', '.png');
-                      }}
-                    />
-                    <span className="logo-label">CBSE</span>
-                  </div>
-                  <div className="logo-item">
-                    <img 
-                      src="/images/court.webp" 
-                      className="logo-court" 
-                      alt="Supreme Court Logo"
-                      width={70}
-                      height={70}
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        target.src = target.src.replace('.webp', '.png');
-                      }}
-                    />
-                    <span className="logo-label">SUPREME COURT</span>
-                  </div>
-                </div>
-            </div>
 
-            {/* Search Section */}
-            <div className="exam-search-section">
-              <div className="exam-search-container">
-                <div className="exam-search-item">
-                  <input 
-                    type="text" 
-                    id="examSearchInput" 
-                    placeholder="Search exams by name or category..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                  />
-                  {searchTerm && (
-                    <div className="exam-search-results">
-                      <span>{filteredExams.length} exam{filteredExams.length !== 1 ? 's' : ''} found</span>
-                    </div>
-                  )}
+            {/* Page heading + logos */}
+            <div className="page-heading">
+              <div className="page-heading-text">
+                <h2>Government Exam Typing Tests</h2>
+                <p>Select a category and pick your exam to start practicing</p>
+              </div>
+              <div className="page-heading-logos">
+                <div className="org-logo-item">
+                  <img src="/images/SSC.webp" alt="SSC" width={44} height={44}
+                    onError={(e) => { (e.target as HTMLImageElement).src = '/images/SSC.png'; }} />
+                  <span>SSC</span>
                 </div>
-                <div className="exam-search-title">
-                  <h2>Available Typing Tests</h2>
-                  <p>Select an exam to start practicing</p>
+                <div className="org-logo-item">
+                  <img src="/images/RAILWAY.webp" alt="Railway" width={44} height={44}
+                    onError={(e) => { (e.target as HTMLImageElement).src = '/images/RAILWAY.png'; }} />
+                  <span>Railway</span>
                 </div>
+                <div className="org-logo-item">
+                  <img src="/images/court.webp" alt="Court" width={44} height={44}
+                    onError={(e) => { (e.target as HTMLImageElement).src = '/images/court.png'; }} />
+                  <span>Court</span>
+                </div>
+                <div className="org-logo-item">
+                  <img src="/images/Cbse.webp" alt="CBSE" width={44} height={44}
+                    onError={(e) => { (e.target as HTMLImageElement).src = '/images/Cbse.png'; }} />
+                  <span>CBSE</span>
+                </div>
+                {/* Placeholder slots for future logos */}
+                <div className="org-logo-item org-logo-placeholder">
+                  <div className="logo-placeholder-box" />
+                  <span>Soon</span>
+                </div>
+                <div className="org-logo-item org-logo-placeholder">
+                  <div className="logo-placeholder-box" />
+                  <span>Soon</span>
                 </div>
               </div>
+            </div>
 
-            {/* Exams Grid Section */}
+            {/* Toolbar: category tabs (left) + search (right) */}
+            <div className="exam-toolbar">
+              <div className="category-tabs">
+                {categories.map(cat => (
+                  <button
+                    key={cat}
+                    className={`cat-tab${activeCategory === cat ? ' active' : ''}`}
+                    onClick={() => setActiveCategory(cat)}
+                  >
+                    {cat}
+                    <span className="cat-count">
+                      {cat === 'All' ? examCards.length : examCards.filter(e => e.category === cat).length}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="search-input-wrap">
+                <FontAwesomeIcon icon={faSearch} className="search-icon" aria-hidden="true" />
+                <input
+                  type="text"
+                  id="examSearchInput"
+                  placeholder="Search exams..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+                {searchTerm && (
+                  <span className="search-count">{filteredExams.length} found</span>
+                )}
+              </div>
+            </div>
+
+            {/* Exams Grid */}
             <div className="exams-section">
               <section className="panel-container">
                 {filteredExams.length > 0 ? (
                   filteredExams.map(exam => (
-                  <div 
-                    key={exam.id} 
-                    className="exam-card" 
-                    data-exam={exam.id}
-                    onClick={() => handleExamClick(exam.id)}
-                    style={{ cursor: 'pointer' }}
-                  >
+                    <div
+                      key={exam.id}
+                      className="exam-card"
+                      data-exam={exam.id}
+                      onClick={() => handleExamClick(exam.id)}
+                    >
                       <div className="exam-icon">
-                    <i className={exam.icon}></i>
+                        <FontAwesomeIcon icon={exam.icon} />
                       </div>
                       <div className="exam-content">
-                    <h5>{exam.title}</h5>
-                    <p>{exam.description}</p>
+                        <h5>{exam.title}</h5>
+                        <p>{exam.description}</p>
                         <span className="exam-category">{exam.category}</span>
                       </div>
-                    <button 
-                      className="btn btn-primary"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleExamClick(exam.id);
-                      }}
-                    >
+                      <button
+                        className="btn btn-primary"
+                        onClick={(e) => { e.stopPropagation(); handleExamClick(exam.id); }}
+                      >
                         Start Test
-                    </button>
+                      </button>
                     </div>
                   ))
                 ) : (
                   <div className="no-results">
-                    <i className="fas fa-search"></i>
+                    <FontAwesomeIcon icon={faSearch} />
                     <h3>No exams found</h3>
-                    <p>Try adjusting your search terms</p>
+                    <p>Try adjusting your search or category filter</p>
                   </div>
                 )}
               </section>
             </div>
+
           </div>
         </div>
       </div>
 
-      {/* Preparation Tips Section */}
       <PreparationTipsSection />
-
-
-
-      {/* FAQ Section */}
       <FAQSection />
-
-      {/* Study Groups Section */}
       <StudyGroupsSection />
     </div>
   );
 };
 
-export default ExamWiseTest; 
+export default ExamWiseTest;

@@ -16,6 +16,11 @@ const verifyAdmin = async (req, res, next) => {
     if (!admin) {
       return res.status(401).json({ message: 'Invalid token.' });
     }
+    const adminTokenVersion = admin.tokenVersion || 0;
+    const tokenTokenVersion = decoded.tokenVersion || 0;
+    if (adminTokenVersion !== tokenTokenVersion) {
+      return res.status(401).json({ message: 'Token revoked.' });
+    }
 
     req.admin = admin;
     next();

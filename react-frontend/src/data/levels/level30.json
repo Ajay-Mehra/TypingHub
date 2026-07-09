@@ -1,0 +1,15 @@
+{
+  "level": 30,
+  "title": "Final Typing Exam",
+  "duration": "10-15 min",
+  "allowedKeys": ["all"],
+  "targetAccuracy": 98,
+  "targetWPM": 70,
+  "practice": [
+    "The quick brown fox jumps over the lazy dog. This pangram contains all letters of the alphabet and is commonly used for typing practice to test both speed and accuracy.",
+    "Professional typists can type this sentence without looking at the keyboard because they have developed muscle memory through consistent practice over time and dedication to learning proper technique.",
+    "Speed and accuracy are both important for effective typing. A fast typist who makes many errors may be less productive than a slower but more accurate typist in professional settings.",
+    "We practice typing daily to improve both speed and accuracy. Regular practice makes perfect typing skills over time. Professional typists can type without looking at the keyboard.",
+    "In today's digital workplace, typing skills are essential for productivity. The ability to type quickly and accurately can save valuable time and improve work efficiency significantly."
+  ]
+}

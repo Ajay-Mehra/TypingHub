@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './CertificateModal.css';
+import { getAccessToken } from '../../utils/authToken';
 
 interface CertificateModalProps {
   isOpen: boolean;
@@ -69,7 +70,7 @@ const CertificateModal: React.FC<CertificateModalProps> = ({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${getAccessToken() || ''}`
         },
         body: JSON.stringify({
           userId: testResults.userId,

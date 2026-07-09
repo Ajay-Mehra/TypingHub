@@ -7,6 +7,7 @@ import Toast, { ToastType } from '../../../components/Toast/Toast';
 import './AddPassage.css';
 import { useAdmin } from '../../../contexts/AdminContext';
 import { Passage } from '../../../types/Passage';
+import { getAccessToken } from '../../../utils/authToken';
 
 interface AddPassageProps {
   onPassageAdded: () => Promise<void>;
@@ -132,7 +133,7 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
     setIsSubmitting(true);
 
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = getAccessToken();
       if (!token) {
         showToast('error', 'Authentication required. Please log in again.');
         return;
@@ -181,114 +182,145 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
 
   return (
     <div className="add-passage">
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label htmlFor="title">
-            Title <span className="required">*</span>
-          </label>
-          <div className="input-wrapper">
-          <input
-            type="text"
-            id="title"
-            value={title}
-              onChange={(e) => handleInputChange('title', e.target.value)}
-              onBlur={() => handleBlur('title')}
-              placeholder="Enter passage title (3-200 characters)"
-            required
-            disabled={isSubmitting}
-              className={`${errors.title ? 'error' : ''} ${touched.title && !errors.title && title.trim() ? 'valid' : ''}`}
-              maxLength={200}
-            />
-            {touched.title && errors.title && (
-              <div className="error-icon">
-                <FontAwesomeIcon icon={faExclamationTriangle} />
-              </div>
-            )}
-            {touched.title && !errors.title && title.trim() && (
-              <div className="valid-icon">
-                <FontAwesomeIcon icon={faCheckCircle} />
-              </div>
-            )}
-          </div>
-          {errors.title && (
-            <div className="error-message">
-              <FontAwesomeIcon icon={faExclamationTriangle} />
-              {errors.title}
-            </div>
-          )}
-          {touched.title && !errors.title && title.trim() && (
-            <div className="valid-message">
-              <FontAwesomeIcon icon={faCheckCircle} />
-              Title looks good!
-            </div>
-          )}
-          <div className="character-count">
-            {title.length}/200 characters
+      <div className="add-passage-fixed-header">
+        {/* Page Header Section */}
+        <div className="page-header-section">
+          <h2>Add New Passage</h2>
+          <p className="page-description">Create a new passage for typing practice.</p>
         </div>
+      </div>
+
+      {/* Scrollable Content */}
+      <div className="add-passage-scrollable-content">
+        {/* Form Section */}
+        <div className="form-section">
+          <div className="section-title">
+            <h3>Passage Details</h3>
+          </div>
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label htmlFor="title">
+                Title <span className="required">*</span>
+              </label>
+              <div className="input-wrapper">
+              <input
+                type="text"
+                id="title"
+                value={title}
+                  onChange={(e) => handleInputChange('title', e.target.value)}
+                  onBlur={() => handleBlur('title')}
+                  placeholder="Enter passage title (3-200 characters)"
+                required
+                disabled={isSubmitting}
+                  className={`${errors.title ? 'error' : ''} ${touched.title && !errors.title && title.trim() ? 'valid' : ''}`}
+                  maxLength={200}
+                />
+                {touched.title && errors.title && (
+                  <div className="error-icon">
+                    <FontAwesomeIcon icon={faExclamationTriangle} />
+                  </div>
+                )}
+                {touched.title && !errors.title && title.trim() && (
+                  <div className="valid-icon">
+                    <FontAwesomeIcon icon={faCheckCircle} />
+                  </div>
+                )}
+              </div>
+              {errors.title && (
+                <div className="error-message">
+                  <FontAwesomeIcon icon={faExclamationTriangle} />
+                  {errors.title}
+                </div>
+              )}
+              {touched.title && !errors.title && title.trim() && (
+                <div className="valid-message">
+                  <FontAwesomeIcon icon={faCheckCircle} />
+                  Title looks good!
+                </div>
+              )}
+              <div className="character-count">
+                {title.length}/200 characters
+            </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="content">
+                Content <span className="required">*</span>
+              </label>
+              <div className="input-wrapper">
+              <textarea
+                id="content"
+                value={content}
+                  onChange={(e) => handleInputChange('content', e.target.value)}
+                  onBlur={() => handleBlur('content')}
+                  placeholder="Enter passage content (10-5000 characters)"
+                required
+                disabled={isSubmitting}
+                  className={`${errors.content ? 'error' : ''} ${touched.content && !errors.content && content.trim() ? 'valid' : ''}`}
+                  maxLength={5000}
+                  rows={10}
+                />
+                {touched.content && errors.content && (
+                  <div className="error-icon">
+                    <FontAwesomeIcon icon={faExclamationTriangle} />
+                  </div>
+                )}
+                {touched.content && !errors.content && content.trim() && (
+                  <div className="valid-icon">
+                    <FontAwesomeIcon icon={faCheckCircle} />
+                  </div>
+                )}
+              </div>
+              {errors.content && (
+                <div className="error-message">
+                  <FontAwesomeIcon icon={faExclamationTriangle} />
+                  {errors.content}
+                </div>
+              )}
+              {touched.content && !errors.content && content.trim() && (
+                <div className="valid-message">
+                  <FontAwesomeIcon icon={faCheckCircle} />
+                  Content looks good!
+                </div>
+              )}
+              <div className="character-count">
+                {content.length}/5000 characters
+              </div>
+            </div>
+
+            {/* Submit Section */}
+            <div className="submit-section">
+              <button 
+                type="submit" 
+                disabled={isSubmitting || !isFormValid}
+                className={`add-passage-btn ${!isFormValid ? 'disabled' : ''}`}
+              >
+                {isSubmitting ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <LoadingSpinner size="small" type="dots" text="" />
+                    Adding Passage...
+                  </div>
+                ) : (
+                  <>
+                    <FontAwesomeIcon icon={faPlus} /> Add Passage
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
         </div>
 
-        <div className="form-group">
-          <label htmlFor="content">
-            Content <span className="required">*</span>
-          </label>
-          <div className="input-wrapper">
-          <textarea
-            id="content"
-            value={content}
-              onChange={(e) => handleInputChange('content', e.target.value)}
-              onBlur={() => handleBlur('content')}
-              placeholder="Enter passage content (10-5000 characters)"
-            required
-            disabled={isSubmitting}
-              className={`${errors.content ? 'error' : ''} ${touched.content && !errors.content && content.trim() ? 'valid' : ''}`}
-              maxLength={5000}
-              rows={8}
-            />
-            {touched.content && errors.content && (
-              <div className="error-icon">
-                <FontAwesomeIcon icon={faExclamationTriangle} />
-              </div>
-            )}
-            {touched.content && !errors.content && content.trim() && (
-              <div className="valid-icon">
-                <FontAwesomeIcon icon={faCheckCircle} />
-              </div>
-            )}
-          </div>
-          {errors.content && (
-            <div className="error-message">
-              <FontAwesomeIcon icon={faExclamationTriangle} />
-              {errors.content}
-            </div>
-          )}
-          {touched.content && !errors.content && content.trim() && (
-            <div className="valid-message">
-              <FontAwesomeIcon icon={faCheckCircle} />
-              Content looks good!
-            </div>
-          )}
-          <div className="character-count">
-            {content.length}/5000 characters
-          </div>
+        {/* Info Section */}
+        <div className="info-section">
+          <h4>Important Guidelines</h4>
+          <ul>
+            <li>Use clear, well-structured sentences for better practice</li>
+            <li>Include content relevant to government exams if possible</li>
+            <li>Keep passages between 50-500 words for optimal practice</li>
+            <li>Avoid special characters that may cause typing issues</li>
+          </ul>
         </div>
-
-        <button 
-          type="submit" 
-          disabled={isSubmitting || !isFormValid}
-          className={!isFormValid ? 'disabled' : ''}
-        >
-          {isSubmitting ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <LoadingSpinner size="small" type="dots" text="" />
-              Adding Passage...
-            </div>
-          ) : (
-            <>
-              <FontAwesomeIcon icon={faPlus} /> Add Passage
-            </>
-          )}
-        </button>
-      </form>
+      </div>
 
       {/* Toast Notification */}
       <Toast

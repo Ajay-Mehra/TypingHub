@@ -38,9 +38,9 @@ import {
   faMobileAlt,
   faDesktop,
   faTabletAlt,
-  faComments,
   faUsers as faGroup
 } from '@fortawesome/free-solid-svg-icons';
+import { faWhatsapp, faTelegramPlane } from '@fortawesome/free-brands-svg-icons';
 import TypingEngine from '../components/common/TypingEngine';
 import './TypingTest.css';
 
@@ -103,7 +103,7 @@ const TypingTest = () => {
         <meta property="og:description" content="Practice typing test with real exam patterns. Get instant speed and accuracy analysis." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://typinghub.in/typing-test" />
-        <meta property="og:image" content="https://typinghub.in/images/typing-test-og.webp" />
+        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
         <meta property="og:site_name" content="TypingHub" />
         <meta property="og:locale" content="en_US" />
         
@@ -111,7 +111,7 @@ const TypingTest = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Free Typing Test for Government Exams" />
         <meta name="twitter:description" content="Practice typing test with real exam patterns. Get instant analysis." />
-        <meta name="twitter:image" content="https://typinghub.in/images/typing-test-og.webp" />
+        <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
         <meta name="twitter:site" content="@typinghub" />
         
         {/* Additional Meta Tags */}
@@ -202,6 +202,50 @@ const TypingTest = () => {
                 }
               ]
             }
+          })}
+        </script>
+
+        {/* HowTo Schema for rich results */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "HowTo",
+            "name": "How to Take a Free Typing Test for Government Exams",
+            "description": "Step-by-step guide to practice and pass typing tests for SSC, RRB, Police and other government exams using TypingHub.",
+            "totalTime": "PT15M",
+            "estimatedCost": { "@type": "MonetaryAmount", "currency": "INR", "value": "0" },
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Select your exam",
+                "text": "Choose your target exam (SSC CGL, SSC CHSL, RRB NTPC, UP Police etc.) from the Exam Wise Test section."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Start the typing test",
+                "text": "Click 'Start Test'. A passage will appear on screen. Begin typing as soon as the timer starts."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Type the passage",
+                "text": "Type the displayed text accurately. Focus on accuracy first, then speed. Use all fingers with proper home-row positioning."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 4,
+                "name": "Check your results",
+                "text": "After the test, view your WPM speed, accuracy percentage, error count, and comparison with exam cut-off requirements."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 5,
+                "name": "Download certificate",
+                "text": "After completing 3 tests meeting the minimum criteria, download your free typing certificate with unique verification code."
+              }
+            ]
           })}
         </script>
       </Helmet>
@@ -395,22 +439,20 @@ const TypingTest = () => {
           {/* Enhanced Call to Action Section */}
           <div className="cta-section">
             <div className="cta-content">
-              <div className="cta-icon-wrapper">
-                <FontAwesomeIcon icon={faRocket} className="cta-main-icon" />
-              </div>
               <h2 className="cta-title">
-                Ready to Master Government Exam Typing?
+                Ready to Master Government Exam Typing? / सरकारी परीक्षा टाइपिंग में महारत के लिए तैयार?
               </h2>
               <p className="cta-description">
                 Join thousands of successful students who have cleared government typing tests using our platform. 
                 Start practicing today and improve your typing skills for better career opportunities.
+                Consistent daily practice and exam-pattern mock tests help you build speed with confidence.
               </p>
               
               {/* Social Groups Section */}
               <div className="social-groups-section">
                 <h3 className="social-groups-title">
                   <FontAwesomeIcon icon={faGroup} />
-                  Join Our Study Groups
+                  Join Our Study Groups / हमारे अध्ययन समूह से जुड़ें
                 </h3>
                 <p className="social-groups-description">
                   Connect with fellow aspirants, get study tips, practice together, and stay updated with latest exam notifications
@@ -420,7 +462,7 @@ const TypingTest = () => {
                   <div className="social-group-card">
                     <div className="social-group-header">
                       <div className="social-group-icon whatsapp">
-                        <FontAwesomeIcon icon={faComments} />
+                        <FontAwesomeIcon icon={faWhatsapp} />
                       </div>
                       <div className="social-group-info">
                         <h4>WhatsApp Group</h4>
@@ -428,23 +470,8 @@ const TypingTest = () => {
                       </div>
                     </div>
                     
-                    <div className="social-group-stats">
-                      <div className="social-group-stat">
-                        <div className="number">2,500+</div>
-                        <div className="label">Members</div>
-                      </div>
-                      <div className="social-group-stat">
-                        <div className="number">24/7</div>
-                        <div className="label">Active</div>
-                      </div>
-                      <div className="social-group-stat">
-                        <div className="number">Daily</div>
-                        <div className="label">Updates</div>
-                      </div>
-                    </div>
-                    
                     <button className="social-group-join">
-                      <FontAwesomeIcon icon={faComments} />
+                      <FontAwesomeIcon icon={faWhatsapp} />
                       Join WhatsApp Group
                     </button>
                   </div>
@@ -452,7 +479,7 @@ const TypingTest = () => {
                   <div className="social-group-card">
                     <div className="social-group-header">
                       <div className="social-group-icon telegram">
-                        <FontAwesomeIcon icon={faComments} />
+                        <FontAwesomeIcon icon={faTelegramPlane} />
                       </div>
                       <div className="social-group-info">
                         <h4>Telegram Channel</h4>
@@ -460,23 +487,8 @@ const TypingTest = () => {
                       </div>
                     </div>
                     
-                    <div className="social-group-stats">
-                      <div className="social-group-stat">
-                        <div className="number">5,000+</div>
-                        <div className="label">Subscribers</div>
-                      </div>
-                      <div className="social-group-stat">
-                        <div className="number">Instant</div>
-                        <div className="label">Notifications</div>
-                      </div>
-                      <div className="social-group-stat">
-                        <div className="number">Free</div>
-                        <div className="label">Resources</div>
-                      </div>
-                    </div>
-                    
                     <button className="social-group-join">
-                      <FontAwesomeIcon icon={faComments} />
+                      <FontAwesomeIcon icon={faTelegramPlane} />
                       Join Telegram Channel
                     </button>
                   </div>
@@ -487,32 +499,32 @@ const TypingTest = () => {
               <div className="cta-highlights">
                 <h3 className="cta-highlights-title">
                   <FontAwesomeIcon icon={faStar} />
-                  Why Choose TypingHub?
+                  Why Choose TypingHub? / TypingHub क्यों चुनें?
                 </h3>
                 <div className="cta-highlights-grid">
                   <div className="cta-highlight">
                     <div className="cta-highlight-icon">
                       <FontAwesomeIcon icon={faSearch} />
                     </div>
-                    <span>Free Practice Tests</span>
+                    <span>Free Practice Tests / निःशुल्क अभ्यास टेस्ट</span>
                   </div>
                   <div className="cta-highlight">
                     <div className="cta-highlight-icon">
                       <FontAwesomeIcon icon={faChartBar} />
                     </div>
-                    <span>Real-time Analysis</span>
+                    <span>Real-time Analysis / रियल-टाइम विश्लेषण</span>
                   </div>
                   <div className="cta-highlight">
                     <div className="cta-highlight-icon">
                       <FontAwesomeIcon icon={faCertificate} />
                     </div>
-                    <span>Certificate Generation</span>
+                    <span>Certificate Generation / प्रमाणपत्र सुविधा</span>
                   </div>
                   <div className="cta-highlight">
                     <div className="cta-highlight-icon">
                       <FontAwesomeIcon icon={faHeadset} />
                     </div>
-                    <span>24/7 Support</span>
+                    <span>24/7 Support / चौबीसों घंटे सहायता</span>
                   </div>
                 </div>
               </div>
@@ -521,7 +533,7 @@ const TypingTest = () => {
               <div className="cta-buttons">
                 <h3 className="cta-buttons-title">
                   <FontAwesomeIcon icon={faRocket} />
-                  Get Started Today
+                  Get Started Today / आज ही शुरुआत करें
                 </h3>
                 <div className="cta-buttons-grid">
                   <a href="/exam-wise-test" className="cta-btn primary">

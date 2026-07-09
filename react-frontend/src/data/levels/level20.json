@@ -1,0 +1,22 @@
+{
+  "level": 20,
+  "title": "Sentence Builder",
+  "duration": "10-15 min",
+  "allowedKeys": ["all"],
+  "targetAccuracy": 90,
+  "targetWPM": 42,
+  "practice": [
+    "The quick brown fox jumps.",
+    "We type faster daily.",
+    "My speed grows every day.",
+    "Practice builds accuracy.",
+    "The quick brown fox jumps over lazy dogs.",
+    "We type with all fingers quickly and accurately.",
+    "Speed and accuracy matter for professional typing.",
+    "Daily practice improves typing skills significantly.",
+    "Typing is a valuable skill in modern workplace.",
+    "We learn to type without looking at keyboard.",
+    "Practice makes perfect typing over time and effort.",
+    "Fast typing saves time daily and increases productivity."
+  ]
+}

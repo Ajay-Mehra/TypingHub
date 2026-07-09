@@ -4,8 +4,57 @@
 	font-family: 'Roboto Serif', serif;
 }
 
+/* Prevent conflicts from other pages - scoped button styles */
+#typing-essential-page .btn {
+  padding: 10px 20px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  background: #fff;
+  color: #1f2937;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 150px;
+}
+
+#typing-essential-page .btn:hover {
+  background: #f9fafb;
+  transform: scale(1.08);
+  box-shadow: var(--shadow);
+}
+
+#typing-essential-page .btn-primary {
+  background: #ef4444;
+  color: #fff;
+  border-color: #ef4444;
+}
+
+#typing-essential-page .btn-primary:hover {
+  background: #dc2626;
+  transform: scale(1.08);
+  box-shadow: var(--shadow);
+}
+
+/* Override ProductCard buy-btn styles with higher specificity */
+#typing-essential-page .product-card .buy-btn {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+}
+
+#typing-essential-page .product-card .buy-btn:hover {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+}
+
 /* Header Section */
-.typing-essential-header {
+#typing-essential-page .typing-essential-header {
 	background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
 	color: #1e293b;
 	text-align: center;
@@ -14,7 +63,7 @@
 	overflow: hidden;
 }
 
-.typing-essential-header::before {
+#typing-essential-page .typing-essential-header::before {
 	content: '';
 	position: absolute;
 	top: 0;
@@ -25,7 +74,7 @@
 	opacity: 0.3;
 }
 
-.header-content {
+#typing-essential-page .header-content {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -35,13 +84,13 @@
 	z-index: 1;
 }
 
-.vendor-logos {
+#typing-essential-page .vendor-logos {
 	display: flex;
 	align-items: center;
 	gap: 20px;
 }
 
-.vendor-logo {
+#typing-essential-page .vendor-logo {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -56,47 +105,47 @@
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.vendor-logo:hover {
+#typing-essential-page .vendor-logo:hover {
 	background: rgba(255, 255, 255, 0.95);
 	transform: translateY(-2px);
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.amazon-logo {
+#typing-essential-page .amazon-logo {
 	background: rgba(255, 153, 0, 0.1);
 	border-color: rgba(255, 153, 0, 0.3);
 }
 
-.amazon-logo:hover {
+#typing-essential-page .amazon-logo:hover {
 	background: rgba(255, 153, 0, 0.15);
 }
 
-.flipkart-logo {
+#typing-essential-page .flipkart-logo {
 	background: rgba(40, 116, 240, 0.1);
 	border-color: rgba(40, 116, 240, 0.3);
 }
 
-.flipkart-logo:hover {
+#typing-essential-page .flipkart-logo:hover {
 	background: rgba(40, 116, 240, 0.15);
 }
 
-.meesho-logo {
+#typing-essential-page .meesho-logo {
 	background: rgba(255, 64, 129, 0.1);
 	border-color: rgba(255, 64, 129, 0.3);
 }
 
-.meesho-logo:hover {
+#typing-essential-page .meesho-logo:hover {
 	background: rgba(255, 64, 129, 0.15);
 }
 
-.vendor-logo img {
+#typing-essential-page .vendor-logo img {
 	width: 35px;
 	height: 35px;
 	object-fit: contain;
 	filter: brightness(1.1) contrast(1.1);
 }
 
-.typing-essential-header h1 {
+#typing-essential-page .typing-essential-header h1 {
 	font-size: 24px;
 	font-weight: 700;
 	margin: 0;
@@ -106,13 +155,13 @@
 }
 
 /* Search Section */
-.search-section {
+#typing-essential-page .search-section {
 	background: white;
 	padding: 2px 20px 0 20px;
 	border-bottom: 1px solid #e2e8f0;
 }
 
-.search-container {
+#typing-essential-page .search-container {
 	max-width: 800px;
 	margin: 0 auto;
 	display: flex;
@@ -121,7 +170,7 @@
 	gap: 4px;
 }
 
-.search-input-wrapper {
+#typing-essential-page .search-input-wrapper {
 	width: 100%;
 	max-width: 800px;
 	position: relative;
@@ -131,14 +180,14 @@
 	gap: 12px;
 }
 
-.filters-right {
+#typing-essential-page .filters-right {
 	display: flex;
 	align-items: center;
 	gap: 12px;
 }
 
 /* Category Dropdown */
-.category-dropdown {
+#typing-essential-page .category-dropdown {
 	padding: 12px 18px;
 	border: 2px solid #e2e8f0;
 	border-radius: 10px;
@@ -160,40 +209,40 @@
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-.category-dropdown:hover {
+#typing-essential-page .category-dropdown:hover {
 	border-color: #3b82f6;
 	background: linear-gradient(145deg, #ffffff, #f0f9ff);
 	box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
 	transform: translateY(-1px);
 }
 
-.category-dropdown:focus {
+#typing-essential-page .category-dropdown:focus {
 	outline: none;
 	border-color: #3b82f6;
 	background: linear-gradient(145deg, #ffffff, #f0f9ff);
 	box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-.category-dropdown:focus {
+#typing-essential-page .category-dropdown:focus {
 	outline: none;
 	border-color: #3b82f6;
 	background-color: white;
 }
 
-.category-dropdown:hover {
+#typing-essential-page .category-dropdown:hover {
 	border-color: #3b82f6;
 	background-color: white;
 }
 
 /* Search Input Container */
-.search-input-container {
+#typing-essential-page .search-input-container {
 	position: relative;
 	flex: 1;
 	display: flex;
 	align-items: center;
 }
 
-.search-icon-large {
+#typing-essential-page .search-icon-large {
 	position: absolute;
 	left: 22px;
 	top: 50%;
@@ -205,15 +254,15 @@
 	transition: color 0.3s ease;
 }
 
-.search-input-container:hover .search-icon-large {
+#typing-essential-page .search-input-container:hover .search-icon-large {
 	color: #475569;
 }
 
-.search-input-container:focus-within .search-icon-large {
+#typing-essential-page .search-input-container:focus-within .search-icon-large {
 	color: #3b82f6;
 }
 
-.search-input-large {
+#typing-essential-page .search-input-large {
 	width: 100%;
 	padding: 16px 24px 16px 60px;
 	border: 2px solid #e2e8f0;
@@ -225,13 +274,13 @@
 	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
-.search-input-large:hover {
+#typing-essential-page .search-input-large:hover {
 	border-color: #cbd5e1;
 	background: linear-gradient(145deg, #ffffff, #f1f5f9);
 	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 
-.search-input-large:focus {
+#typing-essential-page .search-input-large:focus {
 	outline: none;
 	border-color: #3b82f6;
 	background: #ffffff;
@@ -239,7 +288,7 @@
 }
 
 /* Sort Filter on Right Side */
-.sort-filter-right {
+#typing-essential-page .sort-filter-right {
 	padding: 12px 18px;
 	border: 2px solid #e2e8f0;
 	border-radius: 10px;
@@ -261,69 +310,65 @@
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-.sort-filter-right:hover {
+#typing-essential-page .sort-filter-right:hover {
 	border-color: #3b82f6;
 	background: linear-gradient(145deg, #ffffff, #f0f9ff);
 	box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
 	transform: translateY(-1px);
 }
 
-.sort-filter-right:focus {
+#typing-essential-page .sort-filter-right:focus {
 	outline: none;
 	border-color: #3b82f6;
 	background: linear-gradient(145deg, #ffffff, #f0f9ff);
 	box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-.sort-filter-right:focus {
+#typing-essential-page .sort-filter-right:focus {
 	outline: none;
 	border-color: #3b82f6;
 	background-color: white;
 }
 
-.sort-filter-right:hover {
+#typing-essential-page .sort-filter-right:hover {
 	border-color: #3b82f6;
 	background-color: white;
 }
 
-.search-input-large:focus {
-	outline: none;
-	border-color: #3b82f6;
-	background: white;
-}
+/* Duplicate rule removed - already scoped above */
 
 /* When search input is focused, also style the dropdown and sort filter */
-.search-input-wrapper:focus-within .category-dropdown,
-.search-input-wrapper:focus-within .sort-filter-right {
+#typing-essential-page .search-input-wrapper:focus-within .category-dropdown,
+#typing-essential-page .search-input-wrapper:focus-within .sort-filter-right {
 	border-color: #3b82f6;
 	background-color: white;
 }
 
 /* When sort filter is focused, style the connected elements */
-.sort-filter-right:focus ~ .search-input-container .search-input-large,
-.sort-filter-right:focus ~ .category-dropdown {
+#typing-essential-page .sort-filter-right:focus ~ .search-input-container .search-input-large,
+#typing-essential-page .sort-filter-right:focus ~ .category-dropdown {
 	border-color: #3b82f6;
 	background-color: white;
 }
 
-.search-input-large::placeholder {
+#typing-essential-page .search-input-large::placeholder {
 	color: #94a3b8;
 }
 
 /* Search Results Counter */
-.search-results {
+#typing-essential-page .search-results {
 	text-align: center;
 	margin-top: 8px;
 }
 
-.search-results span {
+#typing-essential-page .search-results span {
 	color: #64748b;
 	font-size: 14px;
 	font-weight: 500;
 }
 
 /* Search Processing Indicator */
-.search-processing {
+#typing-essential-page .search-processing {
 	position: absolute;
 	right: 16px;
 	top: 50%;
@@ -331,7 +376,7 @@
 	z-index: 3;
 }
 
-.search-spinner {
+#typing-essential-page .search-spinner {
 	width: 16px;
 	height: 16px;
 	border: 2px solid #e2e8f0;
@@ -341,7 +386,7 @@
 }
 
 /* Loading Container */
-.loading-container {
+#typing-essential-page .loading-container {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -350,7 +395,7 @@
 	padding: 40px 20px;
 }
 
-.loading-spinner {
+#typing-essential-page .loading-spinner {
 	width: 40px;
 	height: 40px;
 	border: 3px solid #e2e8f0;
@@ -365,14 +410,14 @@
 	100% { transform: rotate(360deg); }
 }
 
-.loading-container p {
+#typing-essential-page .loading-container p {
 	color: #64748b;
 	font-size: 16px;
 	margin: 0;
 }
 
 /* Error Message */
-.error-message {
+#typing-essential-page .error-message {
 	background: #fef2f2;
 	border: 1px solid #fecaca;
 	border-radius: 8px;
@@ -381,41 +426,30 @@
 	text-align: center;
 }
 
-.error-message p {
+#typing-essential-page .error-message p {
 	color: #dc2626;
 	margin: 0;
 	font-size: 14px;
 }
 
-.vendor-logos {
-	display: flex;
-	gap: 15px;
-	align-items: center;
-}
+/* Duplicate vendor-logos rule removed - already scoped above */
 
-.vendor-logo {
-	height: 30px;
-	display: flex;
-	align-items: center;
-}
+/* Duplicate vendor-logo rule removed - already scoped above */
 
-.vendor-logo img {
-	height: 100%;
-	object-fit: contain;
-}
+/* Duplicate vendor-logo img rule removed - already scoped above */
 
-.amazon-logo img { filter: brightness(0.9); }
-.flipkart-logo img { filter: brightness(0.95); }
+#typing-essential-page .amazon-logo img { filter: brightness(0.9); }
+#typing-essential-page .flipkart-logo img { filter: brightness(0.95); }
 
 
 
 /* Products Container */
-.products-container {
+#typing-essential-page .products-container {
 	width: 100%;
 	padding: 8px 20px;
 }
 
-.products-grid {
+#typing-essential-page .products-grid {
 	display: grid;
 	grid-template-columns: repeat(4, 1fr);
 	gap: 12px;
@@ -424,38 +458,38 @@
 }
 
 /* No Products */
-.no-products {
+#typing-essential-page .no-products {
 	text-align: center;
 	padding: 40px 20px;
 	color: #64748b;
 }
 
-.no-products-icon {
+#typing-essential-page .no-products-icon {
 	font-size: 48px;
 	margin-bottom: 15px;
 	color: #cbd5e1;
 }
 
-.no-products h3 {
+#typing-essential-page .no-products h3 {
 	font-size: 24px;
 	margin: 0 0 8px 0;
 	color: #475569;
 }
 
-.no-products p {
+#typing-essential-page .no-products p {
 	font-size: 16px;
 	margin: 0;
 }
 
 /* Affiliate Disclosure */
-.affiliate-disclosure {
+#typing-essential-page .affiliate-disclosure {
 	background: #f1f5f9;
 	border-top: 1px solid #e2e8f0;
 	padding: 15px;
 	text-align: center;
 }
 
-.affiliate-disclosure p {
+#typing-essential-page .affiliate-disclosure p {
 	margin: 0;
 	color: #64748b;
 	font-size: 13px;
@@ -463,69 +497,69 @@
 
 /* Responsive Design */
 @media (max-width: 1200px) {
-	.products-grid {
+	#typing-essential-page .products-grid {
 		grid-template-columns: repeat(3, 1fr);
 		gap: 12px;
 	}
 }
 
 @media (max-width: 900px) {
-	.products-grid {
+	#typing-essential-page .products-grid {
 		grid-template-columns: repeat(2, 1fr);
 		gap: 10px;
 	}
 }
 
 @media (max-width: 768px) {
-	.header-content {
+	#typing-essential-page .header-content {
 		flex-direction: column;
 		gap: 16px;
 		text-align: center;
 	}
 	
-	.vendor-logos {
+	#typing-essential-page .vendor-logos {
 		gap: 12px;
 	}
 	
-	.vendor-logo {
+	#typing-essential-page .vendor-logo {
 		padding: 10px 14px;
 		min-width: 50px;
 		min-height: 45px;
 	}
 	
-	.vendor-logo img {
+	#typing-essential-page .vendor-logo img {
 		width: 28px;
 		height: 28px;
 	}
 	
-	.typing-essential-header h1 {
+	#typing-essential-page .typing-essential-header h1 {
 		font-size: 20px;
 	}
 	
-	.search-container {
+	#typing-essential-page .search-container {
 		gap: 12px;
 	}
 	
-	.search-input-wrapper {
+	#typing-essential-page .search-input-wrapper {
 		flex-direction: column;
 		gap: 10px;
 		width: 100%;
 	}
 	
-	.search-input-container {
+	#typing-essential-page .search-input-container {
 		width: 100%;
 	}
 	
-	.search-input-large {
+	#typing-essential-page .search-input-large {
 		width: 100%;
 	}
 	
-	.filters-right {
+	#typing-essential-page .filters-right {
 		justify-content: center;
 		width: 100%;
 	}
 	
-	.category-dropdown {
+	#typing-essential-page .category-dropdown {
 		width: 100%;
 		border-radius: 8px;
 		min-width: auto;
@@ -534,13 +568,13 @@
 		padding: 14px 16px;
 	}
 	
-	.search-input-large {
+	#typing-essential-page .search-input-large {
 		border-radius: 8px;
 		font-size: 14px;
 		padding: 14px 16px 14px 45px;
 	}
 	
-	.sort-filter-right {
+	#typing-essential-page .sort-filter-right {
 		width: 100%;
 		border-radius: 8px;
 		min-width: auto;
@@ -548,49 +582,47 @@
 		padding: 14px 16px;
 	}
 	
-	.products-grid {
+	#typing-essential-page .products-grid {
 		grid-template-columns: repeat(2, 1fr);
 		gap: 12px;
 	}
 }
 
 @media (max-width: 480px) {
-	.typing-essential-header {
+	#typing-essential-page .typing-essential-header {
 		padding: 12px 15px;
 	}
 	
-	.header-content {
+	#typing-essential-page .header-content {
 		gap: 12px;
 	}
 	
-	.vendor-logos {
+	#typing-essential-page .vendor-logos {
 		gap: 8px;
 	}
 	
-	.vendor-logo {
+	#typing-essential-page .vendor-logo {
 		padding: 8px 12px;
 		min-width: 45px;
 		min-height: 40px;
 	}
 	
-	.vendor-logo img {
+	#typing-essential-page .vendor-logo img {
 		width: 24px;
 		height: 24px;
 	}
 	
-	.search-section {
+	#typing-essential-page .search-section {
 		padding: 12px 15px;
 	}
 	
-	.filters-section {
-		padding: 8px 15px;
-	}
+	/* filters-section selector not found in main CSS - keeping as is */
 	
-	.products-container {
+	#typing-essential-page .products-container {
 		padding: 12px 15px;
 	}
 	
-	.products-grid {
+	#typing-essential-page .products-grid {
 		grid-template-columns: 1fr;
 		gap: 16px;
 	}

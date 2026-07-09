@@ -1,418 +1,348 @@
-/* Main content area */
-.main-content {
-  flex: 1;
-  background: #fff;
-  display: flex;
-  flex-direction: column;
-  width: 100vw;
-  padding: 0;
-  margin: 0;
-}
+/* ============================================================
+   SSCCGLTest Page — Government-style info layout
+   Mirrors Home.css design tokens
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
 
-.test-container {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  width: 100vw;
-  max-width: none;
-  min-height: calc(100vh - 80px - 200px);
-  padding: 0 10px;
-  gap: 0;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-  margin-top: 0;
-}
+.ssc-cgl-info {
+  --gov-bg: #ffffff;
+  --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
+  --gov-surface: #f8fafc;
+  --gov-border: #cbd5e1;
+  --gov-text: #0f172a;
+  --gov-subtext: #475569;
+  --gov-primary: #1e3a8a;
+  --gov-primary-hover: #1e40af;
+  --gov-radius: 8px;
+  --page-pad: clamp(12px, 3vw, 28px);
+  --section-gap: 12px;
+  --card-pad: 14px;
+  --heading-size: 20px;
+  --subheading-size: 16px;
+  --body-size: 14px;
 
-.test-main {
-  flex: 3;
-  min-width: 300px;
-  display: flex;
-  flex-direction: column;
-  padding-right: 10px;
-  margin-right: 0;
-}
+  --icon-blue: #1976d2;
+  --icon-green: #2e7d32;
+  --icon-orange: #e65100;
+  --icon-purple: #8e24aa;
 
-.result-section {
-  flex: 1;
-  min-width: 250px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  position: relative;
-  padding-left: 10px;
-  margin-left: 0;
-  background: linear-gradient(135deg, #f8fafc, #e3f2fd);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-  border-radius: 6px;
-  border-left: 1px solid #ccc;
-}
-
-.test-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-  margin-top: 0;
-  background: #f9f9f9;
-  padding: 10px;
-  border-radius: 6px;
   width: 100%;
-  font-size: 14px;
-  gap: 15px;
-  height: 48px;
-}
-
-.selector-group {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.selector-label {
-  font-size: 14px;
-  font-weight: 500;
-  color: #1a2a44;
+  padding: 0 var(--page-pad) 40px;
+  box-sizing: border-box;
   font-family: 'Roboto Serif', serif;
-  white-space: nowrap;
+  color: var(--gov-text);
+  background: var(--gov-page-bg);
 }
 
-select {
-  padding: 7px;
-  font-size: 18px;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  background: #fff;
-  font-family: 'Times New Roman', Times, serif;
-  width: 180px;
-  transition: border-color 0.3s;
-}
-
-select:focus {
-  border-color: #1976d2;
-  outline: none;
-}
-
-.timer {
-  font-size: 14px;
-  font-weight: 500;
-  color: #fff;
-  background: #ef5350;
-  padding: 6px 10px;
-  border-radius: 6px;
-}
-
-.timer.low-time {
-  background: #d32f2f;
-}
-
-.sample-text-container {
-  height: 200px;
-  overflow-y: auto;
-  background: #fff;
-  border: 2px solid #ccc;
-  border-radius: 6px;
-  padding: 10px;
-  margin-bottom: 10px;
+/* Every section card */
+.ssc-cgl-info .info-section {
   width: 100%;
-  cursor: default;
-  line-height: 28px;
+  max-width: min(1400px, 100%);
+  margin: var(--section-gap) auto 0;
+  padding: var(--card-pad) clamp(14px, 2.8vw, 22px);
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(203, 213, 225, 0.95);
+  border-radius: var(--gov-radius);
+  box-sizing: border-box;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
-.sample-text {
-  font-size: 18px;
-  line-height: 28px;
-  white-space: pre-wrap;
-  font-family: 'Times New Roman', Times, serif;
-  user-select: none;
-  word-spacing: normal;
+/* Section heading */
+.ssc-cgl-info .info-section h2 {
+  margin: 0 0 12px;
+  font-size: var(--heading-size);
+  font-weight: 700;
+  color: var(--gov-text);
+  font-family: 'Roboto Serif', serif;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.word {
-  display: inline;
+.ssc-cgl-info .info-section h3 {
+  margin: 0 0 10px;
+  font-size: var(--subheading-size);
+  font-weight: 700;
+  color: var(--gov-text);
+  font-family: 'Roboto Serif', serif;
+}
+
+.ssc-cgl-info .info-section p {
+  margin: 0 0 10px;
+  font-size: var(--body-size);
+  color: var(--gov-subtext);
+  line-height: 1.6;
+}
+
+.ssc-cgl-info .info-section p:last-child { margin-bottom: 0; }
+
+/* Intro paragraph */
+.ssc-cgl-info .intro-text {
+  font-size: var(--body-size);
+  color: var(--gov-subtext);
+  line-height: 1.6;
   margin: 0;
-  padding: 0;
 }
 
-.current-word {
-  padding: 0 1px;
-  border-radius: 2px;
-}
-
-.correct-char {
-  background: #4caf50;
-  color: #fff;
-  padding: 1px;
-}
-
-.incorrect-char {
-  background: #ef5350;
-  color: #fff;
-  padding: 1px;
-}
-
-textarea {
-  width: 100%;
-  height: 200px;
-  resize: none;
-  padding: 7px;
-  font-size: 18px;
-  border: 2px solid #ccc;
-  border-radius: 6px;
-  background: #fff;
-  font-family: 'Times New Roman', Times, serif;
-  margin-bottom: 10px;
-  transition: border-color 0.3s;
-  line-height: 28px;
-  word-spacing: normal;
-}
-
-textarea:focus {
-  border-color: #1976d2;
-  outline: none;
-}
-
-.control-buttons {
-  display: flex;
-  align-items: center;
+/* ── Basic Details grid ── */
+.ssc-cgl-info .details-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
+  margin-top: 10px;
 }
 
-.result-section .result-header {
-  background: #f9f9f9;
-  padding: 10px;
+.ssc-cgl-info .detail-card {
+  border: 1px solid var(--gov-border);
+  border-radius: var(--gov-radius);
+  background: var(--gov-surface);
+  padding: var(--card-pad);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ssc-cgl-info .detail-card:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.ssc-cgl-info .detail-card-icon {
+  width: 36px;
+  height: 36px;
   border-radius: 6px;
-  margin-bottom: 10px;
-}
-
-.result-section .metric-block {
-  padding: 8px 12px;
-  border-radius: 6px;
-  margin: 5px 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 14px;
-  font-family: 'Times New Roman', Times, serif;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  transition: transform 0.2s, background-color 0.3s;
-  animation: fadeInMetric 0.5s ease;
-}
-
-.result-section .metric-block:hover {
-  transform: translateY(-2px);
-  background: #fafafa;
-}
-
-@keyframes fadeInMetric {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.result-section .metric-block span:first-child::before {
-  content: '';
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  margin-right: 8px;
-  vertical-align: middle;
-}
-
-.result-section .metric-block:nth-child(2) span:first-child::before {
-  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%231976d2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm1-13h-2v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>') no-repeat center/16px;
-}
-
-.result-section .metric-block:nth-child(3) span:first-child::before {
-  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%231976d2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8 8 3.59 8 8-3.59-8 8zm1-13h-2v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>') no-repeat center/16px;
-}
-
-.result-section .metric-block:nth-child(4) span:first-child::before {
-  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%234caf50"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>') no-repeat center/16px;
-}
-
-.result-section .metric-block:nth-child(5) span:first-child::before {
-  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ef5350"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>') no-repeat center/16px;
-}
-
-.result-section .metric-block:nth-child(6) span:first-child::before {
-  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%231976d2"><path d="M4 4h16v16H4V4zm2 2v12h12V6H6z"/></svg>') no-repeat center/16px;
-}
-
-.result-section .metric-block:nth-child(7) span:first-child::before {
-  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%234caf50"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>') no-repeat center/16px;
-}
-
-.result-section .metric-block:nth-child(8) span:first-child::before {
-  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ef5350"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>') no-repeat center/16px;
-}
-
-.result-section .metric-block span:last-child {
-  font-size: 16px;
-  font-weight: 600;
-  color: #000;
-  text-align: right;
-  min-width: 80px;
-  transition: color 0.3s;
-}
-
-.feedback-container {
-  position: relative;
-  margin: 10px 12px;
-  padding: 15px;
-  background: #ff9800;
-  color: #fff;
-  font-family: 'Times New Roman', Times, serif;
-  font-size: 20px;
-  line-height: 1.5;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2), 0 0 10px rgba(255,152,0,0.5);
-  transform: skew(-5deg);
-  display: none;
-}
-
-.feedback-container.show {
-  display: block;
-}
-
-.feedback-text {
-  transform: skew(5deg);
-}
-
-.feedback-cancel {
-  position: absolute;
-  top: -10px;
-  right: -10px;
-  background: #d32f2f;
-  color: #fff;
-  border: none;
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  font-size: 14px;
-  font-weight: bold;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-  transition: background 0.3s;
-}
-
-.feedback-cancel:hover {
-  background: #b71c1c;
-}
-
-.btn {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 6px;
   font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
+  margin: 0 0 8px;
+  border: 1px solid var(--gov-border);
+  background: #eff6ff;
+}
+
+.ssc-cgl-info .details-grid .detail-card:nth-child(4n+1) .detail-card-icon { background: var(--icon-blue); color: #fff; border-color: var(--icon-blue); }
+.ssc-cgl-info .details-grid .detail-card:nth-child(4n+2) .detail-card-icon { background: var(--icon-green); color: #fff; border-color: var(--icon-green); }
+.ssc-cgl-info .details-grid .detail-card:nth-child(4n+3) .detail-card-icon { background: var(--icon-orange); color: #fff; border-color: var(--icon-orange); }
+.ssc-cgl-info .details-grid .detail-card:nth-child(4n+4) .detail-card-icon { background: var(--icon-purple); color: #fff; border-color: var(--icon-purple); }
+
+.ssc-cgl-info .detail-card-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gov-subtext);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin: 0 0 4px;
+}
+
+.ssc-cgl-info .detail-card-value {
+  font-size: var(--body-size);
+  font-weight: 700;
+  color: var(--gov-text);
+  margin: 0;
+}
+
+.ssc-cgl-info .detail-card-sub {
+  font-size: 12px;
+  color: var(--gov-subtext);
+  margin: 3px 0 0;
+}
+
+/* ── Two-col grid (used in multiple sections) ── */
+.ssc-cgl-info .two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.ssc-cgl-info .three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* ── Card inside two-col ── */
+.ssc-cgl-info .inner-card {
+  border: 1px solid var(--gov-border);
+  border-radius: var(--gov-radius);
+  background: var(--gov-surface);
+  padding: var(--card-pad);
+}
+
+/* ── Qualifying standards table ── */
+.ssc-cgl-info .standards-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: var(--body-size);
+}
+
+.ssc-cgl-info .standards-table th {
+  background: var(--gov-primary);
+  color: #fff;
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.ssc-cgl-info .standards-table th:first-child { border-radius: 6px 0 0 0; }
+.ssc-cgl-info .standards-table th:last-child  { border-radius: 0 6px 0 0; }
+
+.ssc-cgl-info .standards-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--gov-border);
+  color: var(--gov-text);
+  vertical-align: middle;
+}
+
+.ssc-cgl-info .standards-table tr:last-child td { border-bottom: none; }
+.ssc-cgl-info .standards-table tr:nth-child(even) td { background: var(--gov-surface); }
+
+.ssc-cgl-info .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ssc-cgl-info .badge-green  { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.ssc-cgl-info .badge-yellow { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+.ssc-cgl-info .badge-red    { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.ssc-cgl-info .badge-blue   { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+
+/* ── Checklist ── */
+.ssc-cgl-info .checklist {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ssc-cgl-info .checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--body-size);
+  color: var(--gov-text);
+  padding: 7px 10px;
+  background: #fff;
+  border: 1px solid var(--gov-border);
+  border-radius: 6px;
+  line-height: 1.5;
+}
+
+.ssc-cgl-info .checklist li .check {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
-  margin-right: 10px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  margin-top: 1px;
 }
 
-.btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+.ssc-cgl-info .checklist li .check.ok    { background: #dcfce7; color: #166534; }
+.ssc-cgl-info .checklist li .check.warn  { background: #fee2e2; color: #991b1b; }
+.ssc-cgl-info .checklist li .check.info  { background: #dbeafe; color: #1e40af; }
+
+/* ── Tips numbered list ── */
+.ssc-cgl-info .tips-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.btn-primary {
-  background: #1976d2;
+.ssc-cgl-info .tips-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: var(--body-size);
+  color: var(--gov-subtext);
+  padding: 8px 10px;
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: 6px;
+  line-height: 1.5;
+}
+
+.ssc-cgl-info .tips-list li .tip-num {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--gov-primary);
   color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 1px;
 }
 
-.btn-primary:hover {
-  background: #1565c0;
+.ssc-cgl-info .tips-list li strong { color: var(--gov-text); }
+
+/* ── Disclaimer box ── */
+.ssc-cgl-info .disclaimer-box {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 4px solid #f59e0b;
+  border-radius: var(--gov-radius);
+  padding: var(--card-pad);
+  font-size: var(--body-size);
+  color: #78350f;
+  line-height: 1.6;
+  margin-top: 10px;
 }
 
-.btn-danger {
-  background: #ef5350;
-  color: #fff;
+.ssc-cgl-info .disclaimer-box a {
+  color: var(--gov-primary);
+  font-weight: 600;
+  text-decoration: underline;
 }
 
-.btn-danger:hover {
-  background: #d32f2f;
+/* ── Eligible posts pills ── */
+.ssc-cgl-info .posts-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
 }
 
-.btn-success {
-  background: #4caf50;
-  color: #fff;
+.ssc-cgl-info .post-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: var(--gov-primary);
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.btn-success:hover {
-  background: #388e3c;
-}
-
-.btn:disabled {
-  background: #ccc;
-  cursor: not-allowed;
-  box-shadow: none;
-  transform: none;
+/* ── Responsive ── */
+@media (max-width: 1200px) {
+  .ssc-cgl-info .details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 768px) {
-  .test-container {
-    flex-direction: column;
-    padding: 10px;
-    width: 100vw;
-    max-width: none;
-  }
-
-  .test-main {
-    padding-right: 0;
-  }
-
-  .result-section {
-    position: static;
-    order: -1;
-    margin-bottom: 10px;
-    padding-left: 0;
-    border-left: none;
-  }
-
-  .sample-text-container, textarea {
-    height: 150px;
-  }
-
-  .feedback-container {
-    font-size: 18px;
-    padding: 0 8px;
-  }
-
-  .control-buttons {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
+  .ssc-cgl-info { padding: 0 12px 28px; }
+  .ssc-cgl-info .details-grid,
+  .ssc-cgl-info .two-col,
+  .ssc-cgl-info .three-col { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 600px) {
-  .test-header {
-    flex-direction: column;
-    gap: 10px;
-    height: auto;
-  }
-
-  .selector-group {
-    flex-direction: column;
-    align-items: flex-start;
-    width: 100%;
-  }
-
-  select {
-    width: 100%;
-  }
-
-  .result-section .metric-block {
-    font-size: 12px;
-  }
-
-  .result-section .metric-block span:last-child {
-    font-size: 14px;
-  }
-} 
+@media (max-width: 480px) {
+  .ssc-cgl-info { padding: 0 8px 20px; }
+  .ssc-cgl-info .info-section { padding: 12px; }
+}

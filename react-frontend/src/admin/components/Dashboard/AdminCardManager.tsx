@@ -1,9 +1,18 @@
 import React, { useState, useEffect } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { 
+  faPlus, 
+  faEdit, 
+  faTrash, 
+  faCreditCard, 
+  faInfoCircle
+} from '@fortawesome/free-solid-svg-icons';
 import { API_CONFIG } from '../../../config/api';
-import './Dashboard.css';
+import { getAccessToken } from '../../../utils/authToken';
+import './AdminCardManager.css';
 
 interface Card {
-  id: string; // MongoDB _id as string
+  id: string;
   title: string;
   description: string;
   originalPrice: number;
@@ -16,24 +25,18 @@ const AdminCardManager: React.FC = () => {
   const [editingCard, setEditingCard] = useState<Card | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<Partial<Card>>({});
-  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch cards from backend
-  const fetchCards = async () => {
-    setLoading(true);
-    setError(null);
+  const fetchCards = async (isInitial = false) => {
+    if (isInitial) setInitialLoading(true);
     try {
-      const token = localStorage.getItem('accessToken');
-      if (!token) {
-        throw new Error('Authentication required');
-      }
+      const token = getAccessToken();
+      if (!token) throw new Error('Authentication required');
 
       const response = await fetch(`${API_CONFIG.BASE_URL}/cards`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
 
       if (!response.ok) {
@@ -43,35 +46,28 @@ const AdminCardManager: React.FC = () => {
 
       const data = await response.json();
       setCards(data.map((c: any) => ({ ...c, id: c._id })));
+      setError(null);
     } catch (err: any) {
-      console.error('Error fetching cards:', err);
       setError(err.message || 'Failed to load cards');
     } finally {
-      setLoading(false);
+      if (isInitial) setInitialLoading(false);
     }
   };
 
-  useEffect(() => {
-    fetchCards();
-  }, []);
+  useEffect(() => { fetchCards(true); }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    setSubmitting(true);
     try {
-      const token = localStorage.getItem('accessToken');
-      if (!token) {
-        throw new Error('Authentication required');
-      }
+      const token = getAccessToken();
+      if (!token) throw new Error('Authentication required');
 
       const response = await fetch(
         editingCard ? `${API_CONFIG.BASE_URL}/cards/${editingCard.id}` : `${API_CONFIG.BASE_URL}/cards`,
         {
           method: editingCard ? 'PUT' : 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
           body: JSON.stringify(form)
         }
       );
@@ -81,16 +77,15 @@ const AdminCardManager: React.FC = () => {
         throw new Error(errorData.message || `Failed to ${editingCard ? 'update' : 'create'} card`);
       }
 
-      fetchCards();
       setShowForm(false);
       setEditingCard(null);
       setForm({});
+      fetchCards();
       setError(null);
     } catch (err: any) {
-      console.error('Error saving card:', err);
       setError(err.message || 'Failed to save card');
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
@@ -109,20 +104,13 @@ const AdminCardManager: React.FC = () => {
 
   const handleDelete = async (id: string) => {
     if (!window.confirm('Delete this card?')) return;
-    setLoading(true);
-    setError(null);
     try {
-      const token = localStorage.getItem('accessToken');
-      if (!token) {
-        throw new Error('Authentication required');
-      }
+      const token = getAccessToken();
+      if (!token) throw new Error('Authentication required');
 
       const response = await fetch(`${API_CONFIG.BASE_URL}/cards/${id}`, {
         method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
 
       if (!response.ok) {
@@ -130,13 +118,10 @@ const AdminCardManager: React.FC = () => {
         throw new Error(errorData.message || 'Failed to delete card');
       }
 
-      setCards(cards.filter(card => card.id !== id));
+      fetchCards();
       setError(null);
     } catch (err: any) {
-      console.error('Error deleting card:', err);
       setError(err.message || 'Failed to delete card');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -152,61 +137,170 @@ const AdminCardManager: React.FC = () => {
   };
 
   return (
-    <div style={{ maxWidth: 900, margin: '0 auto', padding: 24 }}>
-      <h2 style={{ color: '#1976d2', marginBottom: 18 }}>Card Management</h2>
-      <button onClick={handleAddNew} style={{ background: '#1976d2', color: '#fff', border: 'none', borderRadius: 6, padding: '8px 18px', fontWeight: 600, marginBottom: 24, cursor: 'pointer' }}>Add New Card</button>
-      {loading && <div style={{ color: '#1976d2', marginBottom: 12 }}>Loading...</div>}
-      {error && <div style={{ color: 'red', marginBottom: 12 }}>{error}</div>}
-      {showForm && (
-        <div style={{ background: '#f8fafc', border: '1.5px solid #90caf9', borderRadius: 14, padding: 20, marginBottom: 32, boxShadow: '0 2px 12px rgba(25,118,210,0.07)', maxWidth: 500, marginLeft: 'auto', marginRight: 'auto' }}>
-          <h3 style={{ color: '#1976d2', marginBottom: 18, textAlign: 'center' }}>{editingCard ? 'Edit Card' : 'Add New Card'}</h3>
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <div>
-              <label style={{ fontWeight: 500, display: 'block', marginBottom: 6 }}>Title</label>
-              <input name="title" value={form.title || ''} onChange={handleFormChange} required style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #bdbdbd' }} />
-            </div>
-            <div>
-              <label style={{ fontWeight: 500, display: 'block', marginBottom: 6 }}>Description</label>
-              <textarea name="description" value={form.description || ''} onChange={handleFormChange} required style={{ width: '100%', height: 60, padding: 8, borderRadius: 6, border: '1px solid #bdbdbd', resize: 'vertical' }} />
-            </div>
-            <div>
-              <label style={{ fontWeight: 500, display: 'block', marginBottom: 6 }}>Original Price</label>
-              <input name="originalPrice" type="number" min="0" value={form.originalPrice || ''} onChange={handleFormChange} required style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #bdbdbd' }} />
-            </div>
-            <div>
-              <label style={{ fontWeight: 500, display: 'block', marginBottom: 6 }}>Offer Price</label>
-              <input name="offerPrice" type="number" min="0" value={form.offerPrice || ''} onChange={handleFormChange} required style={{ width: '100%', padding: 8, borderRadius: 6, border: '1px solid #bdbdbd' }} />
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 8 }}>
-              <button type="submit" style={{ background: '#1976d2', color: '#fff', border: 'none', borderRadius: 6, padding: '8px 22px', fontWeight: 600, cursor: 'pointer' }}>{editingCard ? 'Update Card' : 'Add Card'}</button>
-              <button type="button" onClick={() => { setShowForm(false); setEditingCard(null); setForm({}); }} style={{ background: '#bdbdbd', color: '#fff', border: 'none', borderRadius: 6, padding: '8px 18px', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
-            </div>
-          </form>
+    <div className="card-mgr-page">
+      <div className="card-mgr-fixed-header">
+        <div className="page-header-section">
+          <h2>Card Management</h2>
+          <p className="page-description">Manage pricing cards displayed to users. Create, edit, and organize your service cards.</p>
         </div>
-      )}
-      <div style={{ marginBottom: 18, fontWeight: 600, color: '#1976d2', fontSize: 18 }}>All Cards</div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        {cards.map(card => (
-          <div key={card.id} style={{ background: '#fff', border: '1.5px solid #e3f2fd', borderRadius: 12, boxShadow: '0 1px 8px rgba(25,118,210,0.04)', padding: 18, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 18 }}>
-            <div style={{ flex: 2, minWidth: 180 }}>
-              <div style={{ fontWeight: 700, fontSize: 16, color: '#1976d2' }}>{card.title}</div>
-              <div style={{ fontSize: 13, color: '#1a2a44', margin: '2px 0 6px 0' }}>{card.description}</div>
-              <div style={{ fontSize: 13, color: '#333', marginBottom: 4 }}>
-                <b>Original Price:</b> {card.originalPrice === 0 ? <span style={{ color: '#43a047', fontWeight: 600 }}>Free</span> : <span style={{ textDecoration: card.offerPrice < card.originalPrice ? 'line-through' : 'none', color: card.offerPrice < card.originalPrice ? '#d6001c' : '#333' }}>{card.originalPrice}</span>}
-              </div>
-              <div style={{ fontSize: 13, color: '#333', marginBottom: 4 }}>
-                <b>Offer Price:</b> {card.offerPrice === 0 ? <span style={{ color: '#43a047', fontWeight: 600 }}>Free</span> : <span style={{ color: '#43a047', fontWeight: 600 }}>{card.offerPrice}</span>}
-              </div>
-            </div>
-            <div style={{ flex: 1, minWidth: 120, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
-              <button onClick={() => handleEdit(card)} style={{ background: '#1976d2', color: '#fff', border: 'none', borderRadius: 6, padding: '7px 16px', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>Edit</button>
-              <button onClick={() => handleDelete(card.id)} style={{ background: '#d6001c', color: '#fff', border: 'none', borderRadius: 6, padding: '7px 16px', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>Delete</button>
-            </div>
+      </div>
+
+      <div className="card-mgr-scrollable-content">
+        {error && <div className="error-message">{error}</div>}
+
+        <div className="form-section">
+          <div className="section-title">
+            <h3>{editingCard ? 'Edit Card' : 'Add New Card'}</h3>
           </div>
-        ))}
+
+          {!showForm ? (
+            <button className="submit-btn" onClick={handleAddNew}>
+              <FontAwesomeIcon icon={faPlus} />
+              Add New Card
+            </button>
+          ) : (
+            <>
+              <p className="page-description">
+                {editingCard ? 'Update card details below.' : 'Fill in the details to create a new pricing card.'}
+              </p>
+
+              <div className="info-section">
+                <h4><FontAwesomeIcon icon={faInfoCircle} /> Guidelines</h4>
+                <ul>
+                  <li><strong>Title:</strong> Short name for the card (e.g., "Typing Master Course")</li>
+                  <li>Set original price to <strong>0</strong> to display as "Free"</li>
+                  <li>Offer price is the discounted rate shown to users</li>
+                </ul>
+              </div>
+
+              <form onSubmit={handleSubmit}>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Card Title</label>
+                    <input
+                      name="title"
+                      placeholder="Enter card title"
+                      value={form.title || ''}
+                      onChange={handleFormChange}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Description</label>
+                    <input
+                      name="description"
+                      placeholder="Short description"
+                      value={form.description || ''}
+                      onChange={handleFormChange}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Original Price (₹)</label>
+                    <input
+                      name="originalPrice"
+                      type="number"
+                      min="0"
+                      placeholder="0 for Free"
+                      value={form.originalPrice ?? ''}
+                      onChange={handleFormChange}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Offer Price (₹)</label>
+                    <input
+                      name="offerPrice"
+                      type="number"
+                      min="0"
+                      placeholder="0 for Free"
+                      value={form.offerPrice ?? ''}
+                      onChange={handleFormChange}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="button-group">
+                  <button type="submit" className="submit-btn" disabled={submitting}>
+                    <FontAwesomeIcon icon={faPlus} />
+                    {submitting ? 'Saving...' : editingCard ? 'Update Card' : 'Add Card'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setShowForm(false); setEditingCard(null); setForm({}); setError(null); }}
+                    className="cancel-btn"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </>
+          )}
+        </div>
+
+        <div className="section-title">
+          <h3>All Cards</h3>
+        </div>
+
+        {initialLoading ? (
+          <div className="loading-text">Loading...</div>
+        ) : cards.length === 0 ? (
+          <div className="no-items-text">No cards created yet. Add your first card above.</div>
+        ) : (
+          cards.map(card => (
+            <div key={card.id} className="item-card">
+              <div className="item-details">
+                <div className="item-name">
+                  <FontAwesomeIcon icon={faCreditCard} style={{ color: 'var(--gov-primary)', fontSize: '16px' }} />
+                  {card.title}
+                </div>
+
+                <div className="item-info">
+                  <span className="label">Description:</span>
+                  <span className="value">{card.description}</span>
+                </div>
+
+                <div className="item-info">
+                  <span className="label">Original Price:</span>
+                  <span className="value">
+                    {card.originalPrice === 0
+                      ? <span className="free-badge">Free</span>
+                      : <span className={card.offerPrice < card.originalPrice ? 'strikethrough' : ''}>₹{card.originalPrice}</span>
+                    }
+                  </span>
+                </div>
+
+                <div className="item-info">
+                  <span className="label">Offer Price:</span>
+                  <span className="value">
+                    {card.offerPrice === 0
+                      ? <span className="free-badge">Free</span>
+                      : <span className="offer-price">₹{card.offerPrice}</span>
+                    }
+                  </span>
+                </div>
+              </div>
+
+              <div className="item-actions">
+                <button onClick={() => handleEdit(card)} className="action-btn edit-btn">
+                  <FontAwesomeIcon icon={faEdit} />
+                  Edit
+                </button>
+                <button onClick={() => handleDelete(card.id)} className="action-btn delete-btn">
+                  <FontAwesomeIcon icon={faTrash} />
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );
 };
 
-export default AdminCardManager; 
+export default AdminCardManager;

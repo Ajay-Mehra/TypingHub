@@ -8,7 +8,9 @@ const {
   hashPassword,
   comparePassword,
   generateTokens,
+  hashRefreshToken,
   setCookies,
+  clearAuthCookies,
   formatAuthResponse,
   formatErrorResponse,
   sendResetEmail,
@@ -126,7 +128,6 @@ const login = async (req, res) => {
 
     const admin = await Admin.findOne({ email });
     if (!admin) {
-      console.log('Admin not found for email:', email);
       return res.status(401).json(formatErrorResponse('Invalid credentials', 401));
     }
     if (!admin.isApproved) {
@@ -143,9 +144,12 @@ const login = async (req, res) => {
 
     // Generate tokens
     const { accessToken, refreshToken } = generateTokens(admin._id, role, admin.tokenVersion);
+    admin.refreshTokenHash = hashRefreshToken(refreshToken);
+    admin.lastLogin = new Date();
+    await admin.save();
 
     // Set refresh token cookie
-    setCookies(res, refreshToken);
+    setCookies(res, refreshToken, { refreshPath: '/api/admin/auth', csrfPath: '/' });
     // Send response
     res.status(200).json(formatAuthResponse(admin, accessToken, role));
   } catch (error) {
@@ -168,12 +172,17 @@ const refreshToken = async (req, res) => {
     if (!admin || admin.tokenVersion !== decoded.tokenVersion) {
       return res.status(401).json(formatErrorResponse('Invalid refresh token', 401));
     }
+    if (!admin.refreshTokenHash || admin.refreshTokenHash !== hashRefreshToken(refreshToken)) {
+      return res.status(401).json(formatErrorResponse('Refresh token revoked', 401));
+    }
 
     // Determine role based on isDefaultAdmin field
     const role = admin.isDefaultAdmin ? 'super_admin' : 'sub_admin';
 
     const tokens = generateTokens(admin._id, role, admin.tokenVersion);
-    setCookies(res, tokens.refreshToken);
+    admin.refreshTokenHash = hashRefreshToken(tokens.refreshToken);
+    await admin.save();
+    setCookies(res, tokens.refreshToken, { refreshPath: '/api/admin/auth', csrfPath: '/' });
 
     res.json({
       success: true,
@@ -188,7 +197,13 @@ const refreshToken = async (req, res) => {
 // Logout
 const logout = async (req, res) => {
   try {
-    res.clearCookie('refreshToken');
+    if (req.admin?._id) {
+      await Admin.findByIdAndUpdate(req.admin._id, {
+        $set: { refreshTokenHash: null },
+        $inc: { tokenVersion: 1 },
+      });
+    }
+    clearAuthCookies(res, { refreshPath: '/api/admin/auth', csrfPath: '/' });
     res.status(200).json({
       success: true,
       message: 'Logged out successfully'
@@ -273,16 +288,22 @@ const loginUser = async (req, res) => {
       { expiresIn: '7d' }
     );
 
+    user.refreshTokenHash = hashRefreshToken(refreshToken);
+    user.lastLogin = new Date();
+    await user.save();
+
     // Set cookies
     res.cookie('accessToken', accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
       maxAge: rememberMe ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000
     });
 
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
       maxAge: rememberMe ? 60 * 24 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000
     });
 
@@ -337,12 +358,12 @@ const verifyResetToken = async (req, res) => {
   try {
     const { token } = req.params;
 
-    const user = await User.findOne({
+    const admin = await Admin.findOne({
       resetPasswordToken: token,
       resetPasswordExpires: { $gt: Date.now() }
     });
 
-    if (!user) {
+    if (!admin) {
       return res.status(400).json({ message: 'Invalid or expired reset token' });
     }
 
@@ -376,6 +397,7 @@ const resetPassword = async (req, res) => {
     admin.resetPasswordToken = undefined;
     admin.resetPasswordExpires = undefined;
     admin.tokenVersion = (admin.tokenVersion || 0) + 1;
+    admin.refreshTokenHash = null;
     await admin.save();
 
     res.status(200).json({

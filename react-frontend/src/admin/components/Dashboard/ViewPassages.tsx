@@ -26,6 +26,7 @@ import {
   faSortAmountDown,
   faSortAmountUp
 } from '@fortawesome/free-solid-svg-icons';
+import { getAccessToken } from '../../../utils/authToken';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useDeleteRequest } from '../../../contexts/DeleteRequestContext';
 import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
@@ -492,7 +493,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${getAccessToken() || ''}`
         },
         body: JSON.stringify({ passages: importData })
       });
@@ -539,7 +540,9 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
   };
 
   const getContentPreview = (content: string) => {
-    return content.length > 200 ? content.substring(0, 200) + '...' : content;
+    // Take first 100 characters max
+    const preview = content.length > 80 ? content.substring(0, 80) + '...' : content;
+    return preview;
   };
 
   const showToast = (type: ToastType, message: string) => {
@@ -577,74 +580,70 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
 
   return (
     <div className="view-passages">
-      <div className="view-passages-header">
-        <h2>View Passages</h2>
-        <p>Manage and view all passages in the system</p>
-      </div>
-
-      {/* Advanced Search and Filters */}
-      <div className="advanced-search-section">
-        <div className="search-container">
-          <FontAwesomeIcon icon={faSearch} className="search-icon" />
-          <input
-            type="text"
-            placeholder="Search passages by title or content..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="search-input"
-          />
+      <div className="view-passages-fixed-header">
+        <div className="view-passages-header">
+          <h2>View Passages</h2>
+          <p>Manage and view all passages in the system</p>
         </div>
 
-        <div className="filter-controls">
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className={`filter-toggle-btn ${showFilters ? 'active' : ''}`}
-            title="Toggle Advanced Filters"
-          >
-            <FontAwesomeIcon icon={faFilter} />
-            Filters
-            {activeFilters.length > 0 && (
-              <span className="filter-count">{activeFilters.length}</span>
-            )}
-          </button>
-
-          <div className="page-size-selector">
-            <label htmlFor="page-size">Show:</label>
-            <select
-              id="page-size"
-              value={pageSize}
-              onChange={(e) => setPageSize(Number(e.target.value))}
-              className="page-size-select"
-            >
-              {pageSizeOptions.map(size => (
-                <option key={size} value={size}>
-                  {size} passages
-                </option>
-              ))}
-            </select>
+        {/* Advanced Search and Filters */}
+        <div className="advanced-search-section">
+          <div className="left-controls">
+            {/* Search Container */}
+            <div className="search-container">
+              <FontAwesomeIcon icon={faSearch} className="search-icon" />
+              <input
+                type="text"
+                placeholder="Search passages..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="search-input"
+              />
+            </div>
           </div>
 
-          {/* Export/Import Buttons */}
-          <div className="export-import-controls">
-            <button
-              onClick={() => setShowExportOptions(true)}
-              className="export-btn"
-              title="Export Passages"
-            >
-              <FontAwesomeIcon icon={faDownload} />
-              Export
-            </button>
-            <button
-              onClick={() => setShowImportModal(true)}
-              className="import-btn"
-              title="Import Passages"
-            >
-              <FontAwesomeIcon icon={faUpload} />
-              Import
-            </button>
+          <div className="right-controls">
+            {/* Page Size */}
+            <div className="page-size-selector">
+              <select
+                id="page-size"
+                value={pageSize}
+                onChange={(e) => setPageSize(Number(e.target.value))}
+                className="page-size-select"
+              >
+                {pageSizeOptions.map(size => (
+                  <option key={size} value={size}>
+                    {size} passages
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Export/Import Buttons */}
+            <div className="export-import-controls">
+              <button
+                onClick={() => setShowExportOptions(true)}
+                className="export-btn"
+                title="Export Passages"
+              >
+                <FontAwesomeIcon icon={faDownload} />
+                Export
+              </button>
+              <button
+                onClick={() => setShowImportModal(true)}
+                className="import-btn"
+                title="Import Passages"
+              >
+                <FontAwesomeIcon icon={faUpload} />
+                Import
+              </button>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Scrollable Content */}
+      <div className="view-passages-scrollable-content">
 
       {/* Advanced Filters Panel */}
       {showFilters && (
@@ -970,6 +969,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
           )}
         </>
       )}
+      </div>
 
       {/* Export Options Modal */}
       {showExportOptions && (
@@ -977,12 +977,6 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
           <div className="modal-content export-modal">
             <div className="modal-header">
               <h3>Export Passages</h3>
-              <button 
-                onClick={() => setShowExportOptions(false)}
-                className="close-btn"
-              >
-                <FontAwesomeIcon icon={faTimes} />
-              </button>
             </div>
             <div className="modal-body">
               <p>Choose export format for {currentPassages.length} passages:</p>
@@ -999,6 +993,14 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
                 </button>
               </div>
             </div>
+            <div className="modal-actions">
+              <button 
+                onClick={() => setShowExportOptions(false)}
+                className="cancel-btn"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -1009,12 +1011,6 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
           <div className="modal-content import-modal">
             <div className="modal-header">
               <h3>Import Passages</h3>
-              <button 
-                onClick={() => setShowImportModal(false)}
-                className="close-btn"
-              >
-                <FontAwesomeIcon icon={faTimes} />
-              </button>
             </div>
             <div className="modal-body">
               <div className="import-section">

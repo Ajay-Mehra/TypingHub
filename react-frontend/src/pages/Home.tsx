@@ -8,7 +8,6 @@ import {
   faFileAlt, 
   faCheckCircle,
   faBook,
-  faCertificate,
   faChalkboardTeacher,
   faStar,
   faPenToSquare,
@@ -28,7 +27,7 @@ import {
   faLightbulb,
   faPlay,
   faQuestionCircle,
-  faUserPlus as faRegister
+  faCalendar
 } from '@fortawesome/free-solid-svg-icons';
 import { useCompetition } from '../contexts/CompetitionContext';
 import CompetitionRegistrationModal from '../components/Competition/CompetitionRegistrationModal';
@@ -41,78 +40,81 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
   onRegisterClick: () => void;
   onJoinClick: () => void;
   competitionStatus: any;
-}) => (
-      <section className="hero-section">
-        <div className="hero-content">
-      <h1>Free Typing Test Practice for Government Exams</h1>
-          <p>Practice for SSC-CGL, SSC-CHSL, RRB-NTPC, Police, and other govt exams.</p>
-          <div className="hero-buttons">
-            <Link to="/typing-test" className="btn primary-btn">
-              <FontAwesomeIcon icon={faRocket} />
-              Start Now – No Signup Needed
-            </Link>
-            <Link to="/exam-wise-test" className="btn secondary-btn">
-              <FontAwesomeIcon icon={faSearch} />
-              Explore Exam Wise Tests
-            </Link>
-          </div>
-          
-          
-          {/* Competition Links Slider - Infinite smooth sliding */}
-          {(competitionStatus?.isRegistrationActive || competitionStatus?.isCompetitionActive) && (
-            <div className="competition-links-slider">
-              <div className="competition-links-track">
-                {/* First set of links */}
-                {competitionStatus?.isRegistrationActive && (
-                  <span className="competition-link" onClick={onRegisterClick}>
-                    <span style={{color: '#d32f2f'}}>🏆 Ready to Win?</span> <span style={{color: '#1976d2'}}>Join Our Weekly Typing Competition for Just ₹{competitionStatus?.entryFee || 0}!</span> 
-                    {competitionStatus?.prizes?.first > 0 && <span style={{color: '#d32f2f'}}> 🎁 Amazing Prizes Up to ₹{competitionStatus?.prizes?.first} Await You!</span>}
-                    {competitionStatus?.minSlots > 0 && <span style={{color: '#1976d2'}}> ⚡ Only {competitionStatus?.minSlots} Users Needed to Start!</span>}
-                  </span>
-                )}
-                {competitionStatus?.isCompetitionActive && (
-                  <span className="competition-link" onClick={onJoinClick}>
-                    <span style={{color: '#d32f2f'}}>🚀 Don't Miss Out!</span> <span style={{color: '#1976d2'}}>Live Competition is Happening Right Now with {competitionStatus?.totalRegistrations || 0} Amazing Participants!</span> 
-                    {competitionStatus?.prizes?.first > 0 && <span style={{color: '#d32f2f'}}> 💰 Total Prize Pool: ₹{competitionStatus?.prizes?.first + (competitionStatus?.prizes?.second || 0) + (competitionStatus?.prizes?.third || 0)} Up for Grabs!</span>}
-                  </span>
-                )}
-                
-                {/* Results Link - Show when results are published */}
-                {competitionStatus?.resultsPublished && (
-                  <Link to="/competition-results" className="competition-link results-link">
-                    <span style={{color: '#ffd700'}}>🏆 Results Published!</span> <span style={{color: '#1976d2'}}>Check Your Rank and See Who Won the Competition!</span> 
-                    <span style={{color: '#d32f2f'}}> 🎉 {competitionStatus?.totalParticipants || 0} Participants Competed!</span>
-                  </Link>
-                )}
-                
-                {/* Duplicate set for seamless loop */}
-                {competitionStatus?.isRegistrationActive && (
-                  <span className="competition-link" onClick={onRegisterClick}>
-                    <span style={{color: '#d32f2f'}}>🏆 Ready to Win?</span> <span style={{color: '#1976d2'}}>Join Our Weekly Typing Competition for Just ₹{competitionStatus?.entryFee || 0}!</span> 
-                    {competitionStatus?.prizes?.first > 0 && <span style={{color: '#d32f2f'}}> 🎁 Amazing Prizes Up to ₹{competitionStatus?.prizes?.first} Await You!</span>}
-                    {competitionStatus?.minSlots > 0 && <span style={{color: '#1976d2'}}> ⚡ Only {competitionStatus?.minSlots} Users Needed to Start!</span>}
-                  </span>
-                )}
-                {competitionStatus?.isCompetitionActive && (
-                  <span className="competition-link" onClick={onJoinClick}>
-                    <span style={{color: '#d32f2f'}}>🚀 Don't Miss Out!</span> <span style={{color: '#1976d2'}}>Live Competition is Happening Right Now with {competitionStatus?.totalRegistrations || 0} Amazing Participants!</span> 
-                    {competitionStatus?.prizes?.first > 0 && <span style={{color: '#d32f2f'}}> 💰 Total Prize Pool: ₹{competitionStatus?.prizes?.first + (competitionStatus?.prizes?.second || 0) + (competitionStatus?.prizes?.third || 0)} Up for Grabs!</span>}
-                  </span>
-                )}
-                
-                {/* Duplicate Results Link for seamless loop */}
-                {competitionStatus?.resultsPublished && (
-                  <Link to="/competition-results" className="competition-link results-link">
-                    <span style={{color: '#ffd700'}}>🏆 Results Published!</span> <span style={{color: '#1976d2'}}>Check Your Rank and See Who Won the Competition!</span> 
-                    <span style={{color: '#d32f2f'}}> 🎉 {competitionStatus?.totalParticipants || 0} Participants Competed!</span>
-                  </Link>
-                )}
-              </div>
-            </div>
-          )}
+}) => {
+  // Build ticker items from competition status
+  const tickerItems: { tag: string; tagClass: string; text: string; onClick?: () => void; link?: string }[] = [];
+
+  if (competitionStatus?.isRegistrationActive) {
+    tickerItems.push({
+      tag: 'NEW',
+      tagClass: '',
+      text: `Weekly typing competition registration is open. Entry fee: ₹${competitionStatus?.entryFee || 0}. Maximum prize: ₹${competitionStatus?.prizes?.first || 0}. Min participants: ${competitionStatus?.minSlots || 0}.`,
+      onClick: onRegisterClick
+    });
+  }
+
+  if (competitionStatus?.isCompetitionActive) {
+    tickerItems.push({
+      tag: 'LIVE',
+      tagClass: 'live',
+      text: `Live competition active with ${competitionStatus?.totalRegistrations || 0} participants. Prize pool: ₹${(competitionStatus?.prizes?.first || 0) + (competitionStatus?.prizes?.second || 0) + (competitionStatus?.prizes?.third || 0)}.`,
+      onClick: onJoinClick
+    });
+  }
+
+  if (competitionStatus?.resultsPublished) {
+    tickerItems.push({
+      tag: 'RESULT',
+      tagClass: 'results',
+      text: `Competition results published. Total participants: ${competitionStatus?.totalParticipants || 0}. View your rank now!`,
+      link: '/competition-results'
+    });
+  }
+
+  return (
+    <section className="hero-section">
+      <div className="hero-content">
+        <div className="gov-hero-badge" aria-label="Notice">
+          <span className="gov-hero-badge-hi">सूचना</span>
+          <span className="gov-hero-badge-sep" aria-hidden="true">/</span>
+          <span className="gov-hero-badge-en">Notice</span>
         </div>
-      </section>
-));
+
+        <h1>Free Typing Test Practice for Government Exams</h1>
+        <p>
+          Practice for SSC-CGL, SSC-CHSL, RRB-NTPC, Police, and other govt exams.
+          <span className="gov-subline">सरकारी परीक्षाओं हेतु टाइपिंग अभ्यास</span>
+        </p>
+      </div>
+
+      {/* News Ticker - slides right to left like TV news */}
+      {tickerItems.length > 0 && (
+        <div className="news-ticker-bar" role="marquee" aria-label="Live updates">
+          <div className="news-ticker-track-wrapper">
+            <div className="news-ticker-track">
+              {/* Duplicate items for seamless loop */}
+              {[...tickerItems, ...tickerItems].map((item, idx) => (
+                item.link ? (
+                  <Link key={idx} to={item.link} className="news-ticker-item">
+                    <span className={`news-ticker-tag ${item.tagClass}`}>{item.tag}</span>
+                    <span className="news-ticker-text">{item.text}</span>
+                    <span className="news-ticker-dot" aria-hidden="true">●</span>
+                  </Link>
+                ) : (
+                  <button key={idx} type="button" className="news-ticker-item" onClick={item.onClick}>
+                    <span className={`news-ticker-tag ${item.tagClass}`}>{item.tag}</span>
+                    <span className="news-ticker-text">{item.text}</span>
+                    <span className="news-ticker-dot" aria-hidden="true">●</span>
+                  </button>
+                )
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+});
 
 // Panel Items: Add gradient backgrounds, scale/shadow on hover, and a 'New' badge for the first card.
 const cardAccents = [
@@ -155,12 +157,18 @@ const ListSection = memo(({ title, description, items }: {
   description: string;
   items: string[];
 }) => (
-  <div className="list-section upgraded-list-section">
+  <div className="list-section upgraded-list-section home-premium-list-section">
     <h2>{title}</h2>
     <p>{description}</p>
     <ul>
       {items.map((item, index) => (
-        <li key={index} className="list-fade-in"><FontAwesomeIcon icon={faCheckCircle} /> {item}</li>
+        <li
+          key={index}
+          className="list-fade-in"
+          style={{ animationDelay: `${index * 0.07}s` }}
+        >
+          <FontAwesomeIcon icon={faCheckCircle} className="list-check-icon" /> {item}
+        </li>
       ))}
         </ul>
       </div>
@@ -218,7 +226,7 @@ const LiteYouTube: React.FC<{ videoId: string; title: string; className?: string
           referrerPolicy="strict-origin-when-cross-origin"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
-          style={{ width: '100%', height: '400px', border: 'none' }}
+          style={{ width: '100%', height: '100%', border: 'none', display: 'block' }}
         />
       ) : (
         <button
@@ -227,8 +235,10 @@ const LiteYouTube: React.FC<{ videoId: string; title: string; className?: string
           aria-label={`Play video: ${title}`}
           style={{
             display: 'block',
+            position: 'relative',
             width: '100%',
-            height: '400px',
+            height: '100%',
+            minHeight: 0,
             backgroundImage: `url(${thumb})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
@@ -258,10 +268,10 @@ const YouTubeSection = memo(() => (
     <div className="youtube-container">
       <h2 className="section-title">
         <FontAwesomeIcon icon={faPlay} style={{ color: '#ff0000', marginRight: '10px' }} />
-        Watch Our Introduction
+        Media Section
       </h2>
       <p className="section-description">
-        Learn more about TypingHub and how we help students prepare for government typing exams
+        Official video updates and guidance for government typing exam preparation.
       </p>
       <div className="video-container">
         <div className="video-wrapper">
@@ -317,7 +327,7 @@ const Home: React.FC = () => {
     title: 'TypingHub - Free Typing Test Practice for SSC, RRB, Government Exams | Hindi & English Typing',
     description: 'Master typing for government exams with TypingHub. Free SSC-CGL, SSC-CHSL, RRB-NTPC typing tests. Practice Hindi & English typing with real exam patterns. Get typing certificates and improve speed & accuracy. 50,000+ students trust us for government exam preparation.',
     canonicalUrl: 'https://typinghub.in',
-    ogImage: 'https://typinghub.in/images/typing-hub-og.webp',
+    ogImage: 'https://typinghub.in/images/Main_LOGO.webp',
     language: 'en',
     region: 'IN'
   };
@@ -333,7 +343,7 @@ const Home: React.FC = () => {
     "operatingSystem": "Web",
     "browserRequirements": "Requires JavaScript. Requires HTML5.",
     "datePublished": "2024-01-01",
-    "dateModified": "2024-12-01",
+    "dateModified": new Date().toISOString().split('T')[0],
     "author": {
       "@type": "Organization",
       "name": "TypingHub",
@@ -457,11 +467,11 @@ const Home: React.FC = () => {
       ]
     },
     {
-      title: 'Latest Government Exam Updates 2024',
+      title: 'Latest Government Exam Updates 2025-26',
       description: 'Stay updated with the latest changes in government typing test patterns and requirements.',
       items: [
-        'SSC CGL 2024: Computer-based typing test with NIC software',
-        'RRB NTPC: Updated Hindi typing requirements with Devlys font',
+        'SSC CGL 2025: Computer-based typing test with NIC software',
+        'RRB NTPC 2025: Updated Hindi typing requirements with Devlys font',
         'Police Exams: State-specific typing speed requirements vary',
         'CPCT: Centralized typing test for multiple government departments'
       ]
@@ -481,12 +491,12 @@ const Home: React.FC = () => {
   // New Features Data
   const features = [
     {
-      icon: faClipboardCheck,
+      icon: faAward,
       title: 'Exam-Like Environment',
       description: 'Practice in conditions that perfectly match SSC, RRB, and other government exam environments.'
     },
     {
-      icon: faHeadset,
+      icon: faQuestionCircle,
       title: '24/7 Support',
       description: 'Get help anytime with our dedicated support team and comprehensive learning resources.'
     },
@@ -530,6 +540,7 @@ const Home: React.FC = () => {
       <Helmet>
         <title>{seoData.title}</title>
         <meta name="description" content={seoData.description} />
+        <meta name="keywords" content="typing test, typing practice, government exam typing, SSC CGL typing, SSC CHSL typing, RRB NTPC typing, typing speed, typing course, Hindi typing, English typing, keyboard practice" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
         <meta name="language" content={seoData.language} />
@@ -575,21 +586,43 @@ const Home: React.FC = () => {
       </Helmet>
 
       <HeroSection 
-        key={refreshKey}
         onRegisterClick={handleRegisterClick}
         onJoinClick={handleJoinClick}
         competitionStatus={competitionStatus}
       />
 
-      {/* Modern Dashboard-style Course Cards */}
-      <div
-        className="user-dashboard-courses-modern four-col-layout dashboard-cards-spacing"
-        style={{ margin: '60px auto 60px auto', maxWidth: 1400 }}
-      >
-        {panelItems.map((item, idx) => (
-          <PanelItem key={item.title} {...item} isNew={idx === 0} accentColor={cardAccents[idx % cardAccents.length]} />
-        ))}
-      </div>
+      {/* Services / सेवाएँ */}
+      <section className="gov-section gov-services">
+        <div className="gov-section-header">
+          <h2 className="gov-section-title">Services / सेवाएँ</h2>
+          <p className="gov-section-subtitle">
+            Quick access to typing tests, exam-wise practice and course resources.
+            <span className="gov-section-subtitle-hi">टाइपिंग टेस्ट और अभ्यास संसाधनों तक त्वरित पहुँच</span>
+          </p>
+        </div>
+
+        <div
+          className="user-dashboard-courses-modern four-col-layout dashboard-cards-spacing"
+          style={{ margin: '20px auto 0 auto', maxWidth: 1400 }}
+        >
+          {panelItems.map((item, idx) => (
+            <PanelItem key={item.title} {...item} isNew={idx === 0} accentColor={cardAccents[idx % cardAccents.length]} />
+          ))}
+        </div>
+      </section>
+
+      {/* Security / Help note */}
+      <section className="gov-section gov-help">
+        <div className="gov-help-box">
+          <div className="gov-help-title">Helpdesk / सहायता</div>
+          <div className="gov-help-text">
+            If you face any issue, please use Contact Us for support.
+            <span className="gov-help-text-hi">किसी भी समस्या के लिए “Contact Us” के माध्यम से सहायता लें।</span>
+          </div>
+        </div>
+      </section>
+
+      <div style={{ height: 0 }} />
 
       <section className="features-grid">
         {features.map((feature, index) => (
@@ -597,18 +630,18 @@ const Home: React.FC = () => {
         ))}
       </section>
 
-      {/* YouTube Section: Add intro video showcase */}
-      <YouTubeSection />
-
       {listSections.map((section, index) => (
         <ListSection key={index} {...section} />
       ))}
 
+      {/* YouTube / Media — after main content blocks */}
+      <YouTubeSection />
+
       
 
       <section className="achievements">
-        <h2 style={{ textAlign: 'center', marginBottom: '30px' }}>
-          <FontAwesomeIcon icon={faChartBar} style={{ color: '#1976d2', marginRight: '10px' }} />
+        <h2 className="section-title achievements-title">
+          <FontAwesomeIcon icon={faChartBar} className="title-icon" />
           Our Achievements
         </h2>
         <div className="achievements-grid">
@@ -618,58 +651,31 @@ const Home: React.FC = () => {
       </div>
       </section>
 
-      {/* Demo Certificate Section */}
-      <section className="demo-certificate-section">
-        <div className="demo-certificate-wrapper">
-          <h2 className="section-title">
-            <FontAwesomeIcon icon={faCertificate} />
-            Free Typing Certificate
-          </h2>
-          <div className="demo-certificate-card">
-            <img 
-              src="/images/Main_LOGO.webp" 
-              alt="TypingHub Logo" 
-              className="main-logo"
-              loading="lazy"
-              decoding="async"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.src = target.src.replace('.webp', '.png');
-              }}
-            />
-            <div className="certificate-title">
-              <div className="title-line"></div>
-              <h2 className="main-title">TYPING CERTIFICATE</h2>
-              <div className="title-line"></div>
-            </div>
-            <p style={{ fontSize: 16, color: '#333', marginBottom: 12 }}>This is to certify that</p>
-            <h3>Amit Kumar</h3>
-            <p>has successfully completed the typing test with</p>
-            <div className="stats-container">
-              <div>
-                <div className="stat-number">42</div>
-                <div className="stat-label">WPM</div>
-              </div>
-              <div>
-                <div className="stat-number">97%</div>
-                <div className="stat-label">Accuracy</div>
-              </div>
-            </div>
-            <div className="cert-info">
-              <div><strong>Certificate ID:</strong> DEMO-123456</div>
-              <div><strong>Test Date:</strong> 01/06/2024</div>
-              <div><strong>Verification Code:</strong> VC-DEMO123</div>
-            </div>
+      {/* Certificate Instructions Section */}
+      <section className="certificate-info-section">
+        <h2 className="section-title">Certificate Instructions</h2>
+        <div className="certificate-info-card">
+          <div className="certificate-step">
+            <span className="step-badge">Step 1</span>
+            <p className="certificate-info-line">
+              Certificate pane ke liye pehle typing test complete karein.
+            </p>
           </div>
-          <div className="certificate-buttons">
-            <Link to="/certificate" className="btn primary-btn no-hover">
-              <FontAwesomeIcon icon={faAward} />
-              Get Certificate
-            </Link>
-            <Link to="/certificate-verification" className="btn primary-btn no-hover">
-              <FontAwesomeIcon icon={faSearch} />
-              Verify Certificate
-            </Link>
+          <div className="certificate-step">
+            <span className="step-badge">Step 2</span>
+            <p className="certificate-info-line">
+              Required speed aur accuracy criteria meet hone par certificate option enable ho jayega.
+            </p>
+          </div>
+          <div className="certificate-step">
+            <span className="step-badge">Step 3</span>
+            <p className="certificate-info-line">
+              Uske baad certificate page se generate/download karein aur verification page par check karein.
+            </p>
+          </div>
+          <div className="certificate-actions">
+            <Link to="/certificate" className="certificate-btn">Get Certificate</Link>
+            <Link to="/certificate-verification" className="certificate-btn secondary">Verify Certificate</Link>
           </div>
         </div>
       </section>
@@ -677,35 +683,34 @@ const Home: React.FC = () => {
       {/* Practice Resources Section */}
       <section className="resources-section">
         <div className="resources-container">
-          <h2 className="section-title">Practice Resources</h2>
+          <div className="resources-header">
+            <h2 className="section-title">Practice Resources</h2>
+            <p className="resources-subtitle">Everything you need to master typing for government exams</p>
+          </div>
           <div className="resources-grid">
-            <div className="resource-card upgraded-resource-card">
-              <div className="resource-icon">
-                <FontAwesomeIcon icon={faBook} />
+            <div className="resource-card">
+              <div className="modern-panel-icon-wrapper" style={{ background: '#1976d2' }}>
+                <FontAwesomeIcon icon={faKeyboard} className="modern-panel-icon" />
               </div>
-              <div className="resource-content">
-                <h3>Study Materials</h3>
-                <p>Access comprehensive study materials designed by experts</p>
-                <ul>
-                  <li><FontAwesomeIcon icon={faCheckCircle} /> Detailed typing lessons</li>
-                  <li><FontAwesomeIcon icon={faCheckCircle} /> Practice exercises</li>
-                  <li><FontAwesomeIcon icon={faCheckCircle} /> Mock tests</li>
-                </ul>
-              </div>
+              <h3 className="resource-title">Study Materials</h3>
+              <p className="resource-desc">Access comprehensive study materials designed by typing experts</p>
+              <ol className="resource-features">
+                <li>Detailed typing lessons</li>
+                <li>Structured practice exercises</li>
+                <li>Exam-pattern mock tests</li>
+              </ol>
             </div>
-            <div className="resource-card upgraded-resource-card">
-              <div className="resource-icon">
-                <FontAwesomeIcon icon={faLaptop} />
+            <div className="resource-card">
+              <div className="modern-panel-icon-wrapper" style={{ background: '#2e7d32' }}>
+                <FontAwesomeIcon icon={faFileAlt} className="modern-panel-icon" />
               </div>
-              <div className="resource-content">
-                <h3>Interactive Platform</h3>
-                <p>Learn with our interactive typing platform</p>
-                <ul>
-                  <li><FontAwesomeIcon icon={faCheckCircle} /> Real-time feedback</li>
-                  <li><FontAwesomeIcon icon={faCheckCircle} /> Progress tracking</li>
-                  <li><FontAwesomeIcon icon={faCheckCircle} /> Performance analytics</li>
-                </ul>
-              </div>
+              <h3 className="resource-title">Interactive Platform</h3>
+              <p className="resource-desc">Learn with our smart, real-time typing platform</p>
+              <ol className="resource-features">
+                <li>Instant speed &amp; accuracy feedback</li>
+                <li>Detailed progress tracking</li>
+                <li>Performance analytics reports</li>
+              </ol>
             </div>
           </div>
         </div>
@@ -715,33 +720,33 @@ const Home: React.FC = () => {
       <section className="exam-categories">
         <h2 className="section-title">Popular Exam Categories</h2>
         <div className="category-grid">
-          <div className="category-card upgraded-category-card">
-            <div className="category-icon">
-              <FontAwesomeIcon icon={faFileAlt} />
+          <div className="category-card">
+            <div className="modern-panel-icon-wrapper" style={{ background: '#1976d2' }}>
+              <FontAwesomeIcon icon={faKeyboard} className="modern-panel-icon" />
             </div>
             <h3 className="category-title">SSC CHSL</h3>
             <p className="category-stats">5000+ Students Enrolled</p>
             <Link to="/ssc-chsl-test" className="primary-button">Practice Now</Link>
           </div>
-          <div className="category-card upgraded-category-card">
-            <div className="category-icon">
-              <FontAwesomeIcon icon={faFileAlt} />
+          <div className="category-card">
+            <div className="modern-panel-icon-wrapper" style={{ background: '#2e7d32' }}>
+              <FontAwesomeIcon icon={faFileAlt} className="modern-panel-icon" />
             </div>
             <h3 className="category-title">SSC CGL</h3>
             <p className="category-stats">4500+ Students Enrolled</p>
             <Link to="/ssc-cgl-test" className="primary-button">Practice Now</Link>
           </div>
-          <div className="category-card upgraded-category-card">
-            <div className="category-icon">
-              <FontAwesomeIcon icon={faFileAlt} />
+          <div className="category-card">
+            <div className="modern-panel-icon-wrapper" style={{ background: '#e65100' }}>
+              <FontAwesomeIcon icon={faPenToSquare} className="modern-panel-icon" />
             </div>
             <h3 className="category-title">RRB NTPC</h3>
             <p className="category-stats">3800+ Students Enrolled</p>
             <Link to="/rrb-ntpc-test" className="primary-button">Practice Now</Link>
           </div>
-          <div className="category-card upgraded-category-card">
-            <div className="category-icon">
-              <FontAwesomeIcon icon={faFileAlt} />
+          <div className="category-card">
+            <div className="modern-panel-icon-wrapper" style={{ background: '#8e24aa' }}>
+              <FontAwesomeIcon icon={faChalkboardTeacher} className="modern-panel-icon" />
             </div>
             <h3 className="category-title">Court Assistant</h3>
             <p className="category-stats">3200+ Students Enrolled</p>
@@ -753,22 +758,31 @@ const Home: React.FC = () => {
       {/* Pro Tips Section */}
       <section className="typing-tips">
         <div className="tips-container">
-          <h2 className="section-title">Pro Typing Tips</h2>
+          <div className="tips-header">
+            <h2 className="section-title">Pro Typing Tips</h2>
+            <p className="tips-subtitle">Expert guidance to boost your typing skills</p>
+          </div>
           <div className="tips-grid">
             <div className="tip-card">
-              <div className="tip-number">01</div>
+              <div className="tip-icon-wrapper">
+                <FontAwesomeIcon icon={faUserGraduate} className="tip-icon" />
+              </div>
               <h3 className="tip-title">Maintain Proper Posture</h3>
               <p className="tip-description">Keep your back straight, feet flat on the floor, and wrists elevated while typing to prevent fatigue and improve speed.</p>
             </div>
             <div className="tip-card">
-              <div className="tip-number">02</div>
-              <h3 className="tip-title">Focus on Accuracy</h3>
-              <p className="tip-description">Start slow and focus on accuracy. Speed will naturally improve as you develop muscle memory.</p>
+              <div className="tip-icon-wrapper">
+                <FontAwesomeIcon icon={faCheckCircle} className="tip-icon" />
+              </div>
+              <h3 className="tip-title">Focus on Accuracy First</h3>
+              <p className="tip-description">Start slow and focus on accuracy. Speed will naturally improve as you develop muscle memory and confidence.</p>
             </div>
             <div className="tip-card">
-              <div className="tip-number">03</div>
-              <h3 className="tip-title">Regular Practice</h3>
-              <p className="tip-description">Practice consistently for at least 15-20 minutes daily to see significant improvements in your typing speed.</p>
+              <div className="tip-icon-wrapper">
+                <FontAwesomeIcon icon={faCalendar} className="tip-icon" />
+              </div>
+              <h3 className="tip-title">Consistent Daily Practice</h3>
+              <p className="tip-description">Practice consistently for at least 15-20 minutes daily. Regular short sessions are more effective than occasional long ones.</p>
             </div>
           </div>
         </div>
@@ -777,61 +791,66 @@ const Home: React.FC = () => {
       {/* Comprehensive FAQ Section */}
       <section className="faq-section">
         <div className="faq-container">
-          <h2 className="section-title">
-            <FontAwesomeIcon icon={faQuestionCircle} />
-            Frequently Asked Questions
-          </h2>
-          
-          <div className="faq-grid">
+          <div className="faq-header">
+            <h2 className="section-title">Frequently Asked Questions</h2>
+            <p className="faq-subtitle">Find answers to common questions about our platform</p>
+          </div>
+          <div className="faq-list">
             <div className="faq-item">
-              <h3 className="faq-question">
-                What is the minimum typing speed required for government exams?
-              </h3>
+              <div className="faq-question-wrapper">
+                <FontAwesomeIcon icon={faQuestionCircle} className="faq-question-icon" />
+                <h3 className="faq-question">What is the minimum typing speed required for government exams?</h3>
+              </div>
               <p className="faq-answer">
                 For most government exams like SSC CGL/CHSL, the minimum requirement is 35 WPM (Words Per Minute) for English and 30 WPM for Hindi typing. However, we recommend aiming for 40+ WPM to ensure you pass comfortably.
               </p>
             </div>
 
             <div className="faq-item">
-              <h3 className="faq-question">
-                How accurate does my typing need to be?
-              </h3>
+              <div className="faq-question-wrapper">
+                <FontAwesomeIcon icon={faQuestionCircle} className="faq-question-icon" />
+                <h3 className="faq-question">How accurate does my typing need to be?</h3>
+              </div>
               <p className="faq-answer">
                 Government exams typically allow up to 5% errors. We recommend maintaining at least 95% accuracy during practice. Our platform provides real-time accuracy feedback to help you improve.
               </p>
             </div>
 
             <div className="faq-item">
-              <h3 className="faq-question">
-                Which typing software is used in government exams?
-              </h3>
+              <div className="faq-question-wrapper">
+                <FontAwesomeIcon icon={faQuestionCircle} className="faq-question-icon" />
+                <h3 className="faq-question">Which typing software is used in government exams?</h3>
+              </div>
               <p className="faq-answer">
                 SSC uses NIC software, while RRB uses TCS platform. Our typing tests simulate these real exam environments, so you'll be familiar with the interface when you take the actual exam.
               </p>
             </div>
 
             <div className="faq-item">
-              <h3 className="faq-question">
-                How long should I practice daily?
-              </h3>
+              <div className="faq-question-wrapper">
+                <FontAwesomeIcon icon={faQuestionCircle} className="faq-question-icon" />
+                <h3 className="faq-question">How long should I practice daily?</h3>
+              </div>
               <p className="faq-answer">
                 We recommend 30-45 minutes of daily practice. Start with 15-minute sessions and gradually increase. Consistency is more important than long, infrequent practice sessions.
               </p>
             </div>
 
             <div className="faq-item">
-              <h3 className="faq-question">
-                Is the typing certificate from TypingHub valid for government jobs?
-              </h3>
+              <div className="faq-question-wrapper">
+                <FontAwesomeIcon icon={faQuestionCircle} className="faq-question-icon" />
+                <h3 className="faq-question">Is the typing certificate from TypingHub valid for government jobs?</h3>
+              </div>
               <p className="faq-answer">
                 Our certificates demonstrate your typing proficiency and can be included in your resume. However, government exams have their own typing tests that you must pass to qualify for the position.
               </p>
             </div>
 
             <div className="faq-item">
-              <h3 className="faq-question">
-                Can I practice Hindi typing on your platform?
-              </h3>
+              <div className="faq-question-wrapper">
+                <FontAwesomeIcon icon={faQuestionCircle} className="faq-question-icon" />
+                <h3 className="faq-question">Can I practice Hindi typing on your platform?</h3>
+              </div>
               <p className="faq-answer">
                 Yes! We offer comprehensive Hindi typing practice with proper fonts (Krutidev, Mangal) that are commonly used in government exams. Our platform supports both Hindi and English typing practice.
               </p>

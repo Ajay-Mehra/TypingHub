@@ -6,20 +6,28 @@ const config = require('../config');
 
 // Token management
 const generateTokens = (id, role, tokenVersion = 0) => {
+  const accessTokenTtl = process.env.ACCESS_TOKEN_EXPIRY || '15m';
+  const refreshTokenTtl = process.env.REFRESH_TOKEN_EXPIRY || '7d';
   const accessToken = jwt.sign(
     { id, role, tokenVersion },
     config.ACCESS_TOKEN_SECRET,
-    { expiresIn: '7d' } // Increased from '1h' to '7d' for dev convenience
+    { expiresIn: accessTokenTtl }
   );
 
   const refreshToken = jwt.sign(
     { id, role, tokenVersion },
     config.REFRESH_TOKEN_SECRET,
-    { expiresIn: '7d' }
+    { expiresIn: refreshTokenTtl }
   );
 
   return { accessToken, refreshToken };
 };
+
+const hashRefreshToken = (token) => {
+  return crypto.createHash('sha256').update(String(token || '')).digest('hex');
+};
+
+const generateCsrfToken = () => crypto.randomBytes(32).toString('hex');
 
 // Password management
 const hashPassword = async (password) => {
@@ -65,13 +73,49 @@ const generateResetToken = () => {
 };
 
 // Cookie management
-const setCookies = (res, refreshToken) => {
-  res.cookie('refreshToken', refreshToken, {
+const setCookies = (res, refreshToken, options = {}) => {
+  const {
+    path = '/api',
+    refreshPath,
+    csrfPath = '/',
+    refreshCookieName = 'refreshToken',
+    csrfCookieName = 'csrfToken',
+    rotateCsrf = true,
+  } = options;
+  const refreshDays = Number(process.env.REFRESH_TOKEN_COOKIE_DAYS || 7);
+  const effectiveRefreshPath = refreshPath || path;
+  res.cookie(refreshCookieName, refreshToken, {
     httpOnly: true,
     secure: config.NODE_ENV === 'production',
     sameSite: 'strict',
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    maxAge: refreshDays * 24 * 60 * 60 * 1000,
+    path: effectiveRefreshPath,
   });
+
+  if (rotateCsrf) {
+    const csrfToken = generateCsrfToken();
+    // Double-submit cookie: readable by JS, must be echoed in X-CSRF-Token header.
+    res.cookie(csrfCookieName, csrfToken, {
+      httpOnly: false,
+      secure: config.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: refreshDays * 24 * 60 * 60 * 1000,
+      path: csrfPath,
+    });
+  }
+};
+
+const clearAuthCookies = (res, options = {}) => {
+  const {
+    path = '/api',
+    refreshPath,
+    csrfPath = '/',
+    refreshCookieName = 'refreshToken',
+    csrfCookieName = 'csrfToken',
+  } = options;
+  const effectiveRefreshPath = refreshPath || path;
+  res.clearCookie(refreshCookieName, { path: effectiveRefreshPath });
+  res.clearCookie(csrfCookieName, { path: csrfPath });
 };
 
 // Response formatters
@@ -118,11 +162,13 @@ const sendOtpEmail = async (email, otp) => {
 
 module.exports = {
   generateTokens,
+  hashRefreshToken,
   hashPassword,
   comparePassword,
   sendResetEmail,
   generateResetToken,
   setCookies,
+  clearAuthCookies,
   formatAuthResponse,
   formatErrorResponse,
   generateOTP,
