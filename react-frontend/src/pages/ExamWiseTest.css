@@ -434,19 +434,6 @@
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
 }
-  cursor: pointer;
-  font-family: 'Roboto Serif', serif;
-  text-decoration: none;
-  margin-top: auto;
-  padding-top: 16px;
-  border-top: 1px solid #e5e7eb;
-  background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
-  color: #fff;
-  transition: all 0.3s ease;
-  width: 100%;
-  max-width: 140px;
-  transition: background 0.2s ease;
-}
 
 #exam-wise-test-page .btn-primary {
   background: var(--gov-primary);
