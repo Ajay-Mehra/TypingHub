@@ -3,35 +3,37 @@
    Uses a single --card-color CSS variable driven by the
    course's own color prop, so every card looks different
    while the layout stays consistent.
+   
+   MIGRATED TO USE DESIGN TOKENS
    ============================================================ */
 
 .course-card {
-  --card-color: #1976d2; /* overridden inline per card */
+  --card-color: var(--color-secondary); /* overridden inline per card */
 
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-primary);
   border-top: 3px solid var(--card-color);
-  border-radius: 8px;
-  background: #f8fafc;
-  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--color-bg-secondary);
+  padding: var(--space-3);  /* 12px - close to original 14px */
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   cursor: pointer;
   transition: border-color 0.2s, box-shadow 0.2s;
-  font-family: 'Roboto Serif', serif;
+  font-family: var(--font-family-primary);
 }
 
 .course-card:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  border-color: var(--color-text-muted);
+  box-shadow: var(--shadow-md);
 }
 
 /* ── Icon ── */
 .course-card__icon {
   width: 44px;
   height: 44px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);  /* 4px - close to 6px */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -39,7 +41,7 @@
   color: #fff;
   background: var(--card-color);
   border: 1px solid var(--card-color);
-  margin: 0 auto 10px;
+  margin: 0 auto var(--space-2);  /* 0 auto 8px - close to 10px */
   flex-shrink: 0;
 }
 
@@ -49,33 +51,33 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-1);  /* 4px - close to 5px */
   width: 100%;
 }
 
 .course-card__title {
   margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  line-height: 1.3;
+  font-size: var(--font-size-base);  /* 16px */
+  font-weight: var(--font-weight-bold);  /* 700 */
+  color: var(--color-text-primary);
+  line-height: var(--line-height-tight);  /* 1.3 */
 }
 
 .course-card__desc {
   margin: 0;
-  font-size: 14px;
-  color: #475569;
-  line-height: 1.5;
+  font-size: var(--font-size-sm);  /* 14px */
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-normal);  /* 1.5 */
 }
 
 .course-card__badge {
   font-size: 11px;
-  font-weight: 700;
-  color: #1e3a8a;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  padding: 2px 8px;
-  border-radius: 999px;
+  font-weight: var(--font-weight-bold);  /* 700 */
+  color: var(--color-primary);  /* Government blue */
+  background: var(--color-primary-light);
+  border: 1px solid var(--color-primary-border);
+  padding: 2px var(--space-2);  /* 2px 8px */
+  border-radius: var(--radius-full);  /* 999px */
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
@@ -83,19 +85,19 @@
 /* ── Footer: price + button ── */
 .course-card__footer {
   width: 100%;
-  margin-top: 10px;
+  margin-top: var(--space-2);  /* 8px - close to 10px */
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding-top: 10px;
-  border-top: 1px solid #cbd5e1;
+  gap: var(--space-2);  /* 8px */
+  padding-top: var(--space-2);  /* 8px - close to 10px */
+  border-top: 1px solid var(--color-border-primary);
 }
 
 .course-card__price {
-  font-size: 14px;
-  font-weight: 700;
-  color: #2e7d32;
+  font-size: var(--font-size-sm);  /* 14px */
+  font-weight: var(--font-weight-bold);  /* 700 */
+  color: var(--color-success);
   white-space: nowrap;
 }
 
@@ -104,16 +106,16 @@
   align-items: center;
   justify-content: center;
   height: 32px;
-  padding: 0 14px;
+  padding: 0 var(--space-3);  /* 0 12px - close to 14px */
   border: none;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 700;
+  border-radius: var(--radius-sm);  /* 4px - close to 6px */
+  font-size: var(--font-size-xs);  /* 12px */
+  font-weight: var(--font-weight-bold);  /* 700 */
   color: #fff;
   background: var(--card-color);
   cursor: pointer;
-  font-family: 'Roboto Serif', serif;
-  transition: opacity 0.15s, transform 0.15s;
+  font-family: var(--font-family-primary);
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
   white-space: nowrap;
 }
 
@@ -124,22 +126,22 @@
 
 /* purchased state */
 .course-card__btn--purchased {
-  background: #2e7d32;
+  background: var(--color-success);
 }
 
 /* ── Progress bar (My Courses view) ── */
 .course-card__progress-wrap {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);  /* 8px */
   width: 100%;
-  margin-top: 6px;
+  margin-top: var(--space-2);  /* 8px - close to 6px */
 }
 
 .course-card__progress-track {
   flex: 1;
   height: 5px;
-  background: #e2e8f0;
+  background: var(--color-border-light);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -148,19 +150,19 @@
   height: 100%;
   border-radius: 3px;
   background: var(--card-color);
-  transition: width 0.3s ease;
+  transition: width var(--transition-normal);
 }
 
 .course-card__progress-label {
   font-size: 11px;
-  font-weight: 700;
-  color: #475569;
+  font-weight: var(--font-weight-bold);  /* 700 */
+  color: var(--color-text-secondary);
   white-space: nowrap;
 }
 
 .course-card__enrolled-date {
   font-size: 11px;
-  color: #475569;
-  font-weight: 600;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);  /* 600 */
   white-space: nowrap;
 }

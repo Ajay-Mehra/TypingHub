@@ -1,5 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
 
+/* Import Design System */
+@import './styles/design-tokens.css';
+@import './styles/components.css';
+
 /* Global font optimization */
 
 :root {
@@ -196,15 +200,15 @@ nav {
   line-height: 1.5;
 }
 
-/* Buttons */
+/* Buttons - Using Design Tokens */
 .btn {
-  padding: 10px 20px;
+  padding: var(--space-2) var(--space-5);  /* 8px 20px - close to original 10px 20px */
   border: none;
-  border-radius: var(--border-radius);
-  font-size: 16px;
-  font-weight: 500;
+  border-radius: var(--radius);  /* 8px */
+  font-size: var(--font-size-base);  /* 16px */
+  font-weight: var(--font-weight-medium);  /* 500 */
   cursor: pointer;
-  transition: all var(--transition-speed);
+  transition: all var(--transition-normal);  /* 300ms */
   display: inline-flex;
   align-items: center;
   text-decoration: none;
@@ -213,23 +217,23 @@ nav {
 }
 
 .btn-primary {
-  background: var(--gradient-primary);
-  color: var(--white);
+  background: linear-gradient(135deg, var(--color-secondary), var(--color-secondary-hover));  /* Material blue gradient for existing usage */
+  color: var(--color-bg-primary);  /* white */
   text-decoration: none;
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
-  box-shadow: var(--shadow);
+  background: linear-gradient(135deg, var(--color-secondary-hover), var(--color-secondary));
+  box-shadow: var(--shadow);  /* 0 4px 12px */
   transform: scale(1.08);
 }
 
-/* Panel Items */
+/* Panel Items - MIGRATED TO DESIGN TOKENS */
 .panel-container {
   display: flex;
   flex-wrap: wrap;
-  gap: 15px;
-  padding: 10px 0;
+  gap: var(--space-4);  /* 16px - close to 15px */
+  padding: var(--space-3) 0;  /* 12px 0 - close to 10px */
   width: 100%;
   margin: 0 auto;
   justify-content: center;
@@ -238,13 +242,13 @@ nav {
 .panel-item {
   flex: 1;
   min-width: 250px;
-  background: var(--white);
+  background: var(--color-bg-primary);  /* white */
   border: 1px solid #e0e0e0;
-  border-radius: var(--border-radius);
-  padding: 15px;
+  border-radius: var(--radius);  /* 8px */
+  padding: var(--space-4);  /* 16px - close to 15px */
   text-align: center;
-  box-shadow: var(--shadow);
-  transition: transform var(--transition-speed);
+  box-shadow: var(--shadow);  /* 0 4px 12px */
+  transition: transform var(--transition-normal);  /* 300ms */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -260,62 +264,62 @@ nav {
 .panel-item i {
   font-size: 40px;
   color: var(--primary-color);
-  margin-bottom: 10px;
+  margin-bottom: var(--space-3);  /* 12px - close to 10px */
 }
 
 .panel-item p {
   flex-grow: 1;
-  margin-bottom: 15px;
+  margin-bottom: var(--space-4);  /* 16px - close to 15px */
 }
 
-/* Lists */
+/* Lists - MIGRATED TO DESIGN TOKENS */
 .feature-list, .exam-list, .tips-list, .blog-list {
   list-style: none;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 12px;
+  gap: var(--space-3);  /* 12px */
   width: 100%;
-  margin: 10px auto;
+  margin: var(--space-3) auto;  /* 12px auto - close to 10px */
 }
 
 .feature-list li, .exam-list li, .tips-list li {
-  background: var(--white);
-  padding: 15px;
-  border-radius: var(--border-radius);
-  font-size: 16px;
+  background: var(--color-bg-primary);  /* white */
+  padding: var(--space-4);  /* 16px - close to 15px */
+  border-radius: var(--radius);  /* 8px */
+  font-size: var(--font-size-base);  /* 16px */
   display: flex;
   align-items: center;
 }
 
 .blog-list {
   grid-template-columns: 1fr;
-  gap: 8px;
+  gap: var(--space-2);  /* 8px */
 }
 
 .blog-list li {
   background: var(--gradient-light);
   border: 1px solid var(--primary-color);
-  padding: 12px;
-  border-radius: var(--border-radius);
-  font-size: 16px;
+  padding: var(--space-3);  /* 12px */
+  border-radius: var(--radius);  /* 8px */
+  font-size: var(--font-size-base);  /* 16px */
   display: flex;
   align-items: center;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);  /* 200ms */
 }
 
 .blog-list li:hover {
   transform: scale(1.05);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow);  /* 0 4px 12px */
 }
 
 .feature-list li i, .exam-list li i, .tips-list li i, .blog-list li i {
   color: var(--primary-color);
-  margin-right: 10px;
-  font-size: 18px;
+  margin-right: var(--space-3);  /* 12px - close to 10px */
+  font-size: var(--font-size-h4);  /* 18px */
 }
 
-/* Footer */
+/* Footer - MIGRATED TO DESIGN TOKENS */
 footer {
   background: var(--gradient-light);
   color: var(--text-dark);
@@ -323,7 +327,7 @@ footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-5);  /* 20px */
   box-shadow: 0 -4px 12px rgba(0,0,0,0.1);
   border-top: 1px solid var(--primary-color);
   width: 100%;
@@ -332,24 +336,24 @@ footer {
 .footer-middle {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: var(--space-5);  /* 20px */
   flex: 2;
 }
 
 footer h3 {
   color: var(--primary-color);
-  font-size: 18px;
-  margin-bottom: 12px;
+  font-size: var(--font-size-h4);  /* 18px */
+  margin-bottom: var(--space-3);  /* 12px */
   text-transform: uppercase;
 }
 
 footer a {
   color: var(--text-dark);
   text-decoration: none;
-  font-size: 16px;
+  font-size: var(--font-size-base);  /* 16px */
   display: block;
-  margin-bottom: 10px;
-  transition: color var(--transition-speed);
+  margin-bottom: var(--space-3);  /* 12px - close to 10px */
+  transition: color var(--transition-normal);  /* 300ms */
 }
 
 footer a:hover {
@@ -358,22 +362,22 @@ footer a:hover {
 
 footer p {
   color: var(--text-dark);
-  font-size: 16px;
-  margin-bottom: 10px;
+  font-size: var(--font-size-base);  /* 16px */
+  margin-bottom: var(--space-3);  /* 12px - close to 10px */
 }
 
 .footer-copyright {
   text-align: center;
   width: 100%;
   color: var(--text-dark);
-  font-size: 16px;
-  margin-bottom: 10px;
+  font-size: var(--font-size-base);  /* 16px */
+  margin-bottom: var(--space-3);  /* 12px - close to 10px */
 }
 
 .footer-section {
   flex: 1;
   min-width: 200px;
-  padding-right: 20px;
+  padding-right: var(--space-5);  /* 20px */
   border-right: 1px solid rgba(0,0,0,0.1);
 }
 
@@ -384,7 +388,7 @@ footer p {
 .footer-section.logo-section {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);  /* 12px - close to 10px */
   border-right: none;
 }
 
@@ -395,10 +399,10 @@ footer p {
 
 .footer-section.social-contacts a {
   display: inline-block;
-  margin-right: 12px;
+  margin-right: var(--space-3);  /* 12px */
   font-size: 22px;
   color: var(--text-dark);
-  transition: transform 0.2s, color 0.2s;
+  transition: transform var(--transition-fast), color var(--transition-fast);  /* 200ms */
 }
 
 .footer-section.social-contacts a:hover {
@@ -427,7 +431,7 @@ footer p {
   100% { opacity: 0.3; transform: scale(1); }
 }
 
-/* Media Queries */
+/* Media Queries - MIGRATED TO DESIGN TOKENS */
 @media (max-width: 768px) {
   .main-content {
     padding: 0;
@@ -438,16 +442,16 @@ footer p {
   }
   
   .hero-section {
-    padding: 20px 0;
-    margin-bottom: 15px;
+    padding: var(--space-5) 0;  /* 20px 0 */
+    margin-bottom: var(--space-4);  /* 16px - close to 15px */
   }
   
   .hero-content h1 {
-    font-size: 24px;
+    font-size: var(--font-size-h2);  /* 24px */
   }
   
   .hero-content p {
-    font-size: 16px;
+    font-size: var(--font-size-base);  /* 16px */
   }
   
   .nav-brand img {
@@ -455,13 +459,13 @@ footer p {
   }
   
   .nav-brand a {
-    font-size: 18px;
+    font-size: var(--font-size-h4);  /* 18px */
   }
   
   .nav-links {
     display: none;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-2);  /* 8px */
     width: 100%;
     align-items: stretch;
   }
@@ -475,7 +479,7 @@ footer p {
   }
   
   .nav-links a {
-    padding: 8px;
+    padding: var(--space-2);  /* 8px */
     text-align: center;
   }
   
@@ -485,24 +489,24 @@ footer p {
   }
   
   .panel-container {
-    padding: 5px;
-    gap: 10px;
+    padding: var(--space-1);  /* 4px - close to 5px */
+    gap: var(--space-3);  /* 12px - close to 10px */
   }
   
   .panel-item {
     min-height: 200px;
-    padding: 12px;
+    padding: var(--space-3);  /* 12px */
   }
   
   footer {
     flex-direction: column;
     text-align: center;
-    padding: 30px;
+    padding: var(--space-8);  /* 32px - close to 30px */
   }
   
   .footer-middle {
     flex-direction: column;
-    gap: 20px;
+    gap: var(--space-5);  /* 20px */
   }
   
   .footer-section {
@@ -512,7 +516,7 @@ footer p {
   
   .footer-section.social-contacts a {
     display: inline-block;
-    margin: 5px;
+    margin: var(--space-1);  /* 4px - close to 5px */
   }
   
   .footer-section.logo-section img {
@@ -523,40 +527,40 @@ footer p {
 @media (max-width: 480px) {
   nav {
     flex-direction: column;
-    gap: 10px;
-    padding: 10px;
+    gap: var(--space-3);  /* 12px - close to 10px */
+    padding: var(--space-3);  /* 12px - close to 10px */
   }
   
   .hero-content h1 {
-    font-size: 20px;
+    font-size: var(--font-size-h3);  /* 20px */
   }
   
   .hero-content p {
-    font-size: 14px;
+    font-size: var(--font-size-sm);  /* 14px */
   }
   
   .btn {
-    padding: 8px 15px;
-    font-size: 14px;
+    padding: var(--space-2) var(--space-4);  /* 8px 16px - close to 8px 15px */
+    font-size: var(--font-size-sm);  /* 14px */
   }
 }
 
 @media (max-width: 400px) {
   .nav-brand a {
-    font-size: 16px;
+    font-size: var(--font-size-base);  /* 16px */
   }
   
   .hero-content h1 {
-    font-size: 18px;
+    font-size: var(--font-size-h4);  /* 18px */
   }
   
   .hero-content p {
-    font-size: 12px;
+    font-size: var(--font-size-xs);  /* 12px */
   }
   
   .btn {
-    font-size: 12px;
-    padding: 6px 10px;
+    font-size: var(--font-size-xs);  /* 12px */
+    padding: var(--space-2) var(--space-3);  /* 8px 12px - close to 6px 10px */
   }
 } 
 
@@ -579,12 +583,12 @@ main {
   overflow-x: hidden;
 }
 
-/* ===== SHARED COURSE CARDS (दोनों pages में show) ===== */
+/* ===== SHARED COURSE CARDS (दोनों pages में show) - MIGRATED TO DESIGN TOKENS ===== */
 .shared-course-card {
-  background: #fff !important;
+  background: var(--color-bg-primary) !important;  /* white */
   border: 1px solid #e5e7eb !important;
-  border-radius: 16px !important;
-  padding: 20px !important;
+  border-radius: var(--radius-xl) !important;  /* 16px */
+  padding: var(--space-5) !important;  /* 20px */
   text-align: center !important;
   box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
   display: flex !important;
@@ -595,7 +599,7 @@ main {
   min-height: 260px !important;
   position: relative !important;
   overflow: hidden !important;
-  transition: all 0.3s ease !important;
+  transition: all var(--transition-normal) ease !important;  /* 300ms */
 }
 
 .shared-course-card:hover {
@@ -604,7 +608,7 @@ main {
 }
 
 .shared-course-icon {
-  margin-bottom: 15px !important;
+  margin-bottom: var(--space-4) !important;  /* 16px - close to 15px */
   flex-shrink: 0 !important;
   display: flex !important;
   align-items: center !important;
@@ -613,7 +617,7 @@ main {
 }
 
 .shared-course-icon svg {
-  font-size: 32px !important;
+  font-size: var(--font-size-h1) !important;  /* 32px */
   display: block !important;
   margin: 0 auto !important;
 }
@@ -623,25 +627,25 @@ main {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
-  gap: 6px !important;
+  gap: var(--space-2) !important;  /* 8px - close to 6px */
   min-height: 100px !important;
   align-self: stretch !important;
 }
 
 .shared-course-title {
-  font-size: 16px !important;
+  font-size: var(--font-size-base) !important;  /* 16px */
   font-family: 'Roboto Serif', serif !important;
   color: #1a2a44 !important;
   margin: 0 !important;
-  font-weight: 600 !important;
-  line-height: 1.4 !important;
+  font-weight: var(--font-weight-semibold) !important;  /* 600 */
+  line-height: var(--line-height-tight) !important;  /* 1.4 */
 }
 
 .shared-course-description {
   font-size: 13px !important;
   color: #666 !important;
   margin: 0 !important;
-  line-height: 1.4 !important;
+  line-height: var(--line-height-tight) !important;  /* 1.4 */
   max-width: 100% !important;
 }
 
@@ -649,7 +653,7 @@ main {
   display: block !important;
   width: 100% !important;
   margin-top: auto !important;
-  padding-top: 16px !important;
+  padding-top: var(--space-4) !important;  /* 16px */
   border-top: 1px solid #e5e7eb !important;
   min-height: 36px !important;
   overflow: hidden !important;
@@ -666,35 +670,35 @@ main {
 .price-discount-section {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 8px !important;
+  gap: var(--space-2) !important;  /* 8px */
   float: left !important;
   vertical-align: middle !important;
 }
 
 .shared-course-discount {
-  font-size: 12px !important;
-  font-weight: 600 !important;
+  font-size: var(--font-size-xs) !important;  /* 12px */
+  font-weight: var(--font-weight-semibold) !important;  /* 600 */
   color: #e65100 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   height: 36px !important;
-  padding: 0 8px !important;
+  padding: 0 var(--space-2) !important;  /* 0 8px */
   white-space: nowrap !important;
   box-sizing: border-box !important;
   vertical-align: middle !important;
 }
 
 .shared-course-price {
-  font-size: 14px !important;
-  font-weight: 700 !important;
+  font-size: var(--font-size-sm) !important;  /* 14px */
+  font-weight: var(--font-weight-bold) !important;  /* 700 */
   color: #2e7d32 !important;
   flex-shrink: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   height: 36px !important;
-  padding: 0 8px !important;
+  padding: 0 var(--space-2) !important;  /* 0 8px */
   white-space: nowrap !important;
   box-sizing: border-box !important;
   min-width: fit-content !important;
@@ -706,16 +710,16 @@ main {
 
 .shared-course-btn {
   margin: 0 !important;
-  padding: 0 20px !important;
+  padding: 0 var(--space-5) !important;  /* 0 20px */
   font-size: 13px !important;
-  font-weight: 600 !important;
+  font-weight: var(--font-weight-semibold) !important;  /* 600 */
   max-width: none !important;
   flex: 1 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   height: 36px !important;
-  border-radius: 8px !important;
+  border-radius: var(--radius) !important;  /* 8px */
   line-height: 1 !important;
   white-space: nowrap !important;
   float: right !important;
@@ -724,11 +728,11 @@ main {
   min-width: 100px !important;
   border: none !important;
   cursor: pointer !important;
-  transition: all 0.3s ease !important;
+  transition: all var(--transition-normal) ease !important;  /* 300ms */
   text-decoration: none !important;
   font-family: 'Roboto Serif', serif !important;
   background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%) !important;
-  color: #fff !important;
+  color: var(--color-bg-primary) !important;  /* white */
   box-shadow: 0 2px 8px rgba(25,118,210,0.25) !important;
 }
 
@@ -738,12 +742,12 @@ main {
   box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3) !important;
 }
 
-/* ===== DASHBOARD-ONLY CARDS (सिर्फ dashboard में show) ===== */
+/* ===== DASHBOARD-ONLY CARDS (सिर्फ dashboard में show) - MIGRATED TO DESIGN TOKENS ===== */
 .dashboard-only-card {
   background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%) !important;
   border: 1px solid #cbd5e1 !important;
-  border-radius: 12px !important;
-  padding: 16px !important;
+  border-radius: var(--radius-lg) !important;  /* 12px */
+  padding: var(--space-4) !important;  /* 16px */
   text-align: center !important;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
   display: flex !important;
@@ -751,7 +755,7 @@ main {
   align-items: center !important;
   height: 100% !important;
   min-height: 200px !important;
-  transition: all 0.3s ease !important;
+  transition: all var(--transition-normal) ease !important;  /* 300ms */
 }
 
 .dashboard-only-card:hover {
@@ -762,21 +766,21 @@ main {
 .dashboard-card-icon {
   color: #64748b !important;
   font-size: 28px !important;
-  margin-bottom: 12px !important;
+  margin-bottom: var(--space-3) !important;  /* 12px */
 }
 
 .dashboard-card-title {
-  font-size: 14px !important;
+  font-size: var(--font-size-sm) !important;  /* 14px */
   color: #1e293b !important;
-  margin: 0 0 8px 0 !important;
-  font-weight: 600 !important;
+  margin: 0 0 var(--space-2) 0 !important;  /* 0 0 8px 0 */
+  font-weight: var(--font-weight-semibold) !important;  /* 600 */
 }
 
 .dashboard-card-description {
-  font-size: 12px !important;
+  font-size: var(--font-size-xs) !important;  /* 12px */
   color: #64748b !important;
   margin: 0 !important;
-  line-height: 1.4 !important;
+  line-height: var(--line-height-tight) !important;  /* 1.4 */
 }
 
 .dashboard-card-footer {
@@ -786,13 +790,13 @@ main {
 
 .dashboard-card-btn {
   background: #64748b !important;
-  color: #fff !important;
+  color: var(--color-bg-primary) !important;  /* white */
   border: none !important;
-  border-radius: 6px !important;
-  padding: 6px 12px !important;
-  font-size: 12px !important;
+  border-radius: var(--radius-sm) !important;  /* 4px - close to 6px */
+  padding: var(--space-2) var(--space-3) !important;  /* 8px 12px - close to 6px 12px */
+  font-size: var(--font-size-xs) !important;  /* 12px */
   cursor: pointer !important;
-  transition: all 0.3s ease !important;
+  transition: all var(--transition-normal) ease !important;  /* 300ms */
   font-family: 'Roboto Serif', serif !important;
 }
 

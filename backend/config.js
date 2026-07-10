@@ -23,7 +23,7 @@ if (process.env.CORS_ORIGIN) {
 }
 
 // Set port based on environment
-port = process.env.PORT || (isProduction ? 80 : 9501);
+port = process.env.PORT || 9501;
 
 const config = {
   PORT: port,
