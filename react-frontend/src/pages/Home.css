@@ -400,20 +400,21 @@
   line-height: 1.5;
 }
 
-/* Button - exact CourseCard pattern */
-#home-page .modern-panel-btn {
-  display: inline-flex;
-  width: 100%;
+/* Footer separator - like CourseCard */
+#home-page .modern-panel-card > .modern-panel-btn {
   margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid #cbd5e1;
+}
+
+/* Button - CourseCard pattern (normal size, not full width) */
+#home-page .modern-panel-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   height: 32px;
-  padding-left: 12px;
-  padding-right: 12px;
-  padding-bottom: 0;
+  padding: 0 12px;
   border-radius: 6px;
   color: #ffffff;
   text-decoration: none;
