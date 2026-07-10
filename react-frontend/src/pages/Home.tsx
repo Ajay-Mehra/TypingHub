@@ -143,11 +143,14 @@ const PanelItem = memo(({ icon, title, description, link, linkText, isNew, accen
       </div>
       <h2 className="modern-panel-title">{title}</h2>
       <p className="modern-panel-desc">{description}</p>
-      <Link to={link} className="modern-panel-btn" style={{ background: accentColor }}>
-        <FontAwesomeIcon icon={btnIcon} />
-      {linkText}
-          </Link>
-        </div>
+      <div className="modern-panel-footer">
+        <span className="modern-panel-price">FREE</span>
+        <Link to={link} className="modern-panel-btn" style={{ background: accentColor }}>
+          <FontAwesomeIcon icon={btnIcon} />
+          {linkText}
+        </Link>
+      </div>
+    </div>
   );
 });
 

@@ -407,13 +407,26 @@
 }
 
 /* Footer area - add separator line like CourseCard */
-#exam-wise-test-page .exam-card > .btn {
+#exam-wise-test-page .exam-footer {
+  width: 100%;
   margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-/* Footer with button - CourseCard pattern (centered, normal size) */
+/* FREE badge - styled like CourseCard price */
+#exam-wise-test-page .exam-price {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2e7d32;
+  white-space: nowrap;
+}
+
+/* Footer with button - CourseCard pattern (right-aligned) */
 #exam-wise-test-page .exam-card .btn {
   display: inline-flex;
   align-items: center;
@@ -429,8 +442,6 @@
   font-family: 'Roboto Serif', serif;
   text-decoration: none;
   transition: opacity 0.2s, transform 0.2s;
-  white-space: nowrap;
-}
   white-space: nowrap;
 }
 

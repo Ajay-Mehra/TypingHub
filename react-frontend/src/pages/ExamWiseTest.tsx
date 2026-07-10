@@ -415,12 +415,15 @@ const ExamWiseTest: React.FC = () => {
                         <p>{exam.description}</p>
                         <span className="exam-category">{exam.category}</span>
                       </div>
-                      <button
-                        className="btn btn-primary"
-                        onClick={(e) => { e.stopPropagation(); handleExamClick(exam.id); }}
-                      >
-                        Start Test
-                      </button>
+                      <div className="exam-footer">
+                        <span className="exam-price">FREE</span>
+                        <button
+                          className="btn btn-primary"
+                          onClick={(e) => { e.stopPropagation(); handleExamClick(exam.id); }}
+                        >
+                          Start Test
+                        </button>
+                      </div>
                     </div>
                   ))
                 ) : (
