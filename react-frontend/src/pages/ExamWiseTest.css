@@ -317,18 +317,32 @@
   position: relative;
 }
 
-/* Border-top accent (dynamic per card using nth-child) */
-#exam-wise-test-page .panel-container .exam-card:nth-child(4n + 1) {
+/* Border-top accent (staggered pattern - no vertical repetition) */
+/* Row 1: Blue, Green, Orange, Purple */
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 1) {
   border-top: 3px solid #1976d2;
 }
-#exam-wise-test-page .panel-container .exam-card:nth-child(4n + 2) {
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 2) {
   border-top: 3px solid #2e7d32;
 }
-#exam-wise-test-page .panel-container .exam-card:nth-child(4n + 3) {
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 3) {
   border-top: 3px solid #e65100;
 }
-#exam-wise-test-page .panel-container .exam-card:nth-child(4n + 4) {
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 4) {
   border-top: 3px solid #8e24aa;
+}
+/* Row 2: Green, Orange, Purple, Blue (shifted by 1) */
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 5) {
+  border-top: 3px solid #2e7d32;
+}
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 6) {
+  border-top: 3px solid #e65100;
+}
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 7) {
+  border-top: 3px solid #8e24aa;
+}
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 8) {
+  border-top: 3px solid #1976d2;
 }
 
 #exam-wise-test-page .exam-card:hover {
@@ -350,22 +364,38 @@
   flex-shrink: 0;
 }
 
-/* Icon colors matching border-top accent */
-#exam-wise-test-page .panel-container .exam-card:nth-child(4n + 1) .exam-icon {
+/* Icon colors matching border-top accent (staggered) */
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 1) .exam-icon {
   background: #1976d2;
   border: 1px solid #1976d2;
 }
-#exam-wise-test-page .panel-container .exam-card:nth-child(4n + 2) .exam-icon {
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 2) .exam-icon {
   background: #2e7d32;
   border: 1px solid #2e7d32;
 }
-#exam-wise-test-page .panel-container .exam-card:nth-child(4n + 3) .exam-icon {
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 3) .exam-icon {
   background: #e65100;
   border: 1px solid #e65100;
 }
-#exam-wise-test-page .panel-container .exam-card:nth-child(4n + 4) .exam-icon {
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 4) .exam-icon {
   background: #8e24aa;
   border: 1px solid #8e24aa;
+}
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 5) .exam-icon {
+  background: #2e7d32;
+  border: 1px solid #2e7d32;
+}
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 6) .exam-icon {
+  background: #e65100;
+  border: 1px solid #e65100;
+}
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 7) .exam-icon {
+  background: #8e24aa;
+  border: 1px solid #8e24aa;
+}
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 8) .exam-icon {
+  background: #1976d2;
+  border: 1px solid #1976d2;
 }
 
 /* Content section */
@@ -432,10 +462,10 @@
   align-items: center;
   justify-content: center;
   height: 32px;
-  padding: 0 12px;
+  padding: 0 8px; /* Reduced from 12px to make button smaller */
   border: none;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 11px; /* Reduced from 12px */
   font-weight: 700;
   color: #fff;
   cursor: pointer;
@@ -445,18 +475,30 @@
   white-space: nowrap;
 }
 
-/* Button colors matching card accent */
-#exam-wise-test-page .panel-container .exam-card:nth-child(4n + 1) .btn {
+/* Button colors matching card accent (staggered) */
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 1) .btn {
   background: #1976d2;
 }
-#exam-wise-test-page .panel-container .exam-card:nth-child(4n + 2) .btn {
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 2) .btn {
   background: #2e7d32;
 }
-#exam-wise-test-page .panel-container .exam-card:nth-child(4n + 3) .btn {
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 3) .btn {
   background: #e65100;
 }
-#exam-wise-test-page .panel-container .exam-card:nth-child(4n + 4) .btn {
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 4) .btn {
   background: #8e24aa;
+}
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 5) .btn {
+  background: #2e7d32;
+}
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 6) .btn {
+  background: #e65100;
+}
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 7) .btn {
+  background: #8e24aa;
+}
+#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 8) .btn {
+  background: #1976d2;
 }
 
 #exam-wise-test-page .exam-card .btn:hover {
