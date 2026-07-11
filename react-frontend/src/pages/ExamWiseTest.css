@@ -292,6 +292,12 @@
 /* ============================================================
    EXAM CARDS GRID
    ============================================================ */
+#exam-wise-test-page .exams-section {
+  width: 100%;
+  max-width: min(1400px, 100%);
+  margin: 0 auto;
+}
+
 #exam-wise-test-page .panel-container {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
