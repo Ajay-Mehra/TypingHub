@@ -143,11 +143,13 @@ ecosystem.config.js
 # Temporary documentation/reports (not for production)
 DESIGN_AUDIT_REPORT.md
 design.md
+PREMIUM_COURSE_IMPLEMENTATION.md
+TEST_PURCHASES_API.md
+TESTING_GUIDE.md
 
-# Kiro AI assistant cache/temp files
-.kiro/cache/
-.kiro/temp/
-.kiro/specs/*/node_modules/
+# Kiro AI assistant files (specs, docs, etc.)
+.kiro/
+docs/
 
 # AI assistant files (Claude, Cursor, etc.)
 .claude/
