@@ -316,9 +316,12 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         <FaGoogle className="google-icon" /> Continue with Google
       </button>
       <div className="input-group">
-        <FaEnvelope className="input-icon" />
+        <label htmlFor="login-email">
+          <FaEnvelope className="input-icon" /> Email or Mobile
+        </label>
         <input
           type="text"
+          id="login-email"
           name="email"
           placeholder="Email or Mobile Number"
           value={loginData.email}
@@ -328,9 +331,12 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         />
       </div>
       <div className="input-group">
-        <FaLock className="input-icon" />
+        <label htmlFor="login-password">
+          <FaLock className="input-icon" /> Password
+        </label>
         <input
           type={showPassword ? 'text' : 'password'}
+          id="login-password"
           name="password"
           placeholder="Password"
           value={loginData.password}
@@ -350,10 +356,6 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       <button className="submit-btn" type="submit" disabled={isLoading}>
         {isLoading ? 'Please wait...' : 'Login'}
       </button>
-      <div className="toggle-auth-mode">
-        Don't have an account?{' '}
-        <button className="toggle-btn" type="button" onClick={() => setStep('register')}>Register</button>
-      </div>
     </form>
   );
 
@@ -363,9 +365,12 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         <FaGoogle className="google-icon" /> Continue with Google
       </button>
       <div className="input-group">
-        <FaUser className="input-icon" />
+        <label htmlFor="register-name">
+          <FaUser className="input-icon" /> Full Name
+        </label>
         <input
           type="text"
+          id="register-name"
           name="name"
           placeholder="Full Name"
           value={registerData.name}
@@ -375,9 +380,12 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         />
       </div>
       <div className="input-group">
-        <FaEnvelope className="input-icon" />
+        <label htmlFor="register-username">
+          <FaEnvelope className="input-icon" /> Email or Mobile
+        </label>
         <input
           type="text"
+          id="register-username"
           name="username"
           placeholder="Email or Mobile Number"
           value={registerData.username}
@@ -387,9 +395,12 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         />
       </div>
       <div className={`input-group ${passwordValidation.isValid && registerData.password.length >= 6 ? 'valid' : ''}`}>
-        <FaLock className={`input-icon ${passwordValidation.isValid && registerData.password.length >= 6 ? 'valid' : ''}`} />
+        <label htmlFor="register-password">
+          <FaLock className={`input-icon ${passwordValidation.isValid && registerData.password.length >= 6 ? 'valid' : ''}`} /> Password
+        </label>
         <input
           type={showPassword ? 'text' : 'password'}
+          id="register-password"
           name="password"
           placeholder="Password"
           value={registerData.password}
@@ -402,9 +413,12 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         </span>
       </div>
       <div className={`input-group ${passwordValidation.isMatched && passwordValidation.showValidation ? 'valid' : ''} ${passwordValidation.showValidation && !passwordValidation.isMatched ? 'invalid' : ''}`}>
-        <FaLock className={`input-icon ${passwordValidation.isMatched && passwordValidation.showValidation ? 'valid' : ''} ${passwordValidation.showValidation && !passwordValidation.isMatched ? 'invalid' : ''}`} />
+        <label htmlFor="register-confirm">
+          <FaLock className={`input-icon ${passwordValidation.isMatched && passwordValidation.showValidation ? 'valid' : ''} ${passwordValidation.showValidation && !passwordValidation.isMatched ? 'invalid' : ''}`} /> Confirm Password
+        </label>
         <input
           type={showConfirmPassword ? 'text' : 'password'}
+          id="register-confirm"
           name="confirmPassword"
           placeholder="Confirm Password"
           value={registerData.confirmPassword}
@@ -421,10 +435,6 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       <button className="submit-btn" type="submit" disabled={isLoading}>
         {isLoading ? 'Please wait...' : 'Register'}
       </button>
-      <div className="toggle-auth-mode">
-        Already have an account?{' '}
-        <button className="toggle-btn" type="button" onClick={() => setStep('login')}>Login</button>
-      </div>
     </form>
   );
 
@@ -583,6 +593,27 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           <span className="modal-title">{getModalTitle()}</span>
           <button className="close-btn" onClick={onClose}>&times;</button>
         </div>
+        
+        {/* Mode toggle tabs for login/register */}
+        {(step === 'login' || step === 'register') && (
+          <div className="mode-toggle">
+            <button 
+              className={`toggle-tab-btn ${step === 'login' ? 'active' : ''}`}
+              onClick={() => setStep('login')}
+              type="button"
+            >
+              Login
+            </button>
+            <button 
+              className={`toggle-tab-btn ${step === 'register' ? 'active' : ''}`}
+              onClick={() => setStep('register')}
+              type="button"
+            >
+              Register
+            </button>
+          </div>
+        )}
+        
         {step === 'login' && renderLogin()}
         {step === 'register' && renderRegister()}
         {step === 'mobile' && renderMobile()}

@@ -78,10 +78,7 @@ const AIIMSCRCCourse: React.FC = () => {
 
       <div className="typing-test-container">
         <TypingEngine 
-          config={{
-            ...aiimscrcConfig,
-            customPassage: mockPassages[Math.floor(Math.random() * mockPassages.length)]?.content
-          }}
+          config={aiimscrcConfig}
           onTestComplete={handleTestComplete}
           hideDurationSelector={false}
           hidePassageSelector={false}

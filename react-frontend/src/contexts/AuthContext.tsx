@@ -7,6 +7,7 @@ const isDev = process.env.NODE_ENV === 'development';
 
 interface User {
   id: string;
+  _id?: string; // MongoDB ID (optional for compatibility)
   email: string;
   name?: string;
   mobile?: string;
@@ -19,6 +20,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isAdmin: boolean;
   user: User | null;
+  token: string | null;
   isLoading: boolean;
   login: (token: string, user: User) => void;
   logout: () => Promise<void>;
@@ -151,6 +153,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAuthenticated,
         isAdmin: user?.role === 'super_admin' || user?.role === 'sub_admin',
         user,
+        token: getAccessToken(),
         isLoading,
         login,
         logout,

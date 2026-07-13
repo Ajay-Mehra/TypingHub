@@ -123,7 +123,7 @@ const cardAccents = [
   '#e65100', // Advance Mode - darker orange for better contrast
   '#8e24aa'  // Typing Course
 ];
-const PanelItem = memo(({ icon, title, description, link, linkText, isNew, accentColor }: {
+const PanelItem = memo(({ icon, title, description, link, linkText, isNew, accentColor, tag }: {
   icon: any;
   title: string;
   description: string;
@@ -131,20 +131,21 @@ const PanelItem = memo(({ icon, title, description, link, linkText, isNew, accen
   linkText: string;
   isNew?: boolean;
   accentColor: string;
+  tag: string;
 }) => {
   let btnIcon = faKeyboard;
   if (title === 'Exam Wise Test') btnIcon = faFileAlt;
   else if (title === 'Advance Mode') btnIcon = faPenToSquare;
   else if (title === 'Typing Course') btnIcon = faChalkboardTeacher;
   return (
-    <div className="modern-panel-card" style={{ borderTop: `5px solid ${accentColor}` }}>
+    <div className="modern-panel-card">
       <div className="modern-panel-icon-wrapper" style={{ background: accentColor }}>
         <FontAwesomeIcon icon={icon} className="modern-panel-icon" />
       </div>
       <h2 className="modern-panel-title">{title}</h2>
       <p className="modern-panel-desc">{description}</p>
       <div className="modern-panel-footer">
-        <span className="modern-panel-price">FREE</span>
+        <span className="modern-panel-tag">{tag}</span>
         <Link to={link} className="modern-panel-btn" style={{ background: accentColor }}>
           <FontAwesomeIcon icon={btnIcon} />
           {linkText}
@@ -185,7 +186,9 @@ const FeatureCard = memo(({ icon, title, description }: {
 }) => (
   <div className="feature-card upgraded-feature-card">
     <div className="feature-accent-bar"></div>
-    <FontAwesomeIcon icon={icon} className="feature-icon" />
+    <div className="feature-icon">
+      <FontAwesomeIcon icon={icon} />
+    </div>
     <h3 className="feature-title">{title}</h3>
     <p className="feature-description">{description}</p>
   </div>
@@ -207,10 +210,12 @@ const AchievementCard = memo(({ icon, number, text }: {
   }, []);
   return (
     <div className="achievement-card upgraded-achievement-card">
-      <FontAwesomeIcon icon={icon} className="achievement-icon icon-glow" />
+      <div className="achievement-icon">
+        <FontAwesomeIcon icon={icon} />
+      </div>
       <div className="achievement-number" ref={ref}>{number}</div>
-    <div className="achievement-text">{text}</div>
-  </div>
+      <div className="achievement-text">{text}</div>
+    </div>
   );
 });
 
@@ -411,28 +416,32 @@ const Home: React.FC = () => {
       title: 'Typing Test',
       description: 'Free mock typing tests for all government exams like SSC-CGL,RRB-NTPC, etc.',
       link: '/typing-test',
-      linkText: 'Take Test'
+      linkText: 'Take Test',
+      tag: 'POPULAR'
     },
     {
       icon: faFileAlt,
       title: 'Exam Wise Test',
       description: 'Mock tests for SSC-CGL, SSC-CHSL, RRB-NTPC and other govt exams.',
       link: '/exam-wise-test',
-      linkText: 'Explore Exams'
+      linkText: 'Explore Exams',
+      tag: 'EXAM READY'
     },
     {
       icon: faPenToSquare,
       title: 'Advance Mode',
       description: 'Create your own custom typing tests for practice and we also provide Mock.',
       link: '/create-test',
-      linkText: 'Create Test'
+      linkText: 'Create Test',
+      tag: 'CUSTOM'
     },
     {
       icon: faChalkboardTeacher,
       title: 'Typing Course',
       description: 'Learn typing techniques from our expert instructors.',
       link: '/typing-course',
-      linkText: 'Join Course'
+      linkText: 'Join Course',
+      tag: 'PREMIUM'
     }
   ];
 

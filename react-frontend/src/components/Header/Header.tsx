@@ -65,7 +65,7 @@ const Header: React.FC = () => {
               rel="noopener noreferrer" 
               className="domain-link"
             >
-              TypingHub.in
+              TypingHub
             </a>
           </div>
 
@@ -93,7 +93,7 @@ const Header: React.FC = () => {
                 <span className="live-dot" aria-hidden="true"></span>
                 LIVE
               </span>
-              <span>Live Typing Test</span>
+              <span>Typing Test</span>
             </Link>
 
             <Link to="/typing-test" title="Take a Typing Test" onClick={() => setIsMenuOpen(false)}>

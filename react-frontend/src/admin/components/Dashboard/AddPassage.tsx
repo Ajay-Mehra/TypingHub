@@ -182,19 +182,14 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
 
   return (
     <div className="add-passage">
-      <div className="add-passage-fixed-header">
-        {/* Page Header Section */}
-        <div className="page-header-section">
-          <h2>Add New Passage</h2>
-          <p className="page-description">Create a new passage for typing practice.</p>
-        </div>
-      </div>
-
-      {/* Scrollable Content */}
-      <div className="add-passage-scrollable-content">
+      {/* Main Content Container */}
+      <div className="add-passage-content">
         {/* Form Section */}
         <div className="form-section">
           <div className="section-title">
+            <div className="section-title-icon">
+              <FontAwesomeIcon icon={faPlus} />
+            </div>
             <h3>Passage Details</h3>
           </div>
           <form onSubmit={handleSubmit}>
@@ -308,17 +303,6 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
               </button>
             </div>
           </form>
-        </div>
-
-        {/* Info Section */}
-        <div className="info-section">
-          <h4>Important Guidelines</h4>
-          <ul>
-            <li>Use clear, well-structured sentences for better practice</li>
-            <li>Include content relevant to government exams if possible</li>
-            <li>Keep passages between 50-500 words for optimal practice</li>
-            <li>Avoid special characters that may cause typing issues</li>
-          </ul>
         </div>
       </div>
 

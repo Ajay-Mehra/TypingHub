@@ -6,9 +6,11 @@ import {
   faShieldAlt, faSearch, faCheck,
   faQuestionCircle
 } from '@fortawesome/free-solid-svg-icons';
+import { useNavigate } from 'react-router-dom';
 import UserAuthModal from '../components/Auth/UserAuthModal';
 import CourseCard from '../components/CourseCard/CourseCard';
 import { featuredCourses, Course } from '../data/coursesData';
+import { useAuth } from '../contexts/AuthContext';
 import './TypingCourseLanding.css';
 import { Helmet } from 'react-helmet-async';
 
@@ -16,6 +18,8 @@ const TypingCourseLanding: React.FC = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
   const [searchTerm, setSearchTerm] = useState('');
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   // Structured data for SEO
   const structuredData = {
@@ -39,7 +43,52 @@ const TypingCourseLanding: React.FC = () => {
   );
 
   const handleCourseAction = (course: Course) => {
-    alert(`Enrolling in ${course.title} — coming soon!`);
+    // If user is not logged in, show auth modal
+    if (!user) {
+      setAuthMode('login');
+      setIsAuthModalOpen(true);
+      // Store intended course for after login
+      sessionStorage.setItem('intendedCourseId', course.id);
+      return;
+    }
+
+    // Navigate to purchase page with course details
+    // Purchase functionality removed
+    console.log('Purchase functionality has been removed');
+    // navigate(`/course/purchase/${course.id}`, { 
+    //   state: { course } 
+    // });
+  };
+
+  const handlePricingPlanPurchase = (planId: string) => {
+    if (!user) {
+      setAuthMode('login');
+      setIsAuthModalOpen(true);
+      sessionStorage.setItem('intendedCourseId', planId);
+      return;
+    }
+
+    // Create course object for the plan
+    let course;
+    if (planId === 'individual-exam') {
+      // For individual exam, redirect to course selection
+      navigate('/typing-course#courses');
+      return;
+    } else if (planId === 'complete-typing') {
+      course = {
+        id: 'complete-typing-course',
+        title: 'Complete Typing Course',
+        price: '₹199',
+        priceNumeric: 199,
+        validityMonths: 12
+      };
+    }
+
+    if (course) {
+      // Purchase functionality removed
+      console.log('Purchase functionality has been removed');
+      // navigate(`/course/purchase/${course.id}`, { state: { course } });
+    }
   };
 
   // FAQ data
@@ -213,30 +262,30 @@ const TypingCourseLanding: React.FC = () => {
           </div>
 
           <div className="tcl-pricing-cards">
-            {/* Starter */}
+            {/* Individual Exam Mock Course */}
             <div className="tcl-pricing-card">
               <div className="tcl-plan-header">
-                <h3>Single Exam</h3>
+                <h3>Individual Exam</h3>
                 <p className="tcl-plan-desc">One specific exam course</p>
               </div>
               <div className="tcl-price-display">
                 <span className="tcl-currency">₹</span>
-                <span className="tcl-amount">149</span>
-                <span className="tcl-period">/month</span>
+                <span className="tcl-amount">79</span>
+                <span className="tcl-period">/6 months</span>
               </div>
               <ul className="tcl-plan-features">
                 <li><FontAwesomeIcon icon={faCheck} /> 1 Exam Course (SSC / RRB / etc.)</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Exam-specific Mock Tests</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Speed & Accuracy Reports</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Email Support</li>
-                <li><FontAwesomeIcon icon={faCheck} /> 6 Months Access</li>
+                <li><FontAwesomeIcon icon={faCheck} /> 6 Months Validity</li>
               </ul>
-              <button className="tcl-btn btn-outline" onClick={handleSignUpClick}>
-                Get Started
+              <button className="tcl-btn btn-outline" onClick={() => handlePricingPlanPurchase('individual-exam')}>
+                Enroll Now
               </button>
             </div>
 
-            {/* Popular */}
+            {/* Complete Typing Course - Popular */}
             <div className="tcl-pricing-card tcl-popular">
               <div className="tcl-popular-badge">⭐ Most Popular</div>
               <div className="tcl-plan-header">
@@ -245,41 +294,18 @@ const TypingCourseLanding: React.FC = () => {
               </div>
               <div className="tcl-price-display">
                 <span className="tcl-currency">₹</span>
-                <span className="tcl-amount">499</span>
-                <span className="tcl-period">/month</span>
+                <span className="tcl-amount">199</span>
+                <span className="tcl-period">/year</span>
               </div>
               <ul className="tcl-plan-features">
                 <li><FontAwesomeIcon icon={faCheck} /> Complete Typing Course</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Basics to Advanced Lessons</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Speed & Accuracy Training</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Certificate Included</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Priority Support</li>
+                <li><FontAwesomeIcon icon={faCheck} /> 1 Year Validity</li>
               </ul>
-              <button className="tcl-btn btn-primary" onClick={handleSignUpClick}>
+              <button className="tcl-btn btn-primary" onClick={() => handlePricingPlanPurchase('complete-typing')}>
                 Start Learning
-              </button>
-            </div>
-
-            {/* Elite */}
-            <div className="tcl-pricing-card">
-              <div className="tcl-plan-header">
-                <h3>Full Bundle</h3>
-                <p className="tcl-plan-desc">All courses + Lifetime access</p>
-              </div>
-              <div className="tcl-price-display">
-                <span className="tcl-currency">₹</span>
-                <span className="tcl-amount">1,499</span>
-                <span className="tcl-period">one-time</span>
-              </div>
-              <ul className="tcl-plan-features">
-                <li><FontAwesomeIcon icon={faCheck} /> All 12+ Courses Included</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Complete Typing + All Exams</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Lifetime Access</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Certificate for Every Course</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Dedicated Support</li>
-              </ul>
-              <button className="tcl-btn btn-outline" onClick={handleSignUpClick}>
-                Get All Courses
               </button>
             </div>
           </div>

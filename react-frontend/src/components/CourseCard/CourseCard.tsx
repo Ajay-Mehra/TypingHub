@@ -11,6 +11,10 @@ interface CourseCardProps {
   progress?: number;
   /** enrolledDate string, shown only in My Courses view */
   enrolledDate?: string;
+  /** validityMonths number, shown only in My Courses view */
+  validityMonths?: number;
+  /** expiryDate string, shown only in My Courses view */
+  expiryDate?: string;
   /** called when the action button is clicked */
   onAction: (course: Course) => void;
 }
@@ -20,11 +24,44 @@ const CourseCard: React.FC<CourseCardProps> = ({
   isPurchased = false,
   progress,
   enrolledDate,
+  validityMonths,
+  expiryDate,
   onAction,
 }) => {
+  // Calculate remaining validity text
+  const getValidityText = () => {
+    if (!expiryDate || !enrolledDate) {
+      return validityMonths ? `${validityMonths} months validity` : '';
+    }
+    
+    const startDate = new Date(enrolledDate);
+    const endDate = new Date(expiryDate);
+    
+    // Format: "1 Jul 2025 - 1 Jul 2026"
+    const formatDate = (date: Date) => {
+      return date.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+    };
+    
+    return `${formatDate(startDate)} - ${formatDate(endDate)}`;
+  };
+
+  // Check if course is expired
+  const isExpired = () => {
+    if (!expiryDate) return false;
+    const expiry = new Date(expiryDate);
+    const today = new Date();
+    return expiry < today;
+  };
+
+  const expired = isExpired();
+
   return (
     <div
-      className="course-card"
+      className={`course-card${expired ? ' course-card--expired' : ''}`}
       style={{ '--card-color': course.color } as React.CSSProperties}
       onClick={() => onAction(course)}
     >
@@ -55,13 +92,10 @@ const CourseCard: React.FC<CourseCardProps> = ({
 
       {/* Footer */}
       <div className="course-card__footer">
-        {/* Price OR enrolled date */}
-        {enrolledDate ? (
-          <span className="course-card__enrolled-date">
-            {new Date(enrolledDate).toLocaleDateString('en-IN', {
-              month: 'short',
-              year: 'numeric',
-            })}
+        {/* Validity OR price */}
+        {isPurchased && (expiryDate || validityMonths) ? (
+          <span className={`course-card__validity${expired ? ' course-card__validity--expired' : ''}`}>
+            {expired ? 'Expired' : getValidityText()}
           </span>
         ) : (
           <span className="course-card__price">{course.price}</span>
@@ -69,13 +103,13 @@ const CourseCard: React.FC<CourseCardProps> = ({
 
         {/* Action button */}
         <button
-          className={`course-card__btn${isPurchased ? ' course-card__btn--purchased' : ''}`}
+          className={`course-card__btn${isPurchased && !expired ? ' course-card__btn--purchased' : ''}${expired ? ' course-card__btn--renew' : ''}`}
           onClick={e => {
             e.stopPropagation();
             onAction(course);
           }}
         >
-          {isPurchased ? '▶ Continue' : 'Enroll Now'}
+          {expired ? '🔄 Renew' : isPurchased ? '▶ Continue' : 'Enroll Now'}
         </button>
       </div>
     </div>

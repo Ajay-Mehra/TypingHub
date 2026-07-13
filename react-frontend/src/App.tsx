@@ -67,7 +67,11 @@ const AllahabadHighCourtCourse = lazy(() => import('./pages/courses/AllahabadHig
 
 // Admin Components
 const AdminLoginPage = lazy(() => import('./admin/components/Login/LoginPage'));
-const AdminDashboard = lazy(() => import('./admin/components/Dashboard/Dashboard'));
+const DepartmentHome = lazy(() => import('./admin/components/Dashboard/DepartmentHome'));
+const PassageManagement = lazy(() => import('./admin/components/Dashboard/PassageManagement'));
+const ExamCompetition = lazy(() => import('./admin/components/Dashboard/ExamCompetition'));
+const ContentProducts = lazy(() => import('./admin/components/Dashboard/ContentProducts'));
+const AdminControl = lazy(() => import('./admin/components/Dashboard/AdminControl'));
 const AdminRequests = lazy(() => import('./admin/components/AdminRequests/AdminRequests'));
 const DeleteRequests = lazy(() => import('./admin/components/DeleteRequests/DeleteRequests'));
 const AssignedPassagesPage = lazy(() => import('./admin/components/Dashboard/AssignedPassagesPage'));
@@ -249,7 +253,11 @@ const App = () => {
                               <Suspense fallback={<LoadingFallback />}>
                                 <ProtectedRoute>
                                   <Routes>
-                                    <Route path="dashboard" element={<AdminDashboard />} />
+                                    <Route path="dashboard" element={<DepartmentHome />} />
+                                    <Route path="department/passage-management" element={<PassageManagement />} />
+                                    <Route path="department/exam-competition" element={<ExamCompetition />} />
+                                    <Route path="department/content-products" element={<ContentProducts />} />
+                                    <Route path="department/admin-control" element={<AdminControl />} />
                                     <Route path="admin-requests" element={<AdminRequests />} />
                                     <Route path="delete-requests" element={<DeleteRequests />} />
                                     <Route path="assigned-passages" element={<AssignedPassagesPage />} />

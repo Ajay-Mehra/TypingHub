@@ -329,13 +329,13 @@ select:focus {
   min-width: 120px;
   justify-content: center;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  background: linear-gradient(135deg, #1976d2, #1565c0);
+  background: linear-gradient(135deg, #42a5f5, #2196f3);
   color: #fff;
   font-family: 'Roboto Serif', serif;
 }
 
 .btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #1565c0, #0d47a1);
+  background: linear-gradient(135deg, #2196f3, #1e88e5);
   transform: translateY(-2px);
   box-shadow: 0 6px 15px rgba(0,0,0,0.2);
 }
@@ -349,12 +349,12 @@ select:focus {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #1976d2, #1565c0);
+  background: linear-gradient(135deg, #42a5f5, #2196f3);
   color: #fff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #1565c0, #0d47a1);
+  background: linear-gradient(135deg, #2196f3, #1e88e5);
 }
 
 .btn-danger {
@@ -745,13 +745,52 @@ body.feedback-open {
     width: 100vw;
   }
   
+  /* Mobile responsive header - CSS Grid with 2 rows */
   .test-header {
-    grid-template-columns: 1fr;
+    display: grid !important;
+    grid-template-columns: 1.7fr 1.8fr 1.25fr 1.25fr !important;
+    grid-auto-rows: auto !important;
+    gap: 6px !important;
+    padding: 10px 8px !important;
+    align-items: center !important;
+    justify-items: stretch !important;
   }
   
+  /* Remove flex from parent groups - use display: contents */
+  .test-header-left,
+  .test-header-right {
+    display: contents !important;
+  }
+  
+  /* All selector groups in first row - equal width */
   .selector-group {
-    flex-direction: column;
-    align-items: stretch;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 3px !important;
+    min-width: 0 !important;
+  }
+  
+  .selector-group select {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 10px !important;
+    padding: 3px 4px !important;
+  }
+  
+  .selector-label {
+    white-space: nowrap !important;
+    font-size: 9px !important;
+    text-align: center !important;
+  }
+  
+  /* Timer takes full width on second row */
+  .timer {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    text-align: center !important;
+    font-size: 16px !important;
+    padding: 6px 10px !important;
   }
   
   .control-buttons {
@@ -770,11 +809,6 @@ body.feedback-open {
   .btn {
     flex: 1;
     min-width: 0;
-  }
-  
-  .timer {
-    width: 100%;
-    text-align: center;
   }
   
   .feedback-content {

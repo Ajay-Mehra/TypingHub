@@ -35,6 +35,8 @@ const CompleteTypingCourseLevel: React.FC = () => {
   const [errors, setErrors] = useState(0);
   const [totalChars, setTotalChars] = useState(0);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [isRunning, setIsRunning] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [charStatus, setCharStatus] = useState<{[key: number]: 'correct' | 'wrong' | 'pending'}>({});
   const [textOffset, setTextOffset] = useState(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -148,6 +150,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
   };
 
   const handleTypingChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    if (!isRunning || isPaused) return;
     updateTypedText(e.target.value);
   };
 
@@ -256,6 +259,39 @@ const CompleteTypingCourseLevel: React.FC = () => {
     if (textareaRef.current) {
       textareaRef.current.focus();
     }
+  };
+
+  const startTest = () => {
+    handleRetry();
+    setIsRunning(true);
+    setIsPaused(false);
+    setStartTime(Date.now());
+    if (textareaRef.current) {
+      textareaRef.current.focus();
+    }
+  };
+
+  const pauseTest = () => {
+    setIsPaused(true);
+  };
+
+  const resumeTest = () => {
+    setIsPaused(false);
+    if (textareaRef.current) {
+      textareaRef.current.focus();
+    }
+  };
+
+  const restartTest = () => {
+    setIsRunning(false);
+    setIsPaused(false);
+    handleRetry();
+  };
+
+  const submitTest = () => {
+    setIsRunning(false);
+    setIsPaused(false);
+    setIsCompleted(true);
   };
 
   const handleNextLevel = () => {
@@ -369,14 +405,10 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
             {/* Typing Section */}
             <section className="typing-section level-card">
-              <div className="typing-section-header">
-                <span className="typing-section-label">📄 Practice Text</span>
-                <span className="typing-section-hint">Type what you see — keyboard highlights the next key</span>
-              </div>
               <div className="typing-area">
                 <div className="typing-container">
                   <div className="text-display" onClick={() => textareaRef.current?.focus()}>
-                    <div className="text-content-wrapper" style={{ transform: `translateX(${-textOffset}px)` }}>
+                    <div className="text-content-wrapper">
                       <div className="text-flow">
                         {fullPracticeText.split('').map((char: string, index: number) => (
                           <span
@@ -406,68 +438,119 @@ const CompleteTypingCourseLevel: React.FC = () => {
                   <div className="level-progress-track">
                     <div className="level-progress-fill" style={{ width: `${progressPct}%` }} />
                   </div>
-                  <div className="level-progress-meta">
-                    <span>{typedText.length} / {fullPracticeText.length} chars</span>
-                    <span>{progressPct}% complete</span>
-                  </div>
+                  {typedText.length > 0 && (
+                    <div className="level-progress-meta">
+                      <span>{progressPct}%</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </section>
 
             <div className="keyboard-section level-card">
-              <div className="keyboard-section-header">
-                <span className="keyboard-section-title">⌨️ Virtual Keyboard</span>
-              </div>
               <KeyboardFingerChart
                 showLegend={levelNumber <= 10}
                 highlightedKey={getKeyIdForCharacter(fullPracticeText[currentCharIndex] || ' ') }
                 onKeyPress={handleVirtualKeyboardPress}
               />
+              
+              {/* Control Buttons */}
+              <div className="control-buttons-section">
+                <button 
+                  className="control-btn control-btn-start" 
+                  onClick={startTest}
+                  disabled={isRunning}
+                >
+                  Start
+                </button>
+
+                {isRunning && !isPaused && (
+                  <button className="control-btn control-btn-pause" onClick={pauseTest}>
+                    Pause
+                  </button>
+                )}
+
+                {isRunning && isPaused && (
+                  <button className="control-btn control-btn-resume" onClick={resumeTest}>
+                    Resume
+                  </button>
+                )}
+
+                <button 
+                  className="control-btn control-btn-restart" 
+                  onClick={restartTest}
+                  disabled={!isRunning && !startTime}
+                >
+                  Restart
+                </button>
+
+                {isRunning && (
+                  <button className="control-btn control-btn-submit" onClick={submitTest}>
+                    Submit
+                  </button>
+                )}
+
+                {isCompleted && (
+                  <button 
+                    className="control-btn control-btn-report" 
+                    onClick={() => {/* Show report logic */}}
+                  >
+                    Report
+                  </button>
+                )}
+              </div>
             </div>
 
           </div>{/* end level-left */}
 
-          {/* ── RIGHT — Stats + Finger Guide ── */}
+          {/* ── RIGHT — Stats + Instructions ── */}
           <div className="level-right">
 
-            {/* Live Stats */}
-            <div className="level-card level-stats-card">
-              <div className="level-right-header">
-                <span className="level-right-title">📊 Live Statistics</span>
-              </div>
+            {/* Live Stats - Course Card Style */}
+            <div className="level-card level-stats-wrapper">
               <div className="level-live-stats">
                 <div className="level-live-stat">
-                  <div className="level-live-stat-icon">⌨️</div>
                   <div className="level-live-stat-info">
-                    <div className="level-live-stat-value">{calculateWPM()}</div>
                     <div className="level-live-stat-label">WPM</div>
+                    <div className="level-live-stat-value">{calculateWPM()}</div>
                   </div>
                 </div>
                 <div className="level-live-stat">
-                  <div className="level-live-stat-icon">✓</div>
                   <div className="level-live-stat-info">
-                    <div className="level-live-stat-value">{calculateAccuracy()}%</div>
                     <div className="level-live-stat-label">Accuracy</div>
+                    <div className="level-live-stat-value">{calculateAccuracy()}%</div>
                   </div>
                 </div>
                 <div className="level-live-stat">
-                  <div className="level-live-stat-icon">✗</div>
                   <div className="level-live-stat-info">
-                    <div className="level-live-stat-value">{errors}</div>
                     <div className="level-live-stat-label">Errors</div>
+                    <div className="level-live-stat-value">{errors}</div>
                   </div>
                 </div>
                 <div className="level-live-stat">
-                  <div className="level-live-stat-icon">⏱</div>
                   <div className="level-live-stat-info">
-                    <div className="level-live-stat-value">{calculateTime()}</div>
                     <div className="level-live-stat-label">Time</div>
+                    <div className="level-live-stat-value">{calculateTime()}</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Finger Guide */}
+            {/* Level Instructions */}
+            <div className="level-instructions-card">
+              <div className="level-instructions-title">
+                Level {levelNumber} Instructions
+              </div>
+              <div className="level-instructions-content">
+                <strong>{levelData?.title}</strong>
+                <ul>
+                  <li>Keep your fingers on the home row position</li>
+                  <li>Watch the keyboard highlights for correct finger placement</li>
+                  <li>Type slowly and accurately - speed will come with practice</li>
+                  <li>Focus on using the correct finger for each key</li>
+                </ul>
+              </div>
+            </div>
 
           </div>{/* end level-right */}
 
@@ -478,39 +561,41 @@ const CompleteTypingCourseLevel: React.FC = () => {
       {/* ── Result Modal ── */}
       {isCompleted && (
         <div className="result-modal-overlay">
-          <div className="result-modal">
+          <div className="result-modal level-card">
+            <button className="result-modal-close" onClick={() => setIsCompleted(false)}>
+              ✕
+            </button>
             <div className="result-header">
               <div className="completion-badge">
-                <FontAwesomeIcon icon={faTrophy} />
-                <span>Level Complete!</span>
+                Level Complete!
               </div>
               <h2>{levelData.title}</h2>
             </div>
             <div className="result-stats">
-              <div className="stat-card">
-                <div className="stat-value">{calculateWPM()}</div>
+              <div className="stat-box">
                 <div className="stat-label">WPM</div>
+                <div className="stat-value">{calculateWPM()}</div>
               </div>
-              <div className="stat-card">
-                <div className="stat-value">{calculateAccuracy()}%</div>
+              <div className="stat-box">
                 <div className="stat-label">Accuracy</div>
+                <div className="stat-value">{calculateAccuracy()}%</div>
               </div>
-              <div className="stat-card">
-                <div className="stat-value">{errors}</div>
+              <div className="stat-box">
                 <div className="stat-label">Errors</div>
+                <div className="stat-value">{errors}</div>
               </div>
-              <div className="stat-card">
-                <div className="stat-value">{calculateTime()}</div>
+              <div className="stat-box">
                 <div className="stat-label">Time</div>
+                <div className="stat-value">{calculateTime()}</div>
               </div>
             </div>
             <div className="result-actions">
               <button className="btn-retry" onClick={handleRetry}>
-                <FontAwesomeIcon icon={faRotateLeft} /> Retry Level
+                Retry Level
               </button>
               {levelNumber < 30 && (
                 <button className="btn-next" onClick={handleNextLevel}>
-                  Next Level <FontAwesomeIcon icon={faArrowRight} />
+                  Next Level
                 </button>
               )}
             </div>

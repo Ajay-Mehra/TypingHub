@@ -48,9 +48,17 @@ const TEST_CATEGORIES: TestCategory[] = [
 ];
 
 const COURSE_CATEGORIES: CourseCategory[] = [
-  { id: 'course-1', name: 'Course 1 (Coming Soon)' },
-  { id: 'course-2', name: 'Course 2 (Coming Soon)' },
-  { id: 'course-3', name: 'Course 3 (Coming Soon)' }
+  { id: 'ssc-cgl-course', name: 'SSC CGL Course' },
+  { id: 'ssc-chsl-course', name: 'SSC CHSL Course' },
+  { id: 'rrb-ntpc-course', name: 'RRB NTPC Course' },
+  { id: 'junior-assistant-course', name: 'Junior Assistant Course' },
+  { id: 'superintendent-course', name: 'Superintendent Course' },
+  { id: 'junior-court-assistant-course', name: 'Junior Court Assistant Course' },
+  { id: 'up-police-course', name: 'UP Police Course' },
+  { id: 'bihar-police-course', name: 'Bihar Police Course' },
+  { id: 'aiims-crc-course', name: 'AIIMS CRC Course' },
+  { id: 'allahabad-high-court-course', name: 'Allahabad High Court Course' },
+  { id: 'complete-typing-course', name: 'Complete Typing Course' }
 ];
 
 const API_BASE_URL = API_CONFIG.BASE_URL;
@@ -168,11 +176,7 @@ const AssignedPassagesPage: React.FC = () => {
   return (
     <div className="assigned-passages-page">
       <div className="assigned-passages-fixed-header">
-        {/* Page Header Section */}
-        <div className="page-header-section">
-          <h2>Assigned Passages</h2>
-          <p className="page-description">View and manage passages assigned to different test and course categories.</p>
-        </div>
+        {/* Header removed as requested */}
       </div>
 
       {/* Scrollable Content */}

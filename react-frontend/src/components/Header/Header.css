@@ -151,7 +151,7 @@ header .nav-links {
   color: var(--color-text-primary);
   text-decoration: none;
   font-size: var(--font-size-sm);  /* 14px */
-  padding: var(--space-2) var(--space-2);  /* 8px 6px → 8px 8px */
+  padding: var(--space-2) var(--space-3);  /* 8px 12px */
   border-radius: var(--radius-sm);  /* 4px */
   font-weight: var(--font-weight-medium);  /* 500 */
   transition: all var(--transition-normal);
@@ -178,22 +178,23 @@ header .nav-links {
 }
 
 .nav-links a:hover {
-  color: var(--color-primary);
+  background: #dbeafe;
+  color: var(--color-text-primary);
+  text-decoration: none;
   transform: none;
   box-shadow: none;
-  text-decoration: underline;
 }
 
-/* Hover line effect removed */
+/* Remove hover line effect */
 
 .nav-links a.active {
-  background: var(--color-border-light);
-  color: var(--color-text-primary);
+  background: var(--color-primary);
+  color: #ffffff;
   box-shadow: none;
 }
 
 .nav-links a.active .nav-icon {
-  color: var(--color-text-primary);
+  color: #ffffff;
 }
 
 .dropdown {
@@ -315,13 +316,13 @@ header .nav-links {
 }
 
 .live-typing-test-btn:hover, .live-typing-test-btn:focus {
-  background: none !important;
-  color: var(--color-primary) !important;  /* Government blue */
+  background: #dbeafe !important;
+  color: var(--color-text-primary) !important;
   box-shadow: none !important;
   outline: none !important;
   border: none !important;
   transform: none !important;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .nav-links .live-typing-test-btn {
@@ -334,7 +335,7 @@ header .nav-links {
 
 .nav-links a,
 .live-typing-test-btn {
-  font-size: 13.5px !important;
+  font-size: 12px !important;
 }
 
 .live-typing-test-btn {
@@ -343,17 +344,18 @@ header .nav-links {
 }
 
 .live-typing-test-btn:hover, .live-typing-test-btn:focus {
-  color: #1976d2 !important;
+  color: #111 !important;
   outline: none !important;
   border: none !important;
   box-shadow: none !important;
-  background: none !important;
+  background: #dbeafe !important;
   transform: none !important;
+  text-decoration: none;
 }
 
 @media (max-width: 1024px) {
   .nav-links a {
-    font-size: 14px;
+    font-size: 12px;
     padding: 8px 12px;
     min-width: 80px;
   }

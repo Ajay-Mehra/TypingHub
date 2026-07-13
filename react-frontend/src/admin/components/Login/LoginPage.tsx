@@ -1,29 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import Login from './Login';
 
 import './LoginPage.css';
-// Add FontAwesome for icon
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faShieldAlt } from '@fortawesome/free-solid-svg-icons';
-
-// Dynamic greeting
-function getGreeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Good Morning';
-  if (hour < 18) return 'Good Afternoon';
-  return 'Good Evening';
-}
 
 const LoginPage: React.FC = () => {
-  const [greeting, setGreeting] = useState(getGreeting());
-  useEffect(() => {
-    const interval = setInterval(() => setGreeting(getGreeting()), 60 * 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalType, setModalType] = useState<'login' | 'register'>('login');
 
@@ -48,59 +29,91 @@ const LoginPage: React.FC = () => {
         <meta name="twitter:robots" content="noindex, nofollow" />
       </Helmet>
       <div className="admin-page">
-        <div className="admin-container">
-          {/* Branding Section */}
-          <div className="admin-branding">
-            <img 
-              src="/images/Main_LOGO.webp" 
-              alt="TypingHub Logo" 
-              className="admin-logo"
-              width={70}
-              height={70}
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.src = target.src.replace('.webp', '.png');
-              }}
-            />
-            <h2 className="brand-title">{greeting}, Admin! <span className="greeting-emoji" role="img" aria-label="smile">😊</span></h2>
-            <span className="brand-title-sub">TypingHub Admin</span>
-          </div>
-          {/* Info Alert */}
-          <div className="admin-info-alert">
-            <span role="img" aria-label="info">⚠️</span> For Admin Use Only – Only authorized personnel allowed
-          </div>
-          {/* Illustration/Icon */}
-          <div className="admin-illustration">
-            <FontAwesomeIcon icon={faShieldAlt} size="3x" className="admin-shield-icon" />
-          </div>
-          <div className="admin-header">
-            <h1>Admin Panel</h1>
-            <p>Welcome to the administration area</p>
-          </div>
-          <div className="admin-options">
-            <div className="option-card">
-              <h3>Login</h3>
-              <p>Access your admin dashboard</p>
-              <button 
-                className="admin-btn login-btn"
-                onClick={() => handleOpenModal('login')}
-              >
-                Login
-              </button>
+        {/* Center Section - All Cards */}
+        <div className="admin-center-section">
+          <h1 className="center-title">TypingHub Admin Access</h1>
+          <p className="center-subtitle">Secure control center for platform management and operations</p>
+          
+          <div className="all-cards-grid">
+            {/* Login Card */}
+            <div className="admin-card" onClick={() => handleOpenModal('login')}>
+              <div className="card-icon-circle">
+                <span className="card-emoji">🔑</span>
+              </div>
+              <h3 className="card-title">Login</h3>
+              <p className="card-desc">Access admin dashboard</p>
             </div>
-            <div className="option-card">
-              <h3>Register</h3>
-              <p>Create a new admin account</p>
-              <button 
-                className="admin-btn register-btn"
-                onClick={() => handleOpenModal('register')}
-              >
-                Register
-              </button>
+            
+            {/* Register Card */}
+            <div className="admin-card" onClick={() => handleOpenModal('register')}>
+              <div className="card-icon-circle">
+                <span className="card-emoji">✨</span>
+              </div>
+              <h3 className="card-title">Register</h3>
+              <p className="card-desc">Create admin account</p>
             </div>
+            
+            {/* Content Control Card */}
+            <div className="admin-card">
+              <div className="card-icon-circle">
+                <span className="card-emoji">📝</span>
+              </div>
+              <h3 className="card-title">Content Control</h3>
+              <p className="card-desc">Manage platform content</p>
+            </div>
+            
+            {/* User Management Card */}
+            <div className="admin-card">
+              <div className="card-icon-circle">
+                <span className="card-emoji">👥</span>
+              </div>
+              <h3 className="card-title">User Management</h3>
+              <p className="card-desc">Handle user accounts</p>
+            </div>
+            
+            {/* Analytics Card */}
+            <div className="admin-card">
+              <div className="card-icon-circle">
+                <span className="card-emoji">📊</span>
+              </div>
+              <h3 className="card-title">Analytics</h3>
+              <p className="card-desc">Monitor performance</p>
+            </div>
+            
+            {/* Security Card */}
+            <div className="admin-card">
+              <div className="card-icon-circle">
+                <span className="card-emoji">🔒</span>
+              </div>
+              <h3 className="card-title">Security</h3>
+              <p className="card-desc">Ensure platform integrity</p>
+            </div>
+            
+            {/* Reports Card */}
+            <div className="admin-card">
+              <div className="card-icon-circle">
+                <span className="card-emoji">📈</span>
+              </div>
+              <h3 className="card-title">Reports</h3>
+              <p className="card-desc">View detailed insights</p>
+            </div>
+            
+            {/* Settings Card */}
+            <div className="admin-card">
+              <div className="card-icon-circle">
+                <span className="card-emoji">⚙️</span>
+              </div>
+              <h3 className="card-title">Settings</h3>
+              <p className="card-desc">Configure platform options</p>
+            </div>
+          </div>
+          
+          <div className="center-footer-message">
+            <p>🛡️ <strong>Authorized Access Only</strong> — Secure admin portal for platform operations</p>
           </div>
         </div>
-        <Login 
+        
+        <Login
           isOpen={isModalOpen} 
           onClose={handleClose}
           modalType={modalType}

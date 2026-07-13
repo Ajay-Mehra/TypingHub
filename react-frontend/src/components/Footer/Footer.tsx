@@ -35,7 +35,7 @@ const Footer: React.FC = () => {
               rel="noopener noreferrer" 
               className="domain-link"
             >
-              TypingHub.in
+              TypingHub
             </a>
             <div className="brand-subtitle">
               Typing Practice Portal

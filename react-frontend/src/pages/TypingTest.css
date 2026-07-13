@@ -247,12 +247,12 @@
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
-  background: var(--gov-primary);
+  background: linear-gradient(135deg, #42a5f5, #2196f3);
   color: #fff;
 }
 
 .typing-test-page .btn:hover:not(:disabled) {
-  background: var(--gov-primary-hover);
+  background: linear-gradient(135deg, #2196f3, #1e88e5);
   transform: translateY(-1px);
 }
 
@@ -262,8 +262,14 @@
   opacity: 0.7;
 }
 
-.typing-test-page .btn-primary { background: var(--gov-primary); color: #fff; }
-.typing-test-page .btn-primary:hover:not(:disabled) { background: var(--gov-primary-hover); }
+.typing-test-page .btn-primary { 
+  background: linear-gradient(135deg, #42a5f5, #2196f3); 
+  color: #fff; 
+}
+
+.typing-test-page .btn-primary:hover:not(:disabled) { 
+  background: linear-gradient(135deg, #2196f3, #1e88e5); 
+}
 
 .typing-test-page .btn-danger { background: #ef5350; color: #fff; }
 .typing-test-page .btn-danger:hover:not(:disabled) { background: #d32f2f; }
@@ -559,7 +565,7 @@
   width: 44px;
   height: 44px;
   border-radius: 6px;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   font-size: 20px;
@@ -804,10 +810,41 @@
   font-family: 'Roboto Serif', serif;
 }
 
+.groups-top-points {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.groups-top-points li {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gov-primary);
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 4px 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.groups-top-points li::before {
+  content: '✓';
+  color: var(--icon-green);
+  font-weight: 700;
+  font-size: 12px;
+}
+
 .social-groups-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gov-grid-gap);
+  margin-bottom: 12px;
 }
 
 .social-group-card {
@@ -828,14 +865,7 @@
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
-.social-group-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
-
-.social-group-icon {
+.group-icon {
   width: 44px;
   height: 44px;
   border-radius: 6px;
@@ -843,49 +873,192 @@
   align-items: center;
   justify-content: center;
   font-size: 20px;
-  color: white;
+  color: #fff;
   flex-shrink: 0;
 }
 
-.social-group-icon.whatsapp { background: #25D366; }
-.social-group-icon.telegram { background: #229ED9; }
-.social-group-icon svg { color: #fff !important; font-size: 22px !important; }
+.whatsapp-group .group-icon {
+  background: #25D366;
+}
 
-.social-group-info h4 {
+.telegram-group .group-icon {
+  background: #229ED9;
+}
+
+.group-icon svg {
+  color: #fff !important;
+  font-size: 20px !important;
+}
+
+.group-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  flex: 1;
+}
+
+.group-content h4 {
+  margin: 0 0 6px;
   font-size: var(--gov-subheading-size);
   font-weight: 700;
   color: var(--gov-text);
-  margin: 0 0 4px;
   font-family: 'Roboto Serif', serif;
+  text-align: center;
 }
 
-.social-group-info p {
-  font-size: 13px;
+.group-content p {
+  margin: 0 0 10px;
+  font-size: var(--gov-body-size);
   color: var(--gov-subtext);
-  margin: 0;
+  line-height: 1.5;
   font-family: 'Roboto Serif', serif;
+  text-align: center;
 }
 
-.social-group-join {
+.group-features {
+  list-style: none;
+  padding: 0;
+  margin: auto 0 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.group-features li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--gov-text);
+  font-family: 'Roboto Serif', serif;
+  padding: 6px 8px;
+  background: #ffffff;
+  border: 1px solid var(--gov-border);
+  border-radius: 6px;
+}
+
+.group-features svg {
+  color: var(--icon-green);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.join-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  width: 100%;
-  min-height: 36px;
-  padding: 9px 12px;
-  border: none;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 20px;
   border-radius: 6px;
-  background: var(--gov-primary);
-  color: #fff;
-  font-size: 13px;
+  text-decoration: none;
   font-weight: 600;
-  cursor: pointer;
+  font-size: 13px;
   font-family: 'Roboto Serif', serif;
-  transition: background 0.2s ease;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  max-width: 240px;
+  transition: filter 0.2s ease, transform 0.15s ease;
+  letter-spacing: 0.2px;
 }
 
-.social-group-join:hover { background: var(--gov-primary-hover); }
+.whatsapp-btn {
+  background: #25D366;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(37, 211, 102, 0.25);
+}
+
+.whatsapp-btn:hover {
+  filter: brightness(0.93);
+  transform: translateY(-1px);
+  color: #fff;
+  text-decoration: none;
+}
+
+.telegram-btn {
+  background: #229ED9;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(34, 158, 217, 0.25);
+}
+
+.telegram-btn:hover {
+  filter: brightness(0.93);
+  transform: translateY(-1px);
+  color: #fff;
+  text-decoration: none;
+}
+
+.groups-info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gov-grid-gap);
+  margin-top: 10px;
+}
+
+.info-card {
+  border: 1px solid var(--gov-border);
+  border-radius: var(--gov-radius);
+  background: var(--gov-surface);
+  padding: var(--gov-card-padding);
+  text-align: center;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.info-card:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.info-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #fff;
+  margin: 0 auto 8px;
+  flex-shrink: 0;
+}
+
+/* Cycling colors for info cards */
+.groups-info .info-card:nth-child(3n + 1) .info-icon {
+  background: var(--icon-blue);
+  border: 1px solid var(--icon-blue);
+}
+.groups-info .info-card:nth-child(3n + 2) .info-icon {
+  background: var(--icon-green);
+  border: 1px solid var(--icon-green);
+}
+.groups-info .info-card:nth-child(3n + 3) .info-icon {
+  background: var(--icon-orange);
+  border: 1px solid var(--icon-orange);
+}
+
+.info-icon svg {
+  color: #fff !important;
+  font-size: 20px !important;
+}
+
+.info-card h4 {
+  margin: 0 0 4px;
+  font-size: var(--gov-subheading-size);
+  font-weight: 700;
+  color: var(--gov-text);
+  font-family: 'Roboto Serif', serif;
+}
+
+.info-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--gov-subtext);
+  line-height: 1.5;
+  font-family: 'Roboto Serif', serif;
+}
 
 /* CTA Highlights */
 .cta-highlights {

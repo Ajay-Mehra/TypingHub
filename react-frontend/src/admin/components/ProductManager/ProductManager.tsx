@@ -23,17 +23,22 @@ const ProductManager: React.FC = () => {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const load = async () => {
+      setInitialLoading(true);
       try {
         const resp = await productAPI.getAllProducts();
         const items: Product[] = (resp.products || []).map((p: any) => ({ ...p, id: p._id }));
         setProducts(items);
         setFilteredProducts(items);
-      } catch {
-        setProducts([]);
-        setFilteredProducts([]);
+        setError(null);
+      } catch (err: any) {
+        setError(err.message || 'Failed to load products');
+      } finally {
+        setInitialLoading(false);
       }
     };
     load();
@@ -41,8 +46,9 @@ const ProductManager: React.FC = () => {
 
   useEffect(() => {
     let filtered = products.filter(p => {
-      const matchSearch = p.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          p.description.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchSearch =
+        p.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        p.description.toLowerCase().includes(searchTerm.toLowerCase());
       const matchCat = selectedCategory === 'all' || p.category === selectedCategory;
       return matchSearch && matchCat;
     });
@@ -71,6 +77,7 @@ const ProductManager: React.FC = () => {
         setProducts([...products, created]);
         setFilteredProducts([...filteredProducts, created]);
       }
+      setError(null);
     } finally {
       setIsModalOpen(false);
       setEditingProduct(null);
@@ -84,6 +91,7 @@ const ProductManager: React.FC = () => {
       await productAPI.deleteProduct(productToDelete._id, token);
       setProducts(products.filter(p => p._id !== productToDelete._id));
       setFilteredProducts(filteredProducts.filter(p => p._id !== productToDelete._id));
+      setError(null);
     } finally {
       setIsDeleteModalOpen(false);
       setProductToDelete(null);
@@ -116,124 +124,136 @@ const ProductManager: React.FC = () => {
 
   return (
     <div className="product-manager">
+      <div className="product-manager-fixed-header"></div>
+      <div className="product-manager-scrollable-content">
+        {error && <div className="error-message">{error}</div>}
 
-      {/* Fixed Header */}
-      <div className="pm-fixed-header">
-        <div className="pm-page-header">
-          <h1>Product Manager</h1>
-          <p>Manage affiliate products, add new ones and track listings</p>
-        </div>
-
-        {/* Controls */}
-        <div className="pm-controls">
-          <div className="pm-search-wrap">
-            <FontAwesomeIcon icon={faSearch} className="pm-search-icon" />
-            <input
-              type="text"
-              placeholder="Search products..."
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-            />
+        {/* Controls Section */}
+        <div className="form-section">
+          <div className="section-title">
+            <h3>Product Manager</h3>
           </div>
+          <div className="filter-group">
+            <div className="search-wrap">
+              <FontAwesomeIcon icon={faSearch} className="search-icon" />
+              <input
+                type="text"
+                placeholder="Search products..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
 
-          <select value={selectedCategory} onChange={e => setSelectedCategory(e.target.value)}>
-            {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+            <select
+              value={selectedCategory}
+              className="filter-select"
+              onChange={(e) => setSelectedCategory(e.target.value)}
+            >
+              {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
 
-          <select value={sortBy} onChange={e => setSortBy(e.target.value as any)}>
-            <option value="name">Sort: Name</option>
-            <option value="price">Sort: Price</option>
-            <option value="date">Sort: Date</option>
-            <option value="rating">Sort: Rating</option>
-          </select>
+            <select
+              value={sortBy}
+              className="filter-select"
+              onChange={(e) => setSortBy(e.target.value as any)}
+            >
+              <option value="name">Sort: Name</option>
+              <option value="price">Sort: Price</option>
+              <option value="date">Sort: Date</option>
+              <option value="rating">Sort: Rating</option>
+            </select>
 
-          <button className="pm-add-btn" onClick={() => { setEditingProduct(null); setIsModalOpen(true); }}>
-            Add Product
-          </button>
+            <button
+              className="submit-btn"
+              style={{ marginLeft: 'auto' }}
+              onClick={() => { setEditingProduct(null); setIsModalOpen(true); }}
+            >
+              <FontAwesomeIcon icon={faPlus} />
+              Add Product
+            </button>
+          </div>
         </div>
-      </div>
 
-      {/* Scrollable content */}
-      <div className="pm-scrollable">
-        {/* Table */}
-        <div className="pm-table-container">
-        <table className="pm-table">
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Category</th>
-              <th>Vendor</th>
-              <th>Price</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredProducts.length === 0 ? (
-              <tr>
-                <td colSpan={6}>
-                  <div className="pm-empty">No products found. Click "Add Product" to create one.</div>
-                </td>
-              </tr>
-            ) : (
-              filteredProducts.map(product => (
-                <tr key={product._id}>
-                  <td>
-                    <div className="pm-title-cell">
-                      <h4>{product.title}</h4>
-                      <span className="pm-slug">/{product.slug}</span>
-                    </div>
-                  </td>
-                  <td style={{ fontSize: '12px', color: '#475569', textTransform: 'capitalize' }}>
-                    {product.category}
-                  </td>
-                  <td>
-                    <span className="pm-vendor-tag" style={{ background: getVendorColor(product.vendor) }}>
-                      {product.vendor}
-                    </span>
-                  </td>
-                  <td>
-                    <div style={{ fontSize: '13px' }}>
-                      <span style={{ fontWeight: 700, color: '#059669' }}>₹{product.discountedPrice}</span>
-                      {product.originalPrice > product.discountedPrice && (
-                        <span style={{ color: '#94a3b8', textDecoration: 'line-through', marginLeft: 6, fontSize: '12px' }}>
-                          ₹{product.originalPrice}
+        {/* Table Section */}
+        <div className="table-section">
+          {initialLoading ? (
+            <div className="loading-text">Loading...</div>
+          ) : filteredProducts.length === 0 ? (
+            <div className="no-items-text">No products found. Click "Add Product" to create one.</div>
+          ) : (
+            <div className="pm-table-container">
+              <table className="pm-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Vendor</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredProducts.map(product => (
+                    <tr key={product._id}>
+                      <td>
+                        <div className="pm-title-cell">
+                          <h4>{product.title}</h4>
+                          <span className="pm-slug">/{product.slug}</span>
+                        </div>
+                      </td>
+                      <td style={{ fontSize: '13px', color: '#475569', textTransform: 'capitalize' }}>
+                        {product.category}
+                      </td>
+                      <td>
+                        <span className="pm-vendor-tag" style={{ background: getVendorColor(product.vendor) }}>
+                          {product.vendor}
                         </span>
-                      )}
-                    </div>
-                  </td>
-                  <td>
-                    <span className={`pm-status-badge ${product.isActive ? 'active' : 'inactive'}`}>
-                      <FontAwesomeIcon icon={product.isActive ? faCheck : faTimes} />
-                      {product.isActive ? 'Active' : 'Inactive'}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="pm-actions">
-                      <button
-                        className="pm-action-btn edit"
-                        onClick={() => { setEditingProduct(product); setIsModalOpen(true); }}
-                        title="Edit"
-                      >
-                        <FontAwesomeIcon icon={faEdit} />
-                      </button>
-                      <button
-                        className="pm-action-btn delete"
-                        onClick={() => { setProductToDelete(product); setIsDeleteModalOpen(true); }}
-                        title="Delete"
-                      >
-                        <FontAwesomeIcon icon={faTrash} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+                      </td>
+                      <td>
+                        <div style={{ fontSize: '13px' }}>
+                          <span style={{ fontWeight: 700, color: '#059669' }}>₹{product.discountedPrice}</span>
+                          {product.originalPrice > product.discountedPrice && (
+                            <span style={{ color: '#94a3b8', textDecoration: 'line-through', marginLeft: 6, fontSize: '12px' }}>
+                              ₹{product.originalPrice}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td>
+                        <span className={`pm-status-badge ${product.isActive ? 'active' : 'inactive'}`}>
+                          <FontAwesomeIcon icon={product.isActive ? faCheck : faTimes} />
+                          {product.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="pm-actions">
+                          <button
+                            className="pm-action-btn edit"
+                            onClick={() => { setEditingProduct(product); setIsModalOpen(true); }}
+                            title="Edit"
+                          >
+                            <FontAwesomeIcon icon={faEdit} />
+                          </button>
+                          <button
+                            className="pm-action-btn delete"
+                            onClick={() => { setProductToDelete(product); setIsDeleteModalOpen(true); }}
+                            title="Delete"
+                          >
+                            <FontAwesomeIcon icon={faTrash} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
 
+      {/* Add/Edit Product Modal */}
       {isModalOpen && (
         <ProductModal
           product={editingProduct}
@@ -242,11 +262,12 @@ const ProductManager: React.FC = () => {
         />
       )}
 
+      {/* Delete Confirm Modal */}
       {isDeleteModalOpen && (
         <DeleteModal
           product={productToDelete}
           onConfirm={confirmDelete}
-          onCancel={() => setIsDeleteModalOpen(false)}
+          onClose={() => setIsDeleteModalOpen(false)}
         />
       )}
     </div>
@@ -263,20 +284,15 @@ interface ProductModalProps {
 const ProductModal: React.FC<ProductModalProps> = ({ product, onSave, onClose }) => {
   const [form, setForm] = useState<Partial<Product>>({
     title: '', slug: '', affiliateUrl: '', vendor: 'amazon',
-    images: [''], originalPrice: '' as any, discountedPrice: '' as any,
+    images: [''], originalPrice: 0, discountedPrice: 0,
     currency: 'INR', description: '', features: [''], category: 'keyboard',
-    isActive: true, rating: '' as any, reviewCount: '' as any,
+    isActive: true, rating: 0, reviewCount: 0,
     tags: [], metaTitle: '', metaDescription: '', keywords: [],
     priority: 100, isFeatured: false,
   });
 
   const toSlug = (t: string) => t.toLowerCase().trim()
     .replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
-
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = ''; };
-  }, []);
 
   useEffect(() => {
     if (product) setForm(product);
@@ -286,11 +302,12 @@ const ProductModal: React.FC<ProductModalProps> = ({ product, onSave, onClose })
     if (!product && form.title && !form.slug) {
       setForm(prev => ({ ...prev, slug: toSlug(form.title || '') }));
     }
-  }, [form.title]);
+  }, [form.title, product]);
 
-  const set = (key: string, val: any) => setForm(prev => ({ ...prev, [key]: val }));
-
-  const handleSubmit = (e: React.FormEvent) => { e.preventDefault(); onSave(form); };
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSave(form);
+  };
 
   const categories = [
     'keyboard','mouse','furniture','electronics','books',
@@ -298,223 +315,132 @@ const ProductModal: React.FC<ProductModalProps> = ({ product, onSave, onClose })
   ];
 
   return (
-    <div className="pm-modal-overlay" onClick={onClose}>
-      <div className="pm-modal" onClick={e => e.stopPropagation()}>
-
-        <div className="pm-modal-header">
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
           <h2>{product ? 'Edit Product' : 'Add New Product'}</h2>
+          <button type="button" className="modal-close" onClick={onClose}>×</button>
         </div>
-
-        <div className="pm-modal-body">
-          <form onSubmit={handleSubmit} id="pm-product-form">
-            <div className="pm-form-grid">
-
-              {/* ── Section: Basic Info ── */}
-              <div className="pm-form-group full">
-                <span className="pm-section-label">Basic Info</span>
-              </div>
-
-              <div className="pm-form-group span2">
+        <div className="modal-body">
+          <form onSubmit={handleSubmit} id="product-form">
+            <div className="form-row">
+              <div className="form-group">
                 <label>Product Title *</label>
-                <input type="text" value={form.title} onChange={e => set('title', e.target.value)} required placeholder="Enter product title" />
+                <input
+                  type="text"
+                  value={form.title}
+                  onChange={(e) => setForm(p => ({ ...p, title: e.target.value }))}
+                  required
+                  placeholder="Enter product title"
+                />
               </div>
-
-              <div className="pm-form-group">
+              <div className="form-group">
                 <label>Slug *</label>
-                <input type="text" value={form.slug} onChange={e => set('slug', toSlug(e.target.value))} required placeholder="product-slug" />
-                <span className="pm-hint">Auto-generated from title. Must be unique.</span>
+                <input
+                  type="text"
+                  value={form.slug}
+                  onChange={(e) => setForm(p => ({ ...p, slug: toSlug(e.target.value) }))}
+                  required
+                  placeholder="product-slug"
+                />
               </div>
-
-              <div className="pm-form-group full">
-                <label>Affiliate URL *</label>
-                <input type="url" value={form.affiliateUrl} onChange={e => set('affiliateUrl', e.target.value)} required placeholder="https://amazon.in/..." />
-              </div>
-
-              <div className="pm-form-group">
+            </div>
+            <div className="form-group full">
+              <label>Affiliate URL *</label>
+              <input
+                type="url"
+                value={form.affiliateUrl}
+                onChange={(e) => setForm(p => ({ ...p, affiliateUrl: e.target.value }))}
+                required
+                placeholder="https://amazon.in/..."
+              />
+            </div>
+            <div className="form-row">
+              <div className="form-group">
                 <label>Vendor *</label>
-                <select value={form.vendor} onChange={e => set('vendor', e.target.value)}>
+                <select
+                  value={form.vendor}
+                  onChange={(e) => setForm(p => ({ ...p, vendor: e.target.value as any }))}
+                >
                   <option value="amazon">Amazon</option>
                   <option value="flipkart">Flipkart</option>
                   <option value="meesho">Meesho</option>
                   <option value="other">Other</option>
                 </select>
               </div>
-
-              <div className="pm-form-group">
+              <div className="form-group">
                 <label>Category *</label>
-                <select value={form.category} onChange={e => set('category', e.target.value)}>
+                <select
+                  value={form.category}
+                  onChange={(e) => setForm(p => ({ ...p, category: e.target.value }))}
+                >
                   {categories.map(c => (
                     <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
                   ))}
                 </select>
               </div>
-
-              <div className="pm-form-group">
-                <label>Description</label>
-                <textarea value={form.description} onChange={e => set('description', e.target.value)} rows={2} placeholder="Short product description" />
-              </div>
-
-              {/* ── Section: Pricing ── */}
-              <div className="pm-form-group full">
-                <span className="pm-section-label">Pricing & Stats</span>
-              </div>
-
-              <div className="pm-form-group">
+            </div>
+            <div className="form-group">
+              <label>Description</label>
+              <textarea
+                value={form.description}
+                onChange={(e) => setForm(p => ({ ...p, description: e.target.value }))}
+                rows={2}
+                placeholder="Short product description"
+              />
+            </div>
+            <div className="form-row">
+              <div className="form-group">
                 <label>Original Price (₹) *</label>
-                <input type="number" value={form.originalPrice} onChange={e => set('originalPrice', e.target.value === '' ? '' : Number(e.target.value))} required min="0" />
+                <input
+                  type="number"
+                  value={form.originalPrice}
+                  onChange={(e) => setForm(p => ({ ...p, originalPrice: e.target.value === '' ? 0 : Number(e.target.value) }))}
+                  required
+                  min="0"
+                />
               </div>
-
-              <div className="pm-form-group">
+              <div className="form-group">
                 <label>Discounted Price (₹) *</label>
-                <input type="number" value={form.discountedPrice} onChange={e => set('discountedPrice', e.target.value === '' ? '' : Number(e.target.value))} required min="0" />
+                <input
+                  type="number"
+                  value={form.discountedPrice}
+                  onChange={(e) => setForm(p => ({ ...p, discountedPrice: e.target.value === '' ? 0 : Number(e.target.value) }))}
+                  required
+                  min="0"
+                />
               </div>
-
-              <div className="pm-form-group">
-                <label>Rating (0–5)</label>
-                <input type="number" value={form.rating} onChange={e => set('rating', e.target.value === '' ? '' : Number(e.target.value))} min="0" max="5" step="0.1" />
+            </div>
+            <div className="form-row">
+              <div className="form-group">
+                <label>Rating (0-5)</label>
+                <input
+                  type="number"
+                  value={form.rating}
+                  onChange={(e) => setForm(p => ({ ...p, rating: e.target.value === '' ? 0 : Number(e.target.value) }))}
+                  min="0"
+                  max="5"
+                  step="0.1"
+                />
               </div>
-
-              <div className="pm-form-group">
+              <div className="form-group">
                 <label>Review Count</label>
-                <input type="number" value={form.reviewCount} onChange={e => set('reviewCount', e.target.value === '' ? '' : Number(e.target.value))} min="0" />
+                <input
+                  type="number"
+                  value={form.reviewCount}
+                  onChange={(e) => setForm(p => ({ ...p, reviewCount: e.target.value === '' ? 0 : Number(e.target.value) }))}
+                  min="0"
+                />
               </div>
-
-              <div className="pm-form-group">
-                <label>Priority (1–1000)</label>
-                <input type="number" value={form.priority || 100} onChange={e => set('priority', Number(e.target.value))} min="1" max="1000" />
-                <span className="pm-hint">1 = highest priority</span>
-              </div>
-
-              <div className="pm-form-group" style={{ flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap', paddingTop: 18 }}>
-                <label className="pm-checkbox-label">
-                  <input type="checkbox" checked={form.isActive} onChange={e => set('isActive', e.target.checked)} />
-                  Active
-                </label>
-                <label className="pm-checkbox-label">
-                  <input type="checkbox" checked={form.isFeatured || false} onChange={e => set('isFeatured', e.target.checked)} />
-                  Featured
-                </label>
-              </div>
-
-              {/* ── Section: Images ── */}
-              <div className="pm-form-group full">
-                <span className="pm-section-label">Images</span>
-              </div>
-
-              <div className="pm-form-group full">
-                <label>Image URLs</label>
-                {(form.images || ['']).map((src, i) => (
-                  <div key={i} className="pm-image-row">
-                    <span className="pm-drag-handle">⋮⋮</span>
-                    <input
-                      type="url"
-                      value={src}
-                      onChange={e => {
-                        const imgs = [...(form.images || [])];
-                        imgs[i] = e.target.value;
-                        set('images', imgs);
-                      }}
-                      placeholder="https://..."
-                    />
-                    <button type="button" className="pm-remove-img"
-                      onClick={() => set('images', (form.images || []).filter((_, idx) => idx !== i))}>×</button>
-                    {src && (
-                      <div className="pm-img-thumb">
-                        <img src={src} alt={`img-${i}`} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-                      </div>
-                    )}
-                  </div>
-                ))}
-                <button type="button" className="pm-add-item-btn"
-                  onClick={() => set('images', [...(form.images || []), ''])}>
-                  <FontAwesomeIcon icon={faPlus} /> Add Image URL
-                </button>
-              </div>
-
-              {/* Features */}
-              <div className="pm-form-group full">
-                <span className="pm-section-label">Features</span>
-              </div>
-              <div className="pm-form-group full">
-                <label>Product Features</label>
-                <div className="pm-list-items">
-                  {(form.features || []).map((feat, i) => (
-                    <div key={i} className="pm-list-item">
-                      <input
-                        type="text"
-                        value={feat}
-                        onChange={e => {
-                          const f = [...(form.features || [])];
-                          f[i] = e.target.value;
-                          set('features', f);
-                        }}
-                        placeholder="Enter feature"
-                      />
-                      <button type="button" className="pm-remove-item"
-                        onClick={() => set('features', (form.features || []).filter((_, idx) => idx !== i))}>×</button>
-                    </div>
-                  ))}
-                  <button type="button" className="pm-add-item-btn"
-                    onClick={() => set('features', [...(form.features || []), ''])}>
-                    <FontAwesomeIcon icon={faPlus} /> Add Feature
-                  </button>
-                </div>
-              </div>
-
-              {/* SEO */}
-              <div className="pm-form-group full">
-                <label className="pm-section-label">SEO Settings</label>
-              </div>
-
-              <div className="pm-form-group">
-                <label>Meta Title</label>
-                <input type="text" value={form.metaTitle || ''} onChange={e => set('metaTitle', e.target.value)} placeholder="SEO title" maxLength={60} />
-                <span className="pm-hint">Max 60 chars. Defaults to product title.</span>
-              </div>
-
-              <div className="pm-form-group">
-                <label>Meta Description</label>
-                <textarea value={form.metaDescription || ''} onChange={e => set('metaDescription', e.target.value)} placeholder="SEO description" rows={2} maxLength={160} />
-                <span className="pm-hint">Max 160 chars.</span>
-              </div>
-
-              <div className="pm-form-group full">
-                <label>Keywords</label>
-                <div className="pm-list-items">
-                  {(form.keywords || []).map((kw, i) => (
-                    <div key={i} className="pm-list-item">
-                      <input
-                        type="text"
-                        value={kw}
-                        onChange={e => {
-                          const k = [...(form.keywords || [])];
-                          k[i] = e.target.value;
-                          set('keywords', k);
-                        }}
-                        placeholder="Enter keyword"
-                      />
-                      <button type="button" className="pm-remove-item"
-                        onClick={() => set('keywords', (form.keywords || []).filter((_, idx) => idx !== i))}>×</button>
-                    </div>
-                  ))}
-                  <button type="button" className="pm-add-item-btn"
-                    onClick={() => set('keywords', [...(form.keywords || []), ''])}>
-                    <FontAwesomeIcon icon={faPlus} /> Add Keyword
-                  </button>
-                </div>
-              </div>
-
             </div>
           </form>
         </div>
-
-        <div className="pm-modal-footer">
-          <button type="button" className="pm-btn-cancel" onClick={onClose}>Cancel</button>
-          <button type="submit" form="pm-product-form" className="pm-btn-save">
+        <div className="modal-footer">
+          <button type="button" className="cancel-btn" onClick={onClose}>Cancel</button>
+          <button type="submit" form="product-form" className="submit-btn">
             {product ? 'Update Product' : 'Add Product'}
           </button>
         </div>
-
       </div>
     </div>
   );
@@ -524,22 +450,25 @@ const ProductModal: React.FC<ProductModalProps> = ({ product, onSave, onClose })
 interface DeleteModalProps {
   product: Product | null;
   onConfirm: () => void;
-  onCancel: () => void;
+  onClose: () => void;
 }
 
-const DeleteModal: React.FC<DeleteModalProps> = ({ product, onConfirm, onCancel }) => (
-  <div className="pm-modal-overlay" onClick={onCancel}>
-    <div className="pm-delete-modal" onClick={e => e.stopPropagation()}>
-      <div className="pm-modal-header">
+const DeleteModal: React.FC<DeleteModalProps> = ({ product, onConfirm, onClose }) => (
+  <div className="modal-overlay" onClick={onClose}>
+    <div className="modal delete-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-header">
         <h2>Delete Product</h2>
+        <button type="button" className="modal-close" onClick={onClose}>×</button>
       </div>
-      <div className="pm-delete-body">
+      <div className="modal-body">
         <p>Are you sure you want to delete <strong>"{product?.title}"</strong>?</p>
         <p>This action cannot be undone.</p>
       </div>
-      <div className="pm-modal-footer">
-        <button className="pm-btn-cancel" onClick={onCancel}>Cancel</button>
-        <button className="pm-btn-delete" onClick={onConfirm}>Delete Product</button>
+      <div className="modal-footer">
+        <button type="button" className="cancel-btn" onClick={onClose}>Cancel</button>
+        <button type="button" className="submit-btn" style={{ background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)' }} onClick={onConfirm}>
+          Delete Product
+        </button>
       </div>
     </div>
   </div>

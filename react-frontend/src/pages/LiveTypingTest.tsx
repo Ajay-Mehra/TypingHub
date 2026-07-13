@@ -12,7 +12,8 @@ import {
   faTrophy,
   faCheckCircle,
   faExclamationTriangle,
-  faShareFromSquare
+  faShareFromSquare,
+  faBell
 } from '@fortawesome/free-solid-svg-icons';
 import { 
   faWhatsapp, 
@@ -249,31 +250,21 @@ const LiveTypingTest: React.FC = () => {
                         </div>
                         
                         <div className="lt-exam-actions">
-                          <div className="lt-action-row">
-                            {showJoin ? (
-                              <button
-                                className="lt-start-btn"
-                                onClick={() => { setSelectedExam(exam); setShowTypingTest(true); }}
-                                aria-label={`Start ${exam.name} live typing test`}
-                              >
-                                <FontAwesomeIcon icon={faKeyboard} />
-                                Start Test
-                              </button>
-                            ) : (
-                              <span className="lt-start-btn-disabled" aria-disabled="true">
-                                <FontAwesomeIcon icon={faClock} />
-                                Not Available
-                              </span>
-                            )}
+                          {showJoin ? (
                             <button
-                              className="lt-share-btn"
-                              onClick={() => handleShareExam(exam)}
-                              aria-label={`Share ${exam.name}`}
-                              title="Share with friends"
+                              className="lt-start-btn"
+                              onClick={() => { setSelectedExam(exam); setShowTypingTest(true); }}
+                              aria-label={`Start ${exam.name} live typing test`}
                             >
-                              <FontAwesomeIcon icon={faShareFromSquare} />
+                              <FontAwesomeIcon icon={faKeyboard} />
+                              Start Test
                             </button>
-                          </div>
+                          ) : (
+                            <span className="lt-start-btn-disabled" aria-disabled="true">
+                              <FontAwesomeIcon icon={faClock} />
+                              Not Available
+                            </span>
+                          )}
                         </div>
                       </div>
                     );
@@ -449,33 +440,106 @@ const LiveTypingTest: React.FC = () => {
             </div>
           </section>
 
-          {/* Social */}
+          {/* Study Groups Section - Detailed */}
+          <section className="lt-section lt-study-groups-section" aria-labelledby="study-groups">
+            <h2 id="study-groups" className="lt-section-title">Join Our Study Groups</h2>
+            <p className="lt-section-subtitle">
+              Connect with fellow aspirants, get exam updates, and share study tips in our active community groups.
+            </p>
+            <ul className="lt-groups-top-points">
+              <li>Daily updates</li>
+              <li>Peer support</li>
+              <li>Practice resources</li>
+            </ul>
+            
+            <div className="lt-groups-grid">
+              <div className="lt-group-card whatsapp-group">
+                <div className="lt-group-icon">
+                  <FontAwesomeIcon icon={faWhatsapp} />
+                </div>
+                <div className="lt-group-content">
+                  <h3>WhatsApp Study Group</h3>
+                  <p>Instant updates, daily practice reminders, and quick doubt solving with fellow aspirants.</p>
+                  <ul className="lt-group-features">
+                    <li><FontAwesomeIcon icon={faCheckCircle} /> Daily exam updates</li>
+                    <li><FontAwesomeIcon icon={faCheckCircle} /> Expert guidance</li>
+                    <li><FontAwesomeIcon icon={faCheckCircle} /> Study material</li>
+                    <li><FontAwesomeIcon icon={faCheckCircle} /> Exam notifications</li>
+                    <li><FontAwesomeIcon icon={faCheckCircle} /> Practice tests</li>
+                    <li><FontAwesomeIcon icon={faCheckCircle} /> Career guidance</li>
+                  </ul>
+                  <a 
+                    href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="lt-join-btn whatsapp-btn"
+                  >
+                    <FontAwesomeIcon icon={faWhatsapp} />
+                    Join WhatsApp Group
+                  </a>
+                </div>
+              </div>
+              
+              <div className="lt-group-card telegram-group">
+                <div className="lt-group-icon">
+                  <FontAwesomeIcon icon={faTelegram} />
+                </div>
+                <div className="lt-group-content">
+                  <h3>Telegram Study Channel</h3>
+                  <p>Comprehensive study materials, exam notifications, and detailed guides on our Telegram channel.</p>
+                  <ul className="lt-group-features">
+                    <li><FontAwesomeIcon icon={faCheckCircle} /> Daily exam updates</li>
+                    <li><FontAwesomeIcon icon={faCheckCircle} /> Expert guidance</li>
+                    <li><FontAwesomeIcon icon={faCheckCircle} /> Study material</li>
+                    <li><FontAwesomeIcon icon={faCheckCircle} /> Exam notifications</li>
+                    <li><FontAwesomeIcon icon={faCheckCircle} /> Practice tests</li>
+                    <li><FontAwesomeIcon icon={faCheckCircle} /> Career guidance</li>
+                  </ul>
+                  <a 
+                    href="https://t.me/TypingHubOfficial"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="lt-join-btn telegram-btn"
+                  >
+                    <FontAwesomeIcon icon={faTelegram} />
+                    Join Telegram Channel
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="lt-groups-info">
+              <div className="lt-info-card">
+                <div className="lt-info-icon">
+                  <FontAwesomeIcon icon={faUsers} />
+                </div>
+                <h4>5000+ Active Members</h4>
+                <p>Join thousands of aspirants preparing for government exams</p>
+              </div>
+              <div className="lt-info-card">
+                <div className="lt-info-icon">
+                  <FontAwesomeIcon icon={faClock} />
+                </div>
+                <h4>24/7 Support</h4>
+                <p>Get help anytime from our community and experts</p>
+              </div>
+              <div className="lt-info-card">
+                <div className="lt-info-icon">
+                  <FontAwesomeIcon icon={faBell} />
+                </div>
+                <h4>Instant Updates</h4>
+                <p>Never miss important exam notifications and deadlines</p>
+              </div>
+            </div>
+          </section>
+
+          {/* Social - Other Platforms */}
           <section className="lt-section" aria-labelledby="social-links">
-            <h2 id="social-links" className="lt-section-title">Join the Community</h2>
+            <h2 id="social-links" className="lt-section-title">Follow Us On Social Media</h2>
             <p className="lt-section-subtitle" style={{ textAlign: 'center' }}>
-              Connect with fellow typists, get updates on competitions, and share your progress!
+              Stay connected on Instagram, Twitter, and YouTube for updates and tips!
             </p>
             <div className="lt-social-icons">
-              <a 
-                href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                title="WhatsApp" 
-                aria-label="Join on WhatsApp"
-                className="lt-social-icon whatsapp"
-              >
-                <FontAwesomeIcon icon={faWhatsapp} />
-              </a>
-              <a 
-                href="https://t.me/TypingHubOfficial" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                title="Telegram" 
-                aria-label="Join on Telegram"
-                className="lt-social-icon telegram"
-              >
-                <FontAwesomeIcon icon={faTelegram} />
-              </a>
               <a 
                 href="https://www.instagram.com/typinghub.in/?hl=en" 
                 target="_blank" 

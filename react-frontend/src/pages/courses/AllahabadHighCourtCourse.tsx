@@ -78,10 +78,7 @@ const AllahabadHighCourtCourse: React.FC = () => {
 
       <div className="typing-test-container">
         <TypingEngine 
-          config={{
-            ...allahabadHighCourtConfig,
-            customPassage: mockPassages[Math.floor(Math.random() * mockPassages.length)]?.content
-          }}
+          config={allahabadHighCourtConfig}
           onTestComplete={handleTestComplete}
           hideDurationSelector={false}
           hidePassageSelector={false}

@@ -1,4 +1,4 @@
-/* Assigned Passages Page - EXACT Government Style (matches Home) */
+/* Assigned Passages Page - Clean Style Matching AssignPassage */
 .assigned-passages-page {
   --gov-bg: #ffffff !important;
   --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%) !important;
@@ -13,73 +13,48 @@
   --gov-grid-gap: 12px !important;
   --gov-card-padding: 14px !important;
   --icon-blue: #1976d2 !important;
-  display: flex !important;
-  flex-direction: column !important;
+  width: 100% !important;
   height: 100% !important;
-  background: var(--gov-page-bg) !important;
+  background: transparent !important;
   font-family: 'Roboto Serif', serif !important;
-  position: relative !important;
-  z-index: 1 !important;
-  overflow-y: auto !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
 }
 
 .assigned-passages-fixed-header {
-  flex-shrink: 0 !important;
-  background: var(--gov-bg) !important;
-  border-bottom: 1px solid var(--gov-border) !important;
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 50 !important;
-}
-
-/* Page Header Section */
-.page-header-section {
-  background: var(--gov-bg) !important;
-  padding: 12px 16px !important;
-  border-bottom: 1px solid var(--gov-border) !important;
-}
-
-.page-header-section h2 {
-  color: var(--gov-primary) !important;
-  font-size: 20px !important;
-  font-weight: 700 !important;
-  margin: 0 0 4px 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  font-family: 'Roboto Serif', serif !important;
-}
-
-.page-description {
-  color: var(--gov-subtext) !important;
-  font-size: 14px !important;
-  margin: 0 !important;
-  line-height: 1.5 !important;
-  font-family: 'Roboto Serif', serif !important;
+  display: none !important;
 }
 
 /* Scrollable Content */
 .assigned-passages-scrollable-content {
-  flex: 1 !important;
-  padding: 12px !important;
-  position: relative !important;
-  z-index: 1 !important;
+  width: 100% !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
   overflow: visible !important;
 }
 
 .assigned-passages-scrollable-content::-webkit-scrollbar {
-  width: 0px !important;
   display: none !important;
 }
 
 /* Form Section */
 .form-section {
   background: var(--gov-bg) !important;
-  padding: 16px !important;
+  padding: 18px clamp(14px, 2.8vw, 22px) !important;
   border-radius: var(--gov-radius) !important;
   border: 1px solid var(--gov-border) !important;
-  margin-bottom: 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
   position: relative !important;
   z-index: 1 !important;
+  margin-bottom: 12px !important;
+}
+
+.form-section form {
+  overflow: visible !important;
+  position: relative !important;
 }
 
 .section-title {
@@ -98,30 +73,14 @@
   font-family: 'Roboto Serif', serif !important;
 }
 
-/* Categories Container - Side by Side */
-.categories-container {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 16px !important;
-  margin-bottom: 0 !important;
-}
-
-.category-column {
-  display: flex !important;
-  flex-direction: column !important;
+/* Form Group */
+.form-group {
+  margin-bottom: 14px !important;
+  overflow: visible !important;
   position: relative !important;
-  z-index: 1 !important;
 }
 
-.category-column:first-child {
-  z-index: 10 !important;
-}
-
-.category-column:last-child {
-  z-index: 11 !important;
-}
-
-.category-column label {
+.form-group label {
   display: block !important;
   font-size: 14px !important;
   font-weight: 700 !important;
@@ -130,12 +89,169 @@
   font-family: 'Roboto Serif', serif !important;
 }
 
+.required {
+  color: #dc2626 !important;
+  font-weight: 700 !important;
+}
+
+.select-wrapper {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.select-wrapper select {
+  width: 100% !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--gov-border) !important;
+  border-radius: 6px !important;
+  font-size: 14px !important;
+  font-family: 'Roboto Serif', serif !important;
+  background: var(--gov-surface) !important;
+  box-sizing: border-box !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+}
+
+.select-wrapper select:focus {
+  outline: none !important;
+  border-color: var(--gov-primary) !important;
+  background: var(--gov-bg) !important;
+  box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.1) !important;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100% !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--gov-border) !important;
+  border-radius: 6px !important;
+  font-size: 14px !important;
+  font-family: 'Roboto Serif', serif !important;
+  background: var(--gov-surface) !important;
+  box-sizing: border-box !important;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none !important;
+  border-color: var(--gov-primary) !important;
+  background: var(--gov-bg) !important;
+  box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.1) !important;
+}
+
+.select-wrapper select.error {
+  border-color: #dc2626 !important;
+  background-color: #fef2f2 !important;
+}
+
+.select-wrapper select.valid {
+  border-color: #16a34a !important;
+  background-color: #f0fdf4 !important;
+}
+
+.form-group input.error,
+.form-group textarea.error {
+  border-color: #dc2626 !important;
+  background-color: #fef2f2 !important;
+}
+
+.form-group input.valid,
+.form-group textarea.valid {
+  border-color: #16a34a !important;
+  background-color: #f0fdf4 !important;
+}
+
+.form-group input:disabled,
+.form-group textarea:disabled,
+.select-wrapper select:disabled {
+  background-color: #f1f5f9 !important;
+  cursor: not-allowed !important;
+  opacity: 0.7 !important;
+}
+
+.error-icon,
+.valid-icon {
+  position: absolute !important;
+  right: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  font-size: 14px !important;
+  z-index: 2 !important;
+}
+
+.error-icon {
+  color: #dc2626 !important;
+}
+
+.valid-icon {
+  color: #16a34a !important;
+}
+
+.error-message,
+.valid-message {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-top: 6px !important;
+  font-size: 13px !important;
+  font-family: 'Roboto Serif', serif !important;
+}
+
+.error-message {
+  color: #dc2626 !important;
+}
+
+.valid-message {
+  color: #16a34a !important;
+}
+
+.selection-count {
+  text-align: right !important;
+  font-size: 12px !important;
+  color: #64748b !important;
+  margin-top: 6px !important;
+  font-family: 'Roboto Serif', serif !important;
+}
+
+/* Categories Container - Side by Side */
+.categories-container {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 16px !important;
+  margin-bottom: 14px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.category-column {
+  display: flex !important;
+  flex-direction: column !important;
+  position: relative !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.category-column label {
+  margin-bottom: 8px !important;
+}
+
+.category-column:nth-child(1) {
+  z-index: 10 !important;
+}
+
+.category-column:nth-child(2) {
+  z-index: 20 !important;
+}
+
 /* Dropdown Container */
 .dropdown-container {
   position: relative !important;
   width: 100% !important;
-  z-index: 100 !important;
-  display: block !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
 }
 
 .dropdown-header {
@@ -148,8 +264,6 @@
   background: var(--gov-surface) !important;
   cursor: pointer !important;
   transition: all 0.2s ease !important;
-  z-index: 101 !important;
-  position: relative !important;
   width: 100% !important;
   box-sizing: border-box !important;
 }
@@ -188,15 +302,17 @@
   transform: rotate(180deg) !important;
 }
 
+/* Dropdown Content */
 .dropdown-content {
   position: absolute !important;
   top: 100% !important;
   left: 0 !important;
+  right: auto !important;
+  transform: none !important;
   width: 100% !important;
-  min-width: 100% !important;
-  z-index: 102 !important;
+  min-width: 0 !important;
   background: var(--gov-bg) !important;
-  border: 1px solid var(--gov-border) !important;
+  border: 1px solid var(--gov-primary) !important;
   border-top: none !important;
   border-radius: 0 0 6px 6px !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
@@ -204,7 +320,12 @@
   display: flex !important;
   flex-direction: column !important;
   box-sizing: border-box !important;
+  overflow: hidden !important;
+  z-index: 99999 !important;
   margin-top: -1px !important;
+  padding: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
 }
 
 .search-wrapper {
@@ -220,7 +341,7 @@
 
 .search-input {
   flex: 1 !important;
-  padding: 8px 12px !important;
+  padding: 8px 10px !important;
   border: 1px solid var(--gov-border) !important;
   border-radius: 4px !important;
   font-size: 14px !important;
@@ -239,6 +360,7 @@
   flex: 1 !important;
   overflow-y: auto !important;
   padding: 4px !important;
+  max-height: 240px !important;
 }
 
 .options-list::-webkit-scrollbar {
@@ -436,19 +558,15 @@
 }
 
 .empty-container h3 {
-  font-size: 18px !important;
+  font-size: 16px !important;
   font-weight: 600 !important;
   color: var(--gov-text) !important;
 }
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .page-header-section {
-    padding: 12px !important;
-  }
-
   .assigned-passages-scrollable-content {
-    padding: 12px !important;
+    padding: 0 !important;
   }
 
   .form-section,
@@ -456,19 +574,23 @@
     padding: 14px !important;
   }
 
-  .page-header-section h2 {
-    font-size: 18px !important;
-  }
-
-  .page-description {
-    font-size: 14px !important;
-  }
-
   .section-title h3 {
     font-size: 16px !important;
   }
 
+  .form-group input,
+  .form-group textarea,
+  .select-wrapper select {
+    font-size: 14px !important;
+    padding: 10px 12px !important;
+  }
+
   .categories-container {
     grid-template-columns: 1fr !important;
+  }
+
+  .category-column:nth-child(1),
+  .category-column:nth-child(2) {
+    z-index: 10 !important;
   }
 }

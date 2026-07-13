@@ -52,9 +52,17 @@ const TEST_CATEGORIES: TestCategory[] = [
 ];
 
 const COURSE_CATEGORIES: CourseCategory[] = [
-  { id: 'course-1', name: 'Course 1 (Coming Soon)' },
-  { id: 'course-2', name: 'Course 2 (Coming Soon)' },
-  { id: 'course-3', name: 'Course 3 (Coming Soon)' }
+  { id: 'ssc-cgl-course', name: 'SSC CGL Course' },
+  { id: 'ssc-chsl-course', name: 'SSC CHSL Course' },
+  { id: 'rrb-ntpc-course', name: 'RRB NTPC Course' },
+  { id: 'junior-assistant-course', name: 'Junior Assistant Course' },
+  { id: 'superintendent-course', name: 'Superintendent Course' },
+  { id: 'junior-court-assistant-course', name: 'Junior Court Assistant Course' },
+  { id: 'up-police-course', name: 'UP Police Course' },
+  { id: 'bihar-police-course', name: 'Bihar Police Course' },
+  { id: 'aiims-crc-course', name: 'AIIMS CRC Course' },
+  { id: 'allahabad-high-court-course', name: 'Allahabad High Court Course' },
+  { id: 'complete-typing-course', name: 'Complete Typing Course' }
 ];
 
 const API_BASE_URL = API_CONFIG.BASE_URL;
@@ -179,31 +187,32 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
       const token = getAccessToken();
       if (!token) throw new Error('No authentication token found');
 
-      const passage = passages.find(p => p._id === selectedPassage);
-      if (!passage) throw new Error('Passage not found');
-
       const allCategories = [...selectedCategories, ...selectedCourseCategories];
       
-      const response = await fetch(`${API_BASE_URL}/passages/${selectedPassage}`, {
-        method: 'PUT',
+      // Use the dedicated assign endpoint which adds to existing categories
+      const response = await fetch(`${API_BASE_URL}/passages/assign`, {
+        method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          title: passage.title,
-          content: passage.content,
-          testTypes: allCategories
+          passageId: selectedPassage,
+          categories: allCategories
         })
       });
 
       if (!response.ok) {
-        throw new Error('Failed to assign passage');
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to assign passage');
       }
 
+      const result = await response.json();
+      const newlyAssignedCount = result.newlyAssigned?.length || allCategories.length;
+      
       setToast({
         type: 'success',
-        message: 'Passage assigned successfully!',
+        message: `Passage assigned successfully to ${newlyAssignedCount} category(ies)!`,
         show: true
       });
 
@@ -262,11 +271,7 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
   return (
     <div className="assign-passage">
       <div className="assign-passage-fixed-header">
-        {/* Page Header Section */}
-        <div className="page-header-section">
-          <h2>Assign Passage to Test</h2>
-          <p className="page-description">Assign a passage to one or more test or course categories.</p>
-        </div>
+        {/* Header removed as requested */}
       </div>
 
       {/* Scrollable Content */}
@@ -344,7 +349,7 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
                   </div>
                   
                   {isCourseDropdownOpen && (
-                    <div className="dropdown-content">
+                    <div className="dropdown-content category-dropdown-content">
                       <div className="search-wrapper">
                         <input
                           type="text"
@@ -404,7 +409,7 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
                   </div>
                   
                   {isTestDropdownOpen && (
-                    <div className="dropdown-content">
+                    <div className="dropdown-content category-dropdown-content">
                       <div className="search-wrapper">
                         <input
                           type="text"
@@ -479,16 +484,6 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
               </button>
             </div>
           </form>
-        </div>
-
-        {/* Info Section */}
-        <div className="info-section">
-          <h4>Important Guidelines</h4>
-          <ul>
-            <li>You can assign the same passage to multiple test or course categories</li>
-            <li>Select at least one category (test or course) to assign</li>
-            <li>The passage will be available for users to practice in the selected categories</li>
-          </ul>
         </div>
       </div>
 

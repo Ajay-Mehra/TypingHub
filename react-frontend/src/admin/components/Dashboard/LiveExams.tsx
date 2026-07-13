@@ -226,10 +226,7 @@ const LiveExams: React.FC = () => {
   return (
     <div className="live-exams-page">
       <div className="live-exams-fixed-header">
-        <div className="page-header-section">
-          <h2>Live Exams Management</h2>
-          <p className="page-description">Manage and organize your live typing exams. Create new exams, schedule them, and toggle live status.</p>
-        </div>
+        {/* Header removed as requested */}
       </div>
       
       <div className="live-exams-scrollable-content">
@@ -238,20 +235,6 @@ const LiveExams: React.FC = () => {
         <div className="form-section">
           <div className="section-title">
             <h3>{editingId ? 'Edit Live Exam' : 'Add New Exam'}</h3>
-          </div>
-          
-          <p className="page-description">
-            {editingId 
-              ? 'Update exam details below. Use the "Start Live" button to make it live.' 
-              : 'Add a new exam below. After adding, you can make it live using the "Start Live" button.'}
-          </p>
-          
-          <div className="info-section">
-            <h4><FontAwesomeIcon icon={faInfoCircle} /> Important Guidelines</h4>
-            <ul>
-              <li><strong>Exam Link:</strong> Enter the direct link to the typing test (e.g., /live-exam/exam-id)</li>
-              <li>Use the Start/Stop Live buttons to control exam availability</li>
-            </ul>
           </div>
           
           <form onSubmit={handleSubmit}>
@@ -365,78 +348,70 @@ const LiveExams: React.FC = () => {
         ) : exams.length === 0 ? (
           <div className="no-exams-text">No exams created yet. Add your first exam above.</div>
         ) : (
-          exams.map(exam => (
-            <div key={exam._id} className="exam-card">
-              <div className="exam-details">
-                <div className="exam-name">{exam.name}</div>
-                
-                <div className="exam-info">
-                    <span className="label">Official Exam Date:</span>
-                    <span className="value">{new Date(exam.date).toLocaleDateString()}</span>
-                  </div>
-
-                  {(exam.startTime && exam.endTime) && (
-                    <div className="exam-info">
-                      <span className="label">Live Timing:</span>
-                      <span className="value">{formatTime(exam.startTime)} - {formatTime(exam.endTime)}</span>
+          <div className="exams-grid">
+            {exams.map((exam, index) => {
+              // Staggered accent colors
+              const colors = ['blue', 'green', 'orange', 'purple'];
+              const colorClass = colors[index % colors.length];
+              
+              return (
+                <div key={exam._id} className={`exam-card ${colorClass}`}>
+                  <div className="exam-header">
+                    <div className="exam-name">{exam.name}</div>
+                    <div className={`exam-status ${exam.isLive ? 'live' : 'not-live'}`}>
+                      <span className="exam-status-dot"></span>
+                      {exam.isLive ? 'Live Now' : 'Not Live'}
                     </div>
-                  )}
-
-                  <div className="exam-info">
-                    <span className="label">Time Limit:</span>
-                    <span className="value">{exam.timeLimit} min</span>
                   </div>
 
-                  <div className="exam-info">
-                    <span className="label">Exam Link:</span>
-                    {exam.examLink ? (
-                      <a 
-                        href={exam.examLink.startsWith('http') ? exam.examLink : `${window.location.origin}${exam.examLink}`}
-                        target="_blank" 
-                        rel="noopener noreferrer" 
-                        className="link-text"
-                      >
-                        {exam.examLink}
-                      </a>
-                    ) : (
-                      <span style={{ color: '#999' }}>Not set</span>
+                  <div className="exam-details">
+                    <div className="exam-detail-item">
+                      <span className="exam-detail-label">Official Exam Date</span>
+                      <span className="exam-detail-value">{new Date(exam.date).toLocaleDateString()}</span>
+                    </div>
+
+                    {(exam.startTime && exam.endTime) && (
+                      <div className="exam-detail-item">
+                        <span className="exam-detail-label">Live Timing</span>
+                        <span className="exam-detail-value">{formatTime(exam.startTime)} - {formatTime(exam.endTime)}</span>
+                      </div>
                     )}
+
+                    <div className="exam-detail-item">
+                      <span className="exam-detail-label">Time Limit</span>
+                      <span className="exam-detail-value">{exam.timeLimit} min</span>
+                    </div>
+                  </div>
+
+                  <div className="exam-actions">
                     <button 
-                      onClick={() => copyExamLink(exam._id)}
-                      className="copy-btn"
+                      onClick={() => handleToggleLive(exam)} 
+                      className={`action-btn live-toggle-btn ${exam.isLive ? 'stop' : ''}`}
                     >
-                      <FontAwesomeIcon icon={faCopy} /> Copy Auto Link
+                      <FontAwesomeIcon icon={exam.isLive ? faStopCircle : faBroadcastTower} />
+                      {exam.isLive ? 'Live' : 'Start'}
+                    </button>
+                    
+                    <button 
+                      onClick={() => handleEdit(exam)} 
+                      className="action-btn edit-btn"
+                    >
+                      <FontAwesomeIcon icon={faEdit} />
+                      Edit
+                    </button>
+                    
+                    <button 
+                      onClick={() => handleDelete(exam._id)} 
+                      className="action-btn delete-btn"
+                    >
+                      <FontAwesomeIcon icon={faTrash} />
+                      Delete
                     </button>
                   </div>
-              </div>
-              
-              <div className="exam-actions">
-                <button 
-                  onClick={() => handleToggleLive(exam)} 
-                  className={`action-btn live-toggle-btn ${exam.isLive ? 'stop' : ''}`}
-                >
-                  <FontAwesomeIcon icon={exam.isLive ? faStopCircle : faBroadcastTower} />
-                  {exam.isLive ? 'Stop Exam' : 'Start Live'}
-                </button>
-                
-                <button 
-                  onClick={() => handleEdit(exam)} 
-                  className="action-btn edit-btn"
-                >
-                  <FontAwesomeIcon icon={faEdit} />
-                  Edit
-                </button>
-                
-                <button 
-                  onClick={() => handleDelete(exam._id)} 
-                  className="action-btn delete-btn"
-                >
-                  <FontAwesomeIcon icon={faTrash} />
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))
+                </div>
+              );
+            })}
+          </div>
         )}
       </div>
     </div>

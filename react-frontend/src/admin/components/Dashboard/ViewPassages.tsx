@@ -24,7 +24,8 @@ import {
   faLayerGroup,
   faGlobe,
   faSortAmountDown,
-  faSortAmountUp
+  faSortAmountUp,
+  faList
 } from '@fortawesome/free-solid-svg-icons';
 import { getAccessToken } from '../../../utils/authToken';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -582,16 +583,16 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
     <div className="view-passages">
       <div className="view-passages-fixed-header">
         <div className="view-passages-header">
-          <h2>View Passages</h2>
-          <p>Manage and view all passages in the system</p>
-        </div>
-
-        {/* Advanced Search and Filters */}
-        <div className="advanced-search-section">
-          <div className="left-controls">
+          <div className="view-passages-header-left">
+            <div className="section-title-icon">
+              <FontAwesomeIcon icon={faList} />
+            </div>
+            <h2>View Passages</h2>
+          </div>
+          
+          <div className="view-passages-header-right">
             {/* Search Container */}
             <div className="search-container">
-              <FontAwesomeIcon icon={faSearch} className="search-icon" />
               <input
                 type="text"
                 placeholder="Search passages..."
@@ -600,9 +601,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
                 className="search-input"
               />
             </div>
-          </div>
 
-          <div className="right-controls">
             {/* Page Size */}
             <div className="page-size-selector">
               <select

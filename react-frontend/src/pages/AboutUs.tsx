@@ -96,7 +96,7 @@ const AboutUs: React.FC = () => {
           "foundingDate": "2022",
           "areaServed": "IN",
           "knowsAbout": ["Typing Tests", "SSC CGL", "SSC CHSL", "RRB NTPC", "Government Exams", "Hindi Typing", "English Typing"],
-          "sameAs": ["https://www.instagram.com/typinghub.in/"],
+          "sameAs": ["https://www.instagram.com/typinghub.in/?hl=en"],
           "contactPoint": {
             "@type": "ContactPoint",
             "url": "https://typinghub.in/contact-us",

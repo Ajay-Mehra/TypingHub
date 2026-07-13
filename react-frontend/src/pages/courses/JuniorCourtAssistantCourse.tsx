@@ -78,10 +78,7 @@ const JuniorCourtAssistantCourse: React.FC = () => {
 
       <div className="typing-test-container">
         <TypingEngine 
-          config={{
-            ...juniorCourtAssistantConfig,
-            customPassage: mockPassages[Math.floor(Math.random() * mockPassages.length)]?.content
-          }}
+          config={juniorCourtAssistantConfig}
           onTestComplete={handleTestComplete}
           hideDurationSelector={false}
           hidePassageSelector={false}

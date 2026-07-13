@@ -166,7 +166,6 @@ const AdminCouponManager: React.FC = () => {
       <div className="coupon-mgr-fixed-header">
         <div className="page-header-section">
           <h2>Coupon Management</h2>
-          <p className="page-description">Create and manage discount coupons for your service cards.</p>
         </div>
       </div>
 
@@ -188,15 +187,6 @@ const AdminCouponManager: React.FC = () => {
               <p className="page-description">
                 {editingCoupon ? 'Update coupon details below.' : 'Fill in the details to create a new discount coupon.'}
               </p>
-
-              <div className="info-section">
-                <h4><FontAwesomeIcon icon={faInfoCircle} /> Guidelines</h4>
-                <ul>
-                  <li><strong>Percentage:</strong> Discount as % of original price</li>
-                  <li><strong>Flat:</strong> Fixed ₹ discount amount</li>
-                  <li>Set validity dates to control when the coupon is usable</li>
-                </ul>
-              </div>
 
               <form onSubmit={handleFormSubmit}>
                 <div className="form-row">
@@ -315,62 +305,69 @@ const AdminCouponManager: React.FC = () => {
         {filteredCoupons.length === 0 ? (
           <div className="no-items-text">No coupons found. Create your first coupon above.</div>
         ) : (
-          filteredCoupons.map(coupon => (
-            <div key={coupon.id} className="item-card">
-              <div className="item-details">
-                <div className="item-name">
-                  <FontAwesomeIcon icon={faTag} style={{ color: 'var(--gov-primary)', fontSize: '16px' }} />
-                  {coupon.code}
-                  <span className={`status-pill ${coupon.isActive ? 'active' : 'inactive'}`}>
-                    {coupon.isActive ? 'Active' : 'Inactive'}
-                  </span>
-                </div>
+          <div className="coupons-grid">
+            {filteredCoupons.map((coupon, index) => {
+              const colors = ['blue', 'green', 'orange', 'purple'];
+              const colorClass = colors[index % colors.length];
 
-                <div className="item-info">
-                  <span className="label">Discount:</span>
-                  <span className="value">
-                    {coupon.discountType === 'percentage'
-                      ? <span className="offer-price">{coupon.discountValue}% off</span>
-                      : <span className="offer-price">₹{coupon.discountValue} off</span>
-                    }
-                  </span>
-                </div>
+              return (
+                <div key={coupon.id} className={`coupon-card ${colorClass}`}>
+                  <div className="coupon-header">
+                    <div className="coupon-code">{coupon.code}</div>
+                    <div className={`coupon-status ${coupon.isActive ? 'active' : 'inactive'}`}>
+                      <span className="coupon-status-dot"></span>
+                      {coupon.isActive ? 'Active' : 'Inactive'}
+                    </div>
+                  </div>
 
-                <div className="item-info">
-                  <span className="label">Valid:</span>
-                  <span className="value">{formatDate(coupon.validFrom)} to {formatDate(coupon.validTo)}</span>
-                </div>
+                  <div className="coupon-details">
+                    <div className="coupon-detail-item">
+                      <span className="coupon-detail-label">Discount</span>
+                      <span className="coupon-detail-value">
+                        {coupon.discountType === 'percentage'
+                          ? `${coupon.discountValue}% off`
+                          : `₹${coupon.discountValue} off`}
+                      </span>
+                    </div>
 
-                <div className="item-info">
-                  <span className="label">Applies To:</span>
-                  <span className="value">
-                    {coupon.appliesTo.length === mockCards.length
-                      ? 'All Courses'
-                      : mockCards.filter(card => coupon.appliesTo.includes(card.id)).map(card => card.title).join(', ') || 'None'
-                    }
-                  </span>
-                </div>
-              </div>
+                    <div className="coupon-detail-item">
+                      <span className="coupon-detail-label">Validity</span>
+                      <span className="coupon-detail-value">{formatDate(coupon.validFrom)} - {formatDate(coupon.validTo)}</span>
+                    </div>
 
-              <div className="item-actions">
-                <button
-                  onClick={() => handleToggleActive(coupon.id)}
-                  className={`action-btn ${coupon.isActive ? 'toggle-btn' : 'toggle-btn inactive'}`}
-                >
-                  <FontAwesomeIcon icon={coupon.isActive ? faToggleOn : faToggleOff} />
-                  {coupon.isActive ? 'Active' : 'Inactive'}
-                </button>
-                <button onClick={() => handleEdit(coupon)} className="action-btn edit-btn">
-                  <FontAwesomeIcon icon={faEdit} />
-                  Edit
-                </button>
-                <button onClick={() => handleDelete(coupon.id)} className="action-btn delete-btn">
-                  <FontAwesomeIcon icon={faTrash} />
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))
+                    <div className="coupon-detail-item">
+                      <span className="coupon-detail-label">Applies To</span>
+                      <span className="coupon-detail-value">
+                        {coupon.appliesTo.length === mockCards.length
+                          ? 'All Courses'
+                          : mockCards.filter(card => coupon.appliesTo.includes(card.id)).map(card => card.title).join(', ') || 'None'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="coupon-actions">
+                    <button
+                      onClick={() => handleToggleActive(coupon.id)}
+                      className={`action-btn toggle-btn ${coupon.isActive ? 'active' : ''}`}
+                    >
+                      <FontAwesomeIcon icon={coupon.isActive ? faToggleOn : faToggleOff} />
+                      {coupon.isActive ? 'Active' : 'Inactive'}
+                    </button>
+
+                    <button onClick={() => handleEdit(coupon)} className="action-btn edit-btn">
+                      <FontAwesomeIcon icon={faEdit} />
+                      Edit
+                    </button>
+
+                    <button onClick={() => handleDelete(coupon.id)} className="action-btn delete-btn">
+                      <FontAwesomeIcon icon={faTrash} />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
       </div>
     </div>

@@ -368,66 +368,63 @@ const CompetitionManager: React.FC = () => {
     <div className="comp-mgr-page">
       {/* Sticky Header */}
       <div className="comp-mgr-fixed-header">
-        <div className="page-header-section">
-          <h2>
-            <FontAwesomeIcon icon={faTrophy} />
-            Competition Manager
-          </h2>
-          <p className="page-description">Manage competition settings, registrations, and results</p>
-        </div>
-
-        {/* Stats Bar */}
-        <div className="comp-stats-bar">
-          <div className="comp-stat-item">
-            <span className="comp-stat-label">Status:</span>
-            <span className="comp-stat-value" style={{ color: getCompetitionStatusColor() }}>
-              {getCompetitionStatusText()}
-            </span>
-          </div>
-          <div className="comp-stat-item">
-            <span className="comp-stat-label">Registrations:</span>
-            <span className="comp-stat-value">{competitionStatus?.totalRegistrations || 0}/{competitionStatus?.maxSlots || 100}</span>
-          </div>
-          <div className="comp-stat-item">
-            <span className="comp-stat-label">Participants:</span>
-            <span className="comp-stat-value">{competitionStatus?.totalParticipants || 0}</span>
-          </div>
-          <div className="comp-stat-item">
-            <span className="comp-stat-label">Results:</span>
-            <span className={`comp-stat-value ${settings.resultsPublished ? 'published' : 'not-published'}`}>
-              {settings.resultsPublished ? 'Published' : 'Not Published'}
-            </span>
-          </div>
-        </div>
-
-        {/* Tabs */}
-        <div className="comp-tabs">
-          <button
-            className={`comp-tab-btn ${activeTab === 'settings' ? 'active' : ''}`}
-            onClick={() => setActiveTab('settings')}
-          >
-            <FontAwesomeIcon icon={faCog} />
-            Settings
-          </button>
-          <button
-            className={`comp-tab-btn ${activeTab === 'registrations' ? 'active' : ''}`}
-            onClick={() => setActiveTab('registrations')}
-          >
-            <FontAwesomeIcon icon={faUsers} />
-            Registrations ({registrations.length})
-          </button>
-          <button
-            className={`comp-tab-btn ${activeTab === 'results' ? 'active' : ''}`}
-            onClick={() => setActiveTab('results')}
-          >
-            <FontAwesomeIcon icon={faTrophy} />
-            Results ({results.length})
-          </button>
-        </div>
+        {/* Header removed as requested */}
       </div>
 
       {/* Scrollable Content */}
       <div className="comp-mgr-scrollable-content">
+        {/* Stats Bar */}
+        <div className="form-section">
+          <div className="comp-stats-bar">
+            <div className="comp-stat-item">
+              <span className="comp-stat-label">Status:</span>
+              <span className="comp-stat-value" style={{ color: getCompetitionStatusColor() }}>
+                {getCompetitionStatusText()}
+              </span>
+            </div>
+            <div className="comp-stat-item">
+              <span className="comp-stat-label">Registrations:</span>
+              <span className="comp-stat-value">{competitionStatus?.totalRegistrations || 0}/{competitionStatus?.maxSlots || 100}</span>
+            </div>
+            <div className="comp-stat-item">
+              <span className="comp-stat-label">Participants:</span>
+              <span className="comp-stat-value">{competitionStatus?.totalParticipants || 0}</span>
+            </div>
+            <div className="comp-stat-item">
+              <span className="comp-stat-label">Results:</span>
+              <span className={`comp-stat-value ${settings.resultsPublished ? 'published' : 'not-published'}`}>
+                {settings.resultsPublished ? 'Published' : 'Not Published'}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="form-section" style={{ marginBottom: '12px' }}>
+          <div className="comp-tabs">
+            <button
+              className={`comp-tab-btn ${activeTab === 'settings' ? 'active' : ''}`}
+              onClick={() => setActiveTab('settings')}
+            >
+              <FontAwesomeIcon icon={faCog} />
+              Settings
+            </button>
+            <button
+              className={`comp-tab-btn ${activeTab === 'registrations' ? 'active' : ''}`}
+              onClick={() => setActiveTab('registrations')}
+            >
+              <FontAwesomeIcon icon={faUsers} />
+              Registrations ({registrations.length})
+            </button>
+            <button
+              className={`comp-tab-btn ${activeTab === 'results' ? 'active' : ''}`}
+              onClick={() => setActiveTab('results')}
+            >
+              <FontAwesomeIcon icon={faTrophy} />
+              Results ({results.length})
+            </button>
+          </div>
+        </div>
         {activeTab === 'settings' && (
           <div className="settings-tab">
             {/* Guidelines */}

@@ -4,7 +4,7 @@ export interface Product {
   slug: string;
   title: string;
   affiliateUrl: string;
-  vendor: 'amazon' | 'flipkart' | 'meesho';
+  vendor: 'amazon' | 'flipkart' | 'meesho' | 'other';
   images: string[];
   originalPrice: number;
   discountedPrice: number;

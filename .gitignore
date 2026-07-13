@@ -139,3 +139,22 @@ ecosystem.config.js
 
 # TypeScript
 *.tsbuildinfo
+
+# Temporary documentation/reports (not for production)
+DESIGN_AUDIT_REPORT.md
+design.md
+
+# Kiro AI assistant cache/temp files
+.kiro/cache/
+.kiro/temp/
+.kiro/specs/*/node_modules/
+
+# AI assistant files (Claude, Cursor, etc.)
+.claude/
+.cursor/
+.ai/
+*.ai.md
+*-context.md
+
+# Keep .vscode and .idea ignored (already present above)
+# Remove these lines if you want to share IDE settings with team

@@ -673,21 +673,64 @@ const BlogManager: React.FC = () => {
         {initialLoading && <LoadingSpinner fullScreen text="Loading blogs..." />}
         {error && <div className="error-message">{error}</div>}
 
-        {/* Analytics Toggle Button */}
+        {/* Combined Header Section */}
         {!showForm && !initialLoading && (
-          <div className="blog-mgr-toolbar">
-            <button
-              className={`toolbar-btn ${showAnalytics ? 'active' : ''}`}
-              onClick={() => { setShowAnalytics(!showAnalytics); if (!analytics) fetchAnalytics(); }}
-            >
-              <FontAwesomeIcon icon={faChartBar} /> Analytics
-            </button>
-            <button
-              className={`toolbar-btn ${showTrash ? 'active' : ''}`}
-              onClick={() => { setShowTrash(!showTrash); setCurrentPage(1); }}
-            >
-              <FontAwesomeIcon icon={faBroom} /> Trash {trashedCount > 0 && `(${trashedCount})`}
-            </button>
+          <div className="blog-mgr-header-container">
+            {/* Analytics & Trash Toggle Buttons */}
+            <div className="blog-mgr-toolbar">
+              <button
+                className={`toolbar-btn ${showAnalytics ? 'active' : ''}`}
+                onClick={() => { setShowAnalytics(!showAnalytics); if (!analytics) fetchAnalytics(); }}
+              >
+                <FontAwesomeIcon icon={faChartBar} /> Analytics
+              </button>
+              <button
+                className={`toolbar-btn ${showTrash ? 'active' : ''}`}
+                onClick={() => { setShowTrash(!showTrash); setCurrentPage(1); }}
+              >
+                <FontAwesomeIcon icon={faBroom} /> Trash {trashedCount > 0 && `(${trashedCount})`}
+              </button>
+            </div>
+
+            {/* Add New Blog Button */}
+            {!showTrash && (
+              <button
+                className="add-new-btn"
+                onClick={() => { setShowForm(true); setEditingId(null); setForm({ category: 'typing-tips', tags: [], author: 'TypingHub', status: 'published', featured: false, metaTitle: '', metaDescription: '', ogImage: '', publishedAt: '' }); }}
+              >
+                <FontAwesomeIcon icon={faPlus} />
+                Add New Blog
+              </button>
+            )}
+
+            {/* Admin Search & Filter */}
+            <div className="admin-filter-bar">
+              <div className="admin-search-box">
+                <FontAwesomeIcon icon={faSearch} className="admin-search-icon" />
+                <input
+                  type="text"
+                  placeholder="Search blogs by title, content, tags..."
+                  value={adminSearch}
+                  onChange={(e) => { setAdminSearch(e.target.value); setCurrentPage(1); }}
+                  className="admin-search-input"
+                />
+              </div>
+              {!showTrash && (
+                <div className="admin-filter-group">
+                  <FontAwesomeIcon icon={faFilter} />
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+                    className="admin-filter-select"
+                  >
+                    <option value="all">All Status</option>
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -737,17 +780,6 @@ const BlogManager: React.FC = () => {
           </div>
         )}
 
-        {/* Add New Blog Button */}
-        {!showForm && !initialLoading && !showTrash && (
-          <button
-            className="add-new-btn"
-            onClick={() => { setShowForm(true); setEditingId(null); setForm({ category: 'typing-tips', tags: [], author: 'TypingHub', status: 'published', featured: false, metaTitle: '', metaDescription: '', ogImage: '', publishedAt: '' }); }}
-          >
-            <FontAwesomeIcon icon={faPlus} />
-            Add New Blog
-          </button>
-        )}
-
         {/* Blog Form */}
         {showForm && (
           <div className="form-section">
@@ -756,19 +788,6 @@ const BlogManager: React.FC = () => {
                 <FontAwesomeIcon icon={editingId ? faEdit : faPlus} />
                 {editingId ? 'Edit Blog Post' : 'Add New Blog Post'}
               </h3>
-            </div>
-
-            <div className="info-section">
-              <h4><FontAwesomeIcon icon={faInfoCircle} /> Guidelines</h4>
-              <ul>
-                <li>Use a clear and descriptive title for better SEO</li>
-                <li>Use the rich text editor to format your content (headings, bold, lists, links, images)</li>
-                <li>Add relevant tags for better discoverability</li>
-                <li>Upload an eye-catching cover image (recommended 1200x630px)</li>
-                <li>Fill in SEO fields so your blog ranks on Google</li>
-                <li>Set as Featured to pin it on the blog page</li>
-                <li>Schedule publish date for future auto-publishing</li>
-              </ul>
             </div>
 
             <form onSubmit={handleSubmit} className="blog-form">
@@ -880,8 +899,8 @@ const BlogManager: React.FC = () => {
                 </div>
               </div>
 
-              {/* Author, Status, Featured */}
-              <div className="form-row form-row-3">
+              {/* Author, Status, Schedule Publish, Featured */}
+              <div className="form-row form-row-4">
                 <div className="form-group">
                   <label><FontAwesomeIcon icon={faUser} /> Author</label>
                   <input
@@ -915,19 +934,17 @@ const BlogManager: React.FC = () => {
                     disabled={submitting}
                   />
                 </div>
-              </div>
-
-              {/* Featured toggle */}
-              <div className="form-group featured-toggle">
-                <label className="checkbox-label">
-                  <input
-                    type="checkbox"
-                    checked={form.featured || false}
-                    onChange={(e) => setForm({ ...form, featured: e.target.checked })}
-                    disabled={submitting}
-                  />
-                  <FontAwesomeIcon icon={faStar} /> Featured Blog (pinned at top)
-                </label>
+                <div className="form-group">
+                  <label className="checkbox-label">
+                    <input
+                      type="checkbox"
+                      checked={form.featured || false}
+                      onChange={(e) => setForm({ ...form, featured: e.target.checked })}
+                      disabled={submitting}
+                    />
+                    <FontAwesomeIcon icon={faStar} /> Featured
+                  </label>
+                </div>
               </div>
 
               {/* Image Upload */}
@@ -1038,36 +1055,7 @@ const BlogManager: React.FC = () => {
           </div>
         )}
 
-        {/* Admin Search & Filter */}
-        {!showForm && !initialLoading && (
-          <div className="admin-filter-bar">
-            <div className="admin-search-box">
-              <FontAwesomeIcon icon={faSearch} className="admin-search-icon" />
-              <input
-                type="text"
-                placeholder="Search blogs by title, content, tags..."
-                value={adminSearch}
-                onChange={(e) => { setAdminSearch(e.target.value); setCurrentPage(1); }}
-                className="admin-search-input"
-              />
-            </div>
-            {!showTrash && (
-              <div className="admin-filter-group">
-                <FontAwesomeIcon icon={faFilter} />
-                <select
-                  value={statusFilter}
-                  onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-                  className="admin-filter-select"
-                >
-                  <option value="all">All Status</option>
-                  <option value="published">Published</option>
-                  <option value="draft">Draft</option>
-                  <option value="archived">Archived</option>
-                </select>
-              </div>
-            )}
-          </div>
-        )}
+
 
         {/* Blogs List Header */}
         {!initialLoading && (

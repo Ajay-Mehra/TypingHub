@@ -166,10 +166,11 @@
 .news-ticker-bar {
   display: flex;
   flex-direction: row;
-  width: 100%;
+  width: calc(100% + (2 * var(--home-page-pad)));
+  margin-inline: calc(-1 * var(--home-page-pad));
   margin-top: 16px;
   background: #991b1b;
-  border-radius: 8px;
+  border-radius: 0;
   overflow: hidden;
   box-shadow: 0 2px 10px rgba(185, 28, 28, 0.25);
 }
@@ -325,6 +326,8 @@
   transition: border-color 0.2s, box-shadow 0.2s;
   font-family: 'Roboto Serif', serif;
   position: relative;
+  min-height: 220px;
+  min-width: 200px;
 }
 
 /* Border-top accent per card (matching CourseCard pattern) */
@@ -400,7 +403,7 @@
   line-height: 1.5;
 }
 
-/* Footer - CourseCard pattern (price left + button right) */
+/* Footer - tag left + button right (CourseCard pattern) */
 #home-page .modern-panel-footer {
   width: 100%;
   margin-top: 8px;
@@ -412,21 +415,28 @@
   gap: 8px;
 }
 
-/* FREE badge - styled like CourseCard price */
-#home-page .modern-panel-price {
-  font-size: 14px;
+/* Tag - left side (like CourseCard price) */
+#home-page .modern-panel-tag {
+  font-size: 11px;
   font-weight: 700;
-  color: #2e7d32;
+  color: #1e3a8a;
+  background: #dbeafe;
+  border: 1px solid #93c5fd;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
   white-space: nowrap;
 }
 
-/* Button - CourseCard pattern (right-aligned) */
+/* Button - right side (CourseCard pattern) */
 #home-page .modern-panel-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   height: 32px;
+  min-width: 100px;
   padding: 0 12px;
   border-radius: 6px;
   color: #ffffff;
@@ -503,46 +513,38 @@
 
 /* Feature icons: cycle colors like the Services cards */
 #home-page .features-grid .feature-card:nth-child(4n + 1) .feature-icon {
-  color: #ffffff;
   background: var(--icon-blue);
-  border-color: var(--icon-blue);
+  border: 1px solid var(--icon-blue);
 }
 #home-page .features-grid .feature-card:nth-child(4n + 2) .feature-icon {
-  color: #ffffff;
   background: var(--icon-green);
-  border-color: var(--icon-green);
+  border: 1px solid var(--icon-green);
 }
 #home-page .features-grid .feature-card:nth-child(4n + 3) .feature-icon {
-  color: #ffffff;
   background: var(--icon-orange);
-  border-color: var(--icon-orange);
+  border: 1px solid var(--icon-orange);
 }
 #home-page .features-grid .feature-card:nth-child(4n + 4) .feature-icon {
-  color: #ffffff;
   background: var(--icon-purple);
-  border-color: var(--icon-purple);
+  border: 1px solid var(--icon-purple);
 }
 
 /* Achievement icons: cycle same palette */
 #home-page .achievements-grid .achievement-card:nth-child(4n + 1) .achievement-icon {
-  color: #ffffff;
   background: var(--icon-blue);
-  border-color: var(--icon-blue);
+  border: 1px solid var(--icon-blue);
 }
 #home-page .achievements-grid .achievement-card:nth-child(4n + 2) .achievement-icon {
-  color: #ffffff;
   background: var(--icon-green);
-  border-color: var(--icon-green);
+  border: 1px solid var(--icon-green);
 }
 #home-page .achievements-grid .achievement-card:nth-child(4n + 3) .achievement-icon {
-  color: #ffffff;
   background: var(--icon-orange);
-  border-color: var(--icon-orange);
+  border: 1px solid var(--icon-orange);
 }
 #home-page .achievements-grid .achievement-card:nth-child(4n + 4) .achievement-icon {
-  color: #ffffff;
   background: var(--icon-purple);
-  border-color: var(--icon-purple);
+  border: 1px solid var(--icon-purple);
 }
 
 /* Resource + category icons: keep gov look but slightly richer */
@@ -991,6 +993,8 @@
 #home-page .category-card .primary-button {
   margin-top: auto;
   font-weight: 600;
+  min-height: 32px;
+  height: 32px;
 }
 
 #home-page .category-grid .category-card:nth-child(4n + 1) .primary-button {
@@ -1156,22 +1160,22 @@
 #home-page .achievement-icon {
   width: 44px;
   height: 44px;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--gov-border);
   border-radius: 6px;
-  background: #eff6ff;
-  color: var(--gov-primary);
   font-size: 20px;
-  box-shadow: none;
+  margin: 0 auto 8px;
+  flex-shrink: 0;
 }
 
-#home-page .resource-icon,
-#home-page .category-icon,
-#home-page .feature-icon,
-#home-page .achievement-icon {
-  margin: 0 auto 8px;
+/* White icon color for all */
+#home-page .resource-icon svg,
+#home-page .category-icon svg,
+#home-page .feature-icon svg,
+#home-page .achievement-icon svg {
+  color: #fff !important;
+  font-size: 20px !important;
 }
 
 /* Neutralize legacy flashy class names (keep list-section polish above) */

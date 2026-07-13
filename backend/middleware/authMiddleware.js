@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const Admin = require('../models/Admin');
+const User = require('../models/User');
 const config = require('../config');
 
 const verifyAdmin = async (req, res, next) => {
@@ -30,8 +31,50 @@ const verifyAdmin = async (req, res, next) => {
   }
 };
 
+const verifyUser = async (req, res, next) => {
+  try {
+    const token = req.header('Authorization')?.replace('Bearer ', '');
+    
+    if (!token) {
+      return res.status(401).json({ 
+        success: false,
+        message: 'Access denied. No token provided.' 
+      });
+    }
+
+    const decoded = jwt.verify(token, config.ACCESS_TOKEN_SECRET);
+    const user = await User.findById(decoded.id || decoded.userId);
+    
+    if (!user) {
+      return res.status(401).json({ 
+        success: false,
+        message: 'Invalid token.' 
+      });
+    }
+
+    const userTokenVersion = user.tokenVersion || 0;
+    const tokenTokenVersion = decoded.tokenVersion || 0;
+    if (userTokenVersion !== tokenTokenVersion) {
+      return res.status(401).json({ 
+        success: false,
+        message: 'Token revoked.' 
+      });
+    }
+
+    req.user = user;
+    next();
+  } catch (error) {
+    console.error('User auth middleware error:', error);
+    res.status(401).json({ 
+      success: false,
+      message: 'Invalid token.' 
+    });
+  }
+};
+
 module.exports = { 
   verifyAdmin,
+  verifyUser,
   requireAuth: verifyAdmin,
   requireAdmin: verifyAdmin
 }; 

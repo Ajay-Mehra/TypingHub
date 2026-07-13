@@ -4,7 +4,9 @@ import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faSearch, faCheckCircle, faGraduationCap, faTrain, faUserTie, faBriefcase,
-  faBalanceScale, faHospital, faShieldAlt, faGavel
+  faBalanceScale, faHospital, faShieldAlt, faGavel, faFileAlt, faClock,
+  faChartLine, faBullseye, faCertificate, faMobileAlt, faBook, faKeyboard,
+  faLaptopCode, faExclamationTriangle, faLightbulb
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp, faTelegramPlane } from '@fortawesome/free-brands-svg-icons';
 
@@ -136,6 +138,138 @@ const ExamWiseTest: React.FC = () => {
     return matchesSearch && matchesCategory;
   });
 
+  // Key Features Section Component
+  const KeyFeaturesSection = () => (
+    <section className="key-features-section">
+      <div className="features-container">
+        <h2>Key Features for Government Exam Preparation</h2>
+        <p className="features-subtitle">Everything you need to master typing for SSC, RRB, and other government exams</p>
+        <div className="features-grid">
+          <div className="feature-card">
+            <div className="feature-icon" style={{ background: '#1976d2' }}>
+              <FontAwesomeIcon icon={faFileAlt} />
+            </div>
+            <h3>Exam-Specific Passages</h3>
+            <p>Content matching real exam patterns with government-style vocabulary and formatting.</p>
+          </div>
+          <div className="feature-card">
+            <div className="feature-icon" style={{ background: '#2e7d32' }}>
+              <FontAwesomeIcon icon={faClock} />
+            </div>
+            <h3>Timed Practice Mode</h3>
+            <p>Simulate actual exam conditions with precise timers for SSC, RRB, and other exams.</p>
+          </div>
+          <div className="feature-card">
+            <div className="feature-icon" style={{ background: '#e65100' }}>
+              <FontAwesomeIcon icon={faChartLine} />
+            </div>
+            <h3>Detailed Analytics</h3>
+            <p>Track speed, accuracy, weak areas, and progress over time with comprehensive reports.</p>
+          </div>
+          <div className="feature-card">
+            <div className="feature-icon" style={{ background: '#8e24aa' }}>
+              <FontAwesomeIcon icon={faBullseye} />
+            </div>
+            <h3>Qualifying Criteria</h3>
+            <p>Know exact passing standards for each exam — speed requirements, error limits, and more.</p>
+          </div>
+          <div className="feature-card">
+            <div className="feature-icon" style={{ background: '#1976d2' }}>
+              <FontAwesomeIcon icon={faCertificate} />
+            </div>
+            <h3>Earn Certificates</h3>
+            <p>Get recognized typing proficiency certificates to showcase your skills to employers.</p>
+          </div>
+          <div className="feature-card">
+            <div className="feature-icon" style={{ background: '#2e7d32' }}>
+              <FontAwesomeIcon icon={faMobileAlt} />
+            </div>
+            <h3>Mobile Responsive</h3>
+            <p>Practice anytime, anywhere on desktop, tablet, or mobile with our responsive platform.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+
+  // Why Exam-Specific Practice Matters Section Component
+  const WhyExamSpecificSection = () => (
+    <section className="why-exam-specific-section">
+      <div className="why-container">
+        <div className="why-header">
+          <div className="why-icon">
+            <FontAwesomeIcon icon={faLightbulb} />
+          </div>
+          <div className="why-header-text">
+            <h2>Why Exam-Specific Practice Matters</h2>
+            <p>Each government exam has unique requirements — generic typing practice won't prepare you for exam day</p>
+          </div>
+        </div>
+        
+        <div className="why-grid">
+          <div className="why-card">
+            <div className="why-card-icon" style={{ background: '#1976d2' }}>
+              <FontAwesomeIcon icon={faBook} />
+            </div>
+            <h3>Different Speed Requirements</h3>
+            <p>SSC CGL needs 25 WPM, CHSL requires 35 WPM (English) / 30 WPM (Hindi), and RRB NTPC expects 30 WPM. Each exam has specific keystroke targets and time limits.</p>
+            <ul className="why-list">
+              <li><span className="why-bullet">•</span> SSC CGL: 2000 key depressions in 15 minutes</li>
+              <li><span className="why-bullet">•</span> SSC CHSL: 1750 keystrokes (LDC) in 10 minutes</li>
+              <li><span className="why-bullet">•</span> RRB NTPC: 300 words (English) in 10 minutes</li>
+            </ul>
+          </div>
+
+          <div className="why-card">
+            <div className="why-card-icon" style={{ background: '#2e7d32' }}>
+              <FontAwesomeIcon icon={faLaptopCode} />
+            </div>
+            <h3>Passage Display Formats</h3>
+            <p>SSC CGL DEST uses printed passages you type from, while CHSL and RRB display passages on-screen. This changes how you read and maintain rhythm.</p>
+            <ul className="why-list">
+              <li><span className="why-bullet">•</span> SSC CGL: Read from printed paper, type on screen</li>
+              <li><span className="why-bullet">•</span> SSC CHSL: On-screen passage with scrolling</li>
+              <li><span className="why-bullet">•</span> RRB NTPC: On-screen with error tracking</li>
+            </ul>
+          </div>
+
+          <div className="why-card">
+            <div className="why-card-icon" style={{ background: '#e65100' }}>
+              <FontAwesomeIcon icon={faKeyboard} />
+            </div>
+            <h3>Backspace & Error Handling</h3>
+            <p>RRB NTPC completely disables the Backspace key — errors can't be corrected. SSC exams allow backspace. This requires completely different practice strategies.</p>
+            <ul className="why-list">
+              <li><span className="why-bullet">•</span> SSC CGL/CHSL: Backspace enabled, correction allowed</li>
+              <li><span className="why-bullet">•</span> RRB NTPC: Backspace disabled, forward-only typing</li>
+              <li><span className="why-bullet">•</span> Error classification: Full vs Half mistakes (RRB)</li>
+            </ul>
+          </div>
+
+          <div className="why-card">
+            <div className="why-card-icon" style={{ background: '#8e24aa' }}>
+              <FontAwesomeIcon icon={faExclamationTriangle} />
+            </div>
+            <h3>Exam-Like Confidence Building</h3>
+            <p>Practicing with exact exam formats reduces anxiety and improves performance. You'll know exactly what to expect on test day — no surprises.</p>
+            <ul className="why-list">
+              <li><span className="why-bullet">•</span> Familiarity with software interface</li>
+              <li><span className="why-bullet">•</span> Understanding error tolerance limits</li>
+              <li><span className="why-bullet">•</span> Mental preparation for exam pressure</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="why-cta">
+          <div className="why-cta-content">
+            <h3>Start practicing with exam-specific tests today</h3>
+            <p>Choose your target exam above and practice with passages designed to match real test conditions</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+
   // Preparation Tips Section Component
   const PreparationTipsSection = () => (
     <section className="preparation-tips-section">
@@ -240,7 +374,7 @@ const ExamWiseTest: React.FC = () => {
                 <li><FontAwesomeIcon icon={faCheckCircle} /> Career guidance</li>
               </ul>
               <a
-                href="https://wa.me/919999999999?text=Hi! I want to join the TypingHub study group for government exam preparation"
+                href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="join-btn whatsapp-btn"
@@ -267,7 +401,7 @@ const ExamWiseTest: React.FC = () => {
                 <li><FontAwesomeIcon icon={faCheckCircle} /> Career guidance</li>
               </ul>
               <a
-                href="https://t.me/typinghub_study"
+                href="https://t.me/TypingHubOfficial"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="join-btn telegram-btn"
@@ -281,17 +415,23 @@ const ExamWiseTest: React.FC = () => {
 
         <div className="groups-info">
           <div className="info-card">
-            <i className="fas fa-users"></i>
+            <div className="info-icon">
+              <i className="fas fa-users"></i>
+            </div>
             <h4>5000+ Active Members</h4>
             <p>Join thousands of aspirants preparing for government exams</p>
           </div>
           <div className="info-card">
-            <i className="fas fa-clock"></i>
+            <div className="info-icon">
+              <i className="fas fa-clock"></i>
+            </div>
             <h4>24/7 Support</h4>
             <p>Get help anytime from our community and experts</p>
           </div>
           <div className="info-card">
-            <i className="fas fa-bell"></i>
+            <div className="info-icon">
+              <i className="fas fa-bell"></i>
+            </div>
             <h4>Instant Updates</h4>
             <p>Never miss important exam notifications and deadlines</p>
           </div>
@@ -440,6 +580,8 @@ const ExamWiseTest: React.FC = () => {
         </div>
       </div>
 
+      <KeyFeaturesSection />
+      <WhyExamSpecificSection />
       <PreparationTipsSection />
       <FAQSection />
       <StudyGroupsSection />

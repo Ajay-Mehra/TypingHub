@@ -321,6 +321,8 @@
   transition: border-color 0.2s, box-shadow 0.2s;
   font-family: 'Roboto Serif', serif;
   position: relative;
+  min-height: 220px;
+  min-width: 200px;
 }
 
 /* Border-top accent (staggered pattern - no vertical repetition) */
@@ -468,10 +470,11 @@
   align-items: center;
   justify-content: center;
   height: 32px;
-  padding: 0 8px; /* Reduced from 12px to make button smaller */
+  min-width: 100px;
+  padding: 0 12px;
   border: none;
   border-radius: 6px;
-  font-size: 11px; /* Reduced from 12px */
+  font-size: 12px;
   font-weight: 700;
   color: #fff;
   cursor: pointer;
@@ -551,6 +554,8 @@
 /* ============================================================
    LOWER SECTIONS
    ============================================================ */
+#exam-wise-test-page .key-features-section,
+#exam-wise-test-page .why-exam-specific-section,
 #exam-wise-test-page .preparation-tips-section,
 #exam-wise-test-page .faq-section,
 #exam-wise-test-page .study-groups-section {
@@ -565,6 +570,8 @@
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
+#exam-wise-test-page .features-container,
+#exam-wise-test-page .why-container,
 #exam-wise-test-page .tips-container,
 #exam-wise-test-page .faq-container,
 #exam-wise-test-page .groups-container {
@@ -573,6 +580,8 @@
   padding: 0;
 }
 
+#exam-wise-test-page .features-container h2,
+#exam-wise-test-page .why-container h2,
 #exam-wise-test-page .tips-container h2,
 #exam-wise-test-page .faq-container h2,
 #exam-wise-test-page .groups-container h2 {
@@ -582,6 +591,218 @@
   font-weight: 700;
   line-height: 1.3;
   color: var(--gov-text);
+  font-family: 'Roboto Serif', serif;
+}
+
+/* ============================================================
+   KEY FEATURES SECTION
+   ============================================================ */
+#exam-wise-test-page .features-subtitle {
+  margin: 0 auto 12px;
+  max-width: 700px;
+  font-size: var(--body-size);
+  color: var(--gov-subtext);
+  text-align: center;
+  line-height: 1.5;
+  font-family: 'Roboto Serif', serif;
+}
+
+#exam-wise-test-page .features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--grid-gap);
+  margin-top: 10px;
+}
+
+#exam-wise-test-page .feature-card {
+  border: 1px solid var(--gov-border);
+  border-radius: var(--gov-radius);
+  background: var(--gov-surface);
+  padding: var(--card-pad);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  min-height: 160px;
+}
+
+#exam-wise-test-page .feature-card:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+#exam-wise-test-page .feature-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+#exam-wise-test-page .feature-card h3 {
+  margin: 0;
+  font-size: var(--subheading-size);
+  font-weight: 700;
+  color: var(--gov-text);
+  font-family: 'Roboto Serif', serif;
+  line-height: 1.3;
+}
+
+#exam-wise-test-page .feature-card p {
+  margin: 0;
+  font-size: var(--body-size);
+  color: var(--gov-subtext);
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ============================================================
+   WHY EXAM-SPECIFIC SECTION
+   ============================================================ */
+#exam-wise-test-page .why-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gov-border);
+}
+
+#exam-wise-test-page .why-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background: #fbbf24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+#exam-wise-test-page .why-header-text {
+  flex: 1;
+}
+
+#exam-wise-test-page .why-header-text h2 {
+  margin: 0 0 4px;
+  text-align: left;
+  font-size: var(--heading-size);
+  font-weight: 700;
+  color: var(--gov-text);
+  font-family: 'Roboto Serif', serif;
+}
+
+#exam-wise-test-page .why-header-text p {
+  margin: 0;
+  font-size: var(--body-size);
+  color: var(--gov-subtext);
+  line-height: 1.5;
+  font-family: 'Roboto Serif', serif;
+}
+
+#exam-wise-test-page .why-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
+  margin-bottom: 12px;
+}
+
+#exam-wise-test-page .why-card {
+  border: 1px solid var(--gov-border);
+  border-radius: var(--gov-radius);
+  background: var(--gov-surface);
+  padding: var(--card-pad);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#exam-wise-test-page .why-card:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+#exam-wise-test-page .why-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+#exam-wise-test-page .why-card h3 {
+  margin: 0 0 6px;
+  font-size: var(--subheading-size);
+  font-weight: 700;
+  color: var(--gov-text);
+  font-family: 'Roboto Serif', serif;
+}
+
+#exam-wise-test-page .why-card > p {
+  margin: 0 0 8px;
+  font-size: var(--body-size);
+  color: var(--gov-subtext);
+  line-height: 1.5;
+}
+
+#exam-wise-test-page .why-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#exam-wise-test-page .why-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--gov-text);
+  line-height: 1.5;
+  font-family: 'Roboto Serif', serif;
+}
+
+#exam-wise-test-page .why-bullet {
+  color: var(--gov-primary);
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+#exam-wise-test-page .why-cta {
+  margin-top: 12px;
+  padding: 14px;
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border: 1px solid #93c5fd;
+  border-radius: var(--gov-radius);
+  text-align: center;
+}
+
+#exam-wise-test-page .why-cta-content h3 {
+  margin: 0 0 4px;
+  font-size: var(--subheading-size);
+  font-weight: 700;
+  color: var(--gov-primary);
+  font-family: 'Roboto Serif', serif;
+}
+
+#exam-wise-test-page .why-cta-content p {
+  margin: 0;
+  font-size: var(--body-size);
+  color: var(--gov-subtext);
+  line-height: 1.5;
   font-family: 'Roboto Serif', serif;
 }
 
@@ -889,11 +1110,36 @@
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
-#exam-wise-test-page .info-card i {
+#exam-wise-test-page .info-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 20px;
-  color: var(--gov-primary);
-  display: block;
+  color: #fff;
   margin: 0 auto 8px;
+  flex-shrink: 0;
+}
+
+/* Cycling colors for info cards */
+#exam-wise-test-page .groups-info .info-card:nth-child(3n + 1) .info-icon {
+  background: var(--icon-blue);
+  border: 1px solid var(--icon-blue);
+}
+#exam-wise-test-page .groups-info .info-card:nth-child(3n + 2) .info-icon {
+  background: var(--icon-green);
+  border: 1px solid var(--icon-green);
+}
+#exam-wise-test-page .groups-info .info-card:nth-child(3n + 3) .info-icon {
+  background: var(--icon-orange);
+  border: 1px solid var(--icon-orange);
+}
+
+#exam-wise-test-page .info-icon i {
+  color: #fff;
+  font-size: 20px;
 }
 
 #exam-wise-test-page .info-card h4 {
@@ -925,8 +1171,12 @@
   #exam-wise-test-page .panel-container {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  #exam-wise-test-page .features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   #exam-wise-test-page .tips-grid,
-  #exam-wise-test-page .faq-grid {
+  #exam-wise-test-page .faq-grid,
+  #exam-wise-test-page .why-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -959,6 +1209,9 @@
   #exam-wise-test-page .panel-container {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  #exam-wise-test-page .features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   #exam-wise-test-page .groups-grid,
   #exam-wise-test-page .groups-info {
     grid-template-columns: 1fr;
@@ -966,10 +1219,21 @@
   #exam-wise-test-page .group-features {
     grid-template-columns: 1fr;
   }
+  #exam-wise-test-page .key-features-section,
+  #exam-wise-test-page .why-exam-specific-section,
   #exam-wise-test-page .preparation-tips-section,
   #exam-wise-test-page .faq-section,
   #exam-wise-test-page .study-groups-section {
     padding: 12px;
+  }
+  #exam-wise-test-page .why-header {
+    flex-direction: column;
+  }
+  #exam-wise-test-page .why-header-text h2 {
+    text-align: center;
+  }
+  #exam-wise-test-page .why-header-text p {
+    text-align: center;
   }
 }
 

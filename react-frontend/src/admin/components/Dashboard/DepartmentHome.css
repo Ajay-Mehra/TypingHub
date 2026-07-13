@@ -1,0 +1,277 @@
+/* Department Home - Government Style (Matching ExamWiseTest) */
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
+
+.department-home {
+  --gov-bg: #ffffff;
+  --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
+  --gov-surface: #f8fafc;
+  --gov-border: #cbd5e1;
+  --gov-text: #0f172a;
+  --gov-subtext: #475569;
+  --gov-primary: #1e3a8a;
+  --gov-radius: 8px;
+  --page-pad: clamp(12px, 3vw, 28px);
+  --card-pad: 14px;
+  --grid-gap: 12px;
+
+  min-height: 100vh;
+  background: var(--gov-page-bg);
+  padding: var(--page-pad);
+  font-family: 'Roboto Serif', serif;
+  color: var(--gov-text);
+}
+
+/* Header Section */
+.department-header {
+  max-width: min(1400px, 100%);
+  margin: 0 auto var(--card-pad);
+  padding: var(--card-pad) clamp(14px, 2.8vw, 22px);
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(203, 213, 225, 0.95);
+  border-radius: var(--gov-radius);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.header-content {
+  flex: 1;
+}
+
+.department-main-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gov-text);
+  margin: 0 0 4px 0;
+  line-height: 1.3;
+}
+
+.department-subtitle {
+  font-size: 14px;
+  color: var(--gov-subtext);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.logout-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: #fff;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'Roboto Serif', serif;
+  flex-shrink: 0;
+}
+
+.logout-button:hover {
+  background: #fef2f2;
+  border-color: #f87171;
+  color: #b91c1c;
+}
+
+/* Departments Container - 4 Column Layout */
+.departments-container {
+  max-width: min(1400px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+.department-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.department-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gov-text);
+  margin: 0 0 12px 0;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* Departments Grid - 4 Column Layout */
+.departments-grid {
+  max-width: min(1400px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+.department-card {
+  border: 1px solid var(--gov-border);
+  border-radius: var(--gov-radius);
+  background: var(--gov-surface);
+  padding: 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-family: 'Roboto Serif', serif;
+  min-height: 180px;
+  position: relative;
+}
+
+/* Border-top accent colors */
+.department-card.blue {
+  border-top: 3px solid #1976d2;
+}
+
+.department-card.orange {
+  border-top: 3px solid #e65100;
+}
+
+.department-card.green {
+  border-top: 3px solid #2e7d32;
+}
+
+.department-card.purple {
+  border-top: 3px solid #8e24aa;
+}
+
+.department-card:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+/* Department Icon - 44x44 matching ExamWiseTest */
+.department-icon-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  flex-shrink: 0;
+}
+
+.department-card.blue .department-icon-circle {
+  background: #1976d2;
+  border: 1px solid #1976d2;
+}
+
+.department-card.orange .department-icon-circle {
+  background: #e65100;
+  border: 1px solid #e65100;
+}
+
+.department-card.green .department-icon-circle {
+  background: #2e7d32;
+  border: 1px solid #2e7d32;
+}
+
+.department-card.purple .department-icon-circle {
+  background: #8e24aa;
+  border: 1px solid #8e24aa;
+}
+
+.department-icon {
+  font-size: 20px;
+  color: white;
+}
+
+/* Department Text */
+.department-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gov-text);
+  margin: 0 0 10px 0;
+  line-height: 1.3;
+}
+
+.department-description {
+  font-size: 13px;
+  color: var(--gov-subtext);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Footer */
+.department-footer {
+  max-width: min(1400px, 100%);
+  margin: var(--card-pad) auto 0;
+  padding: var(--card-pad) clamp(14px, 2.8vw, 22px);
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(203, 213, 225, 0.95);
+  border-radius: var(--gov-radius);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  text-align: center;
+}
+
+.department-footer p {
+  font-size: 14px;
+  color: var(--gov-text);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.department-footer strong {
+  color: var(--gov-primary);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .departments-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .departments-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .department-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .logout-button {
+    align-self: flex-start;
+  }
+
+  .departments-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .departments-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .department-card {
+    min-height: 160px;
+  }
+}
+
+@media (max-width: 480px) {
+  .department-home {
+    padding: 12px;
+  }
+
+  .departments-container {
+    grid-template-columns: 1fr;
+  }
+
+  .departments-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .department-card {
+    min-height: auto;
+  }
+}

@@ -13,30 +13,22 @@
   --gov-grid-gap: 12px !important;
   --gov-card-padding: 14px !important;
   --icon-blue: #1976d2 !important;
-  display: flex !important;
-  flex-direction: column !important;
+  width: 100% !important;
   height: 100% !important;
-  background: var(--gov-page-bg) !important;
+  background: transparent !important;
   font-family: 'Roboto Serif', serif !important;
-  position: relative !important;
-  z-index: 1 !important;
-  overflow-y: auto !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
 }
 
 .assign-passage-fixed-header {
-  flex-shrink: 0 !important;
-  background: var(--gov-bg) !important;
-  border-bottom: 1px solid var(--gov-border) !important;
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 50 !important;
+  display: none !important;
 }
 
-/* Page Header Section */
+/* Page Header Section - Hidden */
 .page-header-section {
-  background: var(--gov-bg) !important;
-  padding: 12px 16px !important;
-  border-bottom: 1px solid var(--gov-border) !important;
+  display: none !important;
 }
 
 .page-header-section h2 {
@@ -59,27 +51,32 @@
 
 /* Scrollable Content */
 .assign-passage-scrollable-content {
-  flex: 1 !important;
-  padding: 12px !important;
-  position: relative !important;
-  z-index: 1 !important;
+  width: 100% !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
   overflow: visible !important;
 }
 
 .assign-passage-scrollable-content::-webkit-scrollbar {
-  width: 0px !important;
   display: none !important;
 }
 
 /* Form Section */
 .form-section {
   background: var(--gov-bg) !important;
-  padding: 16px !important;
+  padding: 18px clamp(14px, 2.8vw, 22px) !important;
   border-radius: var(--gov-radius) !important;
   border: 1px solid var(--gov-border) !important;
-  margin-bottom: 12px !important;
-  position: relative !important;
-  z-index: 1 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  position: static !important;
+  z-index: auto !important;
+}
+
+.form-section form {
+  overflow: visible !important;
+  position: static !important;
 }
 
 .section-title {
@@ -101,6 +98,8 @@
 /* Form Group */
 .form-group {
   margin-bottom: 14px !important;
+  overflow: visible !important;
+  position: relative !important;
 }
 
 .form-group label {
@@ -244,21 +243,28 @@
   grid-template-columns: 1fr 1fr !important;
   gap: 16px !important;
   margin-bottom: 14px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  position: relative !important;
+  z-index: 1 !important;
 }
 
 .category-column {
   display: flex !important;
   flex-direction: column !important;
   position: relative !important;
-  z-index: 1 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 
-.category-column:first-child {
+.category-column:nth-child(1) {
   z-index: 10 !important;
 }
 
-.category-column:last-child {
-  z-index: 11 !important;
+.category-column:nth-child(2) {
+  z-index: 20 !important;
 }
 
 .category-column label {
@@ -269,8 +275,8 @@
 .dropdown-container {
   position: relative !important;
   width: 100% !important;
-  z-index: 100 !important;
-  display: block !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
 }
 
 .dropdown-header {
@@ -283,8 +289,6 @@
   background: var(--gov-surface) !important;
   cursor: pointer !important;
   transition: all 0.2s ease !important;
-  z-index: 101 !important;
-  position: relative !important;
   width: 100% !important;
   box-sizing: border-box !important;
 }
@@ -323,15 +327,17 @@
   transform: rotate(180deg) !important;
 }
 
-.dropdown-content {
+/* CRITICAL FIX: Dropdown content positioning */
+.category-dropdown-content.dropdown-content {
   position: absolute !important;
   top: 100% !important;
   left: 0 !important;
+  right: auto !important;
+  transform: none !important;
   width: 100% !important;
-  min-width: 100% !important;
-  z-index: 102 !important;
+  min-width: 0 !important;
   background: var(--gov-bg) !important;
-  border: 1px solid var(--gov-border) !important;
+  border: 1px solid var(--gov-primary) !important;
   border-top: none !important;
   border-radius: 0 0 6px 6px !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
@@ -339,7 +345,12 @@
   display: flex !important;
   flex-direction: column !important;
   box-sizing: border-box !important;
+  overflow: hidden !important;
+  z-index: 99999 !important;
   margin-top: -1px !important;
+  padding: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
 }
 
 .search-wrapper {
@@ -374,6 +385,7 @@
   flex: 1 !important;
   overflow-y: auto !important;
   padding: 4px !important;
+  max-height: 240px !important;
 }
 
 .options-list::-webkit-scrollbar {
@@ -444,36 +456,6 @@
   font-family: 'Roboto Serif', serif !important;
 }
 
-/* Info Section */
-.info-section {
-  background: var(--gov-surface) !important;
-  padding: 14px !important;
-  border-radius: var(--gov-radius) !important;
-  border: 1px solid var(--gov-border) !important;
-}
-
-.info-section h4 {
-  color: var(--gov-primary) !important;
-  font-size: 16px !important;
-  font-weight: 700 !important;
-  margin: 0 0 8px 0 !important;
-  padding: 0 !important;
-  font-family: 'Roboto Serif', serif !important;
-}
-
-.info-section ul {
-  margin: 0 !important;
-  padding: 0 0 0 20px !important;
-  color: var(--gov-subtext) !important;
-  font-size: 14px !important;
-  line-height: 1.6 !important;
-  font-family: 'Roboto Serif', serif !important;
-}
-
-.info-section li {
-  margin-bottom: 6px !important;
-}
-
 /* Submit Section */
 .submit-section {
   margin-top: 12px !important;
@@ -509,25 +491,12 @@
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .page-header-section {
-    padding: 12px !important;
-  }
-
   .assign-passage-scrollable-content {
-    padding: 12px !important;
+    padding: 0 !important;
   }
 
-  .form-section,
-  .info-section {
+  .form-section {
     padding: 14px !important;
-  }
-
-  .page-header-section h2 {
-    font-size: 18px !important;
-  }
-
-  .page-description {
-    font-size: 14px !important;
   }
 
   .section-title h3 {
@@ -548,5 +517,10 @@
 
   .categories-container {
     grid-template-columns: 1fr !important;
+  }
+
+  .category-column:nth-child(1),
+  .category-column:nth-child(2) {
+    z-index: 10 !important;
   }
 }

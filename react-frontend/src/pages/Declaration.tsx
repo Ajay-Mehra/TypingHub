@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -7,19 +7,6 @@ import {
   faCertificate, faLightbulb
 } from '@fortawesome/free-solid-svg-icons';
 import './Declaration.css';
-
-const sidebarLinks = [
-  { id: 'purpose',       label: 'Purpose & Mission' },
-  { id: 'commitments',   label: 'Our Commitments' },
-  { id: 'quality',       label: 'Quality Assurance' },
-  { id: 'fairness',      label: 'Fair Practice' },
-  { id: 'transparency',  label: 'Transparency' },
-  { id: 'accessibility', label: 'Accessibility' },
-  { id: 'support',       label: 'User Support' },
-  { id: 'updates',       label: 'Platform Updates' },
-  { id: 'compliance',    label: 'Legal Compliance' },
-  { id: 'feedback',      label: 'User Feedback' },
-];
 
 const sections = [
   {
@@ -116,25 +103,7 @@ const sections = [
 ];
 
 const Declaration: React.FC = () => {
-  const [activeSection, setActiveSection] = useState('purpose');
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    const handleScroll = () => {
-      let found = 'purpose';
-      for (const link of sidebarLinks) {
-        const el = document.getElementById(link.id);
-        if (el && el.getBoundingClientRect().top <= 120) found = link.id;
-      }
-      setActiveSection(found);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const scrollToSection = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  useEffect(() => { window.scrollTo(0, 0); }, []);
 
   return (
     <div id="declaration-page">
@@ -144,41 +113,17 @@ const Declaration: React.FC = () => {
       </Helmet>
 
       {/* Hero */}
-      <div className="decl-hero">
+      <section className="decl-hero">
         <div className="decl-hero-inner">
           <h1>Declaration &amp; Commitments</h1>
           <p>Our promise to deliver the highest standards in typing education, practice, and support for all government exam aspirants.</p>
         </div>
-      </div>
+      </section>
 
-      {/* Body */}
-      <div className="decl-body">
-
-        {/* Sidebar */}
-        <aside className="decl-sidebar">
-          <div className="decl-sidebar-card">
-            <h2 className="decl-sidebar-title">Contents</h2>
-            <ul className="decl-sidebar-list">
-              {sidebarLinks.map(link => (
-                <li key={link.id}>
-                  <a
-                    href={`#${link.id}`}
-                    className={`decl-sidebar-link ${activeSection === link.id ? 'active' : ''}`}
-                    onClick={e => { e.preventDefault(); scrollToSection(link.id); }}
-                  >
-                    <FontAwesomeIcon icon={faCheckCircle} className="decl-sidebar-icon" />
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </aside>
-
-        {/* Sections */}
-        <div className="decl-sections">
+      {/* Sections */}
+      <div className="decl-content">
           {sections.map((s, i) => (
-            <section id={s.id} key={s.id} className="decl-section">
+            <section key={s.id} className="decl-section">
               <div className="decl-section-header">
                 <div className="decl-section-icon" style={{ background: s.color }}>
                   <FontAwesomeIcon icon={s.icon} />
@@ -215,9 +160,6 @@ const Declaration: React.FC = () => {
             </section>
           ))}
         </div>
-      </div>
-
-      {/* Scroll to top handled by global ScrollToTopButton */}
     </div>
   );
 };

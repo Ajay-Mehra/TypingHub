@@ -31,6 +31,15 @@ const Dashboard: React.FC = () => {
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [paymentStatus, setPaymentStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
   const [paymentMessage, setPaymentMessage] = useState('');
+  
+  // Password change states
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  });
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
 
   const handleLogout = () => { logout(); navigate('/typing-course'); };
 
@@ -48,6 +57,19 @@ const Dashboard: React.FC = () => {
 
   const handleCourseAction = (course: Course) => {
     if (isCoursePurchased(course.id)) {
+      // Check if course is expired
+      const purchasedCourse = purchasedCourses.find(c => c.id === course.id);
+      if (purchasedCourse && purchasedCourse.expiryDate) {
+        const expiryDate = new Date(purchasedCourse.expiryDate);
+        const today = new Date();
+        
+        if (expiryDate < today) {
+          // Course expired - show renew option
+          handleEnrollNow(course);
+          return;
+        }
+      }
+      // Course valid - navigate to course
       navigate(`/courses/${course.id}`);
     } else {
       handleEnrollNow(course);
@@ -95,6 +117,60 @@ const Dashboard: React.FC = () => {
     setSelectedCourse(null);
     setPaymentStatus('idle');
     setPaymentMessage('');
+  };
+
+  const handlePasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordError('');
+    setPasswordSuccess('');
+
+    // Validation
+    if (!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword) {
+      setPasswordError('All fields are required');
+      return;
+    }
+
+    if (passwordData.newPassword.length < 6) {
+      setPasswordError('New password must be at least 6 characters');
+      return;
+    }
+
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      setPasswordError('New passwords do not match');
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+      
+      const response = await fetch(`${apiUrl}/user/change-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          currentPassword: passwordData.currentPassword,
+          newPassword: passwordData.newPassword
+        })
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        setPasswordSuccess('Password changed successfully!');
+        setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        setTimeout(() => {
+          setShowChangePasswordModal(false);
+          setPasswordSuccess('');
+        }, 2000);
+      } else {
+        setPasswordError(data.message || 'Failed to change password');
+      }
+    } catch (error) {
+      setPasswordError('Network error. Please try again.');
+    }
   };
 
   return (
@@ -220,6 +296,8 @@ const Dashboard: React.FC = () => {
                     isPurchased={true}
                     progress={course.progress}
                     enrolledDate={course.enrolledDate}
+                    validityMonths={course.validityMonths}
+                    expiryDate={course.expiryDate}
                     onAction={() => navigate(`/courses/${course.id}`)}
                   />
                 ))}
@@ -270,18 +348,49 @@ const Dashboard: React.FC = () => {
                 </button>
               </div>
               <div className="udb-modal-body">
-                <form className="udb-form" onSubmit={e => e.preventDefault()}>
+                <form className="udb-form" onSubmit={handlePasswordChange}>
+                  {passwordError && (
+                    <div style={{ padding: '10px', marginBottom: '10px', background: '#fee', color: '#c33', borderRadius: '4px', fontSize: '13px' }}>
+                      {passwordError}
+                    </div>
+                  )}
+                  {passwordSuccess && (
+                    <div style={{ padding: '10px', marginBottom: '10px', background: '#efe', color: '#3a3', borderRadius: '4px', fontSize: '13px' }}>
+                      {passwordSuccess}
+                    </div>
+                  )}
                   <div className="udb-form-field">
                     <FontAwesomeIcon icon={faLock} className="udb-field-icon" />
-                    <input type="password" placeholder="Current Password" autoComplete="current-password" required />
+                    <input 
+                      type="password" 
+                      placeholder="Current Password" 
+                      autoComplete="current-password" 
+                      value={passwordData.currentPassword}
+                      onChange={(e) => setPasswordData({...passwordData, currentPassword: e.target.value})}
+                      required 
+                    />
                   </div>
                   <div className="udb-form-field">
                     <FontAwesomeIcon icon={faLock} className="udb-field-icon" />
-                    <input type="password" placeholder="New Password" autoComplete="new-password" required />
+                    <input 
+                      type="password" 
+                      placeholder="New Password" 
+                      autoComplete="new-password"
+                      value={passwordData.newPassword}
+                      onChange={(e) => setPasswordData({...passwordData, newPassword: e.target.value})}
+                      required 
+                    />
                   </div>
                   <div className="udb-form-field">
                     <FontAwesomeIcon icon={faLock} className="udb-field-icon" />
-                    <input type="password" placeholder="Confirm New Password" autoComplete="new-password" required />
+                    <input 
+                      type="password" 
+                      placeholder="Confirm New Password" 
+                      autoComplete="new-password"
+                      value={passwordData.confirmPassword}
+                      onChange={(e) => setPasswordData({...passwordData, confirmPassword: e.target.value})}
+                      required 
+                    />
                   </div>
                   <button type="submit" className="udb-submit-btn">Update Password</button>
                 </form>
@@ -323,7 +432,7 @@ const Dashboard: React.FC = () => {
                 <h4>1. Account Terms</h4>
                 <p>By creating an account, you agree to our terms of service and privacy policy.</p>
                 <h4>2. Course Access</h4>
-                <p>All courses provide lifetime access from date of purchase.</p>
+                <p>Courses are valid for the duration specified at the time of purchase (typically 6-12 months).</p>
                 <h4>3. Payment Terms</h4>
                 <p>All payments are secure and processed through our payment gateway.</p>
                 <h4>4. Refund Policy</h4>

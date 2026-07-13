@@ -141,7 +141,6 @@ const AdminCardManager: React.FC = () => {
       <div className="card-mgr-fixed-header">
         <div className="page-header-section">
           <h2>Card Management</h2>
-          <p className="page-description">Manage pricing cards displayed to users. Create, edit, and organize your service cards.</p>
         </div>
       </div>
 
@@ -159,21 +158,7 @@ const AdminCardManager: React.FC = () => {
               Add New Card
             </button>
           ) : (
-            <>
-              <p className="page-description">
-                {editingCard ? 'Update card details below.' : 'Fill in the details to create a new pricing card.'}
-              </p>
-
-              <div className="info-section">
-                <h4><FontAwesomeIcon icon={faInfoCircle} /> Guidelines</h4>
-                <ul>
-                  <li><strong>Title:</strong> Short name for the card (e.g., "Typing Master Course")</li>
-                  <li>Set original price to <strong>0</strong> to display as "Free"</li>
-                  <li>Offer price is the discounted rate shown to users</li>
-                </ul>
-              </div>
-
-              <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit}>
                 <div className="form-row">
                   <div className="form-group">
                     <label>Card Title</label>
@@ -238,7 +223,6 @@ const AdminCardManager: React.FC = () => {
                   </button>
                 </div>
               </form>
-            </>
           )}
         </div>
 
@@ -251,52 +235,58 @@ const AdminCardManager: React.FC = () => {
         ) : cards.length === 0 ? (
           <div className="no-items-text">No cards created yet. Add your first card above.</div>
         ) : (
-          cards.map(card => (
-            <div key={card.id} className="item-card">
-              <div className="item-details">
-                <div className="item-name">
-                  <FontAwesomeIcon icon={faCreditCard} style={{ color: 'var(--gov-primary)', fontSize: '16px' }} />
-                  {card.title}
-                </div>
+          <div className="cards-grid">
+            {cards.map((card, index) => {
+              const colors = ['blue', 'green', 'orange', 'purple'];
+              const colorClass = colors[index % colors.length];
+              
+              return (
+                <div key={card.id} className={`card-item ${colorClass}`}>
+                  <div className="card-header">
+                    <div className="card-title">{card.title}</div>
+                  </div>
 
-                <div className="item-info">
-                  <span className="label">Description:</span>
-                  <span className="value">{card.description}</span>
-                </div>
+                  <div className="card-details">
+                    <div className="card-detail-item">
+                      <span className="card-detail-label">Description:</span>
+                      <span className="card-detail-value">{card.description}</span>
+                    </div>
 
-                <div className="item-info">
-                  <span className="label">Original Price:</span>
-                  <span className="value">
-                    {card.originalPrice === 0
-                      ? <span className="free-badge">Free</span>
-                      : <span className={card.offerPrice < card.originalPrice ? 'strikethrough' : ''}>₹{card.originalPrice}</span>
-                    }
-                  </span>
-                </div>
+                    <div className="card-detail-item">
+                      <span className="card-detail-label">Original Price:</span>
+                      <span className="card-detail-value">
+                        {card.originalPrice === 0
+                          ? <span className="free-badge">Free</span>
+                          : <span className={card.offerPrice < card.originalPrice ? 'strikethrough' : ''}>₹{card.originalPrice}</span>
+                        }
+                      </span>
+                    </div>
 
-                <div className="item-info">
-                  <span className="label">Offer Price:</span>
-                  <span className="value">
-                    {card.offerPrice === 0
-                      ? <span className="free-badge">Free</span>
-                      : <span className="offer-price">₹{card.offerPrice}</span>
-                    }
-                  </span>
-                </div>
-              </div>
+                    <div className="card-detail-item">
+                      <span className="card-detail-label">Offer Price:</span>
+                      <span className="card-detail-value">
+                        {card.offerPrice === 0
+                          ? <span className="free-badge">Free</span>
+                          : <span className="offer-price">₹{card.offerPrice}</span>
+                        }
+                      </span>
+                    </div>
+                  </div>
 
-              <div className="item-actions">
-                <button onClick={() => handleEdit(card)} className="action-btn edit-btn">
-                  <FontAwesomeIcon icon={faEdit} />
-                  Edit
-                </button>
-                <button onClick={() => handleDelete(card.id)} className="action-btn delete-btn">
-                  <FontAwesomeIcon icon={faTrash} />
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))
+                  <div className="card-actions">
+                    <button onClick={() => handleEdit(card)} className="action-btn edit-btn">
+                      <FontAwesomeIcon icon={faEdit} />
+                      Edit
+                    </button>
+                    <button onClick={() => handleDelete(card.id)} className="action-btn delete-btn">
+                      <FontAwesomeIcon icon={faTrash} />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
       </div>
     </div>

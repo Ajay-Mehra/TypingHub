@@ -65,6 +65,23 @@ const sanitizeInput = (input) => {
   return sanitized;
 };
 
+// Valid passage categories for both tests and courses
+const getValidCategories = () => [
+  // Test categories
+  'SSC CGL', 'SSC CHSL', 'RRB NTPC', 'Junior Assistant', 'Junior Court Assistant',
+  'Superintendent', 'Certificate Test', 'Create Test', 'Typing Test',
+  'UP Police', 'Bihar Police', 'AIIMS CRC', 'Allahabad High Court',
+  // Course categories (Title Case for admin display)
+  'SSC CGL Course', 'SSC CHSL Course', 'RRB NTPC Course', 
+  'Junior Assistant Course', 'Superintendent Course', 'Junior Court Assistant Course',
+  'UP Police Course', 'Bihar Police Course', 'AIIMS CRC Course', 
+  'Allahabad High Court Course', 'Complete Typing Course',
+  // Course categories (kebab-case for course pages)
+  'ssc-cgl', 'ssc-chsl', 'rrb-ntpc', 'junior-assistant', 'junior-court-assistant',
+  'superintendent', 'up-police', 'bihar-police', 'aiims-crc', 'allahabad-high-court',
+  'complete-typing'
+];
+
 // Get all passages (public)
 const getAllPassages = async (req, res) => {
   try {
@@ -227,11 +244,7 @@ const assignPassage = async (req, res) => {
       return res.status(400).json({ message: 'Valid categories array is required' });
     }
 
-    const validCategories = [
-      'SSC CGL', 'SSC CHSL', 'RRB NTPC', 'Junior Assistant', 'Junior Court Assistant',
-      'Superintendent', 'Certificate Test', 'Create Test', 'Typing Test',
-      'UP Police', 'Bihar Police', 'AIIMS CRC', 'Allahabad High Court'
-    ];
+    const validCategories = getValidCategories();
     const sanitizedCategories = categories.map(cat => sanitizeInput(cat));
 
     for (const category of sanitizedCategories) {
@@ -245,7 +258,31 @@ const assignPassage = async (req, res) => {
       return res.status(404).json({ message: 'Passage not found' });
     }
 
-    const newCategories = sanitizedCategories.filter(cat => !passage.testTypes.includes(cat));
+    // Map course display names to their kebab-case equivalents for compatibility
+    const courseMapping = {
+      'SSC CGL Course': 'ssc-cgl',
+      'SSC CHSL Course': 'ssc-chsl',
+      'RRB NTPC Course': 'rrb-ntpc',
+      'Junior Assistant Course': 'junior-assistant',
+      'Superintendent Course': 'superintendent',
+      'Junior Court Assistant Course': 'junior-court-assistant',
+      'UP Police Course': 'up-police',
+      'Bihar Police Course': 'bihar-police',
+      'AIIMS CRC Course': 'aiims-crc',
+      'Allahabad High Court Course': 'allahabad-high-court',
+      'Complete Typing Course': 'complete-typing'
+    };
+
+    // Expand categories: if admin assigns "SSC CGL Course", also add "ssc-cgl"
+    const expandedCategories = [];
+    for (const category of sanitizedCategories) {
+      expandedCategories.push(category);
+      if (courseMapping[category]) {
+        expandedCategories.push(courseMapping[category]);
+      }
+    }
+
+    const newCategories = expandedCategories.filter(cat => !passage.testTypes.includes(cat));
     if (newCategories.length > 0) {
       passage.testTypes.push(...newCategories);
       await passage.save();
@@ -270,11 +307,7 @@ const unassignPassage = async (req, res) => {
       return res.status(400).json({ message: 'Valid categories array is required' });
     }
 
-    const validCategories = [
-      'SSC CGL', 'SSC CHSL', 'RRB NTPC', 'Junior Assistant', 'Junior Court Assistant',
-      'Superintendent', 'Certificate Test', 'Create Test', 'Typing Test',
-      'UP Police', 'Bihar Police', 'AIIMS CRC', 'Allahabad High Court'
-    ];
+    const validCategories = getValidCategories();
     const sanitizedCategories = categories.map(cat => sanitizeInput(cat));
 
     for (const category of sanitizedCategories) {

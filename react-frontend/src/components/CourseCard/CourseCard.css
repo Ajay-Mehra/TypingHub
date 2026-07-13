@@ -166,3 +166,32 @@
   font-weight: var(--font-weight-semibold);  /* 600 */
   white-space: nowrap;
 }
+
+.course-card__validity {
+  font-size: 11px;
+  color: var(--color-success);
+  font-weight: var(--font-weight-bold);  /* 700 */
+  white-space: nowrap;
+  background: var(--color-success-light);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-success-border);
+}
+
+.course-card__validity--expired {
+  color: #dc2626;
+  background: #fee;
+  border-color: #fca5a5;
+}
+
+.course-card--expired {
+  opacity: 0.75;
+}
+
+.course-card__btn--renew {
+  background: #f59e0b;
+}
+
+.course-card__btn--renew:hover {
+  opacity: 0.9;
+}

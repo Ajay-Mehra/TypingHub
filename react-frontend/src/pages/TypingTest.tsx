@@ -38,7 +38,8 @@ import {
   faMobileAlt,
   faDesktop,
   faTabletAlt,
-  faUsers as faGroup
+  faUsers as faGroup,
+  faBell
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp, faTelegramPlane } from '@fortawesome/free-brands-svg-icons';
 import TypingEngine from '../components/common/TypingEngine';
@@ -327,25 +328,33 @@ const TypingTest = () => {
             </h2>
             <div className="stats-grid">
               <div className="stat-card">
-                <FontAwesomeIcon icon={faUserGraduate} className="stat-icon" />
+                <div className="stat-icon">
+                  <FontAwesomeIcon icon={faUserGraduate} />
+                </div>
                 <div className="stat-number">50,000+</div>
                 <div className="stat-label">Students Enrolled</div>
               </div>
               
               <div className="stat-card">
-                <FontAwesomeIcon icon={faAward} className="stat-icon" />
+                <div className="stat-icon">
+                  <FontAwesomeIcon icon={faAward} />
+                </div>
                 <div className="stat-number">95%</div>
                 <div className="stat-label">Success Rate</div>
               </div>
               
               <div className="stat-card">
-                <FontAwesomeIcon icon={faMedal} className="stat-icon" />
+                <div className="stat-icon">
+                  <FontAwesomeIcon icon={faMedal} />
+                </div>
                 <div className="stat-number">5,000+</div>
                 <div className="stat-label">Certificates Issued</div>
               </div>
               
               <div className="stat-card">
-                <FontAwesomeIcon icon={faThumbsUp} className="stat-icon" />
+                <div className="stat-icon">
+                  <FontAwesomeIcon icon={faThumbsUp} />
+                </div>
                 <div className="stat-number">4.8★</div>
                 <div className="stat-label">User Rating</div>
               </div>
@@ -455,42 +464,91 @@ const TypingTest = () => {
                   Join Our Study Groups / हमारे अध्ययन समूह से जुड़ें
                 </h3>
                 <p className="social-groups-description">
-                  Connect with fellow aspirants, get study tips, practice together, and stay updated with latest exam notifications
+                  Connect with fellow aspirants, get exam updates, and share study tips in our active community groups.
                 </p>
+                <ul className="groups-top-points">
+                  <li>Daily updates</li>
+                  <li>Peer support</li>
+                  <li>Practice resources</li>
+                </ul>
                 
                 <div className="social-groups-grid">
-                  <div className="social-group-card">
-                    <div className="social-group-header">
-                      <div className="social-group-icon whatsapp">
-                        <FontAwesomeIcon icon={faWhatsapp} />
-                      </div>
-                      <div className="social-group-info">
-                        <h4>WhatsApp Group</h4>
-                        <p>Daily practice & tips</p>
-                      </div>
-                    </div>
-                    
-                    <button className="social-group-join">
+                  <div className="social-group-card whatsapp-group">
+                    <div className="group-icon">
                       <FontAwesomeIcon icon={faWhatsapp} />
-                      Join WhatsApp Group
-                    </button>
+                    </div>
+                    <div className="group-content">
+                      <h4>WhatsApp Study Group</h4>
+                      <p>Instant updates, daily practice reminders, and quick doubt solving with fellow aspirants.</p>
+                      <ul className="group-features">
+                        <li><FontAwesomeIcon icon={faCheckCircle} /> Daily exam updates</li>
+                        <li><FontAwesomeIcon icon={faCheckCircle} /> Expert guidance</li>
+                        <li><FontAwesomeIcon icon={faCheckCircle} /> Study material</li>
+                        <li><FontAwesomeIcon icon={faCheckCircle} /> Exam notifications</li>
+                        <li><FontAwesomeIcon icon={faCheckCircle} /> Practice tests</li>
+                        <li><FontAwesomeIcon icon={faCheckCircle} /> Career guidance</li>
+                      </ul>
+                      <a 
+                        href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="join-btn whatsapp-btn"
+                      >
+                        <FontAwesomeIcon icon={faWhatsapp} />
+                        Join WhatsApp Group
+                      </a>
+                    </div>
                   </div>
                   
-                  <div className="social-group-card">
-                    <div className="social-group-header">
-                      <div className="social-group-icon telegram">
-                        <FontAwesomeIcon icon={faTelegramPlane} />
-                      </div>
-                      <div className="social-group-info">
-                        <h4>Telegram Channel</h4>
-                        <p>Study materials & news</p>
-                      </div>
-                    </div>
-                    
-                    <button className="social-group-join">
+                  <div className="social-group-card telegram-group">
+                    <div className="group-icon">
                       <FontAwesomeIcon icon={faTelegramPlane} />
-                      Join Telegram Channel
-                    </button>
+                    </div>
+                    <div className="group-content">
+                      <h4>Telegram Study Channel</h4>
+                      <p>Comprehensive study materials, exam notifications, and detailed guides on our Telegram channel.</p>
+                      <ul className="group-features">
+                        <li><FontAwesomeIcon icon={faCheckCircle} /> Daily exam updates</li>
+                        <li><FontAwesomeIcon icon={faCheckCircle} /> Expert guidance</li>
+                        <li><FontAwesomeIcon icon={faCheckCircle} /> Study material</li>
+                        <li><FontAwesomeIcon icon={faCheckCircle} /> Exam notifications</li>
+                        <li><FontAwesomeIcon icon={faCheckCircle} /> Practice tests</li>
+                        <li><FontAwesomeIcon icon={faCheckCircle} /> Career guidance</li>
+                      </ul>
+                      <a 
+                        href="https://t.me/TypingHubOfficial"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="join-btn telegram-btn"
+                      >
+                        <FontAwesomeIcon icon={faTelegramPlane} />
+                        Join Telegram Channel
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="groups-info">
+                  <div className="info-card">
+                    <div className="info-icon">
+                      <FontAwesomeIcon icon={faUsers} />
+                    </div>
+                    <h4>5000+ Active Members</h4>
+                    <p>Join thousands of aspirants preparing for government exams</p>
+                  </div>
+                  <div className="info-card">
+                    <div className="info-icon">
+                      <FontAwesomeIcon icon={faClock} />
+                    </div>
+                    <h4>24/7 Support</h4>
+                    <p>Get help anytime from our community and experts</p>
+                  </div>
+                  <div className="info-card">
+                    <div className="info-icon">
+                      <FontAwesomeIcon icon={faBell} />
+                    </div>
+                    <h4>Instant Updates</h4>
+                    <p>Never miss important exam notifications and deadlines</p>
                   </div>
                 </div>
               </div>
