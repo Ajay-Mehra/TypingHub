@@ -1,19 +1,11 @@
 {
   "level": 21,
-  "title": "Small Paragraphs",
-  "duration": "10-15 min",
+  "title": "Easy Passage",
+  "duration": "8-10 min",
   "allowedKeys": ["all"],
   "targetAccuracy": 90,
-  "targetWPM": 45,
+  "targetWPM": 25,
   "practice": [
-    "The quick brown fox jumps over the lazy dog. This is a common typing test sentence.",
-    "We practice typing daily to improve our speed and accuracy. Regular practice makes perfect.",
-    "Professional typing skills are essential in today's digital workplace. Speed matters.",
-    "Learning to type without looking at the keyboard is called touch typing. It saves time.",
-    "The quick brown fox jumps over the lazy dog. We practice typing daily.",
-    "Professional typing skills are essential. Learning to type without looking saves time.",
-    "Regular practice improves speed and accuracy. Touch typing is a valuable skill.",
-    "The quick brown fox jumps over the lazy dog. Professional typing skills matter.",
-    "We practice daily to improve speed. Learning to type without looking saves time."
+    "Agriculture is the backbone of the Indian economy and provides livelihood to millions of farmers across the country. India is one of the largest producers of rice, wheat, sugarcane, cotton, and various other crops. Farmers work hard throughout the year to grow crops that feed the entire nation. Modern farming techniques and technology have improved agricultural productivity significantly. Irrigation systems ensure adequate water supply to crops during dry seasons. Fertilizers and pesticides help protect crops from diseases and pests. The government provides various schemes and subsidies to support farmers and improve their living conditions. Organic farming is gaining popularity as people become more health conscious. Agricultural research institutes develop better crop varieties that give higher yields. Food processing industries add value to agricultural products and reduce wastage. Despite progress, farmers still face challenges like unpredictable weather, price fluctuations, and lack of proper storage facilities. We must recognize the importance of agriculture and work towards making farming more profitable and sustainable for future generations."
   ]
 }

@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faTrophy, faRotateLeft, faArrowRight, faClock } from '@fortawesome/free-solid-svg-icons';
 import KeyboardFingerChart from '../../components/typing/KeyboardFingerChart';
 import TypingEngine from '../../components/common/TypingEngine';
+import { API_CONFIG } from '../../config/api';
 import './CompleteTypingCourseLevel.css';
 
 interface LevelData {
@@ -21,6 +22,14 @@ interface LevelData {
   practiceText?: string[];
   practice?: string[];
   allowedKeys?: string[];
+  isDynamic?: boolean;
+}
+
+interface Passage {
+  _id: string;
+  title: string;
+  content: string;
+  testTypes?: string[];
 }
 
 const CompleteTypingCourseLevel: React.FC = () => {
@@ -44,30 +53,54 @@ const CompleteTypingCourseLevel: React.FC = () => {
   const textContainerRef = useRef<HTMLDivElement>(null);
   const currentCharRef = useRef<HTMLSpanElement>(null);
 
+  // Helper function to parse duration string to seconds
+  const parseDuration = (duration: string): number => {
+    if (!duration) return 600; // Default 10 minutes
+    
+    // Handle range format: "5-7 min" → average = 6 min
+    if (duration.includes('-')) {
+      const parts = duration.split('-');
+      const min1 = parseInt(parts[0].trim());
+      const min2 = parseInt(parts[1].replace('min', '').trim());
+      const avgMinutes = Math.round((min1 + min2) / 2);
+      return avgMinutes * 60;
+    } else {
+      // Handle fixed format: "15 min" → 15 min
+      const minutes = parseInt(duration.replace('min', '').trim());
+      return minutes * 60;
+    }
+  };
+
   const loadLevelData = async (id: number) => {
     try {
       // Import the JSON file dynamically
       const levelModule = await import(`../../data/levels/level${id}.json`);
       const data = levelModule.default || levelModule;
       
-      // Transform the JSON data to match our interface
-      const transformedData = {
-        ...data,
-        id: data.level || id,
-        subtitle: `Practice ${data.title}`,
-        description: `Master ${data.title} with ${data.duration} of focused practice`,
-        phase: Math.ceil(id / 5),
-        phaseName: `Phase ${Math.ceil(id / 5)}`,
-        practice: data.practice || []
-      };
-      
-      setLevelData(transformedData);
-      
-      // Set initial practice text and show finger guide for early levels
-      if (data.practice && data.practice.length > 0) {
-        setCurrentWordIndex(0);
-        setCurrentCharIndex(0);
-        setCharStatus({});
+      // Check if this is Level 30 (dynamic passage level)
+      if (id === 30 && data.isDynamic) {
+        // Fetch passages from API for Level 30
+        await fetchDynamicPassages(data);
+      } else {
+        // Transform the JSON data to match our interface
+        const transformedData = {
+          ...data,
+          id: data.level || id,
+          subtitle: `Practice ${data.title}`,
+          description: data.description || `Master ${data.title} with ${data.duration} of focused practice`,
+          phase: Math.ceil(id / 5),
+          phaseName: `Phase ${Math.ceil(id / 5)}`,
+          practice: data.practice || []
+        };
+        
+        setLevelData(transformedData);
+        
+        // Set initial practice text and show finger guide for early levels
+        if (data.practice && data.practice.length > 0) {
+          setCurrentWordIndex(0);
+          setCurrentCharIndex(0);
+          setCharStatus({});
+        }
       }
     } catch (error) {
       console.error('Failed to load level data:', error);
@@ -91,6 +124,67 @@ const CompleteTypingCourseLevel: React.FC = () => {
         allowedKeys: ['all']
       };
       setLevelData(fallbackData);
+    }
+  };
+
+  const fetchDynamicPassages = async (baseData: any) => {
+    try {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/passages/test/Complete Typing Course`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch passages');
+      }
+      
+      const passages: Passage[] = await response.json();
+      
+      if (!passages || passages.length === 0) {
+        // No passages assigned yet - show message
+        const transformedData = {
+          ...baseData,
+          id: 30,
+          subtitle: `Practice ${baseData.title}`,
+          description: 'No passages assigned yet. Please contact administrator.',
+          phase: 6,
+          phaseName: 'Phase 6',
+          practice: ['No passages have been assigned to Level 30 yet. Please contact your administrator to assign passages for practice.']
+        };
+        setLevelData(transformedData);
+        return;
+      }
+      
+      // Randomly select one passage for variety
+      const randomPassage = passages[Math.floor(Math.random() * passages.length)];
+      
+      // Transform the dynamic data
+      const transformedData = {
+        ...baseData,
+        id: 30,
+        subtitle: `Practice ${randomPassage.title}`,
+        description: baseData.description || `Dynamic typing practice with admin-assigned content`,
+        phase: 6,
+        phaseName: 'Phase 6',
+        practice: [randomPassage.content]
+      };
+      
+      setLevelData(transformedData);
+      setCurrentWordIndex(0);
+      setCurrentCharIndex(0);
+      setCharStatus({});
+      
+    } catch (error) {
+      console.error('Error fetching dynamic passages:', error);
+      
+      // Fallback message
+      const transformedData = {
+        ...baseData,
+        id: 30,
+        subtitle: `Practice ${baseData.title}`,
+        description: 'Error loading passages. Please try again.',
+        phase: 6,
+        phaseName: 'Phase 6',
+        practice: ['Unable to load passages at this time. Please refresh the page or contact administrator.']
+      };
+      setLevelData(transformedData);
     }
   };
 
@@ -394,8 +488,8 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
   if (!levelData) {
     return (
-      <div style={{ padding: 40, textAlign: 'center', fontFamily: 'Roboto Serif, serif', color: '#475569' }}>
-        Loading level {levelNumber}...
+      <div style={{ padding: 40, textAlign: 'center', fontFamily: 'Roboto Serif, serif', color: '#475569', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div>Loading level {levelNumber}...</div>
       </div>
     );
   }
@@ -622,9 +716,9 @@ const CompleteTypingCourseLevel: React.FC = () => {
               <TypingEngine
                 config={{
                   testName: `Level ${levelNumber}: ${levelData?.title}`,
-                  timeLimit: 600, // 10 minutes
-                  passageCategory: "custom",
-                  customPassage: fullPracticeText,
+                  timeLimit: parseDuration(levelData.duration), // ✅ Dynamic from JSON
+                  passageCategory: levelNumber === 30 ? "Complete Typing Course" : "custom",
+                  customPassage: levelNumber === 30 ? undefined : fullPracticeText,
                   qualificationCriteria: {
                     minWpm: (levelData as any)?.targetWPM || 20,
                     minAccuracy: (levelData as any)?.targetAccuracy || 80
@@ -632,7 +726,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
                   onTestComplete: handleTypingEngineComplete
                 }}
                 hideDurationSelector={true}
-                hidePassageSelector={true}
+                hidePassageSelector={levelNumber !== 30}
                 backButton={
                   <button 
                     className="btn btn-secondary level-back-to-course" 
@@ -650,8 +744,8 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
       </div>
 
-      {/* ── Result Modal ── */}
-      {isCompleted && (
+      {/* ── Result Modal — Only for Level 1-13 ── */}
+      {isCompleted && levelNumber <= 13 && (
         <div className="result-modal-overlay">
           <div className="result-modal level-card">
             <button className="result-modal-close" onClick={() => setIsCompleted(false)}>

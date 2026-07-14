@@ -1,15 +1,11 @@
 {
   "level": 28,
-  "title": "SSC Mock Test 2",
-  "duration": "10-15 min",
+  "title": "Long Endurance",
+  "duration": "11-12 min",
   "allowedKeys": ["all"],
   "targetAccuracy": 95,
-  "targetWPM": 62,
+  "targetWPM": 33,
   "practice": [
-    "The quick brown fox jumps over the lazy dog. This pangram contains all letters of the alphabet and is commonly used for typing practice to test both speed and accuracy.",
-    "Professional typists can type this sentence without looking at the keyboard because they have developed muscle memory through consistent practice over time and dedication.",
-    "Speed and accuracy are both important for effective typing. A fast typist who makes many errors may be less productive than a slower but more accurate typist.",
-    "We practice typing daily to improve both speed and accuracy. Regular practice makes perfect typing skills over time. Professional typists can type without looking at the keyboard.",
-    "In today's digital workplace, typing skills are essential for productivity. The ability to type quickly and accurately can save valuable time and improve work efficiency significantly."
+    "Environmental conservation is critical for sustaining life on Earth and ensuring a healthy planet for future generations to inherit and enjoy. Deforestation, pollution, and climate change pose serious threats to biodiversity and ecological balance in natural ecosystems worldwide. Forests act as lungs of the Earth, absorbing carbon dioxide and producing oxygen essential for all living organisms to survive. Wildlife conservation protects endangered species and maintains ecological balance in forests, oceans, and grasslands across different continents. Plastic pollution has become a major environmental concern, with millions of tons accumulating in oceans and harming marine life severely. Air pollution from vehicles and industries causes respiratory diseases and contributes significantly to global warming and climate change. Water conservation is crucial as freshwater resources are limited and demand is increasing due to growing population and industrialization. Sustainable development aims to meet present needs without compromising the ability of future generations to meet their own needs effectively. Renewable energy sources like solar, wind, and hydroelectric power provide clean alternatives to fossil fuels and reduce carbon emissions. Recycling and waste management reduce environmental pollution and conserve natural resources by reusing materials instead of extracting new ones. Individual actions like planting trees, reducing plastic use, conserving water and electricity, and using public transport contribute to environmental protection. Governments and international organizations must work together to implement policies and agreements that address climate change and environmental degradation. Education and awareness about environmental issues empower people to make informed decisions and adopt sustainable lifestyles for a better future. Protecting the environment is not just a responsibility but a necessity for the survival and well-being of all living beings on this beautiful planet."
   ]
 }

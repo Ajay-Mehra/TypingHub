@@ -1,15 +1,11 @@
 {
   "level": 26,
-  "title": "Exam Basics",
-  "duration": "10-15 min",
+  "title": "Accuracy Target 95%",
+  "duration": "10-11 min",
   "allowedKeys": ["all"],
   "targetAccuracy": 95,
-  "targetWPM": 58,
+  "targetWPM": 30,
   "practice": [
-    "The quick brown fox jumps over the lazy dog. This pangram contains all letters of the alphabet and is commonly used for typing practice to test both speed and accuracy.",
-    "Professional typists can type this sentence without looking at the keyboard because they have developed muscle memory through consistent practice over time and dedication.",
-    "Speed and accuracy are both important for effective typing. A fast typist who makes many errors may be less productive than a slower but more accurate typist.",
-    "We practice typing daily to improve both speed and accuracy. Regular practice makes perfect typing skills over time. Professional typists can type without looking at the keyboard.",
-    "In today's digital workplace, typing skills are essential for productivity. The ability to type quickly and accurately can save valuable time and improve work efficiency significantly."
+    "Accuracy in typing is crucial for professional communication and documentation in various fields of work. Even small errors can change the meaning of important messages and cause serious misunderstandings in business correspondence. Proofreading carefully before sending emails or documents prevents embarrassing mistakes and maintains professional credibility. Slowing down slightly to focus on accuracy yields better results than rushing through work and making numerous errors. Common typing errors include transposed letters, missing words, incorrect punctuation marks, and spelling mistakes that spell-checkers might miss. Spell-check tools help catch obvious mistakes but cannot detect all contextual errors and homophone confusions effectively. Developing good habits like double-checking numbers, names, dates, and addresses ensures accuracy in critical information and documents. Typing tests often prioritize accuracy over speed, with penalties for errors significantly affecting overall scores and performance ratings. In professional settings, accuracy reflects attention to detail and commitment to quality work that employers highly value. Legal documents, medical records, and financial reports require extremely high accuracy standards to avoid costly mistakes and legal issues. Learning commonly misspelled words and practicing challenging key combinations improves overall accuracy and typing confidence significantly. Regular practice with focus on precision trains the brain and fingers to work together efficiently and reduces error rates. Maintaining high accuracy while gradually increasing speed is the hallmark of an excellent typist and professional."
   ]
 }

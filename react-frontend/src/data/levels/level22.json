@@ -1,15 +1,11 @@
 {
   "level": 22,
-  "title": "Medium Paragraphs",
-  "duration": "10-15 min",
+  "title": "Medium Passage",
+  "duration": "9-10 min",
   "allowedKeys": ["all"],
-  "targetAccuracy": 90,
-  "targetWPM": 48,
+  "targetAccuracy": 92,
+  "targetWPM": 27,
   "practice": [
-    "The quick brown fox jumps over the lazy dog. This pangram contains all letters of the alphabet and is commonly used for typing practice.",
-    "We practice typing daily to improve our speed and accuracy. Regular practice makes perfect typing skills over time. Professional typists can type without looking at the keyboard.",
-    "In today's digital workplace, typing skills are essential for productivity. The ability to type quickly and accurately can save valuable time and improve work efficiency significantly.",
-    "Learning touch typing requires patience and consistent practice. Starting with proper finger placement on the home row, we gradually build muscle memory for all keys.",
-    "The quick brown fox jumps over the lazy dog. Professional typing skills matter in modern workplaces. We practice daily to improve speed and accuracy."
+    "Science and technology have revolutionized every aspect of human life in the modern era. Scientific discoveries and technological innovations have improved our quality of life tremendously. Medical science has found cures for many diseases that were once considered fatal. Vaccines protect millions of children from deadly infections every year. Advanced diagnostic tools help doctors detect diseases at early stages. Computers and artificial intelligence are transforming industries and creating new opportunities. Space exploration has expanded our understanding of the universe and our place in it. Satellites enable global communication, weather forecasting, and navigation systems. Robotics and automation have increased efficiency in manufacturing and reduced human effort. Renewable energy technologies offer sustainable solutions to growing energy demands. Biotechnology and genetic engineering hold promise for solving food security and health challenges. However, technology also brings challenges like cybersecurity threats, privacy concerns, and job displacement. We must use science and technology responsibly to create a better and more equitable world. Education in science and mathematics is crucial for preparing the next generation of innovators and problem solvers who will shape our future."
   ]
 }

@@ -1,27 +1,13 @@
 {
   "level": 19,
-  "title": "Common Words",
-  "duration": "10-15 min",
+  "title": "Medium Paragraphs",
+  "duration": "15-17 min",
   "allowedKeys": ["all"],
   "targetAccuracy": 90,
-  "targetWPM": 40,
+  "targetWPM": 23,
   "practice": [
-    "the and and",
-    "you was for",
-    "are not with",
-    "his her she",
-    "they have had",
-    "this that but",
-    "from they were",
-    "been said each",
-    "which their would",
-    "about when make",
-    "than first water",
-    "been called who",
-    "its oil now",
-    "find long down",
-    "day did get",
-    "come made may",
-    "part time over"
+    "Technology has transformed the way we live and work in modern society. Computers and smartphones have become essential tools for communication, education, and entertainment. The internet connects billions of people across the globe, enabling instant access to information and services. Social media platforms allow us to stay connected with friends and family regardless of distance. Online shopping has made purchasing goods more convenient than ever before. Digital payment systems have revolutionized financial transactions. However, we must use technology responsibly and maintain a balance between online and offline activities for healthy living.",
+    "Education plays a crucial role in shaping the future of individuals and nations. It empowers people with knowledge, skills, and values necessary for personal and professional growth. Quality education develops critical thinking, problem-solving abilities, and creativity among students. Teachers are the backbone of the education system who guide and inspire learners. Schools and universities provide structured learning environments that promote academic excellence. Education opens doors to better career opportunities and improves quality of life. It also promotes social equality and reduces poverty in society. Therefore, every child deserves access to quality education regardless of their background.",
+    "Climate change is one of the biggest challenges facing humanity today. Rising global temperatures are causing melting ice caps, rising sea levels, and extreme weather events. Human activities like burning fossil fuels and deforestation contribute significantly to greenhouse gas emissions. These changes threaten ecosystems, wildlife, and human communities worldwide. We must take immediate action to reduce carbon emissions and adopt sustainable practices. Renewable energy sources like solar and wind power offer cleaner alternatives to fossil fuels. Planting trees, conserving water, and reducing plastic usage are simple steps everyone can take to protect our planet for future generations."
   ]
 }
