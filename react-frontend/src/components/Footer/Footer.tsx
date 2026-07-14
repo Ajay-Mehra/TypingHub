@@ -92,7 +92,7 @@ const Footer: React.FC = () => {
               </a>
             </div>
             <p className="email">
-              <a href="mailto:Contact@TypingHub.in">Contact@TypingHub.in</a>
+              <a href="mailto:support@typinghub.in">support@typinghub.in</a>
             </p>
           </div>
         </div>

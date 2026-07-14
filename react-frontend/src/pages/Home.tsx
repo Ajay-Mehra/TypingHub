@@ -2,6 +2,7 @@ import React, { memo, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import axios from 'axios';
 
 import { 
   faKeyboard, 
@@ -32,6 +33,7 @@ import {
 import { useCompetition } from '../contexts/CompetitionContext';
 import CompetitionRegistrationModal from '../components/Competition/CompetitionRegistrationModal';
 import CompetitionJoinModal from '../components/Competition/CompetitionJoinModal';
+import { API_CONFIG } from '../config/api';
 import './Home.css';
  
 
@@ -41,9 +43,64 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
   onJoinClick: () => void;
   competitionStatus: any;
 }) => {
-  // Build ticker items from competition status
+  const [customSlides, setCustomSlides] = useState<{ tag: string; tagClass: string; text: string; link?: string }[]>([]);
+
+  // Helper function to get display label from tagClass
+  const getTagLabel = (tagClass: string): string => {
+    const tagLabels: { [key: string]: string } = {
+      '': 'Default',
+      'live': 'LIVE',
+      'results': 'RESULTS',
+      'news': 'NEWS',
+      'important': 'IMPORTANT',
+      'new': 'NEW',
+      'update': 'UPDATE',
+      'urgent': 'URGENT',
+      'announcement': 'ANNOUNCEMENT',
+      'alert': 'ALERT',
+      'info': 'INFO',
+      'success': 'SUCCESS',
+      'warning': 'WARNING'
+    };
+    return tagLabels[tagClass] || 'DEFAULT';
+  };
+
+  // Fetch custom slides from API
+  useEffect(() => {
+    const fetchCustomSlides = async () => {
+      try {
+        const response = await axios.get(`${API_CONFIG.BASE_URL}/hero-slides/active`);
+        const activeSlides = response.data
+          .sort((a: any, b: any) => a.order - b.order)
+          .map((slide: any) => ({
+            tag: slide.tagClass ? getTagLabel(slide.tagClass) : slide.tag,
+            tagClass: slide.tagClass,
+            text: slide.text,
+            link: slide.link
+          }));
+        setCustomSlides(activeSlides);
+      } catch (error) {
+        console.error('Error fetching custom slides:', error);
+      }
+    };
+
+    fetchCustomSlides();
+  }, []);
+
+  // Build ticker items from competition status and custom slides
   const tickerItems: { tag: string; tagClass: string; text: string; onClick?: () => void; link?: string }[] = [];
 
+  // Add custom slides first
+  customSlides.forEach(slide => {
+    tickerItems.push({
+      tag: slide.tag,
+      tagClass: slide.tagClass,
+      text: slide.text,
+      link: slide.link
+    });
+  });
+
+  // Add competition items
   if (competitionStatus?.isRegistrationActive) {
     tickerItems.push({
       tag: 'NEW',

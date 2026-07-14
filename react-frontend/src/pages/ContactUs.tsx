@@ -4,11 +4,12 @@ import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faClock, faComments, faShareAlt, faPaperPlane,
-  faCheckCircle, faExclamationCircle
+  faCheckCircle, faExclamationCircle, faSpinner
 } from '@fortawesome/free-solid-svg-icons';
 import {
   faWhatsapp, faInstagram, faTwitter, faYoutube, faTelegram
 } from '@fortawesome/free-brands-svg-icons';
+import { API_CONFIG } from '../config/api';
 import './ContactUs.css';
 
 interface ContactForm {
@@ -36,6 +37,8 @@ const ContactUs: React.FC = () => {
     name: '', email: '', subject: '', message: '', attachment: null
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -61,32 +64,44 @@ const ContactUs: React.FC = () => {
     setFormData(prev => ({ ...prev, attachment: file }));
   };
 
-  const buildMessage = () => {
-    const subjectLabel = SUBJECT_LABELS[formData.subject] || formData.subject;
-    return [
-      'TypingHub Contact Message',
-      '',
-      `Name: ${formData.name}`,
-      `Email: ${formData.email}`,
-      `Subject: ${subjectLabel}`,
-      '',
-      formData.message,
-      formData.attachment ? `\n(Attachment: ${formData.attachment.name} — please send separately on Telegram)` : '',
-    ].join('\n');
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const text = buildMessage();
-    const telegramShareUrl = `https://t.me/share/url?url=${encodeURIComponent('https://typinghub.in/contact-us')}&text=${encodeURIComponent(text)}`;
-    window.open(telegramShareUrl, '_blank', 'noopener,noreferrer');
-    setSubmitted(true);
+    setSubmitting(true);
+    setError(null);
+
+    try {
+      const formDataToSend = new FormData();
+      formDataToSend.append('name', formData.name);
+      formDataToSend.append('email', formData.email);
+      formDataToSend.append('subject', formData.subject);
+      formDataToSend.append('message', formData.message);
+      if (formData.attachment) {
+        formDataToSend.append('attachment', formData.attachment);
+      }
+
+      const response = await fetch(`${API_CONFIG.BASE_URL}/contact`, {
+        method: 'POST',
+        body: formDataToSend,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Failed to send message');
+      }
+
+      setSubmitted(true);
+    } catch (err: any) {
+      setError(err.message || 'Failed to send message. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const resetForm = () => {
     setFormData({ name: '', email: '', subject: '', message: '', attachment: null });
     if (fileInputRef.current) fileInputRef.current.value = '';
     setSubmitted(false);
+    setError(null);
   };
 
   return (
@@ -126,12 +141,16 @@ const ContactUs: React.FC = () => {
             </div>
             <div className="cu-info-rows">
               <div className="cu-info-row">
-                <span className="cu-info-label">Telegram</span>
-                <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="cu-link">@TypingHubOfficial</a>
+                <span className="cu-info-label">Support</span>
+                <a href="mailto:support@typinghub.in" className="cu-link">support@typinghub.in</a>
               </div>
               <div className="cu-info-row">
-                <span className="cu-info-label">WhatsApp</span>
-                <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="cu-link">TypingHub Channel</a>
+                <span className="cu-info-label">Payments</span>
+                <a href="mailto:payments@typinghub.in" className="cu-link">payments@typinghub.in</a>
+              </div>
+              <div className="cu-info-row">
+                <span className="cu-info-label">Founder</span>
+                <a href="mailto:founder@typinghub.in" className="cu-link">founder@typinghub.in</a>
               </div>
             </div>
           </div>
@@ -217,19 +236,10 @@ const ContactUs: React.FC = () => {
           {submitted ? (
             <div className="cu-success">
               <FontAwesomeIcon icon={faCheckCircle} className="cu-success-icon" />
-              <h2 className="cu-form-title">Message Ready to Send</h2>
-              <p>We opened Telegram so you can send your message to our team. If the window did not open, use the button below.</p>
+              <h2 className="cu-form-title">Message Sent Successfully</h2>
+              <p>Thank you for contacting us. We have received your message and will get back to you within 24 hours.</p>
               <div className="cu-success-actions">
-                <a
-                  href={`https://t.me/share/url?url=${encodeURIComponent('https://typinghub.in/contact-us')}&text=${encodeURIComponent(buildMessage())}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="cu-submit-btn"
-                >
-                  <FontAwesomeIcon icon={faTelegram} />
-                  Send on Telegram
-                </a>
-                <button type="button" className="cu-reset-btn" onClick={resetForm}>
+                <button type="button" className="cu-submit-btn" onClick={resetForm}>
                   Send Another Message
                 </button>
               </div>
@@ -237,7 +247,23 @@ const ContactUs: React.FC = () => {
           ) : (
             <>
               <h2 className="cu-form-title">Send Us a Message</h2>
-              <p className="cu-form-subtitle">Fill the form below — we will open Telegram with your message pre-filled so you can send it directly to our team.</p>
+              <p className="cu-form-subtitle">Fill the form below and we'll get back to you as soon as possible.</p>
+
+              {error && (
+                <div className="cu-error" style={{ 
+                  background: '#fef2f2', 
+                  border: '1px solid #fecaca', 
+                  borderRadius: '8px', 
+                  padding: '15px', 
+                  marginBottom: '20px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px'
+                }}>
+                  <FontAwesomeIcon icon={faExclamationCircle} style={{ color: '#dc2626', fontSize: '20px' }} />
+                  <p style={{ margin: 0, color: '#991b1b' }}>{error}</p>
+                </div>
+              )}
 
               <form onSubmit={handleSubmit} className="cu-form">
                 <div className="cu-form-grid">
@@ -290,13 +316,22 @@ const ContactUs: React.FC = () => {
                       accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
                       ref={fileInputRef}
                     />
-                    <span className="cu-file-hint">JPG, PNG, PDF, DOC — max 5MB (send separately on Telegram if needed)</span>
+                    <span className="cu-file-hint">JPG, PNG, PDF, DOC — max 5MB</span>
                   </div>
                 </div>
 
-                <button type="submit" className="cu-submit-btn">
-                  <FontAwesomeIcon icon={faPaperPlane} />
-                  Continue on Telegram
+                <button type="submit" className="cu-submit-btn" disabled={submitting}>
+                  {submitting ? (
+                    <>
+                      <FontAwesomeIcon icon={faSpinner} className="fa-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <FontAwesomeIcon icon={faPaperPlane} />
+                      Send Message
+                    </>
+                  )}
                 </button>
 
                 <div className="cu-privacy-note">
