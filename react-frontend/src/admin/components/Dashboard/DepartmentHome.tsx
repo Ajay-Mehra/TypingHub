@@ -6,7 +6,8 @@ import {
   faTrophy, 
   faShoppingCart, 
   faUserShield,
-  faSignOutAlt
+  faSignOutAlt,
+  faBullhorn
 } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../../contexts/AuthContext';
 import './DepartmentHome.css';
@@ -61,6 +62,15 @@ const DepartmentHome: React.FC = () => {
       color: 'purple',
       route: '/admin/department/admin-control',
       itemCount: 2
+    },
+    {
+      id: 'ads-news',
+      title: 'Ads and News',
+      description: 'Manage custom news and slides for hero section',
+      icon: faBullhorn,
+      color: 'red',
+      route: '/admin/department/ads-news',
+      itemCount: 1
     }
   ];
 
@@ -132,6 +142,17 @@ const DepartmentHome: React.FC = () => {
             </div>
             <h3 className="department-title">{departments[3].title}</h3>
             <p className="department-description">{departments[3].description}</p>
+          </div>
+        </div>
+
+        <div className="department-section">
+          <h2 className="department-section-title">Ads and News Department</h2>
+          <div className="department-card red" onClick={() => handleDepartmentClick(departments[4].route)}>
+            <div className="department-icon-circle red-icon">
+              <FontAwesomeIcon icon={departments[4].icon} className="department-icon" />
+            </div>
+            <h3 className="department-title">{departments[4].title}</h3>
+            <p className="department-description">{departments[4].description}</p>
           </div>
         </div>
       </div>

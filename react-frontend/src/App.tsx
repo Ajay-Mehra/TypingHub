@@ -72,6 +72,7 @@ const PassageManagement = lazy(() => import('./admin/components/Dashboard/Passag
 const ExamCompetition = lazy(() => import('./admin/components/Dashboard/ExamCompetition'));
 const ContentProducts = lazy(() => import('./admin/components/Dashboard/ContentProducts'));
 const AdminControl = lazy(() => import('./admin/components/Dashboard/AdminControl'));
+const AdsAndNews = lazy(() => import('./admin/components/Dashboard/AdsAndNews'));
 const AdminRequests = lazy(() => import('./admin/components/AdminRequests/AdminRequests'));
 const DeleteRequests = lazy(() => import('./admin/components/DeleteRequests/DeleteRequests'));
 const AssignedPassagesPage = lazy(() => import('./admin/components/Dashboard/AssignedPassagesPage'));
@@ -258,6 +259,7 @@ const App = () => {
                                     <Route path="department/exam-competition" element={<ExamCompetition />} />
                                     <Route path="department/content-products" element={<ContentProducts />} />
                                     <Route path="department/admin-control" element={<AdminControl />} />
+                                    <Route path="department/ads-news" element={<AdsAndNews />} />
                                     <Route path="admin-requests" element={<AdminRequests />} />
                                     <Route path="delete-requests" element={<DeleteRequests />} />
                                     <Route path="assigned-passages" element={<AssignedPassagesPage />} />
