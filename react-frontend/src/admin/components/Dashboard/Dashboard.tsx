@@ -276,11 +276,13 @@ const Dashboard: React.FC = () => {
   };
 
   const handleEditPassage = async (passageId: string) => {
+    console.log('Dashboard handleEditPassage called with ID:', passageId);
     const passage = passages.find(p => p._id === passageId);
     if (!passage) {
       showToast('error', 'Passage not found. Please refresh the page and try again.');
       return;
     }
+    console.log('Opening edit modal for passage:', passage);
     setCurrentEditPassage(passage);
     setIsEditModalOpen(true);
   };
@@ -304,12 +306,14 @@ const Dashboard: React.FC = () => {
   };
 
   const handleDeletePassage = (passageId: string) => {
+    console.log('Dashboard handleDeletePassage called with ID:', passageId);
     const passage = passages.find(p => p._id === passageId);
     if (!passage) {
       showToast('error', 'Passage not found.');
       return;
     }
 
+    console.log('Showing delete confirmation for passage:', passage);
     showConfirmationDialog({
       title: 'Delete Passage',
       message: `Are you sure you want to delete the passage "${passage.title}"? This action cannot be undone and will permanently remove the passage from the system.`,
@@ -318,9 +322,11 @@ const Dashboard: React.FC = () => {
       type: 'danger',
       action: async () => {
         try {
+          console.log('Deleting passage from database:', passageId);
           await fetchWithAuth(`${API_BASE_URL}/passages/${passageId}`, {
             method: 'DELETE'
           });
+          console.log('Delete successful, refreshing passages');
           await fetchAllPassages();
           showToast('success', 'Passage deleted successfully!');
         } catch (error) {
@@ -453,6 +459,14 @@ const Dashboard: React.FC = () => {
         return <FontAwesomeIcon icon={faQuestionCircle} className="info-icon" />;
     }
   };
+
+  // Initial Data Load - Fetch passages when component mounts
+  useEffect(() => {
+    checkBrowserSecurity();
+    startSessionTimer();
+    // Fetch passages on component mount
+    fetchAllPassages();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>

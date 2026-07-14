@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
@@ -13,6 +13,8 @@ import ViewPassages from './ViewPassages';
 import AssignPassage from './AssignPassage';
 import AssignedPassagesPage from './AssignedPassagesPage';
 import { useAdmin } from '../../../contexts/AdminContext';
+import { getAccessToken } from '../../../utils/authToken';
+import { API_CONFIG } from '../../../config/api';
 import './DepartmentPages.css';
 
 interface Section {
@@ -25,8 +27,42 @@ interface Section {
 
 const PassageManagement: React.FC = () => {
   const navigate = useNavigate();
-  const { passages } = useAdmin();
+  const { passages, setPassages } = useAdmin();
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [currentEditPassage, setCurrentEditPassage] = useState<any>(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  // Fetch passages on component mount
+  useEffect(() => {
+    const fetchPassages = async () => {
+      try {
+        const token = getAccessToken();
+        if (!token) {
+          console.error('No authentication token found');
+          return;
+        }
+
+        const response = await fetch(`${API_CONFIG.BASE_URL}/passages`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch passages');
+        }
+        
+        const data = await response.json();
+        console.log('Fetched passages in PassageManagement:', data);
+        setPassages(data || []);
+      } catch (error) {
+        console.error('Error fetching passages:', error);
+      }
+    };
+
+    fetchPassages();
+  }, [setPassages]);
 
   const sections: Section[] = [
     {
@@ -71,12 +107,88 @@ const PassageManagement: React.FC = () => {
     setActiveSection(sectionId);
   };
 
+  const handleEditPassage = (passageId: string) => {
+    console.log('PassageManagement handleEditPassage called with ID:', passageId);
+    const passage = passages.find(p => p._id === passageId);
+    if (!passage) {
+      alert('Passage not found');
+      return;
+    }
+    console.log('Opening edit modal for passage:', passage);
+    setCurrentEditPassage(passage);
+    setIsEditModalOpen(true);
+  };
+
+  const handleDeletePassage = async (passageId: string) => {
+    console.log('PassageManagement handleDeletePassage called with ID:', passageId);
+    const passage = passages.find(p => p._id === passageId);
+    if (!passage) {
+      alert('Passage not found');
+      return;
+    }
+
+    try {
+      console.log('Deleting passage:', passageId);
+      const response = await fetch(`/api/passages/${passageId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${getAccessToken()}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete passage');
+      }
+
+      console.log('Delete successful, updating state');
+      setPassages(passages.filter(p => p._id !== passageId));
+      alert('Passage deleted successfully!');
+    } catch (error) {
+      console.error('Error deleting passage:', error);
+      alert('Failed to delete passage. Please try again.');
+    }
+  };
+
+  const handleSaveEdit = async () => {
+    if (!currentEditPassage) return;
+
+    try {
+      console.log('Saving passage:', currentEditPassage);
+      const response = await fetch(`/api/passages/${currentEditPassage._id}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${getAccessToken()}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          title: currentEditPassage.title,
+          content: currentEditPassage.content
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update passage');
+      }
+
+      const updatedPassage = await response.json();
+      console.log('Update successful:', updatedPassage);
+      setPassages(passages.map(p => p._id === updatedPassage._id ? updatedPassage : p));
+      setIsEditModalOpen(false);
+      setCurrentEditPassage(null);
+      alert('Passage updated successfully!');
+    } catch (error) {
+      console.error('Error updating passage:', error);
+      alert('Failed to update passage. Please try again.');
+    }
+  };
+
   const renderSectionContent = () => {
     switch (activeSection) {
       case 'add-passage':
         return <AddPassage onPassageAdded={async () => {}} />;
       case 'view-passages':
-        return <ViewPassages passages={passages} onEdit={() => {}} onDelete={() => {}} />;
+        return <ViewPassages passages={passages} onEdit={handleEditPassage} onDelete={handleDeletePassage} />;
       case 'assign-passage':
         return <AssignPassage passages={passages} onPassageAssigned={async () => {}} />;
       case 'assigned-passages':
@@ -101,6 +213,52 @@ const PassageManagement: React.FC = () => {
         <div className="section-content">
           {renderSectionContent()}
         </div>
+
+        {/* Edit Passage Modal */}
+        {isEditModalOpen && currentEditPassage && (
+          <div className="modal-overlay" onClick={() => setIsEditModalOpen(false)}>
+            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+              <h2>Edit Passage</h2>
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                handleSaveEdit();
+              }}>
+                <div className="form-group">
+                  <label htmlFor="edit-title">Passage Title:</label>
+                  <input
+                    type="text"
+                    id="edit-title"
+                    value={currentEditPassage.title}
+                    onChange={(e) => setCurrentEditPassage({
+                      ...currentEditPassage,
+                      title: e.target.value
+                    })}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="edit-content">Passage Content:</label>
+                  <textarea
+                    id="edit-content"
+                    value={currentEditPassage.content}
+                    onChange={(e) => setCurrentEditPassage({
+                      ...currentEditPassage,
+                      content: e.target.value
+                    })}
+                    required
+                    rows={10}
+                  />
+                </div>
+                <div className="button-group">
+                  <button type="submit" className="save-btn">Save Changes</button>
+                  <button type="button" className="cancel-btn" onClick={() => setIsEditModalOpen(false)}>
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     );
   }

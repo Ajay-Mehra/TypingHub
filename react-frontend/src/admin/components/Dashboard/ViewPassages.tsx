@@ -30,10 +30,12 @@ import {
 import { getAccessToken } from '../../../utils/authToken';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useDeleteRequest } from '../../../contexts/DeleteRequestContext';
+import { useAdmin } from '../../../contexts/AdminContext';
 import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
 import Toast, { ToastType } from '../../../components/Toast/Toast';
 import './ViewPassages.css';
 import { Passage } from '../../../types/Passage';
+import { API_CONFIG } from '../../../config/api';
 
 interface ViewPassagesProps {
   passages: Passage[];
@@ -74,18 +76,22 @@ interface SortOptions {
 }
 
 const ViewPassages: React.FC<ViewPassagesProps> = ({
-  passages,
+  passages: propPassages,
   onEdit,
   onDelete
 }) => {
   const { user } = useAuth();
   const { addDeleteRequest } = useDeleteRequest();
+  const { passages: contextPassages, setPassages } = useAdmin();
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [filteredPassages, setFilteredPassages] = useState<Passage[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  
+  // Use context passages as primary source
+  const passages = contextPassages || [];
   const [toast, setToast] = useState<{
     show: boolean;
     type: ToastType;
@@ -136,9 +142,56 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
   const languageOptions = ['english', 'hindi'];
   const isActiveOptions = ['true', 'false'];
 
+  // Fetch passages on component mount or when propPassages changes
+  useEffect(() => {
+    if (propPassages && propPassages.length > 0) {
+      setIsLoading(false);
+    } else {
+      fetchPassages();
+    }
+  }, [propPassages]);
+
+  const fetchPassages = async () => {
+    try {
+      setIsLoading(true);
+      const token = getAccessToken();
+      if (!token) {
+        showToast('error', 'No authentication token found');
+        setIsLoading(false);
+        return;
+      }
+
+      const response = await fetch(`${API_CONFIG.BASE_URL}/passages`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch passages');
+      }
+      
+      const data = await response.json();
+      console.log('Fetched passages in ViewPassages:', data);
+      // Don't set passages here - let parent component handle it
+    } catch (error) {
+      console.error('Error fetching passages:', error);
+      showToast('error', 'Failed to load passages. Please refresh the page.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
     const filterAndSortPassages = () => {
-      setIsLoading(true);
+      // Only show loading spinner on initial mount when passages is empty
+      if (passages.length === 0 && filteredPassages.length === 0) {
+        setIsLoading(true);
+      } else {
+        setIsLoading(false);
+      }
+      
       try {
         let filtered = [...passages];
 
@@ -343,56 +396,13 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
   };
 
   const handleDeleteClick = (passage: Passage) => {
-    if (user?.role === 'super_admin') {
-      showConfirmationDialog({
-        title: 'Delete Passage',
-        message: `Are you sure you want to permanently delete the passage "${passage.title}"? This action cannot be undone and will remove the passage from all assigned tests.`,
-        confirmText: 'Delete Permanently',
-        cancelText: 'Cancel',
-        type: 'danger',
-        action: () => {
-          onDelete(passage._id);
-          showToast('success', 'Passage deleted successfully!');
-        }
-      });
-    } else {
-      showConfirmationDialog({
-        title: 'Request Deletion',
-        message: `Are you sure you want to request deletion of the passage "${passage.title}"? This will create a deletion request that needs to be approved by a super administrator.`,
-        confirmText: 'Request Deletion',
-        cancelText: 'Cancel',
-        type: 'warning',
-        action: async () => {
-          try {
-        await addDeleteRequest({
-          type: 'passage',
-              itemId: passage._id,
-              itemName: passage.title,
-          requestedBy: {
-            id: user?.id || '',
-            email: user?.email || ''
-          }
-        });
-            showToast('success', 'Delete request submitted successfully! It will be reviewed by a super administrator.');
-          } catch (err) {
-            showToast('error', 'Failed to submit delete request. Please try again.');
-          }
-        }
-      });
-    }
+    console.log('Delete button clicked for passage:', passage._id, passage.title);
+    onDelete(passage._id);
   };
 
   const handleEditClick = (passage: Passage) => {
-    showConfirmationDialog({
-      title: 'Edit Passage',
-      message: `Are you sure you want to edit the passage "${passage.title}"? You will be redirected to the edit form.`,
-      confirmText: 'Edit Passage',
-      cancelText: 'Cancel',
-      type: 'info',
-      action: () => {
-        onEdit(passage._id);
-      }
-    });
+    console.log('Edit button clicked for passage:', passage._id, passage.title);
+    onEdit(passage._id);
   };
 
   // Export Functions

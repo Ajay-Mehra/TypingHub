@@ -435,16 +435,55 @@
   border-collapse: collapse !important;
   background: var(--gov-bg) !important;
   border-radius: var(--gov-radius) !important;
+  table-layout: fixed !important;
+}
+
+.passages-table th:nth-child(1),
+.passages-table td:nth-child(1) {
+  width: 20% !important;
+}
+
+.passages-table th:nth-child(2),
+.passages-table td:nth-child(2) {
+  width: 50% !important;
+}
+
+/* Force right alignment for Actions column */
+.passages-table th:nth-child(3) {
+  width: 30% !important;
+  text-align: right !important;
+  padding-right: 20px !important;
+}
+
+.passages-table td:nth-child(3) {
+  width: 30% !important;
+  text-align: right !important;
+  padding-right: 20px !important;
+}
+
+.passages-table td.passage-actions {
+  text-align: right !important;
+  justify-content: flex-end !important;
+  padding-right: 10px !important;
+}
+
+.passage-actions {
+  display: flex !important;
+  gap: 8px !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  margin-left: auto !important;
 }
 
 .passages-table th,
 .passages-table td {
-  padding: 12px 14px !important;
+  padding: 8px 14px !important;
   font-size: 14px !important;
   vertical-align: middle !important;
   border-bottom: 1px solid var(--gov-border) !important;
   font-family: 'Roboto Serif', serif !important;
   color: var(--gov-text) !important;
+  height: 44px !important;
 }
 
 .passages-table th {
@@ -452,6 +491,15 @@
   font-weight: 700 !important;
   color: var(--gov-primary) !important;
   border-bottom: 2px solid var(--gov-border) !important;
+}
+
+.passages-table tbody tr {
+  height: 44px !important;
+}
+
+.passages-table tbody tr:hover {
+  background: var(--gov-surface) !important;
+  transition: background 0.2s ease !important;
 }
 
 .passage-title {
@@ -472,7 +520,8 @@
   display: flex !important;
   gap: 8px !important;
   align-items: center !important;
-  justify-content: flex-start !important;
+  justify-content: flex-end !important;
+  white-space: nowrap !important;
 }
 
 .edit-btn,
@@ -481,14 +530,16 @@
   align-items: center !important;
   justify-content: center !important;
   gap: 6px !important;
-  padding: 8px 12px !important;
-  font-size: 14px !important;
+  padding: 6px 12px !important;
+  font-size: 13px !important;
   border-radius: 6px !important;
   border: 1px solid var(--gov-border) !important;
   cursor: pointer !important;
   font-weight: 600 !important;
   font-family: 'Roboto Serif', serif !important;
-  min-height: 36px !important;
+  min-height: 32px !important;
+  transition: all 0.2s ease !important;
+  white-space: nowrap !important;
 }
 
 .edit-btn {
@@ -497,10 +548,22 @@
   border-color: var(--gov-border) !important;
 }
 
+.edit-btn:hover {
+  background: #eff6ff !important;
+  border-color: var(--gov-primary) !important;
+  box-shadow: 0 2px 4px rgba(30, 58, 138, 0.1) !important;
+}
+
 .delete-btn {
   background: #fef2f2 !important;
   color: #dc2626 !important;
   border-color: #fecaca !important;
+}
+
+.delete-btn:hover {
+  background: #fee2e2 !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 2px 4px rgba(220, 38, 38, 0.15) !important;
 }
 
 /* Pagination */

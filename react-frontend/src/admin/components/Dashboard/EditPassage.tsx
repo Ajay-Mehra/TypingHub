@@ -4,6 +4,7 @@ import './EditPassage.css';
 import { useAdmin } from '../../../contexts/AdminContext';
 import { Passage } from '../../../types/Passage';
 import axios from 'axios';
+import { getAccessToken } from '../../../utils/authToken';
 
 const EditPassage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -39,7 +40,7 @@ const EditPassage: React.FC = () => {
     setError('');
 
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = getAccessToken();
       if (!token) {
         throw new Error('Authentication required');
       }
