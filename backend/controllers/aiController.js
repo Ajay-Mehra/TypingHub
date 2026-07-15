@@ -14,7 +14,22 @@ const generateText = async (req, res) => {
     const topic = searchText || prompt;
     const { min, max } = getWordRange(textLength);
     
-    const aiPrompt = `Write a passage of ${max} words about ${topic} in the style of SSC CGL/CHSL/RRB-NTPC typing exams. Write as a continuous paragraph without titles, headings, or excessive spacing. Focus on government exams, competitive tests, and educational content. Make it suitable for typing practice with proper sentence structure and flow. Passage must be at least ${min} words, but as close to ${max} words as possible.`;
+    const aiPrompt = `Please generate an English typing practice passage based on the topic: "${topic}".
+Follow these strict rules:
+1. Generate exactly ${max} words (or as close as possible, between ${min} and ${max} words).
+2. Output ONLY the passage text itself.
+3. Do NOT add any title, heading, introduction, conclusion label, notes, bullets, numbering, or explanation.
+4. Use a single continuous paragraph with no line breaks.
+5. The passage should be suitable for SSC, DSSSB, Railway, and other government typing exams.
+6. Language must be simple to moderate level English.
+7. Maintain a natural and smooth sentence flow.
+8. Include proper punctuation like commas and full stops.
+9. Do NOT use offensive, adult, sexual, violent, political propaganda, hateful, illegal, or sensitive content.
+10. Do NOT write fictional stories or creative writing. Write informative, educational, or factual content.
+11. Avoid repeating sentences, repeating phrases, and using unnecessarily difficult or obscure words.
+12. Make the passage highly suitable for standard typing speed practice.
+13. Do NOT use markdown formatting (like **bold**, *italics*, or backticks) anywhere in the text.
+14. Do NOT include complex special characters like backslashes (\\), pipe (|), curly brackets ({}), or square brackets ([]). Keep only alphanumeric characters, spaces, and basic punctuation.`;
 
     // OpenRouter API configuration
     const OPENROUTER_API_KEY = config.OPENROUTER_API_KEY;

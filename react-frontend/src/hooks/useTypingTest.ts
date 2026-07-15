@@ -99,7 +99,7 @@ export const useTypingTest = (config: TestConfig) => {
 
   const getPassageContent = useCallback((): string => {
     const p = passages[selectedPassageIndex];
-    return p?.content?.trim() || '';
+    return normalizeQuotes(p?.content?.trim() || '');
   }, [passages, selectedPassageIndex]);
 
   const getElapsedSeconds = useCallback((): number => {
@@ -413,7 +413,7 @@ export const useTypingTest = (config: TestConfig) => {
           return;
         }
         const el = typingAreaRef.current;
-        if (el && el.selectionStart === el.selectionEnd && (el.selectionStart ?? 0) > 0) {
+        if (el && ((el.selectionStart === el.selectionEnd && (el.selectionStart ?? 0) > 0) || (el.selectionStart !== el.selectionEnd))) {
           setBackspaceCount((prev) => prev + 1);
         }
       }

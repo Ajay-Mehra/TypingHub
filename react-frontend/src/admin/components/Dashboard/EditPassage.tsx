@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import './EditPassage.css';
 import { useAdmin } from '../../../contexts/AdminContext';
 import { Passage } from '../../../types/Passage';
-import axios from 'axios';
+import api from '../../../utils/api';
 import { getAccessToken } from '../../../utils/authToken';
 
 const EditPassage: React.FC = () => {
@@ -19,8 +19,7 @@ const EditPassage: React.FC = () => {
   useEffect(() => {
     const fetchPassage = async () => {
       try {
-        const response = await axios.get(`/api/passages/${id}`);
-        const passage = response.data;
+        const passage = await api.get(`/api/passages/${id}`);
         setTitle(passage.title);
         setContent(passage.content);
         setCategory(passage.category || '');
@@ -45,7 +44,7 @@ const EditPassage: React.FC = () => {
         throw new Error('Authentication required');
       }
 
-      const response = await axios.put(
+      const updatedPassage = await api.put(
         `/api/passages/${id}`,
         {
           title,
@@ -62,13 +61,13 @@ const EditPassage: React.FC = () => {
 
       setPassages(passages.map((passage: Passage) =>
         passage._id === id
-          ? { ...passage, ...response.data }
+          ? { ...passage, ...updatedPassage }
           : passage
       ));
       setEditId(null);
       navigate('/admin/view-passages');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to update passage');
+      setError(err.message || 'Failed to update passage');
     } finally {
       setIsLoading(false);
     }

@@ -41,9 +41,10 @@ const CompleteTypingCourseLevel: React.FC = () => {
   const [typedText, setTypedText] = useState('');
   const [currentCharIndex, setCurrentCharIndex] = useState(0);
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
-  const [startTime, setStartTime] = useState<number | null>(null);
   const [errors, setErrors] = useState(0);
   const [totalChars, setTotalChars] = useState(0);
+  const [startTime, setStartTime] = useState<number | null>(null);
+  const [endTime, setEndTime] = useState<number | null>(null);
   const [isCompleted, setIsCompleted] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -231,6 +232,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
       if (newTypedText === fullPracticeText) {
         setIsCompleted(true);
+        setEndTime(Date.now());
       }
     }
   };
@@ -311,7 +313,8 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
   const calculateWPM = () => {
     if (!startTime) return 0;
-    const timeInMinutes = (Date.now() - startTime) / 60000;
+    const end = endTime || Date.now();
+    const timeInMinutes = (end - startTime) / 60000;
     if (timeInMinutes === 0) return 0;
     const wordsTyped = totalChars / 5; // Standard: 5 chars = 1 word
     return Math.round(wordsTyped / timeInMinutes);
@@ -325,7 +328,8 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
   const calculateTime = () => {
     if (!startTime) return '0s';
-    const seconds = Math.round((Date.now() - startTime) / 1000);
+    const end = endTime || Date.now();
+    const seconds = Math.round((end - startTime) / 1000);
     if (seconds < 60) return `${seconds}s`;
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
@@ -340,6 +344,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
     setErrors(0);
     setTotalChars(0);
     setStartTime(null);
+    setEndTime(null);
     setIsCompleted(false);
     setTextOffset(0);
     if (textareaRef.current) {

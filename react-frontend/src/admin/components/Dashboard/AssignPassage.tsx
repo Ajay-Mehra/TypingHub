@@ -81,6 +81,7 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
   // Dropdown states
   const [isCourseDropdownOpen, setIsCourseDropdownOpen] = useState(false);
   const [isTestDropdownOpen, setIsTestDropdownOpen] = useState(false);
+  const [isPassageDropdownOpen, setIsPassageDropdownOpen] = useState(false);
   
   // Search states
   const [courseSearch, setCourseSearch] = useState('');
@@ -268,12 +269,16 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
       if (!target.closest('.dropdown-container')) {
         setIsCourseDropdownOpen(false);
         setIsTestDropdownOpen(false);
+        setIsPassageDropdownOpen(false);
       }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const selectedPassageObj = passages.find(p => p._id === selectedPassage);
+  const selectedPassageTitle = selectedPassageObj ? selectedPassageObj.title : 'Select a Passage';
 
   return (
     <div className="assign-passage">
@@ -290,52 +295,66 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
           </div>
           <form onSubmit={handleAssign}>
             <div className="form-group">
-              <label htmlFor="passage">
+              <label>
                 Select Passage <span className="required">*</span>
               </label>
-              <div className="passage-search-wrapper" style={{ marginBottom: '8px' }}>
-                <input
-                  type="text"
-                  placeholder="Search passages by title..."
-                  value={passageSearch}
-                  onChange={(e) => setPassageSearch(e.target.value)}
-                  disabled={isSubmitting}
-                  style={{
-                    padding: '8px 12px',
-                    fontSize: '13px',
-                    border: '1px solid #cbd5e1',
-                    borderRadius: '6px',
-                    width: '100%',
-                    boxSizing: 'border-box',
-                    background: '#f8fafc'
+              <div className="dropdown-container">
+                <div 
+                  className={`dropdown-header ${isPassageDropdownOpen ? 'open' : ''} ${errors.passage ? 'error' : ''} ${touched.passage && !errors.passage && selectedPassage ? 'valid' : ''}`}
+                  onClick={() => {
+                    setIsPassageDropdownOpen(!isPassageDropdownOpen);
+                    setIsCourseDropdownOpen(false);
+                    setIsTestDropdownOpen(false);
                   }}
-                />
-              </div>
-              <div className="select-wrapper">
-                <select
-                  id="passage"
-                  value={selectedPassage}
-                  onChange={(e) => handlePassageChange(e.target.value)}
-                  onBlur={() => handleBlur('passage')}
-                  required
-                  disabled={isSubmitting}
-                  className={`${errors.passage ? 'error' : ''} ${touched.passage && !errors.passage && selectedPassage ? 'valid' : ''}`}
                 >
-                  <option value="">Select a Passage</option>
-                  {filteredPassages.map((passage: Passage) => (
-                    <option key={passage._id} value={passage._id}>
-                      {passage.title}
-                    </option>
-                  ))}
-                </select>
-                {touched.passage && errors.passage && (
-                  <div className="error-icon">
-                    <FontAwesomeIcon icon={faExclamationTriangle} />
+                  <div className="dropdown-header-text">
+                    {selectedPassageTitle}
                   </div>
-                )}
-                {touched.passage && !errors.passage && selectedPassage && (
-                  <div className="valid-icon">
-                    <FontAwesomeIcon icon={faCheckCircle} />
+                  <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
+                </div>
+                
+                {isPassageDropdownOpen && (
+                  <div className="category-dropdown-content dropdown-content">
+                    <div className="search-wrapper">
+                      <input
+                        type="text"
+                        placeholder="Search passages by title..."
+                        value={passageSearch}
+                        onChange={(e) => setPassageSearch(e.target.value)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="search-input"
+                      />
+                    </div>
+                    <div className="options-list">
+                      {filteredPassages.map((passage) => (
+                        <div 
+                          key={passage._id} 
+                          className={`option-item ${selectedPassage === passage._id ? 'selected' : ''}`}
+                          style={{
+                            background: selectedPassage === passage._id ? '#eff6ff' : 'transparent',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center'
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePassageChange(passage._id);
+                            setIsPassageDropdownOpen(false);
+                            setPassageSearch('');
+                          }}
+                        >
+                          <span className="option-name">{passage.title}</span>
+                          {selectedPassage === passage._id && (
+                            <FontAwesomeIcon icon={faCheck} style={{ color: 'var(--gov-primary)', fontSize: '12px' }} />
+                          )}
+                        </div>
+                      ))}
+                      {filteredPassages.length === 0 && (
+                        <div className="no-results" style={{ padding: '12px 8px', textAlign: 'center', color: 'var(--gov-subtext)' }}>
+                          No passages found
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
@@ -363,7 +382,11 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
                 <div className="dropdown-container">
                   <div 
                     className={`dropdown-header ${isCourseDropdownOpen ? 'open' : ''}`}
-                    onClick={() => setIsCourseDropdownOpen(!isCourseDropdownOpen)}
+                    onClick={() => {
+                      setIsCourseDropdownOpen(!isCourseDropdownOpen);
+                      setIsTestDropdownOpen(false);
+                      setIsPassageDropdownOpen(false);
+                    }}
                   >
                     <div className="dropdown-header-text">
                       {selectedCourseCategories.length > 0 
@@ -423,7 +446,11 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
                 <div className="dropdown-container">
                   <div 
                     className={`dropdown-header ${isTestDropdownOpen ? 'open' : ''}`}
-                    onClick={() => setIsTestDropdownOpen(!isTestDropdownOpen)}
+                    onClick={() => {
+                      setIsTestDropdownOpen(!isTestDropdownOpen);
+                      setIsCourseDropdownOpen(false);
+                      setIsPassageDropdownOpen(false);
+                    }}
                   >
                     <div className="dropdown-header-text">
                       {selectedCategories.length > 0 

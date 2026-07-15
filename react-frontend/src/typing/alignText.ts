@@ -112,17 +112,45 @@ function typedWordStartIndex(typed: string, wordIndex: number, words: string[]):
   return pos;
 }
 
-/** Score how well typed prefix matches expected word (for re-sync) */
+/** Score how well typed prefix matches expected word (for re-sync) using LCS with length penalty */
 function wordPrefixScore(typedWord: string, expectedWord: string): number {
   if (!typedWord || !expectedWord) return 0;
-  if (typedWord === expectedWord) return 100;
-  let matches = 0;
-  const len = Math.min(typedWord.length, expectedWord.length);
-  for (let i = 0; i < len; i++) {
-    if (typedWord[i] === expectedWord[i]) matches++;
+  
+  const t = typedWord.toLowerCase();
+  const e = expectedWord.toLowerCase();
+  
+  if (t === e) return 100;
+
+  const m = e.length;
+  const n = t.length;
+  
+  // Standard LCS (Longest Common Subsequence)
+  const dp: number[][] = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (e[i - 1] === t[j - 1]) {
+        dp[i][j] = dp[i - 1][j - 1] + 1;
+      } else {
+        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
   }
-  const prefixBonus = typedWord.length <= expectedWord.length ? 10 : 0;
-  return (matches / expectedWord.length) * 80 + prefixBonus;
+
+  const lcs = dp[m][n];
+  if (lcs === 0) return 0;
+
+  const expectedMatchRatio = lcs / m;
+  const typedMatchRatio = lcs / n;
+  
+  // Combine matching ratios
+  const similarity = (expectedMatchRatio * 0.7 + typedMatchRatio * 0.3) * 100;
+  
+  // Penalize massive length differences to prevent matching completely different short/long words
+  const lengthDiff = Math.abs(m - n);
+  const penalty = lengthDiff > 0 ? (lengthDiff / Math.max(m, n)) * 25 : 0;
+
+  return Math.max(0, similarity - penalty);
 }
 
 function alignWordChars(
@@ -172,6 +200,20 @@ function alignWordChars(
   let i = m;
   let j = n;
 
+  // If the word is incomplete (being typed), find the best matching prefix of the expected word
+  // to prevent later duplicate characters (e.g. matching second 'a' in 'valuable') from shifting alignment.
+  if (wordIncomplete && n > 0) {
+    let minVal = dp[m][n];
+    let bestI = m;
+    for (let row = 1; row <= m; row++) {
+      if (dp[row][n] < minVal) {
+        minVal = dp[row][n];
+        bestI = row;
+      }
+    }
+    i = bestI;
+  }
+
   while (i > 0 || j > 0) {
     const pi = passageStartIndex + i - 1;
     const ti = typedStartIndex + j - 1;
@@ -209,7 +251,9 @@ function alignWordChars(
     } else if (j > 0 && (i === 0 || bt[i][j] === 'ins')) {
       rawOps.unshift({
         type: 'extra_char',
-        passageIndex: null,
+        // Map extra characters to the nearest expected character index inside the word
+        // so that the UI can highlight the character at the insertion point as an error.
+        passageIndex: passageStartIndex + Math.min(m - 1, i),
         typedIndex: ti,
         expected: '',
         typed: typedWord[j - 1],
