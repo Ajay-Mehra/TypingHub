@@ -1068,7 +1068,7 @@
 /* ============================================================
    RESULT MODAL - Exact Match with Exam Cards
    ============================================================ */
-.result-modal-overlay {
+.typing-course-level .result-modal-overlay {
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.6);
@@ -1080,7 +1080,7 @@
   padding: 20px;
 }
 
-.result-modal {
+.typing-course-level .result-modal {
   position: relative;
   width: 100%;
   max-width: 460px;
@@ -1093,7 +1093,7 @@
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
 }
 
-.result-modal-close {
+.typing-course-level .result-modal-close {
   position: absolute;
   top: 10px;
   right: 10px;
@@ -1114,7 +1114,7 @@
   line-height: 1;
 }
 
-.result-modal-close:hover {
+.typing-course-level .result-modal-close:hover {
   background: #fee2e2;
   color: #dc2626;
   border-color: #fca5a5;
@@ -1158,7 +1158,7 @@
   margin-bottom: 12px;
 }
 
-.stat-box {
+.typing-course-level .stat-box {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1171,7 +1171,7 @@
   text-align: center;
 }
 
-.stat-box:hover {
+.typing-course-level .stat-box:hover {
   border-color: #94a3b8;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
   transform: translateY(-1px);
@@ -1201,8 +1201,8 @@
   border-top: 1px solid #cbd5e1;
 }
 
-.btn-retry,
-.btn-next {
+.typing-course-level .btn-retry,
+.typing-course-level .btn-next {
   flex: 1;
   height: 38px;
   display: inline-flex;
@@ -1217,24 +1217,24 @@
   border: none;
 }
 
-.btn-retry {
+.typing-course-level .btn-retry {
   background: #fff;
   color: #0f172a;
   border: 1px solid #cbd5e1;
 }
 
-.btn-retry:hover {
+.typing-course-level .btn-retry:hover {
   background: #f1f5f9;
   border-color: #94a3b8;
 }
 
-.btn-next {
+.typing-course-level .btn-next {
   background: #2e7d32;
   color: #fff;
   border: 1px solid #2e7d32;
 }
 
-.btn-next:hover {
+.typing-course-level .btn-next:hover {
   background: #1b5e20;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);

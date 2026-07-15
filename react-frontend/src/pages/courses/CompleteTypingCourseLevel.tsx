@@ -742,52 +742,52 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
         </div>{/* end level-body */}
 
-      </div>
-
-      {/* ── Result Modal — Only for Level 1-13 ── */}
-      {isCompleted && levelNumber <= 13 && (
-        <div className="result-modal-overlay">
-          <div className="result-modal level-card">
-            <button className="result-modal-close" onClick={() => setIsCompleted(false)}>
-              ✕
-            </button>
-            <div className="result-header">
-              <div className="completion-badge">
-                Level Complete!
-              </div>
-              <h2>{levelData.title}</h2>
-            </div>
-            <div className="result-stats">
-              <div className="stat-box">
-                <div className="stat-label">WPM</div>
-                <div className="stat-value">{calculateWPM()}</div>
-              </div>
-              <div className="stat-box">
-                <div className="stat-label">Accuracy</div>
-                <div className="stat-value">{calculateAccuracy()}%</div>
-              </div>
-              <div className="stat-box">
-                <div className="stat-label">Errors</div>
-                <div className="stat-value">{errors}</div>
-              </div>
-              <div className="stat-box">
-                <div className="stat-label">Time</div>
-                <div className="stat-value">{calculateTime()}</div>
-              </div>
-            </div>
-            <div className="result-actions">
-              <button className="btn-retry" onClick={handleRetry}>
-                Retry Level
+        {/* ── Result Modal — Only for Level 1-13 ── */}
+        {isCompleted && levelNumber <= 13 && (
+          <div className="result-modal-overlay">
+            <div className="result-modal level-card">
+              <button className="result-modal-close" onClick={() => setIsCompleted(false)}>
+                ✕
               </button>
-              {levelNumber < 30 && (
-                <button className="btn-next" onClick={handleNextLevel}>
-                  Next Level
+              <div className="result-header">
+                <div className="completion-badge">
+                  Level Complete!
+                </div>
+                <h2>{levelData.title}</h2>
+              </div>
+              <div className="result-stats">
+                <div className="stat-box">
+                  <div className="stat-label">WPM</div>
+                  <div className="stat-value">{calculateWPM()}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-label">Accuracy</div>
+                  <div className="stat-value">{calculateAccuracy()}%</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-label">Errors</div>
+                  <div className="stat-value">{errors}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-label">Time</div>
+                  <div className="stat-value">{calculateTime()}</div>
+                </div>
+              </div>
+              <div className="result-actions">
+                <button className="btn-retry" onClick={handleRetry}>
+                  Retry Level
                 </button>
-              )}
+                {levelNumber < 30 && (
+                  <button className="btn-next" onClick={handleNextLevel}>
+                    Next Level
+                  </button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+
+      </div>
     </>
   );
 };
