@@ -117,7 +117,7 @@ RAZORPAY_KEY_SECRET=your_razorpay_key_secret
 
 ## 📁 Folder Structure
 ```
-RDx/
+TypingHub/
 ├── backend/                 # Node.js + Express API
 │   ├── .env                # Your secrets (never commit!)
 │   ├── config.js           # Loads config from .env
@@ -145,7 +145,7 @@ RDx/
 ### 1. Clone the Repository
 ```bash
 git clone <repository-url>
-cd RDx
+cd TypingHub
 ```
 
 ### 2. Backend Setup
@@ -236,7 +236,7 @@ npm run create-admin
 ### 1. **Clone the Repository on Your Server**
    ```bash
 git clone <repository-url>
-cd RDx
+cd TypingHub
 ```
 
 ### 2. **Backend Setup**
@@ -295,7 +295,7 @@ server {
     listen 80;
     server_name typinghub.in www.typinghub.in;
     
-    root /path/to/RDx/react-frontend/build;
+    root /path/to/TypingHub/react-frontend/build;
     index index.html;
     
     # Gzip compression
@@ -623,5 +623,5 @@ This project is proprietary software. All rights reserved.
 
 ---
 
-*Last Updated: December 2024*
-*Version: 1.0.0* 
+*Last Updated: July 2026*
+*Version: 1.1.0* 

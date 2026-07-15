@@ -1,5 +1,4 @@
-/* Import Roboto Serif font */
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
+/* Font loaded via index.html — do not @import here */
 
 /* TypingEngine specific styles only */
 
@@ -422,14 +421,14 @@ select:focus {
 }
 
 /* Result section header */
-.result-header {
+.typing-test-container .result-header {
   display: block !important;
   margin-bottom: 12px !important;
   padding-bottom: 8px !important;
   border-bottom: 2px solid #e3f2fd !important;
 }
 
-.result-header h3 {
+.typing-test-container .result-header h3 {
   font-size: 16px !important;
   font-weight: 700 !important;
   color: #1976d2 !important;
@@ -989,7 +988,7 @@ body.feedback-open {
   box-shadow: 0 2px 6px rgba(255, 152, 0, 0.15);
 }
 
-.stat-label {
+.typing-test-container .stat-label {
   font-size: 12px;
   color: #666;
   margin-bottom: 8px;
@@ -998,18 +997,18 @@ body.feedback-open {
   letter-spacing: 0.5px;
 }
 
-.stat-value {
+.typing-test-container .stat-value {
   font-size: 20px;
   font-weight: 700;
   color: #1976d2;
   font-family: 'Roboto Serif', serif;
 }
 
-.stat-item.primary-stat .stat-value {
+.typing-test-container .stat-item.primary-stat .stat-value {
   color: #2e7d32;
 }
 
-.stat-item.secondary-stat .stat-value {
+.typing-test-container .stat-item.secondary-stat .stat-value {
   color: #f57c00;
 } 
 

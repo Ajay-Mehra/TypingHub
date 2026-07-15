@@ -32,7 +32,7 @@ Disallow: /node_modules/
 
 # Disallow user-specific content
 Disallow: /user/
-Disallow: /dashboard/
+Disallow: /user/dashboard/
 Disallow: /profile/
 Disallow: /settings/
 

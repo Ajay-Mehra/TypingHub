@@ -1,5 +1,4 @@
-/* Import Roboto Serif font */
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
+/* Font loaded via index.html — do not @import here */
 
 /* ============================================================
    TypingTest Page — Government-style layout
@@ -193,7 +192,7 @@
 }
 
 /* Typing area */
-.typing-area {
+.typing-test-page .typing-area {
   font-size: 17px !important;
   line-height: 1.2;
   font-family: 'Times New Roman', Times, serif;
@@ -212,19 +211,19 @@
   overflow-wrap: break-word;
 }
 
-.typing-area:focus {
+.typing-test-page .typing-area:focus {
   border-color: var(--gov-primary);
   outline: none;
   box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.1);
 }
 
-.typing-area.blurred {
+.typing-test-page .typing-area.blurred {
   background-color: #f5f5f5;
   cursor: not-allowed;
   border-color: #e0e0e0;
 }
 
-.typing-area.blurred:focus {
+.typing-test-page .typing-area.blurred:focus {
   border-color: #e0e0e0;
   box-shadow: none;
 }
@@ -293,7 +292,7 @@
   margin-top: -10px;
 }
 
-.result-header {
+.typing-test-page .result-header {
   background: #f9f9f9;
   padding: 10px;
   border-radius: 6px;
@@ -301,7 +300,7 @@
   text-align: center;
 }
 
-.result-header h3 {
+.typing-test-page .result-header h3 {
   margin: 0;
   color: var(--gov-text);
   font-size: 18px;
@@ -413,7 +412,7 @@
   border: 1px solid #eee;
 }
 
-.stat-label {
+.typing-test-page .stat-label {
   font-size: 12px;
   color: #666;
   margin-bottom: 4px;
@@ -421,7 +420,7 @@
   font-weight: 500;
 }
 
-.stat-value {
+.typing-test-page .stat-value {
   font-size: 16px;
   font-weight: 600;
   color: var(--gov-text);

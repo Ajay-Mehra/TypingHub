@@ -105,7 +105,7 @@ code {
 }
 
 /* Navigation */
-nav {
+header > nav {
   background: var(--white);
   padding: 15px 20px;
   display: flex;

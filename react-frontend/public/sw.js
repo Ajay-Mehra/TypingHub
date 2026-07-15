@@ -5,7 +5,7 @@
  * paths (/static/js/bundle.js), which caused stale "old UI" after deploys.
  */
 
-const CACHE_VERSION = 'typinghub-assets-2026-05';
+const CACHE_VERSION = 'typinghub-assets-2026-07';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

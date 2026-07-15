@@ -212,14 +212,14 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-.stat-value {
+.complete-typing-course .stat-value {
   font-size: 24px;
   font-weight: 700;
   color: var(--ctc-primary);
   margin-bottom: 4px;
 }
 
-.stat-label {
+.complete-typing-course .stat-label {
   font-size: var(--ctc-small-size);
   color: var(--ctc-subtext);
   font-weight: 500;
@@ -508,7 +508,7 @@
   }
 }
 
-.level-card {
+.complete-typing-course .level-card {
   background: var(--ctc-surface);
   border: 3px solid var(--ctc-border);
   border-radius: var(--ctc-radius);
@@ -520,7 +520,7 @@
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
 }
 
-.level-card::before {
+.complete-typing-course .level-card::before {
   content: '';
   position: absolute;
   top: 0;
@@ -531,15 +531,15 @@
   border-radius: var(--ctc-radius-lg) var(--ctc-radius-lg) 0 0;
 }
 
-.level-card.unlocked::before {
+.complete-typing-course .level-card.unlocked::before {
   background: var(--ctc-primary);
 }
 
-.level-card.completed::before {
+.complete-typing-course .level-card.completed::before {
   background: var(--ctc-success);
 }
 
-.level-card.current::before {
+.complete-typing-course .level-card.current::before {
   background: var(--ctc-accent);
   animation: pulse 2s infinite;
 }
@@ -549,17 +549,17 @@
   50% { opacity: 0.7; }
 }
 
-.level-card:hover {
+.complete-typing-course .level-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 8px 24px rgba(0,0,0,0.12);
 }
 
-.level-card.locked {
+.complete-typing-course .level-card.locked {
   opacity: 0.7;
   cursor: not-allowed;
 }
 
-.level-card.locked:hover {
+.complete-typing-course .level-card.locked:hover {
   transform: none;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
