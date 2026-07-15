@@ -132,6 +132,14 @@ select::-ms-expand {
   display: none;
 }
 
+/* Limit the width of the passage dropdown selector to prevent layout issues with long titles */
+.typing-test-container #passage-selector {
+  max-width: 185px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 select:hover {
   border-color: #1976d2;
   background: #f5f9ff;

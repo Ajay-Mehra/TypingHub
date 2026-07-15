@@ -85,6 +85,7 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
   // Search states
   const [courseSearch, setCourseSearch] = useState('');
   const [testSearch, setTestSearch] = useState('');
+  const [passageSearch, setPassageSearch] = useState('');
 
   useEffect(() => {
     if (propPassages && propPassages.length > 0) {
@@ -226,6 +227,7 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
       setIsTestDropdownOpen(false);
       setCourseSearch('');
       setTestSearch('');
+      setPassageSearch('');
 
       // Call the callback if provided
       if (onPassageAssigned) {
@@ -242,6 +244,11 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
       setIsSubmitting(false);
     }
   };
+
+  // Filter passages based on search
+  const filteredPassages = passages.filter(passage =>
+    passage.title.toLowerCase().includes(passageSearch.toLowerCase())
+  );
 
   // Filter categories based on search
   const filteredCourseCategories = COURSE_CATEGORIES.filter(cat => 
@@ -286,6 +293,24 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
               <label htmlFor="passage">
                 Select Passage <span className="required">*</span>
               </label>
+              <div className="passage-search-wrapper" style={{ marginBottom: '8px' }}>
+                <input
+                  type="text"
+                  placeholder="Search passages by title..."
+                  value={passageSearch}
+                  onChange={(e) => setPassageSearch(e.target.value)}
+                  disabled={isSubmitting}
+                  style={{
+                    padding: '8px 12px',
+                    fontSize: '13px',
+                    border: '1px solid #cbd5e1',
+                    borderRadius: '6px',
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    background: '#f8fafc'
+                  }}
+                />
+              </div>
               <div className="select-wrapper">
                 <select
                   id="passage"
@@ -297,7 +322,7 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
                   className={`${errors.passage ? 'error' : ''} ${touched.passage && !errors.passage && selectedPassage ? 'valid' : ''}`}
                 >
                   <option value="">Select a Passage</option>
-                  {passages.map((passage: Passage) => (
+                  {filteredPassages.map((passage: Passage) => (
                     <option key={passage._id} value={passage._id}>
                       {passage.title}
                     </option>

@@ -505,6 +505,10 @@
 .passage-title {
   font-weight: 700 !important;
   color: var(--gov-primary) !important;
+  max-width: 250px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 
 .passage-content {
