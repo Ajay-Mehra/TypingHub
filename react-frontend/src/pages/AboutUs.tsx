@@ -142,6 +142,19 @@ const AboutUs: React.FC = () => {
         </div>
       </section>
 
+      {/* ── Our Story ── */}
+      <section className="au-section">
+        <h2 className="au-section-title">Behind TypingHub: Our Story</h2>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', textAlign: 'left', padding: '4px 0' }}>
+          <p style={{ margin: 0, fontSize: '14px', lineHeight: '1.6', color: 'var(--gov-subtext, #475569)' }}>
+            TypingHub was born out of first-hand experience with the challenges Indian government exam aspirants face. During preparations for exams like SSC CGL, CHSL, and state police enrollments, we realized that while written exams have excellent online platforms, typing test preparation remained neglected. Aspirants were forced to practice on basic text editors or outdated offline software that failed to simulate real-world exam conditions, such as exact keystroke requirements (e.g., 2000 key depressions), backspace locks, and strict time penalties.
+          </p>
+          <p style={{ margin: 0, fontSize: '14px', lineHeight: '1.6', color: 'var(--gov-subtext, #475569)' }}>
+            Seeing students miss their dream jobs simply because they were surprised by the interface on exam day sparked our mission. We set out to build a platform that matches the exact exam layouts of leading testing boards (SSC, Railways, High Courts). Today, TypingHub stands as a dedicated platform helping students across India overcome hand fatigue, track accuracy metrics, and build the precision required to crack their exams with zero stress.
+          </p>
+        </div>
+      </section>
+
       {/* ── Why Choose ── */}
       <section className="au-section">
         <h2 className="au-section-title">Why Choose TypingHub?</h2>

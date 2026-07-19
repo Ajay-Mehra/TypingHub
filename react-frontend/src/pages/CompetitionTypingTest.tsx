@@ -186,8 +186,13 @@ const CompetitionTypingTest: React.FC = () => {
   return (
     <>
       <Helmet>
-        <title>Competition Typing Test - TypingHub</title>
-        <meta name="description" content="Weekly typing competition test" />
+        <title>Weekly Typing Competition Test — TypingHub</title>
+        <meta name="description" content="Participate in the TypingHub weekly typing competition. Compete against typing aspirants nationwide and win certificates." />
+        <link rel="canonical" href="https://typinghub.in/competition-test" />
+        <meta property="og:title" content="Weekly Typing Competition Test — TypingHub" />
+        <meta property="og:description" content="Participate in the TypingHub weekly typing competition. Compete against typing aspirants nationwide." />
+        <meta property="og:url" content="https://typinghub.in/competition-test" />
+        <meta name="twitter:card" content="summary" />
       </Helmet>
 
       {showWarning ? (

@@ -59,6 +59,14 @@ const FAQ: React.FC = () => {
             },
             {
               "@type": "Question",
+              "name": "How does TypingHub's calculation compare to SSC/Railways government exams?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Government exam boards calculate speed differently: SSC CGL/CHSL DEST focuses on mistake percentage (5% to 7% threshold for 2000 key depressions); RRB NTPC requires 30 WPM in English or 25 WPM in Hindi with subtracting 10 words for every error. TypingHub allows you to lock backspaces to simulate these exact rules."
+              }
+            },
+            {
+              "@type": "Question",
               "name": "Which typing tests are available?",
               "acceptedAnswer": {
                 "@type": "Answer",
@@ -144,6 +152,15 @@ const FAQ: React.FC = () => {
             <FaqItem q="How are typing speed and accuracy calculated?">
               <ul><li>WPM = (Total Characters / 5) / Time in Minutes</li><li>Accuracy = (Correct Characters / Total Characters) × 100</li><li>Net WPM = WPM × (Accuracy / 100)</li></ul>
               <Tip title="Important Note">Our calculations follow international standards accepted by most examination boards.</Tip>
+            </FaqItem>
+            <FaqItem q="How does TypingHub's calculation compare to SSC/Railways government exams?">
+              <p>Government exam boards calculate typing speed differently depending on the specific post recruitment:</p>
+              <ul>
+                <li><strong>SSC CGL/CHSL (DEST):</strong> Evaluated based on key depressions. 2000 key depressions in 15 minutes roughly translates to 27 WPM, but grading focuses strictly on mistake percentage thresholds (e.g., 5% to 7% max errors allowed).</li>
+                <li><strong>RRB NTPC:</strong> Requires a minimum of 30 WPM in English or 25 WPM in Hindi. Errors are penalized by subtracting 10 words for every incorrect word from your total word count before calculating speed.</li>
+                <li><strong>Backspace Rules:</strong> Some state recruitment tests lock the backspace key completely. TypingHub allows you to enable or disable the backspace key in the custom test creator so you can simulate exact exam conditions.</li>
+              </ul>
+              <Tip title="Accuracy is Key">Most government exams penalize errors heavily. We recommend focusing on maintaining &gt;97% accuracy during practice rather than pushing raw speed.</Tip>
             </FaqItem>
             <FaqItem q="Which typing tests are available?">
               <ul><li>General typing tests</li><li>SSC CGL typing test</li><li>SSC CHSL typing test</li><li>RRB NTPC typing test</li><li>CPCT typing test</li><li>Custom duration tests</li></ul>

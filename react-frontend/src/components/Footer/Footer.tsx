@@ -54,7 +54,7 @@ const Footer: React.FC = () => {
             <Link to="/privacy-policy">Privacy Policy</Link>
             <Link to="/contact-us">Contact Us</Link>
             <Link to="/blog">Blog</Link>
-            <Link to="/faqs">FAQs</Link>
+            <Link to="/faq">FAQs</Link>
           </div>
         </div>
 

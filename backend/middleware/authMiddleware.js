@@ -72,9 +72,19 @@ const verifyUser = async (req, res, next) => {
   }
 };
 
+const verifySuperAdmin = async (req, res, next) => {
+  verifyAdmin(req, res, () => {
+    if (req.admin && req.admin.role === 'super_admin') {
+      return next();
+    }
+    return res.status(403).json({ message: 'Access denied. Super Administrator privileges required.' });
+  });
+};
+
 module.exports = { 
   verifyAdmin,
   verifyUser,
+  verifySuperAdmin,
   requireAuth: verifyAdmin,
   requireAdmin: verifyAdmin
 }; 

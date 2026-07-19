@@ -108,8 +108,15 @@ const Declaration: React.FC = () => {
   return (
     <div id="declaration-page">
       <Helmet>
-        <title>Declaration — TypingHub</title>
-        <meta name="description" content="Read about TypingHub's commitments, standards, and policies for providing quality typing education and practice." />
+        <title>Declaration &amp; Commitments — TypingHub</title>
+        <meta name="description" content="Read about TypingHub's commitments, quality standards, legal compliance, and policies for providing top-tier typing education." />
+        <link rel="canonical" href="https://typinghub.in/declaration" />
+        <meta property="og:title" content="Declaration &amp; Commitments — TypingHub" />
+        <meta property="og:description" content="Read about TypingHub's commitments, quality standards, legal compliance, and policies for providing top-tier typing education." />
+        <meta property="og:url" content="https://typinghub.in/declaration" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Declaration &amp; Commitments — TypingHub" />
+        <meta name="twitter:description" content="Read about TypingHub's commitments, quality standards, legal compliance, and policies for providing top-tier typing education." />
       </Helmet>
 
       {/* Hero */}

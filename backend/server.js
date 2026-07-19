@@ -239,13 +239,15 @@ const connectDB = async (retries = 5, delay = 5000) => {
   throw new Error('Failed to connect to MongoDB after multiple attempts');
 };
 
+let server;
+
 // Start server with error handling
 const startServer = async () => {
   try {
     await connectDB();
     
     const PORT = Number(config.PORT || 5000);
-    const server = app.listen(PORT, () => {
+    server = app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
       console.log(`Environment: ${config.NODE_ENV}`);
     });
@@ -267,6 +269,34 @@ const startServer = async () => {
     process.exit(1);
   }
 };
+
+// Graceful shutdown handler
+const gracefulShutdown = (signal) => {
+  console.log(`Received ${signal}. Starting graceful shutdown...`);
+  if (server) {
+    server.close(() => {
+      console.log('HTTP server closed.');
+      mongoose.connection.close().then(() => {
+        console.log('MongoDB connection closed.');
+        process.exit(0);
+      }).catch((err) => {
+        console.error('Error closing MongoDB connection:', err.message);
+        process.exit(1);
+      });
+    });
+  } else {
+    process.exit(0);
+  }
+
+  // Force shutdown after 10 seconds
+  setTimeout(() => {
+    console.error('Could not close connections in time, forcefully shutting down');
+    process.exit(1);
+  }, 10000);
+};
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
 // Handle unhandled promise rejections
 process.on('unhandledRejection', (err) => {

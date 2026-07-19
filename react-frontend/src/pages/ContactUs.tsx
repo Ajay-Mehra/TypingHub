@@ -188,7 +188,7 @@ const ContactUs: React.FC = () => {
             <div className="cu-info-rows">
               <div className="cu-info-row">
                 <span className="cu-info-label">FAQs</span>
-                <Link to="/faqs" className="cu-link">Common questions</Link>
+                <Link to="/faq" className="cu-link">Common questions</Link>
               </div>
               <div className="cu-info-row">
                 <span className="cu-info-label">Response</span>

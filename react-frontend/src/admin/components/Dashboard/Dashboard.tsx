@@ -25,9 +25,6 @@ import Toast, { ToastType } from '../../../components/Toast/Toast';
 import Welcome from './Welcome';
 import AddPassage from './AddPassage';
 import ViewPassages from './ViewPassages';
-import AssignPassage from './AssignPassage';
-import AssignedPassages from './AssignedPassages';
-import AssignedPassagesPage from './AssignedPassagesPage';
 import LiveExams from './LiveExams';
 import AdminCardManager from './AdminCardManager';
 import AdminCouponManager from './AdminCouponManager';
@@ -54,14 +51,9 @@ interface AddPassageProps {
   onPassageAdded: () => Promise<void>;
 }
 
-interface AssignPassageProps {
-  passages: Passage[];
-  onPassageAssigned: () => Promise<void>;
-}
 
-interface AssignedPassagesProps {
-  onClose: () => void;
-}
+
+
 
 interface ConfirmationDialog {
   show: boolean;
@@ -90,7 +82,7 @@ const Dashboard: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [currentEditPassage, setCurrentEditPassage] = useState<any>(null);
-  const [isAssignedSidebarOpen, setIsAssignedSidebarOpen] = useState(false);
+
   const [selectedTestType, setSelectedTestType] = useState<string>('');
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -367,9 +359,9 @@ const Dashboard: React.FC = () => {
     if (isEditModalOpen) {
       showConfirmationDialog({
         title: 'Unsaved Changes',
-        message: 'You have unsaved changes. Are you sure you want to leave this page?',
-        confirmText: 'Leave Page',
-        cancelText: 'Stay Here',
+        message: 'You have unsaved changes in the edit modal. Are you sure you want to switch sections?',
+        confirmText: 'Yes',
+        cancelText: 'No',
         type: 'warning',
         action: () => {
           setIsEditModalOpen(false);
@@ -378,9 +370,6 @@ const Dashboard: React.FC = () => {
           if (section === 'view-passages' || section === 'assign-passage') {
             fetchAllPassages();
           }
-          if (isAssignedSidebarOpen) {
-            setIsAssignedSidebarOpen(false);
-          }
         }
       });
     } else {
@@ -388,15 +377,7 @@ const Dashboard: React.FC = () => {
       if (section === 'view-passages' || section === 'assign-passage') {
         fetchAllPassages();
       }
-      if (isAssignedSidebarOpen) {
-        setIsAssignedSidebarOpen(false);
-      }
     }
-  };
-
-  const handleAssignedPassagesClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    setIsAssignedSidebarOpen(true);
   };
 
   // Render Functions
@@ -415,9 +396,15 @@ const Dashboard: React.FC = () => {
           />
         );
       case 'assign-passage':
-        return <AssignPassage passages={passages} onPassageAssigned={fetchAllPassages} />;
+        return <AddPassage onPassageAdded={fetchAllPassages} />;
       case 'assigned-passages':
-        return <AssignedPassagesPage />;
+        return (
+          <ViewPassages
+            passages={passages}
+            onEdit={handleEditPassage}
+            onDelete={handleDeletePassage}
+          />
+        );
       case 'live-exams':
         return <LiveExams />;
       case 'manage-cards':
@@ -505,18 +492,7 @@ const Dashboard: React.FC = () => {
             >
               <FontAwesomeIcon icon={faList} /> View Passages
             </button>
-            <button 
-              onClick={() => handleSectionChange('assign-passage')}
-              className={`sidebar-item sidebar-assign ${activeSection === 'assign-passage' ? 'active' : ''}`}
-            >
-              <FontAwesomeIcon icon={faUserPlus} /> Assign Passage to Tests
-            </button>
-            <button 
-              onClick={() => handleSectionChange('assigned-passages')}
-              className={`sidebar-item sidebar-assigned ${activeSection === 'assigned-passages' ? 'active' : ''}`}
-            >
-              <FontAwesomeIcon icon={faClipboardList} /> Assigned Passages
-            </button>
+
             <button 
               onClick={() => handleSectionChange('live-exams')}
               className={`sidebar-item sidebar-live ${activeSection === 'live-exams' ? 'active' : ''}`}

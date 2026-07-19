@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const LiveExam = require('../models/LiveExam');
-const { verifyAdmin } = require('../middleware/authMiddleware');
+const { verifyAdmin, verifySuperAdmin } = require('../middleware/authMiddleware');
 
 // Get all live exams (public)
 router.get('/', async (req, res) => {
@@ -106,7 +106,7 @@ router.patch('/:id/toggle-live', verifyAdmin, async (req, res) => {
 });
 
 // Delete a live exam (admin only)
-router.delete('/:id', verifyAdmin, async (req, res) => {
+router.delete('/:id', verifySuperAdmin, async (req, res) => {
   try {
     const exam = await LiveExam.findByIdAndDelete(req.params.id);
     if (!exam) return res.status(404).json({ message: 'Exam not found' });

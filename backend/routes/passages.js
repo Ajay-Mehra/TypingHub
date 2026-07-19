@@ -11,7 +11,7 @@ const {
   unassignPassage,
   bulkImportPassages
 } = require('../controllers/passageController');
-const { verifyAdmin } = require('../middleware/authMiddleware');
+const { verifyAdmin, verifySuperAdmin } = require('../middleware/authMiddleware');
 
 // Public routes
 router.get('/', getAllPassages);
@@ -24,6 +24,6 @@ router.post('/bulk-import', verifyAdmin, bulkImportPassages);
 router.post('/', verifyAdmin, createPassage);
 router.get('/:id', verifyAdmin, getPassageById);
 router.put('/:id', verifyAdmin, updatePassage);
-router.delete('/:id', verifyAdmin, deletePassage);
+router.delete('/:id', verifySuperAdmin, deletePassage);
 
 module.exports = router;

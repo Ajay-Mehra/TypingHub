@@ -124,9 +124,14 @@ const LiveTypingTest: React.FC = () => {
   return (
     <>
       <Helmet>
-        <title>Live Typing Test | TypingHub</title>
-        <meta name="description" content="Join real-time typing competitions with a professional, distraction-free interface. Practice, compete, and improve with TypingHub." />
-        <meta name="keywords" content="live typing test, typing competition, real-time typing, typing practice, typinghub" />
+        <title>Live Typing Test — Real-Time Typing Competition | TypingHub</title>
+        <meta name="description" content="Join real-time live typing tests and online typing competitions with a professional exam interface. Compete with others and track your live ranking." />
+        <meta name="keywords" content="live typing test, typing competition, real-time typing, typing practice, typinghub, live typing ranking" />
+        <link rel="canonical" href="https://typinghub.in/live-typing-test" />
+        <meta property="og:title" content="Live Typing Test — Real-Time Typing Competition | TypingHub" />
+        <meta property="og:description" content="Join real-time live typing tests and online typing competitions with a professional exam interface." />
+        <meta property="og:url" content="https://typinghub.in/live-typing-test" />
+        <meta name="twitter:card" content="summary" />
       </Helmet>
 
       <div className="live-typing-test-page">

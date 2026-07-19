@@ -17,7 +17,7 @@ interface DeleteRequest {
 
 interface DeleteRequestContextType {
   deleteRequests: DeleteRequest[];
-  addDeleteRequest: (request: Omit<DeleteRequest, '_id' | 'status' | 'createdAt'>) => Promise<void>;
+  addDeleteRequest: (request: Omit<DeleteRequest, '_id' | 'status' | 'createdAt' | 'requestedBy'>) => Promise<void>;
   approveDeleteRequest: (requestId: string) => Promise<void>;
   rejectDeleteRequest: (requestId: string) => Promise<void>;
   fetchDeleteRequests: () => Promise<void>;
@@ -28,7 +28,7 @@ const DeleteRequestContext = createContext<DeleteRequestContextType | undefined>
 export const DeleteRequestProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [deleteRequests, setDeleteRequests] = useState<DeleteRequest[]>([]);
 
-  const addDeleteRequest = async (request: Omit<DeleteRequest, '_id' | 'status' | 'createdAt'>) => {
+  const addDeleteRequest = async (request: Omit<DeleteRequest, '_id' | 'status' | 'createdAt' | 'requestedBy'>) => {
     try {
       const token = getAccessToken();
       if (!token) {

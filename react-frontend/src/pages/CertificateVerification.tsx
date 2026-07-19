@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import './CertificateVerification.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCertificate, faCheckCircle, faSearch, faUser, faIdCard, faCalendarAlt, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
@@ -59,6 +60,15 @@ const CertificateVerification: React.FC = () => {
 
   return (
     <div className="certificate-verification-page">
+      <Helmet>
+        <title>Verify Typing Certificate — TypingHub</title>
+        <meta name="description" content="Verify the authenticity of any TypingHub typing certificate instantly using its unique verification code. Trusted by employers and government departments." />
+        <link rel="canonical" href="https://typinghub.in/certificate-verification" />
+        <meta property="og:title" content="Verify Typing Certificate — TypingHub" />
+        <meta property="og:description" content="Verify the authenticity of any TypingHub typing certificate instantly using its unique verification code." />
+        <meta property="og:url" content="https://typinghub.in/certificate-verification" />
+        <meta name="twitter:card" content="summary" />
+      </Helmet>
       <div className="certificate-content">
         <h1>Verify a Typing Certificate</h1>
         <p style={{ marginBottom: 24 }}>

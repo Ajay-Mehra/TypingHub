@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 
 interface LiveExam {
@@ -49,6 +50,11 @@ const LiveExamTest: React.FC = () => {
 
   return (
     <div className="typing-test-page">
+      <Helmet>
+        <title>{`Live Exam: ${exam.name} — TypingHub`}</title>
+        <meta name="description" content={`Participate in the live typing exam: ${exam.name}. Standardized exam conditions with instant evaluation.`} />
+        <link rel="canonical" href={`https://typinghub.in/live-exam/${id}`} />
+      </Helmet>
       <TypingEngine config={config} />
     </div>
   );

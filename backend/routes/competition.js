@@ -15,7 +15,7 @@ const {
   unpublishResults,
   downloadResultsPDF
 } = require('../controllers/competitionController');
-const { verifyAdmin } = require('../middleware/authMiddleware');
+const { verifyAdmin, verifySuperAdmin } = require('../middleware/authMiddleware');
 
 // Public routes
 router.get('/status', getCompetitionStatus);
@@ -28,8 +28,8 @@ router.post('/submit-result', submitCompetitionResult);
 router.get('/admin/registrations', verifyAdmin, getAllRegistrations);
 router.get('/admin/results', verifyAdmin, getCompetitionResults);
 router.put('/admin/settings', verifyAdmin, updateCompetitionSettings);
-router.delete('/admin/registrations', verifyAdmin, deleteAllRegistrations);
-router.delete('/admin/results', verifyAdmin, deleteAllResults);
+router.delete('/admin/registrations', verifySuperAdmin, deleteAllRegistrations);
+router.delete('/admin/results', verifySuperAdmin, deleteAllResults);
 router.post('/admin/publish-results', verifyAdmin, publishResults);
 router.post('/admin/unpublish-results', verifyAdmin, unpublishResults);
 router.get('/admin/download-results', verifyAdmin, downloadResultsPDF);

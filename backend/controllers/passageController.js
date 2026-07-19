@@ -19,14 +19,16 @@ const validateTitle = (title) => {
     return { isValid: false, message: 'Title must be less than 200 characters' };
   }
   
-  // Check for valid characters (letters, numbers, spaces, common punctuation)
-  const validTitleRegex = /^[a-zA-Z0-9\s\-_.,!?()]+$/;
-  if (!validTitleRegex.test(trimmedTitle)) {
-    return { isValid: false, message: 'Title contains invalid characters' };
+  // Allow letters, numbers, spaces, hyphens, underscores, common punctuation
+  // Apostrophes, colons, slashes, quotes, semicolons, ampersands are common in passage titles
+  const invalidCharsRegex = /[<>{}[\]\\|`~@#$%^*+=]/;
+  if (invalidCharsRegex.test(trimmedTitle)) {
+    return { isValid: false, message: 'Title contains invalid characters (< > { } [ ] \\ | ` ~ @ # $ % ^ * + = are not allowed)' };
   }
   
   return { isValid: true, value: trimmedTitle };
 };
+
 
 const validateContent = (content) => {
   if (!content || typeof content !== 'string') {
@@ -82,6 +84,20 @@ const getValidCategories = () => [
   'complete-typing'
 ];
 
+const courseMapping = {
+  'SSC CGL Course': 'ssc-cgl',
+  'SSC CHSL Course': 'ssc-chsl',
+  'RRB NTPC Course': 'rrb-ntpc',
+  'Junior Assistant Course': 'junior-assistant',
+  'Superintendent Course': 'superintendent',
+  'Junior Court Assistant Course': 'junior-court-assistant',
+  'UP Police Course': 'up-police',
+  'Bihar Police Course': 'bihar-police',
+  'AIIMS CRC Course': 'aiims-crc',
+  'Allahabad High Court Course': 'allahabad-high-court',
+  'Complete Typing Course': 'complete-typing'
+};
+
 // Get all passages (public)
 const getAllPassages = async (req, res) => {
   try {
@@ -114,7 +130,7 @@ const getPassageById = async (req, res) => {
 // Create a new passage (protected)
 const createPassage = async (req, res) => {
   try {
-    const { title, content } = req.body;
+    const { title, content, testTypes } = req.body;
 
     const titleValidation = validateTitle(title);
     if (!titleValidation.isValid) {
@@ -129,6 +145,30 @@ const createPassage = async (req, res) => {
     const sanitizedTitle = sanitizeInput(titleValidation.value);
     const sanitizedContent = sanitizeInput(contentValidation.value);
 
+    // Validate categories if provided
+    let finalTestTypes = [];
+    if (testTypes && Array.isArray(testTypes) && testTypes.length > 0) {
+      const validCategories = getValidCategories();
+      const sanitizedCategories = testTypes.map(cat => sanitizeInput(cat));
+
+      for (const category of sanitizedCategories) {
+        if (!validCategories.includes(category)) {
+          return res.status(400).json({ message: 'Invalid category: ' + category });
+        }
+      }
+
+      // Expand categories using courseMapping
+      const expandedCategories = [];
+      for (const category of sanitizedCategories) {
+        expandedCategories.push(category);
+        if (courseMapping[category]) {
+          expandedCategories.push(courseMapping[category]);
+        }
+      }
+      // Remove duplicates
+      finalTestTypes = [...new Set(expandedCategories)];
+    }
+
     const existingPassage = await Passage.findOne({
       title: { $regex: new RegExp(`^${sanitizedTitle}$`, 'i') }
     });
@@ -137,7 +177,11 @@ const createPassage = async (req, res) => {
       return res.status(409).json({ message: 'A passage with this title already exists' });
     }
 
-    const passage = new Passage({ title: sanitizedTitle, content: sanitizedContent, testTypes: [] });
+    const passage = new Passage({ 
+      title: sanitizedTitle, 
+      content: sanitizedContent, 
+      testTypes: finalTestTypes 
+    });
     await passage.save();
     res.status(201).json(passage);
   } catch (error) {
@@ -342,7 +386,7 @@ const unassignPassage = async (req, res) => {
 // Bulk import passages
 const bulkImportPassages = async (req, res) => {
   try {
-    const { passages } = req.body;
+    const { passages, categories: defaultCategories } = req.body;
     
     if (!passages || !Array.isArray(passages)) {
       return res.status(400).json({
@@ -372,6 +416,7 @@ const bulkImportPassages = async (req, res) => {
     };
 
     const createdPassages = [];
+    const validCategories = getValidCategories();
 
     for (let i = 0; i < passages.length; i++) {
       const passageData = passages[i];
@@ -411,16 +456,44 @@ const bulkImportPassages = async (req, res) => {
           continue;
         }
 
+        // Combine individual categories with default categories
+        let passageCategories = [];
+        if (defaultCategories && Array.isArray(defaultCategories)) {
+          passageCategories.push(...defaultCategories);
+        }
+        if (passageData.testTypes && Array.isArray(passageData.testTypes)) {
+          passageCategories.push(...passageData.testTypes);
+        } else if (passageData.categories && Array.isArray(passageData.categories)) {
+          passageCategories.push(...passageData.categories);
+        } else if (passageData.testType) {
+          passageCategories.push(passageData.testType);
+        }
+
+        // Sanitize and validate categories
+        let finalTestTypes = [];
+        if (passageCategories.length > 0) {
+          const sanitizedCategories = passageCategories
+            .map(cat => typeof cat === 'string' ? sanitizeInput(cat) : '')
+            .filter(cat => cat !== '');
+
+          const validSanitized = sanitizedCategories.filter(cat => validCategories.includes(cat));
+
+          // Expand categories
+          const expandedCategories = [];
+          for (const category of validSanitized) {
+            expandedCategories.push(category);
+            if (courseMapping[category]) {
+              expandedCategories.push(courseMapping[category]);
+            }
+          }
+          finalTestTypes = [...new Set(expandedCategories)];
+        }
+
         // Create new passage
         const newPassage = new Passage({
           title,
           content,
-          testType: passageData.testType || 'general',
-          difficulty: passageData.difficulty || 'medium',
-          language: passageData.language || 'english',
-          wordCount: content.split(/\s+/).length,
-          isActive: true,
-          createdBy: req.user.id
+          testTypes: finalTestTypes
         });
 
         const savedPassage = await newPassage.save();

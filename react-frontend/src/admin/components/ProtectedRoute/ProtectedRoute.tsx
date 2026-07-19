@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
+import { Helmet } from 'react-helmet-async';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -29,7 +30,14 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     return <Navigate to="/" replace />;
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      <Helmet>
+        <meta name="robots" content="noindex, nofollow, noarchive" />
+      </Helmet>
+      {children}
+    </>
+  );
 };
 
 export default ProtectedRoute; 

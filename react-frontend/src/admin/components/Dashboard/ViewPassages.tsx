@@ -25,7 +25,9 @@ import {
   faGlobe,
   faSortAmountDown,
   faSortAmountUp,
-  faList
+  faList,
+  faChevronDown,
+  faLink
 } from '@fortawesome/free-solid-svg-icons';
 import { getAccessToken } from '../../../utils/authToken';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -34,6 +36,7 @@ import { useAdmin } from '../../../contexts/AdminContext';
 import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
 import Toast, { ToastType } from '../../../components/Toast/Toast';
 import './ViewPassages.css';
+import './AssignPassage.css'; // Import assign styles for import category dropdown
 import { Passage } from '../../../types/Passage';
 import { API_CONFIG } from '../../../config/api';
 
@@ -60,7 +63,7 @@ interface ImportResult {
 }
 
 interface FilterOptions {
-  testType: string;
+  category: string;
   difficulty: string;
   language: string;
   dateFrom: string;
@@ -71,9 +74,93 @@ interface FilterOptions {
 }
 
 interface SortOptions {
-  field: 'title' | 'content' | 'createdAt' | 'wordCount' | 'testType';
+  field: 'title' | 'content' | 'createdAt' | 'wordCount';
   direction: 'asc' | 'desc';
 }
+
+const CATEGORY_DISPLAY_NAMES: { [key: string]: string } = {
+  'create-test': 'Create Test',
+  'typing-test': 'Typing Test',
+  'ssc-cgl': 'SSC CGL',
+  'ssc-chsl': 'SSC CHSL',
+  'rrb-ntpc': 'RRB NTPC',
+  'junior-assistant': 'Junior Assistant',
+  'superintendent': 'Superintendent',
+  'junior-court-assistant': 'Junior Court Assistant',
+  'certificate-test': 'Certificate Test',
+  'up-police': 'UP Police',
+  'bihar-police': 'Bihar Police',
+  'aiims-crc': 'AIIMS CRC',
+  'allahabad-high-court': 'Allahabad High Court',
+  'ssc-cgl-course': 'SSC CGL Course',
+  'ssc-chsl-course': 'SSC CHSL Course',
+  'rrb-ntpc-course': 'RRB NTPC Course',
+  'junior-assistant-course': 'Junior Assistant Course',
+  'superintendent-course': 'Superintendent Course',
+  'junior-court-assistant-course': 'Junior Court Assistant Course',
+  'up-police-course': 'UP Police Course',
+  'bihar-police-course': 'Bihar Police Course',
+  'aiims-crc-course': 'AIIMS CRC Course',
+  'allahabad-high-court-course': 'Allahabad High Court Course',
+  'complete-typing-course': 'Complete Typing Course',
+  'complete-typing': 'Complete Typing Course'
+};
+
+// Mirrors backend courseMapping — course id -> kebab-case equivalent stored alongside
+const COURSE_MAPPING: { [courseId: string]: string } = {
+  'ssc-cgl-course': 'ssc-cgl',
+  'ssc-chsl-course': 'ssc-chsl',
+  'rrb-ntpc-course': 'rrb-ntpc',
+  'junior-assistant-course': 'junior-assistant',
+  'superintendent-course': 'superintendent',
+  'junior-court-assistant-course': 'junior-court-assistant',
+  'up-police-course': 'up-police',
+  'bihar-police-course': 'bihar-police',
+  'aiims-crc-course': 'aiims-crc',
+  'allahabad-high-court-course': 'allahabad-high-court',
+  'complete-typing-course': 'complete-typing'
+};
+
+const TEST_CATEGORIES = [
+  { id: 'create-test', name: 'Create Test' },
+  { id: 'typing-test', name: 'Typing Test' },
+  { id: 'ssc-cgl', name: 'SSC CGL' },
+  { id: 'ssc-chsl', name: 'SSC CHSL' },
+  { id: 'rrb-ntpc', name: 'RRB NTPC' },
+  { id: 'junior-assistant', name: 'Junior Assistant' },
+  { id: 'superintendent', name: 'Superintendent' },
+  { id: 'junior-court-assistant', name: 'Junior Court Assistant' },
+  { id: 'certificate-test', name: 'Certificate Test' },
+  { id: 'up-police', name: 'UP Police' },
+  { id: 'bihar-police', name: 'Bihar Police' },
+  { id: 'aiims-crc', name: 'AIIMS CRC' },
+  { id: 'allahabad-high-court', name: 'Allahabad High Court' }
+];
+
+const COURSE_CATEGORIES = [
+  { id: 'ssc-cgl-course', name: 'SSC CGL Course' },
+  { id: 'ssc-chsl-course', name: 'SSC CHSL Course' },
+  { id: 'rrb-ntpc-course', name: 'RRB NTPC Course' },
+  { id: 'junior-assistant-course', name: 'Junior Assistant Course' },
+  { id: 'superintendent-course', name: 'Superintendent Course' },
+  { id: 'junior-court-assistant-course', name: 'Junior Court Assistant Course' },
+  { id: 'up-police-course', name: 'UP Police Course' },
+  { id: 'bihar-police-course', name: 'Bihar Police Course' },
+  { id: 'aiims-crc-course', name: 'AIIMS CRC Course' },
+  { id: 'allahabad-high-court-course', name: 'Allahabad High Court Course' },
+  { id: 'complete-typing-course', name: 'Complete Typing Course' }
+];
+
+const getUniqueDisplayCategories = (testTypes: string[] | undefined) => {
+  if (!testTypes || !Array.isArray(testTypes)) return [];
+  const displayNames = testTypes.map(cat => CATEGORY_DISPLAY_NAMES[cat] || cat);
+  return Array.from(new Set(displayNames));
+};
+
+const getKeysForDisplayName = (displayName: string) => {
+  const keys = Object.keys(CATEGORY_DISPLAY_NAMES).filter(k => CATEGORY_DISPLAY_NAMES[k] === displayName);
+  return Array.from(new Set([...keys, displayName]));
+};
 
 const ViewPassages: React.FC<ViewPassagesProps> = ({
   passages: propPassages,
@@ -115,9 +202,26 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
   const [importFile, setImportFile] = useState<File | null>(null);
   const [importProgress, setImportProgress] = useState<ImportResult | null>(null);
   const [isImporting, setIsImporting] = useState(false);
+  
+  // Import Category Selection States
+  const [importCategories, setImportCategories] = useState<string[]>([]);
+  const [isImportDropdownOpen, setIsImportDropdownOpen] = useState(false);
+  const [importCategorySearch, setImportCategorySearch] = useState('');
+
+  // Quick Assign Modal States
+  const [showQuickAssignModal, setShowQuickAssignModal] = useState(false);
+  const [quickAssignPassage, setQuickAssignPassage] = useState<Passage | null>(null);
+  const [quickAssignTestCats, setQuickAssignTestCats] = useState<string[]>([]);
+  const [quickAssignCourseCats, setQuickAssignCourseCats] = useState<string[]>([]);
+  const [isQuickAssignTestDropOpen, setIsQuickAssignTestDropOpen] = useState(false);
+  const [isQuickAssignCourseDropOpen, setIsQuickAssignCourseDropOpen] = useState(false);
+  const [quickAssignTestSearch, setQuickAssignTestSearch] = useState('');
+  const [quickAssignCourseSearch, setQuickAssignCourseSearch] = useState('');
+  const [isQuickAssigning, setIsQuickAssigning] = useState(false);
+
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState<FilterOptions>({
-    testType: '',
+    category: '',
     difficulty: '',
     language: '',
     dateFrom: '',
@@ -135,9 +239,6 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
 
   // Page size options
   const pageSizeOptions = [5, 10, 20, 50, 100];
-
-  // Filter options
-  const testTypeOptions = ['general', 'typing', 'comprehension', 'grammar', 'vocabulary'];
   const difficultyOptions = ['easy', 'medium', 'hard'];
   const languageOptions = ['english', 'hindi'];
   const isActiveOptions = ['true', 'false'];
@@ -174,7 +275,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
       
       const data = await response.json();
       console.log('Fetched passages in ViewPassages:', data);
-      // Don't set passages here - let parent component handle it
+      setPassages(data || []);
     } catch (error) {
       console.error('Error fetching passages:', error);
       showToast('error', 'Failed to load passages. Please refresh the page.');
@@ -185,7 +286,6 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
 
   useEffect(() => {
     const filterAndSortPassages = () => {
-      // Only show loading spinner on initial mount when passages is empty
       if (passages.length === 0 && filteredPassages.length === 0) {
         setIsLoading(true);
       } else {
@@ -203,10 +303,15 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
           );
         }
 
-        // Apply filters
-        if (filters.testType) {
-          filtered = filtered.filter(passage => 
-            passage.testType === filters.testType
+        // Apply Category filter — direct ID + kebab equivalent + display name matching
+        if (filters.category) {
+          const catId = filters.category;
+          const kebabEquivalent = COURSE_MAPPING[catId]; // e.g., 'ssc-cgl-course' -> 'ssc-cgl'
+          const displayName = CATEGORY_DISPLAY_NAMES[catId]; // e.g., 'SSC CGL Course'
+          filtered = filtered.filter(passage =>
+            passage.testTypes && passage.testTypes.some((t: string) =>
+              t === catId || t === kebabEquivalent || t === displayName
+            )
           );
         }
 
@@ -260,7 +365,6 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
           let aValue: any = a[sortOptions.field];
           let bValue: any = b[sortOptions.field];
 
-          // Handle special cases
           if (sortOptions.field === 'wordCount') {
             aValue = aValue || 0;
             bValue = bValue || 0;
@@ -285,7 +389,10 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
 
         // Update active filters display
         const active: string[] = [];
-        if (filters.testType) active.push(`Test Type: ${filters.testType}`);
+        if (filters.category) {
+          const cat = [...TEST_CATEGORIES, ...COURSE_CATEGORIES].find(c => c.id === filters.category);
+          if (cat) active.push(`Category: ${cat.name}`);
+        }
         if (filters.difficulty) active.push(`Difficulty: ${filters.difficulty}`);
         if (filters.language) active.push(`Language: ${filters.language}`);
         if (filters.dateFrom) active.push(`From: ${filters.dateFrom}`);
@@ -312,6 +419,18 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
     setCurrentPage(1);
   }, [pageSize]);
 
+  // Close dropdown in import modal when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.dropdown-container')) {
+        setIsImportDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   const totalPages = Math.ceil(filteredPassages.length / pageSize);
   const startIndex = (currentPage - 1) * pageSize;
   const endIndex = startIndex + pageSize;
@@ -333,7 +452,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
 
   const clearFilters = () => {
     setFilters({
-      testType: '',
+      category: '',
       difficulty: '',
       language: '',
       dateFrom: '',
@@ -348,7 +467,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
   const removeFilter = (filterText: string) => {
     const newFilters = { ...filters };
     
-    if (filterText.includes('Test Type:')) newFilters.testType = '';
+    if (filterText.includes('Category:')) newFilters.category = '';
     if (filterText.includes('Difficulty:')) newFilters.difficulty = '';
     if (filterText.includes('Language:')) newFilters.language = '';
     if (filterText.includes('From:')) newFilters.dateFrom = '';
@@ -396,8 +515,32 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
   };
 
   const handleDeleteClick = (passage: Passage) => {
-    console.log('Delete button clicked for passage:', passage._id, passage.title);
-    onDelete(passage._id);
+    if (user?.role === 'super_admin') {
+      showConfirmationDialog({
+        title: 'Delete Passage',
+        message: `Are you sure you want to permanently delete the passage "${passage.title}"?`,
+        confirmText: 'Delete',
+        cancelText: 'Cancel',
+        type: 'danger',
+        action: () => onDelete(passage._id)
+      });
+    } else {
+      showConfirmationDialog({
+        title: 'Request Passage Deletion',
+        message: `You do not have permission to delete passages directly. Would you like to request deletion for "${passage.title}"?`,
+        confirmText: 'Request Deletion',
+        cancelText: 'Cancel',
+        type: 'warning',
+        action: () => {
+          addDeleteRequest({
+            itemId: passage._id,
+            type: 'passage',
+            itemName: passage.title
+          });
+          showToast('success', 'Deletion request submitted successfully!');
+        }
+      });
+    }
   };
 
   const handleEditClick = (passage: Passage) => {
@@ -405,15 +548,110 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
     onEdit(passage._id);
   };
 
+  // Handle Unassignment Tag Inline
+  const handleUnassignCategory = async (passage: Passage, categoryName: string) => {
+    if (!window.confirm(`Are you sure you want to unassign this passage from ${categoryName}?`)) {
+      return;
+    }
+
+    try {
+      const token = getAccessToken();
+      if (!token) throw new Error('No authentication token found');
+
+      const keysToUnassign = getKeysForDisplayName(categoryName);
+      
+      const response = await fetch(`${API_CONFIG.BASE_URL}/passages/unassign`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          passageId: passage._id,
+          categories: keysToUnassign
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to unassign');
+      }
+
+      const result = await response.json();
+      
+      // Update context passages state
+      setPassages(prevPassages => prevPassages.map(p => 
+        p._id === passage._id ? { ...p, testTypes: result.passage.testTypes } : p
+      ));
+
+      showToast('success', `Passage unassigned from ${categoryName}!`);
+    } catch (err) {
+      console.error('Error unassigning passage:', err);
+      showToast('error', err instanceof Error ? err.message : 'Failed to unassign');
+    }
+  };
+
+  // Quick Assign Handlers
+  const openQuickAssign = (passage: Passage) => {
+    setQuickAssignPassage(passage);
+    setQuickAssignTestCats([]);
+    setQuickAssignCourseCats([]);
+    setQuickAssignTestSearch('');
+    setQuickAssignCourseSearch('');
+    setIsQuickAssignTestDropOpen(false);
+    setIsQuickAssignCourseDropOpen(false);
+    setShowQuickAssignModal(true);
+  };
+
+  const closeQuickAssign = () => {
+    setShowQuickAssignModal(false);
+    setQuickAssignPassage(null);
+    setQuickAssignTestCats([]);
+    setQuickAssignCourseCats([]);
+  };
+
+  const handleQuickAssign = async () => {
+    if (!quickAssignPassage) return;
+    const allCategories = [...quickAssignTestCats, ...quickAssignCourseCats];
+    if (allCategories.length === 0) {
+      showToast('error', 'Please select at least one category to assign.');
+      return;
+    }
+    setIsQuickAssigning(true);
+    try {
+      const token = getAccessToken();
+      if (!token) throw new Error('No authentication token found');
+      const response = await fetch(`${API_CONFIG.BASE_URL}/passages/assign`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passageId: quickAssignPassage._id, categories: allCategories })
+      });
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.message || 'Failed to assign passage');
+      }
+      const result = await response.json();
+      setPassages(prevPassages => prevPassages.map(p =>
+        p._id === quickAssignPassage._id ? { ...p, testTypes: result.passage.testTypes } : p
+      ));
+      showToast('success', `Passage assigned to ${result.newlyAssigned?.length || allCategories.length} category(ies)!`);
+      closeQuickAssign();
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Failed to assign passage');
+    } finally {
+      setIsQuickAssigning(false);
+    }
+  };
+
   // Export Functions
   const exportToCSV = () => {
-    const headers = ['Title', 'Content', 'Test Type', 'Created At'];
+    const headers = ['Title', 'Content', 'Assigned Categories', 'Created At'];
     const csvContent = [
       headers.join(','),
-      ...currentPassages.map(passage => [
+      ...filteredPassages.map(passage => [
         `"${passage.title.replace(/"/g, '""')}"`,
         `"${passage.content.replace(/"/g, '""')}"`,
-        `"${passage.testType || ''}"`,
+        `"${getUniqueDisplayCategories(passage.testTypes).join(', ')}"`,
         `"${new Date(passage.createdAt).toLocaleDateString()}"`
       ].join(','))
     ].join('\n');
@@ -428,15 +666,15 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
     link.click();
     document.body.removeChild(link);
     
-    showToast('success', 'Passages exported to CSV successfully!');
+    showToast('success', `Exported ${filteredPassages.length} passages to CSV successfully!`);
     setShowExportOptions(false);
   };
 
   const exportToJSON = () => {
-    const exportData = currentPassages.map(passage => ({
+    const exportData = filteredPassages.map(passage => ({
       title: passage.title,
       content: passage.content,
-      testType: passage.testType || '',
+      categories: getUniqueDisplayCategories(passage.testTypes),
       createdAt: passage.createdAt
     }));
 
@@ -450,7 +688,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
     link.click();
     document.body.removeChild(link);
     
-    showToast('success', 'Passages exported to JSON successfully!');
+    showToast('success', `Exported ${filteredPassages.length} passages to JSON successfully!`);
     setShowExportOptions(false);
   };
 
@@ -472,26 +710,23 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
     try {
       const text = await importFile.text();
       let importData: any[] = [];
-      const errors: string[] = [];
 
-      // Try to parse as JSON first
       try {
         const jsonData = JSON.parse(text);
         importData = Array.isArray(jsonData) ? jsonData : [jsonData];
       } catch {
-        // Try to parse as CSV
         const lines = text.split('\n');
         const headers = lines[0]?.split(',').map(h => h.trim().replace(/"/g, ''));
         
         if (headers && headers.length >= 2) {
-          importData = lines.slice(1).map((line, index) => {
+          importData = lines.slice(1).map((line) => {
             const values = line.split(',').map(v => v.trim().replace(/"/g, ''));
+            // Split tags if present in third column
+            const rowCategories = values[2] ? values[2].split(';').map(c => c.trim()) : [];
             return {
               title: values[0] || '',
               content: values[1] || '',
-              testType: values[2] || 'general',
-              difficulty: values[3] || 'medium',
-              language: values[4] || 'english'
+              testTypes: rowCategories
             };
           }).filter(item => item.title && item.content);
         } else {
@@ -499,14 +734,17 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
         }
       }
 
-      // Call backend API to import passages
+      // Call backend API to import passages with importCategories
       const response = await fetch('/api/passages/bulk-import', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${getAccessToken() || ''}`
         },
-        body: JSON.stringify({ passages: importData })
+        body: JSON.stringify({ 
+          passages: importData,
+          categories: importCategories
+        })
       });
 
       const result = await response.json();
@@ -520,8 +758,8 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
 
         if (result.data.success > 0) {
           showToast('success', `Successfully imported ${result.data.success} passages!`);
-          // Refresh the passages list
-          window.location.reload();
+          // Refresh the passages list in context
+          fetchPassages();
         }
         if (result.data.failed > 0) {
           showToast('warning', `${result.data.failed} passages failed to import. Check the details below.`);
@@ -545,13 +783,14 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
   const resetImport = () => {
     setImportFile(null);
     setImportProgress(null);
+    setImportCategories([]);
+    setImportCategorySearch('');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
   };
 
   const getContentPreview = (content: string) => {
-    // Take first 100 characters max
     const preview = content.length > 80 ? content.substring(0, 80) + '...' : content;
     return preview;
   };
@@ -562,6 +801,16 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
 
   const hideToast = () => {
     setToast(prev => ({ ...prev, show: false }));
+  };
+
+  const handleImportCategoryToggle = (categoryName: string) => {
+    setImportCategories(prev => {
+      if (prev.includes(categoryName)) {
+        return prev.filter(name => name !== categoryName);
+      } else {
+        return [...prev, categoryName];
+      }
+    });
   };
 
   const getConfirmationIcon = () => {
@@ -576,6 +825,14 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
         return <FontAwesomeIcon icon={faQuestionCircle} className="info-icon" />;
     }
   };
+
+  const filteredImportCourseCategories = COURSE_CATEGORIES.filter(cat => 
+    cat.name.toLowerCase().includes(importCategorySearch.toLowerCase())
+  );
+  
+  const filteredImportTestCategories = TEST_CATEGORIES.filter(cat => 
+    cat.name.toLowerCase().includes(importCategorySearch.toLowerCase())
+  );
 
   if (isLoading) {
     return (
@@ -611,6 +868,21 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
                 className="search-input"
               />
             </div>
+
+            {/* Filter Toggle Button */}
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className={`export-btn ${showFilters ? 'active' : ''}`}
+              style={{
+                background: showFilters ? 'var(--gov-primary)' : 'transparent',
+                color: showFilters ? '#ffffff' : 'var(--gov-primary)',
+                border: '1px solid var(--gov-primary)'
+              }}
+              title="Toggle Filters"
+            >
+              <FontAwesomeIcon icon={faFilter} />
+              Filters {activeFilters.length > 0 && `(${activeFilters.length})`}
+            </button>
 
             {/* Page Size */}
             <div className="page-size-selector">
@@ -666,22 +938,27 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
 
           <div className="filters-grid">
             <div className="filter-group">
-              <label htmlFor="test-type-filter">
+              <label htmlFor="category-filter">
                 <FontAwesomeIcon icon={faLayerGroup} />
-                Test Type
+                Category (Test/Course)
               </label>
               <select
-                id="test-type-filter"
-                value={filters.testType}
-                onChange={(e) => handleFilterChange('testType', e.target.value)}
+                id="category-filter"
+                value={filters.category}
+                onChange={(e) => handleFilterChange('category', e.target.value)}
                 className="filter-select"
               >
-                <option value="">All Types</option>
-                {testTypeOptions.map(type => (
-                  <option key={type} value={type}>
-                    {type.charAt(0).toUpperCase() + type.slice(1)}
-                  </option>
-                ))}
+                <option value="">All Categories</option>
+                <optgroup label="Test Categories">
+                  {TEST_CATEGORIES.map(cat => (
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                  ))}
+                </optgroup>
+                <optgroup label="Course Categories">
+                  {COURSE_CATEGORIES.map(cat => (
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                  ))}
+                </optgroup>
               </select>
             </div>
 
@@ -826,13 +1103,41 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
         </div>
       )}
 
-      {/* Results Summary */}
-      <div className="results-summary">
-        <p>
+      {/* Results Summary + Category Quick-Filter Chips */}
+      <div className="results-summary-row">
+        <p className="results-summary-text">
           Showing {startIndex + 1}-{Math.min(endIndex, filteredPassages.length)} of {filteredPassages.length} passages
           {searchTerm && ` matching "${searchTerm}"`}
           {activeFilters.length > 0 && ` with ${activeFilters.length} filter(s)`}
         </p>
+      </div>
+
+      {/* Category Quick-Filter Chips */}
+      <div className="category-chips-wrapper">
+        <div className="category-chips-group">
+          <span className="chips-group-label">Tests:</span>
+          <button
+            className={`cat-chip ${!filters.category ? 'cat-chip-active' : ''}`}
+            onClick={() => handleFilterChange('category', '')}
+          >All</button>
+          {TEST_CATEGORIES.map(cat => (
+            <button
+              key={cat.id}
+              className={`cat-chip ${filters.category === cat.id ? 'cat-chip-active' : ''}`}
+              onClick={() => handleFilterChange('category', filters.category === cat.id ? '' : cat.id)}
+            >{cat.name}</button>
+          ))}
+        </div>
+        <div className="category-chips-group">
+          <span className="chips-group-label">Courses:</span>
+          {COURSE_CATEGORIES.map(cat => (
+            <button
+              key={cat.id}
+              className={`cat-chip cat-chip-course ${filters.category === cat.id ? 'cat-chip-active' : ''}`}
+              onClick={() => handleFilterChange('category', filters.category === cat.id ? '' : cat.id)}
+            >{cat.name}</button>
+          ))}
+        </div>
       </div>
 
       {/* Passages Table */}
@@ -988,7 +1293,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
               <h3>Export Passages</h3>
             </div>
             <div className="modal-body">
-              <p>Choose export format for {currentPassages.length} passages:</p>
+              <p>Choose export format for {filteredPassages.length} passages:</p>
               <div className="export-options">
                 <button onClick={exportToCSV} className="export-option">
                   <FontAwesomeIcon icon={faFileCsv} />
@@ -1017,7 +1322,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
       {/* Import Modal */}
       {showImportModal && (
         <div className="modal-overlay">
-          <div className="modal-content import-modal">
+          <div className="modal-content import-modal" style={{ maxWidth: '650px' }}>
             <div className="modal-header">
               <h3>Import Passages</h3>
             </div>
@@ -1036,6 +1341,125 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
                   <div className="file-info">
                     <FontAwesomeIcon icon={faCheck} />
                     <span>{importFile.name} ({(importFile.size / 1024).toFixed(1)} KB)</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Category selector for auto-assignments during import */}
+              <div className="assign-passage" style={{ padding: 0, minHeight: 'auto', marginTop: '16px', marginBottom: '16px' }}>
+                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px', fontSize: '13px' }}>
+                  Auto-Assign Categories to Imported Passages (Optional)
+                </label>
+                <div className="dropdown-container">
+                  <div 
+                    className={`dropdown-header ${isImportDropdownOpen ? 'open' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsImportDropdownOpen(!isImportDropdownOpen);
+                    }}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <div className="dropdown-header-text">
+                      {importCategories.length > 0 
+                        ? `${importCategories.length} categories selected` 
+                        : 'Select categories'}
+                    </div>
+                    <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
+                  </div>
+                  
+                  {isImportDropdownOpen && (
+                    <div className="dropdown-content category-dropdown-content" style={{ display: 'block', zIndex: 1000 }}>
+                      <div className="search-wrapper">
+                        <input
+                          type="text"
+                          placeholder="Search categories..."
+                          value={importCategorySearch}
+                          onChange={(e) => setImportCategorySearch(e.target.value)}
+                          onClick={(e) => e.stopPropagation()}
+                          className="search-input"
+                        />
+                      </div>
+                      <div className="options-list" style={{ maxHeight: '180px', overflowY: 'auto' }}>
+                        <div className="optgroup-label" style={{ padding: '6px 8px', fontWeight: 'bold', fontSize: '11px', background: '#f8fafc', color: '#64748b' }}>Test Categories</div>
+                        {filteredImportTestCategories.map((category) => (
+                          <div 
+                            key={category.id} 
+                            className="option-item"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleImportCategoryToggle(category.name);
+                            }}
+                          >
+                            <div className={`checkbox ${importCategories.includes(category.name) ? 'checked' : ''}`}>
+                              {importCategories.includes(category.name) && (
+                                <FontAwesomeIcon icon={faCheck} />
+                              )}
+                            </div>
+                            <span className="option-name">{category.name}</span>
+                          </div>
+                        ))}
+
+                        <div className="optgroup-label" style={{ padding: '6px 8px', fontWeight: 'bold', fontSize: '11px', background: '#f8fafc', color: '#64748b' }}>Course Categories</div>
+                        {filteredImportCourseCategories.map((category) => (
+                          <div 
+                            key={category.id} 
+                            className="option-item"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleImportCategoryToggle(category.name);
+                            }}
+                          >
+                            <div className={`checkbox ${importCategories.includes(category.name) ? 'checked' : ''}`}>
+                              {importCategories.includes(category.name) && (
+                                <FontAwesomeIcon icon={faCheck} />
+                              )}
+                            </div>
+                            <span className="option-name">{category.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {importCategories.length > 0 && (
+                  <div className="selected-categories-pills" style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {importCategories.map(catName => (
+                      <span 
+                        key={catName} 
+                        className="category-pill" 
+                        style={{
+                          background: '#eff6ff',
+                          color: '#1e3a8a',
+                          border: '1px solid #bfdbfe',
+                          padding: '2px 8px',
+                          borderRadius: '12px',
+                          fontSize: '11px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          fontWeight: 600
+                        }}
+                      >
+                        {catName}
+                        <button 
+                          type="button"
+                          onClick={() => handleImportCategoryToggle(catName)}
+                          style={{
+                            background: 'transparent',
+                            border: 'none',
+                            color: '#dc2626',
+                            cursor: 'pointer',
+                            padding: 0,
+                            fontSize: '10px',
+                            fontWeight: 'bold',
+                            lineHeight: 1
+                          }}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
                   </div>
                 )}
               </div>
@@ -1121,6 +1545,124 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
         </div>
       )}
 
+      {/* Quick Assign Modal */}
+      {showQuickAssignModal && quickAssignPassage && (
+        <div className="modal-overlay" onClick={closeQuickAssign}>
+          <div className="modal-content quick-assign-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '560px' }}>
+            <div className="modal-header">
+              <h3>Assign Passage to Categories</h3>
+            </div>
+            <div className="modal-body">
+              <p style={{ fontSize: '13px', color: '#475569', marginBottom: '16px' }}>
+                <strong>{quickAssignPassage.title}</strong>
+              </p>
+
+              <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+                {/* Test Categories Dropdown */}
+                <div style={{ flex: '1 1 220px' }}>
+                  <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: '#0f172a' }}>Test Categories</label>
+                  <div className="dropdown-container">
+                    <div
+                      className={`dropdown-header ${isQuickAssignTestDropOpen ? 'open' : ''}`}
+                      onClick={(e) => { e.stopPropagation(); setIsQuickAssignTestDropOpen(!isQuickAssignTestDropOpen); setIsQuickAssignCourseDropOpen(false); }}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <div className="dropdown-header-text">
+                        {quickAssignTestCats.length > 0 ? `${quickAssignTestCats.length} selected` : 'Select tests'}
+                      </div>
+                      <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
+                    </div>
+                    {isQuickAssignTestDropOpen && (
+                      <div className="dropdown-content category-dropdown-content" style={{ display: 'block', zIndex: 1100 }}>
+                        <div className="search-wrapper">
+                          <input type="text" placeholder="Search tests..." value={quickAssignTestSearch}
+                            onChange={(e) => setQuickAssignTestSearch(e.target.value)}
+                            onClick={(e) => e.stopPropagation()} className="search-input" />
+                        </div>
+                        <div className="options-list" style={{ maxHeight: '160px', overflowY: 'auto' }}>
+                          {TEST_CATEGORIES.filter(c => c.name.toLowerCase().includes(quickAssignTestSearch.toLowerCase())).map(cat => (
+                            <div key={cat.id} className="option-item"
+                              onClick={(e) => { e.stopPropagation(); setQuickAssignTestCats(prev => prev.includes(cat.name) ? prev.filter(n => n !== cat.name) : [...prev, cat.name]); }}>
+                              <div className={`checkbox ${quickAssignTestCats.includes(cat.name) ? 'checked' : ''}`}>
+                                {quickAssignTestCats.includes(cat.name) && <FontAwesomeIcon icon={faCheck} />}
+                              </div>
+                              <span className="option-name">{cat.name}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Course Categories Dropdown */}
+                <div style={{ flex: '1 1 220px' }}>
+                  <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: '#0f172a' }}>Course Categories</label>
+                  <div className="dropdown-container">
+                    <div
+                      className={`dropdown-header ${isQuickAssignCourseDropOpen ? 'open' : ''}`}
+                      onClick={(e) => { e.stopPropagation(); setIsQuickAssignCourseDropOpen(!isQuickAssignCourseDropOpen); setIsQuickAssignTestDropOpen(false); }}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <div className="dropdown-header-text">
+                        {quickAssignCourseCats.length > 0 ? `${quickAssignCourseCats.length} selected` : 'Select courses'}
+                      </div>
+                      <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
+                    </div>
+                    {isQuickAssignCourseDropOpen && (
+                      <div className="dropdown-content category-dropdown-content" style={{ display: 'block', zIndex: 1100 }}>
+                        <div className="search-wrapper">
+                          <input type="text" placeholder="Search courses..." value={quickAssignCourseSearch}
+                            onChange={(e) => setQuickAssignCourseSearch(e.target.value)}
+                            onClick={(e) => e.stopPropagation()} className="search-input" />
+                        </div>
+                        <div className="options-list" style={{ maxHeight: '160px', overflowY: 'auto' }}>
+                          {COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(quickAssignCourseSearch.toLowerCase())).map(cat => (
+                            <div key={cat.id} className="option-item"
+                              onClick={(e) => { e.stopPropagation(); setQuickAssignCourseCats(prev => prev.includes(cat.name) ? prev.filter(n => n !== cat.name) : [...prev, cat.name]); }}>
+                              <div className={`checkbox ${quickAssignCourseCats.includes(cat.name) ? 'checked' : ''}`}>
+                                {quickAssignCourseCats.includes(cat.name) && <FontAwesomeIcon icon={faCheck} />}
+                              </div>
+                              <span className="option-name">{cat.name}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Selected Pills */}
+              {([...quickAssignTestCats, ...quickAssignCourseCats]).length > 0 && (
+                <div style={{ marginTop: '12px', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                  {[...quickAssignTestCats, ...quickAssignCourseCats].map(name => (
+                    <span key={name} style={{ background: '#eff6ff', color: '#1e3a8a', border: '1px solid #bfdbfe', padding: '3px 10px', borderRadius: '12px', fontSize: '12px', display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 600 }}>
+                      {name}
+                      <button type="button"
+                        onClick={() => { setQuickAssignTestCats(p => p.filter(n => n !== name)); setQuickAssignCourseCats(p => p.filter(n => n !== name)); }}
+                        style={{ background: 'transparent', border: 'none', color: '#dc2626', cursor: 'pointer', padding: 0, fontSize: '11px', fontWeight: 'bold', lineHeight: 1 }}>×</button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="modal-actions">
+              <button onClick={closeQuickAssign} className="cancel-btn">Cancel</button>
+              <button
+                onClick={handleQuickAssign}
+                disabled={isQuickAssigning || (quickAssignTestCats.length === 0 && quickAssignCourseCats.length === 0)}
+                className="import-action-btn"
+                style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+              >
+                <FontAwesomeIcon icon={faLink} />
+                {isQuickAssigning ? 'Assigning...' : 'Assign Passage'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {toast.show && (
         <Toast
           type={toast.type}
@@ -1132,4 +1674,4 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
   );
 };
 
-export default ViewPassages; 
+export default ViewPassages;

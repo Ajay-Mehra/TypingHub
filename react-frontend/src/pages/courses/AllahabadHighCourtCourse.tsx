@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../../components/common/TypingEngine';
@@ -71,9 +71,11 @@ const AllahabadHighCourtCourse: React.FC = () => {
 
   return (
     <>
+      
       <Helmet>
         <title>Allahabad High Court Mock Test - TypingHub</title>
         <meta name="description" content="Practice Allahabad High Court typing test with real exam interface and mock passages" />
+        <link rel="canonical" href="https://typinghub.in/courses/allahabad-high-court" />
       </Helmet>
 
       <div className="typing-test-container">
@@ -89,3 +91,4 @@ const AllahabadHighCourtCourse: React.FC = () => {
 };
 
 export default AllahabadHighCourtCourse;
+

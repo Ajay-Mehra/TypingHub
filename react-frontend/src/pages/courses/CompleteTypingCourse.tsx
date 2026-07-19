@@ -227,8 +227,15 @@ const CompleteTypingCourse: React.FC = () => {
   return (
     <>
       <Helmet>
-        <title>Complete Touch Typing Course - TypingHub</title>
-        <meta name="description" content="Master touch typing with our comprehensive 30-level training program" />
+        <title>Complete Touch Typing Course | TypingHub</title>
+        <meta name="description" content="Master touch typing from scratch with our comprehensive 30-level training program. Build muscle memory, speed, and accuracy." />
+        <link rel="canonical" href="https://typinghub.in/courses/complete-typing-course" />
+        <meta property="og:title" content="Complete Touch Typing Course | TypingHub" />
+        <meta property="og:description" content="Master touch typing from scratch with our comprehensive 30-level training program. Build muscle memory, speed, and accuracy." />
+        <meta property="og:url" content="https://typinghub.in/courses/complete-typing-course" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Complete Touch Typing Course | TypingHub" />
+        <meta name="twitter:description" content="Master touch typing from scratch with our comprehensive 30-level training program." />
       </Helmet>
 
       <div className="complete-typing-course">

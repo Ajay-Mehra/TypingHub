@@ -5,13 +5,11 @@ import {
   faArrowLeft,
   faPlus,
   faList,
-  faUserPlus,
-  faClipboardList
+  faInbox
 } from '@fortawesome/free-solid-svg-icons';
 import AddPassage from './AddPassage';
 import ViewPassages from './ViewPassages';
-import AssignPassage from './AssignPassage';
-import AssignedPassagesPage from './AssignedPassagesPage';
+import UnassignedPassages from './UnassignedPassages';
 import { useAdmin } from '../../../contexts/AdminContext';
 import { getAccessToken } from '../../../utils/authToken';
 import { API_CONFIG } from '../../../config/api';
@@ -68,30 +66,23 @@ const PassageManagement: React.FC = () => {
     {
       id: 'add-passage',
       title: 'Add Passage',
-      description: 'Create new typing passages',
+      description: 'Create new typing passages and assign to tests/courses',
       icon: faPlus,
       color: 'blue'
     },
     {
       id: 'view-passages',
       title: 'View Passages',
-      description: 'Browse and edit existing passages',
+      description: 'Browse, edit, filter, and import/export passages',
       icon: faList,
       color: 'green'
     },
     {
-      id: 'assign-passage',
-      title: 'Assign Passage to Tests',
-      description: 'Link passages to test types',
-      icon: faUserPlus,
+      id: 'unassigned-passages',
+      title: 'Unassigned Passages',
+      description: 'View and assign passages that are not linked to any test or course',
+      icon: faInbox,
       color: 'orange'
-    },
-    {
-      id: 'assigned-passages',
-      title: 'Assigned Passages',
-      description: 'View passage assignments',
-      icon: faClipboardList,
-      color: 'purple'
     }
   ];
 
@@ -163,7 +154,8 @@ const PassageManagement: React.FC = () => {
         },
         body: JSON.stringify({
           title: currentEditPassage.title,
-          content: currentEditPassage.content
+          content: currentEditPassage.content,
+          testTypes: currentEditPassage.testTypes // Preserve or update testTypes if needed
         })
       });
 
@@ -189,10 +181,8 @@ const PassageManagement: React.FC = () => {
         return <AddPassage onPassageAdded={async () => {}} />;
       case 'view-passages':
         return <ViewPassages passages={passages} onEdit={handleEditPassage} onDelete={handleDeletePassage} />;
-      case 'assign-passage':
-        return <AssignPassage passages={passages} onPassageAssigned={async () => {}} />;
-      case 'assigned-passages':
-        return <AssignedPassagesPage />;
+      case 'unassigned-passages':
+        return <UnassignedPassages />;
       default:
         return null;
     }

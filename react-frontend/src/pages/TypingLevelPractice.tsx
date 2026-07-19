@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 
 interface TypingLevel {
   level: number;
@@ -142,8 +143,13 @@ const TypingLevelPractice: React.FC = () => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)', padding: '0', margin: 0 }}>
-      <div style={{ maxWidth: 1100, margin: '32px auto', background: '#fff', borderRadius: 18, boxShadow: '0 4px 32px #0002', padding: 40, minHeight: 540, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)', padding: '0 16px', margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', boxSizing: 'border-box' }}>
+      <Helmet>
+        <title>{`Level Practice: ${level.title} — TypingHub`}</title>
+        <meta name="description" content={`Practice keyboard typing level: ${level.title}. Step-by-step touch typing interactive guide with key highlights.`} />
+        <link rel="canonical" href="https://typinghub.in/typing-level-practice" />
+      </Helmet>
+      <div style={{ maxWidth: 1100, width: '100%', margin: '32px auto', background: '#fff', borderRadius: 18, boxShadow: '0 4px 32px #0002', padding: 'clamp(16px, 4vw, 40px)', minHeight: 540, display: 'flex', flexDirection: 'column', alignItems: 'center', boxSizing: 'border-box' }}>
         {/* Timer and Progress */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: 24 }}>
           <div style={{ fontWeight: 700, fontSize: 26, color: '#1976d2', letterSpacing: 1 }}>⏰ {formatTime(timeLeft)}</div>
@@ -246,6 +252,42 @@ const TypingLevelPractice: React.FC = () => {
           {!isRunning && startTime && <button onClick={handleResume} style={btnStylePrimary}>Resume</button>}
           {(isRunning || (!isRunning && startTime)) && <button onClick={handleRestart} style={btnStyleSecondary}>Restart</button>}
         </div>
+      </div>
+      
+      {/* Practice Guidelines Card */}
+      <div style={{
+        maxWidth: 1100,
+        width: '100%',
+        margin: '0 auto 40px auto',
+        background: '#fff',
+        borderRadius: 18,
+        boxShadow: '0 4px 32px rgba(0,0,0,0.05)',
+        padding: 'clamp(20px, 4vw, 40px)',
+        boxSizing: 'border-box',
+        textAlign: 'left'
+      }}>
+        <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#1e293b', marginBottom: '14px', borderBottom: '2px solid #1976d2', paddingBottom: '8px', marginTop: 0, textAlign: 'center' }}>
+          Touch Typing Guidelines &amp; Muscle Memory Training
+        </h2>
+        <p style={{ lineHeight: '1.6', color: '#475569', marginBottom: '16px', fontSize: '14px' }}>
+          Welcome to the touch typing practice zone. Touch typing is the ability to type without looking at the keyboard, relying entirely on muscle memory. This practice module highlights keys dynamically to guide your fingers to the correct starting positions. Mastering touch typing involves understanding how finger placement dictates typing speed and stability.
+        </p>
+        <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a', margin: '20px 0 10px 0' }}>Finger Placement Rules</h3>
+        <ul style={{ paddingLeft: '20px', color: '#475569', lineHeight: '1.6', fontSize: '14px', margin: '0 0 16px 0' }}>
+          <li style={{ marginBottom: '8px' }}>
+            <strong>The Home Row Anchor:</strong> Always keep your fingers anchored on the middle row (A-S-D-F for the left hand and J-K-L-; for the right hand). Look for the small tactile bumps on the <strong>F</strong> and <strong>J</strong> keys. Your index fingers should feel these bumps to anchor your hands without looking down.
+          </li>
+          <li style={{ marginBottom: '8px' }}>
+            <strong>Keystroke Movement Path:</strong> When reaching for keys on the top row (Q-W-E-R-T-Y-U-I-O-P) or bottom row (Z-X-C-V-B-N-M), slide the corresponding finger up or down along its path and return it immediately to the home row anchor point.
+          </li>
+          <li style={{ marginBottom: '8px' }}>
+            <strong>Thumb Spacebar Actuation:</strong> Use either thumb exclusively for pressing the spacebar. We recommend standardizing on one thumb (usually the dominant hand's thumb) to establish a regular typing rhythm.
+          </li>
+        </ul>
+        <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a', margin: '20px 0 10px 0' }}>How to Build Consistency</h3>
+        <p style={{ lineHeight: '1.6', color: '#475569', margin: 0, fontSize: '14px' }}>
+          During early levels, accuracy is far more important than raw speed. Your brain builds stronger motor connections when you type slowly and accurately than when you type fast with mistakes. Rest your wrists on a comfortable pad, sit straight, and keep your elbows at a 90-degree angle to avoid hand strain and maintain stamina during longer practice sessions.
+        </p>
       </div>
     </div>
   );

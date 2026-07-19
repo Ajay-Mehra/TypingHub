@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../../components/common/TypingEngine';
@@ -71,9 +71,11 @@ const SSCCHSLCourse: React.FC = () => {
 
   return (
     <>
+      
       <Helmet>
         <title>SSC-CHSL Mock Test - TypingHub</title>
         <meta name="description" content="Practice SSC-CHSL typing test with real exam interface and mock passages" />
+        <link rel="canonical" href="https://typinghub.in/courses/ssc-chsl" />
       </Helmet>
 
       <div className="typing-test-container">
@@ -89,3 +91,4 @@ const SSCCHSLCourse: React.FC = () => {
 };
 
 export default SSCCHSLCourse;
+

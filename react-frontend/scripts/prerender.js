@@ -1,13 +1,34 @@
-const fs = require('fs');
+﻿const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const { execSync } = require('child_process');
 
 const PORT = 9999;
 const buildDir = path.join(__dirname, '../build');
+const publicDir = path.join(__dirname, '../public');
 
-// 1. List of routes to pre-render
-const routes = [
+// Helper to fetch JSON from API
+function fetchFromAPI(endpoint) {
+  return new Promise((resolve) => {
+    http.get(`http://localhost:9501${endpoint}`, (res) => {
+      let data = '';
+      res.on('data', (chunk) => { data += chunk; });
+      res.on('end', () => {
+        try {
+          resolve(JSON.parse(data));
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }).on('error', (err) => {
+      console.log(`⚠️ API Fetch Error for ${endpoint}:`, err.message);
+      resolve(null);
+    });
+  });
+}
+
+// 1. List of static routes to pre-render
+const staticRoutes = [
   '/',
   '/typing-test',
   '/ssc-cgl-test',
@@ -99,6 +120,30 @@ function startServer() {
 async function run() {
   console.log('🤖 Starting Static Pre-rendering...');
 
+  // Fetch dynamic blogs
+  console.log('🌐 Fetching published blogs from backend...');
+  const blogResponse = await fetchFromAPI('/api/blogs?limit=1000');
+  const blogs = blogResponse?.blogs || [];
+  console.log(`📝 Found ${blogs.length} published blogs.`);
+
+  // Fetch dynamic products
+  console.log('🌐 Fetching active products from backend...');
+  const productResponse = await fetchFromAPI('/api/products?limit=100');
+  const products = Array.isArray(productResponse) ? productResponse : (productResponse?.products || []);
+  console.log(`📦 Found ${products.length} active products.`);
+
+  // Combine static and dynamic routes
+  const dynamicRoutes = [];
+  blogs.forEach(blog => {
+    dynamicRoutes.push(`/blog/${blog.slug || blog._id}`);
+  });
+  products.forEach(prod => {
+    dynamicRoutes.push(`/products/${prod.slug || prod._id}`);
+  });
+
+  const allRoutes = [...staticRoutes, ...dynamicRoutes];
+  console.log(`🚀 Pre-rendering total of ${allRoutes.length} routes...`);
+
   // Ensure puppeteer is installed, otherwise install it
   try {
     require('puppeteer');
@@ -110,7 +155,7 @@ async function run() {
   const puppeteer = require('puppeteer');
   const server = await startServer();
 
-  // Launch Puppeteer headless browser
+  // Launch Headless Chrome
   const browser = await puppeteer.launch({
     headless: 'new',
     args: ['--no-sandbox', '--disable-setuid-sandbox']
@@ -118,7 +163,7 @@ async function run() {
 
   const page = await browser.newPage();
 
-  for (const route of routes) {
+  for (const route of allRoutes) {
     const url = `http://localhost:${PORT}${route}`;
     console.log(`🌐 Crawling: ${url}`);
 
@@ -127,11 +172,11 @@ async function run() {
       
       // Wait for React app shell
       try {
-        await page.waitForSelector('.app', { timeout: 5000 });
+        await page.waitForSelector('.app', { timeout: 4000 });
         // Wait for lazy-loaded route to render (spinner to disappear)
-        await page.waitForSelector('.loading-container', { hidden: true, timeout: 5000 });
+        await page.waitForSelector('.loading-container', { hidden: true, timeout: 4000 });
       } catch (e) {
-        console.log(`⚠️  Warning: Selector timeout on ${route}. Proceeding anyway.`);
+        // Safe to ignore if selector isn't present
       }
 
       // Small delay for meta tags to update
@@ -152,16 +197,65 @@ async function run() {
       }
 
       fs.writeFileSync(outPath, html);
-      console.log(`✅ Pre-rendered and saved to: ${outPath}`);
+      console.log(`✅ Pre-rendered and saved: ${route}`);
     } catch (err) {
       console.error(`❌ Error crawling ${route}:`, err.message);
     }
   }
 
-  console.log('🧹 Cleaning up...');
+  // 4. Generate dynamic, unified sitemap.xml
+  console.log('🗺️ Generating unified sitemap.xml...');
+  const today = new Date().toISOString().split('T')[0];
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+  xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n';
+  xml += '        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"\n';
+  xml += '        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9\n';
+  xml += '        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">\n\n';
+
+  // Static routes sitemap entries
+  staticRoutes.forEach(route => {
+    let priority = '0.7';
+    let freq = 'weekly';
+    if (route === '/') {
+      priority = '1.0';
+      freq = 'daily';
+    } else if (route.includes('-test') || route === '/exam-wise-test') {
+      priority = '0.9';
+    } else if (route.startsWith('/courses/')) {
+      priority = '0.8';
+      freq = 'monthly';
+    }
+
+    xml += `  <url>\n    <loc>https://typinghub.in${route}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${priority}</priority>\n  </url>\n`;
+  });
+
+  // Dynamic Blog routes entries
+  blogs.forEach(blog => {
+    const slug = blog.slug || blog._id;
+    const lastmod = new Date(blog.updatedAt || blog.createdAt).toISOString().split('T')[0];
+    xml += `  <url>\n    <loc>https://typinghub.in/blog/${slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+  });
+
+  // Dynamic Product routes entries
+  products.forEach(prod => {
+    const slug = prod.slug || prod._id;
+    const lastmod = new Date(prod.updatedAt || prod.createdAt).toISOString().split('T')[0];
+    xml += `  <url>\n    <loc>https://typinghub.in/products/${slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+  });
+
+  xml += '</urlset>\n';
+
+  // Save to both public and build dirs to ensure they are consistent
+  fs.writeFileSync(path.join(buildDir, 'sitemap.xml'), xml);
+  if (fs.existsSync(publicDir)) {
+    fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), xml);
+  }
+  console.log('✅ Unified sitemap.xml generated successfully in public and build directories!');
+
+  console.log('🧹 Cleaning up headful/headless chrome...');
   await browser.close();
   server.close();
-  console.log('🎉 Static pre-rendering completed successfully!');
+  console.log('🎉 Static pre-rendering and sitemap generation completed successfully!');
 }
 
 run().catch(err => {

@@ -7,6 +7,7 @@ export interface Passage {
   updatedAt?: Date;
   assignedTo?: string[];
   testType?: string;
+  testTypes?: string[];
   difficulty?: 'easy' | 'medium' | 'hard';
   language?: 'english' | 'hindi';
   wordCount?: number;

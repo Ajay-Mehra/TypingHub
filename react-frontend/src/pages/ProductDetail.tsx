@@ -325,11 +325,13 @@ const ProductDetail: React.FC = () => {
         <title>{`${product.title} - ${product.vendor} | RDX`}</title>
         <meta name="description" content={product.description} />
         <meta name="keywords" content={`${product.title}, ${product.category}, ${product.vendor}, keyboard, typing`} />
+        <link rel="canonical" href={`https://typinghub.in/products/${product.slug || product._id}`} />
         
         {/* Open Graph */}
         <meta property="og:title" content={product.title} />
         <meta property="og:description" content={product.description} />
         <meta property="og:image" content={product.images[0]} />
+        <meta property="og:url" content={`https://typinghub.in/products/${product.slug || product._id}`} />
         <meta property="og:type" content="product" />
         <meta property="og:price:amount" content={product.discountedPrice.toString()} />
         <meta property="og:price:currency" content="INR" />

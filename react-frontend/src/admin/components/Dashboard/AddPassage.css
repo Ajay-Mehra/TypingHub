@@ -50,7 +50,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .section-title-left {
@@ -84,7 +84,7 @@
 
 /* Form Group */
 .form-group {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .form-group label {
@@ -149,7 +149,7 @@
 
 .form-group textarea {
   resize: vertical;
-  min-height: 200px;
+  min-height: 160px;
   line-height: 1.6;
 }
 
@@ -199,8 +199,8 @@
 
 /* Submit Section */
 .submit-section {
-  margin-top: 20px;
-  padding-top: 16px;
+  margin-top: 14px;
+  padding-top: 12px;
   border-top: 1px solid #e2e8f0;
 }
 

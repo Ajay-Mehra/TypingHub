@@ -146,6 +146,8 @@ design.md
 PREMIUM_COURSE_IMPLEMENTATION.md
 TEST_PURCHASES_API.md
 TESTING_GUIDE.md
+TEST_PASSAGES.md
+audit_prompts/
 
 # Kiro AI assistant files (specs, docs, etc.)
 .kiro/

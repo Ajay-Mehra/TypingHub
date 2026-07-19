@@ -3,7 +3,8 @@ const mongoose = require('mongoose');
 const certificateSchema = new mongoose.Schema({
   userId: {
     type: String,
-    required: true
+    required: true,
+    index: true
   },
   userName: {
     type: String,

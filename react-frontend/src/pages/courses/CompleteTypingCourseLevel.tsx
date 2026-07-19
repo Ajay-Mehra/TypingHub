@@ -509,6 +509,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
       <Helmet>
         <title>{`Level ${levelData.id}: ${levelData.title} — Complete Typing Course | TypingHub`}</title>
         <meta name="description" content={levelData.description} />
+        <link rel="canonical" href={`https://typinghub.in/courses/complete-typing-course/level/${levelId}`} />
       </Helmet>
 
       <div className="typing-course-level">
