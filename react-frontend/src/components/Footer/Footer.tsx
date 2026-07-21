@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faWhatsapp, faInstagram, faTwitter, faYoutube, faTelegram } from '@fortawesome/free-brands-svg-icons';
+import { faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 
 import './Footer.css';
 
@@ -9,73 +10,103 @@ const Footer: React.FC = () => {
   return (
     <footer>
       <div className="footer-container">
+        {/* Column 1: Brand Info & Badges */}
         <div className="footer-section logo-section">
-          <a
-            href="https://typinghub.in"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="logo-link"
-            aria-label="TypingHub homepage"
-          >
-            <img 
-              src="/images/Main_LOGO.webp" 
-              alt="TypingHub Logo"
-              width={70}
-              height={70}
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.src = target.src.replace('.webp', '.png');
-              }}
-            />
-          </a>
-          <div className="brand-text">
-            <a 
-              href="https://typinghub.in" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="domain-link"
+          <div className="logo-brand-header">
+            <a
+              href="https://typinghub.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="logo-link"
+              aria-label="TypingHub homepage"
             >
-              TypingHub
+              <img 
+                src="/images/Main_LOGO.webp" 
+                alt="TypingHub Logo"
+                width={70}
+                height={70}
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.src = target.src.replace('.webp', '.png');
+                }}
+              />
             </a>
-            <div className="brand-subtitle">
-              Typing Practice Portal
-              <span className="brand-subtitle-sep" aria-hidden="true"> • </span>
-              टाइपिंग अभ्यास पोर्टल
+            <div className="brand-text">
+              <a 
+                href="https://typinghub.in" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="domain-link"
+              >
+                TypingHub.in
+              </a>
+              <div className="brand-subtitle">
+                Typing Practice Portal
+                <span className="brand-subtitle-sep" aria-hidden="true"> • </span>
+                टाइपिंग अभ्यास पोर्टल
+              </div>
             </div>
           </div>
-        </div>
-        
-        <div className="footer-section legal-section">
-          <h3>Legal</h3>
-          <div className="link-container">
-            <Link to="/about-us">About Us</Link>
-            <Link to="/declaration">Declaration</Link>
-            <Link to="/terms-of-service">Terms of Service</Link>
-            <Link to="/privacy-policy">Privacy Policy</Link>
-            <Link to="/contact-us">Contact Us</Link>
-            <Link to="/blog">Blog</Link>
-            <Link to="/faq">FAQs</Link>
+          <p className="brand-desc">
+            India&apos;s most trusted typing practice portal for government exams. Practice SSC CGL, CHSL, RRB NTPC, Police, and Court typing tests with real exam interfaces and instant speed evaluation.
+          </p>
+          <div className="feature-badges">
+            <span className="badge-pill"><span className="badge-check">✓</span> Free Practice</span>
+            <span className="badge-pill"><span className="badge-check">✓</span> Real Exam Interface</span>
+            <span className="badge-pill"><span className="badge-check">✓</span> English &amp; Hindi</span>
           </div>
         </div>
 
+        {/* Column 2: Quick Links */}
         <div className="footer-section links-section">
-          <h3>Quick Links</h3>
+          <h3><span className="title-bar">|</span> QUICK LINKS</h3>
           <div className="link-container">
-            <Link to="/typing-test">Typing Test</Link>
-            <Link to="/live-typing-test">Live Typing Test</Link>
-            <Link to="/exam-wise-test">Exam Wise Test</Link>
-            <Link to="/create-test">Create Own Test</Link>
-            <Link to="/typing-course">Typing Course</Link>
-            <Link to="/typing-essential">Typing Essential</Link>
+            <Link to="/"><span className="link-arrow">›</span> Home</Link>
+            <Link to="/typing-test"><span className="link-arrow">›</span> Free Typing Test</Link>
+            <Link to="/live-typing-test"><span className="link-arrow">›</span> Live Typing Test</Link>
+            <Link to="/exam-wise-test"><span className="link-arrow">›</span> Exam Wise Test</Link>
+            <Link to="/create-test"><span className="link-arrow">›</span> Create Custom Test</Link>
+            <Link to="/typing-course"><span className="link-arrow">›</span> Typing Courses</Link>
+            <Link to="/typing-essential"><span className="link-arrow">›</span> Typing Essentials</Link>
           </div>
         </div>
 
-        <div className="footer-section social-section">
-          <h3>Social Contacts</h3>
+        {/* Column 3: Popular Exams */}
+        <div className="footer-section exams-section">
+          <h3><span className="title-bar">|</span> POPULAR EXAMS</h3>
           <div className="link-container">
-            <p>Connect for Exams & Typing Updates</p>
+            <Link to="/ssc-cgl-test"><span className="link-arrow">›</span> SSC CGL DEST Test</Link>
+            <Link to="/ssc-chsl-test"><span className="link-arrow">›</span> SSC CHSL Test</Link>
+            <Link to="/rrb-ntpc-test"><span className="link-arrow">›</span> RRB NTPC Typing Test</Link>
+            <Link to="/up-police-test"><span className="link-arrow">›</span> UP Police Typing</Link>
+            <Link to="/bihar-police-test"><span className="link-arrow">›</span> Bihar Police Test</Link>
+            <Link to="/junior-court-assistant-test"><span className="link-arrow">›</span> Junior Court Assistant</Link>
+            <Link to="/aiims-crc-test"><span className="link-arrow">›</span> AIIMS CRC Test</Link>
+          </div>
+        </div>
+
+        {/* Column 4: Important Links */}
+        <div className="footer-section legal-section">
+          <h3><span className="title-bar">|</span> IMPORTANT LINKS</h3>
+          <div className="link-container">
+            <Link to="/about-us"><span className="link-arrow">›</span> About Us</Link>
+            <Link to="/declaration"><span className="link-arrow">›</span> Declaration</Link>
+            <Link to="/terms-of-service"><span className="link-arrow">›</span> Terms of Service</Link>
+            <Link to="/privacy-policy"><span className="link-arrow">›</span> Privacy Policy</Link>
+            <Link to="/refund-policy"><span className="link-arrow">›</span> Refund Policy</Link>
+            <Link to="/contact-us"><span className="link-arrow">›</span> Contact Us</Link>
+            <Link to="/faq"><span className="link-arrow">›</span> FAQs</Link>
+            <Link to="/blog"><span className="link-arrow">›</span> Blog</Link>
+          </div>
+        </div>
+
+        {/* Column 5: Connect With Us (To the right of Important Links) */}
+        <div className="footer-section social-section">
+          <h3><span className="title-bar">|</span> CONNECT WITH US</h3>
+          <div className="social-content">
+            <p className="social-subtext">Follow us for updates &amp; notifications:</p>
             <div className="social-icons">
-              <a href= "https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+              <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
                 <FontAwesomeIcon icon={faWhatsapp} className="social-icon whatsapp" />
               </a>
               <a href="https://www.instagram.com/typinghub.in/?hl=en" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
@@ -87,24 +118,37 @@ const Footer: React.FC = () => {
               <a href="https://www.youtube.com/@TypingHub-TypingPracticeforSSC" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
                 <FontAwesomeIcon icon={faYoutube} className="social-icon youtube" />
               </a>
-              <a href="https://t.me/TypingHubOfficial"  target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+              <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
                 <FontAwesomeIcon icon={faTelegram} className="social-icon telegram" />
               </a>
             </div>
             <p className="email">
+              <span className="email-label">Support Email:</span>
               <a href="mailto:support@typinghub.in">support@typinghub.in</a>
             </p>
           </div>
         </div>
       </div>
+
+      {/* Disclaimer Box */}
+      <div className="disclaimer-card-wrapper">
+        <div className="disclaimer-card">
+          <div className="disclaimer-header">
+            <FontAwesomeIcon icon={faExclamationTriangle} className="disclaimer-icon" />
+            <strong>Disclaimer:</strong>
+          </div>
+          <p>
+            TypingHub.in is an independent informational and typing practice platform. We are not affiliated with, authorized, or endorsed by SSC, Indian Railways, UPSC, or any Government of India organization. All trademarks, logos, and brand names belong to their respective owners and are used solely for identification, educational, informational, or affiliate purposes.
+          </p>
+        </div>
+      </div>
+
+      {/* Footer Bottom Bar */}
       <div className="footer-bottom">
-        <p className="footer-disclaimer">
-          यह एक निजी अभ्यास प्लेटफ़ॉर्म है, किसी सरकारी संस्था से संबद्ध नहीं है।
-        </p>
-        <p className="copyright">Copyright © 2025 TypingHub.in. All Rights Reserved.</p>
+        <p className="copyright">© 2026 TypingHub.in — All Rights Reserved</p>
       </div>
     </footer>
   );
 };
 
-export default Footer; 
+export default Footer;

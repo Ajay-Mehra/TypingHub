@@ -217,6 +217,19 @@ export const productAPI = {
 		});
 		if (!response.ok) throw new Error('Failed to create products');
 		return response.json();
+	},
+
+	updateProductStatus: async (id: string, status: 'pending' | 'approved' | 'rejected', token: string) => {
+		const response = await fetch(`${API_BASE_URL}/api/products/${id}/status`, {
+			method: 'PATCH',
+			headers: {
+				'Content-Type': 'application/json',
+				'Authorization': `Bearer ${token}`
+			},
+			body: JSON.stringify({ status })
+		});
+		if (!response.ok) throw new Error('Failed to update product status');
+		return response.json();
 	}
 };
 

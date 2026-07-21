@@ -257,371 +257,268 @@ const TypingTest = () => {
       {/* Enhanced SEO-Rich Content Section */}
       <div className="typing-test-info-section">
         <div className="container">
-          {/* Hero Information Section */}
-          <div className="hero-info-section">
-            <h2 className="section-title">
-              <FontAwesomeIcon icon={faKeyboard} />
+          {/* 1. Key Platform Features Section */}
+          <section className="exam-categories-clean">
+            <h2 className="home-section-heading">
+              <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" style={{ color: '#2563eb' }} />
               Master Government Exam Typing Tests
             </h2>
-            <p className="hero-description">
-              Prepare for SSC, RRB, Police, and other government exams with our comprehensive typing test platform. 
-              Practice with real exam patterns and get instant feedback on your speed and accuracy.
+            <p className="home-section-subtext">
+              Prepare for SSC, RRB, Police, and Court DEST exams with standardized passage practice, real-time WPM analytics &amp; government evaluation rules.
             </p>
-          </div>
 
-          {/* Key Features Grid */}
-          <div className="features-grid">
-            <div className="feature-card">
-              <div className="feature-icon">
-                <FontAwesomeIcon icon={faRocket} />
+            <div className="category-grid-clean">
+              <div className="category-card-clean blue">
+                <div className="category-icon-clean blue">
+                  <FontAwesomeIcon icon={faRocket} />
+                </div>
+                <h3 className="category-title-clean">Real-Time Speed &amp; WPM Analysis</h3>
+                <p className="category-desc-clean">Instant Gross WPM, Net WPM, accuracy %, and key depression calculation updated after every keystroke.</p>
               </div>
-              <h3>Real-time Analysis</h3>
-              <p>Get instant WPM calculation and accuracy tracking as you type</p>
-            </div>
-            
-            <div className="feature-card">
-              <div className="feature-icon">
-                <FontAwesomeIcon icon={faBullseye} />
-              </div>
-              <h3>Exam Pattern Based</h3>
-              <p>Practice with content that matches actual government exam patterns</p>
-            </div>
-            
-            <div className="feature-card">
-              <div className="feature-icon">
-                <FontAwesomeIcon icon={faCertificate} />
-              </div>
-              <h3>Free Certificate</h3>
-              <p>Earn typing certificates for qualified scores to boost your resume</p>
-            </div>
-            
-            <div className="feature-card">
-              <div className="feature-icon">
-                <FontAwesomeIcon icon={faMobileAlt} />
-              </div>
-              <h3>Mobile Friendly</h3>
-              <p>Practice typing on any device - desktop, tablet, or mobile</p>
-            </div>
-            
-            <div className="feature-card">
-              <div className="feature-icon">
-                <FontAwesomeIcon icon={faGlobe} />
-              </div>
-              <h3>Multi-language Support</h3>
-              <p>Practice in both English and Hindi typing as per exam requirements</p>
-            </div>
 
-            <div className="feature-card">
-              <div className="feature-icon">
-                <FontAwesomeIcon icon={faChartBar} />
+              <div className="category-card-clean green">
+                <div className="category-icon-clean green">
+                  <FontAwesomeIcon icon={faBullseye} />
+                </div>
+                <h3 className="category-title-clean">Government Exam Patterns</h3>
+                <p className="category-desc-clean">Practice passages modeled strictly after SSC NIC software, TCS Rail, and High Court DEST standards.</p>
               </div>
-              <h3>Detailed Analytics</h3>
-              <p>Track your progress with comprehensive performance reports</p>
-            </div>
-          </div>
 
-          {/* Success Statistics */}
-          <div className="success-stats-section">
-            <h2 className="section-title">
-              <FontAwesomeIcon icon={faUsers} />
-              Success Stories & Statistics
+              <div className="category-card-clean orange">
+                <div className="category-icon-clean orange">
+                  <FontAwesomeIcon icon={faCertificate} />
+                </div>
+                <h3 className="category-title-clean">Verified Skill Certificate</h3>
+                <p className="category-desc-clean">Qualify 3 exam stages to generate your official PDF certificate with online QR verification.</p>
+              </div>
+
+              <div className="category-card-clean purple">
+                <div className="category-icon-clean purple">
+                  <FontAwesomeIcon icon={faMobileAlt} />
+                </div>
+                <h3 className="category-title-clean">Full Mobile &amp; OTG Support</h3>
+                <p className="category-desc-clean">Connect physical keyboards via USB/OTG cable and practice seamlessly on mobile or tablet devices.</p>
+              </div>
+
+              <div className="category-card-clean teal">
+                <div className="category-icon-clean teal">
+                  <FontAwesomeIcon icon={faGlobe} />
+                </div>
+                <h3 className="category-title-clean">Bilingual English &amp; Hindi Practice</h3>
+                <p className="category-desc-clean">Supports both English and Hindi Krutidev 010 &amp; Mangal Remington CBI / Inscript keyboard layouts.</p>
+              </div>
+
+              <div className="category-card-clean indigo">
+                <div className="category-icon-clean indigo">
+                  <FontAwesomeIcon icon={faChartBar} />
+                </div>
+                <h3 className="category-title-clean">Forensic Error Breakdown</h3>
+                <p className="category-desc-clean">Detailed analysis separating full mistakes (omissions/substitutions) from half mistakes (case/spelling).</p>
+              </div>
+            </div>
+          </section>
+
+          {/* 2. Success Statistics & Achievements */}
+          <section className="achievements-section-clean">
+            <h2 className="home-section-heading">
+              <FontAwesomeIcon icon={faUsers} className="home-section-icon" style={{ color: '#16a34a' }} />
+              Success Stories &amp; Aspirant Reach
             </h2>
-            <div className="stats-grid">
-              <div className="stat-card">
-                <div className="stat-icon">
-                  <FontAwesomeIcon icon={faUserGraduate} />
-                </div>
-                <div className="stat-number">50,000+</div>
-                <div className="stat-label">Students Enrolled</div>
+            <p className="home-section-subtext">Empowering thousands of aspirants across India to clear government typing skill tests.</p>
+            
+            <div className="achievements-grid-clean">
+              <div className="achievement-card-clean blue">
+                <span className="achievement-pill blue">ASPIRANTS ENROLLED</span>
+                <div className="achievement-number-clean">50,000+</div>
+                <div className="achievement-text-clean">Active Students Across India</div>
               </div>
-              
-              <div className="stat-card">
-                <div className="stat-icon">
-                  <FontAwesomeIcon icon={faAward} />
-                </div>
-                <div className="stat-number">95%</div>
-                <div className="stat-label">Success Rate</div>
+
+              <div className="achievement-card-clean green">
+                <span className="achievement-pill green">QUALIFYING RATE</span>
+                <div className="achievement-number-clean">95%</div>
+                <div className="achievement-text-clean">DEST Qualification Rate</div>
               </div>
-              
-              <div className="stat-card">
-                <div className="stat-icon">
-                  <FontAwesomeIcon icon={faMedal} />
-                </div>
-                <div className="stat-number">5,000+</div>
-                <div className="stat-label">Certificates Issued</div>
+
+              <div className="achievement-card-clean orange">
+                <span className="achievement-pill orange">ISSUED CERTIFICATES</span>
+                <div className="achievement-number-clean">5,000+</div>
+                <div className="achievement-text-clean">Verified Certificates Issued</div>
               </div>
-              
-              <div className="stat-card">
-                <div className="stat-icon">
-                  <FontAwesomeIcon icon={faThumbsUp} />
-                </div>
-                <div className="stat-number">4.8★</div>
-                <div className="stat-label">User Rating</div>
+
+              <div className="achievement-card-clean purple">
+                <span className="achievement-pill purple">COMMUNITY RATING</span>
+                <div className="achievement-number-clean">4.8★</div>
+                <div className="achievement-text-clean">User Satisfaction Score</div>
               </div>
             </div>
-          </div>
+          </section>
 
-          {/* Expert Tips Section */}
-          <div className="tips-section">
-            <h2 className="section-title">
-              <FontAwesomeIcon icon={faLightbulb} />
+          {/* 3. Expert Typing Tips & Preparation Guide */}
+          <section className="certificate-info-section-clean">
+            <h2 className="home-section-heading">
+              <FontAwesomeIcon icon={faLightbulb} className="home-section-icon" style={{ color: '#ea580c' }} />
               Expert Typing Tips for Government Exams
             </h2>
-            <div className="tips-grid">
-              <div className="tip-card">
-                <div className="tip-number">01</div>
-                <h3>Master Touch Typing</h3>
-                <p>Learn to type without looking at the keyboard. Use all fingers and practice proper finger positioning for maximum speed and accuracy.</p>
+            <p className="home-section-subtext">Proven strategies to boost your WPM speed and accuracy for competitive skill tests.</p>
+            
+            <div className="cert-steps-grid-clean">
+              <div className="cert-step-card-clean">
+                <span className="cert-step-number">TIP 01</span>
+                <h3 className="cert-step-title">Master Touch Typing</h3>
+                <p className="cert-step-desc">Keep your eyes on the screen, not the keyboard. Maintain home-row finger positioning (ASDF JKL;) to build muscle memory.</p>
               </div>
-              
-              <div className="tip-card">
-                <div className="tip-number">02</div>
-                <h3>Focus on Accuracy First</h3>
-                <p>Start slow and prioritize accuracy over speed. Speed will naturally improve as you develop muscle memory and confidence.</p>
+
+              <div className="cert-step-card-clean">
+                <span className="cert-step-number">TIP 02</span>
+                <h3 className="cert-step-title">Prioritize Accuracy Over Speed</h3>
+                <p className="cert-step-desc">Accuracy is crucial in government exams. Aim for 95%+ accuracy first; speed naturally increases as mistakes drop.</p>
               </div>
-              
-              <div className="tip-card">
-                <div className="tip-number">03</div>
-                <h3>Practice Exam Patterns</h3>
-                <p>Use our exam-specific tests to familiarize yourself with the type of content you'll encounter in actual government exams.</p>
+
+              <div className="cert-step-card-clean">
+                <span className="cert-step-number">TIP 03</span>
+                <h3 className="cert-step-title">Practice Exam Mock Passages</h3>
+                <p className="cert-step-desc">Use exam-specific mock tests to familiarize yourself with actual DEST passage lengths, font sizes, and punctuation.</p>
               </div>
-              
-              <div className="tip-card">
-                <div className="tip-number">04</div>
-                <h3>Regular Practice Schedule</h3>
-                <p>Practice for 30-45 minutes daily. Consistency is key to improving both speed and accuracy over time.</p>
+
+              <div className="cert-step-card-clean">
+                <span className="cert-step-number">TIP 04</span>
+                <h3 className="cert-step-title">Consistent Daily Practice</h3>
+                <p className="cert-step-desc">Practice for 30-45 minutes daily. Short, regular daily sessions build far greater muscle memory than long weekend sessions.</p>
               </div>
-              
-              <div className="tip-card">
-                <div className="tip-number">05</div>
-                <h3>Simulate Exam Conditions</h3>
-                <p>Practice with time limits and disable backspace to simulate real exam conditions and build confidence.</p>
+
+              <div className="cert-step-card-clean">
+                <span className="cert-step-number">TIP 05</span>
+                <h3 className="cert-step-title">Simulate Real Exam Restrictions</h3>
+                <p className="cert-step-desc">Practice with 10-minute timers and backspace restrictions enabled to prepare yourself for strict exam conditions.</p>
               </div>
-              
-              <div className="tip-card">
-                <div className="tip-number">06</div>
-                <h3>Learn Keyboard Shortcuts</h3>
-                <p>Master common keyboard shortcuts to improve efficiency and reduce time spent on corrections during exams.</p>
+
+              <div className="cert-step-card-clean">
+                <span className="cert-step-number">TIP 06</span>
+                <h3 className="cert-step-title">Maintain Comfortable Posture</h3>
+                <p className="cert-step-desc">Keep your back straight, feet flat on the floor, and elbows at a 90° angle to prevent wrist strain during long tests.</p>
               </div>
             </div>
-          </div>
+          </section>
 
-          {/* FAQ Section */}
-          <div className="faq-section">
-            <h2 className="section-title">
-              <FontAwesomeIcon icon={faQuestionCircle} />
+          {/* 4. Frequently Asked Questions — Home Page FAQ Cards */}
+          <section className="faq-section-clean">
+            <h2 className="home-section-heading">
+              <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" style={{ color: '#2563eb' }} />
               Frequently Asked Questions
             </h2>
-            <div className="faq-grid">
-              <div className="faq-item">
-                <h3>What is a good typing speed for government exams?</h3>
-                <p>A good typing speed for government exams is typically 30-35 WPM with 85-90% accuracy. However, requirements vary by exam and position. We recommend aiming for 40+ WPM to ensure you pass comfortably.</p>
-              </div>
-              
-              <div className="faq-item">
-                <h3>How is typing speed calculated?</h3>
-                <p>Typing speed is calculated as Words Per Minute (WPM) = (Total Characters ÷ 5) ÷ Time in Minutes. The standard word length is considered 5 characters, which is the industry standard.</p>
-              </div>
-              
-              <div className="faq-item">
-                <h3>Can I practice typing in Hindi?</h3>
-                <p>Yes! We offer comprehensive Hindi typing practice with proper fonts (Krutidev, Mangal) that are commonly used in government exams. Our platform supports both Hindi and English typing practice.</p>
-              </div>
-              
-              <div className="faq-item">
-                <h3>How often should I practice typing?</h3>
-                <p>For best results, practice typing for at least 30 minutes daily. Consistency is key to improving both speed and accuracy. Start with 15-minute sessions and gradually increase.</p>
-              </div>
-              
-              <div className="faq-item">
-                <h3>Is the typing certificate from TypingHub valid for government jobs?</h3>
-                <p>Our certificates demonstrate your typing proficiency and can be included in your resume. However, government exams have their own typing tests that you must pass to qualify for the position.</p>
-              </div>
-              
-              <div className="faq-item">
-                <h3>Which typing software is used in government exams?</h3>
-                <p>SSC uses NIC software, while RRB uses TCS platform. Our typing tests simulate these real exam environments, so you'll be familiar with the interface when you take the actual exam.</p>
-              </div>
-            </div>
-          </div>
+            <p className="home-section-subtext">Find quick answers to common queries regarding typing speed, exam guidelines, and certificates.</p>
 
-          {/* Enhanced Call to Action Section */}
-          <div className="cta-section">
-            <div className="cta-content">
-              <h2 className="cta-title">
-                Ready to Master Government Exam Typing? / सरकारी परीक्षा टाइपिंग में महारत के लिए तैयार?
-              </h2>
-              <p className="cta-description">
-                Join thousands of successful students who have cleared government typing tests using our platform. 
-                Start practicing today and improve your typing skills for better career opportunities.
-                Consistent daily practice and exam-pattern mock tests help you build speed with confidence.
-              </p>
-              
-              {/* Social Groups Section */}
-              <div className="social-groups-section">
-                <h3 className="social-groups-title">
-                  <FontAwesomeIcon icon={faGroup} />
-                  Join Our Study Groups / हमारे अध्ययन समूह से जुड़ें
-                </h3>
-                <p className="social-groups-description">
-                  Connect with fellow aspirants, get exam updates, and share study tips in our active community groups.
+            <div className="faq-grid-clean">
+              <div className="faq-card-clean">
+                <div className="faq-card-header">
+                  <span className="faq-pill">WPM SPEED</span>
+                  <h3>What is a good typing speed for government exams?</h3>
+                </div>
+                <p className="faq-answer-clean">
+                  For most government exams like SSC CGL/CHSL, the requirement is 35 WPM in English (10500 KDPH) and 30 WPM in Hindi (9000 KDPH). We recommend aiming for 40+ WPM to maintain a safe margin.
                 </p>
-                <ul className="groups-top-points">
-                  <li>Daily updates</li>
-                  <li>Peer support</li>
-                  <li>Practice resources</li>
-                </ul>
-                
-                <div className="social-groups-grid">
-                  <div className="social-group-card whatsapp-group">
-                    <div className="group-icon">
-                      <FontAwesomeIcon icon={faWhatsapp} />
-                    </div>
-                    <div className="group-content">
-                      <h4>WhatsApp Study Group</h4>
-                      <p>Instant updates, daily practice reminders, and quick doubt solving with fellow aspirants.</p>
-                      <ul className="group-features">
-                        <li><FontAwesomeIcon icon={faCheckCircle} /> Daily exam updates</li>
-                        <li><FontAwesomeIcon icon={faCheckCircle} /> Expert guidance</li>
-                        <li><FontAwesomeIcon icon={faCheckCircle} /> Study material</li>
-                        <li><FontAwesomeIcon icon={faCheckCircle} /> Exam notifications</li>
-                        <li><FontAwesomeIcon icon={faCheckCircle} /> Practice tests</li>
-                        <li><FontAwesomeIcon icon={faCheckCircle} /> Career guidance</li>
-                      </ul>
-                      <a 
-                        href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="join-btn whatsapp-btn"
-                      >
-                        <FontAwesomeIcon icon={faWhatsapp} />
-                        Join WhatsApp Group
-                      </a>
-                    </div>
-                  </div>
-                  
-                  <div className="social-group-card telegram-group">
-                    <div className="group-icon">
-                      <FontAwesomeIcon icon={faTelegramPlane} />
-                    </div>
-                    <div className="group-content">
-                      <h4>Telegram Study Channel</h4>
-                      <p>Comprehensive study materials, exam notifications, and detailed guides on our Telegram channel.</p>
-                      <ul className="group-features">
-                        <li><FontAwesomeIcon icon={faCheckCircle} /> Daily exam updates</li>
-                        <li><FontAwesomeIcon icon={faCheckCircle} /> Expert guidance</li>
-                        <li><FontAwesomeIcon icon={faCheckCircle} /> Study material</li>
-                        <li><FontAwesomeIcon icon={faCheckCircle} /> Exam notifications</li>
-                        <li><FontAwesomeIcon icon={faCheckCircle} /> Practice tests</li>
-                        <li><FontAwesomeIcon icon={faCheckCircle} /> Career guidance</li>
-                      </ul>
-                      <a 
-                        href="https://t.me/TypingHubOfficial"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="join-btn telegram-btn"
-                      >
-                        <FontAwesomeIcon icon={faTelegramPlane} />
-                        Join Telegram Channel
-                      </a>
-                    </div>
-                  </div>
-                </div>
+              </div>
 
-                <div className="groups-info">
-                  <div className="info-card">
-                    <div className="info-icon">
-                      <FontAwesomeIcon icon={faUsers} />
-                    </div>
-                    <h4>5000+ Active Members</h4>
-                    <p>Join thousands of aspirants preparing for government exams</p>
-                  </div>
-                  <div className="info-card">
-                    <div className="info-icon">
-                      <FontAwesomeIcon icon={faClock} />
-                    </div>
-                    <h4>24/7 Support</h4>
-                    <p>Get help anytime from our community and experts</p>
-                  </div>
-                  <div className="info-card">
-                    <div className="info-icon">
-                      <FontAwesomeIcon icon={faBell} />
-                    </div>
-                    <h4>Instant Updates</h4>
-                    <p>Never miss important exam notifications and deadlines</p>
-                  </div>
+              <div className="faq-card-clean">
+                <div className="faq-card-header">
+                  <span className="faq-pill">EVALUATION</span>
+                  <h3>How is Net WPM calculated in government tests?</h3>
                 </div>
+                <p className="faq-answer-clean">
+                  Net WPM = Gross WPM − (Total Error Penalty ÷ Test Duration in Minutes). Full mistakes (omitted/wrong words) deduct full penalties while half mistakes deduct 0.5.
+                </p>
               </div>
-              
-              {/* Enhanced Features Highlights */}
-              <div className="cta-highlights">
-                <h3 className="cta-highlights-title">
-                  <FontAwesomeIcon icon={faStar} />
-                  Why Choose TypingHub? / TypingHub क्यों चुनें?
-                </h3>
-                <div className="cta-highlights-grid">
-                  <div className="cta-highlight">
-                    <div className="cta-highlight-icon">
-                      <FontAwesomeIcon icon={faSearch} />
-                    </div>
-                    <span>Free Practice Tests / निःशुल्क अभ्यास टेस्ट</span>
-                  </div>
-                  <div className="cta-highlight">
-                    <div className="cta-highlight-icon">
-                      <FontAwesomeIcon icon={faChartBar} />
-                    </div>
-                    <span>Real-time Analysis / रियल-टाइम विश्लेषण</span>
-                  </div>
-                  <div className="cta-highlight">
-                    <div className="cta-highlight-icon">
-                      <FontAwesomeIcon icon={faCertificate} />
-                    </div>
-                    <span>Certificate Generation / प्रमाणपत्र सुविधा</span>
-                  </div>
-                  <div className="cta-highlight">
-                    <div className="cta-highlight-icon">
-                      <FontAwesomeIcon icon={faHeadset} />
-                    </div>
-                    <span>24/7 Support / चौबीसों घंटे सहायता</span>
-                  </div>
+
+              <div className="faq-card-clean">
+                <div className="faq-card-header">
+                  <span className="faq-pill">HINDI TYPING</span>
+                  <h3>Can I practice Hindi typing on TypingHub?</h3>
                 </div>
+                <p className="faq-answer-clean">
+                  Yes! TypingHub provides full practice support for Krutidev 010 and Mangal font (Remington CBI &amp; Inscript layouts) used in UP Police, High Court &amp; Railway exams.
+                </p>
               </div>
-              
-              {/* Enhanced Action Buttons */}
-              <div className="cta-buttons">
-                <h3 className="cta-buttons-title">
-                  <FontAwesomeIcon icon={faRocket} />
-                  Get Started Today / आज ही शुरुआत करें
-                </h3>
-                <div className="cta-buttons-grid">
-                  <a href="/exam-wise-test" className="cta-btn primary">
-                    <div className="cta-btn-icon">
-                      <FontAwesomeIcon icon={faSearch} />
-                    </div>
-                    <span className="cta-btn-text">Start Exam Practice Tests</span>
-                  </a>
-                  <a href="/create-test" className="cta-btn secondary">
-                    <div className="cta-btn-icon">
-                      <FontAwesomeIcon icon={faPenToSquare} />
-                    </div>
-                    <span className="cta-btn-text">Build Your Own Test</span>
-                  </a>
-                  <a href="/typing-course" className="cta-btn secondary">
-                    <div className="cta-btn-icon">
-                      <FontAwesomeIcon icon={faChalkboardTeacher} />
-                    </div>
-                    <span className="cta-btn-text">Master Typing Skills</span>
-                  </a>
-                  <a href="/contact-us" className="cta-btn contact">
-                    <div className="cta-btn-icon">
-                      <FontAwesomeIcon icon={faHeadset} />
-                    </div>
-                    <span className="cta-btn-text">Get Expert Help</span>
-                  </a>
+
+              <div className="faq-card-clean">
+                <div className="faq-card-header">
+                  <span className="faq-pill">CERTIFICATE</span>
+                  <h3>Is the TypingHub certificate valid for resume &amp; jobs?</h3>
                 </div>
+                <p className="faq-answer-clean">
+                  Yes, TypingHub certificates contain a unique QR verification code and official score transcript, ideal for attaching to job applications, private roles, and resumes.
+                </p>
               </div>
             </div>
-          </div>
+          </section>
+
+          {/* 5. Official Community & Aspirant Helpdesk — Exact LiveTypingTest.tsx UI */}
+          <section className="achievements-section-clean" style={{ marginTop: '16px' }}>
+            <h2 className="home-section-heading">
+              <FontAwesomeIcon icon={faUsers} className="home-section-icon" style={{ color: '#2563eb' }} />
+              Join Official Aspirant Community
+            </h2>
+            <p className="home-section-subtext">Connect with fellow aspirants, receive passage schedule PDFs, and get instant exam updates.</p>
+
+            <div className="lt-groups-grid-clean">
+              <div className="lt-group-card-clean telegram">
+                <div className="lt-group-icon-clean telegram">
+                  <FontAwesomeIcon icon={faTelegramPlane} />
+                </div>
+                <div className="lt-group-text-clean">
+                  <h3>Telegram Study Channel</h3>
+                  <p>Get instant exam updates, daily passage schedule PDFs &amp; candidate doubt resolution.</p>
+                </div>
+                <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn telegram">
+                  <FontAwesomeIcon icon={faTelegramPlane} /> Join Telegram
+                </a>
+              </div>
+
+              <div className="lt-group-card-clean whatsapp">
+                <div className="lt-group-icon-clean whatsapp">
+                  <FontAwesomeIcon icon={faWhatsapp} />
+                </div>
+                <div className="lt-group-text-clean">
+                  <h3>WhatsApp Aspirants Group</h3>
+                  <p>Daily practice reminders, result notifications, roll number alerts &amp; helpdesk support.</p>
+                </div>
+                <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn whatsapp">
+                  <FontAwesomeIcon icon={faWhatsapp} /> Join WhatsApp
+                </a>
+              </div>
+            </div>
+          </section>
+
+          {/* 6. Quick Action Navigation Cards — Home Page resources-grid-clean */}
+          <section className="resources-section-clean" style={{ marginTop: '16px' }}>
+            <h2 className="home-section-heading">
+              <FontAwesomeIcon icon={faRocket} className="home-section-icon" style={{ color: '#2563eb' }} />
+              Explore More Typing Tools
+            </h2>
+            <p className="home-section-subtext">Choose your target practice module to accelerate your typing speed and clear DEST skill tests.</p>
+
+            <div className="resources-grid-clean cols-3">
+              <div className="resource-card-clean">
+                <span className="resource-badge-pill blue">Exam Mock Tests</span>
+                <h3 className="resource-title-clean">Exam-Wise Mock Tests</h3>
+                <p className="resource-desc-clean">Practice 10 &amp; 15-minute mock tests tailored for SSC CGL, CHSL, RRB NTPC &amp; High Court DEST tests.</p>
+                <a href="/exam-wise-test" className="resource-action-btn blue">Start Exam Mocks →</a>
+              </div>
+
+              <div className="resource-card-clean">
+                <span className="resource-badge-pill green">Custom Practice</span>
+                <h3 className="resource-title-clean">Custom Test Creator</h3>
+                <p className="resource-desc-clean">Paste your own custom passages, set custom time limits, and practice targeted weak words.</p>
+                <a href="/create-test" className="resource-action-btn green">Create Custom Test →</a>
+              </div>
+
+              <div className="resource-card-clean">
+                <span className="resource-badge-pill purple">Skill Certification</span>
+                <h3 className="resource-title-clean">Get Typing Certified</h3>
+                <p className="resource-desc-clean">Complete 3 qualifying 10-minute exam stages to earn an official verified PDF speed certificate.</p>
+                <a href="/typing-certificate-test" className="resource-action-btn purple">Get Certified Now →</a>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </div>

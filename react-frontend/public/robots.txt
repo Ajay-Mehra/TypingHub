@@ -51,6 +51,7 @@ Allow: /faqs
 Allow: /blog
 Allow: /privacy-policy
 Allow: /terms-of-service
+Allow: /refund-policy
 Allow: /declaration
 Allow: /competition
 Allow: /competition-results

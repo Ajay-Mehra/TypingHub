@@ -18,6 +18,7 @@ interface TestConfig {
     minAccuracy: number;
   };
   customPassage?: string;
+  initialPassageIndex?: number;
 }
 
 const DEFAULT_PASSAGE: PassageItem = {
@@ -64,7 +65,7 @@ const INITIAL_STATS: SscTypingStats = {
 
 export const useTypingTest = (config: TestConfig) => {
   const [passages, setPassages] = useState<PassageItem[]>([]);
-  const [selectedPassageIndex, setSelectedPassageIndex] = useState(0);
+  const [selectedPassageIndex, setSelectedPassageIndex] = useState(config.initialPassageIndex ?? 0);
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [timeLeft, setTimeLeft] = useState(config.timeLimit);

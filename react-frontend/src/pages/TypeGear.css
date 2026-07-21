@@ -1,0 +1,1275 @@
+#typegear-store-page {
+	min-height: 100vh;
+	background: #f8fafc;
+	font-family: 'Roboto Serif', serif;
+}
+
+#typegear-store-page .details-btn {
+  padding: 10px 20px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  background: #fff;
+  color: #1f2937;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+}
+
+#typegear-store-page .btn:hover {
+  background: #f9fafb;
+  transform: scale(1.08);
+  box-shadow: var(--shadow);
+}
+
+#typegear-store-page .btn-primary {
+  background: #ef4444;
+  color: #fff;
+  border-color: #ef4444;
+}
+
+#typegear-store-page .btn-primary:hover {
+  background: #dc2626;
+  transform: scale(1.08);
+  box-shadow: var(--shadow);
+}
+
+/* ============================================================
+   HIGH-CONVERSION HERO BANNER
+   ============================================================ */
+#typegear-store-page .typegear-hero-banner {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  color: #ffffff;
+  padding: 24px 20px;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 2px solid #2563eb;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.2);
+}
+
+#typegear-store-page .typegear-hero-banner::before {
+  content: '';
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+#typegear-store-page .typegear-hero-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Top Utility Header Bar */
+#typegear-store-page .hero-top-utility {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  #typegear-store-page .hero-top-utility {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+}
+
+#typegear-store-page .official-hub-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #60a5fa;
+  background: rgba(37, 99, 235, 0.2);
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  padding: 4px 14px;
+  border-radius: 999px;
+}
+
+#typegear-store-page .badge-dot {
+  width: 6px;
+  height: 6px;
+  background: #60a5fa;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #60a5fa;
+}
+
+#typegear-store-page .hero-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#typegear-store-page .hero-cart-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #3b82f6;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: 'Roboto Serif', serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+}
+
+#typegear-store-page .hero-cart-pill:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+#typegear-store-page .cart-price-badge {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+#typegear-store-page .user-profile-dropdown-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+#typegear-store-page .user-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+  padding: 6px;
+  min-width: 170px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: dropdown-fade 0.2s ease;
+}
+
+@keyframes dropdown-fade {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#typegear-store-page .user-dropdown-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: 'Roboto Serif', serif;
+  text-align: left;
+}
+
+#typegear-store-page .user-dropdown-menu .dropdown-item:hover {
+  background: #f1f5f9;
+  color: #2563eb;
+}
+
+#typegear-store-page .user-dropdown-menu .dropdown-item.logout:hover {
+  background: #fef2f2;
+  color: #ef4444;
+}
+
+#typegear-store-page .user-dropdown-menu .menu-icon {
+  font-size: 13px;
+}
+
+/* Center Main Headline */
+#typegear-store-page .hero-main-content {
+  text-align: center;
+  max-width: 900px;
+  margin: 4px 0;
+}
+
+#typegear-store-page .hero-title {
+  margin: 0 0 6px 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #ffffff;
+  font-family: 'Roboto Serif', serif;
+  line-height: 1.3;
+}
+
+#typegear-store-page .hero-subhead {
+  margin: 0;
+  font-size: 14.5px;
+  color: #cbd5e1;
+  font-weight: 400;
+  font-family: 'Roboto Serif', serif;
+  line-height: 1.5;
+}
+
+/* Full-Width Interactive Slide Showcase Banner */
+#typegear-store-page .hero-full-slider {
+  width: 100%;
+  max-width: 1000px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+}
+
+#typegear-store-page .slider-banner-card {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+  height: 56px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  #typegear-store-page .slider-banner-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+#typegear-store-page .banner-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #60a5fa;
+  background: rgba(37, 99, 235, 0.2);
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: 'Roboto Serif', serif;
+  white-space: nowrap;
+}
+
+#typegear-store-page .banner-details {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+@media (max-width: 768px) {
+  #typegear-store-page .banner-details {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+#typegear-store-page .banner-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: 'Roboto Serif', serif;
+  white-space: nowrap;
+}
+
+#typegear-store-page .banner-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: #94a3b8;
+  font-family: 'Roboto Serif', serif;
+}
+
+#typegear-store-page .hero-partner-logos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#typegear-store-page .vendor-logo-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  padding: 4px 10px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+#typegear-store-page .vendor-logo-pill img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+#typegear-store-page .vendor-logo-pill span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+#typegear-store-page .banner-highlight-pill {
+  background: rgba(22, 163, 74, 0.2);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  color: #4ade80;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: 'Roboto Serif', serif;
+  white-space: nowrap;
+}
+
+#typegear-store-page .slider-arrow-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+#typegear-store-page .slider-arrow-btn:hover {
+  background: #2563eb;
+  border-color: #3b82f6;
+  transform: scale(1.05);
+}
+
+/* Footer Indicators & Trust Badges */
+#typegear-store-page .hero-footer-trust {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+@media (max-width: 768px) {
+  #typegear-store-page .hero-footer-trust {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+#typegear-store-page .slider-indicators {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#typegear-store-page .indicator-pill {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#typegear-store-page .indicator-pill.active {
+  width: 18px;
+  border-radius: 999px;
+  background: #60a5fa;
+}
+
+#typegear-store-page .hero-trust-pills {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#typegear-store-page .trust-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Roboto Serif', serif;
+}
+
+#typegear-store-page .user-profile-menu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#typegear-store-page .hero-auth-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: 'Roboto Serif', serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#typegear-store-page .hero-auth-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+#typegear-store-page .hero-auth-btn.logout-btn {
+  padding: 8px 10px;
+  color: #f87171;
+}
+
+#typegear-store-page .hero-auth-btn.logout-btn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+/* Centered Hero Content */
+#typegear-store-page .hero-center-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin: 4px 0 0 0;
+}
+
+#typegear-store-page .official-hub-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #60a5fa;
+  background: rgba(37, 99, 235, 0.2);
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  padding: 3px 12px;
+  border-radius: 999px;
+  margin: 0 auto 10px auto;
+  text-align: center;
+}
+
+#typegear-store-page .badge-dot {
+  width: 6px;
+  height: 6px;
+  background: #60a5fa;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #60a5fa;
+}
+
+#typegear-store-page .hero-title {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #ffffff;
+  font-family: 'Roboto Serif', serif;
+  line-height: 1.3;
+  text-align: center;
+  width: 100%;
+}
+
+#typegear-store-page .hero-subhead {
+  margin: 0 0 14px 0;
+  font-size: 14px;
+  color: #cbd5e1;
+  font-weight: 400;
+  font-family: 'Roboto Serif', serif;
+  line-height: 1.5;
+  text-align: center;
+  max-width: 800px;
+}
+
+#typegear-store-page .hero-highlights-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+#typegear-store-page .hero-highlight-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 4px 12px;
+  border-radius: 999px;
+  text-align: center;
+}
+
+/* Sticky Filter & Search Bar */
+#typegear-store-page .sticky-store-bar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #cbd5e1;
+  padding: 12px 20px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+#typegear-store-page .search-container {
+	max-width: 1400px;
+	margin: 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+#typegear-store-page .category-pill-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+#typegear-store-page .category-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: 'Roboto Serif', serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+#typegear-store-page .category-pill-btn:hover {
+  border-color: #2563eb;
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+#typegear-store-page .category-pill-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+}
+
+#typegear-store-page .pill-icon {
+  font-size: 12px;
+}
+
+#typegear-store-page .search-input-wrapper {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	position: relative;
+	z-index: 1;
+}
+
+#typegear-store-page .search-input-container {
+	position: relative;
+	flex: 1;
+	display: flex;
+	align-items: center;
+}
+
+#typegear-store-page .search-icon-large {
+	position: absolute;
+	left: 16px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: #64748b;
+	font-size: 15px;
+	z-index: 2;
+	pointer-events: none;
+}
+
+#typegear-store-page .search-input-large {
+	width: 100%;
+	padding: 10px 16px 10px 42px;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	font-size: 13.5px;
+	font-family: 'Roboto Serif', serif;
+	transition: all 0.2s ease;
+	background: #ffffff;
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+#typegear-store-page .search-input-large:focus {
+	outline: none;
+	border-color: #2563eb;
+	box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+#typegear-store-page .sort-filter-right {
+	padding: 10px 14px;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	background: #ffffff;
+	color: #0f172a;
+	font-size: 13px;
+	font-family: 'Roboto Serif', serif;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+#typegear-store-page .products-container {
+	width: 100%;
+	padding: 16px 20px;
+	box-sizing: border-box;
+}
+
+#typegear-store-page .products-grid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 14px;
+	max-width: 1400px;
+	margin: 0 auto;
+}
+
+@media (max-width: 1200px) {
+	#typegear-store-page .products-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 850px) {
+	#typegear-store-page .products-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 550px) {
+	#typegear-store-page .products-grid { grid-template-columns: 1fr; }
+}
+
+#typegear-store-page .no-products {
+	text-align: center;
+	padding: 50px 20px;
+	background: #ffffff;
+	border: 1px solid #cbd5e1;
+	border-radius: 12px;
+	max-width: 600px;
+	margin: 20px auto;
+}
+
+#typegear-store-page .no-products-icon {
+	font-size: 40px;
+	color: #94a3b8;
+	margin-bottom: 12px;
+}
+
+#typegear-store-page .no-products h3 {
+	font-size: 18px;
+	font-weight: 700;
+	color: #0f172a;
+	margin: 0 0 6px 0;
+}
+
+#typegear-store-page .no-products p {
+	font-size: 13.5px;
+	color: #64748b;
+	margin: 0;
+}
+
+/* Platform Shared Sections */
+#typegear-store-page .home-section-heading {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 8px;
+  text-align: center;
+  font-family: 'Roboto Serif', serif;
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+#typegear-store-page .home-section-icon {
+  margin-right: 10px;
+  font-size: 18px;
+}
+
+#typegear-store-page .home-section-subtext {
+  font-size: 14px;
+  color: #475569;
+  text-align: center;
+  margin-bottom: 20px;
+  line-height: 1.5;
+  font-family: 'Roboto Serif', serif;
+  width: 100%;
+}
+
+#typegear-store-page .resources-section-clean,
+#typegear-store-page .why-typinghub-section,
+#typegear-store-page .faq-section-clean,
+#typegear-store-page .achievements-section-clean {
+  width: 100%;
+  max-width: min(1400px, 100%);
+  margin: 16px auto 0;
+  padding: 22px 20px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  box-sizing: border-box;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+#typegear-store-page .why-grid-container {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+@media (max-width: 1100px) {
+  #typegear-store-page .why-grid-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 576px) {
+  #typegear-store-page .why-grid-container { grid-template-columns: 1fr; }
+}
+
+#typegear-store-page .why-feature-pill-card {
+  border: 1px solid #cbd5e1;
+  border-top: 4px solid #2563eb;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 18px 16px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+  transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+#typegear-store-page .why-feature-pill-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+}
+
+#typegear-store-page .why-pill-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+  font-family: 'Roboto Serif', serif;
+  text-align: center;
+}
+
+#typegear-store-page .why-feature-pill-card h4 {
+  margin: 0 0 6px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  font-family: 'Roboto Serif', serif;
+  text-align: center;
+}
+
+#typegear-store-page .why-feature-pill-card p {
+  margin: 0;
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.5;
+  font-family: 'Roboto Serif', serif;
+  text-align: center;
+}
+
+#typegear-store-page .faq-grid-clean {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+@media (max-width: 768px) {
+  #typegear-store-page .faq-grid-clean { grid-template-columns: 1fr; }
+}
+
+#typegear-store-page .faq-card-clean {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-top: 4px solid #2563eb;
+  border-radius: 10px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+  transition: all 0.25s ease;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#typegear-store-page .faq-card-clean:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+  border-top-color: #1d4ed8;
+}
+
+#typegear-store-page .faq-card-header {
+  margin-bottom: 8px;
+  text-align: center;
+  width: 100%;
+}
+
+#typegear-store-page .faq-pill {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  margin-bottom: 8px;
+  text-align: center;
+  font-family: 'Roboto Serif', serif;
+}
+
+#typegear-store-page .faq-card-header h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.45;
+  text-align: center;
+  font-family: 'Roboto Serif', serif;
+}
+
+#typegear-store-page .faq-answer-clean {
+  margin: 0;
+  font-size: 13.5px;
+  color: #475569;
+  line-height: 1.55;
+  font-family: 'Roboto Serif', serif;
+  text-align: center;
+}
+
+#typegear-store-page .lt-groups-grid-clean {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+@media (max-width: 768px) {
+  #typegear-store-page .lt-groups-grid-clean { grid-template-columns: 1fr; }
+}
+
+#typegear-store-page .lt-group-card-clean {
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  transition: all 0.25s ease;
+}
+
+#typegear-store-page .lt-group-card-clean:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+}
+
+#typegear-store-page .lt-group-card-clean.whatsapp { border-left: 4px solid #25D366; }
+#typegear-store-page .lt-group-card-clean.telegram { border-left: 4px solid #229ED9; }
+
+#typegear-store-page .lt-group-icon-clean {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+#typegear-store-page .lt-group-icon-clean.whatsapp { background: #25D366; box-shadow: 0 4px 10px rgba(37, 211, 102, 0.25); }
+#typegear-store-page .lt-group-icon-clean.telegram { background: #229ED9; box-shadow: 0 4px 10px rgba(34, 158, 217, 0.25); }
+
+#typegear-store-page .lt-group-text-clean {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+#typegear-store-page .lt-group-text-clean h3 {
+  margin: 0 0 4px 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #0f172a;
+  font-family: 'Roboto Serif', serif;
+}
+
+#typegear-store-page .lt-group-text-clean p {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.45;
+  font-family: 'Roboto Serif', serif;
+}
+
+#typegear-store-page .lt-clean-join-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+  font-family: 'Roboto Serif', serif;
+}
+
+#typegear-store-page .lt-clean-join-btn.whatsapp { background: #25D366; color: #ffffff; }
+#typegear-store-page .lt-clean-join-btn.whatsapp:hover { background: #1eb857; transform: translateY(-1px); }
+#typegear-store-page .lt-clean-join-btn.telegram { background: #229ED9; color: #ffffff; }
+#typegear-store-page .lt-clean-join-btn.telegram:hover { background: #1c88bd; transform: translateY(-1px); }
+
+#typegear-store-page .affiliate-disclosure {
+	background: #f1f5f9;
+	border-top: 1px solid #e2e8f0;
+	padding: 15px;
+	text-align: center;
+}
+
+#typegear-store-page .affiliate-disclosure p {
+	margin: 0;
+	color: #64748b;
+	font-size: 13px;
+}
+
+/* ============================================================
+   TYPEGEAR TOAST NOTIFICATION
+   ============================================================ */
+.typegear-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #0f172a;
+  color: #ffffff;
+  border-left: 4px solid #2563eb;
+  padding: 12px 20px;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+  z-index: 2000;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-family: 'Roboto Serif', serif;
+  animation: toast-slide 0.3s ease;
+}
+
+@keyframes toast-slide {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ============================================================
+   CART MODAL / DRAWER
+   ============================================================ */
+.cart-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.cart-modal-container {
+  background: #ffffff;
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -10px 0 30px rgba(15, 23, 42, 0.2);
+  font-family: 'Roboto Serif', serif;
+  animation: drawer-slide 0.3s ease;
+}
+
+@keyframes drawer-slide {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.cart-modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+}
+
+.cart-modal-header h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.cart-close-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: #64748b;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.cart-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+.empty-cart-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: #64748b;
+}
+
+.empty-cart-icon {
+  font-size: 48px;
+  color: #cbd5e1;
+  margin-bottom: 12px;
+}
+
+.empty-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+}
+
+.empty-sub {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+.cart-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cart-item-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.cart-item-img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  flex-shrink: 0;
+}
+
+.cart-item-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-item-title {
+  margin: 0 0 4px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cart-item-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.cart-price {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.cart-mrp {
+  font-size: 11.5px;
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+
+.cart-item-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.quantity-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+.quantity-stepper button {
+  border: none;
+  background: none;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: #475569;
+  font-size: 10px;
+}
+
+.quantity-stepper button:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.quantity-stepper span {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 6px;
+  color: #0f172a;
+}
+
+.cart-remove-btn {
+  background: none;
+  border: none;
+  color: #ef4444;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px;
+}
+
+.cart-modal-footer {
+  padding: 16px 20px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cart-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.total-amount {
+  font-size: 18px;
+  font-weight: 800;
+  color: #2563eb;
+}
+
+.checkout-btn {
+  width: 100%;
+  padding: 12px 18px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Roboto Serif', serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.checkout-btn:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}

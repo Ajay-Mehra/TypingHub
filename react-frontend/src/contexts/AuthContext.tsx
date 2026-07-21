@@ -70,9 +70,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         if (storedUser) {
           const parsedUser = JSON.parse(storedUser);
+          // Instantly restore session from localStorage so refresh never logs user out
+          setIsAuthenticated(true);
+          setUser(parsedUser);
+
           const isAdmin = parsedUser.role === 'super_admin' || parsedUser.role === 'sub_admin';
           const endpoint = isAdmin ? '/admin/auth/check-auth' : '/auth/check-auth';
-          let verified = false;
 
           if (token) {
             try {
@@ -83,27 +86,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                   withCredentials: true
                 }
               );
-              verified = !!response.data.success;
-            } catch {
-              verified = false;
+              if (response.data.success && response.data.user) {
+                setUser(response.data.user);
+                localStorage.setItem('user', JSON.stringify(response.data.user));
+              }
+            } catch (error) {
+              console.warn('Background auth check failed, preserving local session:', error);
             }
-          }
-
-          if (!verified) {
-            const newToken = await refreshToken();
-            verified = !!newToken;
-          }
-
-          if (verified) {
-            setIsAuthenticated(true);
-            setUser(parsedUser);
-          } else {
-            await logout();
           }
         }
       } catch (error) {
         console.error('Auth check failed:', error);
-        await logout();
       } finally {
         setIsLoading(false);
       }

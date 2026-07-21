@@ -1,10 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:wght@400;500;600;700;800;900&display=swap');
 
 /* NOTE: Keep styles scoped to this page (no global `*` / `body` overrides). */
 
-/* Live Typing Test Page */
+/* Live Typing Test Page — Consistent with Home.css Design System */
 .live-typing-test-page {
-  /* Live Typing Test specific tokens - unique prefixes */
   --lt-gov-bg: #ffffff;
   --lt-gov-surface: #f8fafc;
   --lt-gov-border: #cbd5e1;
@@ -12,16 +11,10 @@
   --lt-gov-subtext: #475569;
   --lt-gov-primary: #1e3a8a;
   --lt-gov-primary-hover: #1e40af;
-  --lt-gov-radius: 8px;
+  --lt-gov-radius: 12px;
 
   --lt-page-pad: clamp(12px, 3vw, 28px);
-  --lt-grid-gap: 12px;
-  --lt-card-pad: 14px;
-
-  --lt-icon-blue: #1976d2;
-  --lt-icon-green: #2e7d32;
-  --lt-icon-orange: #e65100;
-  --lt-icon-purple: #8e24aa;
+  --lt-section-gap: 16px;
 
   min-height: 100vh;
   scroll-behavior: smooth;
@@ -34,15 +27,15 @@
   position: relative;
   box-sizing: border-box;
   background: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
+  color: var(--lt-gov-text);
 }
 
-/* Box sizing for page elements */
 .live-typing-test-page * {
   box-sizing: border-box;
   font-family: inherit;
 }
 
-/* Container */
+/* Main Container */
 .live-typing-test-page .lt-container {
   max-width: 1400px;
   margin: 0 auto;
@@ -51,359 +44,966 @@
   width: 100%;
 }
 
-/* Section Styles */
-.live-typing-test-page .lt-section {
+/* Standard Section Cards — Identical to Home.css sections */
+.live-typing-test-page section,
+.live-typing-test-page .lt-section,
+.live-typing-test-page .why-typinghub-section,
+.live-typing-test-page .certificate-info-section-clean,
+.live-typing-test-page .youtube-section-clean,
+.live-typing-test-page .exam-categories-clean,
+.live-typing-test-page .achievements-section-clean {
   width: 100%;
   max-width: min(1400px, 100%);
-  margin: 12px auto 0;
-  background: rgba(255, 255, 255, 0.95);
-  padding: var(--lt-card-pad) clamp(14px, 2.8vw, 22px);
-  border-radius: var(--lt-gov-radius);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-  border: 1px solid rgba(203, 213, 225, 0.95);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  margin: var(--lt-section-gap) auto 0;
+  padding: 22px 20px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  box-sizing: border-box;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Upcoming Exams Section - Reduced Width */
-.lt-section[aria-labelledby="upcoming-exams"] {
-  max-width: 1100px;
-  margin: 12px auto 0;
+.live-typing-test-page section:first-child,
+.live-typing-test-page .lt-notice-grid-container {
+  margin-top: 0;
 }
 
-.live-typing-test-page .lt-section:hover {
-  transform: translateY(-1px);
-  border-color: rgba(148, 163, 184, 0.95);
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-}
-
-.live-typing-test-page .lt-section-title {
+/* Headings & Subtexts — Matching Home Page */
+.live-typing-test-page .home-section-heading {
   font-size: 20px;
   font-weight: 700;
-  color: var(--lt-gov-text);
-  font-family: 'Roboto Serif', serif;
-  margin-bottom: 18px;
+  color: #0f172a;
+  margin-bottom: 8px;
   text-align: center;
-  position: relative;
-  padding-bottom: 15px;
-}
-
-.live-typing-test-page .lt-section-title::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100px;
-  height: 3px;
-  background: linear-gradient(90deg, var(--lt-gov-primary), #2563eb);
-}
-
-.live-typing-test-page .lt-section-subtitle {
-  font-size: 14px;
-  color: var(--lt-gov-subtext);
-  line-height: 1.6;
-  margin-bottom: 25px;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* Exams List */
-.live-typing-test-page .lt-exams {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-/* New Improved Exam Card Design - Better Horizontal Layout */
-.live-typing-test-page .lt-exam-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 16px 20px;
-  border: 1px solid var(--lt-gov-border);
-  border-radius: var(--lt-gov-radius);
-  background: #ffffff;
-  font-family: 'Roboto Serif', serif;
-  margin-bottom: 0;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
-  transition: all 0.3s ease;
-}
-
-.live-typing-test-page .lt-exam-card:hover {
-  box-shadow: 0 3px 12px rgba(30, 58, 138, 0.1);
-  transform: translateY(-2px);
-  border-color: rgba(30, 58, 138, 0.3);
-}
-
-.live-typing-test-page .lt-exam-main {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  min-width: 0;
-}
-
-.live-typing-test-page .lt-exam-name-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-  min-width: 140px;
-}
-
-.live-typing-test-page .lt-exam-name {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--lt-gov-text);
   font-family: 'Roboto Serif', serif;
   line-height: 1.3;
 }
 
-.live-typing-test-page .lt-exam-status {
+.live-typing-test-page .home-section-icon {
+  margin-right: 10px;
+}
+
+.live-typing-test-page .home-section-subtext {
+  font-size: 14px;
+  color: #475569;
+  text-align: center;
+  margin-bottom: 20px;
+  line-height: 1.5;
+  font-family: 'Roboto Serif', serif;
+}
+
+/* ── Top Notice Section — Clean Panel matching Home Page ── */
+.live-typing-test-page .lt-notice-section-clean {
+  width: 100%;
+  max-width: min(1400px, 100%);
+  margin: 28px auto 0 auto;
+  padding: 20px 22px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  box-sizing: border-box;
+}
+
+.live-typing-test-page .lt-notice-grid-clean {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .live-typing-test-page .lt-notice-grid-clean {
+    grid-template-columns: 1fr;
+  }
+}
+
+.live-typing-test-page .lt-notice-box-clean {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+}
+
+.live-typing-test-page .lt-notice-box-clean.live-box {
+  border-top: 4px solid #dc2626;
+}
+
+.live-typing-test-page .lt-notice-box-clean.updates-box {
+  border-top: 4px solid #2563eb;
+}
+
+.live-typing-test-page .lt-notice-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  width: fit-content;
+  margin-bottom: 10px;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .lt-notice-badge.red {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.live-typing-test-page .lt-notice-badge.blue {
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+}
+
+.live-typing-test-page .lt-notice-text {
+  font-size: 13.5px;
+  color: #334155;
+  line-height: 1.55;
+  margin: 0 0 12px 0;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .lt-notice-btns-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.live-typing-test-page .lt-social-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .lt-social-pill.telegram {
+  background: #eff6ff;
+  color: #229ED9;
+  border: 1px solid #bfdbfe;
+}
+
+.live-typing-test-page .lt-social-pill.telegram:hover {
+  background: #229ED9;
+  color: #ffffff;
+}
+
+.live-typing-test-page .lt-social-pill.whatsapp {
+  background: #f0fdf4;
+  color: #16a34a;
+  border: 1px solid #bbf7d0;
+}
+
+.live-typing-test-page .lt-social-pill.whatsapp:hover {
+  background: #25D366;
+  color: #ffffff;
+}
+
+/* ── Live Exams Upgraded 4-Column Card Grid ── */
+.live-typing-test-page .lt-section-clean {
+  width: 100%;
+  max-width: min(1400px, 100%);
+  margin: 16px auto 0;
+  padding: 22px 20px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  box-sizing: border-box;
+}
+
+.live-typing-test-page .lt-exams-grid-clean {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1200px) {
+  .live-typing-test-page .lt-exams-grid-clean {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 576px) {
+  .live-typing-test-page .lt-exams-grid-clean {
+    grid-template-columns: 1fr;
+  }
+}
+
+.live-typing-test-page .lt-exam-card-clean {
+  border: 1px solid #cbd5e1;
+  border-top: 4px solid #2563eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 14px 14px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  position: relative;
+}
+
+.live-typing-test-page .lt-exam-card-clean.blue { border-top-color: #2563eb; }
+.live-typing-test-page .lt-exam-card-clean.green { border-top-color: #16a34a; }
+.live-typing-test-page .lt-exam-card-clean.orange { border-top-color: #ea580c; }
+.live-typing-test-page .lt-exam-card-clean.purple { border-top-color: #9333ea; }
+.live-typing-test-page .lt-exam-card-clean.teal { border-top-color: #0d9488; }
+.live-typing-test-page .lt-exam-card-clean.indigo { border-top-color: #4f46e5; }
+.live-typing-test-page .lt-exam-card-clean.rose { border-top-color: #e11d48; }
+.live-typing-test-page .lt-exam-card-clean.cyan { border-top-color: #0891b2; }
+
+.live-typing-test-page .lt-exam-card-clean:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+  border-color: #93c5fd;
+}
+
+/* Exam Title Row — Red color title + LIVE badge right side */
+.live-typing-test-page .lt-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  width: 100%;
+}
+
+.live-typing-test-page .lt-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #dc2626;
+  margin: 0;
+  line-height: 1.3;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .lt-status-live,
+.live-typing-test-page .lt-status-closed {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
   font-weight: 800;
-  padding: 4px 10px;
+  padding: 2px 7px;
   border-radius: 999px;
   border-width: 1px;
   border-style: solid;
   font-family: 'Roboto Serif', serif;
   text-transform: uppercase;
-  letter-spacing: 0.3px;
-  width: fit-content;
+  letter-spacing: 0.4px;
+  flex-shrink: 0;
 }
 
 .live-typing-test-page .lt-status-live {
-  background: #ffebee;
-  color: #c62828;
-  border-color: #ef5350;
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fca5a5;
 }
 
 .live-typing-test-page .lt-status-live::before {
   content: '';
   display: inline-block;
-  width: 7px;
-  height: 7px;
-  background: #ef5350;
+  width: 6px;
+  height: 6px;
+  background: #dc2626;
   border-radius: 50%;
-  animation: pulse 1.5s infinite;
+  animation: lt-pulse 1.2s infinite;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(239, 83, 80, 0.4); }
-  50% { opacity: 0.7; box-shadow: 0 0 0 8px rgba(239, 83, 80, 0); }
+@keyframes lt-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+  50% { opacity: 0.4; box-shadow: 0 0 0 4px rgba(220, 38, 38, 0); }
 }
 
 .live-typing-test-page .lt-status-closed {
-  background: var(--lt-gov-surface);
-  color: var(--lt-gov-subtext);
-  border-color: var(--lt-gov-border);
+  background: #f8fafc;
+  color: #64748b;
+  border-color: #cbd5e1;
 }
 
-.live-typing-test-page .lt-exam-details {
+/* Compact Spec Panel */
+.live-typing-test-page .lt-card-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 8px 10px;
+  width: 100%;
+}
+
+.live-typing-test-page .lt-spec-chip {
   display: flex;
   align-items: center;
-  gap: 16px;
-  font-size: 13px;
-  color: var(--lt-gov-text);
+  justify-content: flex-start;
+  gap: 6px;
+  font-size: 11.5px;
   font-family: 'Roboto Serif', serif;
-  flex-wrap: wrap;
-  flex: 1;
 }
 
-.live-typing-test-page .lt-exam-detail {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  white-space: nowrap;
-}
-
-.live-typing-test-page .lt-exam-detail span.label {
-  font-weight: 600;
-  color: var(--lt-gov-subtext);
-  font-size: 12px;
-}
-
-.live-typing-test-page .lt-exam-detail span.value {
-  color: var(--lt-gov-text);
-  font-weight: 600;
-  font-size: 13px;
-}
-
-.live-typing-test-page .lt-exam-actions {
-  display: flex;
-  align-items: center;
+.live-typing-test-page .lt-spec-chip .chip-icon {
+  color: #2563eb;
+  font-size: 11px;
+  width: 13px;
   flex-shrink: 0;
+}
+
+.live-typing-test-page .lt-spec-chip .chip-label {
+  font-weight: 600;
+  color: #64748b;
+}
+
+.live-typing-test-page .lt-spec-chip .chip-val {
+  font-weight: 700;
+  color: #0f172a;
   margin-left: auto;
 }
 
-/* Button Styles */
-.lt-start-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: linear-gradient(135deg, var(--lt-gov-primary) 0%, var(--lt-gov-primary-hover) 100%);
-  color: white;
-  padding: 10px 18px;
-  border-radius: 6px;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 13px;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(30, 58, 138, 0.25);
-  border: none;
-  cursor: pointer;
-  font-family: 'Roboto Serif', serif;
-  white-space: nowrap;
-}
-
-.live-typing-test-page .lt-start-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(30, 58, 138, 0.35);
-}
-
-.lt-start-btn-disabled {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: var(--lt-gov-surface);
-  color: var(--lt-gov-subtext);
-  padding: 10px 18px;
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 13px;
-  font-family: 'Roboto Serif', serif;
-  cursor: not-allowed;
-  border: 1px solid var(--lt-gov-border);
-  white-space: nowrap;
-}
-
-/* Action Row (Start Test + Share) */
-.live-typing-test-page .lt-action-row {
+.live-typing-test-page .lt-card-actions {
   display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  margin-top: auto;
+  width: 100%;
 }
 
-/* Share Button */
-.live-typing-test-page .lt-share-btn {
+.live-typing-test-page .lt-btn-main {
+  flex: 1;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  padding: 0;
+  gap: 5px;
+  background: #1e3a8a;
+  color: #ffffff;
+  padding: 7px 6px;
   border-radius: 6px;
-  border: 1.5px solid var(--lt-gov-border);
-  background: var(--lt-gov-bg);
-  color: var(--lt-gov-primary);
+  font-weight: 700;
+  font-size: 11.5px;
+  border: 1px solid #1e3a8a;
   cursor: pointer;
-  font-size: 16px;
   transition: all 0.2s ease;
-  flex-shrink: 0;
+  white-space: nowrap;
+  font-family: 'Roboto Serif', serif;
 }
 
-.live-typing-test-page .lt-share-btn:hover {
-  background: var(--lt-gov-primary);
-  color: white;
-  border-color: var(--lt-gov-primary);
+.live-typing-test-page .lt-btn-main.blue { background: #2563eb; border-color: #2563eb; }
+.live-typing-test-page .lt-btn-main.green { background: #16a34a; border-color: #16a34a; }
+.live-typing-test-page .lt-btn-main.orange { background: #ea580c; border-color: #ea580c; }
+.live-typing-test-page .lt-btn-main.purple { background: #9333ea; border-color: #9333ea; }
+.live-typing-test-page .lt-btn-main.teal { background: #0d9488; border-color: #0d9488; }
+.live-typing-test-page .lt-btn-main.indigo { background: #4f46e5; border-color: #4f46e5; }
+.live-typing-test-page .lt-btn-main.rose { background: #e11d48; border-color: #e11d48; }
+.live-typing-test-page .lt-btn-main.cyan { background: #0891b2; border-color: #0891b2; }
+
+.live-typing-test-page .lt-btn-main:hover {
+  filter: brightness(0.92);
   transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(30, 58, 138, 0.25);
 }
 
-/* Join for Updates Section */
+.live-typing-test-page .lt-btn-disabled {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #f8fafc;
+  color: #94a3b8;
+  padding: 7px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 11.5px;
+  cursor: not-allowed;
+  border: 1px solid #cbd5e1;
+  white-space: nowrap;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .lt-btn-share {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #ffffff;
+  color: #2563eb;
+  padding: 7px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 11.5px;
+  cursor: pointer;
+  border: 1px solid #bfdbfe;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .lt-btn-share:hover {
+  background: #eff6ff;
+  border-color: #2563eb;
+  color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.live-typing-test-page .lt-btn-main {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #1e3a8a;
+  color: #ffffff;
+  padding: 9.5px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  border: 1px solid #1e3a8a;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .lt-btn-main.blue { background: #2563eb; border-color: #2563eb; }
+.live-typing-test-page .lt-btn-main.green { background: #16a34a; border-color: #16a34a; }
+.live-typing-test-page .lt-btn-main.orange { background: #ea580c; border-color: #ea580c; }
+.live-typing-test-page .lt-btn-main.purple { background: #9333ea; border-color: #9333ea; }
+
+.live-typing-test-page .lt-btn-main:hover {
+  filter: brightness(0.92);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+}
+
+.live-typing-test-page .lt-btn-disabled {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #f8fafc;
+  color: #94a3b8;
+  padding: 9.5px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: not-allowed;
+  border: 1px solid #cbd5e1;
+  white-space: nowrap;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .lt-btn-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #2563eb;
+  padding: 9.5px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  border: 1px solid #cbd5e1;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .lt-btn-share:hover {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+/* Notification Bar below exams */
 .live-typing-test-page .lt-join-updates {
   text-align: center;
-  margin-top: 30px;
-  padding-top: 20px;
-  border-top: 1px solid #e0e0e0;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
 }
 
 .live-typing-test-page .lt-join-text {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 15px;
-  font-family: 'Roboto Serif', serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 14px;
 }
 
-.lt-social-icons {
+.live-typing-test-page .lt-social-icons {
   display: flex;
   justify-content: center;
-  gap: 15px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 .live-typing-test-page .lt-social-icon {
-  width: 45px;
-  height: 45px;
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 2px solid #e0e0e0;
-  background: white;
-  transition: all 0.3s ease;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  transition: all 0.25s ease;
   text-decoration: none;
-  font-size: 18px;
+  font-size: 17px;
 }
 
 .live-typing-test-page .lt-social-icon:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
 }
 
-.live-typing-test-page .lt-social-icon.whatsapp {
-  color: #25D366;
-  border-color: #25D366;
-  background: #f0f9f0;
+.live-typing-test-page .lt-social-icon.whatsapp { color: #25D366; border-color: #25D366; background: #f0fdf4; }
+.live-typing-test-page .lt-social-icon.telegram { color: #229ED9; border-color: #229ED9; background: #eff6ff; }
+.live-typing-test-page .lt-social-icon.instagram { color: #E1306C; border-color: #E1306C; background: #fdf2f8; }
+.live-typing-test-page .lt-social-icon.twitter { color: #1DA1F2; border-color: #1DA1F2; background: #eff6ff; }
+.live-typing-test-page .lt-social-icon.youtube { color: #FF0000; border-color: #FF0000; background: #fef2f2; }
+
+/* ── Why Practice Live Grid — Matching Home Page why-grid-container ── */
+.live-typing-test-page .why-grid-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
 
-.live-typing-test-page .lt-social-icon.telegram {
-  color: #229ED9;
-  border-color: #229ED9;
-  background: #f0f8ff;
+@media (max-width: 992px) {
+  .live-typing-test-page .why-grid-container {
+    grid-template-columns: 1fr;
+  }
 }
 
-.live-typing-test-page .lt-social-icon.instagram {
-  color: #E1306C;
-  border-color: #E1306C;
-  background: #fef0f5;
-}
-
-.live-typing-test-page .lt-social-icon.twitter {
-  color: #1DA1F2;
-  border-color: #1DA1F2;
-  background: #f0f8ff;
-}
-
-.live-typing-test-page .lt-social-icon.youtube {
-  color: #FF0000;
-  border-color: #FF0000;
-  background: #fff0f0;
-}
-
-/* Empty / Loading */
-.live-typing-test-page .lt-empty {
-  padding: 40px;
+.live-typing-test-page .why-feature-pill-card {
+  border: 1px solid #cbd5e1;
+  border-top: 4px solid #2563eb;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 20px 16px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  color: #666;
+}
+
+.live-typing-test-page .why-feature-pill-card:nth-child(2) { border-top-color: #16a34a; }
+.live-typing-test-page .why-feature-pill-card:nth-child(3) { border-top-color: #9333ea; }
+
+.live-typing-test-page .why-feature-pill-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
+  border-color: #93c5fd;
+}
+
+.live-typing-test-page .why-pill-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  margin-bottom: 12px;
+}
+
+.live-typing-test-page .why-feature-pill-card:nth-child(2) .why-pill-badge {
+  background: #f0fdf4;
+  color: #16a34a;
+  border-color: #bbf7d0;
+}
+
+.live-typing-test-page .why-feature-pill-card:nth-child(3) .why-pill-badge {
+  background: #faf5ff;
+  color: #9333ea;
+  border-color: #e9d5ff;
+}
+
+.live-typing-test-page .why-feature-pill-card h4 {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+}
+
+.live-typing-test-page .why-feature-pill-card p {
+  font-size: 13px;
+  color: #475569;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ── How It Works Grid — Matching Home Page cert-steps-grid-clean ── */
+.live-typing-test-page .cert-steps-grid-clean {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 992px) {
+  .live-typing-test-page .cert-steps-grid-clean {
+    grid-template-columns: 1fr;
+  }
+}
+
+.live-typing-test-page .cert-step-card-clean {
+  border: 1px solid #cbd5e1;
+  border-top: 4px solid #1e3a8a;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 20px 16px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+  transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.live-typing-test-page .cert-step-card-clean:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+  border-color: #93c5fd;
+}
+
+.live-typing-test-page .cert-step-number {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #1e3a8a;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.live-typing-test-page .cert-step-title {
   font-size: 16px;
-  font-family: 'Roboto Serif', serif;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+}
+
+.live-typing-test-page .cert-step-desc {
+  font-size: 13px;
+  color: #475569;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ── Video Guide Section — Matching Home Page youtube-section-clean ── */
+.live-typing-test-page .youtube-container-clean {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.live-typing-test-page .video-wrapper-clean {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%; /* 16:9 ratio */
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.live-typing-test-page .video-info-clean {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.live-typing-test-page .video-info-clean p {
+  font-size: 13.5px;
+  color: #475569;
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* ── Category Grid — Matching Home Page category-grid-clean ── */
+.live-typing-test-page .category-grid-clean {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 992px) {
+  .live-typing-test-page .category-grid-clean {
+    grid-template-columns: 1fr;
+  }
+}
+
+.live-typing-test-page .category-card-clean {
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 20px 16px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.live-typing-test-page .category-card-clean.blue { border-top: 4px solid #2563eb; }
+.live-typing-test-page .category-card-clean.green { border-top: 4px solid #16a34a; }
+.live-typing-test-page .category-card-clean.purple { border-top: 4px solid #9333ea; }
+
+.live-typing-test-page .category-card-clean:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
+  border-color: #93c5fd;
+}
+
+.live-typing-test-page .category-icon-clean {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.live-typing-test-page .category-icon-clean.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+.live-typing-test-page .category-icon-clean.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.live-typing-test-page .category-icon-clean.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
+
+.live-typing-test-page .category-title-clean {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+}
+
+.live-typing-test-page .category-desc-clean {
+  font-size: 13px;
+  color: #475569;
+  margin: 0 0 16px 0;
+  line-height: 1.45;
+}
+
+.live-typing-test-page .category-btn {
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 9px 16px;
+  border-radius: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.live-typing-test-page .category-btn.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+.live-typing-test-page .category-btn.blue:hover { background: #2563eb; color: #ffffff; }
+
+.live-typing-test-page .category-btn.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.live-typing-test-page .category-btn.green:hover { background: #16a34a; color: #ffffff; }
+
+.live-typing-test-page .category-btn.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
+.live-typing-test-page .category-btn.purple:hover { background: #9333ea; color: #ffffff; }
+
+/* ── Aspirant Community Section ── */
+.live-typing-test-page .lt-groups-grid-clean {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .live-typing-test-page .lt-groups-grid-clean {
+    grid-template-columns: 1fr;
+  }
+}
+
+.live-typing-test-page .lt-group-card-clean {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  transition: all 0.25s ease;
+}
+
+.live-typing-test-page .lt-group-card-clean:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+}
+
+.live-typing-test-page .lt-group-card-clean.whatsapp { border-left: 4px solid #25D366; }
+.live-typing-test-page .lt-group-card-clean.telegram { border-left: 4px solid #229ED9; }
+
+.live-typing-test-page .lt-group-icon-clean {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.live-typing-test-page .lt-group-icon-clean.whatsapp {
+  background: #25D366;
+  box-shadow: 0 4px 10px rgba(37, 211, 102, 0.25);
+}
+
+.live-typing-test-page .lt-group-icon-clean.telegram {
+  background: #229ED9;
+  box-shadow: 0 4px 10px rgba(34, 158, 217, 0.25);
+}
+
+.live-typing-test-page .lt-group-text-clean {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.live-typing-test-page .lt-group-text-clean h3 {
+  margin: 0 0 4px 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.live-typing-test-page .lt-group-text-clean p {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+.live-typing-test-page .lt-clean-join-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.live-typing-test-page .lt-clean-join-btn.whatsapp {
+  background: #25D366;
+  color: #ffffff;
+}
+
+.live-typing-test-page .lt-clean-join-btn.whatsapp:hover {
+  background: #1eb857;
+  transform: translateY(-1px);
+}
+
+.live-typing-test-page .lt-clean-join-btn.telegram {
+  background: #229ED9;
+  color: #ffffff;
+}
+
+.live-typing-test-page .lt-clean-join-btn.telegram:hover {
+  background: #1c88bd;
+  transform: translateY(-1px);
+}
+
+/* Fix for active typing test container alignment & preventing right shift */
+.live-typing-test-page .lt-test-active-wrapper {
+  width: 100%;
+  max-width: 100vw;
+  margin: 0 auto;
+  padding: 0;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.live-typing-test-page .lt-test-active-wrapper .typing-test-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+}
+
+/* Empty State & Skeletons */
+.live-typing-test-page .lt-empty {
+  padding: 36px 24px;
+  text-align: center;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  color: #92400e;
+}
+
+.live-typing-test-page .lt-empty-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fef3c7;
+  color: #d97706;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin: 0 auto 12px auto;
+}
+
+.live-typing-test-page .lt-empty-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #78350f;
+  margin-bottom: 4px;
+}
+
+.live-typing-test-page .lt-empty-desc {
+  font-size: 13px;
+  color: #b45309;
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.5;
 }
 
 .live-typing-test-page .lt-skeleton-list {
-  display: grid;
-  gap: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .live-typing-test-page .lt-skeleton-row {
-  height: 80px;
-  border-radius: 12px;
+  height: 64px;
+  border-radius: 10px;
   background: linear-gradient(90deg, #eef2f7 25%, #f6f8fb 37%, #eef2f7 63%);
   background-size: 400% 100%;
   animation: shimmer 1.2s infinite;
@@ -414,144 +1014,7 @@
   100% { background-position: -100% 0; }
 }
 
-/* Grids */
-.live-typing-test-page .lt-grid {
-  display: grid;
-  gap: 20px;
-}
-
-.live-typing-test-page .lt-grid.features {
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-}
-
-.live-typing-test-page .lt-grid.steps {
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-}
-
-.live-typing-test-page .lt-grid.stats {
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-}
-
-.live-typing-test-page .lt-card {
-  border: 1px solid var(--lt-gov-border);
-  border-radius: var(--lt-gov-radius);
-  padding: 18px;
-  background: #fff;
-  text-align: center;
-  transition: all 0.3s ease;
-  box-shadow: none;
-  text-decoration: none;
-  color: inherit;
-}
-
-.live-typing-test-page .lt-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-  text-decoration: none;
-  color: inherit;
-}
-
-.live-typing-test-page .lt-card .icon {
-  font-size: 36px;
-  margin-bottom: 15px;
-  color: var(--lt-icon-blue);
-}
-
-/* Icon Colors */
-.live-typing-test-page .lt-card .clock-icon {
-  color: var(--lt-icon-orange);
-}
-
-.live-typing-test-page .lt-card .keyboard-icon {
-  color: var(--lt-icon-green);
-}
-
-.live-typing-test-page .lt-card .trophy-icon {
-  color: var(--lt-icon-orange);
-}
-
-.live-typing-test-page .lt-card .file-icon {
-  color: var(--lt-icon-blue);
-}
-
-.live-typing-test-page .lt-card .pen-icon {
-  color: var(--lt-icon-purple);
-}
-
-.live-typing-test-page .lt-card .check-circle-icon {
-  color: var(--lt-icon-green);
-}
-
-.live-typing-test-page .lt-card .users-icon {
-  color: var(--lt-icon-blue);
-}
-
-.live-typing-test-page .lt-card .title {
-  font-weight: 700;
-  margin-bottom: 10px;
-  font-size: 18px;
-  color: #333;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .lt-card .desc {
-  font-size: 14px;
-  color: #666;
-  line-height: 1.6;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* Social */
-.live-typing-test-page .lt-social {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-}
-
-.live-typing-test-page .lt-social a {
-  width: 50px;
-  height: 50px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid rgba(25, 118, 210, 0.1);
-  background: #fff;
-  color: #666;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-}
-
-.live-typing-test-page .lt-social a:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
-}
-
-.live-typing-test-page .lt-social a[title="WhatsApp"]:hover {
-  color: #25D366;
-  border-color: #25D366;
-}
-
-.live-typing-test-page .lt-social a[title="Telegram"]:hover {
-  color: #229ED9;
-  border-color: #229ED9;
-}
-
-.live-typing-test-page .lt-social a[title="Instagram"]:hover {
-  color: #E1306C;
-  border-color: #E1306C;
-}
-
-.live-typing-test-page .lt-social a[title="Twitter"]:hover {
-  color: #1DA1F2;
-  border-color: #1DA1F2;
-}
-
-.live-typing-test-page .lt-social a[title="YouTube"]:hover {
-  color: #FF0000;
-  border-color: #FF0000;
-}
-
-/* Fullscreen Typing Engine container */
+/* Fullscreen Typing Engine Container */
 .live-typing-test-page .lt-fullscreen {
   min-height: 100vh;
   background: #ffffff;
@@ -559,613 +1022,50 @@
   flex-direction: column;
 }
 
-/* Responsive */
-@media (max-width: 1024px) {
-  .live-typing-test-page .lt-grid.features {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
+/* Responsive Mobile Layout adjustments */
 @media (max-width: 768px) {
-  /* Show notice board on mobile too — important info */
-  .live-typing-test-page .lt-notice-board {
-    display: block;
-  }
-
   .live-typing-test-page {
     padding-left: 12px;
     padding-right: 12px;
   }
 
-  .live-typing-test-page .lt-section {
-    padding: 14px;
-    margin-bottom: 12px;
+  .live-typing-test-page section,
+  .live-typing-test-page .lt-section,
+  .live-typing-test-page .why-typinghub-section,
+  .live-typing-test-page .certificate-info-section-clean,
+  .live-typing-test-page .youtube-section-clean,
+  .live-typing-test-page .exam-categories-clean,
+  .live-typing-test-page .achievements-section-clean {
+    padding: 16px 14px;
+    margin-top: 12px;
   }
 
-  /* No hover transform on mobile — causes layout shift */
-  .live-typing-test-page .lt-section:hover {
-    transform: none;
-  }
-
-  .live-typing-test-page .lt-exam-card:hover {
-    transform: none;
-  }
-
-  .live-typing-test-page .lt-section[aria-labelledby="upcoming-exams"] {
-    max-width: 100%;
-  }
-
-  .live-typing-test-page .lt-section-title {
-    font-size: 17px;
-  }
-
-  .live-typing-test-page .lt-section-subtitle {
-    font-size: 13px;
-    margin-bottom: 16px;
-  }
-
-  .live-typing-test-page .lt-exam-card {
+  .live-typing-test-page .lt-exam-row {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-    padding: 12px 14px;
+    padding: 14px;
   }
 
-  .live-typing-test-page .lt-exam-main {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    width: 100%;
-  }
-
-  .live-typing-test-page .lt-exam-name-wrapper {
+  .live-typing-test-page .lt-row-name-col {
     width: 100%;
     justify-content: space-between;
+    min-width: 0;
   }
 
-  .live-typing-test-page .lt-exam-details {
-    flex-direction: column;
-    align-items: flex-start;
+  .live-typing-test-page .lt-row-details {
+    width: 100%;
     gap: 6px;
-    width: 100%;
   }
 
-  .live-typing-test-page .lt-exam-actions {
+  .live-typing-test-page .lt-row-action {
     width: 100%;
-  }
-
-  .live-typing-test-page .lt-action-row {
-    width: 100%;
+    margin-left: 0;
   }
 
   .live-typing-test-page .lt-start-btn,
   .live-typing-test-page .lt-start-btn-disabled {
-    flex: 1;
+    width: 100%;
     justify-content: center;
-  }
-
-  .live-typing-test-page .lt-social-icons {
-    gap: 10px;
-  }
-
-  .live-typing-test-page .lt-social-icon {
-    width: 40px;
-    height: 40px;
-    font-size: 16px;
-  }
-
-  .live-typing-test-page .lt-grid.features,
-  .live-typing-test-page .lt-grid.steps,
-  .live-typing-test-page .lt-grid.stats {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .live-typing-test-page .lt-card .icon {
-    font-size: 28px;
-    margin-bottom: 10px;
-  }
-
-  .live-typing-test-page .lt-card .title {
-    font-size: 15px;
-  }
-
-  .live-typing-test-page .lt-card .desc {
-    font-size: 13px;
-  }
-}
-
-@media (max-width: 480px) {
-  .live-typing-test-page .lt-section {
-    padding: 12px;
-    margin-bottom: 10px;
-  }
-
-  .live-typing-test-page .lt-section[aria-labelledby="upcoming-exams"] {
-    max-width: 100%;
-  }
-
-  .live-typing-test-page .lt-section-title {
-    font-size: 16px;
-  }
-
-  .live-typing-test-page .lt-exam-card {
-    padding: 10px 12px;
-  }
-
-  .live-typing-test-page .lt-exam-name {
-    font-size: 15px;
-  }
-
-  .live-typing-test-page .lt-exam-detail,
-  .live-typing-test-page .lt-exam-detail span.label,
-  .live-typing-test-page .lt-exam-detail span.value {
-    font-size: 12px;
-  }
-
-  .live-typing-test-page .lt-start-btn,
-  .live-typing-test-page .lt-start-btn-disabled {
-    padding: 9px 14px;
-    font-size: 12px;
-  }
-
-  .live-typing-test-page .lt-social-icons {
-    gap: 8px;
-  }
-
-  .live-typing-test-page .lt-social-icon {
-    width: 36px;
-    height: 36px;
-    font-size: 14px;
-  }
-
-  .live-typing-test-page .lt-notice-text {
-    font-size: 12px;
-  }
-}
-
-/* Video Tutorial Section */
-.live-typing-test-page .lt-video-container {
-  max-width: 920px;
-  margin: 0 auto;
-}
-
-.live-typing-test-page .lt-video-wrapper {
-  position: relative;
-  width: 100%;
-  padding-bottom: 56.25%; /* 16:9 aspect ratio */
-  margin-bottom: 20px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--lt-gov-border);
-  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.12);
-}
-
-.live-typing-test-page .lt-video {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 12px;
-}
-
-.live-typing-test-page .lt-video-info {
-  text-align: center;
-  padding: 16px;
-  background: var(--lt-gov-surface);
-  border-radius: var(--lt-gov-radius);
-  border: 1px solid var(--lt-gov-border);
-}
-
-.lt-video-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: #333;
-  margin-bottom: 10px;
-  font-family: 'Roboto Serif', serif;
-}
-
-.lt-video-desc {
-  font-size: 14px;
-  color: #666;
-  line-height: 1.6;
-  margin-bottom: 15px;
-  font-family: 'Roboto Serif', serif;
-}
-
-@media (max-width: 480px) {
-  .live-typing-test-page .lt-video-title {
-    font-size: 18px;
-  }
-
-  .live-typing-test-page .lt-video-desc {
-    font-size: 13px;
-  }
-}
-
-/* Desktop-only Government Notice Board (replaces sliding banner) */
-.lt-notice-board {
-  width: 100%;
-  max-width: min(1400px, 100%);
-  margin: 12px auto 0;
-  padding: 12px;
-  border: 1px solid var(--lt-gov-border);
-  border-radius: var(--lt-gov-radius);
-  background: rgba(248, 250, 252, 0.95);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-}
-
-.live-typing-test-page .lt-notice-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--lt-gov-text);
-}
-
-.live-typing-test-page .lt-notice-title-sep {
-  color: rgba(148, 163, 184, 1);
-}
-
-.live-typing-test-page .lt-notice-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.live-typing-test-page .lt-notice-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px;
-  border: 1px solid var(--lt-gov-border);
-  border-radius: 6px;
-  background: #ffffff;
-}
-
-.live-typing-test-page .lt-notice-tag {
-  flex: 0 0 auto;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  line-height: 1.3;
-  font-weight: 900;
-  border: 1px solid rgba(191, 219, 254, 1);
-  background: rgba(239, 246, 255, 1);
-  color: rgba(30, 58, 138, 1);
-}
-
-.live-typing-test-page .lt-notice-tag.updates {
-  border-color: rgba(203, 213, 225, 1);
-  background: rgba(226, 232, 240, 1);
-  color: rgba(15, 23, 42, 1);
-}
-
-.live-typing-test-page .lt-notice-text {
-  font-size: 14px;
-  color: rgba(51, 65, 85, 1);
-  line-height: 1.45;
-}
-
-.live-typing-test-page .lt-notice-link {
-  color: var(--lt-gov-primary);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.live-typing-test-page .lt-notice-link:hover {
-  text-decoration: underline;
-}
-
-/* ============================================================
-   STUDY GROUPS SECTION - Detailed
-   ============================================================ */
-.live-typing-test-page .lt-study-groups-section .lt-section-subtitle {
-  margin-bottom: 10px;
-}
-
-.live-typing-test-page .lt-groups-top-points {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 20px;
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.live-typing-test-page .lt-groups-top-points li {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--lt-gov-primary);
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 999px;
-  padding: 5px 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .lt-groups-top-points li::before {
-  content: '✓';
-  color: var(--lt-icon-green);
-  font-weight: 700;
-  font-size: 13px;
-}
-
-.live-typing-test-page .lt-groups-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--lt-grid-gap);
-  margin-bottom: 20px;
-}
-
-.live-typing-test-page .lt-group-card {
-  border: 1px solid var(--lt-gov-border);
-  border-radius: var(--lt-gov-radius);
-  background: var(--lt-gov-surface);
-  padding: var(--lt-card-pad);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 12px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.live-typing-test-page .lt-group-card:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-}
-
-.live-typing-test-page .lt-group-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  color: #fff;
-  flex-shrink: 0;
-}
-
-.live-typing-test-page .whatsapp-group .lt-group-icon {
-  background: #25D366;
-}
-
-.live-typing-test-page .telegram-group .lt-group-icon {
-  background: #229ED9;
-}
-
-.live-typing-test-page .lt-group-icon svg {
-  color: #fff !important;
-  font-size: 22px !important;
-}
-
-.live-typing-test-page .lt-group-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  flex: 1;
-}
-
-.live-typing-test-page .lt-group-content h3 {
-  margin: 0 0 8px;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--lt-gov-text);
-  font-family: 'Roboto Serif', serif;
-  text-align: center;
-}
-
-.live-typing-test-page .lt-group-content p {
-  margin: 0 0 12px;
-  font-size: 14px;
-  color: var(--lt-gov-subtext);
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
-  text-align: center;
-}
-
-.live-typing-test-page .lt-group-features {
-  list-style: none;
-  padding: 0;
-  margin: auto 0 14px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-}
-
-.live-typing-test-page .lt-group-features li {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13px;
-  color: var(--lt-gov-text);
-  font-family: 'Roboto Serif', serif;
-  padding: 7px 10px;
-  background: #ffffff;
-  border: 1px solid var(--lt-gov-border);
-  border-radius: 6px;
-}
-
-.live-typing-test-page .lt-group-features svg {
-  color: var(--lt-icon-green);
-  font-size: 12px;
-  flex-shrink: 0;
-}
-
-.live-typing-test-page .lt-join-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 22px;
-  border-radius: 6px;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 14px;
-  font-family: 'Roboto Serif', serif;
-  border: none;
-  cursor: pointer;
-  width: 100%;
-  max-width: 260px;
-  transition: filter 0.2s ease, transform 0.15s ease;
-  letter-spacing: 0.3px;
-}
-
-.live-typing-test-page .lt-join-btn.whatsapp-btn {
-  background: #25D366;
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(37, 211, 102, 0.25);
-}
-
-.live-typing-test-page .lt-join-btn.whatsapp-btn:hover {
-  filter: brightness(0.93);
-  transform: translateY(-1px);
-  color: #fff;
-  text-decoration: none;
-}
-
-.live-typing-test-page .lt-join-btn.telegram-btn {
-  background: #229ED9;
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(34, 158, 217, 0.25);
-}
-
-.live-typing-test-page .lt-join-btn.telegram-btn:hover {
-  filter: brightness(0.93);
-  transform: translateY(-1px);
-  color: #fff;
-  text-decoration: none;
-}
-
-.live-typing-test-page .lt-groups-info {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--lt-grid-gap);
-  margin-top: 10px;
-}
-
-.live-typing-test-page .lt-info-card {
-  border: 1px solid var(--lt-gov-border);
-  border-radius: var(--lt-gov-radius);
-  background: var(--lt-gov-surface);
-  padding: var(--lt-card-pad);
-  text-align: center;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.live-typing-test-page .lt-info-card:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-}
-
-.live-typing-test-page .lt-info-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  color: #fff;
-  margin: 0 auto 8px;
-  flex-shrink: 0;
-}
-
-/* Cycling colors for info cards */
-.live-typing-test-page .lt-groups-info .lt-info-card:nth-child(3n + 1) .lt-info-icon {
-  background: var(--lt-icon-blue);
-  border: 1px solid var(--lt-icon-blue);
-}
-.live-typing-test-page .lt-groups-info .lt-info-card:nth-child(3n + 2) .lt-info-icon {
-  background: var(--lt-icon-green);
-  border: 1px solid var(--lt-icon-green);
-}
-.live-typing-test-page .lt-groups-info .lt-info-card:nth-child(3n + 3) .lt-info-icon {
-  background: var(--lt-icon-orange);
-  border: 1px solid var(--lt-icon-orange);
-}
-
-.live-typing-test-page .lt-info-icon svg {
-  color: #fff !important;
-  font-size: 20px !important;
-}
-
-.live-typing-test-page .lt-info-card h4 {
-  margin: 0 0 5px;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--lt-gov-text);
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .lt-info-card p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--lt-gov-subtext);
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* Mobile Responsive for Study Groups */
-@media (max-width: 768px) {
-  .live-typing-test-page .lt-groups-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
-  .live-typing-test-page .lt-groups-info {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .live-typing-test-page .lt-group-features {
-    grid-template-columns: 1fr;
-  }
-
-  .live-typing-test-page .lt-join-btn {
-    max-width: 100%;
-  }
-}
-
-@media (max-width: 480px) {
-  .live-typing-test-page .lt-groups-top-points {
-    gap: 6px;
-  }
-
-  .live-typing-test-page .lt-groups-top-points li {
-    font-size: 11px;
-    padding: 4px 10px;
-  }
-
-  .live-typing-test-page .lt-group-content h3 {
-    font-size: 16px;
-  }
-
-  .live-typing-test-page .lt-group-content p {
-    font-size: 13px;
-  }
-
-  .live-typing-test-page .lt-group-features li {
-    font-size: 12px;
-    padding: 6px 8px;
-  }
-
-  .live-typing-test-page .lt-join-btn {
-    font-size: 13px;
-    min-height: 38px;
-    padding: 0 18px;
   }
 }

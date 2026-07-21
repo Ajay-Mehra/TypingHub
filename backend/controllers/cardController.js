@@ -17,6 +17,9 @@ exports.getAllProducts = async (req, res) => {
 
     // Build filter object
     const filter = { isActive: true };
+    if (!req.query.includePending) {
+      filter.status = { $ne: 'rejected' };
+    }
     
     if (search) {
       filter.$text = { $search: search };
@@ -227,5 +230,27 @@ exports.bulkCreateProducts = async (req, res) => {
   } catch (err) {
     console.error('Error bulk creating products:', err);
     res.status(400).json({ error: 'Invalid data' });
+  }
+};
+
+// Update product status (Admin only - approve/reject vendor submissions)
+exports.updateProductStatus = async (req, res) => {
+  try {
+    const { status } = req.body;
+    if (!['pending', 'approved', 'rejected'].includes(status)) {
+      return res.status(400).json({ error: 'Invalid status value' });
+    }
+    const product = await Product.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true }
+    );
+    if (!product) {
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    res.json(product);
+  } catch (err) {
+    console.error('Error updating product status:', err);
+    res.status(500).json({ error: 'Server error' });
   }
 }; 

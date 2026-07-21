@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faInfoCircle, faClipboardList, faBookOpen, faGraduationCap,
+  faExclamationTriangle, faQuestionCircle, faBullhorn, faKeyboard,
+  faRobot, faPenToSquare, faClock, faUsers, faCheckCircle
+} from '@fortawesome/free-solid-svg-icons';
+import { faWhatsapp, faTelegram } from '@fortawesome/free-brands-svg-icons';
 import TypingEngine from '../components/common/TypingEngine';
 import './CreateTest.css';
 
@@ -14,27 +21,27 @@ const API_BASE_URL = getBackendUrl();
 const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; useAiText: boolean }> = ({
   durationSeconds, activeWords, useAiText
 }) => (
-  <div className="ssc-cgl-info">
-
+  <>
     {/* About This Tool */}
-    <div className="info-section">
-      <h2>📌 About This Tool — Exam Overview</h2>
-      <p className="intro-text">
+    <section className="exam-categories-clean" style={{ marginTop: '16px' }}>
+      <h2 className="home-section-heading">
+        <FontAwesomeIcon icon={faInfoCircle} className="home-section-icon" style={{ color: '#2563eb' }} />
+        About This Tool — Custom Test Generator
+      </h2>
+      <p className="home-section-subtext">
         The <strong>Create Test</strong> tool lets you build a fully personalised typing test using either an
-        AI-generated passage on any topic, or your own custom text. This is ideal for targeted practice —
-        whether you want to focus on government exam vocabulary, Hindi typing, legal passages, or any other
-        specific content area.
+        AI-generated passage on any topic, or your own custom text. Ideal for targeted practice — whether focusing on government exam vocabulary, Hindi typing, legal passages, or specific syllabus content.
       </p>
-      <p className="intro-text" style={{ marginTop: 8 }}>
-        Unlike fixed exam tests (SSC CGL, RRB NTPC etc.), this tool has no preset passage — you control the
-        content, word count, and duration. Use it to simulate real exam conditions or to work on areas where
-        you need the most improvement.
-      </p>
-    </div>
+    </section>
 
     {/* Test Details grid */}
-    <div className="info-section">
-      <h2>📋 Test Details</h2>
+    <section className="resources-section-clean" style={{ marginTop: '16px' }}>
+      <h2 className="home-section-heading">
+        <FontAwesomeIcon icon={faClipboardList} className="home-section-icon" style={{ color: '#16a34a' }} />
+        Test Configuration Details
+      </h2>
+      <p className="home-section-subtext">Current parameters selected for your custom typing test session</p>
+
       <div className="details-grid">
         <div className="detail-card">
           <div className="detail-card-icon">⏱️</div>
@@ -42,42 +49,49 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
           <div className="detail-card-value">{durationSeconds / 60} Minutes</div>
           <div className="detail-card-sub">As selected by you</div>
         </div>
+
         <div className="detail-card">
           <div className="detail-card-icon">📝</div>
           <div className="detail-card-label">Passage Words</div>
-          <div className="detail-card-value">{activeWords}</div>
+          <div className="detail-card-value">{activeWords} Words</div>
           <div className="detail-card-sub">Custom passage length</div>
         </div>
+
         <div className="detail-card">
           <div className="detail-card-icon">{useAiText ? '🤖' : '✏️'}</div>
           <div className="detail-card-label">Mode</div>
           <div className="detail-card-value">{useAiText ? 'AI Generated' : 'Custom'}</div>
           <div className="detail-card-sub">{useAiText ? 'Topic-based passage' : 'User-provided text'}</div>
         </div>
+
         <div className="detail-card">
           <div className="detail-card-icon">🎯</div>
           <div className="detail-card-label">Target Speed</div>
           <div className="detail-card-value">25+ WPM</div>
           <div className="detail-card-sub">Qualification threshold</div>
         </div>
+
         <div className="detail-card">
           <div className="detail-card-icon">✅</div>
           <div className="detail-card-label">Min. Accuracy</div>
           <div className="detail-card-value">85%</div>
           <div className="detail-card-sub">For certificate eligibility</div>
         </div>
+
         <div className="detail-card">
           <div className="detail-card-icon">🌐</div>
           <div className="detail-card-label">Language</div>
           <div className="detail-card-value">Any</div>
           <div className="detail-card-sub">Hindi, English or other</div>
         </div>
+
         <div className="detail-card">
           <div className="detail-card-icon">⌨️</div>
           <div className="detail-card-label">Passage Source</div>
           <div className="detail-card-value">Custom</div>
           <div className="detail-card-sub">You control the content</div>
         </div>
+
         <div className="detail-card">
           <div className="detail-card-icon">🔓</div>
           <div className="detail-card-label">Backspace</div>
@@ -85,134 +99,243 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
           <div className="detail-card-sub">Errors can be corrected</div>
         </div>
       </div>
-    </div>
+    </section>
 
     {/* How to Use */}
-    <div className="info-section">
-      <h2>📖 How to Use This Tool</h2>
-      <div className="two-col">
-        <div className="inner-card">
-          <h3>🤖 AI Generated Passage</h3>
-          <p>Enter any topic — <strong>Indian Railways</strong>, <strong>Digital India</strong>, <strong>Climate Change</strong>, <strong>SSC CGL</strong> — and AI generates a well-structured English passage of your chosen length (100–450 words).</p>
-          <p>Edit the generated text before starting. Use <strong>Save</strong> to store a passage in your browser for later, and <strong>Load</strong> to bring it back. <strong>Fix spacing</strong> cleans up extra whitespace or line breaks.</p>
-          <p>Best for: practicing government exam vocabulary, formal English passages, and topic-specific content.</p>
+    <section className="certificate-info-section-clean" style={{ marginTop: '16px' }}>
+      <h2 className="home-section-heading">
+        <FontAwesomeIcon icon={faBookOpen} className="home-section-icon" style={{ color: '#ea580c' }} />
+        How to Use This Tool
+      </h2>
+      <p className="home-section-subtext">Choose between AI topic generation or pasting custom passages tailored for your exam syllabus.</p>
+
+      <div className="category-grid-clean cols-2">
+        <div className="category-card-clean blue" style={{ textAlign: 'center', alignItems: 'center' }}>
+          <span className="faq-pill" style={{ marginBottom: '8px' }}>AI GENERATOR</span>
+          <h3 className="category-title-clean" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', margin: '0 0 8px 0', textAlign: 'center' }}>
+            🤖 AI Generated Passage
+          </h3>
+          <p className="category-desc-clean" style={{ textAlign: 'center', marginBottom: '10px' }}>
+            Enter any topic — <strong>Indian Railways</strong>, <strong>Digital India</strong>, <strong>SSC CGL</strong> — and AI generates a structured passage of 100–450 words.
+          </p>
+          <ul style={{ margin: 0, paddingLeft: 0, listStyle: 'none', fontSize: '13px', color: '#475569', lineHeight: '1.6', textAlign: 'center' }}>
+            <li>• Edit generated text freely before starting the test.</li>
+            <li>• Use <strong>Save</strong> and <strong>Load</strong> to keep passages in browser storage.</li>
+            <li>• Click <strong>Fix spacing</strong> to clean extra line breaks or double spaces.</li>
+          </ul>
         </div>
-        <div className="inner-card">
-          <h3>✏️ Custom Passage</h3>
-          <p>Paste any text from a news article, government circular, court order, textbook, or write your own content. No restriction on language — works with Hindi (Krutidev/Mangal), English, or mixed.</p>
-          <p>Minimum <strong>10 words</strong> to start. Recommended: <strong>150–300 words</strong> for meaningful WPM and accuracy data. Ideal for domain-specific vocabulary practice.</p>
-          <p>Best for: Hindi typing practice, legal passage practice, or any content aligned to your exam syllabus.</p>
+
+        <div className="category-card-clean green" style={{ textAlign: 'center', alignItems: 'center' }}>
+          <span className="faq-pill" style={{ marginBottom: '8px', background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0' }}>CUSTOM TEXT</span>
+          <h3 className="category-title-clean" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', margin: '0 0 8px 0', textAlign: 'center' }}>
+            ✏️ Custom Passage
+          </h3>
+          <p className="category-desc-clean" style={{ textAlign: 'center', marginBottom: '10px' }}>
+            Paste any text from news articles, government circulars, court orders, or textbooks. Fully supports Krutidev, Mangal &amp; English.
+          </p>
+          <ul style={{ margin: 0, paddingLeft: 0, listStyle: 'none', fontSize: '13px', color: '#475569', lineHeight: '1.6', textAlign: 'center' }}>
+            <li>• Requires a minimum of <strong>10 words</strong> to launch test.</li>
+            <li>• Recommended: <strong>150–300 words</strong> for reliable WPM &amp; accuracy data.</li>
+            <li>• Ideal for domain-specific legal or government exam syllabus practice.</li>
+          </ul>
         </div>
       </div>
-    </div>
+    </section>
 
     {/* Preparation Tips */}
-    <div className="info-section">
-      <h2>📚 Preparation Tips</h2>
-      <div className="two-col">
-        <div className="inner-card">
-          <h3>Speed & Accuracy Strategy</h3>
-          <ul className="tips-list">
-            <li><span className="tip-num">1</span><span><strong>Accuracy first:</strong> Type slowly and correctly. Speed builds naturally with muscle memory — never sacrifice accuracy for speed.</span></li>
-            <li><span className="tip-num">2</span><span><strong>Daily sessions:</strong> 15–30 minutes daily is more effective than occasional 2-hour sessions.</span></li>
-            <li><span className="tip-num">3</span><span><strong>Longer passages:</strong> Use 300+ word texts to build endurance — government exams rarely use short passages.</span></li>
-            <li><span className="tip-num">4</span><span><strong>Read ahead:</strong> Train your eyes to read 2–3 words ahead of where your fingers are typing.</span></li>
-          </ul>
+    <section className="certificate-info-section-clean" style={{ marginTop: '16px' }}>
+      <h2 className="home-section-heading">
+        <FontAwesomeIcon icon={faGraduationCap} className="home-section-icon" style={{ color: '#16a34a' }} />
+        Expert Preparation Tips
+      </h2>
+      <p className="home-section-subtext">Proven strategies to improve speed, build muscle memory, and avoid burnout.</p>
+
+      <div className="cert-steps-grid-clean">
+        <div className="cert-step-card-clean">
+          <span className="cert-step-number">STEP 01</span>
+          <h3 className="cert-step-title">Accuracy First</h3>
+          <p className="cert-step-desc">Type slowly and correctly. Speed builds naturally with muscle memory — never sacrifice accuracy for speed.</p>
         </div>
-        <div className="inner-card">
-          <h3>Content & Technique Tips</h3>
-          <ul className="tips-list">
-            <li><span className="tip-num">1</span><span><strong>Variety of topics:</strong> Switch topics regularly — government circulars, news, legal text — to adapt to different vocabulary styles.</span></li>
-            <li><span className="tip-num">2</span><span><strong>Hindi font practice:</strong> For Hindi typing, paste Krutidev or Mangal text in Custom mode and practice the specific keyboard layout.</span></li>
-            <li><span className="tip-num">3</span><span><strong>Review errors:</strong> After each session, note which words or patterns cause the most mistakes and practice those specifically.</span></li>
-            <li><span className="tip-num">4</span><span><strong>Touch typing:</strong> Learn home row position — do not look at the keyboard. This is the single biggest speed multiplier.</span></li>
-          </ul>
+
+        <div className="cert-step-card-clean">
+          <span className="cert-step-number">STEP 02</span>
+          <h3 className="cert-step-title">Daily 15–30 Min Practice</h3>
+          <p className="cert-step-desc">Consistent daily practice of 15–30 minutes is more effective than occasional 2-hour long sessions.</p>
+        </div>
+
+        <div className="cert-step-card-clean">
+          <span className="cert-step-number">STEP 03</span>
+          <h3 className="cert-step-title">Build Endurance</h3>
+          <p className="cert-step-desc">Use 300+ word texts to build endurance — government exams rarely use short passages under 150 words.</p>
+        </div>
+
+        <div className="cert-step-card-clean">
+          <span className="cert-step-number">STEP 04</span>
+          <h3 className="cert-step-title">Touch Typing Layout</h3>
+          <p className="cert-step-desc">Learn home row position (ASDF JKL;) and practice without looking down at the physical keys.</p>
         </div>
       </div>
-    </div>
+    </section>
 
     {/* Common Mistakes */}
-    <div className="info-section">
-      <h2>⚠️ Common Mistakes to Avoid</h2>
-      <div className="three-col">
-        <div className="inner-card">
-          <h3>During Practice</h3>
-          <ul className="checklist">
-            <li><span className="check warn">✗</span>Practicing only for speed without focusing on accuracy</li>
-            <li><span className="check warn">✗</span>Using very short passages (under 100 words) — they give unreliable WPM readings</li>
-            <li><span className="check warn">✗</span>Practicing only one topic or language repeatedly</li>
-          </ul>
+    <section className="why-typinghub-section" style={{ marginTop: '16px' }}>
+      <h2 className="home-section-heading">
+        <FontAwesomeIcon icon={faExclamationTriangle} className="home-section-icon" style={{ color: '#dc2626' }} />
+        Common Mistakes to Avoid
+      </h2>
+      <p className="home-section-subtext">Key errors candidates make during custom practice sessions</p>
+
+      <div className="why-grid-container">
+        <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #ef4444' }}>
+          <span className="why-pill-badge" style={{ background: '#fef2f2', color: '#dc2626', border: '1px solid #fca5a5' }}>PRACTICE MISTAKES</span>
+          <h4>During Practice</h4>
+          <p>• Practicing only for speed without focusing on accuracy.<br />• Using very short passages (under 100 words).<br />• Practicing only one topic repeatedly.</p>
         </div>
-        <div className="inner-card">
-          <h3>During Test</h3>
-          <ul className="checklist">
-            <li><span className="check warn">✗</span>Typing too fast and accumulating errors instead of maintaining steady pace</li>
-            <li><span className="check warn">✗</span>Over-correcting minor errors mid-passage — finish first, then correct</li>
-            <li><span className="check warn">✗</span>Looking at the keyboard instead of the screen/passage</li>
-          </ul>
+
+        <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #f59e0b' }}>
+          <span className="why-pill-badge" style={{ background: '#fffbeb', color: '#d97706', border: '1px solid #fde68a' }}>TEST MISTAKES</span>
+          <h4>During Test</h4>
+          <p>• Typing too fast and accumulating uncorrected errors.<br />• Over-correcting minor errors mid-passage.<br />• Looking down at physical keyboard instead of screen.</p>
         </div>
-        <div className="inner-card">
-          <h3>Setup Mistakes</h3>
-          <ul className="checklist">
-            <li><span className="check warn">✗</span>Using a passage that is too short (under 50 words) for the selected duration</li>
-            <li><span className="check warn">✗</span>Not saving the passage before starting — you'll lose it if you go back</li>
-            <li><span className="check warn">✗</span>Generating AI text without editing it for grammar or formatting errors</li>
-          </ul>
+
+        <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #3b82f6' }}>
+          <span className="why-pill-badge" style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' }}>SETUP MISTAKES</span>
+          <h4>Setup Mistakes</h4>
+          <p>• Short passage for a long 15-minute test.<br />• Forgetting to save passage before starting test.<br />• Generating AI text without editing for formatting.</p>
         </div>
       </div>
-    </div>
+    </section>
 
     {/* FAQ */}
-    <div className="info-section">
-      <h2>❓ Frequently Asked Questions</h2>
-      <div className="two-col">
-        <div className="inner-card">
-          <h3>Can I use Hindi text for practice?</h3>
-          <p>Yes. Paste Hindi text in Custom mode. Works with Krutidev and Mangal fonts. AI generation is English-only but you can manually edit the output.</p>
+    <section className="faq-section-clean" style={{ marginTop: '16px' }}>
+      <h2 className="home-section-heading">
+        <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" style={{ color: '#2563eb' }} />
+        Frequently Asked Questions
+      </h2>
+      <p className="home-section-subtext">Find quick answers to common queries regarding custom passages, AI generation, and saving options.</p>
+
+      <div className="faq-grid-clean">
+        <div className="faq-card-clean">
+          <div className="faq-card-header">
+            <span className="faq-pill">HINDI TYPING</span>
+            <h3>Can I use Hindi text for practice?</h3>
+          </div>
+          <p className="faq-answer-clean">
+            Yes. Paste Hindi text in Custom mode. Works with Krutidev and Mangal fonts. AI generation is English-only but you can manually edit the output.
+          </p>
         </div>
-        <div className="inner-card">
-          <h3>How is WPM calculated?</h3>
-          <p>WPM = (Total characters typed ÷ 5) ÷ Minutes elapsed. The 5-character standard word length is used in SSC, RRB, and all major government exams.</p>
+
+        <div className="faq-card-clean">
+          <div className="faq-card-header">
+            <span className="faq-pill">WPM SPEED</span>
+            <h3>How is WPM calculated?</h3>
+          </div>
+          <p className="faq-answer-clean">
+            WPM = (Total characters typed ÷ 5) ÷ Minutes elapsed. The 5-character standard word length is used in SSC, RRB, and all major government exams.
+          </p>
         </div>
-        <div className="inner-card">
-          <h3>Will my passage be saved after I close the page?</h3>
-          <p>Not automatically. Click <strong>Save</strong> to store in browser local storage. Use <strong>Load</strong> to retrieve it anytime — persists until you clear browser data.</p>
+
+        <div className="faq-card-clean">
+          <div className="faq-card-header">
+            <span className="faq-pill">STORAGE</span>
+            <h3>Will my passage be saved after I close the page?</h3>
+          </div>
+          <p className="faq-answer-clean">
+            Not automatically. Click <strong>Save</strong> to store in browser local storage. Use <strong>Load</strong> to retrieve it anytime — persists until you clear browser data.
+          </p>
         </div>
-        <div className="inner-card">
-          <h3>Can I edit the AI-generated text before starting?</h3>
-          <p>Yes. The generated passage appears in an editable textarea. Add, delete, or modify content freely. Use <strong>Fix spacing</strong> to clean up formatting.</p>
+
+        <div className="faq-card-clean">
+          <div className="faq-card-header">
+            <span className="faq-pill">AI EDITING</span>
+            <h3>Can I edit the AI-generated text before starting?</h3>
+          </div>
+          <p className="faq-answer-clean">
+            Yes. The generated passage appears in an editable textarea. Add, delete, or modify content freely. Use <strong>Fix spacing</strong> to clean up formatting.
+          </p>
         </div>
-        <div className="inner-card">
-          <h3>Does test duration affect my score?</h3>
-          <p>Duration sets the time limit. Shorter (5 min) tests burst speed; longer (15 min) tests build endurance. Choose based on the exam you are preparing for.</p>
+
+        <div className="faq-card-clean">
+          <div className="faq-card-header">
+            <span className="faq-pill">DURATION</span>
+            <h3>Does test duration affect my score?</h3>
+          </div>
+          <p className="faq-answer-clean">
+            Duration sets the time limit. Shorter (5 min) tests burst speed; longer (15 min) tests build endurance. Choose based on the exam you are preparing for.
+          </p>
         </div>
-        <div className="inner-card">
-          <h3>Can I paste content from news articles or books?</h3>
-          <p>Yes. Custom mode accepts any text — newspapers, textbooks, official documents, court orders — great for domain-specific vocabulary practice.</p>
+
+        <div className="faq-card-clean">
+          <div className="faq-card-header">
+            <span className="faq-pill">CUSTOM CONTENT</span>
+            <h3>Can I paste content from news articles or books?</h3>
+          </div>
+          <p className="faq-answer-clean">
+            Yes. Custom mode accepts any text — newspapers, textbooks, official documents, court orders — great for domain-specific vocabulary practice.
+          </p>
         </div>
-        <div className="inner-card">
-          <h3>Is there a limit on how many tests I can create?</h3>
-          <p>No limit. Create as many custom tests as you want — each session is completely independent. Practice with different topics every day.</p>
+
+        <div className="faq-card-clean">
+          <div className="faq-card-header">
+            <span className="faq-pill">LIMITS</span>
+            <h3>Is there a limit on how many tests I can create?</h3>
+          </div>
+          <p className="faq-answer-clean">
+            No limit. Create as many custom tests as you want — each session is completely independent. Practice with different topics every day.
+          </p>
         </div>
-        <div className="inner-card">
-          <h3>What is the minimum text required to start?</h3>
-          <p>Minimum 10 words to start. For accurate WPM and accuracy readings, 150+ words per session is recommended.</p>
+
+        <div className="faq-card-clean">
+          <div className="faq-card-header">
+            <span className="faq-pill">PASSAGE LENGTH</span>
+            <h3>What is the minimum text required to start?</h3>
+          </div>
+          <p className="faq-answer-clean">
+            Minimum 10 words to start. For accurate WPM and accuracy readings, 150+ words per session is recommended.
+          </p>
         </div>
       </div>
-    </div>
+    </section>
 
-    {/* Disclaimer */}
-    <div className="info-section">
-      <h2>📢 Disclaimer & Note</h2>
-      <div className="disclaimer-box">
-        ℹ️ <strong>Create Test results are for practice only.</strong> This tool does not issue official certificates
-        based on custom passages. To earn a TypingHub certificate, complete tests on the{' '}
-        <a href="/certificate">Certificate page</a> using standard exam passages. AI-generated passages are for
-        practice only — content accuracy is not guaranteed for all topics.
+    {/* Disclaimer & Aspirant Community */}
+    <section className="achievements-section-clean" style={{ marginTop: '16px' }}>
+      <h2 className="home-section-heading">
+        <FontAwesomeIcon icon={faBullhorn} className="home-section-icon" style={{ color: '#d97706' }} />
+        Disclaimer &amp; Aspirants Community
+      </h2>
+      <p className="home-section-subtext">
+        Create Test results are for practice only. This tool does not issue official certificates based on custom passages. To earn a TypingHub certificate, complete tests on the <a href="/certificate" style={{ color: '#2563eb', fontWeight: 600 }}>Certificate page</a> using standard exam passages.
+      </p>
+
+      <div className="lt-groups-grid-clean" style={{ marginTop: '16px' }}>
+        <div className="lt-group-card-clean telegram">
+          <div className="lt-group-icon-clean telegram">
+            <FontAwesomeIcon icon={faTelegram} />
+          </div>
+          <div className="lt-group-text-clean">
+            <h3>Telegram Official Channel</h3>
+            <p>Passage schedule PDFs, exam alerts &amp; candidate community support.</p>
+          </div>
+          <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn telegram">
+            <FontAwesomeIcon icon={faTelegram} /> Join Telegram
+          </a>
+        </div>
+
+        <div className="lt-group-card-clean whatsapp">
+          <div className="lt-group-icon-clean whatsapp">
+            <FontAwesomeIcon icon={faWhatsapp} />
+          </div>
+          <div className="lt-group-text-clean">
+            <h3>WhatsApp Official Channel</h3>
+            <p>Daily practice reminders, result notifications &amp; support.</p>
+          </div>
+          <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn whatsapp">
+            <FontAwesomeIcon icon={faWhatsapp} /> Join WhatsApp
+          </a>
+        </div>
       </div>
-    </div>
-
-  </div>
+    </section>
+  </>
 );
 
 const CreateTest = () => {
@@ -312,22 +435,26 @@ const CreateTest = () => {
   /* ── Test Engine view ── */
   if (!showSetup) {
     return (
-      <div className="create-test-page">
-        <TypingEngine
-          config={config}
-          hideDurationSelector={true}
-          hidePassageSelector={true}
-          backButton={
-            <button onClick={() => setShowSetup(true)} className="create-test-back-btn">
-              ⬅️ Back to Settings
-            </button>
-          }
-        />
-        <InfoSections
-          durationSeconds={durationSeconds}
-          activeWords={activeWords}
-          useAiText={useAiText}
-        />
+      <div className="create-test-page" style={{ paddingLeft: 0, paddingRight: 0 }}>
+        <div className="lt-test-active-wrapper">
+          <TypingEngine
+            config={config}
+            hideDurationSelector={true}
+            hidePassageSelector={true}
+            backButton={
+              <button onClick={() => setShowSetup(true)} className="create-test-back-btn">
+                ⬅️ Back to Settings
+              </button>
+            }
+          />
+        </div>
+        <div className="lt-container" style={{ padding: '0 clamp(12px, 3vw, 28px)' }}>
+          <InfoSections
+            durationSeconds={durationSeconds}
+            activeWords={activeWords}
+            useAiText={useAiText}
+          />
+        </div>
       </div>
     );
   }
@@ -341,173 +468,176 @@ const CreateTest = () => {
         <link rel="canonical" href="https://typinghub.in/create-test" />
       </Helmet>
 
-      <div className="create-test-container">
+      <div className="create-test-page">
+        <div className="lt-container">
 
-        {/* ── Tool Card ── */}
-        <div className="create-test-tool-card">
+          {/* ── Tool Card ── */}
+          <div className="create-test-tool-card">
 
-          {/* Card Header */}
-          <div className="create-test-card-header">
-            <h2 className="create-test-card-title">
-              ⌨️ Create Test
-              <span className="create-test-card-title-hi">/ कस्टम टेस्ट</span>
-            </h2>
-            <div className="create-test-mode-tabs">
-              <button
-                className={`create-test-mode-tab${useAiText ? ' active' : ''}`}
-                onClick={() => setUseAiText(true)}
-              >
-                🤖 AI Passage
-              </button>
-              <button
-                className={`create-test-mode-tab${!useAiText ? ' active' : ''}`}
-                onClick={() => setUseAiText(false)}
-              >
-                ✏️ Custom Passage
-              </button>
+            {/* Card Header */}
+            <div className="create-test-card-header">
+              <h2 className="create-test-card-title">
+                <FontAwesomeIcon icon={faKeyboard} style={{ color: '#2563eb', marginRight: '6px' }} />
+                Create Custom Test
+                <span className="create-test-card-title-hi">/ कस्टम टेस्ट</span>
+              </h2>
+              <div className="create-test-mode-tabs">
+                <button
+                  className={`create-test-mode-tab${useAiText ? ' active' : ''}`}
+                  onClick={() => setUseAiText(true)}
+                >
+                  🤖 AI Passage
+                </button>
+                <button
+                  className={`create-test-mode-tab${!useAiText ? ' active' : ''}`}
+                  onClick={() => setUseAiText(false)}
+                >
+                  ✏️ Custom Passage
+                </button>
+              </div>
             </div>
-          </div>
 
-          {/* Card Body */}
-          <div className="create-test-card-body">
+            {/* Card Body */}
+            <div className="create-test-card-body">
 
-            {useAiText ? (
-              <>
-                <div className="create-test-config-row ai-row">
-                  <div className="create-test-field">
-                    <label>Topic / Vishay — विषय</label>
-                    <input
-                      type="text"
-                      className="create-test-input"
-                      placeholder="e.g. Indian Railways, Digital India, SSC CGL..."
-                      value={searchText}
-                      onChange={(e) => setSearchText(e.target.value)}
-                      onKeyDown={handleKeyDown}
+              {useAiText ? (
+                <>
+                  <div className="create-test-config-row ai-row">
+                    <div className="create-test-field">
+                      <label>Topic / Vishay — विषय</label>
+                      <input
+                        type="text"
+                        className="create-test-input"
+                        placeholder="e.g. Indian Railways, Digital India, SSC CGL..."
+                        value={searchText}
+                        onChange={(e) => setSearchText(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                      />
+                    </div>
+                    <div className="create-test-field">
+                      <label>Word Count</label>
+                      <select className="create-test-select" value={textLength} onChange={(e) => setTextLength(e.target.value)}>
+                        {lengthOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      </select>
+                    </div>
+                    <div className="create-test-field">
+                      <label>Duration</label>
+                      <select className="create-test-select" value={durationSeconds} onChange={(e) => setDurationSeconds(Number(e.target.value))}>
+                        <option value={300}>5 minutes</option>
+                        <option value={600}>10 minutes</option>
+                        <option value={900}>15 minutes</option>
+                      </select>
+                    </div>
+                    <button className="create-test-generate-btn" onClick={generateAi} disabled={isGenerating || !searchText.trim()}>
+                      {isGenerating ? '⏳ Generating...' : '⚡ Generate'}
+                    </button>
+                  </div>
+
+                  <div className="create-test-textarea-wrap">
+                    <div className="create-test-textarea-header">
+                      <span className="create-test-textarea-label">📄 Generated Passage</span>
+                      <div className="create-test-textarea-actions">
+                        <span className="create-test-stat">Words: {getWordCount(aiGeneratedText)}</span>
+                        <span className="create-test-stat">Chars: {aiGeneratedText.length}</span>
+                        <button className="create-test-action-btn" onClick={handleCopy}>{copied ? '✓ Copied' : 'Copy'}</button>
+                        <button className="create-test-action-btn" onClick={handleSave}>Save</button>
+                        <button className="create-test-action-btn" onClick={handleLoad}>Load</button>
+                        <button className="create-test-action-btn" onClick={handleFix}>Fix spacing</button>
+                      </div>
+                    </div>
+                    <textarea
+                      className="create-test-textarea"
+                      rows={7}
+                      value={aiGeneratedText}
+                      onChange={(e) => setAiGeneratedText(e.target.value)}
+                      placeholder="Generated text will appear here. Enter a topic above and click ⚡ Generate (or press Enter)."
                     />
+                    <div className="create-test-word-bar">
+                      <div className="create-test-word-bar-track">
+                        <div className={`create-test-word-bar-fill${isReady ? ' ready' : ''}`} style={{ width: `${progressPct}%` }} />
+                      </div>
+                      <span className={`create-test-word-bar-text${isReady ? ' ready' : ''}`}>
+                        {isReady ? `✓ ${activeWords} words — Ready` : `${activeWords} / ${TARGET_WORDS} words`}
+                      </span>
+                    </div>
                   </div>
-                  <div className="create-test-field">
-                    <label>Word Count</label>
-                    <select className="create-test-select" value={textLength} onChange={(e) => setTextLength(e.target.value)}>
-                      {lengthOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                    </select>
+                </>
+              ) : (
+                <>
+                  <div className="create-test-config-row custom-row">
+                    <div className="create-test-field">
+                      <label>Duration</label>
+                      <select className="create-test-select" value={durationSeconds} onChange={(e) => setDurationSeconds(Number(e.target.value))}>
+                        <option value={300}>5 minutes</option>
+                        <option value={600}>10 minutes</option>
+                        <option value={900}>15 minutes</option>
+                      </select>
+                    </div>
+                    <div className="create-test-field">
+                      <label>Min. Words Required</label>
+                      <div style={{ padding: '7px 10px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 6, fontSize: 14, color: '#475569', fontWeight: 600 }}>
+                        10 words minimum
+                      </div>
+                    </div>
                   </div>
-                  <div className="create-test-field">
-                    <label>Duration</label>
-                    <select className="create-test-select" value={durationSeconds} onChange={(e) => setDurationSeconds(Number(e.target.value))}>
-                      <option value={300}>5 minutes</option>
-                      <option value={600}>10 minutes</option>
-                      <option value={900}>15 minutes</option>
-                    </select>
-                  </div>
-                  <button className="create-test-generate-btn" onClick={generateAi} disabled={isGenerating || !searchText.trim()}>
-                    {isGenerating ? '⏳ Generating...' : '⚡ Generate'}
-                  </button>
-                </div>
 
-                <div className="create-test-textarea-wrap">
-                  <div className="create-test-textarea-header">
-                    <span className="create-test-textarea-label">📄 Generated Passage</span>
-                    <div className="create-test-textarea-actions">
-                      <span className="create-test-stat">Words: {getWordCount(aiGeneratedText)}</span>
-                      <span className="create-test-stat">Chars: {aiGeneratedText.length}</span>
-                      <button className="create-test-action-btn" onClick={handleCopy}>{copied ? '✓ Copied' : 'Copy'}</button>
-                      <button className="create-test-action-btn" onClick={handleSave}>Save</button>
-                      <button className="create-test-action-btn" onClick={handleLoad}>Load</button>
-                      <button className="create-test-action-btn" onClick={handleFix}>Fix spacing</button>
+                  <div className="create-test-textarea-wrap custom-mode">
+                    <div className="create-test-textarea-header">
+                      <span className="create-test-textarea-label">✏️ Your Custom Text</span>
+                      <div className="create-test-textarea-actions">
+                        <span className="create-test-stat">Words: {getWordCount(customText)}</span>
+                        <span className="create-test-stat">Chars: {customText.length}</span>
+                        <button className="create-test-action-btn" onClick={handleSave}>Save</button>
+                        <button className="create-test-action-btn" onClick={handleLoad}>Load</button>
+                        <button className="create-test-action-btn" onClick={handleFix}>Fix spacing</button>
+                      </div>
+                    </div>
+                    <textarea
+                      className="create-test-textarea"
+                      rows={9}
+                      value={customText}
+                      onChange={(e) => setCustomText(e.target.value)}
+                      placeholder="Write or paste your text here...&#10;&#10;Minimum 10 words required. Recommended: 150–300 words.&#10;Paste from a news article, government circular, or any exam-relevant content."
+                    />
+                    <div className="create-test-word-bar">
+                      <div className="create-test-word-bar-track">
+                        <div className={`create-test-word-bar-fill${isReady ? ' ready' : ''}`} style={{ width: `${progressPct}%` }} />
+                      </div>
+                      <span className={`create-test-word-bar-text${isReady ? ' ready' : ''}`}>
+                        {isReady ? `✓ ${activeWords} words — Ready` : `${activeWords} / ${TARGET_WORDS} words`}
+                      </span>
                     </div>
                   </div>
-                  <textarea
-                    className="create-test-textarea"
-                    rows={7}
-                    value={aiGeneratedText}
-                    onChange={(e) => setAiGeneratedText(e.target.value)}
-                    placeholder="Generated text will appear here. Enter a topic above and click ⚡ Generate (or press Enter)."
-                  />
-                  <div className="create-test-word-bar">
-                    <div className="create-test-word-bar-track">
-                      <div className={`create-test-word-bar-fill${isReady ? ' ready' : ''}`} style={{ width: `${progressPct}%` }} />
-                    </div>
-                    <span className={`create-test-word-bar-text${isReady ? ' ready' : ''}`}>
-                      {isReady ? `✓ ${activeWords} words — Ready` : `${activeWords} / ${TARGET_WORDS} words`}
-                    </span>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="create-test-config-row custom-row">
-                  <div className="create-test-field">
-                    <label>Duration</label>
-                    <select className="create-test-select" value={durationSeconds} onChange={(e) => setDurationSeconds(Number(e.target.value))}>
-                      <option value={300}>5 minutes</option>
-                      <option value={600}>10 minutes</option>
-                      <option value={900}>15 minutes</option>
-                    </select>
-                  </div>
-                  <div className="create-test-field">
-                    <label>Min. Words Required</label>
-                    <div style={{ padding: '7px 10px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 6, fontSize: 14, color: '#475569', fontWeight: 600 }}>
-                      10 words minimum
-                    </div>
-                  </div>
-                </div>
-
-                <div className="create-test-textarea-wrap custom-mode">
-                  <div className="create-test-textarea-header">
-                    <span className="create-test-textarea-label">✏️ Your Custom Text</span>
-                    <div className="create-test-textarea-actions">
-                      <span className="create-test-stat">Words: {getWordCount(customText)}</span>
-                      <span className="create-test-stat">Chars: {customText.length}</span>
-                      <button className="create-test-action-btn" onClick={handleSave}>Save</button>
-                      <button className="create-test-action-btn" onClick={handleLoad}>Load</button>
-                      <button className="create-test-action-btn" onClick={handleFix}>Fix spacing</button>
-                    </div>
-                  </div>
-                  <textarea
-                    className="create-test-textarea"
-                    rows={9}
-                    value={customText}
-                    onChange={(e) => setCustomText(e.target.value)}
-                    placeholder="Write or paste your text here...&#10;&#10;Minimum 10 words required. Recommended: 150–300 words.&#10;Paste from a news article, government circular, or any exam-relevant content."
-                  />
-                  <div className="create-test-word-bar">
-                    <div className="create-test-word-bar-track">
-                      <div className={`create-test-word-bar-fill${isReady ? ' ready' : ''}`} style={{ width: `${progressPct}%` }} />
-                    </div>
-                    <span className={`create-test-word-bar-text${isReady ? ' ready' : ''}`}>
-                      {isReady ? `✓ ${activeWords} words — Ready` : `${activeWords} / ${TARGET_WORDS} words`}
-                    </span>
-                  </div>
-                </div>
-              </>
-            )}
-
-            {/* Proceed row */}
-            <div className="create-test-proceed-row">
-              <button
-                className="create-test-proceed-btn"
-                onClick={handleProceed}
-                disabled={isGenerating || activeWords < MIN_WORDS}
-              >
-                ▶ Start Typing Test
-              </button>
-              {activeWords < MIN_WORDS && (
-                <p className="create-test-proceed-hint">
-                  Add at least {MIN_WORDS} words to begin — you have {activeWords} so far.
-                </p>
+                </>
               )}
+
+              {/* Proceed row */}
+              <div className="create-test-proceed-row">
+                <button
+                  className="create-test-proceed-btn"
+                  onClick={handleProceed}
+                  disabled={isGenerating || activeWords < MIN_WORDS}
+                >
+                  ▶ Start Typing Test
+                </button>
+                {activeWords < MIN_WORDS && (
+                  <p className="create-test-proceed-hint">
+                    Add at least {MIN_WORDS} words to begin — you have {activeWords} so far.
+                  </p>
+                )}
+              </div>
+
             </div>
-
           </div>
+
+          {/* Info sections below setup tool */}
+          <InfoSections
+            durationSeconds={durationSeconds}
+            activeWords={activeWords}
+            useAiText={useAiText}
+          />
+
         </div>
-
-        {/* Info sections below setup tool — exact SSC CGL style */}
-        <InfoSections
-          durationSeconds={durationSeconds}
-          activeWords={activeWords}
-          useAiText={useAiText}
-        />
-
       </div>
     </>
   );

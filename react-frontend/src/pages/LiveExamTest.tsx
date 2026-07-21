@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 
@@ -15,6 +15,7 @@ interface LiveExam {
 
 const LiveExamTest: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [exam, setExam] = useState<LiveExam | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -37,15 +38,18 @@ const LiveExamTest: React.FC = () => {
     fetchExam();
   }, [id]);
 
-  if (loading) return <div>Loading exam...</div>;
-  if (error || !exam) return <div style={{ color: 'red' }}>{error || 'Exam not found'}</div>;
+  if (loading) return <div style={{ textAlign: 'center', padding: '40px' }}>Loading exam...</div>;
+  if (error || !exam) return <div style={{ color: 'red', textAlign: 'center', padding: '40px' }}>{error || 'Exam not found'}</div>;
 
   const config = {
     testName: exam.name,
     timeLimit: exam.timeLimit * 60, // convert minutes to seconds
-    passageCategory: '', // not used, we use customPassage
+    passageCategory: 'Live Exam',
     qualificationCriteria: { minWpm: 25, minAccuracy: 85 },
-    customPassage: exam.passage
+    customPassage: exam.passage,
+    onTestComplete: () => {
+      // Allow viewing results then navigating back to /live-typing-test
+    }
   };
 
   return (
@@ -55,7 +59,18 @@ const LiveExamTest: React.FC = () => {
         <meta name="description" content={`Participate in the live typing exam: ${exam.name}. Standardized exam conditions with instant evaluation.`} />
         <link rel="canonical" href={`https://typinghub.in/live-exam/${id}`} />
       </Helmet>
-      <TypingEngine config={config} />
+      <TypingEngine
+        config={config}
+        backButton={
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => navigate('/live-typing-test')}
+          >
+            ← Back to Live Exams
+          </button>
+        }
+      />
     </div>
   );
 };

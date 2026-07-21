@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -14,6 +14,7 @@ import {
   faCheck as faCheckIcon,
   faChartBar,
   faClipboardList,
+  faAward,
 } from '@fortawesome/free-solid-svg-icons';
 import { useTypingTest } from '../../hooks/useTypingTest';
 import TypingReportModal from './TypingReportModal';
@@ -29,11 +30,15 @@ interface TypingEngineProps {
       minAccuracy: number;
     };
     customPassage?: string;
+    initialPassageIndex?: number;
     onTestComplete?: (results: Record<string, unknown>) => void;
   };
   backButton?: React.ReactNode;
   hideDurationSelector?: boolean;
   hidePassageSelector?: boolean;
+  hideReportModal?: boolean;
+  hideSubmitButton?: boolean;
+  certificateStageBanner?: string;
   onTestComplete?: (results: Record<string, unknown>) => void;
 }
 
@@ -42,6 +47,9 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   backButton,
   hideDurationSelector,
   hidePassageSelector,
+  hideReportModal,
+  hideSubmitButton,
+  certificateStageBanner,
   onTestComplete,
 }) => {
   const [showReportModal, setShowReportModal] = useState(false);
@@ -84,9 +92,11 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   } = useTypingTest(config);
 
   const completeCallback = onTestComplete || config.onTestComplete;
+  const hasCalledCallbackRef = useRef(false);
 
   useEffect(() => {
-    if (isSubmitted && completeCallback && typingStats.netSpeed > 0) {
+    if (isSubmitted && completeCallback && !hasCalledCallbackRef.current && typingStats.netSpeed > 0) {
+      hasCalledCallbackRef.current = true;
       completeCallback({
         netSpeed: typingStats.netSpeed,
         grossSpeed: typingStats.grossSpeed,
@@ -104,10 +114,16 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   }, [isSubmitted, completeCallback, typingStats]);
 
   useEffect(() => {
-    if (isSubmitted && forensicReport) {
+    if (!isSubmitted) {
+      hasCalledCallbackRef.current = false;
+    }
+  }, [isSubmitted]);
+
+  useEffect(() => {
+    if (isSubmitted && forensicReport && !hideReportModal) {
       setShowReportModal(true);
     }
-  }, [isSubmitted, forensicReport]);
+  }, [isSubmitted, forensicReport, hideReportModal]);
 
   const durationOptions = [
     { value: 120, label: '2 min' },
@@ -168,6 +184,15 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                   </select>
                 </div>
               </div>
+
+              {certificateStageBanner && (
+                <div className="test-header-center">
+                  <div className="certificate-header-badge">
+                    <FontAwesomeIcon icon={faAward} style={{ color: '#fbbf24', marginRight: '6px' }} />
+                    {certificateStageBanner}
+                  </div>
+                </div>
+              )}
 
               <div className="test-header-right">
                 <div className="selector-group">
@@ -283,13 +308,13 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                 <FontAwesomeIcon icon={faRedo} className="icon" /> Restart
               </button>
 
-              {isRunning && (
+              {isRunning && !hideSubmitButton && (
                 <button className="btn btn-danger" onClick={submitTest}>
                   <FontAwesomeIcon icon={faCheck} className="icon" /> Submit
                 </button>
               )}
 
-              {isSubmitted && (
+              {isSubmitted && !hideReportModal && (
                 <button
                   className="btn btn-secondary"
                   onClick={() => setShowReportModal(true)}

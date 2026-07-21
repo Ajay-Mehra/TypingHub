@@ -205,80 +205,67 @@ const TypingCourseLanding: React.FC = () => {
           )}
         </section>
 
-        {/* Why Choose Us Section */}
-        <section className="tcl-section tcl-features-section">
-          <div className="tcl-gov-section-header">
-            <h2 className="tcl-gov-section-title">Why Choose Our Courses?</h2>
-            <p className="tcl-gov-section-subtitle">
-              Everything you need to crack government exam typing tests
-            </p>
-          </div>
+        {/* Why Choose Us Section — Clean Design System */}
+        <section className="why-typinghub-section" style={{ marginTop: '16px' }}>
+          <h2 className="home-section-heading">
+            <FontAwesomeIcon icon={faShieldAlt} className="home-section-icon" style={{ color: '#2563eb' }} />
+            Why Choose Our Courses?
+          </h2>
+          <p className="home-section-subtext">Everything you need to crack government exam typing tests on your first attempt</p>
 
-          <div className="tcl-features-grid">
-            <div className="tcl-feature-card">
-              <div className="tcl-feature-icon-wrap">
-                <FontAwesomeIcon icon={faKeyboard} />
-              </div>
-              <div className="tcl-feature-body">
-                <h3>Real Exam Interface</h3>
-                <p>Practice on the exact SSC-NIC software used in actual exams. No surprises on exam day.</p>
-              </div>
+          <div className="why-grid-container" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
+            <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #2563eb' }}>
+              <span className="why-pill-badge" style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' }}>EXAM SOFTWARE</span>
+              <h4>Real Exam Interface</h4>
+              <p>Practice on the exact software layout used in SSC, RRB, and state government typing exams.</p>
             </div>
-            <div className="tcl-feature-card">
-              <div className="tcl-feature-icon-wrap">
-                <FontAwesomeIcon icon={faChartLine} />
-              </div>
-              <div className="tcl-feature-body">
-                <h3>Live Progress Tracking</h3>
-                <p>Monitor your WPM, accuracy, and improvement trend over time with detailed analytics.</p>
-              </div>
+
+            <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #16a34a' }}>
+              <span className="why-pill-badge" style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0' }}>LIVE ANALYTICS</span>
+              <h4>Live Progress Tracking</h4>
+              <p>Monitor WPM speed, net accuracy percentage, and key-wise error trends with real-time reports.</p>
             </div>
-            <div className="tcl-feature-card">
-              <div className="tcl-feature-icon-wrap">
-                <FontAwesomeIcon icon={faCertificate} />
-              </div>
-              <div className="tcl-feature-body">
-                <h3>Verified Certificate</h3>
-                <p>Get recognized typing certificates with unique verification code to boost your resume.</p>
-              </div>
+
+            <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #ea580c' }}>
+              <span className="why-pill-badge" style={{ background: '#fff7ed', color: '#ea580c', border: '1px solid #ffedd5' }}>CERTIFICATION</span>
+              <h4>Verified Certificate</h4>
+              <p>Earn official typing certificates with unique verification QR codes to enhance your candidate resume.</p>
             </div>
-            <div className="tcl-feature-card">
-              <div className="tcl-feature-icon-wrap">
-                <FontAwesomeIcon icon={faShieldAlt} />
-              </div>
-              <div className="tcl-feature-body">
-                <h3>7-Day Money Back</h3>
-                <p>Not satisfied? Get a full refund within 7 days — no questions asked, no hassle.</p>
-              </div>
+
+            <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #9333ea' }}>
+              <span className="why-pill-badge" style={{ background: '#faf5ff', color: '#9333ea', border: '1px solid #e9d5ff' }}>100% REFUND</span>
+              <h4>7-Day Money Back</h4>
+              <p>Not satisfied with your course? Get a 100% full refund within 7 days — no hassle, no questions asked.</p>
             </div>
           </div>
         </section>
 
-        {/* Pricing Section */}
-        <section className="tcl-section tcl-pricing-section">
-          <div className="tcl-gov-section-header">
-            <h2 className="tcl-gov-section-title">Simple Pricing / मूल्य</h2>
-            <p className="tcl-gov-section-subtitle">Choose the plan that works for you</p>
-          </div>
+        {/* Pricing Section — Clean Cards */}
+        <section className="resources-section-clean" style={{ marginTop: '16px' }}>
+          <h2 className="home-section-heading">
+            <FontAwesomeIcon icon={faRocket} className="home-section-icon" style={{ color: '#16a34a' }} />
+            Simple Pricing / मूल्य
+          </h2>
+          <p className="home-section-subtext">Choose the preparation plan that best fits your targeted government exam syllabus</p>
 
           <div className="tcl-pricing-cards">
             {/* Individual Exam Mock Course */}
             <div className="tcl-pricing-card">
               <div className="tcl-plan-header">
-                <h3>Individual Exam</h3>
-                <p className="tcl-plan-desc">One specific exam course</p>
+                <span className="faq-pill" style={{ marginBottom: '6px' }}>SINGLE EXAM</span>
+                <h3>Individual Exam Plan</h3>
+                <p className="tcl-plan-desc">Targeted practice for one specific government exam</p>
               </div>
               <div className="tcl-price-display">
                 <span className="tcl-currency">₹</span>
                 <span className="tcl-amount">79</span>
-                <span className="tcl-period">/6 months</span>
+                <span className="tcl-period">/ 6 months</span>
               </div>
               <ul className="tcl-plan-features">
-                <li><FontAwesomeIcon icon={faCheck} /> 1 Exam Course (SSC / RRB / etc.)</li>
+                <li><FontAwesomeIcon icon={faCheck} /> 1 Exam Course (SSC / RRB / Police / State)</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Exam-specific Mock Tests</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Speed & Accuracy Reports</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Email Support</li>
-                <li><FontAwesomeIcon icon={faCheck} /> 6 Months Validity</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Detailed Speed &amp; Accuracy Reports</li>
+                <li><FontAwesomeIcon icon={faCheck} /> 6 Months Unlimited Access</li>
               </ul>
               <button className="tcl-btn btn-outline" onClick={() => handlePricingPlanPurchase('individual-exam')}>
                 Enroll Now
@@ -287,47 +274,136 @@ const TypingCourseLanding: React.FC = () => {
 
             {/* Complete Typing Course - Popular */}
             <div className="tcl-pricing-card tcl-popular">
-              <div className="tcl-popular-badge">⭐ Most Popular</div>
+              <div className="tcl-popular-badge">⭐ MOST POPULAR</div>
               <div className="tcl-plan-header">
-                <h3>Complete Typing</h3>
-                <p className="tcl-plan-desc">Full typing mastery course</p>
+                <span className="faq-pill" style={{ marginBottom: '6px' }}>ALL-ACCESS</span>
+                <h3>Complete Typing Masterclass</h3>
+                <p className="tcl-plan-desc">Full typing mastery from basic touch typing to 40+ WPM</p>
               </div>
               <div className="tcl-price-display">
                 <span className="tcl-currency">₹</span>
                 <span className="tcl-amount">199</span>
-                <span className="tcl-period">/year</span>
+                <span className="tcl-period">/ 1 year</span>
               </div>
               <ul className="tcl-plan-features">
-                <li><FontAwesomeIcon icon={faCheck} /> Complete Typing Course</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Basics to Advanced Lessons</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Speed & Accuracy Training</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Certificate Included</li>
-                <li><FontAwesomeIcon icon={faCheck} /> 1 Year Validity</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Access to ALL Govt Exam Mock Tests</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Basics to Advanced Touch Typing Lessons</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Advanced Speed &amp; Error Diagnostic Engine</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Official Verified Certificate Included</li>
+                <li><FontAwesomeIcon icon={faCheck} /> 1 Year Unlimited Access &amp; Support</li>
               </ul>
               <button className="tcl-btn btn-primary" onClick={() => handlePricingPlanPurchase('complete-typing')}>
-                Start Learning
+                Start Learning Now
               </button>
             </div>
           </div>
         </section>
 
-        {/* FAQ Section */}
-        <section className="tcl-section tcl-faq-section">
-          <div className="tcl-gov-section-header">
-            <h2 className="tcl-gov-section-title">Frequently Asked Questions</h2>
-            <p className="tcl-gov-section-subtitle">Everything you need to know before enrolling</p>
-          </div>
+        {/* FAQ Section — Clean Grid with Blue Pills */}
+        <section className="faq-section-clean" style={{ marginTop: '16px' }}>
+          <h2 className="home-section-heading">
+            <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" style={{ color: '#2563eb' }} />
+            Frequently Asked Questions
+          </h2>
+          <p className="home-section-subtext">Quick answers to common queries regarding course access, validity, and features.</p>
 
-          <div className="tcl-faq-grid">
-            {faqData.map((faq, index) => (
-              <div key={index} className="tcl-faq-item">
-                <div className="tcl-faq-question-wrapper">
-                  <FontAwesomeIcon icon={faQuestionCircle} className="tcl-faq-q-icon" />
-                  <h3 className="tcl-faq-question">{faq.question}</h3>
-                </div>
-                <p className="tcl-faq-answer">{faq.answer}</p>
+          <div className="faq-grid-clean">
+            <div className="faq-card-clean">
+              <div className="faq-card-header">
+                <span className="faq-pill">VALIDITY</span>
+                <h3>Course validity kitni hai?</h3>
               </div>
-            ))}
+              <p className="faq-answer-clean">
+                Single exam courses ki validity 6 months hai, Complete Typing course ki validity 1 year hai full access ke sath.
+              </p>
+            </div>
+
+            <div className="faq-card-clean">
+              <div className="faq-card-header">
+                <span className="faq-pill">MOCK TESTS</span>
+                <h3>Mock tests kitne hain?</h3>
+              </div>
+              <p className="faq-answer-clean">
+                Har course mein 50+ real exam pattern mock tests hain (SSC, RRB, Court, Police) regular updates ke sath.
+              </p>
+            </div>
+
+            <div className="faq-card-clean">
+              <div className="faq-card-header">
+                <span className="faq-pill">MOBILE APP</span>
+                <h3>Mobile app available hai?</h3>
+              </div>
+              <p className="faq-answer-clean">
+                Haan, aap TypingHub browser portal aur mobile web app dono platforms par typing practice kar sakte hain.
+              </p>
+            </div>
+
+            <div className="faq-card-clean">
+              <div className="faq-card-header">
+                <span className="faq-pill">PAYMENT</span>
+                <h3>Payment options kya hain?</h3>
+              </div>
+              <p className="faq-answer-clean">
+                Aap UPI (GPay, PhonePe, Paytm), Credit Card, Debit Card ya Net Banking se secure payment kar sakte hain.
+              </p>
+            </div>
+
+            <div className="faq-card-clean">
+              <div className="faq-card-header">
+                <span className="faq-pill">TARGET SPEED</span>
+                <h3>Speed target kitna hai?</h3>
+              </div>
+              <p className="faq-answer-clean">
+                30–40 WPM speed target with 95%+ accuracy guarantee for all major government typing examination standards.
+              </p>
+            </div>
+
+            <div className="faq-card-clean">
+              <div className="faq-card-header">
+                <span className="faq-pill">CERTIFICATE</span>
+                <h3>Certificate kaise milta hai?</h3>
+              </div>
+              <p className="faq-answer-clean">
+                Course test complete hone par instant downloadable PDF certificate milta hai unique verification QR code ke sath.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Community Study Groups */}
+        <section className="achievements-section-clean" style={{ marginTop: '16px' }}>
+          <h2 className="home-section-heading">
+            <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" style={{ color: '#2563eb' }} />
+            Join Government Exam Typing Aspirants
+          </h2>
+          <p className="home-section-subtext">Connect with thousands of candidates preparing for SSC, RRB, and State Typing exams.</p>
+
+          <div className="lt-groups-grid-clean" style={{ marginTop: '16px' }}>
+            <div className="lt-group-card-clean telegram">
+              <div className="lt-group-icon-clean telegram">
+                <FontAwesomeIcon icon={faRocket} />
+              </div>
+              <div className="lt-group-text-clean">
+                <h3>Telegram Official Channel</h3>
+                <p>Daily passage PDFs, exam updates, speed tips &amp; aspirant group support.</p>
+              </div>
+              <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn telegram">
+                Join Telegram
+              </a>
+            </div>
+
+            <div className="lt-group-card-clean whatsapp">
+              <div className="lt-group-icon-clean whatsapp">
+                <FontAwesomeIcon icon={faShieldAlt} />
+              </div>
+              <div className="lt-group-text-clean">
+                <h3>WhatsApp Official Channel</h3>
+                <p>Daily practice reminders, result notifications &amp; quick resolution support.</p>
+              </div>
+              <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn whatsapp">
+                Join WhatsApp
+              </a>
+            </div>
           </div>
         </section>
 

@@ -158,6 +158,41 @@ select:focus {
   padding: 2px;
 }
 
+/* Center header container for stage badge */
+.test-header-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.certificate-header-badge {
+  display: inline-flex;
+  align-items: center;
+  background: #1e3a8a;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+  letter-spacing: 0.25px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+@media (max-width: 900px) {
+  .test-header-center {
+    position: relative;
+    left: auto;
+    transform: none;
+    margin: 4px auto;
+    width: 100%;
+  }
+}
+
 /* Timer display with improved styling */
 .timer {
   font-size: 14px;

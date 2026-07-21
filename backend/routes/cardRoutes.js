@@ -29,4 +29,7 @@ router.delete('/:id', authMiddleware.requireAuth, authMiddleware.requireAdmin, p
 // POST bulk create products
 router.post('/bulk', authMiddleware.requireAuth, authMiddleware.requireAdmin, productController.bulkCreateProducts);
 
+// PATCH update product status (approve/reject vendor submission)
+router.patch('/:id/status', authMiddleware.requireAuth, authMiddleware.requireAdmin, productController.updateProductStatus);
+
 module.exports = router; 

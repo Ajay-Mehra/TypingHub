@@ -28,13 +28,14 @@ const CreateTest = lazy(() => import('./pages/CreateTest'));
 const TypingCourseLanding = lazy(() => import('./pages/TypingCourseLanding'));
 const Certificate = lazy(() => import('./pages/Certificate'));
 const Blog = lazy(() => import('./pages/Blog'));
-const TypingEssential = lazy(() => import('./pages/TypingEssential'));
+const TypeGear = lazy(() => import('./pages/TypeGear'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail'));
 const IndividualBlog = lazy(() => import('./pages/IndividualBlog'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
 const Declaration = lazy(() => import('./pages/Declaration'));
 const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
 const ContactUs = lazy(() => import('./pages/ContactUs'));
 const FAQ = lazy(() => import('./pages/FAQ'));
 const UserDashboard = lazy(() => import('./components/UserDashboard/UserDashboard'));
@@ -207,14 +208,16 @@ const App = () => {
                           <Route path="/certificate" element={<Certificate />} />
                           <Route path="/certificate-verification" element={<CertificateVerification />} />
                           <Route path="/blog" element={<Blog />} />
-                          <Route path="/typing-essential" element={<TypingEssential />} />
-                          <Route path="/products" element={<TypingEssential />} />
+                          <Route path="/typegear" element={<TypeGear />} />
+                          <Route path="/typing-essential" element={<TypeGear />} />
+                          <Route path="/products" element={<TypeGear />} />
                           <Route path="/products/:slug" element={<ProductDetail />} />
                           <Route path="/blog/:id" element={<IndividualBlog />} />
                           <Route path="/about-us" element={<AboutUs />} />
                           <Route path="/declaration" element={<Declaration />} />
                           <Route path="/terms-of-service" element={<TermsOfService />} />
                           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                          <Route path="/refund-policy" element={<RefundPolicy />} />
                           <Route path="/contact-us" element={<ContactUs />} />
                           <Route path="/faq" element={<FAQ />} />
                           <Route path="/faqs" element={<FAQ />} />

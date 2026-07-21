@@ -13,7 +13,10 @@ import {
   faCheckCircle,
   faExclamationTriangle,
   faShareFromSquare,
-  faBell
+  faBell,
+  faPlay,
+  faCalendar,
+  faHourglassHalf
 } from '@fortawesome/free-solid-svg-icons';
 import { 
   faWhatsapp, 
@@ -73,6 +76,21 @@ const LiveTypingTest: React.FC = () => {
     return () => { isMounted = false; clearInterval(interval); };
   }, []);
 
+  // Support browser back button to exit test mode smoothly
+  useEffect(() => {
+    if (showTypingTest) {
+      window.history.pushState({ inTest: true }, '');
+      const handlePopState = () => {
+        setShowTypingTest(false);
+        setSelectedExam(null);
+      };
+      window.addEventListener('popstate', handlePopState);
+      return () => {
+        window.removeEventListener('popstate', handlePopState);
+      };
+    }
+  }, [showTypingTest]);
+
   const buildTestConfig = useMemo(() => {
     if (!selectedExam) return null;
     return {
@@ -82,8 +100,6 @@ const LiveTypingTest: React.FC = () => {
       qualificationCriteria: { minWpm: 25, minAccuracy: 85 },
       customPassage: selectedExam.passage || 'Welcome to the live typing test! Type accurately and maintain good speed.',
       onTestComplete: (results: any) => {
-        setShowTypingTest(false);
-        setSelectedExam(null);
         console.log('Live typing test completed:', results);
       },
     };
@@ -111,12 +127,82 @@ const LiveTypingTest: React.FC = () => {
 
   if (showTypingTest && selectedExam && buildTestConfig) {
     return (
-      <div className="lt-fullscreen">
-        <TypingEngine
-          config={buildTestConfig}
-          hideDurationSelector={true}
-          onTestComplete={buildTestConfig.onTestComplete}
-        />
+      <div className="live-typing-test-page" style={{ paddingLeft: 0, paddingRight: 0 }}>
+        <div className="lt-test-active-wrapper">
+          <TypingEngine
+            config={buildTestConfig}
+            hideDurationSelector={true}
+            onTestComplete={buildTestConfig.onTestComplete}
+          />
+        </div>
+
+        <div className="lt-container" style={{ padding: '0 clamp(12px, 3vw, 28px)' }}>
+          {/* Guidelines & Remember Section below active test */}
+          <section className="certificate-info-section-clean" style={{ marginTop: '24px' }}>
+            <h2 className="home-section-heading">
+              <FontAwesomeIcon icon={faCheckCircle} className="home-section-icon" style={{ color: '#16a34a' }} />
+              Live Exam Guidelines &amp; Evaluation Rules
+            </h2>
+            <p className="home-section-subtext">Important rules and scoring parameters calculated strictly by government exam standards.</p>
+
+            <div className="cert-steps-grid-clean">
+              <div className="cert-step-card-clean">
+                <span className="cert-step-number">RULE 01</span>
+                <h3 className="cert-step-title">Strict Exam Timer</h3>
+                <p className="cert-step-desc">The timer begins automatically upon typing your first keystroke. Ensure steady typing rhythm throughout the session.</p>
+              </div>
+
+              <div className="cert-step-card-clean">
+                <span className="cert-step-number">RULE 02</span>
+                <h3 className="cert-step-title">Gross &amp; Net WPM Formula</h3>
+                <p className="cert-step-desc">Gross WPM measures total typing speed. Net WPM deducts errors using official SSC/Railway DEST evaluation algorithms.</p>
+              </div>
+
+              <div className="cert-step-card-clean">
+                <span className="cert-step-number">RULE 03</span>
+                <h3 className="cert-step-title">Accuracy Cutoff Threshold</h3>
+                <p className="cert-step-desc">Aim for 95%+ accuracy. Excessive uncorrected mistakes reduce your Net WPM score below qualifying thresholds.</p>
+              </div>
+            </div>
+          </section>
+
+          {/* Aspirant Support Section */}
+          <section className="achievements-section-clean" style={{ marginTop: '16px' }}>
+            <h2 className="home-section-heading">
+              <FontAwesomeIcon icon={faUsers} className="home-section-icon" style={{ color: '#2563eb' }} />
+              Need Help During Live Exam?
+            </h2>
+            <p className="home-section-subtext">Contact our official community channels for immediate assistance or exam query resolution.</p>
+
+            <div className="lt-groups-grid-clean">
+              <div className="lt-group-card-clean telegram">
+                <div className="lt-group-icon-clean telegram">
+                  <FontAwesomeIcon icon={faTelegram} />
+                </div>
+                <div className="lt-group-text-clean">
+                  <h3>Telegram Community</h3>
+                  <p>Get instant updates, passage schedule PDFs &amp; candidate support.</p>
+                </div>
+                <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn telegram">
+                  <FontAwesomeIcon icon={faTelegram} /> Telegram
+                </a>
+              </div>
+
+              <div className="lt-group-card-clean whatsapp">
+                <div className="lt-group-icon-clean whatsapp">
+                  <FontAwesomeIcon icon={faWhatsapp} />
+                </div>
+                <div className="lt-group-text-clean">
+                  <h3>WhatsApp Helpdesk</h3>
+                  <p>Daily practice notifications, roll number alerts &amp; support.</p>
+                </div>
+                <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn whatsapp">
+                  <FontAwesomeIcon icon={faWhatsapp} /> WhatsApp
+                </a>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
     );
   }
@@ -136,52 +222,52 @@ const LiveTypingTest: React.FC = () => {
 
       <div className="live-typing-test-page">
         <div className="lt-container">
-          {/* Desktop-only: Government-style notice board (replaces sliding banner) */}
-          <section className="lt-notice-board" aria-label="Important notice">
-            <div className="lt-notice-title">
-              <span className="lt-notice-title-hi">महत्वपूर्ण सूचना</span>
-              <span className="lt-notice-title-sep" aria-hidden="true">/</span>
-              <span className="lt-notice-title-en">Important Notice</span>
-            </div>
-
-            <div className="lt-notice-list">
-              <div className="lt-notice-item">
-                <span className="lt-notice-tag">LIVE</span>
-                <span className="lt-notice-text">
-                  Live exams only show during the active time window. If you see “CLOSED”, check the timing and try again.
-                </span>
+          {/* Top Notice Section — Clean Home Page Panel */}
+          <section className="lt-notice-section-clean" aria-label="Important Notice">
+            <div className="lt-notice-grid-clean">
+              <div className="lt-notice-box-clean live-box">
+                <span className="lt-notice-badge red">LIVE TIMING WINDOW</span>
+                <p className="lt-notice-text">
+                  Live exams are accessible strictly during their scheduled active time window. If an exam displays <strong>“CLOSED”</strong>, please check the official schedule below.
+                </p>
               </div>
 
-              <div className="lt-notice-item">
-                <span className="lt-notice-tag updates">UPDATES</span>
-                <span className="lt-notice-text">
-                  For exam notifications and updates, join our community:
-                  {' '}
+              <div className="lt-notice-box-clean updates-box">
+                <span className="lt-notice-badge blue">COMMUNITY ALERTS</span>
+                <p className="lt-notice-text">
+                  Join our official channels for live exam schedules, roll numbers, and instant result updates:
+                </p>
+                <div className="lt-notice-btns-row">
                   <a
                     href="https://t.me/TypingHubOfficial"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="lt-notice-link"
+                    className="lt-social-pill telegram"
                   >
-                    Telegram
+                    <FontAwesomeIcon icon={faTelegram} /> Telegram Channel
                   </a>
-                  {' '}•{' '}
                   <a
                     href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="lt-notice-link"
+                    className="lt-social-pill whatsapp"
                   >
-                    WhatsApp
+                    <FontAwesomeIcon icon={faWhatsapp} /> WhatsApp Channel
                   </a>
-                </span>
+                </div>
               </div>
             </div>
           </section>
 
-          {/* Upcoming Live Exams */}
-          <section className="lt-section" aria-labelledby="upcoming-exams">
-            <h2 id="upcoming-exams" className="lt-section-title">Upcoming Exams</h2>
+          {/* 1. Upcoming Live Exams Section — Upgraded Card Grid */}
+          <section className="lt-section-clean" aria-labelledby="upcoming-exams">
+            <h2 id="upcoming-exams" className="home-section-heading">
+              <FontAwesomeIcon icon={faTrophy} className="home-section-icon" style={{ color: '#2563eb' }} />
+              Live Typing Speed Exams
+            </h2>
+            <p className="home-section-subtext">
+              Real-time government exam typing speed test simulations with instant WPM evaluation and nationwide rankings.
+            </p>
 
             {loading ? (
               <div className="lt-skeleton-list" aria-busy="true" aria-live="polite">
@@ -190,24 +276,26 @@ const LiveTypingTest: React.FC = () => {
                 <div className="lt-skeleton-row" />
               </div>
             ) : (
-              <div className="lt-exams">
+              <div className="lt-exams-grid-clean">
                 {exams.length === 0 ? (
                   <div className="lt-empty">
-                    <FontAwesomeIcon icon={faExclamationTriangle} style={{ fontSize: '24px', marginBottom: '10px', color: '#f39c12' }} />
-                    <div>No live exams at the moment.</div>
-                    <div style={{ fontSize: '14px', marginTop: '8px', color: '#999' }}>
-                      Check back later for upcoming competitions!
+                    <div className="lt-empty-icon">
+                      <FontAwesomeIcon icon={faExclamationTriangle} />
                     </div>
+                    <div className="lt-empty-title">No Live Exams Active Right Now</div>
+                    <p className="lt-empty-desc">
+                      Exams are automatically enabled during their scheduled active window. Check back soon for upcoming competitions!
+                    </p>
                   </div>
                 ) : (
-                  exams.map((exam) => {
+                  exams.map((exam, index) => {
                     const now = new Date();
                     const currentMinutes = now.getHours() * 60 + now.getMinutes();
                     let showJoin = true;
                     let liveTiming = 'N/A';
                     
                     if (exam.startTime && exam.endTime) {
-                      liveTiming = `${formatTime(exam.startTime)} - ${formatTime(exam.endTime)}`;
+                      liveTiming = `${formatTime(exam.startTime)} – ${formatTime(exam.endTime)}`;
                       const [sh, sm] = exam.startTime.split(':').map(Number);
                       const [eh, em] = exam.endTime.split(':').map(Number);
                       const startMinutes = sh * 60 + sm;
@@ -215,49 +303,45 @@ const LiveTypingTest: React.FC = () => {
                       showJoin = currentMinutes >= startMinutes && currentMinutes <= endMinutes;
                     }
 
+                    const cardColors = ['blue', 'green', 'orange', 'purple', 'teal', 'indigo', 'rose', 'cyan'];
+                    const currentColor = cardColors[index % cardColors.length];
+
                     return (
-                      <div 
-                        key={exam._id} 
-                        className="lt-exam-card"
-                      >
-                        <div className="lt-exam-main">
-                          <div className="lt-exam-name-wrapper">
-                            <div className="lt-exam-name">
-                              {exam.name}
-                            </div>
-                            <span className="lt-exam-status">
-                              {showJoin ? (
-                                <span className="lt-status-live">
-                                  LIVE
-                                </span>
-                              ) : (
-                                <span className="lt-status-closed">
-                                  CLOSED
-                                </span>
-                              )}
-                            </span>
+                      <div key={exam._id} className={`lt-exam-card-clean ${currentColor} ${showJoin ? 'is-live' : 'is-closed'}`}>
+                        {/* Exam Title + Status Badge Right Side */}
+                        <div className="lt-card-title-row">
+                          <h3 className="lt-card-title">{exam.name}</h3>
+                          {showJoin ? (
+                            <span className="lt-status-live">LIVE</span>
+                          ) : (
+                            <span className="lt-status-closed">CLOSED</span>
+                          )}
+                        </div>
+
+                        {/* Spec Chips List */}
+                        <div className="lt-card-specs">
+                          <div className="lt-spec-chip">
+                            <FontAwesomeIcon icon={faCalendar} className="chip-icon" />
+                            <span className="chip-label">Official Exam Date:</span>
+                            <span className="chip-val">{new Date(exam.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                           </div>
-                          
-                          <div className="lt-exam-details">
-                            <div className="lt-exam-detail">
-                              <span className="label">Official Exam Date:</span>
-                              <span className="value">{new Date(exam.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-                            </div>
-                            <div className="lt-exam-detail">
-                              <span className="label">Time:</span>
-                              <span className="value">{liveTiming}</span>
-                            </div>
-                            <div className="lt-exam-detail">
-                              <span className="label">Duration:</span>
-                              <span className="value">{exam.timeLimit} min</span>
-                            </div>
+                          <div className="lt-spec-chip">
+                            <FontAwesomeIcon icon={faClock} className="chip-icon" />
+                            <span className="chip-label">Time:</span>
+                            <span className="chip-val">{liveTiming}</span>
+                          </div>
+                          <div className="lt-spec-chip">
+                            <FontAwesomeIcon icon={faHourglassHalf} className="chip-icon" />
+                            <span className="chip-label">Duration:</span>
+                            <span className="chip-val">{exam.timeLimit} min</span>
                           </div>
                         </div>
-                        
-                        <div className="lt-exam-actions">
+
+                        {/* Action Buttons Row */}
+                        <div className="lt-card-actions">
                           {showJoin ? (
                             <button
-                              className="lt-start-btn"
+                              className={`lt-btn-main ${currentColor}`}
                               onClick={() => { setSelectedExam(exam); setShowTypingTest(true); }}
                               aria-label={`Start ${exam.name} live typing test`}
                             >
@@ -265,11 +349,22 @@ const LiveTypingTest: React.FC = () => {
                               Start Test
                             </button>
                           ) : (
-                            <span className="lt-start-btn-disabled" aria-disabled="true">
+                            <span className="lt-btn-disabled" aria-disabled="true">
                               <FontAwesomeIcon icon={faClock} />
                               Not Available
                             </span>
                           )}
+
+                          <button
+                            type="button"
+                            className="lt-btn-share"
+                            onClick={() => handleShareExam(exam)}
+                            title="Share Exam with Friends"
+                            aria-label={`Share ${exam.name} with friends`}
+                          >
+                            <FontAwesomeIcon icon={faShareFromSquare} />
+                            <span>Share</span>
+                          </button>
                         </div>
                       </div>
                     );
@@ -278,9 +373,9 @@ const LiveTypingTest: React.FC = () => {
               </div>
             )}
 
-            {/* Join for more updates section */}
+            {/* Social Notification Links */}
             <div className="lt-join-updates">
-              <div className="lt-join-text">Join for more updates:</div>
+              <div className="lt-join-text">Join for live exam schedule alerts &amp; notifications:</div>
               <div className="lt-social-icons">
                 <a 
                   href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" 
@@ -336,60 +431,75 @@ const LiveTypingTest: React.FC = () => {
             </div>
           </section>
 
-          {/* Features */}
-          <section className="lt-section" aria-labelledby="features">
-            <h2 id="features" className="lt-section-title">Why Practice Live?</h2>
-            <div className="lt-grid features">
-              <div className="lt-card">
-                <div className="icon trophy-icon"><FontAwesomeIcon icon={faTrophy} /></div>
-                <div className="title">Real-Time Competition</div>
-                <div className="desc">Compete with users worldwide with live leaderboards and instant results.</div>
+          {/* 2. Why Practice Live? — Matching Home Page why-feature-pill-card */}
+          <section className="why-typinghub-section" aria-labelledby="features">
+            <h2 id="features" className="home-section-heading">
+              <FontAwesomeIcon icon={faUsers} className="home-section-icon" style={{ color: '#1e3a8a' }} />
+              Why Practice Live Exams?
+            </h2>
+            <p className="home-section-subtext">
+              Engineered to replicate actual government exam environments, scoring formulas, and timer pressure.
+            </p>
+            <div className="why-grid-container">
+              <div className="why-feature-pill-card">
+                <span className="why-pill-badge">REAL-TIME</span>
+                <h4>Real-Time Competition</h4>
+                <p>Compete with aspirants nationwide under real-time exam conditions with live speed evaluations.</p>
               </div>
-              <div className="lt-card">
-                <div className="icon check-circle-icon"><FontAwesomeIcon icon={faCheckCircle} /></div>
-                <div className="title">Private Results</div>
-                <div className="desc">See your WPM, accuracy, and performance privately with detailed analytics.</div>
+              <div className="why-feature-pill-card">
+                <span className="why-pill-badge">ANALYTICS</span>
+                <h4>Exact Exam Scoring</h4>
+                <p>Get instant Net WPM, Gross WPM, accuracy %, and key depressions calculated strictly by exam rules.</p>
               </div>
-              <div className="lt-card">
-                <div className="icon users-icon"><FontAwesomeIcon icon={faUsers} /></div>
-                <div className="title">Community</div>
-                <div className="desc">Join Telegram and WhatsApp groups for updates, tips, and community support.</div>
-              </div>
-            </div>
-          </section>
-
-          {/* How it works */}
-          <section className="lt-section" aria-labelledby="how-it-works">
-            <h2 id="how-it-works" className="lt-section-title">How It Works</h2>
-            <div className="lt-grid steps">
-              <div className="lt-card">
-                <div className="icon clock-icon"><FontAwesomeIcon icon={faClock} /></div>
-                <div className="title">1. Join Exam</div>
-                <div className="desc">Select any live exam during the active window and get ready to compete.</div>
-              </div>
-              <div className="lt-card">
-                <div className="icon keyboard-icon"><FontAwesomeIcon icon={faKeyboard} /></div>
-                <div className="title">2. Type & Compete</div>
-                <div className="desc">Type the passage within the time limit with real-time performance tracking.</div>
-              </div>
-              <div className="lt-card">
-                <div className="icon trophy-icon"><FontAwesomeIcon icon={faTrophy} /></div>
-                <div className="title">3. Get Results</div>
-                <div className="desc">View speed, accuracy, and key metrics instantly with detailed feedback.</div>
+              <div className="why-feature-pill-card">
+                <span className="why-pill-badge">COMMUNITY</span>
+                <h4>Aspirant Network</h4>
+                <p>Connect with competitive exam aspirants in official Telegram and WhatsApp groups for daily mocks.</p>
               </div>
             </div>
           </section>
 
-          {/* Video Tutorial */}
-          <section className="lt-section" aria-labelledby="video-tutorial">
-            <h2 id="video-tutorial" className="lt-section-title">Live Exam Guide</h2>
-            <p className="lt-section-subtitle">Learn how to join live exams, get notifications, and participate in real-time competitions.</p>
-            <div className="lt-video-container">
-              <div className="lt-video-wrapper">
-                {/* Click-to-load YouTube thumbnail to defer heavy scripts */}
+          {/* 3. How It Works — Matching Home Page cert-steps-grid-clean */}
+          <section className="certificate-info-section-clean" aria-labelledby="how-it-works">
+            <h2 id="how-it-works" className="home-section-heading">
+              <FontAwesomeIcon icon={faClock} className="home-section-icon" style={{ color: '#1e3a8a' }} />
+              How Live Exam Works
+            </h2>
+            <p className="home-section-subtext">Three simple steps to join and complete your live government typing speed evaluation.</p>
+
+            <div className="cert-steps-grid-clean">
+              <div className="cert-step-card-clean">
+                <span className="cert-step-number">STEP 01</span>
+                <h3 className="cert-step-title">Select Active Exam</h3>
+                <p className="cert-step-desc">Select any scheduled live exam during its active window to launch the exam environment.</p>
+              </div>
+
+              <div className="cert-step-card-clean">
+                <span className="cert-step-number">STEP 02</span>
+                <h3 className="cert-step-title">Type &amp; Qualify</h3>
+                <p className="cert-step-desc">Type the official exam passage accurately within the allotted 10 or 15-minute countdown.</p>
+              </div>
+
+              <div className="cert-step-card-clean">
+                <span className="cert-step-number">STEP 03</span>
+                <h3 className="cert-step-title">View Speed Report</h3>
+                <p className="cert-step-desc">Analyze your Gross WPM, Net WPM, accuracy percentage, and key depression count instantly.</p>
+              </div>
+            </div>
+          </section>
+
+          {/* 4. Video Tutorial — Matching Home Page youtube-section-clean */}
+          <section className="youtube-section-clean" aria-labelledby="video-tutorial">
+            <h2 id="video-tutorial" className="home-section-heading">
+              <FontAwesomeIcon icon={faPlay} className="home-section-icon" style={{ color: '#dc2626' }} />
+              Live Exam Video Guide
+            </h2>
+            <p className="home-section-subtext">Learn how to join live typing tests, receive notifications, and master exam interface controls.</p>
+            <div className="youtube-container-clean">
+              <div className="video-wrapper-clean">
                 <button
                   type="button"
-                  className="lt-video"
+                  className="youtube-video"
                   onClick={(e) => {
                     const container = (e.currentTarget.parentElement as HTMLElement);
                     const iframe = document.createElement('iframe');
@@ -400,7 +510,7 @@ const LiveTypingTest: React.FC = () => {
                     iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
                     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
                     iframe.allowFullscreen = true as any;
-                    iframe.className = 'lt-video';
+                    iframe.className = 'youtube-video';
                     container.innerHTML = '';
                     container.appendChild(iframe);
                   }}
@@ -409,172 +519,103 @@ const LiveTypingTest: React.FC = () => {
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
                     border: 'none',
-                    cursor: 'pointer'
+                    cursor: 'pointer',
+                    width: '100%',
+                    height: '100%'
                   }}
                   aria-label="Play video: Live Exam Tutorial"
                 />
               </div>
-              <div className="lt-video-info">
-                <h3 className="lt-video-title">How to Join Live Typing Exams</h3>
-                <p className="lt-video-desc">
-                  Complete guide on how to get live exam notifications, join competitions on time, and participate in real-time typing tests with other users.
-                </p>
+              <div className="video-info-clean">
+                <p>Complete walkthrough on how to get live exam notifications, join tests on time, and measure your speed under official government exam software environments.</p>
               </div>
             </div>
           </section>
 
-          {/* Related Links */}
-          <section className="lt-section" aria-labelledby="related-links">
-            <h2 id="related-links" className="lt-section-title">Explore More</h2>
-            <div className="lt-grid features">
-              <Link to="/typing-test" className="lt-card" aria-label="Free Typing Test">
-                <div className="icon keyboard-icon"><FontAwesomeIcon icon={faKeyboard} /></div>
-                <div className="title">Free Typing Test</div>
-                <div className="desc">Practice anytime, any device with unlimited attempts.</div>
-              </Link>
-              <Link to="/exam-wise-test" className="lt-card" aria-label="Exam Wise Tests">
-                <div className="icon file-icon"><FontAwesomeIcon icon={faFileAlt} /></div>
-                <div className="title">Exam Wise Tests</div>
-                <div className="desc">Mock tests specifically designed for popular government exams.</div>
-              </Link>
-              <Link to="/create-test" className="lt-card" aria-label="Create Custom Test">
-                <div className="icon pen-icon"><FontAwesomeIcon icon={faPenToSquare} /></div>
-                <div className="title">Create Custom Test</div>
-                <div className="desc">Build personalized tests tailored to your specific needs.</div>
-              </Link>
+          {/* 5. Explore More Practice Modules — Matching Home Page category-grid-clean */}
+          <section className="exam-categories-clean" aria-labelledby="related-links">
+            <h2 id="related-links" className="home-section-heading">
+              <FontAwesomeIcon icon={faFileAlt} className="home-section-icon" style={{ color: '#2563eb' }} />
+              Explore More Practice Modules
+            </h2>
+            <p className="home-section-subtext">Access targeted mock passages, custom tests, and official typing certification.</p>
+
+            <div className="category-grid-clean">
+              <div className="category-card-clean blue">
+                <div className="category-icon-clean blue">
+                  <FontAwesomeIcon icon={faKeyboard} />
+                </div>
+                <h3 className="category-title-clean">Free Typing Test</h3>
+                <p className="category-desc-clean">Practice anytime with unlimited timed attempts and instant WPM analysis.</p>
+                <Link to="/typing-test" className="category-btn blue">Start Free Practice →</Link>
+              </div>
+
+              <div className="category-card-clean green">
+                <div className="category-icon-clean green">
+                  <FontAwesomeIcon icon={faFileAlt} />
+                </div>
+                <h3 className="category-title-clean">Exam Wise Tests</h3>
+                <p className="category-desc-clean">Passages tailored for SSC CGL, CHSL, RRB NTPC, CPCT, and Court DEST.</p>
+                <Link to="/exam-wise-test" className="category-btn green">Take Exam Test →</Link>
+              </div>
+
+              <div className="category-card-clean purple">
+                <div className="category-icon-clean purple">
+                  <FontAwesomeIcon icon={faPenToSquare} />
+                </div>
+                <h3 className="category-title-clean">Create Custom Test</h3>
+                <p className="category-desc-clean">Paste custom text or set tailored durations for targeted practice.</p>
+                <Link to="/create-test" className="category-btn purple">Create Test →</Link>
+              </div>
             </div>
           </section>
 
-          {/* Study Groups Section - Detailed */}
-          <section className="lt-section lt-study-groups-section" aria-labelledby="study-groups">
-            <h2 id="study-groups" className="lt-section-title">Join Our Study Groups</h2>
-            <p className="lt-section-subtitle">
-              Connect with fellow aspirants, get exam updates, and share study tips in our active community groups.
+          {/* 6. Join Aspirant Community — Matching Home Page Sleek Group Cards */}
+          <section className="achievements-section-clean" aria-labelledby="study-groups">
+            <h2 id="study-groups" className="home-section-heading">
+              <FontAwesomeIcon icon={faUsers} className="home-section-icon" style={{ color: '#16a34a' }} />
+              Join Our Aspirant Community
+            </h2>
+            <p className="home-section-subtext">
+              Get instant live exam alerts, daily passage PDFs, and notification updates directly on WhatsApp &amp; Telegram.
             </p>
-            <ul className="lt-groups-top-points">
-              <li>Daily updates</li>
-              <li>Peer support</li>
-              <li>Practice resources</li>
-            </ul>
-            
-            <div className="lt-groups-grid">
-              <div className="lt-group-card whatsapp-group">
-                <div className="lt-group-icon">
+
+            <div className="lt-groups-grid-clean">
+              <div className="lt-group-card-clean whatsapp">
+                <div className="lt-group-icon-clean whatsapp">
                   <FontAwesomeIcon icon={faWhatsapp} />
                 </div>
-                <div className="lt-group-content">
-                  <h3>WhatsApp Study Group</h3>
-                  <p>Instant updates, daily practice reminders, and quick doubt solving with fellow aspirants.</p>
-                  <ul className="lt-group-features">
-                    <li><FontAwesomeIcon icon={faCheckCircle} /> Daily exam updates</li>
-                    <li><FontAwesomeIcon icon={faCheckCircle} /> Expert guidance</li>
-                    <li><FontAwesomeIcon icon={faCheckCircle} /> Study material</li>
-                    <li><FontAwesomeIcon icon={faCheckCircle} /> Exam notifications</li>
-                    <li><FontAwesomeIcon icon={faCheckCircle} /> Practice tests</li>
-                    <li><FontAwesomeIcon icon={faCheckCircle} /> Career guidance</li>
-                  </ul>
-                  <a 
-                    href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="lt-join-btn whatsapp-btn"
-                  >
-                    <FontAwesomeIcon icon={faWhatsapp} />
-                    Join WhatsApp Group
-                  </a>
+                <div className="lt-group-text-clean">
+                  <h3>WhatsApp Official Channel</h3>
+                  <p>Daily typing test updates, instant exam notifications &amp; community support.</p>
                 </div>
+                <a 
+                  href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="lt-clean-join-btn whatsapp"
+                >
+                  <FontAwesomeIcon icon={faWhatsapp} /> Join WhatsApp
+                </a>
               </div>
               
-              <div className="lt-group-card telegram-group">
-                <div className="lt-group-icon">
+              <div className="lt-group-card-clean telegram">
+                <div className="lt-group-icon-clean telegram">
                   <FontAwesomeIcon icon={faTelegram} />
                 </div>
-                <div className="lt-group-content">
-                  <h3>Telegram Study Channel</h3>
-                  <p>Comprehensive study materials, exam notifications, and detailed guides on our Telegram channel.</p>
-                  <ul className="lt-group-features">
-                    <li><FontAwesomeIcon icon={faCheckCircle} /> Daily exam updates</li>
-                    <li><FontAwesomeIcon icon={faCheckCircle} /> Expert guidance</li>
-                    <li><FontAwesomeIcon icon={faCheckCircle} /> Study material</li>
-                    <li><FontAwesomeIcon icon={faCheckCircle} /> Exam notifications</li>
-                    <li><FontAwesomeIcon icon={faCheckCircle} /> Practice tests</li>
-                    <li><FontAwesomeIcon icon={faCheckCircle} /> Career guidance</li>
-                  </ul>
-                  <a 
-                    href="https://t.me/TypingHubOfficial"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="lt-join-btn telegram-btn"
-                  >
-                    <FontAwesomeIcon icon={faTelegram} />
-                    Join Telegram Channel
-                  </a>
+                <div className="lt-group-text-clean">
+                  <h3>Telegram Official Channel</h3>
+                  <p>Exam passage PDFs, live competition schedules &amp; result announcements.</p>
                 </div>
+                <a 
+                  href="https://t.me/TypingHubOfficial"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="lt-clean-join-btn telegram"
+                >
+                  <FontAwesomeIcon icon={faTelegram} /> Join Telegram
+                </a>
               </div>
-            </div>
-
-            <div className="lt-groups-info">
-              <div className="lt-info-card">
-                <div className="lt-info-icon">
-                  <FontAwesomeIcon icon={faUsers} />
-                </div>
-                <h4>5000+ Active Members</h4>
-                <p>Join thousands of aspirants preparing for government exams</p>
-              </div>
-              <div className="lt-info-card">
-                <div className="lt-info-icon">
-                  <FontAwesomeIcon icon={faClock} />
-                </div>
-                <h4>24/7 Support</h4>
-                <p>Get help anytime from our community and experts</p>
-              </div>
-              <div className="lt-info-card">
-                <div className="lt-info-icon">
-                  <FontAwesomeIcon icon={faBell} />
-                </div>
-                <h4>Instant Updates</h4>
-                <p>Never miss important exam notifications and deadlines</p>
-              </div>
-            </div>
-          </section>
-
-          {/* Social - Other Platforms */}
-          <section className="lt-section" aria-labelledby="social-links">
-            <h2 id="social-links" className="lt-section-title">Follow Us On Social Media</h2>
-            <p className="lt-section-subtitle" style={{ textAlign: 'center' }}>
-              Stay connected on Instagram, Twitter, and YouTube for updates and tips!
-            </p>
-            <div className="lt-social-icons">
-              <a 
-                href="https://www.instagram.com/typinghub.in/?hl=en" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                title="Instagram" 
-                aria-label="Follow on Instagram"
-                className="lt-social-icon instagram"
-              >
-                <FontAwesomeIcon icon={faInstagram} />
-              </a>
-              <a 
-                href="https://x.com/typinghub?t=iMSzEgwq3aHVyKXyYtZ6NA&s=09" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                title="Twitter" 
-                aria-label="Follow on Twitter"
-                className="lt-social-icon twitter"
-              >
-                <FontAwesomeIcon icon={faTwitter} />
-              </a>
-              <a 
-                href="https://www.youtube.com/@TypingHub-TypingPracticeforSSC" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                title="YouTube" 
-                aria-label="Subscribe on YouTube"
-                className="lt-social-icon youtube"
-              >
-                <FontAwesomeIcon icon={faYoutube} />
-              </a>
             </div>
           </section>
         </div>

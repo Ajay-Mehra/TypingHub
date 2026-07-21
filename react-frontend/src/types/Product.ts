@@ -26,8 +26,16 @@ export interface Product {
   // Priority/Featured System
   priority?: number;
   isFeatured?: boolean;
-  createdAt: string;
-  updatedAt: string;
+  // TypeGear Hybrid E-Commerce Fields
+  productType?: 'affiliate' | 'self' | 'vendor';
+  buyUrl?: string;
+  stock?: number;
+  sellerName?: string;
+  sellerEmail?: string;
+  status?: 'pending' | 'approved' | 'rejected';
+  brand?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 // Utility function to calculate discount percentage

@@ -6,7 +6,7 @@ import {
   faSearch, faCheckCircle, faGraduationCap, faTrain, faUserTie, faBriefcase,
   faBalanceScale, faHospital, faShieldAlt, faGavel, faFileAlt, faClock,
   faChartLine, faBullseye, faCertificate, faMobileAlt, faBook, faKeyboard,
-  faLaptopCode, faExclamationTriangle, faLightbulb
+  faLaptopCode, faExclamationTriangle, faLightbulb, faQuestionCircle, faUsers
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp, faTelegramPlane } from '@fortawesome/free-brands-svg-icons';
 
@@ -140,53 +140,60 @@ const ExamWiseTest: React.FC = () => {
 
   // Key Features Section Component
   const KeyFeaturesSection = () => (
-    <section className="key-features-section">
-      <div className="features-container">
-        <h2>Key Features for Government Exam Preparation</h2>
-        <p className="features-subtitle">Everything you need to master typing for SSC, RRB, and other government exams</p>
-        <div className="features-grid">
-          <div className="feature-card">
-            <div className="feature-icon" style={{ background: '#1976d2' }}>
-              <FontAwesomeIcon icon={faFileAlt} />
-            </div>
-            <h3>Exam-Specific Passages</h3>
-            <p>Content matching real exam patterns with government-style vocabulary and formatting.</p>
+    <section className="exam-categories-clean">
+      <h2 className="home-section-heading">
+        <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" style={{ color: '#2563eb' }} />
+        Key Features for Government Exam Preparation
+      </h2>
+      <p className="home-section-subtext">Everything you need to master typing for SSC, RRB, Police, and Court DEST exams</p>
+      
+      <div className="category-grid-clean">
+        <div className="category-card-clean blue">
+          <div className="category-icon-clean blue">
+            <FontAwesomeIcon icon={faFileAlt} />
           </div>
-          <div className="feature-card">
-            <div className="feature-icon" style={{ background: '#2e7d32' }}>
-              <FontAwesomeIcon icon={faClock} />
-            </div>
-            <h3>Timed Practice Mode</h3>
-            <p>Simulate actual exam conditions with precise timers for SSC, RRB, and other exams.</p>
+          <h3 className="category-title-clean">Exam-Specific Passages</h3>
+          <p className="category-desc-clean">Content matching real exam patterns with government-style vocabulary, numbers, and formatting.</p>
+        </div>
+
+        <div className="category-card-clean green">
+          <div className="category-icon-clean green">
+            <FontAwesomeIcon icon={faClock} />
           </div>
-          <div className="feature-card">
-            <div className="feature-icon" style={{ background: '#e65100' }}>
-              <FontAwesomeIcon icon={faChartLine} />
-            </div>
-            <h3>Detailed Analytics</h3>
-            <p>Track speed, accuracy, weak areas, and progress over time with comprehensive reports.</p>
+          <h3 className="category-title-clean">Timed Practice Mode</h3>
+          <p className="category-desc-clean">Simulate actual exam conditions with precise 10 &amp; 15-minute timers for SSC, RRB, and Court DEST tests.</p>
+        </div>
+
+        <div className="category-card-clean orange">
+          <div className="category-icon-clean orange">
+            <FontAwesomeIcon icon={faChartLine} />
           </div>
-          <div className="feature-card">
-            <div className="feature-icon" style={{ background: '#8e24aa' }}>
-              <FontAwesomeIcon icon={faBullseye} />
-            </div>
-            <h3>Qualifying Criteria</h3>
-            <p>Know exact passing standards for each exam — speed requirements, error limits, and more.</p>
+          <h3 className="category-title-clean">Detailed Performance Analytics</h3>
+          <p className="category-desc-clean">Track speed (Gross/Net WPM), accuracy %, key depressions, and error breakdowns after every attempt.</p>
+        </div>
+
+        <div className="category-card-clean purple">
+          <div className="category-icon-clean purple">
+            <FontAwesomeIcon icon={faBullseye} />
           </div>
-          <div className="feature-card">
-            <div className="feature-icon" style={{ background: '#1976d2' }}>
-              <FontAwesomeIcon icon={faCertificate} />
-            </div>
-            <h3>Earn Certificates</h3>
-            <p>Get recognized typing proficiency certificates to showcase your skills to employers.</p>
+          <h3 className="category-title-clean">Official Qualifying Criteria</h3>
+          <p className="category-desc-clean">Know exact passing standards for each exam — speed requirements (30/35 WPM), error cutoff limits, and penalties.</p>
+        </div>
+
+        <div className="category-card-clean teal">
+          <div className="category-icon-clean teal">
+            <FontAwesomeIcon icon={faCertificate} />
           </div>
-          <div className="feature-card">
-            <div className="feature-icon" style={{ background: '#2e7d32' }}>
-              <FontAwesomeIcon icon={faMobileAlt} />
-            </div>
-            <h3>Mobile Responsive</h3>
-            <p>Practice anytime, anywhere on desktop, tablet, or mobile with our responsive platform.</p>
+          <h3 className="category-title-clean">Verified Skill Certificate</h3>
+          <p className="category-desc-clean">Qualify 3 exam stages to earn an official verified PDF typing certificate with online QR verification.</p>
+        </div>
+
+        <div className="category-card-clean indigo">
+          <div className="category-icon-clean indigo">
+            <FontAwesomeIcon icon={faMobileAlt} />
           </div>
+          <h3 className="category-title-clean">Full Mobile &amp; OTG Compatibility</h3>
+          <p className="category-desc-clean">Connect physical keyboards via USB/OTG cable and practice seamlessly on mobile, tablet, or desktop.</p>
         </div>
       </div>
     </section>
@@ -194,77 +201,36 @@ const ExamWiseTest: React.FC = () => {
 
   // Why Exam-Specific Practice Matters Section Component
   const WhyExamSpecificSection = () => (
-    <section className="why-exam-specific-section">
-      <div className="why-container">
-        <div className="why-header">
-          <div className="why-icon">
-            <FontAwesomeIcon icon={faLightbulb} />
-          </div>
-          <div className="why-header-text">
-            <h2>Why Exam-Specific Practice Matters</h2>
-            <p>Each government exam has unique requirements — generic typing practice won't prepare you for exam day</p>
-          </div>
-        </div>
-        
-        <div className="why-grid">
-          <div className="why-card">
-            <div className="why-card-icon" style={{ background: '#1976d2' }}>
-              <FontAwesomeIcon icon={faBook} />
-            </div>
-            <h3>Different Speed Requirements</h3>
-            <p>SSC CGL needs 25 WPM, CHSL requires 35 WPM (English) / 30 WPM (Hindi), and RRB NTPC expects 30 WPM. Each exam has specific keystroke targets and time limits.</p>
-            <ul className="why-list">
-              <li><span className="why-bullet">•</span> SSC CGL: 2000 key depressions in 15 minutes</li>
-              <li><span className="why-bullet">•</span> SSC CHSL: 1750 keystrokes (LDC) in 10 minutes</li>
-              <li><span className="why-bullet">•</span> RRB NTPC: 300 words (English) in 10 minutes</li>
-            </ul>
-          </div>
+    <section className="certificate-info-section-clean">
+      <h2 className="home-section-heading">
+        <FontAwesomeIcon icon={faLightbulb} className="home-section-icon" style={{ color: '#ea580c' }} />
+        Why Exam-Specific Practice Matters
+      </h2>
+      <p className="home-section-subtext">Each government exam has unique requirements — generic typing practice won't prepare you for real exam day conditions.</p>
 
-          <div className="why-card">
-            <div className="why-card-icon" style={{ background: '#2e7d32' }}>
-              <FontAwesomeIcon icon={faLaptopCode} />
-            </div>
-            <h3>Passage Display Formats</h3>
-            <p>SSC CGL DEST uses printed passages you type from, while CHSL and RRB display passages on-screen. This changes how you read and maintain rhythm.</p>
-            <ul className="why-list">
-              <li><span className="why-bullet">•</span> SSC CGL: Read from printed paper, type on screen</li>
-              <li><span className="why-bullet">•</span> SSC CHSL: On-screen passage with scrolling</li>
-              <li><span className="why-bullet">•</span> RRB NTPC: On-screen with error tracking</li>
-            </ul>
-          </div>
-
-          <div className="why-card">
-            <div className="why-card-icon" style={{ background: '#e65100' }}>
-              <FontAwesomeIcon icon={faKeyboard} />
-            </div>
-            <h3>Backspace & Error Handling</h3>
-            <p>RRB NTPC completely disables the Backspace key — errors can't be corrected. SSC exams allow backspace. This requires completely different practice strategies.</p>
-            <ul className="why-list">
-              <li><span className="why-bullet">•</span> SSC CGL/CHSL: Backspace enabled, correction allowed</li>
-              <li><span className="why-bullet">•</span> RRB NTPC: Backspace disabled, forward-only typing</li>
-              <li><span className="why-bullet">•</span> Error classification: Full vs Half mistakes (RRB)</li>
-            </ul>
-          </div>
-
-          <div className="why-card">
-            <div className="why-card-icon" style={{ background: '#8e24aa' }}>
-              <FontAwesomeIcon icon={faExclamationTriangle} />
-            </div>
-            <h3>Exam-Like Confidence Building</h3>
-            <p>Practicing with exact exam formats reduces anxiety and improves performance. You'll know exactly what to expect on test day — no surprises.</p>
-            <ul className="why-list">
-              <li><span className="why-bullet">•</span> Familiarity with software interface</li>
-              <li><span className="why-bullet">•</span> Understanding error tolerance limits</li>
-              <li><span className="why-bullet">•</span> Mental preparation for exam pressure</li>
-            </ul>
-          </div>
+      <div className="cert-steps-grid-clean">
+        <div className="cert-step-card-clean">
+          <span className="cert-step-number">REQUIREMENT 01</span>
+          <h3 className="cert-step-title">Speed &amp; Key Depressions</h3>
+          <p className="cert-step-desc">
+            SSC CGL needs 2000 KDPH in 15 mins, CHSL requires 35 WPM (English) / 30 WPM (Hindi), and RRB NTPC expects 30 WPM in 10 mins.
+          </p>
         </div>
 
-        <div className="why-cta">
-          <div className="why-cta-content">
-            <h3>Start practicing with exam-specific tests today</h3>
-            <p>Choose your target exam above and practice with passages designed to match real test conditions</p>
-          </div>
+        <div className="cert-step-card-clean">
+          <span className="cert-step-number">REQUIREMENT 02</span>
+          <h3 className="cert-step-title">Passage Display Formats</h3>
+          <p className="cert-step-desc">
+            SSC CGL DEST uses printed paper passages to type from, while CHSL and RRB display passages on-screen with automatic auto-scroll.
+          </p>
+        </div>
+
+        <div className="cert-step-card-clean">
+          <span className="cert-step-number">REQUIREMENT 03</span>
+          <h3 className="cert-step-title">Backspace &amp; Error Handling</h3>
+          <p className="cert-step-desc">
+            RRB NTPC completely disables the Backspace key for forward-only typing, whereas SSC exams allow backspace for corrections.
+          </p>
         </div>
       </div>
     </section>
@@ -272,40 +238,48 @@ const ExamWiseTest: React.FC = () => {
 
   // Preparation Tips Section Component
   const PreparationTipsSection = () => (
-    <section className="preparation-tips-section">
-      <div className="tips-container">
-        <h2>Expert Preparation Tips</h2>
-        <div className="tips-grid">
-          <div className="tip-card">
-            <div className="tip-number">01</div>
-            <h3>Start with Accuracy</h3>
-            <p>Focus on typing accurately first. Speed will naturally improve as you develop muscle memory and confidence.</p>
-          </div>
-          <div className="tip-card">
-            <div className="tip-number">02</div>
-            <h3>Practice Daily</h3>
-            <p>Consistent daily practice of 30-45 minutes is more effective than long, infrequent sessions.</p>
-          </div>
-          <div className="tip-card">
-            <div className="tip-number">03</div>
-            <h3>Use Proper Posture</h3>
-            <p>Maintain correct sitting position with feet flat, back straight, and wrists elevated for better performance.</p>
-          </div>
-          <div className="tip-card">
-            <div className="tip-number">04</div>
-            <h3>Learn Keyboard Layout</h3>
-            <p>Practice without looking at the keyboard. Learn the position of all keys for faster typing.</p>
-          </div>
-          <div className="tip-card">
-            <div className="tip-number">05</div>
-            <h3>Take Mock Tests</h3>
-            <p>Regularly take full-length mock tests to simulate real exam conditions and build stamina.</p>
-          </div>
-          <div className="tip-card">
-            <div className="tip-number">06</div>
-            <h3>Review Your Mistakes</h3>
-            <p>Analyze your errors and focus on improving weak areas. Track your progress over time.</p>
-          </div>
+    <section className="certificate-info-section-clean">
+      <h2 className="home-section-heading">
+        <FontAwesomeIcon icon={faGraduationCap} className="home-section-icon" style={{ color: '#16a34a' }} />
+        Expert Preparation Tips for Skill Tests
+      </h2>
+      <p className="home-section-subtext">Proven guidelines to improve WPM speed, maintain steady accuracy, and build confidence under pressure.</p>
+
+      <div className="cert-steps-grid-clean">
+        <div className="cert-step-card-clean">
+          <span className="cert-step-number">STEP 01</span>
+          <h3 className="cert-step-title">Prioritize Accuracy First</h3>
+          <p className="cert-step-desc">Focus on typing accurately without looking at the keyboard. Speed naturally improves as muscle memory forms.</p>
+        </div>
+
+        <div className="cert-step-card-clean">
+          <span className="cert-step-number">STEP 02</span>
+          <h3 className="cert-step-title">Daily 30-45 Min Practice</h3>
+          <p className="cert-step-desc">Consistent daily practice of 30-45 minutes is far more effective than occasional long weekend practice sessions.</p>
+        </div>
+
+        <div className="cert-step-card-clean">
+          <span className="cert-step-number">STEP 03</span>
+          <h3 className="cert-step-title">Proper Posture &amp; Wrist Position</h3>
+          <p className="cert-step-desc">Sit with your back straight, feet flat on the floor, and wrists slightly elevated above the desk to prevent strain.</p>
+        </div>
+
+        <div className="cert-step-card-clean">
+          <span className="cert-step-number">STEP 04</span>
+          <h3 className="cert-step-title">Master Touch Typing Layout</h3>
+          <p className="cert-step-desc">Keep your fingers anchored on the home row keys (ASDF JKL;) and practice without looking down at the physical keys.</p>
+        </div>
+
+        <div className="cert-step-card-clean">
+          <span className="cert-step-number">STEP 05</span>
+          <h3 className="cert-step-title">Take Full-Length Mock Tests</h3>
+          <p className="cert-step-desc">Regularly take 10-minute and 15-minute mock tests under timed exam conditions to build focus and stamina.</p>
+        </div>
+
+        <div className="cert-step-card-clean">
+          <span className="cert-step-number">STEP 06</span>
+          <h3 className="cert-step-title">Analyze Diagnostic Reports</h3>
+          <p className="cert-step-desc">Review your error breakdown after every test and practice weak keys/words to eliminate recurring mistakes.</p>
         </div>
       </div>
     </section>
@@ -313,34 +287,72 @@ const ExamWiseTest: React.FC = () => {
 
   // FAQ Section Component
   const FAQSection = () => (
-    <section className="faq-section">
-      <div className="faq-container">
-        <h2>Frequently Asked Questions</h2>
-        <div className="faq-grid">
-          <div className="faq-item">
+    <section className="faq-section-clean">
+      <h2 className="home-section-heading">
+        <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" style={{ color: '#2563eb' }} />
+        Frequently Asked Questions
+      </h2>
+      <p className="home-section-subtext">Find quick answers to common queries regarding exam mock tests, language options, and software rules.</p>
+
+      <div className="faq-grid-clean">
+        <div className="faq-card-clean">
+          <div className="faq-card-header">
+            <span className="faq-pill">PRACTICE COUNT</span>
             <h3>How many typing tests should I practice daily?</h3>
-            <p>We recommend 2-3 typing tests daily, each lasting 10-15 minutes. Focus on quality practice rather than quantity.</p>
           </div>
-          <div className="faq-item">
-            <h3>Which language should I practice more - Hindi or English?</h3>
-            <p>Practice both languages equally. Most government exams require proficiency in both. Focus on your weaker language initially.</p>
+          <p className="faq-answer-clean">
+            We recommend 2-3 full 10 to 15-minute mock tests daily. Quality practice with careful error review is far more effective than high volume practice without focus.
+          </p>
+        </div>
+
+        <div className="faq-card-clean">
+          <div className="faq-card-header">
+            <span className="faq-pill">BILINGUAL</span>
+            <h3>Which language should I practice more — Hindi or English?</h3>
           </div>
-          <div className="faq-item">
-            <h3>How long does it take to improve typing speed?</h3>
-            <p>With consistent practice, you can see improvement in 2-3 weeks. Significant improvement (10+ WPM) typically takes 2-3 months.</p>
+          <p className="faq-answer-clean">
+            Practice as per your targeted exam notification. If your exam requires both (e.g. UP Police or Court exams), dedicate equal time to both languages.
+          </p>
+        </div>
+
+        <div className="faq-card-clean">
+          <div className="faq-card-header">
+            <span className="faq-pill">SPEED IMPROVEMENT</span>
+            <h3>How long does it take to increase speed by 10 WPM?</h3>
           </div>
-          <div className="faq-item">
-            <h3>Are these mock tests similar to real exams?</h3>
-            <p>Yes, our tests are designed to match real exam patterns, difficulty levels, and time constraints used in government typing tests.</p>
+          <p className="faq-answer-clean">
+            With focused daily practice of 30-45 minutes, candidates typically observe a 5 to 10 WPM speed increase within 3 to 4 weeks.
+          </p>
+        </div>
+
+        <div className="faq-card-clean">
+          <div className="faq-card-header">
+            <span className="faq-pill">SIMULATION</span>
+            <h3>Are these mock tests identical to real government exams?</h3>
           </div>
-          <div className="faq-item">
-            <h3>What if I make mistakes during practice?</h3>
-            <p>Mistakes are part of learning. Focus on accuracy first, then speed. Use our detailed reports to identify and improve weak areas.</p>
+          <p className="faq-answer-clean">
+            Yes, our mock tests simulate actual NIC (SSC) and TCS (RRB) software interfaces, word counts, font options, and time constraints.
+          </p>
+        </div>
+
+        <div className="faq-card-clean">
+          <div className="faq-card-header">
+            <span className="faq-pill">ERRORS</span>
+            <h3>What if I make mistakes during practice tests?</h3>
           </div>
-          <div className="faq-item">
-            <h3>Can I practice on mobile devices?</h3>
-            <p>While possible, we recommend using a computer or laptop for practice as government exams are conducted on computers.</p>
+          <p className="faq-answer-clean">
+            Mistakes help pinpoint weak finger movements. Use our post-test diagnostic summary to see whether errors were full mistakes or half mistakes.
+          </p>
+        </div>
+
+        <div className="faq-card-clean">
+          <div className="faq-card-header">
+            <span className="faq-pill">HARDWARE</span>
+            <h3>Can I practice on mobile or tablet devices?</h3>
           </div>
+          <p className="faq-answer-clean">
+            Yes! Connect an external physical keyboard via USB/OTG cable to your mobile device for authentic physical keyboard practice.
+          </p>
         </div>
       </div>
     </section>
@@ -348,93 +360,38 @@ const ExamWiseTest: React.FC = () => {
 
   // Study Groups Section Component
   const StudyGroupsSection = () => (
-    <section className="study-groups-section">
-      <div className="groups-container">
-        <h2>Join Our Study Groups</h2>
-        <p>Connect with fellow aspirants, get exam updates, and share study tips in our active community groups.</p>
-        <ul className="groups-top-points">
-          <li>Daily updates</li>
-          <li>Peer support</li>
-          <li>Practice resources</li>
-        </ul>
-        <div className="groups-grid">
-          <div className="group-card whatsapp-group">
-            <div className="group-icon">
-              <FontAwesomeIcon icon={faWhatsapp} />
-            </div>
-            <div className="group-content">
-              <h3>WhatsApp Study Group</h3>
-              <p>Instant updates, daily practice reminders, and quick doubt solving with fellow aspirants.</p>
-              <ul className="group-features">
-                <li><FontAwesomeIcon icon={faCheckCircle} /> Daily exam updates</li>
-                <li><FontAwesomeIcon icon={faCheckCircle} /> Expert guidance</li>
-                <li><FontAwesomeIcon icon={faCheckCircle} /> Study material</li>
-                <li><FontAwesomeIcon icon={faCheckCircle} /> Exam notifications</li>
-                <li><FontAwesomeIcon icon={faCheckCircle} /> Practice tests</li>
-                <li><FontAwesomeIcon icon={faCheckCircle} /> Career guidance</li>
-              </ul>
-              <a
-                href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="join-btn whatsapp-btn"
-              >
-                <FontAwesomeIcon icon={faWhatsapp} />
-                Join WhatsApp Group
-              </a>
-            </div>
-          </div>
+    <section className="achievements-section-clean" style={{ marginTop: '16px' }}>
+      <h2 className="home-section-heading">
+        <FontAwesomeIcon icon={faUsers} className="home-section-icon" style={{ color: '#2563eb' }} />
+        Join Official Aspirant Community
+      </h2>
+      <p className="home-section-subtext">Connect with fellow aspirants, receive passage schedule PDFs, and get instant exam updates.</p>
 
-          <div className="group-card telegram-group">
-            <div className="group-icon">
-              <FontAwesomeIcon icon={faTelegramPlane} />
-            </div>
-            <div className="group-content">
-              <h3>Telegram Study Channel</h3>
-              <p>Comprehensive study materials, exam notifications, and detailed guides on our Telegram channel.</p>
-              <ul className="group-features">
-                <li><FontAwesomeIcon icon={faCheckCircle} /> Daily exam updates</li>
-                <li><FontAwesomeIcon icon={faCheckCircle} /> Expert guidance</li>
-                <li><FontAwesomeIcon icon={faCheckCircle} /> Study material</li>
-                <li><FontAwesomeIcon icon={faCheckCircle} /> Exam notifications</li>
-                <li><FontAwesomeIcon icon={faCheckCircle} /> Practice tests</li>
-                <li><FontAwesomeIcon icon={faCheckCircle} /> Career guidance</li>
-              </ul>
-              <a
-                href="https://t.me/TypingHubOfficial"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="join-btn telegram-btn"
-              >
-                <FontAwesomeIcon icon={faTelegramPlane} />
-                Join Telegram Channel
-              </a>
-            </div>
+      <div className="lt-groups-grid-clean">
+        <div className="lt-group-card-clean telegram">
+          <div className="lt-group-icon-clean telegram">
+            <FontAwesomeIcon icon={faTelegramPlane} />
           </div>
+          <div className="lt-group-text-clean">
+            <h3>Telegram Study Channel</h3>
+            <p>Get instant exam updates, daily passage schedule PDFs &amp; candidate doubt resolution.</p>
+          </div>
+          <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn telegram">
+            <FontAwesomeIcon icon={faTelegramPlane} /> Join Telegram
+          </a>
         </div>
 
-        <div className="groups-info">
-          <div className="info-card">
-            <div className="info-icon">
-              <i className="fas fa-users"></i>
-            </div>
-            <h4>5000+ Active Members</h4>
-            <p>Join thousands of aspirants preparing for government exams</p>
+        <div className="lt-group-card-clean whatsapp">
+          <div className="lt-group-icon-clean whatsapp">
+            <FontAwesomeIcon icon={faWhatsapp} />
           </div>
-          <div className="info-card">
-            <div className="info-icon">
-              <i className="fas fa-clock"></i>
-            </div>
-            <h4>24/7 Support</h4>
-            <p>Get help anytime from our community and experts</p>
+          <div className="lt-group-text-clean">
+            <h3>WhatsApp Aspirants Group</h3>
+            <p>Daily practice reminders, result notifications, roll number alerts &amp; helpdesk support.</p>
           </div>
-          <div className="info-card">
-            <div className="info-icon">
-              <i className="fas fa-bell"></i>
-            </div>
-            <h4>Instant Updates</h4>
-            <p>Never miss important exam notifications and deadlines</p>
-          </div>
+          <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn whatsapp">
+            <FontAwesomeIcon icon={faWhatsapp} /> Join WhatsApp
+          </a>
         </div>
       </div>
     </section>
@@ -461,124 +418,118 @@ const ExamWiseTest: React.FC = () => {
         <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
       </Helmet>
 
-      <div className="main-content">
-        <div className="container">
-          <div className="panel">
-
-            {/* Page heading + logos */}
-            <div className="page-heading">
-              <div className="page-heading-text">
-                <h2>Government Exam Typing Tests</h2>
-                <p>Select a category and pick your exam to start practicing</p>
-              </div>
-              <div className="page-heading-logos">
-                <div className="org-logo-item">
-                  <img src="/images/SSC.webp" alt="SSC" width={44} height={44}
-                    onError={(e) => { (e.target as HTMLImageElement).src = '/images/SSC.png'; }} />
-                  <span>SSC</span>
-                </div>
-                <div className="org-logo-item">
-                  <img src="/images/RAILWAY.webp" alt="Railway" width={44} height={44}
-                    onError={(e) => { (e.target as HTMLImageElement).src = '/images/RAILWAY.png'; }} />
-                  <span>Railway</span>
-                </div>
-                <div className="org-logo-item">
-                  <img src="/images/court.webp" alt="Court" width={44} height={44}
-                    onError={(e) => { (e.target as HTMLImageElement).src = '/images/court.png'; }} />
-                  <span>Court</span>
-                </div>
-                <div className="org-logo-item">
-                  <img src="/images/Cbse.webp" alt="CBSE" width={44} height={44}
-                    onError={(e) => { (e.target as HTMLImageElement).src = '/images/Cbse.png'; }} />
-                  <span>CBSE</span>
-                </div>
-                {/* Placeholder slots for future logos */}
-                <div className="org-logo-item org-logo-placeholder">
-                  <div className="logo-placeholder-box" />
-                  <span>Soon</span>
-                </div>
-                <div className="org-logo-item org-logo-placeholder">
-                  <div className="logo-placeholder-box" />
-                  <span>Soon</span>
-                </div>
-              </div>
+      <section className="panel">
+        {/* Page heading + logos */}
+        <div className="page-heading">
+          <div className="page-heading-text">
+            <h2>Government Exam Typing Tests</h2>
+            <p>Select a category and pick your exam to start practicing</p>
+          </div>
+          <div className="page-heading-logos">
+            <div className="org-logo-item">
+              <img src="/images/SSC.webp" alt="SSC" width={44} height={44}
+                onError={(e) => { (e.target as HTMLImageElement).src = '/images/SSC.png'; }} />
+              <span>SSC</span>
             </div>
-
-            {/* Toolbar: category tabs (left) + search (right) */}
-            <div className="exam-toolbar">
-              <div className="category-tabs">
-                {categories.map(cat => (
-                  <button
-                    key={cat}
-                    className={`cat-tab${activeCategory === cat ? ' active' : ''}`}
-                    onClick={() => setActiveCategory(cat)}
-                  >
-                    {cat}
-                    <span className="cat-count">
-                      {cat === 'All' ? examCards.length : examCards.filter(e => e.category === cat).length}
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="search-input-wrap">
-                <FontAwesomeIcon icon={faSearch} className="search-icon" aria-hidden="true" />
-                <input
-                  type="text"
-                  id="examSearchInput"
-                  placeholder="Search exams..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-                {searchTerm && (
-                  <span className="search-count">{filteredExams.length} found</span>
-                )}
-              </div>
+            <div className="org-logo-item">
+              <img src="/images/RAILWAY.webp" alt="Railway" width={44} height={44}
+                onError={(e) => { (e.target as HTMLImageElement).src = '/images/RAILWAY.png'; }} />
+              <span>Railway</span>
             </div>
-
-            {/* Exams Grid */}
-            <div className="exams-section">
-              <section className="panel-container">
-                {filteredExams.length > 0 ? (
-                  filteredExams.map(exam => (
-                    <div
-                      key={exam.id}
-                      className="exam-card"
-                      data-exam={exam.id}
-                      onClick={() => handleExamClick(exam.id)}
-                    >
-                      <div className="exam-icon">
-                        <FontAwesomeIcon icon={exam.icon} />
-                      </div>
-                      <div className="exam-content">
-                        <h5>{exam.title}</h5>
-                        <p>{exam.description}</p>
-                        <span className="exam-category">{exam.category}</span>
-                      </div>
-                      <div className="exam-footer">
-                        <span className="exam-price">FREE</span>
-                        <button
-                          className="btn btn-primary"
-                          onClick={(e) => { e.stopPropagation(); handleExamClick(exam.id); }}
-                        >
-                          Start Test
-                        </button>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="no-results">
-                    <FontAwesomeIcon icon={faSearch} />
-                    <h3>No exams found</h3>
-                    <p>Try adjusting your search or category filter</p>
-                  </div>
-                )}
-              </section>
+            <div className="org-logo-item">
+              <img src="/images/court.webp" alt="Court" width={44} height={44}
+                onError={(e) => { (e.target as HTMLImageElement).src = '/images/court.png'; }} />
+              <span>Court</span>
             </div>
-
+            <div className="org-logo-item">
+              <img src="/images/Cbse.webp" alt="CBSE" width={44} height={44}
+                onError={(e) => { (e.target as HTMLImageElement).src = '/images/Cbse.png'; }} />
+              <span>CBSE</span>
+            </div>
+            {/* Placeholder slots for future logos */}
+            <div className="org-logo-item org-logo-placeholder">
+              <div className="logo-placeholder-box" />
+              <span>Soon</span>
+            </div>
+            <div className="org-logo-item org-logo-placeholder">
+              <div className="logo-placeholder-box" />
+              <span>Soon</span>
+            </div>
           </div>
         </div>
-      </div>
+
+        {/* Toolbar: category tabs (left) + search (right) */}
+        <div className="exam-toolbar">
+          <div className="category-tabs">
+            {categories.map(cat => (
+              <button
+                key={cat}
+                className={`cat-tab${activeCategory === cat ? ' active' : ''}`}
+                onClick={() => setActiveCategory(cat)}
+              >
+                {cat}
+                <span className="cat-count">
+                  {cat === 'All' ? examCards.length : examCards.filter(e => e.category === cat).length}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="search-input-wrap">
+            <FontAwesomeIcon icon={faSearch} className="search-icon" aria-hidden="true" />
+            <input
+              type="text"
+              id="examSearchInput"
+              placeholder="Search exams..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            {searchTerm && (
+              <span className="search-count">{filteredExams.length} found</span>
+            )}
+          </div>
+        </div>
+
+        {/* Exams Grid */}
+        <div className="exams-section">
+          <section className="panel-container">
+            {filteredExams.length > 0 ? (
+              filteredExams.map(exam => (
+                <div
+                  key={exam.id}
+                  className="exam-card"
+                  data-exam={exam.id}
+                  onClick={() => handleExamClick(exam.id)}
+                >
+                  <div className="exam-icon">
+                    <FontAwesomeIcon icon={exam.icon} />
+                  </div>
+                  <div className="exam-content">
+                    <h5>{exam.title}</h5>
+                    <p>{exam.description}</p>
+                    <span className="exam-category">{exam.category}</span>
+                  </div>
+                  <div className="exam-footer">
+                    <span className="exam-price">FREE</span>
+                    <button
+                      className="btn btn-primary"
+                      onClick={(e) => { e.stopPropagation(); handleExamClick(exam.id); }}
+                    >
+                      Start Test
+                    </button>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="no-results">
+                <FontAwesomeIcon icon={faSearch} />
+                <h3>No exams found</h3>
+                <p>Try adjusting your search or category filter</p>
+              </div>
+            )}
+          </section>
+        </div>
+      </section>
 
       <KeyFeaturesSection />
       <WhyExamSpecificSection />

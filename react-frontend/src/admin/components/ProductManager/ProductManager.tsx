@@ -283,10 +283,12 @@ interface ProductModalProps {
 
 const ProductModal: React.FC<ProductModalProps> = ({ product, onSave, onClose }) => {
   const [form, setForm] = useState<Partial<Product>>({
-    title: '', slug: '', affiliateUrl: '', vendor: 'amazon',
+    title: '', slug: '', affiliateUrl: '', buyUrl: '', vendor: 'amazon',
+    productType: 'affiliate', stock: 10, sellerName: 'TypeGear Official',
+    sellerEmail: '', status: 'approved', brand: 'TypeGear',
     images: [''], originalPrice: 0, discountedPrice: 0,
     currency: 'INR', description: '', features: [''], category: 'keyboard',
-    isActive: true, rating: 0, reviewCount: 0,
+    isActive: true, rating: 4.5, reviewCount: 50,
     tags: [], metaTitle: '', metaDescription: '', keywords: [],
     priority: 100, isFeatured: false,
   });
@@ -323,6 +325,20 @@ const ProductModal: React.FC<ProductModalProps> = ({ product, onSave, onClose })
         </div>
         <div className="modal-body">
           <form onSubmit={handleSubmit} id="product-form">
+            {/* Source Type Selector */}
+            <div className="form-group full" style={{ background: '#eff6ff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #bfdbfe' }}>
+              <label style={{ color: '#1e40af', fontWeight: 700 }}>📦 Product Source Type (Requirement 3)</label>
+              <select
+                value={form.productType || 'affiliate'}
+                onChange={(e) => setForm(p => ({ ...p, productType: e.target.value as any }))}
+                style={{ marginTop: '4px', fontWeight: 600 }}
+              >
+                <option value="affiliate">🔗 Affiliate Link (Amazon / Flipkart / Meesho)</option>
+                <option value="self">🏬 TypeGear Direct Self-Product</option>
+                <option value="vendor">🏪 Third-Party Vendor Marketplace Product</option>
+              </select>
+            </div>
+
             <div className="form-row">
               <div className="form-group">
                 <label>Product Title *</label>
@@ -345,29 +361,101 @@ const ProductModal: React.FC<ProductModalProps> = ({ product, onSave, onClose })
                 />
               </div>
             </div>
-            <div className="form-group full">
-              <label>Affiliate URL *</label>
-              <input
-                type="url"
-                value={form.affiliateUrl}
-                onChange={(e) => setForm(p => ({ ...p, affiliateUrl: e.target.value }))}
-                required
-                placeholder="https://amazon.in/..."
-              />
-            </div>
-            <div className="form-row">
-              <div className="form-group">
-                <label>Vendor *</label>
-                <select
-                  value={form.vendor}
-                  onChange={(e) => setForm(p => ({ ...p, vendor: e.target.value as any }))}
-                >
-                  <option value="amazon">Amazon</option>
-                  <option value="flipkart">Flipkart</option>
-                  <option value="meesho">Meesho</option>
-                  <option value="other">Other</option>
-                </select>
+
+            {/* CONDITIONAL RENDERING BASED ON PRODUCT SOURCE TYPE */}
+            {form.productType === 'affiliate' && (
+              <div className="form-row">
+                <div className="form-group flex-2">
+                  <label>Affiliate Buy URL *</label>
+                  <input
+                    type="url"
+                    value={form.affiliateUrl || form.buyUrl}
+                    onChange={(e) => setForm(p => ({ ...p, affiliateUrl: e.target.value, buyUrl: e.target.value }))}
+                    required
+                    placeholder="https://amazon.in/dp/..."
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Vendor Platform *</label>
+                  <select
+                    value={form.vendor}
+                    onChange={(e) => setForm(p => ({ ...p, vendor: e.target.value as any }))}
+                  >
+                    <option value="amazon">Amazon</option>
+                    <option value="flipkart">Flipkart</option>
+                    <option value="meesho">Meesho</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
               </div>
+            )}
+
+            {form.productType === 'self' && (
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Seller / Store Name</label>
+                  <input
+                    type="text"
+                    value={form.sellerName || 'TypeGear Official'}
+                    onChange={(e) => setForm(p => ({ ...p, sellerName: e.target.value }))}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Inventory Stock Count *</label>
+                  <input
+                    type="number"
+                    value={form.stock}
+                    onChange={(e) => setForm(p => ({ ...p, stock: Number(e.target.value) }))}
+                    min="0"
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Brand Badge</label>
+                  <input
+                    type="text"
+                    value={form.brand || 'TypeGear'}
+                    onChange={(e) => setForm(p => ({ ...p, brand: e.target.value }))}
+                  />
+                </div>
+              </div>
+            )}
+
+            {form.productType === 'vendor' && (
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Vendor Shop Name *</label>
+                  <input
+                    type="text"
+                    value={form.sellerName}
+                    onChange={(e) => setForm(p => ({ ...p, sellerName: e.target.value }))}
+                    required
+                    placeholder="e.g. Keychron India Store"
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Vendor Email</label>
+                  <input
+                    type="email"
+                    value={form.sellerEmail}
+                    onChange={(e) => setForm(p => ({ ...p, sellerEmail: e.target.value }))}
+                    placeholder="vendor@shop.com"
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Approval Status</label>
+                  <select
+                    value={form.status || 'pending'}
+                    onChange={(e) => setForm(p => ({ ...p, status: e.target.value as any }))}
+                  >
+                    <option value="pending">⏳ Pending Review</option>
+                    <option value="approved">✅ Approved &amp; Published</option>
+                    <option value="rejected">❌ Rejected</option>
+                  </select>
+                </div>
+              </div>
+            )}
+
+            <div className="form-row">
               <div className="form-group">
                 <label>Category *</label>
                 <select
@@ -379,7 +467,17 @@ const ProductModal: React.FC<ProductModalProps> = ({ product, onSave, onClose })
                   ))}
                 </select>
               </div>
+              <div className="form-group">
+                <label>Image URL</label>
+                <input
+                  type="text"
+                  value={form.images && form.images[0] ? form.images[0] : ''}
+                  onChange={(e) => setForm(p => ({ ...p, images: [e.target.value] }))}
+                  placeholder="/images/product.jpg or https://..."
+                />
+              </div>
             </div>
+
             <div className="form-group">
               <label>Description</label>
               <textarea
@@ -389,9 +487,10 @@ const ProductModal: React.FC<ProductModalProps> = ({ product, onSave, onClose })
                 placeholder="Short product description"
               />
             </div>
+
             <div className="form-row">
               <div className="form-group">
-                <label>Original Price (₹) *</label>
+                <label>Original MRP (₹) *</label>
                 <input
                   type="number"
                   value={form.originalPrice}
@@ -401,7 +500,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ product, onSave, onClose })
                 />
               </div>
               <div className="form-group">
-                <label>Discounted Price (₹) *</label>
+                <label>Offer Price (₹) *</label>
                 <input
                   type="number"
                   value={form.discountedPrice}
@@ -411,6 +510,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ product, onSave, onClose })
                 />
               </div>
             </div>
+
             <div className="form-row">
               <div className="form-group">
                 <label>Rating (0-5)</label>

@@ -10,6 +10,18 @@ const certificateSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  fatherName: {
+    type: String,
+    required: true
+  },
+  mobileNumber: {
+    type: String,
+    default: ''
+  },
+  email: {
+    type: String,
+    default: ''
+  },
   certificateId: {
     type: String,
     required: true,
@@ -32,6 +44,12 @@ const certificateSchema = new mongoose.Schema({
     required: true,
     unique: true
   },
+  testResults: [{
+    testNumber: Number,
+    wpm: Number,
+    accuracy: Number,
+    errors: Number
+  }],
   downloadCount: {
     type: Number,
     default: 0
@@ -47,15 +65,15 @@ const certificateSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Generate unique certificate ID
+// Generate unique certificate ID & verification code
 certificateSchema.pre('save', function(next) {
   if (!this.certificateId) {
-    this.certificateId = 'CERT-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+    this.certificateId = 'CERT-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6).toUpperCase();
   }
   if (!this.verificationCode) {
-    this.verificationCode = 'VC-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+    this.verificationCode = 'VC-' + Math.random().toString(36).substr(2, 8).toUpperCase();
   }
   next();
 });
 
-module.exports = mongoose.model('Certificate', certificateSchema); 
+module.exports = mongoose.model('Certificate', certificateSchema);

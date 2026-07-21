@@ -1,348 +1,312 @@
-/* Certificate Verification Page - Scoped to prevent conflicts */
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
+
 .certificate-verification-page {
-  /* Page-specific CSS variables with unique prefixes */
-  --cert-verify-icon-blue: #1976d2;
-  --cert-verify-icon-green: #2e7d32;
-  --cert-verify-icon-orange: #e65100;
-  --cert-verify-icon-purple: #8e24aa;
-  --cert-verify-gov-bg: #ffffff;
-  --cert-verify-gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
-  --cert-verify-gov-surface: #f8fafc;
-  --cert-verify-gov-border: #cbd5e1;
-  --cert-verify-gov-text: #0f172a;
-  --cert-verify-gov-subtext: #475569;
-  --cert-verify-gov-primary: #1e3a8a;
-  --cert-verify-gov-primary-hover: #1e40af;
-  --cert-verify-gov-radius: 8px;
-  
   min-height: 100vh;
-  background: var(--cert-verify-gov-page-bg);
-  padding: 12px 0;
+  background: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
+  padding: 0 0 50px 0;
   font-family: 'Roboto Serif', serif;
 }
 
-.certificate-verification-page .verification-container {
+/* Hero Header */
+.verification-hero-header {
   width: 100%;
-  max-width: min(1400px, 100%);
-  margin: 12px auto 0;
-  background: rgba(255, 255, 255, 0.98);
-  border-radius: var(--cert-verify-gov-radius);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-  border: 1px solid rgba(203, 213, 225, 0.95);
-  overflow: hidden;
+  background: linear-gradient(175deg, #ffffff 0%, #e8eef8 52%, #f5f8fc 100%);
+  color: #0f172a;
+  padding: 38px 20px;
+  text-align: center;
+  border-bottom: 1px solid rgba(203, 213, 225, 0.9);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
   box-sizing: border-box;
 }
 
-.certificate-verification-page .verification-header {
-  background: var(--cert-verify-gov-surface);
-  border-bottom: 1px solid var(--cert-verify-gov-border);
-  color: var(--cert-verify-gov-text);
-  padding: clamp(14px, 2.8vw, 18px);
-  text-align: center;
-}
-
-.certificate-verification-page .verification-header h1 {
-  margin: 0 0 12px 0;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--cert-verify-gov-text);
-  font-family: 'Roboto Serif', serif;
-}
-
-.certificate-verification-page .verification-header p {
-  margin: 0;
-  font-size: 14px;
-  color: var(--cert-verify-gov-subtext);
-  font-family: 'Roboto Serif', serif;
-}
-
-.certificate-verification-page .verification-form-container {
-  padding: clamp(14px, 2.8vw, 18px);
-}
-
-.certificate-verification-page .verification-form {
-  max-width: 100%;
+.verification-hero-inner {
+  max-width: 950px;
   margin: 0 auto;
 }
 
-.certificate-verification-page .input-group {
-  margin-bottom: 12px;
-}
-
-.certificate-verification-page .input-group label {
-  display: block;
-  margin-bottom: 6px;
-  font-weight: 600;
-  color: var(--cert-verify-gov-text);
-  font-size: 14px;
-  font-family: 'Roboto Serif', serif;
-}
-
-.certificate-verification-page .verification-input {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--cert-verify-gov-border);
-  border-radius: var(--cert-verify-gov-radius);
-  font-size: 14px;
-  font-family: 'Roboto Serif', serif;
-  transition: border-color 0.2s, box-shadow 0.2s;
+.gov-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
   background: #ffffff;
+  color: #1e3a8a;
+  border: 1px solid #cbd5e1;
+  padding: 5px 14px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+}
+
+.verification-hero-inner h1 {
+  font-size: clamp(24px, 3.2vw, 32px);
+  font-weight: 700;
+  margin: 0 0 12px 0;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.verification-hero-inner p {
+  font-size: clamp(14px, 1.8vw, 15.5px);
+  color: #475569;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Main Container (Full Coverage) */
+.verification-main-container {
+  width: 96%;
+  max-width: 1400px;
+  margin: 24px auto 0;
+  padding: 0 10px;
   box-sizing: border-box;
 }
 
-.certificate-verification-page .verification-input:focus {
-  outline: none;
-  border-color: var(--cert-verify-gov-primary);
-  box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.1);
+/* Form Card */
+.verification-form-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 28px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  margin-bottom: 26px;
 }
 
-.certificate-verification-page .verification-input:disabled {
-  background-color: var(--cert-verify-gov-surface);
-  cursor: not-allowed;
+.verification-form {
+  max-width: 650px;
+  margin: 0 auto;
+  text-align: center;
 }
 
-.certificate-verification-page .error-message {
-  background-color: #fff1f2;
-  color: #991b1b;
-  padding: 10px 12px;
-  border-radius: var(--cert-verify-gov-radius);
-  margin-bottom: 12px;
-  border: 1px solid #fecaca;
-  font-weight: 500;
-  font-size: 14px;
+.input-group label {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+
+.verification-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
   font-family: 'Roboto Serif', serif;
+  background: #ffffff;
+  box-sizing: border-box;
+  text-align: center;
+  letter-spacing: 0.5px;
+  transition: all 0.25s ease;
 }
 
-.certificate-verification-page .form-actions {
+.verification-input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.error-message {
+  background: #fff1f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-top: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.form-actions {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   justify-content: center;
+  margin-top: 18px;
   flex-wrap: wrap;
 }
 
-.certificate-verification-page .verify-btn, .certificate-verification-page .reset-btn {
-  padding: 9px 12px;
-  border: 1px solid var(--cert-verify-gov-primary);
-  border-radius: 6px;
-  font-size: 13px;
+.verify-btn, .reset-btn {
+  padding: 11px 24px;
+  border-radius: 8px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
-  min-width: 120px;
   font-family: 'Roboto Serif', serif;
-  background: var(--cert-verify-gov-primary);
+  transition: all 0.25s ease;
+  border: none;
+  white-space: nowrap;
+}
+
+.verify-btn {
+  background: #1e3a8a;
   color: #ffffff;
 }
 
-.certificate-verification-page .verify-btn:hover:not(:disabled) {
-  background: var(--cert-verify-gov-primary-hover);
+.verify-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.2);
 }
 
-.certificate-verification-page .verify-btn:disabled {
-  opacity: 0.6;
+.verify-btn:disabled {
+  background: #e2e8f0;
+  color: #94a3b8;
   cursor: not-allowed;
-  background: #e0e0e0;
-  border-color: #e0e0e0;
-  color: #999;
 }
 
 .reset-btn {
-  background: #ffffff;
-  color: var(--cert-verify-gov-primary);
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
 }
 
-.certificate-verification-page .reset-btn:hover {
-  background: #eff6ff;
+.reset-btn:hover {
+  background: #e2e8f0;
 }
 
-/* Certificate Result */
-.certificate-verification-page .certificate-result {
-  padding: clamp(14px, 2.8vw, 18px);
-  background: var(--cert-verify-gov-surface);
-  border-top: 1px solid var(--cert-verify-gov-border);
-}
-
-.certificate-verification-page .result-header {
+/* Certificate Result Card */
+.certificate-result-card {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  padding: 24px;
+  margin-top: 24px;
   text-align: center;
+}
+
+.result-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #15803d;
+  margin: 0 0 4px 0;
+}
+
+.result-header p {
+  font-size: 13.5px;
+  color: #475569;
+  margin: 0 0 18px 0;
+}
+
+.certificate-details-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 12px;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 16px 18px;
+}
+
+.certificate-detail {
+  font-size: 11.5px;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.certificate-detail span {
+  white-space: nowrap;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .certificate-details-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  .certificate-details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Features Grid */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+.feature-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 20px 16px;
+  text-align: center;
+  transition: all 0.25s ease;
+}
+
+.feature-card:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.feature-icon {
+  font-size: 24px;
   margin-bottom: 12px;
 }
 
-.certificate-verification-page .result-header h2 {
-  color: #2e7d32;
-  font-size: 16px;
+.feature-icon.blue { color: #1976d2; }
+.feature-icon.green { color: #16a34a; }
+.feature-icon.orange { color: #d97706; }
+
+.feature-card h3 {
+  font-size: 15.5px;
   font-weight: 700;
-  margin: 0 0 8px 0;
-  font-family: 'Roboto Serif', serif;
+  color: #0f172a;
+  margin: 0 0 6px 0;
 }
 
-.certificate-verification-page .result-header p {
-  color: var(--cert-verify-gov-subtext);
-  font-size: 14px;
-  margin: 0;
-  font-family: 'Roboto Serif', serif;
-}
-
-.certificate-verification-page .certificate-details {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 32px;
-}
-
-.certificate-verification-page .certificate-card {
-  background: #ffffff;
-  border-radius: var(--cert-verify-gov-radius);
-  padding: 14px;
-  border: 1px solid var(--cert-verify-gov-border);
-  position: relative;
-  overflow: hidden;
-  max-width: 100%;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.certificate-verification-page .certificate-header h3 {
-  text-align: center;
-  color: var(--cert-verify-gov-text);
-  font-size: 16px;
-  font-weight: 700;
-  margin: 0 0 12px 0;
-  font-family: 'Roboto Serif', serif;
-}
-
-.certificate-verification-page .certificate-content {
-  text-align: center;
-}
-
-.certificate-verification-page .user-info p {
-  margin: 6px 0;
-  color: var(--cert-verify-gov-subtext);
-  font-size: 14px;
-  font-family: 'Roboto Serif', serif;
-}
-
-.certificate-verification-page .user-info h4 {
-  color: var(--cert-verify-gov-primary);
-  font-size: 16px;
-  font-weight: 700;
-  margin: 12px 0;
-  font-family: 'Roboto Serif', serif;
-}
-
-.certificate-verification-page .performance-stats {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  margin: 12px 0;
-}
-
-.certificate-verification-page .stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.certificate-verification-page .stat .value {
-  font-size: 18px;
-  font-weight: 700;
-  color: #2e7d32;
-  font-family: 'Roboto Serif', serif;
-}
-
-.certificate-verification-page .stat .label {
-  font-size: 12px;
-  color: var(--cert-verify-gov-subtext);
-  font-family: 'Roboto Serif', serif;
-}
-
-.certificate-verification-page .certificate-meta {
-  border-top: 1px solid var(--cert-verify-gov-border);
-  padding-top: 12px;
-  margin-top: 12px;
-  text-align: left;
-}
-
-.certificate-verification-page .certificate-meta p {
-  margin: 4px 0;
+.feature-card p {
   font-size: 13px;
-  color: var(--cert-verify-gov-subtext);
-  font-family: 'Roboto Serif', serif;
-}
-
-.certificate-verification-page .verification-info {
-  background: #ffffff;
-  padding: 14px;
-  border-radius: var(--cert-verify-gov-radius);
-  margin-top: 12px;
-  border: 1px solid var(--cert-verify-gov-border);
-}
-
-.certificate-verification-page .verification-info h4 {
-  color: var(--cert-verify-gov-text);
-  margin: 0 0 12px 0;
-  font-size: 16px;
-  font-weight: 700;
-  font-family: 'Roboto Serif', serif;
-}
-
-.certificate-verification-page .verification-info ul {
+  color: #475569;
   margin: 0;
-  padding-left: 20px;
-}
-
-.certificate-verification-page .verification-info li {
-  margin: 6px 0;
-  color: var(--cert-verify-gov-subtext);
   line-height: 1.5;
-  font-size: 14px;
-  font-family: 'Roboto Serif', serif;
 }
 
 /* Info Section */
-.certificate-verification-page .verification-info-section {
-  padding: clamp(14px, 2.8vw, 18px);
-  background: var(--cert-verify-gov-surface);
-  border-top: 1px solid var(--cert-verify-gov-border);
+.verification-info-section {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 24px 26px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
-.certificate-verification-page .verification-info-section h3 {
-  text-align: center;
-  color: var(--cert-verify-gov-text);
-  margin: 0 0 12px 0;
-  font-size: 16px;
+.verification-info-section h3 {
+  font-size: 18px;
   font-weight: 700;
-  font-family: 'Roboto Serif', serif;
+  color: #0f172a;
+  margin: 0 0 18px 0;
+  border-bottom: 2px solid #2563eb;
+  padding-bottom: 8px;
+  display: inline-block;
 }
 
-.certificate-verification-page .info-steps {
+.info-steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
-  max-width: 100%;
-  margin: 0 auto;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
 }
 
-.certificate-verification-page .step {
+.step {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 14px;
-  background: #ffffff;
-  border-radius: var(--cert-verify-gov-radius);
-  border: 1px solid var(--cert-verify-gov-border);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  gap: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 16px;
 }
 
-.certificate-verification-page .step:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-}
-
-.certificate-verification-page .step-number {
-  background: var(--cert-verify-gov-primary);
-  color: white;
-  width: 30px;
-  height: 30px;
+.step-number {
+  background: #1e3a8a;
+  color: #ffffff;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -350,156 +314,39 @@
   font-weight: 700;
   font-size: 13px;
   flex-shrink: 0;
-  font-family: 'Roboto Serif', serif;
 }
 
-.certificate-verification-page .step-content h4 {
+.step-content h4 {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
   margin: 0 0 4px 0;
-  color: var(--cert-verify-gov-text);
-  font-size: 14px;
-  font-weight: 700;
-  font-family: 'Roboto Serif', serif;
 }
 
-.certificate-verification-page .step-content p {
-  margin: 0;
-  color: var(--cert-verify-gov-subtext);
-  line-height: 1.5;
-  font-size: 13px;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* Colored icons for feature cards */
-.certificate-verification-page .features-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 12px 0;
-}
-
-.certificate-verification-page .feature-card {
-  background: var(--cert-verify-gov-surface);
-  padding: 14px;
-  border-radius: var(--cert-verify-gov-radius);
-  border: 1px solid var(--cert-verify-gov-border);
-  text-align: center;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  font-family: 'Roboto Serif', serif;
-}
-
-.certificate-verification-page .feature-card:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-}
-
-.certificate-verification-page .feature-card h3 {
-  color: var(--cert-verify-gov-text);
-  margin-bottom: 6px;
-  font-size: 14px;
-  font-weight: 700;
-  font-family: 'Roboto Serif', serif;
-}
-
-.certificate-verification-page .feature-card p {
-  color: var(--cert-verify-gov-subtext);
-  font-size: 13px;
+.step-content p {
+  font-size: 12.5px;
+  color: #475569;
   margin: 0;
   line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
 }
 
-/* Colored icon cycling - scoped to prevent conflicts */
-.certificate-verification-page .features-grid .feature-card:nth-child(3n + 1) svg {
-  color: var(--cert-verify-icon-blue);
-  background: rgba(25, 118, 210, 0.10);
-  border: 1px solid rgba(25, 118, 210, 0.25);
-  border-radius: 6px;
-  width: 44px;
-  height: 44px;
-  padding: 10px;
-  margin-bottom: 10px;
-}
-
-.certificate-verification-page .features-grid .feature-card:nth-child(3n + 2) svg {
-  color: var(--cert-verify-icon-green);
-  background: rgba(46, 125, 50, 0.10);
-  border: 1px solid rgba(46, 125, 50, 0.25);
-  border-radius: 6px;
-  width: 44px;
-  height: 44px;
-  padding: 10px;
-  margin-bottom: 10px;
-}
-
-.certificate-verification-page .features-grid .feature-card:nth-child(3n + 3) svg {
-  color: var(--cert-verify-icon-orange);
-  background: rgba(230, 81, 0, 0.10);
-  border: 1px solid rgba(230, 81, 0, 0.25);
-  border-radius: 6px;
-  width: 44px;
-  height: 44px;
-  padding: 10px;
-  margin-bottom: 10px;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .certificate-verification-page .verification-header {
-    padding: 12px;
-  }
-  
-  .certificate-verification-page .verification-header h1 {
-    font-size: 18px;
-  }
-  
-  .certificate-verification-page .verification-form-container {
-    padding: 12px;
-  }
-  
-  .certificate-verification-page .certificate-result {
-    padding: 12px;
-  }
-  
-  .certificate-verification-page .certificate-card {
-    padding: 12px;
-  }
-  
-  .certificate-verification-page .performance-stats {
-    flex-direction: column;
-    gap: 12px;
-  }
-  
-  .certificate-verification-page .form-actions {
-    flex-direction: column;
-    align-items: center;
-  }
-  
-  .certificate-verification-page .verify-btn, .certificate-verification-page .reset-btn {
-    width: 100%;
-    max-width: 300px;
-  }
-  
-  .certificate-verification-page .info-steps {
+/* Responsiveness */
+@media (max-width: 1024px) {
+  .features-grid, .info-steps {
     grid-template-columns: 1fr;
   }
-  
-  .certificate-verification-page .verification-info-section {
-    padding: 12px;
-  }
 }
 
-@media (max-width: 480px) {
-  .certificate-verification-page .verification-header h1 {
-    font-size: 18px;
+@media (max-width: 640px) {
+  .verification-hero-header {
+    padding: 28px 16px;
   }
-  
-  .certificate-verification-page .verification-header p {
-    font-size: 13px;
-  }
-  
-  .certificate-verification-page .step {
+
+  .form-actions {
     flex-direction: column;
-    align-items: center;
-    text-align: center;
   }
-} 
+
+  .verify-btn, .reset-btn {
+    width: 100%;
+  }
+}

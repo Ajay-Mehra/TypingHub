@@ -8,13 +8,14 @@ interface UserAuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   modalType?: 'login' | 'register';
+  redirectOnSuccess?: boolean;
 }
 
 type AuthStep = 'login' | 'register' | 'mobile' | 'otp' | 'forgot' | 'reset';
 
 const API_BASE = '/api/auth';
 
-const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalType = 'login' }) => {
+const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalType = 'login', redirectOnSuccess = true }) => {
   const navigate = useNavigate();
   const { login } = useAuth();
   // Step state
@@ -160,7 +161,9 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           onClose();
           // Call AuthContext login function to set user state
           login(data.token || '', data.user);
-          navigate('/user/dashboard');
+          if (redirectOnSuccess) {
+            navigate('/user/dashboard');
+          }
       } else {
         console.log('UserAuthModal: Login failed:', data.message || data.error);
         setErrorMessage(data.message || data.error || 'Login failed');
@@ -193,9 +196,13 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       if (res.ok && data.success) {
         console.log('UserAuthModal: Registration successful, User data:', data.user);
         setSuccessMessage('Registration successful! You can now log in.');
-        setTimeout(() => { setSuccessMessage(''); setStep('login'); }, 1200);
+        setSuccessMessage('');
+        onClose();
         // Call AuthContext login function to set user state
         login(data.token || '', data.user);
+        if (redirectOnSuccess) {
+          navigate('/user/dashboard');
+        }
       } else {
         console.log('UserAuthModal: Registration failed:', data.message || data.error);
         setErrorMessage(data.message || data.error || 'Registration failed');

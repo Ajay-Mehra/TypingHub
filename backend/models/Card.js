@@ -54,8 +54,8 @@ const productSchema = new mongoose.Schema({
   category: { 
     type: String, 
     required: true,
-    enum: ['keyboard', 'mouse', 'furniture', 'electronics', 'books', 'accessories', 'stationery', 'cables', 'lighting', 'audio', 'storage'],
-    lowercase: true
+    lowercase: true,
+    trim: true
   },
   isActive: { 
     type: Boolean, 
@@ -108,6 +108,41 @@ const productSchema = new mongoose.Schema({
   isFeatured: {
     type: Boolean,
     default: false
+  },
+  // TypeGear Hybrid E-Commerce Fields
+  productType: {
+    type: String,
+    enum: ['affiliate', 'self', 'vendor'],
+    default: 'affiliate'
+  },
+  buyUrl: {
+    type: String,
+    trim: true
+  },
+  stock: {
+    type: Number,
+    default: 10,
+    min: 0
+  },
+  sellerName: {
+    type: String,
+    default: 'TypeGear Official',
+    trim: true
+  },
+  sellerEmail: {
+    type: String,
+    trim: true,
+    lowercase: true
+  },
+  status: {
+    type: String,
+    enum: ['pending', 'approved', 'rejected'],
+    default: 'approved'
+  },
+  brand: {
+    type: String,
+    default: 'TypeGear',
+    trim: true
   }
 }, { 
   timestamps: true,

@@ -6,8 +6,10 @@ import {
   faUser, faSignOutAlt, faChevronDown, faKey,
   faUserCircle, faHeadset, faFileAlt,
   faSearch, faGraduationCap, faHome,
-  faTimes, faLock, faBookOpen
+  faTimes, faLock, faBookOpen, faShieldAlt,
+  faQuestionCircle, faRocket, faCheck, faKeyboard
 } from '@fortawesome/free-solid-svg-icons';
+import { faWhatsapp, faTelegram } from '@fortawesome/free-brands-svg-icons';
 import './UserDashboard.css';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCourse } from '../../contexts/CourseContext';
@@ -57,19 +59,15 @@ const Dashboard: React.FC = () => {
 
   const handleCourseAction = (course: Course) => {
     if (isCoursePurchased(course.id)) {
-      // Check if course is expired
       const purchasedCourse = purchasedCourses.find(c => c.id === course.id);
       if (purchasedCourse && purchasedCourse.expiryDate) {
         const expiryDate = new Date(purchasedCourse.expiryDate);
         const today = new Date();
-        
         if (expiryDate < today) {
-          // Course expired - show renew option
           handleEnrollNow(course);
           return;
         }
       }
-      // Course valid - navigate to course
       navigate(`/courses/${course.id}`);
     } else {
       handleEnrollNow(course);
@@ -124,7 +122,6 @@ const Dashboard: React.FC = () => {
     setPasswordError('');
     setPasswordSuccess('');
 
-    // Validation
     if (!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword) {
       setPasswordError('All fields are required');
       return;
@@ -227,10 +224,10 @@ const Dashboard: React.FC = () => {
                   </button>
                   <div className="udb-dropdown-divider" />
                   <button className="udb-dropdown-item" onClick={() => { setShowHelpModal(true); setShowProfileDropdown(false); }}>
-                    <FontAwesomeIcon icon={faHeadset} /> Help & Support
+                    <FontAwesomeIcon icon={faHeadset} /> Help &amp; Support
                   </button>
                   <button className="udb-dropdown-item" onClick={() => { setShowTermsModal(true); setShowProfileDropdown(false); }}>
-                    <FontAwesomeIcon icon={faFileAlt} /> Terms & Conditions
+                    <FontAwesomeIcon icon={faFileAlt} /> Terms &amp; Conditions
                   </button>
                   <div className="udb-dropdown-divider" />
                   <button className="udb-dropdown-item udb-logout-item" onClick={handleLogout}>
@@ -247,35 +244,231 @@ const Dashboard: React.FC = () => {
 
           {/* All Courses */}
           {currentView === 'home' && (
-            <section className="udb-section">
-              <div className="udb-section-header">
-                <div className="udb-section-header-text">
-                  <h2 className="udb-section-title">Our Premium Courses</h2>
-                  <p className="udb-section-subtitle">Expert-crafted courses for every government exam</p>
+            <>
+              <section className="udb-section">
+                <div className="udb-section-header">
+                  <div className="udb-section-header-text">
+                    <h2 className="udb-section-title">Our Premium Courses</h2>
+                    <p className="udb-section-subtitle">Expert-crafted courses for every government exam</p>
+                  </div>
+                  {searchTerm && (
+                    <span className="udb-result-pill">{filteredCourses.length} result{filteredCourses.length !== 1 ? 's' : ''}</span>
+                  )}
                 </div>
-                {searchTerm && (
-                  <span className="udb-result-pill">{filteredCourses.length} result{filteredCourses.length !== 1 ? 's' : ''}</span>
+
+                <div className="udb-cards-grid">
+                  {filteredCourses.map((course) => (
+                    <CourseCard
+                      key={course.id}
+                      course={course}
+                      isPurchased={isCoursePurchased(course.id)}
+                      onAction={handleCourseAction}
+                    />
+                  ))}
+                </div>
+
+                {filteredCourses.length === 0 && (
+                  <div className="udb-no-results">
+                    <FontAwesomeIcon icon={faSearch} style={{ fontSize: 28, color: '#cbd5e1', display: 'block', margin: '0 auto 10px' }} />
+                    <p>No courses found for "{searchTerm}"</p>
+                  </div>
                 )}
-              </div>
+              </section>
 
-              <div className="udb-cards-grid">
-                {filteredCourses.map((course) => (
-                  <CourseCard
-                    key={course.id}
-                    course={course}
-                    isPurchased={isCoursePurchased(course.id)}
-                    onAction={handleCourseAction}
-                  />
-                ))}
-              </div>
+              {/* Why Choose Our Courses? */}
+              <section className="why-typinghub-section" style={{ marginTop: '16px' }}>
+                <h2 className="home-section-heading">
+                  <FontAwesomeIcon icon={faShieldAlt} className="home-section-icon" style={{ color: '#2563eb' }} />
+                  Why Choose Our Courses?
+                </h2>
+                <p className="home-section-subtext">Everything you need to crack government exam typing tests on your first attempt</p>
 
-              {filteredCourses.length === 0 && (
-                <div className="udb-no-results">
-                  <FontAwesomeIcon icon={faSearch} style={{ fontSize: 28, color: '#cbd5e1', display: 'block', margin: '0 auto 10px' }} />
-                  <p>No courses found for "{searchTerm}"</p>
+                <div className="why-grid-container" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
+                  <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #2563eb' }}>
+                    <span className="why-pill-badge" style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' }}>EXAM SOFTWARE</span>
+                    <h4>Real Exam Interface</h4>
+                    <p>Practice on the exact software layout used in SSC, RRB, and state government typing exams.</p>
+                  </div>
+
+                  <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #16a34a' }}>
+                    <span className="why-pill-badge" style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0' }}>LIVE ANALYTICS</span>
+                    <h4>Live Progress Tracking</h4>
+                    <p>Monitor WPM speed, net accuracy percentage, and key-wise error trends with real-time reports.</p>
+                  </div>
+
+                  <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #ea580c' }}>
+                    <span className="why-pill-badge" style={{ background: '#fff7ed', color: '#ea580c', border: '1px solid #ffedd5' }}>CERTIFICATION</span>
+                    <h4>Verified Certificate</h4>
+                    <p>Earn official typing certificates with unique verification QR codes to enhance your candidate resume.</p>
+                  </div>
+
+                  <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #9333ea' }}>
+                    <span className="why-pill-badge" style={{ background: '#faf5ff', color: '#9333ea', border: '1px solid #e9d5ff' }}>100% REFUND</span>
+                    <h4>7-Day Money Back</h4>
+                    <p>Not satisfied with your course? Get a 100% full refund within 7 days — no hassle, no questions asked.</p>
+                  </div>
                 </div>
-              )}
-            </section>
+              </section>
+
+              {/* Pricing Section */}
+              <section className="resources-section-clean" style={{ marginTop: '16px' }}>
+                <h2 className="home-section-heading">
+                  <FontAwesomeIcon icon={faRocket} className="home-section-icon" style={{ color: '#16a34a' }} />
+                  Simple Pricing / मूल्य
+                </h2>
+                <p className="home-section-subtext">Choose the preparation plan that best fits your targeted government exam syllabus</p>
+
+                <div className="udb-pricing-cards">
+                  <div className="udb-pricing-card">
+                    <div className="udb-plan-header">
+                      <span className="faq-pill" style={{ marginBottom: '6px' }}>SINGLE EXAM</span>
+                      <h3>Individual Exam Plan</h3>
+                      <p className="udb-plan-desc">Targeted practice for one specific government exam</p>
+                    </div>
+                    <div className="udb-price-display">
+                      <span className="udb-currency">₹</span>
+                      <span className="udb-amount">79</span>
+                      <span className="udb-period">/ 6 months</span>
+                    </div>
+                    <ul className="udb-plan-features">
+                      <li><FontAwesomeIcon icon={faCheck} /> 1 Exam Course (SSC / RRB / Police / State)</li>
+                      <li><FontAwesomeIcon icon={faCheck} /> Exam-specific Mock Tests</li>
+                      <li><FontAwesomeIcon icon={faCheck} /> Detailed Speed &amp; Accuracy Reports</li>
+                      <li><FontAwesomeIcon icon={faCheck} /> 6 Months Unlimited Access</li>
+                    </ul>
+                  </div>
+
+                  <div className="udb-pricing-card udb-popular">
+                    <div className="udb-popular-badge">⭐ MOST POPULAR</div>
+                    <div className="udb-plan-header">
+                      <span className="faq-pill" style={{ marginBottom: '6px' }}>ALL-ACCESS</span>
+                      <h3>Complete Typing Masterclass</h3>
+                      <p className="udb-plan-desc">Full typing mastery from basic touch typing to 40+ WPM</p>
+                    </div>
+                    <div className="udb-price-display">
+                      <span className="udb-currency">₹</span>
+                      <span className="udb-amount">199</span>
+                      <span className="udb-period">/ 1 year</span>
+                    </div>
+                    <ul className="udb-plan-features">
+                      <li><FontAwesomeIcon icon={faCheck} /> Access to ALL Govt Exam Mock Tests</li>
+                      <li><FontAwesomeIcon icon={faCheck} /> Basics to Advanced Touch Typing Lessons</li>
+                      <li><FontAwesomeIcon icon={faCheck} /> Advanced Speed &amp; Error Diagnostic Engine</li>
+                      <li><FontAwesomeIcon icon={faCheck} /> Official Verified Certificate Included</li>
+                      <li><FontAwesomeIcon icon={faCheck} /> 1 Year Unlimited Access &amp; Support</li>
+                    </ul>
+                  </div>
+                </div>
+              </section>
+
+              {/* Frequently Asked Questions */}
+              <section className="faq-section-clean" style={{ marginTop: '16px' }}>
+                <h2 className="home-section-heading">
+                  <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" style={{ color: '#2563eb' }} />
+                  Frequently Asked Questions
+                </h2>
+                <p className="home-section-subtext">Quick answers to common queries regarding course access, validity, and features.</p>
+
+                <div className="faq-grid-clean">
+                  <div className="faq-card-clean">
+                    <div className="faq-card-header">
+                      <span className="faq-pill">VALIDITY</span>
+                      <h3>Course validity kitni hai?</h3>
+                    </div>
+                    <p className="faq-answer-clean">
+                      Single exam courses ki validity 6 months hai, Complete Typing course ki validity 1 year hai full access ke sath.
+                    </p>
+                  </div>
+
+                  <div className="faq-card-clean">
+                    <div className="faq-card-header">
+                      <span className="faq-pill">MOCK TESTS</span>
+                      <h3>Mock tests kitne hain?</h3>
+                    </div>
+                    <p className="faq-answer-clean">
+                      Har course mein 50+ real exam pattern mock tests hain (SSC, RRB, Court, Police) regular updates ke sath.
+                    </p>
+                  </div>
+
+                  <div className="faq-card-clean">
+                    <div className="faq-card-header">
+                      <span className="faq-pill">MOBILE APP</span>
+                      <h3>Mobile app available hai?</h3>
+                    </div>
+                    <p className="faq-answer-clean">
+                      Haan, aap TypingHub browser portal aur mobile web app dono platforms par typing practice kar sakte hain.
+                    </p>
+                  </div>
+
+                  <div className="faq-card-clean">
+                    <div className="faq-card-header">
+                      <span className="faq-pill">PAYMENT</span>
+                      <h3>Payment options kya hain?</h3>
+                    </div>
+                    <p className="faq-answer-clean">
+                      Aap UPI (GPay, PhonePe, Paytm), Credit Card, Debit Card ya Net Banking se secure payment kar sakte hain.
+                    </p>
+                  </div>
+
+                  <div className="faq-card-clean">
+                    <div className="faq-card-header">
+                      <span className="faq-pill">TARGET SPEED</span>
+                      <h3>Speed target kitna hai?</h3>
+                    </div>
+                    <p className="faq-answer-clean">
+                      30–40 WPM speed target with 95%+ accuracy guarantee for all major government typing examination standards.
+                    </p>
+                  </div>
+
+                  <div className="faq-card-clean">
+                    <div className="faq-card-header">
+                      <span className="faq-pill">CERTIFICATE</span>
+                      <h3>Certificate kaise milta hai?</h3>
+                    </div>
+                    <p className="faq-answer-clean">
+                      Course test complete hone par instant downloadable PDF certificate milta hai unique verification QR code ke sath.
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              {/* Community Study Groups */}
+              <section className="achievements-section-clean" style={{ marginTop: '16px' }}>
+                <h2 className="home-section-heading">
+                  <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" style={{ color: '#2563eb' }} />
+                  Join Government Exam Typing Aspirants
+                </h2>
+                <p className="home-section-subtext">Connect with thousands of candidates preparing for SSC, RRB, and State Typing exams.</p>
+
+                <div className="lt-groups-grid-clean" style={{ marginTop: '16px' }}>
+                  <div className="lt-group-card-clean telegram">
+                    <div className="lt-group-icon-clean telegram">
+                      <FontAwesomeIcon icon={faRocket} />
+                    </div>
+                    <div className="lt-group-text-clean">
+                      <h3>Telegram Official Channel</h3>
+                      <p>Daily passage PDFs, exam updates, speed tips &amp; aspirant group support.</p>
+                    </div>
+                    <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn telegram">
+                      Join Telegram
+                    </a>
+                  </div>
+
+                  <div className="lt-group-card-clean whatsapp">
+                    <div className="lt-group-icon-clean whatsapp">
+                      <FontAwesomeIcon icon={faShieldAlt} />
+                    </div>
+                    <div className="lt-group-text-clean">
+                      <h3>WhatsApp Official Channel</h3>
+                      <p>Daily practice reminders, result notifications &amp; quick resolution support.</p>
+                    </div>
+                    <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn whatsapp">
+                      Join WhatsApp
+                    </a>
+                  </div>
+                </div>
+              </section>
+            </>
           )}
 
           {/* My Courses */}
