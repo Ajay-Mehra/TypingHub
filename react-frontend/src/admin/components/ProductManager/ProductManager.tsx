@@ -6,7 +6,19 @@ import {
   faTrash,
   faSearch,
   faCheck,
-  faTimes
+  faTimes,
+  faUpload,
+  faLink,
+  faImage,
+  faVideo,
+  faList,
+  faCog,
+  faTag,
+  faBox,
+  faDollarSign,
+  faArrowLeft,
+  faSave,
+  faChevronDown
 } from '@fortawesome/free-solid-svg-icons';
 import { Product } from '../../../types/Product';
 import { productAPI } from '../../../services/api';
@@ -19,8 +31,11 @@ const ProductManager: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'name' | 'price' | 'date' | 'rating'>('name');
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  // Page View Mode: 'list' for table list, 'form' for full-page add/edit form
+  const [viewMode, setViewMode] = useState<'list' | 'form'>('list');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -64,9 +79,25 @@ const ProductManager: React.FC = () => {
   const handleSaveProduct = async (productData: Partial<Product>) => {
     const token = getAccessToken() || '';
     const payload: any = { ...productData };
-    if (!payload.images || payload.images.length === 0 || !payload.images[0]) {
+
+    if (payload.productType === 'self') {
+      payload.affiliateUrl = payload.affiliateUrl || '';
+      payload.vendor = payload.vendor || 'other';
+    }
+
+    // Clean empty images
+    if (payload.images) {
+      payload.images = payload.images.filter((img: string) => img && img.trim() !== '');
+    }
+    if (!payload.images || payload.images.length === 0) {
       payload.images = ['/images/Main_LOGO.webp'];
     }
+
+    // Clean empty features
+    if (payload.features) {
+      payload.features = payload.features.filter((f: string) => f && f.trim() !== '');
+    }
+
     try {
       if (editingProduct) {
         const updated = await productAPI.updateProduct(editingProduct._id, payload, token);
@@ -78,9 +109,21 @@ const ProductManager: React.FC = () => {
         setFilteredProducts([...filteredProducts, created]);
       }
       setError(null);
-    } finally {
-      setIsModalOpen(false);
+      setViewMode('list');
       setEditingProduct(null);
+    } catch (err: any) {
+      setError(err.message || 'Failed to save product');
+    }
+  };
+
+  const handleToggleActive = async (prod: Product) => {
+    const token = getAccessToken() || '';
+    try {
+      const updated = await productAPI.updateProduct(prod._id, { isActive: !prod.isActive }, token);
+      setProducts(prev => prev.map(p => p._id === prod._id ? updated : p));
+      setFilteredProducts(prev => prev.map(p => p._id === prod._id ? updated : p));
+    } catch (err: any) {
+      console.error('Failed to toggle active status', err);
     }
   };
 
@@ -98,12 +141,42 @@ const ProductManager: React.FC = () => {
     }
   };
 
-  const getVendorColor = (vendor: string) => {
-    switch (vendor) {
-      case 'amazon': return '#ff9900';
-      case 'flipkart': return '#2874f0';
-      case 'meesho': return '#ff6b6b';
-      default: return '#6b7280';
+  const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
+  const [isDeletingBulk, setIsDeletingBulk] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [isCategoryDropOpen, setIsCategoryDropOpen] = useState(false);
+  const [catSearchText, setCatSearchText] = useState('');
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.dropdown-container')) {
+        setIsCategoryDropOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleBulkDeleteProducts = async () => {
+    if (selectedProductIds.length === 0) return;
+    if (!window.confirm(`Are you sure you want to delete ${selectedProductIds.length} selected product(s)?`)) return;
+
+    setIsDeletingBulk(true);
+    try {
+      const token = getAccessToken() || '';
+      for (const id of selectedProductIds) {
+        await productAPI.deleteProduct(id, token);
+      }
+      setProducts(prev => prev.filter(p => !selectedProductIds.includes(p._id)));
+      setFilteredProducts(prev => prev.filter(p => !selectedProductIds.includes(p._id)));
+      setSelectedProductIds([]);
+    } catch (err: any) {
+      setError(err.message || 'Failed to delete products');
+    } finally {
+      setIsDeletingBulk(false);
     }
   };
 
@@ -122,143 +195,380 @@ const ProductManager: React.FC = () => {
     { id: 'storage', name: 'Storage' },
   ];
 
+  const pageSizeOptions = [5, 10, 20, 50, 100];
+  const totalPages = Math.ceil(filteredProducts.length / pageSize) || 1;
+  const startIndex = (currentPage - 1) * pageSize;
+  const currentProducts = filteredProducts.slice(startIndex, startIndex + pageSize);
+  const allCurrentSelected = currentProducts.length > 0 && currentProducts.every(p => selectedProductIds.includes(p._id));
+
+  const handleSelectAllProducts = () => {
+    if (allCurrentSelected) {
+      setSelectedProductIds(prev => prev.filter(id => !currentProducts.some(p => p._id === id)));
+    } else {
+      const idSet = new Set([...selectedProductIds, ...currentProducts.map(p => p._id)]);
+      setSelectedProductIds(Array.from(idSet));
+    }
+  };
+
   return (
     <div className="product-manager">
-      <div className="product-manager-fixed-header"></div>
-      <div className="product-manager-scrollable-content">
-        {error && <div className="error-message">{error}</div>}
+      {viewMode === 'list' ? (
+        <>
+          {/* Unified Fixed Header Card */}
+          <div className="product-manager-fixed-header">
+            <div className="product-manager-header-row">
+              <div className="product-manager-header-left">
+                <div className="section-title-icon-blue">
+                  <FontAwesomeIcon icon={faBox} />
+                </div>
+                <div>
+                  <h2 style={{ fontSize: '18px', fontWeight: 600, margin: 0, color: '#0f172a' }}>
+                    Product Manager ({products.length})
+                  </h2>
+                  <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>
+                    Manage store products, affiliate items, inventory, and pricing
+                  </p>
+                </div>
+              </div>
 
-        {/* Controls Section */}
-        <div className="form-section">
-          <div className="section-title">
-            <h3>Product Manager</h3>
+              <div className="product-manager-header-right" style={{ display: 'flex', alignItems: 'flex-end', gap: '8px', flexWrap: 'nowrap' }}>
+                {/* 1. Page Size Selector (Leftmost) */}
+                <div className="header-control-item">
+                  <label style={{ fontSize: '11px', fontWeight: 400, color: '#64748b', marginBottom: '2px', display: 'block' }}>
+                    Show Products
+                  </label>
+                  <select
+                    value={pageSize}
+                    onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(1); }}
+                    className="page-size-select-btn"
+                    style={{ height: '32px', padding: '0 8px', fontSize: '12px', fontWeight: 400, cursor: 'pointer', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#0f172a' }}
+                    title="Products per page"
+                  >
+                    {pageSizeOptions.map(size => (
+                      <option key={size} value={size}>
+                        {size} per page
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* 2. Category Dropdown */}
+                <div className="header-control-item">
+                  <label style={{ fontSize: '11px', fontWeight: 400, color: '#64748b', marginBottom: '2px', display: 'block' }}>
+                    Category Filter
+                  </label>
+                  <select
+                    value={selectedCategory}
+                    onChange={(e) => setSelectedCategory(e.target.value)}
+                    style={{
+                      height: '32px',
+                      padding: '0 10px',
+                      fontSize: '12px',
+                      fontWeight: 400,
+                      cursor: 'pointer',
+                      borderRadius: '6px',
+                      border: '1px solid #cbd5e1',
+                      background: '#ffffff',
+                      color: '#0f172a',
+                      fontFamily: "'Roboto Serif', serif"
+                    }}
+                  >
+                    <option value="all">All Categories</option>
+                    {categories.filter(c => c.id !== 'all').map(cat => (
+                      <option key={cat.id} value={cat.id}>{cat.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* 3. Sort Dropdown */}
+                <div className="header-control-item">
+                  <label style={{ fontSize: '11px', fontWeight: 400, color: '#64748b', marginBottom: '2px', display: 'block' }}>
+                    Sort By
+                  </label>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as any)}
+                    className="page-size-select-btn"
+                    style={{ height: '32px', padding: '0 8px', fontSize: '12px', fontWeight: 400, cursor: 'pointer', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#0f172a' }}
+                  >
+                    <option value="name">Sort: Name</option>
+                    <option value="price">Sort: Price</option>
+                    <option value="date">Sort: Date</option>
+                    <option value="rating">Sort: Rating</option>
+                  </select>
+                </div>
+
+                {/* 4. Add Product Button */}
+                <div className="header-control-item">
+                  <label style={{ fontSize: '11px', fontWeight: 400, color: 'transparent', marginBottom: '2px', display: 'block', userSelect: 'none' }}>
+                    Action
+                  </label>
+                  <button
+                    onClick={() => { setEditingProduct(null); setViewMode('form'); }}
+                    className="add-product-btn-header"
+                    style={{ height: '32px', fontSize: '12px', fontWeight: 400 }}
+                  >
+                    <FontAwesomeIcon icon={faPlus} />
+                    Add Product
+                  </button>
+                </div>
+
+                {/* 5. Delete Selected Button (ALWAYS SHOWN) */}
+                <div className="header-control-item">
+                  <label style={{ fontSize: '11px', fontWeight: 400, color: 'transparent', marginBottom: '2px', display: 'block', userSelect: 'none' }}>
+                    Action
+                  </label>
+                  <button
+                    onClick={handleBulkDeleteProducts}
+                    disabled={selectedProductIds.length === 0 || isDeletingBulk}
+                    className="delete-btn-header"
+                    style={{
+                      height: '32px',
+                      fontSize: '12px',
+                      background: selectedProductIds.length > 0 ? '#ef4444' : '#f1f5f9',
+                      color: selectedProductIds.length > 0 ? '#ffffff' : '#94a3b8',
+                      border: selectedProductIds.length > 0 ? '1px solid #ef4444' : '1px solid #cbd5e1',
+                      borderRadius: '6px',
+                      padding: '0 12px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      fontWeight: 400,
+                      cursor: selectedProductIds.length > 0 ? 'pointer' : 'not-allowed'
+                    }}
+                    title="Delete Selected Products"
+                  >
+                    <FontAwesomeIcon icon={faTrash} />
+                    {isDeletingBulk ? 'Deleting...' : `Delete Selected ${selectedProductIds.length > 0 ? `(${selectedProductIds.length})` : ''}`}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Selected Category Pill Display */}
+            {selectedCategory !== 'all' && (
+              <div className="selected-categories-pills" style={{ marginTop: '10px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                <span 
+                  className="category-pill" 
+                  style={{
+                    background: '#eff6ff',
+                    color: '#1e3a8a',
+                    border: '1px solid #bfdbfe',
+                    padding: '3px 10px',
+                    borderRadius: '16px',
+                    fontSize: '12px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontWeight: 500
+                  }}
+                >
+                  Category: {categories.find(c => c.id === selectedCategory)?.name || selectedCategory}
+                  <button 
+                    type="button"
+                    onClick={() => setSelectedCategory('all')}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#dc2626',
+                      cursor: 'pointer',
+                      fontWeight: 'bold',
+                      padding: 0,
+                      fontSize: '11px',
+                      lineHeight: 1
+                    }}
+                  >
+                    ×
+                  </button>
+                </span>
+              </div>
+            )}
           </div>
-          <div className="filter-group">
-            <div className="search-wrap">
-              <FontAwesomeIcon icon={faSearch} className="search-icon" />
+
+          {/* Unified Scrollable Content Card */}
+          <div className="product-manager-scrollable-content">
+            {error && <div className="error-message" style={{ marginBottom: '12px', color: '#dc2626', fontSize: '13px' }}>{error}</div>}
+
+            {/* Search Input */}
+            <div style={{ marginBottom: '16px', position: 'relative' }}>
+              <FontAwesomeIcon icon={faSearch} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', fontSize: '14px' }} />
               <input
                 type="text"
-                placeholder="Search products..."
+                placeholder="Search products by title, description, or category..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={e => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+                style={{
+                  width: '100%',
+                  padding: '9px 12px 9px 36px',
+                  borderRadius: '6px',
+                  border: '1px solid #cbd5e1',
+                  fontSize: '13px',
+                  fontFamily: "'Roboto Serif', serif",
+                  outline: 'none',
+                  boxSizing: 'border-box'
+                }}
               />
             </div>
 
-            <select
-              value={selectedCategory}
-              className="filter-select"
-              onChange={(e) => setSelectedCategory(e.target.value)}
-            >
-              {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            {/* Product Table */}
+            {initialLoading ? (
+              <div style={{ padding: '30px', textAlign: 'center', color: '#64748b' }}>Loading products...</div>
+            ) : filteredProducts.length === 0 ? (
+              <div style={{ padding: '30px', textAlign: 'center', color: '#64748b', border: '1px solid #cbd5e1', borderRadius: '6px' }}>
+                No products found. Click "Add Product" to create one.
+              </div>
+            ) : (
+              <>
+                <div className="pm-table-wrapper" style={{ border: '1px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden', background: '#ffffff' }}>
+                  <table className="pm-table" style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+                    <thead>
+                      <tr style={{ background: '#f8fafc', borderBottom: '1px solid #cbd5e1' }}>
+                        <th style={{ textAlign: 'left', padding: '12px 16px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '22px' }}>
+                            <button
+                              type="button"
+                              onClick={handleSelectAllProducts}
+                              style={{
+                                cursor: 'pointer',
+                                fontSize: '11px',
+                                fontWeight: 500,
+                                color: '#1e3a8a',
+                                background: '#eff6ff',
+                                padding: '3px 8px',
+                                borderRadius: '4px',
+                                border: '1px solid #bfdbfe',
+                                fontFamily: "'Roboto Serif', serif"
+                              }}
+                            >
+                              {allCurrentSelected ? 'Deselect All' : 'Select All'}
+                            </button>
+                            <span style={{ fontWeight: 600, fontSize: '13px', color: '#0f172a' }}>Product Title & Details</span>
+                          </div>
+                        </th>
+                        <th style={{ width: '90px', textAlign: 'center', padding: '12px 16px' }}>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {currentProducts.map(product => {
+                        const isChecked = selectedProductIds.includes(product._id);
+                        return (
+                          <tr key={product._id} style={{ background: isChecked ? '#eff6ff' : undefined }}>
+                            <td style={{ textAlign: 'left', padding: '10px 16px', overflow: 'hidden' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '22px', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  onChange={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedProductIds(prev =>
+                                      prev.includes(product._id) ? prev.filter(id => id !== product._id) : [...prev, product._id]
+                                    );
+                                  }}
+                                  style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#2563eb', flexShrink: 0 }}
+                                />
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>
+                                  <span style={{ fontWeight: 600, fontSize: '13.5px', color: '#0f172a', flexShrink: 0 }}>
+                                    {product.title}
+                                  </span>
+                                  <span
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleToggleActive(product);
+                                    }}
+                                    style={{
+                                      cursor: 'pointer',
+                                      fontSize: '11px',
+                                      padding: '2px 7px',
+                                      borderRadius: '4px',
+                                      background: product.isActive ? '#f0fdf4' : '#fef2f2',
+                                      color: product.isActive ? '#166534' : '#dc2626',
+                                      border: product.isActive ? '1px solid #bbf7d0' : '1px solid #fecaca',
+                                      fontWeight: 600,
+                                      flexShrink: 0,
+                                      userSelect: 'none'
+                                    }}
+                                    title="Click to toggle Active / Inactive status"
+                                  >
+                                    {product.isActive ? '✅ Active' : '❌ Inactive'}
+                                  </span>
+                                  <span style={{ color: '#94a3b8', fontSize: '13px', flexShrink: 0 }}>—</span>
+                                  <span style={{ color: '#059669', fontWeight: 600, fontSize: '13px', flexShrink: 0 }}>
+                                    ₹{product.discountedPrice}
+                                  </span>
+                                  <span style={{ color: '#94a3b8', fontSize: '13px', flexShrink: 0 }}>—</span>
+                                  <span style={{ color: '#64748b', fontSize: '12.5px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>
+                                    {product.description || `Category: ${product.category}`}
+                                  </span>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="pm-actions-cell" style={{ textAlign: 'center', padding: '10px 16px', width: '90px' }}>
+                              <button
+                                className="edit-btn"
+                                onClick={() => { setEditingProduct(product); setViewMode('form'); }}
+                                title="Edit Product"
+                              >
+                                <FontAwesomeIcon icon={faEdit} /> Edit
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
 
-            <select
-              value={sortBy}
-              className="filter-select"
-              onChange={(e) => setSortBy(e.target.value as any)}
-            >
-              <option value="name">Sort: Name</option>
-              <option value="price">Sort: Price</option>
-              <option value="date">Sort: Date</option>
-              <option value="rating">Sort: Rating</option>
-            </select>
-
-            <button
-              className="submit-btn"
-              style={{ marginLeft: 'auto' }}
-              onClick={() => { setEditingProduct(null); setIsModalOpen(true); }}
-            >
-              <FontAwesomeIcon icon={faPlus} />
-              Add Product
-            </button>
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0' }}>
+                    <span style={{ fontSize: '12.5px', color: '#64748b' }}>
+                      Showing {startIndex + 1}-{Math.min(startIndex + pageSize, filteredProducts.length)} of {filteredProducts.length} products
+                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <button
+                        onClick={() => setCurrentPage(1)}
+                        disabled={currentPage === 1}
+                        style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', background: '#fff', cursor: currentPage === 1 ? 'not-allowed' : 'pointer', fontSize: '12px' }}
+                      >
+                        «
+                      </button>
+                      <button
+                        onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                        disabled={currentPage === 1}
+                        style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', background: '#fff', cursor: currentPage === 1 ? 'not-allowed' : 'pointer', fontSize: '12px' }}
+                      >
+                        ‹
+                      </button>
+                      <span style={{ fontSize: '12.5px', color: '#0f172a', fontWeight: 500, padding: '0 6px' }}>
+                        Page {currentPage} of {totalPages}
+                      </span>
+                      <button
+                        onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                        disabled={currentPage === totalPages}
+                        style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', background: '#fff', cursor: currentPage === totalPages ? 'not-allowed' : 'pointer', fontSize: '12px' }}
+                      >
+                        ›
+                      </button>
+                      <button
+                        onClick={() => setCurrentPage(totalPages)}
+                        disabled={currentPage === totalPages}
+                        style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', background: '#fff', cursor: currentPage === totalPages ? 'not-allowed' : 'pointer', fontSize: '12px' }}
+                      >
+                        »
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
           </div>
-        </div>
-
-        {/* Table Section */}
-        <div className="table-section">
-          {initialLoading ? (
-            <div className="loading-text">Loading...</div>
-          ) : filteredProducts.length === 0 ? (
-            <div className="no-items-text">No products found. Click "Add Product" to create one.</div>
-          ) : (
-            <div className="pm-table-container">
-              <table className="pm-table">
-                <thead>
-                  <tr>
-                    <th>Product</th>
-                    <th>Category</th>
-                    <th>Vendor</th>
-                    <th>Price</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredProducts.map(product => (
-                    <tr key={product._id}>
-                      <td>
-                        <div className="pm-title-cell">
-                          <h4>{product.title}</h4>
-                          <span className="pm-slug">/{product.slug}</span>
-                        </div>
-                      </td>
-                      <td style={{ fontSize: '13px', color: '#475569', textTransform: 'capitalize' }}>
-                        {product.category}
-                      </td>
-                      <td>
-                        <span className="pm-vendor-tag" style={{ background: getVendorColor(product.vendor) }}>
-                          {product.vendor}
-                        </span>
-                      </td>
-                      <td>
-                        <div style={{ fontSize: '13px' }}>
-                          <span style={{ fontWeight: 700, color: '#059669' }}>₹{product.discountedPrice}</span>
-                          {product.originalPrice > product.discountedPrice && (
-                            <span style={{ color: '#94a3b8', textDecoration: 'line-through', marginLeft: 6, fontSize: '12px' }}>
-                              ₹{product.originalPrice}
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td>
-                        <span className={`pm-status-badge ${product.isActive ? 'active' : 'inactive'}`}>
-                          <FontAwesomeIcon icon={product.isActive ? faCheck : faTimes} />
-                          {product.isActive ? 'Active' : 'Inactive'}
-                        </span>
-                      </td>
-                      <td>
-                        <div className="pm-actions">
-                          <button
-                            className="pm-action-btn edit"
-                            onClick={() => { setEditingProduct(product); setIsModalOpen(true); }}
-                            title="Edit"
-                          >
-                            <FontAwesomeIcon icon={faEdit} />
-                          </button>
-                          <button
-                            className="pm-action-btn delete"
-                            onClick={() => { setProductToDelete(product); setIsDeleteModalOpen(true); }}
-                            title="Delete"
-                          >
-                            <FontAwesomeIcon icon={faTrash} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Add/Edit Product Modal */}
-      {isModalOpen && (
-        <ProductModal
+        </>
+      ) : (
+        /* ── VIEW MODE 2: UNIFIED SINGLE CARD INLINE PRODUCT FORM ── */
+        <ProductFormPage
           product={editingProduct}
           onSave={handleSaveProduct}
-          onClose={() => setIsModalOpen(false)}
+          onCancel={() => { setViewMode('list'); setEditingProduct(null); }}
         />
       )}
 
@@ -274,30 +584,47 @@ const ProductManager: React.FC = () => {
   );
 };
 
-/* ---- Product Modal ---- */
-interface ProductModalProps {
+/* ---- Inline Full-Page Product Form ---- */
+interface ProductFormPageProps {
   product: Product | null;
   onSave: (data: Partial<Product>) => void;
-  onClose: () => void;
+  onCancel: () => void;
 }
 
-const ProductModal: React.FC<ProductModalProps> = ({ product, onSave, onClose }) => {
+const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCancel }) => {
+  const [activeTab, setActiveTab] = useState<'general' | 'media' | 'pricing' | 'details' | 'seo'>('general');
   const [form, setForm] = useState<Partial<Product>>({
     title: '', slug: '', affiliateUrl: '', buyUrl: '', vendor: 'amazon',
     productType: 'affiliate', stock: 10, sellerName: 'TypeGear Official',
     sellerEmail: '', status: 'approved', brand: 'TypeGear',
     images: [''], originalPrice: 0, discountedPrice: 0,
-    currency: 'INR', description: '', features: [''], category: 'keyboard',
+    currency: 'INR', description: '', features: [''], specs: {}, category: 'keyboard',
     isActive: true, rating: 4.5, reviewCount: 50,
     tags: [], metaTitle: '', metaDescription: '', keywords: [],
-    priority: 100, isFeatured: false,
+    priority: 100, isFeatured: false, stockStatus: 'in-stock'
   });
+
+  const [demoVideoUrl, setDemoVideoUrl] = useState('');
+  const [previewLightboxUrl, setPreviewLightboxUrl] = useState<string | null>(null);
+  const [specList, setSpecList] = useState<{ key: string; value: string }[]>([
+    { key: 'Brand', value: 'TypeGear' },
+    { key: 'Warranty', value: '1 Year Brand Warranty' }
+  ]);
 
   const toSlug = (t: string) => t.toLowerCase().trim()
     .replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
 
   useEffect(() => {
-    if (product) setForm(product);
+    if (product) {
+      setForm(product);
+      if (product.specs) {
+        const entries = Object.entries(product.specs).map(([key, value]) => ({ key, value: String(value) }));
+        if (entries.length > 0) setSpecList(entries);
+      }
+      if ((product as any).demoVideoUrl) {
+        setDemoVideoUrl((product as any).demoVideoUrl);
+      }
+    }
   }, [product]);
 
   useEffect(() => {
@@ -306,242 +633,778 @@ const ProductModal: React.FC<ProductModalProps> = ({ product, onSave, onClose })
     }
   }, [form.title, product]);
 
+  const handleImageChange = (index: number, value: string) => {
+    const newImages = [...(form.images || [''])];
+    newImages[index] = value;
+    setForm(prev => ({ ...prev, images: newImages }));
+  };
+
+  const handleImageFileUpload = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (uploadEvent) => {
+      if (uploadEvent.target?.result) {
+        handleImageChange(index, uploadEvent.target.result as string);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const addImageField = () => {
+    setForm(prev => ({ ...prev, images: [...(prev.images || []), ''] }));
+  };
+
+  const removeImageField = (index: number) => {
+    const newImages = (form.images || []).filter((_, i) => i !== index);
+    setForm(prev => ({ ...prev, images: newImages.length > 0 ? newImages : [''] }));
+  };
+
+  const handleFeatureChange = (index: number, value: string) => {
+    const newFeats = [...(form.features || [''])];
+    newFeats[index] = value;
+    setForm(prev => ({ ...prev, features: newFeats }));
+  };
+
+  const addFeatureField = () => {
+    setForm(prev => ({ ...prev, features: [...(prev.features || []), ''] }));
+  };
+
+  const removeFeatureField = (index: number) => {
+    const newFeats = (form.features || []).filter((_, i) => i !== index);
+    setForm(prev => ({ ...prev, features: newFeats.length > 0 ? newFeats : [''] }));
+  };
+
+  const handleSpecChange = (index: number, field: 'key' | 'value', val: string) => {
+    const newSpecs = [...specList];
+    newSpecs[index][field] = val;
+    setSpecList(newSpecs);
+  };
+
+  const addSpecField = () => {
+    setSpecList([...specList, { key: '', value: '' }]);
+  };
+
+  const removeSpecField = (index: number) => {
+    setSpecList(specList.filter((_, i) => i !== index));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave(form);
+    const specsObj: Record<string, string> = {};
+    specList.forEach(item => {
+      if (item.key.trim()) {
+        specsObj[item.key.trim()] = item.value.trim();
+      }
+    });
+
+    onSave({
+      ...form,
+      specs: specsObj,
+      ...(demoVideoUrl ? { demoVideoUrl } : {})
+    } as any);
   };
 
   const categories = [
-    'keyboard','mouse','furniture','electronics','books',
-    'accessories','stationery','cables','lighting','audio','storage'
+    { id: 'keyboard', name: 'Keyboards' },
+    { id: 'mouse', name: 'Mouse & Mousepads' },
+    { id: 'furniture', name: 'Furniture & Chairs' },
+    { id: 'electronics', name: 'Electronics & Monitors' },
+    { id: 'books', name: 'Books & Study Material' },
+    { id: 'accessories', name: 'Accessories' },
+    { id: 'stationery', name: 'Stationery' },
+    { id: 'cables', name: 'Cables & Connectors' },
+    { id: 'lighting', name: 'Desk Lighting' },
+    { id: 'audio', name: 'Audio & Headphones' },
+    { id: 'storage', name: 'Storage Solutions' }
   ];
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <h2>{product ? 'Edit Product' : 'Add New Product'}</h2>
-          <button type="button" className="modal-close" onClick={onClose}>×</button>
-        </div>
-        <div className="modal-body">
-          <form onSubmit={handleSubmit} id="product-form">
-            {/* Source Type Selector */}
-            <div className="form-group full" style={{ background: '#eff6ff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #bfdbfe' }}>
-              <label style={{ color: '#1e40af', fontWeight: 700 }}>📦 Product Source Type (Requirement 3)</label>
-              <select
-                value={form.productType || 'affiliate'}
-                onChange={(e) => setForm(p => ({ ...p, productType: e.target.value as any }))}
-                style={{ marginTop: '4px', fontWeight: 600 }}
-              >
-                <option value="affiliate">🔗 Affiliate Link (Amazon / Flipkart / Meesho)</option>
-                <option value="self">🏬 TypeGear Direct Self-Product</option>
-                <option value="vendor">🏪 Third-Party Vendor Marketplace Product</option>
-              </select>
+    <div className="product-manager">
+      
+      {/* 1. FIXED HEADER CARD — Matching AddPassage & ViewPassages */}
+      <div className="product-manager-fixed-header">
+        <div className="product-manager-header-row">
+          <div className="product-manager-header-left">
+            <div className="section-title-icon-blue">
+              <FontAwesomeIcon icon={product ? faEdit : faPlus} />
             </div>
-
-            <div className="form-row">
-              <div className="form-group">
-                <label>Product Title *</label>
-                <input
-                  type="text"
-                  value={form.title}
-                  onChange={(e) => setForm(p => ({ ...p, title: e.target.value }))}
-                  required
-                  placeholder="Enter product title"
-                />
-              </div>
-              <div className="form-group">
-                <label>Slug *</label>
-                <input
-                  type="text"
-                  value={form.slug}
-                  onChange={(e) => setForm(p => ({ ...p, slug: toSlug(e.target.value) }))}
-                  required
-                  placeholder="product-slug"
-                />
-              </div>
+            <div className="pm-form-title-lockup">
+              <h3>{product ? 'Edit Product Details' : 'Add New Product'}</h3>
+              <p>Configure all fields for store listing and product detail page</p>
             </div>
+          </div>
 
-            {/* CONDITIONAL RENDERING BASED ON PRODUCT SOURCE TYPE */}
-            {form.productType === 'affiliate' && (
-              <div className="form-row">
-                <div className="form-group flex-2">
-                  <label>Affiliate Buy URL *</label>
-                  <input
-                    type="url"
-                    value={form.affiliateUrl || form.buyUrl}
-                    onChange={(e) => setForm(p => ({ ...p, affiliateUrl: e.target.value, buyUrl: e.target.value }))}
-                    required
-                    placeholder="https://amazon.in/dp/..."
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Vendor Platform *</label>
-                  <select
-                    value={form.vendor}
-                    onChange={(e) => setForm(p => ({ ...p, vendor: e.target.value as any }))}
-                  >
-                    <option value="amazon">Amazon</option>
-                    <option value="flipkart">Flipkart</option>
-                    <option value="meesho">Meesho</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-              </div>
-            )}
+          <div className="product-manager-header-right" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <select
+              value={form.productType || 'affiliate'}
+              onChange={(e) => setForm(p => ({ ...p, productType: e.target.value as any }))}
+              style={{
+                height: '32px',
+                padding: '0 10px',
+                fontSize: '12px',
+                fontWeight: 500,
+                border: '1px solid #cbd5e1',
+                borderRadius: '6px',
+                background: '#ffffff',
+                color: '#1e3a8a',
+                fontFamily: "'Roboto Serif', serif",
+                cursor: 'pointer'
+              }}
+            >
+              <option value="affiliate">📦 Model: External Affiliate Product (Amazon/Flipkart/Meesho)</option>
+              <option value="self">🏬 Model: Direct Self Product (In-House Store)</option>
+              <option value="vendor">🏪 Model: Vendor Partner Marketplace Item</option>
+            </select>
 
-            {form.productType === 'self' && (
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Seller / Store Name</label>
-                  <input
-                    type="text"
-                    value={form.sellerName || 'TypeGear Official'}
-                    onChange={(e) => setForm(p => ({ ...p, sellerName: e.target.value }))}
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Inventory Stock Count *</label>
-                  <input
-                    type="number"
-                    value={form.stock}
-                    onChange={(e) => setForm(p => ({ ...p, stock: Number(e.target.value) }))}
-                    min="0"
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Brand Badge</label>
-                  <input
-                    type="text"
-                    value={form.brand || 'TypeGear'}
-                    onChange={(e) => setForm(p => ({ ...p, brand: e.target.value }))}
-                  />
-                </div>
-              </div>
-            )}
-
-            {form.productType === 'vendor' && (
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Vendor Shop Name *</label>
-                  <input
-                    type="text"
-                    value={form.sellerName}
-                    onChange={(e) => setForm(p => ({ ...p, sellerName: e.target.value }))}
-                    required
-                    placeholder="e.g. Keychron India Store"
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Vendor Email</label>
-                  <input
-                    type="email"
-                    value={form.sellerEmail}
-                    onChange={(e) => setForm(p => ({ ...p, sellerEmail: e.target.value }))}
-                    placeholder="vendor@shop.com"
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Approval Status</label>
-                  <select
-                    value={form.status || 'pending'}
-                    onChange={(e) => setForm(p => ({ ...p, status: e.target.value as any }))}
-                  >
-                    <option value="pending">⏳ Pending Review</option>
-                    <option value="approved">✅ Approved &amp; Published</option>
-                    <option value="rejected">❌ Rejected</option>
-                  </select>
-                </div>
-              </div>
-            )}
-
-            <div className="form-row">
-              <div className="form-group">
-                <label>Category *</label>
-                <select
-                  value={form.category}
-                  onChange={(e) => setForm(p => ({ ...p, category: e.target.value }))}
-                >
-                  {categories.map(c => (
-                    <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="form-group">
-                <label>Image URL</label>
-                <input
-                  type="text"
-                  value={form.images && form.images[0] ? form.images[0] : ''}
-                  onChange={(e) => setForm(p => ({ ...p, images: [e.target.value] }))}
-                  placeholder="/images/product.jpg or https://..."
-                />
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label>Description</label>
-              <textarea
-                value={form.description}
-                onChange={(e) => setForm(p => ({ ...p, description: e.target.value }))}
-                rows={2}
-                placeholder="Short product description"
-              />
-            </div>
-
-            <div className="form-row">
-              <div className="form-group">
-                <label>Original MRP (₹) *</label>
-                <input
-                  type="number"
-                  value={form.originalPrice}
-                  onChange={(e) => setForm(p => ({ ...p, originalPrice: e.target.value === '' ? 0 : Number(e.target.value) }))}
-                  required
-                  min="0"
-                />
-              </div>
-              <div className="form-group">
-                <label>Offer Price (₹) *</label>
-                <input
-                  type="number"
-                  value={form.discountedPrice}
-                  onChange={(e) => setForm(p => ({ ...p, discountedPrice: e.target.value === '' ? 0 : Number(e.target.value) }))}
-                  required
-                  min="0"
-                />
-              </div>
-            </div>
-
-            <div className="form-row">
-              <div className="form-group">
-                <label>Rating (0-5)</label>
-                <input
-                  type="number"
-                  value={form.rating}
-                  onChange={(e) => setForm(p => ({ ...p, rating: e.target.value === '' ? 0 : Number(e.target.value) }))}
-                  min="0"
-                  max="5"
-                  step="0.1"
-                />
-              </div>
-              <div className="form-group">
-                <label>Review Count</label>
-                <input
-                  type="number"
-                  value={form.reviewCount}
-                  onChange={(e) => setForm(p => ({ ...p, reviewCount: e.target.value === '' ? 0 : Number(e.target.value) }))}
-                  min="0"
-                />
-              </div>
-            </div>
-          </form>
-        </div>
-        <div className="modal-footer">
-          <button type="button" className="cancel-btn" onClick={onClose}>Cancel</button>
-          <button type="submit" form="product-form" className="submit-btn">
-            {product ? 'Update Product' : 'Add Product'}
-          </button>
+            <button
+              type="submit"
+              form="product-form-page"
+              className="add-product-btn-header"
+            >
+              <FontAwesomeIcon icon={faSave} />
+              {product ? 'Update Product' : 'Save Product'}
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* 2. SCROLLABLE FORM CONTENT CARD — Matching AddPassage & ViewPassages */}
+      <div className="product-manager-scrollable-content">
+        
+        {/* Integrated Tabs Navigation */}
+        <div className="pm-integrated-tabs">
+          <button
+            type="button"
+            className={`pm-page-tab ${activeTab === 'general' ? 'active' : ''}`}
+            onClick={() => setActiveTab('general')}
+          >
+            <FontAwesomeIcon icon={faBox} />
+            <span>1. Basic &amp; Source</span>
+          </button>
+          <button
+            type="button"
+            className={`pm-page-tab ${activeTab === 'media' ? 'active' : ''}`}
+            onClick={() => setActiveTab('media')}
+          >
+            <FontAwesomeIcon icon={faImage} />
+            <span>2. Images &amp; Video ({(form.images || []).length})</span>
+          </button>
+          <button
+            type="button"
+            className={`pm-page-tab ${activeTab === 'pricing' ? 'active' : ''}`}
+            onClick={() => setActiveTab('pricing')}
+          >
+            <FontAwesomeIcon icon={faDollarSign} />
+            <span>3. Pricing &amp; Offers</span>
+          </button>
+          <button
+            type="button"
+            className={`pm-page-tab ${activeTab === 'details' ? 'active' : ''}`}
+            onClick={() => setActiveTab('details')}
+          >
+            <FontAwesomeIcon icon={faList} />
+            <span>4. Overview, Features &amp; Specs</span>
+          </button>
+          <button
+            type="button"
+            className={`pm-page-tab ${activeTab === 'seo' ? 'active' : ''}`}
+            onClick={() => setActiveTab('seo')}
+          >
+            <FontAwesomeIcon icon={faCog} />
+            <span>5. SEO &amp; Status</span>
+          </button>
+        </div>
+
+        {/* 3. Integrated Form Body */}
+        <div className="pm-integrated-form-body">
+          <form onSubmit={handleSubmit} id="product-form-page">
+            
+            {/* ── TAB 1: BASIC & SOURCE ── */}
+            {activeTab === 'general' && (
+              <div className="form-tab-pane">
+                
+                {/* 2-Column Horizontal Grid */}
+                <div className="form-grid-2col">
+                  <div className="form-group">
+                    <label>Product Title *</label>
+                    <input
+                      type="text"
+                      value={form.title}
+                      onChange={(e) => setForm(p => ({ ...p, title: e.target.value }))}
+                      required
+                      placeholder="e.g. Redragon K552 Mechanical Keyboard"
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>URL Slug *</label>
+                    <input
+                      type="text"
+                      value={form.slug}
+                      onChange={(e) => setForm(p => ({ ...p, slug: toSlug(e.target.value) }))}
+                      required
+                      placeholder="redragon-k552-keyboard"
+                    />
+                  </div>
+
+                  {/* Conditional Source Fields inside Grid */}
+                  {form.productType === 'affiliate' && (
+                    <>
+                      <div className="form-group">
+                        <label>Affiliate Buy URL *</label>
+                        <input
+                          type="url"
+                          value={form.affiliateUrl || form.buyUrl}
+                          onChange={(e) => setForm(p => ({ ...p, affiliateUrl: e.target.value, buyUrl: e.target.value }))}
+                          required
+                          placeholder="https://amazon.in/dp/..."
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label>Vendor Platform *</label>
+                        <select
+                          value={form.vendor}
+                          onChange={(e) => setForm(p => ({ ...p, vendor: e.target.value as any }))}
+                        >
+                          <option value="amazon">Amazon</option>
+                          <option value="flipkart">Flipkart</option>
+                          <option value="meesho">Meesho</option>
+                          <option value="other">Other Marketplace</option>
+                        </select>
+                      </div>
+                    </>
+                  )}
+
+                  {form.productType === 'self' && (
+                    <>
+                      <div className="form-group">
+                        <label>Store Seller Name</label>
+                        <input
+                          type="text"
+                          value={form.sellerName || 'TypeGear Official'}
+                          onChange={(e) => setForm(p => ({ ...p, sellerName: e.target.value }))}
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label>Inventory Stock Count *</label>
+                        <input
+                          type="number"
+                          value={form.stock === undefined || form.stock === null ? '' : form.stock}
+                          onChange={(e) => setForm(p => ({ ...p, stock: e.target.value === '' ? '' as any : Number(e.target.value) }))}
+                          min="0"
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  <div className="form-group">
+                    <label>Category *</label>
+                    <select
+                      value={form.category}
+                      onChange={(e) => setForm(p => ({ ...p, category: e.target.value }))}
+                    >
+                      {categories.map(c => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Stock Status</label>
+                    <select
+                      value={form.stockStatus || 'in-stock'}
+                      onChange={(e) => setForm(p => ({ ...p, stockStatus: e.target.value as any }))}
+                    >
+                      <option value="in-stock">✓ In Stock</option>
+                      <option value="out-of-stock">❌ Out of Stock</option>
+                      <option value="limited">⚠️ Limited Stock</option>
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Initial Rating (0.0 to 5.0)</label>
+                    <input
+                      type="number"
+                      value={form.rating === undefined || form.rating === null ? '' : form.rating}
+                      onChange={(e) => setForm(p => ({ ...p, rating: e.target.value === '' ? '' as any : Number(e.target.value) }))}
+                      min="0"
+                      max="5"
+                      step="0.1"
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Total Review Count</label>
+                    <input
+                      type="number"
+                      value={form.reviewCount === undefined || form.reviewCount === null ? '' : form.reviewCount}
+                      onChange={(e) => setForm(p => ({ ...p, reviewCount: e.target.value === '' ? '' as any : Number(e.target.value) }))}
+                      min="0"
+                    />
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* ── TAB 2: MEDIA GALLERY & OPTIONAL VIDEO ── */}
+            {activeTab === 'media' && (
+              <div className="form-tab-pane">
+                
+                <div className="pm-media-section-head">
+                  <h4>Product Media Gallery &amp; Demo Video</h4>
+                  <p>Paste image URLs or select files directly from device. Image Index 0 is the Main Product Image.</p>
+                </div>
+
+                <div className="pm-images-manager-list">
+                  {(form.images || ['']).map((imgUrl, index) => (
+                    <div key={index} className="pm-image-item-box">
+                      <div
+                        className="pm-img-preview-thumb"
+                        onClick={() => imgUrl && setPreviewLightboxUrl(imgUrl)}
+                        style={{ cursor: imgUrl ? 'pointer' : 'default' }}
+                        title={imgUrl ? 'Click to enlarge image' : ''}
+                      >
+                        {imgUrl ? (
+                          <img src={imgUrl} alt={`Preview ${index}`} onError={(e) => { (e.target as HTMLImageElement).src = '/images/Main_LOGO.webp'; }} />
+                        ) : (
+                          <span style={{ fontSize: '10px', color: '#94a3b8' }}>No Image</span>
+                        )}
+                      </div>
+
+                      <div className="pm-img-inputs-col">
+                        <div className="pm-img-input-label">
+                          <strong>{index === 0 ? 'Main Product Photo (Required)' : `Gallery Photo #${index + 1}`}</strong>
+                        </div>
+                        
+                        <div className="pm-img-field-row">
+                          <input
+                            type="text"
+                            value={imgUrl}
+                            onChange={(e) => handleImageChange(index, e.target.value)}
+                            placeholder="Paste image URL (https://...)"
+                            className="pm-url-input"
+                          />
+                          
+                          <label className="pm-upload-btn-label">
+                            <FontAwesomeIcon icon={faUpload} />
+                            <span>Upload File</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              style={{ display: 'none' }}
+                              onChange={(e) => handleImageFileUpload(index, e)}
+                            />
+                          </label>
+
+                          {index > 0 && (
+                            <button
+                              type="button"
+                              className="pm-remove-img-btn"
+                              onClick={() => removeImageField(index)}
+                              title="Remove Image"
+                            >
+                              <FontAwesomeIcon icon={faTrash} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  className="pm-add-row-btn"
+                  onClick={addImageField}
+                  style={{ marginTop: '12px' }}
+                >
+                  <FontAwesomeIcon icon={faPlus} />
+                  Add Additional Gallery Image
+                </button>
+
+                <div className="form-group" style={{ marginTop: '16px' }}>
+                  <label>Demo Video URL</label>
+                  <input
+                    type="url"
+                    value={demoVideoUrl}
+                    onChange={(e) => setDemoVideoUrl(e.target.value)}
+                    placeholder="https://youtube.com/watch?v=... or direct MP4 URL"
+                  />
+                </div>
+
+              </div>
+            )}
+
+            {/* ── TAB 3: PRICING & OFFERS ── */}
+            {activeTab === 'pricing' && (
+              <div className="form-tab-pane">
+                
+                <div className="form-grid-2col">
+                  <div className="form-group">
+                    <label>Original M.R.P. (₹) *</label>
+                    <input
+                      type="number"
+                      value={form.originalPrice === undefined || form.originalPrice === null || form.originalPrice === 0 ? '' : form.originalPrice}
+                      onChange={(e) => setForm(p => ({ ...p, originalPrice: e.target.value === '' ? '' as any : Number(e.target.value) }))}
+                      required
+                      min="0"
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Offer Price (₹) *</label>
+                    <input
+                      type="number"
+                      value={form.discountedPrice === undefined || form.discountedPrice === null || form.discountedPrice === 0 ? '' : form.discountedPrice}
+                      onChange={(e) => setForm(p => ({ ...p, discountedPrice: e.target.value === '' ? '' as any : Number(e.target.value) }))}
+                      required
+                      min="0"
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Currency</label>
+                    <input
+                      type="text"
+                      value={form.currency || 'INR'}
+                      onChange={(e) => setForm(p => ({ ...p, currency: e.target.value }))}
+                    />
+                  </div>
+                </div>
+
+                {form.originalPrice && form.discountedPrice && Number(form.originalPrice) > Number(form.discountedPrice) ? (
+                  <div className="pm-savings-summary-card" style={{ marginTop: '12px' }}>
+                    <div>
+                      <span>Calculated Discount:</span>
+                      <strong>-{Math.round(((Number(form.originalPrice) - Number(form.discountedPrice)) / Number(form.originalPrice)) * 100)}% OFF</strong>
+                    </div>
+                    <div>
+                      <span>Customer Savings:</span>
+                      <strong>₹{(Number(form.originalPrice) - Number(form.discountedPrice)).toLocaleString()} Saved</strong>
+                    </div>
+                  </div>
+                ) : null}
+
+                {/* 🏷️ In-House Product Promotional Coupons */}
+                <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '10px 14px', marginTop: '12px' }}>
+                  <label style={{ fontSize: '12.5px', fontWeight: 600, color: '#1e3a8a', margin: '0 0 8px 0', display: 'block', fontFamily: "'Roboto Serif', serif" }}>
+                    🎟️ Promotional Coupon Code (For Self-Hosted Store Products)
+                  </label>
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label>1. Coupon Code</label>
+                      <input
+                        type="text"
+                        value={form.couponCode || ''}
+                        onChange={(e) => setForm(p => ({ ...p, couponCode: e.target.value.toUpperCase() }))}
+                        placeholder="e.g. SSC2026, FIRSTBUY"
+                      />
+                    </div>
+
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label>2. Discount Value</label>
+                      <input
+                        type="number"
+                        value={form.couponDiscount === undefined || form.couponDiscount === null || form.couponDiscount === 0 ? '' : form.couponDiscount}
+                        onChange={(e) => setForm(p => ({ ...p, couponDiscount: e.target.value === '' ? '' as any : Number(e.target.value) }))}
+                        min="0"
+                        placeholder="e.g. 50 or 10"
+                      />
+                    </div>
+
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label>3. Discount Unit</label>
+                      <select
+                        value={form.couponType || 'flat'}
+                        onChange={(e) => setForm(p => ({ ...p, couponType: e.target.value as any }))}
+                      >
+                        <option value="flat">₹ Flat Amount (Rupees)</option>
+                        <option value="percentage">% Percentage Discount</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* ── TAB 4: OVERVIEW, FEATURES & TECH SPECS ── */}
+            {activeTab === 'details' && (
+              <div className="form-tab-pane">
+                
+                <div className="form-group full-width">
+                  <label>Product Overview Description *</label>
+                  <textarea
+                    value={form.description}
+                    onChange={(e) => setForm(p => ({ ...p, description: e.target.value }))}
+                    rows={4}
+                    required
+                    placeholder="Provide comprehensive overview description for SSC/RRB/CPCT exam aspirants..."
+                  />
+                </div>
+
+                {/* Dynamic Key Features */}
+                <div className="pm-dynamic-section">
+                  <label className="pm-section-label">Key Features (Bullet Points)</label>
+                  {(form.features || ['']).map((feat, index) => (
+                    <div key={index} className="pm-dynamic-row">
+                      <input
+                        type="text"
+                        value={feat}
+                        onChange={(e) => handleFeatureChange(index, e.target.value)}
+                        placeholder={`Feature #${index + 1} (e.g. 87 Key TKL Compact Layout)`}
+                      />
+                      {index > 0 && (
+                        <button
+                          type="button"
+                          className="pm-remove-row-btn"
+                          onClick={() => removeFeatureField(index)}
+                        >
+                          <FontAwesomeIcon icon={faTrash} />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  <button type="button" className="pm-add-row-btn" onClick={addFeatureField}>
+                    <FontAwesomeIcon icon={faPlus} /> Add Feature Bullet
+                  </button>
+                </div>
+
+                {/* Dynamic Technical Specifications */}
+                <div className="pm-dynamic-section" style={{ marginTop: '20px' }}>
+                  <label className="pm-section-label">Technical Specifications (Key-Value Pairs)</label>
+                  {specList.map((spec, index) => (
+                    <div key={index} className="pm-dynamic-row">
+                      <input
+                        type="text"
+                        value={spec.key}
+                        onChange={(e) => handleSpecChange(index, 'key', e.target.value)}
+                        placeholder="Spec Name (e.g. Switch Type)"
+                        style={{ width: '40%' }}
+                      />
+                      <input
+                        type="text"
+                        value={spec.value}
+                        onChange={(e) => handleSpecChange(index, 'value', e.target.value)}
+                        placeholder="Value (e.g. Tactile Blue)"
+                        style={{ width: '55%' }}
+                      />
+                      <button
+                        type="button"
+                        className="pm-remove-row-btn"
+                        onClick={() => removeSpecField(index)}
+                      >
+                        <FontAwesomeIcon icon={faTrash} />
+                      </button>
+                    </div>
+                  ))}
+                  <button type="button" className="pm-add-row-btn" onClick={addSpecField}>
+                    <FontAwesomeIcon icon={faPlus} /> Add Specification Field
+                  </button>
+                </div>
+
+              </div>
+            )}
+
+            {/* ── TAB 5: SEO & STATUS ── */}
+            {activeTab === 'seo' && (
+              <div className="form-tab-pane">
+                
+                <div className="form-grid-2col" style={{ marginBottom: '8px' }}>
+                  <div>
+                    <div className="form-group">
+                      <label>Meta Title (SEO)</label>
+                      <input
+                        type="text"
+                        value={form.metaTitle || ''}
+                        onChange={(e) => setForm(p => ({ ...p, metaTitle: e.target.value }))}
+                        placeholder="Redragon K552 Mechanical Keyboard | TypeGear Store"
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label>Product Priority (1 to 1000)</label>
+                      <input
+                        type="number"
+                        value={form.priority === undefined || form.priority === null ? '' : form.priority}
+                        onChange={(e) => setForm(p => ({ ...p, priority: e.target.value === '' ? '' as any : Number(e.target.value) }))}
+                        min="1"
+                        max="1000"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="form-group" style={{ height: '100%' }}>
+                    <label>Meta Description (SEO)</label>
+                    <textarea
+                      value={form.metaDescription || ''}
+                      onChange={(e) => setForm(p => ({ ...p, metaDescription: e.target.value }))}
+                      style={{ height: '76px', minHeight: '76px' }}
+                      placeholder="Buy Redragon K552 Keyboard with tactile blue switches..."
+                    />
+                  </div>
+                </div>
+
+                {/* Horizontal Active & Featured Promotions Section */}
+                <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '8px 12px', marginTop: '6px' }}>
+                  <label style={{ fontSize: '12.5px', fontWeight: 600, color: '#1e3a8a', margin: '0 0 6px 0', display: 'block', fontFamily: "'Roboto Serif', serif" }}>
+                    Active &amp; Featured Promotions
+                  </label>
+                  
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
+                    <div
+                      onClick={() => setForm(p => ({ ...p, isActive: !p.isActive }))}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        cursor: 'pointer',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        background: form.isActive ? '#f0fdf4' : '#fef2f2',
+                        color: form.isActive ? '#166534' : '#dc2626',
+                        border: form.isActive ? '1px solid #bbf7d0' : '1px solid #fecaca',
+                        userSelect: 'none',
+                        fontFamily: "'Roboto Serif', serif"
+                      }}
+                      title="Click to toggle Active / Inactive status"
+                    >
+                      <span>{form.isActive ? '✅ Product Active & Visible' : '❌ Product Inactive (Hidden)'}</span>
+                    </div>
+
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', margin: 0, cursor: 'pointer', fontSize: '12px', fontWeight: 500, color: '#dc2626', fontFamily: "'Roboto Serif', serif" }}>
+                      <input
+                        type="checkbox"
+                        checked={!!form.isLightningDeal}
+                        onChange={(e) => setForm(p => ({ ...p, isLightningDeal: e.target.checked }))}
+                        style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                      />
+                      <span>🔥 Show in "Lightning Deals Today Only" Section</span>
+                    </label>
+
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', margin: 0, cursor: 'pointer', fontSize: '12px', fontWeight: 500, color: '#2563eb', fontFamily: "'Roboto Serif', serif" }}>
+                      <input
+                        type="checkbox"
+                        checked={!!form.isDealOfTheDay}
+                        onChange={(e) => setForm(p => ({ ...p, isDealOfTheDay: e.target.checked }))}
+                        style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                      />
+                      <span>⚡ Show in "Deals of the Day" Carousel</span>
+                    </label>
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* Bottom Status & Center Save Product Submit Bar — Identical to AddPassage */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginTop: '24px',
+                paddingTop: '16px',
+                borderTop: '1px solid #cbd5e1',
+                background: '#f8fafc',
+                padding: '12px 16px',
+                borderRadius: '6px'
+              }}
+            >
+              <span style={{ fontSize: '12.5px', color: '#64748b' }}>
+                Status: <strong style={{ color: form.isActive ? '#059669' : '#dc2626' }}>{form.isActive ? 'Active' : 'Inactive'}</strong>
+              </span>
+
+              <button
+                type="submit"
+                form="product-form-page"
+                style={{
+                  height: '36px',
+                  padding: '0 24px',
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  background: '#1e3a8a',
+                  color: '#ffffff',
+                  border: '1px solid #1e3a8a',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  fontFamily: "'Roboto Serif', serif"
+                }}
+              >
+                <FontAwesomeIcon icon={faSave} /> {product ? 'Update Product' : 'Save & Publish Product'}
+              </button>
+
+              <button
+                type="button"
+                onClick={onCancel}
+                className="back-button"
+                style={{
+                  height: '32px',
+                  padding: '0 14px',
+                  fontSize: '12px'
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+      {previewLightboxUrl && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.85)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px'
+          }}
+          onClick={() => setPreviewLightboxUrl(null)}
+        >
+          <div style={{ position: 'relative', maxWidth: '90vw', maxHeight: '90vh' }} onClick={e => e.stopPropagation()}>
+            <button
+              onClick={() => setPreviewLightboxUrl(null)}
+              style={{
+                position: 'absolute',
+                top: '-14px',
+                right: '-14px',
+                background: '#ef4444',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '50%',
+                width: '28px',
+                height: '28px',
+                fontSize: '16px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              ×
+            </button>
+            <img
+              src={previewLightboxUrl}
+              alt="Enlarged Preview"
+              style={{ maxWidth: '90vw', maxHeight: '85vh', borderRadius: '8px', objectFit: 'contain', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}
+            />
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };

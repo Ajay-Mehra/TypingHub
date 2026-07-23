@@ -146,18 +146,33 @@ const generateOTP = () => {
 };
 
 const sendOtpEmail = async (email, otp) => {
-  const mailOptions = {
-    from: `TypingHub <${config.EMAIL_USER || 'your-email@gmail.com'}>`,
-    to: email,
-    subject: 'Your OTP for Password Reset',
-    html: `
-      <h1>Password Reset OTP</h1>
-      <p>Your OTP for password reset is: <b>${otp}</b></p>
-      <p>This OTP will expire in 10 minutes.</p>
-      <p>If you didn't request this, please ignore this email.</p>
-    `
-  };
-  await transporter.sendMail(mailOptions);
+  console.log(`\n==========================================`);
+  console.log(`🔑 [TYPINGHUB OTP CODE] For ${email}: ${otp}`);
+  console.log(`==========================================\n`);
+
+  if (config.EMAIL_USER && config.EMAIL_PASS && config.EMAIL_USER !== 'your-email@gmail.com') {
+    try {
+      const senderEmail = process.env.EMAIL_FROM || 'support@typinghub.in';
+      const mailOptions = {
+        from: `"TypingHub Support" <${senderEmail}>`,
+        replyTo: senderEmail,
+        to: email,
+        subject: 'Your OTP for Password Reset — TypingHub',
+        html: `
+          <div style="font-family: Arial, sans-serif; padding: 20px; color: #0f172a;">
+            <h2>Password Reset OTP</h2>
+            <p>Your OTP code to set/reset your password is:</p>
+            <h1 style="color: #2563eb; letter-spacing: 4px;">${otp}</h1>
+            <p>This OTP will expire in 10 minutes.</p>
+            <p>If you didn't request this, please ignore this email.</p>
+          </div>
+        `
+      };
+      await transporter.sendMail(mailOptions);
+    } catch (err) {
+      console.warn('Nodemailer warning:', err.message);
+    }
+  }
 };
 
 module.exports = {

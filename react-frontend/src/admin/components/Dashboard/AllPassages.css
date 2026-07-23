@@ -1,0 +1,153 @@
+/* AllPassages.css — Clean Merged UI for All Passages */
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
+
+.all-passages {
+  --gov-bg: #ffffff;
+  --gov-surface: #f8fafc;
+  --gov-border: #cbd5e1;
+  --gov-text: #0f172a;
+  --gov-subtext: #475569;
+  --gov-primary: #1e3a8a;
+  --gov-radius: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  background: transparent;
+  font-family: 'Roboto Serif', serif;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.all-passages-fixed-header,
+.all-passages-scrollable-content {
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: var(--gov-radius);
+  padding: 18px clamp(14px, 2.8vw, 22px);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(203, 213, 225, 0.95);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  margin-bottom: 0;
+}
+
+.all-passages-fixed-header:hover,
+.all-passages-scrollable-content:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.all-passages-fixed-header {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  padding-bottom: 16px;
+  margin-bottom: 0;
+}
+
+.all-passages-scrollable-content {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-top: none;
+  padding-top: 14px;
+}
+
+.all-passages-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.all-passages-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-title-icon-purple {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 15px;
+  flex-shrink: 0;
+  background: #7c3aed;
+  border: 1px solid var(--gov-border);
+}
+
+.all-passages-header-right {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.header-control-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.header-category-dropdown {
+  width: 185px;
+}
+
+.header-category-dropdown label,
+.header-control-item label {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--gov-subtext);
+  margin-bottom: 2px;
+  display: block;
+}
+
+.header-category-dropdown .dropdown-header {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 400;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+}
+
+.delete-btn-header {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 400;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  font-family: 'Roboto Serif', serif;
+  margin: 0;
+}
+
+/* Table rules */
+.all-passages table {
+  width: 100% !important;
+  max-width: 100% !important;
+  table-layout: fixed !important;
+  border-collapse: collapse !important;
+}
+
+.all-passages table th:nth-child(1),
+.all-passages table td:nth-child(1) {
+  width: auto !important;
+  max-width: 0 !important;
+  overflow: hidden !important;
+}
+
+.all-passages table th:nth-child(2),
+.all-passages table td:nth-child(2) {
+  width: 90px !important;
+  min-width: 90px !important;
+  max-width: 90px !important;
+  text-align: center !important;
+}

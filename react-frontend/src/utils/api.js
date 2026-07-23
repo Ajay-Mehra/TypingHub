@@ -162,4 +162,110 @@ export { API_BASE_URL };
 // Export individual methods for convenience
 export const { get, post, put, delete: del, upload } = api;
 
+// Order API helper functions
+export const orderAPI = {
+  getStoreConfig: async () => {
+    const response = await fetch(`${API_BASE_URL}/api/orders/config`);
+    if (!response.ok) throw new Error('Failed to fetch store config');
+    return response.json();
+  },
+
+  updateStoreConfig: async (configData, token) => {
+    const response = await fetch(`${API_BASE_URL}/api/orders/config`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(configData)
+    });
+    if (!response.ok) throw new Error('Failed to update store config');
+    return response.json();
+  },
+
+  createOrder: async (orderData, token) => {
+    const headers = {
+      'Content-Type': 'application/json'
+    };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const response = await fetch(`${API_BASE_URL}/api/orders`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(orderData)
+    });
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.message || 'Failed to place order');
+    }
+    return response.json();
+  },
+
+  getMyOrders: async (token) => {
+    const response = await fetch(`${API_BASE_URL}/api/orders/my-orders`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!response.ok) throw new Error('Failed to fetch my orders');
+    return response.json();
+  },
+
+  getOrderById: async (orderId) => {
+    const response = await fetch(`${API_BASE_URL}/api/orders/${orderId}`);
+    if (!response.ok) throw new Error('Order not found');
+    return response.json();
+  },
+
+  getAllOrdersAdmin: async (token) => {
+    const response = await fetch(`${API_BASE_URL}/api/orders/admin/all`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!response.ok) throw new Error('Failed to fetch admin orders');
+    return response.json();
+  },
+
+  updateOrderStatusAdmin: async (orderId, updateData, token) => {
+    const response = await fetch(`${API_BASE_URL}/api/orders/admin/${orderId}/status`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(updateData)
+    });
+    if (!response.ok) throw new Error('Failed to update order status');
+    return response.json();
+  },
+
+  createRazorpayOrder: async (data) => {
+    const response = await fetch(`${API_BASE_URL}/api/orders/create-razorpay-order`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error('Failed to create Razorpay payment order');
+    return response.json();
+  },
+
+  verifyRazorpayPayment: async (data) => {
+    const response = await fetch(`${API_BASE_URL}/api/orders/verify-razorpay-payment`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error('Failed to verify Razorpay payment');
+    return response.json();
+  },
+
+  deleteOrderAdmin: async (orderId, token) => {
+    const response = await fetch(`${API_BASE_URL}/api/orders/admin/${orderId}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    if (!response.ok) throw new Error('Failed to delete order');
+    return response.json();
+  }
+};
+
 export default api; 

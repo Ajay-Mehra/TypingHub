@@ -1,289 +1,286 @@
 import React, { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-  faCheckCircle, 
+import {
+  faCheckCircle,
   faExclamationTriangle,
   faFileContract,
-  faCog,
   faUserCheck,
   faShieldAlt,
-  faFileAlt,
   faCreditCard,
   faUserSlash,
   faExclamationCircle,
   faCopyright,
-  faEdit
+  faEdit,
+  faClock,
+  faEnvelope,
+  faExternalLinkAlt,
+  faGavel,
+  faScaleUnbalanced,
+  faBan
 } from '@fortawesome/free-solid-svg-icons';
+import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import './TermsOfService.css';
 
 const TermsOfService: React.FC = () => {
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
+  const highlights = [
+    { icon: faFileContract, color: '#7c3aed', title: 'Legally Binding', desc: 'Terms govern candidate practice & test services.' },
+    { icon: faUserCheck, color: '#1976d2', title: 'Age 13+ Requirement', desc: 'Must be 13+ years with valid registered credentials.' },
+    { icon: faBan, color: '#dc2626', title: 'Zero Bot Tolerance', desc: 'Strict ban & account termination for script or auto-typer usage.' },
+    { icon: faCreditCard, color: '#2e7d32', title: 'Transparent Pricing', desc: 'Clear INR pricing with optional course & certificate fees.' },
+  ];
+
   return (
     <div id="tos-page">
       <Helmet>
         <title>Terms of Service — TypingHub</title>
-        <meta name="description" content="Review the Terms of Service for using TypingHub. Information on user accounts, platform usage, intellectual property, and guidelines." />
-        <meta name="keywords" content="TypingHub terms of service, terms and conditions, platform guidelines" />
+        <meta name="description" content="Review the official Terms of Service for using TypingHub's typing practice, exam simulators, courses, and certification services." />
+        <meta name="keywords" content="TypingHub terms of service, user agreement, terms and conditions, legal policy" />
         <link rel="canonical" href="https://typinghub.in/terms-of-service" />
         <meta property="og:title" content="Terms of Service — TypingHub" />
-        <meta property="og:description" content="Review the terms and conditions for using the TypingHub platform." />
+        <meta property="og:description" content="Comprehensive terms and conditions governing candidate usage of TypingHub.in." />
         <meta property="og:url" content="https://typinghub.in/terms-of-service" />
-        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="TypingHub" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Terms of Service — TypingHub" />
-        <meta name="twitter:description" content="Terms of service and user guidelines." />
-        <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
       </Helmet>
 
-      {/* Hero */}
-      <section className="tos-hero">
-        <div className="tos-hero-inner">
+      {/* ── Hero Banner ── */}
+      <section className="tos-hero-banner">
+        <div className="tos-hero-container">
           <h1>Terms of Service</h1>
-          <p>Please read these terms carefully before using TypingHub's services.</p>
+          <p>Please read these legally binding terms carefully before accessing or using TypingHub practice engines, exam simulators, or online courses.</p>
+          <div className="tos-meta-row">
+            <span className="tos-meta-tag"><FontAwesomeIcon icon={faClock} /> Last Updated: July 20, 2026</span>
+            <span className="tos-meta-tag tos-meta-tag--purple"><FontAwesomeIcon icon={faCheckCircle} /> User Agreement</span>
+          </div>
         </div>
       </section>
 
-      {/* Content */}
-      <div className="tos-content">
+      {/* ── Main Container ── */}
+      <div className="tos-wrapper">
 
-          <section className="tos-section">
-            <div className="tos-section-header">
-              <div className="tos-section-icon" style={{ background: '#7c3aed' }}>
-                <FontAwesomeIcon icon={faFileContract} />
+        {/* 4-Grid Summary */}
+        <div className="tos-grid-4">
+          {highlights.map((h, i) => (
+            <div key={i} className="tos-hl-card" style={{ borderTopColor: h.color }}>
+              <div className="tos-hl-icon" style={{ background: `${h.color}15`, color: h.color }}>
+                <FontAwesomeIcon icon={h.icon} />
               </div>
-              <h2 className="tos-section-title">Acceptance of Terms</h2>
-            </div>
-            <p className="tos-body-text">By accessing or using TypingHub.in, you agree to be bound by these Terms of Service and all applicable laws and regulations. If you do not agree with any of these terms, you are prohibited from using or accessing this site.</p>
-            <div className="tos-notice">
-              <div className="tos-notice-header">
-                <FontAwesomeIcon icon={faExclamationTriangle} className="tos-notice-icon" />
-                <h4>Important Notice</h4>
+              <div className="tos-hl-info">
+                <h3>{h.title}</h3>
+                <p>{h.desc}</p>
               </div>
-              <p>These terms constitute a legally binding agreement between you and TypingHub.in. Please review them carefully before proceeding.</p>
             </div>
-          </section>
+          ))}
+        </div>
 
-          <section className="tos-section">
-            <div className="tos-section-header">
-              <div className="tos-section-icon" style={{ background: '#2e7d32' }}>
-                <FontAwesomeIcon icon={faCog} />
-              </div>
-              <h2 className="tos-section-title">Services</h2>
-            </div>
-            <h3 className="tos-sub-title">Service Description</h3>
-            <ul className="tos-list">
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Online typing tests and practice sessions</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Typing courses and tutorials</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Performance tracking and analytics</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Typing certificates upon completion</li>
-            </ul>
-            <h3 className="tos-sub-title">Service Availability</h3>
-            <p className="tos-body-text">While we strive to provide uninterrupted service, we do not guarantee that:</p>
-            <ul className="tos-list">
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> The service will be available at all times</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> The service will be error-free</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Any defects will be corrected immediately</li>
-            </ul>
-            <div className="tos-notice">
-              <div className="tos-notice-header">
-                <FontAwesomeIcon icon={faExclamationTriangle} className="tos-notice-icon" />
-                <h4>Service Modifications</h4>
-              </div>
-              <p>We reserve the right to modify, suspend, or discontinue any part of our services without prior notice.</p>
-            </div>
-          </section>
+        {/* Clause Cards */}
+        <div className="tos-clauses-stack">
 
-          <section className="tos-section">
-            <div className="tos-section-header">
-              <div className="tos-section-icon" style={{ background: '#1976d2' }}>
-                <FontAwesomeIcon icon={faUserCheck} />
+          {/* Clause 1 */}
+          <article className="tos-clause-card">
+            <header className="tos-clause-header">
+              <div className="tos-head-left">
+                <span className="tos-index">01</span>
+                <h2><FontAwesomeIcon icon={faFileContract} style={{ color: '#7c3aed', marginRight: 8 }} /> Acceptance of Terms &amp; Eligibility</h2>
               </div>
-              <h2 className="tos-section-title">User Accounts</h2>
+              <span className="tos-tag">Legal Binding</span>
+            </header>
+            <div className="tos-clause-body">
+              <p>
+                By accessing, browsing, creating an account, or taking typing tests on TypingHub.in ("Platform", "We", "Us", or "Our"), you ("User", "Candidate", or "You") agree to be legally bound by these Terms of Service, our Privacy Policy, Refund Policy, and Declaration statement.
+              </p>
+              <p>
+                You represent and warrant that you are at least 13 years of age. If you are under 18 years of age, you confirm that you have obtained the consent of a parent or legal guardian to register and use our educational services.
+              </p>
+              <ul className="tos-list">
+                <li><FontAwesomeIcon icon={faCheckCircle} className="tos-check" /> <span>Agreement applies to all visitors, registered candidates, and course subscribers.</span></li>
+                <li><FontAwesomeIcon icon={faCheckCircle} className="tos-check" /> <span>If you do not agree with any part of these terms, you must immediately cease using the Platform.</span></li>
+              </ul>
             </div>
-            <h3 className="tos-sub-title">Account Creation</h3>
-            <ul className="tos-list">
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> You must provide accurate and complete information</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> You are responsible for maintaining account security</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> You must be at least 13 years of age to create an account</li>
-            </ul>
-            <h3 className="tos-sub-title">Account Responsibilities</h3>
-            <p className="tos-body-text">You are responsible for:</p>
-            <ul className="tos-list">
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> All activities under your account</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Maintaining password confidentiality</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Updating your account information</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Reporting unauthorized access</li>
-            </ul>
-          </section>
+          </article>
 
-          <section className="tos-section">
-            <div className="tos-section-header">
-              <div className="tos-section-icon" style={{ background: '#e65100' }}>
-                <FontAwesomeIcon icon={faShieldAlt} />
+          {/* Clause 2 */}
+          <article className="tos-clause-card">
+            <header className="tos-clause-header">
+              <div className="tos-head-left">
+                <span className="tos-index">02</span>
+                <h2><FontAwesomeIcon icon={faUserCheck} style={{ color: '#1976d2', marginRight: 8 }} /> User Account Registration &amp; Security</h2>
               </div>
-              <h2 className="tos-section-title">User Conduct</h2>
-            </div>
-            <h3 className="tos-sub-title">Prohibited Activities</h3>
-            <p className="tos-body-text">You agree not to:</p>
-            <ul className="tos-list">
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Use automated tools or bots</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Attempt to manipulate test results</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Share account credentials</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Violate any applicable laws</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Interfere with platform security</li>
-            </ul>
-            <div className="tos-notice">
-              <div className="tos-notice-header">
-                <FontAwesomeIcon icon={faExclamationTriangle} className="tos-notice-icon" />
-                <h4>Zero Tolerance Policy</h4>
+              <span className="tos-tag">Account Rules</span>
+            </header>
+            <div className="tos-clause-body">
+              <p>
+                To access personalized analytics, leaderboard rankings, typing competitions, and official certificate generation, you must register a valid user account.
+              </p>
+              <div className="tos-sub-grid">
+                <div className="tos-sub-box">
+                  <FontAwesomeIcon icon={faUserCheck} className="tos-sub-icon" style={{ color: '#1976d2' }} />
+                  <h4>Accurate Credentials</h4>
+                  <p>You agree to provide true, accurate, current, and complete information (Name, Email, Phone Number) during registration.</p>
+                </div>
+                <div className="tos-sub-box">
+                  <FontAwesomeIcon icon={faShieldAlt} className="tos-sub-icon" style={{ color: '#2e7d32' }} />
+                  <h4>Account Confidentiality</h4>
+                  <p>You are solely responsible for safeguarding your login password. You must notify us immediately of any unauthorized account access.</p>
+                </div>
+                <div className="tos-sub-box">
+                  <FontAwesomeIcon icon={faUserSlash} className="tos-sub-icon" style={{ color: '#dc2626' }} />
+                  <h4>No Account Transfer</h4>
+                  <p>Accounts are individual and non-transferable. Sharing credentials across multiple test-takers to tamper with leaderboard scores is prohibited.</p>
+                </div>
               </div>
-              <p>Any violation of these conduct guidelines may result in immediate account termination.</p>
             </div>
-          </section>
+          </article>
 
-          <section className="tos-section">
-            <div className="tos-section-header">
-              <div className="tos-section-icon" style={{ background: '#8e24aa' }}>
-                <FontAwesomeIcon icon={faFileAlt} />
+          {/* Clause 3 */}
+          <article className="tos-clause-card">
+            <header className="tos-clause-header">
+              <div className="tos-head-left">
+                <span className="tos-index">03</span>
+                <h2><FontAwesomeIcon icon={faShieldAlt} style={{ color: '#dc2626', marginRight: 8 }} /> Acceptable Use &amp; Anti-Automation Policy</h2>
               </div>
-              <h2 className="tos-section-title">Content</h2>
-            </div>
-            <h3 className="tos-sub-title">Platform Content</h3>
-            <ul className="tos-list">
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Protected by intellectual property rights</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> For personal, non-commercial use only</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Subject to change without notice</li>
-            </ul>
-            <h3 className="tos-sub-title">User-Generated Content</h3>
-            <p className="tos-body-text">By submitting content to our platform, you:</p>
-            <ul className="tos-list">
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Grant us a license to use the content</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Warrant that you have necessary rights</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Accept responsibility for the content</li>
-            </ul>
-          </section>
+              <span className="tos-tag tos-tag--danger">Anti-Cheating Policy</span>
+            </header>
+            <div className="tos-clause-body">
+              <p>
+                TypingHub is built to assist genuine candidates in developing typing speed and accuracy. You agree to use the Platform strictly for lawful educational purposes and shall not engage in any activity that compromises system security or evaluation fairness.
+              </p>
+              
+              {/* Alert Warning Box */}
+              <div className="tos-warning-alert">
+                <div className="tos-alert-head">
+                  <FontAwesomeIcon icon={faExclamationTriangle} className="tos-alert-icon" />
+                  <h4>Strict Prohibition of Automated Tools &amp; Scripts</h4>
+                </div>
+                <p>
+                  The use of auto-typer software, browser extension macros, keystroke injectors, OCR automation tools, or automated scrapers is strictly forbidden. TypingHub employs real-time keystroke telemetry analysis. Any candidate detected using automated tools will face instant disqualification from competitions, forfeiture of certificates, and permanent IP/Account ban without refund.
+                </p>
+              </div>
 
-          <section className="tos-section">
-            <div className="tos-section-header">
-              <div className="tos-section-icon" style={{ background: '#1976d2' }}>
-                <FontAwesomeIcon icon={faCreditCard} />
-              </div>
-              <h2 className="tos-section-title">Payments</h2>
+              <ul className="tos-list">
+                <li><FontAwesomeIcon icon={faCheckCircle} className="tos-check" /> <span>Do not attempt to reverse engineer, decompile, or tamper with the typing exam engine.</span></li>
+                <li><FontAwesomeIcon icon={faCheckCircle} className="tos-check" /> <span>Do not launch Denial of Service (DoS) attacks or overload our cloud servers.</span></li>
+                <li><FontAwesomeIcon icon={faCheckCircle} className="tos-check" /> <span>Do not post abusive, defamatory, or unlawful content in community forums or support chats.</span></li>
+              </ul>
             </div>
-            <h3 className="tos-sub-title">Pricing</h3>
-            <ul className="tos-list">
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> All prices are in Indian Rupees (INR)</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Prices are subject to change</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Applicable taxes will be added</li>
-            </ul>
-            <h3 className="tos-sub-title">Refunds</h3>
-            <div className="tos-notice">
-              <div className="tos-notice-header">
-                <FontAwesomeIcon icon={faExclamationTriangle} className="tos-notice-icon" />
-                <h4>Refund Policy</h4>
-              </div>
-              <p>Refunds are processed according to our refund policy, available upon request. Generally, refunds are only provided for technical issues preventing service access.</p>
-            </div>
-          </section>
+          </article>
 
-          <section className="tos-section">
-            <div className="tos-section-header">
-              <div className="tos-section-icon" style={{ background: '#d32f2f' }}>
-                <FontAwesomeIcon icon={faUserSlash} />
+          {/* Clause 4 */}
+          <article className="tos-clause-card">
+            <header className="tos-clause-header">
+              <div className="tos-head-left">
+                <span className="tos-index">04</span>
+                <h2><FontAwesomeIcon icon={faCopyright} style={{ color: '#8e24aa', marginRight: 8 }} /> Intellectual Property Rights</h2>
               </div>
-              <h2 className="tos-section-title">Termination</h2>
+              <span className="tos-tag">Copyright Protection</span>
+            </header>
+            <div className="tos-clause-body">
+              <p>
+                All content on TypingHub.in — including text passages, course modules, software source code, exam engine UI designs, logos, graphics, audio, and certificates — is the exclusive intellectual property of TypingHub.in and protected under Indian and International Copyright and Trademark laws.
+              </p>
+              <ul className="tos-list">
+                <li><FontAwesomeIcon icon={faCheckCircle} className="tos-check" /> <span>You are granted a limited, personal, non-exclusive, non-transferable license to access practice materials for personal exam preparation.</span></li>
+                <li><FontAwesomeIcon icon={faCheckCircle} className="tos-check" /> <span>You may not copy, reproduce, republish, resell, or distribute our exam passages or software code without prior written consent.</span></li>
+              </ul>
             </div>
-            <h3 className="tos-sub-title">Account Termination</h3>
-            <p className="tos-body-text">We may terminate or suspend your account if you:</p>
-            <ul className="tos-list">
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Violate these terms</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Provide false information</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Engage in prohibited activities</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Fail to pay required fees</li>
-            </ul>
-            <h3 className="tos-sub-title">Effect of Termination</h3>
-            <p className="tos-body-text">Upon termination:</p>
-            <ul className="tos-list">
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Access to services will cease</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Unused credits may be forfeited</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Content may be deleted</li>
-            </ul>
-          </section>
+          </article>
 
-          <section className="tos-section">
-            <div className="tos-section-header">
-              <div className="tos-section-icon" style={{ background: '#2e7d32' }}>
-                <FontAwesomeIcon icon={faExclamationCircle} />
+          {/* Clause 5 */}
+          <article className="tos-clause-card">
+            <header className="tos-clause-header">
+              <div className="tos-head-left">
+                <span className="tos-index">05</span>
+                <h2><FontAwesomeIcon icon={faCreditCard} style={{ color: '#1976d2', marginRight: 8 }} /> Payment Terms &amp; Refund Guidelines</h2>
               </div>
-              <h2 className="tos-section-title">Liability</h2>
+              <span className="tos-tag">INR Transactions</span>
+            </header>
+            <div className="tos-clause-body">
+              <p>
+                Access to core typing tests is free. Certain optional features, premium courses, and competition entries may require payment in Indian Rupees (INR). Payments are securely processed through RBI-authorized payment gateways (Razorpay/UPI).
+              </p>
+              <p>
+                All transactions are governed by our official <Link to="/refund-policy" className="tos-inline-link">Refund &amp; Cancellation Policy</Link>. Refund requests must be submitted within the eligible 7-day window subject to policy terms.
+              </p>
             </div>
-            <h3 className="tos-sub-title">Limitation of Liability</h3>
-            <ul className="tos-list">
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Indirect or consequential damages</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Loss of data or profits</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Service interruptions</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Third-party actions</li>
-            </ul>
-            <div className="tos-notice">
-              <div className="tos-notice-header">
-                <FontAwesomeIcon icon={faExclamationTriangle} className="tos-notice-icon" />
-                <h4>Disclaimer</h4>
-              </div>
-              <p>Our services are provided "as is" without any warranty, express or implied.</p>
-            </div>
-          </section>
+          </article>
 
-          <section className="tos-section">
-            <div className="tos-section-header">
-              <div className="tos-section-icon" style={{ background: '#7c3aed' }}>
-                <FontAwesomeIcon icon={faCopyright} />
+          {/* Clause 6 */}
+          <article className="tos-clause-card">
+            <header className="tos-clause-header">
+              <div className="tos-head-left">
+                <span className="tos-index">06</span>
+                <h2><FontAwesomeIcon icon={faExclamationCircle} style={{ color: '#2e7d32', marginRight: 8 }} /> Limitation of Liability &amp; Disclaimer</h2>
               </div>
-              <h2 className="tos-section-title">Intellectual Property</h2>
+              <span className="tos-tag">Disclaimer</span>
+            </header>
+            <div className="tos-clause-body">
+              <p>
+                TypingHub provides practice tests and exam simulations on an "As Is" and "As Available" basis. While we strive for 100% accuracy matching SSC, RRB, and State Exam specifications, TypingHub is an independent educational platform and is not affiliated with or endorsed by official government recruiting agencies.
+              </p>
+              <p>
+                Under no circumstances shall TypingHub, its founders, or team be liable for any indirect, incidental, consequential, or punitive damages resulting from your use of the Platform or performance in actual recruitment examinations.
+              </p>
             </div>
-            <h3 className="tos-sub-title">Ownership</h3>
-            <ul className="tos-list">
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Platform design and layout</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Content and materials</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Logos and trademarks</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Software and technology</li>
-            </ul>
-            <h3 className="tos-sub-title">Usage Rights</h3>
-            <ul className="tos-list">
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Access and use services</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Download permitted materials</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Print certificates earned</li>
-            </ul>
-          </section>
+          </article>
 
-          <section className="tos-section">
-            <div className="tos-section-header">
-              <div className="tos-section-icon" style={{ background: '#e65100' }}>
-                <FontAwesomeIcon icon={faEdit} />
+          {/* Clause 7 */}
+          <article className="tos-clause-card">
+            <header className="tos-clause-header">
+              <div className="tos-head-left">
+                <span className="tos-index">07</span>
+                <h2><FontAwesomeIcon icon={faGavel} style={{ color: '#e65100', marginRight: 8 }} /> Governing Law &amp; Dispute Resolution</h2>
               </div>
-              <h2 className="tos-section-title">Modifications to Terms</h2>
+              <span className="tos-tag">Jurisdiction</span>
+            </header>
+            <div className="tos-clause-body">
+              <p>
+                These Terms shall be governed by and construed in accordance with the laws of the Republic of India. Any legal action or dispute arising out of or relating to these Terms shall be subject to the exclusive jurisdiction of the competent courts in India.
+              </p>
             </div>
-            <p className="tos-body-text">We reserve the right to modify these terms at any time. Changes will be effective immediately upon posting to the website.</p>
-            <h3 className="tos-sub-title">Notification of Changes</h3>
-            <ul className="tos-list">
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Major changes will be announced via email</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Continued use implies acceptance</li>
-              <li><FontAwesomeIcon icon={faCheckCircle} className="tos-list-icon" /> Regular review is recommended</li>
-            </ul>
-            <div className="tos-notice">
-              <div className="tos-notice-header">
-                <FontAwesomeIcon icon={faExclamationTriangle} className="tos-notice-icon" />
-                <h4>Your Responsibility</h4>
+          </article>
+
+          {/* Clause 8 */}
+          <article className="tos-clause-card">
+            <header className="tos-clause-header">
+              <div className="tos-head-left">
+                <span className="tos-index">08</span>
+                <h2><FontAwesomeIcon icon={faEdit} style={{ color: '#8e24aa', marginRight: 8 }} /> Modifications to Terms of Service</h2>
               </div>
-              <p>It is your responsibility to review these terms periodically for changes.</p>
+              <span className="tos-tag">Policy Updates</span>
+            </header>
+            <div className="tos-clause-body">
+              <p>
+                We reserve the right to modify or replace these Terms of Service at any time. Significant revisions will be notified via platform announcements or email notifications. Your continued use of the Platform after changes are posted constitutes acceptance of the modified Terms.
+              </p>
             </div>
-            <p className="tos-last-updated">Last Updated: March 15, 2024</p>
-          </section>
+          </article>
 
         </div>
+
+        {/* Legal Banner */}
+        <div className="tos-legal-banner">
+          <div className="tos-banner-left">
+            <div className="tos-banner-icon">
+              <FontAwesomeIcon icon={faScaleUnbalanced} />
+            </div>
+            <div className="tos-banner-text">
+              <h3>Have Questions About Our Terms of Service?</h3>
+              <p>Our legal and candidate support team is available to clarify any terms, usage rules, or account policies.</p>
+            </div>
+          </div>
+          <div className="tos-banner-actions">
+            <Link to="/contact-us" className="tos-btn tos-btn-primary">
+              <FontAwesomeIcon icon={faEnvelope} /> Contact Legal Desk
+            </Link>
+            <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="tos-btn tos-btn-telegram">
+              <FontAwesomeIcon icon={faTelegram} /> Telegram Channel <FontAwesomeIcon icon={faExternalLinkAlt} style={{ fontSize: 11 }} />
+            </a>
+          </div>
+        </div>
+
+      </div>
     </div>
   );
 };

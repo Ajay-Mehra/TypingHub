@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
 const Blog = require('../models/Blog');
 const BlogView = require('../models/BlogView');
@@ -53,19 +54,20 @@ router.post('/upload-image', verifyAdmin, uploadBlogImage.single('image'), async
 // Get all blog categories (public)
 router.get('/categories', async (req, res) => {
   try {
-    let categories = await BlogCategory.find().sort({ isDefault: -1, name: 1 });
-    // Seed default categories if none exist
-    if (categories.length === 0) {
-      const defaults = [
-        { id: 'typing-tips', name: 'Typing Tips', isDefault: true },
-        { id: 'exam-prep', name: 'Exam Preparation', isDefault: true },
-        { id: 'success-stories', name: 'Success Stories', isDefault: true },
-        { id: 'speed-techniques', name: 'Speed Techniques', isDefault: true },
-        { id: 'practice-exercises', name: 'Practice Exercises', isDefault: true }
-      ];
-      await BlogCategory.insertMany(defaults);
-      categories = await BlogCategory.find().sort({ isDefault: -1, name: 1 });
-    }
+    const defaults = [
+      { id: 'typing-tips', name: 'Typing Tips & Tricks', isDefault: true },
+      { id: 'speed-accuracy', name: 'Speed & Accuracy', isDefault: true },
+      { id: 'learn-typing', name: 'Learn Typing', isDefault: true },
+      { id: 'practice-drills', name: 'Practice & Drills', isDefault: true },
+      { id: 'test-exam-guide', name: 'Test & Exam Guide', isDefault: true },
+      { id: 'motivation-challenges', name: 'Motivation & Challenges', isDefault: true }
+    ];
+
+    // Remove old default categories and sync with latest defaults
+    await BlogCategory.deleteMany({ isDefault: true });
+    await BlogCategory.insertMany(defaults);
+
+    const categories = await BlogCategory.find().sort({ isDefault: -1, name: 1 });
     res.json(categories);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -312,11 +314,13 @@ router.post('/', verifyAdmin, async (req, res) => {
 // Get blog by SLUG (public) — SEO-friendly route
 router.get('/slug/:slug', async (req, res) => {
   try {
-    const blog = await Blog.findOne({
+    let blog = await Blog.findOne({
       slug: req.params.slug,
-      status: 'published',
       trashed: { $ne: true }
     });
+    if (!blog) {
+      blog = await findBlogByIdOrSlug(req.params.slug);
+    }
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
     res.json(blog);
   } catch (err) {
@@ -326,10 +330,24 @@ router.get('/slug/:slug', async (req, res) => {
 
 // ─── PARAMETERIZED ROUTES (/:id) ──────────────────────────────────────────────
 
-// Get single blog by ID (admin use)
+// Safe helper to find blog by Mongoose ObjectId OR Slug without throwing CastError
+const findBlogByIdOrSlug = async (identifier) => {
+  if (!identifier) return null;
+  try {
+    if (mongoose.Types.ObjectId.isValid(identifier)) {
+      const blog = await Blog.findById(identifier);
+      if (blog) return blog;
+    }
+    return await Blog.findOne({ slug: identifier, trashed: { $ne: true } });
+  } catch (err) {
+    return null;
+  }
+};
+
+// Get single blog by ID or Slug (admin & public fallback use)
 router.get('/:id', async (req, res) => {
   try {
-    const blog = await Blog.findById(req.params.id);
+    const blog = await findBlogByIdOrSlug(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
     res.json(blog);
   } catch (err) {
@@ -347,6 +365,10 @@ router.put('/:id', verifyAdmin, async (req, res) => {
 
     if (!title || !content) {
       return res.status(400).json({ message: 'Title and content are required' });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid blog ID' });
     }
 
     const updatedBlog = await Blog.findByIdAndUpdate(
@@ -377,6 +399,9 @@ router.put('/:id', verifyAdmin, async (req, res) => {
 // Soft-delete blog (trash) (Admin only)
 router.delete('/:id', verifyAdmin, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid blog ID' });
+    }
     const blog = await Blog.findByIdAndUpdate(
       req.params.id,
       { trashed: true, trashedAt: new Date() },
@@ -391,64 +416,73 @@ router.delete('/:id', verifyAdmin, async (req, res) => {
 
 // ─── BLOG INTERACTION (Public) ────────────────────────────────────────────────
 
-// Track blog view
+// Track blog view (Public)
 router.post('/:id/view', async (req, res) => {
   try {
-    const { timestamp, userAgent, referrer } = req.body;
-    const blogId = req.params.id;
-    const blog = await Blog.findById(blogId);
+    const blog = await findBlogByIdOrSlug(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
 
-    const viewIdentifier = `${userAgent}-${req.ip}-${blogId}`;
-    const existingView = await BlogView.findOne({
-      identifier: viewIdentifier,
-      createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) }
-    });
+    const mongoObjectId = blog._id;
+    const updatedBlog = await Blog.findByIdAndUpdate(mongoObjectId, { $inc: { views: 1 } }, { new: true });
 
-    if (!existingView) {
+    try {
+      const { timestamp, userAgent, referrer } = req.body;
+      const viewIdentifier = `${userAgent || 'unknown'}-${req.ip}-${mongoObjectId.toString()}`;
       await new BlogView({
-        blogId, identifier: viewIdentifier,
-        userAgent, referrer, ipAddress: req.ip,
-        timestamp: new Date(timestamp)
+        blogId: mongoObjectId,
+        identifier: viewIdentifier,
+        userAgent: userAgent || 'browser',
+        referrer: referrer || '',
+        ipAddress: req.ip || '127.0.0.1',
+        timestamp: timestamp ? new Date(timestamp) : new Date()
       }).save();
-      await Blog.findByIdAndUpdate(blogId, { $inc: { views: 1 } });
-      const updatedBlog = await Blog.findById(blogId);
-      return res.json({ message: 'View tracked', views: updatedBlog.views, blogId });
+    } catch (e) {
+      // Analytics log failure is non-critical, views counter is already updated in Blog!
     }
-    const currentBlog = await Blog.findById(blogId);
-    return res.json({ message: 'View already tracked', views: currentBlog.views, blogId });
+
+    return res.json({ 
+      success: true, 
+      message: 'View tracked', 
+      views: updatedBlog?.views !== undefined ? updatedBlog.views : (blog.views || 0) + 1, 
+      blogId: mongoObjectId.toString() 
+    });
   } catch (err) {
+    console.error('Error tracking view:', err);
     res.status(500).json({ message: 'Error tracking view' });
   }
 });
 
-// Toggle blog like
+// Toggle blog like (Public)
 router.post('/:id/like', async (req, res) => {
   try {
-    const { action, timestamp, userAgent } = req.body;
-    const blogId = req.params.id;
-    const blog = await Blog.findById(blogId);
+    const { action } = req.body;
+    const blog = await findBlogByIdOrSlug(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
 
-    const likeIdentifier = `${userAgent}-${req.ip}-${blogId}`;
-    if (action === 'like') {
-      const existingLike = await BlogLike.findOne({ identifier: likeIdentifier });
-      if (!existingLike) {
-        await new BlogLike({
-          blogId, identifier: likeIdentifier,
-          userAgent, ipAddress: req.ip,
-          timestamp: new Date(timestamp)
-        }).save();
-        await Blog.findByIdAndUpdate(blogId, { $inc: { likes: 1 } });
+    const mongoObjectId = blog._id;
+    let updatedBlog;
+
+    if (action === 'unlike') {
+      const currentLikes = blog.likes || 0;
+      if (currentLikes > 0) {
+        updatedBlog = await Blog.findByIdAndUpdate(mongoObjectId, { $inc: { likes: -1 } }, { new: true });
+      } else {
+        updatedBlog = blog;
       }
-    } else if (action === 'unlike') {
-      const deletedLike = await BlogLike.findOneAndDelete({ identifier: likeIdentifier });
-      if (deletedLike) await Blog.findByIdAndUpdate(blogId, { $inc: { likes: -1 } });
+    } else {
+      updatedBlog = await Blog.findByIdAndUpdate(mongoObjectId, { $inc: { likes: 1 } }, { new: true });
     }
 
-    const updatedBlog = await Blog.findById(blogId);
-    res.json({ message: `Blog ${action}d`, likes: updatedBlog.likes, blogId });
+    console.log(`[MONGODB DATABASE SYNC] Blog ${mongoObjectId} (${blog.title}) likes updated to: ${updatedBlog?.likes}`);
+
+    return res.json({ 
+      success: true, 
+      message: `Blog ${action || 'like'}d`, 
+      likes: updatedBlog?.likes !== undefined ? updatedBlog.likes : 0, 
+      blogId: mongoObjectId.toString() 
+    });
   } catch (err) {
+    console.error('Error toggling like:', err);
     res.status(500).json({ message: 'Error toggling like' });
   }
 });
@@ -456,7 +490,7 @@ router.post('/:id/like', async (req, res) => {
 // Get blog stats
 router.get('/:id/stats', async (req, res) => {
   try {
-    const blog = await Blog.findById(req.params.id);
+    const blog = await findBlogByIdOrSlug(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
     res.json({ blogId: blog._id, views: blog.views || 0, likes: blog.likes || 0 });
   } catch (err) {
@@ -472,7 +506,7 @@ router.post('/:id/comments', async (req, res) => {
     const { user, email, text } = req.body;
     if (!user || !text) return res.status(400).json({ message: 'Name and comment are required' });
 
-    const blog = await Blog.findById(req.params.id);
+    const blog = await findBlogByIdOrSlug(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
 
     blog.comments.push({ user, email: email || '', text, approved: false });
@@ -486,7 +520,7 @@ router.post('/:id/comments', async (req, res) => {
 // Get approved comments for a blog (public)
 router.get('/:id/comments', async (req, res) => {
   try {
-    const blog = await Blog.findById(req.params.id);
+    const blog = await findBlogByIdOrSlug(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
 
     const approvedComments = blog.comments
@@ -546,12 +580,16 @@ router.put('/:id/comments/:commentId/approve', verifyAdmin, async (req, res) => 
   try {
     const blog = await Blog.findById(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
-    const comment = blog.comments.id(req.params.commentId);
+    let comment = blog.comments.id(req.params.commentId);
+    if (!comment) {
+      comment = blog.comments.find(c => c._id && c._id.toString() === req.params.commentId);
+    }
     if (!comment) return res.status(404).json({ message: 'Comment not found' });
     comment.approved = true;
     await blog.save();
-    res.json({ message: 'Comment approved' });
+    res.json({ message: 'Comment approved', comments: blog.comments });
   } catch (err) {
+    console.error('Error approving comment:', err);
     res.status(500).json({ message: err.message });
   }
 });
@@ -561,10 +599,16 @@ router.delete('/:id/comments/:commentId', verifyAdmin, async (req, res) => {
   try {
     const blog = await Blog.findById(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
-    blog.comments.id(req.params.commentId)?.deleteOne();
+    const commentIndex = blog.comments.findIndex(c => c._id && c._id.toString() === req.params.commentId);
+    if (commentIndex !== -1) {
+      blog.comments.splice(commentIndex, 1);
+    } else {
+      blog.comments.id(req.params.commentId)?.deleteOne();
+    }
     await blog.save();
-    res.json({ message: 'Comment deleted' });
+    res.json({ message: 'Comment deleted', comments: blog.comments });
   } catch (err) {
+    console.error('Error deleting comment:', err);
     res.status(500).json({ message: err.message });
   }
 });

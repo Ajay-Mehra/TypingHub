@@ -243,13 +243,21 @@ const CompleteTypingCourse: React.FC = () => {
         <header className="course-header">
           <div className="header-content">
             <div className="course-title centered-title">
+              <div className="course-hero-badge">
+                <FontAwesomeIcon icon={faAward} style={{ color: '#2563eb', marginRight: '6px' }} />
+                <span>OFFICIAL 30-LEVEL TYPING MASTERY PROGRAM</span>
+              </div>
               <h1>Master Touch Typing - From Beginner to Expert</h1>
               <p className="subtitle">
                 Transform your typing skills with our comprehensive 30-level program. Build speed, accuracy, and confidence to become a typing professional.
               </p>
+              <div className="course-trust-chips">
+                <div className="trust-chip"><FontAwesomeIcon icon={faTrophy} /> 30 Interactive Levels</div>
+                <div className="trust-chip"><FontAwesomeIcon icon={faBullseye} /> Speed &amp; Accuracy Focus</div>
+                <div className="trust-chip"><FontAwesomeIcon icon={faMedal} /> Verified Certification</div>
+              </div>
             </div>
-            
-                      </div>
+          </div>
         </header>
 
         

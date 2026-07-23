@@ -13,23 +13,31 @@ import {
   faTruck, 
   faUndo, 
   faCheckCircle, 
-  faArrowLeft 
+  faArrowLeft,
+  faHeart,
+  faShoppingCart,
+  faBolt,
+  faChevronDown,
+  faChevronUp,
+  faCheck,
+  faTag,
+  faAward,
+  faPercent,
+  faLock,
+  faPlayCircle
 } from '@fortawesome/free-solid-svg-icons';
 import { Product } from '../types/Product';
-import { productAPI } from '../services/api';
+import { productAPI, cartAPI } from '../services/api';
+import { getAccessToken } from '../utils/authToken';
 import './ProductDetail.css';
 
 const ProductCard = lazy(() => import('../components/ProductCard/ProductCard'));
 
-// Analytics tracking function
 const trackEvent = (eventName: string, properties: Record<string, any> = {}) => {
   try {
-    // Google Analytics 4
     if (typeof window !== 'undefined' && (window as any).gtag) {
       (window as any).gtag('event', eventName, properties);
     }
-    
-    // Custom analytics
     console.log('Analytics Event:', eventName, properties);
   } catch (error) {
     console.error('Analytics error:', error);
@@ -44,141 +52,87 @@ const ProductDetail: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [showImageZoom, setShowImageZoom] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [activeModalTab, setActiveModalTab] = useState<'images' | 'videos'>('images');
+  const [activeMediaTab, setActiveMediaTab] = useState<'photos' | 'video'>('photos');
+  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [openTab, setOpenTab] = useState<'overview' | 'features' | 'specs'>('overview');
+
+  // Dual Sales Model Determination
+  const isAffiliate = useMemo(() => {
+    if (!product) return true;
+    return product.productType === 'affiliate' || Boolean(product.affiliateUrl && product.productType !== 'self');
+  }, [product]);
 
   // Memoized calculations
   const { discountPercentage, savings } = useMemo(() => {
     if (!product) return { discountPercentage: 0, savings: 0 };
-    
     const discount = Math.round(((product.originalPrice - product.discountedPrice) / product.originalPrice) * 100);
     const save = product.originalPrice - product.discountedPrice;
-    
     return { discountPercentage: discount, savings: save };
   }, [product]);
 
   // Memoized affiliate URL
   const affiliateUrl = useMemo(() => {
     if (!product) return '';
-    
     try {
       const url = new URL(product.affiliateUrl);
-      url.searchParams.set('utm_source', 'rdx');
+      url.searchParams.set('utm_source', 'typegear');
       url.searchParams.set('utm_medium', 'affiliate');
       url.searchParams.set('utm_campaign', 'product_detail');
       url.searchParams.set('utm_content', product.slug);
       return url.toString();
-    } catch (error) {
-      console.error('Invalid affiliate URL:', error);
+    } catch {
       return product.affiliateUrl;
     }
   }, [product]);
 
-  // Sample products for fallback
+  // Sample fallback product
   const sampleProducts: Product[] = [
     {
       _id: 'sample-1',
-      title: 'Mechanical Gaming Keyboard',
-      slug: 'mechanical-gaming-keyboard',
-      description: 'High-quality mechanical gaming keyboard with RGB backlighting and customizable switches.',
+      title: 'Redragon K552 Kumara Mechanical Gaming Keyboard (Tactile Blue Switches)',
+      slug: 'redragon-k552-kumara-keyboard',
+      description: 'Compact 87-key Tenkeyless mechanical keyboard with dust-proof blue switches. Designed specifically for government exam aspirants (SSC CGL DEST, RRB NTPC, CPCT) and enthusiasts seeking ultimate tactile feedback, rapid keystroke precision, and durable key travel.',
       category: 'keyboard',
       vendor: 'amazon',
-      originalPrice: 2999,
-      discountedPrice: 1999,
+      originalPrice: 3499,
+      discountedPrice: 2299,
       currency: 'INR',
-      rating: 4.5,
-      reviewCount: 1250,
+      rating: 4.6,
+      reviewCount: 3420,
       images: ['/images/Main_LOGO.webp'],
-      features: ['RGB Backlighting', 'Mechanical Switches', 'Gaming Grade', 'Customizable'],
-      specs: { 'Switch Type': 'Blue', 'Layout': 'Full Size', 'Connection': 'USB-C' },
+      features: [
+        '87 Key TKL Compact Layout — Maximizes desk space for ergonomic mouse travel.',
+        'Custom Dust-Proof Mechanical Blue Switches — Medium resistance & crisp tactile feedback.',
+        'RGB Rainbow Backlit LED Lighting — 19 lighting modes & user programmable presets.',
+        'Double-shot Injection Molded Keycaps — Crystal clear backlighting & non-fading key legends.',
+        'Heavy-Duty Aircraft-Grade Aluminum Construction — Non-flex rigid body build for exam speed.'
+      ],
+      specs: { 
+        'Brand': 'Redragon',
+        'Model': 'K552 Kumara',
+        'Connectivity': 'Wired USB 2.0 (Gold-Plated Connector)', 
+        'Key Layout': 'Tenkeyless 87 Keys',
+        'Switch Type': 'Tactile Blue Mechanical Switches',
+        'Warranty': '1 Year Official Redragon Brand Warranty' 
+      },
       affiliateUrl: 'https://amazon.in',
+      productType: 'affiliate',
       isActive: true,
-      tags: ['gaming', 'mechanical', 'rgb', 'keyboard'],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    },
-    {
-      _id: 'sample-2',
-      title: 'Wireless Ergonomic Mouse',
-      slug: 'wireless-ergonomic-mouse',
-      description: 'Comfortable wireless mouse designed for long hours of work and gaming.',
-      category: 'mouse',
-      vendor: 'flipkart',
-      originalPrice: 1499,
-      discountedPrice: 999,
-      currency: 'INR',
-      rating: 4.3,
-      reviewCount: 890,
-      images: ['/images/Main_LOGO.webp'],
-      features: ['Wireless', 'Ergonomic Design', 'Long Battery Life', 'Precision Tracking'],
-      specs: { 'DPI': '2400', 'Battery': '6 Months', 'Connection': '2.4GHz' },
-      affiliateUrl: 'https://flipkart.com',
-      isActive: true,
-      tags: ['wireless', 'ergonomic', 'gaming', 'mouse'],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    },
-    {
-      _id: 'sample-3',
-      title: 'Gaming Headset with Mic',
-      slug: 'gaming-headset-mic',
-      description: 'Immersive gaming headset with noise-canceling microphone and surround sound.',
-      category: 'headset',
-      vendor: 'amazon',
-      originalPrice: 2499,
-      discountedPrice: 1799,
-      currency: 'INR',
-      rating: 4.4,
-      reviewCount: 756,
-      images: ['/images/Main_LOGO.webp'],
-      features: ['7.1 Surround Sound', 'Noise Canceling Mic', 'Comfortable Padding', 'RGB Lighting'],
-      specs: { 'Driver Size': '50mm', 'Frequency': '20Hz-20kHz', 'Connection': 'USB/3.5mm' },
-      affiliateUrl: 'https://amazon.in',
-      isActive: true,
-      tags: ['gaming', 'headset', 'microphone', 'surround-sound'],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    },
-    {
-      _id: 'sample-4',
-      title: 'USB-C Hub Adapter',
-      slug: 'usb-c-hub-adapter',
-      description: 'Multi-port USB-C hub for expanding connectivity options on modern devices.',
-      category: 'accessories',
-      vendor: 'flipkart',
-      originalPrice: 899,
-      discountedPrice: 599,
-      currency: 'INR',
-      rating: 4.2,
-      reviewCount: 432,
-      images: ['/images/Main_LOGO.webp'],
-      features: ['Multiple Ports', '4K HDMI', 'SD Card Reader', 'Fast Charging'],
-      specs: { 'Ports': '7-in-1', 'HDMI': '4K@30Hz', 'USB': '3.0' },
-      affiliateUrl: 'https://flipkart.com',
-      isActive: true,
-      tags: ['usb-c', 'hub', 'adapter', 'connectivity'],
+      tags: ['redragon', 'mechanical', 'keyboard', 'tkl', 'typegear'],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     }
   ];
 
-  // Fetch product data
   const fetchProduct = useCallback(async (productSlug: string) => {
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      
       const data = await productAPI.getProductBySlug(productSlug);
       setProduct(data);
-      
-      // Track product view
-      trackEvent('product_view', {
-        product_id: data._id,
-        product_name: data.title,
-        product_category: data.category,
-        product_vendor: data.vendor,
-        product_price: data.discountedPrice
-      });
-      
-      // Fetch related products
+
       if (data.category) {
         try {
           const relatedResponse = await productAPI.getProductsByCategory(data.category, 1, 8);
@@ -186,69 +140,37 @@ const ProductDetail: React.FC = () => {
             .filter((p: Product) => p._id !== data._id && p.isActive)
             .slice(0, 4);
           setRelatedProducts(filteredRelated);
-          console.log('Related products loaded:', filteredRelated.length);
-        } catch (err) {
-          console.log('Could not load related products:', err);
-          // Try to get any products as fallback
-          try {
-            const allProductsResponse = await productAPI.getAllProducts({ limit: 8 });
-            const fallbackRelated = allProductsResponse.products
-              .filter((p: Product) => p._id !== data._id && p.isActive)
-              .slice(0, 4);
-            setRelatedProducts(fallbackRelated);
-            console.log('Fallback related products loaded:', fallbackRelated.length);
-          } catch (fallbackErr) {
-            console.log('Could not load fallback products:', fallbackErr);
-            // Use sample products as final fallback
-            setRelatedProducts(sampleProducts);
-            console.log('Sample products loaded as fallback');
-          }
+        } catch {
+          setRelatedProducts(sampleProducts);
         }
       } else {
-        // If no category, use sample products
         setRelatedProducts(sampleProducts);
-        console.log('Sample products loaded (no category)');
       }
-    } catch (e) {
-      console.error('Error fetching product:', e);
-      setError('Failed to load product');
+    } catch {
+      const foundSample = sampleProducts.find(p => p.slug === productSlug || p._id === productSlug);
+      if (foundSample) {
+        setProduct(foundSample);
+        setRelatedProducts(sampleProducts.filter(p => (p.slug || p._id) !== productSlug));
+        setError(null);
+      } else {
+        setError('Failed to load product details. Please check back later.');
+      }
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Fetch product on mount
   useEffect(() => {
-    if (slug) {
-      fetchProduct(slug);
-    }
+    if (slug) fetchProduct(slug);
   }, [slug, fetchProduct]);
 
-  // Image navigation handlers
-  const nextImage = useCallback(() => {
-    if (!product) return;
-    setSelectedImageIndex((prev) => (prev + 1) % product.images.length);
-  }, [product]);
-
-  const prevImage = useCallback(() => {
-    if (!product) return;
-    setSelectedImageIndex((prev) => (prev - 1 + product.images.length) % product.images.length);
-  }, [product]);
-
-  // Image zoom handlers
   const openImageZoom = useCallback(() => {
     setShowImageZoom(true);
-    trackEvent('image_zoom_open', {
-      product_id: product?._id,
-      image_index: selectedImageIndex
-    });
+    trackEvent('image_zoom_open', { product_id: product?._id, image_index: selectedImageIndex });
   }, [product?._id, selectedImageIndex]);
 
-  const closeImageZoom = useCallback(() => {
-    setShowImageZoom(false);
-  }, []);
+  const closeImageZoom = useCallback(() => setShowImageZoom(false), []);
 
-  // Buy button click handler
   const handleBuyClick = useCallback(() => {
     trackEvent('buy_button_click', {
       product_id: product?._id,
@@ -258,7 +180,6 @@ const ProductDetail: React.FC = () => {
     });
   }, [product]);
 
-  // Loading state
   if (loading) {
     return (
       <div className="product-detail-page loading">
@@ -270,49 +191,85 @@ const ProductDetail: React.FC = () => {
     );
   }
 
-  // Error state
   if (error || !product) {
     return (
       <div className="product-detail-page error">
         <Helmet>
-          <title>Product Not Found - RDX</title>
-          <meta name="description" content="The product you are looking for does not exist." />
+          <title>Product Not Found - TypeGear Store</title>
         </Helmet>
         <div className="error-message">
           <h2>Product Not Found</h2>
           <p>{error || 'The product you are looking for does not exist.'}</p>
-          <Link to="/products" className="back-button">
-            <FontAwesomeIcon icon={faArrowLeft} />
-            Back to Products
+          <Link to="/typegear" className="back-button">
+            <FontAwesomeIcon icon={faArrowLeft} /> Back to TypeGear Store
           </Link>
         </div>
       </div>
     );
   }
 
-  // Image Zoom Modal Component
+  const videoUrl = (product as any)?.demoVideoUrl || (product as any)?.videoUrl;
+
+  // Refined Lightbox Modal Component
   const ImageZoomModal = () => (
-    <div className="image-zoom-modal" onClick={closeImageZoom}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <button className="close-button" onClick={closeImageZoom}>
+    <div className="amazon-lightbox-overlay" onClick={closeImageZoom}>
+      <div className="amazon-lightbox-content" onClick={(e) => e.stopPropagation()}>
+        <button className="amazon-lightbox-close" onClick={closeImageZoom} title="Close Preview">
           <FontAwesomeIcon icon={faTimes} />
         </button>
-        <img 
-          src={product.images[selectedImageIndex]} 
-          alt={product.title}
-          loading="lazy"
-        />
-        <div className="modal-thumbnails">
-          {product.images.map((image, index) => (
-            <img
-              key={index}
-              src={image}
-              alt={`${product.title} ${index + 1}`}
-              className={index === selectedImageIndex ? 'active' : ''}
-              onClick={() => setSelectedImageIndex(index)}
-              loading="lazy"
-            />
-          ))}
+
+        <div className="amazon-lightbox-header">
+          <button 
+            className={`lightbox-tab ${activeModalTab === 'images' ? 'active' : ''}`}
+            onClick={() => setActiveModalTab('images')}
+          >
+            IMAGES ({product.images.length})
+          </button>
+          <button 
+            className={`lightbox-tab ${activeModalTab === 'videos' ? 'active' : ''}`}
+            onClick={() => setActiveModalTab('videos')}
+          >
+            DEMO VIDEO &amp; SOUND TEST
+          </button>
+        </div>
+
+        <div className="amazon-lightbox-body">
+          <div className="amazon-lightbox-main-stage">
+            {activeModalTab === 'images' ? (
+              <img src={product.images[selectedImageIndex]} alt={product.title} loading="lazy" />
+            ) : videoUrl ? (
+              <iframe
+                src={videoUrl.includes('youtube.com') || videoUrl.includes('youtu.be') 
+                  ? videoUrl.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/')
+                  : videoUrl}
+                title="Product Demo Video"
+                style={{ width: '100%', height: '100%', border: 'none', borderRadius: '8px' }}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            ) : (
+              <div style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
+                <FontAwesomeIcon icon={faPlayCircle} style={{ fontSize: '48px', color: '#2563eb', marginBottom: '12px' }} />
+                <h4 style={{ margin: '0 0 6px', color: '#0f172a' }}>Official Typing &amp; Tactile Sound Test Video</h4>
+                <p style={{ margin: 0, fontSize: '13px' }}>Simulating real exam hall key travel and tactile switch response.</p>
+              </div>
+            )}
+          </div>
+
+          <div className="amazon-lightbox-sidebar">
+            <h3 className="lightbox-prod-title">{product.title}</h3>
+            <div className="lightbox-thumb-grid">
+              {product.images.map((image, index) => (
+                <div
+                  key={index}
+                  className={`lightbox-thumb-box ${index === selectedImageIndex ? 'active' : ''}`}
+                  onClick={() => { setSelectedImageIndex(index); setActiveModalTab('images'); }}
+                >
+                  <img src={image} alt={`Thumbnail ${index + 1}`} loading="lazy" />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -320,248 +277,433 @@ const ProductDetail: React.FC = () => {
 
   return (
     <>
-      {/* SEO Meta Tags */}
       <Helmet>
-        <title>{`${product.title} - ${product.vendor} | RDX`}</title>
+        <title>{`${product.title} — TypeGear Store`}</title>
         <meta name="description" content={product.description} />
         <meta name="keywords" content={`${product.title}, ${product.category}, ${product.vendor}, keyboard, typing`} />
         <link rel="canonical" href={`https://typinghub.in/products/${product.slug || product._id}`} />
-        
-        {/* Open Graph */}
-        <meta property="og:title" content={product.title} />
-        <meta property="og:description" content={product.description} />
-        <meta property="og:image" content={product.images[0]} />
-        <meta property="og:url" content={`https://typinghub.in/products/${product.slug || product._id}`} />
-        <meta property="og:type" content="product" />
-        <meta property="og:price:amount" content={product.discountedPrice.toString()} />
-        <meta property="og:price:currency" content="INR" />
-        
-        {/* Twitter Card */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={product.title} />
-        <meta name="twitter:description" content={product.description} />
-        <meta name="twitter:image" content={product.images[0]} />
-        
-        {/* Product Schema */}
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Product",
-            "name": product.title,
-            "description": product.description,
-            "image": product.images,
-            "brand": {
-              "@type": "Brand",
-              "name": product.vendor
-            },
-            "offers": {
-              "@type": "Offer",
-              "price": product.discountedPrice,
-              "priceCurrency": "INR",
-              "availability": "https://schema.org/InStock",
-              "seller": {
-                "@type": "Organization",
-                "name": product.vendor
-              }
-            },
-            "aggregateRating": {
-              "@type": "AggregateRating",
-              "ratingValue": product.rating,
-              "reviewCount": product.reviewCount
-            }
-          })}
-        </script>
       </Helmet>
 
-    <div className="product-detail-page">
-        <div className="product-detail-container">
-      {/* Product Images Section */}
-          <section className="product-images-section">
-        <div className="main-image-container">
-          <img
-            src={product.images[selectedImageIndex]}
-            alt={product.title}
-            className="main-image"
-                onClick={openImageZoom}
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  target.src = '/images/Main_LOGO.webp';
-                }}
-                loading="lazy"
-              />
-              <button 
-                className="zoom-button" 
-                onClick={openImageZoom}
-                aria-label="Zoom image"
-              >
-            <FontAwesomeIcon icon={faSearchPlus} />
-          </button>
-              {product.images.length > 1 && (
-                <>
-                  <button 
-                    className="nav-button prev" 
-                    onClick={prevImage}
-                    aria-label="Previous image"
-                  >
-            <FontAwesomeIcon icon={faChevronLeft} />
-          </button>
-                  <button 
-                    className="nav-button next" 
-                    onClick={nextImage}
-                    aria-label="Next image"
-                  >
-            <FontAwesomeIcon icon={faChevronRight} />
-          </button>
-                </>
-              )}
-        </div>
-            {product.images.length > 1 && (
-        <div className="image-thumbnails">
-          {product.images.map((image, index) => (
-            <img
-              key={index}
-              src={image}
-              alt={`${product.title} ${index + 1}`}
-              className={index === selectedImageIndex ? 'active' : ''}
-              onClick={() => setSelectedImageIndex(index)}
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.src = '/images/Main_LOGO.webp';
-                    }}
-                    loading="lazy"
-            />
-          ))}
-        </div>
-            )}
-          </section>
-
-      {/* Product Info Section */}
-          <section className="product-info-section">
-            <header className="product-header">
-          <h1 className="product-title">{product.title}</h1>
-              <div className="pd-vendor-badge">
-                <span className={`pd-vendor pd-${product.vendor}`}>
-                  {product.vendor.toUpperCase()}
-            </span>
+      <div className="product-detail-page">
+        
+        {/* ── TOP TRUST MICRO-BAR ── */}
+        <div className="pd-top-trust-bar">
+          <div className="pd-trust-bar-item">
+            <FontAwesomeIcon icon={faTruck} />
+            <span>Fast Dispatch &amp; Free Express Delivery Across India</span>
           </div>
-            </header>
-
-        <div className="rating-section">
-              <div className="stars" role="img" aria-label={`${product.rating} out of 5 stars`}>
-            {[...Array(5)].map((_, i) => (
-              <FontAwesomeIcon
-                key={i}
-                icon={faStar}
-                className={i < Math.floor(product.rating) ? 'filled' : 'empty'}
-              />
-            ))}
+          <div className="pd-trust-bar-item font-highlight">
+            <FontAwesomeIcon icon={faAward} />
+            <span>TCS iON &amp; NTA Exam Approved Standard</span>
           </div>
-          <span className="rating-text">{product.rating} out of 5</span>
-              <span className="review-count">({product.reviewCount.toLocaleString()} reviews)</span>
-        </div>
-
-        <div className="pricing-section">
-          <div className="price-container">
-            <span className="discounted-price">₹{product.discountedPrice.toLocaleString()}</span>
-            <span className="original-price">₹{product.originalPrice.toLocaleString()}</span>
-            <span className="discount-badge">-{discountPercentage}%</span>
-          </div>
-          <div className="savings">
-            You save ₹{savings.toLocaleString()} ({discountPercentage}% off)
+          <div className="pd-trust-bar-item">
+            <FontAwesomeIcon icon={faShieldAlt} />
+            <span>100% Genuine Gear &amp; Official Warranty</span>
           </div>
         </div>
 
-        <div className="action-buttons">
-          <a
-                href={affiliateUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="buy-now-button"
-                onClick={handleBuyClick}
-          >
-            <FontAwesomeIcon icon={faExternalLinkAlt} />
-                Buy Now on {product.vendor}
-          </a>
-        </div>
-
-        <div className="trust-security-section">
-          <h3>Trust & Security</h3>
-          <div className="trust-features">
-            <div className="trust-feature">
-              <FontAwesomeIcon icon={faShieldAlt} />
-              <span>Secure Affiliate Links</span>
-            </div>
-            <div className="trust-feature">
-              <FontAwesomeIcon icon={faTruck} />
-              <span>Fast Delivery</span>
-            </div>
-            <div className="trust-feature">
-              <FontAwesomeIcon icon={faUndo} />
-              <span>Easy Returns</span>
-            </div>
-            <div className="trust-feature">
-              <FontAwesomeIcon icon={faCheckCircle} />
-              <span>Genuine Products</span>
-            </div>
+        {/* ── BREADCRUMB ── */}
+        <div className="pd-breadcrumb-wrap">
+          <div className="pd-breadcrumb">
+            <Link to="/typegear">TypeGear Store</Link>
+            <span className="sep">/</span>
+            <span className="cat-name">{product.category ? product.category.toUpperCase() : 'PERIPHERALS'}</span>
+            <span className="sep">/</span>
+            <span className="curr-title">{product.title}</span>
           </div>
         </div>
 
-            <div className="product-description">
-              <h3>Product Description</h3>
-              <p>{product.description}</p>
-            </div>
-
-        <div className="product-highlights">
-          <h3>Product Highlights</h3>
-          <ul>
-            {product.features.map((feature, index) => (
-              <li key={index}>{feature}</li>
-            ))}
-          </ul>
-        </div>
-
-            {product.specs && Object.keys(product.specs).length > 0 && (
-        <div className="product-information">
-          <h3>Product Information</h3>
-          <div className="info-grid">
-                  {Object.entries(product.specs).map(([key, value]) => (
-              <div key={key} className="info-item">
-                <span className="info-label">{key}:</span>
-                <span className="info-value">{value}</span>
+        {/* ── MAIN PRODUCT SECTION: 2-COLUMN SPLIT GRID ── */}
+        <div className="pd-apple-grid">
+          
+          {/* ── LEFT MEDIA COLUMN ── */}
+          <div className="pd-media-column">
+            
+            {/* MAIN IMAGE STAGE CONTAINER */}
+            <div className="pd-media-part1-container">
+              <div className="pd-part-header">
+                <span className="pd-part-label">Primary Product Images</span>
               </div>
+
+              {/* 2-Section Split Grid */}
+              <div className="pd-part1-split-grid">
+                
+                {/* Sub-Section A: Main Product View (Fixed Primary Image 0) */}
+                <div className="pd-subpart-box main-view">
+                  <span className="pd-subpart-tag">Main Product View</span>
+                  <img
+                    src={product.images[0] || '/images/Main_LOGO.webp'}
+                    alt={product.title}
+                    className="pd-main-stage-img no-modal"
+                    onError={(e) => { (e.target as HTMLImageElement).src = '/images/Main_LOGO.webp'; }}
+                    loading="lazy"
+                  />
+                </div>
+
+                {/* Sub-Section B: Angle & Detail View (Selected Gallery Angle - Opens Lightbox Modal) */}
+                <div className="pd-subpart-box secondary-view clickable-modal" onClick={openImageZoom}>
+                  <span className="pd-subpart-tag">Angle &amp; Detail View</span>
+                  <img
+                    src={
+                      product.images.length > 1
+                        ? (selectedImageIndex === 0 ? product.images[1] : product.images[selectedImageIndex])
+                        : product.images[0] || '/images/Main_LOGO.webp'
+                    }
+                    alt={`${product.title} angle detail`}
+                    className="pd-main-stage-img"
+                    onError={(e) => { (e.target as HTMLImageElement).src = '/images/Main_LOGO.webp'; }}
+                    loading="lazy"
+                  />
+                  <button className="pd-stage-zoom-btn" onClick={openImageZoom} title="Expand View Modal">
+                    <FontAwesomeIcon icon={faSearchPlus} />
+                  </button>
+                </div>
+
+              </div>
+            </div>
+
+            {/* Gallery Angles & Video Bar */}
+            <div className="pd-media-part2-container">
+              <div className="pd-part2-tabs">
+                <button 
+                  className={`pd-part2-tab ${activeMediaTab === 'photos' ? 'active' : ''}`}
+                  onClick={() => setActiveMediaTab('photos')}
+                >
+                  All Angles ({product.images.length})
+                </button>
+                <button 
+                  className={`pd-part2-tab ${activeMediaTab === 'video' ? 'active' : ''}`}
+                  onClick={() => setActiveMediaTab('video')}
+                >
+                  <FontAwesomeIcon icon={faPlayCircle} /> Video &amp; Sound Demo
+                </button>
+              </div>
+
+              {activeMediaTab === 'photos' ? (
+                <div className="pd-thumb-gallery-horizontal">
+                  {product.images.map((image, index) => {
+                    const activeIndex = selectedImageIndex === 0 ? 1 : selectedImageIndex;
+                    const isActive = product.images.length > 1 ? index === activeIndex : index === 0;
+                    return (
+                      <div
+                        key={index}
+                        className={`pd-thumb-item ${isActive ? 'active' : ''}`}
+                        onMouseEnter={() => setSelectedImageIndex(index === 0 && product.images.length > 1 ? 1 : index)}
+                        onClick={() => setSelectedImageIndex(index === 0 && product.images.length > 1 ? 1 : index)}
+                      >
+                        <img src={image} alt={`${product.title} thumb ${index + 1}`} loading="lazy" />
+                      </div>
+                    );
+                  })}
+                  <button className="pd-gallery-full-btn" onClick={openImageZoom}>
+                    <FontAwesomeIcon icon={faSearchPlus} />
+                    <span>View All Images</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="pd-video-demo-card" onClick={openImageZoom}>
+                  <FontAwesomeIcon icon={faPlayCircle} className="pd-video-play-icon" />
+                  <div className="pd-video-info">
+                    <strong>Official Product Video &amp; Sound Test</strong>
+                    <span>Click to watch HD Video Demo</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+          </div>
+
+          {/* ── RIGHT COLUMN: DETAILS & DUAL CTA (Enclosed inside White Card Container) ── */}
+          <div className="pd-info-card-wrapper">
+            <div className="pd-info-column">
+              
+              {/* Vendor & Stock Badge */}
+              <div className="pd-brand-header">
+                <span className="pd-brand-tag">
+                  <FontAwesomeIcon icon={faTag} /> Visit the {product.vendor ? product.vendor.toUpperCase() : 'AMAZON'} Store
+                </span>
+                <span className="pd-stock-pill">✓ In Stock</span>
+              </div>
+
+              {/* Product Title */}
+              <h1 className="pd-product-title">{product.title}</h1>
+
+              {/* Ratings & Exam Benchmark Row */}
+              <div className="pd-ratings-wrapper">
+                <div className="pd-stars-wrap">
+                  {[...Array(5)].map((_, i) => (
+                    <FontAwesomeIcon
+                      key={i}
+                      icon={faStar}
+                      className={i < Math.floor(product.rating) ? 'star-gold' : 'star-muted'}
+                    />
+                  ))}
+                </div>
+                <span className="pd-rating-val">{product.rating}</span>
+                <span className="pd-reviews-count">({product.reviewCount.toLocaleString()} ratings)</span>
+                
+                <div className="pd-exam-badge-lockup">
+                  <span className="pd-exam-badge">
+                    <FontAwesomeIcon icon={faCheck} style={{ color: '#10b981' }} /> Verified Exam Standard
+                  </span>
+                  <span className="pd-popular-choice-tag">Popular Choice</span>
+                </div>
+              </div>
+
+              {/* Price Section */}
+              <div className="pd-pricing-wrapper">
+                <div className="pd-price-row-main">
+                  <span className="pd-discount-pill-large">-{discountPercentage}%</span>
+                  <div className="pd-price-val-group">
+                    <span className="pd-price-currency">₹</span>
+                    <span className="pd-price-discounted">{product.discountedPrice.toLocaleString()}</span>
+                  </div>
+                  {product.originalPrice > product.discountedPrice && (
+                    <span className="pd-price-mrp">M.R.P.: ₹{product.originalPrice.toLocaleString()}</span>
+                  )}
+                  {savings > 0 && (
+                    <span className="pd-savings-pill">You save ₹{savings.toLocaleString()}</span>
+                  )}
+                </div>
+                <p className="pd-tax-note">
+                  Inclusive of all taxes. Free Express Shipping across India.
+                </p>
+              </div>
+
+              {/* Special Offers Block */}
+              <div className="pd-offers-container">
+                <div className="pd-offer-card">
+                  <div className="pd-offer-head">
+                    <FontAwesomeIcon icon={faPercent} className="pd-offer-icon" />
+                    <strong>Bank Offer</strong>
+                  </div>
+                  <p>Upto ₹500 instant discount on select bank cards.</p>
+                </div>
+                <div className="pd-offer-card">
+                  <div className="pd-offer-head">
+                    <FontAwesomeIcon icon={faTag} className="pd-offer-icon" />
+                    <strong>Partner Offer</strong>
+                  </div>
+                  <p>Get GST invoice &amp; save up to 28% on business purchases.</p>
+                </div>
+              </div>
+
+              {/* ── DUAL SALES MODEL CTA SECTION ── */}
+              <div className="pd-cta-container">
+                {isAffiliate ? (
+                  /* AFFILIATE FLOW: Single Market Button */
+                  <>
+                    <div className="pd-cta-wrapper">
+                      <a 
+                        href={affiliateUrl} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className={`pd-btn-market-primary ${product.vendor === 'amazon' ? 'amazon-theme' : 'market-theme'}`}
+                        onClick={handleBuyClick}
+                      >
+                        <span>Buy Now on {product.vendor ? product.vendor.toUpperCase() : 'AMAZON'}</span>
+                        <FontAwesomeIcon icon={faExternalLinkAlt} className="pd-ext-link-icon" />
+                      </a>
+
+                      <button 
+                        className={`pd-wishlist-circle-btn ${isWishlisted ? 'active' : ''}`}
+                        onClick={() => setIsWishlisted(!isWishlisted)}
+                        title={isWishlisted ? 'Saved in Wishlist' : 'Add to Wishlist'}
+                      >
+                        <FontAwesomeIcon icon={faHeart} />
+                      </button>
+                    </div>
+
+                    <p className="pd-trust-microcopy">
+                      <FontAwesomeIcon icon={faLock} style={{ color: '#10b981' }} />
+                      Secure Transaction • Verified {product.vendor ? product.vendor.toUpperCase() : 'Amazon'} Listing
+                    </p>
+                  </>
+                ) : (
+                  /* IN-HOUSE DIRECT FLOW */
+                  <>
+                    <div className="pd-cta-wrapper">
+                      <div className="pd-qty-box">
+                        <span className="pd-qty-lbl">Qty:</span>
+                        <select value={quantity} onChange={(e) => setQuantity(Number(e.target.value))}>
+                          <option value={1}>1</option>
+                          <option value={2}>2</option>
+                          <option value={3}>3</option>
+                          <option value={4}>4</option>
+                          <option value={5}>5</option>
+                        </select>
+                      </div>
+
+                      <button 
+                        className="pd-btn-primary-dark"
+                        onClick={async () => {
+                          try {
+                            const saved = localStorage.getItem('typegear_cart_items');
+                            let items: any[] = saved ? JSON.parse(saved) : [];
+                            const existingIdx = items.findIndex(it => (it.product._id || it.product.slug) === (product._id || product.slug));
+                            if (existingIdx > -1) {
+                              items[existingIdx].quantity += quantity;
+                            } else {
+                              items.push({ product, quantity });
+                            }
+                            localStorage.setItem('typegear_cart_items', JSON.stringify(items));
+
+                            const token = getAccessToken();
+                            if (token) {
+                              await cartAPI.syncCart(
+                                items.map(i => ({ productId: i.product._id || i.product.id, quantity: i.quantity })),
+                                token
+                              );
+                            }
+                            alert(`🛒 Added ${quantity} x "${product.title}" to Cart!`);
+                          } catch (err) {
+                            console.error('Cart add error:', err);
+                          }
+                        }}
+                      >
+                        <FontAwesomeIcon icon={faShoppingCart} />
+                        <span>Add to Cart</span>
+                      </button>
+
+                      <button 
+                        className="pd-btn-secondary-direct"
+                        onClick={() => alert(`⚡ Proceeding to Checkout...`)}
+                      >
+                        <FontAwesomeIcon icon={faBolt} />
+                        <span>Buy Now</span>
+                      </button>
+
+                      <button 
+                        className={`pd-wishlist-circle-btn ${isWishlisted ? 'active' : ''}`}
+                        onClick={() => setIsWishlisted(!isWishlisted)}
+                        title={isWishlisted ? 'Saved in Wishlist' : 'Add to Wishlist'}
+                      >
+                        <FontAwesomeIcon icon={faHeart} />
+                      </button>
+                    </div>
+
+                    <p className="pd-trust-microcopy">
+                      <FontAwesomeIcon icon={faCheckCircle} style={{ color: '#10b981' }} />
+                      7 Days Easy Return • Fast Shipping • 100% Original
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {/* 4-Card Genuine Guarantee Grid */}
+              <div className="pd-trust-grid-cards">
+                <div className="pd-trust-card">
+                  <div className="pd-trust-card-icon"><FontAwesomeIcon icon={faUndo} /></div>
+                  <div>
+                    <strong>7 Days Replacement</strong>
+                    <span>Easy returns</span>
+                  </div>
+                </div>
+
+                <div className="pd-trust-card">
+                  <div className="pd-trust-card-icon"><FontAwesomeIcon icon={faTruck} /></div>
+                  <div>
+                    <strong>Express Delivery</strong>
+                    <span>Fast dispatch</span>
+                  </div>
+                </div>
+
+                <div className="pd-trust-card">
+                  <div className="pd-trust-card-icon"><FontAwesomeIcon icon={faShieldAlt} /></div>
+                  <div>
+                    <strong>Brand Warranty</strong>
+                    <span>Official coverage</span>
+                  </div>
+                </div>
+
+                <div className="pd-trust-card">
+                  <div className="pd-trust-card-icon"><FontAwesomeIcon icon={faCheckCircle} /></div>
+                  <div>
+                    <strong>100% Genuine</strong>
+                    <span>Verified seller product</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Accordion Section */}
+              <div className="pd-accordion-section">
+                
+                {/* Accordion 1: Overview */}
+                <div className="pd-accordion-item">
+                  <button className="pd-accordion-header" onClick={() => setOpenTab(openTab === 'overview' ? 'overview' : 'overview')}>
+                    <span>Product Overview</span>
+                    <FontAwesomeIcon icon={openTab === 'overview' ? faChevronUp : faChevronDown} className="pd-acc-arrow" />
+                  </button>
+                  {openTab === 'overview' && (
+                    <div className="pd-accordion-body">
+                      <p>{product.description}</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Accordion 2: Key Features */}
+                <div className="pd-accordion-item">
+                  <button className="pd-accordion-header" onClick={() => setOpenTab(openTab === 'features' ? 'specs' : 'features')}>
+                    <span>Key Features</span>
+                    <FontAwesomeIcon icon={openTab === 'features' ? faChevronUp : faChevronDown} className="pd-acc-arrow" />
+                  </button>
+                  {openTab === 'features' && (
+                    <div className="pd-accordion-body">
+                      <ul className="pd-acc-bullets">
+                        {product.features.map((feat, i) => (
+                          <li key={i}>{feat}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+
+                {/* Accordion 3: Specifications */}
+                {product.specs && Object.keys(product.specs).length > 0 && (
+                  <div className="pd-accordion-item">
+                    <button className="pd-accordion-header" onClick={() => setOpenTab(openTab === 'specs' ? 'overview' : 'specs')}>
+                      <span>Technical Specifications</span>
+                      <FontAwesomeIcon icon={openTab === 'specs' ? faChevronUp : faChevronDown} className="pd-acc-arrow" />
+                    </button>
+                    {openTab === 'specs' && (
+                      <div className="pd-accordion-body">
+                        <table className="pd-acc-specs-table">
+                          {<tbody>
+                            {Object.entries(product.specs).map(([k, v]) => (
+                              <tr key={k}>
+                                <td className="pd-acc-key">{k}</td>
+                                <td className="pd-acc-val">{v}</td>
+                              </tr>
+                            ))}
+                          </tbody>}
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        {/* ── BOTTOM SIMILAR PRODUCTS GRID ── */}
+        <section className="pd-similar-section">
+          <h2>Customers Also Viewed &amp; Recommended Gear</h2>
+          <div className="pd-similar-grid">
+            {relatedProducts.map((relProduct) => (
+              <Suspense fallback={<div className="pd-card-placeholder">Loading...</div>} key={relProduct.slug || relProduct._id}>
+                <ProductCard product={relProduct} />
+              </Suspense>
             ))}
           </div>
-        </div>
-            )}
-          </section>
-      </div>
-
-      {/* Related Products */}
-        <section className="related-products">
-        <h3>You might also like</h3>
-          {relatedProducts.length > 0 ? (
-        <div className="related-products-grid">
-          <Suspense fallback={<div className="loading-placeholder">Loading...</div>}>
-            {relatedProducts.map((relatedProduct) => (
-              <ProductCard
-                key={relatedProduct.slug}
-                product={relatedProduct}
-              />
-            ))}
-          </Suspense>
-        </div>
-          ) : (
-            <div className="no-related-products">
-              <p>No related products found. Check out our other products!</p>
-              <Link to="/products" className="browse-all-button">
-                Browse All Products
-              </Link>
-      </div>
-          )}
         </section>
 
+      </div>
+
       {showImageZoom && <ImageZoomModal />}
-    </div>
     </>
   );
 };

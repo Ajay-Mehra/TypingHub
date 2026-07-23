@@ -123,10 +123,15 @@ const ContactUs: React.FC = () => {
         <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
       </Helmet>
 
-      <section className="cu-hero">
-        <div className="cu-hero-inner">
+      {/* ── Hero Banner ── */}
+      <section className="cu-hero-banner">
+        <div className="cu-hero-container">
           <h1>Contact Us</h1>
-          <p>Reach us on Telegram, WhatsApp, or social media. We typically respond within 24 hours on business days.</p>
+          <p>Reach us on Telegram, WhatsApp, or email. Our candidate support team typically responds within 24 hours on business days.</p>
+          <div className="cu-meta-row">
+            <span className="cu-meta-tag"><FontAwesomeIcon icon={faClock} /> 24-Hour SLA Response</span>
+            <span className="cu-meta-tag cu-meta-tag--green"><FontAwesomeIcon icon={faCheckCircle} /> Official Support Desk</span>
+          </div>
         </div>
       </section>
 

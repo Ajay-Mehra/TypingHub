@@ -49,7 +49,22 @@ const TEST_CATEGORIES: TestCategory[] = [
   { id: 'up-police', name: 'UP Police' },
   { id: 'bihar-police', name: 'Bihar Police' },
   { id: 'aiims-crc', name: 'AIIMS CRC' },
-  { id: 'allahabad-high-court', name: 'Allahabad High Court' }
+  { id: 'allahabad-high-court', name: 'Allahabad High Court' },
+  { id: 'kvs-nvs', name: 'KVS / NVS (LDC / JSA)' },
+  { id: 'delhi-police-hcm', name: 'Delhi Police HCM' },
+  { id: 'epfo-ssa', name: 'EPFO SSA' },
+  { id: 'rsmssb-ldc', name: 'RSSB / RSMSSB LDC (Rajasthan)' },
+  { id: 'upsssc-ja', name: 'UPSSSC Junior Assistant (UP)' },
+  { id: 'mp-cpct', name: 'MP PEB / CPCT (MP)' },
+  { id: 'psssb-clerk', name: 'Punjab SSSC / PSSSB Clerk' },
+  { id: 'district-court', name: 'District Court Legal Typing' },
+  { id: 'supreme-court-jca', name: 'Supreme Court JCA' },
+  { id: 'delhi-high-court', name: 'Delhi High Court (DHC)' },
+  { id: 'patna-high-court', name: 'Patna High Court' },
+  { id: 'rajasthan-high-court', name: 'Rajasthan High Court (RHC)' },
+  { id: 'punjab-haryana-high-court', name: 'Punjab & Haryana High Court (PHHC)' },
+  { id: 'mp-high-court', name: 'MP High Court (MPH)' },
+  { id: 'bombay-high-court', name: 'Bombay High Court (BHC)' }
 ];
 
 const COURSE_CATEGORIES: CourseCategory[] = [
@@ -149,15 +164,13 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
   };
 
   const handleInputChange = (field: 'title' | 'content', value: string) => {
+    setTouched(prev => ({ ...prev, [field]: true }));
     if (field === 'title') {
       setTitle(value);
+      setErrors(prev => ({ ...prev, title: validateTitle(value) }));
     } else {
       setContent(value);
-    }
-    
-    // Clear error when user starts typing
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: undefined }));
+      setErrors(prev => ({ ...prev, content: validateContent(value) }));
     }
   };
 
@@ -280,16 +293,149 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
     cat.name.toLowerCase().includes(testSearch.toLowerCase())
   );
 
+  const charCountWithSpace = content.length;
+  const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
+  const stdWordCount = Math.round(content.length / 5);
+
   return (
     <div className="add-passage">
       <div className="add-passage-content">
         <div className="form-section">
           <div className="section-title">
-            <div className="section-title-icon">
-              <FontAwesomeIcon icon={faPlus} />
+            <div className="section-title-left">
+              <div className="section-title-icon">
+                <FontAwesomeIcon icon={faPlus} />
+              </div>
+              <div className="section-title-text">
+                <h3>Create New Passage</h3>
+                <p>Add practice passages for tests and courses with real-time text analysis & category linking</p>
+              </div>
             </div>
-            <h3>Passage Details</h3>
+
+            {/* Right Side Inline Category Dropdowns */}
+            <div className="section-title-right">
+              {/* Course Category Dropdown */}
+              <div className="header-category-dropdown">
+                <label>Select Mock Course</label>
+                <div className="dropdown-container">
+                  <div 
+                    className={`dropdown-header ${isCourseDropdownOpen ? 'open' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsCourseDropdownOpen(!isCourseDropdownOpen);
+                      setIsTestDropdownOpen(false);
+                    }}
+                    style={{ cursor: 'pointer', padding: '6px 12px', fontSize: '13px' }}
+                  >
+                    <div className="dropdown-header-text">
+                      {selectedCourseCategories.length > 0 
+                        ? `${selectedCourseCategories.length} selected` 
+                        : 'Select courses'}
+                    </div>
+                    <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
+                  </div>
+                  
+                  {isCourseDropdownOpen && (
+                    <div className="dropdown-content category-dropdown-content" style={{ display: 'block', zIndex: 100 }}>
+                      <div className="search-wrapper">
+                        <input
+                          type="text"
+                          placeholder="Search courses..."
+                          value={courseSearch}
+                          onChange={(e) => setCourseSearch(e.target.value)}
+                          onClick={(e) => e.stopPropagation()}
+                          className="search-input"
+                        />
+                      </div>
+                      <div className="options-list" style={{ maxHeight: '200px', overflowY: 'auto' }}>
+                        {filteredCourseCategories.map((category) => (
+                          <div 
+                            key={category.id} 
+                            className="option-item"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCourseCategoryToggle(category.name);
+                            }}
+                          >
+                            <div className={`checkbox ${selectedCourseCategories.includes(category.name) ? 'checked' : ''}`}>
+                              {selectedCourseCategories.includes(category.name) && (
+                                <FontAwesomeIcon icon={faCheck} />
+                              )}
+                            </div>
+                            <span className="option-name">{category.name}</span>
+                          </div>
+                        ))}
+                        {filteredCourseCategories.length === 0 && (
+                          <div className="no-results">No courses found</div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Test Category Dropdown */}
+              <div className="header-category-dropdown">
+                <label>Select Test Categories</label>
+                <div className="dropdown-container">
+                  <div 
+                    className={`dropdown-header ${isTestDropdownOpen ? 'open' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsTestDropdownOpen(!isTestDropdownOpen);
+                      setIsCourseDropdownOpen(false);
+                    }}
+                    style={{ cursor: 'pointer', padding: '6px 12px', fontSize: '13px' }}
+                  >
+                    <div className="dropdown-header-text">
+                      {selectedCategories.length > 0 
+                        ? `${selectedCategories.length} selected` 
+                        : 'Select tests'}
+                    </div>
+                    <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
+                  </div>
+                  
+                  {isTestDropdownOpen && (
+                    <div className="dropdown-content category-dropdown-content" style={{ display: 'block', zIndex: 100 }}>
+                      <div className="search-wrapper">
+                        <input
+                          type="text"
+                          placeholder="Search tests..."
+                          value={testSearch}
+                          onChange={(e) => setTestSearch(e.target.value)}
+                          onClick={(e) => e.stopPropagation()}
+                          className="search-input"
+                        />
+                      </div>
+                      <div className="options-list" style={{ maxHeight: '200px', overflowY: 'auto' }}>
+                        {filteredTestCategories.map((category) => (
+                          <div 
+                            key={category.id} 
+                            className="option-item"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCategoryToggle(category.name);
+                            }}
+                          >
+                            <div className={`checkbox ${selectedCategories.includes(category.name) ? 'checked' : ''}`}>
+                              {selectedCategories.includes(category.name) && (
+                                <FontAwesomeIcon icon={faCheck} />
+                              )}
+                            </div>
+                            <span className="option-name">{category.name}</span>
+                          </div>
+                        ))}
+                        {filteredTestCategories.length === 0 && (
+                          <div className="no-results">No tests found</div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
+
           <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label htmlFor="title">
@@ -302,7 +448,7 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
                   value={title}
                   onChange={(e) => handleInputChange('title', e.target.value)}
                   onBlur={() => handleBlur('title')}
-                  placeholder="Enter passage title (3-200 characters)"
+                  placeholder="Enter passage title (e.g., Digital India & E-Governance)"
                   required
                   disabled={isSubmitting}
                   className={`${errors.title ? 'error' : ''} ${touched.title && !errors.title && title.trim() ? 'valid' : ''}`}
@@ -325,20 +471,11 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
                   {errors.title}
                 </div>
               )}
-              {touched.title && !errors.title && title.trim() && (
-                <div className="valid-message">
-                  <FontAwesomeIcon icon={faCheckCircle} />
-                  Title looks good!
-                </div>
-              )}
-              <div className="character-count">
-                {title.length}/200 characters
-              </div>
             </div>
 
             <div className="form-group">
               <label htmlFor="content">
-                Content <span className="required">*</span>
+                Passage Content <span className="required">*</span>
               </label>
               <div className="input-wrapper">
                 <textarea
@@ -346,7 +483,7 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
                   value={content}
                   onChange={(e) => handleInputChange('content', e.target.value)}
                   onBlur={() => handleBlur('content')}
-                  placeholder="Enter passage content (10-5000 characters)"
+                  placeholder="Paste or type official exam passage text here..."
                   required
                   disabled={isSubmitting}
                   className={`${errors.content ? 'error' : ''} ${touched.content && !errors.content && content.trim() ? 'valid' : ''}`}
@@ -370,218 +507,79 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
                   {errors.content}
                 </div>
               )}
-              {touched.content && !errors.content && content.trim() && (
-                <div className="valid-message">
-                  <FontAwesomeIcon icon={faCheckCircle} />
-                  Content looks good!
-                </div>
-              )}
-              <div className="character-count">
-                {content.length}/5000 characters
+
+              {/* Character Count Bar with Center Add Passage Button */}
+              <div className="character-count-bar">
+                <span>Words: <strong>{wordCount}</strong></span>
+
+                <button 
+                  type="submit" 
+                  disabled={isSubmitting}
+                  className="add-passage-btn"
+                >
+                  {isSubmitting ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <LoadingSpinner size="small" type="dots" text="" />
+                      Adding Passage...
+                    </div>
+                  ) : (
+                    <>
+                      <FontAwesomeIcon icon={faPlus} /> Add Passage
+                    </>
+                  )}
+                </button>
+
+                <span><strong>{charCountWithSpace}</strong>/5000 characters</span>
               </div>
             </div>
 
-              <div className="assign-passage" style={{ padding: 0, minHeight: 'auto', marginBottom: '16px' }}>
-              <div className="section-title" style={{ marginTop: '12px', marginBottom: '8px' }}>
-                <h3 style={{ fontSize: '16px' }}>Assign to Categories (Optional)</h3>
-              </div>
-              
-              <div className="categories-container" style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
-                {/* Course Dropdown */}
-                <div className="category-column" style={{ flex: '1 1 300px' }}>
-                  <label>Select Mock Course Category</label>
-                  <div className="dropdown-container">
-                    <div 
-                      className={`dropdown-header ${isCourseDropdownOpen ? 'open' : ''}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setIsCourseDropdownOpen(!isCourseDropdownOpen);
-                        setIsTestDropdownOpen(false);
+            {/* Selected Pills Display */}
+            {(selectedCategories.length > 0 || selectedCourseCategories.length > 0) && (
+              <div className="selected-categories-pills" style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {[...selectedCategories, ...selectedCourseCategories].map(catName => (
+                  <span 
+                    key={catName} 
+                    className="category-pill" 
+                    style={{
+                      background: '#eff6ff',
+                      color: '#1e3a8a',
+                      border: '1px solid #bfdbfe',
+                      padding: '4px 10px',
+                      borderRadius: '16px',
+                      fontSize: '12px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      fontWeight: 600
+                    }}
+                  >
+                    {catName}
+                    <button 
+                      type="button"
+                      onClick={() => {
+                        if (selectedCategories.includes(catName)) {
+                          handleCategoryToggle(catName);
+                        } else {
+                          handleCourseCategoryToggle(catName);
+                        }
                       }}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      <div className="dropdown-header-text">
-                        {selectedCourseCategories.length > 0 
-                          ? `${selectedCourseCategories.length} selected` 
-                          : 'Select courses'}
-                      </div>
-                      <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
-                    </div>
-                    
-                    {isCourseDropdownOpen && (
-                      <div className="dropdown-content category-dropdown-content" style={{ display: 'block' }}>
-                        <div className="search-wrapper">
-                          <input
-                            type="text"
-                            placeholder="Search courses..."
-                            value={courseSearch}
-                            onChange={(e) => setCourseSearch(e.target.value)}
-                            onClick={(e) => e.stopPropagation()}
-                            className="search-input"
-                          />
-                        </div>
-                        <div className="options-list" style={{ maxHeight: '200px', overflowY: 'auto' }}>
-                          {filteredCourseCategories.map((category) => (
-                            <div 
-                              key={category.id} 
-                              className="option-item"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleCourseCategoryToggle(category.name);
-                              }}
-                            >
-                              <div className={`checkbox ${selectedCourseCategories.includes(category.name) ? 'checked' : ''}`}>
-                                {selectedCourseCategories.includes(category.name) && (
-                                  <FontAwesomeIcon icon={faCheck} />
-                                )}
-                              </div>
-                              <span className="option-name">{category.name}</span>
-                            </div>
-                          ))}
-                          {filteredCourseCategories.length === 0 && (
-                            <div className="no-results">No courses found</div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  <div className="selection-count">
-                    {selectedCourseCategories.length}/{COURSE_CATEGORIES.length} courses selected
-                  </div>
-                </div>
-
-                {/* Test Dropdown */}
-                <div className="category-column" style={{ flex: '1 1 300px' }}>
-                  <label>Select Test Categories</label>
-                  <div className="dropdown-container">
-                    <div 
-                      className={`dropdown-header ${isTestDropdownOpen ? 'open' : ''}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setIsTestDropdownOpen(!isTestDropdownOpen);
-                        setIsCourseDropdownOpen(false);
-                      }}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      <div className="dropdown-header-text">
-                        {selectedCategories.length > 0 
-                          ? `${selectedCategories.length} selected` 
-                          : 'Select tests'}
-                      </div>
-                      <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
-                    </div>
-                    
-                    {isTestDropdownOpen && (
-                      <div className="dropdown-content category-dropdown-content" style={{ display: 'block' }}>
-                        <div className="search-wrapper">
-                          <input
-                            type="text"
-                            placeholder="Search tests..."
-                            value={testSearch}
-                            onChange={(e) => setTestSearch(e.target.value)}
-                            onClick={(e) => e.stopPropagation()}
-                            className="search-input"
-                          />
-                        </div>
-                        <div className="options-list" style={{ maxHeight: '200px', overflowY: 'auto' }}>
-                          {filteredTestCategories.map((category) => (
-                            <div 
-                              key={category.id} 
-                              className="option-item"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleCategoryToggle(category.name);
-                              }}
-                            >
-                              <div className={`checkbox ${selectedCategories.includes(category.name) ? 'checked' : ''}`}>
-                                {selectedCategories.includes(category.name) && (
-                                  <FontAwesomeIcon icon={faCheck} />
-                                )}
-                              </div>
-                              <span className="option-name">{category.name}</span>
-                            </div>
-                          ))}
-                          {filteredTestCategories.length === 0 && (
-                            <div className="no-results">No tests found</div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  <div className="selection-count">
-                    {selectedCategories.length}/{TEST_CATEGORIES.length} tests selected
-                  </div>
-                </div>
-              </div>
-
-              {/* Selected Pills Display */}
-              {(selectedCategories.length > 0 || selectedCourseCategories.length > 0) && (
-                <div className="selected-categories-pills" style={{ marginTop: '16px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                  {[...selectedCategories, ...selectedCourseCategories].map(catName => (
-                    <span 
-                      key={catName} 
-                      className="category-pill" 
                       style={{
-                        background: '#eff6ff',
-                        color: '#1e3a8a',
-                        border: '1px solid #bfdbfe',
-                        padding: '4px 10px',
-                        borderRadius: '16px',
-                        fontSize: '12px',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        fontWeight: 600
+                        background: 'transparent',
+                        border: 'none',
+                        color: '#dc2626',
+                        cursor: 'pointer',
+                        fontWeight: 'bold',
+                        padding: 0,
+                        fontSize: '11px',
+                        lineHeight: 1
                       }}
                     >
-                      {catName}
-                      <button 
-                        type="button"
-                        onClick={() => {
-                          if (selectedCategories.includes(catName)) {
-                            handleCategoryToggle(catName);
-                          } else {
-                            handleCourseCategoryToggle(catName);
-                          }
-                        }}
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: '#dc2626',
-                          cursor: 'pointer',
-                          fontWeight: 'bold',
-                          padding: 0,
-                          fontSize: '11px',
-                          lineHeight: 1
-                        }}
-                      >
-                        ×
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Submit Section */}
-            <div className="submit-section">
-              <button 
-                type="submit" 
-                disabled={isSubmitting || !isFormValid}
-                className={`add-passage-btn ${!isFormValid ? 'disabled' : ''}`}
-              >
-                {isSubmitting ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <LoadingSpinner size="small" type="dots" text="" />
-                    Adding Passage...
-                  </div>
-                ) : (
-                  <>
-                    <FontAwesomeIcon icon={faPlus} /> Add Passage
-                  </>
-                )}
-              </button>
-            </div>
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
           </form>
         </div>
       </div>

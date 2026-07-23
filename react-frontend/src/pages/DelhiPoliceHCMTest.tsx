@@ -1,0 +1,42 @@
+import React from 'react';
+import { Helmet } from 'react-helmet-async';
+import TypingEngine from '../components/common/TypingEngine';
+import ExamInfoContent from '../components/common/ExamInfoContent';
+import { delhiPoliceHcmData } from '../data/examData/delhiPoliceHcmData';
+
+const config = {
+  testName: 'Delhi Police HCM',
+  timeLimit: 600,
+  passageCategory: 'Delhi Police HCM',
+  qualificationCriteria: {
+    minWpm: 30,
+    minAccuracy: 85
+  }
+};
+
+const DelhiPoliceHCMTest: React.FC = () => (
+  <div>
+    <Helmet>
+      <title>Delhi Police Head Constable Typing Test — Free Practice | TypingHub</title>
+      <meta name="description" content="Practice Delhi Police Head Constable (Ministerial) typing test online for free. Real 10-minute exam pattern, 30 WPM English / 25 WPM Hindi speed criteria with 25 marks scoring rules." />
+      <meta name="keywords" content="Delhi Police HCM typing test, Delhi Police Head Constable Ministerial typing test, Delhi Police HCM typing test software online free, Delhi police typing speed" />
+      <link rel="canonical" href="https://typinghub.in/delhi-police-hcm-test" />
+      <meta property="og:title" content="Delhi Police Head Constable Typing Test — Free Practice | TypingHub" />
+      <meta property="og:description" content="Practice Delhi Police HCM typing test online with real exam pattern, 10-minute timed test, and WPM analytics." />
+      <meta property="og:url" content="https://typinghub.in/delhi-police-hcm-test" />
+      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:type" content="website" />
+      <script type="application/ld+json">{JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "Delhi Police Head Constable Typing Test",
+        "description": "Free Delhi Police HCM typing test practice with official exam pattern",
+        "url": "https://typinghub.in/delhi-police-hcm-test"
+      })}</script>
+    </Helmet>
+    <TypingEngine config={config} />
+    <ExamInfoContent data={delhiPoliceHcmData} />
+  </div>
+);
+
+export default DelhiPoliceHCMTest;

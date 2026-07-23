@@ -2,18 +2,40 @@ import React, { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-  faUndo, 
-  faCheckCircle, 
-  faExclamationTriangle, 
-  faClock, 
+import {
+  faUndo,
+  faCheckCircle,
+  faExclamationTriangle,
+  faClock,
   faCreditCard,
-  faEnvelope
+  faEnvelope,
+  faShieldAlt,
+  faTimesCircle,
+  faPaperPlane,
+  faReceipt,
+  faExternalLinkAlt,
+  faGavel,
+  faHandshake
 } from '@fortawesome/free-solid-svg-icons';
+import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import './RefundPolicy.css';
 
 const RefundPolicy: React.FC = () => {
   useEffect(() => { window.scrollTo(0, 0); }, []);
+
+  const highlights = [
+    { icon: faUndo, color: '#1976d2', title: '7-Day Refund Window', desc: 'No questions asked refund for eligible course purchases within 7 days.' },
+    { icon: faCreditCard, color: '#2e7d32', title: 'Original Payment Method', desc: 'Direct credit to your UPI, Debit Card, Credit Card, or NetBanking.' },
+    { icon: faClock, color: '#e65100', title: '3–5 Days Settlement', desc: 'Fast bank processing SLA upon request approval.' },
+    { icon: faShieldAlt, color: '#8e24aa', title: 'Transparent Guidelines', desc: 'Clear terms without hidden deductions or cancellation penalties.' },
+  ];
+
+  const processSteps = [
+    { step: '01', title: 'Submit Request', desc: 'Email payments@typinghub.in with your Transaction ID, registered email & reason.', icon: faPaperPlane },
+    { step: '02', title: 'Verification', desc: 'Our finance team verifies purchase timestamp, usage history & payment gateway log.', icon: faReceipt },
+    { step: '03', title: 'Approval Notice', desc: 'Receive instant email/SMS confirmation upon successful refund approval.', icon: faCheckCircle },
+    { step: '04', title: 'Bank Credit', desc: 'Funds are credited back to your original payment method in 3–5 business days.', icon: faCreditCard },
+  ];
 
   return (
     <div id="rp-page">
@@ -25,98 +47,180 @@ const RefundPolicy: React.FC = () => {
         <meta property="og:title" content="Refund &amp; Cancellation Policy — TypingHub" />
         <meta property="og:description" content="Review the refund rules and cancellation policy for digital products on TypingHub." />
         <meta property="og:url" content="https://typinghub.in/refund-policy" />
-        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="TypingHub" />
       </Helmet>
 
-      {/* Hero */}
-      <section className="rp-hero">
-        <div className="rp-hero-inner">
+      {/* ── Hero Banner ── */}
+      <section className="rp-hero-banner">
+        <div className="rp-hero-container">
           <h1>Refund &amp; Cancellation Policy</h1>
-          <p>Clear, transparent guidelines regarding refunds, course cancellations, and payment disputes at TypingHub.</p>
+          <p>Clear, transparent guidelines regarding refunds, course cancellations, and payment dispute resolution at TypingHub.in.</p>
+          <div className="rp-meta-row">
+            <span className="rp-meta-tag"><FontAwesomeIcon icon={faClock} /> Last Updated: July 20, 2026</span>
+            <span className="rp-meta-tag rp-meta-tag--green"><FontAwesomeIcon icon={faCheckCircle} /> 7-Day Refund Guarantee</span>
+          </div>
         </div>
       </section>
 
-      {/* Content */}
-      <div className="rp-content">
-        <section className="rp-section">
-          <div className="rp-section-header">
-            <div className="rp-section-icon" style={{ background: '#1976d2' }}>
-              <FontAwesomeIcon icon={faUndo} />
-            </div>
-            <h2 className="rp-section-title">Overview &amp; 7-Day Guarantee</h2>
-          </div>
-          <p className="rp-body-text">
-            At TypingHub.in, we aim for complete student satisfaction with our typing courses and preparation tools. We offer a <strong>7-day money-back guarantee</strong> on paid course enrollments subject to the terms below.
-          </p>
-          <div className="rp-notice">
-            <div className="rp-notice-header">
-              <FontAwesomeIcon icon={faClock} className="rp-notice-icon" />
-              <h4>7-Day Refund Window</h4>
-            </div>
-            <p>Refund requests must be submitted within 7 calendar days of your initial purchase date.</p>
-          </div>
-        </section>
+      {/* ── Main Container ── */}
+      <div className="rp-wrapper">
 
-        <section className="rp-section">
-          <div className="rp-section-header">
-            <div className="rp-section-icon" style={{ background: '#2e7d32' }}>
-              <FontAwesomeIcon icon={faCheckCircle} />
+        {/* 4-Grid Summary */}
+        <div className="rp-grid-4">
+          {highlights.map((h, i) => (
+            <div key={i} className="rp-hl-card" style={{ borderTopColor: h.color }}>
+              <div className="rp-hl-icon" style={{ background: `${h.color}15`, color: h.color }}>
+                <FontAwesomeIcon icon={h.icon} />
+              </div>
+              <div className="rp-hl-info">
+                <h3>{h.title}</h3>
+                <p>{h.desc}</p>
+              </div>
             </div>
-            <h2 className="rp-section-title">Eligibility for Refund</h2>
-          </div>
-          <p className="rp-body-text">You are eligible for a full or partial refund under the following conditions:</p>
-          <ul className="rp-list">
-            <li><FontAwesomeIcon icon={faCheckCircle} className="rp-list-icon" /> Request submitted within 7 days of course purchase.</li>
-            <li><FontAwesomeIcon icon={faCheckCircle} className="rp-list-icon" /> Technical errors or payment gateway failures resulting in duplicate charges.</li>
-            <li><FontAwesomeIcon icon={faCheckCircle} className="rp-list-icon" /> Platform unavailability preventing access to purchased materials for more than 48 hours.</li>
-          </ul>
-        </section>
+          ))}
+        </div>
 
-        <section className="rp-section">
-          <div className="rp-section-header">
-            <div className="rp-section-icon" style={{ background: '#e65100' }}>
-              <FontAwesomeIcon icon={faExclamationTriangle} />
+        {/* 4-Step Refund Workflow */}
+        <div className="rp-workflow-box">
+          <div className="rp-wf-header">
+            <h2><FontAwesomeIcon icon={faClock} style={{ color: '#2e7d32', marginRight: 8 }} /> Step-by-Step Refund Workflow</h2>
+            <p>Our refund resolution process is simple, fast, and completely transparent:</p>
+          </div>
+          <div className="rp-wf-grid">
+            {processSteps.map((s, i) => (
+              <div key={i} className="rp-wf-card">
+                <div className="rp-wf-num">{s.step}</div>
+                <div className="rp-wf-icon">
+                  <FontAwesomeIcon icon={s.icon} />
+                </div>
+                <h4>{s.title}</h4>
+                <p>{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Policy Cards Stack */}
+        <div className="rp-policy-stack">
+
+          {/* Section 1 */}
+          <article className="rp-policy-card">
+            <header className="rp-card-head">
+              <div className="rp-head-left">
+                <span className="rp-index">01</span>
+                <h2><FontAwesomeIcon icon={faCheckCircle} style={{ color: '#16a34a', marginRight: 8 }} /> Eligibility for Full Refund</h2>
+              </div>
+              <span className="rp-tag rp-tag--success">Eligible Conditions</span>
+            </header>
+            <div className="rp-card-body">
+              <p>
+                At TypingHub.in, we strive for 100% candidate satisfaction. Candidates are eligible for a full refund under the following verified conditions:
+              </p>
+              <ul className="rp-list">
+                <li><FontAwesomeIcon icon={faCheckCircle} className="rp-check-icon" /> <span><strong>7-Day Window:</strong> Refund request is submitted within 7 calendar days of initial purchase.</span></li>
+                <li><FontAwesomeIcon icon={faCheckCircle} className="rp-check-icon" /> <span><strong>Duplicate Charges:</strong> Technical payment gateway errors or multiple debits for a single enrollment.</span></li>
+                <li><FontAwesomeIcon icon={faCheckCircle} className="rp-check-icon" /> <span><strong>Platform Outage:</strong> Severe technical platform failure preventing access to course materials for more than 48 consecutive hours.</span></li>
+                <li><FontAwesomeIcon icon={faCheckCircle} className="rp-check-icon" /> <span><strong>Accidental Double Purchase:</strong> Candidate accidentally purchased two identical course packages.</span></li>
+              </ul>
             </div>
-            <h2 className="rp-section-title">Non-Refundable Circumstances</h2>
-          </div>
-          <p className="rp-body-text">Refunds will NOT be granted if:</p>
-          <ul className="rp-list">
-            <li><FontAwesomeIcon icon={faCheckCircle} className="rp-list-icon" /> The refund request is submitted after 7 days from the purchase date.</li>
-            <li><FontAwesomeIcon icon={faCheckCircle} className="rp-list-icon" /> More than 50% of course modules or practice levels have been completed.</li>
-            <li><FontAwesomeIcon icon={faCheckCircle} className="rp-list-icon" /> Account suspension or termination due to violations of our <Link to="/terms-of-service" className="rp-link">Terms of Service</Link> (such as automated bot usage or account sharing).</li>
-            <li><FontAwesomeIcon icon={faCheckCircle} className="rp-list-icon" /> Purchases made through third-party affiliate store links (e.g. Amazon, Flipkart, Meesho) — these are governed by the respective retailer&apos;s return policy.</li>
-          </ul>
-        </section>
+          </article>
 
-        <section className="rp-section">
-          <div className="rp-section-header">
-            <div className="rp-section-icon" style={{ background: '#8e24aa' }}>
-              <FontAwesomeIcon icon={faCreditCard} />
+          {/* Section 2 */}
+          <article className="rp-policy-card">
+            <header className="rp-card-head">
+              <div className="rp-head-left">
+                <span className="rp-index">02</span>
+                <h2><FontAwesomeIcon icon={faTimesCircle} style={{ color: '#dc2626', marginRight: 8 }} /> Non-Refundable Circumstances</h2>
+              </div>
+              <span className="rp-tag rp-tag--danger">Exceptions</span>
+            </header>
+            <div className="rp-card-body">
+              <p>
+                Refunds will not be granted under the following circumstances:
+              </p>
+              <div className="rp-warning-box">
+                <h4>Non-Refundable Policy Exceptions</h4>
+                <ul className="rp-list rp-list--danger">
+                  <li><FontAwesomeIcon icon={faTimesCircle} className="rp-cross-icon" /> <span>Requests submitted after the 7-day refund window has elapsed.</span></li>
+                  <li><FontAwesomeIcon icon={faTimesCircle} className="rp-cross-icon" /> <span>Accounts banned or disqualified due to anti-cheating, auto-typer, or script violations.</span></li>
+                  <li><FontAwesomeIcon icon={faTimesCircle} className="rp-cross-icon" /> <span>Courses where more than 50% of the lessons or practice tests have already been completed and certificates issued.</span></li>
+                  <li><FontAwesomeIcon icon={faTimesCircle} className="rp-cross-icon" /> <span>Competition registration entry fees after the live competition has already commenced.</span></li>
+                </ul>
+              </div>
             </div>
-            <h2 className="rp-section-title">Processing &amp; Timelines</h2>
-          </div>
-          <p className="rp-body-text">
-            Once approved, refunds are credited directly back to your original payment method (Credit Card, Debit Card, Net Banking, or UPI). Processing times typically range from <strong>5 to 7 business days</strong> depending on your financial institution.
-          </p>
-        </section>
+          </article>
 
-        <section className="rp-section">
-          <div className="rp-section-header">
-            <div className="rp-section-icon" style={{ background: '#1976d2' }}>
+          {/* Section 3 */}
+          <article className="rp-policy-card">
+            <header className="rp-card-head">
+              <div className="rp-head-left">
+                <span className="rp-index">03</span>
+                <h2><FontAwesomeIcon icon={faCreditCard} style={{ color: '#1976d2', marginRight: 8 }} /> Processing SLA &amp; Payment Gateway Settlement</h2>
+              </div>
+              <span className="rp-tag">Bank Settlement</span>
+            </header>
+            <div className="rp-card-body">
+              <p>
+                Approved refunds are initiated immediately by our billing desk and credited directly to your original payment method (UPI ID, Debit/Credit Card, or NetBanking bank account).
+              </p>
+              <div className="rp-sub-grid">
+                <div className="rp-sub-box">
+                  <FontAwesomeIcon icon={faCreditCard} className="rp-sub-icon" style={{ color: '#1976d2' }} />
+                  <h4>UPI &amp; Wallet Refund SLA</h4>
+                  <p>Credited back to your UPI VPAs or wallet within 24–48 business hours upon approval.</p>
+                </div>
+                <div className="rp-sub-box">
+                  <FontAwesomeIcon icon={faReceipt} className="rp-sub-icon" style={{ color: '#2e7d32' }} />
+                  <h4>Card &amp; NetBanking SLA</h4>
+                  <p>Processed via Razorpay gateway and credited back within 3–5 working days subject to your issuing bank's clearing cycle.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          {/* Section 4 */}
+          <article className="rp-policy-card">
+            <header className="rp-card-head">
+              <div className="rp-head-left">
+                <span className="rp-index">04</span>
+                <h2><FontAwesomeIcon icon={faHandshake} style={{ color: '#8e24aa', marginRight: 8 }} /> Dispute Resolution &amp; How to Claim</h2>
+              </div>
+              <span className="rp-tag">Claim Process</span>
+            </header>
+            <div className="rp-card-body">
+              <p>
+                To initiate a refund request, please email our billing team at <strong>payments@typinghub.in</strong> or <strong>Contact@typinghub.in</strong> with the following details:
+              </p>
+              <ul className="rp-list">
+                <li><FontAwesomeIcon icon={faCheckCircle} className="rp-check-icon" /> <span>Registered Email ID and Full Candidate Name.</span></li>
+                <li><FontAwesomeIcon icon={faCheckCircle} className="rp-check-icon" /> <span>Payment Gateway Order ID / Razorpay Payment ID.</span></li>
+                <li><FontAwesomeIcon icon={faCheckCircle} className="rp-check-icon" /> <span>Brief explanation for the refund request.</span></li>
+              </ul>
+            </div>
+          </article>
+
+        </div>
+
+        {/* Billing Support Banner */}
+        <div className="rp-billing-banner">
+          <div className="rp-banner-left">
+            <div className="rp-banner-icon">
               <FontAwesomeIcon icon={faEnvelope} />
             </div>
-            <h2 className="rp-section-title">How to Request a Refund</h2>
+            <div className="rp-banner-text">
+              <h3>Need Help with a Recent Payment or Refund?</h3>
+              <p>Our finance support desk is available to assist you with transaction tracking, invoice copies, or refund status.</p>
+            </div>
           </div>
-          <p className="rp-body-text">To request a refund, please contact us with your Transaction ID and Registered Email:</p>
-          <ul className="rp-list">
-            <li><FontAwesomeIcon icon={faCheckCircle} className="rp-list-icon" /> Email: <a href="mailto:payments@typinghub.in" className="rp-link">payments@typinghub.in</a></li>
-            <li><FontAwesomeIcon icon={faCheckCircle} className="rp-list-icon" /> Support Desk: <Link to="/contact-us" className="rp-link">Contact Us</Link></li>
-            <li><FontAwesomeIcon icon={faCheckCircle} className="rp-list-icon" /> Telegram: <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="rp-link">@TypingHubOfficial</a></li>
-          </ul>
-          <p className="rp-last-updated">Last Updated: July 20, 2026</p>
-        </section>
+          <div className="rp-banner-actions">
+            <Link to="/contact-us" className="rp-btn rp-btn-primary">
+              <FontAwesomeIcon icon={faEnvelope} /> Contact Billing Desk
+            </Link>
+            <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="rp-btn rp-btn-telegram">
+              <FontAwesomeIcon icon={faTelegram} /> Telegram Support <FontAwesomeIcon icon={faExternalLinkAlt} style={{ fontSize: 11 }} />
+            </a>
+          </div>
+        </div>
+
       </div>
     </div>
   );

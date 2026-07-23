@@ -18,7 +18,8 @@ import {
   faQuestionCircle,
   faCheckCircle,
   faTrophy,
-  faBox
+  faBox,
+  faTruck
 } from '@fortawesome/free-solid-svg-icons';
 import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
 import Toast, { ToastType } from '../../../components/Toast/Toast';
@@ -31,6 +32,7 @@ import AdminCouponManager from './AdminCouponManager';
 import BlogManager from '../BlogManager/BlogManager';
 import CompetitionManager from './CompetitionManager';
 import ProductManager from '../ProductManager/ProductManager';
+import OrderManager from '../OrderManager/OrderManager';
 import AdminRequests from '../AdminRequests/AdminRequests';
 import DeleteRequests from '../DeleteRequests/DeleteRequests';
 import { clearAccessToken, getAccessToken, getCsrfToken } from '../../../utils/authToken';
@@ -417,6 +419,8 @@ const Dashboard: React.FC = () => {
         return <CompetitionManager />;
       case 'product-manager':
         return <ProductManager />;
+      case 'order-manager':
+        return <OrderManager />;
       case 'admin-requests':
         return <AdminRequests />;
       case 'delete-requests':
@@ -528,6 +532,12 @@ const Dashboard: React.FC = () => {
               className={`sidebar-item sidebar-product ${activeSection === 'product-manager' ? 'active' : ''}`}
             >
               <FontAwesomeIcon icon={faBox} /> Product Manager
+            </button>
+            <button 
+              onClick={() => handleSectionChange('order-manager')}
+              className={`sidebar-item sidebar-orders ${activeSection === 'order-manager' ? 'active' : ''}`}
+            >
+              <FontAwesomeIcon icon={faTruck} /> Orders &amp; Shipping
             </button>
             <button 
               onClick={() => handleSectionChange('admin-requests')}

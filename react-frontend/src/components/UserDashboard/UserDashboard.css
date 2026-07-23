@@ -207,7 +207,7 @@
   border-radius: var(--udb-radius);
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
   z-index: 200;
-  min-width: 190px;
+  min-width: 220px;
   overflow: hidden;
 }
 
@@ -220,12 +220,13 @@
   background: none;
   border: none;
   font-size: 13px;
-  font-weight: 500;
-  font-family: 'Roboto Serif', serif;
+  font-weight: 600;
+  font-family: 'Roboto Serif', serif !important;
   color: var(--udb-text);
   cursor: pointer;
   text-align: left;
   transition: background 0.15s;
+  white-space: nowrap;
 }
 
 .user-dashboard-landing .udb-dropdown-item:hover {

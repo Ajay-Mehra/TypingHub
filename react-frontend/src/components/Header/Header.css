@@ -32,55 +32,59 @@ header nav {
   box-sizing: border-box;
 }
 
-/* Brand Section */
+/* Brand Section Lockup */
 header .nav-brand {
   display: flex !important;
   align-items: center !important;
-  gap: 10px;
   flex: 0 0 auto !important;
   position: relative;
   order: 1 !important;
 }
 
-header .logo-link {
+header .brand-logo-lockup {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 2px;
-  background: transparent;
-  border-radius: 8px;
-  transition: transform 0.2s ease;
+  gap: 10px;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
 }
 
-header .logo-link:hover {
-  transform: scale(1.04);
+header .brand-logo-lockup:hover {
+  opacity: 0.9;
 }
 
-header .logo-link img {
-  width: 44px;
-  height: auto;
+/* Plain clean logo image - NO BOX around it */
+header .header-logo-img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
   display: block;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.1));
 }
 
-/* Brand Text with Subtle Gradient Accent */
-header .domain-link {
+/* Clean Title Case Brand Text */
+header .brand-domain-link {
   font-family: 'Roboto Serif', serif;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
-  text-decoration: none;
-  letter-spacing: 0.2px;
+  letter-spacing: -0.2px;
   line-height: 1.2;
   white-space: nowrap;
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #f97316 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  transition: opacity 0.2s ease;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
 }
 
-header .domain-link:hover {
-  opacity: 0.9;
+header .b-typing {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+header .b-hub {
+  color: #1d4ed8;
+  font-weight: 700;
 }
 
 /* Mobile Hamburger Button */
@@ -178,17 +182,17 @@ header .nav-links {
   outline-offset: 1px;
 }
 
-/* Compact LIVE Typing Test Badge Button */
+/* Compact LIVE Typing Test Link (Normal Nav Button Style with Blinking Live Badge) */
 .live-typing-test-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 10px !important;
+  padding: 5px 10px !important;
   font-size: 12.5px !important;
-  font-weight: 600 !important;
-  color: #991b1b !important;
-  background: #fff1f2 !important;
-  border: 1px solid #fecaca !important;
+  font-weight: 500 !important;
+  color: #475569 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
   border-radius: 6px !important;
   cursor: pointer;
   transition: all 0.2s ease !important;
@@ -203,7 +207,7 @@ header .nav-links {
   gap: 4px;
   padding: 1px 5px;
   border: 1px solid #fca5a5;
-  background: #ffffff;
+  background: #fef2f2;
   color: #dc2626;
   font-weight: 700;
   letter-spacing: 0.3px;
@@ -227,25 +231,16 @@ header .nav-links {
 }
 
 .live-typing-test-btn:hover {
-  background: #ffe4e6 !important;
-  color: #7f1d1d !important;
-  border-color: #f87171 !important;
+  background: #f1f5f9 !important;
+  color: #1e293b !important;
+  border-color: transparent !important;
 }
 
 .live-typing-test-btn.active {
-  background: #dc2626 !important;
-  color: #ffffff !important;
-  border-color: #b91c1c !important;
-}
-
-.live-typing-test-btn.active .live-badge {
-  background: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.4);
-}
-
-.live-typing-test-btn.active .live-dot {
-  background: #ffffff;
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  font-weight: 600 !important;
+  border: 1px solid #bfdbfe !important;
 }
 
 /* Responsive Styles */

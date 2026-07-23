@@ -5,11 +5,13 @@ import {
   faArrowLeft,
   faPlus,
   faList,
-  faInbox
+  faInbox,
+  faBook
 } from '@fortawesome/free-solid-svg-icons';
 import AddPassage from './AddPassage';
 import ViewPassages from './ViewPassages';
 import UnassignedPassages from './UnassignedPassages';
+import AllPassages from './AllPassages';
 import { useAdmin } from '../../../contexts/AdminContext';
 import { getAccessToken } from '../../../utils/authToken';
 import { API_CONFIG } from '../../../config/api';
@@ -83,6 +85,13 @@ const PassageManagement: React.FC = () => {
       description: 'View and assign passages that are not linked to any test or course',
       icon: faInbox,
       color: 'orange'
+    },
+    {
+      id: 'all-passages',
+      title: 'All Passages',
+      description: 'View complete list of all passages added to the system',
+      icon: faBook,
+      color: 'purple'
     }
   ];
 
@@ -182,7 +191,9 @@ const PassageManagement: React.FC = () => {
       case 'view-passages':
         return <ViewPassages passages={passages} onEdit={handleEditPassage} onDelete={handleDeletePassage} />;
       case 'unassigned-passages':
-        return <UnassignedPassages />;
+        return <UnassignedPassages onEdit={handleEditPassage} />;
+      case 'all-passages':
+        return <AllPassages onEdit={handleEditPassage} />;
       default:
         return null;
     }

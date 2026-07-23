@@ -26,6 +26,8 @@ export interface Product {
   // Priority/Featured System
   priority?: number;
   isFeatured?: boolean;
+  isLightningDeal?: boolean;
+  isDealOfTheDay?: boolean;
   // TypeGear Hybrid E-Commerce Fields
   productType?: 'affiliate' | 'self' | 'vendor';
   buyUrl?: string;
@@ -34,6 +36,10 @@ export interface Product {
   sellerEmail?: string;
   status?: 'pending' | 'approved' | 'rejected';
   brand?: string;
+  // Coupon & Promotion System
+  couponCode?: string;
+  couponDiscount?: number;
+  couponType?: 'flat' | 'percentage';
   createdAt?: string;
   updatedAt?: string;
 }

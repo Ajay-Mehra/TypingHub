@@ -9,7 +9,8 @@ const {
   getPassagesByTestType,
   assignPassage,
   unassignPassage,
-  bulkImportPassages
+  bulkImportPassages,
+  bulkDeletePassages
 } = require('../controllers/passageController');
 const { verifyAdmin, verifySuperAdmin } = require('../middleware/authMiddleware');
 
@@ -21,6 +22,7 @@ router.get('/test/:testType', getPassagesByTestType);
 router.post('/assign', verifyAdmin, assignPassage);
 router.post('/unassign', verifyAdmin, unassignPassage);
 router.post('/bulk-import', verifyAdmin, bulkImportPassages);
+router.post('/bulk-delete', verifyAdmin, bulkDeletePassages);
 router.post('/', verifyAdmin, createPassage);
 router.get('/:id', verifyAdmin, getPassageById);
 router.put('/:id', verifyAdmin, updatePassage);

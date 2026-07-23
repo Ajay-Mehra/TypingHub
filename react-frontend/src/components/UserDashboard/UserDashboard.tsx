@@ -7,12 +7,15 @@ import {
   faUserCircle, faHeadset, faFileAlt,
   faSearch, faGraduationCap, faHome,
   faTimes, faLock, faBookOpen, faShieldAlt,
-  faQuestionCircle, faRocket, faCheck, faKeyboard
+  faQuestionCircle, faRocket, faCheck, faKeyboard,
+  faBox, faTruck, faExternalLinkAlt, faCreditCard
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp, faTelegram } from '@fortawesome/free-brands-svg-icons';
 import './UserDashboard.css';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCourse } from '../../contexts/CourseContext';
+import { orderAPI } from '../../services/api';
+import { getAccessToken } from '../../utils/authToken';
 import PaymentModal from '../PaymentModal';
 import CourseCard from '../CourseCard/CourseCard';
 import { allCourses, Course } from '../../data/coursesData';
@@ -23,7 +26,90 @@ const Dashboard: React.FC = () => {
   const { purchasedCourses, isCoursePurchased, purchaseCourse } = useCourse();
 
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
-  const [currentView, setCurrentView] = useState<'home' | 'my-courses'>('home');
+  const [currentView, setCurrentView] = useState<'home' | 'my-courses' | 'my-orders'>('home');
+  const [userOrders, setUserOrders] = useState<any[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+
+  React.useEffect(() => {
+    const fetchOrders = async () => {
+      if (currentView === 'my-orders') {
+        setOrdersLoading(true);
+        try {
+          const token = getAccessToken() || localStorage.getItem('accessToken') || '';
+          const resp = await orderAPI.getMyOrders(token);
+          if (resp.success && resp.orders) {
+            setUserOrders(resp.orders);
+          }
+        } catch (err) {
+          console.error('Failed to fetch user orders:', err);
+        } finally {
+          setOrdersLoading(false);
+        }
+      }
+    };
+    fetchOrders();
+  }, [currentView]);
+
+  // Handle Pay Now for unpaid online orders in User Dashboard
+  const handlePayNow = async (order: any) => {
+    try {
+      if (!window.hasOwnProperty('Razorpay')) {
+        await new Promise<void>((resolve) => {
+          const script = document.createElement('script');
+          script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          script.onload = () => resolve();
+          document.body.appendChild(script);
+        });
+      }
+
+      const rzpResp = await orderAPI.createRazorpayOrder({
+        amount: order.totalAmount,
+        orderId: order.orderId
+      });
+
+      if (rzpResp.success && rzpResp.razorpayOrderId) {
+        const options = {
+          key: rzpResp.keyId,
+          amount: rzpResp.amountInPaise,
+          currency: rzpResp.currency || 'INR',
+          name: 'TypingHub.in',
+          description: `TypeGear Order #${order.orderId}`,
+          image: '/images/Main_LOGO.webp',
+          order_id: rzpResp.razorpayOrderId,
+          prefill: {
+            name: order.shippingAddress?.fullName || '',
+            email: order.shippingAddress?.email || '',
+            contact: order.shippingAddress?.mobile || ''
+          },
+          theme: {
+            color: '#2563eb'
+          },
+          handler: async function (response: any) {
+            try {
+              const verifyResp = await orderAPI.verifyRazorpayPayment({
+                orderId: order.orderId,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpayOrderId: response.razorpay_order_id,
+                razorpaySignature: response.razorpay_signature
+              });
+
+              if (verifyResp.success && verifyResp.order) {
+                setUserOrders(prev => prev.map(o => o.orderId === order.orderId ? verifyResp.order : o));
+                alert(`🎉 Payment verified for Order ${order.orderId}!`);
+              }
+            } catch (err: any) {
+              alert('Payment verification failed.');
+            }
+          }
+        };
+
+        const rzp1 = new (window as any).Razorpay(options);
+        rzp1.open();
+      }
+    } catch (err: any) {
+      alert('Failed to launch Razorpay payment. Please try again.');
+    }
+  };
   const [showViewProfileModal, setShowViewProfileModal] = useState(false);
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
@@ -185,6 +271,9 @@ const Dashboard: React.FC = () => {
             <button className={`udb-nav-tab${currentView === 'my-courses' ? ' active' : ''}`} onClick={() => setCurrentView('my-courses')}>
               <FontAwesomeIcon icon={faGraduationCap} /> My Courses
             </button>
+            <button className={`udb-nav-tab${currentView === 'my-orders' ? ' active' : ''}`} onClick={() => setCurrentView('my-orders')}>
+              <FontAwesomeIcon icon={faBox} /> My TypeGear Orders
+            </button>
             <span className="udb-welcome-pill">
               Welcome, {user?.name || 'User'}!
             </span>
@@ -218,6 +307,9 @@ const Dashboard: React.FC = () => {
                   <button className="udb-dropdown-item" onClick={() => { setShowViewProfileModal(true); setShowProfileDropdown(false); }}>
                     <FontAwesomeIcon icon={faUser} /> View Profile
                   </button>
+                  <button className="udb-dropdown-item" onClick={() => { setCurrentView('my-orders'); setShowProfileDropdown(false); }}>
+                    <FontAwesomeIcon icon={faBox} /> My TypeGear Orders
+                  </button>
                   <div className="udb-dropdown-divider" />
                   <button className="udb-dropdown-item" onClick={() => { setShowChangePasswordModal(true); setShowProfileDropdown(false); }}>
                     <FontAwesomeIcon icon={faKey} /> Change Password
@@ -241,6 +333,96 @@ const Dashboard: React.FC = () => {
 
         {/* ── Main ── */}
         <main className="udb-main">
+
+          {/* My TypeGear Orders View */}
+          {currentView === 'my-orders' && (
+            <section className="udb-section">
+              <div className="udb-section-header">
+                <div className="udb-section-header-text">
+                  <h2 className="udb-section-title">My TypeGear Orders</h2>
+                  <p className="udb-section-subtitle">Track live shipping logistics and view receipts for your store purchases.</p>
+                </div>
+              </div>
+
+              {ordersLoading ? (
+                <div className="udb-no-results">Loading your orders...</div>
+              ) : userOrders.length === 0 ? (
+                <div className="udb-no-results">
+                  <FontAwesomeIcon icon={faBox} style={{ fontSize: 32, color: '#cbd5e1', display: 'block', margin: '0 auto 10px' }} />
+                  <p>You haven't placed any TypeGear store orders yet.</p>
+                  <button className="udb-action-btn" style={{ marginTop: 10 }} onClick={() => navigate('/typegear')}>Explore TypeGear Store</button>
+                </div>
+              ) : (
+                <div className="user-orders-list" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  {userOrders.map(order => (
+                    <div key={order.orderId} style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 12, boxShadow: '0 2px 8px rgba(15,23,42,0.04)', fontFamily: "'Roboto Serif', serif !important" }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 10 }}>
+                        <div>
+                          <strong style={{ color: '#2563eb', fontFamily: 'monospace', fontSize: 15 }}>{order.orderId}</strong>
+                          <span style={{ fontSize: 12, color: '#64748b', marginLeft: 10 }}>{new Date(order.createdAt).toLocaleDateString('en-IN')}</span>
+                        </div>
+                        <span className={`status-badge status-${order.orderStatus.toLowerCase().replace(/\s+/g, '-')}`} style={{ padding: '4px 12px', borderRadius: 999, fontSize: 12, fontWeight: 800, fontFamily: "'Roboto Serif', serif !important" }}>
+                          ● {order.orderStatus}
+                        </span>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                        <div>
+                          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#334155', marginBottom: 6 }}>Order Items:</div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                            {order.items.map((it: any, idx: number) => (
+                              <div key={idx} style={{ fontSize: 12.5, color: '#475569', display: 'flex', justifyContent: 'space-between' }}>
+                                <span>• {it.product?.title || 'TypeGear Item'} (x{it.quantity})</span>
+                                <strong style={{ color: '#0f172a' }}>₹{(it.price * it.quantity).toLocaleString('en-IN')}</strong>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div style={{ fontSize: 12.5, color: '#475569', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                          <div><strong>Deliver To:</strong> {order.shippingAddress?.fullName}, {order.shippingAddress?.city} ({order.shippingAddress?.pincode})</div>
+                          <div>
+                            <strong>Payment Status: </strong>
+                            <span style={{ color: order.paymentStatus === 'Paid' ? '#15803d' : '#d97706', fontWeight: 800 }}>
+                              {order.paymentMethod} ({order.paymentStatus})
+                            </span>
+                          </div>
+                          {order.courierPartner && (
+                            <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: 8, borderRadius: 8, color: '#15803d', marginTop: 2 }}>
+                              <FontAwesomeIcon icon={faTruck} style={{ color: '#16a34a', marginRight: 6 }} />
+                              Courier: <strong>{order.courierPartner}</strong> {order.trackingNumber ? `(AWB: ${order.trackingNumber})` : ''}
+                              {order.trackingUrl && (
+                                <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'block', color: '#2563eb', fontWeight: 800, marginTop: 4 }}>
+                                  Track Package Live <FontAwesomeIcon icon={faExternalLinkAlt} style={{ fontSize: 10 }} />
+                                </a>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Footer Total & Pay Now Button */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px dashed #cbd5e1', paddingTop: 10, marginTop: 2 }}>
+                        <span style={{ fontSize: 13, color: '#64748b' }}>Total Order Amount:</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                          <strong style={{ fontSize: 16, color: '#0f172a', fontWeight: 800 }}>₹{order.totalAmount.toLocaleString('en-IN')}</strong>
+                          {order.paymentMethod === 'ONLINE' && order.paymentStatus === 'Pending' && order.orderStatus !== 'Cancelled' && (
+                            <button 
+                              onClick={() => handlePayNow(order)}
+                              className="pay-now-rzp-btn"
+                            >
+                              <FontAwesomeIcon icon={faCreditCard} />
+                              <span>Pay Now (Razorpay)</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
 
           {/* All Courses */}
           {currentView === 'home' && (

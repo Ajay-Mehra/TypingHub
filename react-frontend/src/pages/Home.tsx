@@ -141,6 +141,12 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
           Practice for SSC-CGL, SSC-CHSL, RRB-NTPC, Police, and other govt exams.
           <span className="gov-subline">सरकारी परीक्षाओं हेतु टाइपिंग अभ्यास</span>
         </p>
+
+        <div className="home-hero-trust-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', marginTop: '12px', marginBottom: '8px' }}>
+          <div className="trust-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#ffffff', border: '1px solid #cbd5e1', padding: '4px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 600, color: '#334155', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}><FontAwesomeIcon icon={faShieldAlt} style={{ color: '#2563eb' }} /> 100% Real Exam Pattern</div>
+          <div className="trust-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#ffffff', border: '1px solid #cbd5e1', padding: '4px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 600, color: '#334155', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}><FontAwesomeIcon icon={faKeyboard} style={{ color: '#2563eb' }} /> Hindi &amp; English Fonts</div>
+          <div className="trust-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#ffffff', border: '1px solid #cbd5e1', padding: '4px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 600, color: '#334155', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}><FontAwesomeIcon icon={faAward} style={{ color: '#2563eb' }} /> Instant Live Evaluation</div>
+        </div>
       </div>
 
       {/* News Ticker - slides right to left like TV news */}

@@ -61,25 +61,28 @@ footer::before {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  transition: all 0.3s ease;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  transition: transform 0.2s ease;
   flex-shrink: 0;
 }
 
 .logo-section .logo-link:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: #3b82f6;
-  box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transform: scale(1.04);
 }
 
 .logo-section img {
-  width: 54px;
+  width: 48px;
   height: auto;
   display: block;
-  image-rendering: -webkit-optimize-contrast;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
 }
 

@@ -4,12 +4,14 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faArrowLeft,
   faList,
-  faBox
+  faBox,
+  faTruck
 } from '@fortawesome/free-solid-svg-icons';
 import BlogManager from '../BlogManager/BlogManager';
 import AdminCardManager from './AdminCardManager';
 import AdminCouponManager from './AdminCouponManager';
 import ProductManager from '../ProductManager/ProductManager';
+import OrderManager from '../OrderManager/OrderManager';
 import './DepartmentPages.css';
 
 interface Section {
@@ -25,6 +27,20 @@ const ContentProducts: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string | null>(null);
 
   const sections: Section[] = [
+    {
+      id: 'product-manager',
+      title: 'Product Manager',
+      description: 'Manage store products and listings',
+      icon: faBox,
+      color: 'purple'
+    },
+    {
+      id: 'order-manager',
+      title: 'Orders & Shipping Manager',
+      description: 'Manage customer orders, courier tracking AWB & COD fraud control',
+      icon: faTruck,
+      color: 'blue'
+    },
     {
       id: 'blog-manager',
       title: 'Blog Manager',
@@ -45,13 +61,6 @@ const ContentProducts: React.FC = () => {
       description: 'Create discount coupons and offers',
       icon: faList,
       color: 'orange'
-    },
-    {
-      id: 'product-manager',
-      title: 'Product Manager',
-      description: 'Manage platform products',
-      icon: faBox,
-      color: 'purple'
     }
   ];
 
@@ -77,6 +86,8 @@ const ContentProducts: React.FC = () => {
         return <AdminCouponManager />;
       case 'product-manager':
         return <ProductManager />;
+      case 'order-manager':
+        return <OrderManager />;
       default:
         return null;
     }

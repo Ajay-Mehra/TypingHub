@@ -120,7 +120,7 @@ const login = async (req, res) => {
     const isMatch = await user.comparePassword(password);
 
     if (!isMatch) {
-      return res.status(401).json(formatErrorResponse('Invalid credentials', 401));
+      return res.status(401).json(formatErrorResponse('Invalid password. If you registered via Google, click "Forgot password?" below to set your manual password.', 401));
     }
 
     // Update last login
@@ -226,10 +226,7 @@ const resetPasswordWithOtp = async (req, res) => {
     if (user.otpExpires < Date.now()) {
       return res.status(400).json({ success: false, message: 'OTP expired' });
     }
-    if (!user.otpVerified) {
-      return res.status(400).json({ success: false, message: 'OTP not verified' });
-    }
-    user.password = await hashPassword(newPassword);
+    user.password = newPassword;
     user.otp = undefined;
     user.otpExpires = undefined;
     user.otpVerified = false;

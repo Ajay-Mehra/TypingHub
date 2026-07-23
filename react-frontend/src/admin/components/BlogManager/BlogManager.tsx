@@ -121,6 +121,12 @@ const BlogManager: React.FC = () => {
   const [showSEO, setShowSEO] = useState(false);
   const [commentsModal, setCommentsModal] = useState<Blog | null>(null);
   const [showTrash, setShowTrash] = useState(false);
+  const [formTab, setFormTab] = useState<'basic' | 'media' | 'seo'>('basic');
+  const [previewLightboxUrl, setPreviewLightboxUrl] = useState<string | null>(null);
+  const [commentFilterTab, setCommentFilterTab] = useState<'all' | 'pending' | 'approved'>('all');
+  const [showCommentsCenter, setShowCommentsCenter] = useState(false);
+  const [commentsCenterSearch, setCommentsCenterSearch] = useState('');
+  const [commentsCenterPage, setCommentsCenterPage] = useState(1);
 
   // Dynamic categories
   const [blogCategories, setBlogCategories] = useState<BlogCategory[]>([]);
@@ -129,11 +135,12 @@ const BlogManager: React.FC = () => {
   const quillRef = useRef<ReactQuill>(null);
 
   const defaultCategories = [
-    { id: 'typing-tips', name: 'Typing Tips' },
-    { id: 'exam-prep', name: 'Exam Preparation' },
-    { id: 'success-stories', name: 'Success Stories' },
-    { id: 'speed-techniques', name: 'Speed Techniques' },
-    { id: 'practice-exercises', name: 'Practice Exercises' }
+    { id: 'typing-tips', name: 'Typing Tips & Tricks' },
+    { id: 'speed-accuracy', name: 'Speed & Accuracy' },
+    { id: 'learn-typing', name: 'Learn Typing' },
+    { id: 'practice-drills', name: 'Practice & Drills' },
+    { id: 'test-exam-guide', name: 'Test & Exam Guide' },
+    { id: 'motivation-challenges', name: 'Motivation & Challenges' }
   ];
 
   const statusOptions = [
@@ -307,48 +314,20 @@ const BlogManager: React.FC = () => {
   };
 
   const handlePreviewDraft = () => {
-    const previewWindow = window.open('', '_blank');
-    if (!previewWindow) return;
-    const title = form.title || 'Untitled Blog';
-    const content = form.content || '';
-    const category = form.category || 'Uncategorized';
-    const tags = form.tags || [];
-    const image = form.image || '';
-
-    previewWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>${title} - Preview</title>
-        <meta charset="utf-8">
-        <style>
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { font-family: 'Georgia', serif; background: #f8f9fa; color: #1a1a2e; padding: 20px; max-width: 800px; margin: 0 auto; }
-          .preview-banner { background: #ff9800; color: white; padding: 12px 20px; border-radius: 8px 8px 0 0; font-weight: bold; text-align: center; font-size: 14px; }
-          .category-badge { display: inline-block; background: #e3f2fd; color: #1565c0; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; text-transform: uppercase; margin: 20px 0 10px; }
-          h1 { font-size: 32px; line-height: 1.3; margin-bottom: 12px; }
-          .meta { color: #666; font-size: 14px; margin-bottom: 24px; }
-          .cover-img { width: 100%; max-height: 400px; object-fit: cover; border-radius: 12px; margin-bottom: 24px; }
-          .content { font-size: 17px; line-height: 1.8; }
-          .content h1, .content h2, .content h3 { margin: 24px 0 12px; }
-          .content p { margin-bottom: 16px; }
-          .content img { max-width: 100%; border-radius: 8px; margin: 16px 0; }
-          .tags { margin-top: 32px; padding-top: 16px; border-top: 1px solid #ddd; display: flex; flex-wrap: wrap; gap: 8px; }
-          .tag { background: #f0f0f0; padding: 4px 12px; border-radius: 16px; font-size: 13px; color: #555; }
-        </style>
-      </head>
-      <body>
-        <div class="preview-banner">\uD83D\uDCDD DRAFT PREVIEW — Not published yet</div>
-        <div class="category-badge">${category.replace('-', ' ')}</div>
-        <h1>${title}</h1>
-        <div class="meta">By ${form.author || 'TypingHub'} • ${form.readTime || '?'} min read</div>
-        ${image ? `<img class="cover-img" src="${image}" alt="${title}">` : ''}
-        <div class="content">${content}</div>
-        ${tags.length > 0 ? `<div class="tags">${tags.map(t => `<span class="tag">#${t}</span>`).join('')}</div>` : ''}
-      </body>
-      </html>
-    `);
-    previewWindow.document.close();
+    const previewData = {
+      title: form.title || 'Untitled Blog',
+      content: form.content || '',
+      category: form.category || 'typing-tips',
+      tags: form.tags || [],
+      image: form.image || '',
+      author: form.author || 'TypingHub Editorial',
+      readTime: Number(form.readTime) || 0,
+      createdAt: new Date().toISOString(),
+      views: 0,
+      likes: 0
+    };
+    localStorage.setItem('draft_blog_preview', JSON.stringify(previewData));
+    window.open('/blog/preview?preview=true', '_blank');
   };
 
   useEffect(() => {
@@ -600,15 +579,32 @@ const BlogManager: React.FC = () => {
       if (!token) throw new Error('Authentication required');
       const response = await fetch(`${API_CONFIG.BASE_URL}/blogs/${blogId}/comments/${commentId}/approve`, {
         method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
       });
-      if (!response.ok) throw new Error('Failed');
-      showToast('success', 'Comment approved');
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Failed to approve comment');
+      }
+      showToast('success', 'Comment approved successfully');
+
+      // Update local state directly for instant UI update
+      setBlogs(prevBlogs => prevBlogs.map(b => {
+        if (b._id === blogId) {
+          return {
+            ...b,
+            comments: b.comments?.map(c => c._id === commentId ? { ...c, approved: true } : c)
+          };
+        }
+        return b;
+      }));
+
       if (commentsModal?._id === blogId) {
         const updated = { ...commentsModal, comments: commentsModal.comments?.map(c => c._id === commentId ? { ...c, approved: true } : c) };
         setCommentsModal(updated as Blog);
       }
-      fetchBlogs();
     } catch (err: any) {
       showToast('error', err.message);
     }
@@ -621,14 +617,31 @@ const BlogManager: React.FC = () => {
       if (!token) throw new Error('Authentication required');
       const response = await fetch(`${API_CONFIG.BASE_URL}/blogs/${blogId}/comments/${commentId}`, {
         method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
       });
-      if (!response.ok) throw new Error('Failed');
-      showToast('success', 'Comment deleted');
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Failed to delete comment');
+      }
+      showToast('success', 'Comment deleted successfully');
+
+      // Update local state directly for instant UI update
+      setBlogs(prevBlogs => prevBlogs.map(b => {
+        if (b._id === blogId) {
+          return {
+            ...b,
+            comments: b.comments?.filter(c => c._id !== commentId)
+          };
+        }
+        return b;
+      }));
+
       if (commentsModal?._id === blogId) {
         setCommentsModal({ ...commentsModal, comments: commentsModal.comments?.filter(c => c._id !== commentId) });
       }
-      fetchBlogs();
     } catch (err: any) {
       showToast('error', err.message);
     }
@@ -655,325 +668,552 @@ const BlogManager: React.FC = () => {
   const totalPages = Math.ceil(filteredBlogs.length / blogsPerPage);
   const trashedCount = blogs.filter(b => b.trashed).length;
 
+  const getAllCommentsWithBlog = () => {
+    const list: { comment: Comment; blogId: string; blogTitle: string; blogSlug?: string }[] = [];
+    blogs.forEach(b => {
+      if (b.comments && b.comments.length > 0) {
+        b.comments.forEach(c => {
+          list.push({
+            comment: c,
+            blogId: b._id,
+            blogTitle: b.title,
+            blogSlug: b.slug
+          });
+        });
+      }
+    });
+    return list.sort((a, b) => new Date(b.comment.date).getTime() - new Date(a.comment.date).getTime());
+  };
+
+  const allCommentsList = getAllCommentsWithBlog();
+  const pendingCommentsCount = allCommentsList.filter(item => !item.comment.approved).length;
+
+  const filteredCommentsCenter = allCommentsList.filter(item => {
+    if (commentFilterTab === 'pending' && item.comment.approved) return false;
+    if (commentFilterTab === 'approved' && !item.comment.approved) return false;
+
+    if (commentsCenterSearch.trim()) {
+      const q = commentsCenterSearch.toLowerCase();
+      const matchName = item.comment.user.toLowerCase().includes(q);
+      const matchEmail = (item.comment.email || '').toLowerCase().includes(q);
+      const matchText = item.comment.text.toLowerCase().includes(q);
+      const matchBlog = item.blogTitle.toLowerCase().includes(q);
+      return matchName || matchEmail || matchText || matchBlog;
+    }
+    return true;
+  });
+
+  const commentsPerPage = 10;
+  const paginatedCommentsCenter = filteredCommentsCenter.slice(
+    (commentsCenterPage - 1) * commentsPerPage,
+    commentsCenterPage * commentsPerPage
+  );
+  const totalCommentsPages = Math.ceil(filteredCommentsCenter.length / commentsPerPage) || 1;
+
   return (
     <div className="blog-mgr-page">
-      {/* Sticky Header */}
+      {/* 1. FIXED HEADER CARD — Matching AddPassage, ViewPassages & ProductManager */}
       <div className="blog-mgr-fixed-header">
-        <div className="page-header-section">
-          <h2>
-            <FontAwesomeIcon icon={faNewspaper} />
-            Blog Manager
-          </h2>
-          <p className="page-description">Create, edit, and manage blog posts with rich content, SEO optimization, and analytics</p>
-        </div>
-      </div>
+        <div className="blog-mgr-header-row">
+          {/* Left Title Lockup */}
+          <div className="blog-mgr-header-left">
+            <div className="bm-title-icon-blue">
+              <FontAwesomeIcon icon={faNewspaper} />
+            </div>
+            <div className="bm-title-lockup">
+              <h2>Blog Manager</h2>
+              <p>Create, edit, and manage blog posts with rich content and analytics</p>
+            </div>
+          </div>
 
-      {/* Scrollable Content */}
-      <div className="blog-mgr-scrollable-content">
-        {initialLoading && <LoadingSpinner fullScreen text="Loading blogs..." />}
-        {error && <div className="error-message">{error}</div>}
-
-        {/* Combined Header Section */}
-        {!showForm && !initialLoading && (
-          <div className="blog-mgr-header-container">
-            {/* Analytics & Trash Toggle Buttons */}
-            <div className="blog-mgr-toolbar">
+          {/* Right Header Action Buttons & Status Filter */}
+          {!showForm && (
+            <div className="blog-mgr-header-right">
               <button
-                className={`toolbar-btn ${showAnalytics ? 'active' : ''}`}
-                onClick={() => { setShowAnalytics(!showAnalytics); if (!analytics) fetchAnalytics(); }}
+                className={`analytics-btn-header ${showCommentsCenter ? 'active' : ''}`}
+                onClick={() => { setShowCommentsCenter(!showCommentsCenter); setShowTrash(false); setShowAnalytics(false); setCommentsCenterPage(1); }}
+                title="Global Comments Control Center"
+              >
+                <FontAwesomeIcon icon={faComments} /> Comments Center {pendingCommentsCount > 0 && <span style={{ background: '#ef4444', color: '#fff', fontSize: '10px', padding: '1px 6px', borderRadius: '10px', marginLeft: '4px', fontWeight: 700 }}>{pendingCommentsCount} Pending</span>}
+              </button>
+
+              <button
+                className={`analytics-btn-header ${showAnalytics ? 'active' : ''}`}
+                onClick={() => { setShowAnalytics(!showAnalytics); setShowCommentsCenter(false); if (!analytics) fetchAnalytics(); }}
+                title="Toggle Analytics Dashboard"
               >
                 <FontAwesomeIcon icon={faChartBar} /> Analytics
               </button>
+
               <button
-                className={`toolbar-btn ${showTrash ? 'active' : ''}`}
+                className={`trash-btn-header ${showTrash ? 'active' : ''}`}
                 onClick={() => { setShowTrash(!showTrash); setCurrentPage(1); }}
+                title="View Trashed / Deleted Posts"
               >
-                <FontAwesomeIcon icon={faBroom} /> Trash {trashedCount > 0 && `(${trashedCount})`}
+                <FontAwesomeIcon icon={faBroom} /> Trash {trashedCount > 0 ? `(${trashedCount})` : ''}
               </button>
-            </div>
 
-            {/* Add New Blog Button */}
-            {!showTrash && (
-              <button
-                className="add-new-btn"
-                onClick={() => { setShowForm(true); setEditingId(null); setForm({ category: 'typing-tips', tags: [], author: 'TypingHub', status: 'published', featured: false, metaTitle: '', metaDescription: '', ogImage: '', publishedAt: '' }); }}
-              >
-                <FontAwesomeIcon icon={faPlus} />
-                Add New Blog
-              </button>
-            )}
-
-            {/* Admin Search & Filter */}
-            <div className="admin-filter-bar">
-              <div className="admin-search-box">
-                <FontAwesomeIcon icon={faSearch} className="admin-search-icon" />
-                <input
-                  type="text"
-                  placeholder="Search blogs by title, content, tags..."
-                  value={adminSearch}
-                  onChange={(e) => { setAdminSearch(e.target.value); setCurrentPage(1); }}
-                  className="admin-search-input"
-                />
-              </div>
               {!showTrash && (
-                <div className="admin-filter-group">
-                  <FontAwesomeIcon icon={faFilter} />
-                  <select
-                    value={statusFilter}
-                    onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-                    className="admin-filter-select"
-                  >
-                    <option value="all">All Status</option>
-                    <option value="published">Published</option>
-                    <option value="draft">Draft</option>
-                    <option value="archived">Archived</option>
-                  </select>
-                </div>
+                <button
+                  className="add-blog-btn-header"
+                  onClick={() => { setShowForm(true); setEditingId(null); setForm({ category: 'typing-tips', tags: [], author: 'TypingHub', status: 'published', featured: false, metaTitle: '', metaDescription: '', ogImage: '', publishedAt: '' }); }}
+                >
+                  <FontAwesomeIcon icon={faPlus} /> Add New Blog
+                </button>
+              )}
+
+              {!showTrash && (
+                <select
+                  value={statusFilter}
+                  onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+                  className="bm-select-btn"
+                >
+                  <option value="all">All Status</option>
+                  <option value="published">Published</option>
+                  <option value="draft">Draft</option>
+                  <option value="archived">Archived</option>
+                </select>
               )}
             </div>
+          )}
+        </div>
+      </div>
+
+      {/* 2. UNIFIED SCROLLABLE CONTENT CARD */}
+      <div className="blog-mgr-scrollable-content">
+        {initialLoading && <LoadingSpinner fullScreen text="Loading blogs..." />}
+        {error && <div className="error-message" style={{ marginBottom: 10, color: '#dc2626', fontSize: 13 }}>{error}</div>}
+
+        {!showForm && !showCommentsCenter && !initialLoading && (
+          <div className="bm-search-bar-row">
+            <div className="bm-search-wrapper">
+              <FontAwesomeIcon icon={faSearch} className="bm-search-icon" />
+              <input
+                type="text"
+                placeholder="Search blogs by title, content, tags..."
+                value={adminSearch}
+                onChange={(e) => { setAdminSearch(e.target.value); setCurrentPage(1); }}
+              />
+            </div>
           </div>
         )}
 
-        {/* Analytics Dashboard */}
-        {showAnalytics && analytics && (
-          <div className="analytics-panel">
-            <div className="analytics-grid">
-              <div className="analytics-card">
-                <div className="analytics-value">{analytics.totalBlogs}</div>
-                <div className="analytics-label">Total Blogs</div>
+        {/* FULL-PAGE GLOBAL COMMENTS CONTROL CENTER VIEW */}
+        {showCommentsCenter && !showForm && (
+          <div className="bm-comments-center-view" style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '18px', marginBottom: '20px', boxShadow: '0 2px 8px rgba(15,23,42,0.05)' }}>
+            <div className="bm-comments-center-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid #e2e8f0' }}>
+              <div className="bm-comments-header-info">
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <FontAwesomeIcon icon={faComments} style={{ color: '#1e3a8a' }} /> Global Comments Control Center
+                </h3>
+                <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: '#64748b' }}>
+                  Moderate, search, approve, and filter all user comments across the website with pagination.
+                </p>
               </div>
-              <div className="analytics-card published">
-                <div className="analytics-value">{analytics.publishedBlogs}</div>
-                <div className="analytics-label">Published</div>
-              </div>
-              <div className="analytics-card draft">
-                <div className="analytics-value">{analytics.draftBlogs}</div>
-                <div className="analytics-label">Drafts</div>
-              </div>
-              <div className="analytics-card featured">
-                <div className="analytics-value">{analytics.featuredBlogs}</div>
-                <div className="analytics-label">Featured</div>
-              </div>
-              <div className="analytics-card views">
-                <div className="analytics-value">{analytics.totalViews.toLocaleString()}</div>
-                <div className="analytics-label">Total Views</div>
-              </div>
-              <div className="analytics-card likes">
-                <div className="analytics-value">{analytics.totalLikes.toLocaleString()}</div>
-                <div className="analytics-label">Total Likes</div>
-              </div>
-            </div>
-            {analytics.topBlogs.length > 0 && (
-              <div className="top-blogs-section">
-                <h4>Top 5 Blogs by Views</h4>
-                <div className="top-blogs-list">
-                  {analytics.topBlogs.map((b, i) => (
-                    <div key={b._id} className="top-blog-item">
-                      <span className="top-rank">#{i + 1}</span>
-                      <span className="top-title">{b.title}</span>
-                      <span className="top-stats"><FontAwesomeIcon icon={faEye} /> {b.views} &nbsp; <FontAwesomeIcon icon={faHeart} /> {b.likes}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Blog Form */}
-        {showForm && (
-          <div className="form-section">
-            <div className="section-title">
-              <h3>
-                <FontAwesomeIcon icon={editingId ? faEdit : faPlus} />
-                {editingId ? 'Edit Blog Post' : 'Add New Blog Post'}
-              </h3>
+              <button onClick={() => setShowCommentsCenter(false)} className="back-button" style={{ height: '32px', padding: '0 14px', fontSize: '12px', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontWeight: 600 }}>
+                <FontAwesomeIcon icon={faChevronLeft} /> Back to Blog List
+              </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="blog-form">
-              {/* Title and Category */}
-              <div className="form-row">
-                <div className="form-group" style={{ flex: 2 }}>
-                  <label>Title *</label>
-                  <input
-                    name="title"
-                    placeholder="Enter blog title..."
-                    value={form.title || ''}
-                    onChange={handleChange}
-                    required
-                    disabled={submitting}
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Category *</label>
-                  <select
-                    name="category"
-                    value={form.category || 'typing-tips'}
-                    onChange={handleChange}
-                    required
-                    disabled={submitting}
-                  >
-                    {(blogCategories.length > 0 ? blogCategories.map((cat: BlogCategory) => ({ id: cat.id, name: cat.name })) : defaultCategories).map((cat: { id: string; name: string }) => (
-                      <option key={cat.id} value={cat.id}>{cat.name}</option>
-                    ))}
-                  </select>
-                </div>
+            {/* Filter Tabs & Search Row */}
+            <div className="bm-comments-filter-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '14px', marginBottom: '16px', flexWrap: 'wrap' }}>
+              <div className="comments-tabs" style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  className={`comments-tab-btn ${commentFilterTab === 'all' ? 'active' : ''}`}
+                  onClick={() => { setCommentFilterTab('all'); setCommentsCenterPage(1); }}
+                >
+                  All Comments ({allCommentsList.length})
+                </button>
+                <button
+                  className={`comments-tab-btn ${commentFilterTab === 'pending' ? 'active' : ''}`}
+                  onClick={() => { setCommentFilterTab('pending'); setCommentsCenterPage(1); }}
+                >
+                  ⏳ Pending Approval ({pendingCommentsCount})
+                </button>
+                <button
+                  className={`comments-tab-btn ${commentFilterTab === 'approved' ? 'active' : ''}`}
+                  onClick={() => { setCommentFilterTab('approved'); setCommentsCenterPage(1); }}
+                >
+                  ✓ Approved ({allCommentsList.length - pendingCommentsCount})
+                </button>
               </div>
 
-              {/* Rich Text Editor */}
-              <div className="form-group">
-                <label>Content * (Rich Text Editor)</label>
-                <ReactQuill
-                  ref={quillRef}
-                  value={form.content || ''}
-                  onChange={handleContentChange}
-                  modules={quillModules}
-                  formats={quillFormats}
-                  placeholder="Write your blog content here... Use the toolbar for formatting."
-                  theme="snow"
-                  className="blog-quill-editor"
+              <div className="bm-search-wrapper" style={{ flex: 1, maxWidth: '380px' }}>
+                <FontAwesomeIcon icon={faSearch} className="bm-search-icon" />
+                <input
+                  type="text"
+                  placeholder="Search comments by user, email, text or blog..."
+                  value={commentsCenterSearch}
+                  onChange={(e) => { setCommentsCenterSearch(e.target.value); setCommentsCenterPage(1); }}
                 />
               </div>
+            </div>
 
-              {/* Category Manager - Collapsible */}
-              <div className="category-manager-section">
-                <button type="button" className="cat-mgr-toggle" onClick={() => setShowCategoryManager(!showCategoryManager)}>
-                  <FontAwesomeIcon icon={faFolderPlus} /> Manage Categories {showCategoryManager ? '▲' : '▼'}
-                </button>
-                {showCategoryManager && (
-                  <div className="cat-mgr-panel">
-                    <div className="cat-mgr-list">
-                      {(blogCategories.length > 0 ? blogCategories : defaultCategories.map(c => ({ ...c, _id: c.id, isDefault: true }))).map((cat: any) => (
-                        <div key={cat.id} className="cat-mgr-item">
-                          <span className="cat-mgr-name">{cat.name}</span>
-                          <span className="cat-mgr-id">({cat.id})</span>
-                          {cat.isDefault && <span className="cat-mgr-badge">Default</span>}
-                          {!cat.isDefault && (
-                            <button type="button" className="cat-mgr-delete" onClick={() => handleDeleteCategory(cat._id)}>
-                              <FontAwesomeIcon icon={faTimes} />
-                            </button>
-                          )}
+            {/* Comments Paginated Grid */}
+            {paginatedCommentsCenter.length === 0 ? (
+              <div className="no-items-text" style={{ padding: '40px 20px', textAlign: 'center', color: '#64748b', fontSize: '13px' }}>
+                No comments found matching your filter or search query.
+              </div>
+            ) : (
+              <div className="bm-comments-grid" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {paginatedCommentsCenter.map(item => (
+                  <div key={item.comment._id} className={`comment-item ${item.comment.approved ? 'is-approved' : 'is-pending'}`}>
+                    <div className="comment-user-row">
+                      <div className="comment-avatar">
+                        {(item.comment.user || 'A').charAt(0).toUpperCase()}
+                      </div>
+                      <div className="comment-user-info">
+                        <div className="comment-name-badge">
+                          <strong className="comment-user-name">{item.comment.user}</strong>
+                          {item.comment.email && <span className="comment-email">({item.comment.email})</span>}
                         </div>
-                      ))}
+                        <span className="comment-date">
+                          <FontAwesomeIcon icon={faClock} /> {new Date(item.comment.date).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+                        </span>
+                      </div>
+                      <span className={`comment-status-pill ${item.comment.approved ? 'approved' : 'pending'}`}>
+                        {item.comment.approved ? '✓ Approved' : '⏳ Pending Approval'}
+                      </span>
                     </div>
-                    <div className="cat-mgr-add">
-                      <input
-                        type="text"
-                        placeholder="New category name..."
-                        value={newCategoryName}
-                        onChange={(e) => setNewCategoryName(e.target.value)}
-                        className="cat-mgr-input"
-                        onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddCategory())}
-                      />
-                      <button type="button" className="cat-mgr-add-btn" onClick={handleAddCategory}>
-                        <FontAwesomeIcon icon={faPlus} /> Add
+
+                    <div style={{ margin: '4px 0 8px', fontSize: '12px', color: '#1e3a8a', fontWeight: 600 }}>
+                      📄 Article: <strong>{item.blogTitle}</strong>
+                    </div>
+
+                    <div className="comment-text-box">
+                      <p className="comment-text">{item.comment.text}</p>
+                    </div>
+
+                    <div className="comment-actions-bar">
+                      {!item.comment.approved && (
+                        <button onClick={() => handleApproveComment(item.blogId, item.comment._id)} className="comment-action-btn approve">
+                          <FontAwesomeIcon icon={faCheckCircle} /> Approve Comment
+                        </button>
+                      )}
+                      <button onClick={() => handleDeleteComment(item.blogId, item.comment._id)} className="comment-action-btn delete">
+                        <FontAwesomeIcon icon={faTrash} /> Delete
                       </button>
                     </div>
                   </div>
-                )}
+                ))}
               </div>
+            )}
 
-              {/* Tags and Read Time */}
-              <div className="form-row">
-                <div className="form-group" style={{ flex: 2 }}>
-                  <label><FontAwesomeIcon icon={faTags} /> Tags (comma separated)</label>
-                  <input
-                    name="tags"
-                    placeholder="typing, practice, tips"
-                    value={form.tags?.join(', ') || ''}
-                    onChange={handleTagsChange}
-                    disabled={submitting}
-                  />
-                </div>
-                <div className="form-group">
-                  <label><FontAwesomeIcon icon={faClock} /> Read Time (min)</label>
-                  <input
-                    name="readTime"
-                    type="number"
-                    placeholder="Auto-calculated"
-                    value={form.readTime || ''}
-                    onChange={handleChange}
-                    min="1"
-                    disabled={submitting}
-                  />
-                </div>
+            {/* Comments Pagination Bar */}
+            {totalCommentsPages > 1 && (
+              <div className="pagination-bar" style={{ marginTop: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                <button
+                  disabled={commentsCenterPage === 1}
+                  onClick={() => setCommentsCenterPage(p => Math.max(1, p - 1))}
+                  className="page-btn"
+                >
+                  <FontAwesomeIcon icon={faChevronLeft} /> Prev
+                </button>
+                <span className="page-info" style={{ fontSize: '12.5px', fontWeight: 600, color: '#475569' }}>
+                  Page {commentsCenterPage} of {totalCommentsPages} ({filteredCommentsCenter.length} total comments)
+                </span>
+                <button
+                  disabled={commentsCenterPage === totalCommentsPages}
+                  onClick={() => setCommentsCenterPage(p => Math.min(totalCommentsPages, p + 1))}
+                  className="page-btn"
+                >
+                  Next <FontAwesomeIcon icon={faChevronRight} />
+                </button>
               </div>
+            )}
+          </div>
+        )}
 
-              {/* Author, Status, Schedule Publish, Featured */}
-              <div className="form-row form-row-4">
-                <div className="form-group">
-                  <label><FontAwesomeIcon icon={faUser} /> Author</label>
-                  <input
-                    name="author"
-                    placeholder="TypingHub"
-                    value={form.author || 'TypingHub'}
-                    onChange={handleChange}
-                    disabled={submitting}
-                  />
+        {/* Analytics Dashboard Drawer */}
+        {showAnalytics && analytics && (
+          <div className="bm-analytics-drawer">
+            <div className="bm-analytics-header">
+              <h4>📊 Blog Platform Performance &amp; Analytics Summary</h4>
+              <button
+                type="button"
+                onClick={() => setShowAnalytics(false)}
+                style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', fontSize: 13 }}
+              >
+                ✕ Close
+              </button>
+            </div>
+            <div className="bm-analytics-grid">
+              <div className="bm-analytics-card">
+                <div className="bm-analytics-num">{analytics.totalBlogs}</div>
+                <div className="bm-analytics-sub">Total Posts</div>
+              </div>
+              <div className="bm-analytics-card">
+                <div className="bm-analytics-num" style={{ color: '#059669' }}>{analytics.publishedBlogs}</div>
+                <div className="bm-analytics-sub">Live Published</div>
+              </div>
+              <div className="bm-analytics-card">
+                <div className="bm-analytics-num" style={{ color: '#d97706' }}>{analytics.draftBlogs}</div>
+                <div className="bm-analytics-sub">Drafts</div>
+              </div>
+              <div className="bm-analytics-card">
+                <div className="bm-analytics-num" style={{ color: '#2563eb' }}>{analytics.featuredBlogs}</div>
+                <div className="bm-analytics-sub">Featured</div>
+              </div>
+              <div className="bm-analytics-card">
+                <div className="bm-analytics-num" style={{ color: '#7c3aed' }}>{(analytics.totalViews || 0).toLocaleString()}</div>
+                <div className="bm-analytics-sub">Total Views</div>
+              </div>
+              <div className="bm-analytics-card">
+                <div className="bm-analytics-num" style={{ color: '#dc2626' }}>{(analytics.totalLikes || 0).toLocaleString()}</div>
+                <div className="bm-analytics-sub">Total Likes</div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Trash Archive Sub-Banner */}
+        {showTrash && (
+          <div className="bm-trash-banner">
+            <div>
+              <strong>🗑️ Trash Archive:</strong> Displaying soft-deleted blog posts. You can restore or permanently delete them.
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowTrash(false)}
+              className="bm-action-btn"
+              style={{ height: '26px', fontSize: '11px', padding: '0 8px', background: '#ffffff', border: '1px solid #fecaca', color: '#dc2626' }}
+            >
+              Exit Trash View
+            </button>
+          </div>
+        )}
+
+        {/* Blog Form Page */}
+        {showForm && (
+          <div className="pm-form-page-container" style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '14px', marginBottom: '14px' }}>
+            {/* Integrated Tabs Bar */}
+            <div className="pm-integrated-tabs" style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #cbd5e1', paddingBottom: '10px', marginBottom: '14px' }}>
+              <button
+                type="button"
+                className={`pm-page-tab ${formTab === 'basic' ? 'active' : ''}`}
+                onClick={() => setFormTab('basic')}
+                style={{
+                  padding: '6px 14px',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  borderRadius: '6px',
+                  border: '1px solid',
+                  borderColor: formTab === 'basic' ? '#1e3a8a' : '#cbd5e1',
+                  background: formTab === 'basic' ? '#1e3a8a' : '#f8fafc',
+                  color: formTab === 'basic' ? '#ffffff' : '#475569',
+                  cursor: 'pointer',
+                  fontFamily: "'Roboto Serif', serif"
+                }}
+              >
+                <FontAwesomeIcon icon={faEdit} /> 1. Content &amp; Basic Info
+              </button>
+
+              <button
+                type="button"
+                className={`pm-page-tab ${formTab === 'media' ? 'active' : ''}`}
+                onClick={() => setFormTab('media')}
+                style={{
+                  padding: '6px 14px',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  borderRadius: '6px',
+                  border: '1px solid',
+                  borderColor: formTab === 'media' ? '#1e3a8a' : '#cbd5e1',
+                  background: formTab === 'media' ? '#1e3a8a' : '#f8fafc',
+                  color: formTab === 'media' ? '#ffffff' : '#475569',
+                  cursor: 'pointer',
+                  fontFamily: "'Roboto Serif', serif"
+                }}
+              >
+                <FontAwesomeIcon icon={faImage} /> 2. Media &amp; Cover Photo
+              </button>
+
+              <button
+                type="button"
+                className={`pm-page-tab ${formTab === 'seo' ? 'active' : ''}`}
+                onClick={() => setFormTab('seo')}
+                style={{
+                  padding: '6px 14px',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  borderRadius: '6px',
+                  border: '1px solid',
+                  borderColor: formTab === 'seo' ? '#1e3a8a' : '#cbd5e1',
+                  background: formTab === 'seo' ? '#1e3a8a' : '#f8fafc',
+                  color: formTab === 'seo' ? '#ffffff' : '#475569',
+                  cursor: 'pointer',
+                  fontFamily: "'Roboto Serif', serif"
+                }}
+              >
+                <FontAwesomeIcon icon={faSearch} /> 3. SEO, Schedule &amp; Status
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="blog-form">
+              {/* ── TAB 1: CONTENT & BASIC INFO ── */}
+              {formTab === 'basic' && (
+                <div className="form-tab-pane">
+                  <div className="form-grid-2col">
+                    <div className="form-group">
+                      <label>Blog Title *</label>
+                      <input
+                        name="title"
+                        placeholder="Enter catchy blog title..."
+                        value={form.title || ''}
+                        onChange={handleChange}
+                        required
+                        disabled={submitting}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label>Category *</label>
+                      <select
+                        name="category"
+                        value={form.category || 'typing-tips'}
+                        onChange={handleChange}
+                        required
+                        disabled={submitting}
+                      >
+                        {(blogCategories.length > 0 ? blogCategories.map((cat: BlogCategory) => ({ id: cat.id, name: cat.name })) : defaultCategories).map((cat: { id: string; name: string }) => (
+                          <option key={cat.id} value={cat.id}>{cat.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Rich Text Editor */}
+                  <div className="form-group">
+                    <label>Content * (Rich Text Editor)</label>
+                    <ReactQuill
+                      ref={quillRef}
+                      value={form.content || ''}
+                      onChange={handleContentChange}
+                      modules={quillModules}
+                      formats={quillFormats}
+                      placeholder="Write your blog article content here..."
+                      theme="snow"
+                      className="blog-quill-editor"
+                    />
+                  </div>
+
+                  <div className="form-grid-2col" style={{ marginTop: '12px' }}>
+                    <div className="form-group">
+                      <label><FontAwesomeIcon icon={faTags} /> Tags (comma separated)</label>
+                      <input
+                        name="tags"
+                        placeholder="typing, practice, tips, ssc"
+                        value={form.tags?.join(', ') || ''}
+                        onChange={handleTagsChange}
+                        disabled={submitting}
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label><FontAwesomeIcon icon={faUser} /> Author</label>
+                      <input
+                        name="author"
+                        placeholder="TypingHub"
+                        value={form.author || 'TypingHub'}
+                        onChange={handleChange}
+                        disabled={submitting}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Category Manager - Collapsible */}
+                  <div className="category-manager-section" style={{ marginTop: '8px' }}>
+                    <button type="button" className="cat-mgr-toggle" onClick={() => setShowCategoryManager(!showCategoryManager)}>
+                      <FontAwesomeIcon icon={faFolderPlus} /> Manage Custom Categories {showCategoryManager ? '▲' : '▼'}
+                    </button>
+                    {showCategoryManager && (
+                      <div className="cat-mgr-panel">
+                        <div className="cat-mgr-list">
+                          {(blogCategories.length > 0 ? blogCategories : defaultCategories.map(c => ({ ...c, _id: c.id, isDefault: true }))).map((cat: any) => (
+                            <div key={cat.id} className="cat-mgr-item">
+                              <span className="cat-mgr-name">{cat.name}</span>
+                              <span className="cat-mgr-id">({cat.id})</span>
+                              {cat.isDefault && <span className="cat-mgr-badge">Default</span>}
+                              {!cat.isDefault && (
+                                <button type="button" className="cat-mgr-delete" onClick={() => handleDeleteCategory(cat._id)}>
+                                  <FontAwesomeIcon icon={faTimes} />
+                                </button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                        <div className="cat-mgr-add">
+                          <input
+                            type="text"
+                            placeholder="New category name..."
+                            value={newCategoryName}
+                            onChange={(e) => setNewCategoryName(e.target.value)}
+                            className="cat-mgr-input"
+                            onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddCategory())}
+                          />
+                          <button type="button" className="cat-mgr-add-btn" onClick={handleAddCategory}>
+                            <FontAwesomeIcon icon={faPlus} /> Add
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <div className="form-group">
-                  <label>Status</label>
-                  <select
-                    name="status"
-                    value={form.status || 'published'}
-                    onChange={handleChange}
-                    disabled={submitting}
-                  >
-                    {statusOptions.map(status => (
-                      <option key={status.id} value={status.id}>{status.name}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label>Schedule Publish</label>
-                  <input
-                    name="publishedAt"
-                    type="datetime-local"
-                    value={form.publishedAt || ''}
-                    onChange={handleChange}
-                    disabled={submitting}
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="checkbox-label">
+              )}
+
+              {/* ── TAB 2: MEDIA & COVER PHOTO ── */}
+              {formTab === 'media' && (
+                <div className="form-tab-pane">
+                  <div className="form-group">
+                    <label><FontAwesomeIcon icon={faImage} /> Cover Photo Image URL</label>
                     <input
-                      type="checkbox"
-                      checked={form.featured || false}
-                      onChange={(e) => setForm({ ...form, featured: e.target.checked })}
+                      name="image"
+                      type="url"
+                      placeholder="https://images.unsplash.com/... or upload file below"
+                      value={form.image || ''}
+                      onChange={handleChange}
                       disabled={submitting}
                     />
-                    <FontAwesomeIcon icon={faStar} /> Featured
-                  </label>
-                </div>
-              </div>
-
-              {/* Image Upload */}
-              <div className="form-group">
-                <label><FontAwesomeIcon icon={faImage} /> Cover Image</label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  disabled={submitting || imageUploading}
-                />
-                {imageUploading && <div className="uploading-text"><FontAwesomeIcon icon={faSpinner} spin /> Uploading...</div>}
-                {form.image && (
-                  <div className="image-preview">
-                    <img src={form.image} alt="Preview" />
                   </div>
-                )}
-              </div>
 
-              {/* SEO Section - Collapsible */}
-              <div className="seo-section">
-                <button type="button" className="seo-toggle-btn" onClick={() => setShowSEO(!showSEO)}>
-                  <FontAwesomeIcon icon={faSearch} />
-                  SEO Settings {showSEO ? '▲' : '▼'}
-                </button>
-                {showSEO && (
-                  <div className="seo-fields">
+                  <div className="form-group">
+                    <label>Or Upload Direct Cover Image File</label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      disabled={submitting || imageUploading}
+                    />
+                    {imageUploading && <div className="uploading-text" style={{ fontSize: '12px', color: '#2563eb', marginTop: '4px' }}><FontAwesomeIcon icon={faSpinner} spin /> Uploading file...</div>}
+                  </div>
+
+                  {/* Image Live Preview Box */}
+                  <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '12px', marginTop: '10px' }}>
+                    <label style={{ fontSize: '12px', fontWeight: 600, color: '#1e3a8a', display: 'block', marginBottom: '8px' }}>
+                      Cover Photo Live Preview (Click image to enlarge)
+                    </label>
+                    {form.image ? (
+                      <div
+                        style={{ width: '220px', height: '140px', borderRadius: '6px', overflow: 'hidden', border: '1px solid #cbd5e1', cursor: 'pointer', background: '#ffffff' }}
+                        onClick={() => form.image && setPreviewLightboxUrl(form.image)}
+                        title="Click to view enlarged image"
+                      >
+                        <img src={form.image} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { (e.target as HTMLImageElement).src = '/images/Main_LOGO.webp'; }} />
+                      </div>
+                    ) : (
+                      <div style={{ width: '220px', height: '100px', borderRadius: '6px', border: '1px dashed #cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', fontSize: '12px' }}>
+                        No Cover Image Selected
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* ── TAB 3: SEO, SCHEDULE & STATUS ── */}
+              {formTab === 'seo' && (
+                <div className="form-tab-pane">
+                  <div className="form-grid-2col">
                     <div className="form-group">
-                      <label>Meta Title (shown in Google search)</label>
+                      <label>Meta Title (SEO Google Search)</label>
                       <input
                         name="metaTitle"
                         placeholder="Leave empty to use blog title"
@@ -982,50 +1222,168 @@ const BlogManager: React.FC = () => {
                         disabled={submitting}
                         maxLength={70}
                       />
-                      <span className="char-count">{(form.metaTitle || '').length}/70</span>
+                      <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>{(form.metaTitle || '').length}/70 chars</span>
                     </div>
+
                     <div className="form-group">
-                      <label>Meta Description (shown in Google search)</label>
-                      <textarea
-                        name="metaDescription"
-                        placeholder="Brief description for search engines (max 160 chars)"
-                        value={form.metaDescription || ''}
+                      <label>Publish Status</label>
+                      <select
+                        name="status"
+                        value={form.status || 'published'}
                         onChange={handleChange}
-                        rows={3}
                         disabled={submitting}
-                        maxLength={160}
-                      />
-                      <span className="char-count">{(form.metaDescription || '').length}/160</span>
+                      >
+                        {statusOptions.map(status => (
+                          <option key={status.id} value={status.id}>{status.name}</option>
+                        ))}
+                      </select>
                     </div>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Meta Description (SEO Snippet)</label>
+                    <textarea
+                      name="metaDescription"
+                      placeholder="Brief description for search engines (max 160 chars)"
+                      value={form.metaDescription || ''}
+                      onChange={handleChange}
+                      rows={3}
+                      disabled={submitting}
+                      maxLength={160}
+                    />
+                    <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>{(form.metaDescription || '').length}/160 chars</span>
+                  </div>
+
+                  <div className="form-grid-2col">
                     <div className="form-group">
-                      <label>OG Image URL (social media share preview)</label>
+                      <label>Scheduled Publish Date &amp; Time</label>
                       <input
-                        name="ogImage"
-                        placeholder="https://... or leave empty to use cover image"
-                        value={form.ogImage || ''}
+                        name="publishedAt"
+                        type="datetime-local"
+                        value={form.publishedAt || ''}
                         onChange={handleChange}
+                        disabled={submitting}
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label><FontAwesomeIcon icon={faClock} /> Estimated Read Time (min)</label>
+                      <input
+                        name="readTime"
+                        type="number"
+                        placeholder="Auto-calculated from content"
+                        value={form.readTime || ''}
+                        onChange={handleChange}
+                        min="1"
                         disabled={submitting}
                       />
                     </div>
                   </div>
-                )}
-              </div>
 
-              {formError && <div className="error-message">{formError}</div>}
+                  {/* Featured Post Toggle Badge */}
+                  <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '10px 14px', marginTop: '10px' }}>
+                    <div
+                      onClick={() => setForm(p => ({ ...p, featured: !p.featured }))}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        cursor: 'pointer',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        background: form.featured ? '#fef9c3' : '#ffffff',
+                        color: form.featured ? '#854d0e' : '#475569',
+                        border: form.featured ? '1px solid #fef08a' : '1px solid #cbd5e1',
+                        userSelect: 'none',
+                        fontFamily: "'Roboto Serif', serif"
+                      }}
+                      title="Click to toggle Featured Blog status"
+                    >
+                      <span>{form.featured ? '⭐ Featured Post (Highlighted on Blog Page)' : '☆ Standard Post'}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
 
-              {/* Action Buttons */}
-              <div className="button-group">
-                <button type="submit" className="submit-btn" disabled={submitting}>
-                  <FontAwesomeIcon icon={submitting ? faSpinner : (editingId ? faEdit : faPlus)} spin={submitting} />
-                  {submitting ? 'Saving...' : (editingId ? 'Update Blog' : 'Add Blog')}
-                </button>
-                <button type="button" className="preview-btn" onClick={handlePreviewDraft} disabled={submitting}>
-                  <FontAwesomeIcon icon={faEye} /> Preview
-                </button>
-                <button type="button" onClick={resetForm} className="cancel-btn" disabled={submitting}>
-                  <FontAwesomeIcon icon={faTimes} />
-                  Cancel
-                </button>
+              {formError && <div className="error-message" style={{ marginTop: '10px', color: '#dc2626', fontSize: '13px' }}>{formError}</div>}
+
+              {/* Bottom Submit Action Bar */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  marginTop: '16px',
+                  paddingTop: '12px',
+                  borderTop: '1px solid #cbd5e1',
+                  background: '#f8fafc',
+                  padding: '10px 14px',
+                  borderRadius: '6px'
+                }}
+              >
+                <span style={{ fontSize: '12px', color: '#64748b', fontFamily: "'Roboto Serif', serif" }}>
+                  Word Count: <strong>{form.content ? form.content.replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length : 0} words</strong>
+                </span>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <button
+                    type="submit"
+                    style={{
+                      height: '34px',
+                      padding: '0 20px',
+                      fontSize: '12.5px',
+                      fontWeight: 500,
+                      background: '#1e3a8a',
+                      color: '#ffffff',
+                      border: '1px solid #1e3a8a',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      fontFamily: "'Roboto Serif', serif"
+                    }}
+                    disabled={submitting}
+                  >
+                    <FontAwesomeIcon icon={submitting ? faSpinner : (editingId ? faEdit : faPlus)} spin={submitting} />
+                    {submitting ? 'Saving...' : (editingId ? 'Update Blog' : 'Save & Publish Blog')}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handlePreviewDraft}
+                    style={{
+                      height: '34px',
+                      padding: '0 14px',
+                      fontSize: '12.5px',
+                      fontWeight: 500,
+                      background: '#eff6ff',
+                      color: '#1e3a8a',
+                      border: '1px solid #bfdbfe',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      fontFamily: "'Roboto Serif', serif"
+                    }}
+                    disabled={submitting}
+                  >
+                    <FontAwesomeIcon icon={faEye} /> Preview
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="back-button"
+                    style={{ height: '34px', padding: '0 14px', fontSize: '12px' }}
+                    disabled={submitting}
+                  >
+                    Cancel
+                  </button>
+                </div>
               </div>
             </form>
           </div>
@@ -1033,47 +1391,50 @@ const BlogManager: React.FC = () => {
 
         {/* Bulk Actions Bar */}
         {selectedBlogs.size > 0 && !showForm && (
-          <div className="bulk-actions-bar">
-            <span>{selectedBlogs.size} selected</span>
-            {showTrash ? (
-              <>
-                <button onClick={() => handleBulkAction('restore')} className="bulk-btn restore-btn">
-                  <FontAwesomeIcon icon={faUndo} /> Restore
+          <div className="bm-bulk-actions-bar">
+            <div className="bm-bulk-info">
+              <span className="bm-bulk-badge">{selectedBlogs.size}</span>
+              <span className="bm-bulk-text">Selected Posts</span>
+            </div>
+            <div className="bm-bulk-actions-group">
+              {showTrash ? (
+                <>
+                  <button onClick={() => handleBulkAction('restore')} className="bm-bulk-btn restore-btn">
+                    <FontAwesomeIcon icon={faUndo} /> Restore Selected
+                  </button>
+                  <button onClick={() => handleBulkAction('delete')} className="bm-bulk-btn perm-delete-btn">
+                    <FontAwesomeIcon icon={faTrash} /> Delete Permanently
+                  </button>
+                </>
+              ) : (
+                <button onClick={() => handleBulkAction('trash')} className="bm-bulk-btn trash-btn">
+                  <FontAwesomeIcon icon={faTrash} /> Move to Trash
                 </button>
-                <button onClick={() => handleBulkAction('delete')} className="bulk-btn perm-delete-btn">
-                  <FontAwesomeIcon icon={faTrash} /> Delete Forever
-                </button>
-              </>
-            ) : (
-              <button onClick={() => handleBulkAction('trash')} className="bulk-btn trash-btn">
-                <FontAwesomeIcon icon={faTrash} /> Move to Trash
+              )}
+              <button onClick={() => setSelectedBlogs(new Set())} className="bm-bulk-btn clear-btn">
+                <FontAwesomeIcon icon={faTimes} /> Deselect All
               </button>
-            )}
-            <button onClick={() => setSelectedBlogs(new Set())} className="bulk-btn clear-btn">
-              <FontAwesomeIcon icon={faTimes} /> Clear
-            </button>
+            </div>
           </div>
         )}
 
 
 
-        {/* Blogs List Header */}
-        {!initialLoading && (
-          <div className="list-header-section">
-            <h3>
-              <FontAwesomeIcon icon={faNewspaper} />
-              {showTrash ? `Trash (${trashedCount})` : `All Blog Posts (${filteredBlogs.length})`}
-            </h3>
-            {paginatedBlogs.length > 0 && (
-              <label className="select-all-label">
-                <input
-                  type="checkbox"
-                  checked={selectedBlogs.size === paginatedBlogs.length && paginatedBlogs.length > 0}
-                  onChange={toggleSelectAll}
-                />
-                Select All
-              </label>
-            )}
+        {/* Select All Checkbox and Results Subheader */}
+        {!initialLoading && paginatedBlogs.length > 0 && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '10px' }}>
+            <span style={{ fontSize: '13px', fontWeight: 600, color: '#1e3a8a', fontFamily: "'Roboto Serif', serif" }}>
+              {showTrash ? `Trashed Posts (${filteredBlogs.length})` : `All Published Posts (${filteredBlogs.length})`}
+            </span>
+            <label style={{ fontSize: '12px', color: '#64748b', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap', userSelect: 'none' }}>
+              <input
+                type="checkbox"
+                checked={selectedBlogs.size === paginatedBlogs.length && paginatedBlogs.length > 0}
+                onChange={toggleSelectAll}
+                style={{ width: '15px', height: '15px', cursor: 'pointer', flexShrink: 0, accentColor: '#1e3a8a' }}
+              />
+              <span>Select All Current Page</span>
+            </label>
           </div>
         )}
 
@@ -1084,136 +1445,105 @@ const BlogManager: React.FC = () => {
           </div>
         )}
 
-        {!initialLoading && paginatedBlogs.map(blog => (
-          <div key={blog._id} className={`item-card ${blog.trashed ? 'trashed-card' : ''} ${blog.featured ? 'featured-card' : ''}`}>
-            {/* Checkbox */}
-            <div className="blog-card-checkbox">
-              <input
-                type="checkbox"
-                checked={selectedBlogs.has(blog._id)}
-                onChange={() => toggleSelectBlog(blog._id)}
-              />
-            </div>
+        {!initialLoading && (
+          <div className="bm-blog-cards-list">
+            {paginatedBlogs.map(blog => (
+              <div key={blog._id} className={`bm-blog-card ${blog.trashed ? 'trashed' : ''} ${blog.featured ? 'featured' : ''}`}>
+                {/* Checkbox */}
+                <input
+                  type="checkbox"
+                  checked={selectedBlogs.has(blog._id)}
+                  onChange={() => toggleSelectBlog(blog._id)}
+                  className="bm-card-checkbox"
+                />
 
-            <div className="item-details">
-              <div className="item-name">
-                {blog.featured && <FontAwesomeIcon icon={faStar} className="featured-star" title="Featured" />}
-                {blog.title}
-              </div>
-
-              <div className="item-info">
-                <span className="label">Slug:</span>
-                <span className="value slug-value">{blog.slug || '-'}</span>
-              </div>
-
-              <div className="item-info">
-                <span className="label">Category:</span>
-                <span className="value">
-                  <span className="blog-cat-badge">{blog.category?.replace('-', ' ').toUpperCase()}</span>
-                </span>
-              </div>
-
-              <div className="item-info">
-                <span className="label">Status:</span>
-                <span className="value">
-                  <span className={`status-pill ${blog.status}`}>{blog.status}</span>
-                  {blog.trashed && <span className="status-pill trashed">trashed</span>}
-                </span>
-              </div>
-
-              <div className="item-info">
-                <span className="label"><FontAwesomeIcon icon={faUser} /> Author:</span>
-                <span className="value">{blog.author}</span>
-              </div>
-
-              <div className="item-info">
-                <span className="label"><FontAwesomeIcon icon={faClock} /> Read Time:</span>
-                <span className="value">{blog.readTime || 'Auto'} min</span>
-              </div>
-
-              <div className="item-info">
-                <span className="label"><FontAwesomeIcon icon={faEye} /> Views:</span>
-                <span className="value">{blog.views || 0}</span>
-              </div>
-
-              <div className="item-info">
-                <span className="label"><FontAwesomeIcon icon={faHeart} /> Likes:</span>
-                <span className="value">{blog.likes || 0}</span>
-              </div>
-
-              <div className="item-info">
-                <span className="label"><FontAwesomeIcon icon={faComments} /> Comments:</span>
-                <span className="value">
-                  {blog.comments?.length || 0}
-                  {blog.comments?.filter(c => !c.approved).length ? (
-                    <span className="pending-badge"> ({blog.comments.filter(c => !c.approved).length} pending)</span>
-                  ) : null}
-                </span>
-              </div>
-
-              <div className="item-info">
-                <span className="label"><FontAwesomeIcon icon={faCalendarAlt} /> Created:</span>
-                <span className="value">{new Date(blog.createdAt).toLocaleDateString()}</span>
-              </div>
-
-              {blog.tags && blog.tags.length > 0 && (
-                <div className="blog-tags-row">
-                  {blog.tags.map((tag, index) => (
-                    <span key={index} className="blog-tag-pill">#{tag}</span>
-                  ))}
+                {/* Cover Photo */}
+                <div className="bm-card-img-box">
+                  {blog.image ? (
+                    <img src={blog.image} alt={blog.title} onError={(e) => { (e.target as HTMLImageElement).src = '/images/Main_LOGO.webp'; }} />
+                  ) : (
+                    <div className="bm-card-no-img">No Image</div>
+                  )}
                 </div>
-              )}
 
-              <div className="blog-snippet">
-                {blog.content.replace(/<[^>]+>/g, '').substring(0, 150)}{blog.content.length > 150 ? '...' : ''}
+                {/* Body Details */}
+                <div className="bm-card-body">
+                  <div className="bm-card-badges-row">
+                    <span className="bm-badge category">{blog.category?.replace('-', ' ').toUpperCase()}</span>
+                    <span className={`bm-badge status ${blog.status}`}>{blog.status}</span>
+                    {blog.featured && <span className="bm-badge featured">⭐ Featured</span>}
+                    {blog.trashed && <span className="bm-badge trashed">🗑️ Trashed</span>}
+                  </div>
+
+                  <h3 className="bm-card-title">{blog.title}</h3>
+
+                  <p className="bm-card-excerpt">
+                    {blog.content.replace(/<[^>]+>/g, '').substring(0, 140)}{blog.content.length > 140 ? '...' : ''}
+                  </p>
+
+                  {blog.tags && blog.tags.length > 0 && (
+                    <div className="bm-card-tags">
+                      {blog.tags.map((t, idx) => (
+                        <span key={idx} className="bm-tag-pill">#{t}</span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="bm-card-meta-row">
+                    <span>👤 {blog.author}</span>
+                    <span>•</span>
+                    <span>📅 {new Date(blog.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                    <span>•</span>
+                    <span>⏱️ {blog.readTime || 'Auto'} min</span>
+                    <span>•</span>
+                    <span>👁️ {blog.views || 0} views</span>
+                    <span>•</span>
+                    <span>❤️ {blog.likes || 0} likes</span>
+                    {blog.comments && blog.comments.length > 0 && (
+                      <>
+                        <span>•</span>
+                        <span>💬 {blog.comments.length} comments</span>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="bm-card-actions">
+                    {!blog.trashed ? (
+                      <>
+                        <button onClick={() => handleEdit(blog)} className="edit-btn" disabled={submitting}>
+                          <FontAwesomeIcon icon={faEdit} /> Edit
+                        </button>
+                        <button
+                          onClick={() => handleToggleFeatured(blog._id)}
+                          className="edit-btn"
+                          style={{ background: blog.featured ? '#fef9c3' : '#ffffff', color: blog.featured ? '#854d0e' : '#1e3a8a', borderColor: blog.featured ? '#fef08a' : '#cbd5e1' }}
+                          disabled={submitting}
+                        >
+                          <FontAwesomeIcon icon={faStar} /> {blog.featured ? 'Unfeature' : 'Feature'}
+                        </button>
+                        <button onClick={() => setCommentsModal(blog)} className="edit-btn" disabled={submitting}>
+                          <FontAwesomeIcon icon={faComments} /> Comments ({blog.comments?.length || 0})
+                        </button>
+                        <button onClick={() => handleDelete(blog._id)} className="delete-btn" disabled={submitting}>
+                          <FontAwesomeIcon icon={faTrash} /> Trash
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button onClick={() => handleRestore(blog._id)} className="restore-btn" disabled={submitting}>
+                          <FontAwesomeIcon icon={faUndo} /> Restore Post
+                        </button>
+                        <button onClick={() => handlePermanentDelete(blog._id)} className="delete-btn" disabled={submitting}>
+                          <FontAwesomeIcon icon={faTrash} /> Delete Forever
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
-
-            {blog.image && (
-              <div className="blog-card-image-gov">
-                <img src={blog.image} alt={blog.title} />
-              </div>
-            )}
-
-            {/* Actions */}
-            <div className="item-actions">
-              {!blog.trashed && (
-                <>
-                  <button onClick={() => handleEdit(blog)} className="action-btn edit-btn" disabled={submitting}>
-                    <FontAwesomeIcon icon={faEdit} /> Edit
-                  </button>
-                  <button
-                    onClick={() => handleToggleFeatured(blog._id)}
-                    className={`action-btn feature-btn ${blog.featured ? 'is-featured' : ''}`}
-                    disabled={submitting}
-                  >
-                    <FontAwesomeIcon icon={faStar} /> {blog.featured ? 'Unfeature' : 'Feature'}
-                  </button>
-                  <button
-                    onClick={() => setCommentsModal(blog)}
-                    className="action-btn comments-btn"
-                    disabled={submitting}
-                  >
-                    <FontAwesomeIcon icon={faComments} /> Comments ({blog.comments?.length || 0})
-                  </button>
-                  <button onClick={() => handleDelete(blog._id)} className="action-btn delete-btn" disabled={submitting}>
-                    <FontAwesomeIcon icon={faTrash} /> Trash
-                  </button>
-                </>
-              )}
-              {blog.trashed && (
-                <>
-                  <button onClick={() => handleRestore(blog._id)} className="action-btn restore-btn" disabled={submitting}>
-                    <FontAwesomeIcon icon={faUndo} /> Restore
-                  </button>
-                  <button onClick={() => handlePermanentDelete(blog._id)} className="action-btn perm-delete-btn" disabled={submitting}>
-                    <FontAwesomeIcon icon={faTrash} /> Delete Forever
-                  </button>
-                </>
-              )}
-            </div>
+            ))}
           </div>
-        ))}
+        )}
 
         {/* Pagination */}
         {totalPages > 1 && !initialLoading && (
@@ -1244,39 +1574,144 @@ const BlogManager: React.FC = () => {
         <div className="comments-modal-overlay" onClick={() => setCommentsModal(null)}>
           <div className="comments-modal" onClick={e => e.stopPropagation()}>
             <div className="comments-modal-header">
-              <h3><FontAwesomeIcon icon={faComments} /> Comments — {commentsModal.title}</h3>
-              <button onClick={() => setCommentsModal(null)} className="comments-modal-close">
+              <div className="comments-modal-title">
+                <FontAwesomeIcon icon={faComments} className="comments-header-icon" />
+                <div>
+                  <h3>Community Comments</h3>
+                  <span className="comments-blog-title">{commentsModal.title}</span>
+                </div>
+              </div>
+              <button onClick={() => setCommentsModal(null)} className="comments-modal-close" title="Close Modal">
                 <FontAwesomeIcon icon={faTimes} />
               </button>
             </div>
-            <div className="comments-modal-body">
-              {(!commentsModal.comments || commentsModal.comments.length === 0) && (
-                <p className="no-comments-text">No comments yet.</p>
-              )}
-              {commentsModal.comments?.map(comment => (
-                <div key={comment._id} className={`comment-item ${comment.approved ? 'approved' : 'pending'}`}>
-                  <div className="comment-header">
-                    <strong>{comment.user}</strong>
-                    {comment.email && <span className="comment-email">({comment.email})</span>}
-                    <span className="comment-date">{new Date(comment.date).toLocaleString()}</span>
-                    <span className={`comment-status ${comment.approved ? 'approved' : 'pending'}`}>
-                      {comment.approved ? 'Approved' : 'Pending'}
-                    </span>
-                  </div>
-                  <p className="comment-text">{comment.text}</p>
-                  <div className="comment-actions">
-                    {!comment.approved && (
-                      <button onClick={() => handleApproveComment(commentsModal._id, comment._id)} className="comment-action-btn approve">
-                        <FontAwesomeIcon icon={faCheckCircle} /> Approve
-                      </button>
-                    )}
-                    <button onClick={() => handleDeleteComment(commentsModal._id, comment._id)} className="comment-action-btn delete">
-                      <FontAwesomeIcon icon={faTrash} /> Delete
-                    </button>
-                  </div>
-                </div>
-              ))}
+
+            {/* Filter Bar */}
+            <div className="comments-filter-bar">
+              <div className="comments-tabs">
+                <button
+                  className={`comments-tab-btn ${commentFilterTab === 'all' ? 'active' : ''}`}
+                  onClick={() => setCommentFilterTab('all')}
+                >
+                  All ({commentsModal.comments?.length || 0})
+                </button>
+                <button
+                  className={`comments-tab-btn ${commentFilterTab === 'pending' ? 'active' : ''}`}
+                  onClick={() => setCommentFilterTab('pending')}
+                >
+                  ⏳ Pending ({(commentsModal.comments || []).filter(c => !c.approved).length})
+                </button>
+                <button
+                  className={`comments-tab-btn ${commentFilterTab === 'approved' ? 'active' : ''}`}
+                  onClick={() => setCommentFilterTab('approved')}
+                >
+                  ✓ Approved ({(commentsModal.comments || []).filter(c => c.approved).length})
+                </button>
+              </div>
             </div>
+
+            <div className="comments-modal-body">
+              {(!commentsModal.comments || commentsModal.comments.length === 0) ? (
+                <div className="no-comments-box">
+                  <FontAwesomeIcon icon={faComments} className="no-comments-icon" />
+                  <p className="no-comments-text">No comments submitted for this article yet.</p>
+                </div>
+              ) : (
+                commentsModal.comments
+                  .filter(c => {
+                    if (commentFilterTab === 'pending') return !c.approved;
+                    if (commentFilterTab === 'approved') return c.approved;
+                    return true;
+                  })
+                  .map(comment => (
+                    <div key={comment._id} className={`comment-item ${comment.approved ? 'is-approved' : 'is-pending'}`}>
+                      <div className="comment-user-row">
+                        <div className="comment-avatar">
+                          {(comment.user || 'A').charAt(0).toUpperCase()}
+                        </div>
+                        <div className="comment-user-info">
+                          <div className="comment-name-badge">
+                            <strong className="comment-user-name">{comment.user}</strong>
+                            {comment.email && <span className="comment-email">({comment.email})</span>}
+                          </div>
+                          <span className="comment-date">
+                            <FontAwesomeIcon icon={faClock} /> {new Date(comment.date).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+                          </span>
+                        </div>
+                        <span className={`comment-status-pill ${comment.approved ? 'approved' : 'pending'}`}>
+                          {comment.approved ? '✓ Approved' : '⏳ Pending Approval'}
+                        </span>
+                      </div>
+
+                      <div className="comment-text-box">
+                        <p className="comment-text">{comment.text}</p>
+                      </div>
+
+                      <div className="comment-actions-bar">
+                        {!comment.approved && (
+                          <button onClick={() => handleApproveComment(commentsModal._id, comment._id)} className="comment-action-btn approve">
+                            <FontAwesomeIcon icon={faCheckCircle} /> Approve Comment
+                          </button>
+                        )}
+                        <button onClick={() => handleDeleteComment(commentsModal._id, comment._id)} className="comment-action-btn delete">
+                          <FontAwesomeIcon icon={faTrash} /> Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Image Lightbox Modal */}
+      {previewLightboxUrl && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.85)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px'
+          }}
+          onClick={() => setPreviewLightboxUrl(null)}
+        >
+          <div style={{ position: 'relative', maxWidth: '90vw', maxHeight: '90vh' }} onClick={(e) => e.stopPropagation()}>
+            <button
+              onClick={() => setPreviewLightboxUrl(null)}
+              style={{
+                position: 'absolute',
+                top: '-12px',
+                right: '-12px',
+                width: '32px',
+                height: '32px',
+                borderRadius: '50%',
+                background: '#dc2626',
+                color: '#ffffff',
+                border: '2px solid #ffffff',
+                fontSize: '16px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.3)'
+              }}
+            >
+              ✕
+            </button>
+            <img
+              src={previewLightboxUrl}
+              alt="Enlarged Cover Preview"
+              style={{ maxWidth: '90vw', maxHeight: '85vh', borderRadius: '8px', objectFit: 'contain', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}
+              onError={(e) => { (e.target as HTMLImageElement).src = '/images/Main_LOGO.webp'; }}
+            />
           </div>
         </div>
       )}

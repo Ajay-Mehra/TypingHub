@@ -1,19 +1,14 @@
 /* ============================================
-   FAQ Page — Government Portal Style
+   FAQ Page — Distinct Help Center Styling
    ============================================ */
 
 #faq-page {
-  --gov-bg: #ffffff;
-  --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
-  --gov-surface: #f8fafc;
-  --gov-border: #cbd5e1;
-  --gov-text: #0f172a;
-  --gov-subtext: #475569;
-  --gov-primary: #dc2626;
-  --gov-primary-hover: #b91c1c;
-  --gov-radius: 8px;
-  --gap: 12px;
-  --pad: clamp(12px, 3vw, 28px);
+  --faq-bg: linear-gradient(180deg, #f8fafc 0%, #edf4ff 35%, #f8fafc 100%);
+  --faq-card-bg: rgba(255, 255, 255, 0.98);
+  --faq-border: #cbd5e1;
+  --faq-title: #0f172a;
+  --faq-text: #475569;
+  --pad: clamp(14px, 3vw, 28px);
 
   width: 100%;
   max-width: 100%;
@@ -21,231 +16,496 @@
   margin: 0 auto;
   padding: 0 var(--pad) 48px;
   box-sizing: border-box;
-  overflow-x: hidden;
-  background: var(--gov-page-bg);
-  color: var(--gov-text);
+  background: var(--faq-bg);
+  color: var(--faq-title);
   font-family: 'Roboto Serif', serif;
 }
 
-/* ── Hero ── */
-.faq-hero {
+#faq-page * {
+  box-sizing: border-box;
+}
+
+/* ── Hero Banner ── */
+.faq-hero-banner {
   text-align: center;
-  max-width: none;
   width: calc(100% + (2 * var(--pad)));
   margin-inline: calc(-1 * var(--pad));
-  padding: clamp(32px, 5vw, 56px) var(--pad) clamp(28px, 4vw, 48px);
-  background: linear-gradient(175deg, #ffffff 0%, #e8eef8 52%, #f5f8fc 100%);
-  border-bottom: 1px solid var(--gov-border);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  padding: clamp(28px, 5vw, 46px) var(--pad);
+  background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 65%, #f8fafc 100%);
+  border-bottom: 1px solid #cbd5e1;
+  box-shadow: 0 4px 15px -3px rgba(15, 23, 42, 0.05);
 }
 
-.faq-hero-inner {
-  max-width: 860px;
+.faq-hero-container {
+  max-width: 900px;
   margin: 0 auto;
-}
-
-.faq-hero h1 {
-  margin: 0 0 12px;
-  font-size: clamp(26px, 4vw, 38px);
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--gov-text);
-}
-
-.faq-hero p {
-  margin: 0;
-  font-size: clamp(14px, 1.8vw, 16px);
-  color: var(--gov-subtext);
-  line-height: 1.6;
-  max-width: 680px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* ── Content Container ── */
-.faq-content {
-  max-width: min(1400px, 100%);
-  margin: 0 auto;
-  padding: 12px clamp(12px, 3vw, 28px) 40px;
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  align-items: center;
 }
 
-/* ── Section ── */
-.faq-section {
-  background: rgba(255, 255, 255, 0.98);
-  border-radius: var(--gov-radius);
-  padding: 18px clamp(14px, 2.8vw, 22px);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-  border: 1px solid rgba(203, 213, 225, 0.95);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+.faq-hero-icon-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #1976d2;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(25, 118, 210, 0.1);
 }
 
-.faq-section:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+.faq-hero-container h1 {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 3.8vw, 36px);
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
 }
 
-.faq-section-header {
+.faq-hero-container p {
+  margin: 0 0 16px;
+  font-size: clamp(14px, 1.8vw, 16px);
+  color: #475569;
+  line-height: 1.6;
+  max-width: 760px;
+}
+
+.faq-meta-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 14px;
+  flex-wrap: wrap;
 }
 
-.faq-section-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
+.faq-meta-tag {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 15px;
-  flex-shrink: 0;
-  border: 1px solid var(--gov-border);
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
 }
 
-.faq-section-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--gov-text);
-  line-height: 1.3;
+.faq-meta-tag--green {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #bbf7d0;
 }
 
-/* ── FAQ Item ── */
-.faq-item {
-  margin-bottom: 10px;
-  border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
-  overflow: hidden;
-  transition: all 0.2s ease;
-  background: var(--gov-surface);
-}
-
-.faq-item:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-}
-
-.faq-q {
+/* ── Main Wrapper ── */
+.faq-wrapper {
+  max-width: min(1300px, 100%);
+  margin: 20px auto 0;
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 12px 14px;
-  background: var(--gov-bg);
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--gov-text);
-  cursor: pointer;
-  line-height: 1.3;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.faq-q-icon {
-  color: var(--gov-primary);
-  font-size: 15px;
-  margin-top: 2px;
+/* 4-Grid Categories */
+.faq-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.faq-category-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--faq-card-bg);
+  border: 1px solid #cbd5e1;
+  border-top: 4px solid #1976d2;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: all 0.2s ease;
+}
+
+.faq-category-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  border-color: #94a3b8;
+}
+
+.faq-cat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
   flex-shrink: 0;
 }
 
-.faq-a {
-  padding: 14px 16px;
+.faq-cat-info h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.faq-cat-info p {
+  margin: 0;
   font-size: 13px;
-  color: var(--gov-subtext);
-  line-height: 1.55;
-  background: white;
+  color: #64748b;
+  line-height: 1.4;
 }
 
-.faq-a p {
-  margin: 0 0 8px;
+/* Accordion Stack */
+.faq-accordion-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.faq-a ul,
-.faq-a ol {
-  margin: 0 0 8px;
-  padding-left: 18px;
+.faq-accordion-card {
+  background: var(--faq-card-bg);
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  transition: all 0.2s ease;
+  overflow: hidden;
 }
 
-.faq-a li {
-  margin-bottom: 4px;
-  line-height: 1.55;
+.faq-accordion-card:hover {
+  border-color: #94a3b8;
+}
+
+.faq-accordion-card.open {
+  border-color: #93c5fd;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+/* Horizontal Card Header */
+.faq-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 22px;
+  cursor: pointer;
+  user-select: none;
+  background: #ffffff;
+  flex-wrap: wrap;
+}
+
+.faq-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 250px;
+}
+
+.faq-bullet-icon {
+  font-size: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.faq-head-left h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+}
+
+.faq-head-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.faq-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.faq-toggle-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-/* ── Tip Box ── */
-.faq-tip {
-  background: var(--gov-surface);
-  border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
+.faq-accordion-card.open .faq-toggle-btn {
+  background: #1976d2;
+  color: #ffffff;
+  border-color: #1976d2;
+}
+
+/* Card Body */
+.faq-card-body {
+  padding: 0 22px 20px;
+  border-top: 1px solid #f1f5f9;
+  background: #ffffff;
+}
+
+.faq-answer-content {
+  margin-top: 14px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #334155;
+}
+
+.faq-answer-content p {
+  margin: 0 0 10px;
+}
+
+.faq-answer-list {
+  list-style: disc;
+  padding-left: 20px;
+  margin: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.faq-answer-list li {
+  font-size: 14px;
+  color: #334155;
+  line-height: 1.5;
+}
+
+/* Tip Box */
+.faq-tip-box {
+  background: #fefce8;
+  border: 1px solid #fef08a;
+  border-left: 4px solid #eab308;
+  border-radius: 8px;
   padding: 14px 16px;
-  margin-top: 10px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  margin-top: 14px;
 }
 
 .faq-tip-header {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 .faq-tip-icon {
-  color: #f59e0b;
-  font-size: 15px;
-  flex-shrink: 0;
+  color: #ca8a04;
+  font-size: 16px;
 }
 
 .faq-tip-header h4 {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
-  color: var(--gov-text);
-  line-height: 1.3;
+  color: #854d0e;
 }
 
-.faq-tip p {
-  margin: 0;
+.faq-tip-text {
+  font-size: 13.5px;
+  color: #713f12;
+  line-height: 1.5;
+}
+
+/* Feedback Rating Widget */
+.faq-feedback-widget {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed #cbd5e1;
+  flex-wrap: wrap;
+}
+
+.feedback-label {
   font-size: 13px;
-  color: var(--gov-subtext);
-  line-height: 1.55;
+  font-weight: 600;
+  color: #64748b;
 }
 
-/* ── Responsive ── */
-@media (max-width: 768px) {
-  #faq-page { padding: 0 12px 40px; }
+.feedback-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
-  .faq-hero {
+.feedback-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.feedback-btn:hover {
+  background: #e2e8f0;
+}
+
+.feedback-btn.selected-yes {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.feedback-btn.selected-no {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.feedback-thanks {
+  font-size: 12px;
+  font-weight: 700;
+  color: #16a34a;
+}
+
+/* Support Banner */
+.faq-support-banner {
+  background: var(--faq-card-bg);
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 22px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+.faq-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.faq-banner-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #1976d2;
+  flex-shrink: 0;
+}
+
+.faq-banner-text h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.faq-banner-text p {
+  margin: 0;
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.5;
+  max-width: 650px;
+}
+
+.faq-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.faq-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.faq-btn-primary {
+  background: #1976d2;
+  color: #ffffff;
+}
+
+.faq-btn-primary:hover {
+  background: #1565c0;
+  transform: translateY(-1px);
+}
+
+.faq-btn-telegram {
+  background: #0088cc;
+  color: #ffffff;
+}
+
+.faq-btn-telegram:hover {
+  background: #0077b5;
+  transform: translateY(-1px);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .faq-support-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .faq-banner-actions {
     width: 100%;
-    margin-inline: 0;
-    border-radius: var(--gov-radius);
   }
 
-  .faq-content {
-    padding: 12px 12px 32px;
-    gap: var(--gap);
+  .faq-btn {
+    flex: 1;
+    justify-content: center;
   }
+}
 
-  .faq-section {
+@media (max-width: 600px) {
+  .faq-card-head,
+  .faq-card-body {
     padding: 16px;
   }
 
-  .faq-section-icon {
-    width: 36px;
-    height: 36px;
-    font-size: 15px;
+  .faq-banner-left {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
-  .faq-q {
-    padding: 12px 14px;
-  }
-
-  .faq-a {
-    padding: 14px 16px;
-  }
-
-  .faq-tip {
-    padding: 14px 16px;
+  .faq-banner-actions {
+    flex-direction: column;
   }
 }

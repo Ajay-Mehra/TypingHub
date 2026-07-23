@@ -54,7 +54,7 @@
 }
 
 /* ============================================================
-   HERO — full-bleed stripe, same as Home.css .hero-section
+   HERO — full-bleed stripe, matching Home.css design system
    ============================================================ */
 .typing-course-landing .tcl-hero-section {
   text-align: center;
@@ -62,40 +62,92 @@
   width: calc(100% + (2 * var(--tcl-page-pad)));
   margin-inline: calc(-1 * var(--tcl-page-pad));
   margin-top: 0;
-  padding: clamp(20px, 4vw, 36px) var(--tcl-page-pad);
+  padding: clamp(28px, 4.5vw, 44px) var(--tcl-page-pad);
   border: none;
   border-bottom: 1px solid rgba(203, 213, 225, 0.9);
   border-radius: 0;
-  background: linear-gradient(175deg, #ffffff 0%, #e8eef8 52%, #f5f8fc 100%);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  background: radial-gradient(ellipse at 50% 0%, rgba(37,99,235,0.08) 0%, rgba(255,255,255,0) 75%),
+              linear-gradient(175deg, #ffffff 0%, #e8eef8 52%, #f5f8fc 100%);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
 }
 
 .typing-course-landing .tcl-hero-content {
   max-width: 900px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.typing-course-landing .tcl-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(239, 246, 255, 0.95);
+  border: 1px solid rgba(191, 219, 254, 0.9);
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1e40af;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08);
 }
 
 .typing-course-landing .tcl-hero-content h1 {
-  margin: 0 0 8px;
-  font-size: clamp(22px, 3vw, 30px);
-  font-weight: 700;
-  color: var(--tcl-text);
-  line-height: 1.2;
+  margin: 0 0 10px;
+  font-size: clamp(18px, 3vw, 32px);
+  font-weight: 800;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .typing-course-landing .tcl-hero-content p {
   margin: 0 0 18px;
-  font-size: 15px;
+  font-size: clamp(13px, 2.1vw, 16px);
   color: var(--tcl-subtext);
-  line-height: 1.55;
+  line-height: 1.5;
+  white-space: nowrap;
+  width: 100%;
 }
 
 .typing-course-landing .tcl-gov-subline {
   display: block;
-  margin-top: 5px;
-  font-size: 13px;
-  color: #64748b;
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: #2563eb;
+  font-weight: 700;
+}
+
+.typing-course-landing .tcl-hero-trust-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.typing-course-landing .tcl-trust-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
   font-weight: 600;
+  color: #334155;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.typing-course-landing .tcl-trust-chip svg {
+  color: #2563eb;
 }
 
 .typing-course-landing .tcl-hero-cta-group {

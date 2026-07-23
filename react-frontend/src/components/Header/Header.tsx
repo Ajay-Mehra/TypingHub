@@ -48,31 +48,23 @@ const Header: React.FC = () => {
       <header>
         <nav>
           <div className="nav-brand">
-            <a 
-              href="https://typinghub.in" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="logo-link"
-            >
+            <Link to="/" className="brand-logo-lockup" title="TypingHub">
               <img 
                 src="/images/Main_LOGO.webp" 
                 alt="TypingHub Logo" 
-                width={70}
-                height={70}
+                width={42}
+                height={42}
+                className="header-logo-img"
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
                   target.src = target.src.replace('.webp', '.png');
                 }}
               />
-            </a>
-            <a 
-              href="https://typinghub.in" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="domain-link"
-            >
-              TypingHub
-            </a>
+              <span className="brand-domain-link">
+                <span className="b-typing">Typing</span>
+                <span className="b-hub">Hub</span>
+              </span>
+            </Link>
           </div>
 
           <button 

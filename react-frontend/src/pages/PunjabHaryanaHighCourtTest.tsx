@@ -1,0 +1,26 @@
+import React from 'react';
+import { Helmet } from 'react-helmet-async';
+import TypingEngine from '../components/common/TypingEngine';
+import ExamInfoContent from '../components/common/ExamInfoContent';
+import { punjabHaryanaHighCourtData } from '../data/examData/punjabHaryanaHighCourtData';
+
+const config = {
+  testName: 'Punjab & Haryana High Court',
+  timeLimit: 600,
+  passageCategory: 'Punjab & Haryana High Court',
+  qualificationCriteria: { minWpm: 30, minAccuracy: 85 }
+};
+
+const PunjabHaryanaHighCourtTest: React.FC = () => (
+  <div>
+    <Helmet>
+      <title>Punjab &amp; Haryana High Court Clerk Typing Test — Free Practice | TypingHub</title>
+      <meta name="description" content="Practice Punjab &amp; Haryana High Court Clerk typing test online for free." />
+      <link rel="canonical" href="https://typinghub.in/punjab-haryana-high-court-test" />
+    </Helmet>
+    <TypingEngine config={config} />
+    <ExamInfoContent data={punjabHaryanaHighCourtData} />
+  </div>
+);
+
+export default PunjabHaryanaHighCourtTest;

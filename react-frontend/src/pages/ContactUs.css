@@ -24,36 +24,66 @@
   font-family: 'Roboto Serif', serif;
 }
 
-/* ── Hero ── */
-.cu-hero {
+/* ── Hero Banner — Standardized Layout ── */
+.cu-hero-banner {
   text-align: center;
-  width: 100%;
-  padding: clamp(28px, 5vw, 44px) clamp(12px, 3vw, 28px);
-  background: linear-gradient(175deg, #ffffff 0%, #e8eef8 52%, #f5f8fc 100%);
-  border-bottom: 1px solid var(--gov-border);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-  margin-bottom: 0;
-  box-sizing: border-box;
+  width: calc(100% + (2 * clamp(12px, 3vw, 28px)));
+  margin-inline: calc(-1 * clamp(12px, 3vw, 28px));
+  padding: clamp(28px, 5vw, 46px) clamp(12px, 3vw, 28px);
+  background: linear-gradient(180deg, #ffffff 0%, #edf4ff 65%, #f8fafc 100%);
+  border-bottom: 1px solid #cbd5e1;
+  box-shadow: 0 4px 15px -3px rgba(15, 23, 42, 0.05);
 }
 
-.cu-hero-inner { max-width: 860px; margin: 0 auto; }
+.cu-hero-container {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
 
-.cu-hero h1 {
+.cu-hero-container h1 {
   margin: 0 0 10px;
-  font-size: clamp(22px, 3.5vw, 32px);
+  font-size: clamp(24px, 3.8vw, 36px);
   font-weight: 800;
-  color: var(--gov-text);
-  line-height: 1.2;
+  color: #0f172a;
+  line-height: 1.25;
 }
 
-.cu-hero p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--gov-subtext);
+.cu-hero-container p {
+  margin: 0 0 16px;
+  font-size: clamp(14px, 1.8vw, 16px);
+  color: #475569;
   line-height: 1.6;
-  max-width: 600px;
-  margin-left: auto;
-  margin-right: auto;
+  max-width: 760px;
+}
+
+.cu-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.cu-meta-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.cu-meta-tag--green {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #bbf7d0;
 }
 
 /* ── Body layout — full width, two columns ── */

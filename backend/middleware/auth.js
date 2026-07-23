@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const config = require('../config');
 
 const userAuthMiddleware = async (req, res, next) => {
   try {
@@ -11,8 +12,9 @@ const userAuthMiddleware = async (req, res, next) => {
 
     const token = authHeader.split(' ')[1];
 
-    // Verify token using ACCESS_TOKEN_SECRET
-    const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+    // Verify token using config.ACCESS_TOKEN_SECRET or environment secrets
+    const secret = config.ACCESS_TOKEN_SECRET || process.env.ACCESS_TOKEN_SECRET || process.env.JWT_SECRET;
+    const decoded = jwt.verify(token, secret);
 
     // Support tokens signed with either { id } or { userId }
     const decodedUserId = decoded.id || decoded.userId;
@@ -37,7 +39,7 @@ const userAuthMiddleware = async (req, res, next) => {
     req.user = user;
     next();
   } catch (error) {
-    console.error('Auth middleware error:', error);
+    console.error('Auth middleware error:', error.message);
     if (error.name === 'JsonWebTokenError') {
       return res.status(401).json({ message: 'Invalid token' });
     }

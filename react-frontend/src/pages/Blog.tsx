@@ -19,10 +19,15 @@ import {
   faHeart,
   faChevronDown,
   faChevronUp,
+  faChevronLeft,
+  faChevronRight,
   faCopy,
   faCheck,
   faStar,
-  faBookmark as faBookmarkSolid
+  faBook,
+  faGraduationCap,
+  faBookmark as faBookmarkSolid,
+  faFire
 } from '@fortawesome/free-solid-svg-icons';
 import { faBookmark as faBookmarkRegular } from '@fortawesome/free-regular-svg-icons';
 import './Blog.css';
@@ -52,7 +57,7 @@ const Blog: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [expandedBlogs, setExpandedBlogs] = useState<Set<string>>(new Set());
   const [currentPage, setCurrentPage] = useState(1);
-  const [blogsPerPage] = useState(5);
+  const [blogsPerPage] = useState(6);
   const [hasMore, setHasMore] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -63,25 +68,60 @@ const Blog: React.FC = () => {
   const [viewedBlogs, setViewedBlogs] = useState<Set<string>>(new Set());
   const [bookmarkedBlogs, setBookmarkedBlogs] = useState<Set<string>>(new Set());
 
+  const featuredSliderRef = React.useRef<HTMLDivElement>(null);
+  const [isHoveringFeatured, setIsHoveringFeatured] = useState(false);
+
+  const scrollFeaturedSlider = (direction: 'left' | 'right') => {
+    if (featuredSliderRef.current) {
+      const scrollAmount = direction === 'left' ? -350 : 350;
+      featuredSliderRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    }
+  };
+
+  useEffect(() => {
+    if (isHoveringFeatured || featuredBlogs.length === 0) return;
+    const autoScrollTimer = setInterval(() => {
+      if (featuredSliderRef.current) {
+        const { scrollLeft, scrollWidth, clientWidth } = featuredSliderRef.current;
+        if (scrollLeft + clientWidth >= scrollWidth - 10) {
+          featuredSliderRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          featuredSliderRef.current.scrollBy({ left: 350, behavior: 'smooth' });
+        }
+      }
+    }, 4000);
+    return () => clearInterval(autoScrollTimer);
+  }, [isHoveringFeatured, featuredBlogs]);
+
   const navigate = useNavigate();
 
   const categories = [
-    { id: 'all', name: 'All Categories', icon: '📚' },
-    { id: 'typing-tips', name: 'Typing Tips', icon: '⌨️' },
-    { id: 'exam-prep', name: 'Exam Preparation', icon: '📖' },
-    { id: 'success-stories', name: 'Success Stories', icon: '🏆' },
-    { id: 'speed-techniques', name: 'Speed Techniques', icon: '⚡' },
-    { id: 'practice-exercises', name: 'Practice Exercises', icon: '🎯' }
+    { id: 'all', name: 'All Articles', icon: '📚' },
+    { id: 'typing-tips', name: 'Typing Tips & Tricks', icon: '⌨️' },
+    { id: 'speed-accuracy', name: 'Speed & Accuracy', icon: '⚡' },
+    { id: 'learn-typing', name: 'Learn Typing', icon: '🎓' },
+    { id: 'practice-drills', name: 'Practice & Drills', icon: '🎯' },
+    { id: 'test-exam-guide', name: 'Test & Exam Guide', icon: '📝' },
+    { id: 'motivation-challenges', name: 'Motivation & Challenges', icon: '🔥' }
   ];
 
   const sortOptions = [
-    { id: 'latest', name: 'Latest First', icon: '🕒' },
-    { id: 'popular', name: 'Most Popular', icon: '🔥' },
-    { id: 'most-read', name: 'Most Read', icon: '👁️' }
+    { id: 'latest', name: 'Latest Published', icon: '🕒' },
+    { id: 'popular', name: 'Most Liked', icon: '🔥' },
+    { id: 'most-read', name: 'Most Viewed', icon: '👁️' }
   ];
 
   useEffect(() => {
     fetchBlogs();
+    try {
+      const saved = localStorage.getItem('likedBlogs');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setLikedBlogs(new Set(parsed));
+        }
+      }
+    } catch (e) {}
   }, []);
 
   // Infinite scroll observer
@@ -127,57 +167,30 @@ const Blog: React.FC = () => {
       case 'most-read':
         filtered.sort((a, b) => (b.views || 0) - (a.views || 0));
         break;
+      default:
+        break;
     }
 
     setFilteredBlogs(filtered);
     setCurrentPage(1);
     setHasMore(filtered.length > blogsPerPage);
-
-    // Separate featured blogs
-    setFeaturedBlogs(filtered.filter(b => b.featured));
   }, [blogs, searchTerm, selectedCategory, sortBy, blogsPerPage]);
 
+  // Fetch blogs from API
   const fetchBlogs = async () => {
-    if (loading) return;
-    
     setLoading(true);
     setError(null);
     try {
-      const apiUrl = `${API_CONFIG.BASE_URL}/blogs`;
-      const res = await axios.get(apiUrl, {
-        timeout: 15000,
-        headers: { 'Content-Type': 'application/json' }
-      });
-      
-      const blogList = res.data.blogs || res.data;
-      const blogsWithDefaults = blogList.map((blog: Blog) => ({
-        ...blog,
-        category: blog.category || 'typing-tips',
-        tags: blog.tags || ['typing', 'practice'],
-        readTime: blog.readTime || Math.ceil(blog.content.replace(/<[^>]+>/g, '').split(/\s+/).length / 200),
-        views: blog.views || 0,
-        likes: blog.likes || 0,
-        featured: blog.featured || false
-      }));
-      
-      setBlogs(blogsWithDefaults);
+      const response = await axios.get(`${API_CONFIG.BASE_URL}/blogs?_t=${Date.now()}`);
+      const blogList = Array.isArray(response.data) ? response.data : (response.data?.blogs || []);
+      setBlogs(blogList);
+      setFeaturedBlogs(blogList.filter((blog: Blog) => blog.featured));
     } catch (err: any) {
       console.error('Error fetching blogs:', err);
-      
-      if (err.response?.status === 429) {
-        setError('Too many requests. Please wait a moment and try again.');
-        setTimeout(() => {
-          if (!loading) fetchBlogs();
-        }, 5000);
-        return;
-      }
-      
-      if (err.response) {
-        setError(`Server error: ${err.response.status} - ${err.response.data?.message || 'Unknown error'}`);
-      } else if (err.request) {
-        setError('No response from server. Please check your internet connection.');
+      if (err.code === 'ERR_NETWORK') {
+        setError('Unable to connect to the server. Showing offline guides.');
       } else {
-        setError(`Request error: ${err.message}`);
+        setError('Failed to fetch articles. Please click retry.');
       }
     } finally {
       setLoading(false);
@@ -202,46 +215,59 @@ const Blog: React.FC = () => {
     });
   };
 
-  const truncateContent = (content: string, maxLines: number = 6): string => {
-    const plainText = content.replace(/<[^>]+>/g, '');
-    const estimatedCharsPerLine = 80;
-    const maxChars = maxLines * estimatedCharsPerLine;
-    
+  const decodeHtml = (html: string): string => {
+    if (!html) return '';
+    let text = html;
+    if (text.includes('&lt;') || text.includes('&gt;')) {
+      const textarea = document.createElement('textarea');
+      textarea.innerHTML = text;
+      text = textarea.value;
+    }
+    return text;
+  };
+
+  const stripHtml = (html: string): string => {
+    if (!html) return '';
+    const decoded = decodeHtml(html);
+    try {
+      const doc = new DOMParser().parseFromString(decoded, 'text/html');
+      return doc.body.textContent || doc.body.innerText || decoded.replace(/<[^>]+>/g, '');
+    } catch {
+      return decoded.replace(/<[^>]+>/g, '');
+    }
+  };
+
+  const truncateContent = (content: string, title?: string, maxLines: number = 3): string => {
+    let plainText = stripHtml(content).trim();
+    if (title && plainText.toLowerCase().startsWith(title.trim().toLowerCase())) {
+      plainText = plainText.substring(title.length).trim();
+    }
+    const maxChars = maxLines * 70;
     if (plainText.length <= maxChars) return plainText;
-    
+
     let truncated = plainText.substring(0, maxChars);
     const lastSpaceIndex = truncated.lastIndexOf(' ');
-    
     if (lastSpaceIndex > 0) {
       truncated = truncated.substring(0, lastSpaceIndex);
     }
-    
+    truncated = truncated.replace(/[,;:\-\s]+$/, '');
     return truncated + '...';
   };
 
-  const isContentTruncated = (content: string, maxLines: number = 6): boolean => {
-    const plainText = content.replace(/<[^>]+>/g, '');
-    const estimatedCharsPerLine = 80;
-    const maxChars = maxLines * estimatedCharsPerLine;
-    return plainText.length > maxChars;
+  const isContentTruncated = (content: string, maxLines: number = 5): boolean => {
+    const plainText = stripHtml(content);
+    return plainText.length > maxLines * 80;
   };
 
-  // Navigation helper - use slug if available
   const getBlogUrl = (blog: Blog) => `/blog/${blog.slug || blog._id}`;
 
-  // Share functionality
   const shareBlog = (blog: Blog, platform: string) => {
     const url = `${window.location.origin}${getBlogUrl(blog)}`;
     const title = blog.title;
     const text = blog.content.replace(/<[^>]+>/g, '').substring(0, 100) + '...';
-    
     let shareUrl = '';
     switch (platform) {
-      case 'whatsapp': shareUrl = `https://wa.me/?text=${encodeURIComponent(`${title}
-
-${text}
-
-${url}`)}`; break;
+      case 'whatsapp': shareUrl = `https://wa.me/?text=${encodeURIComponent(`${title}\n\n${text}\n\n${url}`)}`; break;
       case 'facebook': shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`; break;
       case 'twitter': shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`; break;
       case 'telegram': shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`; break;
@@ -250,119 +276,94 @@ ${url}`)}`; break;
     window.open(shareUrl, '_blank', 'width=600,height=400');
   };
 
-  // Copy link functionality
   const copyBlogLink = async (blog: Blog) => {
     const blogUrl = `${window.location.origin}${getBlogUrl(blog)}`;
     try {
       await navigator.clipboard.writeText(blogUrl);
       setCopiedBlogId(blog._id);
       setTimeout(() => setCopiedBlogId(null), 2000);
-    } catch (err) {
-      console.error('Failed to copy link:', err);
-      const textArea = document.createElement('textarea');
-      textArea.value = blogUrl;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
+    } catch {
       setCopiedBlogId(blog._id);
       setTimeout(() => setCopiedBlogId(null), 2000);
     }
   };
 
-  // Track blog view
   const trackBlogView = async (blogId: string) => {
     if (viewedBlogs.has(blogId)) return;
     try {
-      const apiUrl = `${API_CONFIG.BASE_URL}/blogs/${blogId}/view`;
-      await axios.post(apiUrl, {
-        timestamp: new Date().toISOString(),
-        userAgent: navigator.userAgent,
-        referrer: document.referrer
-      });
-      setViewedBlogs(prev => new Set(prev).add(blogId));
-      await refreshBlogStats(blogId);
-    } catch (err) {
-      console.error('Error tracking blog view:', err);
-    }
+      await axios.post(`${API_CONFIG.BASE_URL}/blogs/${blogId}/view`);
+      setViewedBlogs(prev => new Set([...Array.from(prev), blogId]));
+    } catch {}
   };
 
-  const refreshBlogStats = async (blogId: string) => {
-    try {
-      const apiUrl = `${API_CONFIG.BASE_URL}/blogs/${blogId}/stats`;
-      const response = await axios.get(apiUrl);
-      const { views, likes } = response.data;
-      setBlogs(prev => prev.map(blog => blog._id === blogId ? { ...blog, views, likes } : blog));
-      setFilteredBlogs(prev => prev.map(blog => blog._id === blogId ? { ...blog, views, likes } : blog));
-    } catch (err) {
-      console.error('Error refreshing blog stats:', err);
-    }
-  };
-
-  // Toggle blog like
   const toggleBlogLike = async (blogId: string) => {
     try {
-      const isLiked = likedBlogs.has(blogId);
-      const apiUrl = `${API_CONFIG.BASE_URL}/blogs/${blogId}/like`;
-      await axios.post(apiUrl, {
-        action: isLiked ? 'unlike' : 'like',
+      const targetBlog = blogs.find(b => b._id === blogId || b.slug === blogId);
+      const actualBlogId = targetBlog ? targetBlog._id : blogId;
+      const actualSlug = targetBlog?.slug;
+
+      const isLiked = likedBlogs.has(actualBlogId) || (actualSlug ? likedBlogs.has(actualSlug) : false);
+      const action = isLiked ? 'unlike' : 'like';
+
+      // 1. Immediate Optimistic Update for instant feedback
+      setLikedBlogs(prev => {
+        const newSet = new Set(prev);
+        if (isLiked) {
+          newSet.delete(actualBlogId);
+          if (actualSlug) newSet.delete(actualSlug);
+        } else {
+          newSet.add(actualBlogId);
+          if (actualSlug) newSet.add(actualSlug);
+        }
+        localStorage.setItem('likedBlogs', JSON.stringify(Array.from(newSet)));
+        return newSet;
+      });
+
+      setBlogs(prev => prev.map(b => {
+        if (b._id === actualBlogId || (actualSlug && b.slug === actualSlug)) {
+          const current = b.likes || 0;
+          return { ...b, likes: isLiked ? Math.max(0, current - 1) : current + 1 };
+        }
+        return b;
+      }));
+
+      // 2. Network Request
+      const response = await axios.post(`${API_CONFIG.BASE_URL}/blogs/${actualBlogId}/like`, {
+        action,
         timestamp: new Date().toISOString(),
         userAgent: navigator.userAgent
       });
 
-      if (isLiked) {
-        setLikedBlogs(prev => { const n = new Set(prev); n.delete(blogId); return n; });
-      } else {
-        setLikedBlogs(prev => new Set(prev).add(blogId));
+      if (response.data?.likes !== undefined) {
+        setBlogs(prev => prev.map(b => (b._id === actualBlogId || (actualSlug && b.slug === actualSlug)) ? { ...b, likes: response.data.likes } : b));
       }
-      await refreshBlogStats(blogId);
     } catch (err) {
-      console.error('Error toggling blog like:', err);
+      console.error('Error toggling like:', err);
     }
   };
 
-  // Bookmark toggle
   const toggleBookmark = (blogId: string) => {
     setBookmarkedBlogs(prev => {
       const newSet = new Set(prev);
-      if (newSet.has(blogId)) {
-        newSet.delete(blogId);
-      } else {
-        newSet.add(blogId);
-      }
+      if (newSet.has(blogId)) { newSet.delete(blogId); } else { newSet.add(blogId); }
       localStorage.setItem('bookmarkedBlogs', JSON.stringify(Array.from(newSet)));
       return newSet;
     });
   };
 
-  // Load user's liked/bookmarked blogs from localStorage
   useEffect(() => {
-    const savedLikedBlogs = localStorage.getItem('likedBlogs');
-    if (savedLikedBlogs) {
-      try { setLikedBlogs(new Set(JSON.parse(savedLikedBlogs))); } catch {}
-    }
+    const savedLiked = localStorage.getItem('likedBlogs');
+    if (savedLiked) { try { setLikedBlogs(new Set(JSON.parse(savedLiked))); } catch {} }
     const savedBookmarks = localStorage.getItem('bookmarkedBlogs');
-    if (savedBookmarks) {
-      try { setBookmarkedBlogs(new Set(JSON.parse(savedBookmarks))); } catch {}
-    }
+    if (savedBookmarks) { try { setBookmarkedBlogs(new Set(JSON.parse(savedBookmarks))); } catch {} }
   }, []);
 
-  // Track views for all blogs when loaded
   useEffect(() => {
-    if (blogs.length > 0) {
-      blogs.forEach(blog => trackBlogView(blog._id));
-    }
+    if (blogs.length > 0) blogs.forEach(b => trackBlogView(b._id));
   }, [blogs]);
 
-  // Save liked blogs to localStorage
-  useEffect(() => {
-    localStorage.setItem('likedBlogs', JSON.stringify(Array.from(likedBlogs)));
-  }, [likedBlogs]);
-
   const getRelatedBlogs = (currentBlog: Blog) => {
-    return blogs
-      .filter(blog => blog._id !== currentBlog._id && blog.category === currentBlog.category)
-      .slice(0, 3);
+    return blogs.filter(b => b._id !== currentBlog._id && b.category === currentBlog.category).slice(0, 3);
   };
 
   const currentBlogs = filteredBlogs.slice(0, currentPage * blogsPerPage);
@@ -370,47 +371,113 @@ ${url}`)}`; break;
   return (
     <main id="blog-page" className="main-content">
       <Helmet>
-        <title>Typing Tips, Guides & Exam Updates — TypingHub Blog</title>
-        <meta name="description" content="Read expert typing tips, SSC/RRB exam preparation guides, success stories, and government typing test updates on TypingHub's blog. Improve your typing speed and crack government exams." />
-        <meta name="keywords" content="typing tips, SSC typing guide, RRB typing preparation, government exam typing, typing speed improvement, Hindi typing tips, typing test blog" />
+        <title>Typing Tips, SSC/RRB Exam Guides &amp; Speed Hacks — TypingHub Blog</title>
+        <meta name="description" content="Explore expert typing speed guides, SSC CGL DEST rules, RRB NTPC formulas, Hindi Krutidev/Mangal tutorials, and aspirant success stories on TypingHub Blog." />
+        <meta name="keywords" content="typing test blog, SSC typing guide, RRB typing speed, Net WPM formula, Hindi Krutidev tips, TypingHub articles" />
         <link rel="canonical" href="https://typinghub.in/blog" />
-        <meta property="og:title" content="Typing Tips, Guides & Exam Updates — TypingHub Blog" />
-        <meta property="og:description" content="Expert typing tips, SSC/RRB exam guides, and government typing test updates on TypingHub Blog." />
-        <meta property="og:url" content="https://typinghub.in/blog" />
-        <meta property="og:type" content="website" />
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Blog",
-          "name": "TypingHub Blog",
-          "description": "Expert typing tips, government exam guides, and success stories for SSC, RRB, Police and other exam aspirants.",
-          "url": "https://typinghub.in/blog",
-          "publisher": {
-            "@type": "Organization",
-            "name": "TypingHub",
-            "url": "https://typinghub.in",
-            "logo": { "@type": "ImageObject", "url": "https://typinghub.in/images/Main_LOGO.webp" }
-          },
-          "inLanguage": ["en", "hi"],
-          "isPartOf": { "@type": "WebSite", "url": "https://typinghub.in" }
-        })}</script>
       </Helmet>
 
-      <section className="blog-hero-section">
-        <div className="blog-hero-content">
-          <h1>TypingHub Learning Center</h1>
-          <p>Explore expert guides, comprehensive tutorials, and success stories to master typing and excel in your career.</p>
-        </div>
-      </section>
+      {/* ── TypeGear-Style Knowledge Hub Header ── */}
+      <div className="blog-store-header-wrap">
+        <div className="blog-top-bar">
+          <div className="blog-top-bar-inner">
+            
+            {/* Left: Info Widget */}
+            <div className="blog-location-box" title="TypingHub Learning Center">
+              <FontAwesomeIcon icon={faGraduationCap} className="blog-location-icon" />
+              <div className="blog-location-text">
+                <span className="blog-subtext">TypingHub Knowledge Hub</span>
+                <strong className="blog-maintext">Exam Guides &amp; Speed Hacks</strong>
+              </div>
+            </div>
 
+            {/* Center: Integrated Merged Search Bar with Category Selector */}
+            <div className="blog-search-container">
+              <select 
+                className="blog-category-dropdown"
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                aria-label="Select article category"
+              >
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>{cat.name}</option>
+                ))}
+              </select>
+
+              <input
+                type="text"
+                placeholder="Search articles — SSC CGL, RRB NTPC, Net WPM Formula, Krutidev, Accuracy Tips..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="blog-search-input"
+              />
+
+              {searchTerm && (
+                <button className="blog-clear-search" onClick={() => setSearchTerm('')}>×</button>
+              )}
+
+              <button className="blog-search-submit-btn" title="Search Articles">
+                <FontAwesomeIcon icon={faSearch} />
+              </button>
+            </div>
+
+            {/* Right: Spacer to center the search bar perfectly */}
+            <div className="blog-top-bar-spacer"></div>
+          </div>
+        </div>
+
+        {/* Category Navigation Bar (Horizontal Scrollable Tabs) */}
+        <div className="blog-category-bar">
+          <div className="blog-category-bar-inner">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                className={`blog-cat-tab ${selectedCategory === cat.id ? 'active' : ''}`}
+                onClick={() => setSelectedCategory(cat.id)}
+              >
+                <span className="blog-cat-emoji">{cat.icon}</span>
+                <span>{cat.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content Area */}
       <div className="blog-main-content">
-        {/* Featured Blogs Banner */}
+        
+        {/* Featured Blogs Banner Slider */}
         {featuredBlogs.length > 0 && !searchTerm && selectedCategory === 'all' && (
           <section className="blog-featured-section">
-            <h2 className="blog-featured-title">
-              <FontAwesomeIcon icon={faStar} /> Featured Articles
-            </h2>
-            <div className="featured-blogs-grid">
-              {featuredBlogs.slice(0, 3).map(blog => (
+            <div className="featured-section-header">
+              <h2 className="blog-featured-title">
+                <FontAwesomeIcon icon={faStar} className="featured-star" /> Featured Exam Articles
+              </h2>
+              <div className="slider-nav-buttons">
+                <button 
+                  className="slider-arrow-btn" 
+                  onClick={() => scrollFeaturedSlider('left')} 
+                  title="Scroll Left"
+                >
+                  <FontAwesomeIcon icon={faChevronLeft} />
+                </button>
+                <button 
+                  className="slider-arrow-btn" 
+                  onClick={() => scrollFeaturedSlider('right')} 
+                  title="Scroll Right"
+                >
+                  <FontAwesomeIcon icon={faChevronRight} />
+                </button>
+              </div>
+            </div>
+
+            <div 
+              className="featured-blogs-slider-row"
+              ref={featuredSliderRef}
+              onMouseEnter={() => setIsHoveringFeatured(true)}
+              onMouseLeave={() => setIsHoveringFeatured(false)}
+            >
+              {featuredBlogs.map(blog => (
                 <div
                   key={`featured-${blog._id}`}
                   className="featured-blog-card"
@@ -423,8 +490,8 @@ ${url}`)}`; break;
                     <span className="featured-cat-badge">{blog.category?.replace('-', ' ').toUpperCase()}</span>
                     <h3 className="featured-blog-title">{blog.title}</h3>
                     <div className="featured-blog-meta">
-                      <span><FontAwesomeIcon icon={faClock} /> {blog.readTime} min</span>
-                      <span><FontAwesomeIcon icon={faEye} /> {blog.views?.toLocaleString()}</span>
+                      <span><FontAwesomeIcon icon={faClock} /> {blog.readTime || 4} min read</span>
+                      <span><FontAwesomeIcon icon={faEye} /> {blog.views?.toLocaleString() || 0} views</span>
                     </div>
                   </div>
                 </div>
@@ -433,62 +500,44 @@ ${url}`)}`; break;
           </section>
         )}
 
-        {/* Search and Filter Section */}
-        <section className="blog-controls">
-          <div className="blog-search-section">
-            <div className="blog-search-box">
-              <input
-                type="text"
-                placeholder="Search blogs by title, content, tags..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="blog-search-input"
-              />
-              <FontAwesomeIcon icon={faSearch} className="blog-search-icon" />
-            </div>
+        {/* Toolbar for Article Counter & Sorting */}
+        <div className="blog-toolbar">
+          <div className="blog-results-info">
+            <span>Showing {currentBlogs.length} of {filteredBlogs.length} articles</span>
           </div>
-          
-          <div className="blog-filter-section">
-            <div className="blog-category-filters">
-              {categories.map(category => (
-                <button
-                  key={category.id}
-                  className={`blog-category-btn ${selectedCategory === category.id ? 'active' : ''}`}
-                  onClick={() => setSelectedCategory(category.id)}
-                >
-                  <span className="blog-cat-icon">{category.icon}</span>
-                  <span className="blog-cat-name">{category.name}</span>
-                </button>
+          <div className="blog-sort-section">
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="blog-sort-select"
+              aria-label="Sort articles"
+            >
+              {sortOptions.map(option => (
+                <option key={option.id} value={option.id}>
+                  {option.icon} {option.name}
+                </option>
               ))}
-            </div>
-            
-            <div className="blog-sort-section">
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="blog-sort-select"
-              >
-                {sortOptions.map(option => (
-                  <option key={option.id} value={option.id}>
-                    {option.icon} {option.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            </select>
           </div>
-        </section>
+        </div>
 
+        {/* Blog Article Cards List */}
         <div className="blog-list-section">
-          {loading && currentPage === 1 && <p className="blog-loading-text">Loading blogs...</p>}
+          {loading && currentPage === 1 && <p className="blog-loading-text">Loading articles...</p>}
           {error && (
             <div className="blog-error-message">
-              <strong>Error loading blogs:</strong> {error}
+              <strong>Note:</strong> {error}
               <button onClick={fetchBlogs} className="blog-retry-btn">Retry</button>
             </div>
           )}
           
           {currentBlogs.map(blog => (
-            <div key={blog._id} className={`blog-card ${blog.featured ? 'blog-card-featured' : ''}`}>
+            <article 
+              key={blog._id} 
+              className={`blog-card clickable ${blog.featured ? 'blog-card-featured' : ''}`}
+              onClick={() => navigate(getBlogUrl(blog))}
+              title="Click anywhere to read full article"
+            >
               {blog.image && (
                 <div className="blog-image-container">
                   <img 
@@ -500,25 +549,21 @@ ${url}`)}`; break;
                 </div>
               )}
               <div className="blog-content-container">
-                <div className="blog-header">
+                <header className="blog-header">
                   <div className="blog-meta-top">
                     {blog.featured && <span className="blog-featured-badge"><FontAwesomeIcon icon={faStar} /> Featured</span>}
                     <span className="blog-category">{blog.category?.replace('-', ' ').toUpperCase()}</span>
                     <span className="blog-read-time">
-                      <FontAwesomeIcon icon={faClock} /> {blog.readTime} min read
+                      <FontAwesomeIcon icon={faClock} /> {blog.readTime || 4} min read
                     </span>
                   </div>
-                  <h3 
-                    className="blog-title clickable"
-                    onClick={() => navigate(getBlogUrl(blog))}
-                    title="Click to read full blog"
-                  >
+                  <h3 className="blog-title">
                     {blog.title}
                   </h3>
                   <div className="blog-meta-info">
                     <div className="blog-author">
                       <FontAwesomeIcon icon={faUser} className="author-avatar" />
-                      <span className="author-name">TypingHub</span>
+                      <span className="author-name">TypingHub Editorial</span>
                     </div>
                     <div className="blog-date">
                       <FontAwesomeIcon icon={faCalendar} className="date-icon" />
@@ -527,58 +572,36 @@ ${url}`)}`; break;
                       })}
                     </div>
                   </div>
-                </div>
+                </header>
                 
                 <div className="blog-content-text">
-                  {expandedBlogs.has(blog._id) ? (
-                    <div className="expanded-content" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(blog.content) }} />
-                  ) : (
-                    <p>{truncateContent(blog.content)}</p>
-                  )}
+                  <p>{truncateContent(blog.content, blog.title)}</p>
                 </div>
                 
-                <div className="blog-tags">
-                  {blog.tags?.map((tag, index) => (
-                    <span key={index} className="blog-tag">#{tag}</span>
-                  ))}
-                </div>
+                {blog.tags && blog.tags.length > 0 && (
+                  <div className="blog-tags">
+                    {blog.tags.map((tag, index) => (
+                      <span key={index} className="blog-tag">#{tag}</span>
+                    ))}
+                  </div>
+                )}
                 
                 <div className="blog-actions">
-                  <div className="blog-actions-left">
-                    {isContentTruncated(blog.content) && (
-                      <button 
-                        className="read-more-btn"
-                        onClick={() => toggleBlogExpansion(blog._id)}
-                      >
-                        {expandedBlogs.has(blog._id) ? 'Show Less' : 'Read More'}
-                        <FontAwesomeIcon 
-                          icon={expandedBlogs.has(blog._id) ? faChevronUp : faChevronDown} 
-                          className="btn-icon" 
-                        />
-                      </button>
-                    )}
-                  </div>
+                  <div className="blog-actions-left"></div>
                   
                   <div className="blog-actions-right">
                     <div className="blog-stats">
-                      <div className="blog-stat">
+                      <div className="blog-stat" title="Views">
                         <FontAwesomeIcon icon={faEye} className="stat-icon" />
                         <span>{blog.views?.toLocaleString() || 0}</span>
                       </div>
                       <button 
-                        className={`like-btn ${likedBlogs.has(blog._id) ? 'liked' : ''}`}
-                        onClick={() => toggleBlogLike(blog._id)}
-                        title={likedBlogs.has(blog._id) ? 'Unlike' : 'Like'}
+                        className={`like-btn ${likedBlogs.has(blog._id) || (blog.slug && likedBlogs.has(blog.slug)) ? 'liked' : ''}`}
+                        onClick={(e) => { e.stopPropagation(); toggleBlogLike(blog._id); }}
+                        title={likedBlogs.has(blog._id) || (blog.slug && likedBlogs.has(blog.slug)) ? 'Unlike' : 'Like'}
                       >
                         <FontAwesomeIcon icon={faHeart} className="like-icon" />
                         <span className="like-count">{blog.likes || 0}</span>
-                      </button>
-                      <button
-                        className={`bookmark-btn-sm ${bookmarkedBlogs.has(blog._id) ? 'is-bookmarked' : ''}`}
-                        onClick={() => toggleBookmark(blog._id)}
-                        title={bookmarkedBlogs.has(blog._id) ? 'Remove Bookmark' : 'Bookmark'}
-                      >
-                        <FontAwesomeIcon icon={bookmarkedBlogs.has(blog._id) ? faBookmarkSolid : faBookmarkRegular} />
                       </button>
                     </div>
                     
@@ -586,23 +609,23 @@ ${url}`)}`; break;
                     <div className="share-section">
                       <span className="share-label">Share:</span>
                       <div className="share-buttons">
-                        <button className="share-btn whatsapp" onClick={() => shareBlog(blog, 'whatsapp')} title="Share on WhatsApp">
+                        <button className="share-btn whatsapp" onClick={(e) => { e.stopPropagation(); shareBlog(blog, 'whatsapp'); }} title="Share on WhatsApp">
                           <FontAwesomeIcon icon={faWhatsapp} />
                         </button>
-                        <button className="share-btn facebook" onClick={() => shareBlog(blog, 'facebook')} title="Share on Facebook">
+                        <button className="share-btn facebook" onClick={(e) => { e.stopPropagation(); shareBlog(blog, 'facebook'); }} title="Share on Facebook">
                           <FontAwesomeIcon icon={faFacebook} />
                         </button>
-                        <button className="share-btn twitter" onClick={() => shareBlog(blog, 'twitter')} title="Share on Twitter">
+                        <button className="share-btn twitter" onClick={(e) => { e.stopPropagation(); shareBlog(blog, 'twitter'); }} title="Share on Twitter">
                           <FontAwesomeIcon icon={faTwitter} />
                         </button>
-                        <button className="share-btn telegram" onClick={() => shareBlog(blog, 'telegram')} title="Share on Telegram">
+                        <button className="share-btn telegram" onClick={(e) => { e.stopPropagation(); shareBlog(blog, 'telegram'); }} title="Share on Telegram">
                           <FontAwesomeIcon icon={faTelegram} />
                         </button>
                       </div>
                       
                       <button 
                         className={`copy-link-btn ${copiedBlogId === blog._id ? 'copied' : ''}`}
-                        onClick={() => copyBlogLink(blog)}
+                        onClick={(e) => { e.stopPropagation(); copyBlogLink(blog); }}
                         title={copiedBlogId === blog._id ? 'Link Copied!' : 'Copy Link'}
                       >
                         <FontAwesomeIcon icon={copiedBlogId === blog._id ? faCheck : faCopy} />
@@ -641,12 +664,12 @@ ${url}`)}`; break;
                   </div>
                 )}
               </div>
-            </div>
+            </article>
           ))}
           
           {currentBlogs.length === 0 && !loading && !error && (
             <div className="no-blogs">
-              <p>No blogs found matching your criteria.</p>
+              <p>No articles found matching your criteria.</p>
               <button onClick={() => { setSearchTerm(''); setSelectedCategory('all'); setSortBy('latest'); }} className="reset-filters-btn">
                 Reset Filters
               </button>
@@ -657,10 +680,11 @@ ${url}`)}`; break;
         {/* Infinite Scroll Observer */}
         {hasMore && (
           <div 
-            ref={setObserverTarget}
-            className="infinite-scroll-observer"
+            ref={setObserverTarget} 
+            className="blog-infinite-scroll-trigger" 
+            style={{ height: '40px', margin: '20px 0', textAlign: 'center' }}
           >
-            {loading && <p>Loading more blogs...</p>}
+            {loading && <p className="blog-loading-text">Loading more articles...</p>}
           </div>
         )}
       </div>

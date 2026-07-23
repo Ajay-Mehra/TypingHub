@@ -69,19 +69,40 @@ const sanitizeInput = (input) => {
 
 // Valid passage categories for both tests and courses
 const getValidCategories = () => [
-  // Test categories
-  'SSC CGL', 'SSC CHSL', 'RRB NTPC', 'Junior Assistant', 'Junior Court Assistant',
-  'Superintendent', 'Certificate Test', 'Create Test', 'Typing Test',
-  'UP Police', 'Bihar Police', 'AIIMS CRC', 'Allahabad High Court',
-  // Course categories (Title Case for admin display)
+  // Test categories (Title Case & Kebab Case for all 25 exams)
+  'SSC CGL', 'ssc-cgl',
+  'SSC CHSL', 'ssc-chsl',
+  'RRB NTPC', 'rrb-ntpc',
+  'Junior Assistant', 'junior-assistant',
+  'Junior Court Assistant', 'junior-court-assistant',
+  'Superintendent', 'superintendent',
+  'Certificate Test', 'certificate-test',
+  'Create Test', 'create-test',
+  'Typing Test', 'typing-test',
+  'UP Police', 'up-police',
+  'Bihar Police', 'bihar-police',
+  'AIIMS CRC', 'aiims-crc',
+  'Allahabad High Court', 'allahabad-high-court',
+  'KVS / NVS', 'kvs-nvs', 'KVS',
+  'Delhi Police HCM', 'delhi-police-hcm',
+  'EPFO SSA', 'epfo-ssa',
+  'RSMSSB LDC', 'rsmssb-ldc',
+  'UPSSSC Junior Assistant', 'upsssc-ja',
+  'MP CPCT', 'mp-cpct',
+  'PSSSB Clerk', 'psssb-clerk',
+  'District Court', 'district-court',
+  'Supreme Court JCA', 'supreme-court-jca',
+  'Delhi High Court', 'delhi-high-court',
+  'Patna High Court', 'patna-high-court',
+  'Rajasthan High Court', 'rajasthan-high-court',
+  'Punjab & Haryana High Court', 'punjab-haryana-high-court',
+  'MP High Court', 'mp-high-court',
+  'Bombay High Court', 'bombay-high-court',
+  // Course categories
   'SSC CGL Course', 'SSC CHSL Course', 'RRB NTPC Course', 
   'Junior Assistant Course', 'Superintendent Course', 'Junior Court Assistant Course',
   'UP Police Course', 'Bihar Police Course', 'AIIMS CRC Course', 
-  'Allahabad High Court Course', 'Complete Typing Course',
-  // Course categories (kebab-case for course pages)
-  'ssc-cgl', 'ssc-chsl', 'rrb-ntpc', 'junior-assistant', 'junior-court-assistant',
-  'superintendent', 'up-police', 'bihar-police', 'aiims-crc', 'allahabad-high-court',
-  'complete-typing'
+  'Allahabad High Court Course', 'Complete Typing Course', 'complete-typing'
 ];
 
 const courseMapping = {
@@ -97,6 +118,53 @@ const courseMapping = {
   'Allahabad High Court Course': 'allahabad-high-court',
   'Complete Typing Course': 'complete-typing'
 };
+
+// Helper: expand a requested category string to all matching DB variants (Title Case, kebab-case, course names, etc.)
+const getCategoryAliases = (testType) => {
+  if (!testType) return [];
+  const raw = testType.trim();
+  const norm = raw.toLowerCase().replace(/\s+/g, '-');
+  
+  const aliasMap = {
+    'ssc-cgl': ['SSC CGL', 'ssc-cgl', 'SSC CGL Course'],
+    'ssc-chsl': ['SSC CHSL', 'ssc-chsl', 'SSC CHSL Course'],
+    'rrb-ntpc': ['RRB NTPC', 'rrb-ntpc', 'RRB NTPC Course'],
+    'junior-assistant': ['Junior Assistant', 'junior-assistant', 'Junior Assistant Course'],
+    'superintendent': ['Superintendent', 'superintendent', 'Superintendent Course'],
+    'junior-court-assistant': ['Junior Court Assistant', 'junior-court-assistant', 'Junior Court Assistant Course', 'Supreme Court JCA', 'supreme-court-jca'],
+    'supreme-court-jca': ['Supreme Court JCA', 'supreme-court-jca', 'Junior Court Assistant', 'junior-court-assistant', 'Junior Court Assistant Course'],
+    'up-police': ['UP Police', 'up-police', 'UP Police Course'],
+    'bihar-police': ['Bihar Police', 'bihar-police', 'Bihar Police Course'],
+    'aiims-crc': ['AIIMS CRC', 'aiims-crc', 'AIIMS CRC Course'],
+    'allahabad-high-court': ['Allahabad High Court', 'allahabad-high-court', 'Allahabad High Court Course'],
+    'kvs-nvs': ['KVS / NVS', 'kvs-nvs', 'KVS', 'KVS JSA'],
+    'delhi-police-hcm': ['Delhi Police HCM', 'delhi-police-hcm', 'Delhi Police'],
+    'epfo-ssa': ['EPFO SSA', 'epfo-ssa', 'EPFO'],
+    'rsmssb-ldc': ['RSMSSB LDC', 'rsmssb-ldc'],
+    'upsssc-ja': ['UPSSSC Junior Assistant', 'upsssc-ja', 'Junior Assistant', 'junior-assistant'],
+    'mp-cpct': ['MP CPCT', 'mp-cpct'],
+    'psssb-clerk': ['PSSSB Clerk', 'psssb-clerk'],
+    'district-court': ['District Court', 'district-court'],
+    'delhi-high-court': ['Delhi High Court', 'delhi-high-court'],
+    'patna-high-court': ['Patna High Court', 'patna-high-court'],
+    'rajasthan-high-court': ['Rajasthan High Court', 'rajasthan-high-court'],
+    'punjab-haryana-high-court': ['Punjab & Haryana High Court', 'punjab-haryana-high-court', 'Punjab & Haryana HC'],
+    'mp-high-court': ['MP High Court', 'mp-high-court'],
+    'bombay-high-court': ['Bombay High Court', 'bombay-high-court'],
+    'typing-test': ['Typing Test', 'typing-test', 'general', 'General'],
+    'certificate-test': ['Certificate Test', 'certificate-test']
+  };
+
+  const matched = aliasMap[norm] || [];
+  const set = new Set([raw, norm, ...matched]);
+  
+  // Title Case variant
+  const title = norm.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  set.add(title);
+
+  return Array.from(set);
+};
+
 
 // Get all passages (public)
 const getAllPassages = async (req, res) => {
@@ -268,7 +336,18 @@ const getPassagesByTestType = async (req, res) => {
       return res.status(400).json({ message: 'Valid test type is required' });
     }
     const sanitizedTestType = sanitizeInput(testType);
-    const passages = await Passage.find({ testTypes: sanitizedTestType }).sort({ createdAt: -1 });
+    const aliases = getCategoryAliases(sanitizedTestType);
+    
+    // Build flexible query matching aliases or case-insensitive pattern
+    const regexPattern = new RegExp(`^${sanitizedTestType.replace(/[-\s]/g, '[-\\s]')}$`, 'i');
+    
+    const passages = await Passage.find({
+      $or: [
+        { testTypes: { $in: aliases } },
+        { testTypes: regexPattern }
+      ]
+    }).sort({ createdAt: -1 });
+    
     res.status(200).json(passages);
   } catch (error) {
     console.error('Error fetching passages by test type:', error.message);
@@ -529,6 +608,25 @@ const bulkImportPassages = async (req, res) => {
   }
 };
 
+// Bulk delete passages (protected)
+const bulkDeletePassages = async (req, res) => {
+  try {
+    const { passageIds } = req.body;
+    if (!passageIds || !Array.isArray(passageIds) || passageIds.length === 0) {
+      return res.status(400).json({ message: 'Valid passageIds array is required' });
+    }
+
+    const result = await Passage.deleteMany({ _id: { $in: passageIds } });
+    res.status(200).json({
+      message: `${result.deletedCount} passage(s) deleted successfully`,
+      deletedCount: result.deletedCount
+    });
+  } catch (error) {
+    console.error('Error bulk deleting passages:', error.message);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
 module.exports = {
   getAllPassages,
   getPassageById,
@@ -538,5 +636,6 @@ module.exports = {
   getPassagesByTestType,
   assignPassage,
   unassignPassage,
-  bulkImportPassages
+  bulkImportPassages,
+  bulkDeletePassages
 };

@@ -31,7 +31,8 @@ const competitionRoutes = require('./routes/competition');
 const paymentRoutes = require('./routes/payment');
 const heroSlideRoutes = require('./routes/heroSlideRoutes');
 const contactRoutes = require('./routes/contactRoutes');
-// const contactRoutes = require('./routes/contact');
+const cartRoutes = require('./routes/cartRoutes');
+const orderRoutes = require('./routes/orderRoutes');
 
 // Import middleware and utils
 const authMiddleware = require('./middleware/authMiddleware');
@@ -125,12 +126,13 @@ const securityConfig = {
   rateLimits: {
     auth: {
       windowMs: 15 * 60 * 1000,
-      max: 5,
+      max: 10,
       message: 'Too many login attempts, please try again after 15 minutes'
     },
     api: {
       windowMs: 15 * 60 * 1000,
-      max: 100
+      max: 600,
+      message: 'Too many requests from this IP, please try again after 15 minutes'
     }
   }
 };
@@ -144,7 +146,16 @@ app.use((req, res, next) => {
 });
 app.use(helmet(securityConfig.helmet));
 app.use(cors(securityConfig.cors));
-app.use('/api', rateLimit(securityConfig.rateLimits.api));
+
+app.use('/api', rateLimit({
+  ...securityConfig.rateLimits.api,
+  skip: (req) => {
+    // Disable rate limiting in development mode to prevent developer lockouts
+    if (config.NODE_ENV !== 'production') return true;
+    const ip = req.ip || req.connection?.remoteAddress || '';
+    return ip === '127.0.0.1' || ip === '::1' || ip.includes('::ffff:127.0.0.1');
+  }
+}));
 
 // Redirect www.typinghub.in to typinghub.in
 app.use((req, res, next) => {
@@ -211,6 +222,8 @@ app.use('/api/competition', competitionRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api/hero-slides', heroSlideRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/cart', cartRoutes);
+app.use('/api/orders', orderRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -298,16 +311,14 @@ const gracefulShutdown = (signal) => {
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
-// Handle unhandled promise rejections
+// Handle unhandled promise rejections gracefully without shutting down server
 process.on('unhandledRejection', (err) => {
   console.error('Unhandled Promise Rejection:', err);
-  process.exit(1);
 });
 
-// Handle uncaught exceptions
+// Handle uncaught exceptions gracefully without shutting down server
 process.on('uncaughtException', (err) => {
   console.error('Uncaught Exception:', err);
-  process.exit(1);
 });
 
 // Start the server

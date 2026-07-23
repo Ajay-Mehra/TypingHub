@@ -23,6 +23,21 @@ const TypingCertificateTest = lazy(() => import('./pages/TypingCertificateTest')
 const JuniorCourtAssistantTest = lazy(() => import('./pages/JuniorCourtAssistantTest'));
 const JuniorAssistantTest = lazy(() => import('./pages/JuniorAssistantTest'));
 const SuperintendentTest = lazy(() => import('./pages/SuperintendentTest'));
+const KVSTest = lazy(() => import('./pages/KVSTest'));
+const DelhiPoliceHCMTest = lazy(() => import('./pages/DelhiPoliceHCMTest'));
+const EPFOSSATest = lazy(() => import('./pages/EPFOSSATest'));
+const RSMSSBLDCTest = lazy(() => import('./pages/RSMSSBLDCTest'));
+const UPSSSCJATest = lazy(() => import('./pages/UPSSSCJATest'));
+const MPCPCTTest = lazy(() => import('./pages/MPCPCTTest'));
+const PSSSBClerkTest = lazy(() => import('./pages/PSSSBClerkTest'));
+const DistrictCourtTest = lazy(() => import('./pages/DistrictCourtTest'));
+const SupremeCourtJCATest = lazy(() => import('./pages/SupremeCourtJCATest'));
+const DelhiHighCourtTest = lazy(() => import('./pages/DelhiHighCourtTest'));
+const PatnaHighCourtTest = lazy(() => import('./pages/PatnaHighCourtTest'));
+const RajasthanHighCourtTest = lazy(() => import('./pages/RajasthanHighCourtTest'));
+const PunjabHaryanaHighCourtTest = lazy(() => import('./pages/PunjabHaryanaHighCourtTest'));
+const MPHighCourtTest = lazy(() => import('./pages/MPHighCourtTest'));
+const BombayHighCourtTest = lazy(() => import('./pages/BombayHighCourtTest'));
 const ExamWiseTest = lazy(() => import('./pages/ExamWiseTest'));
 const CreateTest = lazy(() => import('./pages/CreateTest'));
 const TypingCourseLanding = lazy(() => import('./pages/TypingCourseLanding'));
@@ -201,6 +216,21 @@ const App = () => {
                           <Route path="/junior-court-assistant-test" element={<JuniorCourtAssistantTest />} />
                           <Route path="/junior-assistant-test" element={<JuniorAssistantTest />} />
                           <Route path="/superintendent-test" element={<SuperintendentTest />} />
+                          <Route path="/kvs-nvs-test" element={<KVSTest />} />
+                          <Route path="/delhi-police-hcm-test" element={<DelhiPoliceHCMTest />} />
+                          <Route path="/epfo-ssa-test" element={<EPFOSSATest />} />
+                          <Route path="/rsmssb-ldc-test" element={<RSMSSBLDCTest />} />
+                          <Route path="/upsssc-junior-assistant-test" element={<UPSSSCJATest />} />
+                          <Route path="/mp-cpct-test" element={<MPCPCTTest />} />
+                          <Route path="/psssb-clerk-test" element={<PSSSBClerkTest />} />
+                          <Route path="/district-court-test" element={<DistrictCourtTest />} />
+                          <Route path="/supreme-court-jca-test" element={<SupremeCourtJCATest />} />
+                          <Route path="/delhi-high-court-test" element={<DelhiHighCourtTest />} />
+                          <Route path="/patna-high-court-test" element={<PatnaHighCourtTest />} />
+                          <Route path="/rajasthan-high-court-test" element={<RajasthanHighCourtTest />} />
+                          <Route path="/punjab-haryana-high-court-test" element={<PunjabHaryanaHighCourtTest />} />
+                          <Route path="/mp-high-court-test" element={<MPHighCourtTest />} />
+                          <Route path="/bombay-high-court-test" element={<BombayHighCourtTest />} />
                           <Route path="/exam-wise-test" element={<ExamWiseTest />} />
                           <Route path="/create-test" element={<CreateTest />} />
                           <Route path="/create-test/testing" element={<CreateTest />} />
@@ -212,6 +242,9 @@ const App = () => {
                           <Route path="/typing-essential" element={<TypeGear />} />
                           <Route path="/products" element={<TypeGear />} />
                           <Route path="/products/:slug" element={<ProductDetail />} />
+                          <Route path="/product/:slug" element={<ProductDetail />} />
+                          <Route path="/typegear/product/:slug" element={<ProductDetail />} />
+                          <Route path="/blog/preview" element={<IndividualBlog />} />
                           <Route path="/blog/:id" element={<IndividualBlog />} />
                           <Route path="/about-us" element={<AboutUs />} />
                           <Route path="/declaration" element={<Declaration />} />

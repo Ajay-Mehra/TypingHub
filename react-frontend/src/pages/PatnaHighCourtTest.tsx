@@ -1,0 +1,26 @@
+import React from 'react';
+import { Helmet } from 'react-helmet-async';
+import TypingEngine from '../components/common/TypingEngine';
+import ExamInfoContent from '../components/common/ExamInfoContent';
+import { patnaHighCourtData } from '../data/examData/patnaHighCourtData';
+
+const config = {
+  testName: 'Patna High Court',
+  timeLimit: 600,
+  passageCategory: 'Patna High Court',
+  qualificationCriteria: { minWpm: 40, minAccuracy: 85 }
+};
+
+const PatnaHighCourtTest: React.FC = () => (
+  <div>
+    <Helmet>
+      <title>Patna High Court Computer Operator Typing — Free Practice | TypingHub</title>
+      <meta name="description" content="Practice Patna High Court Computer Operator / Assistant typing test online for free." />
+      <link rel="canonical" href="https://typinghub.in/patna-high-court-test" />
+    </Helmet>
+    <TypingEngine config={config} />
+    <ExamInfoContent data={patnaHighCourtData} />
+  </div>
+);
+
+export default PatnaHighCourtTest;

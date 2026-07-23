@@ -17,7 +17,6 @@ import {
   faHeart,
   faCopy,
   faCheck,
-  faBookmark as faBookmarkSolid,
   faArrowLeft,
   faList,
   faComments,
@@ -25,10 +24,21 @@ import {
   faChevronRight,
   faHome,
   faNewspaper,
-  faSpinner
+  faSearch,
+  faStar,
+  faGraduationCap,
+  faSpinner,
+  faAward,
+  faKeyboard,
+  faSlidersH,
+  faShoppingBag,
+  faBuilding,
+  faRocket,
+  faCheckCircle,
+  faExternalLinkAlt
 } from '@fortawesome/free-solid-svg-icons';
-import { faBookmark as faBookmarkRegular } from '@fortawesome/free-regular-svg-icons';
 import axios from 'axios';
+import './Blog.css';
 import './IndividualBlog.css';
 import { API_CONFIG } from '../config/api';
 
@@ -70,8 +80,8 @@ const IndividualBlog: React.FC = () => {
   const [relatedBlogs, setRelatedBlogs] = useState<Blog[]>([]);
   const [readingProgress, setReadingProgress] = useState(0);
   const [tocItems, setTocItems] = useState<{ id: string; text: string; level: number }[]>([]);
-  const [showToc, setShowToc] = useState(false);
-  const [bookmarked, setBookmarked] = useState(false);
+  const [showToc, setShowToc] = useState(true);
+  const [navSearch, setNavSearch] = useState('');
   const contentRef = useRef<HTMLDivElement>(null);
 
   // Comments state
@@ -80,11 +90,27 @@ const IndividualBlog: React.FC = () => {
   const [commentSubmitting, setCommentSubmitting] = useState(false);
   const [commentMessage, setCommentMessage] = useState('');
 
+  const categories = [
+    { id: 'all', name: 'All Articles', icon: '📚' },
+    { id: 'typing-tips', name: 'Typing Tips & Tricks', icon: '⌨️' },
+    { id: 'speed-accuracy', name: 'Speed & Accuracy', icon: '⚡' },
+    { id: 'learn-typing', name: 'Learn Typing', icon: '🎓' },
+    { id: 'practice-drills', name: 'Practice & Drills', icon: '🎯' },
+    { id: 'test-exam-guide', name: 'Test & Exam Guide', icon: '📝' },
+    { id: 'motivation-challenges', name: 'Motivation & Challenges', icon: '🔥' }
+  ];
+
   useEffect(() => {
-    if (id) {
+    window.scrollTo(0, 0);
+  }, [id]);
+
+  useEffect(() => {
+    const isPreviewMode = window.location.pathname === '/blog/preview';
+    if (isPreviewMode) {
+      loadPreviewData();
+    } else if (id) {
       fetchBlog(id);
       checkIfLiked(id);
-      checkIfBookmarked(id);
     }
   }, [id]);
 
@@ -102,81 +128,191 @@ const IndividualBlog: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Extract TOC from HTML content
+  const decodeHtml = (html: string): string => {
+    if (!html) return '';
+    let text = html;
+    if (text.includes('&lt;') || text.includes('&gt;')) {
+      const textarea = document.createElement('textarea');
+      textarea.innerHTML = text;
+      text = textarea.value;
+    }
+    return text;
+  };
+
+  const getSanitizedHtml = (html: string): string => {
+    const decoded = decodeHtml(html);
+    return DOMPurify.sanitize(decoded);
+  };
+
+  const stripHtml = (html: string): string => {
+    if (!html) return '';
+    const decoded = decodeHtml(html);
+    try {
+      const doc = new DOMParser().parseFromString(decoded, 'text/html');
+      return doc.body.textContent || doc.body.innerText || decoded.replace(/<[^>]+>/g, '');
+    } catch {
+      return decoded.replace(/<[^>]+>/g, '');
+    }
+  };
+
+  // Process Blog Content & assign heading IDs
+  const processBlogContent = (html: string): string => {
+    const sanitized = getSanitizedHtml(html);
+    if (!sanitized) return '';
+
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(sanitized, 'text/html');
+
+      // Strip copy-pasted inline styles that break layout
+      const allElements = doc.querySelectorAll('*');
+      allElements.forEach((el) => {
+        const style = el.getAttribute('style');
+        if (style && (style.includes('nowrap') || style.includes('pre'))) {
+          const cleanStyle = style.replace(/white-space\s*:\s*[^;]+;?/gi, '');
+          if (cleanStyle.trim()) {
+            el.setAttribute('style', cleanStyle);
+          } else {
+            el.removeAttribute('style');
+          }
+        }
+      });
+
+      const headings = doc.querySelectorAll('h1, h2');
+      let idx = 0;
+      headings.forEach((heading) => {
+        const text = (heading.textContent || '').trim();
+        if (text && text.toLowerCase() === (blog?.title || '').toLowerCase()) {
+          heading.remove();
+          return;
+        }
+        heading.setAttribute('id', `heading-${idx}`);
+        idx++;
+      });
+
+      return doc.body.innerHTML;
+    } catch {
+      return sanitized;
+    }
+  };
+
+  // Clean TOC extraction (H1 and H2 main sections only)
   useEffect(() => {
     if (blog?.content) {
+      const decoded = decodeHtml(blog.content);
       const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = blog.content;
-      const headings = tempDiv.querySelectorAll('h2, h3');
+      tempDiv.innerHTML = DOMPurify.sanitize(decoded);
+      const headings = tempDiv.querySelectorAll('h1, h2');
       const items: { id: string; text: string; level: number }[] = [];
 
-      headings.forEach((heading, index) => {
-        const id = `heading-${index}`;
-        heading.setAttribute('id', id);
+      let idx = 0;
+      headings.forEach((heading) => {
+        const text = (heading.textContent || '').trim();
+        if (!text || text.toLowerCase() === (blog.title || '').toLowerCase()) return;
+
+        const hId = `heading-${idx}`;
         items.push({
-          id,
-          text: heading.textContent || '',
-          level: parseInt(heading.tagName[1])
+          id: hId,
+          text,
+          level: parseInt(heading.tagName[1]) || 2
         });
+        idx++;
       });
 
       setTocItems(items);
-
-      // Replace content with IDs
-      if (contentRef.current) {
-        contentRef.current.innerHTML = tempDiv.innerHTML;
-      }
     }
-  }, [blog?.content]);
+  }, [blog?.content, blog?.title]);
 
   const fetchBlog = async (blogIdentifier: string) => {
     setLoading(true);
     setError(null);
     try {
-      // Try slug-based fetch first
       let response;
       try {
-        response = await axios.get(`${API_CONFIG.BASE_URL}/blogs/slug/${blogIdentifier}`);
+        response = await axios.get(`${API_CONFIG.BASE_URL}/blogs/slug/${blogIdentifier}?_t=${Date.now()}`);
       } catch {
-        // Fallback to ID-based fetch
-        response = await axios.get(`${API_CONFIG.BASE_URL}/blogs/${blogIdentifier}`);
+        response = await axios.get(`${API_CONFIG.BASE_URL}/blogs/${blogIdentifier}?_t=${Date.now()}`);
       }
 
       const blogData = response.data;
+      const plain = stripHtml(blogData.content);
       const blogWithDefaults: Blog = {
         ...blogData,
         category: blogData.category || 'typing-tips',
         tags: blogData.tags || ['typing', 'practice'],
-        readTime: blogData.readTime || Math.ceil(blogData.content.replace(/<[^>]+>/g, '').split(/\s+/).length / 200),
+        readTime: blogData.readTime || Math.max(1, Math.ceil(plain.split(/\s+/).filter(Boolean).length / 200)),
         views: blogData.views || 0,
         likes: blogData.likes || 0,
-        author: blogData.author || 'TypingHub'
+        author: blogData.author || 'TypingHub Editorial'
       };
 
       setBlog(blogWithDefaults);
-      trackBlogView(blogData._id);
+      trackBlogView(blogData._id || blogIdentifier);
+      checkIfBlogIsLiked(blogData);
       fetchRelatedBlogs(blogWithDefaults);
       fetchComments(blogData._id);
 
     } catch (err: any) {
       console.error('Error fetching blog:', err);
       if (err.response?.status === 404) {
-        setError('Blog not found');
+        setError('Blog post not found');
       } else {
-        setError('Failed to load blog. Please try again.');
+        setError('Failed to load blog post. Please try again.');
       }
     } finally {
       setLoading(false);
     }
   };
 
-  const trackBlogView = async (blogId: string) => {
+  const loadPreviewData = () => {
+    setLoading(true);
+    setError(null);
     try {
-      await axios.post(`${API_CONFIG.BASE_URL}/blogs/${blogId}/view`, {
+      const saved = localStorage.getItem('draft_blog_preview');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        const plain = stripHtml(parsed.content || '');
+        const previewBlog: Blog = {
+          _id: 'preview',
+          title: parsed.title || 'Untitled Blog',
+          content: parsed.content || '',
+          category: parsed.category || 'typing-tips',
+          tags: parsed.tags || [],
+          readTime: parsed.readTime || Math.max(1, Math.ceil(plain.split(/\s+/).filter(Boolean).length / 200)),
+          views: 0,
+          likes: 0,
+          author: parsed.author || 'TypingHub Editorial',
+          createdAt: parsed.createdAt || new Date().toISOString(),
+          updatedAt: parsed.createdAt || new Date().toISOString()
+        };
+        setBlog(previewBlog);
+        setComments([]);
+        fetchRelatedBlogs(previewBlog);
+      } else {
+        setError('No preview data found. Please trigger preview from the admin dashboard.');
+      }
+    } catch (err) {
+      setError('Failed to load preview data.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const trackBlogView = async (blogId: string) => {
+    const sessionKey = `viewed_blog_${blogId}`;
+    if (sessionStorage.getItem(sessionKey)) {
+      return;
+    }
+    try {
+      const response = await axios.post(`${API_CONFIG.BASE_URL}/blogs/${blogId}/view`, {
         timestamp: new Date().toISOString(),
         userAgent: navigator.userAgent,
         referrer: document.referrer
       });
+      if (response.data?.views !== undefined) {
+        setBlog(prev => prev ? { ...prev, views: response.data.views } : null);
+        sessionStorage.setItem(sessionKey, 'true');
+      }
     } catch (err) {
       console.error('Error tracking view:', err);
     }
@@ -191,41 +327,29 @@ const IndividualBlog: React.FC = () => {
     }
   };
 
-  const checkIfLiked = (blogId: string) => {
+  const checkIfBlogIsLiked = (blogData: any) => {
     const savedLikedBlogs = localStorage.getItem('likedBlogs');
     if (savedLikedBlogs) {
       try {
         const parsed = JSON.parse(savedLikedBlogs);
-        setLiked(parsed.includes(blogId));
-      } catch (err) {
-        console.error('Error parsing liked blogs:', err);
-      }
+        if (Array.isArray(parsed)) {
+          const isLiked = parsed.includes(blogData._id) || (blogData.slug && parsed.includes(blogData.slug));
+          setLiked(isLiked);
+        }
+      } catch (err) {}
     }
   };
 
-  const checkIfBookmarked = (blogId: string) => {
-    const savedBookmarks = localStorage.getItem('bookmarkedBlogs');
-    if (savedBookmarks) {
+  const checkIfLiked = (blogIdentifier: string) => {
+    const savedLikedBlogs = localStorage.getItem('likedBlogs');
+    if (savedLikedBlogs) {
       try {
-        const parsed = JSON.parse(savedBookmarks);
-        setBookmarked(parsed.includes(blogId));
-      } catch (err) {
-        console.error('Error parsing bookmarks:', err);
-      }
+        const parsed = JSON.parse(savedLikedBlogs);
+        if (Array.isArray(parsed)) {
+          setLiked(parsed.includes(blogIdentifier));
+        }
+      } catch (err) {}
     }
-  };
-
-  const toggleBookmark = () => {
-    if (!blog) return;
-    const savedBookmarks = JSON.parse(localStorage.getItem('bookmarkedBlogs') || '[]');
-    let updated: string[];
-    if (bookmarked) {
-      updated = savedBookmarks.filter((bId: string) => bId !== blog._id);
-    } else {
-      updated = [...savedBookmarks, blog._id];
-    }
-    localStorage.setItem('bookmarkedBlogs', JSON.stringify(updated));
-    setBookmarked(!bookmarked);
   };
 
   const fetchRelatedBlogs = async (currentBlog: Blog) => {
@@ -233,11 +357,8 @@ const IndividualBlog: React.FC = () => {
       const response = await axios.get(`${API_CONFIG.BASE_URL}/blogs`);
       const allBlogs = response.data.blogs || response.data;
       const related = allBlogs
-        .filter((b: Blog) =>
-          b._id !== currentBlog._id &&
-          b.category === currentBlog.category
-        )
-        .slice(0, 3);
+        .filter((b: Blog) => b._id !== currentBlog._id)
+        .slice(0, 4);
       setRelatedBlogs(related);
     } catch (err) {
       console.error('Error fetching related blogs:', err);
@@ -246,24 +367,46 @@ const IndividualBlog: React.FC = () => {
 
   const toggleLike = async () => {
     if (!blog) return;
+    if (blog._id === 'preview') {
+      alert('Likes are disabled in preview mode.');
+      return;
+    }
     try {
-      const action = liked ? 'unlike' : 'like';
+      const isCurrentlyLiked = liked;
+      const action = isCurrentlyLiked ? 'unlike' : 'like';
+
+      // Immediate Optimistic UI Feedback
+      setLiked(!isCurrentlyLiked);
+      setBlog(prev => prev ? { 
+        ...prev, 
+        likes: Math.max(0, (prev.likes || 0) + (isCurrentlyLiked ? -1 : 1)) 
+      } : null);
+
       const response = await axios.post(`${API_CONFIG.BASE_URL}/blogs/${blog._id}/like`, {
         action,
         timestamp: new Date().toISOString(),
         userAgent: navigator.userAgent
       });
 
-      setLiked(!liked);
-      setBlog(prev => prev ? { ...prev, likes: response.data.likes } : null);
-
-      const savedLikedBlogs = localStorage.getItem('likedBlogs') || '[]';
-      const parsed = JSON.parse(savedLikedBlogs);
-      if (liked) {
-        localStorage.setItem('likedBlogs', JSON.stringify(parsed.filter((bId: string) => bId !== blog._id)));
-      } else {
-        localStorage.setItem('likedBlogs', JSON.stringify([...parsed, blog._id]));
+      if (response.data?.likes !== undefined) {
+        setBlog(prev => prev ? { ...prev, likes: response.data.likes } : null);
       }
+
+      let saved: string[] = [];
+      try {
+        saved = JSON.parse(localStorage.getItem('likedBlogs') || '[]');
+        if (!Array.isArray(saved)) saved = [];
+      } catch { saved = []; }
+
+      const updatedSet = new Set(saved);
+      if (isCurrentlyLiked) {
+        updatedSet.delete(blog._id);
+        if (blog.slug) updatedSet.delete(blog.slug);
+      } else {
+        updatedSet.add(blog._id);
+        if (blog.slug) updatedSet.add(blog.slug);
+      }
+      localStorage.setItem('likedBlogs', JSON.stringify(Array.from(updatedSet)));
     } catch (err) {
       console.error('Error toggling like:', err);
     }
@@ -273,21 +416,17 @@ const IndividualBlog: React.FC = () => {
     if (!blog) return;
     const url = `${window.location.origin}/blog/${blog.slug || blog._id}`;
     const title = blog.title;
-    const text = blog.content.replace(/<[^>]+>/g, '').substring(0, 100) + '...';
+    const text = stripHtml(blog.content).substring(0, 100) + '...';
 
     let shareUrl = '';
     switch (platform) {
-      case 'whatsapp': shareUrl = `https://wa.me/?text=${encodeURIComponent(`${title}
-
-${text}
-
-${url}`)}`; break;
+      case 'whatsapp': shareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${title}\n\n${text}\n\n${url}`)}`; break;
       case 'facebook': shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`; break;
       case 'twitter': shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`; break;
       case 'telegram': shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`; break;
       default: return;
     }
-    window.open(shareUrl, '_blank', 'width=600,height=400');
+    window.open(shareUrl, '_blank', 'width=600,height=450');
   };
 
   const copyLink = async () => {
@@ -298,7 +437,6 @@ ${url}`)}`; break;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error('Failed to copy link:', err);
       const textArea = document.createElement('textarea');
       textArea.value = url;
       document.body.appendChild(textArea);
@@ -313,7 +451,10 @@ ${url}`)}`; break;
   const handleCommentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!blog || !commentForm.user.trim() || !commentForm.text.trim()) return;
-
+    if (blog._id === 'preview') {
+      alert('Comments are disabled in preview mode.');
+      return;
+    }
     setCommentSubmitting(true);
     setCommentMessage('');
     try {
@@ -322,8 +463,9 @@ ${url}`)}`; break;
         email: commentForm.email.trim(),
         text: commentForm.text.trim()
       });
-      setCommentMessage('Comment submitted! It will appear after moderation.');
+      setCommentMessage('Comment submitted successfully!');
       setCommentForm({ user: '', email: '', text: '' });
+      fetchComments(blog._id);
     } catch (err: any) {
       setCommentMessage(err.response?.data?.message || 'Failed to submit comment');
     } finally {
@@ -332,338 +474,533 @@ ${url}`)}`; break;
   };
 
   const scrollToHeading = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleNavSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (navSearch.trim()) {
+      navigate(`/blog?search=${encodeURIComponent(navSearch.trim())}`);
     }
   };
 
   if (loading) {
     return (
-      <div className="individual-blog-page">
-        <div className="loading-container">
-          <div className="loading-spinner"></div>
-          <p>Loading blog...</p>
+      <main id="blog-page" className="main-content individual-blog-page">
+        <div className="ind-loading-box">
+          <FontAwesomeIcon icon={faSpinner} spin className="ind-spinner" />
+          <p>Loading Article...</p>
         </div>
-      </div>
+      </main>
     );
   }
 
   if (error || !blog) {
     return (
-      <div className="individual-blog-page">
-        <div className="error-container">
-          <h2>Oops! Something went wrong</h2>
-          <p>{error || 'Blog not found'}</p>
-          <button onClick={() => navigate('/blog')} className="back-btn">
-            Back to Blogs
+      <main id="blog-page" className="main-content individual-blog-page">
+        <div className="ind-error-box">
+          <h2>Article Not Found</h2>
+          <p>{error || 'The blog article you are looking for does not exist.'}</p>
+          <button onClick={() => navigate('/blog')} className="ind-back-btn">
+            <FontAwesomeIcon icon={faArrowLeft} /> Back to Articles
           </button>
         </div>
-      </div>
+      </main>
     );
   }
 
   const seoTitle = blog.metaTitle || blog.title;
-  const seoDescription = blog.metaDescription || blog.content.replace(/<[^>]+>/g, '').substring(0, 160);
+  const seoDescription = blog.metaDescription || stripHtml(blog.content).substring(0, 160);
   const seoImage = blog.ogImage || blog.image;
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: blog.title,
-    description: seoDescription,
-    image: seoImage || '',
-    datePublished: blog.createdAt,
-    dateModified: blog.updatedAt || blog.createdAt,
-    author: {
-      '@type': 'Organization',
-      name: blog.author || 'TypingHub'
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'TypingHub',
-      logo: {
-        '@type': 'ImageObject',
-        url: `${window.location.origin}/images/Main_LOGO.png`
-      }
-    },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': `${window.location.origin}/blog/${blog.slug || blog._id}`
-    },
-    keywords: blog.tags?.join(', ') || 'typing, practice',
-    wordCount: blog.content.replace(/<[^>]+>/g, '').split(/\s+/).length,
-    articleSection: blog.category?.replace('-', ' ') || 'Typing Tips',
-    inLanguage: 'en-IN'
-  };
-
   return (
-    <main className="individual-blog-page">
+    <main id="blog-page" className="main-content individual-blog-page">
       <Helmet>
-        <title>{seoTitle} - TypingHub.in</title>
+        <title>{seoTitle} - TypingHub Blog</title>
         <meta name="description" content={seoDescription} />
-        <meta name="keywords" content={blog.tags?.join(', ') || 'typing, practice'} />
+        <meta name="keywords" content={blog.tags?.join(', ') || 'typing practice, SSC CGL, RRB NTPC'} />
         <meta property="og:title" content={seoTitle} />
         <meta property="og:description" content={seoDescription} />
         {seoImage && <meta property="og:image" content={seoImage} />}
         <meta property="og:url" content={`${window.location.origin}/blog/${blog.slug || blog._id}`} />
         <meta property="og:type" content="article" />
-        <meta property="article:published_time" content={blog.createdAt} />
-        <meta property="article:author" content={blog.author} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={seoTitle} />
-        <meta name="twitter:description" content={seoDescription} />
-        {seoImage && <meta name="twitter:image" content={seoImage} />}
         <link rel="canonical" href={`${window.location.origin}/blog/${blog.slug || blog._id}`} />
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
+
+      {blog._id === 'preview' && (
+        <div style={{
+          background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+          color: '#ffffff',
+          padding: '12px 20px',
+          fontWeight: 700,
+          textAlign: 'center',
+          fontSize: '14.5px',
+          letterSpacing: '0.5px',
+          boxShadow: '0 2px 10px rgba(217, 119, 6, 0.15)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '8px',
+          position: 'sticky',
+          top: 0,
+          zIndex: 1000
+        }}>
+          📝 DRAFT PREVIEW — This is how your article will look on the live site
+        </div>
+      )}
 
       {/* Reading Progress Bar */}
       <div className="reading-progress-bar" style={{ width: `${readingProgress}%` }} />
 
-      {/* Breadcrumb */}
-      <nav className="blog-breadcrumb">
-        <Link to="/"><FontAwesomeIcon icon={faHome} /> Home</Link>
-        <FontAwesomeIcon icon={faChevronRight} className="breadcrumb-sep" />
-        <Link to="/blog"><FontAwesomeIcon icon={faNewspaper} /> Blog</Link>
-        <FontAwesomeIcon icon={faChevronRight} className="breadcrumb-sep" />
-        <span className="breadcrumb-current">{blog.title}</span>
-      </nav>
-
-      {/* Blog Content */}
-      <div className="individual-blog-container" ref={contentRef}>
-        {/* Blog Header */}
-        <div className="blog-header-section">
-          <div className="blog-meta-top">
-            <span className="blog-category">{blog.category?.replace('-', ' ').toUpperCase()}</span>
-            <span className="blog-read-time">
-              <FontAwesomeIcon icon={faClock} /> {blog.readTime} min read
-            </span>
-          </div>
-
-          <h1 className="blog-main-title">{blog.title}</h1>
-
-          <div className="blog-meta-info">
-            <div className="blog-author">
-              <FontAwesomeIcon icon={faUser} className="author-avatar" />
-              <span className="author-name">{blog.author}</span>
-            </div>
-            <div className="blog-date">
-              <FontAwesomeIcon icon={faCalendar} className="date-icon" />
-              {new Date(blog.createdAt).toLocaleDateString('en-IN', {
-                year: 'numeric', month: 'long', day: 'numeric'
-              })}
+      {/* ── TOP NAVIGATION & SEARCH STRIP ── */}
+      <div className="blog-top-bar">
+        <div className="blog-top-bar-inner">
+          <div className="blog-location-box clickable" onClick={() => navigate('/blog')} title="Back to Blog Home">
+            <FontAwesomeIcon icon={faGraduationCap} className="blog-location-icon" />
+            <div className="blog-location-text">
+              <span className="blog-subtext">TypingHub Knowledge Hub</span>
+              <strong className="blog-maintext">Exam Guides &amp; Speed Hacks</strong>
             </div>
           </div>
-        </div>
 
-        {/* Blog Image */}
-        {blog.image && (
-          <div className="blog-main-image-container">
-            <img src={blog.image} alt={blog.title} className="blog-main-image" />
-          </div>
-        )}
-
-        {/* Table of Contents */}
-        {tocItems.length > 2 && (
-          <div className="blog-toc-section">
-            <button className="toc-toggle-btn" onClick={() => setShowToc(!showToc)}>
-              <FontAwesomeIcon icon={faList} />
-              Table of Contents {showToc ? '▲' : '▼'}
-            </button>
-            {showToc && (
-              <nav className="toc-list">
-                {tocItems.map((item) => (
-                  <button
-                    key={item.id}
-                    className={`toc-item toc-h${item.level}`}
-                    onClick={() => scrollToHeading(item.id)}
-                  >
-                    {item.text}
-                  </button>
-                ))}
-              </nav>
-            )}
-          </div>
-        )}
-
-        {/* Blog Content */}
-        <div className="blog-content-section">
-          <div
-            className="blog-content-text blog-rich-content"
-            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(blog.content) }}
-          />
-        </div>
-
-        {/* Blog Tags */}
-        {blog.tags && blog.tags.length > 0 && (
-          <div className="blog-tags-section">
-            <h3>Tags:</h3>
-            <div className="blog-tags">
-              {blog.tags.map((tag, index) => (
-                <span key={index} className="blog-tag">#{tag}</span>
+          <form onSubmit={handleNavSearchSubmit} className="blog-search-container">
+            <select
+              className="blog-category-dropdown"
+              value={blog.category || 'all'}
+              onChange={(e) => navigate(`/blog?category=${e.target.value}`)}
+              aria-label="Select article category"
+            >
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>{cat.name}</option>
               ))}
-            </div>
-          </div>
-        )}
+            </select>
 
-        {/* Blog Actions */}
-        <div className="blog-actions-section">
-          <div className="blog-actions-left">
-            <div className="blog-stats">
-              <div className="blog-stat">
-                <FontAwesomeIcon icon={faEye} className="stat-icon" />
-                <span>{blog.views?.toLocaleString() || 0} views</span>
-              </div>
-              <button
-                className={`like-btn ${liked ? 'liked' : ''}`}
-                onClick={toggleLike}
-                title={liked ? 'Unlike' : 'Like'}
-              >
-                <FontAwesomeIcon icon={faHeart} className="like-icon" />
-                <span className="like-count">{blog.likes || 0}</span>
-              </button>
-              <button
-                className={`bookmark-btn ${bookmarked ? 'is-bookmarked' : ''}`}
-                onClick={toggleBookmark}
-                title={bookmarked ? 'Remove Bookmark' : 'Bookmark'}
-              >
-                <FontAwesomeIcon icon={bookmarked ? faBookmarkSolid : faBookmarkRegular} />
-              </button>
-            </div>
-          </div>
-
-          <div className="blog-actions-right">
-            <div className="share-section">
-              <span className="share-label">Share:</span>
-              <div className="share-buttons">
-                <button className="share-btn whatsapp" onClick={() => shareBlog('whatsapp')} title="Share on WhatsApp">
-                  <FontAwesomeIcon icon={faWhatsapp} />
-                </button>
-                <button className="share-btn facebook" onClick={() => shareBlog('facebook')} title="Share on Facebook">
-                  <FontAwesomeIcon icon={faFacebook} />
-                </button>
-                <button className="share-btn twitter" onClick={() => shareBlog('twitter')} title="Share on Twitter">
-                  <FontAwesomeIcon icon={faTwitter} />
-                </button>
-                <button className="share-btn telegram" onClick={() => shareBlog('telegram')} title="Share on Telegram">
-                  <FontAwesomeIcon icon={faTelegram} />
-                </button>
-              </div>
-
-              <button
-                className={`copy-link-btn ${copied ? 'copied' : ''}`}
-                onClick={copyLink}
-                title={copied ? 'Link Copied!' : 'Copy Link'}
-              >
-                <FontAwesomeIcon icon={copied ? faCheck : faCopy} />
-                <span className="copy-text">{copied ? 'Copied!' : 'Copy'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Comments Section */}
-        <div className="blog-comments-section">
-          <h3 className="comments-section-title">
-            <FontAwesomeIcon icon={faComments} /> Comments ({comments.length})
-          </h3>
-
-          {/* Comment Form */}
-          <form className="comment-form" onSubmit={handleCommentSubmit}>
-            <h4>Leave a Comment</h4>
-            <div className="comment-form-row">
-              <input
-                type="text"
-                placeholder="Your Name *"
-                value={commentForm.user}
-                onChange={(e) => setCommentForm({ ...commentForm, user: e.target.value })}
-                required
-                className="comment-input"
-              />
-              <input
-                type="email"
-                placeholder="Your Email (optional)"
-                value={commentForm.email}
-                onChange={(e) => setCommentForm({ ...commentForm, email: e.target.value })}
-                className="comment-input"
-              />
-            </div>
-            <textarea
-              placeholder="Write your comment... *"
-              value={commentForm.text}
-              onChange={(e) => setCommentForm({ ...commentForm, text: e.target.value })}
-              required
-              rows={4}
-              className="comment-textarea"
+            <input
+              type="text"
+              placeholder="Search articles — SSC CGL, RRB NTPC, Net WPM Formula, Krutidev, Accuracy Tips..."
+              value={navSearch}
+              onChange={(e) => setNavSearch(e.target.value)}
+              className="blog-search-input"
             />
-            <button type="submit" className="comment-submit-btn" disabled={commentSubmitting}>
-              <FontAwesomeIcon icon={commentSubmitting ? faSpinner : faPaperPlane} spin={commentSubmitting} />
-              {commentSubmitting ? 'Submitting...' : 'Submit Comment'}
+
+            <button type="submit" className="blog-search-submit-btn" title="Search Articles">
+              <FontAwesomeIcon icon={faSearch} />
             </button>
-            {commentMessage && (
-              <p className="comment-message">{commentMessage}</p>
-            )}
           </form>
 
-          {/* Display Comments */}
-          <div className="comments-list">
-            {comments.length === 0 && (
-              <p className="no-comments-yet">No comments yet. Be the first to comment!</p>
-            )}
-            {comments.map(comment => (
-              <div key={comment._id} className="blog-comment-card">
-                <div className="comment-card-header">
-                  <div className="comment-avatar">
-                    {comment.user.charAt(0).toUpperCase()}
-                  </div>
-                  <div>
-                    <strong className="comment-author">{comment.user}</strong>
-                    <span className="comment-time">{new Date(comment.date).toLocaleDateString('en-IN', {
-                      year: 'numeric', month: 'short', day: 'numeric'
-                    })}</span>
-                  </div>
-                </div>
-                <p className="comment-body">{comment.text}</p>
-              </div>
-            ))}
-          </div>
+          {/* Right: Spacer to center the search bar perfectly */}
+          <div className="blog-top-bar-spacer"></div>
         </div>
+      </div>
 
-        {/* Back to Blog Button */}
-        <div className="back-to-blogs-section">
-          <button onClick={() => navigate('/blog')} className="back-to-blogs-btn">
-            <FontAwesomeIcon icon={faArrowLeft} /> Back to All Blogs
+      {/* ── CATEGORY NAVIGATION BAR ── */}
+      <div className="blog-category-bar">
+        <div className="blog-category-bar-inner">
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => navigate(`/blog?category=${cat.id}`)}
+              className={`blog-cat-tab ${blog.category === cat.id ? 'active' : ''}`}
+            >
+              <span className="blog-cat-emoji">{cat.icon}</span>
+              <span>{cat.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ── MAIN CONTENT AREA ── */}
+      <div className="blog-main-content">
+        
+        {/* Breadcrumbs & Back Bar */}
+        <div className="blog-toolbar" style={{ margin: '4px 0 10px', padding: '6px 14px' }}>
+          <div className="blog-breadcrumb">
+            <Link to="/"><FontAwesomeIcon icon={faHome} /> Home</Link>
+            <FontAwesomeIcon icon={faChevronRight} className="breadcrumb-sep" />
+            <Link to="/blog"><FontAwesomeIcon icon={faNewspaper} /> Blog</Link>
+            <FontAwesomeIcon icon={faChevronRight} className="breadcrumb-sep" />
+            <span className="breadcrumb-current">{blog.title}</span>
+          </div>
+
+          <button onClick={() => navigate('/blog')} className="blog-retry-btn">
+            <FontAwesomeIcon icon={faArrowLeft} /> All Articles
           </button>
         </div>
 
-        {/* Related Blogs */}
-        {relatedBlogs.length > 0 && (
-          <div className="related-blogs-section">
-            <h3 className="related-title">Related Articles</h3>
-            <div className="related-blogs-grid">
-              {relatedBlogs.map(relatedBlog => (
-                <div
-                  key={relatedBlog._id}
-                  className="related-blog-card"
-                  onClick={() => navigate(`/blog/${relatedBlog.slug || relatedBlog._id}`)}
-                >
-                  {relatedBlog.image && (
-                    <img
-                      src={relatedBlog.image}
-                      alt={relatedBlog.title}
-                      className="related-blog-image"
-                    />
-                  )}
-                  <div className="related-blog-content">
-                    <h4 className="related-blog-title">{relatedBlog.title}</h4>
-                    <span className="related-blog-category">{relatedBlog.category}</span>
+        {/* 2-Column Article Grid */}
+        <div className="ind-layout-grid">
+          
+          {/* LEFT / MAIN COLUMN (Article Content) */}
+          <div className="ind-article-column">
+            <article className="ind-article-card">
+              <div className="ind-header-meta">
+                <span className="ind-cat-pill">{blog.category?.replace('-', ' ').toUpperCase()}</span>
+                <span className="ind-meta-item"><FontAwesomeIcon icon={faClock} /> {blog.readTime || 4} min read</span>
+                <span className="ind-meta-item"><FontAwesomeIcon icon={faEye} /> {blog.views?.toLocaleString() || 0} views</span>
+              </div>
+
+              {/* BOLD MAIN TITLE (24px) */}
+              <h1 className="ind-title">{blog.title}</h1>
+
+              <div className="ind-author-bar">
+                <div className="ind-author-info">
+                  <div className="ind-author-avatar">
+                    <FontAwesomeIcon icon={faUser} />
+                  </div>
+                  <div>
+                    <span className="ind-author-name">{blog.author || 'TypingHub Editorial'}</span>
+                    <span className="ind-publish-date">
+                      <FontAwesomeIcon icon={faCalendar} /> {new Date(blog.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
+                    </span>
                   </div>
                 </div>
-              ))}
+
+                <div className="ind-quick-actions">
+                  <button className={`ind-action-btn ${liked ? 'liked' : ''}`} onClick={toggleLike} title="Like Article">
+                    <FontAwesomeIcon icon={faHeart} />
+                    <span>{blog.likes || 0}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Cover Image Box */}
+              {blog.image && (
+                <div className="ind-cover-box">
+                  <img src={blog.image} alt={blog.title} className="ind-cover-img" />
+                </div>
+              )}
+
+              {/* Table of Contents (H1 & H2 main sections only) */}
+              {tocItems.length > 0 && (
+                <div className="ind-toc-card">
+                  <div className="ind-toc-header" onClick={() => setShowToc(!showToc)}>
+                    <span><FontAwesomeIcon icon={faList} /> Table of Contents ({tocItems.length} Key Sections)</span>
+                    <span>{showToc ? '▲' : '▼'}</span>
+                  </div>
+                  {showToc && (
+                    <div className="ind-toc-list">
+                      {tocItems.map((item) => (
+                        <a key={item.id} href={`#${item.id}`} onClick={(e) => { e.preventDefault(); scrollToHeading(item.id); }} className={`ind-toc-item level-${item.level}`}>
+                          • {item.text}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Article Content Body — Guaranteed No Horizontal Overflow */}
+              <div 
+                ref={contentRef}
+                className="ind-article-body"
+                dangerouslySetInnerHTML={{ __html: processBlogContent(blog.content) }}
+              />
+
+              {/* Tags */}
+              {blog.tags && blog.tags.length > 0 && (
+                <div className="ind-tags-bar">
+                  <span className="ind-tags-label">Tags:</span>
+                  {blog.tags.map((tag, idx) => (
+                    <span key={idx} className="ind-tag-pill">#{tag}</span>
+                  ))}
+                </div>
+              )}
+
+              {/* Bottom Interactive Engagement Bar */}
+              <div className="ind-bottom-engagement-bar">
+                <div className="ind-engagement-left">
+                  <button 
+                    className={`ind-action-btn ${liked ? 'liked' : ''}`} 
+                    onClick={toggleLike}
+                    title={liked ? 'Unlike Article' : 'Like Article'}
+                  >
+                    <FontAwesomeIcon icon={faHeart} />
+                    <span>{blog.likes || 0}</span>
+                  </button>
+                </div>
+                <div className="ind-engagement-right">
+                  <span className="ind-meta-item views-badge">
+                    <FontAwesomeIcon icon={faEye} /> <strong>{blog.views?.toLocaleString() || 0}</strong>
+                  </span>
+                </div>
+              </div>
+
+              {/* Share Toolbar */}
+              <div className="ind-share-toolbar">
+                <div className="ind-share-left">
+                  <span className="ind-share-title">Share Article:</span>
+                  <div className="ind-social-btns">
+                    <button className="ind-social-btn whatsapp" onClick={() => shareBlog('whatsapp')} title="Share on WhatsApp">
+                      <FontAwesomeIcon icon={faWhatsapp} />
+                    </button>
+                    <button className="ind-social-btn facebook" onClick={() => shareBlog('facebook')} title="Share on Facebook">
+                      <FontAwesomeIcon icon={faFacebook} />
+                    </button>
+                    <button className="ind-social-btn twitter" onClick={() => shareBlog('twitter')} title="Share on Twitter">
+                      <FontAwesomeIcon icon={faTwitter} />
+                    </button>
+                    <button className="ind-social-btn telegram" onClick={() => shareBlog('telegram')} title="Share on Telegram">
+                      <FontAwesomeIcon icon={faTelegram} />
+                    </button>
+                  </div>
+                </div>
+                <button className={`ind-copy-btn ${copied ? 'copied' : ''}`} onClick={copyLink}>
+                  <FontAwesomeIcon icon={copied ? faCheck : faCopy} /> {copied ? 'Copied!' : 'Copy Link'}
+                </button>
+              </div>
+
+            </article>
+
+            {/* Comments Section Card */}
+            <section className="ind-comments-card">
+              <h3 className="ind-card-heading">
+                <FontAwesomeIcon icon={faComments} /> Community Discussion ({comments.length})
+              </h3>
+
+              <form onSubmit={handleCommentSubmit} className="ind-comment-form">
+                <div className="ind-form-row">
+                  <input
+                    type="text"
+                    placeholder="Your Name *"
+                    value={commentForm.user}
+                    onChange={(e) => setCommentForm({ ...commentForm, user: e.target.value })}
+                    required
+                  />
+                  <input
+                    type="email"
+                    placeholder="Your Email (optional)"
+                    value={commentForm.email}
+                    onChange={(e) => setCommentForm({ ...commentForm, email: e.target.value })}
+                  />
+                </div>
+                <textarea
+                  placeholder="Share your thoughts or ask a question about this topic..."
+                  value={commentForm.text}
+                  onChange={(e) => setCommentForm({ ...commentForm, text: e.target.value })}
+                  required
+                  rows={3}
+                />
+                <button type="submit" disabled={commentSubmitting} className="ind-submit-comment-btn">
+                  <FontAwesomeIcon icon={commentSubmitting ? faSpinner : faPaperPlane} spin={commentSubmitting} />
+                  {commentSubmitting ? 'Posting...' : 'Post Comment'}
+                </button>
+                {commentMessage && <p className="ind-comment-msg">{commentMessage}</p>}
+              </form>
+
+              <div className="ind-comments-list">
+                {comments.length === 0 ? (
+                  <p className="ind-no-comments">No comments yet. Start the conversation!</p>
+                ) : (
+                  comments.map(c => (
+                    <div key={c._id} className="ind-comment-item">
+                      <div className="ind-avatar-circle">{c.user.charAt(0).toUpperCase()}</div>
+                      <div className="ind-comment-content">
+                        <div className="ind-comment-meta">
+                          <strong className="ind-comment-user">{c.user}</strong>
+                          <span className="ind-comment-time">{new Date(c.date).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+                        </div>
+                        <p className="ind-comment-text">{c.text}</p>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </section>
+
+          </div>
+
+          {/* ── STICKY PROMOTIONAL & INTERNAL LINKING SIDEBAR COLUMN ── */}
+          <aside className="ind-sidebar-column">
+            
+            {/* 1. GOVT EXAM SIMULATION WIDGET */}
+            <div className="ind-widget-card promo-widget exam-promo" onClick={() => navigate('/exam-wise-test')}>
+              <div className="promo-badge-wrapper">
+                <span className="promo-badge-tag">OFFICIAL SIMULATION</span>
+              </div>
+              <div className="promo-header">
+                <div className="promo-icon-box exam"><FontAwesomeIcon icon={faBuilding} /></div>
+                <div>
+                  <h4>Govt Exam Test Simulator</h4>
+                  <span className="promo-sub">SSC CGL, RRB NTPC &amp; Court Rules</span>
+                </div>
+              </div>
+              <p className="ind-widget-text">
+                Practice real exam passages with exact timer, backspace evaluation, and live WPM calculation.
+              </p>
+              <div className="promo-exam-pills">
+                <span className="p-pill">SSC CGL DEST</span>
+                <span className="p-pill">RRB NTPC</span>
+                <span className="p-pill">High Court</span>
+                <span className="p-pill">CPCT</span>
+              </div>
+              <button className="ind-cta-btn promo-btn">
+                Start Exam Test <FontAwesomeIcon icon={faChevronRight} />
+              </button>
+            </div>
+
+            {/* 2. TYPING MASTERCLASS COURSE WIDGET */}
+            <div className="ind-widget-card promo-widget course-promo" onClick={() => navigate('/typing-course')}>
+              <div className="promo-badge-wrapper">
+                <span className="promo-badge-tag course-tag">BEGINNER TO PRO</span>
+              </div>
+              <div className="promo-header">
+                <div className="promo-icon-box course"><FontAwesomeIcon icon={faGraduationCap} /></div>
+                <div>
+                  <h4>Complete Typing Masterclass</h4>
+                  <span className="promo-sub">0 to 70+ WPM Guided Course</span>
+                </div>
+              </div>
+              <p className="ind-widget-text">
+                Learn 10-finger touch typing from scratch with step-by-step finger position drills &amp; speed hacks.
+              </p>
+              <button className="ind-cta-btn promo-btn course">
+                Explore Typing Course <FontAwesomeIcon icon={faChevronRight} />
+              </button>
+            </div>
+
+            {/* 3. WPM CERTIFICATE TEST WIDGET */}
+            <div className="ind-widget-card promo-widget cert-promo" onClick={() => navigate('/typing-certificate-test')}>
+              <div className="promo-badge-wrapper">
+                <span className="promo-badge-tag cert-tag">VERIFIABLE CERTIFICATE</span>
+              </div>
+              <div className="promo-header">
+                <div className="promo-icon-box cert"><FontAwesomeIcon icon={faAward} /></div>
+                <div>
+                  <h4>Official Speed Certificate</h4>
+                  <span className="promo-sub">ISO-Standard WPM Verification</span>
+                </div>
+              </div>
+              <p className="ind-widget-text">
+                Claim a shareable, official WPM &amp; accuracy certificate for your job applications &amp; resume.
+              </p>
+              <button className="ind-cta-btn promo-btn cert">
+                Get Certificate <FontAwesomeIcon icon={faChevronRight} />
+              </button>
+            </div>
+
+            {/* 4. CUSTOM TEST CREATOR WIDGET */}
+            <div className="ind-widget-card promo-widget custom-promo" onClick={() => navigate('/create-test')}>
+              <div className="promo-header">
+                <div className="promo-icon-box custom"><FontAwesomeIcon icon={faSlidersH} /></div>
+                <div>
+                  <h4>Custom Test Builder</h4>
+                  <span className="promo-sub">Practice Your Own Passages</span>
+                </div>
+              </div>
+              <p className="ind-widget-text">
+                Paste any custom text, PDF notes, or legal passages to create a personalized timed typing test.
+              </p>
+              <button className="ind-cta-btn promo-btn custom">
+                Create Custom Test <FontAwesomeIcon icon={faChevronRight} />
+              </button>
+            </div>
+
+            {/* 5. TYPEGEAR STORE WIDGET */}
+            <div className="ind-widget-card promo-widget store-promo" onClick={() => navigate('/typegear')}>
+              <div className="promo-header">
+                <div className="promo-icon-box store"><FontAwesomeIcon icon={faShoppingBag} /></div>
+                <div>
+                  <h4>TypeGear Hardware Shop</h4>
+                  <span className="promo-sub">Mechanical Keyboards &amp; Gear</span>
+                </div>
+              </div>
+              <p className="ind-widget-text">
+                Shop precision mechanical keyboards, custom switches, and wrist rests curated for peak speed.
+              </p>
+              <button className="ind-cta-btn promo-btn store">
+                Explore TypeGear <FontAwesomeIcon icon={faChevronRight} />
+              </button>
+            </div>
+
+            {/* Related Articles — Rendered as Individual Standalone Promo Cards */}
+            {relatedBlogs.map(item => (
+              <div 
+                key={item._id} 
+                className="ind-widget-card promo-widget article-promo" 
+                onClick={() => navigate(`/blog/${item.slug || item._id}`)}
+              >
+                <div className="promo-badge-wrapper">
+                  <span className="promo-badge-tag cert-tag">
+                    {item.category ? item.category.replace('-', ' ').toUpperCase() : 'RECOMMENDED READ'}
+                  </span>
+                </div>
+                <div className="promo-header">
+                  <div className="promo-icon-box cert"><FontAwesomeIcon icon={faNewspaper} /></div>
+                  <div>
+                    <h4 className="ind-related-card-title">{item.title}</h4>
+                    <span className="promo-sub"><FontAwesomeIcon icon={faClock} /> {item.readTime || 4} min read</span>
+                  </div>
+                </div>
+                {item.image && (
+                  <div className="ind-related-card-img-box">
+                    <img src={item.image} alt={item.title} className="ind-related-card-img" />
+                  </div>
+                )}
+                <button className="ind-cta-btn promo-btn cert" style={{ marginTop: '8px' }}>
+                  Read Full Article <FontAwesomeIcon icon={faChevronRight} />
+                </button>
+              </div>
+            ))}
+
+          </aside>
+
+        </div>
+
+        {/* ── FULL-WIDTH TYPINGHUB ECOSYSTEM MULTI-CARD FOOTER BANNER AT VERY BOTTOM ── */}
+        <div className="ind-ecosystem-banner">
+          <h3 className="ind-ecosystem-title">
+            <FontAwesomeIcon icon={faRocket} className="eco-title-icon" /> Explore TypingHub Learning &amp; Exam Ecosystem
+          </h3>
+          <div className="ind-ecosystem-grid">
+            <div className="eco-card" onClick={() => navigate('/exam-wise-test')}>
+              <div className="eco-card-icon exam"><FontAwesomeIcon icon={faBuilding} /></div>
+              <div className="eco-card-content">
+                <h4>Govt Exam Simulators</h4>
+                <p>Practice SSC CGL DEST, RRB NTPC, &amp; High Court test interface with official timer.</p>
+                <span className="eco-link">Practice Exams <FontAwesomeIcon icon={faChevronRight} /></span>
+              </div>
+            </div>
+
+            <div className="eco-card" onClick={() => navigate('/typing-course')}>
+              <div className="eco-card-icon course"><FontAwesomeIcon icon={faGraduationCap} /></div>
+              <div className="eco-card-content">
+                <h4>Typing Masterclass</h4>
+                <p>Guided 10-finger touch typing course from 0 to 70+ WPM with finger placement drills.</p>
+                <span className="eco-link">Start Course <FontAwesomeIcon icon={faChevronRight} /></span>
+              </div>
+            </div>
+
+            <div className="eco-card" onClick={() => navigate('/typing-certificate-test')}>
+              <div className="eco-card-icon cert"><FontAwesomeIcon icon={faAward} /></div>
+              <div className="eco-card-content">
+                <h4>WPM Speed Certificate</h4>
+                <p>Claim your official ISO-standard TypingHub speed &amp; accuracy certificate.</p>
+                <span className="eco-link">Get Certificate <FontAwesomeIcon icon={faChevronRight} /></span>
+              </div>
+            </div>
+
+            <div className="eco-card" onClick={() => navigate('/create-test')}>
+              <div className="eco-card-icon custom"><FontAwesomeIcon icon={faSlidersH} /></div>
+              <div className="eco-card-content">
+                <h4>Custom Test Creator</h4>
+                <p>Paste any custom passage or govt PDF text to build personalized timed tests.</p>
+                <span className="eco-link">Create Test <FontAwesomeIcon icon={faChevronRight} /></span>
+              </div>
+            </div>
+
+            <div className="eco-card" onClick={() => navigate('/typegear')}>
+              <div className="eco-card-icon store"><FontAwesomeIcon icon={faShoppingBag} /></div>
+              <div className="eco-card-content">
+                <h4>TypeGear Store</h4>
+                <p>Shop mechanical keyboards, custom switches &amp; wrist rests curated for speed.</p>
+                <span className="eco-link">Visit Shop <FontAwesomeIcon icon={faChevronRight} /></span>
+              </div>
             </div>
           </div>
-        )}
+        </div>
       </div>
     </main>
   );

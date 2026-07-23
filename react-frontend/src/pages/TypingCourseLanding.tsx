@@ -4,7 +4,7 @@ import {
   faKeyboard, faChartLine, faSignInAlt,
   faCertificate, faRocket,
   faShieldAlt, faSearch, faCheck,
-  faQuestionCircle
+  faQuestionCircle, faAward
 } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import UserAuthModal from '../components/Auth/UserAuthModal';
@@ -137,13 +137,17 @@ const TypingCourseLanding: React.FC = () => {
 
       <div className="typing-course-landing">
         
-        {/* Hero Section - Home Page Style */}
+        {/* Hero Section - Premium Govt Style */}
         <section className="tcl-hero-section tcl-section">
           <div className="tcl-hero-content">
+            <div className="tcl-hero-badge" aria-label="Notice">
+              <FontAwesomeIcon icon={faAward} style={{ color: '#2563eb', marginRight: '6px' }} />
+              <span>Government Exam Typing Practice Portal</span>
+            </div>
+
             <h1>Government Exam Typing Courses</h1>
             <p>
               Master typing for SSC-CGL, SSC-CHSL, RRB-NTPC, Banking, and other government exams.
-              <span className="tcl-gov-subline">सरकारी परीक्षाओं हेतु टाइपिंग अभ्यास</span>
             </p>
 
             {/* CTA Buttons */}

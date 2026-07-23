@@ -16,24 +16,24 @@
 
   min-height: 100vh;
   background: var(--gov-page-bg);
-  padding: var(--page-pad);
+  padding: 4px var(--page-pad) var(--page-pad) var(--page-pad);
   font-family: 'Roboto Serif', serif;
   color: var(--gov-text);
   overflow: visible;
   position: static;
 }
 
-/* Header */
+/* Header - Shifted Above with Exact Width Preserved */
 .department-page-header {
   max-width: min(1400px, 100%);
-  margin: 0 auto var(--card-pad);
-  padding: var(--card-pad) clamp(14px, 2.8vw, 22px);
+  margin: 0 auto 6px;
+  padding: 6px clamp(14px, 2.8vw, 22px);
   background: rgba(255, 255, 255, 0.98);
   border: 1px solid rgba(203, 213, 225, 0.95);
   border-radius: var(--gov-radius);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
 }

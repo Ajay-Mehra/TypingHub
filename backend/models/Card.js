@@ -15,8 +15,11 @@ const productSchema = new mongoose.Schema({
   },
   affiliateUrl: { 
     type: String, 
-    required: true,
-    trim: true
+    required: function() {
+      return this.productType === 'affiliate';
+    },
+    trim: true,
+    default: ''
   },
   vendor: { 
     type: String, 
@@ -109,6 +112,14 @@ const productSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  isLightningDeal: {
+    type: Boolean,
+    default: false
+  },
+  isDealOfTheDay: {
+    type: Boolean,
+    default: false
+  },
   // TypeGear Hybrid E-Commerce Fields
   productType: {
     type: String,
@@ -143,6 +154,22 @@ const productSchema = new mongoose.Schema({
     type: String,
     default: 'TypeGear',
     trim: true
+  },
+  // Coupon & Promotion System
+  couponCode: {
+    type: String,
+    trim: true,
+    uppercase: true
+  },
+  couponDiscount: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  couponType: {
+    type: String,
+    enum: ['flat', 'percentage'],
+    default: 'flat'
   }
 }, { 
   timestamps: true,
