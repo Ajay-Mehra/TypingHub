@@ -284,3 +284,12 @@
     min-height: auto;
   }
 }
+
+.department-card.teal {
+  border-top: 3px solid #0d9488;
+}
+
+.department-card.teal .department-icon-circle {
+  background: #0d9488;
+  border: 1px solid #0d9488;
+}

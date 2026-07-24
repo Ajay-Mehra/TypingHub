@@ -87,6 +87,7 @@ const DepartmentHome = lazy(() => import('./admin/components/Dashboard/Departmen
 const PassageManagement = lazy(() => import('./admin/components/Dashboard/PassageManagement'));
 const ExamCompetition = lazy(() => import('./admin/components/Dashboard/ExamCompetition'));
 const ContentProducts = lazy(() => import('./admin/components/Dashboard/ContentProducts'));
+const CourseCouponDepartment = lazy(() => import('./admin/components/Dashboard/CourseCouponDepartment'));
 const AdminControl = lazy(() => import('./admin/components/Dashboard/AdminControl'));
 const AdsAndNews = lazy(() => import('./admin/components/Dashboard/AdsAndNews'));
 const AdminRequests = lazy(() => import('./admin/components/AdminRequests/AdminRequests'));
@@ -294,6 +295,7 @@ const App = () => {
                                     <Route path="department/passage-management" element={<PassageManagement />} />
                                     <Route path="department/exam-competition" element={<ExamCompetition />} />
                                     <Route path="department/content-products" element={<ContentProducts />} />
+                                    <Route path="department/courses-coupons" element={<CourseCouponDepartment />} />
                                     <Route path="department/admin-control" element={<AdminControl />} />
                                     <Route path="department/ads-news" element={<AdsAndNews />} />
                                     <Route path="admin-requests" element={<AdminRequests />} />

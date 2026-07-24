@@ -193,20 +193,48 @@ const AboutUs: React.FC = () => {
           <FontAwesomeIcon icon={faBullseye} className="title-icon" style={{ color: '#1e3a8a' }} />
           Our Mission &amp; Vision
         </h2>
-        <div className="au-two-col">
+        <div className="au-two-col mv-section-grid">
           <div className="au-card au-mv-card mission">
             <div className="au-card-icon" style={{ background: '#1976d2' }}>
               <FontAwesomeIcon icon={faBullseye} />
             </div>
             <h3>Our Mission</h3>
-            <p>To provide high-quality, accessible typing education and practice that helps students excel in government exams and professional careers. We are committed to making typing mastery achievable for everyone through innovative learning methods and comprehensive practice materials.</p>
+            <p className="mv-main-desc">To provide high-quality, accessible typing education and practice that helps students excel in government exams and professional careers.</p>
+            <ul className="mv-highlights">
+              <li>
+                <span className="mv-dot" style={{ background: '#1976d2' }}></span>
+                <span><strong>Aspirant-Centric Practice:</strong> Tailoring drills to actual exam board rules.</span>
+              </li>
+              <li>
+                <span className="mv-dot" style={{ background: '#1976d2' }}></span>
+                <span><strong>Speed &amp; Accuracy Focus:</strong> Building correct muscle memory.</span>
+              </li>
+              <li>
+                <span className="mv-dot" style={{ background: '#1976d2' }}></span>
+                <span><strong>Empowering Careers:</strong> Helping students secure their dream postings.</span>
+              </li>
+            </ul>
           </div>
           <div className="au-card au-mv-card vision">
             <div className="au-card-icon" style={{ background: '#8e24aa' }}>
               <FontAwesomeIcon icon={faEye} />
             </div>
             <h3>Our Vision</h3>
-            <p>To become India's leading platform for typing education and exam preparation — known for our commitment to student success, innovative learning methods, and comprehensive resources. We aim to help millions of students achieve their career goals.</p>
+            <p className="mv-main-desc">To become India's leading platform for typing education and exam preparation — known for our commitment to student success and comprehensive resources.</p>
+            <ul className="mv-highlights">
+              <li>
+                <span className="mv-dot" style={{ background: '#8e24aa' }}></span>
+                <span><strong>Pan-India Standard:</strong> Creating the benchmark for typing simulators.</span>
+              </li>
+              <li>
+                <span className="mv-dot" style={{ background: '#8e24aa' }}></span>
+                <span><strong>Advanced Evaluation:</strong> Developing automated real-time diagnostics.</span>
+              </li>
+              <li>
+                <span className="mv-dot" style={{ background: '#8e24aa' }}></span>
+                <span><strong>Merit Enabler:</strong> Turning a typing hurdle into a confident advantage.</span>
+              </li>
+            </ul>
           </div>
         </div>
       </section>

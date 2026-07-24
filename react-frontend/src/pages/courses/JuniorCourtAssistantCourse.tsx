@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../../components/common/TypingEngine';
@@ -15,7 +15,7 @@ const JuniorCourtAssistantCourse: React.FC = () => {
   const juniorCourtAssistantConfig = {
     testName: 'Junior Court Assistant Mock Test',
     timeLimit: 900, // 15 minutes in seconds
-    passageCategory: 'junior-court-assistant',
+    passageCategory: 'junior-court-assistant-course',
     qualificationCriteria: {
       minWpm: 30,
       minAccuracy: 85

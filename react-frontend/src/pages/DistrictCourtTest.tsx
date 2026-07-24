@@ -10,7 +10,7 @@ const config = {
   passageCategory: 'District Court',
   qualificationCriteria: {
     minWpm: 30,
-    minAccuracy: 85
+    minAccuracy: 90
   }
 };
 
@@ -21,7 +21,7 @@ const DistrictCourtTest: React.FC = () => (
       <meta name="description" content="Practice District Court Legal Typing test online for free. Real court judgment passages, 30-35 WPM speed criteria." />
       <link rel="canonical" href="https://typinghub.in/district-court-test" />
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={districtCourtData} />
   </div>
 );

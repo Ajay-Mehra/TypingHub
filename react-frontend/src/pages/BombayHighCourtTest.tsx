@@ -8,7 +8,7 @@ const config = {
   testName: 'Bombay High Court',
   timeLimit: 600,
   passageCategory: 'Bombay High Court',
-  qualificationCriteria: { minWpm: 40, minAccuracy: 85 }
+  qualificationCriteria: { minWpm: 30, minAccuracy: 90 }
 };
 
 const BombayHighCourtTest: React.FC = () => (
@@ -18,7 +18,7 @@ const BombayHighCourtTest: React.FC = () => (
       <meta name="description" content="Practice Bombay High Court Clerk / Typist typing test online for free." />
       <link rel="canonical" href="https://typinghub.in/bombay-high-court-test" />
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={bombayHighCourtData} />
   </div>
 );

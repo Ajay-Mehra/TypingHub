@@ -450,10 +450,21 @@ const BlogManager: React.FC = () => {
     setShowSEO(false);
   };
 
+  const decodeHtml = (html: string): string => {
+    if (!html) return '';
+    let text = html;
+    if (text.includes('&lt;') || text.includes('&gt;')) {
+      const textarea = document.createElement('textarea');
+      textarea.innerHTML = text;
+      text = textarea.value;
+    }
+    return text;
+  };
+
   const handleEdit = (blog: Blog) => {
     setForm({
       title: blog.title,
-      content: blog.content,
+      content: decodeHtml(blog.content),
       image: blog.image,
       category: blog.category,
       tags: blog.tags,

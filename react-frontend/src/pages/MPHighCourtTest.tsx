@@ -8,7 +8,7 @@ const config = {
   testName: 'MP High Court',
   timeLimit: 600,
   passageCategory: 'MP High Court',
-  qualificationCriteria: { minWpm: 30, minAccuracy: 85 }
+  qualificationCriteria: { minWpm: 30, minAccuracy: 90 }
 };
 
 const MPHighCourtTest: React.FC = () => (
@@ -18,7 +18,7 @@ const MPHighCourtTest: React.FC = () => (
       <meta name="description" content="Practice MP High Court Assistant Grade-3 / Steno typing test online for free." />
       <link rel="canonical" href="https://typinghub.in/mp-high-court-test" />
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={mpHighCourtData} />
   </div>
 );

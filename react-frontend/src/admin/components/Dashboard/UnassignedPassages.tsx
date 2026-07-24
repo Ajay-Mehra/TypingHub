@@ -151,13 +151,16 @@ const UnassignedPassages: React.FC<UnassignedPassagesProps> = ({ onEdit }) => {
       const token = getAccessToken();
       if (!token) throw new Error('No authentication token found');
 
-      const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.PASSAGES.BY_ID(selectedPassageId)}`, {
-        method: 'PUT',
+      const response = await fetch(`${API_CONFIG.BASE_URL}/passages/assign`, {
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ testTypes: allCats })
+        body: JSON.stringify({
+          passageId: selectedPassageId,
+          categories: allCats
+        })
       });
 
       if (!response.ok) {

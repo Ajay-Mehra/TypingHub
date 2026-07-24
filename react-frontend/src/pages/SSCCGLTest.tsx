@@ -6,10 +6,10 @@ import { sscCglData } from '../data/examData/sscCglData';
 
 const config = {
   testName: 'SSC CGL',
-  timeLimit: 600,
+  timeLimit: 900,
   passageCategory: 'SSC CGL',
   qualificationCriteria: {
-    minWpm: 25,
+    minWpm: 27,
     minAccuracy: 85
   }
 };
@@ -50,7 +50,7 @@ const SSCCGLTest: React.FC = () => {
           }
         ])}</script>
       </Helmet>
-      <TypingEngine config={config} />
+      <TypingEngine config={config} hideDurationSelector={true} />
       <ExamInfoContent data={sscCglData} />
     </div>
   );

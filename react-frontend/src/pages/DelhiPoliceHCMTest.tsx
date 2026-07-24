@@ -10,7 +10,7 @@ const config = {
   passageCategory: 'Delhi Police HCM',
   qualificationCriteria: {
     minWpm: 30,
-    minAccuracy: 85
+    minAccuracy: 90
   }
 };
 
@@ -34,7 +34,7 @@ const DelhiPoliceHCMTest: React.FC = () => (
         "url": "https://typinghub.in/delhi-police-hcm-test"
       })}</script>
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={delhiPoliceHcmData} />
   </div>
 );

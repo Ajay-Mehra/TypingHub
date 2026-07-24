@@ -729,8 +729,13 @@
 
 @media (max-width: 768px) {
   .exam-info-container .two-col,
-  .exam-info-container .three-col {
+  .exam-info-container .three-col,
+  .exam-info-container .faq-grid-clean {
     grid-template-columns: 1fr;
+  }
+
+  .exam-info-container .details-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .exam-info-container .info-subsection {

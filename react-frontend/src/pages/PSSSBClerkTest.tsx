@@ -10,7 +10,7 @@ const config = {
   passageCategory: 'PSSSB Clerk',
   qualificationCriteria: {
     minWpm: 30,
-    minAccuracy: 85
+    minAccuracy: 92
   }
 };
 
@@ -21,7 +21,7 @@ const PSSSBClerkTest: React.FC = () => (
       <meta name="description" content="Practice PSSSB Clerk (Punjab) typing test online for free. Real exam pattern, 30 WPM Eng / Punjabi Raavi font." />
       <link rel="canonical" href="https://typinghub.in/psssb-clerk-test" />
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={psssbClerkData} />
   </div>
 );

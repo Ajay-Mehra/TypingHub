@@ -8,7 +8,7 @@ const config = {
   testName: 'Patna High Court',
   timeLimit: 600,
   passageCategory: 'Patna High Court',
-  qualificationCriteria: { minWpm: 40, minAccuracy: 85 }
+  qualificationCriteria: { minWpm: 40, minAccuracy: 95 }
 };
 
 const PatnaHighCourtTest: React.FC = () => (
@@ -18,7 +18,7 @@ const PatnaHighCourtTest: React.FC = () => (
       <meta name="description" content="Practice Patna High Court Computer Operator / Assistant typing test online for free." />
       <link rel="canonical" href="https://typinghub.in/patna-high-court-test" />
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={patnaHighCourtData} />
   </div>
 );

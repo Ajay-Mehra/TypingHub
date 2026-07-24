@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../../components/common/TypingEngine';
@@ -15,7 +15,7 @@ const SSCCGLCourse: React.FC = () => {
   const sscCGLConfig = {
     testName: 'SSC-CGL Mock Test',
     timeLimit: 900, // 15 minutes in seconds
-    passageCategory: 'ssc-cgl',
+    passageCategory: 'ssc-cgl-course',
     qualificationCriteria: {
       minWpm: 35,
       minAccuracy: 90

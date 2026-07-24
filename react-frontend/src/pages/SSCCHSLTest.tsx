@@ -52,7 +52,7 @@ const SSCCHSLTest: React.FC = () => {
       </Helmet>
 
       {/* Typing Engine Component */}
-      <TypingEngine config={config} />
+      <TypingEngine config={config} hideDurationSelector={true} />
 
       {/* Standardized Exam Info Component */}
       <ExamInfoContent data={sscChslData} />

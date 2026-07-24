@@ -21,7 +21,7 @@ const RSMSSBLDCTest: React.FC = () => (
       <meta name="description" content="Practice RSMSSB LDC (Rajasthan) typing test online for free. Real exam pattern, 28 WPM criteria." />
       <link rel="canonical" href="https://typinghub.in/rsmssb-ldc-test" />
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={rsmssbLdcData} />
   </div>
 );

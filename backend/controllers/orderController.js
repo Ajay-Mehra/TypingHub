@@ -281,27 +281,35 @@ exports.updateStoreConfig = async (req, res) => {
 // @access  Public / Private
 exports.createRazorpayOrder = async (req, res) => {
   try {
-    const { amount, orderId } = req.body;
-    const numAmount = Number(amount);
+    const { orderId } = req.body;
 
-    if (!numAmount || numAmount <= 0) {
-      return res.status(400).json({ success: false, message: 'Valid payment amount is required.' });
+    if (!orderId) {
+      return res.status(400).json({ success: false, message: 'Associated Order ID is required.' });
+    }
+
+    const orderObj = await Order.findOne({ orderId });
+    if (!orderObj) {
+      return res.status(404).json({ success: false, message: 'Associated Order not found.' });
     }
 
     const Razorpay = require('razorpay');
-    const keyId = process.env.RAZORPAY_KEY_ID || 'rzp_live_5ARiBF3KyAxfnO';
-    const keySecret = process.env.RAZORPAY_KEY_SECRET || '3AXCr0zsuTQ9p3EIZrzItXgS';
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+    if (!keyId || !keySecret) {
+      return res.status(500).json({ success: false, message: 'Payment gateway configuration is missing.' });
+    }
 
     const rzp = new Razorpay({
       key_id: keyId,
       key_secret: keySecret
     });
 
-    const amountInPaise = Math.round(numAmount * 100);
+    const amountInPaise = Math.round(orderObj.totalAmount * 100);
     const options = {
       amount: amountInPaise,
       currency: 'INR',
-      receipt: orderId || `rcpt_${Date.now()}`
+      receipt: orderId
     };
 
     const rzpOrder = await rzp.orders.create(options);
@@ -330,9 +338,12 @@ exports.verifyRazorpayPayment = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Missing required Razorpay verification parameters.' });
     }
 
-    const crypto = require('crypto');
-    const keySecret = process.env.RAZORPAY_KEY_SECRET || '3AXCr0zsuTQ9p3EIZrzItXgS';
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keySecret) {
+      return res.status(500).json({ success: false, message: 'Payment gateway verification configuration is missing.' });
+    }
 
+    const crypto = require('crypto');
     const generatedSignature = crypto
       .createHmac('sha256', keySecret)
       .update(`${razorpayOrderId}|${razorpayPaymentId}`)

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../../components/common/TypingEngine';
@@ -15,7 +15,7 @@ const SuperintendentCourse: React.FC = () => {
   const superintendentConfig = {
     testName: 'Superintendent Mock Test',
     timeLimit: 900, // 15 minutes in seconds
-    passageCategory: 'superintendent',
+    passageCategory: 'superintendent-course',
     qualificationCriteria: {
       minWpm: 35,
       minAccuracy: 90

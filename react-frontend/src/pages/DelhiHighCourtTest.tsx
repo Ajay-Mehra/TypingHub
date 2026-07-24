@@ -8,7 +8,7 @@ const config = {
   testName: 'Delhi High Court',
   timeLimit: 600,
   passageCategory: 'Delhi High Court',
-  qualificationCriteria: { minWpm: 35, minAccuracy: 85 }
+  qualificationCriteria: { minWpm: 35, minAccuracy: 97 }
 };
 
 const DelhiHighCourtTest: React.FC = () => (
@@ -18,7 +18,7 @@ const DelhiHighCourtTest: React.FC = () => (
       <meta name="description" content="Practice Delhi High Court JJA / SPA typing test online for free. Real DHC court judgment passages." />
       <link rel="canonical" href="https://typinghub.in/delhi-high-court-test" />
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={delhiHighCourtData} />
   </div>
 );

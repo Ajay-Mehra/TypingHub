@@ -24,17 +24,17 @@ const KeyboardFingerChart: React.FC<KeyboardFingerChartProps> = ({
   wrongKeys = [],
   onKeyPress,
 }) => {
-  // Finger color mapping
+  // Neutral grey/white values for standard professional government exam look
   const FINGER_COLORS = {
-    pinkyL: '#E74C3C',    // Red
-    ringL: '#F39C12',     // Orange
-    midL: '#F1C40F',      // Yellow
-    indexL: '#2ECC71',    // Green
-    indexR: '#3498DB',    // Blue
-    midR: '#9B59B6',      // Purple
-    ringR: '#1ABC9C',     // Teal
-    pinkyR: '#E91E63',    // Pink
-    thumb: '#B0BEC5',     // Gray
+    pinkyL: '#cbd5e1',
+    ringL: '#cbd5e1',
+    midL: '#cbd5e1',
+    indexL: '#cbd5e1',
+    indexR: '#cbd5e1',
+    midR: '#cbd5e1',
+    ringR: '#cbd5e1',
+    pinkyR: '#cbd5e1',
+    thumb: '#cbd5e1',
   };
 
   // Keyboard rows with finger assignments
@@ -109,12 +109,43 @@ const KeyboardFingerChart: React.FC<KeyboardFingerChartProps> = ({
       { char: 'Ctrl', displayChar: 'Ctrl', finger: 'thumb', color: FINGER_COLORS.thumb, width: '1.5' },
       { char: 'Win', displayChar: '⊞', finger: 'thumb', color: FINGER_COLORS.thumb, width: '1.25' },
       { char: 'Alt', displayChar: 'Alt', finger: 'thumb', color: FINGER_COLORS.thumb, width: '1.5' },
-      { char: ' ', displayChar: '', finger: 'thumb', color: FINGER_COLORS.thumb, width: '6.5' },
+      { char: ' ', displayChar: '', finger: 'thumb', color: '#f1f5f9', width: '6.5' },
       { char: 'RAlt', displayChar: 'Alt', finger: 'thumb', color: FINGER_COLORS.thumb, width: '1.5' },
       { char: 'Fn', displayChar: 'Fn', finger: 'thumb', color: FINGER_COLORS.thumb, width: '1.25' },
       { char: 'RCtrl', displayChar: 'Ctrl', finger: 'thumb', color: FINGER_COLORS.thumb, width: '1.5' },
     ],
   ];
+
+  // Helper to normalize key labels to match data structures
+  const getNormalizedKey = (keyId: string | null | undefined): string | null => {
+    if (!keyId) return null;
+    const map: { [key: string]: string } = {
+      'minus': '-',
+      'equals': '=',
+      'bracket-left': '[',
+      'bracket-right': ']',
+      'backslash': '\\',
+      'semicolon': ';',
+      'quote': "'",
+      'comma': ',',
+      'period': '.',
+      'slash': '/',
+      'backtick': '`',
+      'space': ' '
+    };
+    return map[keyId.toLowerCase()] || keyId.toLowerCase();
+  };
+
+  // Extract active finger for the highlighted key
+  const activeFinger = (() => {
+    if (!highlightedKey) return null;
+    const targetChar = getNormalizedKey(highlightedKey);
+    for (const row of rows) {
+      const match = row.find(k => k.char.toLowerCase() === targetChar);
+      if (match) return match.finger;
+    }
+    return null;
+  })();
 
   return (
     <div className="keyboard-finger-chart-container">
@@ -123,19 +154,51 @@ const KeyboardFingerChart: React.FC<KeyboardFingerChartProps> = ({
           {rows.map((row, rowIdx) => (
             <div key={rowIdx} className="chart-row">
               {row.map((key, keyIdx) => {
-                const isActive = highlightedKey === key.char;
+                const normalizedTarget = getNormalizedKey(highlightedKey);
+                const isActive = normalizedTarget === key.char.toLowerCase();
                 const isCorrect = correctKeys.includes(key.char);
                 const isWrong = wrongKeys.includes(key.char);
+
+                // Mapped finger zones to premium, soft pastel color caps matching the user's uploaded layout image
+                const fingerStyles: { [key: string]: { bg: string, border: string, text: string } } = {
+                  pinkyL: { bg: '#fca5a5', border: '#f87171', text: '#7f1d1d' }, // soft red
+                  ringL:  { bg: '#fed7aa', border: '#fb923c', text: '#7c2d12' }, // soft orange
+                  midL:   { bg: '#bbf7d0', border: '#4ade80', text: '#064e3b' }, // soft green
+                  indexL: { bg: '#bae6fd', border: '#38bdf8', text: '#0369a1' }, // soft light blue
+                  indexR: { bg: '#c7d2fe', border: '#818cf8', text: '#312e81' }, // soft medium blue
+                  midR:   { bg: '#e0f2fe', border: '#bae6fd', text: '#0369a1' }, // soft very light blue
+                  ringR:  { bg: '#fef9c3', border: '#fde047', text: '#713f12' }, // soft yellow
+                  pinkyR: { bg: '#d1fae5', border: '#86efac', text: '#064e3b' }, // soft mint green
+                  thumb:  { bg: '#ffffff', border: '#cbd5e1', text: '#334155' }  // pure white for control keys
+                };
+
+                const fingerStyle = fingerStyles[key.finger] || fingerStyles.thumb;
+                const isBottomModifier = key.finger === 'thumb' && key.char !== ' ';
+                
+                // Only bottom modifiers (Ctrl, Alt, Win, etc.) are white. Other keys get their mapped finger color.
+                let keyBgColor = fingerStyle.bg;
+                let keyBorderColor = fingerStyle.border;
+                let keyTextColor = fingerStyle.text;
+
+                if (isBottomModifier) {
+                  keyBgColor = '#ffffff'; // White bottom modifier keys
+                  keyBorderColor = '#cbd5e1';
+                  keyTextColor = '#334155';
+                } else if (key.char === ' ') {
+                  keyBgColor = '#c7d2fe'; // Lavender space bar matching image
+                  keyBorderColor = '#818cf8';
+                  keyTextColor = '#312e81';
+                }
 
                 return (
                   <div
                     key={`${rowIdx}-${keyIdx}`}
                     className={`chart-key${isActive ? ' active' : ''}${isCorrect ? ' correct' : ''}${isWrong ? ' wrong' : ''}`}
                     style={{
-                      backgroundColor: '#f8fafc',
-                      border: `1px solid ${key.color}`,
-                      color: '#111827',
-                      flexGrow: key.width ? parseInt(key.width) * 10 : 10,
+                      backgroundColor: keyBgColor,
+                      border: `1.5px solid ${keyBorderColor}`,
+                      color: keyTextColor,
+                      flexGrow: key.width ? parseFloat(key.width) * 10 : 10,
                       minWidth: 0,
                     }}
                     title={key.char}

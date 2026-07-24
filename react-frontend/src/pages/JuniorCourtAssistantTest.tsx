@@ -34,7 +34,7 @@ const JuniorCourtAssistantTest: React.FC = () => (
         "url": "https://typinghub.in/junior-court-assistant-test"
       })}</script>
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={supremeCourtJcaData} />
   </div>
 );

@@ -21,7 +21,7 @@ const UPSSSCJATest: React.FC = () => (
       <meta name="description" content="Practice UPSSSC Junior Assistant (UP) typing test online for free. Real exam pattern, 30 WPM Eng / 25 WPM Hindi." />
       <link rel="canonical" href="https://typinghub.in/upsssc-junior-assistant-test" />
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={upssscJaData} />
   </div>
 );

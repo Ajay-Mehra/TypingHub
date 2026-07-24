@@ -159,11 +159,11 @@ const processCompetitionPayment = async (req, res) => {
         });
       }
 
-      // Verify amount
-      if (payment.amount !== amount * 100) { // Convert to paise for comparison
+      // Verify amount against competition entry fee in DB
+      if (payment.amount !== competition.entryFee * 100) { // Convert to paise for comparison
         return res.status(StatusCodes.BAD_REQUEST).json({
           success: false,
-          message: 'Payment amount mismatch'
+          message: 'Payment amount does not match the competition entry fee.'
         });
       }
     } catch (error) {

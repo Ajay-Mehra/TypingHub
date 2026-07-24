@@ -7,21 +7,21 @@
 }
 
 .chart-wrapper {
-  background: transparent;
-  padding: 12px 8px;
+  background: #ffffff !important; /* Premium clean white background */
+  padding: 16px 12px;
   border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
 }
 
 .chart-title {
   text-align: center;
-  color: #fff;
+  color: #0f172a;
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 1.5px;
   margin-bottom: 14px;
   text-transform: uppercase;
-  color: #e2e8f0;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .keyboard-chart {
@@ -46,44 +46,44 @@
   justify-content: center;
   font-weight: 700;
   font-size: 13px;
-  color: #111827;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
-  position: relative;
   user-select: none;
   flex-shrink: 0;
-  text-shadow: none;
-  transition: all 0.18s ease;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .chart-key.active {
-  background: #2563eb !important;
-  color: #fff;
-  border-color: #1d4ed8 !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5), 0 6px 18px rgba(59, 130, 246, 0.2);
-  transform: translateY(-1px);
+  background: #1e3a8a !important; /* Premium Government Blue */
+  color: #ffffff !important;
+  border-color: #1e3a8a !important;
+  box-shadow: 0 0 12px rgba(30, 58, 138, 0.45);
+  transform: scale(0.96) translateY(1px);
 }
 
 .chart-key.correct {
   background: #16a34a !important;
-  color: #ffffff;
-  box-shadow: 0 2px 10px rgba(22, 163, 74, 0.3);
+  color: #ffffff !important;
+  border-color: #22c55e !important;
+  box-shadow: 0 0 12px rgba(22, 163, 74, 0.4);
 }
 
 .chart-key.wrong {
   background: #dc2626 !important;
-  color: #ffffff;
-  box-shadow: 0 2px 10px rgba(220, 38, 38, 0.3);
+  color: #ffffff !important;
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 12px rgba(220, 38, 38, 0.4);
 }
 
 .chart-key:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+  filter: brightness(1.2);
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .chart-key:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+  transform: translateY(0.5px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 /* Home row bump indicators for touch typing reference */
@@ -185,5 +185,88 @@
   .legend-swatch {
     width: 12px;
     height: 12px;
+  }
+}
+
+/* Hands Overlay Styles */
+.hands-overlay-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 24px;
+  width: 100%;
+}
+
+.hands-image-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hands-overlay-img {
+  width: 100%;
+  height: auto;
+  opacity: 0.85;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.05));
+  pointer-events: none;
+}
+
+/* Dots positioned over finger tips */
+.finger-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.finger-dot.active {
+  opacity: 0.95;
+  animation: finger-pulse 1.8s infinite ease-in-out;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 10px var(--pulse-color);
+}
+
+@keyframes finger-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.9);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.3);
+    opacity: 1;
+    box-shadow: 0 0 18px var(--pulse-color);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0.9);
+    opacity: 0.8;
+  }
+}
+
+/* Responsiveness for hands overlay */
+@media (max-width: 768px) {
+  .hands-image-wrapper {
+    max-width: 400px;
+  }
+  .finger-dot {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hands-image-wrapper {
+    max-width: 300px;
+  }
+  .finger-dot {
+    width: 8px;
+    height: 8px;
   }
 }

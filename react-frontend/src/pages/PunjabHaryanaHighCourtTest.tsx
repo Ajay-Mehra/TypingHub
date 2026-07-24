@@ -8,7 +8,7 @@ const config = {
   testName: 'Punjab & Haryana High Court',
   timeLimit: 600,
   passageCategory: 'Punjab & Haryana High Court',
-  qualificationCriteria: { minWpm: 30, minAccuracy: 85 }
+  qualificationCriteria: { minWpm: 30, minAccuracy: 92 }
 };
 
 const PunjabHaryanaHighCourtTest: React.FC = () => (
@@ -18,7 +18,7 @@ const PunjabHaryanaHighCourtTest: React.FC = () => (
       <meta name="description" content="Practice Punjab &amp; Haryana High Court Clerk typing test online for free." />
       <link rel="canonical" href="https://typinghub.in/punjab-haryana-high-court-test" />
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={punjabHaryanaHighCourtData} />
   </div>
 );

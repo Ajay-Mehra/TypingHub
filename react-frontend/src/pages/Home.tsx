@@ -132,7 +132,7 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
     <section className="hero-section">
       <div className="hero-content">
         <div className="gov-hero-badge" aria-label="Notice">
-          <FontAwesomeIcon icon={faAward} style={{ color: '#2563eb', marginRight: '6px' }} />
+          <FontAwesomeIcon icon={faAward} style={{ color: '#2563eb' }} />
           <span className="gov-hero-badge-en">Government Exam Typing Practice Portal</span>
         </div>
 
@@ -677,10 +677,10 @@ const Home: React.FC = () => {
         competitionStatus={competitionStatus}
       />
 
-      {/* Services / सेवाएँ */}
+      {/* Services */}
       <section className="gov-section gov-services">
         <div className="gov-section-header">
-          <h2 className="gov-section-title">Services / सेवाएँ</h2>
+          <h2 className="gov-section-title">Services</h2>
           <p className="gov-section-subtitle">
             Quick access to typing tests, exam-wise practice and course resources.
             <span className="gov-section-subtitle-hi">टाइपिंग टेस्ट और अभ्यास संसाधनों तक त्वरित पहुँच</span>
@@ -700,7 +700,7 @@ const Home: React.FC = () => {
       {/* Security / Help note */}
       <section className="gov-section gov-help">
         <div className="gov-help-box">
-          <div className="gov-help-title">Helpdesk / सहायता</div>
+          <div className="gov-help-title">Helpdesk</div>
           <div className="gov-help-text">
             If you face any issue, please use Contact Us for support.
             <span className="gov-help-text-hi">किसी भी समस्या के लिए “Contact Us” के माध्यम से सहायता लें।</span>

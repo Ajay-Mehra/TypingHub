@@ -18,7 +18,7 @@ const RajasthanHighCourtTest: React.FC = () => (
       <meta name="description" content="Practice Rajasthan High Court LDC / Clerk Grade II typing test online for free." />
       <link rel="canonical" href="https://typinghub.in/rajasthan-high-court-test" />
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={rajasthanHighCourtData} />
   </div>
 );

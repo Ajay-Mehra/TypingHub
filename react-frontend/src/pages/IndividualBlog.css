@@ -360,6 +360,14 @@
   color: #334155;
 }
 
+#blog-page .ind-article-body.prevent-copy-select,
+#blog-page .ind-article-body.prevent-copy-select * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+}
+
 /* Sleek Section Headings (H1, H2) */
 #blog-page .ind-article-body h1,
 #blog-page .ind-article-body h2 {

@@ -50,15 +50,16 @@ const maybeAddCsrfHeader = (headers = {}) => {
 export const api = {
   // GET request
   get: async (endpoint, options = {}) => {
+    const { headers: customHeaders, ...otherOptions } = options;
     const url = `${API_BASE_URL}${endpoint}`;
     const response = await fetch(url, {
       method: 'GET',
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
-        ...options.headers,
+        ...customHeaders,
       },
-      ...options,
+      ...otherOptions,
     });
     
     if (!response.ok) {
@@ -71,16 +72,17 @@ export const api = {
 
   // POST request
   post: async (endpoint, data = {}, options = {}) => {
+    const { headers: customHeaders, ...otherOptions } = options;
     const url = `${API_BASE_URL}${endpoint}`;
     const response = await fetch(url, {
       method: 'POST',
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
-        ...maybeAddCsrfHeader(options.headers),
+        ...maybeAddCsrfHeader(customHeaders),
       },
       body: JSON.stringify(data),
-      ...options,
+      ...otherOptions,
     });
     
     if (!response.ok) {
@@ -93,16 +95,17 @@ export const api = {
 
   // PUT request
   put: async (endpoint, data = {}, options = {}) => {
+    const { headers: customHeaders, ...otherOptions } = options;
     const url = `${API_BASE_URL}${endpoint}`;
     const response = await fetch(url, {
       method: 'PUT',
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
-        ...maybeAddCsrfHeader(options.headers),
+        ...maybeAddCsrfHeader(customHeaders),
       },
       body: JSON.stringify(data),
-      ...options,
+      ...otherOptions,
     });
     
     if (!response.ok) {
@@ -115,15 +118,16 @@ export const api = {
 
   // DELETE request
   delete: async (endpoint, options = {}) => {
+    const { headers: customHeaders, ...otherOptions } = options;
     const url = `${API_BASE_URL}${endpoint}`;
     const response = await fetch(url, {
       method: 'DELETE',
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
-        ...maybeAddCsrfHeader(options.headers),
+        ...maybeAddCsrfHeader(customHeaders),
       },
-      ...options,
+      ...otherOptions,
     });
     
     if (!response.ok) {

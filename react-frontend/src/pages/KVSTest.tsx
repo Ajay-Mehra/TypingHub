@@ -21,7 +21,7 @@ const KVSTest: React.FC = () => (
       <meta name="description" content="Practice KVS / NVS (Kendriya &amp; Navodaya Vidyalaya) LDC / JSA typing test online for free. Real 10-minute exam pattern, 35 WPM English criteria." />
       <link rel="canonical" href="https://typinghub.in/kvs-nvs-test" />
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={kvsData} />
   </div>
 );

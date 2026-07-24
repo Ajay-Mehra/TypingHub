@@ -34,7 +34,7 @@ const AIIMSCRCTest: React.FC = () => (
         "url": "https://typinghub.in/aiims-crc-test"
       })}</script>
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={aiimsCrcData} />
   </div>
 );

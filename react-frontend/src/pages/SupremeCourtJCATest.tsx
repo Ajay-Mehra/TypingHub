@@ -10,7 +10,7 @@ const config = {
   passageCategory: 'supreme-court-jca',
   qualificationCriteria: {
     minWpm: 35,
-    minAccuracy: 85
+    minAccuracy: 97
   }
 };
 
@@ -34,7 +34,7 @@ const SupremeCourtJCATest: React.FC = () => (
         "url": "https://typinghub.in/supreme-court-jca-test"
       })}</script>
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={supremeCourtJcaData} />
   </div>
 );

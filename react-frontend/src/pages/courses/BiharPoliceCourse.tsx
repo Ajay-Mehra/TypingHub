@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../../components/common/TypingEngine';
@@ -15,7 +15,7 @@ const BiharPoliceCourse: React.FC = () => {
   const biharPoliceConfig = {
     testName: 'Bihar Police Mock Test',
     timeLimit: 900, // 15 minutes in seconds
-    passageCategory: 'bihar-police',
+    passageCategory: 'bihar-police-course',
     qualificationCriteria: {
       minWpm: 30,
       minAccuracy: 85

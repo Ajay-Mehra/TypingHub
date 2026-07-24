@@ -34,7 +34,7 @@ const RRBNTPCTest: React.FC = () => (
         "url": "https://typinghub.in/rrb-ntpc-test"
       })}</script>
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={rrbNtpcData} />
   </div>
 );

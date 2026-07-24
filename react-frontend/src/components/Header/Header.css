@@ -44,7 +44,7 @@ header .nav-brand {
 header .brand-logo-lockup {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 22px;
   text-decoration: none;
   transition: opacity 0.2s ease;
 }

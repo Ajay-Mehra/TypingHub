@@ -8,7 +8,10 @@ import {
   faSearch, faGraduationCap, faHome,
   faTimes, faLock, faBookOpen, faShieldAlt,
   faQuestionCircle, faRocket, faCheck, faKeyboard,
-  faBox, faTruck, faExternalLinkAlt, faCreditCard
+  faBox, faTruck, faExternalLinkAlt, faCreditCard,
+  faTrain, faGavel, faUniversity, faUserTie, faBriefcase, faHospital,
+  faStar, faGlobe, faDesktop, faDatabase, faCode, faPercent,
+  faTasks, faCalculator, faLightbulb, faBell, faHeart, faFlag
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp, faTelegram } from '@fortawesome/free-brands-svg-icons';
 import './UserDashboard.css';
@@ -17,18 +20,91 @@ import { useCourse } from '../../contexts/CourseContext';
 import { orderAPI } from '../../services/api';
 import { getAccessToken } from '../../utils/authToken';
 import PaymentModal from '../PaymentModal';
-import CourseCard from '../CourseCard/CourseCard';
-import { allCourses, Course } from '../../data/coursesData';
+import CourseCard, { Course } from '../CourseCard/CourseCard';
+import { courseService } from '../../services/courseService';
+
+const iconMap: Record<string, any> = {
+  faKeyboard,
+  faShieldAlt,
+  faGavel,
+  faTrain,
+  faFileAlt,
+  faGraduationCap,
+  faBookOpen,
+  faUniversity,
+  faUserTie,
+  faBriefcase,
+  faHospital,
+  faRocket,
+  faBox,
+  faStar,
+  faGlobe,
+  faDesktop,
+  faDatabase,
+  faCode,
+  faPercent,
+  faTasks,
+  faCalculator,
+  faLightbulb,
+  faLock,
+  faBell,
+  faHeart,
+  faFlag
+};
 
 const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { purchasedCourses, isCoursePurchased, purchaseCourse } = useCourse();
 
+  const [courses, setCourses] = useState<any[]>([]);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [currentView, setCurrentView] = useState<'home' | 'my-courses' | 'my-orders'>('home');
   const [userOrders, setUserOrders] = useState<any[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+
+  React.useEffect(() => {
+    const fetchAllCourses = async () => {
+      try {
+        const data = await courseService.getAllCourses();
+        const mapped = data.map(c => {
+          let icon = faKeyboard;
+          if (c.icon && iconMap[c.icon]) {
+            icon = iconMap[c.icon];
+          } else {
+            if (c.category === 'SSC') icon = faFileAlt;
+            else if (c.category === 'Railway') icon = faTrain;
+            else if (c.category === 'Court') icon = faGavel;
+            else if (c.category === 'Police') icon = faShieldAlt;
+            else if (c.category === 'Banking') icon = faUniversity;
+            else if (c.category === 'Govt') {
+              if (c.courseId === 'junior-assistant') icon = faUserTie;
+              else if (c.courseId === 'superintendent') icon = faBriefcase;
+              else icon = faHospital;
+            }
+          }
+          
+          return {
+            id: c.courseId,
+            title: c.title,
+            description: c.description,
+            price: `₹${c.discountedPrice}`,
+            priceNumeric: c.discountedPrice,
+            originalPrice: c.originalPrice,
+            validityMonths: c.validityMonths,
+            category: c.category,
+            color: c.color || '#2e7d32',
+            icon,
+            features: c.features || []
+          };
+        });
+        setCourses(mapped);
+      } catch (err) {
+        console.error('Error fetching courses for dashboard:', err);
+      }
+    };
+    fetchAllCourses();
+  }, []);
 
   React.useEffect(() => {
     const fetchOrders = async () => {
@@ -131,19 +207,25 @@ const Dashboard: React.FC = () => {
 
   const handleLogout = () => { logout(); navigate('/typing-course'); };
 
-  // All courses from shared data source
-  const filteredCourses = allCourses.filter(c =>
+  // All courses from shared database source
+  const filteredCourses = courses.filter(c =>
     c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     c.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
     c.description.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const filteredEnrolled = purchasedCourses.filter((c: any) =>
+  const filteredEnrolled = purchasedCourses.map((c: any) => {
+    const refCourse = courses.find((x: any) => x.id === c.id);
+    return {
+      ...c,
+      icon: refCourse ? refCourse.icon : faKeyboard
+    };
+  }).filter((c: any) =>
     c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     c.category.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleCourseAction = (course: Course) => {
+  const handleCourseAction = (course: any) => {
     if (isCoursePurchased(course.id)) {
       const purchasedCourse = purchasedCourses.find(c => c.id === course.id);
       if (purchasedCourse && purchasedCourse.expiryDate) {
@@ -496,50 +578,183 @@ const Dashboard: React.FC = () => {
               <section className="resources-section-clean" style={{ marginTop: '16px' }}>
                 <h2 className="home-section-heading">
                   <FontAwesomeIcon icon={faRocket} className="home-section-icon" style={{ color: '#16a34a' }} />
-                  Simple Pricing / मूल्य
+                  Simple Pricing
                 </h2>
-                <p className="home-section-subtext">Choose the preparation plan that best fits your targeted government exam syllabus</p>
+                <p className="home-section-subtext">Choose the preparation plan that best fits you</p>
+                <div className="udb-pricing-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', width: '100%', boxSizing: 'border-box' }}>
+                   {/* Plan 1 */}
+                   <div className="udb-pricing-card">
+                     <span className="udb-pricing-discount-badge">Save 68%</span>
+                     <div className="udb-plan-header">
+                       <span className="faq-pill" style={{ marginBottom: '6px' }}>SINGLE EXAM</span>
+                       <h3>Individual Exam Plan</h3>
+                       <p className="udb-plan-desc">Targeted practice for one selected government exam course</p>
+                     </div>
+                     <div className="udb-price-display">
+                       <span className="udb-mrp">M.R.P. <span>₹249</span></span>
+                       <div className="udb-price-row">
+                         <span className="udb-currency">₹</span>
+                         <span className="udb-amount">79</span>
+                         <span className="udb-period">/ 6 months</span>
+                       </div>
+                       <span className="udb-savings">You Save ₹170!</span>
+                     </div>
+                     <ul className="udb-plan-features">
+                       <li><FontAwesomeIcon icon={faCheck} /> 1 Specific Exam Course (SSC / RRB / Court / Police)</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> Exam-specific Mock Practice Tests</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> Detailed Speed &amp; Accuracy Diagnostic Reports</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> 6 Months Access to Chosen Course</li>
+                     </ul>
+                     <button type="button" className="udb-btn btn-outline" onClick={() => {
+                       const el = document.getElementById('dashboard-courses-section') || document.querySelector('.udb-cards-grid');
+                       if (el) el.scrollIntoView({ behavior: 'smooth' });
+                     }}>
+                       Enroll Now
+                     </button>
+                   </div>
 
-                <div className="udb-pricing-cards">
-                  <div className="udb-pricing-card">
-                    <div className="udb-plan-header">
-                      <span className="faq-pill" style={{ marginBottom: '6px' }}>SINGLE EXAM</span>
-                      <h3>Individual Exam Plan</h3>
-                      <p className="udb-plan-desc">Targeted practice for one specific government exam</p>
-                    </div>
-                    <div className="udb-price-display">
-                      <span className="udb-currency">₹</span>
-                      <span className="udb-amount">79</span>
-                      <span className="udb-period">/ 6 months</span>
-                    </div>
-                    <ul className="udb-plan-features">
-                      <li><FontAwesomeIcon icon={faCheck} /> 1 Exam Course (SSC / RRB / Police / State)</li>
-                      <li><FontAwesomeIcon icon={faCheck} /> Exam-specific Mock Tests</li>
-                      <li><FontAwesomeIcon icon={faCheck} /> Detailed Speed &amp; Accuracy Reports</li>
-                      <li><FontAwesomeIcon icon={faCheck} /> 6 Months Unlimited Access</li>
-                    </ul>
-                  </div>
+                   {/* Plan 2 */}
+                   <div className="udb-pricing-card udb-popular" style={{ border: '2px solid #2563eb' }}>
+                     <div className="udb-popular-badge">⭐ BEST VALUE</div>
+                     <span className="udb-pricing-discount-badge bg-orange">Save 66%</span>
+                     <div className="udb-plan-header">
+                       <span className="faq-pill" style={{ marginBottom: '6px', backgroundColor: '#eff6ff', color: '#2563eb' }}>FULL COURSE</span>
+                       <h3>Complete Typing Course</h3>
+                       <p className="udb-plan-desc">Full access to the 30-level interactive typing lessons</p>
+                     </div>
+                     <div className="udb-price-display">
+                       <span className="udb-mrp">M.R.P. <span>₹599</span></span>
+                       <div className="udb-price-row">
+                         <span className="udb-currency">₹</span>
+                         <span className="udb-amount">199</span>
+                         <span className="udb-period">/ 1 year</span>
+                       </div>
+                       <span className="udb-savings" style={{ color: '#2563eb' }}>You Save ₹400!</span>
+                     </div>
+                     <ul className="udb-plan-features">
+                       <li><FontAwesomeIcon icon={faCheck} /> Full Access to all 30 Interactive Practice Levels</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> Interactive Hands Guide overlays</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> Programmatic click sounds feedback</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> Official verified QR certificate included</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> 1 Year Unlimited Access to course</li>
+                     </ul>
+                     <button type="button" className="udb-btn btn-primary" onClick={() => handleCourseAction({
+                       id: 'complete-typing-course',
+                       title: 'Complete Typing Course',
+                       description: 'Full access to the 30-level interactive typing lessons',
+                       priceNumeric: 199,
+                       price: '₹199',
+                       originalPrice: 599,
+                       validityMonths: 12,
+                       category: 'Course',
+                       color: '#2563eb',
+                       icon: faKeyboard,
+                       features: []
+                     })}>
+                       {isCoursePurchased('complete-typing-course') ? 'Go to Course' : 'Start Learning Now'}
+                     </button>
+                   </div>
 
-                  <div className="udb-pricing-card udb-popular">
-                    <div className="udb-popular-badge">⭐ MOST POPULAR</div>
-                    <div className="udb-plan-header">
-                      <span className="faq-pill" style={{ marginBottom: '6px' }}>ALL-ACCESS</span>
-                      <h3>Complete Typing Masterclass</h3>
-                      <p className="udb-plan-desc">Full typing mastery from basic touch typing to 40+ WPM</p>
-                    </div>
-                    <div className="udb-price-display">
-                      <span className="udb-currency">₹</span>
-                      <span className="udb-amount">199</span>
-                      <span className="udb-period">/ 1 year</span>
-                    </div>
-                    <ul className="udb-plan-features">
-                      <li><FontAwesomeIcon icon={faCheck} /> Access to ALL Govt Exam Mock Tests</li>
-                      <li><FontAwesomeIcon icon={faCheck} /> Basics to Advanced Touch Typing Lessons</li>
-                      <li><FontAwesomeIcon icon={faCheck} /> Advanced Speed &amp; Error Diagnostic Engine</li>
-                      <li><FontAwesomeIcon icon={faCheck} /> Official Verified Certificate Included</li>
-                      <li><FontAwesomeIcon icon={faCheck} /> 1 Year Unlimited Access &amp; Support</li>
-                    </ul>
-                  </div>
+                   {/* Plan 3 */}
+                   <div className="udb-pricing-card" style={{ border: '2px solid #8e24aa' }}>
+                     <span className="udb-pricing-discount-badge" style={{ backgroundColor: '#8e24aa' }}>Save 67%</span>
+                     <div className="udb-plan-header">
+                       <span className="faq-pill" style={{ marginBottom: '6px', backgroundColor: '#faf5ff', color: '#8e24aa', border: '1px solid #e9d5ff' }}>ULTIMATE PASS</span>
+                       <h3>All Courses Access Pass</h3>
+                       <p className="udb-plan-desc">Ultimate premium pass to access everything on TypingHub</p>
+                     </div>
+                     <div className="udb-price-display">
+                       <span className="udb-mrp">M.R.P. <span>₹899</span></span>
+                       <div className="udb-price-row">
+                         <span className="udb-currency">₹</span>
+                         <span className="udb-amount">299</span>
+                         <span className="udb-period">/ 1 year</span>
+                       </div>
+                       <span className="udb-savings" style={{ color: '#8e24aa' }}>You Save ₹600!</span>
+                     </div>
+                     <ul className="udb-plan-features">
+                       <li><FontAwesomeIcon icon={faCheck} /> Access to ALL 20+ Govt Exam Mock Test Courses</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> Complete 30-Level Touch Typing Course Pass</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> Advanced Speed &amp; Error Diagnostic Engine</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> Official Verified Certificate Included</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> 1 Year Full Unlimited Access &amp; Support</li>
+                     </ul>
+                     <button type="button" className="udb-btn btn-outline" style={{ borderColor: '#8e24aa', color: '#8e24aa' }} onClick={() => handleCourseAction({
+                       id: 'all-courses-access',
+                       title: 'All Courses Access Pass',
+                       description: 'Ultimate premium pass to access everything on TypingHub',
+                       priceNumeric: 299,
+                       price: '₹299',
+                       originalPrice: 899,
+                       validityMonths: 12,
+                       category: 'Pass',
+                       color: '#8e24aa',
+                       icon: faBox,
+                       features: []
+                     })}>
+                       {isCoursePurchased('all-courses-access') ? 'Go to Course' : 'Get All Access'}
+                     </button>
+                   </div>
+                 </div>
+              </section>
+
+              {/* Plan Comparison Section — Standalone Clean Card Layout */}
+              <section className="resources-section-clean" style={{ marginTop: '16px' }}>
+                <h2 className="home-section-heading">
+                  <FontAwesomeIcon icon={faTasks} className="home-section-icon" style={{ color: '#2563eb' }} />
+                  Plan Comparison Details
+                </h2>
+                <p className="home-section-subtext">Detailed feature comparison across our three budget-friendly subscriptions</p>
+
+                <div className="tcl-pricing-comparison-table-wrap" style={{ border: 'none', boxShadow: 'none', padding: 0, marginTop: 0 }}>
+                  <table className="tcl-pricing-comparison-table">
+                    <thead>
+                      <tr>
+                        <th>Feature Details</th>
+                        <th>Single Exam Plan (₹79)</th>
+                        <th>Complete Course (₹199)</th>
+                        <th>All Access Pass (₹299)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Validity Period</td>
+                        <td><span className="tcl-cell-yes">6 Months Access</span></td>
+                        <td><span className="tcl-cell-yes">12 Months Access</span></td>
+                        <td><span className="tcl-cell-yes-premium">12 Months Access</span></td>
+                      </tr>
+                      <tr>
+                        <td>Targeted Exam Mock Tests</td>
+                        <td><span className="tcl-cell-yes">1 Selected Exam</span></td>
+                        <td><span className="tcl-cell-no">—</span></td>
+                        <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> All 20+ Exams</span></td>
+                      </tr>
+                      <tr>
+                        <td>Touch Typing Course</td>
+                        <td><span className="tcl-cell-no">—</span></td>
+                        <td><span className="tcl-cell-yes"><FontAwesomeIcon icon={faCheck} /> 30-Level Course</span></td>
+                        <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> 30-Level Course</span></td>
+                      </tr>
+                      <tr>
+                        <td>Accuracy Diagnostics</td>
+                        <td><span className="tcl-cell-yes">Basic Stats Report</span></td>
+                        <td><span className="tcl-cell-yes"><FontAwesomeIcon icon={faCheck} /> Key-wise Reports</span></td>
+                        <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> Full Diagnostic Suite</span></td>
+                      </tr>
+                      <tr>
+                        <td>Verified Certificate PDF</td>
+                        <td><span className="tcl-cell-no">—</span></td>
+                        <td><span className="tcl-cell-yes"><FontAwesomeIcon icon={faCheck} /> QR Certificate</span></td>
+                        <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> QR Certificate</span></td>
+                      </tr>
+                      <tr>
+                        <td>Priority Mentor Support</td>
+                        <td><span className="tcl-cell-yes">Standard Support</span></td>
+                        <td><span className="tcl-cell-yes">Standard Support</span></td>
+                        <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> 24/7 Priority Support</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
               </section>
 

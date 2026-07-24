@@ -1,5 +1,7 @@
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Card = require('../models/Card');
+const Course = require('../models/Course');
 
 // POST /api/users/:userId/purchase
 exports.purchaseCourse = async (req, res) => {
@@ -12,15 +14,32 @@ exports.purchaseCourse = async (req, res) => {
   }
 
   try {
+    // Find course by _id (if valid ObjectId) or by courseId string identifier (e.g. 'rrb-ntpc')
+    let course;
+    if (mongoose.Types.ObjectId.isValid(courseId)) {
+      course = await Course.findById(courseId);
+    }
+    if (!course) {
+      course = await Course.findOne({ courseId });
+    }
+
+    if (!course) {
+      return res.status(404).json({ error: 'Course not found' });
+    }
+
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ error: 'User not found' });
     if (!user.purchasedCourses) user.purchasedCourses = [];
-    if (!user.purchasedCourses.includes(courseId)) {
-      user.purchasedCourses.push(courseId);
+
+    // Push the ObjectId of the course to user.purchasedCourses list
+    const isEnrolled = user.purchasedCourses.some(id => id && id.toString() === course._id.toString());
+    if (!isEnrolled) {
+      user.purchasedCourses.push(course._id);
       await user.save();
     }
-    res.json({ message: 'Course purchased' });
+    res.json({ message: 'Course purchased', courseId: course.courseId });
   } catch (err) {
+    console.error('purchaseCourse error:', err);
     res.status(500).json({ error: 'Server error' });
   }
 };
@@ -35,10 +54,14 @@ exports.getPurchasedCourses = async (req, res) => {
   }
 
   try {
-    const user = await User.findById(userId).populate('purchasedCourses');
+    const user = await User.findById(userId).populate({
+      path: 'purchasedCourses',
+      model: 'Course' // Explicitly enforce querying Course collection
+    });
     if (!user) return res.status(404).json({ error: 'User not found' });
     res.json(user.purchasedCourses || []);
   } catch (err) {
+    console.error('getPurchasedCourses error:', err);
     res.status(500).json({ error: 'Server error' });
   }
 }; 

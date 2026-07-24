@@ -692,11 +692,13 @@ const IndividualBlog: React.FC = () => {
                 </div>
               )}
 
-              {/* Article Content Body — Guaranteed No Horizontal Overflow */}
+              {/* Article Content Body — Guaranteed No Horizontal Overflow & Copy-Protected */}
               <div 
                 ref={contentRef}
-                className="ind-article-body"
+                className="ind-article-body prevent-copy-select"
                 dangerouslySetInnerHTML={{ __html: processBlogContent(blog.content) }}
+                onCopy={(e) => e.preventDefault()}
+                onContextMenu={(e) => e.preventDefault()}
               />
 
               {/* Tags */}

@@ -1,7 +1,17 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Course } from '../../data/coursesData';
 import './CourseCard.css';
+
+export interface Course {
+  id: string;
+  title: string;
+  description: string;
+  price: string;
+  category: string;
+  color: string;
+  icon?: any;
+  validityMonths?: number;
+}
 
 interface CourseCardProps {
   course: Course;

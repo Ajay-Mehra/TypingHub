@@ -104,7 +104,7 @@
   max-width: none;
   width: calc(100% + (2 * var(--home-page-pad)));
   margin-inline: calc(-1 * var(--home-page-pad));
-  padding: clamp(24px, 4.5vw, 42px) var(--home-page-pad);
+  padding: clamp(16px, 3.2vw, 30px) var(--home-page-pad);
   border: none;
   border-bottom: 1px solid rgba(203, 213, 225, 0.9);
   border-radius: 0;
@@ -135,7 +135,7 @@
 #home-page .gov-hero-badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 14px;
   padding: 5px 14px;
   border: 1px solid #bfdbfe;
@@ -948,8 +948,6 @@
 }
 
 /* Practice Resources Section */
-#home-page .resources-section {
-}
 
 #home-page .resources-header {
   text-align: center;
@@ -1127,8 +1125,6 @@
 }
 
 /* Pro Typing Tips Section */
-#home-page .typing-tips {
-}
 
 #home-page .tips-header {
   text-align: center;
@@ -1199,8 +1195,6 @@
 }
 
 /* FAQ Section */
-#home-page .faq-section {
-}
 
 #home-page .faq-header {
   text-align: center;

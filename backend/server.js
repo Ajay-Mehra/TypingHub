@@ -33,6 +33,7 @@ const heroSlideRoutes = require('./routes/heroSlideRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const orderRoutes = require('./routes/orderRoutes');
+const courseRoutes = require('./routes/courseRoutes');
 
 // Import middleware and utils
 const authMiddleware = require('./middleware/authMiddleware');
@@ -224,6 +225,7 @@ app.use('/api/hero-slides', heroSlideRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/courses', courseRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -254,10 +256,278 @@ const connectDB = async (retries = 5, delay = 5000) => {
 
 let server;
 
+// Course database autoseeding helper
+const seedCourses = async () => {
+  try {
+    const Course = require('./models/Course');
+    const count = await Course.countDocuments();
+    if (count === 0) {
+      console.log('No courses found in database, seeding default courses...');
+      const defaultCourses = [
+        {
+          courseId: 'complete-typing-course',
+          title: 'Complete Typing Course',
+          description: 'Master typing from basics to advanced. 30 levels course with certificate.',
+          originalPrice: 599,
+          discountedPrice: 199,
+          validityMonths: 12,
+          category: 'Complete',
+          color: '#1976d2',
+          featured: true,
+          features: [
+            'Unlock the Complete 30-Level Touch Typing Program',
+            '12 Months Full Unlimited Course Access',
+            'Tactile Finger Positions & Side-by-side Illustrated Guides',
+            'Instant Downloadable Verified QR Certificate',
+            'Sound Click Feedback Options & Progress Indicators'
+          ]
+        },
+        {
+          courseId: 'all-courses-access',
+          title: 'All Courses Access Pass',
+          description: 'Complete premium access to all Mock exam courses and the 30-level program.',
+          originalPrice: 899,
+          discountedPrice: 299,
+          validityMonths: 12,
+          category: 'Complete',
+          color: '#8e24aa',
+          featured: true,
+          features: [
+            'Access to ALL 20+ Govt Exam Mock Test Formats (SSC, Railway, Court, Police)',
+            'Unlock the complete 30-Level Typing Course',
+            'Advanced Speed & Error Diagnostic Dashboard Reports',
+            'Instant Downloadable Verified QR Certificate Included',
+            '1 Year Full Unlimited Access & Mentorship Support'
+          ]
+        },
+        {
+          courseId: 'ssc-cgl',
+          title: 'SSC-CGL Mocks',
+          description: 'Real exam interface with 2000 key depressions in 15 minutes practice.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'SSC',
+          color: '#2e7d32',
+          featured: true,
+          features: [
+            'Accurate 15-Minute Exam Ticking Timer',
+            'Exact 2000 Key Depression Target Evaluation',
+            'Real-Time Backspace Limit Configurations',
+            'Full Error/Half Error Grading Calculations',
+            '100+ Exam Layout Specific Paragraphs',
+            'Instant Grading scorecards matching SSC standards',
+            'Interactive Diagnostic Speed Metrics'
+          ]
+        },
+        {
+          courseId: 'ssc-chsl',
+          title: 'SSC-CHSL Mocks',
+          description: 'LDC/DEO posts — 1750 key depressions in 10 minutes practice.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'SSC',
+          color: '#2e7d32',
+          featured: false,
+          features: [
+            'Accurate 10-Minute Exam Ticking Timer',
+            'Exact 1750 Key Depression Target Evaluation',
+            'Real-Time Backspace Limit Configurations',
+            'Full Error/Half Error Grading Calculations',
+            '100+ Exam Layout Paragraphs',
+            'Instant Grading scorecards matching SSC standards',
+            'Interactive Diagnostic Speed Metrics'
+          ]
+        },
+        {
+          courseId: 'rrb-ntpc',
+          title: 'RRB-NTPC Mocks',
+          description: 'Hindi & English focus with 1500 key depressions in 10 minutes.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'Railway',
+          color: '#e65100',
+          featured: true,
+          features: [
+            'Railway Specific Timed Mocks',
+            'Hindi Remington GAIL / Inscript Option',
+            '1500 Key Depression 10-Minute Constraints',
+            'Auto Backspace Disable Simulator Toggle',
+            'Official RRB speed calculation metrics',
+            'Scorecard summary with net speed & accuracy',
+            'Live analytics detailing key error ratios'
+          ]
+        },
+        {
+          courseId: 'supreme-court',
+          title: 'Supreme Court Mocks',
+          description: 'High accuracy focused tests for judicial exam preparation.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'Court',
+          color: '#8e24aa',
+          featured: true,
+          features: [
+            'High Accuracy Grading Standards Mock',
+            'Legal terminology dense paragraph mock database',
+            'No Backspace Practice Mode Available',
+            'Supreme Court JCA Pattern Specific Mocks',
+            'Detailed passage results analysis engine',
+            'Aspirant leaderboard rankings',
+            'Printable layout grading scorecard summaries'
+          ]
+        },
+        {
+          courseId: 'up-police',
+          title: 'UP Police Mocks',
+          description: 'Practice for UP Police typing test with real exam patterns.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'Police',
+          color: '#c62828',
+          featured: true,
+          features: [
+            'UP Police Specific Timed Mocks',
+            'Remington GAIL Hindi & English layouts support',
+            'Error calculation metrics matching official UP Police rules',
+            '100+ Police Exam Specific Mock Passages',
+            'Auto-save and track previous practice scorecards',
+            'Finger positioning analytics',
+            'Instant results grading report cards'
+          ]
+        },
+        {
+          courseId: 'banking-exam',
+          title: 'Banking Exam Mocks',
+          description: 'IBPS, SBI, RBI typing tests with real exam patterns.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'Banking',
+          color: '#1565c0',
+          featured: false,
+          features: [
+            'IBPS & SBI Exam Replica Dashboard',
+            'High-speed banking-related paragraphs',
+            'Live errors & diagnostic logs',
+            'Timer based multiplier practice tests',
+            'Detailed scorecards with error percentages',
+            "Mock tests verified by banking mentors"
+          ]
+        },
+        {
+          courseId: 'junior-assistant',
+          title: 'Junior Assistant Mocks',
+          description: 'Practice for Junior Assistant typing with accurate exam conditions.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'Govt',
+          color: '#2e7d32',
+          featured: false,
+          features: [
+            'State level Junior Assistant replica mocks',
+            'English & Hindi (Remington/Inscript) support',
+            'Accuracy-first evaluation metrics',
+            'Detailed key-stroke logging features',
+            'History scorecard logs tracking daily speed growth',
+            'Unlimited mock tests practice runs'
+          ]
+        },
+        {
+          courseId: 'superintendent',
+          title: 'Superintendent Mocks',
+          description: 'Excel in Superintendent typing with exam-like practice sessions.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'Govt',
+          color: '#e65100',
+          featured: false,
+          features: [
+            'Superintendent level paragraph test databases',
+            'Strict error calculations replica simulator',
+            'Timed practice configurations with instant reports',
+            'Accuracy diagnostics logging',
+            'Mentorial mock support',
+            'Detailed score report card prints'
+          ]
+        },
+        {
+          courseId: 'allahabad-high-court',
+          title: 'Allahabad High Court Mocks',
+          description: 'Prepare with legal passages for High Court typing examinations.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'Court',
+          color: '#8e24aa',
+          featured: false,
+          features: [
+            'High Court specific legal terminology passages',
+            'Exact backspace limit configurations matching official rules',
+            'Hindi Remington Gail & Inscript mock databases',
+            'Score calculation according to AHC rules',
+            'Detailed result analytics dashboards',
+            'Interactive candidate mock simulations'
+          ]
+        },
+        {
+          courseId: 'bihar-police',
+          title: 'Bihar Police Mocks',
+          description: 'Bihar Police typing test preparation with exam-like passages.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'Police',
+          color: '#ad1457',
+          featured: false,
+          features: [
+            'Bihar Police exam replica interface',
+            'Hindi & English mock timed passages',
+            'Auto-backspace lock simulation controls',
+            'Accuracy & speed metrics matching Bihar Police directives',
+            'Instantly generated printable scorecard reviews',
+            'Comprehensive errors diagnostics analysis'
+          ]
+        },
+        {
+          courseId: 'aiims-crc',
+          title: 'AIIMS CRC Mocks',
+          description: 'Practice with medical terminology for AIIMS CRC typing test.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'Govt',
+          color: '#1565c0',
+          featured: false,
+          features: [
+            'AIIMS CRC medical vocabulary timed passages',
+            'English & Hindi Remington layouts support',
+            'Error ratios details calculations reports',
+            'Backspace configuration simulators',
+            'Interactive leaderboard score summaries',
+            'Verified QR PDF certificate included'
+          ]
+        }
+      ];
+      await Course.insertMany(defaultCourses);
+      console.log('Seeded default courses successfully!');
+    }
+  } catch (err) {
+    console.error('Failed to seed courses:', err);
+  }
+};
+
 // Start server with error handling
 const startServer = async () => {
   try {
     await connectDB();
+    await seedCourses();
     
     const PORT = Number(config.PORT || 5000);
     server = app.listen(PORT, () => {

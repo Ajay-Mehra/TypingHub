@@ -1,24 +1,69 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faKeyboard, faChartLine, faSignInAlt,
   faCertificate, faRocket,
   faShieldAlt, faSearch, faCheck,
-  faQuestionCircle, faAward
+  faQuestionCircle, faAward,
+  faMapMarkerAlt, faChevronDown, faUser,
+  faSignOutAlt, faChevronLeft, faChevronRight,
+  faClock, faFileAlt, faTrain, faGavel, faBookOpen,
+  faGraduationCap, faUniversity, faUserTie, faBriefcase, faHospital, faBox,
+  faStar, faGlobe, faDesktop, faDatabase, faCode, faPercent,
+  faTasks, faCalculator, faLightbulb, faLock, faBell, faHeart, faFlag
 } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import UserAuthModal from '../components/Auth/UserAuthModal';
 import CourseCard from '../components/CourseCard/CourseCard';
-import { featuredCourses, Course } from '../data/coursesData';
+import { CourseCheckoutModal } from '../components/Checkout/CourseCheckoutModal';
+import { courseService } from '../services/courseService';
 import { useAuth } from '../contexts/AuthContext';
 import './TypingCourseLanding.css';
 import { Helmet } from 'react-helmet-async';
+
+const iconMap: Record<string, any> = {
+  faKeyboard,
+  faShieldAlt,
+  faGavel,
+  faTrain,
+  faFileAlt,
+  faGraduationCap,
+  faBookOpen,
+  faUniversity,
+  faUserTie,
+  faBriefcase,
+  faHospital,
+  faRocket,
+  faBox,
+  faStar,
+  faGlobe,
+  faDesktop,
+  faDatabase,
+  faCode,
+  faPercent,
+  faTasks,
+  faCalculator,
+  faLightbulb,
+  faLock,
+  faBell,
+  faHeart,
+  faFlag
+};
 
 const TypingCourseLanding: React.FC = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
   const [searchTerm, setSearchTerm] = useState('');
-  const { user } = useAuth();
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [isAccountDropdownOpen, setIsAccountDropdownOpen] = useState(false);
+  const [trustIndex, setTrustIndex] = useState(0);
+  const [isHoveringCourses, setIsHoveringCourses] = useState(false);
+  const coursesSliderRef = useRef<HTMLDivElement>(null);
+  
+  const [courses, setCourses] = useState<any[]>([]);
+  const [loadingCourses, setLoadingCourses] = useState(true);
+  
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   // Structured data for SEO
@@ -36,28 +81,134 @@ const TypingCourseLanding: React.FC = () => {
   const handleSignUpClick = useCallback(() => { setAuthMode('register'); setIsAuthModalOpen(true); }, []);
   const handleLoginClick = useCallback(() => { setAuthMode('login'); setIsAuthModalOpen(true); }, []);
 
-  // Filter only featured courses, then apply search
-  const filteredCourses = featuredCourses.filter(course =>
-    course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    course.category.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Course categories mapping matching data/coursesData.ts
+  const courseCategories = [
+    { id: 'all', name: 'All Courses', icon: faSearch },
+    { id: 'Complete', name: 'Complete Course', icon: faKeyboard },
+    { id: 'SSC', name: 'SSC Exams', icon: faRocket },
+    { id: 'Railway', name: 'Railway NTPC', icon: faAward },
+    { id: 'Court', name: 'High Court', icon: faAward },
+    { id: 'Police', name: 'Police Exams', icon: faShieldAlt }
+  ];
 
-  const handleCourseAction = (course: Course) => {
-    // If user is not logged in, show auth modal
+  const TRUST_PERKS = [
+    { icon: faKeyboard, text: "TCS iON Standard Layouts" },
+    { icon: faAward, text: "Instant Download Certificate" },
+    { icon: faShieldAlt, text: "7-Day 100% Refund Policy" }
+  ];
+
+  // Auto-switching trust index timer
+  useEffect(() => {
+    const trustTimer = setInterval(() => {
+      setTrustIndex(prev => (prev + 1) % TRUST_PERKS.length);
+    }, 3000);
+    return () => clearInterval(trustTimer);
+  }, []);
+
+  // Map category to FontAwesome icon and format prices for backward compatibility
+  const mapCourseData = (rawCourses: any[]) => {
+    return rawCourses.map((c: any) => {
+      let icon = faKeyboard;
+      if (c.icon && iconMap[c.icon]) {
+        icon = iconMap[c.icon];
+      } else {
+        if (c.category === 'SSC') icon = faFileAlt;
+        else if (c.category === 'Railway') icon = faTrain;
+        else if (c.category === 'Court') icon = faGavel;
+        else if (c.category === 'Police') icon = faShieldAlt;
+        else if (c.category === 'Banking') icon = faUniversity;
+        else if (c.category === 'Govt') {
+          if (c.courseId === 'junior-assistant') icon = faUserTie;
+          else if (c.courseId === 'superintendent') icon = faBriefcase;
+          else icon = faHospital;
+        }
+      }
+      
+      return {
+        id: c.courseId,
+        _id: c._id,
+        icon,
+        title: c.title,
+        description: c.description,
+        price: `₹${c.discountedPrice}`,
+        priceNumeric: c.discountedPrice,
+        originalPrice: c.originalPrice,
+        validityMonths: c.validityMonths,
+        category: c.category,
+        color: c.color || '#1976d2',
+        featured: c.featured,
+        features: c.features || []
+      };
+    });
+  };
+
+  // Fetch courses on mount
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        setLoadingCourses(true);
+        const data = await courseService.getAllCourses();
+        setCourses(mapCourseData(data));
+      } catch (err) {
+        console.error('Error fetching courses:', err);
+      } finally {
+        setLoadingCourses(false);
+      }
+    };
+    fetchCourses();
+  }, []);
+
+  // Scroll handler for courses carousel
+  const scrollSlider = (ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') => {
+    if (ref.current) {
+      const scrollAmount = direction === 'left' ? -326 : 326;
+      ref.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    }
+  };
+
+  // Auto scroll courses carousel logic
+  useEffect(() => {
+    if (isHoveringCourses) return;
+    const autoScrollTimer = setInterval(() => {
+      if (coursesSliderRef.current) {
+        const { scrollLeft, scrollWidth, clientWidth } = coursesSliderRef.current;
+        if (scrollLeft + clientWidth >= scrollWidth - 10) {
+          coursesSliderRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          coursesSliderRef.current.scrollBy({ left: 326, behavior: 'smooth' });
+        }
+      }
+    }, 4000);
+    return () => clearInterval(autoScrollTimer);
+  }, [isHoveringCourses]);
+
+  // Close account dropdown on click outside
+  useEffect(() => {
+    const closeDropdown = () => setIsAccountDropdownOpen(false);
+    window.addEventListener('click', closeDropdown);
+    return () => window.removeEventListener('click', closeDropdown);
+  }, []);
+
+  // Filter only featured courses, then apply category and search
+  const filteredCourses = courses.filter(course => {
+    const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         course.category.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === 'all' || course.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  const [selectedCheckoutCourse, setSelectedCheckoutCourse] = useState<any>(null);
+  const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
+
+  const handleCourseAction = (course: any) => {
     if (!user) {
       setAuthMode('login');
       setIsAuthModalOpen(true);
-      // Store intended course for after login
       sessionStorage.setItem('intendedCourseId', course.id);
       return;
     }
-
-    // Navigate to purchase page with course details
-    // Purchase functionality removed
-    console.log('Purchase functionality has been removed');
-    // navigate(`/course/purchase/${course.id}`, { 
-    //   state: { course } 
-    // });
+    setSelectedCheckoutCourse(course);
+    setIsCheckoutModalOpen(true);
   };
 
   const handlePricingPlanPurchase = (planId: string) => {
@@ -68,26 +219,18 @@ const TypingCourseLanding: React.FC = () => {
       return;
     }
 
-    // Create course object for the plan
-    let course;
     if (planId === 'individual-exam') {
-      // For individual exam, redirect to course selection
-      navigate('/typing-course#courses');
+      const element = document.getElementById('courses-list-section');
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
       return;
-    } else if (planId === 'complete-typing') {
-      course = {
-        id: 'complete-typing-course',
-        title: 'Complete Typing Course',
-        price: '₹199',
-        priceNumeric: 199,
-        validityMonths: 12
-      };
     }
 
-    if (course) {
-      // Purchase functionality removed
-      console.log('Purchase functionality has been removed');
-      // navigate(`/course/purchase/${course.id}`, { state: { course } });
+    const completeCourse = courses.find(c => c.id === 'complete-typing-course');
+    if (completeCourse) {
+      setSelectedCheckoutCourse(completeCourse);
+      setIsCheckoutModalOpen(true);
     }
   };
 
@@ -135,69 +278,181 @@ const TypingCourseLanding: React.FC = () => {
         modalType={authMode}
       />
 
+      <CourseCheckoutModal
+        isOpen={isCheckoutModalOpen}
+        onClose={() => setIsCheckoutModalOpen(false)}
+        course={selectedCheckoutCourse}
+        onSuccess={() => {
+          setIsCheckoutModalOpen(false);
+          alert('🎉 Enrollment Successful! Redirecting to your Dashboard...');
+          navigate('/user/dashboard');
+        }}
+      />
+
       <div className="typing-course-landing">
         
-        {/* Hero Section - Premium Govt Style */}
-        <section className="tcl-hero-section tcl-section">
-          <div className="tcl-hero-content">
-            <div className="tcl-hero-badge" aria-label="Notice">
-              <FontAwesomeIcon icon={faAward} style={{ color: '#2563eb', marginRight: '6px' }} />
-              <span>Government Exam Typing Practice Portal</span>
-            </div>
-
-            <h1>Government Exam Typing Courses</h1>
-            <p>
-              Master typing for SSC-CGL, SSC-CHSL, RRB-NTPC, Banking, and other government exams.
-            </p>
-
-            {/* CTA Buttons */}
-            <div className="tcl-hero-cta-group">
-              <button className="tcl-primary-button" onClick={handleSignUpClick}>
-                <FontAwesomeIcon icon={faRocket} />
-                Start Free Trial
-              </button>
-              <button className="tcl-secondary-button" onClick={handleLoginClick}>
-                <FontAwesomeIcon icon={faSignInAlt} />
-                Login / लॉगिन
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Courses Section - ExamWiseTest Style Cards */}
-        <section className="tcl-section tcl-courses-section">
-          <div className="tcl-gov-section-header">
-            <div className="tcl-courses-header-row">
-              <div className="tcl-courses-header-text">
-                <h2 className="tcl-gov-section-title" style={{ textAlign: 'left', margin: 0 }}>Our Premium Courses</h2>
-                <p className="tcl-gov-section-subtitle" style={{ textAlign: 'left' }}>
-                  Expert-crafted courses for every government exam
-                </p>
+        {/* Amazon-Style Top Bar & Categories Navigation */}
+        <div className="tcl-store-header-wrap">
+          {/* Top Main Navigation Bar */}
+          <div className="tcl-top-bar">
+            <div className="tcl-top-bar-inner">
+              {/* Left: Location Widget / Exam standards badge */}
+              <div className="tcl-location-box" title="Prepare for Government Exams">
+                <FontAwesomeIcon icon={faAward} className="tcl-location-icon" />
+                <div className="tcl-location-text">
+                  <span className="tcl-subtext">Government Exam Standards</span>
+                  <strong className="tcl-maintext">Official Skills Preparation</strong>
+                </div>
               </div>
-              <div className="tcl-course-search-item">
-                <FontAwesomeIcon icon={faSearch} className="tcl-course-search-icon" />
+
+              {/* Center: Integrated Merged Search Bar with Category Dropdown */}
+              <div className="tcl-search-container">
+                <select 
+                  className="tcl-category-dropdown"
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  aria-label="Select course category"
+                >
+                  {courseCategories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                  ))}
+                </select>
+
                 <input
                   type="text"
-                  className="tcl-course-search-input"
-                  placeholder="Search courses..."
+                  placeholder="Search premium courses — SSC CGL, RRB NTPC Mock Tests, Complete Masterclass..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
+                  className="tcl-search-input"
                 />
+
                 {searchTerm && (
-                  <span className="tcl-search-count">{filteredCourses.length} found</span>
+                  <button type="button" className="tcl-clear-search" onClick={() => setSearchTerm('')}>×</button>
+                )}
+
+                <button type="button" className="tcl-search-submit-btn" title="Search Courses">
+                  <FontAwesomeIcon icon={faSearch} />
+                </button>
+              </div>
+
+              {/* Right: Account Widget */}
+              <div className="tcl-right-actions">
+                {user ? (
+                  <div className="tcl-account-dropdown-wrap" onClick={e => e.stopPropagation()}>
+                    <button 
+                      type="button"
+                      className="tcl-action-btn account-btn" 
+                      onClick={() => setIsAccountDropdownOpen(!isAccountDropdownOpen)}
+                      title="My Profile Options & Progress"
+                    >
+                      <span className="tcl-subtext">Hello, {user.name?.split(' ')[0] || 'User'}</span>
+                      <strong className="tcl-maintext">
+                        My Account <FontAwesomeIcon icon={faChevronDown} style={{ fontSize: 10, marginLeft: 4 }} />
+                      </strong>
+                    </button>
+
+                    {isAccountDropdownOpen && (
+                      <div className="tcl-account-dropdown">
+                        <div className="dropdown-user-header">
+                          <strong>{user.name || 'User Candidate'}</strong>
+                          <span>{user.email || user.mobile}</span>
+                        </div>
+                        <div className="dropdown-divider" />
+
+                        <button type="button" className="dropdown-item" onClick={() => { setIsAccountDropdownOpen(false); navigate('/user/dashboard'); }}>
+                          <FontAwesomeIcon icon={faUser} /> Go to Dashboard
+                        </button>
+
+                        <div className="dropdown-divider" />
+
+                        <button type="button" className="dropdown-item logout-item" onClick={() => {
+                          setIsAccountDropdownOpen(false);
+                          logout();
+                        }}>
+                          <FontAwesomeIcon icon={faSignOutAlt} /> Logout
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <button 
+                    type="button"
+                    className="tcl-action-btn account-btn"
+                    onClick={() => { setAuthMode('login'); setIsAuthModalOpen(true); }}
+                    title="Click to Sign In / Register"
+                  >
+                    <span className="tcl-subtext">Hello, sign in</span>
+                    <strong className="tcl-maintext">Account &amp; Progress</strong>
+                  </button>
                 )}
               </div>
             </div>
           </div>
 
-          {/* Course Cards Grid — shared CourseCard component */}
-          <div className="tcl-course-cards-grid">
+          {/* Subbar: Horizontal Categories Bar */}
+          <div className="tcl-subbar-nav">
+            <div className="tcl-subbar-inner">
+              <div className="tcl-category-pill-list">
+                {courseCategories.map(category => (
+                  <button
+                    key={category.id}
+                    type="button"
+                    className={`tcl-subbar-pill ${selectedCategory === category.id ? 'active' : ''}`}
+                    onClick={() => setSelectedCategory(category.id)}
+                  >
+                    <FontAwesomeIcon icon={category.icon} className="subbar-icon" />
+                    <span>{category.name}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="tcl-subbar-trust-tag">
+                <FontAwesomeIcon icon={TRUST_PERKS[trustIndex].icon} className="trust-tag-icon" />
+                <span className="trust-tag-text">{TRUST_PERKS[trustIndex].text}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Courses Section - Redesigned as Horizontal Sliding Carousel */}
+        <section className="tcl-section tcl-courses-section" id="courses-list-section">
+          <div className="tcl-gov-section-header">
+            <div className="tcl-courses-header-row">
+              <div className="tcl-courses-header-text">
+                <h2 className="tcl-gov-section-title" style={{ textAlign: 'left', margin: 0 }}>
+                  <FontAwesomeIcon icon={faKeyboard} style={{ color: '#2563eb', marginRight: '8px' }} />
+                  Our Premium Courses
+                </h2>
+                <p className="tcl-gov-section-subtitle" style={{ textAlign: 'left' }}>
+                  Expert-crafted courses for every government exam
+                </p>
+              </div>
+
+              {/* Slider Left/Right Navigation Buttons */}
+              <div className="tcl-slider-nav-buttons">
+                <button type="button" className="tcl-slider-arrow-btn" onClick={() => scrollSlider(coursesSliderRef, 'left')} title="Scroll Left">
+                  <FontAwesomeIcon icon={faChevronLeft} />
+                </button>
+                <button type="button" className="tcl-slider-arrow-btn" onClick={() => scrollSlider(coursesSliderRef, 'right')} title="Scroll Right">
+                  <FontAwesomeIcon icon={faChevronRight} />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div 
+            className="tcl-horizontal-courses-row" 
+            ref={coursesSliderRef}
+            onMouseEnter={() => setIsHoveringCourses(true)}
+            onMouseLeave={() => setIsHoveringCourses(false)}
+          >
             {filteredCourses.map((course) => (
-              <CourseCard
-                key={course.id}
-                course={course}
-                onAction={handleCourseAction}
-              />
+              <div key={course.id} className="tcl-slider-card-item">
+                <CourseCard
+                  course={course}
+                  onAction={handleCourseAction}
+                />
+              </div>
             ))}
           </div>
 
@@ -244,7 +499,62 @@ const TypingCourseLanding: React.FC = () => {
           </div>
         </section>
 
-        {/* Pricing Section — Clean Cards */}
+        {/* ── Curriculum Timeline ── */}
+        <section className="tcl-section tcl-curriculum-section" style={{ marginTop: '16px' }}>
+          <h2 className="home-section-heading">
+            <FontAwesomeIcon icon={faAward} className="home-section-icon" style={{ color: '#2563eb' }} />
+            30-Day Exam-Ready Speed Roadmap
+          </h2>
+          <p className="home-section-subtext">Our structured learning path to take you from absolute beginner to typing pro</p>
+
+          <div className="tcl-roadmap-grid">
+            <div className="tcl-roadmap-card">
+              <div className="tcl-roadmap-day">Days 1 - 7</div>
+              <h4>Foundation &amp; Muscle Memory</h4>
+              <p>Learn blind touch-typing. Master Home Row reach, Top/Bottom rows, and muscle memory with zero key-looking.</p>
+              <ul className="tcl-roadmap-points">
+                <li>Home Row muscle memory</li>
+                <li>Reach formulas for top/bottom keys</li>
+                <li>Blind touch-typing basics</li>
+              </ul>
+            </div>
+
+            <div className="tcl-roadmap-card">
+              <div className="tcl-roadmap-day">Days 8 - 15</div>
+              <h4>Rhythm &amp; Layout Specialization</h4>
+              <p>Build typing rhythm with double-letter shifts and high-frequency word combinations. Specialize in English/Hindi layouts.</p>
+              <ul className="tcl-roadmap-points">
+                <li>Capitalization &amp; Shift sync</li>
+                <li>Hindi KrutiDev / Mangal special characters</li>
+                <li>Common word combination loops</li>
+              </ul>
+            </div>
+
+            <div className="tcl-roadmap-card">
+              <div className="tcl-roadmap-day">Days 16 - 25</div>
+              <h4>Exam Simulation &amp; Error Reduction</h4>
+              <p>Practice paragraph tests under strict TCS iON backspace constraints, speed parameters, and error counting rules.</p>
+              <ul className="tcl-roadmap-points">
+                <li>Backspace lock scenarios</li>
+                <li>Key Depression calculation (2000 kph)</li>
+                <li>Self-correction pacing drills</li>
+              </ul>
+            </div>
+
+            <div className="tcl-roadmap-card">
+              <div className="tcl-roadmap-day">Days 26 - 30</div>
+              <h4>Mock Drills &amp; Speed Stabilization</h4>
+              <p>Stabilize accuracy above 95% under pressure. Full-length 10-15 min mock tests mimicking actual examination halls.</p>
+              <ul className="tcl-roadmap-points">
+                <li>Full 10/15-minute time mock drills</li>
+                <li>Qualifying cut-off margin simulation</li>
+                <li>Error penalty optimization</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* Pricing Section — Redesigned with Price Anchoring & Feature Comparison */}
         <section className="resources-section-clean" style={{ marginTop: '16px' }}>
           <h2 className="home-section-heading">
             <FontAwesomeIcon icon={faRocket} className="home-section-icon" style={{ color: '#16a34a' }} />
@@ -252,53 +562,190 @@ const TypingCourseLanding: React.FC = () => {
           </h2>
           <p className="home-section-subtext">Choose the preparation plan that best fits your targeted government exam syllabus</p>
 
-          <div className="tcl-pricing-cards">
-            {/* Individual Exam Mock Course */}
+          <div className="tcl-pricing-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', width: '100%' }}>
+            {/* Plan 1: Individual Exam Mock Course */}
             <div className="tcl-pricing-card">
+              <span className="tcl-pricing-discount-badge">Save 68%</span>
               <div className="tcl-plan-header">
                 <span className="faq-pill" style={{ marginBottom: '6px' }}>SINGLE EXAM</span>
                 <h3>Individual Exam Plan</h3>
-                <p className="tcl-plan-desc">Targeted practice for one specific government exam</p>
+                <p className="tcl-plan-desc">Targeted practice for one selected government exam course</p>
               </div>
               <div className="tcl-price-display">
-                <span className="tcl-currency">₹</span>
-                <span className="tcl-amount">79</span>
-                <span className="tcl-period">/ 6 months</span>
+                <span className="tcl-mrp">M.R.P. <span>₹249</span></span>
+                <div className="tcl-price-row">
+                  <span className="tcl-currency">₹</span>
+                  <span className="tcl-amount">79</span>
+                  <span className="tcl-period">/ 6 months</span>
+                </div>
+                <span className="tcl-savings">You Save ₹170!</span>
               </div>
               <ul className="tcl-plan-features">
-                <li><FontAwesomeIcon icon={faCheck} /> 1 Exam Course (SSC / RRB / Police / State)</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Exam-specific Mock Tests</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Detailed Speed &amp; Accuracy Reports</li>
-                <li><FontAwesomeIcon icon={faCheck} /> 6 Months Unlimited Access</li>
+                <li><FontAwesomeIcon icon={faCheck} /> 1 Specific Exam Course (SSC / RRB / Court / Police)</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Exam-specific Mock Practice Tests</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Detailed Speed &amp; Accuracy Diagnostic Reports</li>
+                <li><FontAwesomeIcon icon={faCheck} /> 6 Months Access to Chosen Course</li>
               </ul>
-              <button className="tcl-btn btn-outline" onClick={() => handlePricingPlanPurchase('individual-exam')}>
+              <button type="button" className="tcl-btn btn-outline" onClick={() => handlePricingPlanPurchase('individual-exam')}>
                 Enroll Now
               </button>
             </div>
 
-            {/* Complete Typing Course - Popular */}
+            {/* Plan 2: Complete 30-Level Typing Course - Popular */}
             <div className="tcl-pricing-card tcl-popular">
-              <div className="tcl-popular-badge">⭐ MOST POPULAR</div>
+              <div className="tcl-popular-badge">⭐ BEST VALUE</div>
+              <span className="tcl-pricing-discount-badge bg-orange">Save 66%</span>
               <div className="tcl-plan-header">
-                <span className="faq-pill" style={{ marginBottom: '6px' }}>ALL-ACCESS</span>
-                <h3>Complete Typing Masterclass</h3>
-                <p className="tcl-plan-desc">Full typing mastery from basic touch typing to 40+ WPM</p>
+                <span className="faq-pill" style={{ marginBottom: '6px' }}>TYPING COURSE</span>
+                <h3>Complete Typing Course</h3>
+                <p className="tcl-plan-desc">Full access to the 30-level interactive typing lessons</p>
               </div>
               <div className="tcl-price-display">
-                <span className="tcl-currency">₹</span>
-                <span className="tcl-amount">199</span>
-                <span className="tcl-period">/ 1 year</span>
+                <span className="tcl-mrp">M.R.P. <span>₹599</span></span>
+                <div className="tcl-price-row">
+                  <span className="tcl-currency">₹</span>
+                  <span className="tcl-amount">199</span>
+                  <span className="tcl-period">/ 1 year</span>
+                </div>
+                <span className="tcl-savings">You Save ₹400!</span>
               </div>
               <ul className="tcl-plan-features">
-                <li><FontAwesomeIcon icon={faCheck} /> Access to ALL Govt Exam Mock Tests</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Basics to Advanced Touch Typing Lessons</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Advanced Speed &amp; Error Diagnostic Engine</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Official Verified Certificate Included</li>
-                <li><FontAwesomeIcon icon={faCheck} /> 1 Year Unlimited Access &amp; Support</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Full Access to all 30 Interactive Practice Levels</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Interactive Hands Guide overlays</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Programmatic click sounds feedback</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Official verified QR certificate included</li>
+                <li><FontAwesomeIcon icon={faCheck} /> 1 Year Unlimited Access to course</li>
               </ul>
-              <button className="tcl-btn btn-primary" onClick={() => handlePricingPlanPurchase('complete-typing')}>
+              <button type="button" className="tcl-btn btn-primary" onClick={() => handlePricingPlanPurchase('complete-typing')}>
                 Start Learning Now
               </button>
+            </div>
+
+            {/* Plan 3: All Courses Access Pass */}
+            <div className="tcl-pricing-card" style={{ border: '2px solid #8e24aa' }}>
+              <span className="tcl-pricing-discount-badge" style={{ backgroundColor: '#8e24aa' }}>Save 67%</span>
+              <div className="tcl-plan-header">
+                <span className="faq-pill" style={{ marginBottom: '6px', backgroundColor: '#faf5ff', color: '#8e24aa', border: '1px solid #e9d5ff' }}>ULTIMATE PASS</span>
+                <h3>All Courses Access Pass</h3>
+                <p className="tcl-plan-desc">Ultimate premium pass to access everything on TypingHub</p>
+              </div>
+              <div className="tcl-price-display">
+                <span className="tcl-mrp">M.R.P. <span>₹899</span></span>
+                <div className="tcl-price-row">
+                  <span className="tcl-currency">₹</span>
+                  <span className="tcl-amount">299</span>
+                  <span className="tcl-period">/ 1 year</span>
+                </div>
+                <span className="tcl-savings" style={{ color: '#8e24aa' }}>You Save ₹600!</span>
+              </div>
+              <ul className="tcl-plan-features">
+                <li><FontAwesomeIcon icon={faCheck} /> Access to ALL 20+ Govt Exam Mock Test Courses</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Complete 30-Level Touch Typing Course Pass</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Advanced Speed &amp; Error Diagnostic Engine</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Official Verified Certificate Included</li>
+                <li><FontAwesomeIcon icon={faCheck} /> 1 Year Full Unlimited Access &amp; Support</li>
+              </ul>
+              <button type="button" className="tcl-btn btn-outline" style={{ borderColor: '#8e24aa', color: '#8e24aa' }} onClick={() => handlePricingPlanPurchase('all-courses-access')}>
+                Get All Access
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Plan Comparison Section — Standalone Clean Card Layout */}
+        <section className="resources-section-clean" style={{ marginTop: '16px' }}>
+          <h2 className="home-section-heading">
+            <FontAwesomeIcon icon={faTasks} className="home-section-icon" style={{ color: '#2563eb' }} />
+            Plan Comparison Details
+          </h2>
+          <p className="home-section-subtext">Detailed feature comparison across our three budget-friendly subscriptions</p>
+
+          <div className="tcl-pricing-comparison-table-wrap" style={{ border: 'none', boxShadow: 'none', padding: 0, marginTop: 0 }}>
+            <table className="tcl-pricing-comparison-table">
+              <thead>
+                <tr>
+                  <th>Feature Details</th>
+                  <th>Single Exam Plan (₹79)</th>
+                  <th>Complete Course (₹199)</th>
+                  <th>All Access Pass (₹299)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Validity Period</td>
+                  <td><span className="tcl-cell-yes">6 Months Access</span></td>
+                  <td><span className="tcl-cell-yes">12 Months Access</span></td>
+                  <td><span className="tcl-cell-yes-premium">12 Months Access</span></td>
+                </tr>
+                <tr>
+                  <td>Targeted Exam Mock Tests</td>
+                  <td><span className="tcl-cell-yes">1 Selected Exam</span></td>
+                  <td><span className="tcl-cell-no">—</span></td>
+                  <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> All 20+ Exams</span></td>
+                </tr>
+                <tr>
+                  <td>Touch Typing Course</td>
+                  <td><span className="tcl-cell-no">—</span></td>
+                  <td><span className="tcl-cell-yes"><FontAwesomeIcon icon={faCheck} /> 30-Level Course</span></td>
+                  <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> 30-Level Course</span></td>
+                </tr>
+                <tr>
+                  <td>Accuracy Diagnostics</td>
+                  <td><span className="tcl-cell-yes">Basic Stats Report</span></td>
+                  <td><span className="tcl-cell-yes"><FontAwesomeIcon icon={faCheck} /> Key-wise Reports</span></td>
+                  <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> Full Diagnostic Suite</span></td>
+                </tr>
+                <tr>
+                  <td>Verified Certificate PDF</td>
+                  <td><span className="tcl-cell-no">—</span></td>
+                  <td><span className="tcl-cell-yes"><FontAwesomeIcon icon={faCheck} /> QR Certificate</span></td>
+                  <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> QR Certificate</span></td>
+                </tr>
+                <tr>
+                  <td>Priority Mentor Support</td>
+                  <td><span className="tcl-cell-yes">Standard Support</span></td>
+                  <td><span className="tcl-cell-yes">Standard Support</span></td>
+                  <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> 24/7 Priority Support</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* ── Testimonials Section ── */}
+        <section className="tcl-section tcl-testimonials-section" style={{ marginTop: '16px' }}>
+          <h2 className="home-section-heading">
+            <FontAwesomeIcon icon={faAward} className="home-section-icon" style={{ color: '#16a34a' }} />
+            Aspirant Success Stories
+          </h2>
+          <p className="home-section-subtext">Real experiences from students who qualified their exam skill tests using TypingHub</p>
+
+          <div className="tcl-testimonials-grid">
+            <div className="tcl-testimonial-card">
+              <div className="tcl-testi-header">
+                <strong>Amit Sharma</strong>
+                <span className="tcl-testi-badge ssc">Qualified SSC CHSL</span>
+              </div>
+              <div className="tcl-testi-rating">⭐⭐⭐⭐⭐</div>
+              <p>"I was stuck at 28 WPM and used to look at the keys constantly. The 30-day roadmap helped me build blind typing, and the TCS iON replica interface prepared me for the actual exam room. Qualified my skill test with 37 WPM!"</p>
+            </div>
+
+            <div className="tcl-testimonial-card">
+              <div className="tcl-testi-header">
+                <strong>Priyanka Verma</strong>
+                <span className="tcl-testi-badge court">Qualified High Court LDC</span>
+              </div>
+              <div className="tcl-testi-rating">⭐⭐⭐⭐⭐</div>
+              <p>"Hindi typing (Mangal Remington Gail) was very difficult for me. This course is the only one that covers Remington layouts step-by-step. The backspace lock logic is exact. Thank you Team TypingHub!"</p>
+            </div>
+
+            <div className="tcl-testimonial-card">
+              <div className="tcl-testi-header">
+                <strong>Rohan Gupta</strong>
+                <span className="tcl-testi-badge rrb">Qualified RRB NTPC</span>
+              </div>
+              <div className="tcl-testi-rating">⭐⭐⭐⭐⭐</div>
+              <p>"Railway NTPC rules are very strict about mistakes. The detailed error breakdown in the diagnostic engine helped me understand where my shift key reaches were failing. Highly recommended for NTPC aspirants."</p>
             </div>
           </div>
         </section>

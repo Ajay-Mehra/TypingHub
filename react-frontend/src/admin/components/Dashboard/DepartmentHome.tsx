@@ -7,7 +7,8 @@ import {
   faShoppingCart, 
   faUserShield,
   faSignOutAlt,
-  faBullhorn
+  faBullhorn,
+  faGraduationCap
 } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../../contexts/AuthContext';
 import './DepartmentHome.css';
@@ -71,6 +72,15 @@ const DepartmentHome: React.FC = () => {
       color: 'red',
       route: '/admin/department/ads-news',
       itemCount: 1
+    },
+    {
+      id: 'courses-coupons',
+      title: 'Course & Coupon Manager',
+      description: 'Manage typing courses, validity, prices, and coupons discount codes',
+      icon: faGraduationCap,
+      color: 'teal',
+      route: '/admin/department/courses-coupons',
+      itemCount: 2
     }
   ];
 
@@ -153,6 +163,17 @@ const DepartmentHome: React.FC = () => {
             </div>
             <h3 className="department-title">{departments[4].title}</h3>
             <p className="department-description">{departments[4].description}</p>
+          </div>
+        </div>
+
+        <div className="department-section">
+          <h2 className="department-section-title">Courses & Coupons Department</h2>
+          <div className="department-card teal" onClick={() => handleDepartmentClick(departments[5].route)}>
+            <div className="department-icon-circle teal-icon">
+              <FontAwesomeIcon icon={departments[5].icon} className="department-icon" />
+            </div>
+            <h3 className="department-title">{departments[5].title}</h3>
+            <p className="department-description">{departments[5].description}</p>
           </div>
         </div>
       </div>

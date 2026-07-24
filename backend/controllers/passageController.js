@@ -99,10 +99,17 @@ const getValidCategories = () => [
   'MP High Court', 'mp-high-court',
   'Bombay High Court', 'bombay-high-court',
   // Course categories
-  'SSC CGL Course', 'SSC CHSL Course', 'RRB NTPC Course', 
-  'Junior Assistant Course', 'Superintendent Course', 'Junior Court Assistant Course',
-  'UP Police Course', 'Bihar Police Course', 'AIIMS CRC Course', 
-  'Allahabad High Court Course', 'Complete Typing Course', 'complete-typing'
+  'SSC CGL Course', 'ssc-cgl-course',
+  'SSC CHSL Course', 'ssc-chsl-course',
+  'RRB NTPC Course', 'rrb-ntpc-course', 
+  'Junior Assistant Course', 'junior-assistant-course',
+  'Superintendent Course', 'superintendent-course',
+  'Junior Court Assistant Course', 'junior-court-assistant-course',
+  'UP Police Course', 'up-police-course',
+  'Bihar Police Course', 'bihar-police-course',
+  'AIIMS CRC Course', 'aiims-crc-course', 
+  'Allahabad High Court Course', 'allahabad-high-court-course',
+  'Complete Typing Course', 'complete-typing-course', 'complete-typing'
 ];
 
 const courseMapping = {
@@ -126,17 +133,17 @@ const getCategoryAliases = (testType) => {
   const norm = raw.toLowerCase().replace(/\s+/g, '-');
   
   const aliasMap = {
-    'ssc-cgl': ['SSC CGL', 'ssc-cgl', 'SSC CGL Course'],
-    'ssc-chsl': ['SSC CHSL', 'ssc-chsl', 'SSC CHSL Course'],
-    'rrb-ntpc': ['RRB NTPC', 'rrb-ntpc', 'RRB NTPC Course'],
-    'junior-assistant': ['Junior Assistant', 'junior-assistant', 'Junior Assistant Course'],
-    'superintendent': ['Superintendent', 'superintendent', 'Superintendent Course'],
-    'junior-court-assistant': ['Junior Court Assistant', 'junior-court-assistant', 'Junior Court Assistant Course', 'Supreme Court JCA', 'supreme-court-jca'],
-    'supreme-court-jca': ['Supreme Court JCA', 'supreme-court-jca', 'Junior Court Assistant', 'junior-court-assistant', 'Junior Court Assistant Course'],
-    'up-police': ['UP Police', 'up-police', 'UP Police Course'],
-    'bihar-police': ['Bihar Police', 'bihar-police', 'Bihar Police Course'],
-    'aiims-crc': ['AIIMS CRC', 'aiims-crc', 'AIIMS CRC Course'],
-    'allahabad-high-court': ['Allahabad High Court', 'allahabad-high-court', 'Allahabad High Court Course'],
+    'ssc-cgl': ['SSC CGL', 'ssc-cgl'],
+    'ssc-chsl': ['SSC CHSL', 'ssc-chsl'],
+    'rrb-ntpc': ['RRB NTPC', 'rrb-ntpc'],
+    'junior-assistant': ['Junior Assistant', 'junior-assistant'],
+    'superintendent': ['Superintendent', 'superintendent'],
+    'junior-court-assistant': ['Junior Court Assistant', 'junior-court-assistant', 'Supreme Court JCA', 'supreme-court-jca'],
+    'supreme-court-jca': ['Supreme Court JCA', 'supreme-court-jca', 'Junior Court Assistant', 'junior-court-assistant'],
+    'up-police': ['UP Police', 'up-police'],
+    'bihar-police': ['Bihar Police', 'bihar-police'],
+    'aiims-crc': ['AIIMS CRC', 'aiims-crc'],
+    'allahabad-high-court': ['Allahabad High Court', 'allahabad-high-court'],
     'kvs-nvs': ['KVS / NVS', 'kvs-nvs', 'KVS', 'KVS JSA'],
     'delhi-police-hcm': ['Delhi Police HCM', 'delhi-police-hcm', 'Delhi Police'],
     'epfo-ssa': ['EPFO SSA', 'epfo-ssa', 'EPFO'],

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../../components/common/TypingEngine';
@@ -15,7 +15,7 @@ const AllahabadHighCourtCourse: React.FC = () => {
   const allahabadHighCourtConfig = {
     testName: 'Allahabad High Court Mock Test',
     timeLimit: 900, // 15 minutes in seconds
-    passageCategory: 'allahabad-high-court',
+    passageCategory: 'allahabad-high-court-course',
     qualificationCriteria: {
       minWpm: 30,
       minAccuracy: 85

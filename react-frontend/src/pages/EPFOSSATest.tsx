@@ -10,7 +10,7 @@ const config = {
   passageCategory: 'EPFO SSA',
   qualificationCriteria: {
     minWpm: 35,
-    minAccuracy: 85
+    minAccuracy: 95
   }
 };
 
@@ -21,7 +21,7 @@ const EPFOSSATest: React.FC = () => (
       <meta name="description" content="Practice EPFO SSA (Social Security Assistant) typing test online for free. Real NTA exam pattern, 10,500 KDPH criteria." />
       <link rel="canonical" href="https://typinghub.in/epfo-ssa-test" />
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={epfoSsaData} />
   </div>
 );

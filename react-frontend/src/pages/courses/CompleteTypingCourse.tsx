@@ -242,20 +242,43 @@ const CompleteTypingCourse: React.FC = () => {
         {/* Header Section */}
         <header className="course-header">
           <div className="header-content">
-            <div className="course-title centered-title">
-              <div className="course-hero-badge">
-                <FontAwesomeIcon icon={faAward} style={{ color: '#2563eb', marginRight: '6px' }} />
-                <span>OFFICIAL 30-LEVEL TYPING MASTERY PROGRAM</span>
+
+            <h1 className="hero-title">Master Touch Typing - From Beginner to Expert</h1>
+
+            <p className="subtitle">
+              Transform your typing skills with our comprehensive 30-level program. Build speed, accuracy, and confidence to become a typing professional.
+            </p>
+
+            {/* Premium Compact Stats Bar */}
+            <div className="course-stats-bar">
+              <div className="trust-chip single-stats-pill">
+                <div className="stat-segment">
+                  <FontAwesomeIcon icon={faChartLine} style={{ color: '#2563eb' }} />
+                  <span>Progress: {stats.overallProgress.toFixed(0)}%</span>
+                </div>
+                <div className="stat-pill-divider"></div>
+                <div className="stat-segment">
+                  <FontAwesomeIcon icon={faRocket} style={{ color: '#10b981' }} />
+                  <span>Speed: {stats.currentWPM} WPM</span>
+                </div>
+                <div className="stat-pill-divider"></div>
+                <div className="stat-segment">
+                  <FontAwesomeIcon icon={faCheckCircle} style={{ color: '#f59e0b' }} />
+                  <span>Accuracy: {stats.bestAccuracy}%</span>
+                </div>
+                <div className="stat-pill-divider"></div>
+                <div className="stat-segment">
+                  <FontAwesomeIcon icon={faClock} style={{ color: '#7c3aed' }} />
+                  <span>Practice: {stats.totalPracticeTime} Min</span>
+                </div>
               </div>
-              <h1>Master Touch Typing - From Beginner to Expert</h1>
-              <p className="subtitle">
-                Transform your typing skills with our comprehensive 30-level program. Build speed, accuracy, and confidence to become a typing professional.
-              </p>
-              <div className="course-trust-chips">
-                <div className="trust-chip"><FontAwesomeIcon icon={faTrophy} /> 30 Interactive Levels</div>
-                <div className="trust-chip"><FontAwesomeIcon icon={faBullseye} /> Speed &amp; Accuracy Focus</div>
-                <div className="trust-chip"><FontAwesomeIcon icon={faMedal} /> Verified Certification</div>
-              </div>
+            </div>
+
+            {/* Trust Chips Row matching home page */}
+            <div className="course-trust-chips">
+              <div className="trust-chip"><FontAwesomeIcon icon={faTrophy} /> 30 Interactive Levels</div>
+              <div className="trust-chip"><FontAwesomeIcon icon={faBullseye} /> Speed &amp; Accuracy Focus</div>
+              <div className="trust-chip"><FontAwesomeIcon icon={faMedal} /> Verified Certification</div>
             </div>
           </div>
         </header>

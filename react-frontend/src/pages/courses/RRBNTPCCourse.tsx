@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../../components/common/TypingEngine';
@@ -15,7 +15,7 @@ const RRBNTPCCourse: React.FC = () => {
   const rrbNTPCConfig = {
     testName: 'RRB-NTPC Mock Test',
     timeLimit: 600, // 10 minutes in seconds
-    passageCategory: 'rrb-ntpc',
+    passageCategory: 'rrb-ntpc-course',
     qualificationCriteria: {
       minWpm: 30,
       minAccuracy: 85

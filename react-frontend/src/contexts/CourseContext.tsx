@@ -1,4 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useAuth } from './AuthContext';
+import { getAccessToken } from '../utils/authToken';
+import { API_CONFIG } from '../config/api';
+import { courseService } from '../services/courseService';
 
 interface Course {
   id: string;
@@ -8,6 +12,7 @@ interface Course {
   category: string;
   color: string;
   icon: any;
+  validityMonths?: number;
 }
 
 interface PurchasedCourse extends Course {
@@ -15,8 +20,8 @@ interface PurchasedCourse extends Course {
   enrolledDate: string;
   transactionId: string;
   progress: number;
-  validityMonths: number; // Added validity in months
-  expiryDate: string; // Added expiry date
+  validityMonths: number;
+  expiryDate: string;
 }
 
 interface CourseContextType {
@@ -32,57 +37,58 @@ interface CourseContextType {
 const CourseContext = createContext<CourseContextType | undefined>(undefined);
 
 export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user } = useAuth();
   const [purchasedCourses, setPurchasedCourses] = useState<PurchasedCourse[]>([]);
 
-  // Load purchased courses from localStorage on mount
+  // Load purchased courses from database on mount or user change
   useEffect(() => {
-    const storedCourses = localStorage.getItem('purchasedCourses');
-    if (storedCourses) {
+    const fetchUserPurchased = async () => {
+      const userId = user?.id || user?._id;
+      if (!userId) {
+        setPurchasedCourses([]);
+        return;
+      }
       try {
-        const courses = JSON.parse(storedCourses);
-        
-        // Filter out All Access Pass courses
-        const filteredCourses = courses.filter((course: any) => 
-          course.id !== 'all-access-pass'
-        );
-        
-        // Migration: Add validity to existing courses that don't have it
-        const migratedCourses = filteredCourses.map((course: any) => {
-          if (!course.expiryDate || !course.validityMonths) {
-            const purchaseDate = new Date(course.purchaseDate || course.enrolledDate);
-            const validityMonths = 6; // Default 6 months
-            const expiryDate = new Date(purchaseDate);
-            expiryDate.setMonth(expiryDate.getMonth() + validityMonths);
+        const token = getAccessToken();
+        const response = await fetch(`${API_CONFIG.BASE_URL}/users/${userId}/purchased-courses`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        if (response.ok) {
+          const list = await response.json(); // list of courseId string/objects
+          const allDbCourses = await courseService.getAllCourses();
+          
+          const mapped: PurchasedCourse[] = list.map((item: any) => {
+            const courseId = typeof item === 'string' ? item : (item.courseId || item);
+            const refCourse = allDbCourses.find(c => c.courseId === courseId);
+            const title = refCourse ? refCourse.title : courseId;
+            const validityMonths = refCourse ? refCourse.validityMonths : 6;
             
             return {
-              ...course,
+              id: courseId,
+              title: title,
+              description: refCourse?.description || '',
+              price: `₹${refCourse?.discountedPrice || 79}`,
+              category: refCourse?.category || 'Complete',
+              color: refCourse?.color || '#1976d2',
+              icon: refCourse?.icon || null,
+              purchaseDate: new Date().toISOString(),
+              enrolledDate: new Date().toISOString(),
+              transactionId: `DB-${courseId}`,
+              progress: 0,
               validityMonths: validityMonths,
-              expiryDate: expiryDate.toISOString()
+              expiryDate: new Date(Date.now() + validityMonths * 30 * 24 * 60 * 60 * 1000).toISOString()
             };
-          }
-          return course;
-        });
-        
-        setPurchasedCourses(migratedCourses);
-        
-        // Save migrated/filtered data back to localStorage
-        if (JSON.stringify(courses) !== JSON.stringify(migratedCourses)) {
-          localStorage.setItem('purchasedCourses', JSON.stringify(migratedCourses));
+          });
+          setPurchasedCourses(mapped);
         }
-      } catch (error) {
-        console.error('Error loading purchased courses:', error);
+      } catch (err) {
+        console.error('Error fetching purchased courses from DB:', err);
       }
-    }
-  }, []);
-
-  // Save purchased courses to localStorage whenever they change
-  useEffect(() => {
-    console.log('purchasedCourses changed:', purchasedCourses);
-    if (purchasedCourses.length > 0) {
-      localStorage.setItem('purchasedCourses', JSON.stringify(purchasedCourses));
-      console.log('Saved to localStorage:', purchasedCourses);
-    }
-  }, [purchasedCourses]);
+    };
+    fetchUserPurchased();
+  }, [user]);
 
   const isCoursePurchased = (courseId: string): boolean => {
     return purchasedCourses.some(course => course.id === courseId);
@@ -98,38 +104,39 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const purchaseCourse = async (course: Course): Promise<boolean> => {
-    console.log('purchaseCourse called with:', course);
+    const userId = user?.id || user?._id;
+    if (!userId) return false;
     try {
-      // Simulate payment processing delay
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
-      const currentDate = new Date();
-      const validityMonths = 6; // Default 6 months validity
-      const expiryDate = new Date(currentDate);
-      expiryDate.setMonth(expiryDate.getMonth() + validityMonths);
-
-      const purchasedCourse: PurchasedCourse = {
-        ...course,
-        purchaseDate: currentDate.toISOString(),
-        enrolledDate: currentDate.toISOString(),
-        transactionId: `TXN${Date.now()}${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
-        progress: 0,
-        validityMonths: validityMonths,
-        expiryDate: expiryDate.toISOString()
-      };
-      
-      console.log('Adding course to purchasedCourses:', purchasedCourse);
-      setPurchasedCourses(prev => {
-        console.log('Previous courses:', prev);
-        const newCourses = [...prev, purchasedCourse];
-        console.log('New courses:', newCourses);
-        return newCourses;
+      const token = getAccessToken();
+      const response = await fetch(`${API_CONFIG.BASE_URL}/users/${userId}/purchase`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ courseId: course.id })
       });
-      
-      console.log('Course purchase completed successfully');
-      return true;
-    } catch (error) {
-      console.error('Error purchasing course:', error);
+      if (response.ok) {
+        const currentDate = new Date();
+        const validityMonths = course.validityMonths || 6;
+        const expiryDate = new Date(currentDate);
+        expiryDate.setMonth(expiryDate.getMonth() + validityMonths);
+        
+        const purchased: PurchasedCourse = {
+          ...course,
+          purchaseDate: currentDate.toISOString(),
+          enrolledDate: currentDate.toISOString(),
+          transactionId: `TXN${Date.now()}`,
+          progress: 0,
+          validityMonths: validityMonths,
+          expiryDate: expiryDate.toISOString()
+        };
+        setPurchasedCourses(prev => [...prev.filter(c => c.id !== course.id), purchased]);
+        return true;
+      }
+      return false;
+    } catch (err) {
+      console.error('Error purchasing course:', err);
       return false;
     }
   };

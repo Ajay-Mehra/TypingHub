@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../../components/common/TypingEngine';
@@ -15,7 +15,7 @@ const AIIMSCRCCourse: React.FC = () => {
   const aiimscrcConfig = {
     testName: 'AIIMS CRC Mock Test',
     timeLimit: 900, // 15 minutes in seconds
-    passageCategory: 'aiims-crc',
+    passageCategory: 'aiims-crc-course',
     qualificationCriteria: {
       minWpm: 35,
       minAccuracy: 90
