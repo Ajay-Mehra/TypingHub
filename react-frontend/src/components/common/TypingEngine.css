@@ -1073,6 +1073,7 @@ body.feedback-open {
   display: flex !important;
   flex-direction: column !important;
   height: auto !important;
+  justify-content: space-between !important;
 }
 
 .typing-test-container .test-header {
@@ -1080,14 +1081,17 @@ body.feedback-open {
   border: 1px solid #d8e4f3 !important;
   box-shadow: none !important;
   padding: 8px 10px !important;
+  border-radius: 6px !important;
 }
 
 .typing-test-container .sample-text-container,
 .typing-test-container .typing-area {
-  height: clamp(220px, 35vh, 280px) !important;
-  min-height: clamp(220px, 35vh, 280px) !important;
-  max-height: clamp(220px, 35vh, 280px) !important;
+  flex: 1 1 auto !important;
+  height: 220px !important;
+  min-height: 180px !important;
+  max-height: 250px !important;
   margin-bottom: 0 !important;
+  border-radius: 6px !important;
 }
 
 .typing-test-container .typing-area {
@@ -1103,6 +1107,7 @@ body.feedback-open {
 .typing-test-container .btn {
   box-shadow: none !important;
   transform: none !important;
+  border-radius: 6px !important;
 }
 
 .typing-test-container .btn:hover:not(:disabled) {
@@ -1120,6 +1125,7 @@ body.feedback-open {
   gap: 6px !important;
   box-shadow: none !important;
   border: 1px solid #dbe7f5 !important;
+  border-radius: 6px !important;
   overflow-y: auto !important;
 }
 
@@ -1150,6 +1156,7 @@ body.feedback-open {
   font-size: 12px !important;
   box-shadow: none !important;
   border: 1px solid #e2e8f0 !important;
+  border-radius: 6px !important;
   background: #ffffff !important;
   transform: none !important;
 }
