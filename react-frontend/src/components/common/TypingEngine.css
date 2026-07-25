@@ -1059,6 +1059,10 @@ body.feedback-open {
    Compact Exam-Like Override (single final layer)
    Goal: reduce gaps, remove flashy cards, match exam feel
    ========================================================== */
+.typing-test-container {
+  min-height: auto !important;
+}
+
 .typing-test-container .test-container {
   min-height: auto !important;
   align-items: stretch !important;
@@ -1087,9 +1091,9 @@ body.feedback-open {
 .typing-test-container .sample-text-container,
 .typing-test-container .typing-area {
   flex: 1 1 auto !important;
-  height: 220px !important;
-  min-height: 180px !important;
-  max-height: 250px !important;
+  height: 240px !important;
+  min-height: 210px !important;
+  max-height: 270px !important;
   margin-bottom: 0 !important;
   border-radius: 6px !important;
 }
