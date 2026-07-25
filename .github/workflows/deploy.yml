@@ -1,64 +1,22 @@
-name: Deploy to Hostinger VPS
+name: Deploy TypingHub
 
 on:
   push:
     branches:
       - main
-      - master
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v3
-
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v0.1.10
+      - name: Deploying via SSH
+        uses: appleboy/ssh-action@master
         with:
-          host: ${{ secrets.VPS_HOST }}
+          host: ${{ secrets.VPS_IP }}
           username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           script: |
-            echo "Starting deployment on VPS..."
-            cd /var/www/sarkariformguide || { echo "Directory not found!"; exit 1; }
-            
-            # Pull the latest changes from Git
-            git pull origin main || git pull origin master
-            
-            # Setup Backend
-            echo "Deploying Backend..."
-            if [ -d "backend" ]; then
-              cd backend
-              npm install --production
-              pm2 reload "sarkari-backend" || pm2 start server.js --name "sarkari-backend" -i max
-              pm2 save
-              cd ..
-            else
-              echo "Backend folder not found!"
-              exit 1
-            fi
-            
-            # Setup Frontend
-            echo "Deploying Frontend..."
-            if [ -d "react-frontend" ]; then
-              cd react-frontend
-            elif [ -d "frontend" ]; then
-              cd frontend
-            else
-              echo "Frontend folder not found!"
-              exit 1
-            fi
-            
-            npm install
-            npm run build
-            
-            # Run static prerendering if script exists
-            if [ -f "scripts/prerender.js" ]; then
-              echo "Running static prerendering..."
-              node scripts/prerender.js
-            fi
-            
-            echo "Deployment successfully completed!"
+            cd /var/www/Typinghub
+            chmod +x deploy.sh
+            ./deploy.sh
