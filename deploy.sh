@@ -3,12 +3,15 @@
 # Trigger auto-deploy test
 set -e
 
+# Explicitly set SSH key for Git operations in non-interactive shell
+export GIT_SSH_COMMAND="ssh -i /home/typinghub/.ssh/id_ed25519 -o StrictHostKeyChecking=no"
+
 echo "=== Auto Deployment Started ==="
 
-# 1. Pull latest code (preserving env variables for SSH agent)
+# 1. Pull latest code (using the set SSH key)
 echo "Pulling latest code from GitHub..."
-sudo -E git fetch origin
-sudo -E git reset --hard origin/main
+git fetch origin
+git reset --hard origin/main
 
 # 2. Update permissions to avoid file lockouts
 echo "Restoring folder ownership..."
