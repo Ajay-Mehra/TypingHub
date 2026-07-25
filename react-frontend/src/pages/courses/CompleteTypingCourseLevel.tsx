@@ -37,6 +37,15 @@ interface Passage {
   testTypes?: string[];
 }
 
+interface AttemptRecord {
+  timestamp: number;
+  wpm: number;
+  accuracy: number;
+  consistency?: number;
+  errors: number;
+  time: number;
+}
+
 const CompleteTypingCourseLevel: React.FC = () => {
   const { levelId } = useParams<{ levelId: string }>();
   const navigate = useNavigate();
@@ -56,6 +65,23 @@ const CompleteTypingCourseLevel: React.FC = () => {
   const [charStatus, setCharStatus] = useState<{[key: number]: 'correct' | 'wrong' | 'pending'}>({});
   const [textOffset, setTextOffset] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [attemptHistory, setAttemptHistory] = useState<AttemptRecord[]>([]);
+  const [keystrokeTimes, setKeystrokeTimes] = useState<number[]>([]);
+  const [consistencyScore, setConsistencyScore] = useState<number>(100);
+  const [fingerStats, setFingerStats] = useState<{
+    [key: string]: { total: number; correct: number }
+  }>({
+    pinkyL: { total: 0, correct: 0 },
+    ringL: { total: 0, correct: 0 },
+    midL: { total: 0, correct: 0 },
+    indexL: { total: 0, correct: 0 },
+    thumb: { total: 0, correct: 0 },
+    indexR: { total: 0, correct: 0 },
+    midR: { total: 0, correct: 0 },
+    ringR: { total: 0, correct: 0 },
+    pinkyR: { total: 0, correct: 0 }
+  });
+  const [mouseClickWarning, setMouseClickWarning] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const textContainerRef = useRef<HTMLDivElement>(null);
   const currentCharRef = useRef<HTMLSpanElement>(null);
@@ -92,6 +118,65 @@ const CompleteTypingCourseLevel: React.FC = () => {
     } catch (e) {
       console.warn('Audio Context sound play error:', e);
     }
+  };
+
+  const playSuccessChime = () => {
+    try {
+      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContextClass) return;
+      const ctx = new AudioContextClass();
+      
+      const playTone = (freq: number, startTime: number, duration: number) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(0.08, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+        
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+      };
+      
+      const now = ctx.currentTime;
+      playTone(523.25, now, 0.12); // C5
+      playTone(659.25, now + 0.12, 0.12); // E5
+      playTone(783.99, now + 0.24, 0.12); // G5
+      playTone(1046.50, now + 0.36, 0.35); // C6
+    } catch (e) {
+      console.warn('Success chime play error:', e);
+    }
+  };
+
+  const loadAttemptHistory = (id: number) => {
+    const key = `level_practice_history_complete_course_${id}`;
+    const saved = localStorage.getItem(key);
+    if (saved) {
+      setAttemptHistory(JSON.parse(saved));
+    } else {
+      setAttemptHistory([]);
+    }
+  };
+
+  const saveAttemptHistory = (wpm: number, accuracy: number, consistency: number | undefined, errorsCount: number, timeTaken: number) => {
+    const key = `level_practice_history_complete_course_${levelNumber}`;
+    const record: AttemptRecord = {
+      timestamp: Date.now(),
+      wpm,
+      accuracy,
+      consistency,
+      errors: errorsCount,
+      time: timeTaken
+    };
+    
+    const saved = localStorage.getItem(key);
+    const currentList: AttemptRecord[] = saved ? JSON.parse(saved) : [];
+    const updated = [...currentList, record];
+    localStorage.setItem(key, JSON.stringify(updated));
+    setAttemptHistory(updated);
   };
 
   // Helper function to parse duration string to seconds
@@ -231,6 +316,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
   useEffect(() => {
     loadLevelData(levelNumber);
+    loadAttemptHistory(levelNumber);
   }, [levelNumber]);
 
   useEffect(() => {
@@ -266,11 +352,52 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
       const wrongCount = Object.values(newCharStatus).filter(status => status === 'wrong').length;
       
-      // Play mechanical sound on key press
-      if (soundEnabled && newTypedText.length > typedText.length) {
+      // Play mechanical sound & update finger stats on key press
+      if (newTypedText.length > typedText.length) {
         const lastIndex = newTypedText.length - 1;
-        const isCorrect = newTypedText[lastIndex] === fullPracticeText[lastIndex];
-        playClickSound(!isCorrect);
+        const expectedChar = fullPracticeText[lastIndex];
+        const isCorrect = newTypedText[lastIndex] === expectedChar;
+        const finger = getFingerForChar(expectedChar);
+        
+        if (finger) {
+          setFingerStats(prev => {
+            const current = prev[finger] || { total: 0, correct: 0 };
+            return {
+              ...prev,
+              [finger]: {
+                total: current.total + 1,
+                correct: current.correct + (isCorrect ? 1 : 0)
+              }
+            };
+          });
+        }
+        
+        if (isCorrect) {
+          const nowTime = Date.now();
+          setKeystrokeTimes(prev => {
+            const updated = [...prev, nowTime];
+            if (updated.length > 1) {
+              const intervals: number[] = [];
+              for (let i = 1; i < updated.length; i++) {
+                intervals.push(updated[i] - updated[i - 1]);
+              }
+              const mean = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+              const variance = intervals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / intervals.length;
+              const stdDev = Math.sqrt(variance);
+              
+              let score = 100;
+              if (stdDev > 50) {
+                score = Math.max(10, Math.min(100, Math.round(100 - (stdDev - 50) / 2.5)));
+              }
+              setConsistencyScore(score);
+            }
+            return updated;
+          });
+        }
+        
+        if (soundEnabled) {
+          playClickSound(!isCorrect);
+        }
       }
 
       setCharStatus(newCharStatus);
@@ -280,7 +407,24 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
       if (newTypedText === fullPracticeText) {
         setIsCompleted(true);
-        setEndTime(Date.now());
+        const end = Date.now();
+        setEndTime(end);
+        
+        const timeTakenSeconds = startTime ? Math.round((end - startTime) / 1000) : 0;
+        const timeInMinutes = timeTakenSeconds / 60;
+        const wordsTyped = newTypedText.length / 5;
+        const finalWpm = timeInMinutes > 0 ? Math.round(wordsTyped / timeInMinutes) : 0;
+        
+        const correctCharsCount = Object.values(newCharStatus).filter(status => status === 'correct').length;
+        const finalAcc = newTypedText.length > 0 ? Math.round((correctCharsCount / newTypedText.length) * 100) : 100;
+        
+        // Save to attempt history
+        saveAttemptHistory(finalWpm, finalAcc, consistencyScore, wrongCount, timeTakenSeconds);
+        
+        // Play success chime
+        if (soundEnabled) {
+          playSuccessChime();
+        }
       }
     }
   };
@@ -334,58 +478,14 @@ const CompleteTypingCourseLevel: React.FC = () => {
   };
 
   const handleVirtualKeyboardPress = (key: string) => {
-    if (!textareaRef.current) return;
-
-    const textarea = textareaRef.current;
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const currentValue = textarea.value;
-    let newValue = currentValue;
-    let newCursorPos = start;
-
-    if (key === 'Backspace') {
-      if (start > 0) {
-        newValue = currentValue.slice(0, start - 1) + currentValue.slice(end);
-        newCursorPos = start - 1;
-      }
-    } else if (key === 'Tab') {
-      newValue = currentValue.slice(0, start) + '\t' + currentValue.slice(end);
-      newCursorPos = start + 1;
-    } else if (key === 'Enter') {
-      newValue = currentValue.slice(0, start) + '\n' + currentValue.slice(end);
-      newCursorPos = start + 1;
-    } else if (key === 'space' || key === ' ') {
-      newValue = currentValue.slice(0, start) + ' ' + currentValue.slice(end);
-      newCursorPos = start + 1;
-    } else {
-      const valueMap: { [key: string]: string } = {
-        'quote': "'",
-        'backslash': '\\',
-        'bracket-left': '[',
-        'bracket-right': ']',
-        'semicolon': ';',
-        'comma': ',',
-        'period': '.',
-        'slash': '/',
-        'minus': '-',
-        'equals': '=',
-        'backtick': '`'
-      };
-      const insertValue = valueMap[key] || key;
-      if (insertValue.length === 1) {
-        newValue = currentValue.slice(0, start) + insertValue + currentValue.slice(end);
-        newCursorPos = start + 1;
-      }
+    // Disable virtual keyboard mouse-clicking inputs
+    if (textareaRef.current) {
+      textareaRef.current.focus();
     }
-
-    updateTypedText(newValue);
+    setMouseClickWarning(true);
     setTimeout(() => {
-      if (textareaRef.current) {
-        textareaRef.current.selectionStart = newCursorPos;
-        textareaRef.current.selectionEnd = newCursorPos;
-        textareaRef.current.focus();
-      }
-    }, 0);
+      setMouseClickWarning(false);
+    }, 2500);
   };
 
   const calculateWPM = () => {
@@ -424,6 +524,8 @@ const CompleteTypingCourseLevel: React.FC = () => {
     setEndTime(null);
     setIsCompleted(false);
     setTextOffset(0);
+    setKeystrokeTimes([]);
+    setConsistencyScore(100);
     if (textareaRef.current) {
       textareaRef.current.focus();
     }
@@ -519,6 +621,16 @@ const CompleteTypingCourseLevel: React.FC = () => {
     }
     
     localStorage.setItem('completeTypingCourseProgress', JSON.stringify(progressData));
+
+    // Save to attempt history
+    const estimatedConsistency = Math.max(70, Math.min(98, Math.round(results.accuracy - (results.mistakes * 1.5))));
+    saveAttemptHistory(
+      results.netSpeed,
+      results.accuracy,
+      estimatedConsistency,
+      results.mistakes,
+      results.timeTaken || parseDuration(levelData?.duration || '10 min')
+    );
   };
 
   // Auto-focus textarea on mount and when level changes
@@ -548,25 +660,139 @@ const CompleteTypingCourseLevel: React.FC = () => {
     if (currentCharRef.current && textContainerRef.current) {
       const charElement = currentCharRef.current;
       const containerElement = textContainerRef.current;
-      
-      // Get positions
-      const charRect = charElement.getBoundingClientRect();
-      const containerRect = containerElement.getBoundingClientRect();
-      
-      // Calculate the center of the container
-      const containerCenter = containerRect.width / 2;
-      
-      // Calculate current char position relative to container
-      const charPositionInContainer = charRect.left - containerRect.left;
-      
-      // Calculate required scroll offset to center the character
-      const scrollOffset = charPositionInContainer - containerCenter + (charRect.width / 2);
-      
-      // Only start scrolling when character reaches center (scrollOffset > 0)
-      // Before center is reached, keep offset at 0 (text stays at left)
-      setTextOffset(Math.max(0, scrollOffset));
+      const containerCenter = containerElement.offsetWidth / 2;
+      const targetOffset = charElement.offsetLeft - containerCenter + (charElement.offsetWidth / 2);
+      setTextOffset(Math.max(0, targetOffset));
     }
   }, [currentCharIndex]);
+
+  const renderPracticeProgressDashboard = () => {
+    return (
+      <div className="practice-progress-dashboard level-card" style={{ marginTop: '24px', padding: '20px', background: '#ffffff', borderRadius: '12px', border: '1px solid #cbd5e1', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', width: '100%', boxSizing: 'border-box' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid #e2e8f0', paddingBottom: '12px', marginBottom: '16px' }}>
+          <FontAwesomeIcon icon={faTrophy} style={{ color: '#2563eb', fontSize: '18px' }} />
+          <h2 style={{ fontSize: '16px', fontWeight: 755, color: '#0f172a', margin: 0, fontFamily: 'Roboto Serif, serif' }}>
+            Level {levelNumber} Practice Analytics & Performance History
+          </h2>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px', width: '100%' }}>
+          {/* Consistency Meter */}
+          <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #cbd5e1', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div>
+              <h3 style={{ fontSize: '14.5px', fontWeight: 700, color: '#1e293b', margin: '0 0 4px 0', display: 'flex', alignItems: 'center', gap: '6px', fontFamily: 'Roboto Serif, serif' }}>
+                <FontAwesomeIcon icon={faLightbulb} style={{ color: '#eab308' }} />
+                Typing Rhythm & Consistency
+              </h3>
+              <p style={{ fontSize: '12.5px', color: '#64748b', margin: '0 0 16px 0', lineHeight: 1.4, fontFamily: 'Roboto Serif, serif' }}>
+                Maintains a steady interval between keystrokes. Uniform typing speed reduces mistakes and improves long-term muscle memory.
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              {/* Dynamic Meter Circle */}
+              <div style={{ position: 'relative', width: '80px', height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                {/* SVG for Circle */}
+                <svg width="80" height="80" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="34" stroke="#e2e8f0" strokeWidth="6" fill="transparent" />
+                  <circle 
+                    cx="40" 
+                    cy="40" 
+                    r="34" 
+                    stroke={consistencyScore >= 90 ? '#10b981' : consistencyScore >= 75 ? '#f59e0b' : '#ef4444'} 
+                    strokeWidth="6" 
+                    fill="transparent" 
+                    strokeDasharray={`${2 * Math.PI * 34}`}
+                    strokeDashoffset={`${2 * Math.PI * 34 * (1 - consistencyScore / 100)}`}
+                    strokeLinecap="round"
+                    transform="rotate(-90 40 40)"
+                    style={{ transition: 'stroke-dashoffset 0.3s ease' }}
+                  />
+                </svg>
+                <div style={{ position: 'absolute', fontSize: '15px', fontWeight: 800, color: '#1e293b', fontFamily: 'Roboto Serif, serif' }}>
+                  {consistencyScore}%
+                </div>
+              </div>
+
+              <div>
+                <div style={{ fontSize: '13px', fontWeight: 700, color: '#334155', marginBottom: '2px', fontFamily: 'Roboto Serif, serif' }}>
+                  {consistencyScore >= 90 ? '🟢 Steady Rhythm' : consistencyScore >= 75 ? '🟡 Average Consistency' : '🔴 Inconsistent Rhythm'}
+                </div>
+                <div style={{ fontSize: '12px', color: '#64748b', fontFamily: 'Roboto Serif, serif' }}>
+                  {levelNumber <= 13 
+                    ? 'Type continuously to update your rhythm score live!'
+                    : 'Consistency calculated at the end of long passages.'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Attempt History Chart */}
+          <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #cbd5e1', display: 'flex', flexDirection: 'column' }}>
+            <h3 style={{ fontSize: '14.5px', fontWeight: 700, color: '#1e293b', margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: '6px', fontFamily: 'Roboto Serif, serif' }}>
+              <FontAwesomeIcon icon={faKeyboard} style={{ color: '#2563eb' }} />
+              Attempt History (Latest 10 Tryouts)
+            </h3>
+
+            {attemptHistory.length === 0 ? (
+              <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', padding: '12px', textAlign: 'center' }}>
+                <span style={{ fontSize: '24px', marginBottom: '6px' }}>📊</span>
+                <span style={{ fontSize: '12.5px', color: '#94a3b8', fontWeight: 600, fontFamily: 'Roboto Serif, serif' }}>No practice attempts logged yet. Complete the level to start tracking!</span>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, justifyContent: 'center' }}>
+                {/* Horizontal Bar Chart */}
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: '8px', height: '90px', paddingBottom: '6px', borderBottom: '2px solid #cbd5e1', position: 'relative' }}>
+                  {/* Grid Lines */}
+                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, borderBottom: '1px dashed #e2e8f0' }} />
+                  <div style={{ position: 'absolute', top: '30px', left: 0, right: 0, borderBottom: '1px dashed #e2e8f0' }} />
+                  <div style={{ position: 'absolute', top: '60px', left: 0, right: 0, borderBottom: '1px dashed #e2e8f0' }} />
+
+                  {attemptHistory.slice(-10).map((attempt, idx) => {
+                    const maxWpm = Math.max(...attemptHistory.map(a => a.wpm), 40);
+                    const barHeight = Math.max(15, Math.min(100, Math.round((attempt.wpm / maxWpm) * 100)));
+                    
+                    return (
+                      <div 
+                        key={idx} 
+                        style={{ 
+                          flex: 1, 
+                          height: `${barHeight}%`, 
+                          background: attempt.accuracy >= 95 
+                            ? 'linear-gradient(to top, #10b981, #34d399)' 
+                            : attempt.accuracy >= 85 
+                              ? 'linear-gradient(to top, #f59e0b, #fbbf24)' 
+                              : 'linear-gradient(to top, #ef4444, #f87171)', 
+                          borderRadius: '4px 4px 0 0', 
+                          position: 'relative',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          justifyContent: 'center',
+                          transition: 'height 0.3s ease'
+                        }}
+                        className="history-bar-item"
+                        title={`Attempt ${idx + 1}: WPM: ${attempt.wpm} | Acc: ${attempt.accuracy}% | Errors: ${attempt.errors} | Time: ${attempt.time}s`}
+                      >
+                        {/* WPM value text inside or above */}
+                        <span style={{ fontSize: '9px', fontWeight: 800, color: '#ffffff', position: 'absolute', bottom: '2px' }}>
+                          {attempt.wpm}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                {/* Labels */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '9.5px', color: '#64748b', fontWeight: 600, fontFamily: 'Roboto Serif, serif' }}>
+                  <span>Older attempts ➔</span>
+                  <span>Latest Attempt ({attemptHistory[attemptHistory.length - 1].wpm} WPM)</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   if (!levelData) {
     return (
@@ -579,296 +805,789 @@ const CompleteTypingCourseLevel: React.FC = () => {
   const renderLevelTheoryContent = (level: number) => {
     const theoryData: { [key: number]: { title: string, subtitle: string, steps: string[], tips: string[] } } = {
       1: {
-        title: "Level 1: Left Hand Home Row Keys (A, S, D, F)",
-        subtitle: "The foundation of touch typing starts with learning to anchor your left hand fingers on the Home Row keys.",
+        title: "Left Hand Home Row",
+        subtitle: "A S D F keys",
         steps: [
-          "Place your Left Pinky finger on the 'A' key.",
-          "Place your Left Ring finger on the 'S' key.",
-          "Place your Left Middle finger on the 'D' key.",
-          "Place your Left Index finger on the 'F' key.",
-          "Keep your left wrist straight and fingers curved over the keys."
+          "Place Left Pinky on the 'A' key.",
+          "Place Left Ring on the 'S' key.",
+          "Place Left Middle on the 'D' key.",
+          "Place Left Index on the 'F' key.",
+          "Rest your left thumb lightly on the Spacebar."
         ],
         tips: [
-          "Always rest your fingers lightly on these home keys, using them as your reference anchors.",
-          "Try to type with your eyes focused solely on the screen, not your hands.",
-          "Press keys gently; touch typing requires muscle precision rather than physical force."
+          "Keep left wrist suspended slightly above the desk to prevent strain.",
+          "Never look down at the keyboard. Focus on the screen visual guide.",
+          "Touch typing relies on precision tapping, not raw muscular force."
         ]
       },
       2: {
-        title: "Level 2: Right Hand Home Row Keys (J, K, L, ;)",
-        subtitle: "Complete your Home Row placement by anchoring your right hand fingers correctly.",
+        title: "Right Hand Home Row",
+        subtitle: "J K L ; keys",
         steps: [
-          "Place your Right Index finger on the 'J' key (feel the raised tactile marker/bump).",
-          "Place your Right Middle finger on the 'K' key.",
-          "Place your Right Ring finger on the 'L' key.",
-          "Place your Right Pinky finger on the ';' (Semicolon) key.",
+          "Place Right Index on the 'J' key (feel the raised tactile bump).",
+          "Place Right Middle on the 'K' key.",
+          "Place Right Ring on the 'L' key.",
+          "Place Right Pinky on the ';' (Semicolon) key.",
           "Rest your right thumb lightly on the Spacebar."
         ],
         tips: [
-          "The tactile bump on the 'J' key is designed to guide your hand alignment in absolute darkness.",
-          "Do not look down when your fingers drift; slide your index finger until you feel the bump.",
-          "Maintain a relaxed shoulder and arm posture to prevent typing fatigue."
+          "Use the tactile bump on the 'J' key to align your hand without looking.",
+          "Ensure your right pinky stays curved, ready to strike semicolon cleanly.",
+          "Relax your shoulders and sit straight to maximize alignment."
         ]
       },
       3: {
-        title: "Level 3: Left Hand Home Row Extensions (Left Hand Stretches)",
-        subtitle: "Practice stretching your left hand index finger slightly to reach adjacent keys without moving your hand position.",
+        title: "Full Home Row",
+        subtitle: "Both hands on A S D F J K L ;",
         steps: [
-          "Keep your fingers anchored on A, S, D, F keys.",
-          "Stretch your Left Index finger slightly to strike the 'G' key.",
-          "Immediately snap your Index finger back to its 'F' home position after the strike.",
-          "Ensure your left pinky, ring, and middle fingers remain anchored on A, S, and D."
+          "Anchor both hands on Home Row (ASDF & JKL;).",
+          "Stretch Left Index slightly to strike 'G'; snap back to 'F'.",
+          "Stretch Right Index slightly to strike 'H'; snap back to 'J'.",
+          "Strike Spacebar using whichever thumb feels more comfortable."
         ],
         tips: [
-          "Keep the hand static; only the index finger should perform the sideways stretch.",
-          "Focus on snapping back to home row quickly to maintain layout tracking.",
-          "Speed will improve as the finger joint learns the exact sideways displacement distance."
+          "Do not move your entire hand when typing G or H. Keep other fingers anchored.",
+          "Alternate left and right hand keystrokes in a steady, smooth flow.",
+          "Maintain a steady rhythm; typing consistency is faster than speed bursts."
         ]
       },
       4: {
-        title: "Level 4: Right Hand Home Row Extensions (Right Hand Stretches)",
-        subtitle: "Strengthen your right hand by mastering index stretches to adjacent home row keys.",
+        title: "Top Row Left",
+        subtitle: "Q W E R T keys",
         steps: [
-          "Keep your right hand fingers anchored on J, K, L, ; keys.",
-          "Stretch your Right Index finger slightly to strike the 'H' key.",
-          "Immediately snap your Index finger back to its 'J' home position after striking.",
-          "Make sure your right thumb remains resting lightly on the Spacebar."
+          "Keep home row anchors (A-S-D-F) active.",
+          "Reach Left Pinky up-left for 'Q'; Left Ring for 'W'.",
+          "Reach Left Middle for 'E'; Left Index for 'R' or 'T'.",
+          "Immediately snap the finger back to the Home Row after striking."
         ],
         tips: [
-          "Do not shift your entire hand to the left; only stretch the index finger.",
-          "Practice keeping your wrists stable to ensure consistent finger strike trajectories.",
-          "Regular short practice rounds help reinforce the index sideways motor memory."
+          "Top row reaches require diagonal movement. Keep wrists slightly suspended.",
+          "Keep non-striking fingers touching their home row keys lightly.",
+          "Practice key tracking using the on-screen virtual keyboard."
         ]
       },
       5: {
-        title: "Level 5: All Home Row Keys (Culmination of Row 2)",
-        subtitle: "Now combine both left and right hand placements, including index finger extensions, for full Home Row mastery.",
+        title: "Top Row Right",
+        subtitle: "Y U I O P keys",
         steps: [
-          "Anchor left hand on A, S, D, F and right hand on J, K, L, ; keys.",
-          "Use Left Index to strike 'F' and 'G'. Use Right Index to strike 'J' and 'H'.",
-          "Rest both thumbs lightly over the Spacebar.",
-          "Type the combined strings smoothly in a relaxed, rhythmic pattern."
+          "Keep home row anchors (J-K-L-;) active.",
+          "Reach Right Index up-left for 'Y' or 'U'.",
+          "Reach Right Middle for 'I'; Right Ring for 'O'.",
+          "Reach Right Pinky for 'P'.",
+          "Return fingers back to Home Row anchors immediately."
         ],
         tips: [
-          "Home Row represents the central anchor. All upper and lower row keys will be reached from this anchor.",
-          "This is the most critical level of basic training; achieve 95%+ accuracy before moving up.",
-          "If you make a mistake, stop for a second, return fingers to reference anchors, and continue."
+          "Ensure your right pinky extends properly to strike 'P' cleanly.",
+          "Floating your wrists will make upward reaches much easier.",
+          "Maintain high accuracy before attempting to speed up."
         ]
       },
       6: {
-        title: "Level 6: Left Hand Top Row Reaches (Q, W, E, R, T)",
-        subtitle: "Learn to stretch your left hand fingers upwards to type the top row keys.",
+        title: "Full Top Row",
+        subtitle: "Q W E R T Y U I O P together",
         steps: [
-          "Anchor fingers on Home Row (A, S, D, F).",
-          "Stretch Left Pinky up to strike 'Q'. Stretch Left Ring up to strike 'W'.",
-          "Stretch Left Middle up to strike 'E'. Stretch Left Index up to strike 'R' or 'T'.",
-          "Immediately return the striking finger back down to its home row anchor."
+          "Anchor both hands on Home Row.",
+          "Coordinate alternate fingers for top row reaches.",
+          "Practice vertical strokes from Home Row to Top Row.",
+          "Hold straight wrists to easily cover the upper keys."
         ],
         tips: [
-          "Do not lift your entire hand off the Home Row; keep non-striking fingers lightly anchored.",
-          "Ensure your fingers travel in a straight diagonal path up to the top row keys.",
-          "The 'E' and 'R' keys are high-frequency characters; focus on mastering their exact position."
+          "Coordinate smooth, alternating left and right hand movements.",
+          "Ensure your shoulders remain relaxed to prevent muscle tension.",
+          "Try to maintain 95%+ accuracy threshold."
         ]
       },
       7: {
-        title: "Level 7: Right Hand Top Row Reaches (Y, U, I, O, P)",
-        subtitle: "Practice upward stretches with your right hand fingers to reach the top row keys.",
+        title: "Bottom Row Left",
+        subtitle: "Z X C V B keys",
         steps: [
-          "Anchor fingers on Home Row (J, K, L, ;).",
-          "Stretch Right Index up to strike 'Y' or 'U'. Stretch Right Middle up to strike 'I'.",
-          "Stretch Right Ring up to strike 'O'. Stretch Right Pinky up to strike 'P'.",
-          "Return the striking finger to its home key position immediately."
+          "Keep your left hand fingers anchored on A-S-D-F.",
+          "Curl Left Pinky down to strike 'Z'; Left Ring down to strike 'X'.",
+          "Curl Left Middle down to strike 'C'; Left Index down to strike 'V' or 'B'.",
+          "Snap fingers back up to home row anchors immediately."
         ],
         tips: [
-          "Ensure your right pinky finger extends properly to strike the 'P' key cleanly.",
-          "Keep your wrists suspended slightly above the desk to make upward reaches easier.",
-          "Look at the screen visual keyboard guides to check finger placement paths."
+          "Curling fingers downward can feel tight at first. Keep wrists relaxed.",
+          "Avoid sliding your entire hand down. Pivot from home row anchors.",
+          "Tap keys lightly rather than pressing down with force."
         ]
       },
       8: {
-        title: "Level 8: Complete Top Row Practice (QWERTYUIOP)",
-        subtitle: "Synthesize all upward stretches with both hands for complete Top Row coverage.",
+        title: "Bottom Row Right",
+        subtitle: "N M , . / keys",
         steps: [
-          "Rest fingers on Home Row anchors.",
-          "Use the corresponding finger for each top row key (Left pinky for Q, Right pinky for P, etc.).",
-          "Return fingers back to home row anchors after every key strike.",
-          "Coordinate smooth, alternating left/right hand typing patterns."
+          "Keep your right hand fingers anchored on J-K-L-;.",
+          "Curl Right Index down to strike 'N' or 'M'.",
+          "Curl Right Middle down to strike ',' (Comma); Right Ring down to strike '.' (Period).",
+          "Curl Right Pinky down to strike '/' (Slash).",
+          "Return fingers back to home row anchors."
         ],
         tips: [
-          "This level tests your hand coordination across the two upper row halves.",
-          "Maintain a steady, slow typing rhythm. Accuracy is the key benchmark for Top Row mastery.",
-          "Relax your hands; tense fingers will overshoot or undershoot the keys."
+          "Note that 'N' is struck by the Right Index finger, while 'B' is Left Index.",
+          "Ensure your right ring finger curls accurately for the period (.) key.",
+          "Keep finger tips close to key caps to reduce travel time."
         ]
       },
       9: {
-        title: "Level 9: Left Hand Bottom Row Reaches (Z, X, C, V)",
-        subtitle: "Learn to curl your left hand fingers downwards to strike the bottom row keys.",
+        title: "Full Bottom Row",
+        subtitle: "Z X C V B N M together",
         steps: [
-          "Anchor left hand on A, S, D, F keys.",
-          "Curl Left Pinky down to strike 'Z'. Curl Left Ring down to strike 'X'.",
-          "Curl Left Middle down to strike 'C'. Curl Left Index down to strike 'V'.",
-          "Snap the finger back up to its home key anchor immediately."
+          "Align both hands on Home Row anchors.",
+          "Perform downward curls using correct finger mapping (Z to /).",
+          "Practice alternate hand strokes on bottom row characters.",
+          "Anchor non-striking fingers lightly."
         ],
         tips: [
-          "Curling fingers down can feel restrictive at first; keep your wrist relaxed to ease the reach.",
-          "Use a light tapping motion rather than pressing down heavily.",
-          "Avoid shifting your whole hand down; keep your anchor reference points active."
+          "Bottom row reaches require good finger joint flexibility.",
+          "Warm up with slow, deliberate typing strokes.",
+          "Keep eyes strictly on the screen visualizer."
         ]
       },
       10: {
-        title: "Level 10: Right Hand Bottom Row Reaches (B, N, M, ,, .)",
-        subtitle: "Practice downward curls with your right hand fingers to reach bottom row characters.",
+        title: "All Rows Revision",
+        subtitle: "Home + Top + Bottom — complete keyboard",
         steps: [
-          "Anchor right hand on J, K, L, ; keys.",
-          "Curl Right Index down to strike 'B' or 'N' or 'M'.",
-          "Curl Right Middle down to strike ','. Curl Right Ring down to strike '.'.",
-          "Return your fingers to their home keys after the strike."
+          "This revision mixes Home, Top, and Bottom row keys together.",
+          "Maintain standard posture and anchor reference points.",
+          "Practice diagonal reaches upward and downward fluidly.",
+          "Transition fingers between rows smoothly without looking down."
         ],
         tips: [
-          "Note that the 'B' key is struck by the Left Index finger, while 'N' is struck by the Right Index finger.",
-          "Make sure your ring finger curls correctly for the '.' (period) key, which is common in prose.",
-          "Check highlights on the virtual keyboard to verify target keys."
+          "This level consolidates all letter keys of the keyboard.",
+          "Slow down if accuracy drops below 85%.",
+          "Focus on forming clear muscle memory paths."
         ]
       },
       11: {
-        title: "Level 11: Complete Bottom Row Practice (Z X C V B N M)",
-        subtitle: "Integrate bottom row stretches across both hands to complete the primary letter keys.",
+        title: "Number Row - Left Side",
+        subtitle: "Learn 1 2 3 4 5 keys",
         steps: [
-          "Keep hands aligned on home row anchors.",
-          "Perform downward stretches using the correct finger for each bottom row key.",
-          "Alternate fingers fluidly without losing your anchor reference points.",
-          "Type common bottom row letter combinations steadily."
+          "Maintain your default Home Row anchors.",
+          "Reach Left Pinky up-left for 1; Left Ring for 2.",
+          "Reach Left Middle for 3; Left Index for 4 or 5.",
+          "Return fingers back to home row immediately."
         ],
         tips: [
-          "Bottom row stretches require a high degree of finger flexibility; warm up with slow practice.",
-          "Keep your fingers resting close to the key surfaces to minimize key travel distance.",
-          "Check your accuracy scorecard regularly to spot which fingers need focus."
+          "Number row is the longest reach. Lift wrists slightly to ease reach.",
+          "Avoid looking down. Trust the on-screen keyboard indicators.",
+          "Practice consistent force on number key strikes."
         ]
       },
       12: {
-        title: "Level 12: Number Row Reaches & Basics (1 to 0)",
-        subtitle: "Extend your fingers upward past the top row to reach the numeric keyboard section.",
+        title: "Number Row - Right Side",
+        subtitle: "Learn 6 7 8 9 0 keys",
         steps: [
-          "Keep your default home row anchors active.",
-          "Extend fingers far up to strike the numbers: Left pinky for '1', Right pinky for '0', etc.",
-          "Use the same finger mapping categories as the top row keys.",
-          "Bring fingers back to home row positions immediately after striking."
+          "Keep your right hand fingers anchored on J-K-L-;.",
+          "Reach Right Index for 6 or 7.",
+          "Reach Right Middle for 8; Right Ring for 9.",
+          "Reach Right Pinky for 0.",
+          "Snap fingers back to home row anchors immediately."
         ],
         tips: [
-          "The number row represents the longest reach on the keyboard; maintain high wrist suspension.",
-          "Make sure to return to the home row to keep from getting lost on the grid.",
-          "Practicing number keys builds strong finger extensions crucial for typing codes and stats."
+          "Keep index finger anchors active on J for distance reference.",
+          "Do not rush. Number keys require high precision to avoid typos.",
+          "Rely on tactile feedback from key strikes."
         ]
       },
       13: {
-        title: "Level 13: Full Alphanumeric Keyboard Integration",
-        subtitle: "The ultimate lesson for levels 1-13, combining all letter, number, and basic punctuation keys.",
+        title: "Full Number Row Mastery",
+        subtitle: "Complete 0-9 number practice",
         steps: [
-          "Maintain home row anchors dynamically across both hands.",
-          "Type combined prose containing letters, numbers, and basic punctuation.",
-          "Utilize correct fingers for all three rows and the spacebar.",
-          "Keep your eyes strictly focused on the screen, relying completely on touch feel."
+          "Combine both hands for complete 0-9 number keyboard practice.",
+          "Reach correct fingers diagonally to numeric row keys.",
+          "Strike spaces cleanly between numeric groups.",
+          "Return to home row anchor keys immediately."
         ],
         tips: [
-          "This level tests your absolute muscle memory across the entire typing grid.",
-          "If your accuracy drops, slow down. Accuracy is more important than speed in government qualification exams.",
-          "Celebrate meeting the 10 WPM and 70% accuracy target thresholds!"
+          "Mastering numbers is crucial for coding, statistics, and gov exam data.",
+          "Maintain straight shoulders and back posture.",
+          "Verify performance metrics on results modal."
         ]
+      },
+      14: {
+        title: "Home Row Words",
+        subtitle: "Type real words using home row keys",
+        steps: [
+          "Practice typing real, meaningful words restricted to Home Row.",
+          "Type words like 'sad', 'lad', 'glad', 'flask', 'adds', 'glass'.",
+          "Read whole words instead of individual letters."
+        ],
+        tips: [
+          "This level begins word flow training to form spelling muscle memories.",
+          "Keep typing rhythm steady without pauses between letters.",
+          "Press Spacebar lightly with your thumb after each word."
+        ]
+      },
+      15: {
+        title: "Top Row Words",
+        subtitle: "Words using top row keys",
+        steps: [
+          "Type words requiring reaches to Top Row keys (Q to P).",
+          "Type words like 'quite', 'wrote', 'power', 'type', 'write', 'outer'.",
+          "Coordinate upward reaches smoothly."
+        ],
+        tips: [
+          "Top row keys represent high-frequency letters (E, T, O, I, R).",
+          "Ensure quick returns to home row to maintain spatial awareness.",
+          "Try to maintain a relaxed posture during reaches."
+        ]
+      },
+      16: {
+        title: "Bottom Row Words",
+        subtitle: "Words using bottom row keys",
+        steps: [
+          "Type words requiring reaches to Bottom Row keys.",
+          "Type words like 'move', 'name', 'combine', 'zone', 'next', 'voice'.",
+          "Practice downward finger curls."
+        ],
+        tips: [
+          "Bottom row typing requires alternating hand balance.",
+          "Relax finger joints to enable comfortable curls.",
+          "Float your wrists slightly above the desk surface."
+        ]
+      },
+      17: {
+        title: "Short Sentences",
+        subtitle: "Learn Shift key for capitals",
+        steps: [
+          "Practice typing short sentences combining all letters.",
+          "Learn to use the SHIFT key for capital letters.",
+          "Press Shift with the opposite hand (e.g. Shift-L for capital letters on right hand)."
+        ],
+        tips: [
+          "Always use the opposite hand's Shift key to maintain typing balance.",
+          "Ensure Shift is held down completely before striking the letter key.",
+          "Look ahead at the next word to maintain typing flow."
+        ]
+      },
+      18: {
+        title: "Numbers Integrated",
+        subtitle: "Type sentences that include numbers",
+        steps: [
+          "Type sentences that integrate letters, spaces, and numbers.",
+          "Ensure accurate reaches to both character rows and numeric row.",
+          "Coordinate transitions between text and numbers."
+        ],
+        tips: [
+          "Do not look down when transitioning to numeric entries.",
+          "Keep your WPM speed consistent between words and numbers.",
+          "Relax your hands; do not tense up on number reaches."
+        ]
+      },
+      19: {
+        title: "Medium Paragraphs",
+        subtitle: "Longer paragraphs — 30 to 40 words",
+        steps: [
+          "Type paragraphs containing 30 to 40 words.",
+          "Coordinate spelling, punctuation, capitalization, and spaces.",
+          "Pace yourself; read 2-3 words ahead to prepare fingers."
+        ],
+        tips: [
+          "Endurance is key. Keep typing steadily without halting.",
+          "Maintain proper sitting posture to avoid fatigue.",
+          "Try to finish with less than 3 errors total."
+        ]
+      },
+      20: {
+        title: "Speed Warmup",
+        subtitle: "A 50-word warm up passage",
+        steps: [
+          "Type a 50-word warm up passage focusing on typing rhythm.",
+          "Keep a steady cadence across characters.",
+          "Minimize backing up; focus on accurate first-strikes."
+        ],
+        tips: [
+          "A smooth typing flow is faster than rapid bursts with frequent stops.",
+          "Use this warm up to calibrate your fingers before mock tests.",
+          "Float your wrists to maintain consistent finger stroke paths."
+        ]
+      },
+      21: {
+        title: "Easy Passage",
+        subtitle: "Get comfortable with engine",
+        steps: [
+          "Type simple passages on the full-width typing engine.",
+          "Get accustomed to paragraph scrolling and layout changes.",
+          "Keep a comfortable speed target of 20+ WPM."
+        ],
+        tips: [
+          "Focus on getting 95%+ accuracy on the typing engine.",
+          "Keep your eyes strictly on the text display screen.",
+          "Ensure your elbows are bent at a clean 90-degree angle."
+        ]
+      },
+      22: {
+        title: "Medium Passage",
+        subtitle: "Varied vocabulary",
+        steps: [
+          "Type 75-word passages with varied vocabulary.",
+          "Coordinate shifts, commas, periods, and capitals.",
+          "Maintain keyboard coverage without looking down."
+        ],
+        tips: [
+          "Read whole words to trigger automatic muscle sequences.",
+          "Pace yourself on longer or unfamiliar words.",
+          "Maintain a light tapping cadence."
+        ]
+      },
+      23: {
+        title: "Government Style",
+        subtitle: "Govt-style formal passages",
+        steps: [
+          "Practice typing formal, government-style administrative passages.",
+          "Type official vocabulary: 'notification', 'department', 'schedule'.",
+          "Follow strict typing evaluation rules."
+        ],
+        tips: [
+          "Government tests emphasize high accuracy. Speed is calculated on Net WPM.",
+          "Familiarize yourself with formal administrative prose structures.",
+          "Take a deep breath before starting the timer."
+        ]
+      },
+      24: {
+        title: "Numbers and Symbols",
+        subtitle: "Combined numbers and symbols",
+        steps: [
+          "Type paragraphs with combined numbers and special symbols ($, %, #, &, etc.).",
+          "Use Shift key to access top row symbols.",
+          "Coordinate finger extensions for symbols precisely."
+        ],
+        tips: [
+          "Symbol reaches can be tricky. Slow down to ensure correct finger strikes.",
+          "Keep non-striking fingers lightly anchored to track position.",
+          "Relax your wrists to facilitate wide extensions."
+        ]
+      },
+      25: {
+        title: "Speed Target 30 WPM",
+        subtitle: "100-word passage speed milestone",
+        steps: [
+          "Type 100-word passages aiming for 30 WPM speed.",
+          "Keep spelling errors under 3%.",
+          "Maintain typing rhythm across paragraph transitions."
+        ],
+        tips: [
+          "Consistent daily practice is the fastest way to hit WPM milestones.",
+          "Let spelling happen automatically through finger muscle memory.",
+          "Do not press keys with excessive force."
+        ]
+      },
+      26: {
+        title: "Accuracy Target 95%",
+        subtitle: "Maintain 95%+ accuracy",
+        steps: [
+          "Type 100 words focusing entirely on accuracy.",
+          "Your goal is to complete the passage with 95%+ accuracy.",
+          "Pause slightly on unfamiliar words to avoid typos."
+        ],
+        tips: [
+          "Errors trigger backspaces which slow down typing speed.",
+          "High accuracy is the hallmark of professional typists.",
+          "Relax and type at 80% of your maximum speed."
+        ]
+      },
+      27: {
+        title: "Government Terminology",
+        subtitle: "Official exam terminology",
+        steps: [
+          "Type passages using vocabulary frequently seen in SSC and RRB NTPC exams.",
+          "Practice administrative, legal, and formal terminology.",
+          "Focus on words like 'constitution', 'committee', 'parliament'."
+        ],
+        tips: [
+          "Practicing exam-specific vocabulary reduces hesitation during actual tests.",
+          "Keep key strikes light and quick.",
+          "Maintain consistent wrist elevation."
+        ]
+      },
+      28: {
+        title: "Long Endurance",
+        subtitle: "150-word passage to build endurance",
+        steps: [
+          "Type a 150-word passage to build muscle endurance.",
+          "Maintain posture and wrist suspension throughout the long text.",
+          "Breathe steadily; do not tense up."
+        ],
+        tips: [
+          "Physical fatigue causes accuracy to drop. Keep shoulders relaxed.",
+          "Take micro-breaks by pacing yourself on spaces.",
+          "Rest your hands after completing the level."
+        ]
+      },
+      29: {
+        title: "Full Mock Test",
+        subtitle: "Simulated exam mock test",
+        steps: [
+          "Complete a 200-word timed mock test simulating real exam environments.",
+          "Maintain qualifying standards: 35+ WPM English or 30+ WPM Hindi.",
+          "Monitor remaining time dynamically."
+        ],
+        tips: [
+          "Treat this practice as a real exam. Manage stress through deep breathing.",
+          "Trust your muscle memory completely.",
+          "Adjust your chair height before beginning."
+        ]
+      },
+      30: {
+        title: "Dynamic Practice Test",
+        subtitle: "Regularly updated dynamic passages",
+        steps: [
+          "Type passages assigned dynamically by portal administrators.",
+          "Practice fresh, regularly updated exam content.",
+          "Adapt quickly to different passage difficulties."
+        ],
+        tips: [
+          "Dynamic tests prepare you for unexpected topics in the actual exams.",
+          "Perform mock trials regularly to benchmark your final WPM.",
+          "Practice on different keyboard types if possible."
+        ]
+      }
+    };
+
+    const getLevelCards = (lvl: number) => {
+      if (lvl === 1 || lvl === 2 || lvl === 3 || lvl === 14) {
+        return [
+          {
+            title: "1. Sitting Posture",
+            img: typingPostureImg,
+            items: [
+              "Keep your back straight and shoulders relaxed.",
+              "Maintain a 90-degree bend at your elbows.",
+              "Position the screen at your eye level."
+            ]
+          },
+          {
+            title: "2. Wrist Placement",
+            img: wristPostureImg,
+            items: [
+              "Keep your wrists suspended and floating.",
+              "Avoid resting wrists on desk/keyboard edges.",
+              "This prevents Carpal Tunnel Syndrome."
+            ]
+          },
+          {
+            title: "3. Home Row Anchors",
+            img: homeRowHandImg,
+            items: [
+              "Place left fingers on ASDF and right on JKL;.",
+              "Use physical bumps on F and J as anchors.",
+              "Always snap back to home row after strikes."
+            ]
+          },
+          {
+            title: "4. Spacebar Action",
+            img: fingerStretchesImg,
+            items: [
+              "Keep thumbs floating over Spacebar.",
+              "Press space with dominant thumb.",
+              "Ensure quick, crisp spacebar release."
+            ]
+          }
+        ];
+      } else if (lvl === 4 || lvl === 5 || lvl === 6 || lvl === 15) {
+        return [
+          {
+            title: "1. Wrist Elevation",
+            img: wristPostureImg,
+            items: [
+              "Float wrists slightly higher for upper rows.",
+              "Smooths diagonal reaches to QWERTY row.",
+              "Keep elbows bent at comfortable 90-degree."
+            ]
+          },
+          {
+            title: "2. Top Row Left",
+            img: homeRowHandImg,
+            items: [
+              "Left pinky/ring reaches Q/W.",
+              "Left middle/index reaches E/R/T.",
+              "Pivot without shifting whole left hand."
+            ]
+          },
+          {
+            title: "3. Top Row Right",
+            img: homeRowHandImg,
+            items: [
+              "Right index/middle reaches Y/U/I.",
+              "Right ring/pinky reaches O/P.",
+              "Use J-K-L-; home keys as references."
+            ]
+          },
+          {
+            title: "4. Snap-Back Motion",
+            img: fingerStretchesImg,
+            items: [
+              "Instantly return fingers to Home Row.",
+              "Do not rest fingers on top row keys.",
+              "Ensures you stay oriented on the layout."
+            ]
+          }
+        ];
+      } else if (lvl === 7 || lvl === 8 || lvl === 9 || lvl === 16) {
+        return [
+          {
+            title: "1. Finger Curl",
+            img: fingerStretchesImg,
+            items: [
+              "Keep finger joints curved downward.",
+              "Tap keys with tips of your fingers.",
+              "Relax knuckle joints to ease curls."
+            ]
+          },
+          {
+            title: "2. Bottom Row Left",
+            img: homeRowHandImg,
+            items: [
+              "Left pinky/ring curls to Z/X.",
+              "Left middle/index curls to C/V/B.",
+              "Hold ASDF anchors steady while curling."
+            ]
+          },
+          {
+            title: "3. Bottom Row Right",
+            img: homeRowHandImg,
+            items: [
+              "Right index curls to N/M.",
+              "Right middle/ring/pinky to comma/period/slash.",
+              "Keep curls clean to avoid double-key errors."
+            ]
+          },
+          {
+            title: "4. Floating Wrist Control",
+            img: wristPostureImg,
+            items: [
+              "Do not drop wrists below keyboard edge.",
+              "Low wrists restrict curled reaches.",
+              "Keep hands floating for clear motion."
+            ]
+          }
+        ];
+      } else if (lvl === 11 || lvl === 12 || lvl === 13 || lvl === 18 || lvl === 24) {
+        return [
+          {
+            title: "1. High Suspension",
+            img: wristPostureImg,
+            items: [
+              "Number reaches are the longest reaches.",
+              "Elevate wrists slightly for extra height.",
+              "Relax shoulders to support hand lift."
+            ]
+          },
+          {
+            title: "2. Number Row Left",
+            img: homeRowHandImg,
+            items: [
+              "Left pinky/ring reaches 1/2.",
+              "Left middle/index reaches 3/4/5.",
+              "Keep other fingers light on home row."
+            ]
+          },
+          {
+            title: "3. Number Row Right",
+            img: homeRowHandImg,
+            items: [
+              "Right index reaches 6/7; middle reaches 8.",
+              "Right ring/pinky reaches 9/0.",
+              "Strike keys squarely with finger pads."
+            ]
+          },
+          {
+            title: "4. Shift Coordination",
+            img: fingerStretchesImg,
+            items: [
+              "Hold Shift for symbols (!, @, #, etc.).",
+              "Use opposite hand for Shift key.",
+              "Coordinate strokes without looking."
+            ]
+          }
+        ];
+      } else if (lvl === 10 || lvl === 17 || lvl === 19 || lvl === 20) {
+        return [
+          {
+            title: "1. Shift Key Balance",
+            img: homeRowHandImg,
+            items: [
+              "Use Right Shift for left-hand letters.",
+              "Use Left Shift for right-hand letters.",
+              "Maintains symmetrical typing balance."
+            ]
+          },
+          {
+            title: "2. Word Flow",
+            img: fingerStretchesImg,
+            items: [
+              "Read words as complete units.",
+              "Let muscle memory dictate spelling.",
+              "Look slightly ahead of cursor line."
+            ]
+          },
+          {
+            title: "3. Wrist Flex Control",
+            img: wristPostureImg,
+            items: [
+              "Keep wrists flat and completely level.",
+              "Avoid bending wrists outwards.",
+              "Enables transitions between letter rows."
+            ]
+          },
+          {
+            title: "4. Constant Rhythm",
+            img: typingPostureImg,
+            items: [
+              "Type in a steady, metronome cadence.",
+              "Consistent pace prevents hesitation.",
+              "Avoid rapid bursts followed by halts."
+            ]
+          }
+        ];
+      } else {
+        return [
+          {
+            title: "1. Exam Posture",
+            img: typingPostureImg,
+            items: [
+              "Sit with straight back, feet on floor.",
+              "Keep screen 45-70 cm from your eyes.",
+              "Reduces fatigue during 10-minute tests."
+            ]
+          },
+          {
+            title: "2. Spacebar Cadence",
+            img: wristPostureImg,
+            items: [
+              "Release spacebar instantly after tap.",
+              "Establish a steady breathing rhythm.",
+              "Elevated wrists ensure correct strikes."
+            ]
+          },
+          {
+            title: "3. Error Recovery",
+            img: homeRowHandImg,
+            items: [
+              "Correct errors quickly if allowed.",
+              "If restricted, ignore and move forward.",
+              "Maintain calm to prevent consecutive typos."
+            ]
+          },
+          {
+            title: "4. Alert Fingers",
+            img: fingerStretchesImg,
+            items: [
+              "Keep fingers low to save milliseconds.",
+              "Relax forearms completely between tests.",
+              "Stretch finger joints to maintain flexibility."
+            ]
+          }
+        ];
       }
     };
 
     const data = theoryData[level] || theoryData[1];
     
     return (
-      <div className="level-theory-section level-card" style={{ marginTop: '30px', padding: '24px', width: '100%', boxSizing: 'border-box' }}>
+      <div className="level-theory-section level-card" style={{ marginTop: '20px', padding: '24px', width: '100%', boxSizing: 'border-box' }}>
         
-        {/* Centered Heading Block */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: '24px', borderBottom: '2px solid var(--gov-accent)', paddingBottom: '16px' }}>
-          <FontAwesomeIcon icon={faKeyboard} style={{ color: 'var(--gov-accent)', fontSize: '28px', marginBottom: '8px' }} />
-          <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--gov-text)', fontFamily: 'Roboto Serif, serif', margin: '0 0 8px 0' }}>
-            {data.title}
+        {/* Centered Premium Heading Block with Pill Badge */}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: '20px', borderBottom: '2px solid var(--gov-accent)', paddingBottom: '12px', width: '100%' }}>
+          <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '1px', textTransform: 'uppercase', background: '#eff6ff', color: '#2563eb', padding: '4px 8px', borderRadius: '4px', marginBottom: '8px', display: 'inline-block' }}>
+            Lesson Guide & Reference
+          </span>
+          <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--gov-text)', fontFamily: 'Roboto Serif, serif', margin: '0 0 4px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+            <FontAwesomeIcon icon={faKeyboard} style={{ color: 'var(--gov-accent)', fontSize: '20px' }} />
+            Level {levelNumber}: {levelData.title}
           </h2>
-          <p style={{ color: '#475569', fontSize: '14.5px', maxWidth: '800px', lineHeight: '1.6', margin: 0 }}>
-            {data.subtitle}
+          <p style={{ color: '#64748b', fontSize: '13.5px', maxWidth: '800px', lineHeight: '1.5', margin: '6px auto 0 auto' }}>
+            {data.subtitle || levelData.subtitle}
           </p>
         </div>
 
-        {/* Text Guidelines Grid */}
-        <div className="theory-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '28px', width: '100%' }}>
-          <div style={{ background: '#f8fafc', padding: '18px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
-            <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#1e3a8a', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+        {/* Text Guidelines Grid — Left Border Accent style */}
+        <div className="theory-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '24px', width: '100%' }}>
+          
+          {/* Card 1: Finger Positions */}
+          <div 
+            className="theory-glow-card"
+            style={{ 
+              background: '#eff6ff', 
+              padding: '18px', 
+              borderRadius: '10px', 
+              borderLeft: '4px solid #2563eb',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
+              transition: 'transform 0.2s ease, box-shadow 0.2s ease'
+            }}
+          >
+            <h3 style={{ fontSize: '14.5px', fontWeight: 700, color: '#1e3a8a', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
               <FontAwesomeIcon icon={faBullseye} /> Finger Positions & Actions
             </h3>
-            <ul style={{ paddingLeft: '20px', margin: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <ul style={{ paddingLeft: '16px', margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {data.steps.map((step, i) => (
-                <li key={i} style={{ fontSize: '13.5px', color: '#334155', lineHeight: '1.5' }}>{step}</li>
+                <li key={i} style={{ fontSize: '13px', color: '#1e293b', lineHeight: '1.45' }}>{step}</li>
               ))}
             </ul>
           </div>
 
-          <div style={{ background: '#fffbeb', padding: '18px', borderRadius: '8px', border: '1px solid #fef3c7' }}>
-            <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#b45309', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+          {/* Card 2: Professional Tips */}
+          <div 
+            className="theory-glow-card"
+            style={{ 
+              background: '#fffbeb', 
+              padding: '18px', 
+              borderRadius: '10px', 
+              borderLeft: '4px solid #d97706',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
+              transition: 'transform 0.2s ease, box-shadow 0.2s ease'
+            }}
+          >
+            <h3 style={{ fontSize: '14.5px', fontWeight: 700, color: '#b45309', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
               <FontAwesomeIcon icon={faLightbulb} /> Professional Tips & Ergonomics
             </h3>
-            <ul style={{ paddingLeft: '20px', margin: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <ul style={{ paddingLeft: '16px', margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {data.tips.map((tip, i) => (
-                <li key={i} style={{ fontSize: '13.5px', color: '#78350f', lineHeight: '1.5' }}>{tip}</li>
+                <li key={i} style={{ fontSize: '13px', color: '#451a03', lineHeight: '1.45' }}>{tip}</li>
               ))}
             </ul>
           </div>
         </div>
 
         {/* 4 Horizontal Images Row (Full Width Coverage) */}
-        <div className="theory-images-row" style={{ display: 'flex', gap: '16px', width: '100%', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          
-          {/* Image Card 1 */}
-          <div style={{ flex: 1, minWidth: '220px', background: '#ffffff', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <h4 style={{ fontSize: '12px', fontWeight: 700, color: '#0f172a', marginBottom: '10px', textAlign: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px', width: '100%' }}>
-              1. Sitting Posture
-            </h4>
-            <img 
-              src={typingPostureImg} 
-              alt="Typing Posture Guide" 
-              style={{ width: '100%', height: 'auto', borderRadius: '6px', maxHeight: '140px', objectFit: 'contain' }} 
-            />
-          </div>
-
-          {/* Image Card 2 */}
-          <div style={{ flex: 1, minWidth: '220px', background: '#ffffff', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <h4 style={{ fontSize: '12px', fontWeight: 700, color: '#0f172a', marginBottom: '10px', textAlign: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px', width: '100%' }}>
-              2. Wrist Placement
-            </h4>
-            <img 
-              src={wristPostureImg} 
-              alt="Wrist Posture Guide" 
-              style={{ width: '100%', height: 'auto', borderRadius: '6px', maxHeight: '140px', objectFit: 'contain' }} 
-            />
-          </div>
-
-          {/* Image Card 3 */}
-          <div style={{ flex: 1, minWidth: '220px', background: '#ffffff', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <h4 style={{ fontSize: '12px', fontWeight: 700, color: '#0f172a', marginBottom: '10px', textAlign: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px', width: '100%' }}>
-              3. Home Row Alignment
-            </h4>
-            <img 
-              src={homeRowHandImg} 
-              alt="Home Row Placement" 
-              style={{ width: '100%', height: 'auto', borderRadius: '6px', maxHeight: '140px', objectFit: 'contain' }} 
-            />
-          </div>
-
-          {/* Image Card 4 */}
-          <div style={{ flex: 1, minWidth: '220px', background: '#ffffff', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <h4 style={{ fontSize: '12px', fontWeight: 700, color: '#0f172a', marginBottom: '10px', textAlign: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px', width: '100%' }}>
-              4. Finger Stretch Zones
-            </h4>
-            <img 
-              src={fingerStretchesImg} 
-              alt="Finger Stretches Guide" 
-              style={{ width: '100%', height: 'auto', borderRadius: '6px', maxHeight: '140px', objectFit: 'contain' }} 
-            />
-          </div>
-
+        <div className="theory-images-row" style={{ display: 'flex', gap: '14px', width: '100%', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          {getLevelCards(level).map((card, idx) => (
+            <div 
+              key={idx} 
+              className="theory-guide-card-hover"
+              style={{ 
+                flex: 1, 
+                minWidth: '220px', 
+                background: '#ffffff', 
+                padding: '12px', 
+                borderRadius: '12px', 
+                border: '1px solid #e2e8f0', 
+                boxShadow: '0 2px 8px rgba(0,0,0,0.03)', 
+                display: 'flex', 
+                flexDirection: 'column', 
+                alignItems: 'center',
+                transition: 'transform 0.2s ease, box-shadow 0.2s ease'
+              }}
+            >
+              <h4 style={{ fontSize: '11.5px', fontWeight: 700, color: '#0f172a', marginBottom: '8px', textAlign: 'center', borderBottom: '1px solid #f1f5f9', paddingBottom: '6px', width: '100%' }}>
+                {card.title}
+              </h4>
+              <div style={{ width: '100%', background: '#f8fafc', padding: '6px', borderRadius: '8px', display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '8px', height: '110px' }}>
+                <img 
+                  src={card.img} 
+                  alt={card.title} 
+                  style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: '4px' }} 
+                />
+              </div>
+              <ul style={{ paddingLeft: '14px', margin: 0, width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                {card.items.map((bullet, bIdx) => (
+                  <li key={bIdx} style={{ fontSize: '10.5px', color: '#475569', lineHeight: '1.3' }}>
+                    {bullet}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -972,6 +1691,27 @@ const CompleteTypingCourseLevel: React.FC = () => {
                           </div>
                         </div>
                       </div>
+                      {mouseClickWarning && (
+                        <div style={{
+                          position: 'absolute',
+                          top: 0, left: 0, right: 0, bottom: 0,
+                          backgroundColor: 'rgba(254, 242, 242, 0.95)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#dc2626',
+                          fontWeight: 700,
+                          fontSize: '13px',
+                          borderRadius: '6px',
+                          border: '1px solid #fee2e2',
+                          zIndex: 10,
+                          fontFamily: 'Roboto Serif, serif',
+                          textAlign: 'center',
+                          padding: '10px'
+                        }}>
+                          ⚠️ Mouse clicks disabled! Use physical keyboard to practice touch typing.
+                        </div>
+                      )}
                       <textarea
                         ref={textareaRef}
                         className="typing-input-hidden"
@@ -1048,32 +1788,29 @@ const CompleteTypingCourseLevel: React.FC = () => {
               {/* ── RIGHT — Stats + Instructions ── */}
               <div className="level-right">
 
-                {/* Live Stats - Course Card Style */}
-                <div className="level-card level-stats-wrapper">
-                  <div className="level-live-stats">
-                    <div className="level-live-stat">
-                      <div className="level-live-stat-info">
-                        <div className="level-live-stat-label">WPM</div>
-                        <div className="level-live-stat-value">{calculateWPM()}</div>
-                      </div>
+                <div className="level-live-stats">
+                  <div className="level-live-stat">
+                    <div className="level-live-stat-info">
+                      <div className="level-live-stat-label">WPM</div>
+                      <div className="level-live-stat-value">{calculateWPM()}</div>
                     </div>
-                    <div className="level-live-stat">
-                      <div className="level-live-stat-info">
-                        <div className="level-live-stat-label">Accuracy</div>
-                        <div className="level-live-stat-value">{calculateAccuracy()}%</div>
-                      </div>
+                  </div>
+                  <div className="level-live-stat">
+                    <div className="level-live-stat-info">
+                      <div className="level-live-stat-label">Accuracy</div>
+                      <div className="level-live-stat-value">{calculateAccuracy()}%</div>
                     </div>
-                    <div className="level-live-stat">
-                      <div className="level-live-stat-info">
-                        <div className="level-live-stat-label">Errors</div>
-                        <div className="level-live-stat-value">{errors}</div>
-                      </div>
+                  </div>
+                  <div className="level-live-stat">
+                    <div className="level-live-stat-info">
+                      <div className="level-live-stat-label">Errors</div>
+                      <div className="level-live-stat-value">{errors}</div>
                     </div>
-                    <div className="level-live-stat">
-                      <div className="level-live-stat-info">
-                        <div className="level-live-stat-label">Time</div>
-                        <div className="level-live-stat-value">{calculateTime()}</div>
-                      </div>
+                  </div>
+                  <div className="level-live-stat">
+                    <div className="level-live-stat-info">
+                      <div className="level-live-stat-label">Time</div>
+                      <div className="level-live-stat-value">{calculateTime()}</div>
                     </div>
                   </div>
                 </div>
@@ -1117,6 +1854,94 @@ const CompleteTypingCourseLevel: React.FC = () => {
                         );
                       })}
                     </div>
+
+                    {/* Dynamic Finger Heatmap Tracker */}
+                    <div className="finger-heatmap-tracker" style={{ marginTop: '16px', borderTop: '1px solid #e2e8f0', paddingTop: '12px', width: '100%' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 700, color: '#1e293b', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        📊 Finger Accuracy (Weak Finger Detector)
+                      </div>
+                      
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+                        {[
+                          { key: 'pinkyL', label: 'Left Pinky', keys: 'A, 1, Q, Z', color: '#E74C3C' },
+                          { key: 'ringL', label: 'Left Ring', keys: 'S, 2, W, X', color: '#F39C12' },
+                          { key: 'midL', label: 'Left Middle', keys: 'D, 3, E, C', color: '#F1C40F' },
+                          { key: 'indexL', label: 'Left Index', keys: 'F, G, R, T, V, B', color: '#2ECC71' },
+                          { key: 'indexR', label: 'Right Index', keys: 'J, H, U, Y, N, M', color: '#3498DB' },
+                          { key: 'midR', label: 'Right Middle', keys: 'K, I, ,', color: '#9B59B6' },
+                          { key: 'ringR', label: 'Right Ring', keys: 'L, O, .', color: '#1ABC9C' },
+                          { key: 'pinkyR', label: 'Right Pinky', keys: ';, P, /, Enter', color: '#E91E63' }
+                        ].map(f => {
+                          const stats = fingerStats[f.key] || { total: 0, correct: 0 };
+                          const accuracy = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 100;
+                          
+                          let statusEmoji = '⚪';
+                          let pillBg = '#f1f5f9';
+                          let pillColor = '#64748b';
+                          
+                          if (stats.total > 0) {
+                            if (accuracy >= 90) {
+                              statusEmoji = '🟢';
+                              pillBg = '#f0fdf4';
+                              pillColor = '#166534';
+                            } else if (accuracy >= 80) {
+                              statusEmoji = '🟡';
+                              pillBg = '#fefce8';
+                              pillColor = '#854d0e';
+                            } else {
+                              statusEmoji = '🔴';
+                              pillBg = '#fef2f2';
+                              pillColor = '#991b1b';
+                            }
+                          }
+
+                          return (
+                            <div key={f.key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#f8fafc', padding: '6px 8px', borderRadius: '6px', border: '1px solid #e2e8f0', fontSize: '10.5px' }} title={f.keys}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0 }}>
+                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: f.color, flexShrink: 0 }} />
+                                <span style={{ fontWeight: 600, color: '#334155', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.label}</span>
+                              </div>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+                                <span style={{ color: '#64748b', fontSize: '9.5px' }}>{stats.total > 0 ? `${stats.correct}/${stats.total}` : '0/0'}</span>
+                                <span style={{ fontSize: '9.5px', fontWeight: 700, padding: '1px 4px', borderRadius: '3px', background: pillBg, color: pillColor, display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                                  {statusEmoji}{stats.total > 0 ? ` ${accuracy}%` : ''}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Centered Spacebar Thumbs row */}
+                      <div style={{ marginTop: '6px' }}>
+                        {(() => {
+                          const stats = fingerStats['thumb'] || { total: 0, correct: 0 };
+                          const accuracy = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 100;
+                          let statusEmoji = '⚪';
+                          let pillBg = '#f1f5f9';
+                          let pillColor = '#64748b';
+                          if (stats.total > 0) {
+                            if (accuracy >= 90) { statusEmoji = '🟢'; pillBg = '#f0fdf4'; pillColor = '#166534'; }
+                            else if (accuracy >= 80) { statusEmoji = '🟡'; pillBg = '#fefce8'; pillColor = '#854d0e'; }
+                            else { statusEmoji = '🔴'; pillBg = '#fef2f2'; pillColor = '#991b1b'; }
+                          }
+                          return (
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '10.5px', background: '#f8fafc', padding: '6px 8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#B0BEC5' }} />
+                                <span style={{ fontWeight: 600, color: '#334155' }}>Thumbs (Spacebar)</span>
+                              </div>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <span style={{ color: '#64748b', fontSize: '9.5px' }}>{stats.total > 0 ? `${stats.correct}/${stats.total}` : '0/0'}</span>
+                                <span style={{ fontSize: '9.5px', fontWeight: 700, padding: '1px 4px', borderRadius: '3px', background: pillBg, color: pillColor, display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                                  {statusEmoji}{stats.total > 0 ? ` ${accuracy}%` : ''}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    </div>
                   </div>
                 )}
 
@@ -1156,8 +1981,11 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
         </div>{/* end level-body */}
 
+        {/* ── Practice Progress Dashboard (Attempt History & Rhythm Consistency) ── */}
+        {renderPracticeProgressDashboard()}
+
         {/* ── Level Theory & Educational Help Section (SEO & Learning Content) ── */}
-        {levelNumber <= 13 && renderLevelTheoryContent(levelNumber)}
+        {renderLevelTheoryContent(levelNumber)}
 
         {/* ── Result Modal — Only for Level 1-13 ── */}
         {isCompleted && levelNumber <= 13 && (

@@ -224,7 +224,7 @@
   display: grid !important;
   grid-template-columns: 70fr 30fr !important;
   gap: var(--gov-gap);
-  align-items: stretch;
+  align-items: start !important;
   min-width: 0;
   overflow: hidden;
   padding-bottom: 20px; /* Bottom padding */
@@ -617,7 +617,7 @@
 
 /* Live Stats - CourseCard Style */
 .level-stats-wrapper {
-  padding: 20.5px;
+  padding: 10px;
 }
 
 .level-live-stats {
@@ -631,7 +631,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 8px 6px;
+  padding: 6px 4px;
   background: var(--gov-surface);
   border: 1px solid var(--gov-border);
   border-radius: var(--gov-radius);
@@ -650,11 +650,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
 }
 
 .level-live-stat-label {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 500;
   color: var(--gov-subtext);
   text-transform: capitalize;
@@ -662,7 +662,7 @@
 }
 
 .level-live-stat-value {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--gov-text);
   line-height: 1.1;
@@ -1268,7 +1268,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 6px;
+  margin-top: -3px;
 }
 
 .level-hands-card .hands-image-wrapper {
@@ -1323,4 +1323,16 @@
     transform: translate(-50%, -50%) scale(0.9);
     opacity: 0.8;
   }
+}
+
+/* Guidelines Cards Hover Effects */
+.theory-glow-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05) !important;
+}
+
+.theory-guide-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06) !important;
+  border-color: #cbd5e1 !important;
 }

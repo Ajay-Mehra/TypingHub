@@ -79,6 +79,10 @@ const UPPoliceCourse = lazy(() => import('./pages/courses/UPPoliceCourse'));
 const BiharPoliceCourse = lazy(() => import('./pages/courses/BiharPoliceCourse'));
 const AIIMSCRCCourse = lazy(() => import('./pages/courses/AIIMSCRCCourse'));
 const AllahabadHighCourtCourse = lazy(() => import('./pages/courses/AllahabadHighCourtCourse'));
+const DelhiPoliceHCMCourse = lazy(() => import('./pages/courses/DelhiPoliceHCMCourse'));
+const EPFOSSACourse = lazy(() => import('./pages/courses/EPFOSSACourse'));
+const KVSNVSCourse = lazy(() => import('./pages/courses/KVSNVSCourse'));
+const MPCPCTCourse = lazy(() => import('./pages/courses/MPCPCTCourse'));
 
 
 // Admin Components
@@ -268,6 +272,10 @@ const App = () => {
                           <Route path="/courses/bihar-police" element={<BiharPoliceCourse />} />
                           <Route path="/courses/aiims-crc" element={<AIIMSCRCCourse />} />
                           <Route path="/courses/allahabad-high-court" element={<AllahabadHighCourtCourse />} />
+                          <Route path="/courses/delhi-police-hcm" element={<DelhiPoliceHCMCourse />} />
+                          <Route path="/courses/epfo-ssa" element={<EPFOSSACourse />} />
+                          <Route path="/courses/kvs-nvs" element={<KVSNVSCourse />} />
+                          <Route path="/courses/mp-cpct" element={<MPCPCTCourse />} />
                           <Route path="/typing-level-practice" element={<TypingLevelPractice />} />
                           <Route path="/typing-engine-practice" element={<TypingEnginePractice />} />
                           <Route path="/live-typing-test" element={<LiveTypingTest />} />

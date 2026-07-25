@@ -109,7 +109,11 @@ const getValidCategories = () => [
   'Bihar Police Course', 'bihar-police-course',
   'AIIMS CRC Course', 'aiims-crc-course', 
   'Allahabad High Court Course', 'allahabad-high-court-course',
-  'Complete Typing Course', 'complete-typing-course', 'complete-typing'
+  'Complete Typing Course', 'complete-typing-course', 'complete-typing',
+  'Delhi Police HCM Course', 'delhi-police-hcm-course',
+  'EPFO SSA Course', 'epfo-ssa-course',
+  'KVS / NVS Course', 'kvs-nvs-course',
+  'MP CPCT Course', 'mp-cpct-course'
 ];
 
 const courseMapping = {
@@ -123,7 +127,11 @@ const courseMapping = {
   'Bihar Police Course': 'bihar-police',
   'AIIMS CRC Course': 'aiims-crc',
   'Allahabad High Court Course': 'allahabad-high-court',
-  'Complete Typing Course': 'complete-typing'
+  'Complete Typing Course': 'complete-typing',
+  'Delhi Police HCM Course': 'delhi-police-hcm-course',
+  'EPFO SSA Course': 'epfo-ssa-course',
+  'KVS / NVS Course': 'kvs-nvs-course',
+  'MP CPCT Course': 'mp-cpct-course'
 };
 
 // Helper: expand a requested category string to all matching DB variants (Title Case, kebab-case, course names, etc.)

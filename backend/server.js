@@ -513,6 +513,86 @@ const seedCourses = async () => {
             'Interactive leaderboard score summaries',
             'Verified QR PDF certificate included'
           ]
+        },
+        {
+          courseId: 'delhi-police-hcm',
+          title: 'Delhi Police HCM Mocks',
+          description: 'Official Delhi Police HCM 25-mark typing skill test simulation.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'Police',
+          color: '#1a237e',
+          featured: false,
+          icon: 'faShieldAlt',
+          features: [
+            'Delhi Police HCM replica user interface',
+            'Full 25-marks grading rules evaluation',
+            'English (30 WPM) & Hindi (25 WPM) mock timed passages',
+            'Official error penalty deductions grading',
+            'Instant performance diagnostics scorecards',
+            'Keystroke tracking logs'
+          ]
+        },
+        {
+          courseId: 'epfo-ssa',
+          title: 'EPFO SSA Mocks',
+          description: 'Official NTA skill test practice for EPFO Social Security Assistant.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'Govt',
+          color: '#00695c',
+          featured: false,
+          icon: 'faBriefcase',
+          features: [
+            'NTA EPFO SSA pattern timed mock tests',
+            'Exact 35 WPM (English) and 30 WPM (Hindi) layouts',
+            'TCS-style on-screen passage scroll box simulator',
+            'Detailed error rate percentage calculations',
+            'Practice history progress log tracking',
+            'Unlimited practice runs on 50+ mock passages'
+          ]
+        },
+        {
+          courseId: 'kvs-nvs',
+          title: 'KVS / NVS Mocks',
+          description: 'Typing test practice for Kendriya & Navodaya Vidyalaya JSA posts.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'Govt',
+          color: '#4a148c',
+          featured: false,
+          icon: 'faGraduationCap',
+          features: [
+            'KVS & NVS JSA official exam replica tests',
+            '35 WPM English and 30 WPM Hindi standard mocks',
+            'Backspace key and navigation cursor settings support',
+            'Instant results reporting qualifying status',
+            'Detailed gross/net speed and error statistics',
+            'Offline keyboard connection OTG compatibility'
+          ]
+        },
+        {
+          courseId: 'mp-cpct',
+          title: 'MP CPCT Mocks',
+          description: 'Mandatory MP government typing scorecard certification test simulation.',
+          originalPrice: 249,
+          discountedPrice: 79,
+          validityMonths: 6,
+          category: 'Govt',
+          color: '#d84315',
+          featured: false,
+          icon: 'faDesktop',
+          features: [
+            'MP CPCT exam layout mock paragraphs',
+            'English speed & Hindi Remington Gail/Inscript layouts',
+            'Exact qualifying scorecards grading criteria',
+            'Live analytics with net WPM and error logs',
+            'Progress tracker for both English & Hindi sections',
+            'Dynamic practice tests certified by experts'
+          ]
         }
       ];
       await Course.insertMany(defaultCourses);

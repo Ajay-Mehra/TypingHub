@@ -19,7 +19,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useCourse } from '../../contexts/CourseContext';
 import { orderAPI } from '../../services/api';
 import { getAccessToken } from '../../utils/authToken';
-import PaymentModal from '../PaymentModal';
+import { CourseCheckoutModal } from '../Checkout/CourseCheckoutModal';
 import CourseCard, { Course } from '../CourseCard/CourseCard';
 import { courseService } from '../../services/courseService';
 
@@ -243,46 +243,17 @@ const Dashboard: React.FC = () => {
   };
 
   const handleEnrollNow = (course: any) => {
+    if (isCoursePurchased(course.id)) {
+      alert("You are already enrolled in this course.");
+      return;
+    }
     setSelectedCourse(course);
     setShowPaymentModal(true);
-    setPaymentStatus('idle');
-    setPaymentMessage('');
-  };
-
-  const handlePaymentSuccess = async () => {
-    if (!selectedCourse || !user) return;
-    setPaymentStatus('processing');
-    try {
-      const success = await purchaseCourse(selectedCourse);
-      if (success) {
-        setPaymentStatus('success');
-        setPaymentMessage('Course purchased successfully!');
-        setTimeout(() => {
-          setShowPaymentModal(false);
-          setSelectedCourse(null);
-          setPaymentStatus('idle');
-          setPaymentMessage('');
-        }, 2000);
-      } else {
-        setPaymentStatus('error');
-        setPaymentMessage('Failed to purchase course. Please try again.');
-      }
-    } catch {
-      setPaymentStatus('error');
-      setPaymentMessage('An error occurred during purchase.');
-    }
-  };
-
-  const handlePaymentFailure = (error: string) => {
-    setPaymentStatus('error');
-    setPaymentMessage(error);
   };
 
   const handleClosePaymentModal = () => {
     setShowPaymentModal(false);
     setSelectedCourse(null);
-    setPaymentStatus('idle');
-    setPaymentMessage('');
   };
 
   const handlePasswordChange = async (e: React.FormEvent) => {
@@ -1033,12 +1004,15 @@ const Dashboard: React.FC = () => {
         )}
 
         {/* Payment */}
-        <PaymentModal
-          course={selectedCourse}
+        <CourseCheckoutModal
           isOpen={showPaymentModal}
           onClose={handleClosePaymentModal}
-          onPaymentSuccess={handlePaymentSuccess}
-          onPaymentFailure={handlePaymentFailure}
+          course={selectedCourse}
+          onSuccess={() => {
+            setShowPaymentModal(false);
+            setSelectedCourse(null);
+            alert('🎉 Enrollment Successful!');
+          }}
         />
 
       </div>

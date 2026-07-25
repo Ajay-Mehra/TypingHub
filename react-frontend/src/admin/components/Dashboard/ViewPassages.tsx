@@ -178,7 +178,11 @@ const COURSE_CATEGORIES = [
   { id: 'bihar-police-course', name: 'Bihar Police Course' },
   { id: 'aiims-crc-course', name: 'AIIMS CRC Course' },
   { id: 'allahabad-high-court-course', name: 'Allahabad High Court Course' },
-  { id: 'complete-typing-course', name: 'Complete Typing Course' }
+  { id: 'complete-typing-course', name: 'Complete Typing Course' },
+  { id: 'delhi-police-hcm-course', name: 'Delhi Police HCM Course' },
+  { id: 'epfo-ssa-course', name: 'EPFO SSA Course' },
+  { id: 'kvs-nvs-course', name: 'KVS / NVS Course' },
+  { id: 'mp-cpct-course', name: 'MP CPCT Course' }
 ];
 
 const getUniqueDisplayCategories = (testTypes: string[] | undefined) => {

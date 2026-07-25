@@ -28,7 +28,15 @@ interface CourseContextType {
   purchasedCourses: PurchasedCourse[];
   isCoursePurchased: (courseId: string) => boolean;
   isCourseExpired: (courseId: string) => boolean;
-  purchaseCourse: (course: Course) => Promise<boolean>;
+  purchaseCourse: (
+    course: Course, 
+    paymentDetails?: { 
+      razorpayPaymentId: string; 
+      razorpayOrderId: string; 
+      razorpaySignature: string; 
+      couponCode?: string;
+    }
+  ) => Promise<boolean>;
   getCourseProgress: (courseId: string) => number;
   updateCourseProgress: (courseId: string, progress: number) => void;
   getPurchasedCourse: (courseId: string) => PurchasedCourse | null;
@@ -103,7 +111,15 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return expiryDate < today;
   };
 
-  const purchaseCourse = async (course: Course): Promise<boolean> => {
+  const purchaseCourse = async (
+    course: Course, 
+    paymentDetails?: { 
+      razorpayPaymentId: string; 
+      razorpayOrderId: string; 
+      razorpaySignature: string; 
+      couponCode?: string;
+    }
+  ): Promise<boolean> => {
     const userId = user?.id || user?._id;
     if (!userId) return false;
     try {
@@ -114,7 +130,10 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ courseId: course.id })
+        body: JSON.stringify({ 
+          courseId: course.id,
+          ...paymentDetails
+        })
       });
       if (response.ok) {
         const currentDate = new Date();

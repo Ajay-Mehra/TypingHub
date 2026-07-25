@@ -2,7 +2,9 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../../components/common/TypingEngine';
+import ExamInfoContent from '../../components/common/ExamInfoContent';
 import { useCourse } from '../../contexts/CourseContext';
+import { upPoliceData } from '../../data/examData/upPoliceData';
 
 const UPPoliceCourse: React.FC = () => {
   const navigate = useNavigate();
@@ -85,6 +87,7 @@ const UPPoliceCourse: React.FC = () => {
           hideDurationSelector={false}
           hidePassageSelector={false}
         />
+        <ExamInfoContent data={upPoliceData} />
       </div>
     </>
   );
