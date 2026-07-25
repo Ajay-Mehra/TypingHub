@@ -72,6 +72,22 @@ Allow: /up-police-test
 Allow: /bihar-police-test
 Allow: /aiims-crc-test
 Allow: /allahabad-high-court-test
+Allow: /kvs-nvs-test
+Allow: /delhi-police-hcm-test
+Allow: /epfo-ssa-test
+Allow: /rsmssb-ldc-test
+Allow: /upsssc-junior-assistant-test
+Allow: /mp-cpct-test
+Allow: /psssb-clerk-test
+Allow: /district-court-test
+Allow: /supreme-court-jca-test
+Allow: /delhi-high-court-test
+Allow: /patna-high-court-test
+Allow: /rajasthan-high-court-test
+Allow: /punjab-haryana-high-court-test
+Allow: /mp-high-court-test
+Allow: /bombay-high-court-test
+Allow: /competition-test
 
 # Course pages
 Allow: /courses/
@@ -86,6 +102,10 @@ Allow: /courses/up-police
 Allow: /courses/bihar-police
 Allow: /courses/aiims-crc
 Allow: /courses/allahabad-high-court
+Allow: /courses/delhi-police-hcm
+Allow: /courses/epfo-ssa
+Allow: /courses/kvs-nvs
+Allow: /courses/mp-cpct
 
 # Sitemap locations
 Sitemap: https://typinghub.in/sitemap.xml

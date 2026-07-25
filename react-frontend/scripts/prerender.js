@@ -1,4 +1,4 @@
-﻿const fs = require('fs');
+const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const { execSync } = require('child_process');
@@ -71,7 +71,26 @@ const staticRoutes = [
   '/aiims-crc-test',
   '/allahabad-high-court-test',
   '/competition-test',
-  '/competition-results'
+  '/competition-results',
+  '/kvs-nvs-test',
+  '/delhi-police-hcm-test',
+  '/epfo-ssa-test',
+  '/rsmssb-ldc-test',
+  '/upsssc-junior-assistant-test',
+  '/mp-cpct-test',
+  '/psssb-clerk-test',
+  '/district-court-test',
+  '/supreme-court-jca-test',
+  '/delhi-high-court-test',
+  '/patna-high-court-test',
+  '/rajasthan-high-court-test',
+  '/punjab-haryana-high-court-test',
+  '/mp-high-court-test',
+  '/bombay-high-court-test',
+  '/courses/delhi-police-hcm',
+  '/courses/epfo-ssa',
+  '/courses/kvs-nvs',
+  '/courses/mp-cpct'
 ];
 
 // 2. Start a simple static server
