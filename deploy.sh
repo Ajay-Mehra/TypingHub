@@ -1,5 +1,6 @@
 #!/bin/bash
 # Stop execution if any command fails (downtime protection)
+# Trigger auto-deploy test
 set -e
 
 echo "=== Auto Deployment Started ==="
