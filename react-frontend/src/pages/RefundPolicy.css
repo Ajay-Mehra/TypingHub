@@ -19,6 +19,7 @@
   background: var(--rp-bg);
   color: var(--rp-title);
   font-family: 'Roboto Serif', serif;
+  zoom: 0.9;
 }
 
 #rp-page * {

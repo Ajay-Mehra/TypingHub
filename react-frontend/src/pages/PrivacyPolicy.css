@@ -19,6 +19,7 @@
   background: var(--pp-bg);
   color: var(--pp-title);
   font-family: 'Roboto Serif', serif;
+  zoom: 0.9;
 }
 
 #pp-page * {

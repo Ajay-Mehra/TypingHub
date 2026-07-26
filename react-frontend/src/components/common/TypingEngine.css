@@ -19,7 +19,8 @@
 
 /* Main container - full width */
 .typing-test-container {
-  width: 100vw;
+  width: 100%;
+  max-width: 100%;
   margin: 0;
   padding: 0;
   font-family: 'Roboto Serif', serif;
@@ -28,6 +29,17 @@
   display: block !important;
   position: relative;
   z-index: 1;
+  zoom: 0.9;
+}
+
+/* Reset zoom to prevent double-zooming when nested under an already scaled page */
+.typing-test-page .typing-test-container,
+.live-typing-test-page .typing-test-container,
+.typing-course-level .typing-test-container,
+.typing-test-container .typing-test-container,
+.typing-engine-practice-page .typing-test-container,
+.competition-test-container .typing-test-container {
+  zoom: 1;
 }
 
 /* Test container - full width */
@@ -726,7 +738,7 @@ body.feedback-open {
 @media (max-width: 1200px) {
   .test-container {
     padding: 15px;
-    width: 100vw;
+    width: 100%;
   }
   
   .test-main {
@@ -750,7 +762,7 @@ body.feedback-open {
 @media (max-width: 992px) {
   .test-container {
     flex-direction: column !important;
-    width: 100vw !important;
+    width: 100% !important;
   }
   
   .test-main {
@@ -779,12 +791,12 @@ body.feedback-open {
 @media (max-width: 768px) {
   .typing-test-container {
     padding: 0;
-    width: 100vw;
+    width: 100%;
   }
   
   .test-container {
     padding: 10px;
-    width: 100vw;
+    width: 100%;
   }
   
   /* Mobile responsive header - CSS Grid with 2 rows */
@@ -893,12 +905,12 @@ body.feedback-open {
 @media (max-width: 480px) {
   .typing-test-container {
     padding: 0;
-    width: 100vw;
+    width: 100%;
   }
   
   .test-container {
     padding: 5px;
-    width: 100vw;
+    width: 100%;
   }
   
   .sample-text-container,

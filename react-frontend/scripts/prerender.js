@@ -44,12 +44,12 @@ const staticRoutes = [
   '/certificate',
   '/certificate-verification',
   '/blog',
-  '/typing-essential',
-  '/products',
+  '/typegear',
   '/about-us',
   '/declaration',
   '/terms-of-service',
   '/privacy-policy',
+  '/refund-policy',
   '/contact-us',
   '/faq',
   '/courses/ssc-cgl',
@@ -233,15 +233,20 @@ async function run() {
 
   // Static routes sitemap entries
   staticRoutes.forEach(route => {
-    let priority = '0.7';
+    let priority = '0.6';
     let freq = 'weekly';
     if (route === '/') {
       priority = '1.0';
       freq = 'daily';
-    } else if (route.includes('-test') || route === '/exam-wise-test') {
+    } else if (route.includes('-test') || route === '/exam-wise-test' || route === '/typing-course') {
       priority = '0.9';
     } else if (route.startsWith('/courses/')) {
       priority = '0.8';
+      freq = 'weekly';
+    } else if (route === '/typegear' || route === '/blog') {
+      priority = '0.8';
+    } else if (route === '/terms-of-service' || route === '/privacy-policy' || route === '/refund-policy' || route === '/declaration') {
+      priority = '0.4';
       freq = 'monthly';
     }
 
@@ -252,14 +257,14 @@ async function run() {
   blogs.forEach(blog => {
     const slug = blog.slug || blog._id;
     const lastmod = new Date(blog.updatedAt || blog.createdAt).toISOString().split('T')[0];
-    xml += `  <url>\n    <loc>https://typinghub.in/blog/${slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+    xml += `  <url>\n    <loc>https://typinghub.in/blog/${slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
   });
 
   // Dynamic Product routes entries
   products.forEach(prod => {
     const slug = prod.slug || prod._id;
     const lastmod = new Date(prod.updatedAt || prod.createdAt).toISOString().split('T')[0];
-    xml += `  <url>\n    <loc>https://typinghub.in/products/${slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+    xml += `  <url>\n    <loc>https://typinghub.in/products/${slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
   });
 
   xml += '</urlset>\n';

@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
@@ -196,6 +196,11 @@ const LoadingFallback = () => (
   </div>
 );
 
+const RedirectToProducts = () => {
+  const { slug } = useParams<{ slug: string }>();
+  return <Navigate to={`/products/${slug}`} replace />;
+};
+
 const App = () => {
   return (
     <ErrorBoundary>
@@ -238,17 +243,17 @@ const App = () => {
                           <Route path="/bombay-high-court-test" element={<BombayHighCourtTest />} />
                           <Route path="/exam-wise-test" element={<ExamWiseTest />} />
                           <Route path="/create-test" element={<CreateTest />} />
-                          <Route path="/create-test/testing" element={<CreateTest />} />
+                          <Route path="/create-test/testing" element={<Navigate to="/create-test" replace />} />
                           <Route path="/typing-course" element={<TypingCourseLanding />} />
                           <Route path="/certificate" element={<Certificate />} />
                           <Route path="/certificate-verification" element={<CertificateVerification />} />
                           <Route path="/blog" element={<Blog />} />
                           <Route path="/typegear" element={<TypeGear />} />
-                          <Route path="/typing-essential" element={<TypeGear />} />
-                          <Route path="/products" element={<TypeGear />} />
+                          <Route path="/typing-essential" element={<Navigate to="/typegear" replace />} />
+                          <Route path="/products" element={<Navigate to="/typegear" replace />} />
                           <Route path="/products/:slug" element={<ProductDetail />} />
-                          <Route path="/product/:slug" element={<ProductDetail />} />
-                          <Route path="/typegear/product/:slug" element={<ProductDetail />} />
+                          <Route path="/product/:slug" element={<RedirectToProducts />} />
+                          <Route path="/typegear/product/:slug" element={<RedirectToProducts />} />
                           <Route path="/blog/preview" element={<IndividualBlog />} />
                           <Route path="/blog/:id" element={<IndividualBlog />} />
                           <Route path="/about-us" element={<AboutUs />} />
@@ -258,7 +263,7 @@ const App = () => {
                           <Route path="/refund-policy" element={<RefundPolicy />} />
                           <Route path="/contact-us" element={<ContactUs />} />
                           <Route path="/faq" element={<FAQ />} />
-                          <Route path="/faqs" element={<FAQ />} />
+                          <Route path="/faqs" element={<Navigate to="/faq" replace />} />
                           <Route path="/user/dashboard" element={<UserDashboard />} />
                           <Route path="/courses/ssc-cgl" element={<SSCCGLCourse />} />
                           <Route path="/courses/ssc-chsl" element={<SSCCHSLCourse />} />

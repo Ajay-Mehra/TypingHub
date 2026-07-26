@@ -11,6 +11,7 @@ footer {
   border-top: 3px solid #2563eb;
   position: relative;
   overflow: hidden;
+  zoom: 0.9; /* Scale down to 90% to match body zoom */
 }
 
 /* Background accent glow */

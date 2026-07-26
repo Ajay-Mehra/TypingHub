@@ -21,6 +21,7 @@
   flex-direction: column;
   font-family: 'Roboto Serif', serif;
   box-sizing: border-box;
+  zoom: 0.9;
 }
 
 /* 1. Hero Section (Matched to Home.tsx Light Gov Portal Theme) */

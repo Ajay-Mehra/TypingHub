@@ -31,6 +31,7 @@
   line-height: 1.6;
   box-sizing: border-box;
   overflow-x: hidden;
+  zoom: 0.9;
 }
 
 #about-us-page * {

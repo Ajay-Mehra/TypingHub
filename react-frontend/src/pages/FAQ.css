@@ -19,6 +19,7 @@
   background: var(--faq-bg);
   color: var(--faq-title);
   font-family: 'Roboto Serif', serif;
+  zoom: 0.9;
 }
 
 #faq-page * {

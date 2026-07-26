@@ -37,6 +37,7 @@
   background: var(--gov-page-bg);
   color: var(--gov-text);
   font-family: 'Roboto Serif', serif;
+  zoom: 0.9;
 }
 
 /* ============================================================

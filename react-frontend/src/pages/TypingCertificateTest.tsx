@@ -224,7 +224,7 @@ const TypingCertificateTest = () => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%)', padding: '0 0 50px 0', fontFamily: "'Roboto Serif', serif" }}>
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%)', padding: '0 0 50px 0', fontFamily: "'Roboto Serif', serif", zoom: '0.9' }}>
       <Helmet>
         <title>{`Typing Certificate Test (Stage ${stage} of 3) | TypingHub`}</title>
         <meta name="description" content="Take the official 3-Stage TypingHub certificate test. 10-minute timed exam sessions with verified speed and accuracy evaluation." />
@@ -283,7 +283,8 @@ const TypingCertificateTest = () => {
             maxHeight: '90vh',
             overflowY: 'auto',
             position: 'relative',
-            borderTop: generatedCertificate ? '5px solid #16a34a' : '5px solid #2563eb'
+            borderTop: generatedCertificate ? '5px solid #16a34a' : '5px solid #2563eb',
+            zoom: '0.9'
           }}>
             {/* Single Top-Right Close Button (X) */}
             <button

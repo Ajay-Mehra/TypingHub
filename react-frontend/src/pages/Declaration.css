@@ -20,6 +20,7 @@
   background: var(--decl-bg);
   color: var(--decl-title);
   font-family: 'Roboto Serif', serif;
+  zoom: 0.9;
 }
 
 #declaration-page * {

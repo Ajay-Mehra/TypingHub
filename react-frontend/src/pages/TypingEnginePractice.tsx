@@ -31,7 +31,7 @@ const TypingEnginePractice: React.FC = () => {
   );
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f8fafc', padding: '0 0 40px 0' }}>
+    <div className="typing-engine-practice-page" style={{ minHeight: '100vh', background: '#f8fafc', padding: '0 0 40px 0', zoom: '0.9' }}>
       <Helmet>
         <title>{`Practice: ${level.title} — TypingHub`}</title>
         <meta name="description" content={`Practice keyboard typing level: ${level.title} on TypingHub typing practice engine.`} />

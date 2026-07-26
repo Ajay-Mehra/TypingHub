@@ -37,17 +37,25 @@
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
-  padding: 0 var(--ctc-page-pad) 40px;
+  padding: 0 0 40px 0;
   box-sizing: border-box;
   overflow-x: hidden;
+  zoom: 0.9;
+}
+
+/* Add horizontal padding to all top-level child elements except the full-width header */
+.complete-typing-course > *:not(.course-header) {
+  padding-left: var(--ctc-page-pad);
+  padding-right: var(--ctc-page-pad);
+  box-sizing: border-box;
 }
 
 /* Header Section - Premium Split Layout with Animated Glows & Glassmorphism Dashboard */
 .course-header {
   position: relative;
-  width: 100vw;
-  margin-left: calc(-50vw + 50%);
-  margin-right: calc(-50vw + 50%);
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
   padding: 16px 20px; /* Reduced vertical padding from 28px to 16px */
   background: linear-gradient(180deg, #ffffff 0%, #edf4ff 60%, #f8fafc 100%); /* Clean matching Home.tsx hero gradient */
   border-bottom: 1px solid rgba(203, 213, 225, 0.9);
@@ -992,6 +1000,10 @@
   border: none;
   background: transparent;
   box-shadow: none;
+}
+
+.course-ergonomics-section .typing-simulator-container {
+  margin-top: 0 !important;
 }
 
 /* Ergonomics Grid */

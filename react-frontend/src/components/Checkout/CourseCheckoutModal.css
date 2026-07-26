@@ -27,6 +27,15 @@
   display: flex;
   flex-direction: column;
   border: 1px solid #cbd5e1;
+  zoom: 0.9;
+}
+
+/* Reset zoom to prevent double-zooming when nested under already zoomed pages */
+.user-dashboard-landing .checkout-modal-container,
+.typing-course-landing .checkout-modal-container,
+.complete-typing-course .checkout-modal-container,
+#typegear-store-page .checkout-modal-container {
+  zoom: 1 !important;
 }
 
 .checkout-modal-container::-webkit-scrollbar {

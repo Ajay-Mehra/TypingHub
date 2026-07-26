@@ -329,9 +329,10 @@ const CompleteTypingCourse: React.FC = () => {
           </div>
         </header>
 
-        {/* Search & Filter Controls Bar */}
-        <section className="course-controls-section" style={{ margin: '24px 0 16px 0', boxSizing: 'border-box' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', background: '#ffffff', padding: '14px 20px', borderRadius: '12px', border: '1px solid #cbd5e1', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
+        {/* Levels & Controls Section */}
+        <section className="levels-section" style={{ margin: '24px auto 0', boxSizing: 'border-box' }}>
+          {/* Search & Filter Controls Bar (Enclosed inside Levels Card) */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', background: '#ffffff', padding: '14px 20px', borderRadius: '12px', border: '1px solid #cbd5e1', boxShadow: '0 2px 8px rgba(0,0,0,0.03)', marginBottom: '20px' }}>
             
             {/* Search Input */}
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: 1, minWidth: '280px' }}>
@@ -397,10 +398,6 @@ const CompleteTypingCourse: React.FC = () => {
               </button>
             </div>
           </div>
-        </section>
-
-        {/* Levels Section */}
-        <section className="levels-section" style={{ margin: '0', boxSizing: 'border-box' }}>
           {phases.map((phase) => {
             // Get levels in this phase
             const phaseLevels = filteredLevels.filter(lvl => lvl.phase === phase.id);
@@ -508,13 +505,14 @@ const CompleteTypingCourse: React.FC = () => {
           })}
         </section>
 
-        {/* ── Interactive Finger Guide Simulator ── */}
-        <section className="course-simulator-section">
+        {/* ── Simulator & Ergonomics Guide Section (Merged) ── */}
+        <section className="course-ergonomics-section" style={{ marginTop: '24px', boxSizing: 'border-box' }}>
+          {/* Simulator Component */}
           <TouchTypingSimulator />
-        </section>
 
-        {/* ── Ergonomics & Posture Guide ── */}
-        <section className="course-ergonomics-section">
+          {/* Divider */}
+          <div style={{ borderTop: '1px solid rgba(226, 232, 240, 0.8)', margin: '30px 0 24px 0' }} />
+
           <div className="section-header-centered">
             <h2 className="section-title-accent">Proper Hand Position & Ergonomics Guide</h2>
             <p className="section-subtitle-accent">Maintain the right posture and finger alignment to maximize typing speed and avoid long-term fatigue.</p>

@@ -37,6 +37,7 @@
   line-height: 1.6;
   box-sizing: border-box;
   overflow-x: hidden;
+  zoom: 0.9;
 }
 
 .user-dashboard-landing * { box-sizing: border-box; }
@@ -61,6 +62,12 @@
   position: sticky;
   top: 0;
   z-index: 100;
+  
+  /* Reset global header tag styles from Header.css to prevent double-zoom and overlap */
+  zoom: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
 }
 
 .user-dashboard-landing .udb-header-left {

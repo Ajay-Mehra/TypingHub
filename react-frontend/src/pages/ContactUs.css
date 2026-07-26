@@ -22,6 +22,7 @@
   background: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
   color: var(--gov-text);
   font-family: 'Roboto Serif', serif;
+  zoom: 0.9;
 }
 
 /* ── Hero Banner — Standardized Layout ── */

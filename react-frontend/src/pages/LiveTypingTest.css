@@ -28,6 +28,7 @@
   box-sizing: border-box;
   background: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
   color: var(--lt-gov-text);
+  zoom: 0.9;
 }
 
 .live-typing-test-page * {

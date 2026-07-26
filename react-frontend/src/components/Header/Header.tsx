@@ -114,7 +114,7 @@ const Header: React.FC = () => {
               <span>Typing Course</span>
             </Link>
 
-            <Link to="/products" title="TypeGear Store" className={isActive('/products') ? 'active' : ''} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/typegear" title="TypeGear Store" className={isActive('/typegear') ? 'active' : ''} onClick={() => setIsMenuOpen(false)}>
               <FontAwesomeIcon icon={icons.faShoppingBag} className="nav-icon" />
               <span>TypeGear</span>
             </Link>

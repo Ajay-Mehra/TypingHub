@@ -28,6 +28,7 @@
   color: var(--gov-text);
   font-family: 'Roboto Serif', serif;
   scroll-behavior: smooth;
+  zoom: 0.9;
 }
 
 #blog-page * {

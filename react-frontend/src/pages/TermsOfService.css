@@ -19,6 +19,7 @@
   background: var(--tos-bg);
   color: var(--tos-title);
   font-family: 'Roboto Serif', serif;
+  zoom: 0.9;
 }
 
 #tos-page * {

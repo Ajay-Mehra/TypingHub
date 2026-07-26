@@ -34,6 +34,13 @@
   background: var(--gov-page-bg);
   color: var(--gov-text);
   font-family: 'Roboto Serif', serif;
+  zoom: 0.9;
+}
+
+/* Reset zoom to prevent double-zooming when nested under an already scaled page/container */
+.typing-test-container .exam-info-container,
+#exam-wise-test-page .exam-info-container {
+  zoom: 1;
 }
 
 /* ============================================================

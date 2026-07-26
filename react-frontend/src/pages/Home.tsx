@@ -679,12 +679,17 @@ const Home: React.FC = () => {
 
       {/* Services */}
       <section className="gov-section gov-services">
-        <div className="gov-section-header">
-          <h2 className="gov-section-title">Services</h2>
-          <p className="gov-section-subtitle">
-            Quick access to typing tests, exam-wise practice and course resources.
-            <span className="gov-section-subtitle-hi">टाइपिंग टेस्ट और अभ्यास संसाधनों तक त्वरित पहुँच</span>
-          </p>
+        <div className="gov-services-bar">
+          <span className="gov-services-bar-icon">💼</span>
+          <div className="gov-services-bar-content">
+            <span className="gov-services-bar-title">Services:</span>
+            <span className="gov-services-bar-desc">
+              Quick access to typing tests, exam-wise practice and course resources.
+            </span>
+            <span className="gov-services-bar-desc-hi">
+              टाइपिंग टेस्ट और अभ्यास संसाधनों तक त्वरित पहुँच
+            </span>
+          </div>
         </div>
 
         <div
@@ -698,12 +703,17 @@ const Home: React.FC = () => {
       </section>
 
       {/* Security / Help note */}
-      <section className="gov-section gov-help">
-        <div className="gov-help-box">
-          <div className="gov-help-title">Helpdesk</div>
-          <div className="gov-help-text">
-            If you face any issue, please use Contact Us for support.
-            <span className="gov-help-text-hi">किसी भी समस्या के लिए “Contact Us” के माध्यम से सहायता लें।</span>
+      <section className="gov-section gov-help-bar-wrap">
+        <div className="gov-help-bar">
+          <span className="gov-help-bar-icon">📞</span>
+          <div className="gov-help-bar-content">
+            <span className="gov-help-bar-title">Helpdesk:</span>
+            <span className="gov-help-bar-desc">
+              If you face any issue, please use <Link to="/contact-us">Contact Us</Link> for support.
+            </span>
+            <span className="gov-help-bar-desc-hi">
+              किसी भी समस्या के लिए “Contact Us” के माध्यम से सहायता लें।
+            </span>
           </div>
         </div>
       </section>

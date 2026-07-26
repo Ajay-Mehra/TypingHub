@@ -694,6 +694,7 @@ const TypeGear: React.FC = () => {
 				<title>TypeGear Store — Performance Keyboards, Wrist Rests &amp; Accessories | TypingHub</title>
 				<meta name="description" content="TypeGear Store by TypingHub: Shop curated mechanical keyboards, ergonomic wrist rests, desk pads, and official government exam typing books." />
 				<meta name="keywords" content="typegear, typing tools, keyboard, mechanical keyboard, ergonomic wrist rest, typing practice, Amazon, Flipkart, Meesho, typing speed, typing test, government exam typing" />
+				<link rel="canonical" href="https://typinghub.in/typegear" />
 			</Helmet>
 			
 			{/* Amazon-Style E-Commerce Store Header & Hero Navigation */}

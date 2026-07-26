@@ -33,6 +33,7 @@
   overflow-x: hidden;
   font-family: 'Roboto Serif', serif;
   color: var(--gov-text);
+  zoom: 0.9;
 }
 
 .create-test-page * { box-sizing: border-box; }

@@ -143,7 +143,7 @@ const TypingLevelPractice: React.FC = () => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)', padding: '0 16px', margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', boxSizing: 'border-box' }}>
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)', padding: '0 16px', margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', boxSizing: 'border-box', zoom: '0.9' }}>
       <Helmet>
         <title>{`Level Practice: ${level.title} — TypingHub`}</title>
         <meta name="description" content={`Practice keyboard typing level: ${level.title}. Step-by-step touch typing interactive guide with key highlights.`} />

@@ -22,6 +22,15 @@
   overflow-y: auto;
   box-shadow: var(--shadow-xl);  /* 0 20px 40px */
   animation: slideUp var(--transition-normal) ease-out;
+  zoom: 0.9;
+}
+
+/* Reset zoom to prevent double-zooming when nested under already zoomed pages */
+.user-dashboard-landing .payment-modal-content,
+.typing-course-landing .payment-modal-content,
+.complete-typing-course .payment-modal-content,
+#typegear-store-page .payment-modal-content {
+  zoom: 1 !important;
 }
 
 @keyframes slideUp {

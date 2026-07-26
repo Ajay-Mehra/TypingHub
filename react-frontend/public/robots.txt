@@ -56,8 +56,7 @@ Allow: /declaration
 Allow: /competition
 Allow: /competition-results
 Allow: /leaderboard
-Allow: /typing-essential
-Allow: /products
+Allow: /typegear
 Allow: /typing-level-practice
 Allow: /typing-certificate-test
 
