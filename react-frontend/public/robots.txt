@@ -35,6 +35,8 @@ Disallow: /user/
 Disallow: /user/dashboard/
 Disallow: /profile/
 Disallow: /settings/
+Disallow: /*?*
+Disallow: /login?*
 
 # Allow all public pages
 Allow: /typing-test

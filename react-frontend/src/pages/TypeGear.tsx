@@ -321,7 +321,14 @@ const TypeGear: React.FC = () => {
 	const [cartItems, setCartItems] = useState<CartItem[]>(() => {
 		try {
 			const saved = localStorage.getItem('typegear_cart_items');
-			return saved ? JSON.parse(saved) : [];
+			if (saved) {
+				const parsed = JSON.parse(saved);
+				return Array.isArray(parsed) ? parsed.map((item: any) => ({
+					...item,
+					quantity: Number(item.quantity) || 1
+				})) : [];
+			}
+			return [];
 		} catch {
 			return [];
 		}
@@ -415,7 +422,7 @@ const TypeGear: React.FC = () => {
 									const k = (item.product as any)._id || (item.product as any).slug || (item.product as any).id;
 									if (k) {
 										if (mergedMap.has(String(k))) {
-											mergedMap.get(String(k))!.quantity += item.quantity;
+											mergedMap.get(String(k))!.quantity = Number(mergedMap.get(String(k))!.quantity || 0) + Number(item.quantity || 0);
 										} else {
 											mergedMap.set(String(k), item);
 										}
@@ -448,11 +455,11 @@ const TypeGear: React.FC = () => {
 	}, [isAuthenticated]);
 
 	const totalCartCount = useMemo(() => {
-		return cartItems.reduce((acc, item) => acc + item.quantity, 0);
+		return cartItems.reduce((acc, item) => acc + Number(item.quantity || 0), 0);
 	}, [cartItems]);
 
 	const subtotalPrice = useMemo(() => {
-		return cartItems.reduce((acc, item) => acc + (item.product.discountedPrice * item.quantity), 0);
+		return cartItems.reduce((acc, item) => acc + (item.product.discountedPrice * Number(item.quantity || 0)), 0);
 	}, [cartItems]);
 
 	const discountAmount = useMemo(() => {
@@ -549,7 +556,7 @@ const TypeGear: React.FC = () => {
 			let updated: CartItem[];
 			if (existingIndex > -1) {
 				updated = [...prev];
-				updated[existingIndex].quantity += 1;
+				updated[existingIndex].quantity = Number(updated[existingIndex].quantity || 0) + 1;
 			} else {
 				updated = [...prev, { product, quantity: 1 }];
 			}
@@ -565,7 +572,7 @@ const TypeGear: React.FC = () => {
 		setCartItems(prev => {
 			const updated = prev.map(item => {
 				if ((item.product._id || item.product.slug) === productId) {
-					const newQty = item.quantity + delta;
+					const newQty = Number(item.quantity || 0) + delta;
 					return newQty > 0 ? { ...item, quantity: newQty } : null;
 				}
 				return item;

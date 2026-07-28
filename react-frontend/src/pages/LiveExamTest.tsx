@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
+import './LiveTypingTest.css';
 
 interface LiveExam {
   _id: string;
@@ -53,7 +54,7 @@ const LiveExamTest: React.FC = () => {
   };
 
   return (
-    <div className="typing-test-page">
+    <div className="live-typing-test-page" style={{ padding: '0' }}>
       <Helmet>
         <title>{`Live Exam: ${exam.name} — TypingHub`}</title>
         <meta name="description" content={`Participate in the live typing exam: ${exam.name}. Standardized exam conditions with instant evaluation.`} />

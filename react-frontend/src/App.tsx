@@ -202,6 +202,13 @@ const RedirectToProducts = () => {
 };
 
 const App = () => {
+  React.useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hostname.startsWith('www.')) {
+      const cleanHost = window.location.hostname.replace(/^www\./, '');
+      window.location.replace(`https://${cleanHost}${window.location.pathname}${window.location.search}`);
+    }
+  }, []);
+
   return (
     <ErrorBoundary>
       <HelmetProvider>
@@ -264,6 +271,13 @@ const App = () => {
                           <Route path="/contact-us" element={<ContactUs />} />
                           <Route path="/faq" element={<FAQ />} />
                           <Route path="/faqs" element={<Navigate to="/faq" replace />} />
+                          
+                          {/* Legacy 2025 HTML redirect routes for GSC / SEO validation */}
+                          <Route path="/create-test.html" element={<Navigate to="/create-test" replace />} />
+                          <Route path="/about-us.html" element={<Navigate to="/about-us" replace />} />
+                          <Route path="/privacy-policy/typing-course-landing.html" element={<Navigate to="/typing-course" replace />} />
+                          <Route path="/admin.html" element={<Navigate to="/admin-secret-9382xj" replace />} />
+
                           <Route path="/user/dashboard" element={<UserDashboard />} />
                           <Route path="/courses/ssc-cgl" element={<SSCCGLCourse />} />
                           <Route path="/courses/ssc-chsl" element={<SSCCHSLCourse />} />

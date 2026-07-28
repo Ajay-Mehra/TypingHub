@@ -127,83 +127,85 @@ const LiveTypingTest: React.FC = () => {
 
   if (showTypingTest && selectedExam && buildTestConfig) {
     return (
-      <div className="live-typing-test-page" style={{ paddingLeft: 0, paddingRight: 0 }}>
-        <div className="lt-test-active-wrapper">
-          <TypingEngine
-            config={buildTestConfig}
-            hideDurationSelector={true}
-            onTestComplete={buildTestConfig.onTestComplete}
-          />
+      <>
+        {/* TypingEngine renders its own .typing-test-container with zoom: 0.9 — same as TypingTest.tsx */}
+        <TypingEngine
+          config={buildTestConfig}
+          hideDurationSelector={true}
+          onTestComplete={buildTestConfig.onTestComplete}
+        />
+
+        {/* Guidelines section below — scoped under live-typing-test-page for consistent zoom */}
+        <div className="live-typing-test-page" style={{ paddingTop: '0', paddingBottom: '40px' }}>
+          <div className="lt-container">
+            {/* Guidelines & Remember Section below active test */}
+            <section className="certificate-info-section-clean" style={{ marginTop: '24px' }}>
+              <h2 className="home-section-heading">
+                <FontAwesomeIcon icon={faCheckCircle} className="home-section-icon" style={{ color: '#16a34a' }} />
+                Live Exam Guidelines &amp; Evaluation Rules
+              </h2>
+              <p className="home-section-subtext">Important rules and scoring parameters calculated strictly by government exam standards.</p>
+
+              <div className="cert-steps-grid-clean">
+                <div className="cert-step-card-clean">
+                  <span className="cert-step-number">RULE 01</span>
+                  <h3 className="cert-step-title">Strict Exam Timer</h3>
+                  <p className="cert-step-desc">The timer begins automatically upon typing your first keystroke. Ensure steady typing rhythm throughout the session.</p>
+                </div>
+
+                <div className="cert-step-card-clean">
+                  <span className="cert-step-number">RULE 02</span>
+                  <h3 className="cert-step-title">Gross &amp; Net WPM Formula</h3>
+                  <p className="cert-step-desc">Gross WPM measures total typing speed. Net WPM deducts errors using official SSC/Railway DEST evaluation algorithms.</p>
+                </div>
+
+                <div className="cert-step-card-clean">
+                  <span className="cert-step-number">RULE 03</span>
+                  <h3 className="cert-step-title">Accuracy Cutoff Threshold</h3>
+                  <p className="cert-step-desc">Aim for 95%+ accuracy. Excessive uncorrected mistakes reduce your Net WPM score below qualifying thresholds.</p>
+                </div>
+              </div>
+            </section>
+
+            {/* Aspirant Support Section */}
+            <section className="achievements-section-clean" style={{ marginTop: '16px' }}>
+              <h2 className="home-section-heading">
+                <FontAwesomeIcon icon={faUsers} className="home-section-icon" style={{ color: '#2563eb' }} />
+                Need Help During Live Exam?
+              </h2>
+              <p className="home-section-subtext">Contact our official community channels for immediate assistance or exam query resolution.</p>
+
+              <div className="lt-groups-grid-clean">
+                <div className="lt-group-card-clean telegram">
+                  <div className="lt-group-icon-clean telegram">
+                    <FontAwesomeIcon icon={faTelegram} />
+                  </div>
+                  <div className="lt-group-text-clean">
+                    <h3>Telegram Community</h3>
+                    <p>Get instant updates, passage schedule PDFs &amp; candidate support.</p>
+                  </div>
+                  <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn telegram">
+                    <FontAwesomeIcon icon={faTelegram} /> Telegram
+                  </a>
+                </div>
+
+                <div className="lt-group-card-clean whatsapp">
+                  <div className="lt-group-icon-clean whatsapp">
+                    <FontAwesomeIcon icon={faWhatsapp} />
+                  </div>
+                  <div className="lt-group-text-clean">
+                    <h3>WhatsApp Helpdesk</h3>
+                    <p>Daily practice notifications, roll number alerts &amp; support.</p>
+                  </div>
+                  <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn whatsapp">
+                    <FontAwesomeIcon icon={faWhatsapp} /> WhatsApp
+                  </a>
+                </div>
+              </div>
+            </section>
+          </div>
         </div>
-
-        <div className="lt-container" style={{ padding: '0 clamp(12px, 3vw, 28px)' }}>
-          {/* Guidelines & Remember Section below active test */}
-          <section className="certificate-info-section-clean" style={{ marginTop: '24px' }}>
-            <h2 className="home-section-heading">
-              <FontAwesomeIcon icon={faCheckCircle} className="home-section-icon" style={{ color: '#16a34a' }} />
-              Live Exam Guidelines &amp; Evaluation Rules
-            </h2>
-            <p className="home-section-subtext">Important rules and scoring parameters calculated strictly by government exam standards.</p>
-
-            <div className="cert-steps-grid-clean">
-              <div className="cert-step-card-clean">
-                <span className="cert-step-number">RULE 01</span>
-                <h3 className="cert-step-title">Strict Exam Timer</h3>
-                <p className="cert-step-desc">The timer begins automatically upon typing your first keystroke. Ensure steady typing rhythm throughout the session.</p>
-              </div>
-
-              <div className="cert-step-card-clean">
-                <span className="cert-step-number">RULE 02</span>
-                <h3 className="cert-step-title">Gross &amp; Net WPM Formula</h3>
-                <p className="cert-step-desc">Gross WPM measures total typing speed. Net WPM deducts errors using official SSC/Railway DEST evaluation algorithms.</p>
-              </div>
-
-              <div className="cert-step-card-clean">
-                <span className="cert-step-number">RULE 03</span>
-                <h3 className="cert-step-title">Accuracy Cutoff Threshold</h3>
-                <p className="cert-step-desc">Aim for 95%+ accuracy. Excessive uncorrected mistakes reduce your Net WPM score below qualifying thresholds.</p>
-              </div>
-            </div>
-          </section>
-
-          {/* Aspirant Support Section */}
-          <section className="achievements-section-clean" style={{ marginTop: '16px' }}>
-            <h2 className="home-section-heading">
-              <FontAwesomeIcon icon={faUsers} className="home-section-icon" style={{ color: '#2563eb' }} />
-              Need Help During Live Exam?
-            </h2>
-            <p className="home-section-subtext">Contact our official community channels for immediate assistance or exam query resolution.</p>
-
-            <div className="lt-groups-grid-clean">
-              <div className="lt-group-card-clean telegram">
-                <div className="lt-group-icon-clean telegram">
-                  <FontAwesomeIcon icon={faTelegram} />
-                </div>
-                <div className="lt-group-text-clean">
-                  <h3>Telegram Community</h3>
-                  <p>Get instant updates, passage schedule PDFs &amp; candidate support.</p>
-                </div>
-                <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn telegram">
-                  <FontAwesomeIcon icon={faTelegram} /> Telegram
-                </a>
-              </div>
-
-              <div className="lt-group-card-clean whatsapp">
-                <div className="lt-group-icon-clean whatsapp">
-                  <FontAwesomeIcon icon={faWhatsapp} />
-                </div>
-                <div className="lt-group-text-clean">
-                  <h3>WhatsApp Helpdesk</h3>
-                  <p>Daily practice notifications, roll number alerts &amp; support.</p>
-                </div>
-                <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn whatsapp">
-                  <FontAwesomeIcon icon={faWhatsapp} /> WhatsApp
-                </a>
-              </div>
-            </div>
-          </section>
-        </div>
-      </div>
+      </>
     );
   }
 

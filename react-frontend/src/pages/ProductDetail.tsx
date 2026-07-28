@@ -542,9 +542,9 @@ const ProductDetail: React.FC = () => {
                             let items: any[] = saved ? JSON.parse(saved) : [];
                             const existingIdx = items.findIndex(it => (it.product._id || it.product.slug) === (product._id || product.slug));
                             if (existingIdx > -1) {
-                              items[existingIdx].quantity += quantity;
+                              items[existingIdx].quantity = Number(items[existingIdx].quantity || 0) + Number(quantity || 0);
                             } else {
-                              items.push({ product, quantity });
+                              items.push({ product, quantity: Number(quantity) || 1 });
                             }
                             localStorage.setItem('typegear_cart_items', JSON.stringify(items));
 

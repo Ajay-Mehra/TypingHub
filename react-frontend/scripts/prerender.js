@@ -198,8 +198,18 @@ async function run() {
         // Safe to ignore if selector isn't present
       }
 
-      // Small delay for meta tags to update
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Wait for Helmet meta tags to be set properly
+      try {
+        await page.waitForFunction(() => {
+          const helmet = document.querySelector('meta[name="robots"]');
+          return helmet !== null;
+        }, { timeout: 3000 });
+      } catch (e) {
+        // Meta tags might not be set, continue anyway
+      }
+
+      // Increased delay for meta tags to update properly (React Helmet async)
+      await new Promise(resolve => setTimeout(resolve, 2000));
 
       const html = await page.content();
 
