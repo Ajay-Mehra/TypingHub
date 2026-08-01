@@ -11,10 +11,10 @@
   --lt-gov-subtext: #475569;
   --lt-gov-primary: #1e3a8a;
   --lt-gov-primary-hover: #1e40af;
-  --lt-gov-radius: 12px;
+  --lt-gov-radius: 8px;
 
   --lt-page-pad: clamp(12px, 3vw, 28px);
-  --lt-section-gap: 16px;
+  --lt-section-gap: 12px;
 
   min-height: 100vh;
   scroll-behavior: smooth;
@@ -719,7 +719,7 @@
 
 /* ── Video Guide Section — Matching Home Page youtube-section-clean ── */
 .live-typing-test-page .youtube-container-clean {
-  max-width: 900px;
+  max-width: 640px;
   margin: 0 auto;
 }
 
@@ -1069,4 +1069,1092 @@
     width: 100%;
     justify-content: center;
   }
+}
+
+/* ==========================================================================
+   GOVERNMENT PORTAL REDESIGN STYLES
+   ========================================================================= */
+
+/* Government Header Banner */
+.live-typing-test-page .lt-gov-header-banner {
+  background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+  border-bottom: 3px solid #b45309; /* Deep Gold/Amber */
+  color: #ffffff;
+  padding: 16px var(--lt-page-pad);
+  width: 100vw;
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+.live-typing-test-page .lt-gov-header-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.live-typing-test-page .lt-gov-emblem-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.live-typing-test-page .lt-gov-emblem-badge .badge-shield {
+  font-size: 28px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+}
+
+.live-typing-test-page .lt-gov-emblem-badge .badge-text-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.live-typing-test-page .lt-gov-emblem-badge .badge-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.75px;
+  color: #f8fafc;
+}
+
+.live-typing-test-page .lt-gov-emblem-badge .badge-subtitle {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #f59e0b; /* Amber */
+}
+
+.live-typing-test-page .lt-gov-header-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.live-typing-test-page .lt-gov-header-status .status-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #22c55e;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 8px #22c55e;
+  animation: pulse-dot 1.8s infinite;
+}
+
+@keyframes pulse-dot {
+  0% { transform: scale(0.9); opacity: 0.6; }
+  50% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.6; }
+}
+
+.live-typing-test-page .lt-gov-header-status .status-text {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #e2e8f0;
+}
+
+/* Breadcrumb Navigation */
+.live-typing-test-page .lt-gov-breadcrumb {
+  max-width: 1400px;
+  margin: 16px auto 0 auto;
+  font-size: 12.5px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.live-typing-test-page .lt-gov-breadcrumb a {
+  color: #1e3a8a;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.live-typing-test-page .lt-gov-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.live-typing-test-page .lt-gov-breadcrumb .active {
+  color: #475569;
+}
+
+/* Single Portal Container Wrapper */
+.live-typing-test-page .lt-gov-portal-wrapper {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+  padding: 30px;
+  margin-top: 14px;
+  margin-bottom: 40px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Section divider override */
+.live-typing-test-page .lt-gov-divider {
+  border: 0;
+  height: 1px;
+  background: #cbd5e1;
+  margin: 28px 0;
+  width: 100%;
+}
+
+/* Notice Strips (Gov Style Alerts) */
+.live-typing-test-page .lt-gov-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.live-typing-test-page .lt-gov-alert-strip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  width: 100%;
+}
+
+.live-typing-test-page .lt-gov-alert-strip.live-alert {
+  border-left: 4px solid #dc2626;
+  background: #fff5f5;
+  border-color: #fee2e2;
+}
+
+.live-typing-test-page .lt-gov-alert-strip.updates-alert {
+  border-left: 4px solid #2563eb;
+  background: #eff6ff;
+  border-color: #dbeafe;
+}
+
+.live-typing-test-page .lt-gov-alert-strip .alert-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.live-typing-test-page .lt-gov-alert-strip .alert-badge.red {
+  background: #fecaca;
+  color: #b91c1c;
+}
+
+.live-typing-test-page .lt-gov-alert-strip .alert-badge.blue {
+  background: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.live-typing-test-page .lt-gov-alert-strip .alert-text {
+  font-size: 13.5px;
+  color: #334155;
+  margin: 0;
+  line-height: 1.5;
+  flex-grow: 1;
+}
+
+.live-typing-test-page .lt-gov-alert-strip .alert-btns-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Sections inside portal */
+.live-typing-test-page .lt-gov-section {
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+}
+
+.live-typing-test-page .lt-gov-section-header {
+  margin-bottom: 22px;
+}
+
+.live-typing-test-page .lt-gov-section-header h2 {
+  font-size: 21px;
+  font-weight: 800;
+  color: #1e3a8a;
+  margin: 0 0 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.live-typing-test-page .lt-gov-section-header h2 .section-icon.gold { color: #d97706; }
+.live-typing-test-page .lt-gov-section-header h2 .section-icon.blue { color: #2563eb; }
+.live-typing-test-page .lt-gov-section-header h2 .section-icon.green { color: #16a34a; }
+.live-typing-test-page .lt-gov-section-header h2 .section-icon.red { color: #dc2626; }
+
+.live-typing-test-page .lt-gov-section-header .section-subtitle {
+  font-size: 13.5px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Government List of Exams */
+.live-typing-test-page .lt-gov-exams-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.live-typing-test-page .lt-gov-exam-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  gap: 16px;
+}
+
+.live-typing-test-page .lt-gov-exam-row:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.live-typing-test-page .lt-gov-exam-row.live {
+  border-left: 4px solid #22c55e;
+}
+
+.live-typing-test-page .lt-gov-exam-row.closed {
+  border-left: 4px solid #94a3b8;
+  opacity: 0.85;
+}
+
+.live-typing-test-page .exam-main-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-grow: 1;
+}
+
+.live-typing-test-page .exam-name-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.live-typing-test-page .exam-name-link-btn {
+  background: transparent;
+  border: none;
+  color: #1e3a8a;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  font-family: inherit;
+}
+
+.live-typing-test-page .exam-name-link-btn:hover {
+  color: #1d4ed8;
+}
+
+.live-typing-test-page .exam-name-disabled {
+  font-size: 16px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.live-typing-test-page .badge-live-dot {
+  font-size: 10px;
+  font-weight: 800;
+  color: #15803d;
+  background: #dcfce7;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #bbf7d0;
+}
+
+.live-typing-test-page .badge-closed-dot {
+  font-size: 10px;
+  font-weight: 800;
+  color: #475569;
+  background: #f1f5f9;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+}
+
+.live-typing-test-page .exam-specs-row {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.live-typing-test-page .spec-item {
+  font-size: 12.5px;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.live-typing-test-page .spec-item .chip-icon {
+  color: #64748b;
+}
+
+.live-typing-test-page .exam-actions-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.live-typing-test-page .lt-gov-btn-primary {
+  background: #1e3a8a;
+  color: #ffffff;
+  border: none;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 9px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.live-typing-test-page .lt-gov-btn-primary:hover {
+  background: #1d4ed8;
+}
+
+.live-typing-test-page .lt-gov-btn-disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 9px 18px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: not-allowed;
+  border: 1px solid #94a3b8;
+}
+
+.live-typing-test-page .lt-gov-btn-share {
+  background: #ffffff;
+  color: #1e3a8a;
+  border: 1px solid #cbd5e1;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 9px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.live-typing-test-page .community-pills-row .community-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.live-typing-test-page .community-pills-row .community-pill.whatsapp {
+  background: #25D366;
+}
+
+.live-typing-test-page .community-pills-row .community-pill.whatsapp:hover {
+  background: #1eb857;
+  transform: translateY(-1px);
+}
+
+.live-typing-test-page .community-pills-row .community-pill.telegram {
+  background: #229ED9;
+}
+
+.live-typing-test-page .community-pills-row .community-pill.telegram:hover {
+  background: #1c88bd;
+  transform: translateY(-1px);
+}
+
+/* Responsive updates */
+@media (max-width: 768px) {
+  .live-typing-test-page .lt-gov-header-banner {
+    padding: 12px 16px;
+  }
+  
+  .live-typing-test-page .lt-gov-emblem-badge .badge-title {
+    font-size: 17px;
+  }
+  
+  .live-typing-test-page .lt-gov-portal-wrapper {
+    padding: 16px;
+    margin-top: 10px;
+  }
+  
+  .live-typing-test-page .lt-gov-exam-row {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+    gap: 12px;
+  }
+  
+  .live-typing-test-page .exam-actions-group {
+    justify-content: space-between;
+  }
+  
+  .live-typing-test-page .exam-actions-group .lt-gov-btn-primary,
+  .live-typing-test-page .exam-actions-group .lt-gov-btn-disabled {
+    flex-grow: 1;
+    justify-content: center;
+  }
+  
+  .live-typing-test-page .resources-link-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Page Heading with right logos */
+.live-typing-test-page .page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #cbd5e1;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.live-typing-test-page .page-heading-text {
+  flex: 1;
+  min-width: 200px;
+  text-align: left;
+}
+
+.live-typing-test-page .page-heading-text h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+  text-align: left;
+}
+
+.live-typing-test-page .page-heading-text p {
+  margin: 0;
+  font-size: 14px;
+  color: #475569;
+  text-align: left;
+}
+
+.live-typing-test-page .page-heading-logos {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.live-typing-test-page .org-logo-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.live-typing-test-page .org-logo-item img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  padding: 2px;
+}
+
+.live-typing-test-page .org-logo-item span {
+  font-size: 10px;
+  font-weight: 700;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.live-typing-test-page .spec-item .chip-icon {
+  color: #64748b;
+}
+
+.live-typing-test-page .exam-actions-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.live-typing-test-page .lt-gov-btn-primary {
+  background: #1e3a8a;
+  color: #ffffff;
+  border: none;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 9px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.live-typing-test-page .lt-gov-btn-primary:hover {
+  background: #1d4ed8;
+}
+
+.live-typing-test-page .lt-gov-btn-disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 9px 18px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: not-allowed;
+  border: 1px solid #94a3b8;
+}
+
+.live-typing-test-page .lt-gov-btn-share {
+  background: #ffffff;
+  color: #1e3a8a;
+  border: 1px solid #cbd5e1;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 9px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.live-typing-test-page .community-pills-row .community-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.live-typing-test-page .community-pills-row .community-pill.whatsapp {
+  background: #25D366;
+}
+
+.live-typing-test-page .community-pills-row .community-pill.whatsapp:hover {
+  background: #1eb857;
+  transform: translateY(-1px);
+}
+
+.live-typing-test-page .community-pills-row .community-pill.telegram {
+  background: #229ED9;
+}
+
+.live-typing-test-page .community-pills-row .community-pill.telegram:hover {
+  background: #1c88bd;
+  transform: translateY(-1px);
+}
+
+/* Responsive updates */
+@media (max-width: 768px) {
+  .live-typing-test-page .lt-gov-header-banner {
+    padding: 12px 16px;
+  }
+  
+  .live-typing-test-page .lt-gov-emblem-badge .badge-title {
+    font-size: 17px;
+  }
+  
+  .live-typing-test-page .lt-gov-portal-wrapper {
+    padding: 16px;
+    margin-top: 10px;
+  }
+  
+  .live-typing-test-page .lt-gov-exam-row {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+    gap: 12px;
+  }
+  
+  .live-typing-test-page .exam-actions-group {
+    justify-content: space-between;
+  }
+  
+  .live-typing-test-page .exam-actions-group .lt-gov-btn-primary,
+  .live-typing-test-page .exam-actions-group .lt-gov-btn-disabled {
+    flex-grow: 1;
+    justify-content: center;
+  }
+  
+  .live-typing-test-page .resources-link-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Page Heading with right logos */
+.live-typing-test-page .page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #cbd5e1;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.live-typing-test-page .page-heading-text {
+  flex: 1;
+  min-width: 200px;
+  text-align: left;
+}
+
+.live-typing-test-page .page-heading-text h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+  text-align: left;
+}
+
+.live-typing-test-page .page-heading-text p {
+  margin: 0;
+  font-size: 14px;
+  color: #475569;
+  text-align: left;
+}
+
+.live-typing-test-page .page-heading-logos {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.live-typing-test-page .org-logo-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.live-typing-test-page .org-logo-item img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  padding: 2px;
+}
+
+.live-typing-test-page .org-logo-item span {
+  font-size: 10px;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  text-align: center;
+}
+
+.live-typing-test-page .org-logo-placeholder .logo-placeholder-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  border: 1.5px dashed #cbd5e1;
+  background: transparent;
+}
+
+
+.live-typing-test-page .lt-gov-exam-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 8px;
+  border: none;
+  border-bottom: 1px solid #cbd5e1;
+  background: transparent;
+  border-radius: 0;
+  transition: all 0.2s ease;
+  gap: 16px;
+  width: 100%;
+}
+
+.live-typing-test-page .lt-gov-exam-row:last-child {
+  border-bottom: none;
+}
+
+.live-typing-test-page .lt-gov-exam-row:hover {
+  background: #f8fafc;
+}
+
+.live-typing-test-page .lt-gov-exam-row.live {
+  border-left: none;
+}
+
+.live-typing-test-page .lt-gov-exam-row.closed {
+  border-left: none;
+  opacity: 0.75;
+}
+
+/* Flex Cells styling for flat exam rows */
+.live-typing-test-page .lt-gov-exam-row .exam-row-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #475569;
+}
+
+.live-typing-test-page .lt-gov-exam-row .exam-row-cell .chip-icon {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.live-typing-test-page .lt-gov-exam-row .exam-row-cell strong {
+  color: #334155;
+  font-weight: 600;
+}
+
+.live-typing-test-page .lt-gov-exam-row .name-cell {
+  flex: 2;
+  min-width: 150px;
+  white-space: normal;
+  text-align: left;
+}
+
+.live-typing-test-page .exam-name-link-btn {
+  background: transparent;
+  border: none;
+  color: #1e3a8a;
+  font-size: 15px;
+  font-weight: 500; /* Less bold (changed from 700) */
+  text-decoration: none; /* No underline */
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  font-family: inherit;
+  transition: color 0.15s ease;
+}
+
+.live-typing-test-page .exam-name-link-btn:hover {
+  color: #1d4ed8;
+}
+
+.live-typing-test-page .exam-name-disabled {
+  font-size: 15px;
+  font-weight: 500; /* Less bold (changed from 700) */
+  color: #475569;
+}
+
+.live-typing-test-page .lt-gov-exam-row .spec-cell {
+  flex: 1;
+  min-width: fit-content;
+}
+
+.live-typing-test-page .lt-gov-exam-row .actions-cell {
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+}
+
+/* Related Resources Grid (4 Columns) */
+.live-typing-test-page .resources-link-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.live-typing-test-page .resource-link-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 16px 12px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+  position: relative;
+}
+
+.live-typing-test-page .resource-link-card.blue { border-top: 4px solid #2563eb; }
+.live-typing-test-page .resource-link-card.orange { border-top: 4px solid #ea580c; }
+.live-typing-test-page .resource-link-card.green { border-top: 4px solid #16a34a; }
+.live-typing-test-page .resource-link-card.purple { border-top: 4px solid #9333ea; }
+.live-typing-test-page .resource-link-card.red { border-top: 4px solid #e11d48; }
+.live-typing-test-page .resource-link-card.teal { border-top: 4px solid #0d9488; }
+
+.live-typing-test-page .resource-link-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
+  border-color: #93c5fd;
+}
+
+.live-typing-test-page .resource-link-card .card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.live-typing-test-page .resource-link-card .card-icon.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+.live-typing-test-page .resource-link-card .card-icon.orange { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+.live-typing-test-page .resource-link-card .card-icon.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.live-typing-test-page .resource-link-card .card-icon.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
+.live-typing-test-page .resource-link-card .card-icon.red { background: #fff5f5; color: #e11d48; border: 1px solid #fee2e2; }
+.live-typing-test-page .resource-link-card .card-icon.teal { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
+
+.live-typing-test-page .resource-link-card h4 {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 4px 0;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .resource-link-card p {
+  font-size: 12px;
+  color: #475569;
+  margin: 0 0 12px 0;
+  line-height: 1.35;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .resource-link-card .card-action-btn {
+  margin-top: auto;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 6.5px 12px;
+  border-radius: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  transition: all 0.2s ease;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .resource-link-card .card-action-btn.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+.live-typing-test-page .resource-link-card .card-action-btn.blue:hover { background: #2563eb; color: #ffffff; }
+
+.live-typing-test-page .resource-link-card .card-action-btn.orange { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+.live-typing-test-page .resource-link-card .card-action-btn.orange:hover { background: #ea580c; color: #ffffff; }
+
+.live-typing-test-page .resource-link-card .card-action-btn.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.live-typing-test-page .resource-link-card .card-action-btn.green:hover { background: #16a34a; color: #ffffff; }
+
+.live-typing-test-page .resource-link-card .card-action-btn.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
+.live-typing-test-page .resource-link-card .card-action-btn.purple:hover { background: #9333ea; color: #ffffff; }
+
+.live-typing-test-page .resource-link-card .card-action-btn.red { background: #fff5f5; color: #e11d48; border: 1px solid #fee2e2; }
+.live-typing-test-page .resource-link-card .card-action-btn.red:hover { background: #e11d48; color: #ffffff; }
+
+.live-typing-test-page .resource-link-card .card-action-btn.teal { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
+.live-typing-test-page .resource-link-card .card-action-btn.teal:hover { background: #0d9488; color: #ffffff; }
+
+/* Steps Cards Grid (3 Columns) */
+.live-typing-test-page .gov-steps-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.live-typing-test-page .gov-step-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 16px 12px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.live-typing-test-page .gov-step-card.blue { border-top: 4px solid #2563eb; }
+.live-typing-test-page .gov-step-card.green { border-top: 4px solid #16a34a; }
+.live-typing-test-page .gov-step-card.orange { border-top: 4px solid #ea580c; }
+
+.live-typing-test-page .gov-step-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
+  border-color: #93c5fd;
+}
+
+.live-typing-test-page .gov-step-card .step-num {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .gov-step-card .step-num.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+.live-typing-test-page .gov-step-card .step-num.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.live-typing-test-page .gov-step-card .step-num.orange { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+
+.live-typing-test-page .gov-step-card h4 {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 4px 0;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .gov-step-card p {
+  font-size: 12px;
+  color: #475569;
+  margin: 0;
+  line-height: 1.35;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .community-pills-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Responsive updates for grid overrides */
+@media (max-width: 1200px) {
+  .live-typing-test-page .resources-link-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .live-typing-test-page .resources-link-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .live-typing-test-page .gov-steps-cards-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .live-typing-test-page .lt-gov-exam-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 16px 8px !important;
+    gap: 12px !important;
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    border-radius: 0 !important;
+  }
+  .live-typing-test-page .lt-gov-exam-row .exam-row-cell {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    white-space: normal !important;
+  }
+  .live-typing-test-page .lt-gov-exam-row .actions-cell {
+    width: 100% !important;
+    justify-content: space-between !important;
+    margin-top: 4px;
+  }
+  .live-typing-test-page .lt-gov-exam-row .actions-cell .lt-gov-btn-primary,
+  .live-typing-test-page .lt-gov-exam-row .actions-cell .lt-gov-btn-disabled,
+  .live-typing-test-page .lt-gov-exam-row .actions-cell .lt-gov-btn-share {
+    flex-grow: 1 !important;
+    justify-content: center !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .live-typing-test-page .resources-link-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Center and box the console inside .live-exam-engine-wrapper */
+.live-exam-engine-wrapper {
+  background: #f1f5f9;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.live-exam-engine-wrapper .typing-test-container {
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  min-height: auto;
+}
+
+.live-exam-engine-wrapper .test-container {
+  min-height: auto;
+  height: auto;
+  border-radius: 12px;
+  border: none;
 }

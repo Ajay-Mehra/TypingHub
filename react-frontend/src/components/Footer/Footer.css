@@ -403,15 +403,48 @@ footer::before {
 
   .footer-section {
     width: 100%;
+    text-align: center;
+    align-items: center;
+    display: flex;
+    flex-direction: column;
   }
 
   .logo-brand-header {
-    justify-content: flex-start;
+    justify-content: center;
   }
 
   .feature-badges {
-    justify-content: flex-start;
+    justify-content: center;
     flex-wrap: wrap;
+  }
+
+  .footer-section h3 {
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+  }
+
+  .brand-desc {
+    text-align: center;
+  }
+
+  .link-container {
+    align-items: center;
+    text-align: center;
+    width: 100%;
+  }
+
+  .footer-section a {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .social-subtext {
+    text-align: center;
+  }
+
+  .social-icons {
+    justify-content: center;
   }
 
   .disclaimer-card-wrapper, .footer-bottom {

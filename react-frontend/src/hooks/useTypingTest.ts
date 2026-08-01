@@ -103,9 +103,12 @@ export const useTypingTest = (config: TestConfig) => {
     return normalizeQuotes(p?.content?.trim() || '');
   }, [passages, selectedPassageIndex]);
 
+  const startTimeRef = useRef<number | null>(null);
+
   const getElapsedSeconds = useCallback((): number => {
-    if (startTime === null) return 0;
-    return Math.round((Date.now() - startTime) / 1000);
+    if (startTimeRef.current === null && startTime === null) return 0;
+    const refStart = startTimeRef.current ?? startTime ?? Date.now();
+    return Math.max(0, Math.round((Date.now() - refStart) / 1000));
   }, [startTime]);
 
   const resetCounters = useCallback(() => {
@@ -153,8 +156,6 @@ export const useTypingTest = (config: TestConfig) => {
       const chars = charElementsRef.current;
       if (!chars.length) return;
 
-      chars.forEach((el) => el.classList.remove('correct-char', 'incorrect-char'));
-
       const passage = getPassageContent();
       let spanIdx = 0;
 
@@ -162,8 +163,21 @@ export const useTypingTest = (config: TestConfig) => {
         if (passage[i] === ' ') continue;
 
         const el = chars[spanIdx];
-        if (highlights[i] === 'correct') el?.classList.add('correct-char');
-        else if (highlights[i] === 'error') el?.classList.add('incorrect-char');
+        if (el) {
+          if (highlights[i] === 'correct') {
+            if (!el.classList.contains('correct-char')) {
+              el.classList.remove('incorrect-char');
+              el.classList.add('correct-char');
+            }
+          } else if (highlights[i] === 'error') {
+            if (!el.classList.contains('incorrect-char')) {
+              el.classList.remove('correct-char');
+              el.classList.add('incorrect-char');
+            }
+          } else {
+            el.classList.remove('correct-char', 'incorrect-char');
+          }
+        }
         spanIdx++;
       }
     },
@@ -189,7 +203,7 @@ export const useTypingTest = (config: TestConfig) => {
     for (let i = 0; i < passage.length && spanIdx < chars.length; i++) {
       if (passage[i] === ' ') continue;
       if (i >= lastActive) {
-        chars[spanIdx]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        chars[spanIdx]?.scrollIntoView({ block: 'nearest', behavior: 'auto' });
         break;
       }
       spanIdx++;
@@ -267,9 +281,11 @@ export const useTypingTest = (config: TestConfig) => {
   const startTest = useCallback(() => {
     if (isRunning) return;
     resetCounters();
+    const now = Date.now();
     setIsRunning(true);
     setIsPaused(false);
-    setStartTime(Date.now());
+    setStartTime(now);
+    startTimeRef.current = now;
     setTimeLeft(selectedDuration);
     buildPassageDom(getPassageContent());
 
@@ -304,6 +320,7 @@ export const useTypingTest = (config: TestConfig) => {
     setIsRunning(false);
     setIsPaused(false);
     setStartTime(null);
+    startTimeRef.current = null;
     setTimeLeft(selectedDuration);
     resetCounters();
     buildPassageDom(getPassageContent());
@@ -414,8 +431,11 @@ export const useTypingTest = (config: TestConfig) => {
           return;
         }
         const el = typingAreaRef.current;
-        if (el && ((el.selectionStart === el.selectionEnd && (el.selectionStart ?? 0) > 0) || (el.selectionStart !== el.selectionEnd))) {
-          setBackspaceCount((prev) => prev + 1);
+        if (el) {
+          const selStart = el.selectionStart ?? 0;
+          const selEnd = el.selectionEnd ?? 0;
+          const count = selStart !== selEnd ? Math.max(1, selEnd - selStart) : (selStart > 0 ? 1 : 0);
+          if (count > 0) setBackspaceCount((prev) => prev + count);
         }
       }
     },
@@ -447,20 +467,21 @@ export const useTypingTest = (config: TestConfig) => {
       return;
     }
 
+    // Precision wall-clock timer
     timerIntervalRef.current = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          submitTest();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+      if (!startTimeRef.current) return;
+      const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
+      const remaining = Math.max(0, selectedDuration - elapsed);
+      setTimeLeft(remaining);
+      if (remaining <= 0) {
+        submitTest();
+      }
+    }, 500);
 
     return () => {
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
     };
-  }, [isRunning, isPaused, submitTest]);
+  }, [isRunning, isPaused, selectedDuration, submitTest]);
 
   useEffect(() => {
     if (!isRunning || isPaused) {

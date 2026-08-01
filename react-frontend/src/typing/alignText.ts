@@ -8,7 +8,7 @@ import {
 import { SSC_TYPING } from './sscFormulas';
 
 const PUNCTUATION_RE = /[.,!?;:'"()\-/]/;
-const LOOKAHEAD_WORDS = 6;
+const LOOKAHEAD_WORDS = 12;
 
 function isPunctuation(char: string): boolean {
   return PUNCTUATION_RE.test(char);
@@ -237,22 +237,18 @@ function alignWordChars(
       i--;
       j--;
     } else if (i > 0 && (j === 0 || bt[i][j] === 'del')) {
-      if (!wordIncomplete) {
-        rawOps.unshift({
-          type: 'missing_char',
-          passageIndex: pi,
-          typedIndex: null,
-          expected: expectedWord[i - 1],
-          typed: '',
-          weight: SSC_TYPING.FULL_MISTAKE_WEIGHT,
-        });
-      }
+      rawOps.unshift({
+        type: 'missing_char',
+        passageIndex: pi,
+        typedIndex: null,
+        expected: expectedWord[i - 1],
+        typed: '',
+        weight: wordIncomplete ? 0 : SSC_TYPING.FULL_MISTAKE_WEIGHT,
+      });
       i--;
     } else if (j > 0 && (i === 0 || bt[i][j] === 'ins')) {
       rawOps.unshift({
         type: 'extra_char',
-        // Map extra characters to the nearest expected character index inside the word
-        // so that the UI can highlight the character at the insertion point as an error.
         passageIndex: passageStartIndex + Math.min(m - 1, i),
         typedIndex: ti,
         expected: '',
@@ -274,11 +270,12 @@ function applyCharOps(
   for (const op of charOps) {
     ops.push(op);
     if (op.passageIndex !== null && op.type === 'correct') {
-      if (passageHighlights[op.passageIndex] === 'none') {
-        passageHighlights[op.passageIndex] = 'correct';
+      passageHighlights[op.passageIndex] = 'correct';
+    } else if (op.passageIndex !== null && op.type !== 'correct') {
+      // Mark error if character mismatch or omitted letter, unless already matched as correct
+      if (passageHighlights[op.passageIndex] !== 'correct') {
+        passageHighlights[op.passageIndex] = 'error';
       }
-    } else if (op.passageIndex !== null && op.type !== 'correct' && op.weight > 0) {
-      passageHighlights[op.passageIndex] = 'error';
     }
   }
 }
@@ -389,12 +386,17 @@ export function alignTexts(
     let bestPIdx = passageIdx;
     let bestScore = wordPrefixScore(typedWord, passageWords[passageIdx]);
 
-    const searchEnd = Math.min(passageIdx + LOOKAHEAD_WORDS, passageWords.length);
-    for (let p = passageIdx + 1; p < searchEnd; p++) {
-      const score = wordPrefixScore(typedWord, passageWords[p]);
-      if (score > bestScore + 5) {
-        bestScore = score;
-        bestPIdx = p;
+    // ONLY jump ahead to a future passage word if:
+    // 1) The current passage word is a POOR match (bestScore < 40)
+    // 2) AND a future word has a significantly higher match (score >= 75 AND score > bestScore + 30)
+    if (bestScore < 40) {
+      const searchEnd = Math.min(passageIdx + LOOKAHEAD_WORDS, passageWords.length);
+      for (let p = passageIdx + 1; p < searchEnd; p++) {
+        const score = wordPrefixScore(typedWord, passageWords[p]);
+        if (score >= 75 && score > bestScore + 30) {
+          bestScore = score;
+          bestPIdx = p;
+        }
       }
     }
 
@@ -453,7 +455,10 @@ export function alignTexts(
     }
   }
 
-  const correctChars = ops.filter((o) => o.type === 'correct').length;
+  const correctWordChars = ops.filter((o) => o.type === 'correct').length;
+  // Account for correct spaces typed between words so perfect attempts achieve 100% accuracy
+  const totalErrors = Math.ceil(breakdown.totalWeightedErrors);
+  const correctChars = Math.max(correctWordChars, Math.max(0, typed.length - totalErrors));
 
   return {
     ops,

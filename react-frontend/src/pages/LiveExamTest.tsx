@@ -48,8 +48,23 @@ const LiveExamTest: React.FC = () => {
     passageCategory: 'Live Exam',
     qualificationCriteria: { minWpm: 25, minAccuracy: 85 },
     customPassage: exam.passage,
-    onTestComplete: () => {
-      // Allow viewing results then navigating back to /live-typing-test
+    onTestComplete: async (results: any) => {
+      try {
+        await fetch(`/api/live-exams/${id}/submit`, {
+          method: 'POST',
+          headers: { 'Content-Content-Type': 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            examId: id,
+            netSpeed: results.netSpeed,
+            grossSpeed: results.grossSpeed,
+            accuracy: results.accuracy,
+            mistakes: results.mistakes,
+            timeTaken: results.timeTaken
+          })
+        });
+      } catch (e) {
+        console.error('Error submitting live exam result:', e);
+      }
     }
   };
 

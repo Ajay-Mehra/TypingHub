@@ -103,7 +103,9 @@ const CompetitionTypingTest: React.FC = () => {
         totalWords: Number(testResults.totalWords || 0),
         correctWords: Number(testResults.correctWords || 0),
         incorrectWords: Number(testResults.incorrectWords || 0),
-        timeTaken: Number(testResults.timeTaken || 600) // 10 minutes in seconds
+        timeTaken: Number(testResults.timeTaken || 600), // 10 minutes in seconds
+        typedText: testResults.typedText || '',
+        passage: competitionData.passage || ''
       };
     
     // Validate required fields

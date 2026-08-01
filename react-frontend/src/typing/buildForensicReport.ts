@@ -57,7 +57,7 @@ export function buildForensicReport(
     alignment;
 
   const grossWpm = computeGrossWpm(totalTypedChars, timeMinutes);
-  const netWpm = computeNetWpm(grossWpm, breakdown.totalWeightedErrors, timeMinutes);
+  const netWpm = computeNetWpm(grossWpm, breakdown.totalWeightedErrors, timeMinutes, totalTypedChars);
   const characterAccuracy = computeCharacterAccuracy(correctChars, totalTypedChars);
   const wordAccuracy = computeWordAccuracy(correctWords, totalTypedWords);
   const totalMistakes = Math.round(breakdown.totalWeightedErrors * 10) / 10;

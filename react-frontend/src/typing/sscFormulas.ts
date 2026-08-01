@@ -15,13 +15,18 @@ export const SSC_TYPING = {
 
 export function computeGrossWpm(totalTypedChars: number, timeMinutes: number): number {
   if (totalTypedChars <= 0 || timeMinutes <= 0) return 0;
-  return Math.round((totalTypedChars / SSC_TYPING.CHARS_PER_WORD) / timeMinutes);
+  const rawWpm = (totalTypedChars / SSC_TYPING.CHARS_PER_WORD) / timeMinutes;
+  return Math.round(rawWpm);
 }
 
-export function computeNetWpm(grossWpm: number, totalWeightedErrors: number, timeMinutes: number): number {
+export function computeNetWpm(grossWpm: number, totalWeightedErrors: number, timeMinutes: number, totalTypedChars?: number): number {
   if (timeMinutes <= 0) return 0;
+  // If totalTypedChars is passed, calculate unrounded gross WPM first to prevent rounding drift
+  const rawGrossWpm = totalTypedChars !== undefined && totalTypedChars > 0
+    ? (totalTypedChars / SSC_TYPING.CHARS_PER_WORD) / timeMinutes
+    : grossWpm;
   const penalty = totalWeightedErrors / timeMinutes;
-  return Math.max(0, Math.round(grossWpm - penalty));
+  return Math.max(0, Math.round(rawGrossWpm - penalty));
 }
 
 export function computeCharacterAccuracy(correctChars: number, totalTypedChars: number): number {
@@ -44,10 +49,13 @@ export function checkQualification(
   accuracy: number,
   timeSeconds: number,
   minWpm: number,
-  minAccuracy: number
+  minAccuracy: number,
+  testTimeLimitSeconds: number = SSC_TYPING.MIN_TEST_SECONDS
 ): boolean {
+  // Qualify if test ran for at least 10 seconds or min required time, and speed/accuracy criteria are met
+  const minRequiredTime = Math.min(10, testTimeLimitSeconds);
   return (
-    timeSeconds >= SSC_TYPING.MIN_TEST_SECONDS &&
+    timeSeconds >= minRequiredTime &&
     netWpm >= minWpm &&
     accuracy >= minAccuracy
   );
@@ -58,3 +66,4 @@ export function elapsedToMinutes(elapsedSeconds: number): number {
   if (elapsedSeconds <= 0) return 0;
   return Math.max(elapsedSeconds / 60, 1 / 60);
 }
+

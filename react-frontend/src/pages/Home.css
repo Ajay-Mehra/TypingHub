@@ -2072,6 +2072,29 @@
   #home-page .faq-grid-clean {
     grid-template-columns: 1fr;
   }
+  #home-page .faq-card-clean {
+    text-align: center;
+    align-items: center;
+    border-left: none;
+    border-top: 4px solid #2563eb;
+  }
+  #home-page .faq-card-header {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #home-page .faq-card-header h3 {
+    text-align: center;
+  }
+  #home-page .faq-answer-clean {
+    text-align: center;
+  }
+  #home-page .faq-pill {
+    margin-left: auto;
+    margin-right: auto;
+    align-self: center;
+  }
 }
 
 #home-page .faq-card-clean {

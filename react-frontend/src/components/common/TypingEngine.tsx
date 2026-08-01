@@ -15,6 +15,7 @@ import {
   faChartBar,
   faClipboardList,
   faAward,
+  faShieldAlt,
 } from '@fortawesome/free-solid-svg-icons';
 import { useTypingTest } from '../../hooks/useTypingTest';
 import TypingReportModal from './TypingReportModal';
@@ -329,9 +330,11 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
 
           <div className="result-section">
             <div className="stats-header">
-              <h3>
-                <FontAwesomeIcon icon={faChartBar} className="icon" /> Live Statistics
-              </h3>
+              <div className="gov-control-badge">
+                <FontAwesomeIcon icon={faShieldAlt} className="icon-gold" />
+                <span>Evaluation Panel</span>
+                <span className="badge-benchmark">({config.qualificationCriteria.minWpm} WPM • {config.qualificationCriteria.minAccuracy}% Target)</span>
+              </div>
             </div>
 
             <div className="metric-block primary-stat">
@@ -396,6 +399,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
         report={forensicReport}
         isOpen={showReportModal}
         onClose={() => setShowReportModal(false)}
+        config={config}
       />
     </>
   );
