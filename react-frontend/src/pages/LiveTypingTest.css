@@ -2158,3 +2158,294 @@
   border-radius: 12px;
   border: none;
 }
+
+/* Unified Government-Style Live Exam Portal Card */
+.live-typing-test-page .gov-exam-portal-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  margin: 6px auto 24px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.live-typing-test-page .gov-exam-portal-header {
+  background: #1e3a8a;
+  color: #ffffff;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-bottom: 2.5px solid #2563eb;
+}
+
+.live-typing-test-page .gov-exam-portal-header .gov-header-icon {
+  font-size: 16px;
+  color: #f97316;
+}
+
+.live-typing-test-page .gov-exam-portal-header h2 {
+  font-family: 'Roboto Serif', serif;
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  text-align: center;
+}
+
+.live-typing-test-page .gov-exam-portal-body {
+  padding: 20px;
+}
+
+.live-typing-test-page .portal-subheading-section {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.live-typing-test-page .portal-subheading-section h3 {
+  font-family: 'Roboto Serif', serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.live-typing-test-page .portal-subheading-section p {
+  font-family: 'Roboto Serif', serif;
+  font-size: 13.5px;
+  color: #475569;
+  margin: 0;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.live-typing-test-page .gov-table-responsive {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.live-typing-test-page .gov-exam-details-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.live-typing-test-page .gov-exam-details-table th {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #1e3a8a;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 8px 10px;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .gov-exam-details-table td {
+  border: 1px solid #cbd5e1;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  color: #334155;
+  vertical-align: middle;
+  font-family: 'Roboto Serif', serif;
+}
+
+/* Table Column Widths & Alignments */
+.live-typing-test-page .gov-exam-details-table th:first-child,
+.live-typing-test-page .gov-exam-details-table td:first-child {
+  text-align: left;
+  width: 32%;
+}
+
+.live-typing-test-page .gov-exam-details-table th:not(:first-child),
+.live-typing-test-page .gov-exam-details-table td:not(:first-child) {
+  text-align: center;
+}
+
+.live-typing-test-page .gov-exam-details-table th:nth-child(2),
+.live-typing-test-page .gov-exam-details-table td:nth-child(2) {
+  width: 16%;
+}
+
+.live-typing-test-page .gov-exam-details-table th:nth-child(3),
+.live-typing-test-page .gov-exam-details-table td:nth-child(3) {
+  width: 22%;
+}
+
+.live-typing-test-page .gov-exam-details-table th:nth-child(4),
+.live-typing-test-page .gov-exam-details-table td:nth-child(4) {
+  width: 12%;
+}
+
+.live-typing-test-page .gov-exam-details-table th:nth-child(5),
+.live-typing-test-page .gov-exam-details-table td:nth-child(5) {
+  width: 18%;
+}
+
+.live-typing-test-page .gov-exam-details-table tr.live-row {
+  background: #ffffff;
+}
+
+.live-typing-test-page .gov-exam-details-table tr.closed-row {
+  background: #f8fafc;
+}
+
+.live-typing-test-page .gov-table-link-btn {
+  background: transparent;
+  border: none;
+  color: #0066cc;
+  font-weight: 500;
+  font-size: 13.5px;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .gov-table-link-btn:hover {
+  text-decoration: underline;
+  color: #0044aa;
+}
+
+.live-typing-test-page .gov-table-text-disabled {
+  color: #94a3b8;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Roboto Serif', serif;
+  text-decoration: none;
+}
+
+.live-typing-test-page .gov-table-date {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.live-typing-test-page .gov-table-time {
+  color: #0d9488;
+  font-weight: 600;
+}
+
+.live-typing-test-page .gov-table-duration {
+  font-weight: 600;
+  color: #334155;
+}
+
+.live-typing-test-page .gov-table-actions-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+.live-typing-test-page .gov-table-btn-start {
+  background: #16a34a;
+  color: #ffffff;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s ease;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .gov-table-btn-start:hover {
+  background: #15803d;
+}
+
+.live-typing-test-page .gov-table-btn-closed {
+  background: #cbd5e1;
+  color: #64748b;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .gov-table-btn-share {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  font-family: 'Roboto Serif', serif;
+}
+
+.live-typing-test-page .gov-table-btn-share:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+@media (max-width: 768px) {
+  .live-typing-test-page .gov-exam-details-table, 
+  .live-typing-test-page .gov-exam-details-table thead, 
+  .live-typing-test-page .gov-exam-details-table tbody, 
+  .live-typing-test-page .gov-exam-details-table th, 
+  .live-typing-test-page .gov-exam-details-table td, 
+  .live-typing-test-page .gov-exam-details-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .live-typing-test-page .gov-exam-details-table thead {
+    display: none;
+  }
+
+  .live-typing-test-page .gov-exam-details-table tr {
+    margin-bottom: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 10px;
+    background: #ffffff;
+  }
+
+  .live-typing-test-page .gov-exam-details-table td {
+    border: none;
+    border-bottom: 1px solid #f1f5f9;
+    padding: 8px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+
+  .live-typing-test-page .gov-exam-details-table td:last-child {
+    border-bottom: none;
+    padding-top: 10px;
+    justify-content: center;
+  }
+
+  .live-typing-test-page .gov-exam-details-table td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: #1e3a8a;
+    font-family: 'Roboto Serif', serif;
+  }
+}
+

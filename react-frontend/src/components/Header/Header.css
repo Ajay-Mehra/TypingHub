@@ -266,9 +266,13 @@ header .nav-links {
 }
 
 @media (max-width: 900px) {
+  header {
+    zoom: 1 !important;
+  }
+
   header nav {
     justify-content: space-between !important;
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap !important;
     flex-direction: row !important;
     padding: 10px 16px;
   }

@@ -104,16 +104,11 @@ const downloadCertificate = async (req, res) => {
       });
     }
 
-    // Send PDF file
-    const pdfPath = path.join(__dirname, '..', 'uploads', 'certificates', `${certificateId}.pdf`);
-    
-    if (fs.existsSync(pdfPath)) {
-      res.download(pdfPath, `typing-certificate-${certificateId}.pdf`);
-    } else {
-      // Regenerate if missing
-      const newPdfPath = await generatePDFCertificate(certificate);
-      res.download(newPdfPath, `typing-certificate-${certificateId}.pdf`);
-    }
+    // Generate PDF and serve inline in browser (Prevents local duplicate file caching confusion)
+    const pdfPath = await generatePDFCertificate(certificate);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="typing-certificate-${certificateId}.pdf"`);
+    res.sendFile(pdfPath);
 
   } catch (error) {
     console.error('Error downloading certificate:', error);
@@ -128,7 +123,17 @@ const downloadCertificate = async (req, res) => {
 const verifyCertificate = async (req, res) => {
   try {
     const { verificationCode } = req.params;
+    const { name } = req.query;
+
     const cleanCode = (verificationCode || '').trim().toUpperCase();
+    const cleanName = (name || '').trim().toLowerCase();
+
+    if (!cleanName) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Candidate Name is required for verification.' 
+      });
+    }
 
     let certificate = null;
     try {
@@ -147,6 +152,14 @@ const verifyCertificate = async (req, res) => {
       return res.status(404).json({ 
         success: false, 
         message: 'Invalid verification code or Certificate ID' 
+      });
+    }
+
+    // Compare name (case-insensitive and trimmed)
+    if (certificate.userName.toLowerCase().trim() !== cleanName) {
+      return res.status(400).json({
+        success: false,
+        message: 'Verification Code and Candidate Name do not match.'
       });
     }
 
@@ -299,176 +312,169 @@ const generatePDFCertificate = async (certificate) => {
         }
       }
 
-      // ── Brand name ────────────────────────────────────────────────────
+      // ── Brand name & logo layout ──────────────────────────────────────
       doc.font('Helvetica-Bold')
-         .fontSize(20)
+         .fontSize(10.5)
          .fillColor('#0f2552')
-         .text('TYPING HUB', 0, logoY + logoSize + 6, { align: 'center' });
+         .text('TYPING HUB ASSESSMENT PLATFORM', 0, logoY + logoSize + 8, { align: 'center', characterSpacing: 1.5 });
 
-      doc.font('Helvetica')
-         .fontSize(8)
-         .fillColor('#888888')
-         .text('ONLINE TYPING TEST & ASSESSMENT PLATFORM  •  TYPINGHUB.IN', 0, logoY + logoSize + 29, { align: 'center', characterSpacing: 0.8 });
+      // ── Title & Subtitle ──────────────────────────────────────────────
+      const titleY = logoY + logoSize + 28;
+      doc.font('Times-Bold')
+         .fontSize(26)
+         .fillColor('#c9a84c')
+         .text('Certificate of Proficiency', 0, titleY, { align: 'center' });
 
-      // ── Gold divider line ─────────────────────────────────────────────
-      const divY = logoY + logoSize + 44;
-      doc.moveTo(W * 0.28, divY)
-         .lineTo(W * 0.72, divY)
-         .lineWidth(0.8)
-         .strokeColor('#C9A84C')
-         .stroke();
-
-      // ── "CERTIFICATE OF PROFICIENCY" ──────────────────────────────────
-      doc.font('Helvetica-Bold')
-         .fontSize(24)
-         .fillColor('#C9A84C')
-         .text('CERTIFICATE OF PROFICIENCY', 0, divY + 10, { align: 'center' });
-
-      doc.font('Helvetica-Oblique')
-         .fontSize(10)
+      doc.font('Times-Italic')
+         .fontSize(11)
          .fillColor('#555555')
-         .text('In Professional Keyboard Operation & Speed Assessment', 0, divY + 38, { align: 'center' });
+         .text('In Professional Keyboard Operation & Speed Assessment', 0, titleY + 30, { align: 'center' });
 
-      // ── Presented to ─────────────────────────────────────────────────
-      doc.font('Helvetica-Oblique')
-         .fontSize(10)
+      doc.font('Times-Italic')
+         .fontSize(11)
          .fillColor('#666666')
-         .text('This is proudly certified and presented to', 0, divY + 60, { align: 'center' });
+         .text('This is proudly certified and presented to', 0, titleY + 54, { align: 'center' });
 
-      // ── Candidate Name (large) ────────────────────────────────────────
-      const nameY = divY + 80;
-      doc.font('Helvetica-Bold')
-         .fontSize(34)
+      // ── Candidate Name ────────────────────────────────────────────────
+      const nameY = titleY + 74;
+      doc.font('Times-Bold')
+         .fontSize(28)
          .fillColor('#0f2552')
          .text(certificate.userName, 0, nameY, { align: 'center' });
 
-      // Underline below name
-      const nameWidth = doc.widthOfString(certificate.userName, { fontSize: 34 });
-      const underlineX = (W - Math.min(nameWidth, 400)) / 2;
-      doc.moveTo(underlineX, nameY + 40)
-         .lineTo(underlineX + Math.min(nameWidth, 400), nameY + 40)
-         .lineWidth(1.2)
-         .strokeColor('#C9A84C')
+      // Gold line below name
+      doc.moveTo(W / 2 - 70, nameY + 32)
+         .lineTo(W / 2 + 70, nameY + 32)
+         .lineWidth(1)
+         .strokeColor('#c9a84c')
          .stroke();
 
-      // ── Father name ───────────────────────────────────────────────────
-      doc.font('Helvetica')
-         .fontSize(11)
+      // Father's Name
+      doc.font('Times-Roman')
+         .fontSize(12)
          .fillColor('#444444')
-         .text(`S/o ${certificate.fatherName}`, 0, nameY + 48, { align: 'center' });
+         .text(`S/o Shri ${certificate.fatherName || 'N/A'}`, 0, nameY + 38, { align: 'center' });
 
-      // ── Description ───────────────────────────────────────────────────
+      // Description
       doc.font('Helvetica')
-         .fontSize(9.5)
+         .fontSize(10.5)
          .fillColor('#555555')
          .text(
            'for successfully passing the online typing evaluation test and demonstrating professional proficiency in keyboard operations.',
-           80, nameY + 68, { align: 'center', width: W - 160 }
+           80, nameY + 58, { align: 'center', width: W - 160 }
          );
 
       // ── Stats box ─────────────────────────────────────────────────────
-      const boxY = nameY + 95;
-      const boxX = W * 0.2;
-      const boxW = W * 0.6;
-      const boxH = 34;
+      const boxY = nameY + 86;
+      const boxW = 380;
+      const boxX = (W - boxW) / 2;
+      const boxH = 36;
 
-      doc.roundedRect(boxX, boxY, boxW, boxH, 4)
+      // Double gold borders box
+      doc.rect(boxX, boxY, boxW, boxH)
+         .lineWidth(2.5)
+         .strokeColor('#c9a84c')
+         .fillAndStroke('#FFFFFF', '#c9a84c');
+         
+      doc.rect(boxX + 2, boxY + 2, boxW - 4, boxH - 4)
          .lineWidth(0.8)
-         .strokeColor('#CCCCCC')
-         .fillAndStroke('#FFFFFF', '#CCCCCC');
-
-      // Divider line in center of box
-      doc.moveTo(boxX + boxW / 2, boxY + 5)
-         .lineTo(boxX + boxW / 2, boxY + boxH - 5)
-         .lineWidth(0.6)
-         .strokeColor('#DDDDDD')
+         .strokeColor('#c9a84c')
          .stroke();
 
-      // Speed
-      doc.font('Helvetica')
-         .fontSize(10)
-         .fillColor('#333333')
-         .text('Average Speed:', boxX + 20, boxY + 8)
-         .font('Helvetica-Bold')
-         .fontSize(13)
-         .fillColor('#0f2552')
-         .text(`${certificate.typingSpeed} WPM`, boxX + 105, boxY + 6);
+      // Center divider
+      doc.moveTo(boxX + boxW / 2, boxY + 4)
+         .lineTo(boxX + boxW / 2, boxY + boxH - 4)
+         .lineWidth(1)
+         .strokeColor('#c9a84c')
+         .stroke();
 
-      // Accuracy
+      // Speed text
       doc.font('Helvetica')
-         .fontSize(10)
-         .fillColor('#333333')
-         .text('Accuracy:', boxX + boxW / 2 + 20, boxY + 8)
-         .font('Helvetica-Bold')
-         .fontSize(13)
+         .fontSize(11.5)
+         .fillColor('#555555')
+         .text('Average Speed:', boxX + 24, boxY + 12);
+      doc.font('Helvetica-Bold')
+         .fontSize(13.5)
          .fillColor('#0f2552')
-         .text(`${certificate.accuracy}%`, boxX + boxW / 2 + 82, boxY + 6);
+         .text(`${certificate.typingSpeed} WPM`, boxX + 115, boxY + 11);
 
-      // ── Footer area ───────────────────────────────────────────────────
-      const footerY = boxY + 54;
+      // Accuracy text
+      doc.font('Helvetica')
+         .fontSize(11.5)
+         .fillColor('#555555')
+         .text('Accuracy:', boxX + boxW / 2 + 24, boxY + 12);
+      doc.font('Helvetica-Bold')
+         .fontSize(13.5)
+         .fillColor('#0f2552')
+         .text(`${certificate.accuracy}%`, boxX + boxW / 2 + 90, boxY + 11);
+
+      // ── Footer ────────────────────────────────────────────────────────
+      const footerY = boxY + 56;
       const formattedDate = new Date(certificate.testDate).toLocaleDateString('en-IN', {
         day: '2-digit', month: 'long', year: 'numeric'
       });
 
-      // Left side credentials
+      // Left credentials
       const leftX = 48;
-      doc.font('Helvetica-Bold')
-         .fontSize(8)
-         .fillColor('#222222')
-         .text(`Certificate ID: `, leftX, footerY, { continued: true })
-         .font('Helvetica')
-         .text(certificate.certificateId);
+      doc.font('Helvetica-Bold').fontSize(8).fillColor('#111111').text('Certificate ID: ', leftX, footerY, { continued: true }).font('Helvetica').fillColor('#333333').text(certificate.certificateId);
+      doc.font('Helvetica-Bold').fontSize(8).fillColor('#111111').text('Verification Code: ', leftX, footerY + 11, { continued: true }).font('Helvetica').fillColor('#d97706').text(certificate.verificationCode);
+      doc.font('Helvetica-Bold').fontSize(8).fillColor('#111111').text('Date of Issue: ', leftX, footerY + 22, { continued: true }).font('Helvetica').fillColor('#444444').text(formattedDate);
+      doc.font('Helvetica-Bold').fontSize(8).fillColor('#111111').text('Verify Online: ', leftX, footerY + 33, { continued: true }).font('Helvetica').fillColor('#2563eb').text('typinghub.in/certificate-verification');
 
-      doc.font('Helvetica-Bold')
-         .fontSize(8)
-         .fillColor('#222222')
-         .text(`Verification Code: `, leftX, footerY + 13, { continued: true })
-         .font('Helvetica')
-         .fillColor('#C9A84C')
-         .text(certificate.verificationCode);
+      // Middle Wax Seal
+      const sealX = W / 2;
+      const sealY = footerY + 18;
+      const sealR = 29;
 
-      doc.font('Helvetica-Bold')
-         .fontSize(8)
-         .fillColor('#222222')
-         .text(`Date of Issue: `, leftX, footerY + 26, { continued: true })
-         .font('Helvetica')
-         .fillColor('#444444')
-         .text(formattedDate);
+      // 3D Red wax circles
+      doc.circle(sealX, sealY, sealR).fillColor('#b91c1c').fill();
+      doc.circle(sealX + 1, sealY + 1, sealR - 2).fillColor('#991b1b').fill();
+      
+      // Dashed inner border
+      doc.circle(sealX, sealY, sealR - 4)
+         .lineWidth(1)
+         .strokeColor('rgba(255, 255, 255, 0.25)')
+         .dash(2, { space: 2 })
+         .stroke();
+      doc.undash();
 
+      // Seal text
       doc.font('Helvetica-Bold')
-         .fontSize(8)
-         .fillColor('#222222')
-         .text(`Verify Online: `, leftX, footerY + 39, { continued: true })
-         .font('Helvetica')
-         .fillColor('#1976d2')
-         .text(`https://typinghub.in/certificate-verification?code=${certificate.verificationCode}`);
+         .fontSize(5)
+         .fillColor('#ffffff')
+         .text('★', sealX - 25, sealY - 14, { width: 50, align: 'center' })
+         .fontSize(7)
+         .text('TYPING HUB', sealX - 25, sealY - 4, { width: 50, align: 'center' })
+         .fontSize(5.5)
+         .text('2026', sealX - 25, sealY + 6, { width: 50, align: 'center' });
 
-      // Right side signature
-      const sigX = W - 220;
-      const sigY = footerY;
+      // Right signature column
+      const sigX = W - 208;
+      doc.font('Times-BoldItalic')
+         .fontSize(19)
+         .fillColor('#0f2552')
+         .text('Ajay Mehra', sigX, footerY - 2, { width: 160, align: 'center' });
 
       // Signature line
-      doc.moveTo(sigX, sigY + 20)
-         .lineTo(sigX + 160, sigY + 20)
+      doc.moveTo(sigX + 30, footerY + 18)
+         .lineTo(sigX + 130, footerY + 18)
          .lineWidth(0.8)
          .strokeColor('#333333')
          .stroke();
 
-      // Signature text (italic, like handwriting)
-      doc.font('Helvetica-BoldOblique')
-         .fontSize(14)
-         .fillColor('#0f2552')
-         .text('Typing Hub', sigX, sigY + 2, { width: 160, align: 'center' });
-
+      // Signee Info
       doc.font('Helvetica-Bold')
          .fontSize(8)
-         .fillColor('#333333')
-         .text('Authorized Signatory', sigX, sigY + 24, { width: 160, align: 'center' });
-
+         .fillColor('#111111')
+         .text('Ajay Mehra', sigX, footerY + 22, { width: 160, align: 'center' });
       doc.font('Helvetica')
-         .fontSize(7.5)
-         .fillColor('#888888')
-         .text('Typing Hub (typinghub.in)', sigX, sigY + 35, { width: 160, align: 'center' });
+         .fontSize(7)
+         .fillColor('#555555')
+         .text('Authorized Signatory', sigX, footerY + 31, { width: 160, align: 'center' });
+      doc.font('Helvetica')
+         .fontSize(6.5)
+         .fillColor('#777777')
+         .text('Typing Hub Team', sigX, footerY + 39, { width: 160, align: 'center' });
 
       doc.end();
 

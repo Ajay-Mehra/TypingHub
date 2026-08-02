@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import './CertificateVerification.css';
+import { API_CONFIG } from '../config/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faCertificate, 
@@ -13,11 +14,13 @@ import {
   faTimesCircle,
   faShieldAlt,
   faQrcode,
-  faBuildingColumns
+  faBuildingColumns,
+  faKeyboard
 } from '@fortawesome/free-solid-svg-icons';
 
 interface CertificateData {
   userName: string;
+  fatherName?: string;
   typingSpeed: number;
   accuracy: number;
   testDate: string;
@@ -27,6 +30,7 @@ interface CertificateData {
 const CertificateVerification: React.FC = () => {
   const location = useLocation();
   const [verificationCode, setVerificationCode] = useState('');
+  const [candidateName, setCandidateName] = useState('');
   const [certificate, setCertificate] = useState<CertificateData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,27 +40,31 @@ const CertificateVerification: React.FC = () => {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const codeFromUrl = params.get('code');
+    const nameFromUrl = params.get('name');
     if (codeFromUrl && codeFromUrl.trim()) {
       setVerificationCode(codeFromUrl.trim());
-      // Auto-submit
-      (async () => {
-        setLoading(true);
-        setError(null);
-        try {
-          const response = await fetch(`/api/certificates/verify/${codeFromUrl.trim()}`);
-          const data = await response.json();
-          if (data.success) {
-            setCertificate(data.certificate);
-            setVerified(true);
-          } else {
-            setError(data.message || 'Invalid verification code');
+      if (nameFromUrl && nameFromUrl.trim()) {
+        setCandidateName(nameFromUrl.trim());
+        // Auto-submit
+        (async () => {
+          setLoading(true);
+          setError(null);
+          try {
+            const response = await fetch(`/api/certificates/verify/${codeFromUrl.trim()}?name=${encodeURIComponent(nameFromUrl.trim())}`);
+            const data = await response.json();
+            if (data.success) {
+              setCertificate(data.certificate);
+              setVerified(true);
+            } else {
+              setError(data.message || 'Invalid verification details');
+            }
+          } catch {
+            setError('Failed to verify certificate');
+          } finally {
+            setLoading(false);
           }
-        } catch {
-          setError('Failed to verify certificate');
-        } finally {
-          setLoading(false);
-        }
-      })();
+        })();
+      }
     }
   }, [location.search]);
 
@@ -68,19 +76,24 @@ const CertificateVerification: React.FC = () => {
       return;
     }
 
+    if (!candidateName.trim()) {
+      setError('Please enter the Candidate Name');
+      return;
+    }
+
     setLoading(true);
     setError(null);
     setVerified(false);
 
     try {
-      const response = await fetch(`/api/certificates/verify/${verificationCode.trim()}`);
+      const response = await fetch(`/api/certificates/verify/${verificationCode.trim()}?name=${encodeURIComponent(candidateName.trim())}`);
       const data = await response.json();
 
       if (data.success) {
         setCertificate(data.certificate);
         setVerified(true);
       } else {
-        setError(data.message || 'Invalid verification code');
+        setError(data.message || 'Invalid verification code or candidate name');
         setCertificate(null);
       }
     } catch (err) {
@@ -94,6 +107,7 @@ const CertificateVerification: React.FC = () => {
 
   const resetForm = () => {
     setVerificationCode('');
+    setCandidateName('');
     setCertificate(null);
     setError(null);
     setVerified(false);
@@ -127,78 +141,173 @@ const CertificateVerification: React.FC = () => {
         {/* Verification Form Card */}
         <div className="verification-form-card">
           <form onSubmit={handleVerification} className="verification-form">
-            <div className="input-group">
-              <label htmlFor="verificationCode">Enter Certificate Verification Code</label>
-              <input
-                type="text"
-                id="verificationCode"
-                value={verificationCode}
-                onChange={(e) => setVerificationCode(e.target.value)}
-                placeholder="e.g., VC-ABC123DEF"
-                className="verification-input"
-                disabled={loading}
-                autoFocus
-              />
+            <div className="verification-search-bar">
+              <div className="search-field-group">
+                <label htmlFor="verificationCode">Verification Code:</label>
+                <input
+                  type="text"
+                  id="verificationCode"
+                  value={verificationCode}
+                  onChange={(e) => setVerificationCode(e.target.value)}
+                  placeholder="e.g., VC-ABC123DEF"
+                  className="verification-input"
+                  disabled={loading}
+                  autoFocus
+                />
+              </div>
+              <div className="search-field-group">
+                <label htmlFor="candidateName">Candidate Name:</label>
+                <input
+                  type="text"
+                  id="candidateName"
+                  value={candidateName}
+                  onChange={(e) => setCandidateName(e.target.value)}
+                  placeholder="e.g., Vijay"
+                  className="verification-input"
+                  disabled={loading}
+                />
+              </div>
+              <div className="search-actions">
+                <button
+                  type="submit"
+                  className="verify-btn"
+                  disabled={loading || !verificationCode.trim() || !candidateName.trim()}
+                >
+                  <FontAwesomeIcon icon={faSearch} style={{ marginRight: 6 }} />
+                  {loading ? 'Verifying...' : 'Verify Certificate'}
+                </button>
+                {verified && (
+                  <button
+                    type="button"
+                    className="reset-btn"
+                    onClick={resetForm}
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
             </div>
             {error && (
-              <div className="error-message">
+              <div className="error-message" style={{ marginTop: '16px' }}>
                 <FontAwesomeIcon icon={faTimesCircle} style={{ color: '#d6001c', marginRight: 6 }} />
                 {error}
               </div>
             )}
-            <div className="form-actions">
-              <button
-                type="submit"
-                className="verify-btn"
-                disabled={loading || !verificationCode.trim()}
-              >
-                <FontAwesomeIcon icon={faSearch} style={{ marginRight: 6 }} />
-                {loading ? 'Verifying Credentials...' : 'Verify Certificate'}
-              </button>
-              {verified && (
-                <button
-                  type="button"
-                  className="reset-btn"
-                  onClick={resetForm}
-                >
-                  Verify Another Certificate
-                </button>
-              )}
-            </div>
           </form>
 
           {verified && certificate && (
-            <div className="certificate-result-card">
-              <div className="result-header">
+            <div className="certificate-result-card" style={{ maxWidth: '780px', margin: '20px auto 0' }}>
+              <div className="result-header" style={{ marginBottom: '20px' }}>
                 <FontAwesomeIcon icon={faCheckCircle} style={{ color: '#16a34a', fontSize: 36, marginBottom: 8 }} />
                 <h2>Certificate Successfully Authenticated</h2>
                 <p>Official record matched in TypingHub certification registry.</p>
               </div>
-              <div className="certificate-details-grid">
-                <div className="certificate-detail">
-                  <FontAwesomeIcon icon={faUser} style={{ color: '#1976d2', marginRight: 6 }} />
-                  <span><strong>Candidate Name:</strong> {certificate.userName}</span>
+              
+              {/* Premium Certificate Mockup */}
+              <div className="certificate-preview" style={{ marginBottom: '24px' }}>
+                <div className="cert-corners"></div>
+                
+                {/* Header */}
+                <div className="pc-header">
+                  <img 
+                    src="/images/Main_LOGO.webp" 
+                    alt="TypingHub Logo" 
+                    className="pc-logo-img"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.src = target.src.replace('.webp', '.png');
+                    }}
+                  />
+                  <div className="pc-brand-title">TYPING HUB ASSESSMENT PLATFORM</div>
                 </div>
-                <div className="certificate-detail">
-                  <FontAwesomeIcon icon={faCheckCircle} style={{ color: '#16a34a', marginRight: 6 }} />
-                  <span><strong>Net Typing Speed:</strong> {certificate.typingSpeed} WPM</span>
+
+                {/* Title */}
+                <h2 className="pc-title">Certificate of Proficiency</h2>
+                <div className="pc-subtitle">In Professional Keyboard Operation & Speed Assessment</div>
+
+                <div className="pc-presented-text">This is proudly certified and presented to</div>
+
+                {/* Candidate Name */}
+                <h1 className="pc-candidate-name">{certificate.userName}</h1>
+                <div className="pc-name-line"></div>
+
+                {/* Father's Name */}
+                <div className="pc-father-name">S/o Shri {certificate.fatherName || 'N/A'}</div>
+
+                <p className="pc-description">
+                  for successfully passing the online typing evaluation test and demonstrating professional proficiency in keyboard operations.
+                </p>
+
+                {/* Performance stats box */}
+                <div className="pc-stats-box">
+                  <div className="pc-stat-item">
+                    <span className="pc-stat-icon">⏱️</span>
+                    <span className="pc-stat-label">Average Speed:</span>
+                    <span className="pc-stat-value">{certificate.typingSpeed} WPM</span>
+                  </div>
+                  <div className="pc-stat-divider"></div>
+                  <div className="pc-stat-item">
+                    <span className="pc-stat-icon">✅</span>
+                    <span className="pc-stat-label">Accuracy:</span>
+                    <span className="pc-stat-value">{certificate.accuracy}%</span>
+                  </div>
                 </div>
-                <div className="certificate-detail">
-                  <FontAwesomeIcon icon={faCheckCircle} style={{ color: '#16a34a', marginRight: 6 }} />
-                  <span><strong>Accuracy Level:</strong> {certificate.accuracy}%</span>
+
+                {/* Footer details */}
+                <div className="pc-footer">
+                  <div className="pc-credentials">
+                    <div className="pc-cred-row"><strong>Certificate ID:</strong> <span>{certificate.certificateId}</span></div>
+                    <div className="pc-cred-row"><strong>Verification Code:</strong> <span className="highlight">{verificationCode}</span></div>
+                    <div className="pc-cred-row"><strong>Date of Issue:</strong> <span>{new Date(certificate.testDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</span></div>
+                    <div className="pc-cred-row"><strong>Verify Online:</strong> <span className="link-text">typinghub.in/certificate-verification</span></div>
+                  </div>
+                  
+                  <div className="pc-seal-wrapper">
+                    <div className="pc-wax-seal">
+                      <div className="pc-seal-inner">
+                        <div className="pc-seal-star">★</div>
+                        <div className="pc-seal-text">TYPING HUB</div>
+                        <div className="pc-seal-year">2026</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pc-signature">
+                    <div className="pc-signature-hand">Ajay Mehra</div>
+                    <div className="pc-signature-line"></div>
+                    <div className="pc-signature-name">Ajay Mehra</div>
+                    <div className="pc-signature-title">Authorized Signatory</div>
+                    <div className="pc-signature-team">Typing Hub Team</div>
+                  </div>
                 </div>
-                <div className="certificate-detail">
-                  <FontAwesomeIcon icon={faIdCard} style={{ color: '#8e24aa', marginRight: 6 }} />
-                  <span><strong>Certificate ID:</strong> {certificate.certificateId}</span>
-                </div>
-                <div className="certificate-detail">
-                  <FontAwesomeIcon icon={faCalendarAlt} style={{ color: '#d97706', marginRight: 6 }} />
-                  <span><strong>Issue Date:</strong> {new Date(certificate.testDate).toLocaleDateString()}</span>
-                </div>
-                <div className="certificate-detail">
-                  <FontAwesomeIcon icon={faQrcode} style={{ color: '#1976d2', marginRight: 6 }} />
-                  <span><strong>Verification Code:</strong> {verificationCode}</span>
-                </div>
+              </div>
+
+              {/* Action for downloading verified PDF */}
+              <div style={{ textAlign: 'center' }}>
+                <a
+                  href={`${API_CONFIG.BASE_URL}/certificates/download/${certificate.certificateId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="verify-btn"
+                  style={{
+                    display: 'inline-flex',
+                    textDecoration: 'none',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    fontWeight: 700,
+                    fontSize: '14px',
+                    padding: '12px 24px',
+                    borderRadius: '8px',
+                    background: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
+                    color: '#ffffff',
+                    border: 'none',
+                    boxShadow: '0 4px 12px rgba(22, 163, 74, 0.25)',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <FontAwesomeIcon icon={faCertificate} /> Download Official PDF Copy
+                </a>
               </div>
             </div>
           )}

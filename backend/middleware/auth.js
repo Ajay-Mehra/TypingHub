@@ -46,6 +46,9 @@ const userAuthMiddleware = async (req, res, next) => {
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({ message: 'Token expired' });
     }
+    if (error.name === 'CastError') {
+      return res.status(401).json({ message: 'Invalid token payload format' });
+    }
     res.status(500).json({ message: 'Server error' });
   }
 };

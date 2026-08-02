@@ -432,30 +432,39 @@ const CreateTest = () => {
     customPassage: useAiText ? aiGeneratedText.trim() : customText.trim(),
   };
 
-  /* ── Test Engine view ── */
   if (!showSetup) {
     return (
-      <div className="create-test-page" style={{ paddingLeft: 0, paddingRight: 0 }}>
-        <div className="lt-test-active-wrapper">
-          <TypingEngine
-            config={config}
-            hideDurationSelector={true}
-            hidePassageSelector={true}
-            backButton={
-              <button onClick={() => setShowSetup(true)} className="create-test-back-btn">
-                ⬅️ Back to Settings
-              </button>
-            }
-          />
+      <>
+        <TypingEngine
+          config={config}
+          hideDurationSelector={true}
+          hidePassageSelector={true}
+          backButton={
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setShowSetup(true)}
+              style={{
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px'
+              }}
+            >
+              ⬅️ Exit Test
+            </button>
+          }
+        />
+        <div className="create-test-page" style={{ paddingTop: 0 }}>
+          <div className="lt-container">
+            <InfoSections
+              durationSeconds={durationSeconds}
+              activeWords={activeWords}
+              useAiText={useAiText}
+            />
+          </div>
         </div>
-        <div className="lt-container" style={{ padding: '0 clamp(12px, 3vw, 28px)' }}>
-          <InfoSections
-            durationSeconds={durationSeconds}
-            activeWords={activeWords}
-            useAiText={useAiText}
-          />
-        </div>
-      </div>
+      </>
     );
   }
 
@@ -477,7 +486,7 @@ const CreateTest = () => {
             {/* Card Header */}
             <div className="create-test-card-header">
               <h2 className="create-test-card-title">
-                <FontAwesomeIcon icon={faKeyboard} style={{ color: '#2563eb', marginRight: '6px' }} />
+                <FontAwesomeIcon icon={faKeyboard} style={{ color: '#f97316', marginRight: '6px' }} />
                 Create Custom Test
                 <span className="create-test-card-title-hi">/ कस्टम टेस्ट</span>
               </h2>
@@ -502,35 +511,43 @@ const CreateTest = () => {
 
               {useAiText ? (
                 <>
-                  <div className="create-test-config-row ai-row">
-                    <div className="create-test-field">
-                      <label>Topic / Vishay — विषय</label>
-                      <input
-                        type="text"
-                        className="create-test-input"
-                        placeholder="e.g. Indian Railways, Digital India, SSC CGL..."
-                        value={searchText}
-                        onChange={(e) => setSearchText(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                      />
-                    </div>
-                    <div className="create-test-field">
-                      <label>Word Count</label>
-                      <select className="create-test-select" value={textLength} onChange={(e) => setTextLength(e.target.value)}>
-                        {lengthOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                      </select>
-                    </div>
-                    <div className="create-test-field">
-                      <label>Duration</label>
-                      <select className="create-test-select" value={durationSeconds} onChange={(e) => setDurationSeconds(Number(e.target.value))}>
-                        <option value={300}>5 minutes</option>
-                        <option value={600}>10 minutes</option>
-                        <option value={900}>15 minutes</option>
-                      </select>
-                    </div>
-                    <button className="create-test-generate-btn" onClick={generateAi} disabled={isGenerating || !searchText.trim()}>
-                      {isGenerating ? '⏳ Generating...' : '⚡ Generate'}
-                    </button>
+                  <div className="gov-setup-table-container">
+                    <table className="gov-setup-table-form horizontal-inline">
+                      <tbody>
+                        <tr>
+                          <td className="field-cell" data-label="Topic / Subject">
+                            <span className="gov-cell-label">Topic / Subject (विषय)</span>
+                            <input
+                              type="text"
+                              className="create-test-input"
+                              placeholder="e.g. Indian Railways, Digital India, SSC CGL..."
+                              value={searchText}
+                              onChange={(e) => setSearchText(e.target.value)}
+                              onKeyDown={handleKeyDown}
+                            />
+                          </td>
+                          <td className="field-cell" data-label="Passage Word Count">
+                            <span className="gov-cell-label">Word Count</span>
+                            <select className="create-test-select" value={textLength} onChange={(e) => setTextLength(e.target.value)}>
+                              {lengthOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                            </select>
+                          </td>
+                          <td className="field-cell" data-label="Test Duration">
+                            <span className="gov-cell-label">Duration</span>
+                            <select className="create-test-select" value={durationSeconds} onChange={(e) => setDurationSeconds(Number(e.target.value))}>
+                              <option value={300}>5 minutes</option>
+                              <option value={600}>10 minutes</option>
+                              <option value={900}>15 minutes</option>
+                            </select>
+                          </td>
+                          <td className="action-cell" data-label="Action">
+                            <button className="create-test-generate-btn" onClick={generateAi} disabled={isGenerating}>
+                              {isGenerating ? '⏳ Generating...' : '⚡ Generate Passage'}
+                            </button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
 
                   <div className="create-test-textarea-wrap">
@@ -550,7 +567,7 @@ const CreateTest = () => {
                       rows={7}
                       value={aiGeneratedText}
                       onChange={(e) => setAiGeneratedText(e.target.value)}
-                      placeholder="Generated text will appear here. Enter a topic above and click ⚡ Generate (or press Enter)."
+                      placeholder="Generated text will appear here. Enter a topic above and click ⚡ Generate Passage."
                     />
                     <div className="create-test-word-bar">
                       <div className="create-test-word-bar-track">
@@ -564,21 +581,25 @@ const CreateTest = () => {
                 </>
               ) : (
                 <>
-                  <div className="create-test-config-row custom-row">
-                    <div className="create-test-field">
-                      <label>Duration</label>
-                      <select className="create-test-select" value={durationSeconds} onChange={(e) => setDurationSeconds(Number(e.target.value))}>
-                        <option value={300}>5 minutes</option>
-                        <option value={600}>10 minutes</option>
-                        <option value={900}>15 minutes</option>
-                      </select>
-                    </div>
-                    <div className="create-test-field">
-                      <label>Min. Words Required</label>
-                      <div style={{ padding: '7px 10px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 6, fontSize: 14, color: '#475569', fontWeight: 600 }}>
-                        10 words minimum
-                      </div>
-                    </div>
+                  <div className="gov-setup-table-container custom-mode-setup">
+                    <table className="gov-setup-table-form horizontal-inline">
+                      <tbody>
+                        <tr>
+                          <td className="field-cell" data-label="Test Duration">
+                            <span className="gov-cell-label">Test Duration</span>
+                            <select className="create-test-select" value={durationSeconds} onChange={(e) => setDurationSeconds(Number(e.target.value))}>
+                              <option value={300}>5 minutes</option>
+                              <option value={600}>10 minutes</option>
+                              <option value={900}>15 minutes</option>
+                            </select>
+                          </td>
+                          <td className="field-cell" data-label="Min. Words Required">
+                            <span className="gov-cell-label">Min. Words Required</span>
+                            <span className="gov-setup-badge-static">10 words minimum</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
 
                   <div className="create-test-textarea-wrap custom-mode">
@@ -616,7 +637,7 @@ const CreateTest = () => {
                 <button
                   className="create-test-proceed-btn"
                   onClick={handleProceed}
-                  disabled={isGenerating || activeWords < MIN_WORDS}
+                  disabled={isGenerating}
                 >
                   ▶ Start Typing Test
                 </button>

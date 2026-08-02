@@ -461,6 +461,17 @@ const BlogManager: React.FC = () => {
     return text;
   };
 
+  const getExcerpt = (html: string): string => {
+    if (!html) return '';
+    const decoded = decodeHtml(html);
+    const stripped = decoded.replace(/<[^>]+>/g, '');
+    const cleaned = stripped.replace(/[\s\u00a0]+/g, ' ').trim();
+    if (cleaned.length > 140) {
+      return cleaned.substring(0, 140) + '...';
+    }
+    return cleaned;
+  };
+
   const handleEdit = (blog: Blog) => {
     setForm({
       title: blog.title,
@@ -1489,7 +1500,7 @@ const BlogManager: React.FC = () => {
                   <h3 className="bm-card-title">{blog.title}</h3>
 
                   <p className="bm-card-excerpt">
-                    {blog.content.replace(/<[^>]+>/g, '').substring(0, 140)}{blog.content.length > 140 ? '...' : ''}
+                    {getExcerpt(blog.content)}
                   </p>
 
                   {blog.tags && blog.tags.length > 0 && (

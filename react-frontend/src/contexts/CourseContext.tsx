@@ -52,7 +52,8 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   useEffect(() => {
     const fetchUserPurchased = async () => {
       const userId = user?.id || user?._id;
-      if (!userId) {
+      const isAdmin = user?.role === 'super_admin' || user?.role === 'sub_admin';
+      if (!userId || isAdmin) {
         setPurchasedCourses([]);
         return;
       }

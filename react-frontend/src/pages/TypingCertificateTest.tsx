@@ -224,7 +224,7 @@ const TypingCertificateTest = () => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%)', padding: '0 0 50px 0', fontFamily: "'Roboto Serif', serif", zoom: '0.9' }}>
+    <>
       <Helmet>
         <title>{`Typing Certificate Test (Stage ${stage} of 3) | TypingHub`}</title>
         <meta name="description" content="Take the official 3-Stage TypingHub certificate test. 10-minute timed exam sessions with verified speed and accuracy evaluation." />
@@ -249,6 +249,8 @@ const TypingCertificateTest = () => {
         certificateStageBanner={`Official Typing Certificate Examination — Stage ${stage} of 3`}
         onTestComplete={handleTestComplete}
       />
+
+      <div style={{ minHeight: 'auto', background: 'linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%)', padding: '0 0 50px 0', fontFamily: "'Roboto Serif', serif", zoom: '0.9' }}>
 
       {/* ── Candidate Data Modal ──────────────────────────────────────── */}
       {showCandidateModal && (
@@ -620,6 +622,7 @@ const TypingCertificateTest = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 

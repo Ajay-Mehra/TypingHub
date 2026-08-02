@@ -68,7 +68,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const token = getAccessToken();
         const storedUser = localStorage.getItem('user');
 
-        if (storedUser) {
+        if (storedUser && token) {
           const parsedUser = JSON.parse(storedUser);
           // Instantly restore session from localStorage so refresh never logs user out
           setIsAuthenticated(true);
@@ -91,9 +91,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 localStorage.setItem('user', JSON.stringify(response.data.user));
               }
             } catch (error) {
-              console.warn('Background auth check failed, preserving local session:', error);
+              console.warn('Background auth check failed:', error);
+              if (
+                axios.isAxiosError(error) && 
+                error.response && 
+                (error.response.status === 401 || error.response.status === 403)
+              ) {
+                clearAccessToken();
+                localStorage.removeItem('user');
+                setIsAuthenticated(false);
+                setUser(null);
+              }
             }
           }
+        } else {
+          clearAccessToken();
+          localStorage.removeItem('user');
+          setIsAuthenticated(false);
+          setUser(null);
         }
       } catch (error) {
         console.error('Auth check failed:', error);

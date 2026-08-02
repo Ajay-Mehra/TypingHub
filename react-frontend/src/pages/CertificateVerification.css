@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap');
 
 .certificate-verification-page {
   min-height: 100vh;
@@ -74,7 +75,7 @@
 }
 
 .verification-form {
-  max-width: 650px;
+  max-width: 1100px;
   margin: 0 auto;
   text-align: center;
 }
@@ -89,11 +90,11 @@
 
 .verification-input {
   width: 100%;
-  padding: 12px 16px;
+  padding: 8px 14px;
   border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 15px;
-  font-family: 'Roboto Serif', serif;
+  border-radius: 6px;
+  font-size: 14.5px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: #ffffff;
   box-sizing: border-box;
   text-align: center;
@@ -348,6 +349,386 @@
   }
 
   .verify-btn, .reset-btn {
+    width: 100%;
+  }
+}
+
+/* Premium Certificate Mockup CSS */
+.certificate-preview {
+  position: relative;
+  background: #fdfaf4;
+  border: 12px solid #0f2552 !important;
+  border-radius: 4px !important;
+  padding: 30px 24px !important;
+  box-sizing: border-box;
+  font-family: 'Roboto Serif', 'Georgia', serif;
+  color: #1a2a44;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15);
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 auto;
+  aspect-ratio: 1.414; /* A4 aspect ratio */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+/* Gold inner border */
+.certificate-preview::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  border: 2px solid #c9a84c;
+  pointer-events: none;
+}
+
+/* Ornate corner brackets decoration */
+.certificate-preview::before {
+  content: '' !important;
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  border: 1px dashed rgba(201, 168, 76, 0.4) !important;
+  height: auto !important;
+  background: none !important;
+  pointer-events: none;
+}
+
+/* Header */
+.pc-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 6px;
+  gap: 4px;
+}
+.pc-logo-img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  border: 1.5px solid #c9a84c;
+  background: #ffffff;
+  padding: 2px;
+}
+.pc-brand-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #0f2552;
+  text-transform: uppercase;
+  margin-top: 4px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Title & Subtitle */
+.pc-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #c9a84c;
+  text-align: center;
+  margin: 6px 0 0 0;
+  letter-spacing: 1px;
+  text-shadow: 0.5px 0.5px 0px rgba(0,0,0,0.05);
+  font-family: 'Roboto Serif', 'Georgia', serif;
+}
+.pc-subtitle {
+  font-size: 11px;
+  font-style: italic;
+  color: #555555;
+  text-align: center;
+  margin-top: 2px;
+  margin-bottom: 0;
+}
+.pc-presented-text {
+  font-size: 11px;
+  font-style: italic;
+  color: #666;
+  text-align: center;
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+/* Name */
+.pc-candidate-name {
+  font-size: 28px;
+  font-weight: 800;
+  color: #0f2552;
+  text-align: center;
+  margin: 2px 0 0 0;
+  letter-spacing: 0.5px;
+  font-family: 'Roboto Serif', 'Georgia', serif;
+}
+.pc-name-line {
+  width: 140px;
+  height: 1px;
+  background: #c9a84c;
+  margin: 4px auto;
+}
+.pc-father-name {
+  font-size: 12px;
+  color: #444;
+  text-align: center;
+  margin-top: 2px;
+}
+.pc-description {
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #555;
+  text-align: center;
+  max-width: 580px;
+  margin: 6px auto 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Stats box */
+.pc-stats-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 2px double #c9a84c;
+  background: #ffffff;
+  padding: 8px 16px;
+  margin: 10px auto 0;
+  width: fit-content;
+  gap: 16px;
+  border-radius: 4px;
+}
+.pc-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pc-stat-icon {
+  font-size: 14px;
+}
+.pc-stat-label {
+  font-size: 11.5px;
+  color: #555;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.pc-stat-value {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f2552;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.pc-stat-divider {
+  width: 1px;
+  height: 18px;
+  background: #c9a84c;
+}
+
+/* Footer details */
+.pc-footer {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr 1fr;
+  align-items: flex-end;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(201, 168, 76, 0.3);
+}
+.pc-credentials {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+  text-align: left;
+}
+.pc-cred-row {
+  font-size: 8px;
+  color: #333;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  margin: 0;
+}
+.pc-cred-row strong {
+  color: #111;
+}
+.pc-cred-row span {
+  color: #444;
+}
+.pc-cred-row span.highlight {
+  color: #d97706;
+  font-weight: 700;
+}
+.pc-cred-row span.link-text {
+  color: #2563eb;
+}
+
+/* Red wax seal styling */
+.pc-seal-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.pc-wax-seal {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #b91c1c 45%, #991b1b 95%);
+  box-shadow: 0 3px 8px rgba(153, 27, 27, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #7f1d1d;
+}
+.pc-wax-seal::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+}
+.pc-seal-inner {
+  text-align: center;
+  color: #ffffff;
+  font-family: sans-serif;
+}
+.pc-seal-star {
+  font-size: 6px;
+  line-height: 1;
+}
+.pc-seal-text {
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+.pc-seal-year {
+  font-size: 6px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+/* Signature */
+.pc-signature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.pc-signature-hand {
+  font-family: 'Dancing Script', cursive;
+  font-size: 19px;
+  font-weight: 700;
+  color: #0f2552;
+  line-height: 1;
+  margin-bottom: -2px;
+  height: auto;
+}
+.pc-signature-line {
+  width: 100px;
+  height: 1px;
+  background: #333;
+  margin-bottom: 3px;
+}
+.pc-signature-name {
+  font-size: 8px;
+  font-weight: 700;
+  color: #111;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.pc-signature-title {
+  font-size: 7px;
+  color: #555;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.pc-signature-team {
+  font-size: 6.5px;
+  color: #777;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Horizontal search bar styles */
+.verification-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.search-field-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.search-field-group label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #334155;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.search-field-group input {
+  flex: 1;
+  min-width: 120px;
+}
+
+.search-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.verification-search-bar .verify-btn,
+.verification-search-bar .reset-btn {
+  height: 38px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 20px;
+  font-size: 13.5px;
+}
+
+@media (max-width: 900px) {
+  .verification-search-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .search-field-group {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .search-field-group label {
+    width: 130px;
+    text-align: left;
+  }
+  .search-actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 580px) {
+  .search-field-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .search-field-group label {
+    width: auto;
+  }
+  .search-actions {
+    flex-direction: column;
+  }
+  .verification-search-bar .verify-btn,
+  .verification-search-bar .reset-btn {
     width: 100%;
   }
 }

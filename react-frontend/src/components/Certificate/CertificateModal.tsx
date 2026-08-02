@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import './CertificateModal.css';
 import { getAccessToken } from '../../utils/authToken';
+import { API_CONFIG } from '../../config/api';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faKeyboard, faAward, faShieldAlt, faCheckCircle } from '@fortawesome/free-solid-svg-icons';
 
 interface CertificateModalProps {
   isOpen: boolean;
@@ -17,6 +20,7 @@ interface Certificate {
   id: string;
   verificationCode: string;
   userName: string;
+  fatherName?: string;
   typingSpeed: number;
   accuracy: number;
   testDate: string;
@@ -99,7 +103,7 @@ const CertificateModal: React.FC<CertificateModalProps> = ({
     if (!certificate) return;
 
     try {
-      const response = await fetch(`/api/certificates/download/${certificate.id}`);
+      const response = await fetch(`${API_CONFIG.BASE_URL}/certificates/download/${certificate.id}`);
       
       if (response.ok) {
         const blob = await response.blob();
@@ -147,28 +151,81 @@ const CertificateModal: React.FC<CertificateModalProps> = ({
           ) : certificate ? (
             <div className="certificate-display">
               <div className="certificate-preview">
-                <div className="certificate-header">
-                  <h3>TYPING CERTIFICATE</h3>
+                {/* Ornate corner decorative bracket elements */}
+                <div className="cert-corners"></div>
+                
+                {/* Header */}
+                <div className="pc-header">
+                  <img 
+                    src="/images/Main_LOGO.webp" 
+                    alt="TypingHub Logo" 
+                    className="pc-logo-img"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.src = target.src.replace('.webp', '.png');
+                    }}
+                  />
+                  <div className="pc-brand-title">TYPING HUB ASSESSMENT PLATFORM</div>
                 </div>
-                <div className="certificate-body">
-                  <p>This is to certify that</p>
-                  <h4>{certificate.userName}</h4>
-                  <p>has successfully completed the typing test with</p>
-                  <div className="performance-stats">
-                    <div className="stat">
-                      <span className="value">{certificate.typingSpeed}</span>
-                      <span className="label">WPM</span>
-                    </div>
-                    <div className="stat">
-                      <span className="value">{certificate.accuracy}%</span>
-                      <span className="label">Accuracy</span>
-                    </div>
+
+                {/* Title */}
+                <h2 className="pc-title">Certificate of Proficiency</h2>
+                <div className="pc-subtitle">In Professional Keyboard Operation & Speed Assessment</div>
+
+                <div className="pc-presented-text">This is proudly certified and presented to</div>
+
+                {/* Candidate Name */}
+                <h1 className="pc-candidate-name">{certificate.userName}</h1>
+                <div className="pc-name-line"></div>
+
+                {/* Father's Name */}
+                <div className="pc-father-name">S/o Shri {certificate.fatherName || 'N/A'}</div>
+
+                <p className="pc-description">
+                  for successfully passing the online typing evaluation test and demonstrating professional proficiency in keyboard operations.
+                </p>
+
+                {/* Performance stats box */}
+                <div className="pc-stats-box">
+                  <div className="pc-stat-item">
+                    <span className="pc-stat-icon">⏱️</span>
+                    <span className="pc-stat-label">Average Speed:</span>
+                    <span className="pc-stat-value">{certificate.typingSpeed} WPM</span>
+                  </div>
+                  <div className="pc-stat-divider"></div>
+                  <div className="pc-stat-item">
+                    <span className="pc-stat-icon">✅</span>
+                    <span className="pc-stat-label">Accuracy:</span>
+                    <span className="pc-stat-value">{certificate.accuracy}%</span>
                   </div>
                 </div>
-                <div className="certificate-footer">
-                  <p>Certificate ID: {certificate.id}</p>
-                  <p>Verification Code: {certificate.verificationCode}</p>
-                  <p>Date: {new Date(certificate.testDate).toLocaleDateString()}</p>
+
+                {/* Footer details */}
+                <div className="pc-footer">
+                  <div className="pc-credentials">
+                    <div className="pc-cred-row"><strong>Certificate ID:</strong> <span>{certificate.id}</span></div>
+                    <div className="pc-cred-row"><strong>Verification Code:</strong> <span className="highlight">{certificate.verificationCode}</span></div>
+                    <div className="pc-cred-row"><strong>Date of Issue:</strong> <span>{new Date(certificate.testDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</span></div>
+                    <div className="pc-cred-row"><strong>Verify Online:</strong> <span className="link-text">typinghub.in/certificate-verification</span></div>
+                  </div>
+                  
+                  <div className="pc-seal-wrapper">
+                    <div className="pc-wax-seal">
+                      <div className="pc-seal-inner">
+                        <div className="pc-seal-star">★</div>
+                        <div className="pc-seal-text">TYPING HUB</div>
+                        <div className="pc-seal-year">2026</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pc-signature">
+                    <div className="pc-signature-hand">Ajay Mehra</div>
+                    <div className="pc-signature-line"></div>
+                    <div className="pc-signature-name">Ajay Mehra</div>
+                    <div className="pc-signature-title">Authorized Signatory</div>
+                    <div className="pc-signature-team">Typing Hub Team</div>
+                  </div>
                 </div>
               </div>
 

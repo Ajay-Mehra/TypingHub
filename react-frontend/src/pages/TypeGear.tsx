@@ -2,13 +2,13 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-  faSearch, faKeyboard, faLightbulb, faChair, 
-  faHeadphones, faBook, faLaptop, faShieldAlt, 
-  faQuestionCircle, faRocket, faShoppingCart, faTrash,
-  faPlus, faMinus, faUser, faSignOutAlt, faTimes, faCheck,
-  faChevronLeft, faChevronRight, faTruckFast, faTag, faAward, faMapMarkerAlt, faBox,
-  faChevronDown, faGraduationCap, faBoxOpen, faCreditCard
+import {
+	faSearch, faKeyboard, faLightbulb, faChair,
+	faHeadphones, faBook, faLaptop, faShieldAlt,
+	faQuestionCircle, faRocket, faShoppingCart, faTrash,
+	faPlus, faMinus, faUser, faSignOutAlt, faTimes, faCheck,
+	faChevronLeft, faChevronRight, faTruckFast, faTag, faAward, faMapMarkerAlt, faBox,
+	faChevronDown, faGraduationCap, faBoxOpen, faCreditCard
 } from '@fortawesome/free-solid-svg-icons';
 import ProductCard from '../components/ProductCard/ProductCard';
 import { Product } from '../types/Product';
@@ -31,214 +31,214 @@ const TRUST_PERKS = [
 ];
 
 const HERO_SLIDES = [
-  {
-    id: 1,
-    tag: 'VERIFIED PARTNERS',
-    title: 'Amazon & Flipkart Deals',
-    subtitle: '100% Genuine Direct Store Links',
-    type: 'logos',
-    logos: [
-      { name: 'Amazon', img: '/images/amazon-logo.png' },
-      { name: 'Flipkart', img: '/images/flipkart-logo.png' },
-      { name: 'Meesho', img: '/images/Meesho-logo.png' }
-    ]
-  },
-  {
-    id: 2,
-    tag: 'EXAM HIGHLIGHT',
-    title: 'TCS iON Standard Keyboards',
-    subtitle: 'SSC CGL, CHSL & RRB DEST Tested',
-    type: 'badge',
-    badgeText: '⚡ Full 45g-60g Key Travel Simulation'
-  },
-  {
-    id: 3,
-    tag: 'LIMITED DEALS',
-    title: 'Up to 50% OFF Gear',
-    subtitle: 'Ergonomic Memory Foam Wrist Rests',
-    type: 'badge',
-    badgeText: '🎁 Free Fast Delivery Included'
-  },
-  {
-    id: 4,
-    tag: 'STUDY MANUALS',
-    title: 'Govt Exam Passage Guides',
-    subtitle: 'Krutidev & Mangal Hindi Manuals',
-    type: 'badge',
-    badgeText: '📚 100+ Actual Exam Passages'
-  }
+	{
+		id: 1,
+		tag: 'VERIFIED PARTNERS',
+		title: 'Amazon & Flipkart Deals',
+		subtitle: '100% Genuine Direct Store Links',
+		type: 'logos',
+		logos: [
+			{ name: 'Amazon', img: '/images/amazon-logo.png' },
+			{ name: 'Flipkart', img: '/images/flipkart-logo.png' },
+			{ name: 'Meesho', img: '/images/Meesho-logo.png' }
+		]
+	},
+	{
+		id: 2,
+		tag: 'EXAM HIGHLIGHT',
+		title: 'TCS iON Standard Keyboards',
+		subtitle: 'SSC CGL, CHSL & RRB DEST Tested',
+		type: 'badge',
+		badgeText: '⚡ Full 45g-60g Key Travel Simulation'
+	},
+	{
+		id: 3,
+		tag: 'LIMITED DEALS',
+		title: 'Up to 50% OFF Gear',
+		subtitle: 'Ergonomic Memory Foam Wrist Rests',
+		type: 'badge',
+		badgeText: '🎁 Free Fast Delivery Included'
+	},
+	{
+		id: 4,
+		tag: 'STUDY MANUALS',
+		title: 'Govt Exam Passage Guides',
+		subtitle: 'Krutidev & Mangal Hindi Manuals',
+		type: 'badge',
+		badgeText: '📚 100+ Actual Exam Passages'
+	}
 ];
 
 const DEFAULT_MOCK_PRODUCTS: Product[] = [
-  {
-    _id: 'mock-1',
-    slug: 'redragon-k552-mechanical-keyboard',
-    title: 'Redragon K552 Kumara Mechanical Gaming Keyboard (Tactile Blue Switches)',
-    affiliateUrl: 'https://www.amazon.in/dp/B016MAK38U',
-    buyUrl: 'https://www.amazon.in/dp/B016MAK38U',
-    vendor: 'amazon',
-    productType: 'affiliate',
-    images: ['https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80'],
-    originalPrice: 3499,
-    discountedPrice: 2299,
-    currency: 'INR',
-    description: 'Compact 87-key Tenkeyless mechanical keyboard with dust-proof blue switches. Perfect for building tactile feedback for SSC CGL and typing speed practice.',
-    features: ['87 Key TKL Layout', 'Custom Mechanical Switches', 'RGB Rainbow Backlit', 'Double-shot Injection Keycaps'],
-    category: 'keyboard',
-    isActive: true,
-    tags: ['keyboard', 'mechanical', 'tkl', 'redragon'],
-    rating: 4.6,
-    reviewCount: 3420,
-    stockStatus: 'in-stock',
-    stock: 25,
-    sellerName: 'Redragon India',
-    brand: 'Redragon',
-    status: 'approved',
-    priority: 1,
-    isFeatured: true
-  },
-  {
-    _id: 'mock-2',
-    slug: 'hp-k1500-wired-keyboard',
-    title: 'HP K1500 Full-Size Wired Membrane Keyboard (Official Exam Standard)',
-    affiliateUrl: 'https://www.amazon.in/dp/B00N8NZU2C',
-    buyUrl: 'https://www.amazon.in/dp/B00N8NZU2C',
-    vendor: 'amazon',
-    productType: 'affiliate',
-    images: ['https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=800&q=80'],
-    originalPrice: 899,
-    discountedPrice: 599,
-    currency: 'INR',
-    description: 'Official membrane keyboard design matching TCS iON and Government Exam Centers (SSC DEST, RRB NTPC). Essential for simulating exact exam hall keystroke feel.',
-    features: ['Standard 104 Keys', 'Spill-resistant Design', 'Adjustable Legs', 'TCS iON Exam Layout Compatible'],
-    category: 'keyboard',
-    isActive: true,
-    tags: ['keyboard', 'hp', 'exam-standard', 'membrane'],
-    rating: 4.4,
-    reviewCount: 1850,
-    stockStatus: 'in-stock',
-    stock: 50,
-    sellerName: 'Amazon Retail',
-    brand: 'HP',
-    status: 'approved',
-    priority: 2,
-    isFeatured: true
-  },
-  {
-    _id: 'mock-3',
-    slug: 'keychron-k2-wireless-mechanical-keyboard',
-    title: 'Keychron K2 Wireless Mechanical Keyboard (Gateron Brown Switches)',
-    affiliateUrl: 'https://keychron.in/product/keychron-k2',
-    buyUrl: 'https://keychron.in/product/keychron-k2',
-    vendor: 'other',
-    productType: 'vendor',
-    images: ['https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=800&q=80'],
-    originalPrice: 9999,
-    discountedPrice: 7499,
-    currency: 'INR',
-    description: '75% Layout Bluetooth mechanical keyboard with Mac & Windows support. Ultra-smooth Gateron switches for comfortable long typing sessions.',
-    features: ['Bluetooth 5.1 & Type-C', '4000mAh Long Battery', 'Gateron Brown Switches', '75% Compact Design'],
-    category: 'keyboard',
-    isActive: true,
-    tags: ['keychron', 'wireless', 'gateron', 'premium'],
-    rating: 4.8,
-    reviewCount: 940,
-    stockStatus: 'in-stock',
-    stock: 12,
-    sellerName: 'Keychron Official Store',
-    sellerEmail: 'contact@keychron.in',
-    brand: 'Keychron',
-    status: 'approved',
-    priority: 3,
-    isFeatured: true
-  },
-  {
-    _id: 'mock-4',
-    slug: 'typegear-memory-foam-wrist-rest',
-    title: 'TypeGear Pro Ergonomic Memory Foam Wrist Rest Pad for Keyboards',
-    affiliateUrl: '#',
-    buyUrl: 'https://typinghub.in/store/checkout',
-    vendor: 'other',
-    productType: 'self',
-    images: ['https://images.unsplash.com/photo-1541140532154-b024d705b909?auto=format&fit=crop&w=800&q=80'],
-    originalPrice: 999,
-    discountedPrice: 499,
-    currency: 'INR',
-    description: 'High-density memory foam wrist support cushion designed by TypingHub ergonomics lab to prevent carpal tunnel strain during intensive 15-minute typing speed tests.',
-    features: ['Premium Memory Foam', 'Non-Slip Rubber Base', 'Sweat-resistant Breathable Cloth', 'Fits Full-size & TKL Keyboards'],
-    category: 'wrist-rest',
-    isActive: true,
-    tags: ['wrist-rest', 'memory-foam', 'typegear', 'ergonomic'],
-    rating: 4.9,
-    reviewCount: 412,
-    stockStatus: 'in-stock',
-    stock: 100,
-    sellerName: 'TypeGear Official',
-    brand: 'TypeGear',
-    status: 'approved',
-    priority: 4,
-    isFeatured: true
-  },
-  {
-    _id: 'mock-5',
-    slug: 'typegear-extended-desk-mat',
-    title: 'TypeGear Speed Edition XL Extended Gaming Mouse Pad & Desk Mat (800x300mm)',
-    affiliateUrl: '#',
-    buyUrl: 'https://typinghub.in/store/checkout',
-    vendor: 'other',
-    productType: 'self',
-    images: ['https://images.unsplash.com/photo-1616588589676-62b3bd4ff6d2?auto=format&fit=crop&w=800&q=80'],
-    originalPrice: 1299,
-    discountedPrice: 599,
-    currency: 'INR',
-    description: 'Extra-large anti-fray stitched desk pad. Provides maximum keyboard stability and smooth mouse glide for clean study desk organization.',
-    features: ['800x300x3mm XL Surface', 'Stitched Anti-Fray Edges', 'Waterproof Coating', 'Heavy Rubber Base'],
-    category: 'mouse',
-    isActive: true,
-    tags: ['mousepad', 'desk-mat', 'xl', 'typegear'],
-    rating: 4.7,
-    reviewCount: 230,
-    stockStatus: 'in-stock',
-    stock: 75,
-    sellerName: 'TypeGear Official',
-    brand: 'TypeGear',
-    status: 'approved',
-    priority: 5,
-    isFeatured: false
-  },
-  {
-    _id: 'mock-6',
-    slug: 'ssc-cgl-typing-guide-book-2026',
-    title: 'SSC CGL / CHSL Typing Test Passages & Accuracy Speed Mastery Guide Book',
-    affiliateUrl: 'https://www.amazon.in/dp/B0987XYZ12',
-    buyUrl: 'https://www.amazon.in/dp/B0987XYZ12',
-    vendor: 'amazon',
-    productType: 'affiliate',
-    images: ['https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80'],
-    originalPrice: 499,
-    discountedPrice: 299,
-    currency: 'INR',
-    description: 'Comprehensive practice manual containing 100+ actual SSC CGL DEST exam passages, keystroke error analysis techniques, and Krutidev/Mangal Hindi typing key charts.',
-    features: ['100+ Exam-Pattern Passages', 'English & Hindi Krutidev Guides', 'Calculation Formulas for Net WPM', 'Error Penalty Rules Explained'],
-    category: 'books',
-    isActive: true,
-    tags: ['books', 'ssc-cgl', 'typing-guide', 'exam-passages'],
-    rating: 4.9,
-    reviewCount: 890,
-    stockStatus: 'in-stock',
-    stock: 40,
-    sellerName: 'ExamPrep Publications',
-    brand: 'TypeGear',
-    status: 'approved',
-    priority: 6,
-    isFeatured: true
-  }
+	{
+		_id: 'mock-1',
+		slug: 'redragon-k552-mechanical-keyboard',
+		title: 'Redragon K552 Kumara Mechanical Gaming Keyboard (Tactile Blue Switches)',
+		affiliateUrl: 'https://www.amazon.in/dp/B016MAK38U',
+		buyUrl: 'https://www.amazon.in/dp/B016MAK38U',
+		vendor: 'amazon',
+		productType: 'affiliate',
+		images: ['https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80'],
+		originalPrice: 3499,
+		discountedPrice: 2299,
+		currency: 'INR',
+		description: 'Compact 87-key Tenkeyless mechanical keyboard with dust-proof blue switches. Perfect for building tactile feedback for SSC CGL and typing speed practice.',
+		features: ['87 Key TKL Layout', 'Custom Mechanical Switches', 'RGB Rainbow Backlit', 'Double-shot Injection Keycaps'],
+		category: 'keyboard',
+		isActive: true,
+		tags: ['keyboard', 'mechanical', 'tkl', 'redragon'],
+		rating: 4.6,
+		reviewCount: 3420,
+		stockStatus: 'in-stock',
+		stock: 25,
+		sellerName: 'Redragon India',
+		brand: 'Redragon',
+		status: 'approved',
+		priority: 1,
+		isFeatured: true
+	},
+	{
+		_id: 'mock-2',
+		slug: 'hp-k1500-wired-keyboard',
+		title: 'HP K1500 Full-Size Wired Membrane Keyboard (Official Exam Standard)',
+		affiliateUrl: 'https://www.amazon.in/dp/B00N8NZU2C',
+		buyUrl: 'https://www.amazon.in/dp/B00N8NZU2C',
+		vendor: 'amazon',
+		productType: 'affiliate',
+		images: ['https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=800&q=80'],
+		originalPrice: 899,
+		discountedPrice: 599,
+		currency: 'INR',
+		description: 'Official membrane keyboard design matching TCS iON and Government Exam Centers (SSC DEST, RRB NTPC). Essential for simulating exact exam hall keystroke feel.',
+		features: ['Standard 104 Keys', 'Spill-resistant Design', 'Adjustable Legs', 'TCS iON Exam Layout Compatible'],
+		category: 'keyboard',
+		isActive: true,
+		tags: ['keyboard', 'hp', 'exam-standard', 'membrane'],
+		rating: 4.4,
+		reviewCount: 1850,
+		stockStatus: 'in-stock',
+		stock: 50,
+		sellerName: 'Amazon Retail',
+		brand: 'HP',
+		status: 'approved',
+		priority: 2,
+		isFeatured: true
+	},
+	{
+		_id: 'mock-3',
+		slug: 'keychron-k2-wireless-mechanical-keyboard',
+		title: 'Keychron K2 Wireless Mechanical Keyboard (Gateron Brown Switches)',
+		affiliateUrl: 'https://keychron.in/product/keychron-k2',
+		buyUrl: 'https://keychron.in/product/keychron-k2',
+		vendor: 'other',
+		productType: 'vendor',
+		images: ['https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=800&q=80'],
+		originalPrice: 9999,
+		discountedPrice: 7499,
+		currency: 'INR',
+		description: '75% Layout Bluetooth mechanical keyboard with Mac & Windows support. Ultra-smooth Gateron switches for comfortable long typing sessions.',
+		features: ['Bluetooth 5.1 & Type-C', '4000mAh Long Battery', 'Gateron Brown Switches', '75% Compact Design'],
+		category: 'keyboard',
+		isActive: true,
+		tags: ['keychron', 'wireless', 'gateron', 'premium'],
+		rating: 4.8,
+		reviewCount: 940,
+		stockStatus: 'in-stock',
+		stock: 12,
+		sellerName: 'Keychron Official Store',
+		sellerEmail: 'contact@keychron.in',
+		brand: 'Keychron',
+		status: 'approved',
+		priority: 3,
+		isFeatured: true
+	},
+	{
+		_id: 'mock-4',
+		slug: 'typegear-memory-foam-wrist-rest',
+		title: 'TypeGear Pro Ergonomic Memory Foam Wrist Rest Pad for Keyboards',
+		affiliateUrl: '#',
+		buyUrl: 'https://typinghub.in/store/checkout',
+		vendor: 'other',
+		productType: 'self',
+		images: ['https://images.unsplash.com/photo-1541140532154-b024d705b909?auto=format&fit=crop&w=800&q=80'],
+		originalPrice: 999,
+		discountedPrice: 499,
+		currency: 'INR',
+		description: 'High-density memory foam wrist support cushion designed by TypingHub ergonomics lab to prevent carpal tunnel strain during intensive 15-minute typing speed tests.',
+		features: ['Premium Memory Foam', 'Non-Slip Rubber Base', 'Sweat-resistant Breathable Cloth', 'Fits Full-size & TKL Keyboards'],
+		category: 'wrist-rest',
+		isActive: true,
+		tags: ['wrist-rest', 'memory-foam', 'typegear', 'ergonomic'],
+		rating: 4.9,
+		reviewCount: 412,
+		stockStatus: 'in-stock',
+		stock: 100,
+		sellerName: 'TypeGear Official',
+		brand: 'TypeGear',
+		status: 'approved',
+		priority: 4,
+		isFeatured: true
+	},
+	{
+		_id: 'mock-5',
+		slug: 'typegear-extended-desk-mat',
+		title: 'TypeGear Speed Edition XL Extended Gaming Mouse Pad & Desk Mat (800x300mm)',
+		affiliateUrl: '#',
+		buyUrl: 'https://typinghub.in/store/checkout',
+		vendor: 'other',
+		productType: 'self',
+		images: ['https://images.unsplash.com/photo-1616588589676-62b3bd4ff6d2?auto=format&fit=crop&w=800&q=80'],
+		originalPrice: 1299,
+		discountedPrice: 599,
+		currency: 'INR',
+		description: 'Extra-large anti-fray stitched desk pad. Provides maximum keyboard stability and smooth mouse glide for clean study desk organization.',
+		features: ['800x300x3mm XL Surface', 'Stitched Anti-Fray Edges', 'Waterproof Coating', 'Heavy Rubber Base'],
+		category: 'mouse',
+		isActive: true,
+		tags: ['mousepad', 'desk-mat', 'xl', 'typegear'],
+		rating: 4.7,
+		reviewCount: 230,
+		stockStatus: 'in-stock',
+		stock: 75,
+		sellerName: 'TypeGear Official',
+		brand: 'TypeGear',
+		status: 'approved',
+		priority: 5,
+		isFeatured: false
+	},
+	{
+		_id: 'mock-6',
+		slug: 'ssc-cgl-typing-guide-book-2026',
+		title: 'SSC CGL / CHSL Typing Test Passages & Accuracy Speed Mastery Guide Book',
+		affiliateUrl: 'https://www.amazon.in/dp/B0987XYZ12',
+		buyUrl: 'https://www.amazon.in/dp/B0987XYZ12',
+		vendor: 'amazon',
+		productType: 'affiliate',
+		images: ['https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80'],
+		originalPrice: 499,
+		discountedPrice: 299,
+		currency: 'INR',
+		description: 'Comprehensive practice manual containing 100+ actual SSC CGL DEST exam passages, keystroke error analysis techniques, and Krutidev/Mangal Hindi typing key charts.',
+		features: ['100+ Exam-Pattern Passages', 'English & Hindi Krutidev Guides', 'Calculation Formulas for Net WPM', 'Error Penalty Rules Explained'],
+		category: 'books',
+		isActive: true,
+		tags: ['books', 'ssc-cgl', 'typing-guide', 'exam-passages'],
+		rating: 4.9,
+		reviewCount: 890,
+		stockStatus: 'in-stock',
+		stock: 40,
+		sellerName: 'ExamPrep Publications',
+		brand: 'TypeGear',
+		status: 'approved',
+		priority: 6,
+		isFeatured: true
+	}
 ];
 
 const TypeGear: React.FC = () => {
 	const navigate = useNavigate();
 	const { user, isAuthenticated, logout } = useAuth();
-	
+
 	const [searchTerm, setSearchTerm] = useState('');
 	const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
 	const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -403,43 +403,53 @@ const TypeGear: React.FC = () => {
 			if (token) {
 				try {
 					const resp = await cartAPI.getCart(token);
-					if (resp.cart && resp.cart.items && resp.cart.items.length > 0) {
-						const dbCart: CartItem[] = resp.cart.items.map((it: any) => ({
-							product: typeof it.product === 'object' ? { ...it.product, id: it.product._id || it.product.id } : it.product,
-							quantity: Number(it.quantity) || 1
-						})).filter((it: any) => it.product && typeof it.product === 'object');
+					const dbCartItems = resp.cart && resp.cart.items ? resp.cart.items : [];
+					const dbCart: CartItem[] = dbCartItems.map((it: any) => ({
+						product: typeof it.product === 'object' ? { ...it.product, id: it.product._id || it.product.id } : it.product,
+						quantity: Number(it.quantity) || 1
+					})).filter((it: any) => it.product && typeof it.product === 'object');
 
-						if (dbCart.length > 0) {
-							setCartItems(prev => {
-								if (prev.length === 0) return dbCart;
-								// Merge guest items with database items
-								const mergedMap = new Map<string, CartItem>();
-								dbCart.forEach(item => {
-									const k = (item.product as any)._id || (item.product as any).slug || (item.product as any).id;
-									if (k) mergedMap.set(String(k), item);
-								});
-								prev.forEach(item => {
-									const k = (item.product as any)._id || (item.product as any).slug || (item.product as any).id;
-									if (k) {
-										if (mergedMap.has(String(k))) {
-											mergedMap.get(String(k))!.quantity = Number(mergedMap.get(String(k))!.quantity || 0) + Number(item.quantity || 0);
-										} else {
-											mergedMap.set(String(k), item);
-										}
-									}
-								});
-								const finalMerged = Array.from(mergedMap.values());
-								syncCartWithBackend(finalMerged);
-								return finalMerged;
+					const justLoggedIn = !prevAuthRef.current && isAuthenticated;
+
+					if (justLoggedIn) {
+						// Only merge guest items with database items during the login transition
+						setCartItems(prev => {
+							if (prev.length === 0) return dbCart;
+							if (dbCart.length === 0) {
+								syncCartWithBackend(prev);
+								return prev;
+							}
+							
+							const mergedMap = new Map<string, CartItem>();
+							dbCart.forEach(item => {
+								const k = (item.product as any)._id || (item.product as any).slug || (item.product as any).id;
+								if (k) mergedMap.set(String(k), item);
 							});
-						}
+							prev.forEach(item => {
+								const k = (item.product as any)._id || (item.product as any).slug || (item.product as any).id;
+								if (k) {
+									if (mergedMap.has(String(k))) {
+										mergedMap.get(String(k))!.quantity = Number(mergedMap.get(String(k))!.quantity || 0) + Number(item.quantity || 0);
+									} else {
+										mergedMap.set(String(k), item);
+									}
+								}
+							});
+							const finalMerged = Array.from(mergedMap.values());
+							syncCartWithBackend(finalMerged);
+							return finalMerged;
+						});
+					} else {
+						// If already logged in, trust the database cart as the single source of truth
+						setCartItems(dbCart);
 					}
 				} catch (err) {
 					console.error('Backend cart fetch error:', err);
 				}
 			}
 		};
-		if (isAuthenticated || user) {
+		const isAdmin = user?.role === 'super_admin' || user?.role === 'sub_admin';
+		if ((isAuthenticated || user) && !isAdmin) {
 			loadBackendCart();
 		}
 	}, [isAuthenticated, user]);
@@ -563,7 +573,7 @@ const TypeGear: React.FC = () => {
 			syncCartWithBackend(updated);
 			return updated;
 		});
-		
+
 		setToastMessage(`🛒 Added "${product.title.slice(0, 30)}..." to Cart!`);
 		setTimeout(() => setToastMessage(null), 3000);
 	};
@@ -595,7 +605,7 @@ const TypeGear: React.FC = () => {
 		if (searchTerm !== debouncedSearchTerm) {
 			setIsSearching(true);
 		}
-		
+
 		const timer = setTimeout(() => {
 			setDebouncedSearchTerm(searchTerm);
 			setIsSearching(false);
@@ -610,11 +620,11 @@ const TypeGear: React.FC = () => {
 			try {
 				setLoading(true);
 				setError(null);
-				
+
 				const params: any = {};
 				if (selectedCategory !== 'all') params.category = selectedCategory;
 				if (sortBy !== 'name') params.sortBy = sortBy;
-				
+
 				const response = await productAPI.getAllProducts(params);
 				if (response.products && response.products.length > 0) {
 					setProducts(response.products);
@@ -643,7 +653,7 @@ const TypeGear: React.FC = () => {
 			const matchesVendor = product.vendor ? product.vendor.toLowerCase().includes(searchLower) : false;
 			const matchesTags = product.tags?.some(tag => tag.toLowerCase().includes(searchLower));
 			const matchesFeatures = product.features?.some(feature => feature.toLowerCase().includes(searchLower));
-			
+
 			return matchesTitle || matchesDescription || matchesCategory || matchesVendor || matchesTags || matchesFeatures;
 		});
 
@@ -703,7 +713,7 @@ const TypeGear: React.FC = () => {
 				<meta name="keywords" content="typegear, typing tools, keyboard, mechanical keyboard, ergonomic wrist rest, typing practice, Amazon, Flipkart, Meesho, typing speed, typing test, government exam typing" />
 				<link rel="canonical" href="https://typinghub.in/typegear" />
 			</Helmet>
-			
+
 			{/* Amazon-Style E-Commerce Store Header & Hero Navigation */}
 			<div className="amazon-store-header-wrap">
 				{/* Top Main Navigation Bar */}
@@ -720,7 +730,7 @@ const TypeGear: React.FC = () => {
 
 						{/* Center: Integrated Merged Search Bar with Category Dropdown */}
 						<div className="amazon-search-container">
-							<select 
+							<select
 								className="amazon-category-dropdown"
 								value={selectedCategory}
 								onChange={(e) => setSelectedCategory(e.target.value)}
@@ -765,8 +775,8 @@ const TypeGear: React.FC = () => {
 							{/* Account & Orders Menu */}
 							{isAuthenticated && user ? (
 								<div className="typegear-account-dropdown-wrap">
-									<button 
-										className="amazon-action-btn account-btn" 
+									<button
+										className="amazon-action-btn account-btn"
 										onClick={() => setIsAccountDropdownOpen(!isAccountDropdownOpen)}
 										title="My Account Options & Orders"
 									>
@@ -806,7 +816,7 @@ const TypeGear: React.FC = () => {
 									)}
 								</div>
 							) : (
-								<button 
+								<button
 									className="amazon-action-btn account-btn"
 									onClick={() => { setAuthModalType('login'); setIsAuthModalOpen(true); }}
 									title="Click to Sign In / Register"
@@ -817,8 +827,8 @@ const TypeGear: React.FC = () => {
 							)}
 
 							{/* Cart Button */}
-							<button 
-								className="amazon-action-btn cart-btn" 
+							<button
+								className="amazon-action-btn cart-btn"
 								onClick={() => setIsCartModalOpen(true)}
 								title={`View Shopping Cart (${totalCartCount} item${totalCartCount !== 1 ? 's' : ''})`}
 							>
@@ -879,8 +889,8 @@ const TypeGear: React.FC = () => {
 											<span className="lightning-stock-tag">Limited Stock Left</span>
 										</div>
 										<div className="lightning-card-body">
-											<div 
-												className="lightning-img-container" 
+											<div
+												className="lightning-img-container"
 												onClick={() => navigate(targetUrl)}
 												style={{ cursor: 'pointer' }}
 												title="Click to view product details"
@@ -889,7 +899,7 @@ const TypeGear: React.FC = () => {
 											</div>
 											<div className="lightning-details">
 												<span className="hero-deal-category">{(item.category || 'gear').toUpperCase()} • EXAM VERIFIED</span>
-												<h3 
+												<h3
 													className="lightning-title"
 													onClick={() => navigate(targetUrl)}
 													style={{ cursor: 'pointer' }}
@@ -936,8 +946,8 @@ const TypeGear: React.FC = () => {
 									</button>
 								</div>
 							</div>
-							<div 
-								className="horizontal-products-row" 
+							<div
+								className="horizontal-products-row"
 								ref={dealsSliderRef}
 								onMouseEnter={() => setIsHoveringDeals(true)}
 								onMouseLeave={() => setIsHoveringDeals(false)}
@@ -970,9 +980,9 @@ const TypeGear: React.FC = () => {
 				) : filteredProducts.length > 0 ? (
 					<div className="products-grid">
 						{filteredProducts.map(product => (
-							<ProductCard 
-								key={product.slug || product._id} 
-								product={product} 
+							<ProductCard
+								key={product.slug || product._id}
+								product={product}
 								onAddToCart={handleAddToCart}
 							/>
 						))}
@@ -982,8 +992,8 @@ const TypeGear: React.FC = () => {
 						<FontAwesomeIcon icon={faSearch} className="no-products-icon" />
 						<h3>No products found for "{searchTerm}"</h3>
 						<p>Try adjusting your search keywords or select another category filter.</p>
-						<button 
-							className="btn details-btn" 
+						<button
+							className="btn details-btn"
 							style={{ marginTop: '12px' }}
 							onClick={() => { setSearchTerm(''); setSelectedCategory('all'); }}
 						>
@@ -1154,7 +1164,7 @@ const TypeGear: React.FC = () => {
 			{/* Affiliate & Trademark Disclosure */}
 			<div className="affiliate-disclosure" style={{ marginTop: '16px' }}>
 				<p>
-					<strong>Affiliate Disclosure:</strong> This page contains affiliate links. 
+					<strong>Affiliate Disclosure:</strong> This page contains affiliate links.
 					We may earn a commission when you purchase through these links at no extra cost to you.
 				</p>
 				<p style={{ marginTop: '6px', fontSize: '12px', opacity: 0.9 }}>
@@ -1180,7 +1190,7 @@ const TypeGear: React.FC = () => {
 							</div>
 							<div className="cart-header-actions">
 								<span className="cart-count-badge">{totalCartCount} Item{totalCartCount !== 1 ? 's' : ''}</span>
-								<button 
+								<button
 									onClick={() => setIsCartModalOpen(false)}
 									className="cart-close-btn"
 									title="Close Cart"
@@ -1216,9 +1226,9 @@ const TypeGear: React.FC = () => {
 									{cartItems.map((item) => (
 										<div key={item.product._id || item.product.slug} className="cart-item-row">
 											<div className="cart-img-wrap">
-												<img 
-													src={item.product.images[0] || '/images/Main_LOGO.webp'} 
-													alt={item.product.title} 
+												<img
+													src={item.product.images[0] || '/images/Main_LOGO.webp'}
+													alt={item.product.title}
 													className="cart-item-img"
 													onError={(e) => { e.currentTarget.src = '/images/Main_LOGO.webp'; }}
 												/>
@@ -1231,7 +1241,7 @@ const TypeGear: React.FC = () => {
 														<span className="cart-mrp">₹{(item.product.originalPrice * item.quantity).toLocaleString('en-IN')}</span>
 													)}
 												</div>
-												<button 
+												<button
 													className="cart-view-product-btn"
 													onClick={() => {
 														setIsCartModalOpen(false);
@@ -1252,8 +1262,8 @@ const TypeGear: React.FC = () => {
 														<FontAwesomeIcon icon={faPlus} />
 													</button>
 												</div>
-												<button 
-													className="cart-remove-btn" 
+												<button
+													className="cart-remove-btn"
 													onClick={() => handleRemoveFromCart(item.product._id || item.product.slug)}
 													title="Remove Item"
 												>
@@ -1268,7 +1278,7 @@ const TypeGear: React.FC = () => {
 
 						{cartItems.length > 0 && (
 							<div className="cart-modal-footer">
-								
+
 								{/* Promo Coupon Code Section */}
 								<div className="cart-coupon-box">
 									<div className="cart-coupon-input-wrap">
@@ -1321,8 +1331,8 @@ const TypeGear: React.FC = () => {
 									<span>🔄 7-Day Returns</span>
 								</div>
 
-								<button 
-									className="checkout-btn" 
+								<button
+									className="checkout-btn"
 									onClick={() => {
 										setIsCartModalOpen(false);
 										setIsCheckoutModalOpen(true);
@@ -1361,7 +1371,7 @@ const TypeGear: React.FC = () => {
 			{isUserOrdersModalOpen && (
 				<div className="cart-modal-overlay" onClick={() => setIsUserOrdersModalOpen(false)}>
 					<div className="cart-modal-container" onClick={e => e.stopPropagation()} style={{ width: 540, maxWidth: '90vw', fontFamily: "'Roboto Serif', serif !important" }}>
-						
+
 						{/* Header: Icon + Heading + Close Button in ONE Horizontal Line */}
 						<div className="cart-modal-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
 							<div className="cart-modal-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -1370,19 +1380,19 @@ const TypeGear: React.FC = () => {
 									My Orders ({userOrders.length})
 								</h3>
 							</div>
-							<button 
+							<button
 								onClick={() => setIsUserOrdersModalOpen(false)}
-								style={{ 
-									display: 'inline-flex', 
-									alignItems: 'center', 
-									background: '#ffffff', 
-									border: '1px solid #cbd5e1', 
-									borderRadius: 6, 
-									padding: '6px 14px', 
-									fontSize: 12.5, 
-									fontWeight: 800, 
-									cursor: 'pointer', 
-									color: '#334155', 
+								style={{
+									display: 'inline-flex',
+									alignItems: 'center',
+									background: '#ffffff',
+									border: '1px solid #cbd5e1',
+									borderRadius: 6,
+									padding: '6px 14px',
+									fontSize: 12.5,
+									fontWeight: 800,
+									cursor: 'pointer',
+									color: '#334155',
 									fontFamily: "'Roboto Serif', serif !important"
 								}}
 							>
@@ -1404,7 +1414,7 @@ const TypeGear: React.FC = () => {
 								<div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 									{userOrders.map(order => (
 										<div key={order.orderId} style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: 12, padding: 14, display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 2px 8px rgba(15,23,42,0.04)', fontFamily: "'Roboto Serif', serif !important" }}>
-											
+
 											{/* Top Row: Order ID + RED Status Tag */}
 											<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
 												<div>
@@ -1413,13 +1423,13 @@ const TypeGear: React.FC = () => {
 												</div>
 
 												{/* Prominent Red Tag for High Attention */}
-												<span style={{ 
-													padding: '3px 10px', 
-													borderRadius: 999, 
-													fontSize: 11.5, 
-													fontWeight: 800, 
-													background: '#fef2f2', 
-													color: '#dc2626', 
+												<span style={{
+													padding: '3px 10px',
+													borderRadius: 999,
+													fontSize: 11.5,
+													fontWeight: 800,
+													background: '#fef2f2',
+													color: '#dc2626',
 													border: '1.5px solid #f87171',
 													boxShadow: '0 1px 4px rgba(220, 38, 38, 0.15)',
 													display: 'inline-flex',
@@ -1471,7 +1481,7 @@ const TypeGear: React.FC = () => {
 												<div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
 													<strong style={{ color: '#0f172a', fontSize: 15, fontWeight: 800 }}>₹{order.totalAmount.toLocaleString('en-IN')}</strong>
 													{order.paymentMethod === 'ONLINE' && order.paymentStatus === 'Pending' && order.orderStatus !== 'Cancelled' && (
-														<button 
+														<button
 															onClick={() => handlePayNow(order)}
 															className="pay-now-rzp-btn"
 														>
@@ -1494,7 +1504,7 @@ const TypeGear: React.FC = () => {
 			{showProfileModal && user && (
 				<div className="cart-modal-overlay" onClick={() => setShowProfileModal(false)}>
 					<div className="cart-modal-container" onClick={e => e.stopPropagation()} style={{ width: 480, maxWidth: '90vw', fontFamily: "'Roboto Serif', serif !important" }}>
-						
+
 						{/* Header: Icon + Heading + Close Text Button in ONE Horizontal Line */}
 						<div className="cart-modal-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
 							<div className="cart-modal-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -1503,19 +1513,19 @@ const TypeGear: React.FC = () => {
 									My Profile Details
 								</h3>
 							</div>
-							<button 
+							<button
 								onClick={() => setShowProfileModal(false)}
-								style={{ 
-									display: 'inline-flex', 
-									alignItems: 'center', 
-									background: '#ffffff', 
-									border: '1px solid #cbd5e1', 
-									borderRadius: 6, 
-									padding: '6px 14px', 
-									fontSize: 12.5, 
-									fontWeight: 800, 
-									cursor: 'pointer', 
-									color: '#334155', 
+								style={{
+									display: 'inline-flex',
+									alignItems: 'center',
+									background: '#ffffff',
+									border: '1px solid #cbd5e1',
+									borderRadius: 6,
+									padding: '6px 14px',
+									fontSize: 12.5,
+									fontWeight: 800,
+									cursor: 'pointer',
+									color: '#334155',
 									fontFamily: "'Roboto Serif', serif !important"
 								}}
 							>
@@ -1543,8 +1553,8 @@ const TypeGear: React.FC = () => {
 								</div>
 							</div>
 
-							<button 
-								className="checkout-primary-btn" 
+							<button
+								className="checkout-primary-btn"
 								style={{ width: '100%', justifyContent: 'center', padding: '11px', borderRadius: 8, fontSize: 13.5, fontWeight: 800, fontFamily: "'Roboto Serif', serif !important" }}
 								onClick={() => { setShowProfileModal(false); setIsUserOrdersModalOpen(true); }}
 							>

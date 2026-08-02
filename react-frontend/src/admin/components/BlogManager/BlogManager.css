@@ -447,6 +447,7 @@
   font-family: 'Roboto Serif', serif !important;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -1137,4 +1138,37 @@
 
 .comment-action-btn.delete:hover {
   background: #dc2626;
+}
+
+/* Scrollable Quill Editor Body with Hidden Scrollbar */
+.blog-quill-editor .ql-toolbar.ql-snow {
+  background: #ffffff !important;
+  border-bottom: 1.5px solid #cbd5e1 !important;
+  position: static !important; /* Keep it static at the top of the container */
+  box-shadow: none !important;
+}
+
+.blog-quill-editor .ql-container {
+  background: #ffffff !important;
+  border-bottom-left-radius: 6px !important;
+  border-bottom-right-radius: 6px !important;
+  min-height: 250px !important;
+  max-height: 480px !important;
+  height: 450px !important;       /* Constrain visual container height */
+  position: relative !important;   /* Coordinates context */
+  overflow: hidden !important;     /* Prevent container scroll, let editor scroll */
+}
+
+.blog-quill-editor .ql-editor {
+  height: 100% !important;         /* Fill container height */
+  overflow-y: auto !important;     /* Native scrolling inside editor */
+  scrollbar-width: none !important; /* Hide scrollbar for Firefox */
+  -ms-overflow-style: none !important; /* Hide scrollbar for IE/Edge */
+}
+
+/* Hide scrollbar for Webkit browsers (Chrome, Safari, Opera) */
+.blog-quill-editor .ql-editor::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }

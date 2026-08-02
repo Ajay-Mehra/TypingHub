@@ -264,7 +264,7 @@ const Blog: React.FC = () => {
   const shareBlog = (blog: Blog, platform: string) => {
     const url = `${window.location.origin}${getBlogUrl(blog)}`;
     const title = blog.title;
-    const text = blog.content.replace(/<[^>]+>/g, '').substring(0, 100) + '...';
+    const text = stripHtml(blog.content).substring(0, 100) + '...';
     let shareUrl = '';
     switch (platform) {
       case 'whatsapp': shareUrl = `https://wa.me/?text=${encodeURIComponent(`${title}\n\n${text}\n\n${url}`)}`; break;

@@ -10,6 +10,7 @@ import {
   faPenToSquare, 
   faUsers,
   faTrophy,
+  faAward,
   faCheckCircle,
   faExclamationTriangle,
   faShareFromSquare,
@@ -166,156 +167,131 @@ const LiveTypingTest: React.FC = () => {
 
       <div className="live-typing-test-page">
         <div className="lt-container lt-gov-portal-wrapper">
-          {/* Page Heading & Logos */}
-          <div className="page-heading">
-            <div className="page-heading-text">
-              <h2>TypingHub Live Examinations — National Speed Assessment Portal</h2>
+          {/* Unified Government-Style Live Exam Portal Card */}
+          <div className="gov-exam-portal-card">
+            {/* Header Bar */}
+            <div className="gov-exam-portal-header">
+              <FontAwesomeIcon icon={faAward} className="gov-header-icon" />
+              <h2>TYPINGHUB LIVE EXAMINATIONS — NATIONAL SPEED ASSESSMENT PORTAL</h2>
             </div>
-            <div className="page-heading-logos">
-              <div className="org-logo-item">
-                <img src="/images/SSC.webp" alt="SSC" width={44} height={44}
-                  onError={(e) => { (e.target as HTMLImageElement).src = '/images/SSC.png'; }} />
-                <span>SSC</span>
-              </div>
-              <div className="org-logo-item">
-                <img src="/images/RAILWAY.webp" alt="Railway" width={44} height={44}
-                  onError={(e) => { (e.target as HTMLImageElement).src = '/images/RAILWAY.png'; }} />
-                <span>Railway</span>
-              </div>
-              <div className="org-logo-item">
-                <img src="/images/court.webp" alt="Court" width={44} height={44}
-                  onError={(e) => { (e.target as HTMLImageElement).src = '/images/court.png'; }} />
-                <span>Court</span>
-              </div>
-              <div className="org-logo-item">
-                <img src="/images/Cbse.webp" alt="CBSE" width={44} height={44}
-                  onError={(e) => { (e.target as HTMLImageElement).src = '/images/Cbse.png'; }} />
-                <span>CBSE</span>
-              </div>
-              {/* Placeholder slots for future logos */}
-              <div className="org-logo-item org-logo-placeholder">
-                <div className="logo-placeholder-box" />
-                <span>Soon</span>
-              </div>
-              <div className="org-logo-item org-logo-placeholder">
-                <div className="logo-placeholder-box" />
-                <span>Soon</span>
-              </div>
-            </div>
-          </div>
 
-
-          {/* 1. Upcoming Live Exams Section */}
-          <div className="lt-gov-section active-exams-section">
-            <h2 className="home-section-heading">
-              <FontAwesomeIcon icon={faTrophy} className="home-section-icon" style={{ color: '#ea580c' }} />
-              Active Live Typing Speed Exams
-            </h2>
-            <p className="home-section-subtext">
-              Real-time government exam typing speed test simulations with instant WPM evaluation and nationwide rankings.
-            </p>
-
-            {loading ? (
-              <div className="lt-skeleton-list" aria-busy="true" aria-live="polite">
-                <div className="lt-skeleton-row" />
-                <div className="lt-skeleton-row" />
-                <div className="lt-skeleton-row" />
-              </div>
-            ) : exams.length === 0 ? (
-              <div className="lt-empty">
-                <div className="lt-empty-icon">
-                  <FontAwesomeIcon icon={faExclamationTriangle} />
-                </div>
-                <div className="lt-empty-title">No Live Exams Active Right Now</div>
-                <p className="lt-empty-desc">
-                  Exams are automatically enabled during their scheduled active window. Check back soon for upcoming competitions!
+            {/* Portal Body */}
+            <div className="gov-exam-portal-body">
+              <div className="portal-subheading-section">
+                <h3>📢 Active Live Typing Speed Exams</h3>
+                <p>
+                  Real-time government exam typing speed test simulations with instant WPM evaluation and nationwide rankings.
                 </p>
               </div>
-            ) : (
-              <div className="lt-gov-exams-list">
-                {exams.map((exam, index) => {
-                  const now = new Date();
-                  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-                  let showJoin = true;
-                  let liveTiming = 'N/A';
-                  
-                  if (exam.startTime && exam.endTime) {
-                    liveTiming = `${formatTime(exam.startTime)} – ${formatTime(exam.endTime)}`;
-                    const [sh, sm] = exam.startTime.split(':').map(Number);
-                    const [eh, em] = exam.endTime.split(':').map(Number);
-                    const startMinutes = sh * 60 + sm;
-                    const endMinutes = eh * 60 + em;
-                    showJoin = currentMinutes >= startMinutes && currentMinutes <= endMinutes;
-                  }
 
-                  return (
-                    <div key={exam._id} className={`lt-gov-exam-row ${showJoin ? 'live' : 'closed'}`}>
-                      <div className="exam-row-cell name-cell">
-                        {showJoin ? (
-                          <button
-                            type="button"
-                            className="exam-name-link-btn"
-                            onClick={() => { setSelectedExam(exam); setShowTypingTest(true); }}
-                            aria-label={`Start ${exam.name} live typing test`}
-                          >
-                            📄 {exam.name}
-                          </button>
-                        ) : (
-                          <span className="exam-name-disabled">
-                            📄 {exam.name}
-                          </span>
-                        )}
-                      </div>
+              {loading ? (
+                <div className="lt-skeleton-list" aria-busy="true" aria-live="polite">
+                  <div className="lt-skeleton-row" />
+                  <div className="lt-skeleton-row" />
+                  <div className="lt-skeleton-row" />
+                </div>
+              ) : exams.length === 0 ? (
+                <div className="lt-empty">
+                  <div className="lt-empty-icon">
+                    <FontAwesomeIcon icon={faExclamationTriangle} />
+                  </div>
+                  <div className="lt-empty-title">No Live Exams Active Right Now</div>
+                  <p className="lt-empty-desc">
+                    Exams are automatically enabled during their scheduled active window. Check back soon for upcoming competitions!
+                  </p>
+                </div>
+              ) : (
+                <div className="gov-table-responsive">
+                  <table className="gov-exam-details-table">
+                    <thead>
+                      <tr>
+                        <th>Exam Name</th>
+                        <th>Official Exam Date</th>
+                        <th>Active Time Window</th>
+                        <th>Duration</th>
+                        <th>Action &amp; Share</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {exams.map((exam) => {
+                        const now = new Date();
+                        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+                        let showJoin = true;
+                        let liveTiming = 'N/A';
+                        
+                        if (exam.startTime && exam.endTime) {
+                          liveTiming = `${formatTime(exam.startTime)} – ${formatTime(exam.endTime)}`;
+                          const [sh, sm] = exam.startTime.split(':').map(Number);
+                          const [eh, em] = exam.endTime.split(':').map(Number);
+                          const startMinutes = sh * 60 + sm;
+                          const endMinutes = eh * 60 + em;
+                          showJoin = currentMinutes >= startMinutes && currentMinutes <= endMinutes;
+                        }
 
-                      <div className="exam-row-cell spec-cell">
-                        <FontAwesomeIcon icon={faCalendar} className="chip-icon" />
-                        <strong>Official Exam Date:</strong>
-                        <span>{new Date(exam.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                      </div>
-
-                      <div className="exam-row-cell spec-cell">
-                        <FontAwesomeIcon icon={faClock} className="chip-icon" />
-                        <strong>Time:</strong>
-                        <span>{liveTiming}</span>
-                      </div>
-
-                      <div className="exam-row-cell spec-cell">
-                        <FontAwesomeIcon icon={faHourglassHalf} className="chip-icon" />
-                        <strong>Duration:</strong>
-                        <span>{exam.timeLimit} Min</span>
-                      </div>
-
-                      <div className="exam-row-cell actions-cell">
-                        {showJoin ? (
-                          <button
-                            type="button"
-                            className="lt-gov-btn-primary"
-                            onClick={() => { setSelectedExam(exam); setShowTypingTest(true); }}
-                            aria-label={`Start ${exam.name} live typing test`}
-                          >
-                            <FontAwesomeIcon icon={faKeyboard} /> Start Exam
-                          </button>
-                        ) : (
-                          <span className="lt-gov-btn-disabled" aria-disabled="true">
-                            <FontAwesomeIcon icon={faClock} /> Closed
-                          </span>
-                        )}
-                        <button
-                          type="button"
-                          className="lt-gov-btn-share"
-                          onClick={() => handleShareExam(exam)}
-                          title="Share Exam with Friends"
-                          aria-label={`Share ${exam.name} with friends`}
-                        >
-                          <FontAwesomeIcon icon={faShareFromSquare} />
-                          <span>Share</span>
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+                        return (
+                          <tr key={exam._id} className={showJoin ? 'live-row' : 'closed-row'}>
+                            <td data-label="Exam Name" className="exam-name-td">
+                              {showJoin ? (
+                                <button
+                                  type="button"
+                                  className="gov-table-link-btn"
+                                  onClick={() => { setSelectedExam(exam); setShowTypingTest(true); }}
+                                  aria-label={`Start ${exam.name} live typing test`}
+                                >
+                                  {exam.name}
+                                </button>
+                              ) : (
+                                <span className="gov-table-text-disabled">
+                                  {exam.name}
+                                </span>
+                              )}
+                            </td>
+                            <td data-label="Official Exam Date">
+                              <span className="gov-table-date">
+                                {new Date(exam.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                              </span>
+                            </td>
+                            <td data-label="Active Time Window">
+                              <span className="gov-table-time">{liveTiming}</span>
+                            </td>
+                            <td data-label="Duration">
+                              <span className="gov-table-duration">{exam.timeLimit} Min</span>
+                            </td>
+                            <td data-label="Actions">
+                              <div className="gov-table-actions-row">
+                                {showJoin ? (
+                                  <button
+                                    type="button"
+                                    className="gov-table-btn-start"
+                                    onClick={() => { setSelectedExam(exam); setShowTypingTest(true); }}
+                                    aria-label={`Start ${exam.name} live typing test`}
+                                  >
+                                    <FontAwesomeIcon icon={faKeyboard} /> Start Exam
+                                  </button>
+                                ) : (
+                                  <span className="gov-table-btn-closed" aria-disabled="true">
+                                    <FontAwesomeIcon icon={faClock} /> Closed
+                                  </span>
+                                )}
+                                <button
+                                  type="button"
+                                  className="gov-table-btn-share"
+                                  onClick={() => handleShareExam(exam)}
+                                  title="Share Exam with Friends"
+                                  aria-label={`Share ${exam.name} with friends`}
+                                >
+                                  <FontAwesomeIcon icon={faShareFromSquare} /> Share
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
 
           <hr className="lt-gov-divider" />

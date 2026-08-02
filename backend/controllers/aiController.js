@@ -40,14 +40,11 @@ Follow these strict rules:
     }
 
     const models = [
-      'openai/gpt-3.5-turbo',
-      'anthropic/claude-3-haiku',
-      'mistralai/mistral-7b-instruct',
-      'meta-llama/llama-3-8b-instruct',
-      'google/gemma-7b-it',
-      'anthropic/claude-2',
-      'google/palm-2-chat-bison',
-      'meta-llama/llama-2-13b-chat'
+      'meta-llama/llama-3-8b-instruct:free',
+      'google/gemma-2-9b-it:free',
+      'mistralai/mistral-7b-instruct:free',
+      'openrouter/auto',
+      'openai/gpt-4o-mini'
     ];
 
     for (const model of models) {
