@@ -103,6 +103,73 @@ router.post('/logout', adminCsrf, verifyAdmin, logout);
 
 // Routes
 router.get('/check-auth', verifyAdmin, checkAuth);
+
+// Get dashboard stats & dynamic logs
+router.get('/dashboard-stats', verifyAdmin, async (req, res) => {
+  try {
+    const User = require('../models/User');
+    const Passage = require('../models/Passage');
+    const LiveExam = require('../models/LiveExam');
+    const Card = require('../models/Card');
+    const Blog = require('../models/Blog');
+    const Order = require('../models/Order');
+    const Admin = require('../models/Admin');
+
+    const totalUsers = await User.countDocuments();
+    const activePassages = await Passage.countDocuments();
+    const liveCompetitions = await LiveExam.countDocuments();
+    const productsListed = await Card.countDocuments();
+
+    const adminsList = await Admin.find({}, 'name email role isApproved isDefaultAdmin').lean();
+
+    const recentPassages = await Passage.find({}, 'title createdAt').sort({ createdAt: -1 }).limit(3).lean();
+    const recentBlogs = await Blog.find({}, 'title createdAt').sort({ createdAt: -1 }).limit(3).lean();
+    const recentOrders = await Order.find({}, 'orderId totalAmount createdAt').sort({ createdAt: -1 }).limit(3).lean();
+
+    const activityFeed = [];
+    recentPassages.forEach(p => {
+      activityFeed.push({
+        id: p._id,
+        type: 'passage',
+        text: `New passage "${p.title}" was added`,
+        timestamp: p.createdAt
+      });
+    });
+    recentBlogs.forEach(b => {
+      activityFeed.push({
+        id: b._id,
+        type: 'blog',
+        text: `Blog post "${b.title}" was published`,
+        timestamp: b.createdAt
+      });
+    });
+    recentOrders.forEach(o => {
+      activityFeed.push({
+        id: o._id,
+        type: 'order',
+        text: `New order #${o.orderId} of ₹${o.totalAmount} was placed`,
+        timestamp: o.createdAt
+      });
+    });
+
+    activityFeed.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+    res.json({
+      success: true,
+      stats: {
+        totalUsers,
+        activePassages,
+        liveCompetitions,
+        productsListed
+      },
+      admins: adminsList,
+      activities: activityFeed.slice(0, 6)
+    });
+  } catch (error) {
+    console.error('Error fetching dashboard stats:', error);
+    res.status(500).json({ success: false, message: 'Error fetching dashboard stats' });
+  }
+});
 router.post('/verify-reset-token/:token', verifyResetToken);
 
 // Admin-only access to Aadhar images (never publicly served)

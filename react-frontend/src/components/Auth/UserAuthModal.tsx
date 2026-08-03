@@ -12,7 +12,7 @@ interface UserAuthModalProps {
   redirectOnSuccess?: boolean;
 }
 
-type AuthStep = 'login' | 'register' | 'mobile' | 'otp' | 'forgot' | 'reset';
+type AuthStep = 'login' | 'register' | 'mobile' | 'otp' | 'forgot' | 'reset' | 'device_limit';
 
 const API_BASE = '/api/auth';
 
@@ -21,6 +21,8 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
   const { login } = useAuth();
   // Step state
   const [step, setStep] = useState<AuthStep>(modalType);
+  const [activeDevices, setActiveDevices] = useState<any[]>([]);
+  const [googlePendingData, setGooglePendingData] = useState<any | null>(null);
   // Form states
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -103,12 +105,17 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
                 const payload = JSON.parse(jsonPayload);
                 
                 const nameToPass = payload.name || payload.email.split('@')[0];
-                const res = await authService.googleLogin({ email: payload.email, name: nameToPass });
+                const reqPayload = { email: payload.email, name: nameToPass };
+                setGooglePendingData(reqPayload);
+                const res = await authService.googleLogin(reqPayload);
                 if (res.success) {
                   setSuccessMessage('🎉 Google Sign-In successful!');
                   login(res.accessToken || res.token, res.user);
                   onClose();
                   if (redirectOnSuccess) navigate('/user/dashboard');
+                } else if (res.code === 'DEVICE_LIMIT_REACHED') {
+                  setActiveDevices(res.devices || []);
+                  setStep('device_limit');
                 } else {
                   setErrorMessage(res.message || 'Google Sign-In failed');
                 }
@@ -121,10 +128,10 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           }
         });
 
-        // Render official buttons into our placeholder containers
+        // Render official buttons into our placeholder containers if not already rendered
         setTimeout(() => {
           const loginBtn = document.getElementById('google-signin-btn-login');
-          if (loginBtn) {
+          if (loginBtn && loginBtn.children.length === 0) {
             google.accounts.id.renderButton(loginBtn, {
               theme: 'outline',
               size: 'large',
@@ -134,7 +141,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
             });
           }
           const registerBtn = document.getElementById('google-signin-btn-register');
-          if (registerBtn) {
+          if (registerBtn && registerBtn.children.length === 0) {
             google.accounts.id.renderButton(registerBtn, {
               theme: 'outline',
               size: 'large',
@@ -244,13 +251,16 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       if (res.ok && data.success) {
         console.log('UserAuthModal: Login successful, user data:', data.user);
         setSuccessMessage('Login successful!');
-          setSuccessMessage('');
-          onClose();
-          // Call AuthContext login function to set user state
-          login(data.accessToken || data.token || '', data.user);
-          if (redirectOnSuccess) {
-            navigate('/user/dashboard');
-          }
+        setSuccessMessage('');
+        onClose();
+        // Call AuthContext login function to set user state
+        login(data.accessToken || data.token || '', data.user);
+        if (redirectOnSuccess) {
+          navigate('/user/dashboard');
+        }
+      } else if (data.code === 'DEVICE_LIMIT_REACHED') {
+        setActiveDevices(data.devices || []);
+        setStep('device_limit');
       } else {
         console.log('UserAuthModal: Login failed:', data.message || data.error);
         setErrorMessage(data.message || data.error || 'Login failed');
@@ -404,7 +414,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
   // --- UI ---
   const renderLogin = () => (
     <form onSubmit={handleLoginSubmit} className="auth-form">
-      <div id="google-signin-btn-login" style={{ display: 'flex', justifyContent: 'center', width: '100%', marginBottom: '14px' }}></div>
+      <div id="google-signin-btn-login" style={{ display: 'flex', justifyContent: 'center', width: '100%', marginBottom: '14px', minHeight: '44px' }}></div>
 
       <div className="auth-divider">
         <span>OR</span>
@@ -451,7 +461,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
 
   const renderRegister = () => (
     <form onSubmit={handleRegisterSubmit} className="auth-form">
-      <div id="google-signin-btn-register" style={{ display: 'flex', justifyContent: 'center', width: '100%', marginBottom: '14px' }}></div>
+      <div id="google-signin-btn-register" style={{ display: 'flex', justifyContent: 'center', width: '100%', marginBottom: '14px', minHeight: '44px' }}></div>
 
       <div className="auth-divider">
         <span>OR</span>
@@ -669,8 +679,99 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
     if (step === 'register') return 'User Registration';
     if (step === 'forgot') return 'Forgot Password';
     if (step === 'reset') return 'Reset Password';
+    if (step === 'device_limit') return 'Device Limit Reached';
     return '';
   };
+
+  const handleKickDevice = async (kickSessionId: string) => {
+    setIsLoading(true);
+    setErrorMessage('');
+    try {
+      if (googlePendingData) {
+        // Retry Google login with kickSessionId
+        const res = await authService.googleLogin({ ...googlePendingData, kickSessionId });
+        if (res.success) {
+          setSuccessMessage('🎉 Google Sign-In successful!');
+          login(res.accessToken || res.token, res.user);
+          onClose();
+          if (redirectOnSuccess) navigate('/user/dashboard');
+        } else {
+          setErrorMessage(res.message || 'Google Sign-In failed');
+        }
+      } else {
+        // Retry manual login with kickSessionId
+        const res = await fetch(`${API_BASE}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: loginData.email.includes('@') ? loginData.email : undefined,
+            mobile: !loginData.email.includes('@') ? loginData.email : undefined,
+            password: loginData.password,
+            kickSessionId
+          }),
+          credentials: 'include'
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          console.log('UserAuthModal: Login successful after kick:', data.user);
+          setSuccessMessage('Login successful!');
+          onClose();
+          login(data.accessToken || data.token || '', data.user);
+          if (redirectOnSuccess) navigate('/user/dashboard');
+        } else {
+          setErrorMessage(data.message || data.error || 'Login failed');
+        }
+      }
+    } catch (err) {
+      setErrorMessage('Network error');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const renderDeviceLimit = () => (
+    <div className="auth-form device-limit-container">
+      <div className="device-limit-warning">
+        <span className="warning-icon">⚠️</span>
+        <p className="warning-text">
+          Aapki ID pehle se 2 devices me login hai. Kisi ek device ko logout karke yaha login karein.
+        </p>
+      </div>
+
+      <div className="device-list">
+        {activeDevices.map((device, idx) => (
+          <div key={device.id || idx} className="device-item">
+            <div className="device-meta">
+              <span className="device-label-title">{device.label || 'Unknown Device'}</span>
+              <span className="device-ip">IP: {device.ip || 'Unknown IP'}</span>
+              <span className="device-time">Active since: {new Date(device.createdAt).toLocaleDateString()} {new Date(device.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            </div>
+            <button
+              type="button"
+              className="kick-btn"
+              disabled={isLoading}
+              onClick={() => handleKickDevice(device.id)}
+            >
+              {isLoading ? 'Processing...' : 'Logout & Login'}
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {errorMessage && <div className="error-message">{errorMessage}</div>}
+
+      <button
+        type="button"
+        className="back-to-login-btn"
+        onClick={() => {
+          setStep('login');
+          setGooglePendingData(null);
+        }}
+      >
+        ← Back to Login
+      </button>
+    </div>
+  );
 
   // --- Render modal ---
   return (
@@ -710,6 +811,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         {step === 'mobile' && renderMobile()}
         {step === 'forgot' && renderForgot()}
         {step === 'reset' && renderForgot()}
+        {step === 'device_limit' && renderDeviceLimit()}
       </div>
     </div>
   );

@@ -6,7 +6,7 @@ const config = require('../config');
 
 // Token management
 const generateTokens = (id, role, tokenVersion = 0) => {
-  const accessTokenTtl = process.env.ACCESS_TOKEN_EXPIRY || '15m';
+  const accessTokenTtl = process.env.ACCESS_TOKEN_EXPIRY || '12h';
   const refreshTokenTtl = process.env.REFRESH_TOKEN_EXPIRY || '7d';
   const accessToken = jwt.sign(
     { id, role, tokenVersion },

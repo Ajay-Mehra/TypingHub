@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
@@ -8,9 +8,17 @@ import {
   faUserShield,
   faSignOutAlt,
   faBullhorn,
-  faGraduationCap
+  faGraduationCap,
+  faUsers,
+  faList,
+  faGlobe,
+  faBoxes,
+  faHistory,
+  faUserCircle,
+  faInfoCircle
 } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../../contexts/AuthContext';
+import { API_CONFIG } from '../../../config/api';
 import './DepartmentHome.css';
 
 interface Department {
@@ -26,6 +34,35 @@ interface Department {
 const DepartmentHome: React.FC = () => {
   const navigate = useNavigate();
   const { logout } = useAuth();
+
+  const [stats, setStats] = useState({
+    totalUsers: 0,
+    activePassages: 0,
+    liveCompetitions: 0,
+    productsListed: 0
+  });
+  const [admins, setAdmins] = useState<any[]>([]);
+  const [activities, setActivities] = useState<any[]>([]);
+  const [loadingStats, setLoadingStats] = useState(true);
+
+  useEffect(() => {
+    const fetchDashboardStats = async () => {
+      try {
+        const response = await fetch(`${API_CONFIG.BASE_URL}/admin/auth/dashboard-stats`);
+        const data = await response.json();
+        if (data.success) {
+          setStats(data.stats);
+          setAdmins(data.admins || []);
+          setActivities(data.activities || []);
+        }
+      } catch (error) {
+        console.error('Failed to fetch admin stats:', error);
+      } finally {
+        setLoadingStats(false);
+      }
+    };
+    fetchDashboardStats();
+  }, []);
 
   const departments: Department[] = [
     {
@@ -97,6 +134,16 @@ const DepartmentHome: React.FC = () => {
     }
   };
 
+  const quotes = [
+    "Great admins don't just manage systems — they empower communities.",
+    "Every passage you add helps someone crack their dream exam.",
+    "Consistency in operations leads to excellence in students' results.",
+    "Security and speed are the pillars of a successful exam platform.",
+    "Accuracy in admin operations is the foundation of student success.",
+    "Your dedication behind the scenes drives the typing speeds of tomorrow."
+  ];
+  const dailyQuote = quotes[new Date().getDate() % quotes.length];
+
   return (
     <div className="department-home">
       <div className="admin-master-container">
@@ -124,6 +171,119 @@ const DepartmentHome: React.FC = () => {
               <p className="department-description">{dept.description}</p>
             </div>
           ))}
+        </div>
+
+        {/* Quick Stats Grid */}
+        <div className="admin-stats-grid">
+          <div className="stat-card">
+            <div className="stat-icon-wrapper blue-stat">
+              <FontAwesomeIcon icon={faUsers} />
+            </div>
+            <div className="stat-details">
+              <span className="stat-label">Total Users</span>
+              <h3 className="stat-value">{loadingStats ? '...' : stats.totalUsers}</h3>
+            </div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-icon-wrapper teal-stat">
+              <FontAwesomeIcon icon={faList} />
+            </div>
+            <div className="stat-details">
+              <span className="stat-label">Active Passages</span>
+              <h3 className="stat-value">{loadingStats ? '...' : stats.activePassages}</h3>
+            </div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-icon-wrapper orange-stat">
+              <FontAwesomeIcon icon={faGlobe} />
+            </div>
+            <div className="stat-details">
+              <span className="stat-label">Live Exams</span>
+              <h3 className="stat-value">{loadingStats ? '...' : stats.liveCompetitions}</h3>
+            </div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-icon-wrapper green-stat">
+              <FontAwesomeIcon icon={faBoxes} />
+            </div>
+            <div className="stat-details">
+              <span className="stat-label">Products Listed</span>
+              <h3 className="stat-value">{loadingStats ? '...' : stats.productsListed}</h3>
+            </div>
+          </div>
+        </div>
+
+        {/* Dashboard Secondary Grid */}
+        <div className="dashboard-secondary-grid">
+          {/* Recent Activity Timeline */}
+          <div className="dashboard-section-block">
+            <div className="section-block-header">
+              <FontAwesomeIcon icon={faHistory} className="section-block-icon" />
+              <h4>Recent Platform Activity</h4>
+            </div>
+            <div className="activity-timeline">
+              {loadingStats ? (
+                <div className="loading-placeholder">Loading activities...</div>
+              ) : activities.length > 0 ? (
+                activities.map((act, i) => (
+                  <div key={act.id || i} className="timeline-item">
+                    <div className="timeline-dot"></div>
+                    <div className="timeline-content">
+                      <p className="activity-text">{act.text}</p>
+                      <span className="activity-time">
+                        {new Date(act.timestamp).toLocaleDateString(undefined, { 
+                          month: 'short', 
+                          day: 'numeric', 
+                          hour: '2-digit', 
+                          minute: '2-digit' 
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="empty-placeholder">No recent activity logged.</div>
+              )}
+            </div>
+          </div>
+
+          {/* Authorized Team Directory */}
+          <div className="dashboard-section-block">
+            <div className="section-block-header">
+              <FontAwesomeIcon icon={faUserCircle} className="section-block-icon" />
+              <h4>Admin Team Directory</h4>
+            </div>
+            <div className="team-directory-list">
+              {loadingStats ? (
+                <div className="loading-placeholder">Loading team...</div>
+              ) : admins.length > 0 ? (
+                admins.map((adm) => (
+                  <div key={adm._id || adm.email} className="team-member-item">
+                    <div className="member-info">
+                      <strong className="member-name">{adm.name}</strong>
+                      <span className="member-email">{adm.email}</span>
+                    </div>
+                    <span className={`member-role-badge badge-${adm.role || 'sub_admin'}`}>
+                      {(adm.role || 'sub_admin').replace('_', ' ').toUpperCase()}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <div className="empty-placeholder">No admin team data available.</div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Motivation Card */}
+        <div className="daily-motivation-card">
+          <div className="motivation-icon">
+            <FontAwesomeIcon icon={faInfoCircle} />
+          </div>
+          <div className="motivation-content">
+            <strong>Daily Admin Motivation:</strong>
+            <p>"{dailyQuote}"</p>
+          </div>
         </div>
 
         {/* Footer */}

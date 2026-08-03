@@ -2,8 +2,27 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const UserSession = require('../models/UserSession');
 const userAuthMiddleware = require('../middleware/auth');
 const userController = require('../controllers/userController');
+
+// Helper to parse user-agent into a simple clean device label
+const parseUserAgent = (userAgent) => {
+  if (!userAgent) return 'Unknown Device';
+  let browser = 'Browser';
+  let os = 'Device';
+  if (userAgent.includes('Windows')) os = 'Windows';
+  else if (userAgent.includes('Macintosh') || userAgent.includes('Mac OS')) os = 'macOS';
+  else if (userAgent.includes('iPhone') || userAgent.includes('iPad')) os = 'iOS';
+  else if (userAgent.includes('Android')) os = 'Android';
+  else if (userAgent.includes('Linux')) os = 'Linux';
+  if (userAgent.includes('Firefox')) browser = 'Firefox';
+  else if (userAgent.includes('Chrome') && !userAgent.includes('Chromium')) browser = 'Chrome';
+  else if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) browser = 'Safari';
+  else if (userAgent.includes('Edge')) browser = 'Edge';
+  return `${browser} on ${os}`;
+};
+
 const {
   createBruteForceProtection,
   identifierFromBodyEmailOrMobile,
@@ -123,7 +142,7 @@ router.post('/login', legacyUserLoginProtection.limiter, legacyUserLoginProtecti
 // Google Sign-In / Registration
 router.post('/google-login', async (req, res) => {
   try {
-    const { email, name, googleId, picture } = req.body;
+    const { email, name, googleId, picture, kickSessionId } = req.body;
 
     if (!email) {
       return res.status(400).json({ message: 'Google email is required' });
@@ -170,6 +189,28 @@ router.post('/google-login', async (req, res) => {
       await user.save();
     }
 
+    // Enforce concurrent session limit of 2 devices (Option 2)
+    const activeSessions = await UserSession.find({ userId: user._id });
+    if (activeSessions.length >= 2) {
+      if (kickSessionId) {
+        // Delete the selected session
+        await UserSession.findByIdAndDelete(kickSessionId);
+      } else {
+        // Return 200 with DEVICE_LIMIT_REACHED and device details to prompt user
+        return res.status(200).json({
+          success: false,
+          code: 'DEVICE_LIMIT_REACHED',
+          message: 'Aap pehle se 2 devices me login hain. Kise logout karna chahte hain?',
+          devices: activeSessions.map(s => ({
+            id: s._id,
+            label: s.deviceLabel,
+            ip: s.ipAddress,
+            createdAt: s.createdAt
+          }))
+        });
+      }
+    }
+
     // Generate tokens
     const accessToken = jwt.sign(
       { userId: user._id },
@@ -182,6 +223,17 @@ router.post('/google-login', async (req, res) => {
       process.env.REFRESH_TOKEN_SECRET || 'refresh_secret',
       { expiresIn: '30d' }
     );
+
+    // Save session in database
+    const cleanUA = parseUserAgent(req.headers['user-agent']);
+    const clientIp = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
+    const newSession = new UserSession({
+      userId: user._id,
+      token: accessToken,
+      deviceLabel: cleanUA,
+      ipAddress: clientIp
+    });
+    await newSession.save();
 
     res.status(200).json({
       success: true,

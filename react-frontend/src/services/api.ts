@@ -46,7 +46,7 @@ export const authService = {
     return response;
   },
 
-  googleLogin: async (data: { email: string; name?: string; googleId?: string; picture?: string }) => {
+  googleLogin: async (data: { email: string; name?: string; googleId?: string; picture?: string; kickSessionId?: string }) => {
     const response = await fetch(`${API_BASE_URL}/api/users/google-login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

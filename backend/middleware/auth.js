@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const UserSession = require('../models/UserSession');
 const config = require('../config');
 
 const userAuthMiddleware = async (req, res, next) => {
@@ -26,6 +27,12 @@ const userAuthMiddleware = async (req, res, next) => {
     const user = await User.findById(decodedUserId).select('-password');
     if (!user) {
       return res.status(401).json({ message: 'User not found' });
+    }
+
+    // Check if this specific session token is active in the database
+    const sessionExists = await UserSession.findOne({ userId: decodedUserId, token });
+    if (!sessionExists) {
+      return res.status(401).json({ message: 'Session expired or logged out from another device' });
     }
 
     // Token revocation via tokenVersion

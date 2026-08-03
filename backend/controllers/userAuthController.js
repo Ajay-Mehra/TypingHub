@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const UserSession = require('../models/UserSession');
 const {
   hashPassword,
   generateTokens,
@@ -13,6 +14,24 @@ const {
   sendOtpEmail
 } = require('../utils/authUtils');
 const jwt = require('jsonwebtoken');
+
+// Helper to parse user-agent into a simple clean device label
+const parseUserAgent = (userAgent) => {
+  if (!userAgent) return 'Unknown Device';
+  let browser = 'Browser';
+  let os = 'Device';
+  if (userAgent.includes('Windows')) os = 'Windows';
+  else if (userAgent.includes('Macintosh') || userAgent.includes('Mac OS')) os = 'macOS';
+  else if (userAgent.includes('iPhone') || userAgent.includes('iPad')) os = 'iOS';
+  else if (userAgent.includes('Android')) os = 'Android';
+  else if (userAgent.includes('Linux')) os = 'Linux';
+  if (userAgent.includes('Firefox')) browser = 'Firefox';
+  else if (userAgent.includes('Chrome') && !userAgent.includes('Chromium')) browser = 'Chrome';
+  else if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) browser = 'Safari';
+  else if (userAgent.includes('Edge')) browser = 'Edge';
+  return `${browser} on ${os}`;
+};
+
 
 // Register a new user
 const register = async (req, res) => {
@@ -82,6 +101,17 @@ const register = async (req, res) => {
     // Set refresh token cookie
     setCookies(res, refreshToken, { refreshPath: '/api/auth', csrfPath: '/' });
 
+    // Save session in database
+    const cleanUA = parseUserAgent(req.headers['user-agent']);
+    const clientIp = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
+    const newSession = new UserSession({
+      userId: newUser._id,
+      token: accessToken,
+      deviceLabel: cleanUA,
+      ipAddress: clientIp
+    });
+    await newSession.save();
+
     // Send response
     res.status(201).json(formatAuthResponse(newUser, accessToken, 'user'));
   } catch (error) {
@@ -93,7 +123,7 @@ const register = async (req, res) => {
 // Login user
 const login = async (req, res) => {
   try {
-    const { email, mobile, password } = req.body;
+    const { email, mobile, password, kickSessionId } = req.body;
 
     // Validate input
     if (!password) {
@@ -123,6 +153,28 @@ const login = async (req, res) => {
       return res.status(401).json(formatErrorResponse('Invalid password. If you registered via Google, click "Forgot password?" below to set your manual password.', 401));
     }
 
+    // Enforce concurrent session limit of 2 devices (Option 2)
+    const activeSessions = await UserSession.find({ userId: user._id });
+    if (activeSessions.length >= 2) {
+      if (kickSessionId) {
+        // Delete the selected session
+        await UserSession.findByIdAndDelete(kickSessionId);
+      } else {
+        // Return 200 with DEVICE_LIMIT_REACHED and device details to prompt user
+        return res.status(200).json({
+          success: false,
+          code: 'DEVICE_LIMIT_REACHED',
+          message: 'Aap pehle se 2 devices me login hain. Kise logout karna chahte hain?',
+          devices: activeSessions.map(s => ({
+            id: s._id,
+            label: s.deviceLabel,
+            ip: s.ipAddress,
+            createdAt: s.createdAt
+          }))
+        });
+      }
+    }
+
     // Update last login
     user.lastLogin = new Date();
     await user.save();
@@ -134,6 +186,17 @@ const login = async (req, res) => {
 
     // Set refresh token cookie
     setCookies(res, refreshToken, { refreshPath: '/api/auth', csrfPath: '/' });
+
+    // Save session in database
+    const cleanUA = parseUserAgent(req.headers['user-agent']);
+    const clientIp = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
+    const newSession = new UserSession({
+      userId: user._id,
+      token: accessToken,
+      deviceLabel: cleanUA,
+      ipAddress: clientIp
+    });
+    await newSession.save();
 
     // Send response
     res.status(200).json(formatAuthResponse(user, accessToken, 'user'));
@@ -243,10 +306,12 @@ const resetPasswordWithOtp = async (req, res) => {
 const logout = async (req, res) => {
   try {
     if (req.user?._id) {
-      await User.findByIdAndUpdate(req.user._id, {
-        $set: { refreshTokenHash: null },
-        $inc: { tokenVersion: 1 },
-      });
+      // Find the specific session token from header and remove it
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        const token = authHeader.split(' ')[1];
+        await UserSession.findOneAndDelete({ userId: req.user._id, token });
+      }
     }
     clearAuthCookies(res, { refreshPath: '/api/auth', csrfPath: '/' });
     res.status(200).json({

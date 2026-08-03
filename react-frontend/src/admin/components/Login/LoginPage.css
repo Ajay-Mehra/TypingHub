@@ -1,5 +1,11 @@
-/* Admin Login Page - Government Style Design */
+/* Admin Login Page - Redesigned to Aligned Home Page Category Style */
 @import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
+
+/* Force typography consistency across all elements */
+.admin-page,
+.admin-page * {
+  font-family: 'Roboto Serif', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif !important;
+}
 
 .admin-page {
   --gov-bg: #ffffff;
@@ -10,9 +16,9 @@
   --gov-subtext: #475569;
   --gov-primary: #1e3a8a;
   --gov-radius: 8px;
-  --page-pad: clamp(12px, 3vw, 28px);
-  --card-pad: 14px;
-  --grid-gap: 12px;
+  --page-pad: clamp(10px, 2vw, 18px);
+  --card-pad: 10px;
+  --grid-gap: 10px;
 
   min-height: 100vh;
   background: var(--gov-page-bg);
@@ -20,25 +26,36 @@
   align-items: center;
   justify-content: center;
   padding: var(--page-pad);
-  font-family: 'Roboto Serif', serif;
   color: var(--gov-text);
 }
 
-/* ============================
-   Center Section - All Cards
-   ============================ */
+/* Master Container (Full Width Aligned) */
 .admin-center-section {
   max-width: min(1400px, 100%);
   width: 100%;
-  text-align: center;
-  padding: var(--card-pad) clamp(14px, 2.8vw, 22px);
   background: rgba(255, 255, 255, 0.98);
   border: 1px solid rgba(203, 213, 225, 0.95);
   border-radius: var(--gov-radius);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
 }
 
-.center-title {
+/* Header Section */
+.department-header {
+  padding: var(--card-pad) clamp(14px, 2.8vw, 22px);
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.header-content {
+  flex: 1;
+  text-align: left;
+}
+
+.department-main-title {
   font-size: 20px;
   font-weight: 700;
   color: var(--gov-text);
@@ -46,149 +63,256 @@
   line-height: 1.3;
 }
 
-.center-subtitle {
+.department-subtitle {
   font-size: 14px;
   color: var(--gov-subtext);
+  margin: 0;
   line-height: 1.5;
-  margin: 0 0 var(--card-pad) 0;
-  padding-bottom: var(--card-pad);
-  border-bottom: 1px solid var(--gov-border);
 }
 
+/* Unified 4-Column Cards Grid */
 .all-cards-grid {
+  padding: var(--card-pad) clamp(14px, 2.8vw, 22px);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--grid-gap);
-  margin-bottom: var(--card-pad);
 }
 
-.admin-card {
-  border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
-  background: var(--gov-surface);
-  padding: 12px;
-  text-align: center;
+/* ============================
+   Category Cards Design (From Homepage)
+   ============================ */
+.category-card-clean {
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 16px 12px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
   align-items: center;
-  cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s;
-  font-family: 'Roboto Serif', serif;
-  min-height: 160px;
+  text-align: center;
   position: relative;
+  text-decoration: none;
+  box-sizing: border-box;
+  height: 100%;
 }
 
-/* Border-top accent colors (staggered pattern for 8 cards) */
-.all-cards-grid .admin-card:nth-child(8n + 1) {
-  border-top: 3px solid #1976d2;
-}
-.all-cards-grid .admin-card:nth-child(8n + 2) {
-  border-top: 3px solid #2e7d32;
-}
-.all-cards-grid .admin-card:nth-child(8n + 3) {
-  border-top: 3px solid #e65100;
-}
-.all-cards-grid .admin-card:nth-child(8n + 4) {
-  border-top: 3px solid #8e24aa;
-}
-.all-cards-grid .admin-card:nth-child(8n + 5) {
-  border-top: 3px solid #1976d2;
-}
-.all-cards-grid .admin-card:nth-child(8n + 6) {
-  border-top: 3px solid #2e7d32;
-}
-.all-cards-grid .admin-card:nth-child(8n + 7) {
-  border-top: 3px solid #e65100;
-}
-.all-cards-grid .admin-card:nth-child(8n + 8) {
-  border-top: 3px solid #8e24aa;
+.category-card-clean:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
+  border-color: #93c5fd;
 }
 
-.admin-card:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+/* Distinguish Action Cards (Login & Register) - Clean Government style with Sharp Corners */
+.category-card-clean.action-card-trigger {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 0px !important; /* Sharp corners */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+  transition: all 0.2s ease !important;
 }
 
-.card-icon-circle {
+.category-card-clean.action-card-trigger:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+  border-color: #94a3b8 !important;
+}
+
+/* Accent top-borders with sharp corners */
+.category-card-clean.blue.action-card-trigger {
+  border-top: 4px solid #1e3a8a !important;
+}
+
+.category-card-clean.green.action-card-trigger {
+  border-top: 4px solid #16a34a !important;
+}
+
+/* Sharp badges */
+.category-card-clean.action-card-trigger .category-badge {
+  border-radius: 0px !important; /* Sharp corners */
+  font-weight: 700 !important;
+}
+
+.category-card-clean.blue.action-card-trigger .category-badge {
+  background: #eff6ff !important;
+  color: #1e3a8a !important;
+  border: 1px solid #bfdbfe !important;
+}
+
+.category-card-clean.green.action-card-trigger .category-badge {
+  background: #f0fdf4 !important;
+  color: #166534 !important;
+  border: 1px solid #bbf7d0 !important;
+}
+
+/* Sharp Icon wrappers */
+.category-card-clean.action-card-trigger .category-icon-clean {
+  border-radius: 4px !important; /* Sharp corners with slight curve */
+  font-size: 18px !important;
+}
+
+.category-card-clean.blue.action-card-trigger .category-icon-clean {
+  background: #eff6ff !important;
+  color: #1e3a8a !important;
+  border: 1px solid #bfdbfe !important;
+}
+
+.category-card-clean.green.action-card-trigger .category-icon-clean {
+  background: #f0fdf4 !important;
+  color: #16a34a !important;
+  border: 1px solid #bbf7d0 !important;
+}
+
+/* Sharp buttons matching gov-table-btn-start */
+.category-card-clean.action-card-trigger .category-btn {
+  border-radius: 0px !important; /* Sharp corners */
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.category-card-clean.blue.action-card-trigger .category-btn {
+  background: #1e3a8a !important;
+}
+
+.category-card-clean.blue.action-card-trigger .category-btn:hover {
+  background: #1e40af !important;
+}
+
+.category-card-clean.green.action-card-trigger .category-btn {
+  background: #16a34a !important;
+}
+
+.category-card-clean.green.action-card-trigger .category-btn:hover {
+  background: #15803d !important;
+}
+
+/* Reset colors for action cards texts back to normal slate/black */
+.category-card-clean.action-card-trigger .category-title-clean {
+  color: #0f172a !important;
+}
+
+.category-card-clean.action-card-trigger .category-desc-clean {
+  color: #475569 !important;
+}
+
+/* Action Triggers pointer */
+.action-card-trigger,
+.link-card-trigger {
+  cursor: pointer;
+}
+
+/* Border Accent Colors */
+.category-card-clean.blue { border-top: 4px solid #1976d2; }
+.category-card-clean.green { border-top: 4px solid #2e7d32; }
+.category-card-clean.orange { border-top: 4px solid #e65100; }
+.category-card-clean.purple { border-top: 4px solid #8e24aa; }
+.category-card-clean.red { border-top: 4px solid #c62828; }
+.category-card-clean.teal { border-top: 4px solid #0d9488; }
+
+/* Category Icon Wrapper */
+.category-icon-clean {
   width: 44px;
   height: 44px;
-  border-radius: 6px;
-  display: inline-flex;
+  border-radius: 12px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 16px;
+  font-size: 18px;
+  margin-bottom: 10px;
   flex-shrink: 0;
 }
 
-/* Icon colors matching border-top */
-.all-cards-grid .admin-card:nth-child(8n + 1) .card-icon-circle {
-  background: #1976d2;
-  border: 1px solid #1976d2;
-}
-.all-cards-grid .admin-card:nth-child(8n + 2) .card-icon-circle {
-  background: #2e7d32;
-  border: 1px solid #2e7d32;
-}
-.all-cards-grid .admin-card:nth-child(8n + 3) .card-icon-circle {
-  background: #e65100;
-  border: 1px solid #e65100;
-}
-.all-cards-grid .admin-card:nth-child(8n + 4) .card-icon-circle {
-  background: #8e24aa;
-  border: 1px solid #8e24aa;
-}
-.all-cards-grid .admin-card:nth-child(8n + 5) .card-icon-circle {
-  background: #1976d2;
-  border: 1px solid #1976d2;
-}
-.all-cards-grid .admin-card:nth-child(8n + 6) .card-icon-circle {
-  background: #2e7d32;
-  border: 1px solid #2e7d32;
-}
-.all-cards-grid .admin-card:nth-child(8n + 7) .card-icon-circle {
-  background: #e65100;
-  border: 1px solid #e65100;
-}
-.all-cards-grid .admin-card:nth-child(8n + 8) .card-icon-circle {
-  background: #8e24aa;
-  border: 1px solid #8e24aa;
+.category-icon-clean.blue { background: #eff6ff; color: #1976d2; border: 1px solid #bfdbfe; }
+.category-icon-clean.green { background: #f0fdf4; color: #2e7d32; border: 1px solid #bbf7d0; }
+.category-icon-clean.orange { background: #fff7ed; color: #e65100; border: 1px solid #fed7aa; }
+.category-icon-clean.purple { background: #faf5ff; color: #8e24aa; border: 1px solid #e9d5ff; }
+.category-icon-clean.red { background: #fef2f2; color: #c62828; border: 1px solid #fecaca; }
+.category-icon-clean.teal { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
+
+/* Category Badges */
+.category-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
 }
 
-.card-emoji {
-  font-size: 20px;
-}
+.category-badge.blue { background: #eff6ff; color: #1976d2; border: 1px solid #bfdbfe; }
+.category-badge.green { background: #f0fdf4; color: #2e7d32; border: 1px solid #bbf7d0; }
+.category-badge.orange { background: #fff7ed; color: #e65100; border: 1px solid #fed7aa; }
+.category-badge.purple { background: #faf5ff; color: #8e24aa; border: 1px solid #e9d5ff; }
+.category-badge.red { background: #fef2f2; color: #c62828; border: 1px solid #fecaca; }
+.category-badge.teal { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
 
-.card-title {
-  font-size: 15px;
+/* Card Title & Desc */
+.category-title-clean {
+  font-size: 14.5px;
   font-weight: 700;
-  color: var(--gov-text);
-  margin: 0 0 10px 0;
-  line-height: 1.3;
+  color: #0f172a;
+  margin: 0 0 6px 0;
 }
 
-.card-desc {
-  font-size: 13px;
-  color: var(--gov-subtext);
-  line-height: 1.6;
-  margin: 0;
+.category-desc-clean {
+  font-size: 11.5px;
+  color: #475569;
+  margin: 0 0 12px 0;
+  line-height: 1.4;
+  flex-grow: 1;
 }
 
+/* Category Buttons */
+.category-btn {
+  margin-top: auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  transition: all 0.2s ease;
+  border: none;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.category-btn.blue { background: #eff6ff; color: #1976d2; border: 1px solid #bfdbfe; }
+.category-btn.blue:hover { background: #1976d2; color: #ffffff; }
+
+.category-btn.green { background: #f0fdf4; color: #2e7d32; border: 1px solid #bbf7d0; }
+.category-btn.green:hover { background: #2e7d32; color: #ffffff; }
+
+.category-btn.orange { background: #fff7ed; color: #e65100; border: 1px solid #fed7aa; }
+.category-btn.orange:hover { background: #e65100; color: #ffffff; }
+
+.category-btn.purple { background: #faf5ff; color: #8e24aa; border: 1px solid #e9d5ff; }
+.category-btn.purple:hover { background: #8e24aa; color: #ffffff; }
+
+.category-btn.red { background: #fef2f2; color: #c62828; border: 1px solid #fecaca; }
+.category-btn.red:hover { background: #c62828; color: #ffffff; }
+
+.category-btn.teal { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
+.category-btn.teal:hover { background: #0d9488; color: #ffffff; }
+
+/* Footer Section */
 .center-footer-message {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid var(--gov-border);
-  border-left: 3px solid #1976d2;
-  border-right: 3px solid #8e24aa;
   padding: var(--card-pad) clamp(14px, 2.8vw, 22px);
-  border-radius: var(--gov-radius);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
 }
 
 .center-footer-message p {
   font-size: 14px;
   color: var(--gov-text);
-  line-height: 1.5;
   margin: 0;
-  text-align: center;
+  line-height: 1.5;
 }
 
 .center-footer-message strong {
@@ -200,9 +324,11 @@
   .all-cards-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+}
 
-  .admin-card {
-    min-height: 140px;
+@media (max-width: 768px) {
+  .all-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -213,17 +339,5 @@
 
   .all-cards-grid {
     grid-template-columns: 1fr;
-  }
-
-  .admin-card {
-    min-height: auto;
-  }
-
-  .center-footer-message {
-    padding: 12px;
-  }
-
-  .center-footer-message p {
-    font-size: 13px;
   }
 }
