@@ -99,87 +99,37 @@ const DepartmentHome: React.FC = () => {
 
   return (
     <div className="department-home">
-      <div className="department-header">
-        <div className="header-content">
-          <h1 className="department-main-title">Admin Dashboard</h1>
-          <p className="department-subtitle">Select a department to manage platform operations</p>
-        </div>
-        <button onClick={handleLogout} className="logout-button">
-          <FontAwesomeIcon icon={faSignOutAlt} />
-          <span>Logout</span>
-        </button>
-      </div>
-
-      <div className="departments-container">
-        <div className="department-section">
-          <h2 className="department-section-title">Passage Management Department</h2>
-          <div className="department-card blue" onClick={() => handleDepartmentClick(departments[0].route)}>
-            <div className="department-icon-circle blue-icon">
-              <FontAwesomeIcon icon={departments[0].icon} className="department-icon" />
-            </div>
-            <h3 className="department-title">{departments[0].title}</h3>
-            <p className="department-description">{departments[0].description}</p>
+      <div className="admin-master-container">
+        {/* Header */}
+        <div className="department-header">
+          <div className="header-content">
+            <h1 className="department-main-title">Admin Dashboard</h1>
+            <p className="department-subtitle">Select a department to manage platform operations</p>
           </div>
+          <button onClick={handleLogout} className="logout-button">
+            <FontAwesomeIcon icon={faSignOutAlt} />
+            <span>Logout</span>
+          </button>
         </div>
 
-        <div className="department-section">
-          <h2 className="department-section-title">Exam & Competition Department</h2>
-          <div className="department-card orange" onClick={() => handleDepartmentClick(departments[1].route)}>
-            <div className="department-icon-circle orange-icon">
-              <FontAwesomeIcon icon={departments[1].icon} className="department-icon" />
+        {/* Department Cards Grid */}
+        <div className="departments-container">
+          {departments.map((dept) => (
+            <div key={dept.id} className={`department-card ${dept.color}`} onClick={() => handleDepartmentClick(dept.route)}>
+              <span className="department-label">{dept.title} Department</span>
+              <div className="department-icon-circle">
+                <FontAwesomeIcon icon={dept.icon} className="department-icon" />
+              </div>
+              <h3 className="department-title">{dept.title}</h3>
+              <p className="department-description">{dept.description}</p>
             </div>
-            <h3 className="department-title">{departments[1].title}</h3>
-            <p className="department-description">{departments[1].description}</p>
-          </div>
+          ))}
         </div>
 
-        <div className="department-section">
-          <h2 className="department-section-title">Content & Products Department</h2>
-          <div className="department-card green" onClick={() => handleDepartmentClick(departments[2].route)}>
-            <div className="department-icon-circle green-icon">
-              <FontAwesomeIcon icon={departments[2].icon} className="department-icon" />
-            </div>
-            <h3 className="department-title">{departments[2].title}</h3>
-            <p className="department-description">{departments[2].description}</p>
-          </div>
+        {/* Footer */}
+        <div className="department-footer">
+          <p>🛡️ <strong>Secure Admin Portal</strong> — Authorized access only</p>
         </div>
-
-        <div className="department-section">
-          <h2 className="department-section-title">Admin & User Control Department</h2>
-          <div className="department-card purple" onClick={() => handleDepartmentClick(departments[3].route)}>
-            <div className="department-icon-circle purple-icon">
-              <FontAwesomeIcon icon={departments[3].icon} className="department-icon" />
-            </div>
-            <h3 className="department-title">{departments[3].title}</h3>
-            <p className="department-description">{departments[3].description}</p>
-          </div>
-        </div>
-
-        <div className="department-section">
-          <h2 className="department-section-title">Ads and News Department</h2>
-          <div className="department-card red" onClick={() => handleDepartmentClick(departments[4].route)}>
-            <div className="department-icon-circle red-icon">
-              <FontAwesomeIcon icon={departments[4].icon} className="department-icon" />
-            </div>
-            <h3 className="department-title">{departments[4].title}</h3>
-            <p className="department-description">{departments[4].description}</p>
-          </div>
-        </div>
-
-        <div className="department-section">
-          <h2 className="department-section-title">Courses & Coupons Department</h2>
-          <div className="department-card teal" onClick={() => handleDepartmentClick(departments[5].route)}>
-            <div className="department-icon-circle teal-icon">
-              <FontAwesomeIcon icon={departments[5].icon} className="department-icon" />
-            </div>
-            <h3 className="department-title">{departments[5].title}</h3>
-            <p className="department-description">{departments[5].description}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="department-footer">
-        <p>🛡️ <strong>Secure Admin Portal</strong> — Authorized access only</p>
       </div>
     </div>
   );

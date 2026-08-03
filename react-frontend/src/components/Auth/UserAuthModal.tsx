@@ -80,30 +80,83 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
     }
   }, [isOpen, step]);
 
-  // Listen for Google Auth Popup window messages
+  // Initialize official Google Sign-In Button on mount/open
   useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (event.data && event.data.type === 'GOOGLE_AUTH_SUCCESS' && event.data.email) {
-        setIsLoading(true);
-        const nameToPass = event.data.name || event.data.email.split('@')[0];
-        authService.googleLogin({ email: event.data.email, name: nameToPass })
-          .then((res: any) => {
-            if (res.success) {
-              setSuccessMessage('🎉 Google Sign-In successful!');
-              login(res.accessToken || res.token, res.user);
-              onClose();
-              if (redirectOnSuccess) navigate('/user/dashboard');
-            } else {
-              setErrorMessage(res.message || 'Google Sign-In failed');
+    if (!isOpen) return;
+
+    const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || '393005060441-3853o2gk2f1es03g1mjd0a1prej1inu4.apps.googleusercontent.com';
+
+    const initializeGoogleSignIn = () => {
+      const google = (window as any).google;
+      if (google) {
+        google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: async (response: any) => {
+            try {
+              setIsLoading(true);
+              setErrorMessage('');
+              const jwtToken = response.credential;
+              if (jwtToken) {
+                const base64Url = jwtToken.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+                const payload = JSON.parse(jsonPayload);
+                
+                const nameToPass = payload.name || payload.email.split('@')[0];
+                const res = await authService.googleLogin({ email: payload.email, name: nameToPass });
+                if (res.success) {
+                  setSuccessMessage('🎉 Google Sign-In successful!');
+                  login(res.accessToken || res.token, res.user);
+                  onClose();
+                  if (redirectOnSuccess) navigate('/user/dashboard');
+                } else {
+                  setErrorMessage(res.message || 'Google Sign-In failed');
+                }
+              }
+            } catch (err) {
+              setErrorMessage('Google Sign-In failed. Please try again.');
+            } finally {
+              setIsLoading(false);
             }
-          })
-          .catch(() => setErrorMessage('Google Sign-In failed'))
-          .finally(() => setIsLoading(false));
+          }
+        });
+
+        // Render official buttons into our placeholder containers
+        setTimeout(() => {
+          const loginBtn = document.getElementById('google-signin-btn-login');
+          if (loginBtn) {
+            google.accounts.id.renderButton(loginBtn, {
+              theme: 'outline',
+              size: 'large',
+              width: 344,
+              text: 'continue_with',
+              logo_alignment: 'center'
+            });
+          }
+          const registerBtn = document.getElementById('google-signin-btn-register');
+          if (registerBtn) {
+            google.accounts.id.renderButton(registerBtn, {
+              theme: 'outline',
+              size: 'large',
+              width: 344,
+              text: 'signup_with',
+              logo_alignment: 'center'
+            });
+          }
+        }, 150);
       }
     };
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, [login, navigate, onClose, redirectOnSuccess]);
+
+    if ((window as any).google?.accounts?.id) {
+      initializeGoogleSignIn();
+    } else {
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.onload = initializeGoogleSignIn;
+      document.body.appendChild(script);
+    }
+  }, [isOpen, step, login, navigate, onClose, redirectOnSuccess]);
 
   if (!isOpen) return null;
 
@@ -247,154 +300,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       setIsLoading(false);
     }
   };
-  const handleGoogleAuth = async () => {
-    try {
-      setIsLoading(true);
-      setErrorMessage('');
-
-      const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || '393005060441-3853o2gk2f1es03g1mjd0a1prej1inu4.apps.googleusercontent.com';
-
-      if (googleClientId && typeof window !== 'undefined') {
-        const triggerGsi = () => {
-          const google = (window as any).google;
-          if (google) {
-            google.accounts.id.initialize({
-              client_id: googleClientId,
-              callback: async (response: any) => {
-                try {
-                  const jwtToken = response.credential;
-                  if (jwtToken) {
-                    const base64Url = jwtToken.split('.')[1];
-                    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-                    const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
-                    const payload = JSON.parse(jsonPayload);
-                    const res = await authService.googleLogin({ email: payload.email, name: payload.name });
-                    if (res.success) {
-                      login(res.accessToken || res.token, res.user);
-                      onClose();
-                      if (redirectOnSuccess) navigate('/user/dashboard');
-                    }
-                  }
-                } catch (e) {
-                  triggerGoogleOAuthPopup();
-                } finally {
-                  setIsLoading(false);
-                }
-              }
-            });
-            google.accounts.id.prompt((notification: any) => {
-              if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-                triggerGoogleOAuthPopup();
-              }
-            });
-          } else {
-            triggerGoogleOAuthPopup();
-          }
-        };
-
-        if ((window as any).google?.accounts?.id) {
-          triggerGsi();
-        } else {
-          const script = document.createElement('script');
-          script.src = 'https://accounts.google.com/gsi/client';
-          script.async = true;
-          script.onload = triggerGsi;
-          script.onerror = () => triggerGoogleOAuthPopup();
-          document.body.appendChild(script);
-        }
-      } else {
-        triggerGoogleOAuthPopup();
-      }
-    } catch (err) {
-      triggerGoogleOAuthPopup();
-    }
-  };
-
-  const triggerGoogleOAuthPopup = () => {
-    setIsLoading(false);
-    const popup = window.open(
-      'about:blank',
-      'GoogleSignIn',
-      'width=480,height=580,top=120,left=150'
-    );
-    if (popup) {
-      popup.document.write(`
-        <!DOCTYPE html>
-        <html>
-          <head>
-            <title>Sign in with Google — TypingHub</title>
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <link rel="preconnect" href="https://fonts.googleapis.com">
-            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-            <link href="https://fonts.googleapis.com/css2?family=Roboto+Serif:wght@400;600;700;800&display=swap" rel="stylesheet">
-            <style>
-              body { font-family: 'Roboto Serif', serif !important; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #f8fafc; color: #0f172a; }
-              * { font-family: 'Roboto Serif', serif !important; }
-              .card { background: #ffffff; padding: 24px 20px; border-radius: 16px; box-shadow: 0 10px 30px rgba(15,23,42,0.12); width: 88%; max-width: 390px; text-align: center; border: 1px solid #e2e8f0; }
-              h3 { margin: 10px 0 4px; color: #0f172a; font-size: 18px; font-weight: 700; }
-              p { margin: 0 0 16px; font-size: 12.5px; color: #64748b; }
-              .account-pill { display: flex; align-items: center; justify-content: space-between; background: #f1f5f9; border: 1.5px solid #cbd5e1; padding: 10px 14px; border-radius: 12px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s ease; text-align: left; }
-              .account-pill:hover { background: #eff6ff; border-color: #2563eb; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(37,99,235,0.15); }
-              .acc-avatar { width: 36px; height: 36px; border-radius: 999px; background: #2563eb; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
-              .acc-info { flex: 1; margin-left: 12px; overflow: hidden; }
-              .acc-name { font-size: 13.5px; font-weight: 700; color: #0f172a; margin: 0; }
-              .acc-email { font-size: 11.5px; color: #64748b; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-              .arrow-icon { color: #2563eb; font-weight: bold; font-size: 16px; margin-left: 6px; }
-              .divider { display: flex; align-items: center; text-align: center; margin: 14px 0; color: #94a3b8; font-size: 11px; font-weight: 700; }
-              .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #e2e8f0; }
-              .divider span { padding: 0 8px; }
-              input { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; margin-bottom: 10px; font-size: 13px; box-sizing: border-box; outline: none; }
-              input:focus { border-color: #2563eb; }
-              .manual-btn { width: 100%; background: #2563eb; color: #ffffff; border: none; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-            </style>
-          </head>
-          <body>
-            <div class="card">
-              <svg width="34" height="34" viewBox="0 0 24 24">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-              </svg>
-              <h3>Sign in with Google</h3>
-              <p>Select or enter your Gmail account to continue to TypingHub:</p>
-
-              <div class="account-pill" onclick="selectAcc('Bijendra', 'bijendra18051999@gmail.com')">
-                <div class="acc-avatar" style="background:#ea4335">B</div>
-                <div class="acc-info">
-                  <div class="acc-name">Bijendra</div>
-                  <div class="acc-email">bijendra18051999@gmail.com</div>
-                </div>
-                <div class="arrow-icon">➔</div>
-              </div>
-
-              <div class="divider"><span>OR ENTER OTHER GMAIL</span></div>
-
-              <form id="gform">
-                <input type="email" id="gemail" placeholder="name@gmail.com" required autofocus />
-                <button type="submit" class="manual-btn">Continue with Google ➔</button>
-              </form>
-            </div>
-
-            <script>
-              function selectAcc(name, email) {
-                window.opener.postMessage({ type: 'GOOGLE_AUTH_SUCCESS', email: email, name: name }, '*');
-                window.close();
-              }
-
-              document.getElementById('gform').onsubmit = function(e) {
-                e.preventDefault();
-                const em = document.getElementById('gemail').value;
-                if (em && em.includes('@')) {
-                  selectAcc('', em);
-                }
-              };
-            </script>
-          </body>
-        </html>
-      `);
-    }
-  };
+  // Auth operations cleaned up
   // Mobile login/register (no OTP, just mobile+password)
   const handleMobileLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -498,20 +404,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
   // --- UI ---
   const renderLogin = () => (
     <form onSubmit={handleLoginSubmit} className="auth-form">
-      <button 
-        type="button" 
-        className="google-auth-btn" 
-        onClick={handleGoogleAuth} 
-        disabled={isLoading}
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24">
-          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-        </svg>
-        <span>Continue with Google</span>
-      </button>
+      <div id="google-signin-btn-login" style={{ display: 'flex', justifyContent: 'center', width: '100%', marginBottom: '14px' }}></div>
 
       <div className="auth-divider">
         <span>OR</span>
@@ -558,20 +451,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
 
   const renderRegister = () => (
     <form onSubmit={handleRegisterSubmit} className="auth-form">
-      <button 
-        type="button" 
-        className="google-auth-btn" 
-        onClick={handleGoogleAuth} 
-        disabled={isLoading}
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24">
-          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-        </svg>
-        <span>Continue with Google</span>
-      </button>
+      <div id="google-signin-btn-register" style={{ display: 'flex', justifyContent: 'center', width: '100%', marginBottom: '14px' }}></div>
 
       <div className="auth-divider">
         <span>OR</span>
@@ -794,8 +674,12 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
 
   // --- Render modal ---
   return (
-    <div className="user-auth-modal-backdrop glass-bg">
-      <div className="user-auth-modal modern-auth-modal" style={{ fontFamily: 'Roboto Serif, serif' }}>
+    <div className="user-auth-modal-backdrop glass-bg" onClick={onClose}>
+      <div 
+        className="user-auth-modal modern-auth-modal" 
+        style={{ fontFamily: 'Roboto Serif, serif' }}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-header-bar">
           <span className="modal-title">{getModalTitle()}</span>
           <button className="close-btn" onClick={onClose}>&times;</button>

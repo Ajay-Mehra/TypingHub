@@ -8,7 +8,7 @@ import {
 	faQuestionCircle, faRocket, faShoppingCart, faTrash,
 	faPlus, faMinus, faUser, faSignOutAlt, faTimes, faCheck,
 	faChevronLeft, faChevronRight, faTruckFast, faTag, faAward, faMapMarkerAlt, faBox,
-	faChevronDown, faGraduationCap, faBoxOpen, faCreditCard
+	faChevronDown, faGraduationCap, faBoxOpen, faCreditCard, faExternalLinkAlt
 } from '@fortawesome/free-solid-svg-icons';
 import ProductCard from '../components/ProductCard/ProductCard';
 import { Product } from '../types/Product';
@@ -407,7 +407,11 @@ const TypeGear: React.FC = () => {
 					const dbCart: CartItem[] = dbCartItems.map((it: any) => ({
 						product: typeof it.product === 'object' ? { ...it.product, id: it.product._id || it.product.id } : it.product,
 						quantity: Number(it.quantity) || 1
-					})).filter((it: any) => it.product && typeof it.product === 'object');
+					})).filter((it: any) => {
+						if (!it.product || typeof it.product !== 'object') return false;
+						const isAff = it.product.productType === 'affiliate' || Boolean(it.product.affiliateUrl && it.product.productType !== 'self');
+						return !isAff;
+					});
 
 					const justLoggedIn = !prevAuthRef.current && isAuthenticated;
 
@@ -474,8 +478,27 @@ const TypeGear: React.FC = () => {
 
 	const discountAmount = useMemo(() => {
 		if (!appliedCoupon) return 0;
-		return Math.round((subtotalPrice * appliedCoupon.discountPercent) / 100);
-	}, [subtotalPrice, appliedCoupon]);
+		const code = appliedCoupon.code.toUpperCase();
+		
+		// If it is a global coupon, calculate flat percentage of subtotal
+		if (['TYPING10', 'TYPEGEAR10', 'DEST20', 'SSC20'].includes(code)) {
+			return Math.round((subtotalPrice * appliedCoupon.discountPercent) / 100);
+		}
+		
+		// Otherwise, calculate discount only on the product(s) that match the couponCode
+		let specificDiscount = 0;
+		cartItems.forEach(item => {
+			if (item.product.couponCode && item.product.couponCode.toUpperCase() === code) {
+				const discountVal = item.product.couponDiscount || 0;
+				if (item.product.couponType === 'percentage') {
+					specificDiscount += Math.round((item.product.discountedPrice * item.quantity * discountVal) / 100);
+				} else {
+					specificDiscount += (discountVal * item.quantity);
+				}
+			}
+		});
+		return specificDiscount;
+	}, [subtotalPrice, appliedCoupon, cartItems]);
 
 	const finalTotalPrice = useMemo(() => {
 		return Math.max(0, subtotalPrice - discountAmount);
@@ -483,19 +506,41 @@ const TypeGear: React.FC = () => {
 
 	const handleApplyCoupon = () => {
 		const code = couponInput.trim().toUpperCase();
+		if (!code) return;
+
+		// 1. Check global coupons
 		if (code === 'TYPING10' || code === 'TYPEGEAR10') {
 			setAppliedCoupon({ code, discountPercent: 10 });
 			setCouponError(null);
 			setToastMessage(`🎉 Coupon "${code}" Applied! 10% Discount Saved.`);
 			setTimeout(() => setToastMessage(null), 3000);
-		} else if (code === 'DEST20' || code === 'SSC20') {
+			return;
+		}
+		if (code === 'DEST20' || code === 'SSC20') {
 			setAppliedCoupon({ code, discountPercent: 20 });
 			setCouponError(null);
 			setToastMessage(`🎉 Coupon "${code}" Applied! 20% Discount Saved.`);
 			setTimeout(() => setToastMessage(null), 3000);
-		} else {
-			setCouponError('Invalid coupon. Try "TYPING10" or "DEST20"!');
+			return;
 		}
+
+		// 2. Check product-specific coupons inside cartItems
+		const matchingItem = cartItems.find(item => item.product.couponCode && item.product.couponCode.toUpperCase() === code);
+		if (matchingItem) {
+			const product = matchingItem.product;
+			const discountVal = product.couponDiscount || 0;
+			const percent = product.couponType === 'percentage' 
+				? discountVal 
+				: Math.round((discountVal / product.discountedPrice) * 100);
+			
+			setAppliedCoupon({ code, discountPercent: percent });
+			setCouponError(null);
+			setToastMessage(`🎉 Coupon "${code}" Applied! Discount on "${product.title.slice(0, 20)}...".`);
+			setTimeout(() => setToastMessage(null), 3000);
+			return;
+		}
+
+		setCouponError('Invalid coupon. Try "TYPING10" or "DEST20"!');
 	};
 
 	// Handle Pay Now for unpaid online orders
@@ -561,6 +606,24 @@ const TypeGear: React.FC = () => {
 	};
 
 	const handleAddToCart = (product: Product) => {
+		const isAffiliate = product.productType === 'affiliate' || Boolean(product.affiliateUrl && product.productType !== 'self');
+		if (isAffiliate) {
+			const targetBuyUrl = product.buyUrl || product.affiliateUrl || '#';
+			if (targetBuyUrl !== '#') {
+				try {
+					const url = new URL(targetBuyUrl);
+					url.searchParams.set('utm_source', 'typegear');
+					url.searchParams.set('utm_medium', 'store');
+					url.searchParams.set('utm_campaign', 'products');
+					url.searchParams.set('utm_content', product.slug || 'deal');
+					window.open(url.toString(), '_blank', 'noopener,noreferrer');
+				} catch {
+					window.open(targetBuyUrl, '_blank', 'noopener,noreferrer');
+				}
+			}
+			return;
+		}
+
 		setCartItems(prev => {
 			const existingIndex = prev.findIndex(item => (item.product._id || item.product.slug) === (product._id || product.slug));
 			let updated: CartItem[];
@@ -706,7 +769,8 @@ const TypeGear: React.FC = () => {
 	];
 
 	return (
-		<div id="typegear-store-page">
+		<>
+			<div id="typegear-store-page">
 			<Helmet>
 				<title>TypeGear Store — Performance Keyboards, Wrist Rests &amp; Accessories | TypingHub</title>
 				<meta name="description" content="TypeGear Store by TypingHub: Shop curated mechanical keyboards, ergonomic wrist rests, desk pads, and official government exam typing books." />
@@ -916,12 +980,36 @@ const TypeGear: React.FC = () => {
 												</div>
 												<p className="lightning-desc">{item.description}</p>
 												<div className="lightning-action-buttons">
-													<button className="hero-deal-buy-btn" onClick={() => handleAddToCart(item)}>
-														<FontAwesomeIcon icon={faShoppingCart} /> Add to Cart
-													</button>
 													<button className="lightning-details-btn" onClick={() => navigate(targetUrl)}>
 														View Details ➔
 													</button>
+													{item.productType === 'affiliate' || Boolean(item.affiliateUrl && item.productType !== 'self') ? (
+														<button 
+															className="hero-deal-buy-btn affiliate-cta" 
+															onClick={() => {
+																const targetBuyUrl = item.buyUrl || item.affiliateUrl || '#';
+																if (targetBuyUrl !== '#') {
+																	try {
+																		const url = new URL(targetBuyUrl);
+																		url.searchParams.set('utm_source', 'typegear');
+																		url.searchParams.set('utm_medium', 'store');
+																		url.searchParams.set('utm_campaign', 'products');
+																		url.searchParams.set('utm_content', item.slug || 'deal');
+																		window.open(url.toString(), '_blank', 'noopener,noreferrer');
+																	} catch {
+																		window.open(targetBuyUrl, '_blank', 'noopener,noreferrer');
+																	}
+																}
+															}}
+														>
+															<span>Buy on {item.vendor === 'flipkart' ? 'Flipkart' : (item.vendor === 'meesho' ? 'Meesho' : 'Amazon')}</span>
+															<FontAwesomeIcon icon={faExternalLinkAlt} style={{ marginLeft: '6px' }} />
+														</button>
+													) : (
+														<button className="hero-deal-buy-btn" onClick={() => handleAddToCart(item)}>
+															<FontAwesomeIcon icon={faShoppingCart} /> Add to Cart
+														</button>
+													)}
 												</div>
 											</div>
 										</div>
@@ -962,45 +1050,54 @@ const TypeGear: React.FC = () => {
 					</div>
 				)}
 
-				{loading ? (
-					<div className="products-grid">
-						{Array.from({ length: 8 }).map((_, i) => (
-							<div key={i} className="product-card-skeleton">
-								<div className="skeleton-img"></div>
-								<div className="skeleton-body">
-									<div className="skeleton-line short"></div>
-									<div className="skeleton-line title"></div>
-									<div className="skeleton-line title"></div>
-									<div className="skeleton-line price"></div>
-									<div className="skeleton-btn"></div>
+				<div className="main-products-block" style={{ marginTop: (!loading && !searchTerm && selectedCategory === 'all' && products.length > 0) ? '24px' : '0' }}>
+					<div className="horizontal-slider-header">
+						<div className="slider-header-title">
+							<h2>🛍️ Explore All Products</h2>
+							<span className="slider-subtitle">Browse curated keyboards, wrist rests, and study accessories</span>
+						</div>
+					</div>
+
+					{loading ? (
+						<div className="products-grid">
+							{Array.from({ length: 8 }).map((_, i) => (
+								<div key={i} className="product-card-skeleton">
+									<div className="skeleton-img"></div>
+									<div className="skeleton-body">
+										<div className="skeleton-line short"></div>
+										<div className="skeleton-line title"></div>
+										<div className="skeleton-line title"></div>
+										<div className="skeleton-line price"></div>
+										<div className="skeleton-btn"></div>
+									</div>
 								</div>
-							</div>
-						))}
-					</div>
-				) : filteredProducts.length > 0 ? (
-					<div className="products-grid">
-						{filteredProducts.map(product => (
-							<ProductCard
-								key={product.slug || product._id}
-								product={product}
-								onAddToCart={handleAddToCart}
-							/>
-						))}
-					</div>
-				) : (
-					<div className="no-products">
-						<FontAwesomeIcon icon={faSearch} className="no-products-icon" />
-						<h3>No products found for "{searchTerm}"</h3>
-						<p>Try adjusting your search keywords or select another category filter.</p>
-						<button
-							className="btn details-btn"
-							style={{ marginTop: '12px' }}
-							onClick={() => { setSearchTerm(''); setSelectedCategory('all'); }}
-						>
-							Reset All Filters
-						</button>
-					</div>
-				)}
+							))}
+						</div>
+					) : filteredProducts.length > 0 ? (
+						<div className="products-grid">
+							{filteredProducts.map(product => (
+								<ProductCard
+									key={product.slug || product._id}
+									product={product}
+									onAddToCart={handleAddToCart}
+								/>
+							))}
+						</div>
+					) : (
+						<div className="no-products">
+							<FontAwesomeIcon icon={faSearch} className="no-products-icon" />
+							<h3>No products found for "{searchTerm}"</h3>
+							<p>Try adjusting your search keywords or select another category filter.</p>
+							<button
+								className="btn details-btn"
+								style={{ marginTop: '12px' }}
+								onClick={() => { setSearchTerm(''); setSelectedCategory('all'); }}
+							>
+								Reset All Filters
+							</button>
+						</div>
+					)}
+				</div>
 			</div>
 
 			{/* Upgraded Buyers Guide Section — Modern 4-Card Grid */}
@@ -1235,6 +1332,11 @@ const TypeGear: React.FC = () => {
 											</div>
 											<div className="cart-item-details">
 												<h4 className="cart-item-title">{item.product.title}</h4>
+												{item.product.couponCode && (
+													<div className="cart-item-coupon-hint" style={{ fontSize: '11px', color: '#ea580c', fontWeight: 600, marginTop: '2px', fontFamily: "'Roboto Serif', serif" }}>
+														🏷️ Coupon: use code <strong>{item.product.couponCode}</strong>
+													</div>
+												)}
 												<div className="cart-item-price-row">
 													<span className="cart-price">₹{(item.product.discountedPrice * item.quantity).toLocaleString('en-IN')}</span>
 													{item.product.originalPrice > item.product.discountedPrice && (
@@ -1565,15 +1667,17 @@ const TypeGear: React.FC = () => {
 				</div>
 			)}
 
-			{/* Shared Platform User Authentication Modal */}
-			<UserAuthModal
-				isOpen={isAuthModalOpen}
-				onClose={() => setIsAuthModalOpen(false)}
-				modalType={authModalType}
-				redirectOnSuccess={false}
-			/>
 		</div>
-	);
+
+		{/* Shared Platform User Authentication Modal */}
+		<UserAuthModal
+			isOpen={isAuthModalOpen}
+			onClose={() => setIsAuthModalOpen(false)}
+			modalType={authModalType}
+			redirectOnSuccess={false}
+		/>
+	</>
+);
 };
 
 export default TypeGear;

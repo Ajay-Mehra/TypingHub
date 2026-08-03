@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
-import { clearAccessToken, getAccessToken, getCsrfToken, setAccessToken } from '../utils/authToken';
+import { clearAccessToken, getAccessToken, getCsrfToken, setAccessToken, getStoredUser, setStoredUser, clearStoredUser } from '../utils/authToken';
 
 const isDev = process.env.NODE_ENV === 'development';
 
@@ -66,7 +66,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsLoading(true);
       try {
         const token = getAccessToken();
-        const storedUser = localStorage.getItem('user');
+        const storedUser = getStoredUser();
 
         if (storedUser && token) {
           const parsedUser = JSON.parse(storedUser);
@@ -88,7 +88,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               );
               if (response.data.success && response.data.user) {
                 setUser(response.data.user);
-                localStorage.setItem('user', JSON.stringify(response.data.user));
+                setStoredUser(JSON.stringify(response.data.user));
               }
             } catch (error) {
               console.warn('Background auth check failed:', error);
@@ -98,7 +98,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 (error.response.status === 401 || error.response.status === 403)
               ) {
                 clearAccessToken();
-                localStorage.removeItem('user');
+                clearStoredUser();
                 setIsAuthenticated(false);
                 setUser(null);
               }
@@ -106,7 +106,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         } else {
           clearAccessToken();
-          localStorage.removeItem('user');
+          clearStoredUser();
           setIsAuthenticated(false);
           setUser(null);
         }
@@ -124,7 +124,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (isDev) console.log('AuthContext: login called');
 
     setAccessToken(token);
-    localStorage.setItem('user', JSON.stringify(userData));
+    setStoredUser(JSON.stringify(userData));
     setIsAuthenticated(true);
     setUser(userData);
   };
@@ -149,7 +149,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       console.error('Logout error:', error);
     } finally {
       clearAccessToken();
-      localStorage.removeItem('user');
+      clearStoredUser();
       setIsAuthenticated(false);
       setUser(null);
     }

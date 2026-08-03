@@ -1,4 +1,4 @@
-import { getAccessToken, setAccessToken, clearAccessToken, getCsrfToken } from './authToken';
+import { getAccessToken, setAccessToken, clearAccessToken, getCsrfToken, getStoredUser, clearStoredUser } from './authToken';
 
 const originalFetch = window.fetch;
 
@@ -37,16 +37,8 @@ window.fetch = async function (input: RequestInfo | URL, init?: RequestInit) {
       isRefreshing = true;
 
       try {
-        // Check if user role requires admin refresh endpoint
-        const storedUser = localStorage.getItem('user');
-        let isAdmin = false;
-        if (storedUser) {
-          try {
-            const parsed = JSON.parse(storedUser);
-            isAdmin = parsed.role === 'super_admin' || parsed.role === 'sub_admin';
-          } catch (e) {}
-        }
-
+        // Detect whether context is admin path
+        const isAdmin = window.location.pathname.startsWith('/admin') || window.location.pathname.startsWith('/admin-secret-9382xj');
         const refreshEndpoint = isAdmin ? '/api/admin/auth/refresh-token' : '/api/auth/refresh-token';
 
         // Detect backend URL base
@@ -92,10 +84,13 @@ window.fetch = async function (input: RequestInfo | URL, init?: RequestInit) {
         
         // Log out user
         clearAccessToken();
-        localStorage.removeItem('user');
+        clearStoredUser();
         
         // Redirect to login page if we are on a protected route
-        if (
+        const isAdmin = window.location.pathname.startsWith('/admin') || window.location.pathname.startsWith('/admin-secret-9382xj');
+        if (isAdmin) {
+          window.location.href = '/admin-secret-9382xj';
+        } else if (
           !window.location.pathname.startsWith('/login') && 
           window.location.pathname !== '/' &&
           window.location.pathname !== '/typing-test'

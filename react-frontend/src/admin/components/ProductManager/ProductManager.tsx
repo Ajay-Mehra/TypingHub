@@ -80,7 +80,7 @@ const ProductManager: React.FC = () => {
     const token = getAccessToken() || '';
     const payload: any = { ...productData };
 
-    if (payload.productType === 'self') {
+    if (payload.productType === 'self' || payload.productType === 'vendor') {
       payload.affiliateUrl = payload.affiliateUrl || '';
       payload.vendor = payload.vendor || 'other';
     }
@@ -875,7 +875,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                     </>
                   )}
 
-                  {form.productType === 'self' && (
+                  {(form.productType === 'self' || form.productType === 'vendor') && (
                     <>
                       <div className="form-group">
                         <label>Store Seller Name</label>
@@ -1023,13 +1023,62 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                 </button>
 
                 <div className="form-group" style={{ marginTop: '16px' }}>
-                  <label>Demo Video URL</label>
-                  <input
-                    type="url"
-                    value={demoVideoUrl}
-                    onChange={(e) => setDemoVideoUrl(e.target.value)}
-                    placeholder="https://youtube.com/watch?v=... or direct MP4 URL"
-                  />
+                  <label>Demo Video (Paste URL or Upload Local File)</label>
+                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                    <input
+                      type="text"
+                      value={demoVideoUrl}
+                      onChange={(e) => setDemoVideoUrl(e.target.value)}
+                      placeholder="Paste YouTube Link, Drive Link, or Direct Video URL"
+                      style={{ flex: 1 }}
+                    />
+                    <label className="pm-upload-btn-label" style={{ height: '38px', margin: 0, padding: '0 14px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: 600, color: '#334155' }}>
+                      <FontAwesomeIcon icon={faUpload} />
+                      <span>Upload Video</span>
+                      <input
+                        type="file"
+                        accept="video/*"
+                        style={{ display: 'none' }}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          if (file.size > 40 * 1024 * 1024) {
+                            alert('Video file size exceeds the 40MB limit!');
+                            return;
+                          }
+                          const reader = new FileReader();
+                          reader.onload = (uploadEvent) => {
+                            if (uploadEvent.target?.result) {
+                              setDemoVideoUrl(uploadEvent.target.result as string);
+                            }
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                      />
+                    </label>
+                    {demoVideoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setDemoVideoUrl('')}
+                        style={{
+                          height: '38px',
+                          padding: '0 12px',
+                          background: '#fef2f2',
+                          border: '1px solid #fecaca',
+                          borderRadius: '6px',
+                          color: '#991b1b',
+                          cursor: 'pointer',
+                          fontWeight: 600,
+                          fontSize: '12px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
                 </div>
 
               </div>

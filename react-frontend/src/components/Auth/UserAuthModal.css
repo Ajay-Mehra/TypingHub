@@ -21,7 +21,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(15, 23, 42, 0.4) !important;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -36,15 +36,15 @@
 }
 
 .modern-auth-modal {
-  background: #ffffff !important;
-  border: 1px solid rgba(203, 213, 225, 0.8) !important;
-  border-radius: 16px !important;
+  background: #fdfcf8 !important;
+  border: 1px solid rgba(203, 213, 225, 0.85) !important;
+  border-radius: var(--gov-radius) !important;
   padding: 0 !important;
   width: 90% !important;
-  max-width: 410px !important;
+  max-width: 375px !important;
   max-height: 92vh !important;
   overflow: hidden !important;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22) !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12) !important;
   animation: modalSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
   display: flex !important;
   flex-direction: column !important;
@@ -67,10 +67,10 @@
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
-  padding: 14px 22px !important;
+  padding: 10px 16px !important;
   border-bottom: 1px solid #f1f5f9 !important;
-  background: #ffffff !important;
-  border-radius: 16px 16px 0 0 !important;
+  background: #fdfcf8 !important;
+  border-radius: var(--gov-radius) var(--gov-radius) 0 0 !important;
 }
 
 .modal-title {
@@ -82,14 +82,14 @@
 }
 
 .close-btn {
-  background: #f8fafc !important;
-  border: 1px solid #e2e8f0 !important;
-  color: #64748b !important;
+  background: transparent !important;
+  border: none !important;
+  color: #7c7670 !important;
   cursor: pointer !important;
-  border-radius: 8px !important;
-  width: 32px !important;
-  height: 32px !important;
-  font-size: 16px !important;
+  border-radius: 50% !important;
+  width: 28px !important;
+  height: 28px !important;
+  font-size: 15px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -97,9 +97,8 @@
 }
 
 .close-btn:hover {
-  color: #dc2626 !important;
-  background: #fee2e2 !important;
-  border-color: #fca5a5 !important;
+  background: #efece5 !important;
+  color: #1a1715 !important;
 }
 
 .auth-logo-inline, .auth-logo-row, .auth-logo { 
@@ -110,22 +109,22 @@
 .mode-toggle {
   display: flex !important;
   gap: 4px !important;
-  margin: 12px 20px 4px !important;
-  background: #f1f5f9 !important;
+  margin: 8px 16px 2px !important;
+  background: #f1f0ea !important;
   padding: 4px !important;
-  border-radius: 10px !important;
-  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  border: 1px solid #e2e0d8 !important;
 }
 
 .toggle-tab-btn {
   flex: 1 !important;
-  padding: 7px 12px !important;
+  padding: 5px 10px !important;
   border: none !important;
   background: transparent !important;
-  color: #64748b !important;
-  font-size: 13px !important;
+  color: #7c7670 !important;
+  font-size: 12.5px !important;
   font-weight: 700 !important;
-  border-radius: 7px !important;
+  border-radius: 6px !important;
   cursor: pointer !important;
   font-family: 'Roboto Serif', serif !important;
   transition: all 0.2s ease !important;
@@ -133,20 +132,20 @@
 
 .toggle-tab-btn.active {
   background: #ffffff !important;
-  color: #2563eb !important;
+  color: var(--gov-primary) !important;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
 }
 
 .toggle-tab-btn:hover:not(.active) {
-  background: rgba(37, 99, 235, 0.06) !important;
+  background: rgba(30, 58, 138, 0.06) !important;
 }
 
 .auth-form {
-  padding: 10px 20px 18px !important;
+  padding: 8px 16px 14px !important;
   overflow-y: auto !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 8px !important;
+  gap: 6px !important;
 }
 
 .auth-form::-webkit-scrollbar {
@@ -192,9 +191,9 @@
 
 .input-group input {
   width: 100% !important;
-  padding: 11px 40px 11px 38px !important;
-  border: 1.5px solid #cbd5e1 !important;
-  border-radius: 8px !important;
+  padding: 9px 36px 9px 36px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: var(--gov-radius) !important;
   font-size: 13px !important;
   background: #ffffff !important;
   font-family: 'Roboto Serif', serif !important;
@@ -204,8 +203,8 @@
 }
 
 .input-group input:focus {
-  border-color: #2563eb !important;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+  border-color: var(--gov-primary) !important;
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12) !important;
 }
 
 .toggle-password {
@@ -284,8 +283,8 @@
 .submit-btn {
   background: var(--gov-primary) !important;
   color: white !important;
-  border: 1px solid var(--gov-primary) !important;
-  padding: 12px 20px !important;
+  border: none !important;
+  padding: 10px 16px !important;
   border-radius: var(--gov-radius) !important;
   font-size: var(--gov-body-size) !important;
   font-weight: 600 !important;
@@ -296,51 +295,39 @@
   font-family: 'Roboto Serif', serif !important;
   letter-spacing: normal !important;
   min-height: auto !important;
-  transition: background 0.2s, border-color 0.2s !important;
-  box-shadow: none !important;
-  transform: none !important;
+  transition: all 0.25s ease !important;
+  box-shadow: 0 2px 4px rgba(30, 58, 138, 0.1) !important;
 }
 
-.submit-btn:hover, .submit-btn:active {
+.submit-btn:hover:not(:disabled), .submit-btn:active:not(:disabled) {
   background: var(--gov-primary-hover) !important;
-  border-color: var(--gov-primary-hover) !important;
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.18) !important;
+  transform: translateY(-1px) !important;
   color: white !important;
-  box-shadow: none !important;
-  transform: none !important;
 }
 
 .submit-btn:disabled {
   background: var(--gov-border) !important;
-  border-color: var(--gov-border) !important;
   cursor: not-allowed !important;
   color: var(--gov-subtext) !important;
+  box-shadow: none !important;
+  transform: none !important;
 }
 
 /* Google Auth Button & Divider */
-.google-auth-btn {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 10px !important;
+#google-signin-btn-login, #google-signin-btn-register {
   width: 100% !important;
-  padding: 10px 16px !important;
-  border-radius: 8px !important;
+  max-width: 341px !important;
+  height: 40px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: var(--gov-radius) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
   background: #ffffff !important;
-  color: #3c4043 !important;
-  border: 1px solid #dadce0 !important;
-  font-size: 13.5px !important;
-  font-weight: 700 !important;
-  font-family: 'Roboto Serif', serif !important;
-  cursor: pointer !important;
-  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.08) !important;
-  transition: all 0.2s ease !important;
-  margin-bottom: 4px !important;
-}
-
-.google-auth-btn:hover {
-  background: #f8f9fa !important;
-  border-color: #d2e3fc !important;
-  box-shadow: 0 2px 8px rgba(60, 64, 67, 0.15) !important;
+  box-sizing: border-box !important;
+  margin-bottom: 8px !important;
 }
 
 .auth-divider {

@@ -44,10 +44,31 @@ exports.getCart = async (req, res) => {
 exports.syncCart = async (req, res) => {
   try {
     const { items } = req.body; // Array of { product: object | id, quantity }
-    const formattedItems = (items || []).map(item => ({
-      product: item.product || item.productId,
-      quantity: Number(item.quantity) || 1
-    })).filter(i => i.product);
+    const formattedItems = [];
+    for (const item of items || []) {
+      const prodVal = item.product || item.productId;
+      if (!prodVal) continue;
+
+      let dbProduct = null;
+      if (typeof prodVal === 'object') {
+        const pId = prodVal._id || prodVal.id;
+        if (pId && String(pId).match(/^[0-9a-fA-F]{24}$/)) {
+          dbProduct = await Card.findById(pId);
+        }
+      } else if (String(prodVal).match(/^[0-9a-fA-F]{24}$/)) {
+        dbProduct = await Card.findById(prodVal);
+      }
+
+      // Discard affiliate products from sync cart
+      if (dbProduct && dbProduct.productType === 'affiliate') {
+        continue;
+      }
+
+      formattedItems.push({
+        product: prodVal,
+        quantity: Number(item.quantity) || 1
+      });
+    }
 
     let cart = await Cart.findOne({ user: req.user._id });
     if (!cart) {
@@ -71,11 +92,23 @@ exports.addToCart = async (req, res) => {
   try {
     const { product, productId, quantity = 1 } = req.body;
     const targetProduct = product || productId;
+    
+    // Check if product is affiliate
+    const targetId = typeof targetProduct === 'object' ? (targetProduct._id || targetProduct.id || targetProduct.slug) : targetProduct;
+    if (targetId && String(targetId).match(/^[0-9a-fA-F]{24}$/)) {
+      const dbProduct = await Card.findById(targetId);
+      if (dbProduct && dbProduct.productType === 'affiliate') {
+        return res.status(400).json({
+          success: false,
+          message: 'Affiliate products cannot be added to the shopping cart.'
+        });
+      }
+    }
+
     let cart = await Cart.findOne({ user: req.user._id });
     if (!cart) {
       cart = new Cart({ user: req.user._id, items: [{ product: targetProduct, quantity: Number(quantity) || 1 }] });
     } else {
-      const targetId = typeof targetProduct === 'object' ? (targetProduct._id || targetProduct.slug) : targetProduct;
       const existingIdx = cart.items.findIndex(item => {
         const itemId = typeof item.product === 'object' ? (item.product._id || item.product.slug) : item.product;
         return String(itemId) === String(targetId);

@@ -238,15 +238,23 @@ const ProductDetail: React.FC = () => {
             {activeModalTab === 'images' ? (
               <img src={product.images[selectedImageIndex]} alt={product.title} loading="lazy" />
             ) : videoUrl ? (
-              <iframe
-                src={videoUrl.includes('youtube.com') || videoUrl.includes('youtu.be') 
-                  ? videoUrl.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/')
-                  : videoUrl}
-                title="Product Demo Video"
-                style={{ width: '100%', height: '100%', border: 'none', borderRadius: '8px' }}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+              (videoUrl.toLowerCase().endsWith('.mp4') || videoUrl.toLowerCase().endsWith('.webm') || videoUrl.toLowerCase().endsWith('.ogg') || videoUrl.startsWith('data:video/') || !videoUrl.includes('.') || (!videoUrl.includes('youtube') && !videoUrl.includes('youtu.be') && !videoUrl.includes('vimeo'))) ? (
+                <video 
+                  src={videoUrl} 
+                  controls 
+                  style={{ width: '100%', height: '100%', borderRadius: '8px', background: '#000' }}
+                />
+              ) : (
+                <iframe
+                  src={videoUrl.includes('youtube.com') || videoUrl.includes('youtu.be') 
+                    ? videoUrl.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/')
+                    : videoUrl}
+                  title="Product Demo Video"
+                  style={{ width: '100%', height: '100%', border: 'none', borderRadius: '8px' }}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              )
             ) : (
               <div style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
                 <FontAwesomeIcon icon={faPlayCircle} style={{ fontSize: '48px', color: '#2563eb', marginBottom: '12px' }} />
@@ -486,6 +494,15 @@ const ProductDetail: React.FC = () => {
                   </div>
                   <p>Get GST invoice &amp; save up to 28% on business purchases.</p>
                 </div>
+                {product.couponCode && (
+                  <div className="pd-offer-card coupon-offer" style={{ border: '1px dashed #ea580c', background: '#fff7ed' }}>
+                    <div className="pd-offer-head">
+                      <FontAwesomeIcon icon={faTag} className="pd-offer-icon" style={{ color: '#ea580c' }} />
+                      <strong style={{ color: '#ea580c' }}>Promo Offer</strong>
+                    </div>
+                    <p>Use code <strong style={{ color: '#1e3a8a', background: '#e0f2fe', padding: '2px 6px', borderRadius: '4px', fontSize: '11.5px', border: '1px solid #bae6fd' }}>{product.couponCode}</strong> at checkout to save <strong>{product.couponType === 'percentage' ? `${product.couponDiscount}%` : `₹${product.couponDiscount}`}</strong> on this item!</p>
+                  </div>
+                )}
               </div>
 
               {/* ── DUAL SALES MODEL CTA SECTION ── */}
@@ -537,6 +554,14 @@ const ProductDetail: React.FC = () => {
                       <button 
                         className="pd-btn-primary-dark"
                         onClick={async () => {
+                          const isAff = product.productType === 'affiliate' || Boolean(product.affiliateUrl && product.productType !== 'self');
+                          if (isAff) {
+                            const targetBuyUrl = product.buyUrl || product.affiliateUrl || '#';
+                            if (targetBuyUrl !== '#') {
+                              window.open(targetBuyUrl, '_blank', 'noopener,noreferrer');
+                            }
+                            return;
+                          }
                           try {
                             const saved = localStorage.getItem('typegear_cart_items');
                             let items: any[] = saved ? JSON.parse(saved) : [];
