@@ -3,11 +3,182 @@
    Matching AddPassage, ViewPassages & ProductManager Design
    Font Family: 'Roboto Serif', serif | Minimal Gaps
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
 
-.blog-mgr-page,
-.blog-mgr-page * {
+/* ─── Google Fonts Imports ─────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Lato:ital,wght@0,300;0,400;0,700;1,400&family=Montserrat:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
+
+/* ─── Quill Toolbar: Font Family Picker ────────────────────── */
+/* Default label */
+.ql-snow .ql-picker.ql-font .ql-picker-label::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item::before {
+  content: 'Roboto Serif' !important;
   font-family: 'Roboto Serif', serif !important;
+}
+
+/* Named font entries */
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='roboto']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='roboto']::before {
+  content: 'Roboto';
+  font-family: 'Roboto', sans-serif !important;
+}
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='roboto-serif']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='roboto-serif']::before {
+  content: 'Roboto Serif';
+  font-family: 'Roboto Serif', serif !important;
+}
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='open-sans']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='open-sans']::before {
+  content: 'Open Sans';
+  font-family: 'Open Sans', sans-serif !important;
+}
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='lato']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='lato']::before {
+  content: 'Lato';
+  font-family: 'Lato', sans-serif !important;
+}
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='montserrat']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='montserrat']::before {
+  content: 'Montserrat';
+  font-family: 'Montserrat', sans-serif !important;
+}
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='poppins']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='poppins']::before {
+  content: 'Poppins';
+  font-family: 'Poppins', sans-serif !important;
+}
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='georgia']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='georgia']::before {
+  content: 'Georgia';
+  font-family: 'Georgia', serif !important;
+}
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='times-new-roman']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='times-new-roman']::before {
+  content: 'Times New Roman';
+  font-family: 'Times New Roman', serif !important;
+}
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='courier-new']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='courier-new']::before {
+  content: 'Courier New';
+  font-family: 'Courier New', monospace !important;
+}
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='verdana']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='verdana']::before {
+  content: 'Verdana';
+  font-family: 'Verdana', sans-serif !important;
+}
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='trebuchet-ms']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='trebuchet-ms']::before {
+  content: 'Trebuchet MS';
+  font-family: 'Trebuchet MS', sans-serif !important;
+}
+
+/* Font picker width */
+.ql-snow .ql-picker.ql-font {
+  width: 140px !important;
+}
+
+/* ─── Quill Toolbar: Font Size Picker (show px labels) ──────── */
+/* Default label when no size selected */
+.ql-snow .ql-picker.ql-size .ql-picker-label::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item::before {
+  content: 'Normal' !important;
+}
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='10px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='10px']::before { content: '10px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='12px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='12px']::before { content: '12px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='14px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='14px']::before { content: '14px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='16px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='16px']::before { content: '16px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='18px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='18px']::before { content: '18px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='20px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='20px']::before { content: '20px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='24px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='24px']::before { content: '24px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='28px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='28px']::before { content: '28px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='32px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='32px']::before { content: '32px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='36px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='36px']::before { content: '36px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='48px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='48px']::before { content: '48px' !important; }
+
+/* Size picker width */
+.ql-snow .ql-picker.ql-size {
+  width: 90px !important;
+}
+
+/* Prevent size picker item heights from expanding/overlapping */
+.ql-snow .ql-picker.ql-size .ql-picker-item {
+  font-size: 13px !important;
+  height: 26px !important;
+  line-height: 26px !important;
+  padding: 0 6px !important;
+  display: block !important;
+}
+
+/* ─── Quill Toolbar: Revert Button (Using native ql-undo) ──── */
+.ql-toolbar.ql-snow .ql-undo::before {
+  content: '↺ Revert';
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'Roboto', sans-serif;
+  color: #475569;
+}
+.ql-toolbar.ql-snow .ql-undo {
+  width: auto !important;
+  padding: 0 6px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 4px !important;
+  background: #f8fafc !important;
+  margin-right: 4px !important;
+}
+.ql-toolbar.ql-snow .ql-undo:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+}
+
+
+
+/* ─── Quill: apply font-family from style attribute ────────── */
+/* These ensure Quill-emitted style="font-family:..." is picked up */
+.ql-editor [style*="font-family: roboto"],
+.ql-editor [style*="font-family:roboto"] { font-family: 'Roboto', sans-serif !important; }
+.ql-editor [style*="font-family: roboto-serif"],
+.ql-editor [style*="font-family:roboto-serif"] { font-family: 'Roboto Serif', serif !important; }
+.ql-editor [style*="font-family: open-sans"],
+.ql-editor [style*="font-family:open-sans"] { font-family: 'Open Sans', sans-serif !important; }
+.ql-editor [style*="font-family: lato"],
+.ql-editor [style*="font-family:lato"] { font-family: 'Lato', sans-serif !important; }
+.ql-editor [style*="font-family: montserrat"],
+.ql-editor [style*="font-family:montserrat"] { font-family: 'Montserrat', sans-serif !important; }
+.ql-editor [style*="font-family: poppins"],
+.ql-editor [style*="font-family:poppins"] { font-family: 'Poppins', sans-serif !important; }
+.ql-editor [style*="font-family: georgia"],
+.ql-editor [style*="font-family:georgia"] { font-family: 'Georgia', serif !important; }
+.ql-editor [style*="font-family: times-new-roman"],
+.ql-editor [style*="font-family:times-new-roman"] { font-family: 'Times New Roman', serif !important; }
+.ql-editor [style*="font-family: courier-new"],
+.ql-editor [style*="font-family:courier-new"] { font-family: 'Courier New', monospace !important; }
+.ql-editor [style*="font-family: verdana"],
+.ql-editor [style*="font-family:verdana"] { font-family: 'Verdana', sans-serif !important; }
+.ql-editor [style*="font-family: trebuchet-ms"],
+.ql-editor [style*="font-family:trebuchet-ms"] { font-family: 'Trebuchet MS', sans-serif !important; }
+
+/* ─── Layout and Unified Styling (Removing forced !important font override from editor content) ─── */
+.blog-mgr-page,
+.blog-mgr-page button,
+.blog-mgr-page input,
+.blog-mgr-page select,
+.blog-mgr-page textarea {
+  font-family: 'Roboto Serif', serif;
+  box-sizing: border-box;
+}
+
+.blog-mgr-page * {
   box-sizing: border-box;
 }
 

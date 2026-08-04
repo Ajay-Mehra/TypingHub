@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Lato:ital,wght@0,300;0,400;0,700;1,400&family=Montserrat:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Roboto+Serif:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
 
 /* ============================================================
    IndividualBlog.css — World-Class Reading Experience
@@ -452,7 +452,113 @@
   margin: 0 2px !important;
 }
 
+/* H4, H5, H6 Headings */
+#blog-page .ind-article-body h4 {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #1e293b !important;
+  margin: 12px 0 5px !important;
+  padding-left: 4px !important;
+  border-left: 3px solid #94a3b8 !important;
+  display: block !important;
+}
+
+#blog-page .ind-article-body h5,
+#blog-page .ind-article-body h6 {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #475569 !important;
+  margin: 10px 0 4px !important;
+  display: block !important;
+}
+
+/* ─── Inline Images in Article Body ────────────────────────────────────────── */
+/* Images uploaded through the Quill editor toolbar */
+#blog-page .ind-article-body img {
+  max-width: 100% !important;
+  height: auto !important;
+  border-radius: 8px !important;
+  display: block !important;
+  margin: 16px auto !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Figure + Figcaption styling (used in custom HTML blog posts) */
+#blog-page .ind-article-body figure {
+  margin: 20px 0 !important;
+  text-align: center !important;
+  display: block !important;
+}
+
+#blog-page .ind-article-body figcaption {
+  font-size: 12px !important;
+  color: #64748b !important;
+  margin-top: 6px !important;
+  font-style: italic !important;
+}
+
+/* ─── YouTube / Video Embeds ─────────────────────────────────────────────── */
+#blog-page .ind-article-body iframe,
+#blog-page .ind-article-body .ql-video {
+  display: block !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  height: 350px !important;
+  margin: 20px auto !important;
+  border-radius: 8px !important;
+  border: none !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* ─── Tables in Article Body ─────────────────────────────────────────────── */
+#blog-page .ind-article-body table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  margin: 20px 0 !important;
+  font-size: 13.5px !important;
+  overflow-x: auto !important;
+  display: table !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+}
+
+/* Responsive scroll wrapper for tables on mobile */
+#blog-page .ind-article-body div:has(> table),
+#blog-page .ind-article-body .ql-table-wrapper {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+#blog-page .ind-article-body table th {
+  background: #1e3a8a !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  padding: 10px 14px !important;
+  text-align: left !important;
+  border: 1px solid #1e3a8a !important;
+  white-space: nowrap !important;
+}
+
+#blog-page .ind-article-body table td {
+  padding: 9px 14px !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #334155 !important;
+  line-height: 1.5 !important;
+}
+
+/* Alternating row colors */
+#blog-page .ind-article-body table tr:nth-child(even) td {
+  background: #f8fafc !important;
+}
+
+#blog-page .ind-article-body table tr:hover td {
+  background: #eff6ff !important;
+  transition: background 0.15s ease !important;
+}
+
+/* ─── Tags Bar ────────────────────────────────────────────────────────────── */
 /* Tags Bar */
+
 #blog-page .ind-tags-bar {
   display: flex;
   align-items: center;
@@ -860,6 +966,7 @@
   font-family: 'Roboto Serif', serif !important;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -937,6 +1044,7 @@
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   font-family: 'Roboto Serif', serif !important;

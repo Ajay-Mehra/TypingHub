@@ -406,8 +406,8 @@ const Home: React.FC = () => {
 
   // SEO data
   const seoData = {
-    title: 'TypingHub - Free Typing Test Practice for SSC, RRB, Government Exams | Hindi & English Typing',
-    description: 'Master typing for government exams with TypingHub. Free SSC-CGL, SSC-CHSL, RRB-NTPC typing tests. Practice Hindi & English typing with real exam patterns. Get typing certificates and improve speed & accuracy. 50,000+ students trust us for government exam preparation.',
+    title: 'Official TypingHub - Typing Tests for Government Exams',
+    description: 'Official TypingHub - Master typing for government exams. Free SSC-CGL, SSC-CHSL, RRB-NTPC typing tests. Practice Hindi & English typing with real exam patterns. Get typing certificates and improve speed & accuracy. 50,000+ students trust us for government exam preparation.',
     canonicalUrl: 'https://typinghub.in',
     ogImage: 'https://typinghub.in/images/Main_LOGO.webp',
     language: 'en',

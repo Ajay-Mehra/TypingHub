@@ -38,9 +38,9 @@ import {
   faExternalLinkAlt
 } from '@fortawesome/free-solid-svg-icons';
 import axios from 'axios';
+import { API_CONFIG } from '../config/api';
 import './Blog.css';
 import './IndividualBlog.css';
-import { API_CONFIG } from '../config/api';
 
 interface BlogComment {
   _id: string;
@@ -168,13 +168,30 @@ const IndividualBlog: React.FC = () => {
       const allElements = doc.querySelectorAll('*');
       allElements.forEach((el) => {
         const style = el.getAttribute('style');
-        if (style && (style.includes('nowrap') || style.includes('pre'))) {
-          const cleanStyle = style.replace(/white-space\s*:\s*[^;]+;?/gi, '');
-          if (cleanStyle.trim()) {
-            el.setAttribute('style', cleanStyle);
-          } else {
-            el.removeAttribute('style');
-          }
+        if (!style) return;
+        // Remove only white-space related rules that cause layout issues
+        let cleaned = style.replace(/white-space\s*:\s*[^;]+;?/gi, '');
+        // Keep font-size and font-family if present (do not strip them)
+        if (cleaned.trim()) {
+          el.setAttribute('style', cleaned.trim());
+        } else {
+          el.removeAttribute('style');
+        }
+      });
+
+      // Resolve relative image URLs to the backend base URL.
+      // API_CONFIG.STATIC_URL already ends with "/uploads", so we strip that
+      // suffix to get the bare origin (e.g. "http://localhost:9501").
+      // Then we simply prepend it to the stored path which already starts
+      // with "/uploads/blog-images/..." → no double-uploads issue.
+      const backendBase = API_CONFIG.STATIC_URL.replace(/\/uploads\/?$/, '');
+      const images = doc.querySelectorAll('img');
+      images.forEach((img) => {
+        const src = img.getAttribute('src') || '';
+        if (src && !src.startsWith('http') && !src.startsWith('data:')) {
+          // src is already like "/uploads/blog-images/xyz.png"
+          const withSlash = src.startsWith('/') ? src : `/${src}`;
+          img.setAttribute('src', `${backendBase}${withSlash}`);
         }
       });
 
