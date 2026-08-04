@@ -67,8 +67,9 @@
 
 .vendor-amazon { background: #ff9900; color: #111111; }
 .vendor-flipkart { background: #2874f0; color: #ffffff; }
-.vendor-meesho { background: #f43397; color: #ffffff; }
 .vendor-other { background: #0f172a; color: #ffffff; }
+.vendor-self { background: #10b981; color: #ffffff; }
+.vendor-partner { background: #6366f1; color: #ffffff; }
 
 .discount-badge {
 	background: #dc2626;

@@ -11,7 +11,7 @@ import {
 	faChevronDown, faGraduationCap, faBoxOpen, faCreditCard, faExternalLinkAlt
 } from '@fortawesome/free-solid-svg-icons';
 import ProductCard from '../components/ProductCard/ProductCard';
-import { Product } from '../types/Product';
+import { Product, getAffiliateBuyLabel, getTrackedAffiliateUrl } from '../types/Product';
 import { productAPI, cartAPI, orderAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { getAccessToken } from '../utils/authToken';
@@ -39,8 +39,7 @@ const HERO_SLIDES = [
 		type: 'logos',
 		logos: [
 			{ name: 'Amazon', img: '/images/amazon-logo.png' },
-			{ name: 'Flipkart', img: '/images/flipkart-logo.png' },
-			{ name: 'Meesho', img: '/images/Meesho-logo.png' }
+			{ name: 'Flipkart', img: '/images/flipkart-logo.png' }
 		]
 	},
 	{
@@ -774,7 +773,7 @@ const TypeGear: React.FC = () => {
 			<Helmet>
 				<title>TypeGear Store — Performance Keyboards, Wrist Rests &amp; Accessories | TypingHub</title>
 				<meta name="description" content="TypeGear Store by TypingHub: Shop curated mechanical keyboards, ergonomic wrist rests, desk pads, and official government exam typing books." />
-				<meta name="keywords" content="typegear, typing tools, keyboard, mechanical keyboard, ergonomic wrist rest, typing practice, Amazon, Flipkart, Meesho, typing speed, typing test, government exam typing" />
+				<meta name="keywords" content="typegear, typing tools, keyboard, mechanical keyboard, ergonomic wrist rest, typing practice, Amazon, Flipkart, typing speed, typing test, government exam typing" />
 				<link rel="canonical" href="https://typinghub.in/typegear" />
 			</Helmet>
 
@@ -989,20 +988,12 @@ const TypeGear: React.FC = () => {
 															onClick={() => {
 																const targetBuyUrl = item.buyUrl || item.affiliateUrl || '#';
 																if (targetBuyUrl !== '#') {
-																	try {
-																		const url = new URL(targetBuyUrl);
-																		url.searchParams.set('utm_source', 'typegear');
-																		url.searchParams.set('utm_medium', 'store');
-																		url.searchParams.set('utm_campaign', 'products');
-																		url.searchParams.set('utm_content', item.slug || 'deal');
-																		window.open(url.toString(), '_blank', 'noopener,noreferrer');
-																	} catch {
-																		window.open(targetBuyUrl, '_blank', 'noopener,noreferrer');
-																	}
+																	const trackedUrl = getTrackedAffiliateUrl(targetBuyUrl, item.slug || 'deal', 'store');
+																	window.open(trackedUrl, '_blank', 'noopener,noreferrer');
 																}
 															}}
 														>
-															<span>Buy on {item.vendor === 'flipkart' ? 'Flipkart' : (item.vendor === 'meesho' ? 'Meesho' : 'Amazon')}</span>
+															<span>{getAffiliateBuyLabel(item)}</span>
 															<FontAwesomeIcon icon={faExternalLinkAlt} style={{ marginLeft: '6px' }} />
 														</button>
 													) : (
@@ -1153,7 +1144,7 @@ const TypeGear: React.FC = () => {
 					<div className="why-feature-pill-card" style={{ borderLeft: '4px solid #16a34a' }}>
 						<span className="why-pill-badge" style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0' }}>VERIFIED PARTNERS</span>
 						<h4>100% Genuine Products</h4>
-						<p>Direct links to verified sellers on Amazon, Flipkart, Meesho, and TypeGear Official Store.</p>
+						<p>Direct links to verified sellers on Amazon, Flipkart, and TypeGear Official Store.</p>
 					</div>
 
 					<div className="why-feature-pill-card" style={{ borderLeft: '4px solid #ea580c' }}>

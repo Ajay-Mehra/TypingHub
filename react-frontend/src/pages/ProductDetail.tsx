@@ -26,7 +26,7 @@ import {
   faLock,
   faPlayCircle
 } from '@fortawesome/free-solid-svg-icons';
-import { Product } from '../types/Product';
+import { Product, getAffiliateBuyLabel, getTrackedAffiliateUrl } from '../types/Product';
 import { productAPI, cartAPI } from '../services/api';
 import { getAccessToken } from '../utils/authToken';
 import './ProductDetail.css';
@@ -75,16 +75,7 @@ const ProductDetail: React.FC = () => {
   // Memoized affiliate URL
   const affiliateUrl = useMemo(() => {
     if (!product) return '';
-    try {
-      const url = new URL(product.affiliateUrl);
-      url.searchParams.set('utm_source', 'typegear');
-      url.searchParams.set('utm_medium', 'affiliate');
-      url.searchParams.set('utm_campaign', 'product_detail');
-      url.searchParams.set('utm_content', product.slug);
-      return url.toString();
-    } catch {
-      return product.affiliateUrl;
-    }
+    return getTrackedAffiliateUrl(product.affiliateUrl, product.slug, 'affiliate');
   }, [product]);
 
   // Sample fallback product
@@ -428,7 +419,7 @@ const ProductDetail: React.FC = () => {
               {/* Vendor & Stock Badge */}
               <div className="pd-brand-header">
                 <span className="pd-brand-tag">
-                  <FontAwesomeIcon icon={faTag} /> Visit the {product.vendor ? product.vendor.toUpperCase() : 'AMAZON'} Store
+                  <FontAwesomeIcon icon={faTag} /> Visit the {product.productType === 'self' ? 'TypeGear Official' : (product.vendor === 'other' ? (product.sellerName || 'Seller') : (product.vendor === 'flipkart' ? 'Flipkart' : 'Amazon'))} Store
                 </span>
                 <span className="pd-stock-pill">✓ In Stock</span>
               </div>
@@ -518,7 +509,7 @@ const ProductDetail: React.FC = () => {
                         className={`pd-btn-market-primary ${product.vendor === 'amazon' ? 'amazon-theme' : 'market-theme'}`}
                         onClick={handleBuyClick}
                       >
-                        <span>Buy Now on {product.vendor ? product.vendor.toUpperCase() : 'AMAZON'}</span>
+                        <span>{getAffiliateBuyLabel(product).replace('Buy on', 'Buy Now on')}</span>
                         <FontAwesomeIcon icon={faExternalLinkAlt} className="pd-ext-link-icon" />
                       </a>
 
@@ -533,7 +524,7 @@ const ProductDetail: React.FC = () => {
 
                     <p className="pd-trust-microcopy">
                       <FontAwesomeIcon icon={faLock} style={{ color: '#10b981' }} />
-                      Secure Transaction • Verified {product.vendor ? product.vendor.toUpperCase() : 'Amazon'} Listing
+                      Secure Transaction • Verified {product.vendor === 'other' ? (product.sellerName || 'Seller') : (product.vendor === 'flipkart' ? 'Flipkart' : 'Amazon')} Listing
                     </p>
                   </>
                 ) : (
@@ -587,7 +578,7 @@ const ProductDetail: React.FC = () => {
                         }}
                       >
                         <FontAwesomeIcon icon={faShoppingCart} />
-                        <span>Add to Cart</span>
+                        <span>{product.productType === 'vendor' ? 'Add to Cart (Seller)' : 'Add to Cart'}</span>
                       </button>
 
                       <button 
@@ -595,7 +586,7 @@ const ProductDetail: React.FC = () => {
                         onClick={() => alert(`⚡ Proceeding to Checkout...`)}
                       >
                         <FontAwesomeIcon icon={faBolt} />
-                        <span>Buy Now</span>
+                        <span>{product.productType === 'vendor' ? 'Buy from Seller' : 'Buy Now'}</span>
                       </button>
 
                       <button 
@@ -609,7 +600,7 @@ const ProductDetail: React.FC = () => {
 
                     <p className="pd-trust-microcopy">
                       <FontAwesomeIcon icon={faCheckCircle} style={{ color: '#10b981' }} />
-                      7 Days Easy Return • Fast Shipping • 100% Original
+                      {product.productType === 'vendor' ? `Sold & Fulfilled by ${product.sellerName || 'Local Seller'}` : 'Official TypeGear Product'} • 7 Days Easy Return
                     </p>
                   </>
                 )}

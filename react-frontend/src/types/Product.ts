@@ -4,7 +4,7 @@ export interface Product {
   slug: string;
   title: string;
   affiliateUrl: string;
-  vendor: 'amazon' | 'flipkart' | 'meesho' | 'other';
+  vendor: 'amazon' | 'flipkart' | 'other';
   images: string[];
   originalPrice: number;
   discountedPrice: number;
@@ -67,8 +67,6 @@ export const getVendorDisplayName = (vendor: string): string => {
       return 'Amazon';
     case 'flipkart':
       return 'Flipkart';
-    case 'meesho':
-      return 'Meesho';
     default:
       return 'Other';
   }
@@ -111,9 +109,72 @@ export const getVendorColor = (vendor: string): string => {
       return '#ff9900';
     case 'flipkart':
       return '#2874f0';
-    case 'meesho':
-      return '#f43397';
     default:
       return '#6b7280';
+  }
+};
+
+// Helper to extract clean domain name from URL for affiliate buttons
+export const getAffiliateBuyLabel = (product: Product): string => {
+  const { vendor, affiliateUrl, buyUrl, sellerName } = product;
+  if (vendor === 'amazon') return 'Buy on Amazon';
+  if (vendor === 'flipkart') return 'Buy on Flipkart';
+
+  const targetUrl = affiliateUrl || buyUrl || '';
+  if (targetUrl && targetUrl !== '#') {
+    try {
+      const parsed = new URL(targetUrl);
+      let host = parsed.hostname.replace(/^www\./i, '');
+      const parts = host.split('.');
+      let name = '';
+      if (parts.length === 2) {
+        name = parts[0];
+      } else if (parts.length > 2) {
+        const skipSubdomains = ['store', 'shop', 'www', 'en', 'in', 'play', 'app', 'support'];
+        if (skipSubdomains.includes(parts[0].toLowerCase())) {
+          name = parts[1];
+        } else {
+          name = parts[0];
+        }
+      }
+      if (name) {
+        if (name.toLowerCase() === 'hp') {
+          name = 'HP';
+        } else if (name.toLowerCase() === 'pc') {
+          name = 'PC';
+        } else {
+          name = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+        }
+        return `Buy on ${name}`;
+      }
+    } catch (e) {
+      // Fallback
+    }
+  }
+
+  // Fallback to sellerName or "Website"
+  const name = sellerName || 'Website';
+  return `Buy on ${name}`;
+};
+
+export const AMAZON_ASSOCIATE_TAG = 'typinghuboffi-21';
+
+// Helper to centralize and generate tracked affiliate URLs with Amazon Associates tags
+export const getTrackedAffiliateUrl = (urlStr: string, slug: string = 'deal', source: string = 'store'): string => {
+  if (!urlStr || urlStr === '#') return '#';
+  try {
+    const url = new URL(urlStr);
+    // Amazon Affiliate tagging
+    if (url.hostname.includes('amazon.')) {
+      url.searchParams.set('tag', AMAZON_ASSOCIATE_TAG);
+    }
+    // Generic tracking tags
+    url.searchParams.set('utm_source', 'typegear');
+    url.searchParams.set('utm_medium', source);
+    url.searchParams.set('utm_campaign', 'products');
+    url.searchParams.set('utm_content', slug);
+    return url.toString();
+  } catch (e) {
+    return urlStr;
   }
 };

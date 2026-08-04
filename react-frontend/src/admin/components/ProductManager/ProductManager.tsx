@@ -689,8 +689,26 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
     setSpecList(specList.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+
+    // JS-level validation (works from any tab)
+    if (!form.title || !form.title.trim()) {
+      alert('Product Title is required. Please fill in the Basic & Source tab.');
+      setActiveTab('general');
+      return;
+    }
+    if (!form.slug || !form.slug.trim()) {
+      alert('URL Slug is required. Please fill in the Basic & Source tab.');
+      setActiveTab('general');
+      return;
+    }
+    if (form.productType === 'affiliate' && !form.affiliateUrl && !form.buyUrl) {
+      alert('Affiliate Buy URL is required for affiliate products.');
+      setActiveTab('general');
+      return;
+    }
+
     const specsObj: Record<string, string> = {};
     specList.forEach(item => {
       if (item.key.trim()) {
@@ -752,14 +770,14 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                 cursor: 'pointer'
               }}
             >
-              <option value="affiliate">📦 Model: External Affiliate Product (Amazon/Flipkart/Meesho)</option>
+              <option value="affiliate">📦 Model: External Affiliate Product (Amazon/Flipkart)</option>
               <option value="self">🏬 Model: Direct Self Product (In-House Store)</option>
               <option value="vendor">🏪 Model: Vendor Partner Marketplace Item</option>
             </select>
 
             <button
-              type="submit"
-              form="product-form-page"
+              type="button"
+              onClick={() => handleSubmit()}
               className="add-product-btn-header"
             >
               <FontAwesomeIcon icon={faSave} />
@@ -832,7 +850,6 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                       type="text"
                       value={form.title}
                       onChange={(e) => setForm(p => ({ ...p, title: e.target.value }))}
-                      required
                       placeholder="e.g. Redragon K552 Mechanical Keyboard"
                     />
                   </div>
@@ -842,7 +859,6 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                       type="text"
                       value={form.slug}
                       onChange={(e) => setForm(p => ({ ...p, slug: toSlug(e.target.value) }))}
-                      required
                       placeholder="redragon-k552-keyboard"
                     />
                   </div>
@@ -853,10 +869,9 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                       <div className="form-group">
                         <label>Affiliate Buy URL *</label>
                         <input
-                          type="url"
+                          type="text"
                           value={form.affiliateUrl || form.buyUrl}
                           onChange={(e) => setForm(p => ({ ...p, affiliateUrl: e.target.value, buyUrl: e.target.value }))}
-                          required
                           placeholder="https://amazon.in/dp/..."
                         />
                       </div>
@@ -868,7 +883,6 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                         >
                           <option value="amazon">Amazon</option>
                           <option value="flipkart">Flipkart</option>
-                          <option value="meesho">Meesho</option>
                           <option value="other">Other Marketplace</option>
                         </select>
                       </div>
@@ -1022,19 +1036,37 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                   Add Additional Gallery Image
                 </button>
 
-                <div className="form-group" style={{ marginTop: '16px' }}>
-                  <label>Demo Video (Paste URL or Upload Local File)</label>
+                <div className="form-group" style={{ marginTop: '20px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '14px 16px' }}>
+                  <label style={{ fontWeight: 600, fontSize: '13px', color: '#1e3a8a', marginBottom: '10px', display: 'block' }}>
+                    🎬 Demo Video URL (Optional)
+                  </label>
+
+                  {/* Row 1: Full-width URL input */}
+                  <input
+                    type="text"
+                    value={demoVideoUrl}
+                    onChange={(e) => setDemoVideoUrl(e.target.value)}
+                    placeholder="Paste YouTube link, Google Drive link, or direct video URL here..."
+                    style={{
+                      width: '100%',
+                      height: '40px',
+                      padding: '0 12px',
+                      fontSize: '13px',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: '6px',
+                      background: '#ffffff',
+                      color: '#0f172a',
+                      boxSizing: 'border-box',
+                      marginBottom: '10px',
+                      display: 'block'
+                    }}
+                  />
+
+                  {/* Row 2: Upload & Clear buttons */}
                   <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    <input
-                      type="text"
-                      value={demoVideoUrl}
-                      onChange={(e) => setDemoVideoUrl(e.target.value)}
-                      placeholder="Paste YouTube Link, Drive Link, or Direct Video URL"
-                      style={{ flex: 1 }}
-                    />
-                    <label className="pm-upload-btn-label" style={{ height: '38px', margin: 0, padding: '0 14px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: 600, color: '#334155' }}>
+                    <label style={{ height: '34px', padding: '0 14px', display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#e2e8f0', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: 600, color: '#334155', margin: 0 }}>
                       <FontAwesomeIcon icon={faUpload} />
-                      <span>Upload Video</span>
+                      <span>Or Upload Video File (max 40MB)</span>
                       <input
                         type="file"
                         accept="video/*"
@@ -1060,26 +1092,17 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                       <button
                         type="button"
                         onClick={() => setDemoVideoUrl('')}
-                        style={{
-                          height: '38px',
-                          padding: '0 12px',
-                          background: '#fef2f2',
-                          border: '1px solid #fecaca',
-                          borderRadius: '6px',
-                          color: '#991b1b',
-                          cursor: 'pointer',
-                          fontWeight: 600,
-                          fontSize: '12px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center'
-                        }}
+                        style={{ height: '34px', padding: '0 12px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '6px', color: '#991b1b', cursor: 'pointer', fontWeight: 600, fontSize: '12px' }}
                       >
-                        Clear
+                        ✕ Clear Video
                       </button>
+                    )}
+                    {demoVideoUrl && (
+                      <span style={{ fontSize: '11px', color: '#059669', fontWeight: 500 }}>✅ Video URL set</span>
                     )}
                   </div>
                 </div>
+
 
               </div>
             )}
@@ -1368,8 +1391,8 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
               </span>
 
               <button
-                type="submit"
-                form="product-form-page"
+                type="button"
+                onClick={() => handleSubmit()}
                 style={{
                   height: '36px',
                   padding: '0 24px',

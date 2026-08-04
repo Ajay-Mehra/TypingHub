@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faExternalLinkAlt, faShoppingCart, faStar, faEye } from '@fortawesome/free-solid-svg-icons';
-import { Product, calculateDiscountPercent } from '../../types/Product';
+import { Product, calculateDiscountPercent, getAffiliateBuyLabel, getTrackedAffiliateUrl } from '../../types/Product';
 import './ProductCard.css';
 
 interface ProductCardProps {
@@ -37,7 +37,16 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 
 	const isAffiliate = productType === 'affiliate' || Boolean(affiliateUrl && !productType);
 	const targetBuyUrl = buyUrl || affiliateUrl || '#';
-	const vendorName = vendor ? vendor.toUpperCase() : 'TYPEGEAR';
+
+	const vendorBadgeText = productType === 'self' 
+		? 'OFFICIAL' 
+		: (productType === 'vendor' 
+			? `SELLER: ${sellerName?.toUpperCase() || 'LOCAL'}` 
+			: (vendor ? vendor.toUpperCase() : 'AFFILIATE'));
+
+	const vendorBadgeClass = productType === 'self' 
+		? 'vendor-self' 
+		: (productType === 'vendor' ? 'vendor-partner' : `vendor-${vendor || 'other'}`);
 
 	const handleCardClick = () => {
 		const targetSlug = slug || _id;
@@ -51,16 +60,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 		if (onBuyNow) return onBuyNow(product);
 
 		if (isAffiliate && targetBuyUrl !== '#') {
-			try {
-				const url = new URL(targetBuyUrl);
-				url.searchParams.set('utm_source', 'typegear');
-				url.searchParams.set('utm_medium', 'store');
-				url.searchParams.set('utm_campaign', 'products');
-				url.searchParams.set('utm_content', slug || 'deal');
-				window.open(url.toString(), '_blank', 'noopener,noreferrer');
-			} catch {
-				window.open(targetBuyUrl, '_blank', 'noopener,noreferrer');
-			}
+			const trackedUrl = getTrackedAffiliateUrl(targetBuyUrl, slug || 'deal', 'store');
+			window.open(trackedUrl, '_blank', 'noopener,noreferrer');
 		} else {
 			if (onAddToCart) {
 				onAddToCart(product);
@@ -103,7 +104,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 					}}
 				/>
 				<div className="product-badges-row">
-					<span className={`vendor-badge vendor-${vendor || 'other'}`}>{vendorName}</span>
+					<span className={`vendor-badge ${vendorBadgeClass}`}>{vendorBadgeText}</span>
 					{discountPercent > 0 && (
 						<span className="discount-badge">-{discountPercent}% OFF</span>
 					)}
@@ -140,12 +141,12 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 					>
 						{isAffiliate ? (
 							<>
-								<span>Buy on {vendor === 'flipkart' ? 'Flipkart' : 'Amazon'}</span>
+								<span>{getAffiliateBuyLabel(product)}</span>
 								<FontAwesomeIcon icon={faExternalLinkAlt} className="cta-icon" />
 							</>
 						) : (
 							<>
-								<span>Add to Cart</span>
+								<span>{productType === 'vendor' ? 'Buy from Seller' : 'Add to Cart'}</span>
 								<FontAwesomeIcon icon={faShoppingCart} className="cta-icon" />
 							</>
 						)}

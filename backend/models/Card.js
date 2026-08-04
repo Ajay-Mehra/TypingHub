@@ -24,7 +24,7 @@ const productSchema = new mongoose.Schema({
   vendor: { 
     type: String, 
     required: true,
-    enum: ['amazon', 'flipkart', 'meesho', 'other'],
+    enum: ['amazon', 'flipkart', 'other'],
     lowercase: true
   },
   images: [{ 
@@ -54,6 +54,10 @@ const productSchema = new mongoose.Schema({
     type: String,
     trim: true
   }],
+  specs: {
+    type: mongoose.Schema.Types.Mixed,
+    default: {}
+  },
   category: { 
     type: String, 
     required: true,
