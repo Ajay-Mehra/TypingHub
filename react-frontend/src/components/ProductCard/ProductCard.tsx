@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faExternalLinkAlt, faShoppingCart, faStar, faEye } from '@fortawesome/free-solid-svg-icons';
 import { Product, calculateDiscountPercent, getAffiliateBuyLabel, getTrackedAffiliateUrl } from '../../types/Product';
@@ -56,6 +56,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 	};
 
 	const handleBuyAction = (e: React.MouseEvent) => {
+		e.preventDefault();
 		e.stopPropagation();
 		if (onBuyNow) return onBuyNow(product);
 
@@ -90,7 +91,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 	};
 
 	return (
-		<div className="product-card" onClick={handleCardClick} title={`View details for ${title}`}>
+		<Link to={`/products/${slug || _id}`} className="product-card" title={`View details for ${title}`}>
 			{/* Product Image Wrapper */}
 			<div className="product-image-wrapper">
 				<img 
@@ -126,14 +127,13 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 
 				{/* Action Buttons: View Details & Buy/Cart */}
 				<div className="product-actions" onClick={e => e.stopPropagation()}>
-					<button 
+					<span 
 						className="btn quick-view-btn" 
-						onClick={handleCardClick}
 						title="View full details on dedicated page"
 					>
 						<FontAwesomeIcon icon={faEye} style={{ marginRight: '4px' }} />
 						<span>View Details</span>
-					</button>
+					</span>
 
 					<button 
 						className={`btn buy-btn ${isAffiliate ? 'affiliate-cta' : 'self-cta'}`} 
@@ -153,7 +153,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 					</button>
 				</div>
 			</div>
-		</div>
+		</Link>
 	);
 };
 

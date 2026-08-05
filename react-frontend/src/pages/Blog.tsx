@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
 import DOMPurify from 'dompurify';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
@@ -478,10 +478,10 @@ const Blog: React.FC = () => {
               onMouseLeave={() => setIsHoveringFeatured(false)}
             >
               {featuredBlogs.map(blog => (
-                <div
+                <Link
                   key={`featured-${blog._id}`}
                   className="featured-blog-card"
-                  onClick={() => navigate(getBlogUrl(blog))}
+                  to={getBlogUrl(blog)}
                 >
                   {blog.image && (
                     <img src={blog.image} alt={blog.title} className="featured-blog-img" loading="lazy" />
@@ -494,7 +494,7 @@ const Blog: React.FC = () => {
                       <span><FontAwesomeIcon icon={faEye} /> {blog.views?.toLocaleString() || 0} views</span>
                     </div>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </section>
@@ -532,10 +532,10 @@ const Blog: React.FC = () => {
           )}
           
           {currentBlogs.map(blog => (
-            <article 
+            <Link 
               key={blog._id} 
               className={`blog-card clickable ${blog.featured ? 'blog-card-featured' : ''}`}
-              onClick={() => navigate(getBlogUrl(blog))}
+              to={getBlogUrl(blog)}
               title="Click anywhere to read full article"
             >
               {blog.image && (
@@ -597,7 +597,7 @@ const Blog: React.FC = () => {
                       </div>
                       <button 
                         className={`like-btn ${likedBlogs.has(blog._id) || (blog.slug && likedBlogs.has(blog.slug)) ? 'liked' : ''}`}
-                        onClick={(e) => { e.stopPropagation(); toggleBlogLike(blog._id); }}
+                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleBlogLike(blog._id); }}
                         title={likedBlogs.has(blog._id) || (blog.slug && likedBlogs.has(blog.slug)) ? 'Unlike' : 'Like'}
                       >
                         <FontAwesomeIcon icon={faHeart} className="like-icon" />
@@ -609,23 +609,23 @@ const Blog: React.FC = () => {
                     <div className="share-section">
                       <span className="share-label">Share:</span>
                       <div className="share-buttons">
-                        <button className="share-btn whatsapp" onClick={(e) => { e.stopPropagation(); shareBlog(blog, 'whatsapp'); }} title="Share on WhatsApp">
+                        <button className="share-btn whatsapp" onClick={(e) => { e.preventDefault(); e.stopPropagation(); shareBlog(blog, 'whatsapp'); }} title="Share on WhatsApp">
                           <FontAwesomeIcon icon={faWhatsapp} />
                         </button>
-                        <button className="share-btn facebook" onClick={(e) => { e.stopPropagation(); shareBlog(blog, 'facebook'); }} title="Share on Facebook">
+                        <button className="share-btn facebook" onClick={(e) => { e.preventDefault(); e.stopPropagation(); shareBlog(blog, 'facebook'); }} title="Share on Facebook">
                           <FontAwesomeIcon icon={faFacebook} />
                         </button>
-                        <button className="share-btn twitter" onClick={(e) => { e.stopPropagation(); shareBlog(blog, 'twitter'); }} title="Share on Twitter">
+                        <button className="share-btn twitter" onClick={(e) => { e.preventDefault(); e.stopPropagation(); shareBlog(blog, 'twitter'); }} title="Share on Twitter">
                           <FontAwesomeIcon icon={faTwitter} />
                         </button>
-                        <button className="share-btn telegram" onClick={(e) => { e.stopPropagation(); shareBlog(blog, 'telegram'); }} title="Share on Telegram">
+                        <button className="share-btn telegram" onClick={(e) => { e.preventDefault(); e.stopPropagation(); shareBlog(blog, 'telegram'); }} title="Share on Telegram">
                           <FontAwesomeIcon icon={faTelegram} />
                         </button>
                       </div>
                       
                       <button 
                         className={`copy-link-btn ${copiedBlogId === blog._id ? 'copied' : ''}`}
-                        onClick={(e) => { e.stopPropagation(); copyBlogLink(blog); }}
+                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); copyBlogLink(blog); }}
                         title={copiedBlogId === blog._id ? 'Link Copied!' : 'Copy Link'}
                       >
                         <FontAwesomeIcon icon={copiedBlogId === blog._id ? faCheck : faCopy} />
@@ -653,7 +653,7 @@ const Blog: React.FC = () => {
                             />
                           )}
                           <div className="related-blog-content">
-                            <h5 className="related-blog-title clickable" onClick={() => navigate(getBlogUrl(relatedBlog))}>
+                            <h5 className="related-blog-title clickable" onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate(getBlogUrl(relatedBlog)); }}>
                               {relatedBlog.title}
                             </h5>
                             <span className="related-blog-category">{relatedBlog.category}</span>
@@ -664,7 +664,7 @@ const Blog: React.FC = () => {
                   </div>
                 )}
               </div>
-            </article>
+            </Link>
           ))}
           
           {currentBlogs.length === 0 && !loading && !error && (

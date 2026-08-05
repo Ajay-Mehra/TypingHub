@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -615,11 +615,11 @@ const ExamWiseTest: React.FC = () => {
           <section className="panel-container">
             {filteredExams.length > 0 ? (
               filteredExams.map(exam => (
-                <div
+                <Link
                   key={exam.id}
+                  to={exam.link}
                   className="exam-card"
                   data-exam={exam.id}
-                  onClick={() => handleExamClick(exam.id)}
                 >
                   <div className="exam-icon">
                     <FontAwesomeIcon icon={exam.icon} />
@@ -631,14 +631,11 @@ const ExamWiseTest: React.FC = () => {
                   </div>
                   <div className="exam-footer">
                     <span className="exam-price">FREE</span>
-                    <button
-                      className="btn btn-primary"
-                      onClick={(e) => { e.stopPropagation(); handleExamClick(exam.id); }}
-                    >
+                    <span className="btn btn-primary">
                       Start Test
-                    </button>
+                    </span>
                   </div>
-                </div>
+                </Link>
               ))
             ) : (
               <div className="no-results">

@@ -324,6 +324,8 @@
   position: relative;
   min-height: 220px;
   min-width: 200px;
+  text-decoration: none;
+  color: inherit;
 }
 
 /* Border-top accent (staggered pattern - no vertical repetition) */

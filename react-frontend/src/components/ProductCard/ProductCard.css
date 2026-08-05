@@ -11,6 +11,8 @@
 	width: 100%;
 	font-family: 'Roboto Serif', serif;
 	cursor: pointer;
+	text-decoration: none;
+	color: inherit;
 }
 
 .product-card:hover {

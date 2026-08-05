@@ -367,6 +367,8 @@
   transition: all 0.2s ease;
   display: flex;
   flex-direction: column;
+  text-decoration: none;
+  color: inherit;
 }
 
 .featured-blog-card:hover {
@@ -482,6 +484,8 @@
   max-width: 100% !important;
   min-width: 0 !important;
   cursor: pointer;
+  text-decoration: none;
+  color: inherit;
 }
 
 .blog-card:hover {
