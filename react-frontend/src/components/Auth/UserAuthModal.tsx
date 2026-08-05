@@ -12,37 +12,38 @@ interface UserAuthModalProps {
   redirectOnSuccess?: boolean;
 }
 
-type AuthStep = 'login' | 'register' | 'mobile' | 'otp' | 'forgot' | 'reset' | 'device_limit';
+type AuthStep = 'login' | 'register' | 'forgot' | 'reset';
 
 const API_BASE = '/api/auth';
 
 const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalType = 'login', redirectOnSuccess = true }) => {
   const navigate = useNavigate();
   const { login } = useAuth();
+
   // Step state
-  const [step, setStep] = useState<AuthStep>(modalType);
-  const [activeDevices, setActiveDevices] = useState<any[]>([]);
-  const [googlePendingData, setGooglePendingData] = useState<any | null>(null);
+  const [step, setStep] = useState<AuthStep>('login');
+  
   // Form states
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  
   const [passwordValidation, setPasswordValidation] = useState({
     isValid: false,
     isMatched: false,
     showValidation: false
   });
-  // Login/Register
+
+  // Form input data
   const [loginData, setLoginData] = useState({ email: '', password: '' });
   const [registerData, setRegisterData] = useState({ name: '', username: '', password: '', confirmPassword: '' });
-  // Forgot/Reset
+  
+  // Forgot/Reset flow
   const [resetTarget, setResetTarget] = useState('');
-  const [resetToken, setResetToken] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
-  // Add new state for forgot password OTP flow
   const [forgotStep, setForgotStep] = useState<'input' | 'otp' | 'reset'>('input');
   const [forgotOtp, setForgotOtp] = useState('');
   const [sentOtpTo, setSentOtpTo] = useState('');
@@ -66,123 +67,112 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       setIsLoading(false);
       setLoginData({ email: '', password: '' });
       setRegisterData({ name: '', username: '', password: '', confirmPassword: '' });
-      setResetTarget(''); setResetToken('');
-      setNewPassword(''); setConfirmNewPassword('');
+      setResetTarget('');
+      setNewPassword('');
+      setConfirmNewPassword('');
     }
   }, [isOpen, modalType]);
 
-  // Reset forgot password flow on modal open or when switching to forgot
+  // Sync reset fields when forgot step opens
   useEffect(() => {
     if (isOpen && step === 'forgot') {
       setForgotStep('input');
       setForgotOtp('');
-      setSentOtpTo('');
+      setSentOtpTo(loginData.email || registerData.username || '');
+      setResetTarget(loginData.email || registerData.username || '');
       setErrorMessage('');
       setSuccessMessage('');
     }
   }, [isOpen, step]);
 
-  // Initialize official Google Sign-In Button on mount/open
+  // Initialize and Render Official Google Button on Step Mount
   useEffect(() => {
-    if (!isOpen) return;
+    if (isOpen && (step === 'login' || step === 'register')) {
+      const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || '393005060441-3853o2gk2f1es03g1mjd0a1prej1inu4.apps.googleusercontent.com';
 
-    const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || '393005060441-3853o2gk2f1es03g1mjd0a1prej1inu4.apps.googleusercontent.com';
-
-    const initializeGoogleSignIn = () => {
-      const google = (window as any).google;
-      if (google) {
-        google.accounts.id.initialize({
-          client_id: googleClientId,
-          callback: async (response: any) => {
-            try {
+      const renderGoogleBtn = () => {
+        const google = (window as any).google;
+        if (google) {
+          google.accounts.id.initialize({
+            client_id: googleClientId,
+            callback: async (response: any) => {
               setIsLoading(true);
               setErrorMessage('');
-              const jwtToken = response.credential;
-              if (jwtToken) {
-                const base64Url = jwtToken.split('.')[1];
-                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-                const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
-                const payload = JSON.parse(jsonPayload);
-                
-                const nameToPass = payload.name || payload.email.split('@')[0];
-                const reqPayload = { email: payload.email, name: nameToPass };
-                setGooglePendingData(reqPayload);
-                const res = await authService.googleLogin(reqPayload);
-                if (res.success) {
-                  setSuccessMessage('🎉 Google Sign-In successful!');
-                  login(res.accessToken || res.token, res.user);
-                  onClose();
-                  if (redirectOnSuccess) navigate('/user/dashboard');
-                } else if (res.code === 'DEVICE_LIMIT_REACHED') {
-                  setActiveDevices(res.devices || []);
-                  setStep('device_limit');
-                } else {
-                  setErrorMessage(res.message || 'Google Sign-In failed');
+              try {
+                const jwtToken = response.credential;
+                if (jwtToken) {
+                  const res = await authService.googleLogin({ token: jwtToken });
+                  if (res.success) {
+                    setSuccessMessage('🎉 Google Sign-In successful!');
+                    setTimeout(() => {
+                      login(res.accessToken || res.token, res.user);
+                      onClose();
+                      if (redirectOnSuccess) navigate('/user/dashboard');
+                    }, 800);
+                  } else {
+                    setErrorMessage(res.message || 'Google Sign-In failed');
+                  }
                 }
+              } catch (e) {
+                setErrorMessage('Google Sign-In verification failed.');
+              } finally {
+                setIsLoading(false);
               }
-            } catch (err) {
-              setErrorMessage('Google Sign-In failed. Please try again.');
-            } finally {
-              setIsLoading(false);
             }
-          }
-        });
+          });
 
-        // Render official buttons into our placeholder containers if not already rendered
-        setTimeout(() => {
-          const loginBtn = document.getElementById('google-signin-btn-login');
-          if (loginBtn && loginBtn.children.length === 0) {
-            google.accounts.id.renderButton(loginBtn, {
+          const container = document.getElementById('google-btn-container');
+          if (container) {
+            google.accounts.id.renderButton(container, {
               theme: 'outline',
               size: 'large',
-              width: 344,
+              width: container.clientWidth || 320,
               text: 'continue_with',
-              logo_alignment: 'center'
+              shape: 'rectangular'
             });
           }
-          const registerBtn = document.getElementById('google-signin-btn-register');
-          if (registerBtn && registerBtn.children.length === 0) {
-            google.accounts.id.renderButton(registerBtn, {
-              theme: 'outline',
-              size: 'large',
-              width: 344,
-              text: 'signup_with',
-              logo_alignment: 'center'
-            });
-          }
-        }, 150);
-      }
-    };
+        }
+      };
 
-    if ((window as any).google?.accounts?.id) {
-      initializeGoogleSignIn();
-    } else {
-      const script = document.createElement('script');
-      script.src = 'https://accounts.google.com/gsi/client';
-      script.async = true;
-      script.onload = initializeGoogleSignIn;
-      document.body.appendChild(script);
+      if ((window as any).google?.accounts?.id) {
+        setTimeout(renderGoogleBtn, 150);
+      } else {
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.onload = () => setTimeout(renderGoogleBtn, 150);
+        document.body.appendChild(script);
+      }
     }
-  }, [isOpen, step, login, navigate, onClose, redirectOnSuccess]);
+  }, [isOpen, step]);
 
   if (!isOpen) return null;
 
   // --- Validation helpers ---
   const validateLoginForm = () => {
-    if (!loginData.email.trim()) return setErrorMessage('Email or mobile is required'), false;
+    if (!loginData.email.trim()) return setErrorMessage('Email or Mobile is required'), false;
     if (!loginData.password) return setErrorMessage('Password is required'), false;
     return true;
   };
+
   const validateRegisterForm = () => {
     if (!registerData.name.trim()) return setErrorMessage('Name is required'), false;
-    if (!registerData.username.trim()) return setErrorMessage('Email or mobile is required'), false;
-    if (registerData.username.includes('@') && !/^\S+@\S+\.\S+$/.test(registerData.username)) return setErrorMessage('Invalid email format'), false;
-    if (!registerData.username.includes('@') && !/^\d{10}$/.test(registerData.username)) return setErrorMessage('Invalid mobile number'), false;
+    if (!registerData.username.trim()) return setErrorMessage('Email or Mobile is required'), false;
+    
+    const isEmail = registerData.username.includes('@');
+    if (isEmail && !/^\S+@\S+\.\S+$/.test(registerData.username)) {
+      return setErrorMessage('Invalid email format'), false;
+    }
+    if (!isEmail && !/^\d{10}$/.test(registerData.username)) {
+      return setErrorMessage('Invalid mobile number (must be 10 digits)'), false;
+    }
+
     if (!registerData.password) return setErrorMessage('Password is required'), false;
     if (registerData.password.length < 6) return setErrorMessage('Password must be at least 6 characters'), false;
     if (registerData.password !== registerData.confirmPassword) return setErrorMessage('Passwords do not match'), false;
     return true;
   };
+
   const validateResetPassword = () => {
     if (!newPassword) return setErrorMessage('Password is required'), false;
     if (newPassword.length < 6) return setErrorMessage('Password must be at least 6 characters'), false;
@@ -201,12 +191,12 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       
       // Password validation logic
       if (name === 'password' || name === 'confirmPassword') {
-        const newPassword = name === 'password' ? value : registerData.password;
-        const confirmPassword = name === 'confirmPassword' ? value : registerData.confirmPassword;
+        const passVal = name === 'password' ? value : registerData.password;
+        const confirmVal = name === 'confirmPassword' ? value : registerData.confirmPassword;
         
-        const isValid = newPassword.length >= 6;
-        const isMatched = newPassword.length > 0 && newPassword === confirmPassword;
-        const showValidation = newPassword.length > 0 && confirmPassword.length > 0;
+        const isValid = passVal.length >= 6;
+        const isMatched = passVal.length > 0 && passVal === confirmVal;
+        const showValidation = passVal.length > 0 && confirmVal.length > 0;
         
         setPasswordValidation({
           isValid,
@@ -215,22 +205,12 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         });
       }
     }
-    if (step === 'forgot') {
-      if (forgotStep === 'input') setResetTarget(value);
-      if (forgotStep === 'reset') {
-        if (name === 'newPassword') setNewPassword(value);
-        if (name === 'confirmNewPassword') setConfirmNewPassword(value);
-      }
-    }
-    if (step === 'reset') {
+    if (step === 'forgot' && forgotStep === 'reset') {
       if (name === 'newPassword') setNewPassword(value);
       if (name === 'confirmNewPassword') setConfirmNewPassword(value);
     }
-    if (name === 'newPassword') setNewPassword(value);
-    if (name === 'confirmNewPassword') setConfirmNewPassword(value);
   };
 
-  // --- Auth flows (real API) ---
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateLoginForm()) return;
@@ -249,20 +229,13 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        console.log('UserAuthModal: Login successful, user data:', data.user);
         setSuccessMessage('Login successful!');
-        setSuccessMessage('');
-        onClose();
-        // Call AuthContext login function to set user state
-        login(data.accessToken || data.token || '', data.user);
-        if (redirectOnSuccess) {
-          navigate('/user/dashboard');
-        }
-      } else if (data.code === 'DEVICE_LIMIT_REACHED') {
-        setActiveDevices(data.devices || []);
-        setStep('device_limit');
+        setTimeout(() => {
+          onClose();
+          login(data.accessToken || data.token || '', data.user);
+          if (redirectOnSuccess) navigate('/user/dashboard');
+        }, 800);
       } else {
-        console.log('UserAuthModal: Login failed:', data.message || data.error);
         setErrorMessage(data.message || data.error || 'Login failed');
       }
     } catch (err) {
@@ -271,6 +244,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       setIsLoading(false);
     }
   };
+
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateRegisterForm()) return;
@@ -291,17 +265,13 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        console.log('UserAuthModal: Registration successful, User data:', data.user);
-        setSuccessMessage('Registration successful! You can now log in.');
-        setSuccessMessage('');
-        onClose();
-        // Call AuthContext login function to set user state
-        login(data.accessToken || data.token || '', data.user);
-        if (redirectOnSuccess) {
-          navigate('/user/dashboard');
-        }
+        setSuccessMessage('Registration successful!');
+        setTimeout(() => {
+          onClose();
+          login(data.accessToken || data.token || '', data.user);
+          if (redirectOnSuccess) navigate('/user/dashboard');
+        }, 800);
       } else {
-        console.log('UserAuthModal: Registration failed:', data.message || data.error);
         setErrorMessage(data.message || data.error || 'Registration failed');
       }
     } catch (err) {
@@ -310,13 +280,8 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       setIsLoading(false);
     }
   };
-  // Auth operations cleaned up
-  // Mobile login/register (no OTP, just mobile+password)
-  const handleMobileLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage('Mobile login with OTP is not implemented. Use mobile + password on login/register.');
-  };
-  // --- Forgot password with OTP flow ---
+
+  // --- Forgot password flows ---
   const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resetTarget.trim()) return setErrorMessage('Enter your email or mobile'), false;
@@ -335,7 +300,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setSuccessMessage('OTP sent! Check your email/mobile.');
+        setSuccessMessage('OTP sent! Check your email.');
         setSentOtpTo(resetTarget);
         setForgotStep('otp');
       } else {
@@ -399,8 +364,10 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setSuccessMessage('Password reset successful! You can now log in.');
-        setTimeout(() => { setSuccessMessage(''); setStep('login'); }, 1200);
+        setSuccessMessage('Password reset successful! Logging you in...');
+        setTimeout(() => {
+          setStep('login');
+        }, 1200);
       } else {
         setErrorMessage(data.message || 'Failed to reset password');
       }
@@ -411,14 +378,15 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
     }
   };
 
-  // --- UI ---
+  // --- Renders ---
   const renderLogin = () => (
     <form onSubmit={handleLoginSubmit} className="auth-form">
-      <div id="google-signin-btn-login" style={{ display: 'flex', justifyContent: 'center', width: '100%', marginBottom: '14px', minHeight: '44px' }}></div>
+      <div id="google-btn-container" style={{ width: '100%', minHeight: '40px', display: 'flex', justifyContent: 'center', marginBottom: '2px' }}></div>
 
       <div className="auth-divider">
         <span>OR</span>
       </div>
+
       <div className="input-group">
         <FaEnvelope className="field-inner-icon" />
         <input
@@ -432,6 +400,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           required
         />
       </div>
+
       <div className="input-group">
         <FaLock className="field-inner-icon" />
         <input
@@ -448,11 +417,14 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           {showPassword ? <FaEyeSlash /> : <FaEye />}
         </span>
       </div>
+
       <div className="forgot-row">
         <button type="button" className="forgot-btn" onClick={() => setStep('forgot')}>Forgot password?</button>
       </div>
+
       {errorMessage && <div className="error-message">{errorMessage}</div>}
       {successMessage && <div className="success-message">{successMessage}</div>}
+
       <button className="submit-btn" type="submit" disabled={isLoading}>
         {isLoading ? 'Please wait...' : 'Login'}
       </button>
@@ -461,11 +433,12 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
 
   const renderRegister = () => (
     <form onSubmit={handleRegisterSubmit} className="auth-form">
-      <div id="google-signin-btn-register" style={{ display: 'flex', justifyContent: 'center', width: '100%', marginBottom: '14px', minHeight: '44px' }}></div>
+      <div id="google-btn-container" style={{ width: '100%', minHeight: '40px', display: 'flex', justifyContent: 'center', marginBottom: '2px' }}></div>
 
       <div className="auth-divider">
         <span>OR</span>
       </div>
+
       <div className="input-group">
         <FaUser className="field-inner-icon" />
         <input
@@ -479,6 +452,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           required
         />
       </div>
+
       <div className="input-group">
         <FaEnvelope className="field-inner-icon" />
         <input
@@ -487,11 +461,12 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           name="username"
           placeholder="Email or Mobile Number"
           value={registerData.username}
-          onChange={e => setRegisterData(prev => ({ ...prev, username: e.target.value }))}
+          onChange={handleInputChange}
           autoComplete="email"
           required
         />
       </div>
+
       <div className={`input-group ${passwordValidation.isValid && registerData.password.length >= 6 ? 'valid' : ''}`}>
         <FaLock className={`field-inner-icon ${passwordValidation.isValid && registerData.password.length >= 6 ? 'valid' : ''}`} />
         <input
@@ -508,6 +483,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           {passwordValidation.isValid && registerData.password.length >= 6 ? <FaCheck /> : showPassword ? <FaEyeSlash /> : <FaEye />}
         </span>
       </div>
+
       <div className={`input-group ${passwordValidation.isMatched && passwordValidation.showValidation ? 'valid' : ''} ${passwordValidation.showValidation && !passwordValidation.isMatched ? 'invalid' : ''}`}>
         <FaLock className={`field-inner-icon ${passwordValidation.isMatched && passwordValidation.showValidation ? 'valid' : ''} ${passwordValidation.showValidation && !passwordValidation.isMatched ? 'invalid' : ''}`} />
         <input
@@ -524,55 +500,16 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           {passwordValidation.isMatched && passwordValidation.showValidation ? <FaCheck /> : passwordValidation.showValidation && !passwordValidation.isMatched ? <FaTimes /> : showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
         </span>
       </div>
+
       {errorMessage && <div className="error-message">{errorMessage}</div>}
       {successMessage && <div className="success-message">{successMessage}</div>}
+
       <button className="submit-btn" type="submit" disabled={isLoading}>
-        {isLoading ? 'Please wait...' : 'Register'}
+        {isLoading ? 'Creating account...' : 'Register'}
       </button>
     </form>
   );
 
-  const renderMobile = () => (
-    <form onSubmit={handleMobileLogin} className="auth-form">
-      <button type="button" className="back-btn" onClick={() => setStep('login')}><FaArrowLeft /> Back</button>
-      <div className="input-group">
-        <FaPhone className="input-icon" />
-        <input
-          type="tel"
-          name="mobile"
-          placeholder="Mobile Number"
-          value={loginData.email}
-          onChange={e => setLoginData({ ...loginData, email: e.target.value })}
-          autoComplete="tel"
-          required
-          maxLength={10}
-        />
-      </div>
-      <div className="input-group">
-        <FaLock className="input-icon" />
-        <input
-          type={showPassword ? 'text' : 'password'}
-          name="password"
-          placeholder="Password"
-          value={loginData.password}
-          onChange={handleInputChange}
-          autoComplete="current-password"
-          required
-        />
-        <span className="toggle-password" onClick={() => setShowPassword((prev) => !prev)}>
-          {showPassword ? <FaEyeSlash /> : <FaEye />}
-        </span>
-      </div>
-      <div className="info-message">Mobile login with OTP is not implemented. Use mobile + password.</div>
-      {errorMessage && <div className="error-message">{errorMessage}</div>}
-      {successMessage && <div className="success-message">{successMessage}</div>}
-      <button className="submit-btn" type="submit" disabled={isLoading}>
-        {isLoading ? 'Please wait...' : 'Login'}
-      </button>
-    </form>
-  );
-
-  // --- UI for forgot password OTP flow ---
   const renderForgot = () => {
     if (forgotStep === 'input') {
       return (
@@ -584,7 +521,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
               name="resetTarget"
               placeholder="Email or Mobile Number"
               value={resetTarget}
-              onChange={handleInputChange}
+              onChange={e => setResetTarget(e.target.value)}
               autoComplete="email"
               required
             />
@@ -664,141 +601,41 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           <button className="submit-btn" type="submit" disabled={isLoading}>
             {isLoading ? 'Resetting...' : 'Reset Password'}
           </button>
-          <div className="forgot-row" style={{ justifyContent: 'center', marginTop: '6px' }}>
-            <button className="forgot-btn" type="button" onClick={() => setStep('login')}>← Back to Login</button>
-          </div>
         </form>
       );
     }
     return null;
   };
 
-  // At the top of the component, add a function to get the modal title based on the step
   const getModalTitle = () => {
     if (step === 'login') return 'User Login';
     if (step === 'register') return 'User Registration';
     if (step === 'forgot') return 'Forgot Password';
     if (step === 'reset') return 'Reset Password';
-    if (step === 'device_limit') return 'Device Limit Reached';
     return '';
   };
 
-  const handleKickDevice = async (kickSessionId: string) => {
-    setIsLoading(true);
-    setErrorMessage('');
-    try {
-      if (googlePendingData) {
-        // Retry Google login with kickSessionId
-        const res = await authService.googleLogin({ ...googlePendingData, kickSessionId });
-        if (res.success) {
-          setSuccessMessage('🎉 Google Sign-In successful!');
-          login(res.accessToken || res.token, res.user);
-          onClose();
-          if (redirectOnSuccess) navigate('/user/dashboard');
-        } else {
-          setErrorMessage(res.message || 'Google Sign-In failed');
-        }
-      } else {
-        // Retry manual login with kickSessionId
-        const res = await fetch(`${API_BASE}/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: loginData.email.includes('@') ? loginData.email : undefined,
-            mobile: !loginData.email.includes('@') ? loginData.email : undefined,
-            password: loginData.password,
-            kickSessionId
-          }),
-          credentials: 'include'
-        });
-        const data = await res.json();
-        if (res.ok && data.success) {
-          console.log('UserAuthModal: Login successful after kick:', data.user);
-          setSuccessMessage('Login successful!');
-          onClose();
-          login(data.accessToken || data.token || '', data.user);
-          if (redirectOnSuccess) navigate('/user/dashboard');
-        } else {
-          setErrorMessage(data.message || data.error || 'Login failed');
-        }
-      }
-    } catch (err) {
-      setErrorMessage('Network error');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const renderDeviceLimit = () => (
-    <div className="auth-form device-limit-container">
-      <div className="device-limit-warning">
-        <span className="warning-icon">⚠️</span>
-        <p className="warning-text">
-          Aapki ID pehle se 2 devices me login hai. Kisi ek device ko logout karke yaha login karein.
-        </p>
-      </div>
-
-      <div className="device-list">
-        {activeDevices.map((device, idx) => (
-          <div key={device.id || idx} className="device-item">
-            <div className="device-meta">
-              <span className="device-label-title">{device.label || 'Unknown Device'}</span>
-              <span className="device-ip">IP: {device.ip || 'Unknown IP'}</span>
-              <span className="device-time">Active since: {new Date(device.createdAt).toLocaleDateString()} {new Date(device.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-            </div>
-            <button
-              type="button"
-              className="kick-btn"
-              disabled={isLoading}
-              onClick={() => handleKickDevice(device.id)}
-            >
-              {isLoading ? 'Processing...' : 'Logout & Login'}
-            </button>
-          </div>
-        ))}
-      </div>
-
-      {errorMessage && <div className="error-message">{errorMessage}</div>}
-
-      <button
-        type="button"
-        className="back-to-login-btn"
-        onClick={() => {
-          setStep('login');
-          setGooglePendingData(null);
-        }}
-      >
-        ← Back to Login
-      </button>
-    </div>
-  );
-
-  // --- Render modal ---
   return (
-    <div className="user-auth-modal-backdrop glass-bg" onClick={onClose}>
-      <div 
-        className="user-auth-modal modern-auth-modal" 
-        style={{ fontFamily: 'Roboto Serif, serif' }}
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="user-auth-modal-backdrop glass-bg">
+      <div className="user-auth-modal modern-auth-modal" style={{ fontFamily: 'Roboto Serif, serif' }}>
         <div className="modal-header-bar">
           <span className="modal-title">{getModalTitle()}</span>
           <button className="close-btn" onClick={onClose}>&times;</button>
         </div>
-        
+
         {/* Mode toggle tabs for login/register */}
         {(step === 'login' || step === 'register') && (
           <div className="mode-toggle">
             <button 
               className={`toggle-tab-btn ${step === 'login' ? 'active' : ''}`}
-              onClick={() => setStep('login')}
+              onClick={() => { setStep('login'); setErrorMessage(''); setSuccessMessage(''); }}
               type="button"
             >
               Login
             </button>
             <button 
               className={`toggle-tab-btn ${step === 'register' ? 'active' : ''}`}
-              onClick={() => setStep('register')}
+              onClick={() => { setStep('register'); setErrorMessage(''); setSuccessMessage(''); }}
               type="button"
             >
               Register
@@ -808,13 +645,11 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         
         {step === 'login' && renderLogin()}
         {step === 'register' && renderRegister()}
-        {step === 'mobile' && renderMobile()}
         {step === 'forgot' && renderForgot()}
         {step === 'reset' && renderForgot()}
-        {step === 'device_limit' && renderDeviceLimit()}
       </div>
     </div>
   );
 };
 
-export default UserAuthModal; 
+export default UserAuthModal;

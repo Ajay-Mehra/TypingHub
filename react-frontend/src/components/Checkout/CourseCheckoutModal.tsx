@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faShieldAlt, faTimes, faTag, faCheckCircle, faCreditCard } from '@fortawesome/free-solid-svg-icons';
-import { courseService } from '../../services/courseService';
+import { courseService, Coupon } from '../../services/courseService';
 import paymentService from '../../services/paymentService';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCourse } from '../../contexts/CourseContext';
@@ -30,22 +30,52 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
   const [couponSuccess, setCouponSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  
+  const [availableCoupons, setAvailableCoupons] = useState<Coupon[]>([]);
+  const [fetchingCoupons, setFetchingCoupons] = useState(false);
+
+  // Fetch active coupons matching this course or global
+  useEffect(() => {
+    const fetchActiveCoupons = async () => {
+      try {
+        setFetchingCoupons(true);
+        const active = await courseService.getActiveCoupons(course.id);
+        setAvailableCoupons(active || []);
+      } catch (err) {
+        console.error('Error fetching active coupons:', err);
+      } finally {
+        setFetchingCoupons(false);
+      }
+    };
+    
+    if (isOpen && course) {
+      fetchActiveCoupons();
+    }
+  }, [isOpen, course]);
 
   if (!isOpen || !course) return null;
 
-  const handleApplyCoupon = async () => {
-    if (!couponCode.trim()) return;
+  const handleApplyCoupon = async (codeParam?: string | React.MouseEvent) => {
+    const actualCode = (codeParam && typeof codeParam === 'string') ? codeParam : couponCode;
+    const codeToApply = actualCode.trim().toUpperCase();
+    if (!codeToApply) return;
     try {
+      setLoading(true);
       setCouponError(null);
       setCouponSuccess(null);
-      const res = await courseService.validateCoupon(course.id, couponCode.trim());
+      const res = await courseService.validateCoupon(course.id, codeToApply);
       if (res.success) {
         setAppliedCoupon(res);
         setCouponSuccess(res.message || 'Coupon applied successfully!');
+        if (typeof codeParam === 'string') {
+          setCouponCode(codeParam);
+        }
       }
     } catch (err: any) {
       setAppliedCoupon(null);
       setCouponError(err?.response?.data?.error || 'Invalid coupon code');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -222,7 +252,7 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
                     onChange={e => setCouponCode(e.target.value.toUpperCase())}
                     disabled={loading}
                   />
-                  <button type="button" onClick={handleApplyCoupon} disabled={loading || !couponCode.trim()}>
+                  <button type="button" onClick={() => handleApplyCoupon()} disabled={loading || !couponCode.trim()}>
                     Apply
                   </button>
                 </div>
@@ -234,6 +264,31 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
               )}
               {couponError && <span className="coupon-msg error">{couponError}</span>}
               {couponSuccess && <span className="coupon-msg success"><FontAwesomeIcon icon={faCheckCircle} /> {couponSuccess}</span>}
+
+              {/* Render Clickable Available Coupons */}
+              {!appliedCoupon && !fetchingCoupons && availableCoupons.length > 0 && (
+                <div className="available-coupons-list">
+                  <span className="available-title">Available Coupons:</span>
+                  <div className="coupon-tags-grid">
+                    {availableCoupons.map((coupon) => (
+                      <div 
+                        key={coupon._id} 
+                        className="available-coupon-tag"
+                        onClick={() => handleApplyCoupon(coupon.code)}
+                        title="Click to apply coupon"
+                      >
+                        <div className="coupon-tag-header">
+                          <FontAwesomeIcon icon={faTag} className="tag-icon" />
+                          <span className="coupon-code-lbl">{coupon.code}</span>
+                        </div>
+                        <div className="coupon-tag-value">
+                          {coupon.discountType === 'percentage' ? `${coupon.discountValue}% OFF` : `₹${coupon.discountValue} OFF`}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="checkout-footer-row">

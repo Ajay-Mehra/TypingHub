@@ -11,7 +11,10 @@ const {
   verifyResetToken,
   requestOtp,
   verifyOtp,
-  resetPasswordWithOtp
+  resetPasswordWithOtp,
+  exists,
+  googleLogin,
+  kickSession
 } = require('../controllers/userAuthController');
 const userAuthMiddleware = require('../middleware/auth');
 const { csrfDoubleSubmit } = require('../middleware/csrfDoubleSubmit');
@@ -35,6 +38,9 @@ const userCsrf = csrfDoubleSubmit();
 router.post('/register', register);
 router.post('/login', userAuthProtection.limiter, userAuthProtection.shield, login);
 router.post('/refresh-token', userCsrf, refreshToken);
+router.post('/exists', exists);
+router.post('/google', userAuthProtection.limiter, userAuthProtection.shield, googleLogin);
+router.post('/kick-session', kickSession);
 
 // OTP-based password reset
 router.post('/request-otp', userAuthProtection.limiter, userAuthProtection.shield, requestOtp);

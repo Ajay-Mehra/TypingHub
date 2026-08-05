@@ -7,6 +7,9 @@ const authMiddleware = require('../middleware/authMiddleware');
 // GET all active courses
 router.get('/', courseController.getAllCourses);
 
+// GET all active coupons
+router.get('/coupons/active', courseController.getActiveCoupons);
+
 // POST validate coupon code
 router.post('/coupons/validate', authMiddleware.requireAuth, courseController.validateCoupon);
 

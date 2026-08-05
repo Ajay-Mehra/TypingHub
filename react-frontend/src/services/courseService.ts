@@ -41,6 +41,11 @@ export const courseService = {
     return api.get(`/api/courses?t=${Date.now()}`);
   },
 
+  getActiveCoupons: async (courseId?: string): Promise<Coupon[]> => {
+    const url = courseId ? `/api/courses/coupons/active?courseId=${courseId}` : '/api/courses/coupons/active';
+    return api.get(url);
+  },
+
   validateCoupon: async (courseId: string, code: string) => {
     return api.post('/api/courses/coupons/validate', { courseId, code }, getAuthHeader());
   },

@@ -95,7 +95,7 @@ window.fetch = async function (input: RequestInfo | URL, init?: RequestInit) {
           window.location.pathname !== '/' &&
           window.location.pathname !== '/typing-test'
         ) {
-          window.location.href = '/login';
+          window.location.href = '/';
         }
         
         return response;

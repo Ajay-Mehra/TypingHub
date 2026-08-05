@@ -263,6 +263,16 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
               onContextMenu={handleContextMenu}
               onDragStart={handleDragStart}
               onDrop={handleDrop}
+              onClick={() => {
+                if (!isRunning) {
+                  startTest();
+                }
+              }}
+              onFocus={() => {
+                if (!isRunning) {
+                  startTest();
+                }
+              }}
               readOnly={!isRunning || isPaused}
               className="typing-area"
               placeholder={
@@ -272,10 +282,10 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                     : backspaceEnabled
                       ? 'Start typing here...'
                       : 'Start typing here... (Backspace disabled)'
-                  : "Click 'Start' to begin"
+                  : "Click here or click 'Start' to begin"
               }
               style={{
-                cursor: isRunning && !isPaused ? 'text' : 'not-allowed',
+                cursor: isRunning && !isPaused ? 'text' : 'pointer',
                 backgroundColor: isRunning && !isPaused ? '#fff' : '#f5f5f5',
               }}
             />

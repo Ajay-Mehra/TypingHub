@@ -168,3 +168,26 @@ exports.validateCoupon = async (req, res) => {
     res.status(500).json({ error: 'Server error validating coupon' });
   }
 };
+
+// Public/User: Get active coupons
+exports.getActiveCoupons = async (req, res) => {
+  try {
+    const { courseId } = req.query;
+    const now = new Date();
+    
+    const query = {
+      isActive: true,
+      validFrom: { $lte: now },
+      validTo: { $gte: now }
+    };
+    
+    if (courseId) {
+      query.appliesTo = { $in: ['all', courseId] };
+    }
+    
+    const coupons = await CourseCoupon.find(query).sort({ createdAt: -1 });
+    res.json(coupons);
+  } catch (err) {
+    res.status(500).json({ error: 'Server error fetching active coupons' });
+  }
+};

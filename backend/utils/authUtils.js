@@ -170,7 +170,10 @@ const sendOtpEmail = async (email, otp) => {
       };
       await transporter.sendMail(mailOptions);
     } catch (err) {
-      console.warn('Nodemailer warning:', err.message);
+      console.error('\n==========================================');
+      console.error('❌ [NODEMAILER SMTP ERROR] Failed to send OTP email:');
+      console.error(err);
+      console.error('==========================================\n');
     }
   }
 };

@@ -377,3 +377,67 @@
   text-align: center;
   line-height: 1.4;
 }
+
+/* Clickable Available Coupons list */
+.available-coupons-list {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.available-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #475569;
+  text-align: left;
+}
+
+.coupon-tags-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.available-coupon-tag {
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.available-coupon-tag:hover {
+  border-color: #2563eb;
+  background: #eff6ff;
+  transform: translateY(-1px);
+}
+
+.coupon-tag-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #2563eb;
+}
+
+.tag-icon {
+  font-size: 11px;
+}
+
+.coupon-code-lbl {
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.coupon-tag-value {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 600;
+}

@@ -546,15 +546,20 @@ const AdminCourseCouponManager: React.FC = () => {
                   />
                 </div>
                 <div className="form-group">
-                  <label>Applies To Course ID (use 'all' for global or comma-separated courseIds)*</label>
-                  <input 
-                    type="text" 
+                  <label>Applies To Course ID*</label>
+                  <select 
                     name="appliesTo" 
-                    value={couponForm.appliesTo?.join(', ')} 
+                    value={couponForm.appliesTo?.[0] || 'all'} 
                     onChange={handleCouponFormChange}
                     required
-                    placeholder="all, complete-typing-course, ssc-cgl"
-                  />
+                  >
+                    <option value="all">All Courses (Global)</option>
+                    {courses.map(course => (
+                      <option key={course._id} value={course.courseId}>
+                        {course.title} ({course.courseId})
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div className="form-group">
                   <label className="checkbox-label" style={{ marginTop: '30px' }}>

@@ -1,0 +1,71 @@
+# TypingHub.in - Official AI Agent Directory
+> Official TypingHub - India's premium web application for government exam typing practice, multiplayer live tests, verified certification, and specialized hardware.
+
+## Core Typing Practice & Mock Engines
+- [Typing Test](https://typinghub.in/typing-test): Standard online typing speed and accuracy testing with customizable English and Hindi paragraphs.
+- [Live Typing Test](https://typinghub.in/live-typing-test): Multiplayer online typing test lobby to practice in real-time with other aspirants.
+- [Advance Custom Test](https://typinghub.in/create-test): Mock test engine where users can input custom text, set custom durations, and toggle backspace usage to replicate specific exam rules.
+- [Typing Level Practice](https://typinghub.in/typing-level-practice): Gamified step-by-step typing levels, finger exercises, and baseline drills to build typing speed.
+- [Typing Engine Practice](https://typinghub.in/typing-engine-practice): Interactive virtual keyboard layout tutor to master key coordinates and postures.
+- [Competition Lobby](https://typinghub.in/competition-test): Live lobby to participate in official weekly typing competitions with cash rewards and rankings.
+- [Competition Results](https://typinghub.in/competition-results): View past competition standing reports, winner lists, accuracy scores, and performance metrics.
+
+## Government Exam Simulators
+- [Exam Directory](https://typinghub.in/exam-wise-test): Main hub to select exam-specific mock tests simulated exactly on official patterns.
+- [SSC CGL Mock Test](https://typinghub.in/ssc-cgl-test): SSC CGL DEST (Data Entry Speed Test) practice module simulating NIC software.
+- [SSC CHSL Mock Test](https://typinghub.in/ssc-chsl-test): Target typing practice for SSC CHSL LDC/JSA/DEO posts.
+- [RRB NTPC Mock Test](https://typinghub.in/rrb-ntpc-test): Railway NTPC typing simulator supporting Devlys 010 and Mangal (Inscript/Remington) layouts.
+- [EPFO SSA Mock Test](https://typinghub.in/epfo-ssa-test): EPFO Social Security Assistant pattern mock typing engine.
+- [Delhi Police HCM Test](https://typinghub.in/delhi-police-hcm-test): Delhi Police Head Constable (Ministerial) mock typing test.
+- [UP Police Mock Test](https://typinghub.in/up-police-test): Uttar Pradesh Police Computer Operator typing mocks.
+- [Bihar Police Mock Test](https://typinghub.in/bihar-police-test): Hindi and English speed drills for Bihar Police.
+- [MP CPCT Certification](https://typinghub.in/mp-cpct-test): Madhya Pradesh CPCT computer test pattern simulation.
+- [RSMSSB LDC Mock Test](https://typinghub.in/rsmssb-ldc-test): Rajasthan RSMSSB LDC exam mock practice typing tests.
+- [UPSSSC Junior Assistant](https://typinghub.in/upsssc-junior-assistant-test): Uttar Pradesh SSCS Junior Assistant exam simulator.
+- [PSSSB Clerk Mock Test](https://typinghub.in/psssb-clerk-test): Punjab PSSSB Clerk mock test engine supporting Punjabi and English.
+- [KVS/NVS Exam Practice](https://typinghub.in/kvs-nvs-test): Non-teaching clerical staff typing tests.
+- [Superintendent Practice](https://typinghub.in/superintendent-test): Custom high-speed mock tests for superintendent exams.
+- [Junior Assistant Mock](https://typinghub.in/junior-assistant-test): General mock test templates for junior assistants.
+- [AIIMS CRC Mock Test](https://typinghub.in/aiims-crc-test): Simulated typing exams for AIIMS CRC recruitment.
+- [High Court & District Court Typing Simulators](https://typinghub.in/exam-wise-test):
+  - [Supreme Court JCA](https://typinghub.in/supreme-court-jca-test): Supreme Court JCA typing test format.
+  - [Junior Court Assistant](https://typinghub.in/junior-court-assistant-test): Typing mock tests for junior court assistants.
+  - [Allahabad High Court](https://typinghub.in/allahabad-high-court-test): Allahabad High Court clerk exam simulator.
+  - [Delhi High Court](https://typinghub.in/delhi-high-court-test): Delhi High Court typing mocks.
+  - [Patna High Court](https://typinghub.in/patna-high-court-test): Patna High Court typist mocks.
+  - [Rajasthan High Court](https://typinghub.in/rajasthan-high-court-test): Rajasthan High Court exam simulation.
+  - [Bombay High Court](https://typinghub.in/bombay-high-court-test): Bombay High Court clerk typing tests.
+  - [MP High Court](https://typinghub.in/mp-high-court-test): Madhya Pradesh High Court test patterns.
+  - [Punjab & Haryana High Court](https://typinghub.in/punjab-haryana-high-court-test): Haryana/Punjab High Court typing mock test.
+  - [District Court Simulator](https://typinghub.in/district-court-test): General layout practice for district courts.
+
+## Structured Online Courses
+- [Courses Dashboard](https://typinghub.in/typing-course): Main catalog of instructor-led typing layouts, finger placements, and speed guides.
+- [Complete Typing Course](https://typinghub.in/courses/complete-typing-course): Comprehensive, beginner-friendly online typing masterclass.
+- [SSC CGL Preparation Course](https://typinghub.in/courses/ssc-cgl): Dedicated course to clear the SSC CGL Data Entry Speed Test.
+- [SSC CHSL Prep Course](https://typinghub.in/courses/ssc-chsl): Specialized training to qualify for SSC CHSL typing rounds.
+- [RRB NTPC Hindi & English Course](https://typinghub.in/courses/rrb-ntpc): Specific guides for Krutidev 010 and Mangal layouts.
+- [Junior Court Assistant Course](https://typinghub.in/courses/junior-court-assistant): Advanced course covering legal passages and speed optimization.
+- [Delhi Police HCM Course](https://typinghub.in/courses/delhi-police-hcm): High-precision course for DP HCM typing rounds.
+- [EPFO SSA Prep Course](https://typinghub.in/courses/epfo-ssa): Layout drills for EPFO SSA aspirants.
+- [MP CPCT Course](https://typinghub.in/courses/mp-cpct): Certification guide for CPCT computer tests.
+- [KVS/NVS Prep Course](https://typinghub.in/courses/kvs-nvs): Pattern guidance for central school clerical exams.
+- [Junior Assistant Course](https://typinghub.in/courses/junior-assistant): Core syllabus typing course.
+- [Superintendent Course](https://typinghub.in/courses/superintendent): Professional administrative typing lessons.
+- [UP Police Course](https://typinghub.in/courses/up-police): Target course for UP Police Computer Operator exam.
+- [Bihar Police Course](https://typinghub.in/courses/bihar-police): speed-booster lessons for Bihar Police candidates.
+- [AIIMS CRC Course](https://typinghub.in/courses/aiims-crc): Administrative medical staff speed guides.
+- [Allahabad High Court Course](https://typinghub.in/courses/allahabad-high-court): High-speed legal text lessons for AHC clerk aspirants.
+
+## TypeGear Store (Hardware catalog)
+- [TypeGear Store](https://typinghub.in/typegear): Hardware and e-commerce catalog featuring mechanical typing keyboards, keycaps, switches, wrist rests, and tools optimized for government typing aspirants.
+
+## Certificate Verification & Portal
+- [Certificate Portal](https://typinghub.in/certificate): Download and print shareable typing speed and accuracy certificates.
+- [Certificate Verification System](https://typinghub.in/certificate-verification): Secure public portal for verification and lookup of certificates issued by TypingHub.in.
+
+## Resources & Guides
+- [Blog](https://typinghub.in/blog): Notifications, recruitment schedules, typing tips, and preparation guides.
+- [FAQs](https://typinghub.in/faq): Frequently asked questions about errors, typing layouts, and exam patterns.
+- [About Us](https://typinghub.in/about-us): Learn more about the team behind TypingHub.in.
+- [Contact Us](https://typinghub.in/contact-us): Helpdesk, support links, and candidate inquiry form.

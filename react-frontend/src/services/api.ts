@@ -46,11 +46,31 @@ export const authService = {
     return response;
   },
 
-  googleLogin: async (data: { email: string; name?: string; googleId?: string; picture?: string; kickSessionId?: string }) => {
-    const response = await fetch(`${API_BASE_URL}/api/users/google-login`, {
+  googleLogin: async (data: { token: string; kickSessionId?: string }) => {
+    const response = await fetch(`${API_BASE_URL}/api/auth/google`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
+    });
+    return response.json();
+  },
+
+  checkIdentifierExists: async (identifier: string) => {
+    const isEmail = identifier.includes('@');
+    const body = isEmail ? { email: identifier } : { mobile: identifier };
+    const response = await fetch(`${API_BASE_URL}/api/auth/exists`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    return response.json();
+  },
+
+  kickSession: async (kickSessionId: string) => {
+    const response = await fetch(`${API_BASE_URL}/api/auth/kick-session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kickSessionId })
     });
     return response.json();
   },
