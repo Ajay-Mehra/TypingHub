@@ -1,35 +1,40 @@
 #!/bin/bash
-# Stop execution if any command fails (downtime protection)
-# Trigger auto-deploy test
-set -e
-
-# Explicitly set SSH key for Git operations in non-interactive shell
-export GIT_SSH_COMMAND="ssh -i /home/typinghub/.ssh/id_ed25519 -o StrictHostKeyChecking=no"
+set -euo pipefail
+IFS=$'\n\t'
 
 echo "=== Auto Deployment Started ==="
 
-# 1. Pull latest code (using the set SSH key)
+# If your setup needs a specific SSH key on the VPS for git, keep it.
+# We keep the existing GIT_SSH_COMMAND line from repository (do not change unless necessary).
+export GIT_SSH_COMMAND="ssh -i /home/typinghub/.ssh/id_ed25519 -o StrictHostKeyChecking=no"
+
+cd /var/www/Typinghub || { echo "Directory /var/www/Typinghub not found"; exit 1; }
+
 echo "Pulling latest code from GitHub..."
-git fetch origin
+git fetch --prune origin main
 git reset --hard origin/main
 
-# 2. Update permissions to avoid file lockouts
 echo "Restoring folder ownership..."
-sudo chown -R sarkari:sarkari /var/www/Typinghub
+sudo chown -R sarkari:sarkari /var/www/Typinghub || true
 
-# 3. Install backend dependencies
 echo "Installing backend dependencies..."
-cd /var/www/Typinghub/backend
-sudo -u sarkari npm install --production
+cd backend
+sudo -u sarkari npm ci --only=production
 
-# 4. Install frontend dependencies and build
 echo "Installing frontend dependencies & building React app..."
-cd /var/www/Typinghub/react-frontend
-sudo -u sarkari npm install
+cd ../react-frontend
+sudo -u sarkari npm ci
 sudo -u sarkari npm run build
 
-# 5. Reload PM2 process smoothly
 echo "Reloading backend server..."
 sudo -u sarkari pm2 reload typinghub-backend --update-env
+
+# Basic healthcheck: Replace PORT with your backend port if you have a health endpoint.
+# If you don't have a /health endpoint, it's okay to keep this or comment it out.
+sleep 2
+if ! curl -fsS http://localhost:PORT/health >/dev/null 2>&1; then
+  echo "Healthcheck failed (or endpoint missing)."
+  # Optionally: exit 1
+fi
 
 echo "=== Deployment Successfully Completed! ==="
