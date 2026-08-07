@@ -20,28 +20,73 @@ const reportWebVitals = (onPerfEntry?: (metric: any) => void) => {
 
 // Error tracking setup
 const setupErrorTracking = () => {
-// Add error handling for uncaught errors
-window.addEventListener('error', (event) => {
-    console.error('Uncaught error:', {
+  const isDev = process.env.NODE_ENV === 'development';
+
+  // Add error handling for uncaught errors
+  window.addEventListener('error', (event) => {
+    const errorDetails = {
       message: event.error?.message || 'Unknown error',
       stack: event.error?.stack || '',
       filename: event.filename || 'Unknown file',
       lineno: event.lineno || 0,
       colno: event.colno || 0,
       timestamp: new Date().toISOString()
-    });
+    };
+
+    if (isDev) {
+      console.error('Uncaught error:', errorDetails);
+    } else {
+      console.warn('Uncaught error:', errorDetails);
+    }
     
     // Prevent default browser error handling
     event.preventDefault();
-});
+  });
 
-// Add error handling for unhandled promise rejections
-window.addEventListener('unhandledrejection', (event) => {
-    console.error('Unhandled promise rejection:', {
-      reason: event.reason?.message || event.reason || 'Unknown reason',
+  // Add error handling for unhandled promise rejections
+  window.addEventListener('unhandledrejection', (event) => {
+    let reasonStr = 'Unknown reason';
+    if (event.reason) {
+      if (event.reason.message) {
+        reasonStr = event.reason.message;
+      } else if (typeof event.reason === 'string') {
+        reasonStr = event.reason;
+      } else {
+        try {
+          reasonStr = JSON.stringify(event.reason);
+        } catch {
+          reasonStr = String(event.reason);
+        }
+      }
+    }
+
+    const errorDetails = {
+      reason: reasonStr,
       stack: event.reason?.stack || '',
       timestamp: new Date().toISOString()
-    });
+    };
+
+    // Filter out obvious third-party script errors to keep console clean
+    const reasonLower = reasonStr.toLowerCase();
+    const isThirdParty = reasonLower.includes('adsbygoogle') || 
+                         reasonLower.includes('adblock') || 
+                         reasonLower.includes('cloudflare') || 
+                         reasonLower.includes('beacon.min.js') ||
+                         (event.reason?.stack && (
+                           event.reason.stack.includes('pagead') || 
+                           event.reason.stack.includes('cloudflare')
+                         ));
+
+    if (isThirdParty) {
+      event.preventDefault();
+      return;
+    }
+
+    if (isDev) {
+      console.error('Unhandled promise rejection:', errorDetails);
+    } else {
+      console.warn('Unhandled promise rejection:', errorDetails);
+    }
     
     // Prevent default browser error handling
     event.preventDefault();

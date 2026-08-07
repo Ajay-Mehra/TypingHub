@@ -182,7 +182,7 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
 const cardAccents = [
   '#1976d2', // Typing Test
   '#2e7d32', // Exam Wise Test - darker green for better contrast
-  '#e65100', // Advance Mode - darker orange for better contrast
+  '#c2410c', // Advance Mode - darker orange for better contrast
   '#8e24aa'  // Typing Course
 ];
 const PanelItem = memo(({ icon, title, description, link, linkText, isNew, accentColor, tag }: {
@@ -739,22 +739,22 @@ const Home: React.FC = () => {
         <div className="why-grid-container">
           <div className="why-feature-pill-card">
             <span className="why-pill-badge">EXAM MATCH</span>
-            <h4>Real Exam Pattern Based</h4>
+            <h3>Real Exam Pattern Based</h3>
             <p>Exact time limits, font layouts &amp; passage length matching SSC &amp; Railway tests.</p>
           </div>
           <div className="why-feature-pill-card">
             <span className="why-pill-badge">DUAL FONT</span>
-            <h4>Hindi &amp; English Typing</h4>
+            <h3>Hindi &amp; English Typing</h3>
             <p>Practice English QWERTY or Hindi Krutidev 010 &amp; Mangal Inscript/Remington.</p>
           </div>
           <div className="why-feature-pill-card">
             <span className="why-pill-badge">ANALYTICS</span>
-            <h4>Instant Speed &amp; Accuracy</h4>
+            <h3>Instant Speed &amp; Accuracy</h3>
             <p>Real-time calculation of Gross WPM, Net WPM, accuracy %, and key depressions.</p>
           </div>
           <div className="why-feature-pill-card">
             <span className="why-pill-badge">CREDENTIAL</span>
-            <h4>Free Verified Certificate</h4>
+            <h3>Free Verified Certificate</h3>
             <p>Qualify 3 exam stages to download official PDF certificates with QR verification.</p>
           </div>
         </div>
@@ -869,7 +869,7 @@ const Home: React.FC = () => {
             <div className="testimonial-header">
               <div className="avatar-circle">R</div>
               <div>
-                <h4>Rahul Sharma</h4>
+                <h3>Rahul Sharma</h3>
                 <span className="testimonial-tag">SSC CGL Qualified</span>
               </div>
               <span className="wpm-badge">42 WPM</span>
@@ -881,7 +881,7 @@ const Home: React.FC = () => {
             <div className="testimonial-header">
               <div className="avatar-circle">P</div>
               <div>
-                <h4>Priya Verma</h4>
+                <h3>Priya Verma</h3>
                 <span className="testimonial-tag">RRB NTPC Qualified</span>
               </div>
               <span className="wpm-badge">38 WPM</span>
@@ -893,7 +893,7 @@ const Home: React.FC = () => {
             <div className="testimonial-header">
               <div className="avatar-circle">A</div>
               <div>
-                <h4>Amit Kumar</h4>
+                <h3>Amit Kumar</h3>
                 <span className="testimonial-tag">Court DEST Qualified</span>
               </div>
               <span className="wpm-badge">+10 WPM</span>
@@ -905,7 +905,7 @@ const Home: React.FC = () => {
             <div className="testimonial-header">
               <div className="avatar-circle">5K</div>
               <div>
-                <h4>5,000+ Candidates</h4>
+                <h3>5,000+ Candidates</h3>
                 <span className="testimonial-tag">Pan-India Aspirants</span>
               </div>
               <span className="wpm-badge">QUALIFIED</span>
