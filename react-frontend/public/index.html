@@ -57,7 +57,7 @@
     <!-- Google Fonts - Optimized critical path -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Dancing+Script:wght@700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Dancing+Script:wght@700&display=swap"></noscript>
     
     
@@ -68,13 +68,24 @@
     <meta name="google-site-verification" content="GeWuv075z7opeZWBYOkalRgVJGvObc4RWitRmHxf_ws">
     <meta name="adsense-google" content="ca-pub-9840881106215536">
     <script>
-      window.addEventListener('load', function() {
-        const script = document.createElement('script');
-        script.async = true;
-        script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9840881106215536";
-        script.crossOrigin = "anonymous";
-        document.head.appendChild(script);
-      });
+      (function() {
+        let loaded = false;
+        function loadAdSense() {
+          if (loaded) return; loaded = true;
+          const script = document.createElement('script');
+          script.async = true;
+          script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9840881106215536";
+          script.crossOrigin = "anonymous";
+          document.head.appendChild(script);
+        }
+        function onInteract() { loadAdSense(); cleanup(); }
+        function cleanup() {
+          ['click','scroll','keydown','pointerdown'].forEach(evt => window.removeEventListener(evt, onInteract, { passive: true }));
+        }
+        ['click','scroll','keydown','pointerdown'].forEach(evt => window.addEventListener(evt, onInteract, { passive: true, once: true }));
+        // Fallback to load Adsense after 5 seconds of idle time
+        setTimeout(loadAdSense, 5000);
+      })();
     </script>
     
     <title>Official TypingHub - Typing Tests for Government Exams</title>
