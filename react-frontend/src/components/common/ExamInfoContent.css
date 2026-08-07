@@ -2,7 +2,6 @@
    ExamInfoContent Component — Premium Government Portal Design
    Synchronized with Home.css & ExamWiseTest.css design tokens
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
 
 .exam-info-container {
   --gov-bg: #ffffff;

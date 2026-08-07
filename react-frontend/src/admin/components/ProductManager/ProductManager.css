@@ -2,7 +2,6 @@
    ProductManager.css — Ultra Compact Design System (Matching AddPassage)
    Font Family: 'Roboto Serif', serif | Minimal Gaps
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
 
 .product-manager,
 .product-manager * {
