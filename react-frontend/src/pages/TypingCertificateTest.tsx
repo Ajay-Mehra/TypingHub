@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { OfficialCertificate } from '../components/Certificate/OfficialCertificate';
+import { downloadRenderedCertificate } from '../utils/certificateDownloader';
 import { 
   faAward, 
   faCheckCircle, 
@@ -14,7 +16,8 @@ import {
   faIdCard,
   faMobileAlt,
   faFilePdf,
-  faTimes
+  faTimes,
+  faImage
 } from '@fortawesome/free-solid-svg-icons';
 import TypingEngine from '../components/common/TypingEngine';
 import { API_CONFIG } from '../config/api';
@@ -27,6 +30,8 @@ interface TestResultStage {
 }
 
 const TypingCertificateTest = () => {
+  const testCertRef = useRef<HTMLDivElement>(null);
+  const [downloading, setDownloading] = useState<boolean>(false);
   const [stage, setStage] = useState<number>(1);
   const [stageResults, setStageResults] = useState<TestResultStage[]>([]);
   const [stageNotification, setStageNotification] = useState<string | null>(null);
@@ -430,105 +435,130 @@ const TypingCertificateTest = () => {
               </div>
             ) : (
               <div style={{ textAlign: 'center', paddingTop: '4px' }}>
-                <div style={{ width: '52px', height: '52px', borderRadius: '50%', background: '#dcfce7', color: '#16a34a', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '26px', margin: '0 auto 10px auto' }}>
+                <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#dcfce7', color: '#16a34a', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', margin: '0 auto 8px auto' }}>
                   <FontAwesomeIcon icon={faCheckCircle} />
                 </div>
 
-                <h2 style={{ fontSize: '21px', fontWeight: 700, color: '#0f172a', margin: '0 0 14px 0', fontFamily: "'Roboto Serif', serif" }}>
-                  Certificate Issued Successfully!
+                <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', margin: '0 0 12px 0', fontFamily: "'Roboto Serif', serif" }}>
+                  Official Certificate Issued!
                 </h2>
 
-                {/* Single-line responsive Credential Badges Box */}
-                <div style={{
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '10px',
-                  padding: '12px 16px',
-                  marginBottom: '14px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '8px',
-                  textAlign: 'left'
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#475569', whiteSpace: 'nowrap' }}>Certificate ID:</span>
-                    <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#1e3a8a', fontFamily: 'monospace', background: '#eff6ff', padding: '3px 8px', borderRadius: '6px', border: '1px solid #bfdbfe', letterSpacing: '0.3px', whiteSpace: 'nowrap' }}>
-                      {generatedCertificate?.id}
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#475569', whiteSpace: 'nowrap' }}>Verification Code:</span>
-                    <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#d97706', fontFamily: 'monospace', background: '#fffbeb', padding: '3px 8px', borderRadius: '6px', border: '1px solid #fde68a', letterSpacing: '0.4px', whiteSpace: 'nowrap' }}>
-                      {generatedCertificate?.verificationCode}
-                    </span>
-                  </div>
+                {/* Single Source of Truth — Master Official Certificate Preview */}
+                <div style={{ width: '100%', overflowX: 'auto', marginBottom: '18px', paddingBottom: '4px' }}>
+                  <OfficialCertificate
+                    ref={testCertRef}
+                    userName={generatedCertificate?.userName || fullName}
+                    fatherName={generatedCertificate?.fatherName || fatherName}
+                    typingSpeed={generatedCertificate?.typingSpeed || 0}
+                    accuracy={generatedCertificate?.accuracy || 0}
+                    testDate={new Date()}
+                    certificateId={generatedCertificate?.id || 'CERT-PREVIEW'}
+                    verificationCode={generatedCertificate?.verificationCode || 'VC-PREVIEW'}
+                  />
                 </div>
 
-                {/* Candidate Summary Details */}
-                <div style={{ background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '12px 16px', marginBottom: '20px', textAlign: 'left', fontSize: '13px' }}>
-                  <p style={{ margin: '3px 0', color: '#0f172a' }}><strong>Candidate Name:</strong> {generatedCertificate?.userName}</p>
-                  <p style={{ margin: '3px 0', color: '#0f172a' }}><strong>Father's Name:</strong> {generatedCertificate?.fatherName}</p>
-                  <div style={{ display: 'flex', gap: '16px', marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed #cbd5e1' }}>
-                    <span style={{ color: '#0f172a' }}><strong>Speed:</strong> <span style={{ color: '#16a34a', fontWeight: 700 }}>{generatedCertificate?.typingSpeed} WPM</span></span>
-                    <span style={{ color: '#0f172a' }}><strong>Accuracy:</strong> <span style={{ color: '#2563eb', fontWeight: 700 }}>{generatedCertificate?.accuracy}%</span></span>
-                  </div>
-                </div>
-
-                {/* Actions: Download PDF & Verify Online (single-line horizontal buttons) */}
-                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                {/* Actions: Download PDF & PNG & Verify Online */}
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>
                   <button
                     type="button"
-                    onClick={() => {
-                      const absUrl = `${API_CONFIG.BASE_URL}/certificates/download/${generatedCertificate?.id}`;
-                      window.open(absUrl, '_blank');
+                    disabled={downloading}
+                    onClick={async () => {
+                      if (!testCertRef.current || !generatedCertificate) return;
+                      setDownloading(true);
+                      try {
+                        await downloadRenderedCertificate({
+                          element: testCertRef.current,
+                          filename: `TypingHub-Certificate-${generatedCertificate.id}`,
+                          format: 'pdf'
+                        });
+                      } catch (e) {
+                        console.error('PDF error:', e);
+                      } finally {
+                        setDownloading(false);
+                      }
                     }}
                     style={{
-                      background: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
+                      background: downloading ? '#86efac' : 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
                       color: '#ffffff',
-                      padding: '11px 12px',
+                      padding: '11px 18px',
                       borderRadius: '8px',
                       fontWeight: 700,
-                      fontSize: '12.5px',
+                      fontSize: '13px',
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '6px',
                       fontFamily: "'Roboto Serif', serif",
                       border: 'none',
-                      cursor: 'pointer',
-                      boxShadow: '0 3px 10px rgba(22, 163, 74, 0.25)',
-                      flex: '1 1 0px',
-                      whiteSpace: 'nowrap'
+                      cursor: downloading ? 'wait' : 'pointer',
+                      boxShadow: '0 3px 10px rgba(22, 163, 74, 0.25)'
                     }}
                   >
-                    <FontAwesomeIcon icon={faDownload} />
-                    Download PDF Certificate
+                    <FontAwesomeIcon icon={faFilePdf} />
+                    {downloading ? 'Preparing PDF...' : 'Download PDF Certificate'}
                   </button>
 
-                  <a 
-                    href={`/certificate-verification?code=${generatedCertificate?.verificationCode}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    disabled={downloading}
+                    onClick={async () => {
+                      if (!testCertRef.current || !generatedCertificate) return;
+                      setDownloading(true);
+                      try {
+                        await downloadRenderedCertificate({
+                          element: testCertRef.current,
+                          filename: `TypingHub-Certificate-${generatedCertificate.id}`,
+                          format: 'png'
+                        });
+                      } catch (e) {
+                        console.error('PNG error:', e);
+                      } finally {
+                        setDownloading(false);
+                      }
+                    }}
                     style={{
-                      background: 'linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)',
-                      color: '#ffffff',
-                      padding: '11px 12px',
+                      background: '#ffffff',
+                      color: '#0f172a',
+                      border: '1.5px solid #cbd5e1',
+                      padding: '11px 16px',
                       borderRadius: '8px',
-                      textDecoration: 'none',
                       fontWeight: 700,
-                      fontSize: '12.5px',
+                      fontSize: '13px',
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '6px',
                       fontFamily: "'Roboto Serif', serif",
-                      boxShadow: '0 3px 10px rgba(30, 58, 138, 0.25)',
-                      flex: '1 1 0px',
-                      whiteSpace: 'nowrap'
+                      cursor: downloading ? 'wait' : 'pointer',
+                      boxShadow: '0 2px 6px rgba(15, 23, 42, 0.05)'
+                    }}
+                  >
+                    <FontAwesomeIcon icon={faImage} style={{ color: '#2563eb' }} />
+                    Download PNG
+                  </button>
+
+                  <a 
+                    href={`/certificate-verification?code=${generatedCertificate?.verificationCode}&name=${encodeURIComponent(generatedCertificate?.userName || '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      background: 'linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)',
+                      color: '#ffffff',
+                      padding: '11px 18px',
+                      borderRadius: '8px',
+                      textDecoration: 'none',
+                      fontWeight: 700,
+                      fontSize: '13px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px',
+                      fontFamily: "'Roboto Serif', serif",
+                      boxShadow: '0 3px 10px rgba(30, 58, 138, 0.25)'
                     }}
                   >
                     <FontAwesomeIcon icon={faShieldAlt} />
-                    Verify Certificate Online
+                    Verify Online
                   </a>
                 </div>
               </div>

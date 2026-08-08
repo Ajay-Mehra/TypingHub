@@ -1292,7 +1292,11 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                         value={form.metaTitle || ''}
                         onChange={(e) => setForm(p => ({ ...p, metaTitle: e.target.value }))}
                         placeholder="Redragon K552 Mechanical Keyboard | TypeGear Store"
+                        maxLength={150}
                       />
+                      <span style={{ fontSize: '11px', color: (form.metaTitle || '').length > 60 ? '#e11d48' : '#64748b', display: 'block', marginTop: '4px' }}>
+                        {(form.metaTitle || '').length}/60 characters (Max 150 limit)
+                      </span>
                     </div>
 
                     <div className="form-group">
@@ -1314,7 +1318,11 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                       onChange={(e) => setForm(p => ({ ...p, metaDescription: e.target.value }))}
                       style={{ height: '76px', minHeight: '76px' }}
                       placeholder="Buy Redragon K552 Keyboard with tactile blue switches..."
+                      maxLength={300}
                     />
+                    <span style={{ fontSize: '11px', color: (form.metaDescription || '').length > 160 ? '#e11d48' : '#64748b', display: 'block', marginTop: '4px' }}>
+                      {(form.metaDescription || '').length}/160 characters (Max 300 limit)
+                    </span>
                   </div>
                 </div>
 
@@ -1355,6 +1363,16 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                         style={{ width: '16px', height: '16px', cursor: 'pointer' }}
                       />
                       <span>🔥 Show in "Lightning Deals Today Only" Section</span>
+                    </label>
+
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', margin: 0, cursor: 'pointer', fontSize: '12px', fontWeight: 500, color: '#ca8a04', fontFamily: "'Roboto Serif', serif" }}>
+                      <input
+                        type="checkbox"
+                        checked={!!form.isFeatured}
+                        onChange={(e) => setForm(p => ({ ...p, isFeatured: e.target.checked }))}
+                        style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                      />
+                      <span>⭐ Highlight as Featured Product (Sorts to Top of Store)</span>
                     </label>
 
                     <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', margin: 0, cursor: 'pointer', fontSize: '12px', fontWeight: 500, color: '#2563eb', fontFamily: "'Roboto Serif', serif" }}>

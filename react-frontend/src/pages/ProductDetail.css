@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:wght@300;400;500;600;700;800&display=swap');
 
 /* ============================================================
    ProductDetail.css — Enclosed White Background Card Container
@@ -1057,3 +1056,130 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================
+   PREMIUM OVERRIDES FOR PRODUCT DETAIL VIEW
+   ============================================================ */
+
+/* 1. Breadcrumbs styling */
+.pd-breadcrumb-wrap {
+  padding: 8px 16px !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  display: inline-block !important;
+  margin-bottom: 24px !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02) !important;
+}
+
+/* 2. Premium Accordions (Open by default sections) */
+.pd-accordion-item {
+  border-radius: 12px !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.02) !important;
+  margin-bottom: 14px !important;
+  overflow: hidden !important;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+  background: #ffffff !important;
+}
+
+.pd-accordion-item:hover {
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+.pd-accordion-header {
+  background: #ffffff !important;
+  padding: 16px 20px !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.pd-accordion-body {
+  padding: 18px 20px !important;
+  line-height: 1.6 !important;
+  color: #334155 !important;
+  font-size: 13.5px !important;
+}
+
+/* Specs Table Inside Accordion */
+.pd-acc-specs-table {
+  width: 100% !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  border: 1px solid #f1f5f9 !important;
+}
+
+.pd-acc-specs-table tr:nth-child(even) {
+  background-color: #f8fafc !important;
+}
+
+.pd-acc-key {
+  font-weight: 700 !important;
+  color: #475569 !important;
+  width: 35% !important;
+  padding: 12px 16px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.pd-acc-val {
+  color: #0f172a !important;
+  padding: 12px 16px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+/* 3. Action / Buy Buttons */
+.pd-btn-market-primary {
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  padding: 14px 28px !important;
+  font-size: 15px !important;
+  letter-spacing: 0.5px !important;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+
+.pd-btn-market-primary:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 24px rgba(249, 115, 22, 0.3) !important;
+}
+
+/* 4. Special Offers Card Redesign */
+.pd-offer-card {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+  border: 1px dashed #0284c7 !important;
+  border-radius: 14px !important;
+  padding: 14px 18px !important;
+  transition: all 0.3s ease !important;
+}
+
+.pd-offer-card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.12) !important;
+}
+
+/* 5. 4-Card Genuine Guarantee Badges */
+.pd-trust-card {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  padding: 14px !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.02) !important;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+
+.pd-trust-card:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 12px 25px rgba(15, 23, 42, 0.08) !important;
+  border-color: #2563eb !important;
+}
+
+.pd-trust-card-icon {
+  color: #2563eb !important;
+  font-size: 20px !important;
+  margin-right: 12px !important;
+}
+

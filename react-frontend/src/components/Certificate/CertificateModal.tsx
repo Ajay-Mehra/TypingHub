@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './CertificateModal.css';
 import { getAccessToken } from '../../utils/authToken';
-import { API_CONFIG } from '../../config/api';
+import { OfficialCertificate } from './OfficialCertificate';
+import { downloadRenderedCertificate } from '../../utils/certificateDownloader';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faKeyboard, faAward, faShieldAlt, faCheckCircle } from '@fortawesome/free-solid-svg-icons';
+import { faFilePdf, faImage, faCopy, faCheckCircle, faDownload } from '@fortawesome/free-solid-svg-icons';
 
 interface CertificateModalProps {
   isOpen: boolean;
@@ -32,10 +33,13 @@ const CertificateModal: React.FC<CertificateModalProps> = ({
   onClose, 
   testResults 
 }) => {
+  const certRef = useRef<HTMLDivElement>(null);
   const [certificate, setCertificate] = useState<Certificate | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (isOpen && testResults) {
@@ -99,35 +103,28 @@ const CertificateModal: React.FC<CertificateModalProps> = ({
     }
   };
 
-  const downloadCertificate = async () => {
-    if (!certificate) return;
-
+  const handleDownload = async (format: 'pdf' | 'png') => {
+    if (!certRef.current || !certificate) return;
+    setDownloading(true);
     try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}/certificates/download/${certificate.id}`);
-      
-      if (response.ok) {
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `typing-certificate-${certificate.id}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
-      } else {
-        setError('Failed to download certificate');
-      }
+      await downloadRenderedCertificate({
+        element: certRef.current,
+        filename: `TypingHub-Certificate-${certificate.id}`,
+        format
+      });
     } catch (err) {
-      console.error('Error downloading certificate:', err);
-      setError('Failed to download certificate');
+      console.error('Download error:', err);
+      setError('Failed to download certificate document.');
+    } finally {
+      setDownloading(false);
     }
   };
 
   const copyVerificationCode = () => {
     if (certificate?.verificationCode) {
       navigator.clipboard.writeText(certificate.verificationCode);
-      // You could add a toast notification here
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     }
   };
 
@@ -135,9 +132,9 @@ const CertificateModal: React.FC<CertificateModalProps> = ({
 
   return (
     <div className="certificate-modal-overlay">
-      <div className="certificate-modal">
+      <div className="certificate-modal" style={{ maxWidth: '940px', width: '95%' }}>
         <div className="certificate-modal-header">
-          <h2>Typing Certificate</h2>
+          <h2>Official Typing Certificate</h2>
           <button className="close-button" onClick={onClose}>
             ×
           </button>
@@ -145,136 +142,132 @@ const CertificateModal: React.FC<CertificateModalProps> = ({
 
         <div className="certificate-modal-content">
           {loading ? (
-            <div className="loading">Checking certificate status...</div>
+            <div className="loading" style={{ padding: '40px', textAlign: 'center' }}>Checking certificate status...</div>
           ) : error ? (
             <div className="error-message">{error}</div>
           ) : certificate ? (
             <div className="certificate-display">
-              <div className="certificate-preview">
-                {/* Ornate corner decorative bracket elements */}
-                <div className="cert-corners"></div>
-                
-                {/* Header */}
-                <div className="pc-header">
-                  <img 
-                    src="/images/Main_LOGO.webp" 
-                    alt="TypingHub Logo" 
-                    className="pc-logo-img"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.src = target.src.replace('.webp', '.png');
-                    }}
-                  />
-                  <div className="pc-brand-title">TYPING HUB ASSESSMENT PLATFORM</div>
-                </div>
-
-                {/* Title */}
-                <h2 className="pc-title">Certificate of Proficiency</h2>
-                <div className="pc-subtitle">In Professional Keyboard Operation & Speed Assessment</div>
-
-                <div className="pc-presented-text">This is proudly certified and presented to</div>
-
-                {/* Candidate Name */}
-                <h1 className="pc-candidate-name">{certificate.userName}</h1>
-                <div className="pc-name-line"></div>
-
-                {/* Father's Name */}
-                <div className="pc-father-name">S/o Shri {certificate.fatherName || 'N/A'}</div>
-
-                <p className="pc-description">
-                  for successfully passing the online typing evaluation test and demonstrating professional proficiency in keyboard operations.
-                </p>
-
-                {/* Performance stats box */}
-                <div className="pc-stats-box">
-                  <div className="pc-stat-item">
-                    <span className="pc-stat-icon">⏱️</span>
-                    <span className="pc-stat-label">Average Speed:</span>
-                    <span className="pc-stat-value">{certificate.typingSpeed} WPM</span>
-                  </div>
-                  <div className="pc-stat-divider"></div>
-                  <div className="pc-stat-item">
-                    <span className="pc-stat-icon">✅</span>
-                    <span className="pc-stat-label">Accuracy:</span>
-                    <span className="pc-stat-value">{certificate.accuracy}%</span>
-                  </div>
-                </div>
-
-                {/* Footer details */}
-                <div className="pc-footer">
-                  <div className="pc-credentials">
-                    <div className="pc-cred-row"><strong>Certificate ID:</strong> <span>{certificate.id}</span></div>
-                    <div className="pc-cred-row"><strong>Verification Code:</strong> <span className="highlight">{certificate.verificationCode}</span></div>
-                    <div className="pc-cred-row"><strong>Date of Issue:</strong> <span>{new Date(certificate.testDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</span></div>
-                    <div className="pc-cred-row"><strong>Verify Online:</strong> <span className="link-text">typinghub.in/certificate-verification</span></div>
-                  </div>
-                  
-                  <div className="pc-seal-wrapper">
-                    <div className="pc-wax-seal">
-                      <div className="pc-seal-inner">
-                        <div className="pc-seal-star">★</div>
-                        <div className="pc-seal-text">TYPING HUB</div>
-                        <div className="pc-seal-year">2026</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pc-signature">
-                    <div className="pc-signature-hand">Ajay Mehra</div>
-                    <div className="pc-signature-line"></div>
-                    <div className="pc-signature-name">Ajay Mehra</div>
-                    <div className="pc-signature-title">Authorized Signatory</div>
-                    <div className="pc-signature-team">Typing Hub Team</div>
-                  </div>
-                </div>
+              {/* Single Source of Truth — Master Official Certificate */}
+              <div style={{ width: '100%', overflowX: 'auto', marginBottom: '20px' }}>
+                <OfficialCertificate
+                  ref={certRef}
+                  userName={certificate.userName}
+                  fatherName={certificate.fatherName}
+                  typingSpeed={certificate.typingSpeed}
+                  accuracy={certificate.accuracy}
+                  testDate={certificate.testDate}
+                  certificateId={certificate.id}
+                  verificationCode={certificate.verificationCode}
+                />
               </div>
 
-              <div className="certificate-actions">
+              <div className="certificate-actions" style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
                 <button 
                   className="download-btn"
-                  onClick={downloadCertificate}
+                  disabled={downloading}
+                  onClick={() => handleDownload('pdf')}
+                  style={{
+                    background: downloading ? '#86efac' : 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
+                    color: '#ffffff',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '10px 20px',
+                    borderRadius: '8px',
+                    fontWeight: 700,
+                    cursor: downloading ? 'wait' : 'pointer'
+                  }}
                 >
-                  Download PDF
+                  <FontAwesomeIcon icon={faFilePdf} />
+                  {downloading ? 'Preparing PDF...' : 'Download PDF Certificate'}
                 </button>
+
+                <button 
+                  className="download-btn"
+                  disabled={downloading}
+                  onClick={() => handleDownload('png')}
+                  style={{
+                    background: '#ffffff',
+                    color: '#0f172a',
+                    border: '1.5px solid #cbd5e1',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '10px 18px',
+                    borderRadius: '8px',
+                    fontWeight: 700,
+                    cursor: downloading ? 'wait' : 'pointer'
+                  }}
+                >
+                  <FontAwesomeIcon icon={faImage} style={{ color: '#2563eb' }} />
+                  Download Image (PNG)
+                </button>
+
                 <button 
                   className="copy-btn"
                   onClick={copyVerificationCode}
+                  style={{
+                    background: '#f1f5f9',
+                    color: '#0f172a',
+                    border: '1.5px solid #cbd5e1',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '10px 16px',
+                    borderRadius: '8px',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
                 >
-                  Copy Verification Code
+                  <FontAwesomeIcon icon={copied ? faCheckCircle : faCopy} style={{ color: copied ? '#16a34a' : '#64748b' }} />
+                  {copied ? 'Code Copied!' : 'Copy Verification Code'}
                 </button>
-                <div className="verification-info">
-                  <p>Share this verification code to verify your certificate:</p>
-                  <p className="verification-code">{certificate.verificationCode}</p>
-                </div>
+              </div>
+
+              <div className="verification-info" style={{ marginTop: '16px', background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <p style={{ margin: '0 0 4px 0', fontSize: '13px', color: '#475569' }}>Share this verification code to verify your certificate online:</p>
+                <p className="verification-code" style={{ margin: 0, fontWeight: 700, fontFamily: 'monospace', color: '#1e3a8a', fontSize: '15px' }}>{certificate.verificationCode}</p>
               </div>
             </div>
           ) : (
-            <div className="generate-certificate">
-              <div className="test-results">
-                <h3>Test Results</h3>
-                <div className="results-grid">
+            <div className="generate-certificate" style={{ padding: '20px 0' }}>
+              <div className="test-results" style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #e2e8f0', marginBottom: '16px' }}>
+                <h3 style={{ margin: '0 0 10px 0', color: '#0f172a' }}>Assessment Results</h3>
+                <div className="results-grid" style={{ display: 'flex', gap: '20px' }}>
                   <div className="result-item">
-                    <span className="label">Speed:</span>
-                    <span className="value">{testResults?.wpm} WPM</span>
+                    <span className="label" style={{ color: '#64748b', fontSize: '13px' }}>Speed: </span>
+                    <span className="value" style={{ fontWeight: 700, color: '#16a34a' }}>{testResults?.wpm} WPM</span>
                   </div>
                   <div className="result-item">
-                    <span className="label">Accuracy:</span>
-                    <span className="value">{testResults?.accuracy}%</span>
+                    <span className="label" style={{ color: '#64748b', fontSize: '13px' }}>Accuracy: </span>
+                    <span className="value" style={{ fontWeight: 700, color: '#2563eb' }}>{testResults?.accuracy}%</span>
                   </div>
                 </div>
               </div>
 
-              <div className="certificate-info">
-                <h4>Generate Your Certificate</h4>
-                <p>Create an official typing certificate with your test results. This certificate can be downloaded as a PDF and verified online.</p>
+              <div className="certificate-info" style={{ marginBottom: '20px' }}>
+                <h4 style={{ margin: '0 0 6px 0', color: '#0f172a' }}>Generate Official Certificate</h4>
+                <p style={{ margin: 0, color: '#475569', fontSize: '13.5px', lineHeight: '1.5' }}>
+                  Create your verified typing proficiency certificate. You can download the official A4 PDF copy or verify it online 24x7.
+                </p>
               </div>
 
               <button 
                 className="generate-btn"
                 onClick={generateCertificate}
                 disabled={generating}
+                style={{
+                  background: generating ? '#93c5fd' : 'linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)',
+                  color: '#ffffff',
+                  padding: '12px 24px',
+                  borderRadius: '8px',
+                  fontWeight: 700,
+                  fontSize: '14px',
+                  border: 'none',
+                  cursor: generating ? 'not-allowed' : 'pointer'
+                }}
               >
-                {generating ? 'Generating...' : 'Generate Certificate'}
+                {generating ? 'Generating Certificate...' : 'Generate Verified Certificate'}
               </button>
             </div>
           )}
@@ -284,4 +277,4 @@ const CertificateModal: React.FC<CertificateModalProps> = ({
   );
 };
 
-export default CertificateModal; 
+export default CertificateModal;

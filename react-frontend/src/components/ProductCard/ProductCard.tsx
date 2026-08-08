@@ -119,7 +119,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 
 				{/* Pricing: Discounted Price + M.R.P. (Amazon Style) */}
 				<div className="product-pricing">
-					<span className="discounted">{formatCurrency(discountedPrice, currency)}</span>
+					<span className="discounted">
+						{formatCurrency(discountedPrice, currency)}{isAffiliate ? '*' : ''}
+					</span>
 					{originalPrice > discountedPrice && (
 						<span className="original">M.R.P.: {formatCurrency(originalPrice, currency)}</span>
 					)}

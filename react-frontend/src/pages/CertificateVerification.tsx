@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import './CertificateVerification.css';
 import { API_CONFIG } from '../config/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { OfficialCertificate } from '../components/Certificate/OfficialCertificate';
+import { downloadRenderedCertificate } from '../utils/certificateDownloader';
 import { 
   faCertificate, 
   faCheckCircle, 
@@ -15,7 +17,11 @@ import {
   faShieldAlt,
   faQrcode,
   faBuildingColumns,
-  faKeyboard
+  faKeyboard,
+  faDownload,
+  faFilePdf,
+  faImage,
+  faAward
 } from '@fortawesome/free-solid-svg-icons';
 
 interface CertificateData {
@@ -29,12 +35,15 @@ interface CertificateData {
 
 const CertificateVerification: React.FC = () => {
   const location = useLocation();
+  const certRef = useRef<HTMLDivElement>(null);
   const [verificationCode, setVerificationCode] = useState('');
   const [candidateName, setCandidateName] = useState('');
   const [certificate, setCertificate] = useState<CertificateData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [verified, setVerified] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadStatus, setDownloadStatus] = useState('');
 
   // Auto-verify if code is passed as URL query param (e.g., from the modal's "Verify" button)
   useEffect(() => {
@@ -196,139 +205,134 @@ const CertificateVerification: React.FC = () => {
           </form>
 
           {verified && certificate && (
-            <div className="certificate-result-card" style={{ maxWidth: '780px', margin: '20px auto 0' }}>
+            <div className="certificate-result-card" style={{ maxWidth: '900px', margin: '24px auto 0' }}>
               <div className="result-header" style={{ marginBottom: '20px' }}>
                 <FontAwesomeIcon icon={faCheckCircle} style={{ color: '#16a34a', fontSize: 36, marginBottom: 8 }} />
                 <h2>Certificate Successfully Authenticated</h2>
                 <p>Official record matched in TypingHub certification registry.</p>
               </div>
               
-              {/* Premium Certificate Mockup */}
-              <div className="certificate-preview" style={{ marginBottom: '24px' }}>
-                <div className="cert-corners"></div>
-                
-                {/* Header */}
-                <div className="pc-header">
-                  <img 
-                    src="/images/Main_LOGO.webp" 
-                    alt="TypingHub Logo" 
-                    className="pc-logo-img"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.src = target.src.replace('.webp', '.png');
-                    }}
-                  />
-                  <div className="pc-brand-title">TYPING HUB ASSESSMENT PLATFORM</div>
-                </div>
-
-                {/* Title */}
-                <h2 className="pc-title">Certificate of Proficiency</h2>
-                <div className="pc-subtitle">In Professional Keyboard Operation & Speed Assessment</div>
-
-                <div className="pc-presented-text">This is proudly certified and presented to</div>
-
-                {/* Candidate Name */}
-                <h1 className="pc-candidate-name">{certificate.userName}</h1>
-                <div className="pc-name-line"></div>
-
-                {/* Father's Name */}
-                <div className="pc-father-name">S/o Shri {certificate.fatherName || 'N/A'}</div>
-
-                <p className="pc-description">
-                  for successfully passing the online typing evaluation test and demonstrating professional proficiency in keyboard operations.
-                </p>
-
-                {/* Performance stats box */}
-                <div className="pc-stats-box">
-                  <div className="pc-stat-item">
-                    <span className="pc-stat-icon">⏱️</span>
-                    <span className="pc-stat-label">Average Speed:</span>
-                    <span className="pc-stat-value">{certificate.typingSpeed} WPM</span>
-                  </div>
-                  <div className="pc-stat-divider"></div>
-                  <div className="pc-stat-item">
-                    <span className="pc-stat-icon">✅</span>
-                    <span className="pc-stat-label">Accuracy:</span>
-                    <span className="pc-stat-value">{certificate.accuracy}%</span>
-                  </div>
-                </div>
-
-                {/* Footer details */}
-                <div className="pc-footer">
-                  <div className="pc-credentials">
-                    <div className="pc-cred-row"><strong>Certificate ID:</strong> <span>{certificate.certificateId}</span></div>
-                    <div className="pc-cred-row"><strong>Verification Code:</strong> <span className="highlight">{verificationCode}</span></div>
-                    <div className="pc-cred-row"><strong>Date of Issue:</strong> <span>{new Date(certificate.testDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</span></div>
-                    <div className="pc-cred-row"><strong>Verify Online:</strong> <span className="link-text">typinghub.in/certificate-verification</span></div>
-                  </div>
-                  
-                  <div className="pc-seal-wrapper">
-                    <div className="pc-wax-seal">
-                      <div className="pc-seal-inner">
-                        <div className="pc-seal-star">★</div>
-                        <div className="pc-seal-text">TYPING HUB</div>
-                        <div className="pc-seal-year">2026</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pc-signature">
-                    <div className="pc-signature-hand">Ajay Mehra</div>
-                    <div className="pc-signature-line"></div>
-                    <div className="pc-signature-name">Ajay Mehra</div>
-                    <div className="pc-signature-title">Authorized Signatory</div>
-                    <div className="pc-signature-team">Typing Hub Team</div>
-                  </div>
-                </div>
+              {/* Single Source of Truth — Official Certificate Component */}
+              <div style={{ width: '100%', overflowX: 'auto', marginBottom: '24px', paddingBottom: '6px' }}>
+                <OfficialCertificate
+                  ref={certRef}
+                  userName={certificate.userName}
+                  fatherName={certificate.fatherName}
+                  typingSpeed={certificate.typingSpeed}
+                  accuracy={certificate.accuracy}
+                  testDate={certificate.testDate}
+                  certificateId={certificate.certificateId}
+                  verificationCode={verificationCode}
+                />
               </div>
 
-              {/* Action for downloading verified PDF */}
-              <div style={{ textAlign: 'center' }}>
-                <a
-                  href={`${API_CONFIG.BASE_URL}/certificates/download/${certificate.certificateId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+              {/* Action Buttons for downloading verified PDF / PNG */}
+              <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  disabled={downloading}
+                  onClick={async () => {
+                    if (!certRef.current) return;
+                    setDownloading(true);
+                    try {
+                      await downloadRenderedCertificate({
+                        element: certRef.current,
+                        filename: `TypingHub-Certificate-${certificate.certificateId}`,
+                        format: 'pdf',
+                        onProgress: (msg) => setDownloadStatus(msg)
+                      });
+                    } catch (e) {
+                      console.error('PDF download error:', e);
+                      alert('Failed to generate PDF. Please try downloading PNG image.');
+                    } finally {
+                      setDownloading(false);
+                      setDownloadStatus('');
+                    }
+                  }}
                   className="verify-btn"
                   style={{
                     display: 'inline-flex',
-                    textDecoration: 'none',
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: '8px',
                     fontWeight: 700,
                     fontSize: '14px',
-                    padding: '12px 24px',
+                    padding: '12px 26px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
+                    background: downloading ? '#86efac' : 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
                     color: '#ffffff',
                     border: 'none',
                     boxShadow: '0 4px 12px rgba(22, 163, 74, 0.25)',
-                    cursor: 'pointer'
+                    cursor: downloading ? 'wait' : 'pointer'
                   }}
                 >
-                  <FontAwesomeIcon icon={faCertificate} /> Download Official PDF Copy
-                </a>
+                  <FontAwesomeIcon icon={faFilePdf} />
+                  {downloading ? (downloadStatus || 'Generating A4 PDF...') : 'Download Official PDF Copy'}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={downloading}
+                  onClick={async () => {
+                    if (!certRef.current) return;
+                    setDownloading(true);
+                    try {
+                      await downloadRenderedCertificate({
+                        element: certRef.current,
+                        filename: `TypingHub-Certificate-${certificate.certificateId}`,
+                        format: 'png',
+                        onProgress: (msg) => setDownloadStatus(msg)
+                      });
+                    } catch (e) {
+                      console.error('PNG download error:', e);
+                    } finally {
+                      setDownloading(false);
+                      setDownloadStatus('');
+                    }
+                  }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    fontWeight: 700,
+                    fontSize: '14px',
+                    padding: '12px 22px',
+                    borderRadius: '8px',
+                    background: '#ffffff',
+                    color: '#0f172a',
+                    border: '1.5px solid #cbd5e1',
+                    boxShadow: '0 2px 6px rgba(15, 23, 42, 0.05)',
+                    cursor: downloading ? 'wait' : 'pointer',
+                    fontFamily: "'Roboto Serif', serif"
+                  }}
+                >
+                  <FontAwesomeIcon icon={faImage} style={{ color: '#2563eb' }} />
+                  Download Image (PNG)
+                </button>
               </div>
             </div>
           )}
         </div>
 
         {/* 3 Core Verification Pillars */}
-        <div className="features-grid">
-          <div className="feature-card">
-            <FontAwesomeIcon icon={faCertificate} className="feature-icon blue" />
-            <h3>Official Digitally Signed Record</h3>
-            <p>Every certificate is cryptographically recorded with exact candidate test metrics.</p>
-          </div>
-          <div className="feature-card">
-            <FontAwesomeIcon icon={faCheckCircle} className="feature-icon green" />
-            <h3>Instant 24x7 Verification</h3>
-            <p>Employers can verify candidate credentials instantly without manual inquiries.</p>
-          </div>
-          <div className="feature-card">
-            <FontAwesomeIcon icon={faShieldAlt} className="feature-icon orange" />
-            <h3>Tamper-Proof Anti-Fraud Code</h3>
-            <p>Protected against forgery with unique verification codes and QR scanner links.</p>
+        <div className="features-grid-section">
+          <div className="features-grid">
+            <div className="feature-card">
+              <FontAwesomeIcon icon={faCertificate} className="feature-icon blue" />
+              <h3>Official Digitally Signed Record</h3>
+              <p>Every certificate is cryptographically recorded with exact candidate test metrics.</p>
+            </div>
+            <div className="feature-card">
+              <FontAwesomeIcon icon={faCheckCircle} className="feature-icon green" />
+              <h3>Instant 24x7 Verification</h3>
+              <p>Employers can verify candidate credentials instantly without manual inquiries.</p>
+            </div>
+            <div className="feature-card">
+              <FontAwesomeIcon icon={faShieldAlt} className="feature-icon orange" />
+              <h3>Tamper-Proof Anti-Fraud Code</h3>
+              <p>Protected against forgery with unique verification codes and QR scanner links.</p>
+            </div>
           </div>
         </div>
 

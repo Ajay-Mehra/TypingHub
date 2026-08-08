@@ -93,12 +93,12 @@ const productSchema = new mongoose.Schema({
   metaTitle: {
     type: String,
     trim: true,
-    maxlength: 60
+    maxlength: 150
   },
   metaDescription: {
     type: String,
     trim: true,
-    maxlength: 160
+    maxlength: 300
   },
   keywords: [{
     type: String,

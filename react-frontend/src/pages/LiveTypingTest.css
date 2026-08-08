@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:wght@400;500;600;700;800;900&display=swap');
 
 /* NOTE: Keep styles scoped to this page (no global `*` / `body` overrides). */
 
@@ -2130,32 +2129,31 @@
   }
 }
 
-/* Center and box the console inside .live-exam-engine-wrapper */
+/* Full width console inside .live-exam-engine-wrapper */
 .live-exam-engine-wrapper {
-  background: #f1f5f9;
+  background: #ffffff;
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
+  width: 100%;
+  display: block;
+  padding: 0;
   box-sizing: border-box;
 }
 
 .live-exam-engine-wrapper .typing-test-container {
-  max-width: 1280px;
+  max-width: 100%;
   width: 100%;
-  margin: 0 auto;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
   overflow: hidden;
-  border: 1px solid #cbd5e1;
-  min-height: auto;
+  border: none;
+  min-height: 100vh;
 }
 
 .live-exam-engine-wrapper .test-container {
-  min-height: auto;
+  min-height: 100vh;
   height: auto;
-  border-radius: 12px;
+  border-radius: 0;
   border: none;
 }
 

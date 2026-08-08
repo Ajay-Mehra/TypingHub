@@ -34,11 +34,10 @@ const Certificate: React.FC = () => {
   }, []);
 
   const handleDownloadClick = () => {
-    const lastCertId = localStorage.getItem('lastCertId');
-    if (lastCertId && testsCompleted >= 3) {
-      // Download the last generated certificate PDF directly
-      const absUrl = `${API_CONFIG.BASE_URL}/certificates/download/${lastCertId}`;
-      window.open(absUrl, '_blank');
+    const lastCertVerCode = localStorage.getItem('lastCertVerCode');
+    const lastCertUserName = localStorage.getItem('lastCertUserName');
+    if (lastCertVerCode && lastCertUserName && testsCompleted >= 3) {
+      navigate(`/certificate-verification?code=${encodeURIComponent(lastCertVerCode)}&name=${encodeURIComponent(lastCertUserName)}`);
     } else {
       // No certificate generated yet — go to the test page to generate one
       navigate('/typing-certificate-test');

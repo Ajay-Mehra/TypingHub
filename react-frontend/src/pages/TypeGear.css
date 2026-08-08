@@ -2041,13 +2041,13 @@
   width: 120px;
   height: 120px;
   flex-shrink: 0;
-  background: #f8fafc;
+  background: #ffffff;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: 10px;
 }
 
 #typegear-store-page .lightning-img-container img {
@@ -2260,7 +2260,8 @@
   overflow-x: auto;
   scroll-behavior: smooth;
   scroll-snap-type: x mandatory;
-  padding: 4px 2px 12px;
+  padding: 12px 6px 12px 6px !important;
+  margin-top: -8px !important;
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;
 }
@@ -2279,4 +2280,134 @@
   width: 310px;
   scroll-snap-align: start;
   scroll-snap-stop: always;
+}
+
+/* ============================================================
+   PREMIUM OVERRIDES FOR TYPEGEAR DESIGN SYSTEM
+   ============================================================ */
+
+/* 1. Sleek Navigation & Horizontal Pill Lists */
+#typegear-store-page .amazon-subbar-nav {
+  background: #1e293b !important;
+  border-bottom: 2px solid #3b82f6 !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+  padding: 6px 20px !important;
+}
+
+#typegear-store-page .amazon-subbar-pill {
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  padding: 6px 16px !important;
+  border: 1px solid transparent !important;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+
+#typegear-store-page .amazon-subbar-pill:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+#typegear-store-page .amazon-subbar-pill.active {
+  background: #3b82f6 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35) !important;
+}
+
+/* 2. Premium Design for Banners & Lightning Deal Grid */
+#typegear-store-page .lightning-deal-card {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04) !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+
+#typegear-store-page .lightning-deal-card:hover {
+  transform: translateY(-5px) !important;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12) !important;
+  border-color: #f97316 !important;
+}
+
+#typegear-store-page .lightning-card-top-header {
+  background: #dc2626 !important;
+  border-bottom: 1px solid #b91c1c !important;
+  padding: 10px 16px !important;
+}
+
+#typegear-store-page .hero-deal-badge {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.5px !important;
+}
+
+#typegear-store-page .lightning-stock-tag {
+  background: #fecdd3 !important;
+  color: #be123c !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+}
+
+#typegear-store-page .lightning-details-btn {
+  border-radius: 8px !important;
+  border: 1px solid #cbd5e1 !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease !important;
+}
+
+#typegear-store-page .lightning-details-btn:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+}
+
+#typegear-store-page .hero-deal-buy-btn {
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 10px rgba(249, 115, 22, 0.2) !important;
+  transition: all 0.25s ease !important;
+}
+
+#typegear-store-page .hero-deal-buy-btn:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 16px rgba(249, 115, 22, 0.35) !important;
+}
+
+/* 3. Section Headers & Titles */
+#typegear-store-page .horizontal-slider-header {
+  border-bottom: none !important;
+  margin-bottom: 20px !important;
+}
+
+#typegear-store-page .slider-header-title h2 {
+  position: relative !important;
+  display: inline-block !important;
+  padding-bottom: 8px !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+}
+
+#typegear-store-page .slider-header-title h2::after {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  width: 50px !important;
+  height: 3.5px !important;
+  background: linear-gradient(90deg, #3b82f6, #60a5fa) !important;
+  border-radius: 999px !important;
+  z-index: 2 !important;
+}
+
+#typegear-store-page .horizontal-products-row::-webkit-scrollbar-thumb {
+  background: #cbd5e1 !important;
+  border-radius: 999px !important;
+}
+
+#typegear-store-page .horizontal-products-row::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8 !important;
 }

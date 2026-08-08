@@ -276,19 +276,11 @@ const TypeGear: React.FC = () => {
 
 	// Filter dynamic products for Lightning Deals & Deals of the Day based on Admin Checkboxes
 	const lightningProductsList = useMemo(() => {
-		const tagged = products.filter(p => p.isLightningDeal);
-		if (tagged.length >= 2) return tagged.slice(0, 2);
-		if (tagged.length === 1) {
-			const fallback = products.filter(p => p._id !== tagged[0]._id && p.slug !== tagged[0].slug);
-			return [tagged[0], ...fallback.slice(0, 1)];
-		}
-		return products.slice(0, 2);
+		return products.filter(p => p.isLightningDeal);
 	}, [products]);
 
 	const dealsOfTheDayList = useMemo(() => {
-		const tagged = products.filter(p => p.isDealOfTheDay);
-		if (tagged.length > 0) return tagged;
-		return products;
+		return products.filter(p => p.isDealOfTheDay);
 	}, [products]);
 
 	// Hero Banner Left Slider state
@@ -939,105 +931,109 @@ const TypeGear: React.FC = () => {
 				)}
 
 				{/* Amazon & Flipkart Style Deal Showcase & Horizontal Product Carousel */}
-				{!loading && !searchTerm && selectedCategory === 'all' && products.length > 0 && (
+				{!loading && !searchTerm && selectedCategory === 'all' && products.length > 0 && (lightningProductsList.length > 0 || dealsOfTheDayList.length > 0) && (
 					<div className="amazon-carousel-section">
 						{/* 2-Column Lightning Deals Showcase Grid */}
-						<div className="lightning-deals-grid-container">
-							{lightningProductsList.map((item, idx) => {
-								const targetUrl = `/typegear/product/${item.slug || item._id}`;
-								return (
-									<div key={item.slug || item._id || idx} className="lightning-deal-card">
-										<div className="lightning-card-top-header">
-											<span className="hero-deal-badge">🔥 LIGHTNING DEAL — TODAY ONLY</span>
-											<span className="lightning-stock-tag">Limited Stock Left</span>
-										</div>
-										<div className="lightning-card-body">
-											<div
-												className="lightning-img-container"
-												onClick={() => navigate(targetUrl)}
-												style={{ cursor: 'pointer' }}
-												title="Click to view product details"
-											>
-												<img src={item.images?.[0] || 'https://images.unsplash.com/photo-1587829741301-dc798b83add3'} alt={item.title} />
+						{lightningProductsList.length > 0 && (
+							<div className="lightning-deals-grid-container">
+								{lightningProductsList.map((item, idx) => {
+									const targetUrl = `/typegear/product/${item.slug || item._id}`;
+									return (
+										<div key={item.slug || item._id || idx} className="lightning-deal-card">
+											<div className="lightning-card-top-header">
+												<span className="hero-deal-badge">🔥 LIGHTNING DEAL — TODAY ONLY</span>
+												<span className="lightning-stock-tag">Limited Stock Left</span>
 											</div>
-											<div className="lightning-details">
-												<span className="hero-deal-category">{(item.category || 'gear').toUpperCase()} • EXAM VERIFIED</span>
-												<h3
-													className="lightning-title"
+											<div className="lightning-card-body">
+												<div
+													className="lightning-img-container"
 													onClick={() => navigate(targetUrl)}
 													style={{ cursor: 'pointer' }}
 													title="Click to view product details"
 												>
-													{item.title}
-												</h3>
-												<div className="hero-deal-pricing">
-													<span className="hero-deal-discount-badge">
-														-{Math.round(((item.originalPrice - item.discountedPrice) / item.originalPrice) * 100)}%
-													</span>
-													<span className="hero-deal-price">₹{item.discountedPrice.toLocaleString()}</span>
-													<span className="hero-deal-mrp">M.R.P.: ₹{item.originalPrice.toLocaleString()}</span>
+													<img src={item.images?.[0] || 'https://images.unsplash.com/photo-1587829741301-dc798b83add3'} alt={item.title} />
 												</div>
-												<p className="lightning-desc">{item.description}</p>
-												<div className="lightning-action-buttons">
-													<button className="lightning-details-btn" onClick={() => navigate(targetUrl)}>
-														View Details ➔
-													</button>
-													{item.productType === 'affiliate' || Boolean(item.affiliateUrl && item.productType !== 'self') ? (
-														<button 
-															className="hero-deal-buy-btn affiliate-cta" 
-															onClick={() => {
-																const targetBuyUrl = item.buyUrl || item.affiliateUrl || '#';
-																if (targetBuyUrl !== '#') {
-																	const trackedUrl = getTrackedAffiliateUrl(targetBuyUrl, item.slug || 'deal', 'store');
-																	window.open(trackedUrl, '_blank', 'noopener,noreferrer');
-																}
-															}}
-														>
-															<span>{getAffiliateBuyLabel(item)}</span>
-															<FontAwesomeIcon icon={faExternalLinkAlt} style={{ marginLeft: '6px' }} />
+												<div className="lightning-details">
+													<span className="hero-deal-category">{(item.category || 'gear').toUpperCase()} • EXAM VERIFIED</span>
+													<h3
+														className="lightning-title"
+														onClick={() => navigate(targetUrl)}
+														style={{ cursor: 'pointer' }}
+														title="Click to view product details"
+													>
+														{item.title}
+													</h3>
+													<div className="hero-deal-pricing">
+														<span className="hero-deal-discount-badge">
+															-{Math.round(((item.originalPrice - item.discountedPrice) / item.originalPrice) * 100)}%
+														</span>
+														<span className="hero-deal-price">₹{item.discountedPrice.toLocaleString()}</span>
+														<span className="hero-deal-mrp">M.R.P.: ₹{item.originalPrice.toLocaleString()}</span>
+													</div>
+													<p className="lightning-desc">{item.description}</p>
+													<div className="lightning-action-buttons">
+														<button className="lightning-details-btn" onClick={() => navigate(targetUrl)}>
+															View Details ➔
 														</button>
-													) : (
-														<button className="hero-deal-buy-btn" onClick={() => handleAddToCart(item)}>
-															<FontAwesomeIcon icon={faShoppingCart} /> Add to Cart
-														</button>
-													)}
+														{item.productType === 'affiliate' || Boolean(item.affiliateUrl && item.productType !== 'self') ? (
+															<button 
+																className="hero-deal-buy-btn affiliate-cta" 
+																onClick={() => {
+																	const targetBuyUrl = item.buyUrl || item.affiliateUrl || '#';
+																	if (targetBuyUrl !== '#') {
+																		const trackedUrl = getTrackedAffiliateUrl(targetBuyUrl, item.slug || 'deal', 'store');
+																		window.open(trackedUrl, '_blank', 'noopener,noreferrer');
+																	}
+																}}
+															>
+																<span>{getAffiliateBuyLabel(item)}</span>
+																<FontAwesomeIcon icon={faExternalLinkAlt} style={{ marginLeft: '6px' }} />
+															</button>
+														) : (
+															<button className="hero-deal-buy-btn" onClick={() => handleAddToCart(item)}>
+																<FontAwesomeIcon icon={faShoppingCart} /> Add to Cart
+															</button>
+														)}
+													</div>
 												</div>
 											</div>
 										</div>
-									</div>
-								);
-							})}
-						</div>
+									);
+								})}
+							</div>
+						)}
 
 						{/* Idea 1: Horizontal Scrollable Product Carousel */}
-						<div className="horizontal-slider-block">
-							<div className="horizontal-slider-header">
-								<div className="slider-header-title">
-									<h2>⚡ Deals of the Day</h2>
-									<span className="slider-subtitle">Top rated government exam typing gear at best prices</span>
-								</div>
-								<div className="slider-nav-buttons">
-									<button className="slider-arrow-btn" onClick={() => scrollSlider(dealsSliderRef, 'left')} title="Scroll Left">
-										<FontAwesomeIcon icon={faChevronLeft} />
-									</button>
-									<button className="slider-arrow-btn" onClick={() => scrollSlider(dealsSliderRef, 'right')} title="Scroll Right">
-										<FontAwesomeIcon icon={faChevronRight} />
-									</button>
-								</div>
-							</div>
-							<div
-								className="horizontal-products-row"
-								ref={dealsSliderRef}
-								onMouseEnter={() => setIsHoveringDeals(true)}
-								onMouseLeave={() => setIsHoveringDeals(false)}
-							>
-								{dealsOfTheDayList.map(product => (
-									<div key={product.slug || product._id} className="slider-card-item">
-										<ProductCard product={product} onAddToCart={handleAddToCart} />
+						{dealsOfTheDayList.length > 0 && (
+							<div className="horizontal-slider-block">
+								<div className="horizontal-slider-header">
+									<div className="slider-header-title">
+										<h2>⚡ Deals of the Day</h2>
+										<span className="slider-subtitle">Top rated government exam typing gear at best prices</span>
 									</div>
-								))}
+									<div className="slider-nav-buttons">
+										<button className="slider-arrow-btn" onClick={() => scrollSlider(dealsSliderRef, 'left')} title="Scroll Left">
+											<FontAwesomeIcon icon={faChevronLeft} />
+										</button>
+										<button className="slider-arrow-btn" onClick={() => scrollSlider(dealsSliderRef, 'right')} title="Scroll Right">
+											<FontAwesomeIcon icon={faChevronRight} />
+										</button>
+									</div>
+								</div>
+								<div
+									className="horizontal-products-row"
+									ref={dealsSliderRef}
+									onMouseEnter={() => setIsHoveringDeals(true)}
+									onMouseLeave={() => setIsHoveringDeals(false)}
+								>
+									{dealsOfTheDayList.map(product => (
+										<div key={product.slug || product._id} className="slider-card-item">
+											<ProductCard product={product} onAddToCart={handleAddToCart} />
+										</div>
+									))}
+								</div>
 							</div>
-						</div>
+						)}
 					</div>
 				)}
 

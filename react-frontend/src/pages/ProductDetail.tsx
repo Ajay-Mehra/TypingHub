@@ -56,9 +56,10 @@ const ProductDetail: React.FC = () => {
   const [activeModalTab, setActiveModalTab] = useState<'images' | 'videos'>('images');
   const [activeMediaTab, setActiveMediaTab] = useState<'photos' | 'video'>('photos');
   const [isWishlisted, setIsWishlisted] = useState(false);
-  const [openTab, setOpenTab] = useState<'overview' | 'features' | 'specs'>('overview');
+  const [openOverview, setOpenOverview] = useState(true);
+  const [openFeatures, setOpenFeatures] = useState(true);
+  const [openSpecs, setOpenSpecs] = useState(true);
 
-  // Dual Sales Model Determination
   const isAffiliate = useMemo(() => {
     if (!product) return true;
     return product.productType === 'affiliate' || Boolean(product.affiliateUrl && product.productType !== 'self');
@@ -455,7 +456,7 @@ const ProductDetail: React.FC = () => {
                   <span className="pd-discount-pill-large">-{discountPercentage}%</span>
                   <div className="pd-price-val-group">
                     <span className="pd-price-currency">₹</span>
-                    <span className="pd-price-discounted">{product.discountedPrice.toLocaleString()}</span>
+                    <span className="pd-price-discounted">{product.discountedPrice.toLocaleString()}{isAffiliate ? '*' : ''}</span>
                   </div>
                   {product.originalPrice > product.discountedPrice && (
                     <span className="pd-price-mrp">M.R.P.: ₹{product.originalPrice.toLocaleString()}</span>
@@ -465,8 +466,13 @@ const ProductDetail: React.FC = () => {
                   )}
                 </div>
                 <p className="pd-tax-note">
-                  Inclusive of all taxes. Free Express Shipping across India.
+                  {isAffiliate ? 'Inclusive of all taxes. Price on merchant site may vary.' : 'Inclusive of all taxes. Free Express Shipping across India.'}
                 </p>
+                {isAffiliate && (
+                  <p className="pd-affiliate-footnote" style={{ fontSize: '11.5px', color: '#64748b', margin: '6px 0 0 0', fontStyle: 'italic', lineHeight: '1.4' }}>
+                    *Price and availability are subject to change. Click the link below to view current pricing and seller deals.
+                  </p>
+                )}
               </div>
 
               {/* Special Offers Block */}
@@ -646,11 +652,11 @@ const ProductDetail: React.FC = () => {
                 
                 {/* Accordion 1: Overview */}
                 <div className="pd-accordion-item">
-                  <button className="pd-accordion-header" onClick={() => setOpenTab(openTab === 'overview' ? 'overview' : 'overview')}>
+                  <button className="pd-accordion-header" onClick={() => setOpenOverview(!openOverview)}>
                     <span>Product Overview</span>
-                    <FontAwesomeIcon icon={openTab === 'overview' ? faChevronUp : faChevronDown} className="pd-acc-arrow" />
+                    <FontAwesomeIcon icon={openOverview ? faChevronUp : faChevronDown} className="pd-acc-arrow" />
                   </button>
-                  {openTab === 'overview' && (
+                  {openOverview && (
                     <div className="pd-accordion-body">
                       <p>{product.description}</p>
                     </div>
@@ -659,11 +665,11 @@ const ProductDetail: React.FC = () => {
 
                 {/* Accordion 2: Key Features */}
                 <div className="pd-accordion-item">
-                  <button className="pd-accordion-header" onClick={() => setOpenTab(openTab === 'features' ? 'specs' : 'features')}>
+                  <button className="pd-accordion-header" onClick={() => setOpenFeatures(!openFeatures)}>
                     <span>Key Features</span>
-                    <FontAwesomeIcon icon={openTab === 'features' ? faChevronUp : faChevronDown} className="pd-acc-arrow" />
+                    <FontAwesomeIcon icon={openFeatures ? faChevronUp : faChevronDown} className="pd-acc-arrow" />
                   </button>
-                  {openTab === 'features' && (
+                  {openFeatures && (
                     <div className="pd-accordion-body">
                       <ul className="pd-acc-bullets">
                         {product.features.map((feat, i) => (
@@ -677,11 +683,11 @@ const ProductDetail: React.FC = () => {
                 {/* Accordion 3: Specifications */}
                 {product.specs && Object.keys(product.specs).length > 0 && (
                   <div className="pd-accordion-item">
-                    <button className="pd-accordion-header" onClick={() => setOpenTab(openTab === 'specs' ? 'overview' : 'specs')}>
+                    <button className="pd-accordion-header" onClick={() => setOpenSpecs(!openSpecs)}>
                       <span>Technical Specifications</span>
-                      <FontAwesomeIcon icon={openTab === 'specs' ? faChevronUp : faChevronDown} className="pd-acc-arrow" />
+                      <FontAwesomeIcon icon={openSpecs ? faChevronUp : faChevronDown} className="pd-acc-arrow" />
                     </button>
-                    {openTab === 'specs' && (
+                    {openSpecs && (
                       <div className="pd-accordion-body">
                         <table className="pd-acc-specs-table">
                           {<tbody>
@@ -716,6 +722,19 @@ const ProductDetail: React.FC = () => {
             ))}
           </div>
         </section>
+
+        {/* ── LEGAL AFFILIATE DISCLAIMER BLOCK ── */}
+        {isAffiliate && (
+          <section className="pd-affiliate-disclaimer" style={{ borderTop: '1px solid #e2e8f0', marginTop: '48px', padding: '24px 0', color: '#64748b', fontSize: '12.5px', lineHeight: '1.6' }}>
+            <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 16px' }}>
+              <p style={{ margin: '0 0 8px 0', fontWeight: 'bold', color: '#475569' }}>Affiliate Disclosure &amp; Compliance Statement:</p>
+              <p style={{ margin: 0 }}>
+                TypingHub.in is a participant in the Amazon Services LLC Associates Program and Flipkart Affiliate Program. As an Amazon Associate, we earn commissions from qualifying purchases made through links on this website. 
+                All product prices, availability, and promotional offers are accurate at the time of check but are subject to change. Any price, warranty, or availability details displayed on the merchant site at the time of purchase will apply.
+              </p>
+            </div>
+          </section>
+        )}
 
       </div>
 
