@@ -27,10 +27,15 @@ import {
 interface CertificateData {
   userName: string;
   fatherName?: string;
+  relationType?: 'S/o' | 'D/o' | 'W/o' | 'C/o';
   typingSpeed: number;
   accuracy: number;
   testDate: string;
   certificateId: string;
+  verificationCode?: string;
+  certificateType?: 'course_completion' | 'typing_test';
+  courseName?: string;
+  totalModules?: number;
 }
 
 const CertificateVerification: React.FC = () => {
@@ -218,11 +223,22 @@ const CertificateVerification: React.FC = () => {
                   ref={certRef}
                   userName={certificate.userName}
                   fatherName={certificate.fatherName}
+                  relationType={certificate.relationType}
                   typingSpeed={certificate.typingSpeed}
                   accuracy={certificate.accuracy}
                   testDate={certificate.testDate}
                   certificateId={certificate.certificateId}
-                  verificationCode={verificationCode}
+                  verificationCode={verificationCode || certificate.verificationCode || ''}
+                  certificateType={
+                    (certificate.certificateType === 'course_completion' ||
+                     (certificate.verificationCode && certificate.verificationCode.startsWith('CC-')) ||
+                     (verificationCode && verificationCode.startsWith('CC-')) ||
+                     (certificate.certificateId && certificate.certificateId.startsWith('COURSE-CERT-')))
+                      ? 'course_completion'
+                      : 'typing_test'
+                  }
+                  courseName={certificate.courseName || (certificate.certificateType === 'course_completion' ? 'Complete Touch Typing Course' : undefined)}
+                  totalModules={certificate.totalModules || (certificate.certificateType === 'course_completion' ? 30 : undefined)}
                 />
               </div>
 

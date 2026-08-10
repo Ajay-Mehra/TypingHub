@@ -151,11 +151,14 @@ blog_topics_report.md
 blog_post_topic_*.md
 audit_prompts/
 
-# Kiro AI assistant files (specs, docs, etc.)
+# Seed scripts (already executed into DB)
+backend/seed_topic_*.js
+backend/seed_topics_*.js
+
+# AI & Workspace rules
+.agents/
 .kiro/
 docs/
-
-# AI assistant files (Claude, Cursor, etc.)
 .claude/
 .cursor/
 .ai/

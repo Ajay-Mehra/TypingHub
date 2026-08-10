@@ -31,6 +31,7 @@ import {
   faQuestionCircle
 } from '@fortawesome/free-solid-svg-icons';
 import { useCourse } from '../../contexts/CourseContext';
+import { CourseCertificateModal } from '../../components/Certificate/CourseCertificateModal';
 import TouchTypingSimulator from '../../components/typing/TouchTypingSimulator';
 import typingPostureImg from '../../assets/typing-posture-guide.png';
 import fingerStretchesImg from '../../assets/finger-stretches-guide.png';
@@ -67,6 +68,7 @@ const CompleteTypingCourse: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState('All');
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [expandedPhases, setExpandedPhases] = useState<number[]>([1]);
+  const [showCourseCertModal, setShowCourseCertModal] = useState(false);
   const [stats, setStats] = useState({
     totalLevels: 30,
     completedLevels: 0,
@@ -331,6 +333,75 @@ const CompleteTypingCourse: React.FC = () => {
 
         {/* Levels & Controls Section */}
         <section className="levels-section" style={{ margin: '24px auto 0', boxSizing: 'border-box' }}>
+
+          {/* 🎓 Prominent Graduation & Certificate Claim Banner */}
+          {(stats.overallProgress >= 100 || stats.completedLevels >= 30) && (
+            <div style={{
+              background: 'linear-gradient(135deg, #0a192f 0%, #1e3a8a 100%)',
+              borderRadius: '12px',
+              padding: '24px 28px',
+              color: '#ffffff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '16px',
+              marginBottom: '24px',
+              boxShadow: '0 8px 24px rgba(10, 25, 47, 0.15)',
+              border: '1px solid #c5a059'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                <div style={{
+                  width: '56px',
+                  height: '56px',
+                  borderRadius: '50%',
+                  background: 'rgba(197, 160, 89, 0.2)',
+                  border: '2px solid #c5a059',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '26px',
+                  color: '#c5a059',
+                  flexShrink: 0
+                }}>
+                  <FontAwesomeIcon icon={faAward} />
+                </div>
+                <div>
+                  <h2 style={{ color: '#ffffff', margin: 0, fontSize: '20px', fontWeight: 800 }}>
+                    Official Course Certificate Ready to Download
+                  </h2>
+                  <p style={{ margin: '4px 0 0 0', color: '#cbd5e1', fontSize: '13.5px' }}>
+                    You have mastered touch typing. Generate and download your official, verified graduation certificate.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowCourseCertModal(true)}
+                style={{
+                  background: 'linear-gradient(135deg, #c5a059 0%, #dfba73 100%)',
+                  color: '#0a192f',
+                  border: 'none',
+                  borderRadius: '8px',
+                  padding: '13px 24px',
+                  fontSize: '14.5px',
+                  fontWeight: 700,
+                  fontFamily: "'Roboto Serif', 'Georgia', serif",
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  boxShadow: '0 4px 14px rgba(197, 160, 89, 0.4)',
+                  transition: 'transform 0.15s ease'
+                }}
+              >
+                <FontAwesomeIcon icon={faGraduationCap} />
+                Claim / Download Certificate ➔
+              </button>
+            </div>
+          )}
+
           {/* Search & Filter Controls Bar (Enclosed inside Levels Card) */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', background: '#ffffff', padding: '14px 20px', borderRadius: '12px', border: '1px solid #cbd5e1', boxShadow: '0 2px 8px rgba(0,0,0,0.03)', marginBottom: '20px' }}>
             
@@ -668,6 +739,20 @@ const CompleteTypingCourse: React.FC = () => {
             </div>
           </div>
         </section>
+
+        {/* ── Official Course Completion Certificate Modal ── */}
+        <CourseCertificateModal
+          isOpen={showCourseCertModal}
+          onClose={() => setShowCourseCertModal(false)}
+          courseData={{
+            courseId: 'complete-typing-course',
+            courseName: 'Complete Touch Typing Course',
+            totalModules: 30,
+            typingSpeed: stats.currentWPM || 35,
+            accuracy: stats.bestAccuracy || 98
+          }}
+        />
+
       </div>
     </>
   );

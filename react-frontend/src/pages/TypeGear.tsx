@@ -68,172 +68,6 @@ const HERO_SLIDES = [
 	}
 ];
 
-const DEFAULT_MOCK_PRODUCTS: Product[] = [
-	{
-		_id: 'mock-1',
-		slug: 'redragon-k552-mechanical-keyboard',
-		title: 'Redragon K552 Kumara Mechanical Gaming Keyboard (Tactile Blue Switches)',
-		affiliateUrl: 'https://www.amazon.in/dp/B016MAK38U',
-		buyUrl: 'https://www.amazon.in/dp/B016MAK38U',
-		vendor: 'amazon',
-		productType: 'affiliate',
-		images: ['https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80'],
-		originalPrice: 3499,
-		discountedPrice: 2299,
-		currency: 'INR',
-		description: 'Compact 87-key Tenkeyless mechanical keyboard with dust-proof blue switches. Perfect for building tactile feedback for SSC CGL and typing speed practice.',
-		features: ['87 Key TKL Layout', 'Custom Mechanical Switches', 'RGB Rainbow Backlit', 'Double-shot Injection Keycaps'],
-		category: 'keyboard',
-		isActive: true,
-		tags: ['keyboard', 'mechanical', 'tkl', 'redragon'],
-		rating: 4.6,
-		reviewCount: 3420,
-		stockStatus: 'in-stock',
-		stock: 25,
-		sellerName: 'Redragon India',
-		brand: 'Redragon',
-		status: 'approved',
-		priority: 1,
-		isFeatured: true
-	},
-	{
-		_id: 'mock-2',
-		slug: 'hp-k1500-wired-keyboard',
-		title: 'HP K1500 Full-Size Wired Membrane Keyboard (Official Exam Standard)',
-		affiliateUrl: 'https://www.amazon.in/dp/B00N8NZU2C',
-		buyUrl: 'https://www.amazon.in/dp/B00N8NZU2C',
-		vendor: 'amazon',
-		productType: 'affiliate',
-		images: ['https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=800&q=80'],
-		originalPrice: 899,
-		discountedPrice: 599,
-		currency: 'INR',
-		description: 'Official membrane keyboard design matching TCS iON and Government Exam Centers (SSC DEST, RRB NTPC). Essential for simulating exact exam hall keystroke feel.',
-		features: ['Standard 104 Keys', 'Spill-resistant Design', 'Adjustable Legs', 'TCS iON Exam Layout Compatible'],
-		category: 'keyboard',
-		isActive: true,
-		tags: ['keyboard', 'hp', 'exam-standard', 'membrane'],
-		rating: 4.4,
-		reviewCount: 1850,
-		stockStatus: 'in-stock',
-		stock: 50,
-		sellerName: 'Amazon Retail',
-		brand: 'HP',
-		status: 'approved',
-		priority: 2,
-		isFeatured: true
-	},
-	{
-		_id: 'mock-3',
-		slug: 'keychron-k2-wireless-mechanical-keyboard',
-		title: 'Keychron K2 Wireless Mechanical Keyboard (Gateron Brown Switches)',
-		affiliateUrl: 'https://keychron.in/product/keychron-k2',
-		buyUrl: 'https://keychron.in/product/keychron-k2',
-		vendor: 'other',
-		productType: 'vendor',
-		images: ['https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=800&q=80'],
-		originalPrice: 9999,
-		discountedPrice: 7499,
-		currency: 'INR',
-		description: '75% Layout Bluetooth mechanical keyboard with Mac & Windows support. Ultra-smooth Gateron switches for comfortable long typing sessions.',
-		features: ['Bluetooth 5.1 & Type-C', '4000mAh Long Battery', 'Gateron Brown Switches', '75% Compact Design'],
-		category: 'keyboard',
-		isActive: true,
-		tags: ['keychron', 'wireless', 'gateron', 'premium'],
-		rating: 4.8,
-		reviewCount: 940,
-		stockStatus: 'in-stock',
-		stock: 12,
-		sellerName: 'Keychron Official Store',
-		sellerEmail: 'contact@keychron.in',
-		brand: 'Keychron',
-		status: 'approved',
-		priority: 3,
-		isFeatured: true
-	},
-	{
-		_id: 'mock-4',
-		slug: 'typegear-memory-foam-wrist-rest',
-		title: 'TypeGear Pro Ergonomic Memory Foam Wrist Rest Pad for Keyboards',
-		affiliateUrl: '#',
-		buyUrl: 'https://typinghub.in/store/checkout',
-		vendor: 'other',
-		productType: 'self',
-		images: ['https://images.unsplash.com/photo-1541140532154-b024d705b909?auto=format&fit=crop&w=800&q=80'],
-		originalPrice: 999,
-		discountedPrice: 499,
-		currency: 'INR',
-		description: 'High-density memory foam wrist support cushion designed by TypingHub ergonomics lab to prevent carpal tunnel strain during intensive 15-minute typing speed tests.',
-		features: ['Premium Memory Foam', 'Non-Slip Rubber Base', 'Sweat-resistant Breathable Cloth', 'Fits Full-size & TKL Keyboards'],
-		category: 'wrist-rest',
-		isActive: true,
-		tags: ['wrist-rest', 'memory-foam', 'typegear', 'ergonomic'],
-		rating: 4.9,
-		reviewCount: 412,
-		stockStatus: 'in-stock',
-		stock: 100,
-		sellerName: 'TypeGear Official',
-		brand: 'TypeGear',
-		status: 'approved',
-		priority: 4,
-		isFeatured: true
-	},
-	{
-		_id: 'mock-5',
-		slug: 'typegear-extended-desk-mat',
-		title: 'TypeGear Speed Edition XL Extended Gaming Mouse Pad & Desk Mat (800x300mm)',
-		affiliateUrl: '#',
-		buyUrl: 'https://typinghub.in/store/checkout',
-		vendor: 'other',
-		productType: 'self',
-		images: ['https://images.unsplash.com/photo-1616588589676-62b3bd4ff6d2?auto=format&fit=crop&w=800&q=80'],
-		originalPrice: 1299,
-		discountedPrice: 599,
-		currency: 'INR',
-		description: 'Extra-large anti-fray stitched desk pad. Provides maximum keyboard stability and smooth mouse glide for clean study desk organization.',
-		features: ['800x300x3mm XL Surface', 'Stitched Anti-Fray Edges', 'Waterproof Coating', 'Heavy Rubber Base'],
-		category: 'mouse',
-		isActive: true,
-		tags: ['mousepad', 'desk-mat', 'xl', 'typegear'],
-		rating: 4.7,
-		reviewCount: 230,
-		stockStatus: 'in-stock',
-		stock: 75,
-		sellerName: 'TypeGear Official',
-		brand: 'TypeGear',
-		status: 'approved',
-		priority: 5,
-		isFeatured: false
-	},
-	{
-		_id: 'mock-6',
-		slug: 'ssc-cgl-typing-guide-book-2026',
-		title: 'SSC CGL / CHSL Typing Test Passages & Accuracy Speed Mastery Guide Book',
-		affiliateUrl: 'https://www.amazon.in/dp/B0987XYZ12',
-		buyUrl: 'https://www.amazon.in/dp/B0987XYZ12',
-		vendor: 'amazon',
-		productType: 'affiliate',
-		images: ['https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80'],
-		originalPrice: 499,
-		discountedPrice: 299,
-		currency: 'INR',
-		description: 'Comprehensive practice manual containing 100+ actual SSC CGL DEST exam passages, keystroke error analysis techniques, and Krutidev/Mangal Hindi typing key charts.',
-		features: ['100+ Exam-Pattern Passages', 'English & Hindi Krutidev Guides', 'Calculation Formulas for Net WPM', 'Error Penalty Rules Explained'],
-		category: 'books',
-		isActive: true,
-		tags: ['books', 'ssc-cgl', 'typing-guide', 'exam-passages'],
-		rating: 4.9,
-		reviewCount: 890,
-		stockStatus: 'in-stock',
-		stock: 40,
-		sellerName: 'ExamPrep Publications',
-		brand: 'TypeGear',
-		status: 'approved',
-		priority: 6,
-		isFeatured: true
-	}
-];
-
 const TypeGear: React.FC = () => {
 	const navigate = useNavigate();
 	const { user, isAuthenticated, logout } = useAuth();
@@ -242,7 +76,7 @@ const TypeGear: React.FC = () => {
 	const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
 	const [selectedCategory, setSelectedCategory] = useState<string>('all');
 	const [sortBy, setSortBy] = useState<'featured' | 'name' | 'price-low' | 'price-high' | 'discount'>('featured');
-	const [products, setProducts] = useState<Product[]>(DEFAULT_MOCK_PRODUCTS);
+	const [products, setProducts] = useState<Product[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [isSearching, setIsSearching] = useState(false);
@@ -680,15 +514,15 @@ const TypeGear: React.FC = () => {
 				if (sortBy !== 'name') params.sortBy = sortBy;
 
 				const response = await productAPI.getAllProducts(params);
-				if (response.products && response.products.length > 0) {
+				if (response.products && Array.isArray(response.products)) {
 					setProducts(response.products);
 				} else {
-					setProducts(DEFAULT_MOCK_PRODUCTS);
+					setProducts([]);
 				}
 			} catch (err) {
-				console.log('Using default mock products:', err);
-				setProducts(DEFAULT_MOCK_PRODUCTS);
-				setError(null);
+				console.error('Error fetching live products:', err);
+				setProducts([]);
+				setError('Unable to load products. Please refresh.');
 			} finally {
 				setLoading(false);
 			}

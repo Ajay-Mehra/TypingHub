@@ -50,6 +50,23 @@ const certificateSchema = new mongoose.Schema({
     accuracy: Number,
     errors: Number
   }],
+  certificateType: {
+    type: String,
+    enum: ['typing_test', 'course_completion'],
+    default: 'typing_test'
+  },
+  courseId: {
+    type: String,
+    default: null
+  },
+  courseName: {
+    type: String,
+    default: 'Complete Touch Typing Course'
+  },
+  totalModules: {
+    type: Number,
+    default: 30
+  },
   downloadCount: {
     type: Number,
     default: 0

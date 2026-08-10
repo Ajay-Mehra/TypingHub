@@ -35,8 +35,17 @@ Disallow: /user/
 Disallow: /user/dashboard/
 Disallow: /profile/
 Disallow: /settings/
-Disallow: /*?*
 Disallow: /login?*
+
+# Disallow non-HTML files that Google crawls but cannot index as pages
+Disallow: /ads.txt
+Disallow: /sw.js
+Disallow: /manifest.json
+Disallow: /asset-manifest.json
+Disallow: /static/
+
+# Disallow old .html extension URLs (React SPA uses clean URLs)
+Disallow: /*.html$
 
 # Allow all public pages
 Allow: /typing-test

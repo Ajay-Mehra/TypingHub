@@ -9,33 +9,49 @@ const inMemoryCertificates = new Map();
 // Generate certificate
 const generateCertificate = async (req, res) => {
   try {
-    const { userId, userName, fatherName, mobileNumber, email, typingSpeed, accuracy, testResults } = req.body;
+    const { 
+      userId, 
+      userName, 
+      fatherName, 
+      relationType,
+      mobileNumber, 
+      email, 
+      typingSpeed, 
+      accuracy, 
+      testResults,
+      certificateType,
+      courseId,
+      courseName,
+      totalModules
+    } = req.body;
 
     if (!userName || !userName.trim()) {
-      return res.status(400).json({ success: false, message: 'Full Name is required' });
+      return res.status(400).json({ success: false, message: 'Candidate Name is required' });
     }
 
     if (!fatherName || !fatherName.trim()) {
       return res.status(400).json({ success: false, message: "Father's Name is required" });
     }
 
-    if ((!mobileNumber || !mobileNumber.trim()) && (!email || !email.trim())) {
-      return res.status(400).json({ success: false, message: 'Either Mobile Number or Email Address is required' });
-    }
-
+    const isCourse = certificateType === 'course_completion';
     const genUserId = userId || `USER-${Date.now()}`;
     const timestamp = Date.now();
-    const certId = 'CERT-' + timestamp + '-' + Math.random().toString(36).substr(2, 6).toUpperCase();
-    const verCode = 'VC-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+    const certId = (isCourse ? 'COURSE-CERT-' : 'CERT-') + timestamp + '-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+    const verCode = (isCourse ? 'CC-' : 'VC-') + Math.random().toString(36).substr(2, 8).toUpperCase();
 
     const certData = {
       userId: genUserId,
       userName: userName.trim(),
       fatherName: fatherName.trim(),
+      relationType: relationType || 'S/o',
       mobileNumber: (mobileNumber || '').trim(),
       email: (email || '').trim(),
       certificateId: certId,
       verificationCode: verCode,
+      certificateType: isCourse ? 'course_completion' : 'typing_test',
+      courseId: isCourse ? (courseId || 'complete-typing-course') : null,
+      courseName: isCourse ? (courseName || 'Complete Touch Typing Course') : undefined,
+      totalModules: isCourse ? (totalModules || 30) : undefined,
       typingSpeed: Math.round(typingSpeed || 0),
       accuracy: Math.round(accuracy || 0),
       testResults: testResults || [],
@@ -66,6 +82,7 @@ const generateCertificate = async (req, res) => {
         verificationCode: savedCert.verificationCode,
         userName: savedCert.userName,
         fatherName: savedCert.fatherName,
+        relationType: savedCert.relationType,
         typingSpeed: savedCert.typingSpeed,
         accuracy: savedCert.accuracy,
         downloadUrl: `/api/certificates/download/${savedCert.certificateId}`
@@ -119,6 +136,95 @@ const downloadCertificate = async (req, res) => {
   }
 };
 
+// Generate course completion certificate
+const generateCourseCertificate = async (req, res) => {
+  try {
+    const {
+      userId,
+      userName,
+      fatherName,
+      relationType,
+      mobileNumber,
+      email,
+      typingSpeed,
+      accuracy,
+      courseId,
+      courseName,
+      totalModules
+    } = req.body;
+
+    if (!userName || !userName.trim()) {
+      return res.status(400).json({ success: false, message: 'Full Name is required' });
+    }
+
+    if (!fatherName || !fatherName.trim()) {
+      return res.status(400).json({ success: false, message: "Father's Name is required" });
+    }
+
+    const genUserId = userId || `USER-${Date.now()}`;
+    const timestamp = Date.now();
+    const certId = 'COURSE-CERT-' + timestamp + '-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+    const verCode = 'CC-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+
+    const certData = {
+      userId: genUserId,
+      userName: userName.trim(),
+      fatherName: fatherName.trim(),
+      relationType: relationType || 'S/o',
+      mobileNumber: (mobileNumber || '').trim(),
+      email: (email || '').trim(),
+      certificateId: certId,
+      verificationCode: verCode,
+      certificateType: 'course_completion',
+      courseId: courseId || 'complete-typing-course',
+      courseName: courseName || 'Complete Touch Typing Course',
+      totalModules: totalModules || 30,
+      typingSpeed: Math.round(typingSpeed || 30),
+      accuracy: Math.round(accuracy || 95),
+      testResults: [],
+      testDate: new Date(),
+      downloadCount: 0
+    };
+
+    let savedCert = certData;
+
+    try {
+      const certificate = new Certificate(certData);
+      savedCert = await certificate.save();
+    } catch (dbError) {
+      console.warn('MongoDB save fallback, storing in memory:', dbError.message);
+      inMemoryCertificates.set(verCode, certData);
+      inMemoryCertificates.set(certId, certData);
+    }
+
+    res.status(201).json({
+      success: true,
+      message: 'Course completion certificate generated successfully',
+      certificate: {
+        id: savedCert.certificateId,
+        certificateId: savedCert.certificateId,
+        verificationCode: savedCert.verificationCode,
+        userName: savedCert.userName,
+        fatherName: savedCert.fatherName,
+        relationType: savedCert.relationType,
+        typingSpeed: savedCert.typingSpeed,
+        accuracy: savedCert.accuracy,
+        certificateType: savedCert.certificateType,
+        courseName: savedCert.courseName,
+        totalModules: savedCert.totalModules,
+        testDate: savedCert.testDate
+      }
+    });
+
+  } catch (error) {
+    console.error('Error generating course certificate:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Error generating course certificate: ' + error.message 
+    });
+  }
+};
+
 // Verify certificate
 const verifyCertificate = async (req, res) => {
   try {
@@ -163,16 +269,26 @@ const verifyCertificate = async (req, res) => {
       });
     }
 
+    const isCourse = 
+      certificate.certificateType === 'course_completion' ||
+      cleanCode.startsWith('CC-') ||
+      cleanCode.startsWith('COURSE-CERT-') ||
+      (certificate.certificateId && certificate.certificateId.startsWith('COURSE-CERT-'));
+
     res.json({
       success: true,
       certificate: {
         userName: certificate.userName,
         fatherName: certificate.fatherName,
+        relationType: certificate.relationType,
         typingSpeed: certificate.typingSpeed,
         accuracy: certificate.accuracy,
         testDate: certificate.testDate,
         certificateId: certificate.certificateId,
-        verificationCode: certificate.verificationCode
+        verificationCode: certificate.verificationCode,
+        certificateType: isCourse ? 'course_completion' : 'typing_test',
+        courseName: isCourse ? (certificate.courseName || 'Complete Touch Typing Course') : undefined,
+        totalModules: isCourse ? (certificate.totalModules || 30) : undefined
       }
     });
 
@@ -318,33 +434,45 @@ const generatePDFCertificate = async (certificate) => {
          .fillColor('#0f2552')
          .text('TYPING HUB ASSESSMENT PLATFORM', 0, logoY + logoSize + 8, { align: 'center', characterSpacing: 1.5 });
 
+      const isCourse = certificate.certificateType === 'course_completion' ||
+        (certificate.verificationCode && certificate.verificationCode.startsWith('CC-')) ||
+        (certificate.certificateId && certificate.certificateId.startsWith('COURSE-CERT-'));
+
+      const certTitle = isCourse ? 'CERTIFICATE OF COURSE COMPLETION' : 'CERTIFICATE OF PROFICIENCY';
+      const certSubtitle = isCourse 
+        ? 'In Professional Touch Typing & Keyboard Operations Mastery' 
+        : 'In Professional Keyboard Operation & Speed Assessment';
+      const certDesc = isCourse
+        ? `for successfully completing all ${certificate.totalModules || 30} structured milestone modules, mastering QWERTY touch-typing finger discipline, and achieving verified professional speed & accuracy standards.`
+        : 'for successfully passing the online typing evaluation test and demonstrating professional proficiency in keyboard operations.';
+
       // ── Title & Subtitle ──────────────────────────────────────────────
       const titleY = logoY + logoSize + 28;
       doc.font('Times-Bold')
-         .fontSize(26)
+         .fontSize(23)
          .fillColor('#c9a84c')
-         .text('Certificate of Proficiency', 0, titleY, { align: 'center' });
+         .text(certTitle, 0, titleY, { align: 'center' });
 
       doc.font('Times-Italic')
          .fontSize(11)
          .fillColor('#555555')
-         .text('In Professional Keyboard Operation & Speed Assessment', 0, titleY + 30, { align: 'center' });
+         .text(certSubtitle, 0, titleY + 28, { align: 'center' });
 
       doc.font('Times-Italic')
          .fontSize(11)
          .fillColor('#666666')
-         .text('This is proudly certified and presented to', 0, titleY + 54, { align: 'center' });
+         .text('This is proudly certified and presented to', 0, titleY + 50, { align: 'center' });
 
       // ── Candidate Name ────────────────────────────────────────────────
-      const nameY = titleY + 74;
+      const nameY = titleY + 68;
       doc.font('Times-Bold')
          .fontSize(28)
          .fillColor('#0f2552')
          .text(certificate.userName, 0, nameY, { align: 'center' });
 
       // Gold line below name
-      doc.moveTo(W / 2 - 70, nameY + 32)
-         .lineTo(W / 2 + 70, nameY + 32)
+      doc.moveTo(W / 2 - 70, nameY + 30)
+         .lineTo(W / 2 + 70, nameY + 30)
          .lineWidth(1)
          .strokeColor('#c9a84c')
          .stroke();
@@ -353,60 +481,94 @@ const generatePDFCertificate = async (certificate) => {
       doc.font('Times-Roman')
          .fontSize(12)
          .fillColor('#444444')
-         .text(`S/o Shri ${certificate.fatherName || 'N/A'}`, 0, nameY + 38, { align: 'center' });
+         .text(`S/o Shri ${certificate.fatherName || 'N/A'}`, 0, nameY + 36, { align: 'center' });
 
       // Description
       doc.font('Helvetica')
-         .fontSize(10.5)
+         .fontSize(10)
          .fillColor('#555555')
          .text(
-           'for successfully passing the online typing evaluation test and demonstrating professional proficiency in keyboard operations.',
-           80, nameY + 58, { align: 'center', width: W - 160 }
+           certDesc,
+           80, nameY + 54, { align: 'center', width: W - 160 }
          );
 
       // ── Stats box ─────────────────────────────────────────────────────
       const boxY = nameY + 86;
-      const boxW = 380;
-      const boxX = (W - boxW) / 2;
-      const boxH = 36;
+      if (isCourse) {
+        const boxW = 540;
+        const boxX = (W - boxW) / 2;
+        const boxH = 36;
+        const colW = boxW / 3;
 
-      // Double gold borders box
-      doc.rect(boxX, boxY, boxW, boxH)
-         .lineWidth(2.5)
-         .strokeColor('#c9a84c')
-         .fillAndStroke('#FFFFFF', '#c9a84c');
-         
-      doc.rect(boxX + 2, boxY + 2, boxW - 4, boxH - 4)
-         .lineWidth(0.8)
-         .strokeColor('#c9a84c')
-         .stroke();
+        // Double gold borders box
+        doc.rect(boxX, boxY, boxW, boxH)
+           .lineWidth(2.5)
+           .strokeColor('#c9a84c')
+           .fillAndStroke('#FFFFFF', '#c9a84c');
+            
+        doc.rect(boxX + 2, boxY + 2, boxW - 4, boxH - 4)
+           .lineWidth(0.8)
+           .strokeColor('#c9a84c')
+           .stroke();
 
-      // Center divider
-      doc.moveTo(boxX + boxW / 2, boxY + 4)
-         .lineTo(boxX + boxW / 2, boxY + boxH - 4)
-         .lineWidth(1)
-         .strokeColor('#c9a84c')
-         .stroke();
+        // Dividers
+        doc.moveTo(boxX + colW, boxY + 4).lineTo(boxX + colW, boxY + boxH - 4).lineWidth(1).strokeColor('#c9a84c').stroke();
+        doc.moveTo(boxX + colW * 2, boxY + 4).lineTo(boxX + colW * 2, boxY + boxH - 4).lineWidth(1).strokeColor('#c9a84c').stroke();
 
-      // Speed text
-      doc.font('Helvetica')
-         .fontSize(11.5)
-         .fillColor('#555555')
-         .text('Average Speed:', boxX + 24, boxY + 12);
-      doc.font('Helvetica-Bold')
-         .fontSize(13.5)
-         .fillColor('#0f2552')
-         .text(`${certificate.typingSpeed} WPM`, boxX + 115, boxY + 11);
+        // Box 1: Modules Completed
+        doc.font('Helvetica').fontSize(10).fillColor('#555555').text('Modules:', boxX + 12, boxY + 13);
+        doc.font('Helvetica-Bold').fontSize(12).fillColor('#0f2552').text(`${certificate.totalModules || 30} / ${certificate.totalModules || 30}`, boxX + 62, boxY + 12);
 
-      // Accuracy text
-      doc.font('Helvetica')
-         .fontSize(11.5)
-         .fillColor('#555555')
-         .text('Accuracy:', boxX + boxW / 2 + 24, boxY + 12);
-      doc.font('Helvetica-Bold')
-         .fontSize(13.5)
-         .fillColor('#0f2552')
-         .text(`${certificate.accuracy}%`, boxX + boxW / 2 + 90, boxY + 11);
+        // Box 2: Graduation Speed
+        doc.font('Helvetica').fontSize(10).fillColor('#555555').text('Grad Speed:', boxX + colW + 12, boxY + 13);
+        doc.font('Helvetica-Bold').fontSize(12).fillColor('#0f2552').text(`${certificate.typingSpeed} WPM`, boxX + colW + 74, boxY + 12);
+
+        // Box 3: Accuracy
+        doc.font('Helvetica').fontSize(10).fillColor('#555555').text('Accuracy:', boxX + colW * 2 + 16, boxY + 13);
+        doc.font('Helvetica-Bold').fontSize(12).fillColor('#0f2552').text(`${certificate.accuracy}%`, boxX + colW * 2 + 68, boxY + 12);
+      } else {
+        const boxW = 380;
+        const boxX = (W - boxW) / 2;
+        const boxH = 36;
+
+        // Double gold borders box
+        doc.rect(boxX, boxY, boxW, boxH)
+           .lineWidth(2.5)
+           .strokeColor('#c9a84c')
+           .fillAndStroke('#FFFFFF', '#c9a84c');
+            
+        doc.rect(boxX + 2, boxY + 2, boxW - 4, boxH - 4)
+           .lineWidth(0.8)
+           .strokeColor('#c9a84c')
+           .stroke();
+
+        // Center divider
+        doc.moveTo(boxX + boxW / 2, boxY + 4)
+           .lineTo(boxX + boxW / 2, boxY + boxH - 4)
+           .lineWidth(1)
+           .strokeColor('#c9a84c')
+           .stroke();
+
+        // Speed text
+        doc.font('Helvetica')
+           .fontSize(11.5)
+           .fillColor('#555555')
+           .text('Average Speed:', boxX + 24, boxY + 12);
+        doc.font('Helvetica-Bold')
+           .fontSize(13.5)
+           .fillColor('#0f2552')
+           .text(`${certificate.typingSpeed} WPM`, boxX + 115, boxY + 11);
+
+        // Accuracy text
+        doc.font('Helvetica')
+           .fontSize(11.5)
+           .fillColor('#555555')
+           .text('Accuracy:', boxX + boxW / 2 + 24, boxY + 12);
+        doc.font('Helvetica-Bold')
+           .fontSize(13.5)
+           .fillColor('#0f2552')
+           .text(`${certificate.accuracy}%`, boxX + boxW / 2 + 90, boxY + 11);
+      }
 
       // ── Footer ────────────────────────────────────────────────────────
       const footerY = boxY + 56;
@@ -489,6 +651,7 @@ const generatePDFCertificate = async (certificate) => {
 
 module.exports = {
   generateCertificate,
+  generateCourseCertificate,
   downloadCertificate,
   verifyCertificate,
   getUserCertificate,

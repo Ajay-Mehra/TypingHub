@@ -5,25 +5,33 @@ import './OfficialCertificate.css';
 export interface OfficialCertificateProps {
   userName: string;
   fatherName?: string;
+  relationType?: 'S/o' | 'D/o' | 'W/o' | 'C/o';
   typingSpeed: number;
   accuracy: number;
   testDate: string | Date;
   certificateId: string;
   verificationCode: string;
+  certificateType?: 'course_completion' | 'typing_test';
+  courseName?: string;
+  totalModules?: number;
 }
 
 /**
- * Official TypingHub Certificate of Proficiency component.
+ * Official TypingHub Certificate of Proficiency & Course Completion component.
  * Precision-engineered to match the official gold & navy certificate design.
  */
 export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificateProps>(({
   userName,
   fatherName,
+  relationType = 'S/o',
   typingSpeed,
   accuracy,
   testDate,
   certificateId,
-  verificationCode
+  verificationCode,
+  certificateType = 'typing_test',
+  courseName = 'Complete Touch Typing Course',
+  totalModules = 30
 }, ref) => {
   // Format formatted date
   const formattedDate = React.useMemo(() => {
@@ -39,10 +47,66 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
     }
   }, [testDate]);
 
+  // Format dynamic relation (S/o, D/o, W/o, C/o)
+  const formattedRelation = React.useMemo(() => {
+    if (!fatherName || !fatherName.trim()) {
+      return `${relationType} Shri Shamsher`;
+    }
+    const raw = fatherName.trim();
+
+    // Check if user already typed prefix like "D/o", "W/o", "S/o", "C/o", "Daughter of", etc.
+    const prefixMatch = raw.match(/^(s\/o|d\/o|w\/o|c\/o|son of|daughter of|wife of|care of)[\s.:,-]*(.*)$/i);
+    if (prefixMatch) {
+      const p = prefixMatch[1].toUpperCase();
+      const rest = prefixMatch[2].trim();
+      let normPrefix = 'S/o';
+      if (p.startsWith('D')) normPrefix = 'D/o';
+      else if (p.startsWith('W')) normPrefix = 'W/o';
+      else if (p.startsWith('C')) normPrefix = 'C/o';
+      
+      const honorificMatch = rest.match(/^(shri|smt|mr|mrs|late|dr|ms)[\s.:,-]*(.*)$/i);
+      if (honorificMatch) {
+        const h = honorificMatch[1];
+        const normH = h.charAt(0).toUpperCase() + h.slice(1).toLowerCase();
+        return `${normPrefix} ${normH} ${honorificMatch[2].trim()}`;
+      }
+      return `${normPrefix} Shri ${rest}`;
+    }
+
+    // Check if user typed honorific (Shri, Smt, Late, Dr, Mr, Mrs)
+    const honorificMatch = raw.match(/^(shri|smt|late|dr|mr|mrs|ms)[\s.:,-]*(.*)$/i);
+    if (honorificMatch) {
+      const h = honorificMatch[1];
+      const normH = h.charAt(0).toUpperCase() + h.slice(1).toLowerCase();
+      const normRel = (relationType && relationType !== 'S/o') ? relationType : ((normH === 'Smt' || normH === 'Mrs') ? 'W/o' : 'S/o');
+      return `${normRel} ${normH} ${honorificMatch[2].trim()}`;
+    }
+
+    return `${relationType} Shri ${raw}`;
+  }, [fatherName, relationType]);
+
   const verifyUrl = `https://typinghub.in/certificate-verification?code=${encodeURIComponent(verificationCode)}&name=${encodeURIComponent(userName)}`;
 
   return (
     <div ref={ref} className="official-certificate-root">
+      <style>{`
+        .official-certificate-root .oc-candidate-name {
+          font-family: 'Alex Brush', 'Great Vibes', cursive !important;
+          font-weight: 400 !important;
+        }
+        .official-certificate-root .oc-signature-hand {
+          font-family: 'Sacramento', 'Alex Brush', cursive !important;
+          font-weight: 500 !important;
+        }
+        .official-certificate-root .oc-main-title {
+          font-family: 'Cinzel', 'Playfair Display', serif !important;
+        }
+        .official-certificate-root .oc-presentation-lead,
+        .official-certificate-root .oc-father-relation,
+        .official-certificate-root .oc-evaluation-desc {
+          font-family: 'Roboto Serif', 'Georgia', serif !important;
+        }
+      `}</style>
       {/* ── Background Watermark Texture (Subtle Guilloche Waves) ── */}
       <svg className="oc-bg-watermark" viewBox="0 0 1000 707" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -281,10 +345,16 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
 
         {/* 2. Certificate Title */}
         <div className="oc-title-block">
-          <h1 className="oc-main-title">CERTIFICATE OF PROFICIENCY</h1>
+          <h1 className="oc-main-title">
+            {certificateType === 'course_completion' ? 'CERTIFICATE OF COURSE COMPLETION' : 'CERTIFICATE OF PROFICIENCY'}
+          </h1>
           <div className="oc-subtitle-row">
             <div className="oc-subtitle-line" />
-            <span className="oc-subtitle-text">• In Professional Keyboard Operation &amp; Speed Assessment •</span>
+            <span className="oc-subtitle-text">
+              {certificateType === 'course_completion' 
+                ? '• In Professional Touch Typing & Keyboard Operations Mastery •' 
+                : '• In Professional Keyboard Operation & Speed Assessment •'}
+            </span>
             <div className="oc-subtitle-line" />
           </div>
         </div>
@@ -294,7 +364,7 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
           <div className="oc-presentation-lead">This is proudly certified and presented to</div>
           
           {/* Candidate Name in Alex Brush / Great Vibes Cursive */}
-          <h2 className="oc-candidate-name">{userName || 'Candidate Name'}</h2>
+          <h2 className="oc-candidate-name" style={{ fontFamily: "'Alex Brush', 'Great Vibes', cursive !important", minHeight: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{userName || 'Candidate Name'}</h2>
           
           {/* Decorative Divider */}
           <div className="oc-name-flourish-row">
@@ -303,19 +373,41 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
             <div className="oc-name-line" />
           </div>
 
-          {/* Father's Name */}
+          {/* Father / Guardian / Husband Relation */}
           <div className="oc-father-relation">
-            S/o Shri {fatherName || 'Shamsher'}
+            {formattedRelation}
           </div>
 
           {/* Verification Statement */}
           <p className="oc-evaluation-desc">
-            for successfully passing the rigorous typing evaluation and demonstrating professional proficiency in keyboard operations.
+            {certificateType === 'course_completion'
+              ? `for successfully completing all ${totalModules} structured milestone modules, mastering QWERTY touch-typing finger discipline, and achieving verified professional speed & accuracy standards.`
+              : 'for successfully passing the rigorous typing evaluation and demonstrating professional proficiency in keyboard operations.'}
           </p>
         </div>
 
-        {/* 4. Stats Row (Speed + Accuracy with Gold Star Divider) */}
+        {/* 4. Stats Row (Speed + Accuracy + Modules) */}
         <div className="oc-stats-container">
+          {certificateType === 'course_completion' && (
+            <>
+              {/* Modules Completed Card */}
+              <div className="oc-stat-card">
+                <svg className="oc-stat-icon-svg" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M16,4 L30,11 L16,18 L2,11 Z" fill="none" stroke="#0a192f" strokeWidth="2" strokeLinejoin="round" />
+                  <path d="M7,14 L7,22 C7,25 11,28 16,28 C21,28 25,25 25,22 L25,14" fill="none" stroke="#0a192f" strokeWidth="2" />
+                  <path d="M28,13 L28,24" stroke="#c5a059" strokeWidth="2.5" strokeLinecap="round" />
+                  <circle cx="28" cy="25" r="1.5" fill="#c5a059" />
+                </svg>
+                <div className="oc-stat-info">
+                  <span className="oc-stat-label">Modules Completed:</span>
+                  <span className="oc-stat-value">{totalModules} / {totalModules}</span>
+                </div>
+              </div>
+
+              <span className="oc-stats-star-divider">✦</span>
+            </>
+          )}
+
           {/* Average Speed Card */}
           <div className="oc-stat-card">
             <svg className="oc-stat-icon-svg" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
@@ -327,8 +419,8 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
               <line x1="24" y1="22" x2="22" y2="20" stroke="#0a192f" strokeWidth="1.5" />
             </svg>
             <div className="oc-stat-info">
-              <span className="oc-stat-label">Average Speed:</span>
-              <span className="oc-stat-value">{typingSpeed || 23} WPM</span>
+              <span className="oc-stat-label">{certificateType === 'course_completion' ? 'Graduation Speed:' : 'Average Speed:'}</span>
+              <span className="oc-stat-value">{typingSpeed || 30} WPM</span>
             </div>
           </div>
 
@@ -340,7 +432,7 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
             <svg className="oc-stat-icon-svg" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
               <circle cx="16" cy="16" r="12" fill="none" stroke="#0a192f" strokeWidth="2" />
               <circle cx="16" cy="16" r="7.5" fill="none" stroke="#0a192f" strokeWidth="1.5" />
-              <circle cx="16" cy="16" r="3" fill="#0a192f" />
+              <circle cx="16" cy="3" fill="#0a192f" />
               {/* Target Crosshairs */}
               <line x1="16" y1="2" x2="16" y2="6" stroke="#0a192f" strokeWidth="1.5" strokeLinecap="round" />
               <line x1="16" y1="26" x2="16" y2="30" stroke="#0a192f" strokeWidth="1.5" strokeLinecap="round" />
@@ -348,8 +440,8 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
               <line x1="26" y1="16" x2="30" y2="16" stroke="#0a192f" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
             <div className="oc-stat-info">
-              <span className="oc-stat-label">Accuracy:</span>
-              <span className="oc-stat-value">{accuracy || 85}%</span>
+              <span className="oc-stat-label">Overall Accuracy:</span>
+              <span className="oc-stat-value">{accuracy || 95}%</span>
             </div>
           </div>
         </div>
@@ -401,7 +493,7 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
 
           {/* Right Handwritten Signature */}
           <div className="oc-footer-right">
-            <div className="oc-signature-hand">Ajay Mehra</div>
+            <span className="oc-signature-hand">Ajay Mehra</span>
             <div className="oc-sig-line" />
             <div className="oc-sig-name">Ajay Mehra</div>
             <div className="oc-sig-role">Authorized Signatory</div>

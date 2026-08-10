@@ -39,6 +39,7 @@ const TypingCertificateTest = () => {
   // Form modal state
   const [showCandidateModal, setShowCandidateModal] = useState<boolean>(false);
   const [fullName, setFullName] = useState<string>('');
+  const [relationType, setRelationType] = useState<'S/o' | 'D/o' | 'W/o' | 'C/o'>('S/o');
   const [fatherName, setFatherName] = useState<string>('');
   // Combined contact field (mobile number or email — one is required)
   const [contactInfo, setContactInfo] = useState<string>('');
@@ -52,6 +53,7 @@ const TypingCertificateTest = () => {
     downloadUrl: string;
     userName: string;
     fatherName: string;
+    relationType?: 'S/o' | 'D/o' | 'W/o' | 'C/o';
     typingSpeed: number;
     accuracy: number;
   } | null>(null);
@@ -368,22 +370,45 @@ const TypingCertificateTest = () => {
                     />
                   </div>
 
-                  {/* Father's Name */}
+                  {/* Relation & Guardian / Father Name */}
                   <div style={{ marginBottom: '14px' }}>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#1e293b', marginBottom: '5px', fontFamily: "'Roboto Serif', serif" }}>
                       <FontAwesomeIcon icon={faIdCard} style={{ color: '#16a34a', marginRight: '8px' }} />
-                      Father's Name *
+                      Relation & Guardian / Parent Name *
                     </label>
-                    <input 
-                      type="text" 
-                      value={fatherName}
-                      onChange={(e) => setFatherName(e.target.value)}
-                      placeholder="e.g. Suresh Sharma"
-                      required
-                      style={{ width: '100%', padding: '10px 14px', border: '1.5px solid #cbd5e1', borderRadius: '8px', fontSize: '14px', boxSizing: 'border-box', fontFamily: "'Roboto Serif', serif", outline: 'none', transition: 'border-color 0.2s' }}
-                      onFocus={(e) => (e.target.style.borderColor = '#16a34a')}
-                      onBlur={(e) => (e.target.style.borderColor = '#cbd5e1')}
-                    />
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <select
+                        value={relationType}
+                        onChange={(e) => setRelationType(e.target.value as any)}
+                        style={{
+                          padding: '10px 10px',
+                          border: '1.5px solid #cbd5e1',
+                          borderRadius: '8px',
+                          background: '#f8fafc',
+                          fontSize: '13.5px',
+                          fontWeight: 700,
+                          color: '#0f172a',
+                          fontFamily: "'Roboto Serif', serif",
+                          outline: 'none',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <option value="S/o">S/o (Son of)</option>
+                        <option value="D/o">D/o (Daughter of)</option>
+                        <option value="W/o">W/o (Wife of)</option>
+                        <option value="C/o">C/o (Care of / Guardian)</option>
+                      </select>
+                      <input 
+                        type="text" 
+                        value={fatherName}
+                        onChange={(e) => setFatherName(e.target.value)}
+                        placeholder="e.g. Suresh Sharma"
+                        required
+                        style={{ flex: 1, padding: '10px 14px', border: '1.5px solid #cbd5e1', borderRadius: '8px', fontSize: '14px', boxSizing: 'border-box', fontFamily: "'Roboto Serif', serif", outline: 'none', transition: 'border-color 0.2s' }}
+                        onFocus={(e) => (e.target.style.borderColor = '#16a34a')}
+                        onBlur={(e) => (e.target.style.borderColor = '#cbd5e1')}
+                      />
+                    </div>
                   </div>
 
                   {/* Combined Mobile / Email field */}
@@ -449,6 +474,7 @@ const TypingCertificateTest = () => {
                     ref={testCertRef}
                     userName={generatedCertificate?.userName || fullName}
                     fatherName={generatedCertificate?.fatherName || fatherName}
+                    relationType={generatedCertificate?.relationType || relationType}
                     typingSpeed={generatedCertificate?.typingSpeed || 0}
                     accuracy={generatedCertificate?.accuracy || 0}
                     testDate={new Date()}

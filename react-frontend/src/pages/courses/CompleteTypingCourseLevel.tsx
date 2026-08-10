@@ -2,9 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faTrophy, faRotateLeft, faArrowRight, faClock, faBullseye, faLightbulb, faKeyboard } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faTrophy, faRotateLeft, faArrowRight, faClock, faBullseye, faLightbulb, faKeyboard, faAward, faCheckCircle, faTimesCircle, faGraduationCap } from '@fortawesome/free-solid-svg-icons';
 import KeyboardFingerChart from '../../components/typing/KeyboardFingerChart';
 import TypingEngine from '../../components/common/TypingEngine';
+import { CourseCertificateModal } from '../../components/Certificate/CourseCertificateModal';
 import { API_CONFIG } from '../../config/api';
 import handsOverlayImg from '../../assets/hands-overlay.png';
 import typingPostureImg from '../../assets/typing-posture-guide.png';
@@ -82,6 +83,9 @@ const CompleteTypingCourseLevel: React.FC = () => {
     pinkyR: { total: 0, correct: 0 }
   });
   const [mouseClickWarning, setMouseClickWarning] = useState(false);
+  const [showCourseCertModal, setShowCourseCertModal] = useState(false);
+  const [showLevel30GraduationModal, setShowLevel30GraduationModal] = useState(false);
+  const [level30Results, setLevel30Results] = useState<{ wpm: number; accuracy: number; passed: boolean } | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const textContainerRef = useRef<HTMLDivElement>(null);
   const currentCharRef = useRef<HTMLSpanElement>(null);
@@ -620,6 +624,23 @@ const CompleteTypingCourseLevel: React.FC = () => {
       progressData.bestAccuracy = results.accuracy;
     }
     
+    localStorage.setItem('completeTypingCourseProgress', JSON.stringify(progressData));
+
+    // Level 30 Final Assessment Qualification Check
+    if (levelNumber === 30) {
+      const netWpm = Math.round(results.netSpeed || 30);
+      const acc = Math.round(results.accuracy || 95);
+      const passed = acc >= 95 && netWpm >= 30;
+
+      setLevel30Results({ wpm: netWpm, accuracy: acc, passed });
+      setShowLevel30GraduationModal(true);
+
+      if (passed) {
+        progressData.overallProgress = 100;
+        progressData.currentLevel = 30;
+      }
+    }
+
     localStorage.setItem('completeTypingCourseProgress', JSON.stringify(progressData));
 
     // Save to attempt history
@@ -2031,6 +2052,132 @@ const CompleteTypingCourseLevel: React.FC = () => {
             </div>
           </div>
         )}
+
+        {/* ── Level 30 Graduation Modal ── */}
+        {showLevel30GraduationModal && level30Results && (
+          <div className="result-modal-overlay" style={{ zIndex: 9999 }}>
+            <div className="result-modal level-card" style={{ maxWidth: '580px', width: '92%', textAlign: 'center', padding: '32px 24px' }}>
+              <button className="result-modal-close" onClick={() => setShowLevel30GraduationModal(false)}>
+                ✕
+              </button>
+              
+              {level30Results.passed ? (
+                <div>
+                  <div style={{ fontSize: '48px', marginBottom: '8px' }}>🎓</div>
+                  <span style={{ background: '#dcfce7', color: '#15803d', fontWeight: 800, fontSize: '12px', padding: '4px 12px', borderRadius: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Course Passed • 30/30 Milestones Mastered
+                  </span>
+                  <h2 style={{ color: '#0a192f', fontSize: '24px', margin: '12px 0 6px 0', fontWeight: 800 }}>
+                    Congratulations, Graduate!
+                  </h2>
+                  <p style={{ color: '#64748b', fontSize: '14px', margin: '0 0 20px 0' }}>
+                    You have successfully passed the Level 30 Final Assessment and unlocked your official <strong>Certificate of Course Completion</strong>!
+                  </p>
+
+                  <div style={{ background: '#f8fafc', padding: '14px 20px', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-around', margin: '0 0 24px 0' }}>
+                    <div>
+                      <span style={{ fontSize: '11.5px', color: '#64748b', display: 'block', fontWeight: 600 }}>Graduation Speed</span>
+                      <strong style={{ fontSize: '18px', color: '#0a192f' }}>{level30Results.wpm} WPM</strong>
+                    </div>
+                    <div style={{ borderLeft: '1px solid #cbd5e1' }} />
+                    <div>
+                      <span style={{ fontSize: '11.5px', color: '#64748b', display: 'block', fontWeight: 600 }}>Final Accuracy</span>
+                      <strong style={{ fontSize: '18px', color: '#16a34a' }}>{level30Results.accuracy}%</strong>
+                    </div>
+                    <div style={{ borderLeft: '1px solid #cbd5e1' }} />
+                    <div>
+                      <span style={{ fontSize: '11.5px', color: '#64748b', display: 'block', fontWeight: 600 }}>Standard</span>
+                      <strong style={{ fontSize: '18px', color: '#1e3a8a' }}>Passed ✅</strong>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowLevel30GraduationModal(false);
+                        setShowCourseCertModal(true);
+                      }}
+                      style={{
+                        background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)',
+                        color: '#ffffff',
+                        border: 'none',
+                        borderRadius: '6px',
+                        padding: '13px 20px',
+                        fontSize: '15px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px'
+                      }}
+                    >
+                      <FontAwesomeIcon icon={faAward} />
+                      Claim &amp; Download Official Certificate ➔
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => navigate('/courses/complete-typing-course')}
+                      style={{
+                        background: 'transparent',
+                        color: '#64748b',
+                        border: '1px solid #cbd5e1',
+                        borderRadius: '6px',
+                        padding: '10px 16px',
+                        fontSize: '13.5px',
+                        fontWeight: 600,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      Claim Later from My Dashboard
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <div style={{ fontSize: '42px', marginBottom: '8px' }}>⚠️</div>
+                  <span style={{ background: '#fef3c7', color: '#b45309', fontWeight: 800, fontSize: '12px', padding: '4px 12px', borderRadius: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Benchmark Required: 95% Accuracy &amp; 30+ WPM
+                  </span>
+                  <h2 style={{ color: '#0a192f', fontSize: '22px', margin: '12px 0 6px 0', fontWeight: 800 }}>
+                    Almost There!
+                  </h2>
+                  <p style={{ color: '#64748b', fontSize: '14px', margin: '0 0 18px 0' }}>
+                    To unlock your official Graduation Certificate, Level 30 requires at least <strong>95% accuracy</strong> and <strong>30 WPM</strong>. You scored {level30Results.accuracy}% accuracy at {level30Results.wpm} WPM.
+                  </p>
+
+                  <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+                    <button className="btn-retry" onClick={handleRetry} style={{ padding: '10px 20px', fontWeight: 700 }}>
+                      Retry Final Test
+                    </button>
+                    <button 
+                      style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '10px 18px', fontWeight: 600, color: '#334155', cursor: 'pointer' }}
+                      onClick={() => navigate('/courses/complete-typing-course')}
+                    >
+                      Back to Course
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ── Official Course Completion Certificate Modal ── */}
+        <CourseCertificateModal
+          isOpen={showCourseCertModal}
+          onClose={() => setShowCourseCertModal(false)}
+          courseData={{
+            courseId: 'complete-typing-course',
+            courseName: 'Complete Touch Typing Course',
+            totalModules: 30,
+            typingSpeed: level30Results?.wpm || 35,
+            accuracy: level30Results?.accuracy || 98
+          }}
+        />
 
       </div>
     </>

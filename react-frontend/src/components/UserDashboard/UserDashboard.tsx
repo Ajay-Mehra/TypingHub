@@ -11,7 +11,7 @@ import {
   faBox, faTruck, faExternalLinkAlt, faCreditCard,
   faTrain, faGavel, faUniversity, faUserTie, faBriefcase, faHospital,
   faStar, faGlobe, faDesktop, faDatabase, faCode, faPercent,
-  faTasks, faCalculator, faLightbulb, faBell, faHeart, faFlag
+  faTasks, faCalculator, faLightbulb, faBell, faHeart, faFlag, faAward
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp, faTelegram } from '@fortawesome/free-brands-svg-icons';
 import './UserDashboard.css';
@@ -20,6 +20,7 @@ import { useCourse } from '../../contexts/CourseContext';
 import { orderAPI } from '../../services/api';
 import { getAccessToken } from '../../utils/authToken';
 import { CourseCheckoutModal } from '../Checkout/CourseCheckoutModal';
+import { CourseCertificateModal } from '../Certificate/CourseCertificateModal';
 import CourseCard, { Course } from '../CourseCard/CourseCard';
 import { courseService } from '../../services/courseService';
 
@@ -62,6 +63,20 @@ const Dashboard: React.FC = () => {
   const [currentView, setCurrentView] = useState<'home' | 'my-courses' | 'my-orders'>('home');
   const [userOrders, setUserOrders] = useState<any[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [showCourseCertModal, setShowCourseCertModal] = useState(false);
+
+  const isCompleteCourseFinished = React.useMemo(() => {
+    try {
+      const savedCert = localStorage.getItem('typinghub_course_cert');
+      if (savedCert) return true;
+      const savedProgress = localStorage.getItem('completeTypingCourseProgress');
+      if (savedProgress) {
+        const parsed = JSON.parse(savedProgress);
+        return parsed.overallProgress >= 100 || (parsed.completedLevels && parsed.completedLevels.length >= 30);
+      }
+    } catch (e) {}
+    return false;
+  }, []);
 
   React.useEffect(() => {
     const fetchAllCourses = async () => {
@@ -849,6 +864,72 @@ const Dashboard: React.FC = () => {
                 </div>
               </div>
 
+              {/* 🎓 Course Completion Certificate Claim Card */}
+              {isCompleteCourseFinished && (
+                <div style={{
+                  background: 'linear-gradient(135deg, #0a192f 0%, #1e3a8a 100%)',
+                  borderRadius: '12px',
+                  padding: '20px 24px',
+                  color: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '16px',
+                  marginBottom: '24px',
+                  border: '1px solid #c5a059',
+                  boxShadow: '0 4px 16px rgba(10, 25, 47, 0.12)'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                    <div style={{
+                      width: '48px',
+                      height: '48px',
+                      borderRadius: '50%',
+                      background: 'rgba(197, 160, 89, 0.25)',
+                      border: '1.5px solid #c5a059',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '22px',
+                      color: '#c5a059',
+                      flexShrink: 0
+                    }}>
+                      <FontAwesomeIcon icon={faAward} />
+                    </div>
+                    <div>
+                      <h3 style={{ margin: 0, color: '#ffffff', fontSize: '17px', fontWeight: 800 }}>
+                        Complete Touch Typing Course • 100% Completed
+                      </h3>
+                      <p style={{ margin: '3px 0 0 0', color: '#cbd5e1', fontSize: '13px' }}>
+                        Your official verified graduation certificate is available. Download PDF or PNG anytime.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowCourseCertModal(true)}
+                    style={{
+                      background: 'linear-gradient(135deg, #c5a059 0%, #dfba73 100%)',
+                      color: '#0a192f',
+                      border: 'none',
+                      borderRadius: '6px',
+                      padding: '11px 20px',
+                      fontSize: '14px',
+                      fontWeight: 700,
+                      fontFamily: "'Roboto Serif', 'Georgia', serif",
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      boxShadow: '0 4px 12px rgba(197, 160, 89, 0.35)'
+                    }}
+                  >
+                    <FontAwesomeIcon icon={faGraduationCap} />
+                    Claim / Download Certificate ➔
+                  </button>
+                </div>
+              )}
+
               <div className="udb-cards-grid">
                 {filteredEnrolled.map((course: any) => (
                   <CourseCard
@@ -1012,6 +1093,18 @@ const Dashboard: React.FC = () => {
             setShowPaymentModal(false);
             setSelectedCourse(null);
             alert('🎉 Enrollment Successful!');
+          }}
+        />
+
+        {/* 🎓 Official Course Completion Certificate Modal */}
+        <CourseCertificateModal
+          isOpen={showCourseCertModal}
+          onClose={() => setShowCourseCertModal(false)}
+          courseData={{
+            courseId: 'complete-typing-course',
+            courseName: 'Complete Touch Typing Course',
+            totalModules: 30,
+            userName: user?.name || ''
           }}
         />
 
