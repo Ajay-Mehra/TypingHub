@@ -52,8 +52,8 @@ const Header: React.FC = () => {
               <img 
                 src="/images/Main_LOGO.webp" 
                 alt="TypingHub Logo" 
-                width={42}
-                height={42}
+                width={60}
+                height={60}
                 className="header-logo-img"
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
@@ -63,6 +63,7 @@ const Header: React.FC = () => {
               <span className="brand-domain-link">
                 <span className="b-typing">Typing</span>
                 <span className="b-hub">Hub</span>
+                <span className="b-in">.in</span>
               </span>
             </Link>
           </div>

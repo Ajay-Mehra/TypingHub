@@ -22,7 +22,7 @@ header {
 /* Bulletproof Header Container */
 header nav {
   width: 100%;
-  padding: 15px 28px;
+  padding: 6px 28px; /* Reduced vertical padding from 10px to 6px so total height remains exactly 72px */
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
@@ -55,8 +55,8 @@ header .brand-logo-lockup:hover {
 
 /* Plain clean logo image - NO BOX around it */
 header .header-logo-img {
-  width: 42px;
-  height: 42px;
+  width: 60px;
+  height: 60px;
   object-fit: contain;
   display: block;
   background: transparent;
@@ -65,26 +65,32 @@ header .header-logo-img {
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.1));
 }
 
-/* Clean Title Case Brand Text */
+/* Clean Title Case Brand Text styled after the logo */
 header .brand-domain-link {
-  font-family: 'Roboto Serif', serif;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.2px;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
   line-height: 1.2;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
+  gap: 1px;
 }
 
 header .b-typing {
-  color: #0f172a;
-  font-weight: 700;
+  color: #0f172a; /* Sleek elegant black */
+  font-weight: 800;
 }
 
 header .b-hub {
-  color: #1d4ed8;
-  font-weight: 700;
+  color: #2563eb; /* Signature Brand Blue */
+  font-weight: 800;
+}
+
+header .b-in {
+  color: #d97706; /* Warm tassel gold */
+  font-weight: 800;
 }
 
 /* Mobile Hamburger Button */
