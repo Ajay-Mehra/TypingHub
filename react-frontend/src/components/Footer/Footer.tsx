@@ -21,7 +21,7 @@ const Footer: React.FC = () => {
               aria-label="TypingHub homepage"
             >
               <img 
-                src="/images/Main_LOGO.webp" 
+                src="/images/Main_LOGO.webp?v=2" 
                 alt="TypingHub Logo"
                 width={70}
                 height={70}
