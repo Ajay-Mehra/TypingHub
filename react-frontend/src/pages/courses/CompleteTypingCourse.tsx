@@ -261,16 +261,16 @@ const CompleteTypingCourse: React.FC = () => {
     return filtered;
   }, [levels, searchTerm, activeFilter]);
 
-  // Redirect if course not purchased - Temporarily disabled for testing
-  // useEffect(() => {
-  //   if (!isPurchased) {
-  //     navigate('/user/dashboard');
-  //   }
-  // }, [isPurchased, navigate]);
+  // Redirect if course not purchased
+  useEffect(() => {
+    if (!isPurchased) {
+      navigate('/user/dashboard');
+    }
+  }, [isPurchased, navigate]);
 
-  // if (!isPurchased) {
-  //   return null; // Will redirect
-  // }
+  if (!isPurchased) {
+    return null; // Will redirect
+  }
 
   return (
     <>

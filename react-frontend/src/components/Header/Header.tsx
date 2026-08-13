@@ -51,7 +51,7 @@ const Header: React.FC = () => {
             <Link to="/" className="brand-logo-lockup" title="TypingHub">
               <img 
                 src="/images/Main_LOGO.webp?v=2" 
-                alt="TypingHub Logo" 
+                alt="TypingHub" 
                 width={60}
                 height={60}
                 className="header-logo-img"

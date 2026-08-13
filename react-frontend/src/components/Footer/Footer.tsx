@@ -22,7 +22,7 @@ const Footer: React.FC = () => {
             >
               <img 
                 src="/images/Main_LOGO.webp?v=2" 
-                alt="TypingHub Logo"
+                alt="TypingHub"
                 width={70}
                 height={70}
                 onError={(e) => {

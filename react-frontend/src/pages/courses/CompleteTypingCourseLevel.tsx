@@ -12,6 +12,9 @@ import typingPostureImg from '../../assets/typing-posture-guide.png';
 import fingerStretchesImg from '../../assets/finger-stretches-guide.png';
 import wristPostureImg from '../../assets/wrist-posture-guide.png';
 import homeRowHandImg from '../../assets/home-row-hand-guide.png';
+import { useAuth } from '../../contexts/AuthContext';
+import { useCourse } from '../../contexts/CourseContext';
+import { getAccessToken } from '../../utils/authToken';
 import './CompleteTypingCourseLevel.css';
 
 interface LevelData {
@@ -51,7 +54,22 @@ const CompleteTypingCourseLevel: React.FC = () => {
   const { levelId } = useParams<{ levelId: string }>();
   const navigate = useNavigate();
   const levelNumber = parseInt(levelId || '1');
-  
+
+  const { user, isLoading } = useAuth();
+  const { isCoursePurchased } = useCourse();
+  const isPurchased = isCoursePurchased('complete-typing-course');
+
+  useEffect(() => {
+    if (!isLoading) {
+      const token = getAccessToken() || localStorage.getItem('accessToken');
+      if (!token && !user) {
+        navigate('/typing-course', { replace: true });
+      } else if (!isPurchased) {
+        navigate('/user/dashboard', { replace: true });
+      }
+    }
+  }, [user, isLoading, isPurchased, navigate]);
+
   const [levelData, setLevelData] = useState<LevelData | null>(null);
   const [typedText, setTypedText] = useState('');
   const [currentCharIndex, setCurrentCharIndex] = useState(0);
@@ -814,6 +832,14 @@ const CompleteTypingCourseLevel: React.FC = () => {
       </div>
     );
   };
+
+  if (isLoading || (!user && !(getAccessToken() || localStorage.getItem('accessToken'))) || !isPurchased) {
+    return (
+      <div style={{ padding: 40, textAlign: 'center', fontFamily: 'Roboto Serif, serif', color: '#0f2552', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ fontSize: '18px', fontWeight: 600 }}>Authenticating course access...</div>
+      </div>
+    );
+  }
 
   if (!levelData) {
     return (

@@ -55,7 +55,7 @@ const iconMap: Record<string, any> = {
 
 const Dashboard: React.FC = () => {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, logout, isLoading } = useAuth();
   const { purchasedCourses, isCoursePurchased, purchaseCourse } = useCourse();
 
   const [courses, setCourses] = useState<any[]>([]);
@@ -64,6 +64,15 @@ const Dashboard: React.FC = () => {
   const [userOrders, setUserOrders] = useState<any[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [showCourseCertModal, setShowCourseCertModal] = useState(false);
+
+  React.useEffect(() => {
+    if (!isLoading) {
+      const token = getAccessToken() || localStorage.getItem('accessToken');
+      if (!token && !user) {
+        navigate('/typing-course', { replace: true });
+      }
+    }
+  }, [user, isLoading, navigate]);
 
   const isCompleteCourseFinished = React.useMemo(() => {
     try {
@@ -323,6 +332,19 @@ const Dashboard: React.FC = () => {
       setPasswordError('Network error. Please try again.');
     }
   };
+
+  if (isLoading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh', fontFamily: "'Roboto Serif', serif" }}>
+        <div style={{ fontSize: '18px', color: '#0f2552', fontWeight: 600 }}>Loading Dashboard...</div>
+      </div>
+    );
+  }
+
+  const hasToken = getAccessToken() || localStorage.getItem('accessToken');
+  if (!hasToken && !user) {
+    return null;
+  }
 
   return (
     <>
