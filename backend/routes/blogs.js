@@ -112,7 +112,7 @@ router.delete('/categories/:id', verifyAdmin, async (req, res) => {
 router.get('/', async (req, res) => {
   try {
     const {
-      page = 1, limit = 10, category, search, status, sort = 'latest', featured, includeTrash
+      page = 1, limit = 100, category, search, status, sort = 'latest', featured, includeTrash
     } = req.query;
 
     const filter = {};
@@ -157,7 +157,7 @@ router.get('/', async (req, res) => {
     else if (sort === 'oldest') sortObj = { createdAt: 1 };
 
     const pageNum = Math.max(1, parseInt(page));
-    const limitNum = Math.min(50, Math.max(1, parseInt(limit)));
+    const limitNum = Math.min(1000, Math.max(1, parseInt(limit)));
     const skip = (pageNum - 1) * limitNum;
 
     const [blogs, total] = await Promise.all([
