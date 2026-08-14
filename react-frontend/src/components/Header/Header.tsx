@@ -40,6 +40,31 @@ const Header: React.FC = () => {
     return tagLabels[tagClass] || 'DEFAULT';
   };
 
+  // Helper to generate descriptive SEO-friendly anchor text based on link destination
+  const getLinkText = (link: string): string => {
+    if (!link) return '';
+    const cleanLink = link.toLowerCase().trim();
+    if (cleanLink.includes('/typegear')) {
+      return 'Shop Keyboards';
+    }
+    if (cleanLink.includes('/typing-course')) {
+      return 'Explore Courses';
+    }
+    if (cleanLink.includes('/competition-results')) {
+      return 'View Rankings';
+    }
+    if (cleanLink.includes('/blog')) {
+      return 'Read Full Article';
+    }
+    if (cleanLink.includes('/typing-test')) {
+      return 'Start Practice Test';
+    }
+    if (cleanLink.includes('/live-typing-test')) {
+      return 'Join Live Typing Test';
+    }
+    return 'View Update Details';
+  };
+
   // Fetch custom slides from API
   useEffect(() => {
     const fetchCustomSlides = async () => {
@@ -146,7 +171,7 @@ const Header: React.FC = () => {
                     <span className="top-global-ticker-text">{item.text}</span>
                     {item.link && (
                       <Link to={item.link} className="top-global-ticker-link">
-                        Click Here
+                        {getLinkText(item.link)}
                       </Link>
                     )}
                     <span className="top-global-ticker-dot">●</span>
