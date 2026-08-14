@@ -423,3 +423,137 @@ header .nav-links {
     font-size: 15px;
   }
 }
+
+/* ============================================================
+   TOP GLOBAL TICKER BAR STYLES (SarkariAdda.in Inspired)
+   ============================================================ */
+.top-global-ticker-bar {
+  background: #0f172a; /* Dark background matching top-level look */
+  color: #ffffff;
+  font-size: 12px;
+  height: 34px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-bottom: 2px solid #d97706; /* Gold border accent */
+  box-sizing: border-box;
+  position: relative;
+}
+
+.top-global-ticker-static-label {
+  background: #d97706; /* Gold badge background */
+  color: #ffffff;
+  font-weight: 700;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  z-index: 10;
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.top-global-ticker-bell-icon {
+  animation: pulse-bell 1.5s infinite;
+}
+
+@keyframes pulse-bell {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.top-global-ticker-track-wrapper {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.top-global-ticker-track {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  animation: global-ticker-scroll 25s linear infinite;
+  will-change: transform;
+}
+
+/* Pause scroll on hover for readability/interaction */
+.top-global-ticker-track-wrapper:hover .top-global-ticker-track {
+  animation-play-state: paused;
+}
+
+.top-global-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 16px;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.top-global-ticker-text {
+  color: #f1f5f9;
+  font-size: 12.5px;
+  line-height: 1;
+}
+
+.top-global-ticker-link {
+  color: #fbbf24 !important; /* Gold/yellow text link */
+  text-decoration: underline !important;
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 8px;
+  transition: color 0.15s ease;
+  cursor: pointer;
+}
+
+.top-global-ticker-link:hover {
+  color: #f59e0b !important;
+}
+
+.top-global-ticker-tag {
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-right: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  display: inline-block;
+  line-height: 1.2;
+}
+
+/* Tag Styles based on color tags */
+.top-global-ticker-tag.default { background: #475569; }
+.top-global-ticker-tag.live { background: #dc2626; }
+.top-global-ticker-tag.results { background: #ea580c; }
+.top-global-ticker-tag.news { background: #2563eb; }
+.top-global-ticker-tag.important { background: #dc2626; }
+.top-global-ticker-tag.new { background: #16a34a; }
+.top-global-ticker-tag.update { background: #0d9488; }
+.top-global-ticker-tag.urgent { background: #b91c1c; }
+.top-global-ticker-tag.announcement { background: #7c3aed; }
+.top-global-ticker-tag.alert { background: #ea580c; }
+.top-global-ticker-tag.info { background: #0284c7; }
+.top-global-ticker-tag.success { background: #16a34a; }
+.top-global-ticker-tag.warning { background: #d97706; }
+
+.top-global-ticker-dot {
+  color: #475569;
+  margin-left: 16px;
+  font-size: 10px;
+}
+
+@keyframes global-ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}

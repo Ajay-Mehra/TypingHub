@@ -43,99 +43,9 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
   onJoinClick: () => void;
   competitionStatus: any;
 }) => {
-  const [customSlides, setCustomSlides] = useState<{ tag: string; tagClass: string; text: string; link?: string }[]>([]);
-
-  // Helper function to get display label from tagClass
-  const getTagLabel = (tagClass: string): string => {
-    const tagLabels: { [key: string]: string } = {
-      '': 'Default',
-      'live': 'LIVE',
-      'results': 'RESULTS',
-      'news': 'NEWS',
-      'important': 'IMPORTANT',
-      'new': 'NEW',
-      'update': 'UPDATE',
-      'urgent': 'URGENT',
-      'announcement': 'ANNOUNCEMENT',
-      'alert': 'ALERT',
-      'info': 'INFO',
-      'success': 'SUCCESS',
-      'warning': 'WARNING'
-    };
-    return tagLabels[tagClass] || 'DEFAULT';
-  };
-
-  // Fetch custom slides from API
-  useEffect(() => {
-    const fetchCustomSlides = async () => {
-      try {
-        const response = await axios.get(`${API_CONFIG.BASE_URL}/hero-slides/active`);
-        const activeSlides = response.data
-          .sort((a: any, b: any) => a.order - b.order)
-          .map((slide: any) => ({
-            tag: slide.tagClass ? getTagLabel(slide.tagClass) : slide.tag,
-            tagClass: slide.tagClass,
-            text: slide.text,
-            link: slide.link
-          }));
-        setCustomSlides(activeSlides);
-      } catch (error) {
-        console.error('Error fetching custom slides:', error);
-      }
-    };
-
-    fetchCustomSlides();
-  }, []);
-
-  // Build ticker items from competition status and custom slides
-  const tickerItems: { tag: string; tagClass: string; text: string; onClick?: () => void; link?: string }[] = [];
-
-  // Add custom slides first
-  customSlides.forEach(slide => {
-    tickerItems.push({
-      tag: slide.tag,
-      tagClass: slide.tagClass,
-      text: slide.text,
-      link: slide.link
-    });
-  });
-
-  // Add competition items
-  if (competitionStatus?.isRegistrationActive) {
-    tickerItems.push({
-      tag: 'NEW',
-      tagClass: '',
-      text: `Weekly typing competition registration is open. Entry fee: ₹${competitionStatus?.entryFee || 0}. Maximum prize: ₹${competitionStatus?.prizes?.first || 0}. Min participants: ${competitionStatus?.minSlots || 0}.`,
-      onClick: onRegisterClick
-    });
-  }
-
-  if (competitionStatus?.isCompetitionActive) {
-    tickerItems.push({
-      tag: 'LIVE',
-      tagClass: 'live',
-      text: `Live competition active with ${competitionStatus?.totalRegistrations || 0} participants. Prize pool: ₹${(competitionStatus?.prizes?.first || 0) + (competitionStatus?.prizes?.second || 0) + (competitionStatus?.prizes?.third || 0)}.`,
-      onClick: onJoinClick
-    });
-  }
-
-  if (competitionStatus?.resultsPublished) {
-    tickerItems.push({
-      tag: 'RESULT',
-      tagClass: 'results',
-      text: `Competition results published. Total participants: ${competitionStatus?.totalParticipants || 0}. View your rank now!`,
-      link: '/competition-results'
-    });
-  }
-
   return (
     <section className="hero-section">
       <div className="hero-content">
-        <div className="gov-hero-badge" aria-label="Notice">
-          <FontAwesomeIcon icon={faAward} style={{ color: '#2563eb' }} />
-          <span className="gov-hero-badge-en">Government Exam Typing Practice Portal</span>
-        </div>
-
         <h1>Free Typing Test Practice for Government Exams</h1>
         <p>
           Practice for SSC-CGL, SSC-CHSL, RRB-NTPC, Police, and other govt exams.
@@ -148,32 +58,6 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
           <div className="trust-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#ffffff', border: '1px solid #cbd5e1', padding: '4px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 600, color: '#334155', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}><FontAwesomeIcon icon={faAward} style={{ color: '#2563eb' }} /> Instant Live Evaluation</div>
         </div>
       </div>
-
-      {/* News Ticker - slides right to left like TV news */}
-      {tickerItems.length > 0 && (
-        <div className="news-ticker-bar" role="marquee" aria-label="Live updates">
-          <div className="news-ticker-track-wrapper">
-            <div className="news-ticker-track">
-              {/* Duplicate items for seamless loop */}
-              {[...tickerItems, ...tickerItems].map((item, idx) => (
-                item.link ? (
-                  <Link key={idx} to={item.link} className="news-ticker-item">
-                    <span className={`news-ticker-tag ${item.tagClass}`}>{item.tag}</span>
-                    <span className="news-ticker-text">{item.text}</span>
-                    <span className="news-ticker-dot" aria-hidden="true">●</span>
-                  </Link>
-                ) : (
-                  <button key={idx} type="button" className="news-ticker-item" onClick={item.onClick}>
-                    <span className={`news-ticker-tag ${item.tagClass}`}>{item.tag}</span>
-                    <span className="news-ticker-text">{item.text}</span>
-                    <span className="news-ticker-dot" aria-hidden="true">●</span>
-                  </button>
-                )
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 });

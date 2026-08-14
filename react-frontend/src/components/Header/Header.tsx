@@ -1,18 +1,107 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import axios from 'axios';
+import { faBullhorn } from '@fortawesome/free-solid-svg-icons';
 import { icons } from '../../utils/fontAwesomeIcons';
+import { API_CONFIG } from '../../config/api';
+import { useCompetition } from '../../contexts/CompetitionContext';
 
 import './Header.css';
 
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
+  const { competitionStatus } = useCompetition();
+  const [customSlides, setCustomSlides] = useState<{ tag: string; tagClass: string; text: string; link?: string }[]>([]);
 
   const isActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
     return location.pathname.startsWith(path);
   };
+
+  // Helper function to get display label from tagClass
+  const getTagLabel = (tagClass: string): string => {
+    const tagLabels: { [key: string]: string } = {
+      '': 'Default',
+      'live': 'LIVE',
+      'results': 'RESULTS',
+      'news': 'NEWS',
+      'important': 'IMPORTANT',
+      'new': 'NEW',
+      'update': 'UPDATE',
+      'urgent': 'URGENT',
+      'announcement': 'ANNOUNCEMENT',
+      'alert': 'ALERT',
+      'info': 'INFO',
+      'success': 'SUCCESS',
+      'warning': 'WARNING'
+    };
+    return tagLabels[tagClass] || 'DEFAULT';
+  };
+
+  // Fetch custom slides from API
+  useEffect(() => {
+    const fetchCustomSlides = async () => {
+      try {
+        const response = await axios.get(`${API_CONFIG.BASE_URL}/hero-slides/active`);
+        const activeSlides = response.data
+          .sort((a: any, b: any) => a.order - b.order)
+          .map((slide: any) => ({
+            tag: slide.tagClass ? getTagLabel(slide.tagClass) : slide.tag,
+            tagClass: slide.tagClass,
+            text: slide.text,
+            link: slide.link
+          }));
+        setCustomSlides(activeSlides);
+      } catch (error) {
+        console.error('Error fetching custom slides in Header:', error);
+      }
+    };
+
+    fetchCustomSlides();
+  }, []);
+
+  // Build ticker items from competition status and custom slides
+  const tickerItems: { tag: string; tagClass: string; text: string; link?: string }[] = [];
+
+  // Add custom slides first
+  customSlides.forEach(slide => {
+    tickerItems.push({
+      tag: slide.tag,
+      tagClass: slide.tagClass,
+      text: slide.text,
+      link: slide.link
+    });
+  });
+
+  // Add competition items
+  if (competitionStatus?.isRegistrationActive) {
+    tickerItems.push({
+      tag: 'NEW',
+      tagClass: 'new',
+      text: `Weekly typing competition registration is open. Entry fee: ₹${competitionStatus?.entryFee || 0}. Maximum prize: ₹${competitionStatus?.prizes?.first || 0}. Min participants: ${competitionStatus?.minSlots || 0}.`,
+      link: '/'
+    });
+  }
+
+  if (competitionStatus?.isCompetitionActive) {
+    tickerItems.push({
+      tag: 'LIVE',
+      tagClass: 'live',
+      text: `Live competition active with ${competitionStatus?.totalRegistrations || 0} participants. Prize pool: ₹${(competitionStatus?.prizes?.first || 0) + (competitionStatus?.prizes?.second || 0) + (competitionStatus?.prizes?.third || 0)}.`,
+      link: '/'
+    });
+  }
+
+  if (competitionStatus?.resultsPublished) {
+    tickerItems.push({
+      tag: 'RESULT',
+      tagClass: 'results',
+      text: `Competition results published. Total participants: ${competitionStatus?.totalParticipants || 0}. View your rank now!`,
+      link: '/competition-results'
+    });
+  }
 
   // Close menu when clicking outside
   useEffect(() => {
@@ -46,6 +135,27 @@ const Header: React.FC = () => {
   return (
     <>
       <header>
+        {/* Global News Ticker Bar placed above Header nav */}
+        {tickerItems.length > 0 && (
+          <div className="top-global-ticker-bar" role="marquee" aria-label="Live updates">
+            <div className="top-global-ticker-track-wrapper">
+              <div className="top-global-ticker-track">
+                {/* Duplicate items for seamless loop */}
+                {[...tickerItems, ...tickerItems].map((item, idx) => (
+                  <div key={idx} className="top-global-ticker-item">
+                    <span className="top-global-ticker-text">{item.text}</span>
+                    {item.link && (
+                      <Link to={item.link} className="top-global-ticker-link">
+                        Click Here
+                      </Link>
+                    )}
+                    <span className="top-global-ticker-dot">●</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
         <nav>
           <div className="nav-brand">
             <Link to="/" className="brand-logo-lockup" title="TypingHub">
