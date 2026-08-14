@@ -5,14 +5,12 @@ import axios from 'axios';
 import { faBullhorn } from '@fortawesome/free-solid-svg-icons';
 import { icons } from '../../utils/fontAwesomeIcons';
 import { API_CONFIG } from '../../config/api';
-import { useCompetition } from '../../contexts/CompetitionContext';
-
 import './Header.css';
 
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
-  const { competitionStatus } = useCompetition();
+  const [competitionStatus, setCompetitionStatus] = useState<any>(null);
   const [customSlides, setCustomSlides] = useState<{ tag: string; tagClass: string; text: string; link?: string }[]>([]);
 
   const isActive = (path: string) => {
@@ -65,9 +63,9 @@ const Header: React.FC = () => {
     return 'View Update Details';
   };
 
-  // Fetch custom slides from API
+  // Fetch custom slides and competition status from API on mount
   useEffect(() => {
-    const fetchCustomSlides = async () => {
+    const fetchTickerData = async () => {
       try {
         const response = await axios.get(`${API_CONFIG.BASE_URL}/hero-slides/active`);
         const activeSlides = response.data
@@ -79,12 +77,17 @@ const Header: React.FC = () => {
             link: slide.link
           }));
         setCustomSlides(activeSlides);
+
+        const compRes = await axios.get(`${API_CONFIG.BASE_URL}/competition/status`);
+        if (compRes.data && compRes.data.data) {
+          setCompetitionStatus(compRes.data.data);
+        }
       } catch (error) {
-        console.error('Error fetching custom slides in Header:', error);
+        console.error('Error fetching ticker data in Header:', error);
       }
     };
 
-    fetchCustomSlides();
+    fetchTickerData();
   }, []);
 
   // Build ticker items from competition status and custom slides
