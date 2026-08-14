@@ -47,19 +47,19 @@ const AboutUs: React.FC = () => {
   ];
 
   const stats = [
-    { icon: faUserGraduate,     number: '50,000+', label: 'Active Aspirants',    color: '#1976d2' },
-    { icon: faAward,            number: '95%',     label: 'Qualification Rate',  color: '#2e7d32' },
-    { icon: faBook,             number: '1,000+',  label: 'Practice Passages',   color: '#e65100' },
-    { icon: faChalkboardTeacher, number: '100+',    label: 'Exam Layout Formats', color: '#8e24aa' },
+    { icon: faUserGraduate, number: '50,000+', label: 'Active Aspirants', color: '#1976d2' },
+    { icon: faAward, number: '95%', label: 'Qualification Rate', color: '#2e7d32' },
+    { icon: faBook, number: '1,000+', label: 'Practice Passages', color: '#e65100' },
+    { icon: faChalkboardTeacher, number: '100+', label: 'Exam Layout Formats', color: '#8e24aa' },
   ];
 
   const features = [
     { icon: faGraduationCap, title: 'Expert-Led Learning', desc: 'Courses designed by typing experts with years of government exam preparation experience.', color: '#1976d2' },
-    { icon: faLaptopCode,    title: 'Comprehensive Practice', desc: 'Vast library of typing tests, practice materials, and exam-specific resources.', color: '#2e7d32' },
-    { icon: faChartLine,     title: 'Track Your Progress', desc: 'Monitor improvement with detailed analytics and real-time performance tracking.', color: '#e65100' },
-    { icon: faUsers,         title: 'Community Support', desc: 'Join thousands of learners and get guidance from experienced mentors.', color: '#8e24aa' },
-    { icon: faCertificate,   title: 'Earn Certificates', desc: 'Get recognized certificates to showcase your typing proficiency to employers.', color: '#1976d2' },
-    { icon: faClock,         title: '24/7 Access', desc: 'Practice anytime, anywhere on our fast, mobile-friendly platform.', color: '#2e7d32' },
+    { icon: faLaptopCode, title: 'Comprehensive Practice', desc: 'Vast library of typing tests, practice materials, and exam-specific resources.', color: '#2e7d32' },
+    { icon: faChartLine, title: 'Track Your Progress', desc: 'Monitor improvement with detailed analytics and real-time performance tracking.', color: '#e65100' },
+    { icon: faUsers, title: 'Community Support', desc: 'Join thousands of learners and get guidance from experienced mentors.', color: '#8e24aa' },
+    { icon: faCertificate, title: 'Earn Certificates', desc: 'Get recognized certificates to showcase your typing proficiency to employers.', color: '#1976d2' },
+    { icon: faClock, title: '24/7 Access', desc: 'Practice anytime, anywhere on our fast, mobile-friendly platform.', color: '#2e7d32' },
   ];
 
   const learningPillars = [
@@ -125,17 +125,17 @@ const AboutUs: React.FC = () => {
   ];
 
   const timeline = [
-    { year: '2022', title: 'Founded', desc: 'TypingHub was launched with a vision to make government exam typing preparation accessible to all.', color: '#1976d2' },
-    { year: '2023', title: 'Grew Fast', desc: 'Launched comprehensive exam-specific typing courses covering SSC, RRB and state exams.', color: '#2e7d32' },
-    { year: '2024', title: '50K Milestone', desc: 'Crossed 50,000 active students and introduced real-time exam layout simulators.', color: '#e65100' },
-    { year: '2025', title: 'Pan-India Platform', desc: 'Expanded to cover all major government exams and introduced weekly typing competitions.', color: '#8e24aa' },
+    { year: '2023', title: 'Founded', desc: 'TypingHub was launched with a vision to make government exam typing preparation accessible to all.', color: '#1976d2' },
+    { year: '2024', title: 'Grew Fast', desc: 'Launched comprehensive exam-specific typing courses covering SSC, RRB and state exams.', color: '#2e7d32' },
+    { year: '2025', title: '50K Milestone', desc: 'Crossed 50,000 active students and introduced real-time exam layout simulators.', color: '#e65100' },
+    { year: '2026', title: 'Pan-India Platform', desc: 'Expanded to cover all major government exams and introduced weekly typing competitions.', color: '#8e24aa' },
   ];
 
   const recognitions = [
-    { icon: faAward,     title: 'Best Ed-Tech Platform', desc: 'Awarded for excellence in online typing education — 2023.', color: '#1976d2' },
-    { icon: faHandshake, title: 'Government Partner',    desc: 'Official partner for state-level typing certification programs.', color: '#2e7d32' },
-    { icon: faGlobe,     title: 'Pan-India Presence',    desc: 'Trusted by institutes and coaching centres across 20+ states.', color: '#e65100' },
-    { icon: faStar,      title: '4.8★ Rated',            desc: 'Rated 4.8 out of 5 by over 10,000 students on various platforms.', color: '#8e24aa' },
+    { icon: faAward, title: 'Best Ed-Tech Platform', desc: 'Awarded for excellence in online typing education — 2023.', color: '#1976d2' },
+    { icon: faHandshake, title: 'Government Partner', desc: 'Official partner for state-level typing certification programs.', color: '#2e7d32' },
+    { icon: faGlobe, title: 'Pan-India Presence', desc: 'Trusted by institutes and coaching centres across 20+ states.', color: '#e65100' },
+    { icon: faStar, title: '4.8★ Rated', desc: 'Rated 4.8 out of 5 by over 10,000 students on various platforms.', color: '#8e24aa' },
   ];
 
   return (
@@ -252,7 +252,7 @@ const AboutUs: React.FC = () => {
           <p>
             Seeing students miss their dream jobs simply because they were surprised by the interface on exam day sparked our mission. We set out to build a platform that matches the exact exam layouts of leading testing boards (SSC, Railways, High Courts). Today, TypingHub stands as a dedicated platform helping students across India overcome hand fatigue, track accuracy metrics, and build the precision required to crack their exams with zero stress.
           </p>
-          
+
           <div className="au-story-pillars">
             <div className="au-pillar-item">
               <strong>Exact Exam Simulators</strong>

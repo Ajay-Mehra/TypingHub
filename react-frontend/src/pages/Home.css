@@ -2651,3 +2651,83 @@
   }
 }
 
+/* ============================================================
+   HOME HERO-SPECIFIC TICKER BAR STYLES
+   ============================================================ */
+.home-hero-ticker-bar {
+  background: rgba(37, 99, 235, 0.06); /* Soft translucent brand blue */
+  border-top: 1px solid rgba(37, 99, 235, 0.15);
+  border-bottom: 1px solid rgba(37, 99, 235, 0.15);
+  color: #1e3a8a;
+  font-size: 13px;
+  height: 38px;
+  width: calc(100% + (2 * var(--home-page-pad)));
+  margin-inline: calc(-1 * var(--home-page-pad));
+  margin-top: 24px;
+  margin-bottom: calc(-1 * clamp(16px, 3.2vw, 30px));
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.home-hero-ticker-track-wrapper {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.home-hero-ticker-track {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  animation: home-ticker-scroll 25s linear infinite;
+  will-change: transform;
+}
+
+.home-hero-ticker-track-wrapper:hover .home-hero-ticker-track {
+  animation-play-state: paused;
+}
+
+.home-hero-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 20px;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.home-hero-ticker-text {
+  color: #1e3a8a; /* Vibrant brand dark blue for text */
+  font-size: 12.5px;
+  line-height: 1;
+}
+
+.home-hero-ticker-link {
+  color: #dc2626 !important; /* Vibrant Red for key action links */
+  text-decoration: underline !important;
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 8px;
+  transition: color 0.15s ease;
+  cursor: pointer;
+}
+
+.home-hero-ticker-link:hover {
+  color: #b91c1c !important; /* Darker Red on hover */
+}
+
+.home-hero-ticker-dot {
+  color: #fca5a5; /* Soft red separator dot */
+  margin-left: 20px;
+  font-size: 10px;
+}
+
+@keyframes home-ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+

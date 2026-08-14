@@ -43,6 +43,146 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
   onJoinClick: () => void;
   competitionStatus: any;
 }) => {
+  const [customSlides, setCustomSlides] = useState<{ tag: string; tagClass: string; text: string; link?: string }[]>([]);
+  const [activeCoupons, setActiveCoupons] = useState<any[]>([]);
+
+  // Helper function to get display label from tagClass
+  const getTagLabel = (tagClass: string): string => {
+    const tagLabels: { [key: string]: string } = {
+      '': 'Default',
+      'live': 'LIVE',
+      'results': 'RESULTS',
+      'news': 'NEWS',
+      'important': 'IMPORTANT',
+      'new': 'NEW',
+      'update': 'UPDATE',
+      'urgent': 'URGENT',
+      'announcement': 'ANNOUNCEMENT',
+      'alert': 'ALERT',
+      'info': 'INFO',
+      'success': 'SUCCESS',
+      'warning': 'WARNING'
+    };
+    return tagLabels[tagClass] || 'DEFAULT';
+  };
+
+  // Helper to generate descriptive SEO-friendly anchor text based on link destination
+  const getLinkText = (link: string): string => {
+    if (!link) return '';
+    const cleanLink = link.toLowerCase().trim();
+    if (cleanLink.includes('/typegear')) {
+      return 'Shop Keyboards';
+    }
+    if (cleanLink.includes('/typing-course')) {
+      return 'Explore Courses';
+    }
+    if (cleanLink.includes('/competition-results')) {
+      return 'View Rankings';
+    }
+    if (cleanLink.includes('/blog')) {
+      return 'Read Full Article';
+    }
+    if (cleanLink.includes('/typing-test')) {
+      return 'Start Practice Test';
+    }
+    if (cleanLink.includes('/live-typing-test')) {
+      return 'Join Live Typing Test';
+    }
+    return 'View Update Details';
+  };
+
+  // Fetch custom slides and coupons from API on mount
+  useEffect(() => {
+    const fetchTickerData = async () => {
+      try {
+        // 1. Fetch Custom Hero Slides
+        const slidesResponse = await axios.get(`${API_CONFIG.BASE_URL}/hero-slides/active`);
+        const activeSlides = slidesResponse.data
+          .sort((a: any, b: any) => a.order - b.order)
+          .map((slide: any) => ({
+            tag: slide.tagClass ? getTagLabel(slide.tagClass) : slide.tag,
+            tagClass: slide.tagClass,
+            text: slide.text,
+            link: slide.link
+          }));
+        setCustomSlides(activeSlides);
+      } catch (error) {
+        console.error('Error fetching custom slides in Home:', error);
+      }
+
+      try {
+        // 2. Fetch Active Coupons
+        const couponsResponse = await axios.get(`${API_CONFIG.BASE_URL}/courses/coupons/active`);
+        if (Array.isArray(couponsResponse.data)) {
+          setActiveCoupons(couponsResponse.data);
+        }
+      } catch (error) {
+        console.error('Error fetching active coupons in Home:', error);
+      }
+    };
+
+    fetchTickerData();
+  }, []);
+
+  // Build ticker items from custom slides, active coupons, and competition status
+  const tickerItems: { tag: string; tagClass: string; text: string; link?: string; linkText?: string; onClick?: () => void }[] = [];
+
+  // Add custom slides (News Manager)
+  customSlides.forEach(slide => {
+    tickerItems.push({
+      tag: slide.tag,
+      tagClass: slide.tagClass,
+      text: slide.text,
+      link: slide.link,
+      linkText: slide.link ? getLinkText(slide.link) : undefined
+    });
+  });
+
+  // Add active coupons (Coupon Manager)
+  activeCoupons.forEach(coupon => {
+    const discountText = coupon.discountType === 'percentage' 
+      ? `${coupon.discountValue}%` 
+      : `₹${coupon.discountValue}`;
+    tickerItems.push({
+      tag: 'OFFER',
+      tagClass: 'success',
+      text: `Special Offer: Get ${discountText} discount on Typing Courses! Use promo code ${coupon.code} at checkout.`,
+      link: '/typing-course',
+      linkText: 'Claim Coupon'
+    });
+  });
+
+  // Add competition items (Competition Manager)
+  if (competitionStatus?.isRegistrationActive) {
+    tickerItems.push({
+      tag: 'NEW',
+      tagClass: 'new',
+      text: `Weekly typing competition registration is open. Entry fee: ₹${competitionStatus?.entryFee || 0}. Maximum prize: ₹${competitionStatus?.prizes?.first || 0}. Min participants: ${competitionStatus?.minSlots || 0}.`,
+      linkText: 'Register Now',
+      onClick: onRegisterClick
+    });
+  }
+
+  if (competitionStatus?.isCompetitionActive) {
+    tickerItems.push({
+      tag: 'LIVE',
+      tagClass: 'live',
+      text: `Live competition active with ${competitionStatus?.totalRegistrations || 0} participants. Prize pool: ₹${(competitionStatus?.prizes?.first || 0) + (competitionStatus?.prizes?.second || 0) + (competitionStatus?.prizes?.third || 0)}.`,
+      linkText: 'Join Test',
+      onClick: onJoinClick
+    });
+  }
+
+  if (competitionStatus?.resultsPublished) {
+    tickerItems.push({
+      tag: 'RESULT',
+      tagClass: 'results',
+      text: `Competition results published. Total participants: ${competitionStatus?.totalParticipants || 0}. View your rank now!`,
+      link: '/competition-results',
+      linkText: 'View Leaderboard'
+    });
+  }
+
   return (
     <section className="hero-section">
       <div className="hero-content">
@@ -58,6 +198,37 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
           <div className="trust-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#ffffff', border: '1px solid #cbd5e1', padding: '4px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 600, color: '#334155', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}><FontAwesomeIcon icon={faAward} style={{ color: '#2563eb' }} /> Instant Live Evaluation</div>
         </div>
       </div>
+
+      {/* Home Hero Ticker Bar (Placed outside hero-content to occupy full screen width) */}
+      {tickerItems.length > 0 && (
+        <div className="home-hero-ticker-bar" role="marquee" aria-label="Live updates">
+          <div className="home-hero-ticker-track-wrapper">
+            <div className="home-hero-ticker-track">
+              {/* Duplicate items for seamless loop */}
+              {[...tickerItems, ...tickerItems].map((item, idx) => (
+                <div key={idx} className="home-hero-ticker-item">
+                  <span className="home-hero-ticker-text">{item.text}</span>
+                  {item.link ? (
+                    <Link to={item.link} className="home-hero-ticker-link">
+                      {item.linkText || 'Click Here'}
+                    </Link>
+                  ) : item.onClick ? (
+                    <button 
+                      type="button" 
+                      onClick={item.onClick} 
+                      className="home-hero-ticker-link"
+                      style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }}
+                    >
+                      {item.linkText}
+                    </button>
+                  ) : null}
+                  <span className="home-hero-ticker-dot">●</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 });
