@@ -249,12 +249,12 @@ const TypingCourseLanding: React.FC = () => {
         <title>Government Exam Typing Course | SSC, RRB Typing Training</title>
         <meta name="description" content="Master typing for government exams with our comprehensive course. Expert-led training for SSC-CGL, CHSL, RRB-NTPC with real exam patterns in Hindi & English." />
         <meta name="keywords" content="typing course, government exam typing, SSC typing training, RRB typing course, Hindi typing course, English typing course, typing certification" />
-        <link rel="canonical" href="https://typinghub.in/typing-course" />
+        <link rel="canonical" href="https://typinghub.in/typing-course/" />
         
         <meta property="og:title" content="Government Exam Typing Course | SSC, RRB Training" />
         <meta property="og:description" content="Master typing for government exams with expert-led training. Real exam patterns, comprehensive practice, and certification." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://typinghub.in/typing-course" />
+        <meta property="og:url" content="https://typinghub.in/typing-course/" />
         <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
         
         <meta name="twitter:card" content="summary_large_image" />

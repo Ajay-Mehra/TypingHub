@@ -38,10 +38,10 @@ const PrivacyPolicy: React.FC = () => {
         <title>Privacy Policy — TypingHub</title>
         <meta name="description" content="Read TypingHub's official Privacy Policy. Learn how candidate personal data is collected, secured, and processed under Indian DPDP Act 2023 guidelines." />
         <meta name="keywords" content="TypingHub privacy policy, candidate data protection, SSL security, cookie policy, DPDP compliance" />
-        <link rel="canonical" href="https://typinghub.in/privacy-policy" />
+        <link rel="canonical" href="https://typinghub.in/privacy-policy/" />
         <meta property="og:title" content="Privacy Policy — TypingHub" />
         <meta property="og:description" content="Transparency report on how candidate data is collected, secured, and managed at TypingHub." />
-        <meta property="og:url" content="https://typinghub.in/privacy-policy" />
+        <meta property="og:url" content="https://typinghub.in/privacy-policy/" />
       </Helmet>
 
       {/* ── Hero Banner ── */}

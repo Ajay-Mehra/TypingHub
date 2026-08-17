@@ -187,10 +187,10 @@ const FAQ: React.FC = () => {
         <title>FAQs — Typing Test &amp; Course Help | TypingHub</title>
         <meta name="description" content="Find answers to all questions about TypingHub's typing tests, courses, certificates, WPM calculation, and government exam preparation." />
         <meta name="keywords" content="TypingHub FAQs, typing test help, SSC typing questions, RRB typing FAQ, typing certificate FAQ, typing course help" />
-        <link rel="canonical" href="https://typinghub.in/faq" />
+        <link rel="canonical" href="https://typinghub.in/faq/" />
         <meta property="og:title" content="FAQs — Typing Test &amp; Course Help | TypingHub" />
         <meta property="og:description" content="Answers to all questions about TypingHub typing tests, courses, certificates and government exam preparation." />
-        <meta property="og:url" content="https://typinghub.in/faq" />
+        <meta property="og:url" content="https://typinghub.in/faq/" />
       </Helmet>
 
       {/* ── Hero Banner ── */}

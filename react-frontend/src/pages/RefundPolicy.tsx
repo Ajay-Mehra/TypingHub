@@ -43,10 +43,10 @@ const RefundPolicy: React.FC = () => {
         <title>Refund &amp; Cancellation Policy — TypingHub</title>
         <meta name="description" content="Read the official Refund &amp; Cancellation Policy for TypingHub courses and services. Information on 7-day money-back guarantee, eligibility, and processing timelines." />
         <meta name="keywords" content="TypingHub refund policy, course cancellation, money back guarantee, typing test refunds" />
-        <link rel="canonical" href="https://typinghub.in/refund-policy" />
+        <link rel="canonical" href="https://typinghub.in/refund-policy/" />
         <meta property="og:title" content="Refund &amp; Cancellation Policy — TypingHub" />
         <meta property="og:description" content="Review the refund rules and cancellation policy for digital products on TypingHub." />
-        <meta property="og:url" content="https://typinghub.in/refund-policy" />
+        <meta property="og:url" content="https://typinghub.in/refund-policy/" />
       </Helmet>
 
       {/* ── Hero Banner ── */}

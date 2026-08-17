@@ -39,10 +39,10 @@ const TermsOfService: React.FC = () => {
         <title>Terms of Service — TypingHub</title>
         <meta name="description" content="Review the official Terms of Service for using TypingHub's typing practice, exam simulators, courses, and certification services." />
         <meta name="keywords" content="TypingHub terms of service, user agreement, terms and conditions, legal policy" />
-        <link rel="canonical" href="https://typinghub.in/terms-of-service" />
+        <link rel="canonical" href="https://typinghub.in/terms-of-service/" />
         <meta property="og:title" content="Terms of Service — TypingHub" />
         <meta property="og:description" content="Comprehensive terms and conditions governing candidate usage of TypingHub.in." />
-        <meta property="og:url" content="https://typinghub.in/terms-of-service" />
+        <meta property="og:url" content="https://typinghub.in/terms-of-service/" />
       </Helmet>
 
       {/* ── Hero Banner ── */}
