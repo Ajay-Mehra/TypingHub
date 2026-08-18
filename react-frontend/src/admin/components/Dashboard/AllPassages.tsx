@@ -231,8 +231,8 @@ const AllPassages: React.FC<AllPassagesProps> = ({ onEdit }) => {
                   style={{ cursor: 'pointer', height: '32px', padding: '0 10px', fontSize: '12px', fontWeight: 400 }}
                 >
                   <div className="dropdown-header-text" style={{ fontWeight: 400 }}>
-                    {selectedCategory && COURSE_CATEGORIES.some(c => c.name === selectedCategory)
-                      ? selectedCategory
+                    {selectedCategory && COURSE_CATEGORIES.some(c => c.id === selectedCategory)
+                      ? COURSE_CATEGORIES.find(c => c.id === selectedCategory)?.name
                       : 'Select courses'}
                   </div>
                   <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
@@ -264,10 +264,10 @@ const AllPassages: React.FC<AllPassagesProps> = ({ onEdit }) => {
                       {COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(courseSearchText.toLowerCase())).map((category) => (
                         <div 
                           key={category.id} 
-                          className={`option-item ${selectedCategory === category.name ? 'selected' : ''}`}
+                          className={`option-item ${selectedCategory === category.id ? 'selected' : ''}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setSelectedCategory(selectedCategory === category.name ? '' : category.name);
+                            setSelectedCategory(selectedCategory === category.id ? '' : category.id);
                             setIsCourseDropdownOpen(false);
                           }}
                         >
@@ -296,8 +296,8 @@ const AllPassages: React.FC<AllPassagesProps> = ({ onEdit }) => {
                   style={{ cursor: 'pointer', height: '32px', padding: '0 10px', fontSize: '12px', fontWeight: 400 }}
                 >
                   <div className="dropdown-header-text" style={{ fontWeight: 400 }}>
-                    {selectedCategory && TEST_CATEGORIES.some(c => c.name === selectedCategory)
-                      ? selectedCategory
+                    {selectedCategory && TEST_CATEGORIES.some(c => c.id === selectedCategory)
+                      ? TEST_CATEGORIES.find(c => c.id === selectedCategory)?.name
                       : 'Select tests'}
                   </div>
                   <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
@@ -329,10 +329,10 @@ const AllPassages: React.FC<AllPassagesProps> = ({ onEdit }) => {
                       {TEST_CATEGORIES.filter(c => c.name.toLowerCase().includes(testSearchText.toLowerCase())).map((category) => (
                         <div 
                           key={category.id} 
-                          className={`option-item ${selectedCategory === category.name ? 'selected' : ''}`}
+                          className={`option-item ${selectedCategory === category.id ? 'selected' : ''}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setSelectedCategory(selectedCategory === category.name ? '' : category.name);
+                            setSelectedCategory(selectedCategory === category.id ? '' : category.id);
                             setIsTestDropdownOpen(false);
                           }}
                         >
@@ -396,7 +396,7 @@ const AllPassages: React.FC<AllPassagesProps> = ({ onEdit }) => {
                 fontWeight: 500
               }}
             >
-              Category: {selectedCategory}
+              Category: {COURSE_CATEGORIES.find(c => c.id === selectedCategory)?.name || TEST_CATEGORIES.find(t => t.id === selectedCategory)?.name || selectedCategory}
               <button 
                 type="button"
                 onClick={() => setSelectedCategory('')}

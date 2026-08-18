@@ -186,22 +186,22 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
     setToast(prev => ({ ...prev, show: false }));
   };
 
-  const handleCategoryToggle = (categoryName: string) => {
+  const handleCategoryToggle = (categoryId: string) => {
     setSelectedCategories(prev => {
-      if (prev.includes(categoryName)) {
-        return prev.filter(name => name !== categoryName);
+      if (prev.includes(categoryId)) {
+        return prev.filter(id => id !== categoryId);
       } else {
-        return [...prev, categoryName];
+        return [...prev, categoryId];
       }
     });
   };
 
-  const handleCourseCategoryToggle = (categoryName: string) => {
+  const handleCourseCategoryToggle = (categoryId: string) => {
     setSelectedCourseCategories(prev => {
-      if (prev.includes(categoryName)) {
-        return prev.filter(name => name !== categoryName);
+      if (prev.includes(categoryId)) {
+        return prev.filter(id => id !== categoryId);
       } else {
-        return [...prev, categoryName];
+        return [...prev, categoryId];
       }
     });
   };
@@ -358,11 +358,11 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
                             className="option-item"
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleCourseCategoryToggle(category.name);
+                              handleCourseCategoryToggle(category.id);
                             }}
                           >
-                            <div className={`checkbox ${selectedCourseCategories.includes(category.name) ? 'checked' : ''}`}>
-                              {selectedCourseCategories.includes(category.name) && (
+                            <div className={`checkbox ${selectedCourseCategories.includes(category.id) ? 'checked' : ''}`}>
+                              {selectedCourseCategories.includes(category.id) && (
                                 <FontAwesomeIcon icon={faCheck} />
                               )}
                             </div>
@@ -418,11 +418,11 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
                             className="option-item"
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleCategoryToggle(category.name);
+                              handleCategoryToggle(category.id);
                             }}
                           >
-                            <div className={`checkbox ${selectedCategories.includes(category.name) ? 'checked' : ''}`}>
-                              {selectedCategories.includes(category.name) && (
+                            <div className={`checkbox ${selectedCategories.includes(category.id) ? 'checked' : ''}`}>
+                              {selectedCategories.includes(category.id) && (
                                 <FontAwesomeIcon icon={faCheck} />
                               )}
                             </div>
