@@ -140,15 +140,9 @@ ecosystem.config.js
 # TypeScript
 *.tsbuildinfo
 
-# Temporary documentation/reports (not for production)
-DESIGN_AUDIT_REPORT.md
-design.md
-backstop_data/bitmaps_test/
-backstop_data/html_report/
-backstop_data/ci_report/
-react-frontend/backstop_data/bitmaps_test/
-react-frontend/backstop_data/html_report/
-react-frontend/backstop_data/ci_report/
+# Visual Regression Testing Data
+backstop_data/
+react-frontend/backstop_data/
 PREMIUM_COURSE_IMPLEMENTATION.md
 TEST_PURCHASES_API.md
 TESTING_GUIDE.md
