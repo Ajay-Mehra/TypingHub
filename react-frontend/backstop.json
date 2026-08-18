@@ -122,6 +122,51 @@
       "expect": 0,
       "misMatchThreshold" : 0.2,
       "requireSameDimensions": true
+    },
+    {
+      "label": "Privacy Policy",
+      "url": "http://localhost:3000/privacy-policy",
+      "referenceUrl": "",
+      "readyEvent": "",
+      "readySelector": "",
+      "delay": 1500,
+      "hideSelectors": [],
+      "removeSelectors": [],
+      "selectors": ["document"],
+      "selectorExpansion": true,
+      "expect": 0,
+      "misMatchThreshold" : 0.2,
+      "requireSameDimensions": true
+    },
+    {
+      "label": "Terms of Service",
+      "url": "http://localhost:3000/terms-of-service",
+      "referenceUrl": "",
+      "readyEvent": "",
+      "readySelector": "",
+      "delay": 1500,
+      "hideSelectors": [],
+      "removeSelectors": [],
+      "selectors": ["document"],
+      "selectorExpansion": true,
+      "expect": 0,
+      "misMatchThreshold" : 0.2,
+      "requireSameDimensions": true
+    },
+    {
+      "label": "Refund Policy",
+      "url": "http://localhost:3000/refund-policy",
+      "referenceUrl": "",
+      "readyEvent": "",
+      "readySelector": "",
+      "delay": 1500,
+      "hideSelectors": [],
+      "removeSelectors": [],
+      "selectors": ["document"],
+      "selectorExpansion": true,
+      "expect": 0,
+      "misMatchThreshold" : 0.2,
+      "requireSameDimensions": true
     }
   ],
   "paths": {
