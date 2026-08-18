@@ -154,6 +154,11 @@ audit_prompts/
 # Seed scripts (already executed into DB)
 backend/seed_topic_*.js
 backend/seed_topics_*.js
+backend/seedBlogs.js
+backend/seedProducts.js
+backend/seedTenProducts.js
+backend/seed_topics_all.js
+security-report.json
 
 # AI & Workspace rules
 .agents/
@@ -162,6 +167,7 @@ docs/
 .claude/
 .cursor/
 .ai/
+.gemini/
 *.ai.md
 *-context.md
 

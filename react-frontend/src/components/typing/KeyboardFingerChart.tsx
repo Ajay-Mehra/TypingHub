@@ -1,4 +1,5 @@
 import React from 'react';
+import DOMPurify from 'dompurify';
 import './KeyboardFingerChart.css';
 
 interface KeyFingerData {
@@ -212,7 +213,7 @@ const KeyboardFingerChart: React.FC<KeyboardFingerChartProps> = ({
                       }
                     }}
                   >
-                    <div className="key-label" dangerouslySetInnerHTML={{ __html: key.displayChar }} />
+                    <div className="key-label" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(key.displayChar) }} />
                   </div>
                 );
               })}

@@ -16,7 +16,9 @@
     "lint": "eslint . --ext .js,.ts",
     "cleanup:aadhar-retention": "node scripts/cleanupAadharRetention.js",
     "cleanup:legacy-aadhar": "node scripts/cleanupLegacyAadharUploads.js",
-    "verify:security": "node scripts/verifySecurity.js"
+    "verify:security": "node scripts/verifySecurity.js",
+    "test": "node tests/run_all_tests.js",
+    "audit:security": "node scripts/auditSecurity.js"
   },
   "dependencies": {
     "axios": "^1.9.0",

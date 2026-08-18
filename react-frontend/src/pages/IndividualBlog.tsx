@@ -39,6 +39,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
+import { queryCache } from '../utils/queryCache';
 import './Blog.css';
 import './IndividualBlog.css';
 
@@ -243,6 +244,19 @@ const IndividualBlog: React.FC = () => {
   const fetchBlog = async (blogIdentifier: string) => {
     setLoading(true);
     setError(null);
+    
+    const cacheKey = `blog:${blogIdentifier}`;
+    const cachedBlog = queryCache.get(cacheKey, 120000); // 2 mins staleTime
+    if (cachedBlog) {
+      setBlog(cachedBlog);
+      setLoading(false);
+      trackBlogView(cachedBlog._id || blogIdentifier);
+      checkIfBlogIsLiked(cachedBlog);
+      fetchRelatedBlogs(cachedBlog);
+      fetchComments(cachedBlog._id);
+      return;
+    }
+
     try {
       let response;
       try {
@@ -264,6 +278,8 @@ const IndividualBlog: React.FC = () => {
       };
 
       setBlog(blogWithDefaults);
+      queryCache.set(cacheKey, blogWithDefaults, 600000); // 10 mins cacheTime
+      
       trackBlogView(blogData._id || blogIdentifier);
       checkIfBlogIsLiked(blogData);
       fetchRelatedBlogs(blogWithDefaults);

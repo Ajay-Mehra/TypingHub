@@ -9,6 +9,17 @@ const { verifyAdmin } = require('../middleware/authMiddleware');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const cache = require('../utils/cache');
+
+// In-Memory cache invalidation helper middleware
+const invalidateBlogsCache = (req, res, next) => {
+  res.on('finish', () => {
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      cache.invalidatePattern(/^blogs:/);
+    }
+  });
+  next();
+};
 
 // ─── Multer config for blog image uploads ────────────────────────────────────
 const blogImageStorage = multer.diskStorage({
@@ -54,6 +65,12 @@ router.post('/upload-image', verifyAdmin, uploadBlogImage.single('image'), async
 // Get all blog categories (public)
 router.get('/categories', async (req, res) => {
   try {
+    const cacheKey = 'blogs:categories';
+    const cachedCategories = cache.get(cacheKey);
+    if (cachedCategories) {
+      return res.json(cachedCategories);
+    }
+
     const defaults = [
       { id: 'typing-tips', name: 'Typing Tips & Tricks', isDefault: true },
       { id: 'speed-accuracy', name: 'Speed & Accuracy', isDefault: true },
@@ -67,7 +84,8 @@ router.get('/categories', async (req, res) => {
     await BlogCategory.deleteMany({ isDefault: true });
     await BlogCategory.insertMany(defaults);
 
-    const categories = await BlogCategory.find().sort({ isDefault: -1, name: 1 });
+    const categories = await BlogCategory.find().sort({ isDefault: -1, name: 1 }).lean();
+    cache.set(cacheKey, categories, 3600); // 1 hour cache
     res.json(categories);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -75,7 +93,7 @@ router.get('/categories', async (req, res) => {
 });
 
 // Create custom category (Admin only)
-router.post('/categories', verifyAdmin, async (req, res) => {
+router.post('/categories', verifyAdmin, invalidateBlogsCache, async (req, res) => {
   try {
     const { name } = req.body;
     if (!name) return res.status(400).json({ message: 'Category name is required' });
@@ -94,7 +112,7 @@ router.post('/categories', verifyAdmin, async (req, res) => {
 });
 
 // Delete custom category (Admin only)
-router.delete('/categories/:id', verifyAdmin, async (req, res) => {
+router.delete('/categories/:id', verifyAdmin, invalidateBlogsCache, async (req, res) => {
   try {
     const category = await BlogCategory.findById(req.params.id);
     if (!category) return res.status(404).json({ message: 'Category not found' });
@@ -114,6 +132,12 @@ router.get('/', async (req, res) => {
     const {
       page = 1, limit = 100, category, search, status, sort = 'latest', featured, includeTrash
     } = req.query;
+
+    const cacheKey = `blogs:list:${JSON.stringify(req.query)}`;
+    const cachedData = cache.get(cacheKey);
+    if (cachedData) {
+      return res.json(cachedData);
+    }
 
     const filter = {};
 
@@ -161,15 +185,18 @@ router.get('/', async (req, res) => {
     const skip = (pageNum - 1) * limitNum;
 
     const [blogs, total] = await Promise.all([
-      Blog.find(filter).sort(sortObj).skip(skip).limit(limitNum),
+      Blog.find(filter).sort(sortObj).skip(skip).limit(limitNum).lean(),
       Blog.countDocuments(filter)
     ]);
 
-    res.json({
+    const responseData = {
       blogs, total, page: pageNum,
       totalPages: Math.ceil(total / limitNum),
       hasMore: pageNum * limitNum < total
-    });
+    };
+
+    cache.set(cacheKey, responseData, 120); // 2 mins TTL
+    res.json(responseData);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -178,6 +205,13 @@ router.get('/', async (req, res) => {
 // Get sitemap XML (public, for Google indexing)
 router.get('/sitemap.xml', async (req, res) => {
   try {
+    const cacheKey = 'blogs:sitemap';
+    const cachedXml = cache.get(cacheKey);
+    if (cachedXml) {
+      res.set('Content-Type', 'application/xml');
+      return res.send(cachedXml);
+    }
+
     const baseUrl = process.env.FRONTEND_URL || 'https://typinghub.in';
     const blogs = await Blog.find({
       status: 'published',
@@ -200,6 +234,9 @@ router.get('/sitemap.xml', async (req, res) => {
     });
 
     xml += '</urlset>';
+    
+    cache.set(cacheKey, xml, 86400); // 1 day sitemap cache
+    
     res.set('Content-Type', 'application/xml');
     res.send(xml);
   } catch (err) {
@@ -242,7 +279,7 @@ router.get('/analytics/summary', verifyAdmin, async (req, res) => {
 });
 
 // Bulk actions: trash, restore, delete permanently (Admin only) — BEFORE /:id
-router.post('/bulk-actions', verifyAdmin, async (req, res) => {
+router.post('/bulk-actions', verifyAdmin, invalidateBlogsCache, async (req, res) => {
   try {
     const { blogIds, action } = req.body;
     if (!blogIds || !Array.isArray(blogIds) || blogIds.length === 0) {
@@ -279,7 +316,7 @@ router.post('/bulk-actions', verifyAdmin, async (req, res) => {
 });
 
 // Create new blog (Admin only) — BEFORE /:id
-router.post('/', verifyAdmin, async (req, res) => {
+router.post('/', verifyAdmin, invalidateBlogsCache, async (req, res) => {
   try {
     const {
       title, content, image, category, tags, readTime, author, status,
@@ -356,7 +393,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // Update blog (Admin only)
-router.put('/:id', verifyAdmin, async (req, res) => {
+router.put('/:id', verifyAdmin, invalidateBlogsCache, async (req, res) => {
   try {
     const {
       title, content, image, category, tags, readTime, author, status,
@@ -397,7 +434,7 @@ router.put('/:id', verifyAdmin, async (req, res) => {
 });
 
 // Soft-delete blog (trash) (Admin only)
-router.delete('/:id', verifyAdmin, async (req, res) => {
+router.delete('/:id', verifyAdmin, invalidateBlogsCache, async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).json({ message: 'Invalid blog ID' });
@@ -417,7 +454,7 @@ router.delete('/:id', verifyAdmin, async (req, res) => {
 // ─── BLOG INTERACTION (Public) ────────────────────────────────────────────────
 
 // Track blog view (Public)
-router.post('/:id/view', async (req, res) => {
+router.post('/:id/view', invalidateBlogsCache, async (req, res) => {
   try {
     const blog = await findBlogByIdOrSlug(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
@@ -453,7 +490,7 @@ router.post('/:id/view', async (req, res) => {
 });
 
 // Toggle blog like (Public)
-router.post('/:id/like', async (req, res) => {
+router.post('/:id/like', invalidateBlogsCache, async (req, res) => {
   try {
     const { action } = req.body;
     const blog = await findBlogByIdOrSlug(req.params.id);
@@ -501,7 +538,7 @@ router.get('/:id/stats', async (req, res) => {
 // ─── COMMENTS ─────────────────────────────────────────────────────────────────
 
 // Add comment to a blog (public)
-router.post('/:id/comments', async (req, res) => {
+router.post('/:id/comments', invalidateBlogsCache, async (req, res) => {
   try {
     const { user, email, text } = req.body;
     if (!user || !text) return res.status(400).json({ message: 'Name and comment are required' });
@@ -535,7 +572,7 @@ router.get('/:id/comments', async (req, res) => {
 // ─── ADMIN: Blog-specific actions ─────────────────────────────────────────────
 
 // Restore blog from trash (Admin only)
-router.post('/:id/restore', verifyAdmin, async (req, res) => {
+router.post('/:id/restore', verifyAdmin, invalidateBlogsCache, async (req, res) => {
   try {
     const blog = await Blog.findByIdAndUpdate(
       req.params.id,
@@ -550,7 +587,7 @@ router.post('/:id/restore', verifyAdmin, async (req, res) => {
 });
 
 // Permanent delete blog (Admin only)
-router.delete('/:id/permanent', verifyAdmin, async (req, res) => {
+router.delete('/:id/permanent', verifyAdmin, invalidateBlogsCache, async (req, res) => {
   try {
     const deletedBlog = await Blog.findByIdAndDelete(req.params.id);
     if (!deletedBlog) return res.status(404).json({ message: 'Blog not found' });
@@ -563,7 +600,7 @@ router.delete('/:id/permanent', verifyAdmin, async (req, res) => {
 });
 
 // Toggle featured status (Admin only)
-router.post('/:id/featured', verifyAdmin, async (req, res) => {
+router.post('/:id/featured', verifyAdmin, invalidateBlogsCache, async (req, res) => {
   try {
     const blog = await Blog.findById(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
@@ -576,7 +613,7 @@ router.post('/:id/featured', verifyAdmin, async (req, res) => {
 });
 
 // Comment moderation: approve (Admin only)
-router.put('/:id/comments/:commentId/approve', verifyAdmin, async (req, res) => {
+router.put('/:id/comments/:commentId/approve', verifyAdmin, invalidateBlogsCache, async (req, res) => {
   try {
     const blog = await Blog.findById(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
@@ -595,7 +632,7 @@ router.put('/:id/comments/:commentId/approve', verifyAdmin, async (req, res) => 
 });
 
 // Comment moderation: delete (Admin only)
-router.delete('/:id/comments/:commentId', verifyAdmin, async (req, res) => {
+router.delete('/:id/comments/:commentId', verifyAdmin, invalidateBlogsCache, async (req, res) => {
   try {
     const blog = await Blog.findById(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });

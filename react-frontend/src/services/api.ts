@@ -1,6 +1,7 @@
 import { api, API_BASE_URL } from '../utils/api';
 import { API_CONFIG } from '../config/api';
 import { clearAccessToken, getAccessToken, setAccessToken } from '../utils/authToken';
+import { queryCache } from '../utils/queryCache';
 
 // Helper function to add auth token to requests
 const addAuthToken = (options: any = {}) => {
@@ -178,27 +179,46 @@ export const productAPI = {
 
 	// Get product by slug
 	getProductBySlug: async (slug: string) => {
+		const cacheKey = `product:slug:${slug}`;
+		const cached = queryCache.get(cacheKey, 120000);
+		if (cached) return cached;
+
 		const response = await fetch(`${API_BASE_URL}/api/products/slug/${slug}`);
 		if (!response.ok) throw new Error('Product not found');
-		return response.json();
+		const data = await response.json();
+		queryCache.set(cacheKey, data, 600000);
+		return data;
 	},
 
 	// Get products by category
 	getProductsByCategory: async (category: string, page = 1, limit = 20) => {
+		const cacheKey = `products:category:${category}:${page}:${limit}`;
+		const cached = queryCache.get(cacheKey, 120000);
+		if (cached) return cached;
+
 		const response = await fetch(`${API_BASE_URL}/api/products/category/${category}?page=${page}&limit=${limit}`);
 		if (!response.ok) throw new Error('Failed to fetch products');
-		return response.json();
+		const data = await response.json();
+		queryCache.set(cacheKey, data, 600000);
+		return data;
 	},
 
 	// Get categories with product counts
 	getCategories: async () => {
+		const cacheKey = 'products:categories';
+		const cached = queryCache.get(cacheKey, 120000);
+		if (cached) return cached;
+
 		const response = await fetch(`${API_BASE_URL}/api/products/categories`);
 		if (!response.ok) throw new Error('Failed to fetch categories');
-		return response.json();
+		const data = await response.json();
+		queryCache.set(cacheKey, data, 600000);
+		return data;
 	},
 
 	// Admin functions (require authentication)
 	createProduct: async (productData: any, token: string) => {
+		queryCache.clear();
 		const response = await fetch(`${API_BASE_URL}/api/products`, {
 			method: 'POST',
 			headers: {
@@ -212,6 +232,7 @@ export const productAPI = {
 	},
 
 	updateProduct: async (id: string, productData: any, token: string) => {
+		queryCache.clear();
 		const response = await fetch(`${API_BASE_URL}/api/products/${id}`, {
 			method: 'PUT',
 			headers: {
@@ -225,6 +246,7 @@ export const productAPI = {
 	},
 
 	deleteProduct: async (id: string, token: string) => {
+		queryCache.clear();
 		const response = await fetch(`${API_BASE_URL}/api/products/${id}`, {
 			method: 'DELETE',
 			headers: {
@@ -236,6 +258,7 @@ export const productAPI = {
 	},
 
 	bulkCreateProducts: async (products: any[], token: string) => {
+		queryCache.clear();
 		const response = await fetch(`${API_BASE_URL}/api/products/bulk`, {
 			method: 'POST',
 			headers: {

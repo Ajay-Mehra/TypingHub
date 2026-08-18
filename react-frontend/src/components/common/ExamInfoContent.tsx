@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import DOMPurify from 'dompurify';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faInfoCircle, 
@@ -138,7 +139,7 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
           <div className="info-subsection">
             <SectionHeading title={`${data.examName} — Exam Overview`} sectionIdx={sectionCounter++} />
             {data.overview.map((para, idx) => (
-              <p key={idx} className="intro-text" dangerouslySetInnerHTML={{ __html: para }} />
+              <p key={idx} className="intro-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(para) }} />
             ))}
           </div>
         )}

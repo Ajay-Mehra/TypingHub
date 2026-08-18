@@ -1,4 +1,5 @@
 const Passage = require('../models/Passage');
+const cache = require('../utils/cache');
 
 // Validation helper functions
 const validateTitle = (title) => {
@@ -184,7 +185,14 @@ const getCategoryAliases = (testType) => {
 // Get all passages (public)
 const getAllPassages = async (req, res) => {
   try {
-    const passages = await Passage.find().sort({ createdAt: -1 });
+    const cacheKey = 'passages:all';
+    const cachedPassages = cache.get(cacheKey);
+    if (cachedPassages) {
+      return res.status(200).json(cachedPassages);
+    }
+
+    const passages = await Passage.find().sort({ createdAt: -1 }).lean();
+    cache.set(cacheKey, passages, 1800); // 30 minutes cache
     res.status(200).json(passages);
   } catch (error) {
     console.error('Error fetching passages:', error.message);
@@ -266,6 +274,7 @@ const createPassage = async (req, res) => {
       testTypes: finalTestTypes 
     });
     await passage.save();
+    cache.invalidatePattern(/^passages:/);
     res.status(201).json(passage);
   } catch (error) {
     console.error('Error creating passage:', error.message);
@@ -317,6 +326,7 @@ const updatePassage = async (req, res) => {
     }
 
     await passage.save();
+    cache.invalidatePattern(/^passages:/);
     res.status(200).json(passage);
   } catch (error) {
     console.error('Error updating passage:', error.message);
@@ -336,6 +346,7 @@ const deletePassage = async (req, res) => {
       return res.status(404).json({ message: 'Passage not found' });
     }
     await passage.deleteOne();
+    cache.invalidatePattern(/^passages:/);
     res.status(200).json({ message: 'Passage deleted successfully' });
   } catch (error) {
     console.error('Error deleting passage:', error.message);
@@ -351,6 +362,13 @@ const getPassagesByTestType = async (req, res) => {
       return res.status(400).json({ message: 'Valid test type is required' });
     }
     const sanitizedTestType = sanitizeInput(testType);
+    
+    const cacheKey = `passages:test:${sanitizedTestType}`;
+    const cachedPassages = cache.get(cacheKey);
+    if (cachedPassages) {
+      return res.status(200).json(cachedPassages);
+    }
+
     const aliases = getCategoryAliases(sanitizedTestType);
     
     // Build flexible query matching aliases or case-insensitive pattern
@@ -361,8 +379,9 @@ const getPassagesByTestType = async (req, res) => {
         { testTypes: { $in: aliases } },
         { testTypes: regexPattern }
       ]
-    }).sort({ createdAt: -1 });
+    }).sort({ createdAt: -1 }).lean();
     
+    cache.set(cacheKey, passages, 600); // 10 minutes cache
     res.status(200).json(passages);
   } catch (error) {
     console.error('Error fetching passages by test type:', error.message);
@@ -424,6 +443,7 @@ const assignPassage = async (req, res) => {
     if (newCategories.length > 0) {
       passage.testTypes.push(...newCategories);
       await passage.save();
+      cache.invalidatePattern(/^passages:/);
     }
 
     res.status(200).json({ message: 'Passage assigned successfully', passage, newlyAssigned: newCategories });
@@ -464,6 +484,7 @@ const unassignPassage = async (req, res) => {
 
     if (passage.testTypes.length < originalLength) {
       await passage.save();
+      cache.invalidatePattern(/^passages:/);
     }
 
     res.status(200).json({
@@ -600,6 +621,10 @@ const bulkImportPassages = async (req, res) => {
       }
     }
 
+    if (results.success > 0) {
+      cache.invalidatePattern(/^passages:/);
+    }
+
     // Return results
     res.status(200).json({
       success: true,
@@ -632,6 +657,7 @@ const bulkDeletePassages = async (req, res) => {
     }
 
     const result = await Passage.deleteMany({ _id: { $in: passageIds } });
+    cache.invalidatePattern(/^passages:/);
     res.status(200).json({
       message: `${result.deletedCount} passage(s) deleted successfully`,
       deletedCount: result.deletedCount

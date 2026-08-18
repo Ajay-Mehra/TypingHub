@@ -1,10 +1,18 @@
 const Course = require('../models/Course');
 const CourseCoupon = require('../models/CourseCoupon');
+const cache = require('../utils/cache');
 
 // Public: Get all active courses
 exports.getAllCourses = async (req, res) => {
   try {
-    const courses = await Course.find({ isActive: true }).sort({ featured: -1, title: 1 });
+    const cacheKey = 'courses:active';
+    const cachedCourses = cache.get(cacheKey);
+    if (cachedCourses) {
+      return res.json(cachedCourses);
+    }
+
+    const courses = await Course.find({ isActive: true }).sort({ featured: -1, title: 1 }).lean();
+    cache.set(cacheKey, courses, 1800); // 30 minutes cache
     res.json(courses);
   } catch (err) {
     res.status(500).json({ error: 'Server error fetching courses' });
@@ -26,6 +34,7 @@ exports.createCourse = async (req, res) => {
   try {
     const course = new Course(req.body);
     await course.save();
+    cache.invalidatePattern(/^courses:/);
     res.status(201).json(course);
   } catch (err) {
     res.status(500).json({ error: 'Server error creating course' });
@@ -37,6 +46,7 @@ exports.updateCourse = async (req, res) => {
   try {
     const course = await Course.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!course) return res.status(404).json({ error: 'Course not found' });
+    cache.invalidatePattern(/^courses:/);
     res.json(course);
   } catch (err) {
     res.status(500).json({ error: 'Server error updating course' });
@@ -48,6 +58,7 @@ exports.deleteCourse = async (req, res) => {
   try {
     const course = await Course.findByIdAndDelete(req.params.id);
     if (!course) return res.status(404).json({ error: 'Course not found' });
+    cache.invalidatePattern(/^courses:/);
     res.json({ message: 'Course deleted successfully' });
   } catch (err) {
     res.status(500).json({ error: 'Server error deleting course' });
@@ -87,6 +98,7 @@ exports.createCoupon = async (req, res) => {
     });
     
     await coupon.save();
+    cache.invalidatePattern(/^courses:/);
     res.status(201).json(coupon);
   } catch (err) {
     res.status(500).json({ error: 'Server error creating coupon' });
@@ -98,6 +110,7 @@ exports.deleteCoupon = async (req, res) => {
   try {
     const coupon = await CourseCoupon.findByIdAndDelete(req.params.id);
     if (!coupon) return res.status(404).json({ error: 'Coupon not found' });
+    cache.invalidatePattern(/^courses:/);
     res.json({ message: 'Coupon deleted successfully' });
   } catch (err) {
     res.status(500).json({ error: 'Server error deleting coupon' });
@@ -173,8 +186,13 @@ exports.validateCoupon = async (req, res) => {
 exports.getActiveCoupons = async (req, res) => {
   try {
     const { courseId } = req.query;
-    const now = new Date();
+    const cacheKey = `courses:coupons:active:${courseId || 'all'}`;
+    const cachedCoupons = cache.get(cacheKey);
+    if (cachedCoupons) {
+      return res.json(cachedCoupons);
+    }
     
+    const now = new Date();
     const query = {
       isActive: true,
       validFrom: { $lte: now },
@@ -185,7 +203,8 @@ exports.getActiveCoupons = async (req, res) => {
       query.appliesTo = { $in: ['all', courseId] };
     }
     
-    const coupons = await CourseCoupon.find(query).sort({ createdAt: -1 });
+    const coupons = await CourseCoupon.find(query).sort({ createdAt: -1 }).lean();
+    cache.set(cacheKey, coupons, 600); // 10 minutes cache
     res.json(coupons);
   } catch (err) {
     res.status(500).json({ error: 'Server error fetching active coupons' });
