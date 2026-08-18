@@ -245,6 +245,7 @@ select:focus {
   text-align: center;
   transition: all 0.3s ease;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  font-family: 'Montserrat', sans-serif !important;
 }
 
 .timer.low-time {
@@ -585,6 +586,7 @@ select:focus {
   text-align: right !important;
   min-width: 50px !important;
   font-size: 13px !important;
+  font-family: 'Montserrat', sans-serif !important;
 }
 
 .metric-block.primary-stat span:last-child {
@@ -698,7 +700,7 @@ select:focus {
   font-size: 14px;
   font-weight: 600;
   color: #1a2a44;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', sans-serif !important;
 }
 
 .typing-test-container .feedback-actions {

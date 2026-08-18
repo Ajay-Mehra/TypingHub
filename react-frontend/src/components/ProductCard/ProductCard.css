@@ -173,6 +173,7 @@
 	gap: 6px;
 	margin-top: 2px;
 	flex-wrap: wrap;
+	font-family: 'Montserrat', sans-serif;
 }
 
 .product-pricing .discounted {

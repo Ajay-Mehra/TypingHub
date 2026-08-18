@@ -1,12 +1,25 @@
-# 🚀 TypingHub — India's Premier Online Typing Practice, Test Simulator & Certification Portal
+# <p align="center">⚡ TypingHub.in</p>
+<p align="center"><strong>India's Premier Online Typing Practice, Exam Simulator & Certification Ecosystem</strong></p>
 
-[TypingHub.in](https://typinghub.in/) is a high-performance, ad-free educational ecosystem engineered specifically for candidates preparing for government typing and skill tests in India. Built with a premium, responsive glassmorphic UI, TypingHub simulates official exam environments (TCS iON & NIC layouts) down to the millisecond, helping thousands of aspirants qualify for state and central government services.
-
-Our repository serves as the core deployment codebase that feeds the live platform at **[https://typinghub.in](https://typinghub.in/)**.
+<p align="center">
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" /></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" /></a>
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" /></a>
+  <a href="https://expressjs.com/"><img src="https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express" /></a>
+  <a href="https://www.mongodb.com/"><img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB" /></a>
+  <a href="https://pm2.keymetrics.io/"><img src="https://img.shields.io/badge/PM2-2B037A?style=for-the-badge&logo=pm2&logoColor=white" alt="PM2" /></a>
+  <a href="https://garris.github.io/BackstopJS/"><img src="https://img.shields.io/badge/BackstopJS-E25A2C?style=for-the-badge&logo=puppeteer&logoColor=white" alt="BackstopJS" /></a>
+</p>
 
 ---
 
-## 🔗 Live Portal Links & Quick Access (Website Pages)
+[TypingHub.in](https://typinghub.in/) is a high-performance, ad-free educational ecosystem engineered specifically for candidates preparing for government typing and skill tests in India. Built with a premium, responsive glassmorphic UI, TypingHub simulates official exam environments (TCS iON & NIC layouts) down to the millisecond, helping thousands of aspirants qualify for state and central government services.
+
+Our repository serves as the core codebase that feeds the live production platform at **[https://typinghub.in](https://typinghub.in/)**.
+
+---
+
+## 🔗 Live Portal Links & Quick Access
 
 To experience the platform features live, visit the official sections on **[TypingHub.in](https://typinghub.in/)**:
 
@@ -85,17 +98,19 @@ TypingHub supports touch typing across multiple English and Hindi keyboard layou
 
 ## 🏗️ Technical Architecture & Developer File Links
 
-TypingHub is engineered for performance, fast page loads, and defense-in-depth:
+TypingHub is engineered for high performance, fast page loads, and defense-in-depth:
 
 ```
 TypingHub/
 ├── backend/                 # Node.js + Express REST API
-│   ├── config.js           # Environment manager
-│   ├── server.js           # Server initializer
+│   ├── config/            # System configurations
 │   ├── controllers/        # Route logic and business logic
+│   ├── middleware/        # JWT auth, rate limiters, secure headers
 │   ├── models/            # MongoDB schemas (User, Passage, Coupon, Product)
 │   ├── routes/            # API endpoints
-│   └── middleware/        # JWT auth, rate limiters, secure headers
+│   ├── scripts/           # Admin utilities and security scanners
+│   ├── tests/             # In-memory and API integration tests
+│   └── server.js           # Server initializer
 └── react-frontend/         # React SPA + TypeScript
     ├── src/
     │   ├── admin/         # Admin dashboards and settings manager
@@ -117,30 +132,53 @@ TypingHub/
 
 ---
 
-## 🔒 Security Design
+## 🔒 Security & Quality Posture
 
-* **Environment Isolation**: Sensitive API endpoints, payment keys, database credentials, and token secrets are stored in `.env` (which is ignored by Git via `.gitignore` to prevent leaks) and loaded dynamically.
-* **JWT Auth with Rotation**: Implements access tokens and refresh tokens with versioning checks to handle admin authentication securely.
-* **Data Protection & Sanitization**: Integrates CORS restrictions, rate-limiters, Helmet headers, XSS prevention, and MongoDB query sanitization to protect against SQL/NoSQL injections.
-* **VPS Deployment pipeline**: Automated via [deploy.sh](file:///c:/Users/Sneha/Desktop/TypingHub.in/deploy.sh) using GitHub deploy keys for secure code delivery over SSH.
+> [!IMPORTANT]
+> **Static Security Audits:**
+> - Runs `npm run audit:security` to audit codebase recursively for secrets, vulnerabilities, and XSS injection vectors.
+> - Cleanses dynamic renders using DOMPurify wrappers to mitigate DOM XSS vectors in rich-text components.
+
+* **Environment Isolation**: Sensitive credentials, payment keys, database URI, and tokens are stored inside `.env` and excluded from git tracking.
+* **Security Headers**: Standard express security hardening powered by Helmet middleware, CORS domain restriction, and Rate-Limiter parameters.
+* **Visual Regression Auditing**: Includes BackstopJS config mapping viewports (`phone`, `desktop`) for all static pages to prevent rendering drift.
 
 ---
 
 ## ⚡ High-Speed Caching & Query Optimization
 
 TypingHub uses a hybrid frontend/backend caching architecture for sub-10ms response times:
-* **Backend In-Memory TTL Cache**: Handled via `backend/utils/cache.js`. Caches hot read endpoints (like `/api/blogs`, `/api/courses`, `/api/passages`). Values auto-expire according to custom TTL limits (2 minutes for listings, 1 hour for categories, 24 hours for sitemaps).
-* **Cache Invalidation**: Any write mutation (POST, PUT, DELETE) triggers wildcard cache invalidation (`cache.invalidatePattern(/^blogs:/)` or equivalent regexes) to guarantee data integrity.
+* **Backend In-Memory TTL Cache**: Handled via `backend/utils/cache.js`. Caches hot read endpoints (listings, categories, sitemaps). Values auto-expire according to custom TTL limits.
+* **Cache Invalidation**: Any write mutation (POST, PUT, DELETE) triggers wildcard cache invalidation (`cache.invalidatePattern`) to guarantee data integrity.
 * **Database Lean Queries**: Uses `.lean()` on Mongo queries for read paths to avoid heavy Mongoose document hydration.
-* **Client-Side Query Cache**: Implemented in `react-frontend/src/utils/queryCache.ts`. Caches detail views (Blogs, Products) for `staleTime: 2m` and `cacheTime: 10m` to allow instant page transitions.
+* **Client-Side Query Cache**: Implemented in `react-frontend/src/utils/queryCache.ts`. Caches detail views (Blogs, Products) for `staleTime: 2m` to allow instant page transitions.
 
 ---
 
-## 🧪 Automated Testing Suite
+## 🧪 Installation & Running Guide
 
-The backend has an automated testing suite to verify system health, cache integrity, and endpoint latency:
-* **Test Command**: Run `npm test` from the `backend/` directory.
-* **Test Coverage**:
-  * Unit test for the MemoryCache utility (Set, Get, TTL Expiry, Pattern Invalidation).
-  * Integration tests verifying status code 200 on key API routes (`/api/courses`, `/api/blogs`, `/api/blogs/sitemap.xml`).
-  * Cache latency benchmarks confirming cache hit response times are sub-30ms.
+### Prerequisites
+- Node.js (v16+)
+- MongoDB database (local or Atlas)
+
+### Setup Commands
+
+#### 1. Setup Backend API:
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+#### 2. Setup Frontend Client:
+```bash
+cd react-frontend
+npm install
+npm run dev
+```
+
+#### 3. Run Automated Testing Suite:
+```bash
+cd backend
+npm test
+```

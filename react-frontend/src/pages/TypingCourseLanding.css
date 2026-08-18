@@ -829,6 +829,7 @@
   align-items: baseline;
   gap: 2px;
   margin: 8px 0 10px;
+  font-family: 'Montserrat', sans-serif;
 }
 
 .typing-course-landing .tcl-currency {
@@ -1439,11 +1440,13 @@
   align-items: center;
   gap: 2px;
   margin: 10px 0 16px;
+  font-family: 'Montserrat', sans-serif;
 }
 
 .typing-course-landing .tcl-mrp {
   font-size: 12px;
   color: #64748b;
+  font-family: 'Montserrat', sans-serif;
 }
 
 .typing-course-landing .tcl-mrp span {

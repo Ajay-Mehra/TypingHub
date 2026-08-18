@@ -1561,6 +1561,7 @@
   font-size: 14px;
   font-weight: 600;
   color: #0f172a;
+  font-family: 'Montserrat', sans-serif;
 }
 
 .cart-mrp {
@@ -2102,8 +2103,9 @@
 
 #typegear-store-page .hero-deal-price {
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 700;
   color: #0f172a;
+  font-family: 'Montserrat', sans-serif;
 }
 
 #typegear-store-page .hero-deal-mrp {

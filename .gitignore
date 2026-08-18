@@ -171,6 +171,7 @@ security-report.json
 .kiro/
 docs/
 .claude/
+.claude-flow/
 .cursor/
 .ai/
 .gemini/
