@@ -52,7 +52,10 @@
     "reinstall": "npm run clean && npm install",
     "dev": "set NODE_OPTIONS=--max-old-space-size=4096 && react-scripts start",
     "lint": "eslint src/**/*.{ts,tsx}",
-    "lint:fix": "eslint src/**/*.{ts,tsx} --fix"
+    "lint:fix": "eslint src/**/*.{ts,tsx} --fix",
+    "backstop:reference": "backstop reference",
+    "backstop:test": "backstop test",
+    "backstop:approve": "backstop approve"
   },
   "eslintConfig": {
     "extends": [
@@ -79,6 +82,7 @@
     "@types/aos": "^3.0.7",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
+    "backstopjs": "^6.3.25",
     "cross-env": "^10.1.0",
     "puppeteer": "^22.0.0",
     "rimraf": "^3.0.2"
