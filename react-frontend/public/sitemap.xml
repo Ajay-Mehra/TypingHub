@@ -289,6 +289,66 @@
 
   <!-- Blog Articles -->
   <url>
+    <loc>https://typinghub.in/blog/rhythm-and-consistency-typing-drills-for-flawless-accuracy</loc>
+    <lastmod>2026-08-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://typinghub.in/blog/overcoming-typing-plateaus-how-to-keep-moving-forward</loc>
+    <lastmod>2026-08-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://typinghub.in/blog/touch-typing-for-programmers-speed-up-your-coding-workflow</loc>
+    <lastmod>2026-08-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://typinghub.in/blog/english-to-hindi-typing-transition-mangal-remington-gail</loc>
+    <lastmod>2026-08-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://typinghub.in/blog/the-21-day-typing-speed-challenge-from-30-to-60-wpm</loc>
+    <lastmod>2026-08-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://typinghub.in/blog/7-high-impact-typing-drills-speed-and-accuracy</loc>
+    <lastmod>2026-08-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://typinghub.in/blog/touch-typing-for-beginners-30-day-step-by-step-learning-roadmap</loc>
+    <lastmod>2026-08-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://typinghub.in/blog/15-essential-touch-typing-tips-and-shortcuts-for-maximum-productivity</loc>
+    <lastmod>2026-08-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://typinghub.in/blog/the-metronome-technique-using-rhythm-to-reach-70-wpm</loc>
+    <lastmod>2026-08-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://typinghub.in/blog/wpm-vs-cpm-the-math-behind-typing-speed-calculations</loc>
+    <lastmod>2026-08-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://typinghub.in/blog/how-to-stop-using-backspace-train-yourself-for-higher-typing-flow</loc>
     <lastmod>2026-08-20</lastmod>
     <changefreq>weekly</changefreq>
@@ -342,46 +402,28 @@
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
-  <url>
-    <loc>https://typinghub.in/blog/typing-speed-plateau-how-to-break-through-40-60-wpm-barrier</loc>
-    <lastmod>2026-08-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://typinghub.in/blog/the-metronome-technique-using-rhythm-to-reach-70-wpm</loc>
-    <lastmod>2026-08-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://typinghub.in/blog/15-essential-touch-typing-tips-and-shortcuts-for-maximum-productivity</loc>
-    <lastmod>2026-08-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://typinghub.in/blog/touch-typing-for-beginners-30-day-step-by-step-learning-roadmap</loc>
-    <lastmod>2026-08-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://typinghub.in/blog/7-high-impact-typing-drills-speed-and-accuracy</loc>
-    <lastmod>2026-08-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://typinghub.in/blog/the-21-day-typing-speed-challenge-from-30-to-60-wpm</loc>
-    <lastmod>2026-08-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
 
   <!-- Hardware Store Products -->
   <url>
-    <loc>https://typinghub.in/products/zebronics-zeb-km2100-multimedia-usb-keyboard</loc>
+    <loc>https://typinghub.in/products/dell-ms116-wired-optical-mouse</loc>
+    <lastmod>2026-08-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://typinghub.in/products/portronics-ki-pad-3-usb-wired-keyboard</loc>
+    <lastmod>2026-08-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://typinghub.in/products/zebronics-zeb-juggle-wired-usb-mouse</loc>
+    <lastmod>2026-08-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://typinghub.in/products/zebronics-zeb-k20-wired-usb-keyboard</loc>
     <lastmod>2026-08-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

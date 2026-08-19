@@ -68,7 +68,6 @@ Allow: /competition
 Allow: /competition-results
 Allow: /leaderboard
 Allow: /typegear
-Allow: /typing-level-practice
 Allow: /typing-certificate-test
 
 # Exam test pages
@@ -99,23 +98,10 @@ Allow: /mp-high-court-test
 Allow: /bombay-high-court-test
 Allow: /competition-test
 
-# Course pages
-Allow: /courses/
-Allow: /courses/ssc-cgl
-Allow: /courses/ssc-chsl
-Allow: /courses/rrb-ntpc
-Allow: /courses/complete-typing-course
-Allow: /courses/junior-court-assistant
-Allow: /courses/junior-assistant
-Allow: /courses/superintendent
-Allow: /courses/up-police
-Allow: /courses/bihar-police
-Allow: /courses/aiims-crc
-Allow: /courses/allahabad-high-court
-Allow: /courses/delhi-police-hcm
-Allow: /courses/epfo-ssa
-Allow: /courses/kvs-nvs
-Allow: /courses/mp-cpct
+# Disallow private courses and practice engine
+Disallow: /courses/
+Disallow: /typing-level-practice
+Disallow: /typing-engine-practice
 
 # Sitemap locations
 Sitemap: https://typinghub.in/sitemap.xml

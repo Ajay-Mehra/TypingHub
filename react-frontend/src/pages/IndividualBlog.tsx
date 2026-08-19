@@ -534,6 +534,10 @@ const IndividualBlog: React.FC = () => {
   if (error || !blog) {
     return (
       <main id="blog-page" className="main-content individual-blog-page">
+        <Helmet>
+          <title>Article Not Found - TypingHub Blog</title>
+          <meta name="robots" content="noindex, nofollow" />
+        </Helmet>
         <div className="ind-error-box">
           <h2>Article Not Found</h2>
           <p>{error || 'The blog article you are looking for does not exist.'}</p>

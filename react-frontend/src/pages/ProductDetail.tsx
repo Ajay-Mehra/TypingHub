@@ -188,6 +188,7 @@ const ProductDetail: React.FC = () => {
       <div className="product-detail-page error">
         <Helmet>
           <title>Product Not Found - TypeGear Store</title>
+          <meta name="robots" content="noindex, nofollow" />
         </Helmet>
         <div className="error-message">
           <h2>Product Not Found</h2>
