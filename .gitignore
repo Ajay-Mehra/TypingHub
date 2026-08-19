@@ -174,3 +174,10 @@ docs/
 
 # Keep .vscode and .idea ignored (already present above)
 # Remove these lines if you want to share IDE settings with team
+
+# Strix Security Testing
+.strix/
+strix-report.json
+strix-*.json
+strix.log
+strix-cli-config.json

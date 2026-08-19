@@ -23,6 +23,7 @@ Allow: /
 
 # Disallow admin and private areas
 Disallow: /admin/
+Allow: /api/blogs/sitemap.xml
 Disallow: /api/
 Disallow: /backend/
 Disallow: /private/
@@ -64,9 +65,7 @@ Allow: /privacy-policy
 Allow: /terms-of-service
 Allow: /refund-policy
 Allow: /declaration
-Allow: /competition
 Allow: /competition-results
-Allow: /leaderboard
 Allow: /typegear
 Allow: /typing-certificate-test
 
