@@ -222,7 +222,27 @@ router.get('/sitemap.xml', async (req, res) => {
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
     xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
 
-    const staticPages = ['/', '/blog', '/typing-test', '/typing-course/', '/certificate', '/about-us/', '/contact-us/', '/faq/'];
+    const staticPages = [
+      '/', 
+      '/blog', 
+      '/typing-test', 
+      '/typing-course/', 
+      '/certificate', 
+      '/about-us/', 
+      '/contact-us/', 
+      '/faq/',
+      '/terms-of-service/',
+      '/privacy-policy/',
+      '/refund-policy/',
+      '/typegear/',
+      '/declaration',
+      '/ssc-cgl-test/',
+      '/ssc-chsl-test/',
+      '/rrb-ntpc-test/',
+      '/exam-wise-test',
+      '/create-test',
+      '/certificate-verification'
+    ];
     staticPages.forEach(page => {
       xml += `  <url>\n    <loc>${baseUrl}${page}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${page === '/' ? '1.0' : '0.8'}</priority>\n  </url>\n`;
     });
