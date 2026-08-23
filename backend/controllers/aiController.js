@@ -26,17 +26,17 @@ const generateText = async (req, res) => {
 
     const { min, max } = getWordRange(textLength);
 
-    const aiPrompt = `You are an official examination passage creator for SSC, RRB NTPC, High Court, and Indian Government typing tests.
-Generate an official English typing practice passage on the topic: "${topic}".
-
-STRICT EXAM COMPLIANCE RULES:
-1. LENGTH: Generate a continuous passage containing at least ${min} words (target ${max} words).
-2. NO CONTRACTIONS: Never use contractions (write "do not" instead of "don't", "cannot" instead of "can't", "will not" instead of "won't", "it is" instead of "it's").
-3. VOCABULARY & FLOW: Use formal, educational, and exam-standard English with an average word length of 5 characters (SSC standard). Sentences should be smooth and grammatically precise (12-20 words per sentence).
-4. THEME: Focus on informative, factual, administrative, socio-economic, technological, or civic content suitable for civil service typing exams.
-5. FORMAT: Output ONLY the passage as ONE SINGLE CONTINUOUS PARAGRAPH. No line breaks, no indentation, no title, no heading, no quotes around the passage, and no commentary.
-6. PUNCTUATION: Use only standard punctuation (capital letters at sentence starts, commas, full stops, and semicolons). Never use markdown, bullet points, numbers, or symbols like @, #, $, %, ^, &, *, ~, |, <, >, \\, {, }, [, ].
-7. DIRECT OUTPUT: Begin the passage immediately with the first word. Do not include any introduction or explanation.`;
+    const aiPrompt = `Please generate an English typing practice passage on the topic: "${topic}".
+Follow these strict rules:
+1. Write an informative, educational, and continuous passage of at least ${min} words (target ${max} words).
+2. Output ONLY the passage text itself.
+3. Do NOT add any title, heading, introduction, conclusion label, notes, bullets, numbering, or explanation.
+4. Use a single continuous paragraph with no line breaks.
+5. The passage should be suitable for SSC, DSSSB, Railway, and other government typing exams.
+6. Language must be formal and simple to moderate level English with no contractions (write "do not" instead of "don't", "cannot" instead of "can't", "will not" instead of "won't").
+7. Maintain a natural, smooth sentence flow with proper punctuation (commas and full stops).
+8. Do NOT use markdown formatting (like **bold**, *italics*, or backticks) anywhere in the text.
+9. Begin immediately with the first word of the passage.`;
 
     // OpenRouter API configuration
     const OPENROUTER_API_KEY = config.OPENROUTER_API_KEY;
@@ -47,30 +47,30 @@ STRICT EXAM COMPLIANCE RULES:
     }
 
     // 100% Free Models Fallback Chain:
-    // 1st Priority: stealth/ox-alpha (Ox Alpha: 1M context, high-reasoning free preview)
-    // 2nd Priority: openrouter/free (OpenRouter free auto-router for live dynamic zero-downtime routing)
-    // 3rd Priority: meta-llama/llama-3.3-70b-instruct:free (Flagship 70B free model - ultra-fast & high exam quality)
-    // 4th Priority: google/gemma-2-9b-it:free (Google Gemma 9B free)
-    // 5th Priority: qwen/qwen-2.5-72b-instruct:free (Qwen 72B free)
-    // 6th Priority: meta-llama/llama-3.1-8b-instruct:free (Fast Llama 3.1 8B free)
+    // 1st: meta-llama/llama-3.3-70b-instruct:free (Flagship 70B - flawless exam quality, instant response)
+    // 2nd: google/gemma-2-9b-it:free (Google Gemma 9B - clean, direct output)
+    // 3rd: openrouter/free (Dynamic free auto-router)
+    // 4th: qwen/qwen-2.5-72b-instruct:free (Qwen 72B)
+    // 5th: stealth/ox-alpha (Ox Alpha 1M Reasoning Model)
+    // 6th: meta-llama/llama-3.1-8b-instruct:free (Fast Llama 3.1 8B)
     const freeModels = [
-      'stealth/ox-alpha',
-      'openrouter/free',
       'meta-llama/llama-3.3-70b-instruct:free',
       'google/gemma-2-9b-it:free',
+      'openrouter/free',
       'qwen/qwen-2.5-72b-instruct:free',
+      'stealth/ox-alpha',
       'meta-llama/llama-3.1-8b-instruct:free'
     ];
 
     for (const model of freeModels) {
       try {
-        // Fast 9-second timeout per model so if a model queues, it falls back without user delay
+        // Fast 7-second timeout per model so if a model queues, it falls back instantly
         const controller = new AbortController();
-        const timeoutMs = Number(process.env.AI_TIMEOUT_MS || 9000);
+        const timeoutMs = Number(process.env.AI_TIMEOUT_MS || 7000);
         const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
-        // Generous token budget for reasoning models (ox-alpha internal thinking + full passage)
-        const tokenBudget = Math.max(1600, Math.round(max * 4));
+        // Optimal token budget
+        const tokenBudget = Math.max(1000, Math.round(max * 3));
 
         const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method: 'POST',
@@ -85,7 +85,7 @@ STRICT EXAM COMPLIANCE RULES:
             model: model,
             messages: [{ role: 'user', content: aiPrompt }],
             max_tokens: tokenBudget,
-            temperature: 0.5,
+            temperature: 0.6,
             top_p: 0.9,
             frequency_penalty: 0.1,
             presence_penalty: 0
@@ -108,10 +108,17 @@ STRICT EXAM COMPLIANCE RULES:
 
         let generatedText = data.choices[0].message.content.trim();
         const cleaned = cleanParagraphs(generatedText);
+
+        // Guard against internal meta-planning output from reasoning models
+        if (/^(we need to|constraints:|let's aim|let us generate)/i.test(cleaned)) {
+          console.warn(`[OpenRouter Warning] Model ${model} outputted internal meta-scratchpad. Skipping to next model.`);
+          continue;
+        }
+
         const wordCount = cleaned.split(/\s+/).filter(w => w.length > 0).length;
         
-        // Accept passage if it provides a solid practice length (at least 65% of min or 50+ words)
-        const acceptableMin = Math.max(50, Math.round(min * 0.65));
+        // Accept passage if it provides a solid practice length (at least 60% of min or 50+ words)
+        const acceptableMin = Math.max(50, Math.round(min * 0.6));
         if (wordCount < acceptableMin) {
           console.warn(`[OpenRouter Warning] Model ${model} generated only ${wordCount} words (needed >= ${acceptableMin}).`);
           continue;
@@ -171,6 +178,7 @@ const cleanParagraphs = (text) => {
   let cleaned = text.replace(/<think>[\s\S]*?<\/think>/gi, '');
   cleaned = cleaned.replace(/<thought>[\s\S]*?<\/thought>/gi, '');
   cleaned = cleaned.replace(/<[^>]+>/g, ''); // Strip any XML/HTML tags
+  cleaned = cleaned.replace(/^(here is (an?|the) (typing )?passage:?|sure,? here is:?|certainly:?)\s*/i, '');
   return cleaned.replace(/\r?\n|\r/g, ' ').replace(/\s+/g, ' ').trim();
 };
 

@@ -559,6 +559,7 @@ const IndividualBlog: React.FC = () => {
         <title>{seoTitle} - TypingHub Blog</title>
         <meta name="description" content={seoDescription} />
         <meta name="keywords" content={blog.tags?.join(', ') || 'typing practice, SSC CGL, RRB NTPC'} />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
         <meta property="og:title" content={seoTitle} />
         <meta property="og:description" content={seoDescription} />
         {seoImage && <meta property="og:image" content={seoImage} />}
