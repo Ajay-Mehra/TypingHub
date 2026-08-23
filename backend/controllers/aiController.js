@@ -51,19 +51,21 @@ STRICT EXAM COMPLIANCE RULES:
       });
     }
 
-    // Free models fallback chain:
-    // 1st Priority: stealth/ox-alpha (Ox Alpha: 1M context, high-reasoning free preview)
-    // 2nd Priority: meta-llama/llama-3.3-70b-instruct:free (Ultra-fast flagship 70B model - ~2-3s response)
-    // 3rd Priority: openrouter/free (OpenRouter free auto-router for zero-downtime dynamic routing)
-    // Fallbacks: High-speed, high-quality free models
+    // Free models fallback chain (Optimized for 1-3 second instant generation):
+    // 1st: meta-llama/llama-3.3-70b-instruct:free (Flagship 70B - ~1.5 to 2.5s response time)
+    // 2nd: google/gemma-2-9b-it:free (Google Gemma 9B - ~1 to 2s response time)
+    // 3rd: openrouter/free (Dynamic free auto-router)
+    // 4th: meta-llama/llama-3.1-8b-instruct:free (Ultra-fast <1.5s)
+    // 5th: stealth/ox-alpha (Ox Alpha 1M Reasoning Model)
+    // 6th: qwen/qwen-2.5-72b-instruct:free (Qwen 72B)
+    // 7th: mistralai/mistral-7b-instruct:free (Mistral 7B)
     const freeModels = [
-      'stealth/ox-alpha',
       'meta-llama/llama-3.3-70b-instruct:free',
-      'openrouter/free',
       'google/gemma-2-9b-it:free',
-      'qwen/qwen-2.5-72b-instruct:free',
-      'deepseek/deepseek-r1:free',
+      'openrouter/free',
       'meta-llama/llama-3.1-8b-instruct:free',
+      'stealth/ox-alpha',
+      'qwen/qwen-2.5-72b-instruct:free',
       'mistralai/mistral-7b-instruct:free'
     ];
     const paidModels = ['openrouter/auto', 'openai/gpt-4o-mini'];
@@ -72,13 +74,13 @@ STRICT EXAM COMPLIANCE RULES:
 
     for (const model of models) {
       try {
-        // 12-second timeout per model so slow/busy models don't stall the user
+        // Fast 6-second timeout per model for instant fallback if a model is busy
         const controller = new AbortController();
-        const timeoutMs = Number(process.env.AI_TIMEOUT_MS || 12000);
+        const timeoutMs = Number(process.env.AI_TIMEOUT_MS || 6000);
         const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
-        // Generous token budget for full passage completion
-        const tokenBudget = Math.max(1500, Math.round(max * 3.5));
+        // Optimal token budget: Enough for exact word count without generation latency
+        const tokenBudget = Math.max(600, Math.round(max * 2));
 
         const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method: 'POST',
