@@ -3,16 +3,14 @@ const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const { generateText } = require('../controllers/aiController');
 
-// Every call here costs an upstream LLM request against TypingHub's OpenRouter
-// account, and /create-test is a public page — so this needs a much tighter
-// budget than the general API limiter.
+// Rate limiter: 60 requests per hour per IP (ample for genuine users, blocks scrapers)
 const aiLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
-  max: Number(process.env.AI_RATE_LIMIT || 20),
+  max: Number(process.env.AI_RATE_LIMIT || 60),
   standardHeaders: true,
   legacyHeaders: false,
   message: {
-    message: 'You have reached the hourly limit for AI passage generation. Please try again later.'
+    message: 'You have reached the practice limit for AI passage generation (60/hour). Please try again in a little while.'
   }
 });
 

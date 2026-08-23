@@ -1,29 +1,24 @@
 const config = require('../config');
-const { publicError } = require('../utils/safeError');
 
-// AI Text Generation Controller
+// AI Text Generation Controller (100% Free Models + Zero Downtime Fallback)
 const generateText = async (req, res) => {
   try {
     const { prompt, textLength = '150-200', searchText } = req.body;
 
     if (!prompt && !searchText) {
-      return res.status(400).json({
-        message: 'Either prompt or searchText is required'
+      return res.status(400).json({ 
+        message: 'Either prompt or searchText is required' 
       });
     }
 
-    // The topic is interpolated into the model prompt, so it is a
-    // prompt-injection vector: an unbounded value let a caller append their own
-    // instructions and use this endpoint as a free general-purpose LLM on our
-    // OpenRouter account. Cap the length and strip the characters used to break
-    // out of the quoted topic and start a new instruction block.
+    // Sanitize and cap topic length to prevent prompt-injection attacks
     const rawTopic = String(searchText || prompt || '');
     const topic = rawTopic
       .replace(/[\r\n]+/g, ' ')
       .replace(/["`{}[\]\\]/g, '')
       .replace(/\s+/g, ' ')
       .trim()
-      .slice(0, 120);
+      .slice(0, 150);
 
     if (topic.length < 2) {
       return res.status(400).json({ message: 'Please provide a topic of at least 2 characters' });
@@ -35,7 +30,7 @@ const generateText = async (req, res) => {
 Generate an official English typing practice passage on the topic: "${topic}".
 
 STRICT EXAM COMPLIANCE RULES:
-1. LENGTH: Generate a continuous passage strictly between ${min} and ${max} words.
+1. LENGTH: Generate a continuous passage containing at least ${min} words (target ${max} words).
 2. NO CONTRACTIONS: Never use contractions (write "do not" instead of "don't", "cannot" instead of "can't", "will not" instead of "won't", "it is" instead of "it's").
 3. VOCABULARY & FLOW: Use formal, educational, and exam-standard English with an average word length of 5 characters (SSC standard). Sentences should be smooth and grammatically precise (12-20 words per sentence).
 4. THEME: Focus on informative, factual, administrative, socio-economic, technological, or civic content suitable for civil service typing exams.
@@ -51,36 +46,31 @@ STRICT EXAM COMPLIANCE RULES:
       });
     }
 
-    // Free models fallback chain (Optimized for 1-3 second instant generation):
-    // 1st: meta-llama/llama-3.3-70b-instruct:free (Flagship 70B - ~1.5 to 2.5s response time)
-    // 2nd: google/gemma-2-9b-it:free (Google Gemma 9B - ~1 to 2s response time)
-    // 3rd: openrouter/free (Dynamic free auto-router)
-    // 4th: meta-llama/llama-3.1-8b-instruct:free (Ultra-fast <1.5s)
-    // 5th: stealth/ox-alpha (Ox Alpha 1M Reasoning Model)
-    // 6th: qwen/qwen-2.5-72b-instruct:free (Qwen 72B)
-    // 7th: mistralai/mistral-7b-instruct:free (Mistral 7B)
+    // 100% Free Models Fallback Chain:
+    // 1st Priority: stealth/ox-alpha (Ox Alpha: 1M context, high-reasoning free preview)
+    // 2nd Priority: openrouter/free (OpenRouter free auto-router for live dynamic zero-downtime routing)
+    // 3rd Priority: meta-llama/llama-3.3-70b-instruct:free (Flagship 70B free model - ultra-fast & high exam quality)
+    // 4th Priority: google/gemma-2-9b-it:free (Google Gemma 9B free)
+    // 5th Priority: qwen/qwen-2.5-72b-instruct:free (Qwen 72B free)
+    // 6th Priority: meta-llama/llama-3.1-8b-instruct:free (Fast Llama 3.1 8B free)
     const freeModels = [
+      'stealth/ox-alpha',
+      'openrouter/free',
       'meta-llama/llama-3.3-70b-instruct:free',
       'google/gemma-2-9b-it:free',
-      'openrouter/free',
-      'meta-llama/llama-3.1-8b-instruct:free',
-      'stealth/ox-alpha',
       'qwen/qwen-2.5-72b-instruct:free',
-      'mistralai/mistral-7b-instruct:free'
+      'meta-llama/llama-3.1-8b-instruct:free'
     ];
-    const paidModels = ['openrouter/auto', 'openai/gpt-4o-mini'];
-    const allowPaid = String(process.env.AI_ALLOW_PAID_MODELS || '').toLowerCase() === 'true';
-    const models = allowPaid ? [...freeModels, ...paidModels] : freeModels;
 
-    for (const model of models) {
+    for (const model of freeModels) {
       try {
-        // Fast 6-second timeout per model for instant fallback if a model is busy
+        // Fast 9-second timeout per model so if a model queues, it falls back without user delay
         const controller = new AbortController();
-        const timeoutMs = Number(process.env.AI_TIMEOUT_MS || 6000);
+        const timeoutMs = Number(process.env.AI_TIMEOUT_MS || 9000);
         const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
-        // Optimal token budget: Enough for exact word count without generation latency
-        const tokenBudget = Math.max(600, Math.round(max * 2));
+        // Generous token budget for reasoning models (ox-alpha internal thinking + full passage)
+        const tokenBudget = Math.max(1600, Math.round(max * 4));
 
         const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method: 'POST',
@@ -95,8 +85,8 @@ STRICT EXAM COMPLIANCE RULES:
             model: model,
             messages: [{ role: 'user', content: aiPrompt }],
             max_tokens: tokenBudget,
-            temperature: 0.4,
-            top_p: 0.85,
+            temperature: 0.5,
+            top_p: 0.9,
             frequency_penalty: 0.1,
             presence_penalty: 0
           })
@@ -120,8 +110,8 @@ STRICT EXAM COMPLIANCE RULES:
         const cleaned = cleanParagraphs(generatedText);
         const wordCount = cleaned.split(/\s+/).filter(w => w.length > 0).length;
         
-        // Accept passage if it provides a solid practice length (at least 60% of min or 50+ words)
-        const acceptableMin = Math.max(50, Math.round(min * 0.7));
+        // Accept passage if it provides a solid practice length (at least 65% of min or 50+ words)
+        const acceptableMin = Math.max(50, Math.round(min * 0.65));
         if (wordCount < acceptableMin) {
           console.warn(`[OpenRouter Warning] Model ${model} generated only ${wordCount} words (needed >= ${acceptableMin}).`);
           continue;
@@ -141,14 +131,14 @@ STRICT EXAM COMPLIANCE RULES:
       }
     }
     
-    // If all models failed
+    // If all free models failed
     return res.status(500).json({ 
       message: `Failed to generate a passage of at least ${min} words. Please try again.` 
     });
     
   } catch (error) {
     console.error('AI generation error:', error);
-    res.status(500).json({
+    res.status(500).json({ 
       message: 'Server error during text generation'
     });
   }
@@ -177,13 +167,13 @@ const trimToMaxWords = (text, max) => {
 };
 
 const cleanParagraphs = (text) => {
-  // Strip reasoning/thought tags from reasoning models (e.g., stealth/ox-alpha, deepseek-r1)
+  // Strip reasoning/thought tags from reasoning models (e.g., stealth/ox-alpha)
   let cleaned = text.replace(/<think>[\s\S]*?<\/think>/gi, '');
   cleaned = cleaned.replace(/<thought>[\s\S]*?<\/thought>/gi, '');
-  cleaned = cleaned.replace(/<[^>]+>/g, ''); // Strip any lingering XML/HTML tags
+  cleaned = cleaned.replace(/<[^>]+>/g, ''); // Strip any XML/HTML tags
   return cleaned.replace(/\r?\n|\r/g, ' ').replace(/\s+/g, ' ').trim();
 };
 
 module.exports = {
   generateText
-}; 
+};
