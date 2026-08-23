@@ -11,6 +11,32 @@ const StatusCodes = {
   INTERNAL_SERVER_ERROR: 500
 };
 const PDFDocument = require('pdfkit');
+const Razorpay = require('razorpay');
+const { computeTypingMetrics } = require('../utils/typingScore');
+
+/** Renders a mobile number as XXXXXX1234 for public-facing leaderboards. */
+const maskMobile = (mobile) => {
+  const digits = String(mobile || '').replace(/\D/g, '');
+  if (digits.length < 4) return '';
+  return `${'X'.repeat(Math.max(0, digits.length - 4))}${digits.slice(-4)}`;
+};
+const { publicError } = require('../utils/safeError');
+
+// Lazily constructed so the module still loads (for tests and for free-only
+// competitions) when Razorpay credentials are absent.
+let razorpayClient = null;
+const getRazorpayClient = () => {
+  if (!razorpayClient) {
+    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+      throw new Error('Razorpay credentials are not configured');
+    }
+    razorpayClient = new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID,
+      key_secret: process.env.RAZORPAY_KEY_SECRET
+    });
+  }
+  return razorpayClient;
+};
 
 // Advanced Scoring Functions for Competition Ranking
 const calculateSpeedScore = (grossSpeed, netSpeed, timeTaken) => {
@@ -183,9 +209,18 @@ const getCompetitionStatus = async (req, res) => {
       totalRegistrations: competition.totalRegistrations,
       totalParticipants: competition.totalParticipants,
       status: competition.status,
-      resultsPublished: competition.resultsPublished || false,
-      passage: competition.passage || '' // Added passage to response
+      resultsPublished: competition.resultsPublished || false
     };
+
+    // The passage is returned ONLY to an administrator (who needs it to edit
+    // the competition). This endpoint is otherwise public and unauthenticated,
+    // so including it for everyone let anyone read the competition text ahead
+    // of time and practise it — defeating the point of gating the passage
+    // behind a valid secret ID on /join, where genuine entrants still get it.
+    if (req.admin) {
+      responseData.passage = competition.passage || '';
+      responseData.durationSeconds = competition.durationSeconds || 600;
+    }
     
     // console.log('getCompetitionStatus: Returning data:', responseData);
     // console.log('getCompetitionStatus: resultsPublished value:', competition.resultsPublished);
@@ -198,7 +233,7 @@ const getCompetitionStatus = async (req, res) => {
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: 'Error fetching competition status',
-      error: error.message
+      error: publicError(error)
     });
   }
 };
@@ -249,35 +284,93 @@ const registerForCompetition = async (req, res) => {
       });
     }
 
+    // Paid competitions must go through Razorpay verification. This endpoint
+    // previously accepted ANY paymentId string as long as the client also sent
+    // a paymentAmount equal to the entry fee — i.e. every paid competition was
+    // free to enter for anyone who read the network tab.
+    let verifiedPaymentId = null;
+    let verifiedAmount = 0;
+
     if (competition.entryFee > 0) {
-      if (!paymentId || !paymentAmount) {
+      if (!paymentId) {
         return res.status(StatusCodes.BAD_REQUEST).json({
           success: false,
           message: 'Payment details required for paid competition'
         });
       }
-      if (paymentAmount !== competition.entryFee) {
+
+      const alreadyUsed = await CompetitionRegistration.findOne({ paymentId });
+      if (alreadyUsed) {
         return res.status(StatusCodes.BAD_REQUEST).json({
           success: false,
-          message: `Payment amount must be ₹${competition.entryFee}`
+          message: 'This payment has already been used for a registration.'
+        });
+      }
+
+      try {
+        const payment = await getRazorpayClient().payments.fetch(paymentId);
+        if (payment.status !== 'captured') {
+          return res.status(StatusCodes.BAD_REQUEST).json({
+            success: false,
+            message: 'Payment has not been completed.'
+          });
+        }
+        if (payment.amount !== Math.round(competition.entryFee * 100)) {
+          return res.status(StatusCodes.BAD_REQUEST).json({
+            success: false,
+            message: `Payment amount must be ₹${competition.entryFee}`
+          });
+        }
+        verifiedPaymentId = payment.id;
+        verifiedAmount = payment.amount / 100;
+      } catch (err) {
+        console.error('Competition payment verification failed:', err.message);
+        return res.status(StatusCodes.BAD_REQUEST).json({
+          success: false,
+          message: 'Could not verify this payment.'
         });
       }
     }
 
-    const registrationData = {
-      name,
-      mobile,
-      competitionId: competition._id,
-      paymentId: paymentId || 'FREE_COMPETITION',
-      paymentAmount: paymentAmount || 0,
-      paymentStatus: competition.entryFee > 0 ? 'completed' : 'free'
-    };
+    // Claim the seat atomically so concurrent requests cannot oversell maxSlots.
+    const seatClaim = await Competition.findOneAndUpdate(
+      {
+        _id: competition._id,
+        isRegistrationActive: true,
+        $expr: { $lt: ['$totalRegistrations', '$maxSlots'] }
+      },
+      { $inc: { totalRegistrations: 1 } },
+      { new: true }
+    );
 
-    const registration = new CompetitionRegistration(registrationData);
-    await registration.save();
+    if (!seatClaim) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: 'All slots are filled'
+      });
+    }
 
-    competition.totalRegistrations += 1;
-    await competition.save();
+    let registration;
+    try {
+      registration = await CompetitionRegistration.create({
+        name,
+        mobile,
+        competitionId: competition._id,
+        paymentId: verifiedPaymentId,
+        paymentAmount: verifiedAmount,
+        paymentStatus: competition.entryFee > 0 ? 'completed' : 'free'
+      });
+    } catch (err) {
+      // Give the seat back if the insert lost a race on a unique index.
+      await Competition.updateOne({ _id: competition._id }, { $inc: { totalRegistrations: -1 } });
+      if (err.code === 11000) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+          success: false,
+          message: 'You are already registered for this competition'
+        });
+      }
+      throw err;
+    }
 
     res.status(StatusCodes.CREATED).json({
       success: true,
@@ -334,10 +427,16 @@ const joinCompetition = async (req, res) => {
       competitionId: competition._id
     });
 
-    if (!registration) {
+    // Distinguishing "no such secret ID" from "name does not match" turned this
+    // endpoint into an oracle for confirming which secret IDs are valid. Both
+    // failures now return the same message.
+    const credentialsValid = registration
+      && registration.name.toLowerCase() === String(name).toLowerCase();
+
+    if (!credentialsValid) {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
-        message: 'Invalid secret ID'
+        message: 'Invalid secret ID or name'
       });
     }
 
@@ -346,14 +445,6 @@ const joinCompetition = async (req, res) => {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
         message: 'You have already attempted this competition'
-      });
-    }
-
-    // Check if name matches
-    if (registration.name.toLowerCase() !== name.toLowerCase()) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'Name does not match with registration'
       });
     }
 
@@ -371,7 +462,7 @@ const joinCompetition = async (req, res) => {
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: 'Error joining competition',
-      error: error.message
+      error: publicError(error)
     });
   }
 };
@@ -379,68 +470,36 @@ const joinCompetition = async (req, res) => {
 // Submit competition result
 const submitCompetitionResult = async (req, res) => {
   try {
-    console.log('Competition result submission request:', req.body);
-    
-    const { 
-      secretId, 
-      name, // Add name field
-      grossSpeed, 
-      netSpeed, 
-      accuracy, 
-      wordAccuracy,
-      mistakes, 
-      backspaces, 
-      totalWords, 
-      correctWords, 
-      incorrectWords, 
-      timeTaken 
+    // Deliberately not logging req.body here: it carries the participant's
+    // secret ID, name and full typed text.
+    const {
+      secretId,
+      name,
+      typedText,
+      backspaces,
+      timeTaken
     } = req.body;
 
-    // Validate input
-    console.log('Validation check:', { secretId, name, netSpeed, accuracy, timeTaken });
-    console.log('Data types:', { 
-      secretId: typeof secretId, 
-      name: typeof name,
-      netSpeed: typeof netSpeed, 
-      accuracy: typeof accuracy, 
-      timeTaken: typeof timeTaken 
-    });
-    
-    if (!secretId || !name || netSpeed === undefined || accuracy === undefined || timeTaken === undefined) {
-      console.log('Validation failed: missing required fields');
+    if (!secretId || !name) {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
         message: 'Please provide all required fields'
       });
     }
-    
-    // Validate data types and ranges
-    if (typeof netSpeed !== 'number' || netSpeed < 0) {
-      console.log('Validation failed: invalid netSpeed:', netSpeed);
+
+    if (typeof typedText !== 'string') {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
-        message: 'Invalid net speed value'
+        message: 'Your typed text was not received. Please retake the test.'
       });
     }
-    
-    if (typeof accuracy !== 'number' || accuracy < 0 || accuracy > 100) {
-      console.log('Validation failed: invalid accuracy:', accuracy);
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'Invalid accuracy value (must be 0-100)'
-      });
-    }
-    
-    if (typeof timeTaken !== 'number' || timeTaken < 0) {
-      console.log('Validation failed: invalid timeTaken:', timeTaken);
+
+    if (typeof timeTaken !== 'number' || !Number.isFinite(timeTaken) || timeTaken < 0) {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
         message: 'Invalid time taken value'
       });
     }
-    
-    // Allow 0 values for optional fields
-    console.log('Allowing 0 values for:', { mistakes, backspaces, totalWords, correctWords, incorrectWords });
 
     // Get current competition
     const competition = await Competition.findOne({}).sort({ createdAt: -1 });
@@ -460,7 +519,7 @@ const submitCompetitionResult = async (req, res) => {
     if (!registration) {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
-        message: 'Invalid secret ID'
+        message: 'Invalid secret ID or name'
       });
     }
 
@@ -472,184 +531,168 @@ const submitCompetitionResult = async (req, res) => {
       });
     }
 
-    // Check if name matches
-    if (registration.name.toLowerCase() !== name.toLowerCase()) {
+    // Same-message failure for a bad secret ID or a mismatched name, so this
+    // endpoint cannot be used to confirm valid secret IDs.
+    if (registration.name.toLowerCase() !== String(name).toLowerCase()) {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
-        message: 'Name does not match with registration'
+        message: 'Invalid secret ID or name'
       });
     }
 
-    // Calculate comprehensive scores with advanced ranking algorithm
-    console.log('Calculating scores for:', {
-      grossSpeed, netSpeed, accuracy, mistakes, backspaces, 
-      totalWords, correctWords, incorrectWords, timeTaken
+    // Recompute every metric server-side from the text the participant typed,
+    // measured against the passage stored in the database. The browser used to
+    // supply grossSpeed/netSpeed/accuracy directly, so anyone could POST a
+    // perfect score and take first prize.
+    const maxDuration = Number(competition.durationSeconds) > 0
+      ? Number(competition.durationSeconds)
+      : 600;
+    // Never trust the clock the client reports: a shorter time inflates WPM.
+    const clampedTime = Math.min(Math.max(Math.round(timeTaken), 1), maxDuration);
+
+    const metrics = computeTypingMetrics({
+      typedText,
+      passage: competition.passage || '',
+      timeTakenSeconds: clampedTime,
+      backspaces
     });
-    
+
+    const {
+      grossSpeed, netSpeed, accuracy, wordAccuracy,
+      mistakes, totalWords, correctWords, incorrectWords
+    } = metrics;
+    const verifiedBackspaces = metrics.backspaces;
+
     // 1. SPEED SCORE (40% weight)
-    const speedScore = calculateSpeedScore(grossSpeed, netSpeed, timeTaken);
-    console.log('Speed score calculated:', speedScore);
-    
-    // 2. ACCURACY SCORE (30% weight) 
-    const accuracyScore = calculateAccuracyScore(accuracy, mistakes, backspaces, totalWords);
-    console.log('Accuracy score calculated:', accuracyScore);
-    
+    const speedScore = calculateSpeedScore(grossSpeed, netSpeed, clampedTime);
+    // 2. ACCURACY SCORE (30% weight)
+    const accuracyScore = calculateAccuracyScore(accuracy, mistakes, verifiedBackspaces, totalWords);
     // 3. EFFICIENCY SCORE (20% weight)
-    const efficiencyScore = calculateEfficiencyScore(mistakes, backspaces, totalWords, correctWords);
-    console.log('Efficiency score calculated:', efficiencyScore);
-    
+    const efficiencyScore = calculateEfficiencyScore(mistakes, verifiedBackspaces, totalWords, correctWords);
     // 4. COMPLETION SCORE (10% weight)
-    const completionScore = calculateCompletionScore(totalWords, timeTaken, 150);
-    console.log('Completion score calculated:', completionScore);
-    
+    const expectedWords = Math.max(1, (competition.passage || '').trim().split(/\s+/).filter(Boolean).length);
+    const completionScore = calculateCompletionScore(totalWords, clampedTime, expectedWords);
+
     // Calculate final weighted score
     const finalScore = Math.round(
       (speedScore * 0.4) + (accuracyScore * 0.3) + (efficiencyScore * 0.2) + (completionScore * 0.1)
     );
-    
-    console.log('Calculated scores:', {
-      speedScore: Math.round(speedScore * 100) / 100,
-      accuracyScore: Math.round(accuracyScore * 100) / 100,
-      efficiencyScore: Math.round(efficiencyScore * 100) / 100,
-      completionScore: Math.round(completionScore * 100) / 100,
-      finalScore
-    });
-    
-    console.log('Score calculation breakdown:', {
-      speedScoreContribution: speedScore * 0.4,
-      accuracyScoreContribution: accuracyScore * 0.3,
-      efficiencyScoreContribution: efficiencyScore * 0.2,
-      completionScoreContribution: completionScore * 0.1,
-      finalScoreCalculation: (speedScore * 0.4) + (accuracyScore * 0.3) + (efficiencyScore * 0.2) + (completionScore * 0.1)
-    });
 
-    // Update registration with comprehensive result
-    registration.hasAttempted = true;
-    registration.testResult = {
-      grossSpeed: grossSpeed || netSpeed,
-      netSpeed,
-      accuracy,
-      wordAccuracy: wordAccuracy || accuracy,
-      mistakes: mistakes || 0,
-      backspaces: backspaces || 0,
-      totalWords: totalWords || 0,
-      correctWords: correctWords || 0,
-      incorrectWords: incorrectWords || 0,
-      timeTaken,
-      speed: netSpeed, // Add the required speed field
-      submittedAt: new Date()
-    };
-    registration.attemptedAt = new Date();
+    // Claim the attempt atomically. Two submissions fired at once both used to
+    // pass the hasAttempted check above and each append a result row.
+    const claimed = await CompetitionRegistration.findOneAndUpdate(
+      { _id: registration._id, hasAttempted: { $ne: true } },
+      {
+        $set: {
+          hasAttempted: true,
+          attemptedAt: new Date(),
+          testResult: {
+            grossSpeed,
+            netSpeed,
+            accuracy,
+            wordAccuracy,
+            mistakes,
+            backspaces: verifiedBackspaces,
+            totalWords,
+            correctWords,
+            incorrectWords,
+            timeTaken: clampedTime,
+            speed: netSpeed,
+            submittedAt: new Date()
+          }
+        }
+      },
+      { new: true }
+    );
 
-    console.log('Saving registration with result:', registration.testResult);
-    try {
-    await registration.save();
-      console.log('Registration saved successfully');
-    } catch (saveError) {
-      console.error('Error saving registration:', saveError);
-      throw saveError;
+    if (!claimed) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: 'You have already submitted your result'
+      });
     }
 
-    // Add comprehensive result to competition
-    console.log('Adding result to competition:', {
-      secretId: registration.secretId,
-      netSpeed,
-      accuracy,
-      timeTaken
-    });
-    competition.results.push({
+    const resultRow = {
       secretId: registration.secretId,
       name: registration.name,
       mobile: registration.mobile,
-      grossSpeed: grossSpeed || netSpeed,
+      grossSpeed,
       netSpeed,
       accuracy,
-      wordAccuracy: wordAccuracy || accuracy,
-      mistakes: mistakes || 0,
-      backspaces: backspaces || 0,
-      totalWords: totalWords || 0,
-      correctWords: correctWords || 0,
-      incorrectWords: incorrectWords || 0,
-      timeTaken,
-      speed: netSpeed, // Add the required speed field
+      wordAccuracy,
+      mistakes,
+      backspaces: verifiedBackspaces,
+      totalWords,
+      correctWords,
+      incorrectWords,
+      timeTaken: clampedTime,
+      speed: netSpeed, // Legacy field retained for older clients
       speedScore: Math.round(speedScore * 100) / 100,
       accuracyScore: Math.round(accuracyScore * 100) / 100,
       efficiencyScore: Math.round(efficiencyScore * 100) / 100,
       completionScore: Math.round(completionScore * 100) / 100,
       finalScore: Math.round(finalScore * 100) / 100,
       submittedAt: new Date()
-    });
-
-    competition.totalParticipants += 1;
-    
-    // Calculate and assign ranks to all participants
-    const rankedResults = calculateRanks([...competition.results]); // Create a copy to avoid mutation
-    competition.results = rankedResults;
-    
-    console.log('Saving competition with updated results and ranks');
-    try {
-    await competition.save();
-      console.log('Competition saved successfully with ranks');
-    } catch (saveError) {
-      console.error('Error saving competition:', saveError);
-      throw saveError;
-    }
-
-    // Find the current user's rank
-    const userResult = competition.results.find(r => r.secretId === secretId);
-    const userRank = userResult ? userResult.rank : 'N/A';
-    
-    console.log('User result found:', userResult);
-    console.log('User rank assigned:', userRank);
-    console.log('All results with ranks:', competition.results.map(r => ({ 
-      secretId: r.secretId, 
-      name: r.name, 
-      rank: r.rank, 
-      finalScore: r.finalScore 
-    })));
-    
-    // Prepare response data
-    const responseData = {
-        grossSpeed: grossSpeed || netSpeed,
-        netSpeed,
-        accuracy,
-        wordAccuracy: wordAccuracy || accuracy,
-        mistakes: mistakes || 0,
-        backspaces: backspaces || 0,
-        totalWords: totalWords || 0,
-        correctWords: correctWords || 0,
-        incorrectWords: incorrectWords || 0,
-        timeTaken,
-      speedScore: Math.round(speedScore * 100) / 100,
-      accuracyScore: Math.round(accuracyScore * 100) / 100,
-      efficiencyScore: Math.round(efficiencyScore * 100) / 100,
-      completionScore: Math.round(completionScore * 100) / 100,
-      finalScore,
-      rank: userRank,
-      totalParticipants: competition.totalParticipants
     };
-    
-    console.log('Sending response data:', responseData);
-    console.log('Response data types:', {
-      speedScore: typeof responseData.speedScore,
-      accuracyScore: typeof responseData.accuracyScore,
-      efficiencyScore: typeof responseData.efficiencyScore,
-      completionScore: typeof responseData.completionScore,
-      finalScore: typeof responseData.finalScore,
-      rank: typeof responseData.rank
-    });
-    
+
+    // Append atomically with $push + $inc rather than mutating and re-saving
+    // the whole document. Reassigning competition.results made Mongoose emit a
+    // full-array $set, so two submissions that loaded the document at the same
+    // time each wrote back their own snapshot — the second silently erased the
+    // first entrant's result (or failed with a VersionError *after* the
+    // registration had already been marked as attempted, losing the attempt
+    // entirely).
+    await Competition.updateOne(
+      { _id: competition._id },
+      {
+        $push: { results: resultRow },
+        $inc: { totalParticipants: 1 }
+      }
+    );
+
+    // Re-read and recompute ranks from the authoritative post-write state.
+    const fresh = await Competition.findById(competition._id);
+    const ranked = calculateRanks([...(fresh.results || [])]);
+
+    // Persist only the rank field of each row, keyed by secretId, so this
+    // update cannot clobber a result appended in between.
+    await Promise.all(ranked.map((row) => Competition.updateOne(
+      { _id: competition._id, 'results.secretId': row.secretId },
+      { $set: { 'results.$.rank': row.rank } }
+    )));
+
+    const userResult = ranked.find(r => r.secretId === registration.secretId);
+    const userRank = userResult ? userResult.rank : 'N/A';
+    const totalParticipants = fresh.totalParticipants;
+
     res.status(StatusCodes.OK).json({
       success: true,
       message: 'Result submitted successfully',
-      data: responseData
+      data: {
+        grossSpeed,
+        netSpeed,
+        accuracy,
+        wordAccuracy,
+        mistakes,
+        backspaces: verifiedBackspaces,
+        totalWords,
+        correctWords,
+        incorrectWords,
+        timeTaken: clampedTime,
+        speedScore: Math.round(speedScore * 100) / 100,
+        accuracyScore: Math.round(accuracyScore * 100) / 100,
+        efficiencyScore: Math.round(efficiencyScore * 100) / 100,
+        completionScore: Math.round(completionScore * 100) / 100,
+        finalScore,
+        rank: userRank,
+        totalParticipants
+      }
     });
   } catch (error) {
     console.error('Error in submitCompetitionResult:', error);
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
-      message: 'Error submitting result',
-      error: error.message
+      message: 'Error submitting result'
     });
   }
 };
@@ -688,7 +731,7 @@ const getAllRegistrations = async (req, res) => {
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: 'Error fetching registrations',
-      error: error.message
+      error: publicError(error)
     });
   }
 };
@@ -747,7 +790,11 @@ const getPublicResults = async (req, res) => {
       const processedResult = {
         rank,
         name: result.name,
-        mobile: result.mobile,
+        // Masked, not omitted: the leaderboard shows entrants their own row and
+        // last-four is enough to recognise it. Returning the full number handed
+        // every participant's phone number to any anonymous visitor of the
+        // public results page.
+        mobile: maskMobile(result.mobile),
         grossSpeed: result.grossSpeed,
         netSpeed: result.netSpeed,
         accuracy: result.accuracy,
@@ -797,7 +844,7 @@ const getPublicResults = async (req, res) => {
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: 'Error fetching results',
-      error: error.message
+      error: publicError(error)
     });
   }
 };
@@ -858,7 +905,7 @@ const getCompetitionResults = async (req, res) => {
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: 'Error fetching results',
-      error: error.message
+      error: publicError(error)
     });
   }
 };
@@ -866,10 +913,7 @@ const getCompetitionResults = async (req, res) => {
 // Admin: Update competition settings
 const updateCompetitionSettings = async (req, res) => {
   try {
-    console.log('updateCompetitionSettings: Request received');
-    console.log('updateCompetitionSettings: Request body:', req.body);
-    console.log('updateCompetitionSettings: Request headers:', req.headers);
-    
+    // Not logging req.headers here — it contains the administrator's Bearer token.
     const {
       isRegistrationActive,
       isCompetitionActive,
@@ -884,13 +928,6 @@ const updateCompetitionSettings = async (req, res) => {
     } = req.body;
 
     let competition = await Competition.findOne({}).sort({ createdAt: -1 });
-    
-    console.log('updateCompetitionSettings: Found competition:', {
-      _id: competition?._id,
-      resultsPublished: competition?.resultsPublished,
-      isRegistrationActive: competition?.isRegistrationActive,
-      isCompetitionActive: competition?.isCompetitionActive
-    });
     
     // Validate minimum slots requirement when trying to activate competition
     // Allow force activation for testing purposes
@@ -916,32 +953,64 @@ const updateCompetitionSettings = async (req, res) => {
       });
     } else {
       // Update existing competition
-      console.log('updateCompetitionSettings: Updating existing competition');
-      if (isRegistrationActive !== undefined) {
-        console.log('Updating isRegistrationActive from', competition.isRegistrationActive, 'to', isRegistrationActive);
-        competition.isRegistrationActive = isRegistrationActive;
+      if (isRegistrationActive !== undefined) competition.isRegistrationActive = Boolean(isRegistrationActive);
+      if (isCompetitionActive !== undefined) competition.isCompetitionActive = Boolean(isCompetitionActive);
+
+      // Numeric settings are validated rather than assigned blind: a NaN here
+      // silently corrupts the entry fee or slot count for the whole event.
+      if (entryFee !== undefined) {
+        const fee = Number(entryFee);
+        if (!Number.isFinite(fee) || fee < 0) {
+          return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Entry fee must be a non-negative number' });
+        }
+        competition.entryFee = fee;
       }
-      if (isCompetitionActive !== undefined) {
-        console.log('Updating isCompetitionActive from', competition.isCompetitionActive, 'to', isCompetitionActive);
-        competition.isCompetitionActive = isCompetitionActive;
+      if (maxSlots !== undefined) {
+        const slots = Number(maxSlots);
+        if (!Number.isInteger(slots) || slots < 1) {
+          return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Max slots must be a positive whole number' });
+        }
+        competition.maxSlots = slots;
       }
-      if (entryFee !== undefined) competition.entryFee = entryFee;
-      if (maxSlots !== undefined) competition.maxSlots = maxSlots;
-      if (minSlots !== undefined) competition.minSlots = minSlots;
-      if (prizes !== undefined) competition.prizes = prizes;
-      if (passage !== undefined) competition.passage = passage;
+      if (minSlots !== undefined) {
+        const slots = Number(minSlots);
+        if (!Number.isInteger(slots) || slots < 1) {
+          return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Min slots must be a positive whole number' });
+        }
+        competition.minSlots = slots;
+      }
+
+      // prizes was assigned straight from the body, so posting
+      // { prizes: null } or { prizes: {} } silently voided every prize amount.
+      if (prizes !== undefined) {
+        if (!prizes || typeof prizes !== 'object' || Array.isArray(prizes)) {
+          return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Prizes must be an object with first, second and third amounts' });
+        }
+        const next = { ...(competition.prizes ? competition.prizes.toObject?.() ?? competition.prizes : {}) };
+        for (const place of ['first', 'second', 'third']) {
+          if (prizes[place] === undefined) continue;
+          const amount = Number(prizes[place]);
+          if (!Number.isFinite(amount) || amount < 0) {
+            return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: `Prize for ${place} place must be a non-negative number` });
+          }
+          next[place] = amount;
+        }
+        competition.prizes = next;
+      }
+
+      // Only overwrite the passage with real content. An admin screen that
+      // loaded before its token was available would post passage:'' and wipe
+      // the live competition text.
+      if (typeof passage === 'string' && passage.trim().length > 0) {
+        competition.passage = passage;
+      }
+
       if (status !== undefined) competition.status = status;
-      if (resultsPublished !== undefined) {
-        console.log('Updating resultsPublished from', competition.resultsPublished, 'to', resultsPublished);
-        competition.resultsPublished = resultsPublished;
-      }
+      if (resultsPublished !== undefined) competition.resultsPublished = Boolean(resultsPublished);
     }
 
     await competition.save();
     
-    console.log('updateCompetitionSettings: Competition saved successfully');
-    console.log('updateCompetitionSettings: Final resultsPublished value:', competition.resultsPublished);
-
     res.status(StatusCodes.OK).json({
       success: true,
       message: 'Competition settings updated successfully',
@@ -951,7 +1020,7 @@ const updateCompetitionSettings = async (req, res) => {
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: 'Error updating competition settings',
-      error: error.message
+      error: publicError(error)
     });
   }
 };
@@ -1031,7 +1100,7 @@ const deleteAllRegistrations = async (req, res) => {
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: 'Error deleting registrations',
-      error: error.message
+      error: publicError(error)
     });
   }
 };
@@ -1114,7 +1183,7 @@ const deleteAllResults = async (req, res) => {
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: 'Error deleting results',
-      error: error.message
+      error: publicError(error)
     });
   }
 };
@@ -1158,7 +1227,7 @@ const publishResults = async (req, res) => {
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: 'Error publishing results',
-      error: error.message
+      error: publicError(error)
     });
   }
 };
@@ -1207,7 +1276,7 @@ const unpublishResults = async (req, res) => {
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: 'Error unpublishing results',
-      error: error.message
+      error: publicError(error)
     });
   }
 };
@@ -1381,7 +1450,7 @@ const downloadResultsPDF = async (req, res) => {
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: 'Error downloading PDF',
-      error: error.message
+      error: publicError(error)
     });
   }
 };

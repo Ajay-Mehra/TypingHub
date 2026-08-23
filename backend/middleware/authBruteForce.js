@@ -6,8 +6,34 @@ const rateLimit = require('express-rate-limit');
  */
 const store = new Map();
 
+// Hard cap on tracked keys. The key is derived from the client IP plus the
+// submitted email/mobile, both attacker-controlled, so without a bound a single
+// host could grow this Map until the process ran out of memory.
+const MAX_TRACKED_KEYS = Number(process.env.BRUTEFORCE_MAX_KEYS || 20000);
+
 const now = () => Date.now();
 let lastCleanupAt = 0;
+
+/**
+ * Drops expired, unlocked entries; if still over the cap, evicts the
+ * oldest-inserted entries that are not currently locked out. Active lockouts
+ * are preserved so flooding cannot be used to clear one.
+ */
+const pruneStore = (t, windowMs) => {
+  for (const [k, v] of store.entries()) {
+    const isExpiredWindow = !v?.firstFailureAt || (t - v.firstFailureAt) > windowMs;
+    const isUnlocked = !v?.lockUntil || v.lockUntil <= t;
+    if (isExpiredWindow && isUnlocked) store.delete(k);
+  }
+
+  if (store.size <= MAX_TRACKED_KEYS) return;
+
+  for (const [k, v] of store.entries()) {
+    if (store.size <= MAX_TRACKED_KEYS) break;
+    const isLocked = v?.lockUntil && v.lockUntil > t;
+    if (!isLocked) store.delete(k);
+  }
+};
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -60,12 +86,10 @@ function createBruteForceProtection(options) {
 
   const shield = async (req, res, next) => {
     const t = now();
-    if (t - lastCleanupAt > windowMs) {
-      for (const [k, v] of store.entries()) {
-        const isExpiredWindow = !v?.firstFailureAt || (t - v.firstFailureAt) > windowMs;
-        const isUnlocked = !v?.lockUntil || v.lockUntil <= t;
-        if (isExpiredWindow && isUnlocked) store.delete(k);
-      }
+    // Prune on a timer, and also immediately whenever the cap is exceeded —
+    // otherwise a burst inside a single window could blow past it unchecked.
+    if (t - lastCleanupAt > windowMs || store.size > MAX_TRACKED_KEYS) {
+      pruneStore(t, windowMs);
       lastCleanupAt = t;
     }
 

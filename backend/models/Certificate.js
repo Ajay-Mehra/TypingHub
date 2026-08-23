@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const crypto = require('crypto');
 
 const certificateSchema = new mongoose.Schema({
   userId: {
@@ -13,6 +14,14 @@ const certificateSchema = new mongoose.Schema({
   fatherName: {
     type: String,
     required: true
+  },
+  // The candidate chooses S/o, D/o, W/o or C/o. This path did not exist, so
+  // Mongoose strict mode silently discarded the submitted value and every
+  // certificate was rendered and returned as "S/o".
+  relationType: {
+    type: String,
+    enum: ['S/o', 'D/o', 'W/o', 'C/o'],
+    default: 'S/o'
   },
   mobileNumber: {
     type: String,
@@ -82,15 +91,28 @@ const certificateSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Generate unique certificate ID & verification code
+// Last-resort identifier generation.
+// The controller always supplies crypto-random ids; this hook only covers
+// direct model use (scripts, migrations). It previously used Math.random() and
+// embedded Date.now(), which made both the certificate id and the verification
+// code predictable — and the verification code is a credential.
 certificateSchema.pre('save', function(next) {
   if (!this.certificateId) {
-    this.certificateId = 'CERT-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+    this.certificateId = 'CERT-' + crypto.randomBytes(9).toString('hex').toUpperCase();
   }
   if (!this.verificationCode) {
-    this.verificationCode = 'VC-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+    this.verificationCode = 'VC-' + crypto.randomBytes(9).toString('hex').toUpperCase();
   }
   next();
 });
+
+// One course-completion certificate per user per course.
+certificateSchema.index(
+  { userId: 1, courseId: 1, certificateType: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { certificateType: 'course_completion' }
+  }
+);
 
 module.exports = mongoose.model('Certificate', certificateSchema);

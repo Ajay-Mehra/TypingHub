@@ -171,28 +171,28 @@ const CompetitionRegistrationModal: React.FC<CompetitionRegistrationModalProps> 
         // 1. Load Razorpay SDK
         await paymentService.loadRazorpaySDK();
 
-        // 2. Create order from backend
-        const receipt = `competition_${Date.now()}`;
-        const amount = competitionStatus?.entryFee || 10;
-        const order = await paymentService.createOrder(amount, receipt, {
-          name: formData.name.trim(),
-          mobile: formData.mobile.trim(),
-          type: 'competition',
-        });
+        // 2. Create order from backend. The amount is derived server-side from
+        //    the competition's entry fee — it is not sent from here.
+        const receipt = `competition_${Date.now().toString(36)}`;
+        const order = await paymentService.createOrder(receipt);
 
-        // 3. Open Razorpay payment popup
-        const paymentResponse = await paymentService.initializeRazorpayPayment(
-          order.orderId,
-          order.amount,
-          order.currency,
-          'TypingHub',
-          'Competition Registration',
-          {
+        // 3. Open Razorpay payment popup.
+        //    order.amount is ALREADY in paise (Razorpay's own unit). The old
+        //    call passed it to initializeRazorpayPayment, which multiplied by
+        //    100 again — a 100x mismatch against the order, so Razorpay
+        //    rejected the checkout and paid registration never worked.
+        const paymentResponse = await paymentService.openCheckout({
+          orderId: order.orderId,
+          amountInPaise: order.amount,
+          currency: order.currency,
+          name: 'TypingHub',
+          description: 'Competition Registration',
+          prefill: {
             name: formData.name.trim(),
             contact: formData.mobile.trim(),
           },
-          { competition: true }
-        );
+          notes: { competition: true }
+        });
 
         // 4. Verify payment on backend
         await paymentService.verifyPayment({
@@ -201,12 +201,15 @@ const CompetitionRegistrationModal: React.FC<CompetitionRegistrationModalProps> 
           razorpay_signature: paymentResponse.razorpay_signature,
         });
 
-        // 5. Register for competition only after payment success
+        // 5. Register for competition only after payment success.
+        //    The server re-fetches this payment from Razorpay and checks the
+        //    captured amount against the entry fee, so paymentAmount here is
+        //    informational only.
         const result = await registerForCompetition({
           name: formData.name.trim(),
           mobile: formData.mobile.trim(),
           paymentId: paymentResponse.razorpay_payment_id,
-          paymentAmount: amount,
+          paymentAmount: order.amount / 100,
         });
 
         if (result.success) {

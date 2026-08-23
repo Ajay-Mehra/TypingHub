@@ -1,6 +1,41 @@
+const crypto = require('crypto');
+const mongoose = require('mongoose');
 const Order = require('../models/Order');
 const Cart = require('../models/Cart');
+const Card = require('../models/Card');
 const StoreConfig = require('../models/StoreConfig');
+const { publicError } = require('../utils/safeError');
+const { timingSafeCompare } = require('../utils/secureCompare');
+
+/**
+ * Resolves a client-supplied cart line to the authoritative catalogue record.
+ * The client may send either an id string or a whole product object; either way
+ * only the id is trusted and every price is re-read from the database.
+ */
+const resolveCatalogueProduct = async (rawProduct) => {
+  const candidateId = rawProduct && typeof rawProduct === 'object'
+    ? (rawProduct._id || rawProduct.id)
+    : rawProduct;
+
+  if (candidateId && mongoose.Types.ObjectId.isValid(String(candidateId))) {
+    const byId = await Card.findById(String(candidateId));
+    if (byId) return byId;
+  }
+
+  // Fall back to the slug, which is unique on the Card schema.
+  const candidateSlug = rawProduct && typeof rawProduct === 'object'
+    ? rawProduct.slug
+    : rawProduct;
+  if (candidateSlug && typeof candidateSlug === 'string') {
+    const bySlug = await Card.findOne({ slug: String(candidateSlug).toLowerCase().trim() });
+    if (bySlug) return bySlug;
+  }
+
+  return null;
+};
+
+/** Collision-resistant, non-sequential public order reference. */
+const generateOrderId = () => `ORD-TG-${crypto.randomBytes(6).toString('hex').toUpperCase()}`;
 
 // Helper to get or create Store Configuration
 const getOrCreateStoreConfig = async () => {
@@ -38,52 +73,94 @@ exports.createOrder = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Complete delivery address details are required.' });
     }
 
+    // Only two payment methods are selectable by a client.
+    const resolvedPaymentMethod = paymentMethod === 'ONLINE' ? 'ONLINE' : 'COD';
+
     // Verify COD Availability if COD chosen
     const storeConfig = await getOrCreateStoreConfig();
-    if (paymentMethod === 'COD' && !storeConfig.enableCOD) {
+    if (resolvedPaymentMethod === 'COD' && !storeConfig.enableCOD) {
       return res.status(400).json({
         success: false,
         message: 'Cash on Delivery is currently disabled by Admin to prevent fraud. Please select Online Payment.'
       });
     }
 
-    // Calculate subtotal & totals
+    if (items.length > 50) {
+      return res.status(400).json({ success: false, message: 'Too many items in a single order.' });
+    }
+
+    // Re-price every line from the catalogue. The request body is never trusted
+    // for money: previously the unit price came straight from the client's
+    // `item.product.discountedPrice`, so anyone could place a ₹1 order for any
+    // product by editing the JSON.
     let subtotal = 0;
-    const formattedItems = items.map(it => {
-      const p = it.product;
-      const unitPrice = Number(p.discountedPrice || p.originalPrice || p.price || 0);
-      const qty = Number(it.quantity) || 1;
+    const formattedItems = [];
+    for (const it of items) {
+      const catalogueProduct = await resolveCatalogueProduct(it && (it.product || it.productId));
+      if (!catalogueProduct) {
+        return res.status(400).json({
+          success: false,
+          message: 'One or more items in your cart are no longer available.'
+        });
+      }
+      if (catalogueProduct.isActive === false) {
+        return res.status(400).json({
+          success: false,
+          message: `"${catalogueProduct.title}" is no longer available.`
+        });
+      }
+      if (catalogueProduct.productType === 'affiliate') {
+        return res.status(400).json({
+          success: false,
+          message: 'Affiliate products cannot be ordered through this store.'
+        });
+      }
+
+      const qty = Math.floor(Number(it.quantity));
+      if (!Number.isFinite(qty) || qty < 1 || qty > 20) {
+        return res.status(400).json({
+          success: false,
+          message: 'Item quantity must be a whole number between 1 and 20.'
+        });
+      }
+
+      const unitPrice = Number(catalogueProduct.discountedPrice);
+      if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'This product is mispriced and cannot be ordered. Please contact support.'
+        });
+      }
+
       subtotal += unitPrice * qty;
-      return {
-        product: p,
+      formattedItems.push({
+        product: catalogueProduct.toObject(),
         quantity: qty,
         price: unitPrice
-      };
-    });
+      });
+    }
 
-    const finalDiscount = Number(discount) || 0;
+    // Discounts are server-derived. The client used to be able to post any
+    // `discount` it liked, including one large enough to zero out the total.
+    // Until a storefront coupon engine exists, no discount is honoured here.
+    const requestedDiscount = Number(discount) || 0;
+    if (requestedDiscount > 0) {
+      console.warn('[createOrder] ignoring client-supplied discount', {
+        requestedDiscount,
+        couponCode: String(couponCode || '').slice(0, 32)
+      });
+    }
+    const finalDiscount = 0;
+
     const shippingFee = subtotal >= (storeConfig.freeShippingThreshold || 499) ? 0 : (storeConfig.flatShippingFee || 50);
     const totalAmount = Math.max(0, subtotal - finalDiscount + shippingFee);
 
-    // Unique Order ID Generator
-    const timestamp = Date.now().toString().slice(-6);
-    const randomHex = Math.floor(1000 + Math.random() * 9000);
-    const orderId = `ORD-TG-${timestamp}${randomHex}`;
+    const orderId = generateOrderId();
 
-    // Auto-link user ID if req.user is set or if mobile/email matches an existing User
-    let userId = req.user ? req.user._id : undefined;
-    if (!userId && (shippingAddress.mobile || shippingAddress.email)) {
-      const User = require('../models/User');
-      const matchedUser = await User.findOne({
-        $or: [
-          ...(shippingAddress.mobile ? [{ mobile: shippingAddress.mobile }] : []),
-          ...(shippingAddress.email ? [{ email: shippingAddress.email }] : [])
-        ]
-      });
-      if (matchedUser) {
-        userId = matchedUser._id;
-      }
-    }
+    // Only bind the order to an account when the request is actually
+    // authenticated. Matching on the posted mobile/email let an anonymous
+    // caller attach arbitrary orders to any registered user's history.
+    const userId = req.user ? req.user._id : undefined;
 
     const newOrder = new Order({
       orderId,
@@ -91,15 +168,17 @@ exports.createOrder = async (req, res) => {
       guestEmail: shippingAddress.email || '',
       items: formattedItems,
       shippingAddress,
-      paymentMethod,
+      // UPI_TEST exists in the schema enum for local testing; never let a
+      // request select it.
+      paymentMethod: resolvedPaymentMethod,
       paymentStatus: 'Pending',
       orderStatus: 'Pending',
       subtotal,
       discount: finalDiscount,
       shippingFee,
       totalAmount,
-      couponCode,
-      notes
+      couponCode: String(couponCode || '').slice(0, 32),
+      notes: String(notes || '').slice(0, 500)
     });
 
     await newOrder.save();
@@ -116,7 +195,14 @@ exports.createOrder = async (req, res) => {
     });
   } catch (err) {
     console.error('createOrder error:', err);
-    res.status(500).json({ success: false, message: err.message || 'Server error placing order' });
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Order details are incomplete or invalid. Please check your delivery address.'
+      });
+    }
+    // Never echo raw driver/mongoose messages back to the client.
+    res.status(500).json({ success: false, message: 'Server error placing order' });
   }
 };
 
@@ -144,7 +230,7 @@ exports.getMyOrders = async (req, res) => {
     res.status(200).json({ success: true, orders });
   } catch (err) {
     console.error('getMyOrders error:', err);
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: publicError(err) });
   }
 };
 
@@ -154,14 +240,34 @@ exports.getMyOrders = async (req, res) => {
 exports.getOrderById = async (req, res) => {
   try {
     const { orderId } = req.params;
-    const order = await Order.findOne({ orderId });
+    const order = await Order.findOne({ orderId: String(orderId) });
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
-    res.status(200).json({ success: true, order });
+
+    // This endpoint used to be fully public, so anyone who guessed or
+    // enumerated an order reference could read the buyer's full name, mobile
+    // number and home address. Callers must now prove they are entitled to it.
+    if (req.admin) {
+      return res.status(200).json({ success: true, order });
+    }
+
+    if (req.user && order.user && String(order.user) === String(req.user._id)) {
+      return res.status(200).json({ success: true, order });
+    }
+
+    // Guest checkout has no account to match against, so the caller must
+    // additionally supply the mobile number used on the order.
+    const providedMobile = String(req.query.mobile || '').trim();
+    if (providedMobile && order.shippingAddress?.mobile
+      && timingSafeCompare(order.shippingAddress.mobile, providedMobile)) {
+      return res.status(200).json({ success: true, order });
+    }
+
+    return res.status(404).json({ success: false, message: 'Order not found' });
   } catch (err) {
     console.error('getOrderById error:', err);
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'Server error fetching order' });
   }
 };
 
@@ -170,11 +276,35 @@ exports.getOrderById = async (req, res) => {
 // @access  Private (Admin)
 exports.getAllOrdersAdmin = async (req, res) => {
   try {
-    const orders = await Order.find({}).sort({ createdAt: -1 });
-    res.status(200).json({ success: true, count: orders.length, orders });
+    // Paginated. Returning the entire collection meant every admin dashboard
+    // load pulled all orders (with full addresses) into memory at once, which
+    // gets slower and heavier forever as the store grows.
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 50));
+    const skip = (page - 1) * limit;
+
+    const filter = {};
+    const allowedOrderStatus = ['Pending', 'Processing', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled'];
+    const allowedPaymentStatus = ['Pending', 'Paid', 'Failed', 'Refunded'];
+    if (allowedOrderStatus.includes(req.query.orderStatus)) filter.orderStatus = req.query.orderStatus;
+    if (allowedPaymentStatus.includes(req.query.paymentStatus)) filter.paymentStatus = req.query.paymentStatus;
+
+    const [orders, total] = await Promise.all([
+      Order.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+      Order.countDocuments(filter)
+    ]);
+
+    res.status(200).json({
+      success: true,
+      count: orders.length,
+      total,
+      page,
+      pages: Math.ceil(total / limit) || 1,
+      orders
+    });
   } catch (err) {
     console.error('getAllOrdersAdmin error:', err);
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: publicError(err) });
   }
 };
 
@@ -192,7 +322,19 @@ exports.updateOrderStatusAdmin = async (req, res) => {
       trackingUrl
     } = req.body;
 
-    const order = await Order.findOne({ orderId });
+    // Validate against the schema enums up front. Passing an unknown value
+    // through to save() produced a ValidationError that this handler reported
+    // as an opaque 500.
+    const allowedOrderStatus = ['Pending', 'Processing', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled'];
+    const allowedPaymentStatus = ['Pending', 'Paid', 'Failed', 'Refunded'];
+    if (orderStatus !== undefined && !allowedOrderStatus.includes(orderStatus)) {
+      return res.status(400).json({ success: false, message: 'Invalid order status.' });
+    }
+    if (paymentStatus !== undefined && !allowedPaymentStatus.includes(paymentStatus)) {
+      return res.status(400).json({ success: false, message: 'Invalid payment status.' });
+    }
+
+    const order = await Order.findOne({ orderId: String(orderId) });
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
@@ -211,7 +353,7 @@ exports.updateOrderStatusAdmin = async (req, res) => {
     });
   } catch (err) {
     console.error('updateOrderStatusAdmin error:', err);
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: publicError(err) });
   }
 };
 
@@ -233,7 +375,7 @@ exports.deleteOrderAdmin = async (req, res) => {
     });
   } catch (err) {
     console.error('deleteOrderAdmin error:', err);
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: publicError(err) });
   }
 };
 
@@ -246,7 +388,7 @@ exports.getStoreConfig = async (req, res) => {
     res.status(200).json({ success: true, config });
   } catch (err) {
     console.error('getStoreConfig error:', err);
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: publicError(err) });
   }
 };
 
@@ -272,7 +414,7 @@ exports.updateStoreConfig = async (req, res) => {
     });
   } catch (err) {
     console.error('updateStoreConfig error:', err);
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: publicError(err) });
   }
 };
 
@@ -305,7 +447,15 @@ exports.createRazorpayOrder = async (req, res) => {
       key_secret: keySecret
     });
 
+    if (orderObj.paymentStatus === 'Paid') {
+      return res.status(400).json({ success: false, message: 'This order has already been paid.' });
+    }
+
     const amountInPaise = Math.round(orderObj.totalAmount * 100);
+    if (!Number.isInteger(amountInPaise) || amountInPaise < 100) {
+      return res.status(400).json({ success: false, message: 'Order total is not payable online.' });
+    }
+
     const options = {
       amount: amountInPaise,
       currency: 'INR',
@@ -313,6 +463,11 @@ exports.createRazorpayOrder = async (req, res) => {
     };
 
     const rzpOrder = await rzp.orders.create(options);
+
+    // Remember which Razorpay order belongs to this shop order. Verification
+    // later refuses any signature that was produced for a different one.
+    orderObj.razorpayOrderId = rzpOrder.id;
+    await orderObj.save();
 
     res.status(200).json({
       success: true,
@@ -323,7 +478,7 @@ exports.createRazorpayOrder = async (req, res) => {
     });
   } catch (err) {
     console.error('createRazorpayOrder error:', err);
-    res.status(500).json({ success: false, message: err.message || 'Failed to create Razorpay order instance' });
+    res.status(500).json({ success: false, message: publicError(err) || 'Failed to create Razorpay order instance' });
   }
 };
 
@@ -343,24 +498,55 @@ exports.verifyRazorpayPayment = async (req, res) => {
       return res.status(500).json({ success: false, message: 'Payment gateway verification configuration is missing.' });
     }
 
-    const crypto = require('crypto');
+    const order = await Order.findOne({ orderId: String(orderId) });
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found.' });
+    }
+
+    // Bind the signature to THIS order. Without this check an attacker could
+    // pay ₹1 for a cheap order of their own, then replay that order's valid
+    // signature against any other (expensive) order id and have it marked Paid.
+    if (!order.razorpayOrderId || order.razorpayOrderId !== razorpayOrderId) {
+      console.warn('[verifyRazorpayPayment] razorpay order mismatch', {
+        orderId: order.orderId,
+        expected: order.razorpayOrderId,
+        received: razorpayOrderId
+      });
+      return res.status(400).json({
+        success: false,
+        message: 'This payment does not belong to the specified order.'
+      });
+    }
+
     const generatedSignature = crypto
       .createHmac('sha256', keySecret)
       .update(`${razorpayOrderId}|${razorpayPaymentId}`)
       .digest('hex');
 
-    if (generatedSignature !== razorpaySignature) {
+    const signatureBuffer = Buffer.from(String(razorpaySignature), 'utf8');
+    const expectedBuffer = Buffer.from(generatedSignature, 'utf8');
+    const signatureValid = signatureBuffer.length === expectedBuffer.length
+      && crypto.timingSafeEqual(signatureBuffer, expectedBuffer);
+
+    if (!signatureValid) {
       return res.status(400).json({ success: false, message: 'Invalid Razorpay payment signature verification failed.' });
     }
 
-    // Update order status in Database
-    const order = await Order.findOne({ orderId });
-    if (order) {
-      order.paymentStatus = 'Paid';
-      order.paymentMethod = 'ONLINE';
-      order.notes = `Razorpay Payment Verified (ID: ${razorpayPaymentId})`;
-      await order.save();
+    // Idempotent: a replayed callback for an already-settled order is a no-op
+    // rather than a second fulfilment.
+    if (order.paymentStatus === 'Paid') {
+      return res.status(200).json({
+        success: true,
+        message: 'Payment already verified for this order.',
+        order
+      });
     }
+
+    order.paymentStatus = 'Paid';
+    order.paymentMethod = 'ONLINE';
+    order.razorpayPaymentId = razorpayPaymentId;
+    order.paidAt = new Date();
+    await order.save();
 
     res.status(200).json({
       success: true,
@@ -369,13 +555,26 @@ exports.verifyRazorpayPayment = async (req, res) => {
     });
   } catch (err) {
     console.error('verifyRazorpayPayment error:', err);
-    res.status(500).json({ success: false, message: err.message || 'Payment verification failed' });
+    if (err.code === 11000) {
+      // The unique index on razorpayPaymentId rejected a replay of a payment
+      // that has already been applied to a different order.
+      return res.status(409).json({
+        success: false,
+        message: 'This payment has already been applied to another order.'
+      });
+    }
+    res.status(500).json({ success: false, message: 'Payment verification failed' });
   }
 };
 
 // Background Auto-Cancel Function for Unpaid Online Orders older than 24 hours
 const autoCancelUnpaidOrders = async () => {
   try {
+    // The first run fires a few seconds after module load, which can be before
+    // Mongoose has finished connecting. Skipping is cheaper than relying on
+    // command buffering to paper over it.
+    if (mongoose.connection.readyState !== 1) return;
+
     const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const result = await Order.updateMany(
       {
@@ -399,8 +598,14 @@ const autoCancelUnpaidOrders = async () => {
   }
 };
 
-// Run auto-cancel check on server init and every 60 minutes
-setTimeout(autoCancelUnpaidOrders, 5000);
-setInterval(autoCancelUnpaidOrders, 60 * 60 * 1000);
+// Run auto-cancel check on server init and every 60 minutes.
+// Both timers are unref'd so they never hold the event loop open — otherwise
+// graceful shutdown stalls for up to an hour and test runners hang.
+if (process.env.DISABLE_BACKGROUND_JOBS !== 'true') {
+  const kickoff = setTimeout(autoCancelUnpaidOrders, 5000);
+  const recurring = setInterval(autoCancelUnpaidOrders, 60 * 60 * 1000);
+  if (typeof kickoff.unref === 'function') kickoff.unref();
+  if (typeof recurring.unref === 'function') recurring.unref();
+}
 
 exports.autoCancelUnpaidOrders = autoCancelUnpaidOrders;

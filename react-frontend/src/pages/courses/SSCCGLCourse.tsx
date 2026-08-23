@@ -5,6 +5,7 @@ import TypingEngine from '../../components/common/TypingEngine';
 import ExamInfoContent from '../../components/common/ExamInfoContent';
 import { useCourse } from '../../contexts/CourseContext';
 import { sscCglData } from '../../data/examData/sscCglData';
+import { readJSONArray } from '../../utils/safeStorage';
 
 const SSCCGLCourse: React.FC = () => {
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ const SSCCGLCourse: React.FC = () => {
     console.log('SSC-CGL Test Results:', results);
     
     // Save test results to localStorage for progress tracking
-    const testResults = JSON.parse(localStorage.getItem('sscCglTestResults') || '[]');
+    const testResults = readJSONArray<any>('sscCglTestResults', []);
     const newResult = {
       id: Date.now(),
       date: new Date().toISOString(),

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
+import { getAccessToken } from '../utils/authToken';
 
 declare global {
   interface Window {
@@ -28,17 +29,28 @@ export interface CompetitionPayment {
   paymentId: string;
 }
 
+export interface CourseOrder {
+  free: boolean;
+  keyId?: string;
+  razorpayOrderId?: string;
+  amountInPaise: number;
+  finalPrice: number;
+  currency?: string;
+}
+
 class PaymentService {
   private baseURL = `${API_CONFIG.BASE_URL}/payment`;
+  private courseURL = `${API_CONFIG.BASE_URL}/courses`;
 
-  // Create payment order
-  async createOrder(amount: number, receipt: string, notes?: any): Promise<PaymentOrder> {
+  /**
+   * Creates a COMPETITION entry order. The server derives the amount from the
+   * competition's entry fee; `receipt` is the only client-supplied field.
+   */
+  async createOrder(receipt: string, competitionId?: string): Promise<PaymentOrder> {
     try {
       const response = await axios.post(`${this.baseURL}/create-order`, {
-        amount,
-        currency: 'INR',
         receipt,
-        notes
+        competitionId
       });
 
       if (response.data.success) {
@@ -48,6 +60,27 @@ class PaymentService {
       }
     } catch (error: any) {
       throw new Error(error.response?.data?.message || 'Error creating payment order');
+    }
+  }
+
+  /**
+   * Creates a COURSE purchase order.
+   *
+   * Course checkout used to call createOrder() above — the competition
+   * endpoint — so buyers were quoted the competition entry fee and enrolment
+   * always failed its amount check. The price here is computed server-side
+   * from the course and a server-validated coupon.
+   */
+  async createCourseOrder(courseId: string, couponCode?: string): Promise<CourseOrder> {
+    try {
+      const response = await axios.post(
+        `${this.courseURL}/create-order`,
+        { courseId, couponCode },
+        { headers: { Authorization: `Bearer ${getAccessToken() || ''}` } }
+      );
+      return response.data as CourseOrder;
+    } catch (error: any) {
+      throw new Error(error.response?.data?.error || error.response?.data?.message || 'Error starting course payment');
     }
   }
 
@@ -96,52 +129,84 @@ class PaymentService {
     }
   }
 
-  // Initialize Razorpay payment
+  /**
+   * Opens the Razorpay checkout for an order the SERVER created.
+   *
+   * `amountInPaise` and `keyId` both come from the server response. The old
+   * signature took rupees and multiplied by 100 here, and read the key from
+   * REACT_APP_RAZORPAY_KEY_ID — which is not defined in any committed env
+   * file, so checkout was initialised with `key: undefined` and never opened.
+   */
+  async openCheckout(params: {
+    keyId?: string;
+    orderId: string;
+    amountInPaise: number;
+    currency?: string;
+    name?: string;
+    description?: string;
+    prefill?: { name?: string; email?: string; contact?: string };
+    notes?: any;
+  }): Promise<any> {
+    const keyId = params.keyId || process.env.REACT_APP_RAZORPAY_KEY_ID;
+
+    return new Promise((resolve, reject) => {
+      if (!window.Razorpay) {
+        reject(new Error('Razorpay SDK not loaded'));
+        return;
+      }
+      if (!keyId) {
+        reject(new Error('Payment gateway is not configured. Please contact support.'));
+        return;
+      }
+      if (!params.orderId || !Number.isFinite(params.amountInPaise) || params.amountInPaise <= 0) {
+        reject(new Error('Could not start payment: invalid order.'));
+        return;
+      }
+
+      const options = {
+        // RAZORPAY_KEY_ID is the publishable key — safe in the browser.
+        // Never put RAZORPAY_KEY_SECRET in frontend code.
+        key: keyId,
+        amount: params.amountInPaise,
+        currency: params.currency || 'INR',
+        name: params.name || 'TypingHub.in',
+        description: params.description || 'TypingHub purchase',
+        order_id: params.orderId,
+        prefill: params.prefill || {},
+        notes: params.notes || {},
+        theme: { color: '#1976d2' },
+        handler: (response: any) => resolve(response),
+        modal: {
+          ondismiss: () => reject(new Error('Payment cancelled'))
+        }
+      };
+
+      const razorpay = new window.Razorpay(options);
+      razorpay.on('payment.failed', (resp: any) => {
+        reject(new Error(resp?.error?.description || 'Payment failed'));
+      });
+      razorpay.open();
+    });
+  }
+
+  /** @deprecated Use openCheckout, which takes a server-computed paise amount. */
   async initializeRazorpayPayment(
     orderId: string,
     amount: number,
     currency: string = 'INR',
     name: string = 'TypingHub',
     description: string = 'Competition Registration',
-    prefill?: {
-      name?: string;
-      email?: string;
-      contact?: string;
-    },
+    prefill?: { name?: string; email?: string; contact?: string },
     notes?: any
   ): Promise<any> {
-    return new Promise((resolve, reject) => {
-      if (!window.Razorpay) {
-        reject(new Error('Razorpay SDK not loaded'));
-        return;
-      }
-
-      const options = {
-        // RAZORPAY_KEY_ID is the publishable key — safe to expose in frontend
-        // Never put RAZORPAY_KEY_SECRET in frontend code
-        key: process.env.REACT_APP_RAZORPAY_KEY_ID,
-        amount: amount * 100, // Convert to paise
-        currency,
-        name,
-        description,
-        order_id: orderId,
-        prefill: prefill || {},
-        notes: notes || {},
-        theme: {
-          color: '#1976d2'
-        },
-        handler: (response: any) => {
-          resolve(response);
-        },
-        modal: {
-          ondismiss: () => {
-            reject(new Error('Payment cancelled'));
-          }
-        }
-      };
-
-      const razorpay = new window.Razorpay(options);
-      razorpay.open();
+    return this.openCheckout({
+      orderId,
+      amountInPaise: Math.round(amount * 100),
+      currency,
+      name,
+      description,
+      prefill,
+      notes
     });
   }
 

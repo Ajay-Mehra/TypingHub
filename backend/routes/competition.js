@@ -16,9 +16,34 @@ const {
   downloadResultsPDF
 } = require('../controllers/competitionController');
 const { verifyAdmin, verifySuperAdmin } = require('../middleware/authMiddleware');
+const jwt = require('jsonwebtoken');
+const config = require('../config');
+const Admin = require('../models/Admin');
+
+/**
+ * Sets req.admin when a valid admin token is present, without requiring one.
+ * getCompetitionStatus uses it to decide whether to include the passage, which
+ * administrators need in order to edit it but which must stay hidden from
+ * entrants until they join with a valid secret ID.
+ */
+const detectAdmin = async (req, res, next) => {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith('Bearer ')) return next();
+  try {
+    const decoded = jwt.verify(header.slice('Bearer '.length).trim(), config.ACCESS_TOKEN_SECRET);
+    if (decoded.role !== 'super_admin' && decoded.role !== 'sub_admin') return next();
+    const admin = await Admin.findById(decoded.id);
+    if (admin && admin.isApproved && (admin.tokenVersion || 0) === (decoded.tokenVersion || 0)) {
+      req.admin = admin;
+    }
+  } catch {
+    // Anonymous caller.
+  }
+  return next();
+};
 
 // Public routes
-router.get('/status', getCompetitionStatus);
+router.get('/status', detectAdmin, getCompetitionStatus);
 router.get('/public-results', getPublicResults);
 router.post('/register', registerForCompetition);
 router.post('/join', joinCompetition);

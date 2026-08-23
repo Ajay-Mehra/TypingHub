@@ -69,8 +69,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const storedUser = getStoredUser();
 
         if (storedUser && token) {
-          const parsedUser = JSON.parse(storedUser);
-          // Instantly restore session from localStorage so refresh never logs user out
+          // localStorage is attacker-writable, so the cached role is used ONLY
+          // to pick which check-auth endpoint to call. The authoritative user
+          // (including its role) always comes from the server response below.
+          let parsedUser: any = null;
+          try {
+            parsedUser = JSON.parse(storedUser);
+          } catch {
+            // Corrupt cache: drop it rather than throwing out of the effect.
+            clearStoredUser();
+          }
+
+          if (!parsedUser) {
+            clearAccessToken();
+            setIsAuthenticated(false);
+            setUser(null);
+            return;
+          }
+
+          // Optimistically restore so a refresh does not flash the logged-out UI.
           setIsAuthenticated(true);
           setUser(parsedUser);
 
@@ -87,16 +104,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 }
               );
               if (response.data.success && response.data.user) {
+                // Server-confirmed identity replaces the cached copy, so an
+                // edited localStorage role cannot survive this point.
                 setUser(response.data.user);
                 setStoredUser(JSON.stringify(response.data.user));
+              } else {
+                // A 200 that does not confirm the session is still a failed
+                // verification; it previously left the optimistic (cached)
+                // admin identity in place.
+                clearAccessToken();
+                clearStoredUser();
+                setIsAuthenticated(false);
+                setUser(null);
               }
             } catch (error) {
               console.warn('Background auth check failed:', error);
-              if (
-                axios.isAxiosError(error) && 
-                error.response && 
-                (error.response.status === 401 || error.response.status === 403)
-              ) {
+              const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+              const isNetworkError = axios.isAxiosError(error) && !error.response;
+
+              // Only a genuine network failure is allowed to keep the
+              // optimistic session. Any HTTP response other than success —
+              // 401, 403, 404, 500 — means the server did not vouch for this
+              // identity, and previously anything except 401/403 left a
+              // localStorage-supplied admin role active in the UI.
+              if (!isNetworkError && status !== undefined) {
                 clearAccessToken();
                 clearStoredUser();
                 setIsAuthenticated(false);

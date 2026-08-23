@@ -66,23 +66,6 @@ const CompetitionTypingTest: React.FC = () => {
     
     setTestCompleted(true);
     
-          // Debug: Log the test results and competition data
-      console.log('Test Results received:', testResults);
-      console.log('Test Results keys:', Object.keys(testResults));
-      console.log('Test Results values:', Object.values(testResults));
-      console.log('Test Results types:', {
-        grossSpeed: typeof testResults.grossSpeed,
-        netSpeed: typeof testResults.netSpeed,
-        accuracy: typeof testResults.accuracy,
-        mistakes: typeof testResults.mistakes,
-        backspaces: typeof testResults.backspaces,
-        totalWords: typeof testResults.totalWords,
-        correctWords: typeof testResults.correctWords,
-        incorrectWords: typeof testResults.incorrectWords,
-        timeTaken: typeof testResults.timeTaken
-      });
-      console.log('Competition Data:', competitionData);
-    
     // Validate competition data
     if (!competitionData.secretId) {
       console.error('Missing competition secretId:', competitionData);
@@ -108,14 +91,15 @@ const CompetitionTypingTest: React.FC = () => {
         passage: competitionData.passage || ''
       };
     
-    // Validate required fields
-    if (!submissionData.secretId || submissionData.netSpeed < 0 || submissionData.accuracy < 0) {
-      console.error('Missing required fields:', submissionData);
+    // Validate required fields. typedText is mandatory: the server scores the
+    // attempt from it and ignores the client-computed speed/accuracy numbers.
+    if (!submissionData.secretId || !submissionData.typedText) {
+      console.error('Competition submission is missing required fields.');
       showToast('error', 'Test results are incomplete. Please try again.');
+      setTestCompleted(false);
       return;
     }
     
-    console.log('Submitting competition result with data:', submissionData);
     
     setIsSubmitting(true);
       
@@ -124,11 +108,6 @@ const CompetitionTypingTest: React.FC = () => {
         const result = await submitCompetitionResult(submissionData);
 
       if (result.success) {
-        // Debug logging to see what we're receiving
-        const resultData = result.data;
-        console.log('Competition result response:', result);
-        console.log('Result data:', resultData);
-        
         // Show simple success message without detailed results
         showToast('success', '🎉 Test submitted successfully! Redirecting to home page...');
         
@@ -170,12 +149,31 @@ const CompetitionTypingTest: React.FC = () => {
     );
   }
 
+  // Without the server-issued passage the attempt cannot be scored, so refuse
+  // to start rather than running the candidate against the wrong text.
+  if (!competitionData.passage) {
+    return (
+      <div className="competition-test-loading">
+        <p>
+          We could not load the competition passage. Please re-join the
+          competition from the home page and try again.
+        </p>
+        <button className="exit-btn" onClick={() => navigate('/')}>Back to Home</button>
+      </div>
+    );
+  }
+
   // Competition test configuration - 10 minutes
   const competitionConfig = {
     testName: 'Weekly Competition Test',
     timeLimit: 600, // 10 minutes (600 seconds)
     passageCategory: 'general',
-    customPassage: competitionData?.passage || 'Welcome to TypingHub Weekly Competition! This is a test passage for the typing competition. Participants will be tested on their typing speed and accuracy using this text. The competition aims to improve typing skills and provide a platform for users to showcase their abilities. Good luck to all participants!',
+    // Must be the passage the server handed back from /join. There used to be a
+    // hardcoded fallback here, which was worse than useless now that the server
+    // re-scores the attempt against its OWN copy of the passage: typing the
+    // fallback perfectly would score close to zero. The guard above redirects
+    // rather than letting anyone start against the wrong text.
+    customPassage: competitionData.passage as string,
     qualificationCriteria: {
       minWpm: 20,
       minAccuracy: 80
@@ -183,7 +181,6 @@ const CompetitionTypingTest: React.FC = () => {
     onTestComplete: handleTestComplete // Callback for when test is completed
   };
   
-  console.log('Competition config:', competitionConfig);
 
   return (
     <>

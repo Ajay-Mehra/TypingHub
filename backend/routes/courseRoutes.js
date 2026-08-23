@@ -10,29 +10,38 @@ router.get('/', courseController.getAllCourses);
 // GET all active coupons
 router.get('/coupons/active', courseController.getActiveCoupons);
 
-// POST validate coupon code
-router.post('/coupons/validate', authMiddleware.requireAuth, courseController.validateCoupon);
+// POST validate coupon code.
+// This is a SHOPPER action, so it must be gated on verifyUser. It was gated on
+// requireAuth, which is an alias for verifyAdmin — meaning a normal customer
+// could never apply a coupon, only an administrator could.
+router.post('/coupons/validate', authMiddleware.verifyUser, courseController.validateCoupon);
 
-// Admin-only routes (protected)
-// GET all courses (including inactive)
-router.get('/admin/all', authMiddleware.requireAuth, authMiddleware.requireAdmin, courseController.getAdminCourses);
+// POST start a course payment. Amount is derived server-side from the course
+// price and a server-validated coupon.
+router.post('/create-order', authMiddleware.verifyUser, courseController.createCourseOrder);
+
+// Admin-only routes (protected).
+// requireAuth and requireAdmin are both aliases of verifyAdmin, so chaining
+// them ran the same check twice. verifyAdmin is stated once, explicitly.
+router.get('/admin/all', authMiddleware.verifyAdmin, courseController.getAdminCourses);
 
 // POST create course
-router.post('/', authMiddleware.requireAuth, authMiddleware.requireAdmin, courseController.createCourse);
+router.post('/', authMiddleware.verifyAdmin, courseController.createCourse);
 
-// PUT update course
-router.put('/:id', authMiddleware.requireAuth, authMiddleware.requireAdmin, courseController.updateCourse);
-
-// DELETE course
-router.delete('/:id', authMiddleware.requireAuth, authMiddleware.requireAdmin, courseController.deleteCourse);
-
-// GET all coupons
-router.get('/coupons', authMiddleware.requireAuth, authMiddleware.requireAdmin, courseController.getAllCoupons);
+// GET all coupons — registered before '/:id' so 'coupons' is never captured
+// as a course id.
+router.get('/coupons', authMiddleware.verifyAdmin, courseController.getAllCoupons);
 
 // POST create coupon
-router.post('/coupons', authMiddleware.requireAuth, authMiddleware.requireAdmin, courseController.createCoupon);
+router.post('/coupons', authMiddleware.verifyAdmin, courseController.createCoupon);
 
 // DELETE coupon
-router.delete('/coupons/:id', authMiddleware.requireAuth, authMiddleware.requireAdmin, courseController.deleteCoupon);
+router.delete('/coupons/:id', authMiddleware.verifyAdmin, courseController.deleteCoupon);
+
+// PUT update course
+router.put('/:id', authMiddleware.verifyAdmin, courseController.updateCourse);
+
+// DELETE course
+router.delete('/:id', authMiddleware.verifyAdmin, courseController.deleteCourse);
 
 module.exports = router;

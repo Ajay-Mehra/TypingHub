@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const LiveExam = require('../models/LiveExam');
 const { verifyAdmin, verifySuperAdmin } = require('../middleware/authMiddleware');
+const { publicError } = require('../utils/safeError');
 
 // Get all live exams (public)
 router.get('/', async (req, res) => {
@@ -23,7 +24,7 @@ router.get('/', async (req, res) => {
     });
     res.json(filtered);
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    res.status(500).json({ message: 'Server error', error: publicError(err) });
   }
 });
 
@@ -33,7 +34,7 @@ router.get('/admin', verifyAdmin, async (req, res) => {
     const exams = await LiveExam.find().sort({ date: -1, createdAt: -1 });
     res.json(exams);
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    res.status(500).json({ message: 'Server error', error: publicError(err) });
   }
 });
 
@@ -44,7 +45,7 @@ router.get('/:id', async (req, res) => {
     if (!exam) return res.status(404).json({ message: 'Exam not found' });
     res.json(exam);
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    res.status(500).json({ message: 'Server error', error: publicError(err) });
   }
 });
 
@@ -101,7 +102,7 @@ router.patch('/:id/toggle-live', verifyAdmin, async (req, res) => {
     await exam.save();
     res.json(exam);
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    res.status(500).json({ message: 'Server error', error: publicError(err) });
   }
 });
 
@@ -112,7 +113,7 @@ router.delete('/:id', verifySuperAdmin, async (req, res) => {
     if (!exam) return res.status(404).json({ message: 'Exam not found' });
     res.json({ message: 'Exam deleted' });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    res.status(500).json({ message: 'Server error', error: publicError(err) });
   }
 });
 

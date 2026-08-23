@@ -328,7 +328,11 @@ export function alignTexts(
       ops,
       passageHighlights,
       correctChars: 0,
-      totalTypedChars: typed.length,
+      // Collapsed length, matching the main return path — raw length would
+      // count padding whitespace as keystrokes.
+      totalTypedChars:
+        typedWords.reduce((sum, w) => sum + w.length, 0) +
+        (typedWords.length > 0 ? typedWords.length - 1 : 0),
       correctWords: 0,
       incorrectWords: 0,
       totalTypedWords: typedWords.length,
@@ -456,15 +460,35 @@ export function alignTexts(
   }
 
   const correctWordChars = ops.filter((o) => o.type === 'correct').length;
-  // Account for correct spaces typed between words so perfect attempts achieve 100% accuracy
   const totalErrors = Math.ceil(breakdown.totalWeightedErrors);
-  const correctChars = Math.max(correctWordChars, Math.max(0, typed.length - totalErrors));
+
+  // Measure against the text that was actually ALIGNED, not the raw string.
+  //
+  // Alignment splits on /\s+/, so runs of whitespace are collapsed away and no
+  // op is ever emitted for them. Using `typed.length` for the character count
+  // therefore credited every padding space as a keystroke *and* — via
+  // `typed.length - totalErrors` — as a CORRECT keystroke, while contributing
+  // zero errors. Holding the spacebar consequently drove gross/net WPM upward
+  // without bound and pinned accuracy at 100%, which passed every score gate
+  // including the certificate qualification check.
+  //
+  // Counting the collapsed form (words plus one separator between each pair)
+  // makes surplus whitespace worth exactly nothing.
+  const separators = typedWords.length > 0 ? typedWords.length - 1 : 0;
+  const typedWordChars = typedWords.reduce((sum, w) => sum + w.length, 0);
+  const effectiveTypedChars = typedWordChars + separators;
+
+  // Correct characters can never exceed what was actually typed.
+  const correctChars = Math.min(
+    effectiveTypedChars,
+    Math.max(correctWordChars, Math.max(0, effectiveTypedChars - totalErrors))
+  );
 
   return {
     ops,
     passageHighlights,
     correctChars,
-    totalTypedChars: typed.length,
+    totalTypedChars: effectiveTypedChars,
     correctWords,
     incorrectWords,
     totalTypedWords: typedWords.length,

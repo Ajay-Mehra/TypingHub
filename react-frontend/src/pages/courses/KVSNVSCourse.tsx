@@ -5,6 +5,7 @@ import TypingEngine from '../../components/common/TypingEngine';
 import ExamInfoContent from '../../components/common/ExamInfoContent';
 import { useCourse } from '../../contexts/CourseContext';
 import { kvsData } from '../../data/examData/kvsData';
+import { readJSONArray } from '../../utils/safeStorage';
 
 const KVSNVSCourse: React.FC = () => {
   const navigate = useNavigate();
@@ -27,7 +28,7 @@ const KVSNVSCourse: React.FC = () => {
 
   const handleTestComplete = (results: any) => {
     console.log('KVS / NVS Test Results:', results);
-    const testResults = JSON.parse(localStorage.getItem('kvsNvsTestResults') || '[]');
+    const testResults = readJSONArray<any>('kvsNvsTestResults', []);
     const newResult = {
       id: Date.now(),
       date: new Date().toISOString(),

@@ -14,7 +14,9 @@ const {
   resetPasswordWithOtp,
   exists,
   googleLogin,
-  kickSession
+  kickSession,
+  listSessions,
+  changePassword
 } = require('../controllers/userAuthController');
 const userAuthMiddleware = require('../middleware/auth');
 const { csrfDoubleSubmit } = require('../middleware/csrfDoubleSubmit');
@@ -38,9 +40,8 @@ const userCsrf = csrfDoubleSubmit();
 router.post('/register', register);
 router.post('/login', userAuthProtection.limiter, userAuthProtection.shield, login);
 router.post('/refresh-token', userCsrf, refreshToken);
-router.post('/exists', exists);
+router.post('/exists', userAuthProtection.limiter, exists);
 router.post('/google', userAuthProtection.limiter, userAuthProtection.shield, googleLogin);
-router.post('/kick-session', kickSession);
 
 // OTP-based password reset
 router.post('/request-otp', userAuthProtection.limiter, userAuthProtection.shield, requestOtp);
@@ -50,5 +51,14 @@ router.post('/reset-password-otp', userAuthProtection.limiter, userAuthProtectio
 // Protected routes
 router.post('/logout', userCsrf, userAuthMiddleware, logout);
 router.get('/check-auth', userAuthMiddleware, checkAuth);
+
+// Session management. kick-session used to be public and would delete any
+// session document by id, letting anyone log arbitrary users out.
+router.get('/sessions', userAuthMiddleware, listSessions);
+router.post('/kick-session', userCsrf, userAuthMiddleware, kickSession);
+
+// Change password for the signed-in user. Rate limited because it accepts the
+// current password and is therefore a credential-verification oracle.
+router.post('/change-password', userAuthProtection.limiter, userAuthMiddleware, changePassword);
 
 module.exports = router; 

@@ -52,8 +52,15 @@ export function checkQualification(
   minAccuracy: number,
   testTimeLimitSeconds: number = SSC_TYPING.MIN_TEST_SECONDS
 ): boolean {
-  // Qualify if test ran for at least 10 seconds or min required time, and speed/accuracy criteria are met
-  const minRequiredTime = Math.min(10, testTimeLimitSeconds);
+  // The attempt must have run long enough to be a real sample.
+  //
+  // The floor used to be a hardcoded 10 seconds regardless of the exam length,
+  // so on a 10-minute test a candidate could type a handful of words perfectly,
+  // stop after 10 seconds, and be marked "Qualified" — high net WPM and 100%
+  // accuracy over a tiny sample. SSC_TYPING.MIN_TEST_SECONDS (60s) is the
+  // intended floor; it is still capped by the configured limit so a genuinely
+  // short drill can qualify.
+  const minRequiredTime = Math.min(SSC_TYPING.MIN_TEST_SECONDS, testTimeLimitSeconds);
   return (
     timeSeconds >= minRequiredTime &&
     netWpm >= minWpm &&

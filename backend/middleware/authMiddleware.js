@@ -3,19 +3,36 @@ const Admin = require('../models/Admin');
 const User = require('../models/User');
 const config = require('../config');
 
+const ADMIN_ROLES = ['super_admin', 'sub_admin'];
+
 const verifyAdmin = async (req, res, next) => {
   try {
     const token = req.header('Authorization')?.replace('Bearer ', '');
-    
+
     if (!token) {
       return res.status(401).json({ message: 'Access denied. No token provided.' });
     }
 
     const decoded = jwt.verify(token, config.ACCESS_TOKEN_SECRET);
+
+    // Admin and user tokens are signed with the SAME secret, so the role claim
+    // is what separates the two realms. Without this check the only thing
+    // stopping a user token from authenticating as an admin is that its id
+    // happens not to exist in the Admin collection.
+    if (!ADMIN_ROLES.includes(decoded.role)) {
+      return res.status(403).json({ message: 'Access denied. Administrator privileges required.' });
+    }
+
     const admin = await Admin.findById(decoded.id);
-    
+
     if (!admin) {
       return res.status(401).json({ message: 'Invalid token.' });
+    }
+
+    // A revoked or de-approved admin must lose access immediately, not at token
+    // expiry twelve hours later.
+    if (!admin.isApproved) {
+      return res.status(403).json({ message: 'Your account is no longer approved.' });
     }
     const adminTokenVersion = admin.tokenVersion || 0;
     const tokenTokenVersion = decoded.tokenVersion || 0;
@@ -43,12 +60,22 @@ const verifyUser = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, config.ACCESS_TOKEN_SECRET);
-    const user = await User.findById(decoded.id || decoded.userId);
-    
-    if (!user) {
-      return res.status(401).json({ 
+
+    // Reject admin tokens here for the same reason verifyAdmin rejects user
+    // tokens: one secret signs both realms, so the role claim is the boundary.
+    if (ADMIN_ROLES.includes(decoded.role)) {
+      return res.status(403).json({
         success: false,
-        message: 'Invalid token.' 
+        message: 'Administrator tokens cannot be used on user endpoints.'
+      });
+    }
+
+    const user = await User.findById(decoded.id || decoded.userId);
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid token.'
       });
     }
 

@@ -220,7 +220,10 @@
           var s = document.createElement("script");
           s.type = "text/javascript";
           s.async = true;
-          s.src = (document.location.protocol == "https:" ? "https://cdn0.cuelinks.com/js/" : "http://cdn0.cuelinks.com/js/")  + "cuelinksv2.js";
+          // Always https. The protocol-matching form fell back to plaintext
+          // http on any non-https origin, which is a third-party script an
+          // on-path attacker could rewrite before it executes on the page.
+          s.src = "https://cdn0.cuelinks.com/js/cuelinksv2.js";
           document.getElementsByTagName("body")[0].appendChild(s);
         }());
     </script>

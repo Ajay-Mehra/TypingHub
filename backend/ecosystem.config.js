@@ -5,10 +5,19 @@ module.exports = {
       script: "./server.js",
       instances: 1,
       exec_mode: "fork",
+      // Default env is production-safe. `pm2 start ecosystem.config.js` on a
+      // server previously landed in development mode, which turns off secure
+      // cookies and prints stack traces to clients. Use
+      // `pm2 start ecosystem.config.js --env development` for local work.
       env: {
-        NODE_ENV: "development",
+        NODE_ENV: "production",
         PORT: 9501,
         FRONTEND_URL: "https://typinghub.in"
+      },
+      env_development: {
+        NODE_ENV: "development",
+        PORT: 9501,
+        FRONTEND_URL: "http://localhost:3000"
       },
       env_production: {
         NODE_ENV: "production",

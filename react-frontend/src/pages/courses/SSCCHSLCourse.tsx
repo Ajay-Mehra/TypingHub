@@ -5,6 +5,7 @@ import TypingEngine from '../../components/common/TypingEngine';
 import ExamInfoContent from '../../components/common/ExamInfoContent';
 import { useCourse } from '../../contexts/CourseContext';
 import { sscChslData } from '../../data/examData/sscChslData';
+import { readJSONArray } from '../../utils/safeStorage';
 
 const SSCCHSLCourse: React.FC = () => {
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ const SSCCHSLCourse: React.FC = () => {
     console.log('SSC-CHSL Test Results:', results);
     
     // Save test results to localStorage for progress tracking
-    const testResults = JSON.parse(localStorage.getItem('sscChslTestResults') || '[]');
+    const testResults = readJSONArray<any>('sscChslTestResults', []);
     const newResult = {
       id: Date.now(),
       date: new Date().toISOString(),

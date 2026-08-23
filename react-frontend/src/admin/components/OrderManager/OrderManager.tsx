@@ -190,6 +190,25 @@ export const OrderManager: React.FC = () => {
   };
 
   // Print Premium Official Shipping Label / Invoice
+  /**
+   * Escapes a value for interpolation into the printable label markup.
+   *
+   * Every field below (customer name, address, landmark, product title …) is
+   * supplied by an unauthenticated guest at checkout and was previously written
+   * straight into document.write() with no encoding. A shipping address
+   * containing a <script> tag executed in the admin's browser the moment a
+   * label was printed — and that document is same-origin with the admin panel,
+   * so it could read the admin token out of localStorage. Store XSS to full
+   * admin takeover, triggered by a routine daily action.
+   */
+  const esc = (value: unknown): string =>
+    String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
   const handlePrintSlip = (order: Order) => {
     const printWin = window.open('', '_blank', 'width=850,height=750');
     if (!printWin) return alert('Please allow popups to print shipping label.');
@@ -198,7 +217,7 @@ export const OrderManager: React.FC = () => {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Shipping Slip - ${order.orderId} - TypingHub.in</title>
+          <title>Shipping Slip - ${esc(order.orderId)} - TypingHub.in</title>
           <style>
             @import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:wght@400;600;700;800&display=swap');
             
@@ -366,7 +385,7 @@ export const OrderManager: React.FC = () => {
                 <div class="brand-sub">TypeGear Official Store Delivery Slip</div>
               </div>
               <div class="order-meta-box">
-                <div>Order ID: <span class="order-id-highlight">${order.orderId}</span></div>
+                <div>Order ID: <span class="order-id-highlight">${esc(order.orderId)}</span></div>
                 <div>Date: <strong>${new Date(order.createdAt).toLocaleDateString('en-IN')}</strong></div>
               </div>
             </div>
@@ -374,15 +393,15 @@ export const OrderManager: React.FC = () => {
             <!-- Complete Address Box -->
             <div class="addr-container">
               <div class="addr-label">DELIVER TO:</div>
-              <div class="customer-name">${order.shippingAddress.fullName}</div>
+              <div class="customer-name">${esc(order.shippingAddress.fullName)}</div>
               <div class="full-address">
-                ${order.shippingAddress.addressLine}<br/>
-                ${order.shippingAddress.landmark ? 'Landmark: ' + order.shippingAddress.landmark + '<br/>' : ''}
-                ${order.shippingAddress.city}, ${order.shippingAddress.state} — <strong>${order.shippingAddress.pincode}</strong>
+                ${esc(order.shippingAddress.addressLine)}<br/>
+                ${order.shippingAddress.landmark ? 'Landmark: ' + esc(order.shippingAddress.landmark) + '<br/>' : ''}
+                ${esc(order.shippingAddress.city)}, ${esc(order.shippingAddress.state)} — <strong>${esc(order.shippingAddress.pincode)}</strong>
               </div>
               <div class="contact-row">
-                Contact Mobile: <strong>+91 ${order.shippingAddress.mobile}</strong>
-                ${order.shippingAddress.alternateMobile ? ` | Alt: ${order.shippingAddress.alternateMobile}` : ''}
+                Contact Mobile: <strong>+91 ${esc(order.shippingAddress.mobile)}</strong>
+                ${order.shippingAddress.alternateMobile ? ` | Alt: ${esc(order.shippingAddress.alternateMobile)}` : ''}
               </div>
             </div>
 
@@ -398,8 +417,8 @@ export const OrderManager: React.FC = () => {
               <tbody>
                 ${order.items.map(it => `
                   <tr>
-                    <td><strong>${it.product?.title || 'TypeGear Product'}</strong></td>
-                    <td style="text-align: center; font-weight: 700;">${it.quantity}</td>
+                    <td><strong>${esc(it.product?.title || 'TypeGear Product')}</strong></td>
+                    <td style="text-align: center; font-weight: 700;">${esc(it.quantity)}</td>
                     <td style="text-align: right; font-weight: 700;">₹${(it.price * it.quantity).toLocaleString('en-IN')}</td>
                   </tr>
                 `).join('')}
@@ -409,7 +428,7 @@ export const OrderManager: React.FC = () => {
             <!-- Footer Summary -->
             <div class="footer-recap">
               <div class="pay-method-pill">
-                Payment: ${order.paymentMethod} (${order.paymentStatus})
+                Payment: ${esc(order.paymentMethod)} (${esc(order.paymentStatus)})
               </div>
               <div class="total-amount-box">
                 <span>Total Amount Paid:</span>

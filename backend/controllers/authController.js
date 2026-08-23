@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const Admin = require('../models/Admin');
 const User = require('../models/User');
 const crypto = require('crypto');
-const nodemailer = require('nodemailer');
+const { publicError } = require('../utils/safeError');
 const {
   hashPassword,
   comparePassword,
@@ -17,17 +17,11 @@ const {
   generateResetToken
 } = require('../utils/authUtils');
 
-// Token blacklist (in-memory for now, should be moved to Redis in production)
-const tokenBlacklist = new Set();
-
-// Email transporter setup
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
-  }
-});
+/**
+ * Reset tokens are stored as SHA-256 hashes: the raw token only ever exists in
+ * the email we send, so a database read cannot be replayed to seize an account.
+ */
+const hashResetToken = (token) => crypto.createHash('sha256').update(String(token || '')).digest('hex');
 
 // Register a new admin
 const register = async (req, res) => {
@@ -46,9 +40,10 @@ const register = async (req, res) => {
       return res.status(400).json(formatErrorResponse('Invalid email format'));
     }
 
-    // Validate password strength
-    if (password.length < 6) {
-      return res.status(400).json(formatErrorResponse('Password must be at least 6 characters long'));
+    // Validate password strength. Administrator accounts hold Aadhaar data and
+    // full order/PII access, so 6 characters was far too weak.
+    if (String(password).length < 10) {
+      return res.status(400).json(formatErrorResponse('Password must be at least 10 characters long'));
     }
 
     // Validate phone number
@@ -63,13 +58,14 @@ const register = async (req, res) => {
     }
 
     // Check if admin already exists
+    const normalisedEmail = String(email).toLowerCase().trim();
     const existingAdmin = await Admin.findOne({
-      $or: [{ email }, { aadharNumber }]
-    });
+      $or: [{ email: normalisedEmail }, { aadharNumber }]
+    }).select('+aadharNumber');
 
     if (existingAdmin) {
       return res.status(400).json(formatErrorResponse(
-        existingAdmin.email === email ? 
+        existingAdmin.email === normalisedEmail ? 
         'Admin with this email already exists' : 
         'Admin with this Aadhar number already exists'
       ));
@@ -86,7 +82,7 @@ const register = async (req, res) => {
     // Create new admin
     const newAdmin = new Admin({
       name,
-      email,
+      email: normalisedEmail,
       phone,
       address,
       aadharNumber,
@@ -106,7 +102,6 @@ const register = async (req, res) => {
         email: newAdmin.email,
         phone: newAdmin.phone,
         address: newAdmin.address,
-        aadharNumber: newAdmin.aadharNumber,
         registrationDate: newAdmin.registrationDate,
         isApproved: newAdmin.isApproved
       }
@@ -126,17 +121,21 @@ const login = async (req, res) => {
       return res.status(400).json(formatErrorResponse('All fields are required'));
     }
 
-    const admin = await Admin.findOne({ email });
+    // password is select:false on the schema.
+    const admin = await Admin.findOne({ email: String(email).toLowerCase().trim() }).select('+password');
     if (!admin) {
       return res.status(401).json(formatErrorResponse('Invalid credentials', 401));
     }
-    if (!admin.isApproved) {
-      return res.status(403).json(formatErrorResponse('Your account is pending approval', 403));
-    }
 
+    // Verify the password BEFORE reporting approval state. Checking isApproved
+    // first let anyone probe which email addresses have pending admin accounts.
     const isMatch = await comparePassword(password, admin.password);
     if (!isMatch) {
       return res.status(401).json(formatErrorResponse('Invalid credentials', 401));
+    }
+
+    if (!admin.isApproved) {
+      return res.status(403).json(formatErrorResponse('Your account is pending approval', 403));
     }
 
     // Determine role based on isDefaultAdmin field
@@ -249,78 +248,15 @@ const checkAuth = async (req, res) => {
     }
   } catch (error) {
     console.error('Auth check error:', error.message);
-    res.status(500).json({ message: 'Server error', error: error.message });
+    res.status(500).json({ message: 'Server error', error: publicError(error) });
   }
 };
 
-// Login controller with remember me functionality
-const loginUser = async (req, res) => {
-  try {
-    const { email, password, rememberMe } = req.body;
-
-    // Find user by email or mobile
-    const user = await User.findOne({
-      $or: [
-        { email: email },
-        { mobile: email }
-      ]
-    });
-
-    if (!user) {
-      return res.status(401).json({ message: 'Invalid credentials' });
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(401).json({ message: 'Invalid credentials' });
-    }
-
-    // Generate tokens
-    const accessToken = jwt.sign(
-      { id: user._id },
-      process.env.ACCESS_TOKEN_SECRET,
-      { expiresIn: '1h' }
-    );
-
-    const refreshToken = jwt.sign(
-      { id: user._id },
-      process.env.REFRESH_TOKEN_SECRET,
-      { expiresIn: '7d' }
-    );
-
-    user.refreshTokenHash = hashRefreshToken(refreshToken);
-    user.lastLogin = new Date();
-    await user.save();
-
-    // Set cookies
-    res.cookie('accessToken', accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: rememberMe ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000
-    });
-
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: rememberMe ? 60 * 24 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000
-    });
-
-    res.json({
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        mobile: user.mobile
-      },
-      accessToken
-    });
-  } catch (error) {
-    console.error('Login error:', error);
-    res.status(500).json({ message: 'Server error' });
-  }
-};
+// NOTE: a second, weaker user-login handler (`loginUser`) used to live here.
+// It issued tokens without a tokenVersion claim and stored the access token
+// in a cookie, bypassing the UserSession checks the real user-login flow in
+// controllers/userAuthController.js performs. It was never routed; removed so
+// it cannot be wired up by accident.
 
 // Forgot password
 const forgotPassword = async (req, res) => {
@@ -331,21 +267,23 @@ const forgotPassword = async (req, res) => {
       return res.status(400).json(formatErrorResponse('Please provide an email'));
     }
 
-    const admin = await Admin.findOne({ email });
-    if (!admin) {
-      return res.status(404).json(formatErrorResponse('Admin not found'));
+    const admin = await Admin.findOne({ email: String(email).toLowerCase().trim() });
+
+    // Uniform response: a 404 here confirmed which addresses are admin accounts.
+    if (admin) {
+      const resetToken = generateResetToken();
+      // Stored hashed, so a leaked database dump cannot be used to reset an
+      // admin password directly.
+      admin.resetPasswordToken = hashResetToken(resetToken);
+      admin.resetPasswordExpires = Date.now() + 3600000; // 1 hour
+      await admin.save();
+
+      await sendResetEmail(admin.email, resetToken, 'admin');
     }
-
-    const resetToken = generateResetToken();
-    admin.resetPasswordToken = resetToken;
-    admin.resetPasswordExpires = Date.now() + 3600000; // 1 hour
-    await admin.save();
-
-    await sendResetEmail(email, resetToken, 'admin');
 
     res.status(200).json({
       success: true,
-      message: 'Password reset email sent'
+      message: 'If that address belongs to an administrator account, a password reset email has been sent.'
     });
   } catch (error) {
     console.error('Forgot password error:', error);
@@ -359,7 +297,7 @@ const verifyResetToken = async (req, res) => {
     const { token } = req.params;
 
     const admin = await Admin.findOne({
-      resetPasswordToken: token,
+      resetPasswordToken: hashResetToken(token),
       resetPasswordExpires: { $gt: Date.now() }
     });
 
@@ -383,9 +321,12 @@ const resetPassword = async (req, res) => {
     if (!password) {
       return res.status(400).json(formatErrorResponse('Please provide a new password'));
     }
+    if (String(password).length < 8) {
+      return res.status(400).json(formatErrorResponse('Password must be at least 8 characters long'));
+    }
 
     const admin = await Admin.findOne({
-      resetPasswordToken: token,
+      resetPasswordToken: hashResetToken(token),
       resetPasswordExpires: { $gt: Date.now() }
     });
 
@@ -438,7 +379,6 @@ module.exports = {
   refreshToken,
   logout,
   checkAuth,
-  loginUser,
   forgotPassword,
   verifyResetToken,
   resetPassword,

@@ -1,4 +1,5 @@
 const config = require('../config');
+const { publicError } = require('../utils/safeError');
 
 // AI Text Generation Controller
 const generateText = async (req, res) => {
@@ -6,14 +7,30 @@ const generateText = async (req, res) => {
     const { prompt, textLength = '150-200', searchText } = req.body;
 
     if (!prompt && !searchText) {
-      return res.status(400).json({ 
-        message: 'Either prompt or searchText is required' 
+      return res.status(400).json({
+        message: 'Either prompt or searchText is required'
       });
     }
 
-    const topic = searchText || prompt;
+    // The topic is interpolated into the model prompt, so it is a
+    // prompt-injection vector: an unbounded value let a caller append their own
+    // instructions and use this endpoint as a free general-purpose LLM on our
+    // OpenRouter account. Cap the length and strip the characters used to break
+    // out of the quoted topic and start a new instruction block.
+    const rawTopic = String(searchText || prompt || '');
+    const topic = rawTopic
+      .replace(/[\r\n]+/g, ' ')
+      .replace(/["`{}[\]\\]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 120);
+
+    if (topic.length < 2) {
+      return res.status(400).json({ message: 'Please provide a topic of at least 2 characters' });
+    }
+
     const { min, max } = getWordRange(textLength);
-    
+
     const aiPrompt = `Please generate an English typing practice passage based on the topic: "${topic}".
 Follow these strict rules:
 1. Generate exactly ${max} words (or as close as possible, between ${min} and ${max} words).
@@ -39,22 +56,39 @@ Follow these strict rules:
       });
     }
 
-    const models = [
+    // Free models only by default.
+    //
+    // The fallback chain previously ended in 'openrouter/auto' and
+    // 'openai/gpt-4o-mini', both of which bill per token. Since this endpoint is
+    // reachable without an account, anyone could drain the OpenRouter balance
+    // simply by requesting passages in a loop. Paid fallbacks must now be
+    // switched on deliberately.
+    const freeModels = [
       'meta-llama/llama-3-8b-instruct:free',
       'google/gemma-2-9b-it:free',
-      'mistralai/mistral-7b-instruct:free',
-      'openrouter/auto',
-      'openai/gpt-4o-mini'
+      'mistralai/mistral-7b-instruct:free'
     ];
+    const paidModels = ['openrouter/auto', 'openai/gpt-4o-mini'];
+    const allowPaid = String(process.env.AI_ALLOW_PAID_MODELS || '').toLowerCase() === 'true';
+    const models = allowPaid ? [...freeModels, ...paidModels] : freeModels;
 
     for (const model of models) {
       try {
+        // Without a timeout a slow upstream holds this request — and a Node
+        // socket — open indefinitely, so a handful of calls can exhaust the
+        // connection pool.
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), Number(process.env.AI_TIMEOUT_MS || 25000));
+
         const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method: 'POST',
+          signal: controller.signal,
           headers: {
             'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
             'Content-Type': 'application/json',
-            'HTTP-Referer': req.get('origin') || 'https://typinghub.in',
+            // Pinned: req.get('origin') is caller-controlled and was forwarded
+            // verbatim to OpenRouter as our attribution header.
+            'HTTP-Referer': 'https://typinghub.in',
             'X-Title': 'TypingHub'
           },
           body: JSON.stringify({
@@ -67,6 +101,8 @@ Follow these strict rules:
             presence_penalty: 0
           })
         });
+
+        clearTimeout(timeout);
 
         if (!response.ok) {
           continue;
@@ -107,9 +143,8 @@ Follow these strict rules:
     
   } catch (error) {
     console.error('AI generation error:', error);
-    res.status(500).json({ 
-      message: 'Server error during text generation',
-      error: error.message 
+    res.status(500).json({
+      message: 'Server error during text generation'
     });
   }
 };

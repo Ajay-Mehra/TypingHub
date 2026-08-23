@@ -100,15 +100,35 @@ export const useTypingTest = (config: TestConfig) => {
 
   const getPassageContent = useCallback((): string => {
     const p = passages[selectedPassageIndex];
-    return normalizeQuotes(p?.content?.trim() || '');
+    // Collapse ALL whitespace runs to a single space.
+    //
+    // Three components index into this string with different assumptions:
+    // buildPassageDom splits on /\s+/, alignTexts computes indices over the raw
+    // string, and applyHighlights/scrollToTypingPosition walk it skipping only
+    // the literal ' ' character. A passage containing a newline or tab
+    // therefore desynchronised the span stream from the passage indices by one
+    // position per whitespace character — real mistakes were painted green and
+    // the tail of the passage was never highlighted at all. Normalising once,
+    // here, gives all three a single coordinate system.
+    return normalizeQuotes(p?.content || '').replace(/\s+/g, ' ').trim();
   }, [passages, selectedPassageIndex]);
 
   const startTimeRef = useRef<number | null>(null);
+  // Wall-clock instant at which the current pause began, or null when running.
+  const pausedAtRef = useRef<number | null>(null);
+  // Holds the current submitTest so the countdown can fire it without
+  // re-subscribing on every keystroke.
+  const submitTestRef = useRef<(() => void) | null>(null);
 
   const getElapsedSeconds = useCallback((): number => {
     if (startTimeRef.current === null && startTime === null) return 0;
     const refStart = startTimeRef.current ?? startTime ?? Date.now();
-    return Math.max(0, Math.round((Date.now() - refStart) / 1000));
+    // While paused, freeze the clock at the moment the pause started. Pause
+    // used to only set a flag, so paused wall-clock time was still counted as
+    // typing time: it deflated WPM and silently burned the countdown, and a
+    // long enough pause made the timer expire the instant the test resumed.
+    const now = pausedAtRef.current ?? Date.now();
+    return Math.max(0, Math.round((now - refStart) / 1000));
   }, [startTime]);
 
   const resetCounters = useCallback(() => {
@@ -286,6 +306,9 @@ export const useTypingTest = (config: TestConfig) => {
     setIsPaused(false);
     setStartTime(now);
     startTimeRef.current = now;
+    // Clear any stale pause marker from a previous attempt, otherwise the
+    // frozen clock would carry over and elapsed time would read as 0 forever.
+    pausedAtRef.current = null;
     setTimeLeft(selectedDuration);
     buildPassageDom(getPassageContent());
 
@@ -302,12 +325,22 @@ export const useTypingTest = (config: TestConfig) => {
 
   const pauseTest = useCallback(() => {
     if (!isRunning || isPaused) return;
+    // Record when the pause started so the elapsed-time calculation can exclude it.
+    pausedAtRef.current = Date.now();
     setIsPaused(true);
     if (typingAreaRef.current) typingAreaRef.current.readOnly = true;
   }, [isRunning, isPaused]);
 
   const resumeTest = useCallback(() => {
     if (!isRunning || !isPaused) return;
+    // Push the start instant forward by however long we were paused, so the
+    // paused interval disappears from both the countdown and the WPM maths.
+    if (pausedAtRef.current !== null && startTimeRef.current !== null) {
+      const pausedFor = Date.now() - pausedAtRef.current;
+      startTimeRef.current += pausedFor;
+      setStartTime((prev) => (prev === null ? prev : prev + pausedFor));
+    }
+    pausedAtRef.current = null;
     setIsPaused(false);
     if (typingAreaRef.current) {
       typingAreaRef.current.readOnly = false;
@@ -321,6 +354,7 @@ export const useTypingTest = (config: TestConfig) => {
     setIsPaused(false);
     setStartTime(null);
     startTimeRef.current = null;
+    pausedAtRef.current = null;
     setTimeLeft(selectedDuration);
     resetCounters();
     buildPassageDom(getPassageContent());
@@ -371,6 +405,12 @@ export const useTypingTest = (config: TestConfig) => {
     idleTime,
     config.qualificationCriteria,
   ]);
+
+  // Always points at the latest submitTest, so the countdown interval can call
+  // it without listing it as a dependency (see the timer effect below).
+  useEffect(() => {
+    submitTestRef.current = submitTest;
+  }, [submitTest]);
 
   const handlePassageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     if (!isRunning) {
@@ -425,7 +465,11 @@ export const useTypingTest = (config: TestConfig) => {
         e.preventDefault();
         return;
       }
-      if (e.key === 'Backspace') {
+      // Delete is a correction key exactly like Backspace: it removes typed
+      // characters. It was neither blocked when backspace is disabled — so the
+      // "Backspace disabled" exam restriction was bypassable just by using
+      // Delete — nor counted, so the backspace metric under-reported.
+      if (e.key === 'Backspace' || e.key === 'Delete') {
         if (!backspaceEnabled) {
           e.preventDefault();
           return;
@@ -434,7 +478,15 @@ export const useTypingTest = (config: TestConfig) => {
         if (el) {
           const selStart = el.selectionStart ?? 0;
           const selEnd = el.selectionEnd ?? 0;
-          const count = selStart !== selEnd ? Math.max(1, selEnd - selStart) : (selStart > 0 ? 1 : 0);
+          let count: number;
+          if (selStart !== selEnd) {
+            count = Math.max(1, selEnd - selStart);
+          } else if (e.key === 'Backspace') {
+            count = selStart > 0 ? 1 : 0;
+          } else {
+            // Delete removes the character AFTER the caret.
+            count = selStart < el.value.length ? 1 : 0;
+          }
           if (count > 0) setBackspaceCount((prev) => prev + count);
         }
       }
@@ -467,21 +519,27 @@ export const useTypingTest = (config: TestConfig) => {
       return;
     }
 
-    // Precision wall-clock timer
+    // Precision wall-clock timer.
+    //
+    // submitTest is reached through a ref rather than the dependency array.
+    // Listing it as a dependency meant the effect tore down and recreated the
+    // interval on EVERY keystroke (submitTest is a useCallback over typedText),
+    // so a candidate typing continuously never let a 500ms tick fire: the clock
+    // appeared frozen and the time-up auto-submit never ran.
     timerIntervalRef.current = setInterval(() => {
       if (!startTimeRef.current) return;
       const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
       const remaining = Math.max(0, selectedDuration - elapsed);
       setTimeLeft(remaining);
       if (remaining <= 0) {
-        submitTest();
+        submitTestRef.current?.();
       }
     }, 500);
 
     return () => {
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
     };
-  }, [isRunning, isPaused, selectedDuration, submitTest]);
+  }, [isRunning, isPaused, selectedDuration]);
 
   useEffect(() => {
     if (!isRunning || isPaused) {

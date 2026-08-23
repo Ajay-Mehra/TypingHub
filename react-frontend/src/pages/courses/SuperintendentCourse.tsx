@@ -5,6 +5,7 @@ import TypingEngine from '../../components/common/TypingEngine';
 import ExamInfoContent from '../../components/common/ExamInfoContent';
 import { useCourse } from '../../contexts/CourseContext';
 import { superintendentData } from '../../data/examData/superintendentData';
+import { readJSONArray } from '../../utils/safeStorage';
 
 const SuperintendentCourse: React.FC = () => {
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ const SuperintendentCourse: React.FC = () => {
     console.log('Superintendent Test Results:', results);
     
     // Save test results to localStorage for progress tracking
-    const testResults = JSON.parse(localStorage.getItem('superintendentTestResults') || '[]');
+    const testResults = readJSONArray<any>('superintendentTestResults', []);
     const newResult = {
       id: Date.now(),
       date: new Date().toISOString(),

@@ -96,7 +96,10 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   const hasCalledCallbackRef = useRef(false);
 
   useEffect(() => {
-    if (isSubmitted && completeCallback && !hasCalledCallbackRef.current && typingStats.netSpeed > 0) {
+    // The guard used to also require netSpeed > 0, which silently swallowed the
+    // result of anyone who scored zero net speed — in a competition that meant
+    // their attempt was never submitted at all and they were left hanging.
+    if (isSubmitted && completeCallback && !hasCalledCallbackRef.current) {
       hasCalledCallbackRef.current = true;
       completeCallback({
         netSpeed: typingStats.netSpeed,
@@ -110,9 +113,12 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
         incorrectWords: typingStats.incorrectWords,
         backspaces: typingStats.backspaces,
         isQualified: typingStats.isQualified,
+        // Required by the competition endpoint, which re-scores the attempt
+        // server-side instead of trusting the metrics above.
+        typedText,
       });
     }
-  }, [isSubmitted, completeCallback, typingStats]);
+  }, [isSubmitted, completeCallback, typingStats, typedText]);
 
   useEffect(() => {
     if (!isSubmitted) {
@@ -263,13 +269,17 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
               onContextMenu={handleContextMenu}
               onDragStart={handleDragStart}
               onDrop={handleDrop}
+              // `!isSubmitted` guard: after a test finishes, isRunning is false,
+              // so simply clicking or tab-focusing the box silently started a
+              // brand-new attempt — wiping the finished result the candidate
+              // was still reading and re-arming the completion callback.
               onClick={() => {
-                if (!isRunning) {
+                if (!isRunning && !isSubmitted) {
                   startTest();
                 }
               }}
               onFocus={() => {
-                if (!isRunning) {
+                if (!isRunning && !isSubmitted) {
                   startTest();
                 }
               }}

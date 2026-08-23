@@ -18,11 +18,13 @@ import './UserDashboard.css';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCourse } from '../../contexts/CourseContext';
 import { orderAPI } from '../../services/api';
-import { getAccessToken } from '../../utils/authToken';
+import { getAccessToken, setAccessToken, getCsrfToken } from '../../utils/authToken';
 import { CourseCheckoutModal } from '../Checkout/CourseCheckoutModal';
 import { CourseCertificateModal } from '../Certificate/CourseCertificateModal';
 import CourseCard, { Course } from '../CourseCard/CourseCard';
 import { courseService } from '../../services/courseService';
+import { safeExternalUrl, isSafeExternalUrl } from '../../utils/safeUrl';
+import { API_CONFIG } from '../../config/api';
 
 const iconMap: Record<string, any> = {
   faKeyboard,
@@ -150,8 +152,16 @@ const Dashboard: React.FC = () => {
     fetchOrders();
   }, [currentView]);
 
+  // Guards against a second "Pay Now" click while a checkout is being opened.
+  // Each click created a NEW Razorpay order, which invalidates the one already
+  // on screen — so an impatient double-click left the customer looking at a
+  // dead checkout window.
+  const [payingOrderId, setPayingOrderId] = React.useState<string | null>(null);
+
   // Handle Pay Now for unpaid online orders in User Dashboard
   const handlePayNow = async (order: any) => {
+    if (payingOrderId) return;
+    setPayingOrderId(order.orderId);
     try {
       if (!window.hasOwnProperty('Razorpay')) {
         await new Promise<void>((resolve) => {
@@ -199,15 +209,29 @@ const Dashboard: React.FC = () => {
               }
             } catch (err: any) {
               alert('Payment verification failed.');
+            } finally {
+              setPayingOrderId(null);
             }
+          },
+          modal: {
+            // Re-enable the button when the customer dismisses the popup.
+            ondismiss: () => setPayingOrderId(null)
           }
         };
 
         const rzp1 = new (window as any).Razorpay(options);
+        rzp1.on('payment.failed', () => setPayingOrderId(null));
         rzp1.open();
+        return;
       }
+
+      // The gateway order could not be created — surface it instead of leaving
+      // the button spinning with no explanation.
+      alert(rzpResp?.message || 'Could not start the payment. Please try again.');
+      setPayingOrderId(null);
     } catch (err: any) {
       alert('Failed to launch Razorpay payment. Please try again.');
+      setPayingOrderId(null);
     }
   };
   const [showViewProfileModal, setShowViewProfileModal] = useState(false);
@@ -290,8 +314,8 @@ const Dashboard: React.FC = () => {
       return;
     }
 
-    if (passwordData.newPassword.length < 6) {
-      setPasswordError('New password must be at least 6 characters');
+    if (passwordData.newPassword.length < 8) {
+      setPasswordError('New password must be at least 8 characters');
       return;
     }
 
@@ -301,15 +325,21 @@ const Dashboard: React.FC = () => {
     }
 
     try {
-      const token = localStorage.getItem('token');
-      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
-      
-      const response = await fetch(`${apiUrl}/user/change-password`, {
+      // Previously pointed at a hardcoded http://localhost:5000/api/user/change-password
+      // using a 'token' localStorage key that this app never writes — so the
+      // request 404'd in development and failed outright in production.
+      const token = getAccessToken() || localStorage.getItem('accessToken') || '';
+      const csrfToken = getCsrfToken();
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      };
+      if (csrfToken) headers['X-CSRF-Token'] = csrfToken;
+
+      const response = await fetch(`${API_CONFIG.BASE_URL}/auth/change-password`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
+        credentials: 'include',
+        headers,
         body: JSON.stringify({
           currentPassword: passwordData.currentPassword,
           newPassword: passwordData.newPassword
@@ -319,6 +349,9 @@ const Dashboard: React.FC = () => {
       const data = await response.json();
 
       if (response.ok && data.success) {
+        // The server rotates tokenVersion and issues a replacement token, so
+        // adopt it or this tab is immediately signed out.
+        if (data.accessToken) setAccessToken(data.accessToken);
         setPasswordSuccess('Password changed successfully!');
         setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
         setTimeout(() => {
@@ -481,8 +514,11 @@ const Dashboard: React.FC = () => {
                             <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: 8, borderRadius: 8, color: '#15803d', marginTop: 2 }}>
                               <FontAwesomeIcon icon={faTruck} style={{ color: '#16a34a', marginRight: 6 }} />
                               Courier: <strong>{order.courierPartner}</strong> {order.trackingNumber ? `(AWB: ${order.trackingNumber})` : ''}
-                              {order.trackingUrl && (
-                                <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'block', color: '#2563eb', fontWeight: 800, marginTop: 4 }}>
+                              {/* Scheme-checked: trackingUrl is entered by an
+                                  administrator and rendered into an href, so a
+                                  `javascript:` value would run on click. */}
+                              {isSafeExternalUrl(order.trackingUrl) && (
+                                <a href={safeExternalUrl(order.trackingUrl)} target="_blank" rel="noopener noreferrer" style={{ display: 'block', color: '#2563eb', fontWeight: 800, marginTop: 4 }}>
                                   Track Package Live <FontAwesomeIcon icon={faExternalLinkAlt} style={{ fontSize: 10 }} />
                                 </a>
                               )}
@@ -497,12 +533,17 @@ const Dashboard: React.FC = () => {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <strong style={{ fontSize: 16, color: '#0f172a', fontWeight: 800 }}>₹{order.totalAmount.toLocaleString('en-IN')}</strong>
                           {order.paymentMethod === 'ONLINE' && order.paymentStatus === 'Pending' && order.orderStatus !== 'Cancelled' && (
-                            <button 
+                            <button
                               onClick={() => handlePayNow(order)}
                               className="pay-now-rzp-btn"
+                              disabled={payingOrderId !== null}
                             >
                               <FontAwesomeIcon icon={faCreditCard} />
-                              <span>Pay Now (Razorpay)</span>
+                              <span>
+                                {payingOrderId === order.orderId
+                                  ? 'Opening payment…'
+                                  : 'Pay Now (Razorpay)'}
+                              </span>
                             </button>
                           )}
                         </div>

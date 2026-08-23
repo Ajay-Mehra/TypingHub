@@ -30,6 +30,7 @@ import { Product, getAffiliateBuyLabel, getTrackedAffiliateUrl } from '../types/
 import { productAPI, cartAPI } from '../services/api';
 import { getAccessToken } from '../utils/authToken';
 import './ProductDetail.css';
+import { safeExternalUrl } from '../utils/safeUrl';
 
 const ProductCard = lazy(() => import('../components/ProductCard/ProductCard'));
 
@@ -76,7 +77,12 @@ const ProductDetail: React.FC = () => {
   // Memoized affiliate URL
   const affiliateUrl = useMemo(() => {
     if (!product) return '';
-    return getTrackedAffiliateUrl(product.affiliateUrl, product.slug, 'affiliate');
+    // Scheme-checked: affiliateUrl is admin/vendor-supplied and lands in an
+    // anchor href, where a `javascript:` value would execute on click.
+    return safeExternalUrl(
+      getTrackedAffiliateUrl(product.affiliateUrl, product.slug, 'affiliate'),
+      ''
+    );
   }, [product]);
 
   // Sample fallback product
@@ -554,8 +560,9 @@ const ProductDetail: React.FC = () => {
                         onClick={async () => {
                           const isAff = product.productType === 'affiliate' || Boolean(product.affiliateUrl && product.productType !== 'self');
                           if (isAff) {
-                            const targetBuyUrl = product.buyUrl || product.affiliateUrl || '#';
-                            if (targetBuyUrl !== '#') {
+                            // window.open() honours the javascript: scheme too.
+                            const targetBuyUrl = safeExternalUrl(product.buyUrl || product.affiliateUrl, '');
+                            if (targetBuyUrl) {
                               window.open(targetBuyUrl, '_blank', 'noopener,noreferrer');
                             }
                             return;

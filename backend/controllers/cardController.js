@@ -15,12 +15,12 @@ exports.getAllProducts = async (req, res) => {
       limit = 20
     } = req.query;
 
-    // Build filter object
-    const filter = { isActive: true };
-    if (!req.query.includePending) {
-      filter.status = { $ne: 'rejected' };
-    }
-    
+    // Build filter object.
+    // Rejected products are never public. `includePending` used to be honoured
+    // straight from the query string, so any visitor could append
+    // ?includePending=1 and list products an administrator had rejected.
+    const filter = { isActive: true, status: { $ne: 'rejected' } };
+
     if (search) {
       filter.$text = { $search: search };
     }
@@ -61,13 +61,18 @@ exports.getAllProducts = async (req, res) => {
         sort.title = sortOrder === 'desc' ? -1 : 1;
     }
 
-    // Pagination
-    const skip = (Number(page) - 1) * Number(limit);
-    
+    // Pagination.
+    // `limit` was passed through unclamped, so ?limit=100000 dumped the whole
+    // catalogue in one response, and ?page=0 produced a negative skip that
+    // Mongo rejects with a 500.
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+    const skip = (pageNum - 1) * limitNum;
+
     const products = await Product.find(filter)
       .sort(sort)
       .skip(skip)
-      .limit(Number(limit))
+      .limit(limitNum)
       .lean();
 
     // Get total count for pagination
@@ -76,11 +81,11 @@ exports.getAllProducts = async (req, res) => {
     res.json({
       products,
       pagination: {
-        currentPage: Number(page),
-        totalPages: Math.ceil(total / Number(limit)),
+        currentPage: pageNum,
+        totalPages: Math.ceil(total / limitNum) || 1,
         totalProducts: total,
         hasNext: skip + products.length < total,
-        hasPrev: Number(page) > 1
+        hasPrev: pageNum > 1
       }
     });
   } catch (err) {
@@ -114,27 +119,31 @@ exports.getProductsByCategory = async (req, res) => {
     const { category } = req.params;
     const { page = 1, limit = 20 } = req.query;
     
-    const skip = (Number(page) - 1) * Number(limit);
-    
-    const products = await Product.find({ 
-      category,
-      isActive: true 
-    })
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(Number(limit))
-    .lean();
+    // Same clamping as the main listing: an unbounded limit dumps the whole
+    // catalogue and page=0 produces a negative skip that Mongo rejects.
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+    const skip = (pageNum - 1) * limitNum;
 
-    const total = await Product.countDocuments({ 
-      category,
-      isActive: true 
-    });
+    const categoryFilter = {
+      category: String(category),
+      isActive: true,
+      status: { $ne: 'rejected' }
+    };
+
+    const products = await Product.find(categoryFilter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum)
+      .lean();
+
+    const total = await Product.countDocuments(categoryFilter);
 
     res.json({
       products,
       pagination: {
-        currentPage: Number(page),
-        totalPages: Math.ceil(total / Number(limit)),
+        currentPage: pageNum,
+        totalPages: Math.ceil(total / limitNum) || 1,
         totalProducts: total
       }
     });

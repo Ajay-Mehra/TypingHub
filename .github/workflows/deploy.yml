@@ -5,24 +5,60 @@ on:
     branches:
       - main
 
+# Least privilege for the GITHUB_TOKEN: this job only needs to read the repo.
+permissions:
+  contents: read
+
+concurrency:
+  # Never let two deploys run against the VPS at the same time.
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Add VPS to known_hosts
+        env:
+          VPS_IP: ${{ secrets.VPS_IP }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
           mkdir -p ~/.ssh
-          ssh-keyscan -H ${{ secrets.VPS_IP }} >> ~/.ssh/known_hosts
+          chmod 700 ~/.ssh
+          if [ -n "$VPS_KNOWN_HOSTS" ]; then
+            # Preferred: a pinned host key stored as a secret. ssh-keyscan
+            # trusts whatever key is presented at that moment, so it provides no
+            # protection against a machine-in-the-middle on the runner's network.
+            # Generate the value with: ssh-keyscan -H <VPS_IP>
+            printf '%s\n' "$VPS_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+          else
+            echo "::warning::VPS_KNOWN_HOSTS secret is not set; falling back to trust-on-first-use ssh-keyscan."
+            ssh-keyscan -H "$VPS_IP" >> ~/.ssh/known_hosts
+          fi
           chmod 600 ~/.ssh/known_hosts
 
       - name: Deploying via SSH
-        uses: appleboy/ssh-action@v0.1.6
+        # Pinned to a commit SHA rather than a mutable tag. A tag can be moved to
+        # point at different code, which would hand that code our SSH key.
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
         with:
           host: ${{ secrets.VPS_IP }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
+          script_stop: true
           script: |
+            set -euo pipefail
             cd /var/www/Typinghub
-            sudo chmod +x deploy.sh
-            sudo ./deploy.sh
+
+            # deploy.sh is NOT run under `sudo` any more.
+            #
+            # It is a file in this repository, so `sudo ./deploy.sh` gave anyone
+            # who could land a commit on main — or any compromised contributor
+            # account — arbitrary root code execution on the production server.
+            # The script escalates internally (`sudo chown`, `sudo -u sarkari`)
+            # for exactly the steps that need it, so running it as the deploy
+            # user preserves the same operations with far less blast radius.
+            chmod +x deploy.sh
+            ./deploy.sh

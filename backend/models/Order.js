@@ -94,7 +94,31 @@ const orderSchema = new mongoose.Schema({
   notes: {
     type: String,
     default: ''
+  },
+  // The Razorpay order this shop order was quoted against. Payment
+  // verification refuses any signature minted for a different one.
+  razorpayOrderId: {
+    type: String,
+    default: null,
+    index: true
+  },
+  // Unique + sparse: one captured Razorpay payment can settle exactly one shop
+  // order, which stops the same payment being replayed across orders.
+  razorpayPaymentId: {
+    type: String,
+    default: null
+  },
+  paidAt: {
+    type: Date
   }
 }, { timestamps: true });
+
+orderSchema.index(
+  { razorpayPaymentId: 1 },
+  { unique: true, partialFilterExpression: { razorpayPaymentId: { $type: 'string' } } }
+);
+orderSchema.index({ user: 1, createdAt: -1 });
+orderSchema.index({ 'shippingAddress.mobile': 1 });
+orderSchema.index({ paymentMethod: 1, paymentStatus: 1, orderStatus: 1, createdAt: 1 });
 
 module.exports = mongoose.model('Order', orderSchema);

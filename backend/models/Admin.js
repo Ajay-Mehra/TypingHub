@@ -1,13 +1,22 @@
 const mongoose = require('mongoose');
 
 const adminSchema = new mongoose.Schema({
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  // select:false so the hash never rides along on documents returned by
+  // verifyAdmin, dashboard listings, or any findById that forgets to exclude it.
+  password: { type: String, required: true, select: false },
   name: { type: String, required: true },
   phone: { type: String, required: true },
   address: { type: String, required: true },
-  aadharNumber: { type: String, required: true, unique: true },
+  aadharNumber: { type: String, required: true, unique: true, select: false },
   aadharImage: { type: String, required: true }, // This will store the image URL/path
+
+  // Password-reset material. These were previously assigned in
+  // authController.forgotPassword but were NOT declared on the schema, so
+  // Mongoose strict mode silently discarded them and admin password reset
+  // could never succeed.
+  resetPasswordToken: { type: String, select: false },
+  resetPasswordExpires: { type: Date, select: false },
   isApproved: { type: Boolean, default: false },
   registrationDate: { type: Date, default: Date.now },
   isDefaultAdmin: { type: Boolean, required: true, default: false },

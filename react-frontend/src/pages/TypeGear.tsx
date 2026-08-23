@@ -221,8 +221,20 @@ const TypeGear: React.FC = () => {
 		}
 	};
 
+	// Tracks the previous auth state so a login transition can be detected.
+	const prevAuthRef = useRef(isAuthenticated);
+
 	// On Auth Login State Change: Load user's saved cart from MongoDB
 	useEffect(() => {
+		// Capture the login transition SYNCHRONOUSLY, before any await.
+		//
+		// This used to be read inside the async body, after `await
+		// cartAPI.getCart(...)`. By then the separate auth-tracking effect below
+		// had already advanced prevAuthRef, so `justLoggedIn` was ALWAYS false —
+		// the merge branch was dead code and signing in silently replaced the
+		// guest cart with the (usually empty) server cart.
+		const justLoggedIn = !prevAuthRef.current && isAuthenticated;
+
 		const loadBackendCart = async () => {
 			const token = getAccessToken() || localStorage.getItem('accessToken');
 			if (token) {
@@ -237,8 +249,6 @@ const TypeGear: React.FC = () => {
 						const isAff = it.product.productType === 'affiliate' || Boolean(it.product.affiliateUrl && it.product.productType !== 'self');
 						return !isAff;
 					});
-
-					const justLoggedIn = !prevAuthRef.current && isAuthenticated;
 
 					if (justLoggedIn) {
 						// Only merge guest items with database items during the login transition
@@ -283,8 +293,8 @@ const TypeGear: React.FC = () => {
 		}
 	}, [isAuthenticated, user]);
 
-	// Track auth state transition for explicit logout reset
-	const prevAuthRef = useRef(isAuthenticated);
+	// Clears the local cart on explicit logout. The ref itself is declared above
+	// the cart-loading effect, which must read its PREVIOUS value.
 	useEffect(() => {
 		if (prevAuthRef.current && !isAuthenticated) {
 			setCartItems([]);
@@ -1277,15 +1287,22 @@ const TypeGear: React.FC = () => {
 				subtotal={subtotalPrice}
 				discount={discountAmount}
 				couponCode={appliedCoupon?.code || ''}
-				onOrderSuccess={(orderData) => {
+				onOrderSuccess={(orderData, paid) => {
 					setCartItems([]);
 					localStorage.removeItem('typegear_cart_items');
 					const orderId = typeof orderData === 'object' ? orderData.orderId : orderData;
-					setToastMessage(`🎉 Order ${orderId} placed successfully!`);
+					// Only claim success when the payment actually went through.
+					// This used to say "placed successfully" even when the charge
+					// failed or the customer cancelled the Razorpay popup.
+					setToastMessage(
+						paid
+							? `🎉 Order ${orderId} placed successfully!`
+							: `Order ${orderId} saved — payment is still pending. Complete payment from My Orders.`
+					);
 					if (typeof orderData === 'object' && orderData) {
 						setUserOrders(prev => [orderData, ...prev.filter(o => o.orderId !== orderData.orderId)]);
 					}
-					setTimeout(() => setToastMessage(null), 5000);
+					setTimeout(() => setToastMessage(null), 6000);
 					setIsUserOrdersModalOpen(true);
 				}}
 			/>
