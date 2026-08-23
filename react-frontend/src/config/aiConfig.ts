@@ -16,13 +16,15 @@ export const AI_CONFIG = {
   
   // Model Configuration - Using exact OpenRouter model names
   MODELS: [
-    'openai/gpt-3.5-turbo',  // Primary model
-    'anthropic/claude-2',     // Fallback 1
-    'google/palm-2-chat-bison', // Fallback 2
-    'meta-llama/llama-2-13b-chat', // Fallback 3
+    'stealth/ox-alpha',                      // 1st Priority (Ox Alpha: 1M context, free preview)
+    'openrouter/free',                       // 2nd Priority (OpenRouter Free Auto-Router)
+    'meta-llama/llama-3.3-70b-instruct:free',// Flagship 70B free model
+    'deepseek/deepseek-r1:free',             // DeepSeek reasoning free model
+    'qwen/qwen-2.5-72b-instruct:free',       // Qwen 2.5 72B free model
+    'google/gemma-2-9b-it:free'              // Google Gemma free model
   ],
   
-  MODEL: 'openai/gpt-3.5-turbo', // Default model
+  MODEL: 'stealth/ox-alpha', // Default model
   
   // Generation Parameters
   DEFAULT_PARAMS: {

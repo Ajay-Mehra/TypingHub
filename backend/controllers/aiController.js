@@ -31,41 +31,39 @@ const generateText = async (req, res) => {
 
     const { min, max } = getWordRange(textLength);
 
-    const aiPrompt = `Please generate an English typing practice passage based on the topic: "${topic}".
-Follow these strict rules:
-1. Generate exactly ${max} words (or as close as possible, between ${min} and ${max} words).
-2. Output ONLY the passage text itself.
-3. Do NOT add any title, heading, introduction, conclusion label, notes, bullets, numbering, or explanation.
-4. Use a single continuous paragraph with no line breaks.
-5. The passage should be suitable for SSC, DSSSB, Railway, and other government typing exams.
-6. Language must be simple to moderate level English.
-7. Maintain a natural and smooth sentence flow.
-8. Include proper punctuation like commas and full stops.
-9. Do NOT use offensive, adult, sexual, violent, political propaganda, hateful, illegal, or sensitive content.
-10. Do NOT write fictional stories or creative writing. Write informative, educational, or factual content.
-11. Avoid repeating sentences, repeating phrases, and using unnecessarily difficult or obscure words.
-12. Make the passage highly suitable for standard typing speed practice.
-13. Do NOT use markdown formatting (like **bold**, *italics*, or backticks) anywhere in the text.
-14. Do NOT include complex special characters like backslashes (\\), pipe (|), curly brackets ({}), or square brackets ([]). Keep only alphanumeric characters, spaces, and basic punctuation.`;
+    const aiPrompt = `You are an official examination passage creator for SSC, RRB NTPC, High Court, and Indian Government typing tests.
+Generate an official English typing practice passage on the topic: "${topic}".
+
+STRICT EXAM COMPLIANCE RULES:
+1. LENGTH: Generate a continuous passage strictly between ${min} and ${max} words.
+2. NO CONTRACTIONS: Never use contractions (write "do not" instead of "don't", "cannot" instead of "can't", "will not" instead of "won't", "it is" instead of "it's").
+3. VOCABULARY & FLOW: Use formal, educational, and exam-standard English with an average word length of 5 characters (SSC standard). Sentences should be smooth and grammatically precise (12-20 words per sentence).
+4. THEME: Focus on informative, factual, administrative, socio-economic, technological, or civic content suitable for civil service typing exams.
+5. FORMAT: Output ONLY the passage as ONE SINGLE CONTINUOUS PARAGRAPH. No line breaks, no indentation, no title, no heading, no quotes around the passage, and no commentary.
+6. PUNCTUATION: Use only standard punctuation (capital letters at sentence starts, commas, full stops, and semicolons). Never use markdown, bullet points, numbers, or symbols like @, #, $, %, ^, &, *, ~, |, <, >, \\, {, }, [, ].
+7. DIRECT OUTPUT: Begin the passage immediately with the first word. Do not include any introduction or explanation.`;
 
     // OpenRouter API configuration
     const OPENROUTER_API_KEY = config.OPENROUTER_API_KEY;
     if (!OPENROUTER_API_KEY) {
       return res.status(500).json({ 
-        message: 'AI service not configured' 
+        message: 'AI service not configured. Please set OPENROUTER_API_KEY.' 
       });
     }
 
-    // Free models only by default.
-    //
-    // The fallback chain previously ended in 'openrouter/auto' and
-    // 'openai/gpt-4o-mini', both of which bill per token. Since this endpoint is
-    // reachable without an account, anyone could drain the OpenRouter balance
-    // simply by requesting passages in a loop. Paid fallbacks must now be
-    // switched on deliberately.
+    // Free models fallback chain:
+    // 1st Priority: stealth/ox-alpha (Ox Alpha: 1M context, high-reasoning free preview)
+    // 2nd Priority: meta-llama/llama-3.3-70b-instruct:free (Ultra-fast flagship 70B model - ~2-3s response)
+    // 3rd Priority: openrouter/free (OpenRouter free auto-router for zero-downtime dynamic routing)
+    // Fallbacks: High-speed, high-quality free models
     const freeModels = [
-      'meta-llama/llama-3-8b-instruct:free',
+      'stealth/ox-alpha',
+      'meta-llama/llama-3.3-70b-instruct:free',
+      'openrouter/free',
       'google/gemma-2-9b-it:free',
+      'qwen/qwen-2.5-72b-instruct:free',
+      'deepseek/deepseek-r1:free',
+      'meta-llama/llama-3.1-8b-instruct:free',
       'mistralai/mistral-7b-instruct:free'
     ];
     const paidModels = ['openrouter/auto', 'openai/gpt-4o-mini'];
@@ -74,11 +72,13 @@ Follow these strict rules:
 
     for (const model of models) {
       try {
-        // Without a timeout a slow upstream holds this request — and a Node
-        // socket — open indefinitely, so a handful of calls can exhaust the
-        // connection pool.
+        // 12-second timeout per model so slow/busy models don't stall the user
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), Number(process.env.AI_TIMEOUT_MS || 25000));
+        const timeoutMs = Number(process.env.AI_TIMEOUT_MS || 12000);
+        const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+        // Generous token budget for full passage completion
+        const tokenBudget = Math.max(1500, Math.round(max * 3.5));
 
         const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method: 'POST',
@@ -86,18 +86,16 @@ Follow these strict rules:
           headers: {
             'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
             'Content-Type': 'application/json',
-            // Pinned: req.get('origin') is caller-controlled and was forwarded
-            // verbatim to OpenRouter as our attribution header.
             'HTTP-Referer': 'https://typinghub.in',
             'X-Title': 'TypingHub'
           },
           body: JSON.stringify({
             model: model,
             messages: [{ role: 'user', content: aiPrompt }],
-            max_tokens: Math.round(max * 1.6),
-            temperature: 0.7,
-            top_p: 0.9,
-            frequency_penalty: 0,
+            max_tokens: tokenBudget,
+            temperature: 0.4,
+            top_p: 0.85,
+            frequency_penalty: 0.1,
             presence_penalty: 0
           })
         });
@@ -105,6 +103,8 @@ Follow these strict rules:
         clearTimeout(timeout);
 
         if (!response.ok) {
+          const errBody = await response.text().catch(() => '');
+          console.warn(`[OpenRouter Warning] Model ${model} returned HTTP ${response.status}: ${errBody}`);
           continue;
         }
 
@@ -118,7 +118,10 @@ Follow these strict rules:
         const cleaned = cleanParagraphs(generatedText);
         const wordCount = cleaned.split(/\s+/).filter(w => w.length > 0).length;
         
-        if (wordCount < min) {
+        // Accept passage if it provides a solid practice length (at least 60% of min or 50+ words)
+        const acceptableMin = Math.max(50, Math.round(min * 0.7));
+        if (wordCount < acceptableMin) {
+          console.warn(`[OpenRouter Warning] Model ${model} generated only ${wordCount} words (needed >= ${acceptableMin}).`);
           continue;
         }
         
@@ -131,7 +134,7 @@ Follow these strict rules:
         });
         
       } catch (error) {
-        console.error(`Error with model ${model}:`, error);
+        console.error(`Error with model ${model}:`, error.message || error);
         continue;
       }
     }
@@ -172,7 +175,11 @@ const trimToMaxWords = (text, max) => {
 };
 
 const cleanParagraphs = (text) => {
-  return text.replace(/\r?\n|\r/g, ' ').replace(/\s+/g, ' ').trim();
+  // Strip reasoning/thought tags from reasoning models (e.g., stealth/ox-alpha, deepseek-r1)
+  let cleaned = text.replace(/<think>[\s\S]*?<\/think>/gi, '');
+  cleaned = cleaned.replace(/<thought>[\s\S]*?<\/thought>/gi, '');
+  cleaned = cleaned.replace(/<[^>]+>/g, ''); // Strip any lingering XML/HTML tags
+  return cleaned.replace(/\r?\n|\r/g, ' ').replace(/\s+/g, ' ').trim();
 };
 
 module.exports = {
