@@ -1,12 +1,14 @@
+const crypto = require('crypto');
+
 const safeEqual = (a, b) => {
   if (!a || !b) return false;
-  const sa = String(a);
-  const sb = String(b);
-  if (sa.length !== sb.length) return false;
-  // Constant-time-ish compare
-  let out = 0;
-  for (let i = 0; i < sa.length; i++) out |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
-  return out === 0;
+  // crypto.timingSafeEqual rather than a hand-rolled loop: it is constant-time
+  // for real, and Buffer comparison avoids surrogate-pair oddities in
+  // charCodeAt.
+  const bufA = Buffer.from(String(a), 'utf8');
+  const bufB = Buffer.from(String(b), 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 };
 
 /**

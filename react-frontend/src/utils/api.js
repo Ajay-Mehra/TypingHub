@@ -219,12 +219,30 @@ export const orderAPI = {
     return response.json();
   },
 
-  getAllOrdersAdmin: async (token) => {
-    const response = await fetch(`${API_BASE_URL}/api/orders/admin/all`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    if (!response.ok) throw new Error('Failed to fetch admin orders');
-    return response.json();
+  // The admin endpoint is paginated (default 50, max 200 per page). Walk the
+  // pages so the dashboard still shows every order.
+  getAllOrdersAdmin: async (token, { limit = 200, maxPages = 25 } = {}) => {
+    const fetchPage = async (page) => {
+      const response = await fetch(
+        `${API_BASE_URL}/api/orders/admin/all?page=${page}&limit=${limit}`,
+        { headers: { 'Authorization': `Bearer ${token}` } }
+      );
+      if (!response.ok) throw new Error('Failed to fetch admin orders');
+      return response.json();
+    };
+
+    const first = await fetchPage(1);
+    if (!first.success) return first;
+
+    const orders = [...(first.orders || [])];
+    const totalPages = Math.min(Number(first.pages) || 1, maxPages);
+    for (let page = 2; page <= totalPages; page++) {
+      const next = await fetchPage(page);
+      if (!next.success) break;
+      orders.push(...(next.orders || []));
+    }
+
+    return { ...first, orders, count: orders.length };
   },
 
   updateOrderStatusAdmin: async (orderId, updateData, token) => {

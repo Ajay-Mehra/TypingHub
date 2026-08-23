@@ -1,5 +1,7 @@
+const mongoose = require('mongoose');
 const Passage = require('../models/Passage');
 const cache = require('../utils/cache');
+const { publicError } = require('../utils/safeError');
 
 // Validation helper functions
 const validateTitle = (title) => {
@@ -51,6 +53,17 @@ const validateContent = (content) => {
   
   return { isValid: true, value: trimmedContent };
 };
+
+/**
+ * Escapes regex metacharacters so a user-supplied value can be embedded in a
+ * RegExp as a literal.
+ *
+ * sanitizeInput() strips XSS vectors but leaves regex syntax intact, so values
+ * reaching `new RegExp()` below could inject a pattern: '(' throws and 500s the
+ * endpoint, '.*' matches every document, and a nested quantifier such as
+ * '(a+)+$' pins a CPU core per request.
+ */
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const sanitizeInput = (input) => {
   if (typeof input !== 'string') return input;
@@ -261,7 +274,7 @@ const createPassage = async (req, res) => {
     }
 
     const existingPassage = await Passage.findOne({
-      title: { $regex: new RegExp(`^${sanitizedTitle}$`, 'i') }
+      title: { $regex: new RegExp(`^${escapeRegex(sanitizedTitle)}$`, 'i') }
     });
 
     if (existingPassage) {
@@ -372,7 +385,14 @@ const getPassagesByTestType = async (req, res) => {
     const aliases = getCategoryAliases(sanitizedTestType);
     
     // Build flexible query matching aliases or case-insensitive pattern
-    const regexPattern = new RegExp(`^${sanitizedTestType.replace(/[-\s]/g, '[-\\s]')}$`, 'i');
+    // Escape the caller's value to a literal FIRST, then relax hyphen/space so
+    // "ssc-cgl" and "ssc cgl" both match. Interpolating the raw value let a
+    // request like ?testType=.* return every passage in the collection, and
+    // ?testType=( crash the endpoint with an invalid-regex 500.
+    const regexPattern = new RegExp(
+      `^${escapeRegex(sanitizedTestType).replace(/\\?-|\s/g, '[-\\s]')}$`,
+      'i'
+    );
     
     const passages = await Passage.find({
       $or: [
@@ -643,7 +663,7 @@ const bulkImportPassages = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Internal server error during bulk import.',
-      error: error.message
+      error: publicError(error)
     });
   }
 };
@@ -656,7 +676,18 @@ const bulkDeletePassages = async (req, res) => {
       return res.status(400).json({ message: 'Valid passageIds array is required' });
     }
 
-    const result = await Passage.deleteMany({ _id: { $in: passageIds } });
+    // Coerce to real ObjectIds and cap the batch. Passing the raw array through
+    // let a non-id element (an object, say) reach the query untyped, and an
+    // unbounded list made it a single-request wipe of the collection.
+    const ids = passageIds
+      .filter((id) => typeof id === 'string' && mongoose.Types.ObjectId.isValid(id))
+      .slice(0, 200);
+
+    if (ids.length === 0) {
+      return res.status(400).json({ message: 'No valid passage IDs supplied' });
+    }
+
+    const result = await Passage.deleteMany({ _id: { $in: ids } });
     cache.invalidatePattern(/^passages:/);
     res.status(200).json({
       message: `${result.deletedCount} passage(s) deleted successfully`,

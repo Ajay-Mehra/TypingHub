@@ -2,7 +2,6 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
-const multer = require('multer');
 const path = require('path');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
@@ -41,6 +40,15 @@ const { errorHandler, notFoundHandler } = require('./middleware/errorHandlers');
 
 // Initialize express app
 const app = express();
+
+// The app runs behind nginx in production. Without this, req.ip is the proxy's
+// address, which collapses every client into a single rate-limit / brute-force
+// bucket and makes IP audit logs useless. Keep the hop count tight (default 1)
+// so X-Forwarded-For cannot be spoofed by clients.
+const trustProxySetting = process.env.TRUST_PROXY !== undefined
+  ? (/^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY)
+  : (config.NODE_ENV === 'production' ? 1 : false);
+app.set('trust proxy', trustProxySetting);
 
 const normalizeOrigin = (value) => (value || '').toString().trim().replace(/\/+$/, '');
 const isLocalDevOrigin = (origin) => {
@@ -115,7 +123,10 @@ const securityConfig = {
       if (inAllowList || (isDev && isLocalDevOrigin(requestOrigin))) {
         callback(null, true);
       } else {
-        callback(new Error('Not allowed by CORS'));
+        // Do NOT throw here: an Error propagates into the generic error handler
+        // and surfaces as a confusing 500. Returning false simply omits the
+        // Access-Control-Allow-Origin header, which is what blocks the browser.
+        callback(null, false);
       }
     },
     credentials: true,
@@ -148,13 +159,38 @@ app.use((req, res, next) => {
 app.use(helmet(securityConfig.helmet));
 app.use(cors(securityConfig.cors));
 
+// Rate limiting is ON by default in EVERY environment. It used to be skipped
+// whenever NODE_ENV !== 'production', but NODE_ENV is easy to get wrong on a
+// deployed box (PM2's default env block, a stale .env), and that silently
+// removed all throttling from the live API. Developers who need it off must
+// now opt in explicitly with DISABLE_RATE_LIMIT=true.
+const rateLimitDisabled = String(process.env.DISABLE_RATE_LIMIT || '').toLowerCase() === 'true';
+const isLoopbackIp = (ip) => ip === '127.0.0.1' || ip === '::1' || ip.includes('::ffff:127.0.0.1');
+
 app.use('/api', rateLimit({
   ...securityConfig.rateLimits.api,
+  standardHeaders: true,
+  legacyHeaders: false,
   skip: (req) => {
-    // Disable rate limiting in development mode to prevent developer lockouts
-    if (config.NODE_ENV !== 'production') return true;
-    const ip = req.ip || req.connection?.remoteAddress || '';
-    return ip === '127.0.0.1' || ip === '::1' || ip.includes('::ffff:127.0.0.1');
+    if (rateLimitDisabled) return true;
+    // Health checks and loopback traffic (nginx probes, PM2) are never throttled.
+    if (req.path === '/health') return true;
+    return isLoopbackIp(req.ip || req.socket?.remoteAddress || '');
+  }
+}));
+
+// Authentication endpoints get a much tighter budget than the general API.
+// The per-account brute-force shield lives in middleware/authBruteForce.js;
+// this is the coarse per-IP gate in front of it.
+app.use(['/api/auth', '/api/admin/auth'], rateLimit({
+  ...securityConfig.rateLimits.auth,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => {
+    if (rateLimitDisabled) return true;
+    // Session/identity probes fired on every page load must not burn the budget.
+    if (req.path === '/check-auth' || req.path === '/refresh-token') return true;
+    return isLoopbackIp(req.ip || req.socket?.remoteAddress || '');
   }
 }));
 
@@ -167,45 +203,37 @@ app.use((req, res, next) => {
   next();
 });
 
-// Basic middleware
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+// Basic middleware.
+// The body limit was 50mb, which let a handful of concurrent requests exhaust
+// heap on a 1GB PM2 worker. Nothing in this API legitimately posts more than a
+// blog document; image uploads go through multer, not the JSON parser.
+const jsonBodyLimit = process.env.JSON_BODY_LIMIT || '2mb';
+app.use(express.json({ limit: jsonBodyLimit }));
+app.use(express.urlencoded({ extended: true, limit: jsonBodyLimit }));
 app.use(cookieParser());
 app.use(mongoSanitize());
 app.use(xss());
 app.use(hpp());
 app.use(compression());
 
-// File upload configuration
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, 'uploads/');
-  },
-  filename: (req, file, cb) => {
-    const sanitizedFilename = file.originalname.replace(/[^a-zA-Z0-9]/g, '-');
-    cb(null, `${Date.now()}-${sanitizedFilename}`);
-  }
-});
-
-const fileFilter = (req, file, cb) => {
-  if (!file.mimetype.match(/^image\/(jpeg|png|gif)$/)) {
-    return cb(new Error('Only image files are allowed!'), false);
-  }
-  cb(null, true);
-};
-
-const upload = multer({
-  storage,
-  limits: {
-    fileSize: 5 * 1024 * 1024,
-    files: 1
-  },
-  fileFilter
-});
-
 // Serve static files (public uploads only).
-// IMPORTANT: never store sensitive documents (e.g., Aadhar) in this folder.
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// IMPORTANT: never store sensitive documents (e.g., Aadhar) in this folder —
+// those live in secure-uploads/ and are only readable through an authenticated
+// admin route (see routes/auth.js).
+//
+// User-uploaded content is served from the same origin as the API, so an
+// uploaded .html/.svg would otherwise execute as first-party script. Force
+// every file to download rather than render, and never sniff its type.
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
+  index: false,
+  dotfiles: 'deny',
+  maxAge: '7d',
+  setHeaders: (res) => {
+    res.setHeader('Content-Disposition', 'attachment');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+  }
+}));
 
 // API Routes
 app.use('/api/admin/auth', authRoutes);
@@ -613,6 +641,12 @@ const startServer = async () => {
     server = app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
       console.log(`Environment: ${config.NODE_ENV}`);
+      // ecosystem.config.js sets wait_ready: true. Without this signal PM2 waits
+      // for listen_timeout and then treats the boot as failed, which produces a
+      // restart loop on every deploy.
+      if (typeof process.send === 'function') {
+        process.send('ready');
+      }
     });
 
     server.on('error', (err) => {
@@ -634,41 +668,51 @@ const startServer = async () => {
 };
 
 // Graceful shutdown handler
-const gracefulShutdown = (signal) => {
+let shuttingDown = false;
+const gracefulShutdown = (signal, exitCode = 0) => {
+  if (shuttingDown) return;
+  shuttingDown = true;
   console.log(`Received ${signal}. Starting graceful shutdown...`);
   if (server) {
     server.close(() => {
       console.log('HTTP server closed.');
       mongoose.connection.close().then(() => {
         console.log('MongoDB connection closed.');
-        process.exit(0);
+        process.exit(exitCode);
       }).catch((err) => {
         console.error('Error closing MongoDB connection:', err.message);
         process.exit(1);
       });
     });
   } else {
-    process.exit(0);
+    process.exit(exitCode);
   }
 
   // Force shutdown after 10 seconds
-  setTimeout(() => {
+  const forceTimer = setTimeout(() => {
     console.error('Could not close connections in time, forcefully shutting down');
     process.exit(1);
   }, 10000);
+  // Don't let the force timer itself keep the event loop alive.
+  if (typeof forceTimer.unref === 'function') forceTimer.unref();
 };
 
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
-// Handle unhandled promise rejections gracefully without shutting down server
+// An unhandled rejection means a request path failed in a way nobody caught.
+// Log it loudly, but keep serving — a single bad request should not take the
+// site down.
 process.on('unhandledRejection', (err) => {
-  console.error('Unhandled Promise Rejection:', err);
+  console.error('[FATAL-CANDIDATE] Unhandled Promise Rejection:', err);
 });
 
-// Handle uncaught exceptions gracefully without shutting down server
+// An uncaught exception leaves the process in an undefined state: locks may be
+// held, sockets half-written, module state torn. Continuing to serve traffic
+// from here risks corrupting data, so shut down cleanly and let PM2 restart us.
 process.on('uncaughtException', (err) => {
-  console.error('Uncaught Exception:', err);
+  console.error('[FATAL] Uncaught Exception — shutting down:', err);
+  gracefulShutdown('uncaughtException', 1);
 });
 
 // Start the server

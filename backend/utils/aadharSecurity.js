@@ -21,9 +21,49 @@ const ensureDir = (dirPath) => {
   fs.mkdirSync(dirPath, { recursive: true });
 };
 
+/**
+ * Derives the AES-256-GCM key for Aadhaar images at rest.
+ *
+ * Three problems with the previous version:
+ *  - It read AADHAR_FILE_KEY, but .env.example documents AADHAAR_ENCRYPTION_KEY,
+ *    so anyone following the template silently got a fallback key.
+ *  - It fell back to the literal string 'typinghub-aadhar-fallback', i.e. a key
+ *    that is public in the source tree — no protection at all.
+ *  - Falling back to JWT_SECRET couples the encryption key to the token signing
+ *    key, so rotating the JWT secret makes every stored Aadhaar image
+ *    permanently undecryptable.
+ *
+ * Both env-var spellings are accepted for backwards compatibility, and in
+ * production a dedicated key is mandatory.
+ */
 const getKey = () => {
-  const seed = process.env.AADHAR_FILE_KEY || process.env.JWT_SECRET || process.env.ACCESS_TOKEN_SECRET || 'typinghub-aadhar-fallback';
-  return crypto.createHash('sha256').update(seed).digest();
+  const dedicated = process.env.AADHAR_ENCRYPTION_KEY || process.env.AADHAR_FILE_KEY;
+
+  if (dedicated) {
+    if (String(dedicated).length < 32) {
+      throw new Error('AADHAR_ENCRYPTION_KEY must be at least 32 characters');
+    }
+    return crypto.createHash('sha256').update(dedicated).digest();
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'AADHAR_ENCRYPTION_KEY is not configured. Refusing to handle Aadhaar documents ' +
+      'with a derived or default key in production.'
+    );
+  }
+
+  // Development only. Legacy files encrypted before a dedicated key existed
+  // were keyed off JWT_SECRET, so keep that path for local decryption.
+  const legacySeed = process.env.JWT_SECRET || process.env.ACCESS_TOKEN_SECRET;
+  if (!legacySeed) {
+    throw new Error('No Aadhaar encryption key available (set AADHAR_ENCRYPTION_KEY)');
+  }
+  console.warn(
+    '[aadharSecurity] AADHAR_ENCRYPTION_KEY is not set; falling back to JWT_SECRET. ' +
+    'This is permitted in development only.'
+  );
+  return crypto.createHash('sha256').update(legacySeed).digest();
 };
 
 const encryptBuffer = (buffer) => {

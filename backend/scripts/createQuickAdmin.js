@@ -5,12 +5,14 @@ const config = require('../config');
 
 const createQuickAdmin = async () => {
   try {
-    // Connect to MongoDB
-    await mongoose.connect(config.DB_URL, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    // useNewUrlParser / useUnifiedTopology were removed in the Mongoose 8
+    // driver and are no longer meaningful options.
+    await mongoose.connect(config.DB_URL);
     console.log('Connected to MongoDB');
+
+    if (!config.DEFAULT_ADMIN_PASSWORD || config.DEFAULT_ADMIN_PASSWORD.length < 12) {
+      throw new Error('DEFAULT_ADMIN_PASSWORD must be set to at least 12 characters before seeding an admin.');
+    }
 
     // Check if admin already exists
     const existingAdmin = await Admin.findOne({ email: config.DEFAULT_ADMIN_EMAIL });
@@ -24,8 +26,8 @@ const createQuickAdmin = async () => {
       await existingAdmin.save();
       console.log('Admin approved and set as super_admin successfully!');
     } else {
-      // Create new admin
-      const hashedPassword = await bcrypt.hash(config.DEFAULT_ADMIN_PASSWORD, 10);
+      // Create new admin. Cost 12 to match utils/authUtils.hashPassword.
+      const hashedPassword = await bcrypt.hash(config.DEFAULT_ADMIN_PASSWORD, 12);
       
       const newAdmin = new Admin({
         name: 'Super Admin',
@@ -47,10 +49,12 @@ const createQuickAdmin = async () => {
       // Password intentionally not logged — use DEFAULT_ADMIN_PASSWORD from .env
     }
 
-    mongoose.connection.close();
+    await mongoose.connection.close();
   } catch (error) {
-    console.error('Error:', error);
-    mongoose.connection.close();
+    console.error('Error:', error.message);
+    await mongoose.connection.close().catch(() => {});
+    // Exit non-zero so a failed seed does not look like a success in CI/deploy.
+    process.exitCode = 1;
   }
 };
 

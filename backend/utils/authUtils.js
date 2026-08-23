@@ -29,9 +29,14 @@ const hashRefreshToken = (token) => {
 
 const generateCsrfToken = () => crypto.randomBytes(32).toString('hex');
 
-// Password management
+// Password management.
+// 12 rounds rather than 10: this store holds administrator credentials that
+// gate Aadhaar documents and order PII, and 10 rounds is cheap to attack with
+// commodity GPUs. Configurable so cost can be raised again without a code change.
+const BCRYPT_ROUNDS = Math.min(15, Math.max(10, Number(process.env.BCRYPT_ROUNDS) || 12));
+
 const hashPassword = async (password) => {
-  const salt = await bcrypt.genSalt(10);
+  const salt = await bcrypt.genSalt(BCRYPT_ROUNDS);
   return bcrypt.hash(password.toString(), salt);
 };
 
@@ -140,15 +145,22 @@ const formatErrorResponse = (message, statusCode = 400) => {
   };
 };
 
-// OTP management
+// OTP management.
+// crypto.randomInt, not Math.random: Math.random is a seeded PRNG whose output
+// is predictable from previous values, which makes a password-reset OTP
+// guessable rather than random.
 const generateOTP = () => {
-  return Math.floor(100000 + Math.random() * 900000).toString(); // 6-digit OTP
+  return String(crypto.randomInt(100000, 1000000)); // 6-digit OTP
 };
 
 const sendOtpEmail = async (email, otp) => {
-  console.log(`\n==========================================`);
-  console.log(`🔑 [TYPINGHUB OTP CODE] For ${email}: ${otp}`);
-  console.log(`==========================================\n`);
+  // Never print the OTP in production — PM2 log files are not a secure channel
+  // and anyone with log access could reset any account.
+  if (config.NODE_ENV !== 'production') {
+    console.log(`\n==========================================`);
+    console.log(`🔑 [TYPINGHUB OTP CODE] For ${email}: ${otp}`);
+    console.log(`==========================================\n`);
+  }
 
   if (config.EMAIL_USER && config.EMAIL_PASS && config.EMAIL_USER !== 'your-email@gmail.com') {
     try {

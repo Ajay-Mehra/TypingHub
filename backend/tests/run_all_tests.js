@@ -66,9 +66,151 @@ async function runTests() {
     assert(cache.get('blogs:list:2') === null, 'Should invalidate multiple items in pattern');
     assert(cache.get('courses:active') !== null, 'Should preserve non-matching entries');
 
+    // Bounded growth: cache keys are partly built from request query strings,
+    // so the map must not grow without limit.
+    const { MemoryCache } = require('../utils/cache');
+    const bounded = new MemoryCache(10);
+    for (let i = 0; i < 100; i++) bounded.set(`attacker:${i}`, i, 300);
+    assert(bounded.size <= 10, 'Should cap the number of retained cache entries');
+    assert(bounded.get('attacker:99') === 99, 'Should retain the most recently written entry');
+
   } catch (err) {
     failed++;
     console.error('Cache Unit tests failed with error:', err);
+  }
+
+  // --- 1b. Server-side typing score ---
+  // These metrics decide competition prize money, so they must be derived from
+  // the typed text on the server rather than trusted from the browser.
+  console.log('\n\x1b[33m%s\x1b[0m', '--- 1b. Typing Score Engine Unit Tests ---');
+  try {
+    const { computeTypingMetrics } = require('../utils/typingScore');
+
+    const passage = 'the quick brown fox jumps over the lazy dog';
+
+    const perfect = computeTypingMetrics({
+      typedText: passage,
+      passage,
+      timeTakenSeconds: 60,
+      backspaces: 0
+    });
+    assert(perfect.accuracy === 100, 'Perfect transcription should score 100% accuracy');
+    assert(perfect.mistakes === 0, 'Perfect transcription should record zero mistakes');
+    assert(perfect.correctWords === 9 && perfect.totalWords === 9, 'Should count all nine words as correct');
+    // 43 chars / 5 = 8.6 words in one minute.
+    assert(Math.abs(perfect.grossSpeed - 8.6) < 0.05, 'Gross WPM should be chars/5 per minute');
+    assert(perfect.netSpeed === perfect.grossSpeed, 'Net should equal gross when there are no errors');
+
+    const sloppy = computeTypingMetrics({
+      typedText: 'the quikc brown fox',
+      passage,
+      timeTakenSeconds: 60,
+      backspaces: 0
+    });
+    assert(sloppy.mistakes > 0, 'Transposed characters should register as mistakes');
+    assert(sloppy.accuracy < 100, 'Accuracy should drop below 100% when characters differ');
+    assert(sloppy.netSpeed <= sloppy.grossSpeed, 'Net speed must never exceed gross speed');
+
+    // Division-by-zero guards: an empty attempt must not produce NaN/Infinity.
+    const empty = computeTypingMetrics({
+      typedText: '',
+      passage,
+      timeTakenSeconds: 0,
+      backspaces: 0
+    });
+    assert(Number.isFinite(empty.grossSpeed) && empty.grossSpeed === 0, 'Empty attempt should give 0 gross speed, not NaN');
+    assert(Number.isFinite(empty.accuracy) && empty.accuracy === 0, 'Empty attempt should give 0 accuracy, not NaN');
+    assert(Number.isFinite(empty.netSpeed), 'Empty attempt should never produce Infinity net speed');
+
+    // Typing far past the end of the passage must be penalised, not rewarded.
+    const overrun = computeTypingMetrics({
+      typedText: passage + ' aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      passage,
+      timeTakenSeconds: 60,
+      backspaces: 0
+    });
+    assert(overrun.mistakes >= 30, 'Characters typed past the end of the passage should count as mistakes');
+    assert(overrun.accuracy < 100, 'Overrunning the passage should reduce accuracy');
+
+    // Backspaces are client-reported and must be clamped to something sane.
+    const absurdBackspaces = computeTypingMetrics({
+      typedText: passage,
+      passage,
+      timeTakenSeconds: 60,
+      backspaces: 10 ** 9
+    });
+    assert(absurdBackspaces.backspaces <= passage.length * 2, 'Client-reported backspaces should be clamped');
+
+    const negativeBackspaces = computeTypingMetrics({
+      typedText: passage,
+      passage,
+      timeTakenSeconds: 60,
+      backspaces: -500
+    });
+    assert(negativeBackspaces.backspaces === 0, 'Negative backspace counts should floor at zero');
+  } catch (err) {
+    failed++;
+    console.error('Typing score tests failed with error:', err);
+  }
+
+  // --- 1c. Error redaction ---
+  console.log('\n\x1b[33m%s\x1b[0m', '--- 1c. Error Handling Unit Tests ---');
+  try {
+    const { __redactObjectDeep, errorHandler } = require('../middleware/errorHandlers');
+
+    const redacted = __redactObjectDeep({
+      email: 'a@b.com',
+      password: 'hunter2',
+      nested: { refreshToken: 'abc', otp: '123456', safe: 'keep-me' }
+    });
+    assert(redacted.password === '[REDACTED]', 'Should redact passwords before logging');
+    assert(redacted.nested.refreshToken === '[REDACTED]', 'Should redact nested refresh tokens');
+    assert(redacted.nested.otp === '[REDACTED]', 'Should redact nested OTPs');
+    assert(redacted.nested.safe === 'keep-me', 'Should leave non-sensitive values intact');
+    assert(redacted.email === 'a@b.com', 'Should not over-redact ordinary fields');
+
+    // A duplicate-key error without keyPattern used to throw inside the error
+    // handler itself, leaving the request hanging with no response.
+    const makeRes = () => {
+      const res = { statusCode: 0, body: null, headersSent: false };
+      res.status = (code) => { res.statusCode = code; return res; };
+      res.json = (payload) => { res.body = payload; return res; };
+      return res;
+    };
+    const req = { path: '/api/test', method: 'POST', body: {}, query: {}, params: {}, ip: '127.0.0.1' };
+
+    const dupRes = makeRes();
+    errorHandler({ code: 11000 }, req, dupRes, () => {});
+    assert(dupRes.statusCode === 409, 'Duplicate key without keyPattern should return 409, not crash');
+    assert(typeof dupRes.body.message === 'string', 'Duplicate key should still produce a message');
+
+    const dupRes2 = makeRes();
+    errorHandler({ code: 11000, keyPattern: { email: 1 } }, req, dupRes2, () => {});
+    assert(dupRes2.body.field === 'email', 'Duplicate key should name the offending field when known');
+
+    // Oversized bodies and malformed JSON should be 4xx, not 500.
+    const bigRes = makeRes();
+    errorHandler({ type: 'entity.too.large' }, req, bigRes, () => {});
+    assert(bigRes.statusCode === 413, 'Oversized request bodies should return 413');
+
+    const badJsonRes = makeRes();
+    errorHandler({ type: 'entity.parse.failed' }, req, badJsonRes, () => {});
+    assert(badJsonRes.statusCode === 400, 'Malformed JSON should return 400');
+
+    // statusCode (not just status) must be honoured.
+    const scRes = makeRes();
+    errorHandler({ statusCode: 403, message: 'nope' }, req, scRes, () => {});
+    assert(scRes.statusCode === 403, 'Errors carrying statusCode should keep their status');
+
+    // Once headers are sent there is nothing safe to write.
+    let handedOff = false;
+    const sentRes = makeRes();
+    sentRes.headersSent = true;
+    errorHandler(new Error('late'), req, sentRes, () => { handedOff = true; });
+    assert(handedOff && sentRes.statusCode === 0, 'Should delegate instead of double-sending a response');
+  } catch (err) {
+    failed++;
+    console.error('Error handling tests failed with error:', err);
   }
 
   // --- 2. Live API Integration & Cache Latency Tests ---

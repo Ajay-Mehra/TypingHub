@@ -79,18 +79,40 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
   }, [isOpen, courseData]);
 
   const checkExistingCertificate = async () => {
-    // Check local storage / existing certificate
+    // localStorage is a display cache only, never proof of a certificate.
+    //
+    // Anyone can write this key from the browser console, so a cached record is
+    // confirmed against the server before it is shown. A cached entry that the
+    // server does not recognise is discarded.
+    let cached: CourseCertRecord | null = null;
     try {
       const saved = localStorage.getItem('typinghub_course_cert');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.verificationCode) {
-          setCertificate(parsed);
-          return;
-        }
+        if (parsed && parsed.verificationCode && parsed.userName) cached = parsed;
       }
     } catch (e) {
+      // Corrupt JSON in localStorage must not blank the whole modal.
       console.warn('Local storage cert read error:', e);
+      localStorage.removeItem('typinghub_course_cert');
+    }
+
+    if (!cached) return;
+
+    try {
+      const resp = await fetch(
+        `${API_CONFIG.BASE_URL}/certificates/verify/${encodeURIComponent(cached.verificationCode)}?name=${encodeURIComponent(cached.userName)}`
+      );
+      const data = await resp.json();
+      if (resp.ok && data.success && data.certificate) {
+        setCertificate({ ...cached, ...data.certificate, id: cached.id });
+      } else {
+        localStorage.removeItem('typinghub_course_cert');
+      }
+    } catch {
+      // Offline: show the cached copy rather than nothing, but do not treat it
+      // as verified.
+      setCertificate(cached);
     }
   };
 
@@ -124,28 +146,24 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
         totalModules: courseData?.totalModules || 30
       };
 
-      let response: Response | null = null;
-      try {
-        response = await fetch(`${API_CONFIG.BASE_URL}/certificates/generate`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${getAccessToken() || ''}`
-          },
-          body: JSON.stringify(payload)
-        });
-      } catch (networkErr) {
-        response = await fetch('/api/certificates/generate', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${getAccessToken() || ''}`
-          },
-          body: JSON.stringify(payload)
-        });
-      }
+      // Course certificates go to /course-generate, which verifies the caller
+      // actually owns the course. /generate is the anonymous typing-test route
+      // and now refuses course_completion requests outright.
+      const response = await fetch(`${API_CONFIG.BASE_URL}/certificates/course-generate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getAccessToken() || ''}`
+        },
+        body: JSON.stringify(payload)
+      });
 
       const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.message || 'Could not issue your course certificate.');
+        return;
+      }
 
       if (data.success && data.certificate) {
         const certRecord: CourseCertRecord = {
@@ -170,23 +188,20 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
       }
     } catch (err: any) {
       console.error('Error generating course certificate:', err);
-      // Fallback client generation if server endpoint is initializing
-      const timestamp = Date.now();
-      const fallbackCert: CourseCertRecord = {
-        id: `COURSE-CERT-${timestamp}`,
-        certificateId: `COURSE-CERT-${timestamp}`,
-        verificationCode: `CC-${Math.random().toString(36).substr(2, 8).toUpperCase()}`,
-        userName: candidateName.trim(),
-        fatherName: fatherName.trim(),
-        typingSpeed: courseData?.typingSpeed || 35,
-        accuracy: courseData?.accuracy || 98,
-        testDate: new Date().toISOString(),
-        certificateType: 'course_completion',
-        courseName: courseData?.courseName || 'Complete Touch Typing Course',
-        totalModules: courseData?.totalModules || 30
-      };
-      setCertificate(fallbackCert);
-      localStorage.setItem('typinghub_course_cert', JSON.stringify(fallbackCert));
+      // No client-side fallback.
+      //
+      // This branch used to fabricate a complete certificate in the browser —
+      // its own id, its own Math.random verification code, and invented 35 WPM
+      // / 98% figures — and cache it in localStorage as though the server had
+      // issued it. That produced a certificate the server has never heard of,
+      // so it fails verification, and it let anyone mint one simply by making
+      // the request fail (go offline, block the endpoint). A certificate must
+      // only ever come from the server.
+      setError(
+        err?.message
+          ? `Could not issue your certificate: ${err.message}`
+          : 'Could not reach the certificate service. Please check your connection and try again.'
+      );
     } finally {
       setGenerating(false);
     }

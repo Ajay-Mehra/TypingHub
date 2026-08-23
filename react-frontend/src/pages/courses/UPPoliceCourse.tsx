@@ -5,6 +5,7 @@ import TypingEngine from '../../components/common/TypingEngine';
 import ExamInfoContent from '../../components/common/ExamInfoContent';
 import { useCourse } from '../../contexts/CourseContext';
 import { upPoliceData } from '../../data/examData/upPoliceData';
+import { readJSONArray } from '../../utils/safeStorage';
 
 const UPPoliceCourse: React.FC = () => {
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ const UPPoliceCourse: React.FC = () => {
     console.log('UP Police Test Results:', results);
     
     // Save test results to localStorage for progress tracking
-    const testResults = JSON.parse(localStorage.getItem('upPoliceTestResults') || '[]');
+    const testResults = readJSONArray<any>('upPoliceTestResults', []);
     const newResult = {
       id: Date.now(),
       date: new Date().toISOString(),

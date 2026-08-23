@@ -14,7 +14,9 @@ interface CompetitionStatus {
     second: number;
     third: number;
   };
-  passage: string;
+  // No longer returned by GET /competition/status — the passage is only
+  // handed out by /competition/join, to a caller with a valid secret ID.
+  passage?: string;
   totalRegistrations: number;
   totalParticipants: number;
   status: string;
@@ -98,19 +100,21 @@ interface CompetitionContextType {
     paymentAmount?: number; 
   }) => Promise<{ success: boolean; data?: any; message?: string }>;
   joinCompetition: (data: { name: string; secretId: string }) => Promise<{ success: boolean; data?: any; message?: string }>;
-  submitCompetitionResult: (data: { 
-    secretId: string; 
-    name: string; // Add name field
-    grossSpeed: number; 
-    netSpeed: number; 
-    accuracy: number; 
-    wordAccuracy: number;
-    mistakes: number; 
-    backspaces: number; 
-    totalWords: number; 
-    correctWords: number; 
-    incorrectWords: number; 
-    timeTaken: number; 
+  submitCompetitionResult: (data: {
+    secretId: string;
+    name: string;
+    /** Raw text the participant typed — the server re-scores from this. */
+    typedText: string;
+    timeTaken: number;
+    backspaces: number;
+    grossSpeed?: number;
+    netSpeed?: number;
+    accuracy?: number;
+    wordAccuracy?: number;
+    mistakes?: number;
+    totalWords?: number;
+    correctWords?: number;
+    incorrectWords?: number;
   }) => Promise<{ success: boolean; data?: any; message?: string }>;
   getAllRegistrations: () => Promise<{ success: boolean; data?: any; message?: string }>;
   getCompetitionResults: () => Promise<{ success: boolean; data?: any; message?: string }>;
@@ -146,8 +150,13 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
       setIsLoading(true);
       setError(null);
       
-      // console.log('CompetitionContext: Fetching competition status...');
-      const response = await axios.get(`${API_CONFIG.BASE_URL}/competition/status`);
+      // Send the token when there is one: the endpoint is public, but it only
+      // includes the competition passage for an authenticated administrator
+      // (who needs it to edit the competition).
+      const token = getAccessToken();
+      const response = await axios.get(`${API_CONFIG.BASE_URL}/competition/status`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined
+      });
       
       // console.log('CompetitionContext: API response:', response.data);
       
@@ -176,12 +185,12 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
       setIsLoading(true);
       setError(null);
       
-      console.log('Sending registration data:', data);
-      console.log('API URL:', `${API_CONFIG.BASE_URL}/competition/register`);
+      // Deliberately not logging `data`: it carries the entrant's name and
+      // mobile number, and the response carries their secretId — the single
+      // credential that lets someone enter the competition as them.
       
       const response = await axios.post(`${API_CONFIG.BASE_URL}/competition/register`, data);
       
-      console.log('Registration response:', response.data);
       
       if (response.data.success) {
         // Refresh competition status after registration
@@ -222,19 +231,23 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
     }
   };
 
-  const submitCompetitionResult = async (data: { 
-    secretId: string; 
-    name: string; // Add name field
-    grossSpeed: number; 
-    netSpeed: number; 
-    accuracy: number; 
-    wordAccuracy: number;
-    mistakes: number; 
-    backspaces: number; 
-    totalWords: number; 
-    correctWords: number; 
-    incorrectWords: number; 
-    timeTaken: number; 
+  // The server recomputes every metric from `typedText` against its own copy of
+  // the passage; the speed/accuracy fields below are sent for logging only and
+  // are ignored when scoring.
+  const submitCompetitionResult = async (data: {
+    secretId: string;
+    name: string;
+    typedText: string;
+    timeTaken: number;
+    backspaces: number;
+    grossSpeed?: number;
+    netSpeed?: number;
+    accuracy?: number;
+    wordAccuracy?: number;
+    mistakes?: number;
+    totalWords?: number;
+    correctWords?: number;
+    incorrectWords?: number;
   }) => {
     try {
       setIsLoading(true);
@@ -315,7 +328,6 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
       setIsLoading(true);
       setError(null);
       
-      console.log('CompetitionContext: Updating competition settings:', settings);
       
       const token = getAccessToken();
       const response = await axios.put(`${API_CONFIG.BASE_URL}/competition/admin/settings`, settings, {
@@ -324,10 +336,8 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
         }
       });
       
-      console.log('CompetitionContext: Settings update response:', response.data);
       
       if (response.data.success) {
-        console.log('CompetitionContext: Settings updated successfully, refreshing status...');
         // Refresh competition status after settings update
         await fetchCompetitionStatus();
         return { success: true, data: response.data.data };
@@ -429,7 +439,6 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
       setIsLoading(true);
       setError(null);
       
-      console.log('CompetitionContext: Unpublishing results...');
       
       const token = getAccessToken();
       const response = await axios.post(`${API_CONFIG.BASE_URL}/competition/admin/unpublish-results`, {}, {
@@ -438,10 +447,8 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
         }
       });
       
-      console.log('CompetitionContext: Unpublish response:', response.data);
       
       if (response.data.success) {
-        console.log('CompetitionContext: Results unpublished successfully, refreshing status...');
         await fetchCompetitionStatus();
         return { success: true, data: response.data.data };
       } else {

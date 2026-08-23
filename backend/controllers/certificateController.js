@@ -1,201 +1,273 @@
+const crypto = require('crypto');
 const Certificate = require('../models/Certificate');
+const User = require('../models/User');
+const Course = require('../models/Course');
 const PDFDocument = require('pdfkit');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
+const { resolveEntitlement } = require('../middleware/courseAccessMiddleware');
 
-// Memory storage fallback in case DB is offline during testing
-const inMemoryCertificates = new Map();
+// A certificate is a credential. Everything below assumes it must be durably
+// persisted before we tell the caller it exists, must be unguessable, and must
+// never be handed to someone who is not entitled to it.
+//
+// The previous in-memory Map fallback has been removed: when the database was
+// unreachable it returned HTTP 201 for a certificate that was never stored, so
+// the holder got an id that would fail verification forever — and the Map grew
+// without bound.
 
-// Generate certificate
-const generateCertificate = async (req, res) => {
-  try {
-    const { 
-      userId, 
-      userName, 
-      fatherName, 
-      relationType,
-      mobileNumber, 
-      email, 
-      typingSpeed, 
-      accuracy, 
-      testResults,
-      certificateType,
-      courseId,
-      courseName,
-      totalModules
-    } = req.body;
+const MAX_NAME_LENGTH = 80;
+const MAX_WPM = 250;
+const RELATION_TYPES = ['S/o', 'D/o', 'W/o', 'C/o'];
 
-    if (!userName || !userName.trim()) {
-      return res.status(400).json({ success: false, message: 'Candidate Name is required' });
-    }
+// Built with RegExp so no literal control characters appear in this source.
+const CONTROL_CHARS = new RegExp('[\u0000-\u001F\u007F]');
 
-    if (!fatherName || !fatherName.trim()) {
-      return res.status(400).json({ success: false, message: "Father's Name is required" });
-    }
+/**
+ * Unguessable public identifiers. Math.random() is neither unguessable nor
+ * collision-safe, and the old ids embedded Date.now(), so they were also
+ * enumerable by issue time.
+ */
+const newCertificateId = (isCourse) =>
+  `${isCourse ? 'COURSE-CERT' : 'CERT'}-${crypto.randomBytes(9).toString('hex').toUpperCase()}`;
 
-    const isCourse = certificateType === 'course_completion';
-    const genUserId = userId || `USER-${Date.now()}`;
-    const timestamp = Date.now();
-    const certId = (isCourse ? 'COURSE-CERT-' : 'CERT-') + timestamp + '-' + Math.random().toString(36).substr(2, 6).toUpperCase();
-    const verCode = (isCourse ? 'CC-' : 'VC-') + Math.random().toString(36).substr(2, 8).toUpperCase();
+const newVerificationCode = (isCourse) =>
+  `${isCourse ? 'CC' : 'VC'}-${crypto.randomBytes(9).toString('hex').toUpperCase()}`;
 
-    const certData = {
-      userId: genUserId,
-      userName: userName.trim(),
-      fatherName: fatherName.trim(),
-      relationType: relationType || 'S/o',
-      mobileNumber: (mobileNumber || '').trim(),
-      email: (email || '').trim(),
-      certificateId: certId,
-      verificationCode: verCode,
+/** Trims and length-caps a free-text field that is rendered into a PDF. */
+const cleanName = (value, label) => {
+  const text = String(value == null ? '' : value).trim().replace(/\s+/g, ' ');
+  if (!text) return { error: `${label} is required` };
+  if (text.length > MAX_NAME_LENGTH) return { error: `${label} must be ${MAX_NAME_LENGTH} characters or fewer` };
+  // Control characters would corrupt the PDF text stream.
+  if (CONTROL_CHARS.test(text)) return { error: `${label} contains invalid characters` };
+  return { value: text };
+};
+
+/** Clamps a self-reported metric into a physically possible range. */
+const clampMetric = (value, max, fallback) => {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.round(Math.min(max, Math.max(0, n)));
+};
+
+const sanitizeContact = ({ mobileNumber, email }) => {
+  const mobile = String(mobileNumber || '').trim();
+  const mail = String(email || '').trim().toLowerCase();
+  if (mobile && !/^[6-9]\d{9}$/.test(mobile)) return { error: 'Enter a valid 10-digit mobile number' };
+  if (mail && (mail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))) {
+    return { error: 'Enter a valid email address' };
+  }
+  return { mobile, email: mail };
+};
+
+// ── Certificate issuance ──────────────────────────────────────────────
+//
+// NOTE ON TRUST: for anonymous typing-test certificates the speed/accuracy are
+// self-reported by the browser, so they are validated and clamped here but
+// cannot be independently proven. Competition results, where prize money is at
+// stake, are re-scored server-side from the typed text (see
+// utils/typingScore.js). Applying the same treatment here requires the test
+// page to submit its typed text per stage; until then these certificates
+// attest to a completed test, not to an independently verified score.
+
+const buildCertificatePayload = (req, { forceCourse = false } = {}) => {
+  const {
+    userName,
+    fatherName,
+    relationType,
+    mobileNumber,
+    email,
+    typingSpeed,
+    accuracy,
+    testResults,
+    certificateType,
+    courseId,
+    courseName,
+    totalModules
+  } = req.body;
+
+  const nameResult = cleanName(userName, 'Candidate Name');
+  if (nameResult.error) return { error: nameResult.error };
+
+  const fatherResult = cleanName(fatherName, "Father's Name");
+  if (fatherResult.error) return { error: fatherResult.error };
+
+  const contact = sanitizeContact({ mobileNumber, email });
+  if (contact.error) return { error: contact.error };
+
+  const isCourse = forceCourse || certificateType === 'course_completion';
+
+  // Only keep a bounded, numeric summary of the per-stage results; the raw
+  // array used to be persisted verbatim from the request body.
+  const stages = Array.isArray(testResults) ? testResults.slice(0, 10) : [];
+  const safeStages = stages.map((stage, index) => ({
+    testNumber: Number(stage && stage.testNumber) || index + 1,
+    wpm: clampMetric(stage && (stage.wpm !== undefined ? stage.wpm : stage.netSpeed), MAX_WPM, 0),
+    accuracy: clampMetric(stage && stage.accuracy, 100, 0),
+    errors: clampMetric(stage && (stage.errors !== undefined ? stage.errors : stage.mistakes), 100000, 0)
+  }));
+
+  return {
+    isCourse,
+    data: {
+      userName: nameResult.value,
+      fatherName: fatherResult.value,
+      relationType: RELATION_TYPES.includes(relationType) ? relationType : 'S/o',
+      mobileNumber: contact.mobile,
+      email: contact.email,
       certificateType: isCourse ? 'course_completion' : 'typing_test',
-      courseId: isCourse ? (courseId || 'complete-typing-course') : null,
-      courseName: isCourse ? (courseName || 'Complete Touch Typing Course') : undefined,
-      totalModules: isCourse ? (totalModules || 30) : undefined,
-      typingSpeed: Math.round(typingSpeed || 0),
-      accuracy: Math.round(accuracy || 0),
-      testResults: testResults || [],
+      courseId: isCourse ? String(courseId || 'complete-typing-course').slice(0, 64) : null,
+      courseName: isCourse ? String(courseName || 'Complete Touch Typing Course').slice(0, 120) : undefined,
+      totalModules: isCourse ? clampMetric(totalModules, 500, 30) : undefined,
+      typingSpeed: clampMetric(typingSpeed, MAX_WPM, 0),
+      accuracy: clampMetric(accuracy, 100, 0),
+      testResults: safeStages,
       testDate: new Date(),
       downloadCount: 0
-    };
+    }
+  };
+};
 
-    let savedCert = certData;
-
+/**
+ * Persists a certificate, retrying on the astronomically unlikely event of an
+ * id collision. A failure here is a hard failure: the caller must never be told
+ * a certificate exists when it was not written.
+ */
+const persistCertificate = async (payload, isCourse) => {
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const certificate = new Certificate(certData);
-      savedCert = await certificate.save();
-    } catch (dbError) {
-      console.warn('MongoDB save fallback, storing in memory:', dbError.message);
-      inMemoryCertificates.set(verCode, certData);
-      inMemoryCertificates.set(certId, certData);
+      return await Certificate.create({
+        ...payload,
+        certificateId: newCertificateId(isCourse),
+        verificationCode: newVerificationCode(isCourse)
+      });
+    } catch (err) {
+      lastError = err;
+      if (err.code !== 11000) throw err;
+    }
+  }
+  throw lastError;
+};
+
+// Generate certificate (typing test)
+const generateCertificate = async (req, res) => {
+  try {
+    const built = buildCertificatePayload(req);
+    if (built.error) {
+      return res.status(400).json({ success: false, message: built.error });
     }
 
-    // Generate PDF certificate
-    const pdfPath = await generatePDFCertificate(savedCert);
-    savedCert.certificateUrl = pdfPath;
+    // Course-completion certificates must go through the entitlement check, so
+    // they cannot be minted by flipping certificateType on this endpoint.
+    if (built.isCourse) {
+      return res.status(400).json({
+        success: false,
+        message: 'Use /api/certificates/course-generate for course completion certificates.'
+      });
+    }
+
+    // Bind the certificate to the signed-in account when there is one.
+    const ownerId = req.user
+      ? String(req.user._id)
+      : 'GUEST-' + crypto.randomBytes(8).toString('hex');
+
+    const savedCert = await persistCertificate({ ...built.data, userId: ownerId }, false);
 
     res.status(201).json({
       success: true,
       message: 'Certificate generated successfully',
       certificate: {
         id: savedCert.certificateId,
+        certificateId: savedCert.certificateId,
         verificationCode: savedCert.verificationCode,
         userName: savedCert.userName,
         fatherName: savedCert.fatherName,
         relationType: savedCert.relationType,
         typingSpeed: savedCert.typingSpeed,
         accuracy: savedCert.accuracy,
-        downloadUrl: `/api/certificates/download/${savedCert.certificateId}`
+        testDate: savedCert.testDate,
+        downloadUrl: '/api/certificates/download/' + savedCert.certificateId
       }
     });
-
   } catch (error) {
     console.error('Error generating certificate:', error);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Error generating certificate: ' + error.message 
+    res.status(500).json({
+      success: false,
+      message: 'Error generating certificate'
     });
   }
 };
 
-// Download certificate
-const downloadCertificate = async (req, res) => {
+// Generate course completion certificate.
+// Requires an authenticated user who actually owns the course — previously any
+// anonymous caller could name any course and be issued a completion credential.
+const generateCourseCertificate = async (req, res) => {
   try {
-    const { certificateId } = req.params;
-    
-    let certificate = null;
-    try {
-      certificate = await Certificate.findOne({ certificateId });
-    } catch (e) {
-      certificate = inMemoryCertificates.get(certificateId);
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: 'Sign in to claim your course certificate.' });
     }
 
-    if (!certificate) {
-      certificate = inMemoryCertificates.get(certificateId);
+    const built = buildCertificatePayload(req, { forceCourse: true });
+    if (built.error) {
+      return res.status(400).json({ success: false, message: built.error });
     }
 
-    if (!certificate) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'Certificate record not found' 
+    const course = await Course.findOne({ courseId: built.data.courseId });
+    if (!course) {
+      return res.status(404).json({ success: false, message: 'Course not found' });
+    }
+
+    const owner = await User.findById(req.user._id).select('purchasedCourses courseEntitlements');
+    if (!owner) {
+      return res.status(401).json({ success: false, message: 'Sign in to claim your course certificate.' });
+    }
+
+    const entitlement = resolveEntitlement(owner, course);
+    if (!entitlement.hasAccess) {
+      return res.status(403).json({
+        success: false,
+        message: entitlement.expired
+          ? 'Your access to this course has expired.'
+          : 'You have not purchased this course.'
       });
     }
 
-    // Generate PDF and serve inline in browser (Prevents local duplicate file caching confusion)
-    const pdfPath = await generatePDFCertificate(certificate);
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="typing-certificate-${certificateId}.pdf"`);
-    res.sendFile(pdfPath);
-
-  } catch (error) {
-    console.error('Error downloading certificate:', error);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Error downloading certificate' 
-    });
-  }
-};
-
-// Generate course completion certificate
-const generateCourseCertificate = async (req, res) => {
-  try {
-    const {
-      userId,
-      userName,
-      fatherName,
-      relationType,
-      mobileNumber,
-      email,
-      typingSpeed,
-      accuracy,
-      courseId,
-      courseName,
-      totalModules
-    } = req.body;
-
-    if (!userName || !userName.trim()) {
-      return res.status(400).json({ success: false, message: 'Full Name is required' });
-    }
-
-    if (!fatherName || !fatherName.trim()) {
-      return res.status(400).json({ success: false, message: "Father's Name is required" });
-    }
-
-    const genUserId = userId || `USER-${Date.now()}`;
-    const timestamp = Date.now();
-    const certId = 'COURSE-CERT-' + timestamp + '-' + Math.random().toString(36).substr(2, 6).toUpperCase();
-    const verCode = 'CC-' + Math.random().toString(36).substr(2, 8).toUpperCase();
-
-    const certData = {
-      userId: genUserId,
-      userName: userName.trim(),
-      fatherName: fatherName.trim(),
-      relationType: relationType || 'S/o',
-      mobileNumber: (mobileNumber || '').trim(),
-      email: (email || '').trim(),
-      certificateId: certId,
-      verificationCode: verCode,
+    // One certificate per user per course; re-requesting returns the original.
+    const existing = await Certificate.findOne({
+      userId: String(req.user._id),
       certificateType: 'course_completion',
-      courseId: courseId || 'complete-typing-course',
-      courseName: courseName || 'Complete Touch Typing Course',
-      totalModules: totalModules || 30,
-      typingSpeed: Math.round(typingSpeed || 30),
-      accuracy: Math.round(accuracy || 95),
-      testResults: [],
-      testDate: new Date(),
-      downloadCount: 0
-    };
-
-    let savedCert = certData;
-
-    try {
-      const certificate = new Certificate(certData);
-      savedCert = await certificate.save();
-    } catch (dbError) {
-      console.warn('MongoDB save fallback, storing in memory:', dbError.message);
-      inMemoryCertificates.set(verCode, certData);
-      inMemoryCertificates.set(certId, certData);
+      courseId: built.data.courseId
+    });
+    if (existing) {
+      return res.status(200).json({
+        success: true,
+        message: 'Course completion certificate already issued',
+        certificate: {
+          id: existing.certificateId,
+          certificateId: existing.certificateId,
+          verificationCode: existing.verificationCode,
+          userName: existing.userName,
+          fatherName: existing.fatherName,
+          relationType: existing.relationType,
+          typingSpeed: existing.typingSpeed,
+          accuracy: existing.accuracy,
+          certificateType: existing.certificateType,
+          courseName: existing.courseName,
+          totalModules: existing.totalModules,
+          testDate: existing.testDate
+        }
+      });
     }
+
+    const savedCert = await persistCertificate({
+      ...built.data,
+      userId: String(req.user._id),
+      // Course title comes from the catalogue, not from the request body.
+      courseName: course.title || built.data.courseName
+    }, true);
 
     res.status(201).json({
       success: true,
@@ -215,66 +287,119 @@ const generateCourseCertificate = async (req, res) => {
         testDate: savedCert.testDate
       }
     });
-
   } catch (error) {
     console.error('Error generating course certificate:', error);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Error generating course certificate: ' + error.message 
+    res.status(500).json({
+      success: false,
+      message: 'Error generating course certificate'
     });
+  }
+};
+
+// Download certificate
+const downloadCertificate = async (req, res) => {
+  let pdfPath = null;
+  try {
+    const certificateId = String(req.params.certificateId || '');
+
+    const certificate = await Certificate.findOne({ certificateId });
+    if (!certificate) {
+      return res.status(404).json({
+        success: false,
+        message: 'Certificate record not found'
+      });
+    }
+
+    // isActive is the revocation switch; it was defined on the schema but never
+    // consulted, so a revoked certificate still downloaded normally.
+    if (certificate.isActive === false) {
+      return res.status(410).json({
+        success: false,
+        message: 'This certificate has been revoked.'
+      });
+    }
+
+    // Render to a per-request temp file. The old code always wrote to
+    // uploads/certificates/<certificateId>.pdf, so two concurrent downloads of
+    // the same certificate raced on one path and could serve a truncated file —
+    // and that directory is publicly served, exposing every holder's name.
+    pdfPath = await generatePDFCertificate(certificate);
+
+    await Certificate.updateOne({ _id: certificate._id }, { $inc: { downloadCount: 1 } });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', 'inline; filename="typing-certificate-' + certificate.certificateId + '.pdf"');
+
+    res.sendFile(pdfPath, (err) => {
+      // Always clean up, whether the transfer succeeded or the client aborted.
+      fs.promises.unlink(pdfPath).catch(() => {});
+      if (err && !res.headersSent) {
+        res.status(500).json({ success: false, message: 'Error downloading certificate' });
+      }
+    });
+  } catch (error) {
+    console.error('Error downloading certificate:', error);
+    if (pdfPath) fs.promises.unlink(pdfPath).catch(() => {});
+    if (!res.headersSent) {
+      res.status(500).json({
+        success: false,
+        message: 'Error downloading certificate'
+      });
+    }
   }
 };
 
 // Verify certificate
 const verifyCertificate = async (req, res) => {
   try {
-    const { verificationCode } = req.params;
-    const { name } = req.query;
+    const verificationCode = String(req.params.verificationCode || '').trim().toUpperCase();
+    // req.query values can be arrays or objects when the parameter is repeated;
+    // calling .trim() on those threw and produced a 500.
+    const rawName = typeof req.query.name === 'string' ? req.query.name : '';
+    const candidateName = rawName.trim().toLowerCase();
 
-    const cleanCode = (verificationCode || '').trim().toUpperCase();
-    const cleanName = (name || '').trim().toLowerCase();
-
-    if (!cleanName) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Candidate Name is required for verification.' 
-      });
-    }
-
-    let certificate = null;
-    try {
-      certificate = await Certificate.findOne({ 
-        $or: [{ verificationCode: cleanCode }, { certificateId: cleanCode }] 
-      });
-    } catch (e) {
-      certificate = inMemoryCertificates.get(cleanCode);
-    }
-
-    if (!certificate) {
-      certificate = inMemoryCertificates.get(cleanCode);
-    }
-
-    if (!certificate) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'Invalid verification code or Certificate ID' 
-      });
-    }
-
-    // Compare name (case-insensitive and trimmed)
-    if (certificate.userName.toLowerCase().trim() !== cleanName) {
+    if (!candidateName) {
       return res.status(400).json({
         success: false,
-        message: 'Verification Code and Candidate Name do not match.'
+        message: 'Candidate Name is required for verification.'
+      });
+    }
+    if (!verificationCode) {
+      return res.status(400).json({
+        success: false,
+        message: 'A verification code is required.'
       });
     }
 
-    const isCourse = 
-      certificate.certificateType === 'course_completion' ||
-      cleanCode.startsWith('CC-') ||
-      cleanCode.startsWith('COURSE-CERT-') ||
-      (certificate.certificateId && certificate.certificateId.startsWith('COURSE-CERT-'));
+    const certificate = await Certificate.findOne({
+      $or: [{ verificationCode }, { certificateId: verificationCode }]
+    });
 
+    // Same response for "no such code" and "name does not match", so this
+    // endpoint cannot be used to confirm which codes exist.
+    const matches = certificate
+      && certificate.userName.toLowerCase().trim() === candidateName;
+
+    if (!matches) {
+      return res.status(404).json({
+        success: false,
+        message: 'No certificate matches that verification code and candidate name.'
+      });
+    }
+
+    if (certificate.isActive === false) {
+      return res.status(410).json({
+        success: false,
+        message: 'This certificate has been revoked and is no longer valid.'
+      });
+    }
+
+    const isCourse = certificate.certificateType === 'course_completion';
+
+    // Deliberately does NOT include mobileNumber or email: verification only
+    // needs to confirm the credential, not disclose the holder's contact
+    // details to whoever holds the code.
     res.json({
       success: true,
       certificate: {
@@ -291,25 +416,35 @@ const verifyCertificate = async (req, res) => {
         totalModules: isCourse ? (certificate.totalModules || 30) : undefined
       }
     });
-
   } catch (error) {
     console.error('Error verifying certificate:', error);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Error verifying certificate' 
+    res.status(500).json({
+      success: false,
+      message: 'Error verifying certificate'
     });
   }
 };
 
-// Get user certificate
+// Get a user's latest certificate.
+// Authenticated and ownership-scoped: this used to be public, so supplying any
+// userId returned that person's name, father's name and verification code —
+// which is everything needed to pass verification as them.
 const getUserCertificate = async (req, res) => {
   try {
     const { userId } = req.params;
-    const certificate = await Certificate.findOne({ userId }).sort({ createdAt: -1 });
+
+    if (!req.admin && (!req.user || String(req.user._id) !== String(userId))) {
+      return res.status(403).json({
+        success: false,
+        message: 'You can only view your own certificates.'
+      });
+    }
+
+    const certificate = await Certificate.findOne({ userId: String(userId) }).sort({ createdAt: -1 });
     if (!certificate) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'No certificate found for this user' 
+      return res.status(404).json({
+        success: false,
+        message: 'No certificate found for this user'
       });
     }
 
@@ -320,21 +455,23 @@ const getUserCertificate = async (req, res) => {
         verificationCode: certificate.verificationCode,
         userName: certificate.userName,
         fatherName: certificate.fatherName,
+        relationType: certificate.relationType,
         typingSpeed: certificate.typingSpeed,
         accuracy: certificate.accuracy,
         testDate: certificate.testDate,
-        downloadUrl: `/api/certificates/download/${certificate.certificateId}`
+        downloadUrl: '/api/certificates/download/' + certificate.certificateId
       }
     });
-
   } catch (error) {
     console.error('Error getting user certificate:', error);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Error getting certificate' 
+    res.status(500).json({
+      success: false,
+      message: 'Error getting certificate'
     });
   }
 };
+
+
 
 /**
  * Generate a premium landscape PDF certificate matching the TypingHub brand.
@@ -359,12 +496,21 @@ const generatePDFCertificate = async (certificate) => {
         }
       });
 
-      const uploadsDir = path.join(__dirname, '..', 'uploads', 'certificates');
-      if (!fs.existsSync(uploadsDir)) {
-        fs.mkdirSync(uploadsDir, { recursive: true });
+      // Rendered into a private temp directory with a per-request unique name.
+      // Previously every render wrote to uploads/certificates/<id>.pdf, which is
+      // (a) inside the publicly served /uploads mount, so anyone could enumerate
+      // and read other people's certificates, and (b) a single shared path, so
+      // concurrent renders of the same certificate truncated each other's file.
+      // The caller deletes this file once the response has been sent.
+      const tmpDir = path.join(os.tmpdir(), 'typinghub-certificates');
+      if (!fs.existsSync(tmpDir)) {
+        fs.mkdirSync(tmpDir, { recursive: true });
       }
 
-      const pdfPath = path.join(uploadsDir, `${certificate.certificateId}.pdf`);
+      const pdfPath = path.join(
+        tmpDir,
+        `${certificate.certificateId}-${crypto.randomBytes(6).toString('hex')}.pdf`
+      );
       const stream = fs.createWriteStream(pdfPath);
       doc.pipe(stream);
 
@@ -481,7 +627,9 @@ const generatePDFCertificate = async (certificate) => {
       doc.font('Times-Roman')
          .fontSize(12)
          .fillColor('#444444')
-         .text(`S/o Shri ${certificate.fatherName || 'N/A'}`, 0, nameY + 36, { align: 'center' });
+         // relationType was collected from the candidate and then ignored here,
+         // so every D/o, W/o and C/o certificate was printed as "S/o".
+         .text(`${certificate.relationType || 'S/o'} Shri ${certificate.fatherName || 'N/A'}`, 0, nameY + 36, { align: 'center' });
 
       // Description
       doc.font('Helvetica')
@@ -655,10 +803,31 @@ module.exports = {
   downloadCertificate,
   verifyCertificate,
   getUserCertificate,
+  // Administrator-only and paginated. This endpoint used to be public and
+  // returned every Certificate document in full — names, father's names,
+  // mobile numbers, email addresses and live verification codes for the entire
+  // user base in a single unauthenticated GET.
   getAllCertificates: async (req, res) => {
     try {
-      const certificates = await Certificate.find().sort({ createdAt: -1 }).lean();
-      res.json({ success: true, certificates });
+      const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+      const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 50));
+
+      const [certificates, total] = await Promise.all([
+        Certificate.find()
+          .sort({ createdAt: -1 })
+          .skip((page - 1) * limit)
+          .limit(limit)
+          .lean(),
+        Certificate.countDocuments()
+      ]);
+
+      res.json({
+        success: true,
+        certificates,
+        total,
+        page,
+        pages: Math.ceil(total / limit) || 1
+      });
     } catch (error) {
       console.error('Error fetching certificates:', error);
       res.status(500).json({ success: false, message: 'Error fetching certificates' });

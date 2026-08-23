@@ -1,0 +1,955 @@
+<title>TypingHub Security Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+  /* ---- Tokens: complete light palette on bare :root ---- */
+  :root {
+    --paper:        #F6F7F5;
+    --surface:      #FFFFFF;
+    --surface-sunk: #EDEFEC;
+    --ink:          #171A19;
+    --ink-soft:     #4A524E;
+    --ink-faint:    #79837E;
+    --rule:         #D9DEDA;
+    --rule-soft:    #E7EBE8;
+
+    --accent:       #2E5D4E;
+    --accent-soft:  #E4EDE8;
+    --accent-ink:   #1F4438;
+
+    --crit:         #9E1B32;
+    --crit-soft:    #F8E7EA;
+    --high:         #A9520F;
+    --high-soft:    #FAEBDF;
+    --med:          #7C6118;
+    --med-soft:     #F6F0DC;
+    --low:          #55605B;
+    --low-soft:     #EAEEEB;
+
+    --shadow: 0 1px 2px rgba(23,26,25,.05), 0 8px 24px -12px rgba(23,26,25,.18);
+
+    --display: "Literata", Georgia, "Times New Roman", serif;
+    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+    --measure: 68ch;
+    --pad: clamp(1.15rem, 4vw, 2.75rem);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:        #0E1211;
+      --surface:      #161B19;
+      --surface-sunk: #1D2422;
+      --ink:          #E6EAE7;
+      --ink-soft:     #A9B3AE;
+      --ink-faint:    #7D8884;
+      --rule:         #2A3330;
+      --rule-soft:    #212926;
+
+      --accent:       #74AD98;
+      --accent-soft:  #1B2C26;
+      --accent-ink:   #9CCBB9;
+
+      --crit:         #E8798D;
+      --crit-soft:    #2E171C;
+      --high:         #E0954F;
+      --high-soft:    #2B1F13;
+      --med:          #CFB05A;
+      --med-soft:     #262115;
+      --low:          #94A09B;
+      --low-soft:     #1C2321;
+
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:        #0E1211;
+    --surface:      #161B19;
+    --surface-sunk: #1D2422;
+    --ink:          #E6EAE7;
+    --ink-soft:     #A9B3AE;
+    --ink-faint:    #7D8884;
+    --rule:         #2A3330;
+    --rule-soft:    #212926;
+
+    --accent:       #74AD98;
+    --accent-soft:  #1B2C26;
+    --accent-ink:   #9CCBB9;
+
+    --crit:         #E8798D;
+    --crit-soft:    #2E171C;
+    --high:         #E0954F;
+    --high-soft:    #2B1F13;
+    --med:          #CFB05A;
+    --med-soft:     #262115;
+    --low:          #94A09B;
+    --low-soft:     #1C2321;
+
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: var(--pad);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  /* ---- Masthead ---- */
+  .masthead { display: flex; flex-direction: column; gap: 1rem; }
+
+  .kicker {
+    font-family: var(--mono);
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    align-items: center;
+  }
+  .kicker .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .5; }
+
+  h1 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 6vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .standfirst {
+    font-size: clamp(1.02rem, 2vw, 1.18rem);
+    color: var(--ink-soft);
+    max-width: var(--measure);
+    margin: 0;
+  }
+
+  /* ---- Section scaffolding ---- */
+  section { display: flex; flex-direction: column; gap: 1.35rem; }
+
+  h2 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(1.35rem, 3vw, 1.75rem);
+    line-height: 1.2;
+    letter-spacing: -.01em;
+    margin: 0;
+    padding-bottom: .6rem;
+    border-bottom: 1px solid var(--rule);
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-family: var(--body);
+    font-weight: 600;
+    font-size: 1rem;
+    margin: 0;
+    letter-spacing: -.005em;
+  }
+
+  p { margin: 0; max-width: var(--measure); }
+  p + p { margin-top: .7rem; }
+
+  code, .mono { font-family: var(--mono); font-size: .855em; }
+  code {
+    background: var(--surface-sunk);
+    padding: .12em .38em;
+    border-radius: 3px;
+    word-break: break-word;
+  }
+  a { color: var(--accent-ink); text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---- Incident banner ---- */
+  .incident {
+    background: var(--crit-soft);
+    border: 1px solid var(--crit);
+    border-left-width: 5px;
+    border-radius: 6px;
+    padding: clamp(1.1rem, 3vw, 1.65rem);
+    display: flex;
+    flex-direction: column;
+    gap: .85rem;
+  }
+  .incident .tag {
+    font-family: var(--mono);
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--crit);
+  }
+  .incident h2 {
+    border: 0;
+    padding: 0;
+    color: var(--crit);
+    font-size: clamp(1.25rem, 3.2vw, 1.6rem);
+  }
+  .incident p { color: var(--ink); }
+  .incident ol { margin: .2rem 0 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: .45rem; max-width: var(--measure); }
+
+  /* ---- Ledger of counts ---- */
+  .ledger {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .cell {
+    background: var(--surface);
+    padding: 1.05rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+  }
+  .cell .n {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.85rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.02em;
+  }
+  .cell .lbl {
+    font-family: var(--mono);
+    font-size: .67rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .cell.c .n { color: var(--crit); }
+  .cell.h .n { color: var(--high); }
+  .cell.m .n { color: var(--med); }
+  .cell.l .n { color: var(--low); }
+  .cell.ok .n { color: var(--accent); }
+
+  /* ---- Finding groups ---- */
+  .group {
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--surface);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .group > header {
+    padding: .85rem 1.15rem;
+    background: var(--surface-sunk);
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .5rem .85rem;
+  }
+  .group > header .area {
+    font-family: var(--mono);
+    font-size: .72rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-left: auto;
+  }
+
+  .find {
+    display: grid;
+    grid-template-columns: 4px 1fr;
+    border-top: 1px solid var(--rule-soft);
+  }
+  .group .find:first-of-type { border-top: 0; }
+  .find > .rail { background: var(--low); }
+  .find.critical > .rail { background: var(--crit); }
+  .find.high     > .rail { background: var(--high); }
+  .find.medium   > .rail { background: var(--med); }
+
+  .find > .body { padding: .95rem 1.15rem; display: flex; flex-direction: column; gap: .4rem; }
+
+  .find .top { display: flex; flex-wrap: wrap; gap: .5rem .7rem; align-items: baseline; }
+
+  .sev {
+    font-family: var(--mono);
+    font-size: .62rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: .17em .5em;
+    border-radius: 3px;
+    white-space: nowrap;
+    background: var(--low-soft);
+    color: var(--low);
+  }
+  .find.critical .sev { background: var(--crit-soft); color: var(--crit); }
+  .find.high     .sev { background: var(--high-soft); color: var(--high); }
+  .find.medium   .sev { background: var(--med-soft);  color: var(--med); }
+
+  .find .what { font-weight: 600; font-size: .96rem; flex: 1 1 22ch; min-width: 0; }
+  .find .why { color: var(--ink-soft); font-size: .9rem; max-width: var(--measure); }
+  .find .where {
+    font-family: var(--mono);
+    font-size: .74rem;
+    color: var(--ink-faint);
+    word-break: break-all;
+  }
+
+  /* ---- Verification strip ---- */
+  .checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: .7rem;
+  }
+  .check {
+    display: flex;
+    gap: .7rem;
+    align-items: flex-start;
+    padding: .8rem .95rem;
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    background: var(--surface);
+  }
+  .check .mark {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: .9rem;
+    line-height: 1.5;
+    flex: none;
+  }
+  .check .txt { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+  .check .txt b { font-size: .9rem; font-weight: 600; }
+  .check .txt span { font-family: var(--mono); font-size: .74rem; color: var(--ink-faint); }
+
+  /* ---- Action list ---- */
+  .actions { display: flex; flex-direction: column; gap: .8rem; }
+  .action {
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    border-radius: 5px;
+    background: var(--surface);
+    padding: .95rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+  }
+  .action.urgent { border-left-color: var(--crit); }
+  .action .hd { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: baseline; }
+  .action .hd b { font-size: .96rem; }
+  .action p { font-size: .9rem; color: var(--ink-soft); }
+
+  pre {
+    margin: .2rem 0 0;
+    background: var(--surface-sunk);
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    padding: .7rem .85rem;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: .78rem;
+    line-height: 1.55;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  /* ---- Notes list ---- */
+  .notes { display: flex; flex-direction: column; gap: 1rem; }
+  .note {
+    display: grid;
+    grid-template-columns: minmax(8rem, 13rem) 1fr;
+    gap: .35rem 1.4rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .note:last-child { border-bottom: 0; padding-bottom: 0; }
+  .note dt {
+    font-family: var(--mono);
+    font-size: .74rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding-top: .18rem;
+  }
+  .note dd { margin: 0; font-size: .93rem; color: var(--ink-soft); max-width: var(--measure); }
+  .note dd strong { color: var(--ink); font-weight: 600; }
+
+  footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.2rem;
+    font-family: var(--mono);
+    font-size: .72rem;
+    color: var(--ink-faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 1.2rem;
+  }
+
+  @media (max-width: 44rem) {
+    .note { grid-template-columns: 1fr; gap: .2rem; }
+    .note dt { padding-top: 0; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="kicker">
+      <span>Security &amp; correctness audit</span><span class="dot"></span>
+      <span>TypingHub.in</span><span class="dot"></span>
+      <span>23 Aug 2026</span>
+    </div>
+    <h1>What the audit found, and what I changed</h1>
+    <p class="standfirst">
+      A full pass over the Express/MongoDB backend and the React frontend — roughly 107,000 lines of
+      first-party code — combining twelve parallel review agents with a hand review of the
+      authentication, payment and Aadhaar-handling code. Everything actionable in code is fixed and
+      verified. Five things need you, and one of them is urgent.
+    </p>
+  </header>
+
+  <section class="incident" aria-labelledby="incident-h">
+    <span class="tag">Act on this first · live exposure</span>
+    <h2 id="incident-h">Your Razorpay key secret is public on GitHub and still active</h2>
+    <p>
+      A live Razorpay key secret was hardcoded as a fallback in
+      <code>backend/controllers/orderController.js</code> and committed in <code>c0dfe44</code>, which sits
+      on <code>origin/main</code>. I compared it byte-for-byte against your current <code>backend/.env</code>:
+      it has never been rotated. The working tree is clean, so the value is invisible in the code today —
+      which is exactly why it went unnoticed.
+    </p>
+    <p>
+      With that secret an attacker can read every payment you have processed (names, emails, phone
+      numbers, amounts), capture or void authorised payments, <strong>issue refunds</strong>, and forge
+      valid <code>razorpay_signature</code> values — which defeats every payment check in the codebase,
+      including the ones I hardened today.
+    </p>
+    <ol>
+      <li>Razorpay Dashboard → Settings → API Keys → <strong>Regenerate Live Key</strong>.</li>
+      <li>Update <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> in the server's <code>.env</code>, then reload PM2.</li>
+      <li>Review Transactions → Refunds for anything you did not initiate.</li>
+      <li>Purge the history afterwards — commands are in <code>SECURITY-URGENT-ROTATE-RAZORPAY.md</code>.</li>
+    </ol>
+    <p>
+      Your JWT secrets, MongoDB credentials and OpenRouter key were also exposed in history, but I
+      verified all three have since been rotated, so those leaked values are dead.
+    </p>
+  </section>
+
+  <section aria-labelledby="scale-h">
+    <h2 id="scale-h">Scale of the audit</h2>
+    <div class="ledger">
+      <div class="cell c"><span class="n">10</span><span class="lbl">Critical</span></div>
+      <div class="cell h"><span class="n">34</span><span class="lbl">High</span></div>
+      <div class="cell m"><span class="n">64</span><span class="lbl">Medium</span></div>
+      <div class="cell l"><span class="n">20</span><span class="lbl">Low</span></div>
+      <div class="cell ok"><span class="n">89</span><span class="lbl">Files changed</span></div>
+      <div class="cell ok"><span class="n">68</span><span class="lbl">Tests passing</span></div>
+    </div>
+    <p>
+      139 raw findings across twelve subsystem agents, resolving to 128 distinct defect sites after
+      removing cross-agent duplicates. Each finding was required to cite real code and a concrete
+      reproduction; a handful that could not be confirmed against the actual source were dropped,
+      including two that turned out to be stale reads of files I was editing at the time.
+    </p>
+  </section>
+
+  <section aria-labelledby="money-h">
+    <h2 id="money-h">Money and entitlement</h2>
+
+    <div class="group">
+      <header><h3>Order and payment integrity</h3><span class="area">backend/controllers/orderController.js · routes/orderRoutes.js</span></header>
+
+      <div class="find critical"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Critical</span><span class="what">Admin order endpoints were reachable with no credentials at all</span></div>
+        <p class="why">The <code>adminOrUserAuth</code> middleware called <code>next()</code> when the token was missing, invalid or expired, and the handlers never re-checked. <code>GET /api/orders/admin/all</code> dumped every order with full names, phone numbers and home addresses; <code>PUT /admin/:id/status</code> could mark any order Paid; <code>DELETE</code> could erase them. Replaced with an attach-identity middleware plus a hard <code>requireAdmin</code> gate.</p>
+        <div class="where">routes/orderRoutes.js — rewritten</div>
+      </div></div>
+
+      <div class="find critical"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Critical</span><span class="what">Order prices were taken from the request body</span></div>
+        <p class="why">Line totals came from <code>item.product.discountedPrice</code> as posted by the client, and <code>discount</code> was accepted verbatim. Any product could be bought for ₹1, or the total zeroed out entirely. Every line is now re-priced from the catalogue and client-supplied discounts are ignored.</p>
+        <div class="where">controllers/orderController.js — createOrder</div>
+      </div></div>
+
+      <div class="find critical"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Critical</span><span class="what">A valid signature from one order settled any other order</span></div>
+        <p class="why">Signature verification never checked that the Razorpay order belonged to the shop order being paid. Pay ₹1 for your own order, then replay that signature against an expensive one and it was marked Paid. Now bound to a stored <code>razorpayOrderId</code>, compared in constant time, made idempotent, and backed by a unique index so one payment can settle exactly one order.</p>
+        <div class="where">controllers/orderController.js — verifyRazorpayPayment · models/Order.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Order lookup was public and the references were guessable</span></div>
+        <p class="why">Order ids were <code>Date.now()</code> plus a 4-digit <code>Math.random</code>, and <code>GET /api/orders/:orderId</code> had no auth — so the buyer's address was enumerable. Ids are now 12 hex characters from <code>crypto</code>, and the endpoint requires ownership, admin, or knowledge of the order's phone number.</p>
+        <div class="where">controllers/orderController.js — getOrderById</div>
+      </div></div>
+    </div>
+
+    <div class="group">
+      <header><h3>Course purchase</h3><span class="area">backend/controllers/{course,user}Controller.js · frontend checkout</span></header>
+
+      <div class="find critical"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Critical</span><span class="what">Course checkout charged the competition entry fee</span></div>
+        <p class="why">The modal created its Razorpay order through <code>/api/payment/create-order</code> — the competition endpoint. Buyers were quoted the wrong amount and the enrolment step then failed its own amount check, so paid course purchase could not complete. Added <code>POST /api/courses/create-order</code>, which prices server-side from the course plus a server-validated coupon and returns the publishable key.</p>
+        <div class="where">components/Checkout/CourseCheckoutModal.tsx · controllers/courseController.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">One payment unlocked every equally-priced course</span></div>
+        <p class="why">Nothing recorded which payments had been redeemed, so a single ₹79 capture could be replayed across all the other ₹79 courses. Redeemed payment ids are now recorded on the entitlement and rejected on reuse.</p>
+        <div class="where">controllers/userController.js — purchaseCourse</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Coupon limits could be exceeded by firing requests concurrently</span></div>
+        <p class="why">Redemption read <code>usedCount</code>, compared it, then saved. Concurrent requests all passed. Now a single atomic <code>findOneAndUpdate</code> guarded by <code>$expr</code>, rolled back if enrolment then fails.</p>
+        <div class="where">controllers/userController.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Coupon validation required an admin token</span></div>
+        <p class="why"><code>requireAuth</code> is an alias for <code>verifyAdmin</code>, so no customer could ever apply a coupon. Re-gated on <code>verifyUser</code>. Course validity (<code>validityMonths</code>) was also stored but never enforced — entitlements now carry a real expiry.</p>
+        <div class="where">routes/courseRoutes.js · middleware/courseAccessMiddleware.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Checkout showed “Order Placed Successfully” after a failed payment</span></div>
+        <p class="why">When the Razorpay order could not be created, the code fell through to the COD success screen; cancelling or failing verification also fired the success callback, clearing the cart and toasting success for an unpaid order. Success is now reported only when payment actually completed.</p>
+        <div class="where">components/Checkout/ExpressCheckoutModal.tsx · pages/TypeGear.tsx</div>
+      </div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="comp-h">
+    <h2 id="comp-h">Competition — real prize money</h2>
+
+    <div class="group">
+      <header><h3>Scoring and entry</h3><span class="area">backend/controllers/competitionController.js · models/CompetitionRegistration.js</span></header>
+
+      <div class="find critical"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Critical</span><span class="what">Entrants submitted their own scores</span></div>
+        <p class="why">The endpoint stored whatever WPM and accuracy the browser posted, then ranked prizes on it. The server now recomputes every metric from the participant's typed text against its own copy of the passage (<code>utils/typingScore.js</code>), clamps the reported duration to the competition length, and claims the attempt atomically so it cannot be submitted twice.</p>
+        <div class="where">controllers/competitionController.js — submitCompetitionResult</div>
+      </div></div>
+
+      <div class="find critical"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Critical</span><span class="what">Paid entry accepted any made-up payment id</span></div>
+        <p class="why">For a paid competition the code only checked that <code>paymentId</code> was present and that a client-supplied amount equalled the fee — it never contacted Razorpay. Entry was free to anyone who read the network tab. Now verified against the gateway, checked for reuse, and the seat is claimed atomically so <code>maxSlots</code> cannot be oversold.</p>
+        <div class="where">controllers/competitionController.js · controllers/paymentController.js</div>
+      </div></div>
+
+      <div class="find critical"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Critical</span><span class="what">Secret IDs had 9,000 possible values</span></div>
+        <p class="why"><code>TH{year}-{4 digits}</code> from <code>Math.random</code> — brute-forceable in seconds, and the generator recursed without bound once the space filled, overflowing the stack. Replaced with a 10-character <code>crypto</code> code from an unambiguous alphabet, with a bounded retry. The join endpoint also returned different errors for “unknown id” and “wrong name”, which confirmed valid ids; both now return the same message.</p>
+        <div class="where">models/CompetitionRegistration.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Concurrent submissions destroyed each other's results</span></div>
+        <p class="why">Each submission reassigned the whole <code>results</code> array, so Mongoose wrote a full-array <code>$set</code> and the second writer erased the first — or threw a VersionError after the entrant had already been marked as having attempted, losing the attempt entirely. Replaced with <code>$push</code> plus per-row rank updates.</p>
+        <div class="where">controllers/competitionController.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Paid registration was mathematically incapable of succeeding</span></div>
+        <p class="why">The frontend passed a paise amount into a helper that multiplied by 100 again, so Razorpay rejected the checkout against its own order. Fixed, and the public results page no longer publishes every participant's full phone number — it is masked to the last four digits.</p>
+        <div class="where">components/Competition/CompetitionRegistrationModal.tsx</div>
+      </div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="cred-h">
+    <h2 id="cred-h">Credentials, identity and PII</h2>
+
+    <div class="group">
+      <header><h3>Certificates</h3><span class="area">backend/controllers/certificateController.js · routes/certificates.js</span></header>
+
+      <div class="find critical"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Critical</span><span class="what">Course-completion certificates were issued to anyone who asked</span></div>
+        <p class="why">No authentication, no purchase check, no progress check — and if the client omitted the numbers, the server invented a passing 30 WPM / 95% for them. Now requires a signed-in user holding a live entitlement to that specific course, takes the course title from the catalogue, and issues one certificate per user per course.</p>
+        <div class="where">controllers/certificateController.js — generateCourseCertificate</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">The whole certificate database was one unauthenticated GET away</span></div>
+        <p class="why"><code>/api/certificates/all</code> returned every record in full — names, fathers' names, phone numbers, emails and live verification codes. Now admin-only and paginated. <code>/user/:userId</code> was likewise public and leaked the verification code, which is all you need to pass verification as that person; it is now ownership-scoped.</p>
+        <div class="where">routes/certificates.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Certificates were reported as issued when they were never saved</span></div>
+        <p class="why">A database failure fell back to an in-memory <code>Map</code> and still returned HTTP 201, so the holder got an id that would fail verification forever — and the map grew without bound. The fallback is gone; a failed write is now a failed request.</p>
+        <div class="where">controllers/certificateController.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">The browser forged a certificate whenever the server errored</span></div>
+        <p class="why">The modal's catch branch fabricated a complete certificate — its own id, its own <code>Math.random</code> verification code, invented 35 WPM / 98% — and cached it as though the server had issued it. Anyone could mint one by making the request fail. Removed; cached certificates are now re-verified against the server before being shown.</p>
+        <div class="where">components/Certificate/CourseCertificateModal.tsx</div>
+      </div></div>
+
+      <div class="find medium"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Medium</span><span class="what">Predictable ids, unenforced revocation, wrong relation, public PDFs</span></div>
+        <p class="why">Ids and verification codes came from <code>Math.random</code> and embedded the issue time; <code>isActive</code> existed but was never checked, so revoked certificates still verified and downloaded; <code>relationType</code> was missing from the schema so every D/o, W/o and C/o printed as “S/o”; and PDFs were rendered into the publicly-served <code>/uploads</code> directory on a single shared path, so concurrent downloads truncated each other. All four fixed.</p>
+        <div class="where">controllers/certificateController.js · models/Certificate.js</div>
+      </div></div>
+    </div>
+
+    <div class="group">
+      <header><h3>Authentication</h3><span class="area">backend/controllers/{auth,userAuth}Controller.js · middleware</span></header>
+
+      <div class="find critical"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Critical</span><span class="what">Anyone could delete any user's session</span></div>
+        <p class="why"><code>POST /api/auth/kick-session</code> was public and deleted whatever session id it was given. Now authenticated, CSRF-protected and ownership-scoped, with a companion endpoint to list your own sessions.</p>
+        <div class="where">routes/userAuth.js · controllers/userAuthController.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Admin password reset could never work</span></div>
+        <p class="why"><code>resetPasswordToken</code> and <code>resetPasswordExpires</code> were assigned in the controller but absent from the Admin schema, so Mongoose strict mode silently discarded them. Added to the schema, and reset tokens are now stored hashed.</p>
+        <div class="where">models/Admin.js · controllers/authController.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">OTPs were predictable, stored in clear, unlimited and logged</span></div>
+        <p class="why">Generated with <code>Math.random</code>, saved as plaintext, printed to the console, compared non-constant-time, and with no attempt counter. Now <code>crypto.randomInt</code>, stored as a SHA-256 hash, capped at five attempts, compared in constant time, and never logged in production.</p>
+        <div class="where">utils/authUtils.js · controllers/userAuthController.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">A password reset left the attacker signed in</span></div>
+        <p class="why">Resetting a password did not bump <code>tokenVersion</code> or clear device sessions, so an existing access token stayed valid for up to twelve hours afterwards. Both reset and the new change-password flow now revoke every prior token and session.</p>
+        <div class="where">controllers/userAuthController.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Mobile-only registration always returned 500</span></div>
+        <p class="why">The controller advertised email-<em>or</em>-mobile signup while the schema marked email <code>required</code>, so every mobile-only signup failed validation and surfaced as “Server error”. Email is now optional with a partial unique index, and a schema validator requires at least one identifier. <code>mobile</code> also gained the unique index the login and order-matching code always assumed.</p>
+        <div class="where">models/User.js</div>
+      </div></div>
+
+      <div class="find medium"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Medium</span><span class="what">Admin and user tokens were interchangeable; enumeration everywhere</span></div>
+        <p class="why">Both realms are signed with the same secret and the role claim was never checked. Added on all three guards. Login, forgot-password and admin-approval responses also differed enough to enumerate accounts; responses are now uniform. Password hashes, OTPs and reset tokens are <code>select:false</code>, and bcrypt cost moved from 10 to 12.</p>
+        <div class="where">middleware/auth.js · middleware/authMiddleware.js · models/{User,Admin}.js</div>
+      </div></div>
+
+      <div class="find medium"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Medium</span><span class="what">Google sign-in trusted a hardcoded client id and unverified emails</span></div>
+        <p class="why">The audience check fell back to a client id compiled into the source, and <code>email_verified</code> was never inspected. Now requires <code>GOOGLE_CLIENT_ID</code> to be configured, rejects unverified or expired tokens, and generates the placeholder password with <code>crypto</code>.</p>
+        <div class="where">controllers/userAuthController.js — googleLogin</div>
+      </div></div>
+    </div>
+
+    <div class="group">
+      <header><h3>Aadhaar handling</h3><span class="area">backend/utils/aadharSecurity.js · scripts/</span></header>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">The encryption key fell back to a string published in this repository</span></div>
+        <p class="why"><code>getKey()</code> read <code>AADHAR_FILE_KEY</code>, but <code>.env.example</code> documents <code>AADHAAR_ENCRYPTION_KEY</code> — a name the code never read — then fell back to <code>JWT_SECRET</code> and finally to the literal <code>'typinghub-aadhar-fallback'</code>. Both spellings are now accepted, and production refuses to handle Aadhaar documents without a dedicated key rather than silently deriving one.</p>
+        <div class="where">utils/aadharSecurity.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">The retention job could delete every stored ID image</span></div>
+        <p class="why">A non-numeric <code>AADHAR_RETENTION_DAYS</code> produced <code>NaN</code>, making every comparison false and purging all pending admins' images; and if the admin query returned nothing — wrong database, wrong URI — the orphan sweep wiped the entire secure directory. It now refuses to run on a malformed window or an empty result set, supports <code>--dry-run</code>, and scrubs the Aadhaar <em>number</em> too rather than only the file.</p>
+        <div class="where">scripts/cleanupAadharRetention.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">The legacy cleanup script missed the files that actually exist</span></div>
+        <p class="why">It scanned only <code>backend/uploads/</code> for names starting <code>aadhar-</code>. The two real files are named <code>aadharImage-*</code> and sit in <code>secure-uploads/</code>, and I confirmed from their PNG magic bytes that they are unencrypted. They were never committed to git. The script now finds them, encrypts them at rest and quarantines them — see the action list below.</p>
+        <div class="where">scripts/cleanupLegacyAadharUploads.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">The admin panel was served Aadhaar numbers and session hashes</span></div>
+        <p class="why">The projection excluded <code>-refreshToken</code>, a field that does not exist — the real one is <code>refreshTokenHash</code> — so every admin's session credential and 12-digit Aadhaar number went to the client. Replaced with an explicit allow-list.</p>
+        <div class="where">controllers/adminRequestsController.js</div>
+      </div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="product-h">
+    <h2 id="product-h">The typing engine itself</h2>
+
+    <div class="group">
+      <header><h3>Scoring and timing</h3><span class="area">react-frontend/src/typing · src/hooks/useTypingTest.ts</span></header>
+
+      <div class="find critical"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Critical</span><span class="what">Holding the spacebar produced unlimited WPM at 100% accuracy</span></div>
+        <p class="why">Alignment collapses whitespace before comparing, so padding spaces never generated an error — but scoring measured the <em>raw</em> string length, counting every held space as a keystroke and, through <code>typed.length - errors</code>, as a <em>correct</em> one. A failing attempt followed by 8,000 spaces scored 150 net WPM at 97% and passed the certificate gate. Scoring now measures the collapsed text, so surplus whitespace is worth exactly nothing. Six regression tests cover it.</p>
+        <div class="where">src/typing/alignText.ts · __tests__/scoreIntegrity.test.ts</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">The countdown froze for anyone typing continuously</span></div>
+        <p class="why">The timer effect listed <code>submitTest</code> in its dependencies, and <code>submitTest</code> is rebuilt on every keystroke — so the interval was torn down and recreated before it could ever fire. The clock appeared stuck and the time-up auto-submit never ran. <code>submitTest</code> is now reached through a ref.</p>
+        <div class="where">src/hooks/useTypingTest.ts</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Pause did not stop the exam clock</span></div>
+        <p class="why">Pause only set a flag. Paused minutes counted as typing time, deflating WPM and burning the countdown — a long enough pause made the test expire the moment it resumed. Elapsed time now excludes paused intervals.</p>
+        <div class="where">src/hooks/useTypingTest.ts</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">A newline in a passage painted real mistakes green</span></div>
+        <p class="why">Three components indexed the passage with different whitespace assumptions, so one tab or newline desynchronised the highlight spans from the alignment indices — errors rendered as correct and the passage tail was never highlighted. All three now share one normalised coordinate system.</p>
+        <div class="where">src/hooks/useTypingTest.ts — getPassageContent</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Level practice started with the answer already typed in</span></div>
+        <p class="why">The input was seeded with <code>level.content</code>, so every drill opened 100% complete. Now starts empty, and the chained-timeout countdown that ran long was replaced with a wall-clock one.</p>
+        <div class="where">src/pages/TypingLevelPractice.tsx</div>
+      </div></div>
+
+      <div class="find medium"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Medium</span><span class="what">Delete bypassed the “backspace disabled” rule; a click restarted a finished test</span></div>
+        <p class="why">Delete was neither blocked nor counted, so the exam restriction was avoidable by using it instead of Backspace. Separately, clicking or tab-focusing the box after submission silently began a new attempt and discarded the finished result. Both fixed, and qualification no longer accepts a 10-second sample of a 10-minute exam.</p>
+        <div class="where">src/hooks/useTypingTest.ts · components/common/TypingEngine.tsx · typing/sscFormulas.ts</div>
+      </div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="web-h">
+    <h2 id="web-h">Web surface and platform</h2>
+
+    <div class="group">
+      <header><h3>Injection and abuse</h3><span class="area">backend/routes · controllers · frontend</span></header>
+
+      <div class="find critical"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Critical</span><span class="what">The contact form was an open mail relay with HTML injection</span></div>
+        <p class="why">Unauthenticated, and it sent a TypingHub-branded email to an address the caller chose, with the caller's name and message interpolated as raw HTML into both that mail and the one to support. The attachment filename was also joined onto a path unescaped, so <code>../../</code> escaped the upload directory. All output is escaped, headers are CRLF-stripped, filenames are server-generated, attachments go to a private temp dir and are deleted, and the endpoint is rate limited.</p>
+        <div class="where">controllers/contactController.js · routes/contactRoutes.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Printing a shipping label executed the customer's HTML</span></div>
+        <p class="why">The admin label builder wrote guest-supplied names and addresses straight into <code>document.write()</code>. That document is same-origin with the admin panel, so a crafted address read the admin token out of localStorage — store XSS to full admin takeover, triggered by a routine daily action. Every interpolation is now escaped.</p>
+        <div class="where">admin/components/OrderManager/OrderManager.tsx</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Anyone could read drafts, break a blog post, or harvest commenter emails</span></div>
+        <p class="why"><code>?status=draft</code> and <code>?includeTrash=true</code> were honoured on the public listing; comments had no length or count cap, so one client could push a post past MongoDB's 16MB document limit and permanently break every write to it; and the full comment array — unapproved comments and email addresses included — was returned with each post. The public <code>/categories</code> endpoint also ran <code>deleteMany</code> + <code>insertMany</code> on every cache miss, racing concurrent requests into an empty cached list.</p>
+        <div class="where">routes/blogs.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Unescaped user input reached three separate RegExp constructions</span></div>
+        <p class="why">Blog search and two passage lookups interpolated raw input into <code>$regex</code> / <code>new RegExp</code>. <code>?testType=.*</code> returned the whole collection, <code>(</code> crashed the endpoint, and a nested quantifier pinned a database core per request. All three escape to a literal first; the hyphen/space equivalence in the passage lookup is preserved and tested.</p>
+        <div class="where">routes/blogs.js · controllers/passageController.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">The AI endpoint was an unmetered LLM proxy on your account</span></div>
+        <p class="why">No authentication, an unbounded topic interpolated into the prompt, and a fallback chain ending in two paid models — anyone could drain the OpenRouter balance in a loop. Free models only unless explicitly enabled, topic capped and sanitised, upstream timeout added, and rate limited to 20/hour.</p>
+        <div class="where">controllers/aiController.js · routes/ai.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">A sub-admin could delete every passage</span></div>
+        <p class="why">Single delete required <code>verifySuperAdmin</code> while bulk delete required only <code>verifyAdmin</code>. Aligned, plus id validation and a batch cap.</p>
+        <div class="where">routes/passages.js</div>
+      </div></div>
+
+      <div class="find medium"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Medium</span><span class="what">Three caches and two in-memory stores grew without bound</span></div>
+        <p class="why">Cache keys were built from raw query strings, so a caller could mint unlimited entries until the process ran out of heap; expiry was only checked on read, so write-once keys never expired. The cache is now size-capped with a periodic sweep, keys are normalised, and the brute-force map is bounded too. Product and order listings gained pagination caps.</p>
+        <div class="where">utils/cache.js · middleware/authBruteForce.js · controllers/cardController.js</div>
+      </div></div>
+
+      <div class="find medium"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Medium</span><span class="what">Raw driver errors were returned to clients in 57 places</span></div>
+        <p class="why">Mongoose and driver messages leak schema names, index names and absolute paths. Added <code>utils/safeError.js</code> and applied it to every 5xx response, keeping full detail in the server log.</p>
+        <div class="where">backend — 9 files</div>
+      </div></div>
+    </div>
+
+    <div class="group">
+      <header><h3>Frontend session handling</h3><span class="area">react-frontend/src/utils · contexts</span></header>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Every 401 left the triggering request permanently pending</span></div>
+        <p class="why">The request that started a token refresh subscribed to the completion queue <em>after</em> that queue had already been flushed, so its promise never settled; a failed refresh cleared the queue without resolving anyone waiting. The refreshed token was also never persisted, so each call re-rotated the refresh token, and the global <code>fetch</code> patch would attach the bearer token to <em>any</em> cross-origin 401. All fixed, plus refresh no longer navigates away from an in-progress exam.</p>
+        <div class="where">src/utils/fetchInterceptor.ts</div>
+      </div></div>
+
+      <div class="find medium"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Medium</span><span class="what">An edited localStorage role survived verification failure</span></div>
+        <p class="why">Only 401 and 403 cleared the optimistic session, so a 404 or 500 from check-auth left a localStorage-supplied admin identity active in the UI. Now only a genuine network error may keep it. Signing in also silently discarded the guest cart, because the login-transition flag was read after an <code>await</code> that let a second effect overwrite it.</p>
+        <div class="where">src/contexts/AuthContext.tsx · src/pages/TypeGear.tsx</div>
+      </div></div>
+
+      <div class="find medium"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Medium</span><span class="what">Change Password could never have worked; corrupt storage blanked pages</span></div>
+        <p class="why">The form posted to a hardcoded <code>http://localhost:5000</code> with a token key the app never writes, and no such route existed. I implemented the endpoint and pointed the form at it. Separately, 18 unguarded <code>JSON.parse(localStorage…)</code> calls inside render paths meant one corrupt key blanked the page; all now go through <code>utils/safeStorage.ts</code>.</p>
+        <div class="where">components/UserDashboard · pages/courses/* · utils/safeStorage.ts</div>
+      </div></div>
+
+      <div class="find medium"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Medium</span><span class="what">javascript: URLs in admin-supplied links</span></div>
+        <p class="why">React escapes text but not URLs. Affiliate links, buy links and courier tracking URLs went straight into <code>href</code>. Added <code>utils/safeUrl.ts</code> scheme allow-listing. The Cuelinks loader also fell back to plaintext <code>http://</code>; pinned to https.</p>
+        <div class="where">pages/ProductDetail.tsx · components/UserDashboard · public/index.html</div>
+      </div></div>
+    </div>
+
+    <div class="group">
+      <header><h3>Deployment and configuration</h3><span class="area">server.js · ecosystem.config.js · deploy.sh · .github/workflows</span></header>
+
+      <div class="find critical"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Critical</span><span class="what">Every push to main ran a repo file as root on production</span></div>
+        <p class="why"><code>sudo ./deploy.sh</code> over SSH meant anyone who could land a commit on <code>main</code> had root code execution on the VPS. <code>deploy.sh</code> already escalates internally for the two steps that need it, so it now runs as the deploy user. The action is pinned to a commit SHA instead of a movable tag, and host-key verification no longer relies on trust-on-first-use.</p>
+        <div class="where">.github/workflows/deploy.yml · deploy.sh</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Production was very likely running in development mode</span></div>
+        <p class="why">The PM2 default <code>env</code> block set <code>NODE_ENV: "development"</code> and the deploy reloaded by process name without <code>--env production</code>. In that mode rate limiting was switched off entirely, cookies lost their <code>secure</code> flag and stack traces went to clients. The default block is now production, the deploy passes <code>--env production</code>, and rate limiting is on in every environment unless explicitly disabled.</p>
+        <div class="where">ecosystem.config.js · deploy.sh · server.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Rate limiting and audit logging were effectively blind behind nginx</span></div>
+        <p class="why"><code>app.set('trust proxy')</code> was never called, so <code>req.ip</code> was the proxy's address — every client shared one rate-limit bucket and IP audit logs were meaningless. Set, with a tight hop count. Added a dedicated auth limiter, cut the 50MB body limit to 2MB, and hardened the static uploads mount so user files download rather than render.</p>
+        <div class="where">server.js</div>
+      </div></div>
+
+      <div class="find high"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">High</span><span class="what">Production shipped full JavaScript source maps</span></div>
+        <p class="why"><code>set GENERATE_SOURCEMAP=false &amp;&amp; …</code> is cmd.exe syntax; on the Linux build host it sets nothing, so every <code>.map</code> was published. Switched to <code>cross-env</code>. Verified: the rebuilt bundle contains 0 map files.</p>
+        <div class="where">react-frontend/package.json</div>
+      </div></div>
+
+      <div class="find medium"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Medium</span><span class="what">Errors vanished in production and the handler could hang a request</span></div>
+        <p class="why">Logging was gated on <code>NODE_ENV === 'development'</code>, so live failures were invisible. Worse, a duplicate-key error without <code>keyPattern</code> threw <em>inside</em> the error handler, leaving the request with no response at all. Both fixed, with multer, payload-size and malformed-JSON branches added, plus a guard against double-sending. <code>uncaughtException</code> now shuts down cleanly for PM2 to restart instead of serving from a corrupted process.</p>
+        <div class="where">middleware/errorHandlers.js · server.js</div>
+      </div></div>
+
+      <div class="find medium"><div class="rail"></div><div class="body">
+        <div class="top"><span class="sev">Medium</span><span class="what">Deploys reinstalled from a drifting dependency tree</span></div>
+        <p class="why"><code>npm install</code> can resolve transitive versions newer than what was tested; switched to <code>npm ci</code>. The healthcheck also curled a literal <code>PORT</code> placeholder at the wrong path, so it never once verified a deploy — it now hits <code>/api/health</code> and fails the deploy on error. PM2's <code>wait_ready</code> was set without the app ever signalling ready, causing restart loops; <code>process.send('ready')</code> added.</p>
+        <div class="where">deploy.sh · server.js</div>
+      </div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="verify-h">
+    <h2 id="verify-h">Verification</h2>
+    <p>Everything below was run after the final change, not sampled mid-way.</p>
+    <div class="checks">
+      <div class="check"><span class="mark">✓</span><span class="txt"><b>Backend test suite</b><span>35 passed · 0 failed</span></span></div>
+      <div class="check"><span class="mark">✓</span><span class="txt"><b>Frontend test suite</b><span>33 passed · 0 failed</span></span></div>
+      <div class="check"><span class="mark">✓</span><span class="txt"><b>TypeScript</b><span>tsc --noEmit · clean</span></span></div>
+      <div class="check"><span class="mark">✓</span><span class="txt"><b>Production build</b><span>compiled · 0 source maps emitted</span></span></div>
+      <div class="check"><span class="mark">✓</span><span class="txt"><b>Express app graph</b><span>all routers mount without error</span></span></div>
+      <div class="check"><span class="mark">✓</span><span class="txt"><b>Backend dependencies</b><span>npm audit --omit=dev · 0 vulnerabilities</span></span></div>
+      <div class="check"><span class="mark">✓</span><span class="txt"><b>Shipped frontend deps</b><span>jspdf, axios, react-router upgraded</span></span></div>
+      <div class="check"><span class="mark">✓</span><span class="txt"><b>Secrets in working tree</b><span>no live credentials in source</span></span></div>
+    </div>
+    <p>
+      I added 39 tests along the way: six proving the whitespace scoring exploit is closed and that a
+      perfect transcription still scores 100, and the rest covering the server-side typing scorer's
+      division-by-zero and clamping behaviour, the cache size bound, and the error handler's
+      duplicate-key, payload-size and headers-sent paths.
+    </p>
+  </section>
+
+  <section aria-labelledby="todo-h">
+    <h2 id="todo-h">What needs you</h2>
+    <div class="actions">
+
+      <div class="action urgent">
+        <div class="hd"><b>Rotate the Razorpay key secret</b><span class="sev" style="background:var(--crit-soft);color:var(--crit)">Do first</span></div>
+        <p>Detailed in <code>SECURITY-URGENT-ROTATE-RAZORPAY.md</code>, which I've already sent you. Nothing else on this list matters as much.</p>
+      </div>
+
+      <div class="action">
+        <div class="hd"><b>Set AADHAR_ENCRYPTION_KEY before the next deploy</b></div>
+        <p>The server now refuses to handle Aadhaar documents in production without a dedicated key, rather than silently deriving one from your JWT secret. Generate and add it, or admin registration with an Aadhaar upload will fail.</p>
+        <pre><code>node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"</code></pre>
+      </div>
+
+      <div class="action">
+        <div class="hd"><b>Quarantine the two plaintext Aadhaar scans</b></div>
+        <p>Preview first, then apply. They move to <code>secure-uploads/legacy-quarantine/</code> and are encrypted at rest.</p>
+        <pre><code>node backend/scripts/cleanupLegacyAadharUploads.js --dry-run</code></pre>
+      </div>
+
+      <div class="action">
+        <div class="hd"><b>Watch the first deploy's index builds</b></div>
+        <p>I added unique indexes that the code always assumed but the database never enforced — <code>User.mobile</code>, <code>User.email</code>, <code>Order.razorpayPaymentId</code>, competition mobile+id and payment id, and one certificate per user per course. If duplicates already exist, the build fails and logs <code>index build failed</code>. That is data telling you about a real conflict; merge the duplicates rather than dropping the index.</p>
+      </div>
+
+      <div class="action">
+        <div class="hd"><b>Add a VPS_KNOWN_HOSTS secret</b></div>
+        <p>Optional but worth it. The workflow still falls back to <code>ssh-keyscan</code> without it, which trusts whatever key is presented at that moment.</p>
+        <pre><code>ssh-keyscan -H &lt;your VPS IP&gt;</code></pre>
+      </div>
+
+    </div>
+  </section>
+
+  <section aria-labelledby="left-h">
+    <h2 id="left-h">What I deliberately did not change</h2>
+    <dl class="notes">
+
+      <div class="note">
+        <dt>xss-clean</dt>
+        <dd>Unmaintained since 2019, and it only escapes the single character <code>&lt;</code> — it is close to useless as protection, while still mangling admin-authored blog HTML on save (which is why the frontend has to decode it again before sanitising). <strong>Removing it is the right call, but it must be done together with the frontend's decode step and a re-sanitisation of already-stored posts</strong>, or existing content breaks. The real XSS defence — DOMPurify on render, plus the escaping I added at the injection sites — is in place either way.</dd>
+      </div>
+
+      <div class="note">
+        <dt>Anonymous certificates</dt>
+        <dd>Typing-test certificates are issued to guests with no account, so the WPM they report cannot be independently proven. I clamped the values, capped and validated every field, rate limited issuance and bound the certificate to the account when there is one. <strong>Making these fully verifiable needs the test page to submit its typed text per stage</strong>, the same way I reworked competitions — a product decision, not a bug fix.</dd>
+      </div>
+
+      <div class="note">
+        <dt>Course content paywall</dt>
+        <dd>All 30 levels ship inside the JavaScript bundle as static JSON, so the paywall is decorative regardless of server checks. I made <code>courseAccessMiddleware</code> actually enforce entitlement and expiry so it is safe to mount, but <strong>genuinely gating the content requires serving lesson data from an authenticated endpoint</strong> instead of bundling it.</dd>
+      </div>
+
+      <div class="note">
+        <dt>Build-tool advisories</dt>
+        <dd>36 of the remaining npm advisories are <code>react-scripts</code> transitives — webpack, svgo, workbox — that run at build time and never reach a browser. Clearing them means migrating off Create React App, which is a project in itself. Everything that actually ships to users is now clean.</dd>
+      </div>
+
+      <div class="note">
+        <dt>Git history</dt>
+        <dd>Rewriting history is irreversible and invalidates every clone, so I wrote the commands but did not run them. Rotation is what stops the attack; the rewrite is cleanup.</dd>
+      </div>
+
+    </dl>
+  </section>
+
+  <footer>
+    <span>89 files changed · +4,723 / −1,829</span>
+    <span>7 new modules</span>
+    <span>backend 51 · frontend 42 · infra 2</span>
+    <span>Nothing committed — review the diff before you push</span>
+  </footer>
+
+</div>

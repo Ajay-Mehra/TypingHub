@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const crypto = require('crypto');
 
 const competitionRegistrationSchema = new mongoose.Schema({
   // User Information
@@ -28,12 +29,14 @@ const competitionRegistrationSchema = new mongoose.Schema({
     required: false,
     unique: true
   },
-  
-  // Payment Information
+
+  // Payment Information.
+  // null for free competitions — a sentinel string would collide with the
+  // unique index that stops one payment being reused for several seats.
   paymentId: {
     type: String,
-    required: false, // Optional for free competitions
-    default: 'FREE_COMPETITION'
+    required: false,
+    default: null
   },
   paymentAmount: {
     type: Number,
@@ -147,14 +150,25 @@ const competitionRegistrationSchema = new mongoose.Schema({
 
 // Indexes for better query performance
 competitionRegistrationSchema.index({ competitionId: 1, hasAttempted: 1 });
-competitionRegistrationSchema.index({ mobile: 1, competitionId: 1 });
+
+// Unique, not just indexed: the duplicate-registration check was a read
+// followed by a write, so two concurrent requests could both pass it. The
+// database now rejects the second one outright.
+competitionRegistrationSchema.index({ mobile: 1, competitionId: 1 }, { unique: true });
+
+// One captured payment settles at most one registration. Free entries carry a
+// null paymentId and are excluded from the index ($type only matches strings;
+// partial filter expressions do not support $ne).
+competitionRegistrationSchema.index(
+  { paymentId: 1 },
+  { unique: true, partialFilterExpression: { paymentId: { $type: 'string' } } }
+);
 
 // Generate unique Secret ID
 competitionRegistrationSchema.pre('save', async function(next) {
   if (this.isNew && !this.secretId) {
     try {
       this.secretId = await generateSecretId();
-      console.log('Generated secretId:', this.secretId);
     } catch (error) {
       console.error('Error generating secretId:', error);
       return next(error);
@@ -163,20 +177,43 @@ competitionRegistrationSchema.pre('save', async function(next) {
   next();
 });
 
-// Function to generate unique Secret ID
-async function generateSecretId() {
-  const prefix = 'TH';
-  const year = new Date().getFullYear();
-  const randomNum = Math.floor(Math.random() * 9000) + 1000; // 4-digit number
-  const secretId = `${prefix}${year}-${randomNum}`;
-  
-  // Check if this ID already exists
-  const existing = await mongoose.model('CompetitionRegistration').findOne({ secretId });
-  if (existing) {
-    return generateSecretId(); // Recursive call if ID exists
+// Alphabet without look-alike characters (0/O, 1/I/L) so the code stays easy to
+// read aloud and retype while remaining hard to guess.
+const SECRET_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const SECRET_LENGTH = 10;
+
+const randomSecretBody = () => {
+  // crypto, not Math.random: the secret ID is the ONLY credential that lets
+  // someone enter the competition and submit a result under a registrant's
+  // name, so it must be unpredictable.
+  const bytes = crypto.randomBytes(SECRET_LENGTH);
+  let out = '';
+  for (let i = 0; i < SECRET_LENGTH; i++) {
+    out += SECRET_ALPHABET[bytes[i] % SECRET_ALPHABET.length];
   }
-  
-  return secretId;
+  return out;
+};
+
+/**
+ * Builds a unique secret ID.
+ *
+ * The previous implementation drew a 4-digit Math.random number, giving only
+ * 9,000 possible codes across a whole year — brute-forceable in seconds — and
+ * recursed unboundedly once they were exhausted, overflowing the stack. This
+ * version has ~31^10 possibilities and gives up after a bounded number of
+ * attempts instead of recursing forever.
+ */
+async function generateSecretId() {
+  const year = new Date().getFullYear();
+  const Model = mongoose.model('CompetitionRegistration');
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const secretId = `TH${year}-${randomSecretBody()}`;
+    const existing = await Model.exists({ secretId });
+    if (!existing) return secretId;
+  }
+
+  throw new Error('Could not allocate a unique competition secret ID');
 }
 
 const CompetitionRegistration = mongoose.model('CompetitionRegistration', competitionRegistrationSchema);

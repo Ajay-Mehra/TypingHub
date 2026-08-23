@@ -104,12 +104,24 @@ exports.purchaseCourse = async (req, res) => {
         key_secret: keySecret
       });
 
+      // One captured payment unlocks exactly ONE course. Without this, a single
+      // ₹79 payment could be replayed to unlock every other ₹79 course, since
+      // the signature and amount both still validate.
+      const paymentAlreadyRedeemed = await User.exists({
+        'courseEntitlements.razorpayPaymentId': razorpayPaymentId
+      });
+      if (paymentAlreadyRedeemed) {
+        return res.status(409).json({ error: 'This payment has already been used to unlock a course.' });
+      }
+
       try {
         const payment = await rzp.payments.fetch(razorpayPaymentId);
         if (payment.status !== 'captured') {
           return res.status(400).json({ error: 'Payment has not been captured successfully.' });
         }
-        if (payment.amount !== finalPrice * 100) {
+        // Compare in paise with rounding: floating-point prices made the strict
+        // !== comparison reject otherwise-valid payments.
+        if (payment.amount !== Math.round(finalPrice * 100)) {
           return res.status(400).json({ error: 'Paid amount does not match the course price.' });
         }
       } catch (err) {
@@ -118,23 +130,68 @@ exports.purchaseCourse = async (req, res) => {
       }
     }
 
-    // 3. Save Enrollment & Increment Coupon count if valid
-    const user = await User.findById(userId);
-    if (!user) return res.status(404).json({ error: 'User not found' });
-    if (!user.purchasedCourses) user.purchasedCourses = [];
-
-    const isEnrolled = user.purchasedCourses.some(id => id && id.toString() === course._id.toString());
-    if (!isEnrolled) {
-      user.purchasedCourses.push(course._id);
-      await user.save();
-    }
-
+    // 2b. Consume one coupon use ATOMICALLY, before granting anything.
+    // The old read-check-then-save sequence let concurrent requests all pass
+    // the `usedCount >= maxUses` check and blow past the redemption limit.
     if (coupon) {
-      coupon.usedCount += 1;
-      await coupon.save();
+      const consumed = await CourseCoupon.findOneAndUpdate(
+        { _id: coupon._id, isActive: true, $expr: { $lt: ['$usedCount', '$maxUses'] } },
+        { $inc: { usedCount: 1 } },
+        { new: true }
+      );
+      if (!consumed) {
+        return res.status(400).json({ error: 'Coupon usage limit reached' });
+      }
     }
 
-    res.json({ message: 'Course purchased successfully', courseId: course.courseId });
+    // 3. Save Enrollment
+    const validityMonths = Number(course.validityMonths) > 0 ? Number(course.validityMonths) : 12;
+    const expiresAt = new Date();
+    expiresAt.setMonth(expiresAt.getMonth() + validityMonths);
+
+    try {
+      const enrolled = await User.findOneAndUpdate(
+        { _id: userId, 'courseEntitlements.course': { $ne: course._id } },
+        {
+          $addToSet: { purchasedCourses: course._id },
+          $push: {
+            courseEntitlements: {
+              course: course._id,
+              purchasedAt: new Date(),
+              expiresAt,
+              razorpayPaymentId: razorpayPaymentId || null,
+              amountPaid: finalPrice
+            }
+          }
+        },
+        { new: true }
+      );
+
+      if (!enrolled) {
+        // Already enrolled: refresh the expiry rather than stacking a duplicate.
+        const existing = await User.findById(userId);
+        if (!existing) return res.status(404).json({ error: 'User not found' });
+        const entitlement = existing.courseEntitlements
+          .find((e) => String(e.course) === String(course._id));
+        if (entitlement && finalPrice > 0) {
+          entitlement.expiresAt = expiresAt;
+          entitlement.razorpayPaymentId = razorpayPaymentId || entitlement.razorpayPaymentId;
+          await existing.save();
+        }
+      }
+    } catch (err) {
+      // Roll the coupon back if enrolment failed after we consumed a use.
+      if (coupon) {
+        await CourseCoupon.updateOne({ _id: coupon._id }, { $inc: { usedCount: -1 } });
+      }
+      throw err;
+    }
+
+    res.json({
+      message: 'Course purchased successfully',
+      courseId: course.courseId,
+      expiresAt
+    });
   } catch (err) {
     console.error('purchaseCourse error:', err);
     res.status(500).json({ error: 'Server error during course purchase activation' });

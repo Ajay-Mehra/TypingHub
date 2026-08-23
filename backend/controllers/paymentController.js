@@ -1,8 +1,10 @@
 const Razorpay = require('razorpay');
+const crypto = require('crypto');
 const { StatusCodes } = require('http-status-codes');
 const CompetitionRegistration = require('../models/CompetitionRegistration');
 const User = require('../models/User');
 const Competition = require('../models/Competition');
+const { timingSafeCompare } = require('../utils/secureCompare');
 
 // Initialize Razorpay
 const razorpay = new Razorpay({
@@ -10,23 +12,53 @@ const razorpay = new Razorpay({
   key_secret: process.env.RAZORPAY_KEY_SECRET,
 });
 
-// Create payment order
+
+
+// Create payment order.
+// The amount is NEVER taken from the request: it is derived from the current
+// competition's entry fee in the database. Previously the caller chose the
+// amount, so a competition could be entered for ₹1.
 const createPaymentOrder = async (req, res) => {
   try {
-    const { amount, currency = 'INR', receipt, notes } = req.body;
+    const { receipt, competitionId } = req.body;
 
-    if (!amount || !receipt) {
+    if (!receipt || typeof receipt !== 'string' || receipt.length > 40) {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
-        message: 'Amount and receipt are required'
+        message: 'A valid receipt reference is required'
+      });
+    }
+
+    const competition = competitionId
+      ? await Competition.findById(competitionId)
+      : await Competition.findOne({}).sort({ createdAt: -1 });
+
+    if (!competition) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: 'No active competition found'
+      });
+    }
+    if (!competition.isRegistrationActive) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: 'Registration is not active'
+      });
+    }
+
+    const amountInPaise = Math.round(Number(competition.entryFee) * 100);
+    if (!Number.isInteger(amountInPaise) || amountInPaise < 100) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: 'This competition is not payable online'
       });
     }
 
     const options = {
-      amount: amount * 100, // Razorpay expects amount in paise
-      currency,
+      amount: amountInPaise,
+      currency: 'INR',
       receipt,
-      notes: notes || {}
+      notes: { competitionId: String(competition._id) }
     };
 
     const order = await razorpay.orders.create(options);
@@ -63,13 +95,12 @@ const verifyPayment = async (req, res) => {
 
     // Verify signature
     const body = razorpay_order_id + "|" + razorpay_payment_id;
-    const crypto = require('crypto');
     const expectedSignature = crypto
       .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
       .update(body.toString())
       .digest('hex');
 
-    if (expectedSignature !== razorpay_signature) {
+    if (!timingSafeCompare(expectedSignature, razorpay_signature)) {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
         message: 'Payment verification failed - invalid signature'
@@ -149,7 +180,19 @@ const processCompetitionPayment = async (req, res) => {
       });
     }
 
+    // One captured payment buys exactly one seat. Without this check the same
+    // paymentId could be reused with a different mobile number to register any
+    // number of entrants off a single ₹10 payment.
+    const paymentAlreadyUsed = await CompetitionRegistration.findOne({ paymentId });
+    if (paymentAlreadyUsed) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: 'This payment has already been used for a registration.'
+      });
+    }
+
     // Verify payment with Razorpay
+    let verifiedAmountPaise;
     try {
       const payment = await razorpay.payments.fetch(paymentId);
       if (payment.status !== 'captured') {
@@ -160,12 +203,13 @@ const processCompetitionPayment = async (req, res) => {
       }
 
       // Verify amount against competition entry fee in DB
-      if (payment.amount !== competition.entryFee * 100) { // Convert to paise for comparison
+      if (payment.amount !== Math.round(competition.entryFee * 100)) {
         return res.status(StatusCodes.BAD_REQUEST).json({
           success: false,
           message: 'Payment amount does not match the competition entry fee.'
         });
       }
+      verifiedAmountPaise = payment.amount;
     } catch (error) {
       console.error('Payment verification error:', error);
       return res.status(StatusCodes.BAD_REQUEST).json({
@@ -174,21 +218,48 @@ const processCompetitionPayment = async (req, res) => {
       });
     }
 
-    // Create registration with payment details
-    const registration = new CompetitionRegistration({
-      name,
-      mobile,
-      competitionId: competition._id,
-      paymentId,
-      paymentAmount: amount,
-      paymentStatus: 'completed'
-    });
+    // Claim a seat atomically before creating the registration. The old
+    // read-then-increment let concurrent requests oversell maxSlots.
+    const seatClaim = await Competition.findOneAndUpdate(
+      {
+        _id: competition._id,
+        isRegistrationActive: true,
+        $expr: { $lt: ['$totalRegistrations', '$maxSlots'] }
+      },
+      { $inc: { totalRegistrations: 1 } },
+      { new: true }
+    );
 
-    await registration.save();
+    if (!seatClaim) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: 'All slots are filled'
+      });
+    }
 
-    // Update competition stats
-    competition.totalRegistrations += 1;
-    await competition.save();
+    let registration;
+    try {
+      registration = await CompetitionRegistration.create({
+        name,
+        mobile,
+        competitionId: competition._id,
+        paymentId,
+        // Record what Razorpay actually captured, not what the client claimed.
+        paymentAmount: verifiedAmountPaise / 100,
+        paymentStatus: 'completed'
+      });
+    } catch (err) {
+      // Release the seat we just claimed so a failed insert does not
+      // permanently shrink capacity.
+      await Competition.updateOne({ _id: competition._id }, { $inc: { totalRegistrations: -1 } });
+      if (err.code === 11000) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+          success: false,
+          message: 'You are already registered for this competition.'
+        });
+      }
+      throw err;
+    }
 
     res.status(StatusCodes.OK).json({
       success: true,
@@ -207,15 +278,18 @@ const processCompetitionPayment = async (req, res) => {
   }
 };
 
-// Get payment status
+// Get payment status.
+// Admin-only: this proxies the merchant account's Razorpay API, so an open
+// version let anyone read the amount, method and contact details of ANY
+// payment made to TypingHub just by supplying its id.
 const getPaymentStatus = async (req, res) => {
   try {
     const { paymentId } = req.params;
 
-    if (!paymentId) {
+    if (!paymentId || !/^pay_[A-Za-z0-9]{6,}$/.test(paymentId)) {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
-        message: 'Payment ID is required'
+        message: 'A valid payment ID is required'
       });
     }
 
@@ -229,7 +303,6 @@ const getPaymentStatus = async (req, res) => {
         amount: payment.amount,
         currency: payment.currency,
         method: payment.method,
-        description: payment.description,
         created_at: payment.created_at
       }
     });

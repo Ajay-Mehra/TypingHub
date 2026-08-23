@@ -5,6 +5,7 @@ import TypingEngine from '../../components/common/TypingEngine';
 import ExamInfoContent from '../../components/common/ExamInfoContent';
 import { useCourse } from '../../contexts/CourseContext';
 import { allahabadHighCourtData } from '../../data/examData/allahabadHighCourtData';
+import { readJSONArray } from '../../utils/safeStorage';
 
 const AllahabadHighCourtCourse: React.FC = () => {
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ const AllahabadHighCourtCourse: React.FC = () => {
     console.log('Allahabad High Court Test Results:', results);
     
     // Save test results to localStorage for progress tracking
-    const testResults = JSON.parse(localStorage.getItem('allahabadHighCourtTestResults') || '[]');
+    const testResults = readJSONArray<any>('allahabadHighCourtTestResults', []);
     const newResult = {
       id: Date.now(),
       date: new Date().toISOString(),

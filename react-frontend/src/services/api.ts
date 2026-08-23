@@ -1,6 +1,6 @@
 import { api, API_BASE_URL } from '../utils/api';
 import { API_CONFIG } from '../config/api';
-import { clearAccessToken, getAccessToken, setAccessToken } from '../utils/authToken';
+import { clearAccessToken, getAccessToken, setAccessToken, getCsrfToken } from '../utils/authToken';
 import { queryCache } from '../utils/queryCache';
 
 // Helper function to add auth token to requests
@@ -15,23 +15,36 @@ const addAuthToken = (options: any = {}) => {
   return options;
 };
 
-// Helper function to handle token refresh
+// Helper function to handle token refresh.
+// The refresh endpoint is CSRF-protected (double-submit), so the csrfToken
+// cookie must be echoed in the X-CSRF-Token header — without it every refresh
+// was rejected with 403 and the user was bounced to /login.
 const handleTokenRefresh = async () => {
-      try {
+  try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    const csrfToken = getCsrfToken();
+    if (csrfToken) headers['X-CSRF-Token'] = csrfToken;
+
     const response = await fetch(`${API_BASE_URL}/api${API_CONFIG.ENDPOINTS.AUTH.REFRESH_TOKEN}`, {
       method: 'POST',
-      credentials: 'include'
+      credentials: 'include',
+      headers
     });
 
     if (response.ok) {
       const { accessToken } = await response.json();
-        setAccessToken(accessToken);
+      setAccessToken(accessToken);
       return accessToken;
     }
+
+    // A non-OK response is a dead session, not a transient error. This branch
+    // previously fell through and returned undefined silently.
+    clearAccessToken();
+    localStorage.removeItem('user');
+    throw new Error('Session expired');
   } catch (error) {
-        clearAccessToken();
-        localStorage.removeItem('user');
-        window.location.href = '/login';
+    clearAccessToken();
+    localStorage.removeItem('user');
     throw error;
   }
 };
@@ -67,10 +80,19 @@ export const authService = {
     return response.json();
   },
 
+  // Terminates one of the CALLER'S OWN sessions. Requires authentication and
+  // the CSRF header; the endpoint verifies the session belongs to the caller.
   kickSession: async (kickSessionId: string) => {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    const token = getAccessToken();
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const csrfToken = getCsrfToken();
+    if (csrfToken) headers['X-CSRF-Token'] = csrfToken;
+
     const response = await fetch(`${API_BASE_URL}/api/auth/kick-session`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      headers,
       body: JSON.stringify({ kickSessionId })
     });
     return response.json();
@@ -384,10 +406,12 @@ export const orderAPI = {
 		return response.json();
 	},
 
-	getAllOrdersAdmin: async (token: string) => {
-		const response = await fetch(`${API_BASE_URL}/api/orders/admin/all`, {
-			headers: { 'Authorization': `Bearer ${token}` }
-		});
+	// Paginated server-side (default 50, max 200); request the full page size.
+	getAllOrdersAdmin: async (token: string, page = 1, limit = 200) => {
+		const response = await fetch(
+			`${API_BASE_URL}/api/orders/admin/all?page=${page}&limit=${limit}`,
+			{ headers: { 'Authorization': `Bearer ${token}` } }
+		);
 		if (!response.ok) throw new Error('Failed to fetch admin orders');
 		return response.json();
 	},

@@ -1,5 +1,6 @@
 const express = require('express');
 const mongoose = require('mongoose');
+const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const Blog = require('../models/Blog');
 const BlogView = require('../models/BlogView');
@@ -10,6 +11,40 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const cache = require('../utils/cache');
+const { publicError } = require('../utils/safeError');
+
+/**
+ * Escapes a user-supplied string so it can be used as a literal inside a
+ * MongoDB $regex. Passing raw input let a caller send a catastrophic pattern
+ * like `(a+)+$` (pinning a database core on every document) or simply `(`,
+ * which throws an invalid-regex error and 500s the endpoint.
+ */
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const jwt = require('jsonwebtoken');
+const config = require('../config');
+const Admin = require('../models/Admin');
+
+/**
+ * Marks the request as administrative when a valid admin token is present.
+ * Used to decide whether unpublished content may be listed; never grants
+ * write access on its own.
+ */
+const detectAdmin = async (req, res, next) => {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith('Bearer ')) return next();
+  try {
+    const decoded = jwt.verify(header.slice('Bearer '.length).trim(), config.ACCESS_TOKEN_SECRET);
+    if (decoded.role !== 'super_admin' && decoded.role !== 'sub_admin') return next();
+    const admin = await Admin.findById(decoded.id);
+    if (admin && admin.isApproved && (admin.tokenVersion || 0) === (decoded.tokenVersion || 0)) {
+      req.admin = admin;
+    }
+  } catch {
+    // Anonymous.
+  }
+  return next();
+};
 
 // In-Memory cache invalidation helper middleware
 const invalidateBlogsCache = (req, res, next) => {
@@ -56,7 +91,7 @@ router.post('/upload-image', verifyAdmin, uploadBlogImage.single('image'), async
     const url = `/uploads/blog-images/${req.file.filename}`;
     res.json({ url, filename: req.file.filename });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
@@ -80,15 +115,28 @@ router.get('/categories', async (req, res) => {
       { id: 'motivation-challenges', name: 'Motivation & Challenges', isDefault: true }
     ];
 
-    // Remove old default categories and sync with latest defaults
-    await BlogCategory.deleteMany({ isDefault: true });
-    await BlogCategory.insertMany(defaults);
+    // Idempotent upsert instead of deleteMany + insertMany.
+    //
+    // The old version wiped every default category and re-inserted them on each
+    // cache miss. Two concurrent requests could therefore (a) collide on the
+    // unique id index and 500, or (b) observe the collection mid-delete and
+    // cache an empty category list for an hour. A GET must not be destructive.
+    await Promise.all(defaults.map((d) => BlogCategory.updateOne(
+      { id: d.id },
+      { $set: { name: d.name, isDefault: true } },
+      { upsert: true }
+    )));
 
     const categories = await BlogCategory.find().sort({ isDefault: -1, name: 1 }).lean();
+
+    // Never cache an empty result — that would pin a broken listing for an hour.
+    if (categories.length === 0) {
+      return res.json(defaults);
+    }
     cache.set(cacheKey, categories, 3600); // 1 hour cache
     res.json(categories);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
@@ -107,7 +155,7 @@ router.post('/categories', verifyAdmin, invalidateBlogsCache, async (req, res) =
     await category.save();
     res.status(201).json(category);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
@@ -120,20 +168,31 @@ router.delete('/categories/:id', verifyAdmin, invalidateBlogsCache, async (req, 
     await category.deleteOne();
     res.json({ message: 'Category deleted' });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
 // ─── SPECIFIC ROUTES (must come before /:id) ─────────────────────────────────
 
 // Get published blogs (public) with pagination, filters, featured support
-router.get('/', async (req, res) => {
+router.get('/', detectAdmin, async (req, res) => {
   try {
     const {
       page = 1, limit = 100, category, search, status, sort = 'latest', featured, includeTrash
     } = req.query;
 
-    const cacheKey = `blogs:list:${JSON.stringify(req.query)}`;
+    const isAdmin = Boolean(req.admin);
+
+    // Cache key is derived from the NORMALISED parameters we actually use, and
+    // is namespaced by audience. Building it from the raw query string let a
+    // caller mint unlimited distinct entries, and would have let an admin
+    // response be served to the public from cache.
+    const normalisedSearch = typeof search === 'string' ? search.trim().slice(0, 80) : '';
+    const cacheKey = 'blogs:list:' + JSON.stringify({
+      a: isAdmin,
+      p: page, l: limit, c: category, s: normalisedSearch,
+      st: status, so: sort, f: featured, t: includeTrash
+    });
     const cachedData = cache.get(cacheKey);
     if (cachedData) {
       return res.json(cachedData);
@@ -141,18 +200,20 @@ router.get('/', async (req, res) => {
 
     const filter = {};
 
-    // Exclude trashed by default unless admin explicitly asks
-    if (includeTrash === 'true') {
-      // admin wants all including trash
-    } else if (status === 'trashed') {
+    // Only an administrator may list trashed or unpublished posts. Previously
+    // `?status=draft` or `?includeTrash=true` on this public endpoint returned
+    // unpublished drafts, archived posts and the trash to anyone.
+    if (isAdmin && includeTrash === 'true') {
+      // Administrator explicitly asked for everything, including trash.
+    } else if (isAdmin && status === 'trashed') {
       filter.trashed = true;
     } else {
       filter.trashed = { $ne: true };
     }
 
-    if (status && status !== 'all' && status !== 'trashed') {
+    if (isAdmin && status && status !== 'all' && status !== 'trashed') {
       filter.status = status;
-    } else if (!status) {
+    } else if (!isAdmin || !status) {
       filter.status = 'published';
       // Don't show scheduled blogs publicly
       filter.$or = [
@@ -161,16 +222,17 @@ router.get('/', async (req, res) => {
       ];
     }
 
-    if (category && category !== 'all') filter.category = category;
+    if (category && category !== 'all') filter.category = String(category).slice(0, 64);
     if (featured === 'true') filter.featured = true;
 
-    if (search) {
+    if (normalisedSearch) {
+      const safeSearch = escapeRegex(normalisedSearch);
       filter.$and = filter.$and || [];
       filter.$and.push({
         $or: [
-          { title: { $regex: search, $options: 'i' } },
-          { content: { $regex: search, $options: 'i' } },
-          { tags: { $regex: search, $options: 'i' } }
+          { title: { $regex: safeSearch, $options: 'i' } },
+          { content: { $regex: safeSearch, $options: 'i' } },
+          { tags: { $regex: safeSearch, $options: 'i' } }
         ]
       });
     }
@@ -180,8 +242,10 @@ router.get('/', async (req, res) => {
     else if (sort === 'most-read') sortObj = { views: -1 };
     else if (sort === 'oldest') sortObj = { createdAt: 1 };
 
-    const pageNum = Math.max(1, parseInt(page));
-    const limitNum = Math.min(1000, Math.max(1, parseInt(limit)));
+    const pageNum = Math.max(1, parseInt(page) || 1);
+    // 1000 full blog documents in one response is a memory and bandwidth
+    // problem; 100 is plenty for a listing.
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit) || 100));
     const skip = (pageNum - 1) * limitNum;
 
     const [blogs, total] = await Promise.all([
@@ -190,7 +254,9 @@ router.get('/', async (req, res) => {
     ]);
 
     const responseData = {
-      blogs, total, page: pageNum,
+      blogs: isAdmin ? blogs : blogs.map(publicBlogView),
+      total,
+      page: pageNum,
       totalPages: Math.ceil(total / limitNum),
       hasMore: pageNum * limitNum < total
     };
@@ -198,7 +264,7 @@ router.get('/', async (req, res) => {
     cache.set(cacheKey, responseData, 120); // 2 mins TTL
     res.json(responseData);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
@@ -276,7 +342,7 @@ router.get('/analytics/summary', verifyAdmin, async (req, res) => {
       topBlogs
     });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
@@ -313,7 +379,7 @@ router.post('/bulk-actions', verifyAdmin, invalidateBlogsCache, async (req, res)
 
     res.json({ message: `${action} completed`, modifiedCount: result.modifiedCount || result.deletedCount || 0 });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
@@ -346,9 +412,26 @@ router.post('/', verifyAdmin, invalidateBlogsCache, async (req, res) => {
     const savedBlog = await blog.save();
     res.status(201).json(savedBlog);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
+
+/**
+ * Strips moderation-only data before a blog document leaves the API.
+ *
+ * The public list and detail endpoints returned each blog whole, including its
+ * `comments` array — so every UNAPPROVED comment and every commenter's EMAIL
+ * ADDRESS was published to anyone who fetched the post. Administrators still
+ * get the full array through their own authenticated views.
+ */
+const publicBlogView = (blog) => {
+  if (!blog) return blog;
+  const plain = typeof blog.toObject === 'function' ? blog.toObject() : { ...blog };
+  plain.comments = (plain.comments || [])
+    .filter((c) => c && c.approved)
+    .map((c) => ({ _id: c._id, user: c.user, text: c.text, date: c.date }));
+  return plain;
+};
 
 // Get blog by SLUG (public) — SEO-friendly route
 router.get('/slug/:slug', async (req, res) => {
@@ -361,9 +444,9 @@ router.get('/slug/:slug', async (req, res) => {
       blog = await findBlogByIdOrSlug(req.params.slug);
     }
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
-    res.json(blog);
+    res.json(publicBlogView(blog));
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
@@ -384,13 +467,15 @@ const findBlogByIdOrSlug = async (identifier) => {
 };
 
 // Get single blog by ID or Slug (admin & public fallback use)
-router.get('/:id', async (req, res) => {
+router.get('/:id', detectAdmin, async (req, res) => {
   try {
     const blog = await findBlogByIdOrSlug(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
-    res.json(blog);
+    // Administrators need the full comment array for moderation; everyone else
+    // gets approved comments with the email addresses removed.
+    res.json(req.admin ? blog : publicBlogView(blog));
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
@@ -431,7 +516,7 @@ router.put('/:id', verifyAdmin, invalidateBlogsCache, async (req, res) => {
     if (!updatedBlog) return res.status(404).json({ message: 'Blog not found' });
     res.json(updatedBlog);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
@@ -449,14 +534,25 @@ router.delete('/:id', verifyAdmin, invalidateBlogsCache, async (req, res) => {
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
     res.json({ message: 'Blog moved to trash', blog });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
 // ─── BLOG INTERACTION (Public) ────────────────────────────────────────────────
 
+// Views and likes are unauthenticated counters that feed the "most read" and
+// "popular" sorts, so a single client could otherwise inflate any post's
+// standing without limit.
+const engagementLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: Number(process.env.BLOG_ENGAGEMENT_LIMIT || 120),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many requests. Please slow down.' }
+});
+
 // Track blog view (Public)
-router.post('/:id/view', invalidateBlogsCache, async (req, res) => {
+router.post('/:id/view', engagementLimiter, invalidateBlogsCache, async (req, res) => {
   try {
     const blog = await findBlogByIdOrSlug(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
@@ -492,7 +588,7 @@ router.post('/:id/view', invalidateBlogsCache, async (req, res) => {
 });
 
 // Toggle blog like (Public)
-router.post('/:id/like', invalidateBlogsCache, async (req, res) => {
+router.post('/:id/like', engagementLimiter, invalidateBlogsCache, async (req, res) => {
   try {
     const { action } = req.body;
     const blog = await findBlogByIdOrSlug(req.params.id);
@@ -502,17 +598,18 @@ router.post('/:id/like', invalidateBlogsCache, async (req, res) => {
     let updatedBlog;
 
     if (action === 'unlike') {
-      const currentLikes = blog.likes || 0;
-      if (currentLikes > 0) {
-        updatedBlog = await Blog.findByIdAndUpdate(mongoObjectId, { $inc: { likes: -1 } }, { new: true });
-      } else {
-        updatedBlog = blog;
-      }
+      // Guard the decrement inside the query itself. Reading likes and then
+      // decrementing let concurrent 'unlike' calls both pass the `> 0` check
+      // and drive the counter negative, which the schema's min:0 cannot
+      // prevent because $inc bypasses validators.
+      updatedBlog = await Blog.findOneAndUpdate(
+        { _id: mongoObjectId, likes: { $gt: 0 } },
+        { $inc: { likes: -1 } },
+        { new: true }
+      ) || blog;
     } else {
       updatedBlog = await Blog.findByIdAndUpdate(mongoObjectId, { $inc: { likes: 1 } }, { new: true });
     }
-
-    console.log(`[MONGODB DATABASE SYNC] Blog ${mongoObjectId} (${blog.title}) likes updated to: ${updatedBlog?.likes}`);
 
     return res.json({ 
       success: true, 
@@ -540,18 +637,50 @@ router.get('/:id/stats', async (req, res) => {
 // ─── COMMENTS ─────────────────────────────────────────────────────────────────
 
 // Add comment to a blog (public)
-router.post('/:id/comments', invalidateBlogsCache, async (req, res) => {
+const MAX_COMMENT_LENGTH = 2000;
+const MAX_COMMENT_AUTHOR = 80;
+const MAX_COMMENTS_PER_BLOG = 500;
+
+// Comments are an unauthenticated write into an embedded array, so they need
+// their own tight budget on top of the size caps below.
+const commentLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: Number(process.env.BLOG_COMMENT_LIMIT || 10),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many comments submitted. Please try again later.' }
+});
+
+router.post('/:id/comments', commentLimiter, invalidateBlogsCache, async (req, res) => {
   try {
     const { user, email, text } = req.body;
     if (!user || !text) return res.status(400).json({ message: 'Name and comment are required' });
 
+    // Comments live in an array embedded in the Blog document, which shares that
+    // document's 16MB BSON ceiling. Unbounded text and an unbounded comment
+    // count let one anonymous client grow a blog past that limit, after which
+    // EVERY write to the post — including admin edits — fails permanently.
+    const author = String(user).trim().slice(0, MAX_COMMENT_AUTHOR);
+    const body = String(text).trim().slice(0, MAX_COMMENT_LENGTH);
+    if (!author || !body) return res.status(400).json({ message: 'Name and comment are required' });
+
+    const commenterEmail = typeof email === 'string' ? email.trim().slice(0, 254) : '';
+    if (commenterEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(commenterEmail)) {
+      return res.status(400).json({ message: 'Please provide a valid email address' });
+    }
+
     const blog = await findBlogByIdOrSlug(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
 
-    blog.comments.push({ user, email: email || '', text, approved: false });
+    if ((blog.comments || []).length >= MAX_COMMENTS_PER_BLOG) {
+      return res.status(429).json({ message: 'This post is not accepting further comments.' });
+    }
+
+    blog.comments.push({ user: author, email: commenterEmail, text: body, approved: false });
     await blog.save();
     res.status(201).json({ message: 'Comment submitted for moderation' });
   } catch (err) {
+    console.error('Error adding comment:', err);
     res.status(500).json({ message: 'Error adding comment' });
   }
 });
@@ -562,9 +691,18 @@ router.get('/:id/comments', async (req, res) => {
     const blog = await findBlogByIdOrSlug(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
 
-    const approvedComments = blog.comments
+    // Only approved comments, and never the commenter's email address — the
+    // whole comment subdocument used to be returned, publishing every
+    // commenter's email to anyone who opened the post.
+    const approvedComments = (blog.comments || [])
       .filter(c => c.approved)
-      .sort((a, b) => new Date(b.date) - new Date(a.date));
+      .sort((a, b) => new Date(b.date) - new Date(a.date))
+      .map(c => ({
+        _id: c._id,
+        user: c.user,
+        text: c.text,
+        date: c.date
+      }));
     res.json({ comments: approvedComments, total: approvedComments.length });
   } catch (err) {
     res.status(500).json({ message: 'Error fetching comments' });
@@ -584,7 +722,7 @@ router.post('/:id/restore', verifyAdmin, invalidateBlogsCache, async (req, res) 
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
     res.json({ message: 'Blog restored from trash', blog });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
@@ -597,7 +735,7 @@ router.delete('/:id/permanent', verifyAdmin, invalidateBlogsCache, async (req, r
     await BlogLike.deleteMany({ blogId: req.params.id });
     res.json({ message: 'Blog permanently deleted' });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
@@ -610,7 +748,7 @@ router.post('/:id/featured', verifyAdmin, invalidateBlogsCache, async (req, res)
     await blog.save();
     res.json({ message: `Blog ${blog.featured ? 'featured' : 'unfeatured'}`, featured: blog.featured });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
@@ -629,7 +767,7 @@ router.put('/:id/comments/:commentId/approve', verifyAdmin, invalidateBlogsCache
     res.json({ message: 'Comment approved', comments: blog.comments });
   } catch (err) {
     console.error('Error approving comment:', err);
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 
@@ -648,7 +786,7 @@ router.delete('/:id/comments/:commentId', verifyAdmin, invalidateBlogsCache, asy
     res.json({ message: 'Comment deleted', comments: blog.comments });
   } catch (err) {
     console.error('Error deleting comment:', err);
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: publicError(err) });
   }
 });
 

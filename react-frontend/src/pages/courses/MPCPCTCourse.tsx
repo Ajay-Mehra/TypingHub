@@ -5,6 +5,7 @@ import TypingEngine from '../../components/common/TypingEngine';
 import ExamInfoContent from '../../components/common/ExamInfoContent';
 import { useCourse } from '../../contexts/CourseContext';
 import { mpCpctData } from '../../data/examData/mpCpctData';
+import { readJSONArray } from '../../utils/safeStorage';
 
 const MPCPCTCourse: React.FC = () => {
   const navigate = useNavigate();
@@ -27,7 +28,7 @@ const MPCPCTCourse: React.FC = () => {
 
   const handleTestComplete = (results: any) => {
     console.log('MP CPCT Test Results:', results);
-    const testResults = JSON.parse(localStorage.getItem('mpCpctTestResults') || '[]');
+    const testResults = readJSONArray<any>('mpCpctTestResults', []);
     const newResult = {
       id: Date.now(),
       date: new Date().toISOString(),

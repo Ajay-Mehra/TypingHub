@@ -15,6 +15,15 @@ const {
 } = require('../utils/authUtils');
 const jwt = require('jsonwebtoken');
 const axios = require('axios');
+const crypto = require('crypto');
+const mongoose = require('mongoose');
+
+const { timingSafeCompare: timingSafeEquals } = require('../utils/secureCompare');
+
+/** OTPs are stored hashed so a database read cannot be replayed as a login. */
+const hashOtp = (otp) => crypto.createHash('sha256').update(String(otp)).digest('hex');
+
+const MAX_OTP_ATTEMPTS = 5;
 
 // Helper to parse user-agent into a simple clean device label
 const parseUserAgent = (userAgent) => {
@@ -65,9 +74,11 @@ const register = async (req, res) => {
       }
     }
 
-    // Validate password strength
-    if (password.length < 6) {
-      return res.status(400).json(formatErrorResponse('Password must be at least 6 characters long'));
+    // Must match the User schema's minlength of 8. When this said 6, a 6- or
+    // 7-character password passed here and then failed schema validation,
+    // surfacing to the user as an opaque "Server error".
+    if (String(password).length < 8) {
+      return res.status(400).json(formatErrorResponse('Password must be at least 8 characters long'));
     }
 
     // Check if user already exists by email or mobile
@@ -135,12 +146,13 @@ const login = async (req, res) => {
       return res.status(400).json(formatErrorResponse('Please provide email or mobile number'));
     }
 
-    // Check for user by email or mobile
+    // Check for user by email or mobile.
+    // password is select:false on the schema, so it must be requested here.
     let user = null;
     if (email) {
-      user = await User.findOne({ email });
+      user = await User.findOne({ email }).select('+password');
     } else if (mobile) {
-      user = await User.findOne({ mobile });
+      user = await User.findOne({ mobile }).select('+password');
     }
 
     if (!user) {
@@ -151,7 +163,9 @@ const login = async (req, res) => {
     const isMatch = await user.comparePassword(password);
 
     if (!isMatch) {
-      return res.status(401).json(formatErrorResponse('Incorrect password. (Registered via Google? Use "Forgot password" to set a password for direct login.)', 401));
+      // Identical message to the unknown-account branch above: differing text
+      // told an attacker exactly which emails are registered.
+      return res.status(401).json(formatErrorResponse('Invalid credentials', 401));
     }
 
     // Enforce concurrent session limit of 2 devices (FIFO auto-logout)
@@ -207,27 +221,65 @@ const forgotPassword = async (req, res) => {
     } else if (mobile) {
       user = await User.findOne({ mobile });
     }
-    if (!user) {
-      return res.status(404).json(formatErrorResponse('User not found'));
+    // Always answer the same way. Returning 404 for unknown accounts turned
+    // this endpoint into a free membership oracle for any email or phone number.
+    if (user) {
+      const otp = generateOTP();
+      user.otp = hashOtp(otp);
+      user.otpExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+      user.otpAttempts = 0;
+      user.otpVerified = false;
+      await user.save();
+      if (user.email) {
+        await sendOtpEmail(user.email, otp);
+      }
+      // TODO: Add SMS sending if mobile is present and SMS support is added
     }
-    const otp = generateOTP();
-    user.otp = otp;
-    user.otpExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
-    user.otpVerified = false;
-    await user.save();
-    // Send OTP via email (or SMS if implemented)
-    if (user.email) {
-      await sendOtpEmail(user.email, otp);
-    }
-    // TODO: Add SMS sending if mobile is present and SMS support is added
+
     res.status(200).json({
       success: true,
-      message: 'OTP sent to your email. (Mobile SMS not implemented yet)'
+      message: 'If an account exists for those details, an OTP has been sent to the registered email.'
     });
   } catch (error) {
     console.error('Forgot password error:', error);
     res.status(500).json(formatErrorResponse('Server error', 500));
   }
+};
+
+/**
+ * Shared OTP check. Returns the user on success, or an { error } describing why
+ * it failed. Every failure burns an attempt, and the OTP is destroyed once the
+ * attempt budget is exhausted so it cannot be ground down indefinitely.
+ */
+const consumeOtpAttempt = async (user, otp) => {
+  if (!user || !user.otp || !user.otpExpires) {
+    return { error: 'OTP not requested or expired' };
+  }
+
+  if (user.otpExpires < Date.now()) {
+    user.otp = undefined;
+    user.otpExpires = undefined;
+    user.otpAttempts = 0;
+    await user.save();
+    return { error: 'OTP expired' };
+  }
+
+  if ((user.otpAttempts || 0) >= MAX_OTP_ATTEMPTS) {
+    user.otp = undefined;
+    user.otpExpires = undefined;
+    user.otpAttempts = 0;
+    user.otpVerified = false;
+    await user.save();
+    return { error: 'Too many incorrect attempts. Please request a new OTP.' };
+  }
+
+  if (!timingSafeEquals(user.otp, hashOtp(otp))) {
+    user.otpAttempts = (user.otpAttempts || 0) + 1;
+    await user.save();
+    return { error: 'Invalid OTP' };
+  }
+
+  return { user };
 };
 
 // Verify OTP
@@ -237,18 +289,16 @@ const verifyOtp = async (req, res) => {
     if (!otp || (!email && !mobile)) {
       return res.status(400).json({ success: false, message: 'Please provide OTP and email or mobile' });
     }
+    const otpFields = '+otp +otpExpires +otpAttempts';
     let user = null;
-    if (email) user = await User.findOne({ email });
-    else if (mobile) user = await User.findOne({ mobile });
-    if (!user || !user.otp || !user.otpExpires) {
-      return res.status(400).json({ success: false, message: 'OTP not requested or expired' });
+    if (email) user = await User.findOne({ email }).select(otpFields);
+    else if (mobile) user = await User.findOne({ mobile }).select(otpFields);
+
+    const outcome = await consumeOtpAttempt(user, otp);
+    if (outcome.error) {
+      return res.status(400).json({ success: false, message: outcome.error });
     }
-    if (user.otp !== otp) {
-      return res.status(400).json({ success: false, message: 'Invalid OTP' });
-    }
-    if (user.otpExpires < Date.now()) {
-      return res.status(400).json({ success: false, message: 'OTP expired' });
-    }
+
     user.otpVerified = true;
     await user.save();
     res.status(200).json({ success: true, message: 'OTP verified' });
@@ -265,24 +315,38 @@ const resetPasswordWithOtp = async (req, res) => {
     if (!otp || !newPassword || (!email && !mobile)) {
       return res.status(400).json({ success: false, message: 'Please provide OTP, new password, and email or mobile' });
     }
+
+    // Enforce the same minimum the User schema requires, so a short password
+    // returns a clear 400 instead of a schema ValidationError surfacing as 500.
+    if (String(newPassword).length < 8) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 8 characters long' });
+    }
+
+    const otpFields = '+otp +otpExpires +otpAttempts';
     let user = null;
-    if (email) user = await User.findOne({ email });
-    else if (mobile) user = await User.findOne({ mobile });
-    if (!user || !user.otp || !user.otpExpires) {
-      return res.status(400).json({ success: false, message: 'OTP not requested or expired' });
+    if (email) user = await User.findOne({ email }).select(otpFields);
+    else if (mobile) user = await User.findOne({ mobile }).select(otpFields);
+
+    const outcome = await consumeOtpAttempt(user, otp);
+    if (outcome.error) {
+      return res.status(400).json({ success: false, message: outcome.error });
     }
-    if (user.otp !== otp) {
-      return res.status(400).json({ success: false, message: 'Invalid OTP' });
-    }
-    if (user.otpExpires < Date.now()) {
-      return res.status(400).json({ success: false, message: 'OTP expired' });
-    }
+
     user.password = newPassword;
     user.otp = undefined;
     user.otpExpires = undefined;
+    user.otpAttempts = 0;
     user.otpVerified = false;
     user.refreshTokenHash = null;
+    // Invalidate every token minted before the reset. Without bumping
+    // tokenVersion, an attacker who already held an access token kept full
+    // access for up to 12 hours after the victim changed their password.
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
+
+    // Drop all device sessions so existing logins are forced to re-authenticate.
+    await UserSession.deleteMany({ userId: user._id });
+
     res.status(200).json({ success: true, message: 'Password reset successful' });
   } catch (error) {
     console.error('Reset password with OTP error:', error);
@@ -378,22 +442,28 @@ const requestOtp = async (req, res) => {
     let user = null;
     if (email) user = await User.findOne({ email });
     else if (mobile) user = await User.findOne({ mobile });
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+
+    // Uniform response whether or not the account exists — see forgotPassword.
+    if (user) {
+      const otp = generateOTP();
+      user.otp = hashOtp(otp);
+      user.otpExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+      user.otpAttempts = 0;
+      user.otpVerified = false;
+      await user.save();
+
+      if (user.email) await sendOtpEmail(user.email, otp);
+      // Mock: Simulate SMS sending for mobile (never in production)
+      if (user.mobile && process.env.NODE_ENV !== 'production') {
+        console.log(`[MOCK SMS] OTP for ${user.mobile}: ${otp}`);
+        // In production, integrate with SMS provider here
+      }
     }
-    const otp = generateOTP();
-    user.otp = otp;
-    user.otpExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
-    user.otpVerified = false;
-    await user.save();
-    // Send OTP (email only for now)
-    if (user.email) await sendOtpEmail(user.email, otp);
-    // Mock: Simulate SMS sending for mobile
-    if (user.mobile && process.env.NODE_ENV !== 'production') {
-      console.log(`[MOCK SMS] OTP for ${user.mobile}: ${otp}`);
-      // In production, integrate with SMS provider here
-    }
-    res.status(200).json({ success: true, message: 'OTP sent to your email' });
+
+    res.status(200).json({
+      success: true,
+      message: 'If an account exists for those details, an OTP has been sent to the registered email.'
+    });
   } catch (error) {
     console.error('Request OTP error:', error);
     res.status(500).json({ success: false, message: 'Server error' });
@@ -425,17 +495,129 @@ const exists = async (req, res) => {
   }
 };
 
-// Log out a specific session
+// Log out a specific session.
+// Requires authentication AND ownership: this endpoint was previously public
+// and deleted any session by id, so anyone could forcibly log out arbitrary
+// users by walking the ObjectId space.
 const kickSession = async (req, res) => {
   try {
     const { kickSessionId } = req.body;
-    if (!kickSessionId) {
-      return res.status(400).json({ success: false, message: 'Please provide session ID to kick' });
+    if (!kickSessionId || !mongoose.Types.ObjectId.isValid(String(kickSessionId))) {
+      return res.status(400).json({ success: false, message: 'Please provide a valid session ID to kick' });
     }
-    await UserSession.findByIdAndDelete(kickSessionId);
+
+    const deleted = await UserSession.findOneAndDelete({
+      _id: kickSessionId,
+      userId: req.user._id
+    });
+
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Session not found' });
+    }
+
     res.status(200).json({ success: true, message: 'Session terminated successfully' });
   } catch (error) {
     console.error('Kick session error:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+/**
+ * Change the signed-in user's password.
+ *
+ * The dashboard has always had a "Change Password" form, but no route existed
+ * to receive it — the request went to a hardcoded http://localhost:5000 with a
+ * token read from the wrong localStorage key, so the feature could never work
+ * in any environment.
+ */
+const changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Current password and new password are required'
+      });
+    }
+
+    if (String(newPassword).length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password must be at least 8 characters long'
+      });
+    }
+
+    if (String(newPassword) === String(currentPassword)) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password must be different from the current password'
+      });
+    }
+
+    const user = await User.findById(req.user._id).select('+password');
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
+    const isMatch = await user.comparePassword(currentPassword);
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: 'Current password is incorrect' });
+    }
+
+    user.password = newPassword; // hashed by the pre-save hook
+    user.refreshTokenHash = null;
+    // Invalidate every previously issued token, and drop other devices, so a
+    // password change actually evicts an attacker who already had a session.
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
+    await user.save();
+
+    const currentToken = (req.headers.authorization || '').startsWith('Bearer ')
+      ? req.headers.authorization.slice('Bearer '.length).trim()
+      : null;
+    await UserSession.deleteMany({ userId: user._id });
+
+    // Issue a fresh session for the device that made the change, so the user is
+    // not logged out of the tab they are looking at.
+    const { accessToken, refreshToken } = generateTokens(user._id, 'user', user.tokenVersion);
+    user.refreshTokenHash = hashRefreshToken(refreshToken);
+    await user.save();
+    setCookies(res, refreshToken, { refreshPath: '/api/auth', csrfPath: '/' });
+
+    await UserSession.create({
+      userId: user._id,
+      token: accessToken,
+      deviceLabel: parseUserAgent(req.headers['user-agent']),
+      ipAddress: req.ip || ''
+    });
+
+    res.status(200).json({
+      success: true,
+      message: 'Password changed successfully. Other devices have been signed out.',
+      accessToken,
+      // Present so a client can tell whether its old token was the one replaced.
+      replacedToken: Boolean(currentToken)
+    });
+  } catch (error) {
+    console.error('Change password error:', error);
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ success: false, message: 'New password does not meet the requirements' });
+    }
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+// Lists the caller's own active sessions so the UI can offer "log out this
+// device" without needing to guess session ids.
+const listSessions = async (req, res) => {
+  try {
+    const sessions = await UserSession.find({ userId: req.user._id })
+      .select('_id deviceLabel ipAddress createdAt')
+      .sort({ createdAt: -1 })
+      .lean();
+    res.status(200).json({ success: true, sessions });
+  } catch (error) {
+    console.error('List sessions error:', error);
     res.status(500).json({ success: false, message: 'Server error' });
   }
 };
@@ -448,21 +630,42 @@ const googleLogin = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Google token is required' });
     }
 
-    // Verify token with Google's API
+    // The client id must be configured; there is deliberately no source-code
+    // fallback, because a wrong audience check accepts tokens minted for any
+    // other Google application and turns Sign-in-with-Google into an
+    // impersonation primitive.
+    const googleClientId = process.env.GOOGLE_CLIENT_ID;
+    if (!googleClientId) {
+      console.error('GOOGLE_CLIENT_ID is not configured; refusing Google sign-in.');
+      return res.status(503).json({ success: false, message: 'Google Sign-In is not configured' });
+    }
+
+    // Verify token with Google's API. encodeURIComponent stops a crafted token
+    // from injecting extra query parameters into the request.
     let googleResponse;
     try {
-      googleResponse = await axios.get(`https://oauth2.googleapis.com/tokeninfo?id_token=${token}`);
+      googleResponse = await axios.get(
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`,
+        { timeout: 8000 }
+      );
     } catch (err) {
       console.error('Google token verification failed:', err.response?.data || err.message);
       return res.status(401).json({ success: false, message: 'Invalid Google token' });
     }
 
-    const { email, name, aud } = googleResponse.data;
+    const { email, name, aud, email_verified: emailVerified, exp } = googleResponse.data;
 
-    // Verify client ID (audience) matches config
-    const googleClientId = process.env.GOOGLE_CLIENT_ID || '393005060441-3853o2gk2f1es03g1mjd0a1prej1inu4.apps.googleusercontent.com';
     if (aud !== googleClientId) {
       return res.status(401).json({ success: false, message: 'Google Client ID mismatch' });
+    }
+
+    // tokeninfo returns these as strings.
+    if (String(emailVerified) !== 'true') {
+      return res.status(401).json({ success: false, message: 'Google account email is not verified' });
+    }
+
+    if (exp && Number(exp) * 1000 < Date.now()) {
+      return res.status(401).json({ success: false, message: 'Google token has expired' });
     }
 
     if (!email) {
@@ -490,8 +693,11 @@ const googleLogin = async (req, res) => {
     let user = await User.findOne({ email });
 
     if (!user) {
-      // Auto-create user for Google Auth
-      const randomPassword = Math.random().toString(36).slice(-10) + 'G!';
+      // Auto-create user for Google Auth.
+      // crypto, not Math.random: this placeholder password is a real
+      // credential on the account until the user sets one of their own, and a
+      // Math.random string is predictable from other outputs of the same PRNG.
+      const randomPassword = `${crypto.randomBytes(24).toString('base64url')}G!`;
       const displayName = formatCleanName(name, email);
       user = new User({
         name: displayName,
@@ -554,5 +760,7 @@ module.exports = {
   requestOtp,
   exists,
   kickSession,
+  listSessions,
+  changePassword,
   googleLogin
 }; 

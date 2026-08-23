@@ -1,24 +1,76 @@
+const mongoose = require('mongoose');
 const Cart = require('../models/Cart');
 const Card = require('../models/Card');
 
+const MAX_CART_LINES = 50;
+const MAX_LINE_QUANTITY = 20;
+
+/**
+ * Reduces whatever the client sent for a cart line to a catalogue id.
+ *
+ * The cart used to persist the entire client-supplied product object, prices
+ * included. Storing only the id means nothing in the cart can influence what an
+ * order is later charged.
+ */
+const extractProductId = (raw) => {
+  if (!raw) return null;
+  if (typeof raw === 'object') {
+    return raw._id || raw.id || raw.slug || null;
+  }
+  return raw;
+};
+
+/** Looks up the catalogue record for an id or slug, or null. */
+const findCatalogueProduct = async (identifier) => {
+  if (!identifier) return null;
+  const value = String(identifier);
+  if (mongoose.Types.ObjectId.isValid(value)) {
+    const byId = await Card.findById(value);
+    if (byId) return byId;
+  }
+  return Card.findOne({ slug: value.toLowerCase().trim() });
+};
+
+const clampQuantity = (value) => {
+  const qty = Math.floor(Number(value));
+  if (!Number.isFinite(qty) || qty < 1) return 1;
+  return Math.min(qty, MAX_LINE_QUANTITY);
+};
+
 // Helper to expand product details safely for both MongoDB ObjectIds and inline product objects
 const populateCartItems = async (cart) => {
-  if (!cart || !cart.items) return cart;
-  const items = [];
+  // removeFromCart can reach here with no cart at all; returning a well-formed
+  // empty cart avoids a null being serialised to the client.
+  if (!cart) return { items: [] };
+  if (!cart.items) return cart;
+  // Collect the ids first and resolve them in ONE query. The previous version
+  // issued a findById per line inside the loop, and only matched plain strings —
+  // so ObjectId-valued lines were returned to the client unpopulated.
+  const ids = [];
   for (const item of cart.items) {
-    let productData = item.product;
-    if (typeof productData === 'string' || productData instanceof String) {
-      if (String(productData).match(/^[0-9a-fA-F]{24}$/)) {
-        const dbProduct = await Card.findById(productData);
-        if (dbProduct) productData = dbProduct;
-      }
-    }
-    items.push({
-      product: productData,
-      quantity: item.quantity
-    });
+    const raw = item.product;
+    const id = raw && typeof raw === 'object' && raw._id ? raw._id : raw;
+    if (id && mongoose.Types.ObjectId.isValid(String(id))) ids.push(String(id));
   }
-  return { ...cart.toObject(), items };
+
+  const productsById = new Map();
+  if (ids.length > 0) {
+    const products = await Card.find({ _id: { $in: ids } });
+    products.forEach((p) => productsById.set(String(p._id), p));
+  }
+
+  const items = cart.items.map((item) => {
+    const raw = item.product;
+    const id = raw && typeof raw === 'object' && raw._id ? raw._id : raw;
+    const resolved = id ? productsById.get(String(id)) : null;
+    return {
+      product: resolved || raw,
+      quantity: item.quantity
+    };
+  });
+
+  const base = typeof cart.toObject === 'function' ? cart.toObject() : cart;
+  return { ...base, items };
 };
 
 // @desc    Get current user's cart
@@ -34,7 +86,7 @@ exports.getCart = async (req, res) => {
     res.status(200).json({ success: true, cart: populated });
   } catch (err) {
     console.error('getCart error:', err);
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'Server error' });
   }
 };
 
@@ -44,29 +96,31 @@ exports.getCart = async (req, res) => {
 exports.syncCart = async (req, res) => {
   try {
     const { items } = req.body; // Array of { product: object | id, quantity }
+    if (items !== undefined && !Array.isArray(items)) {
+      return res.status(400).json({ success: false, message: 'items must be an array' });
+    }
+
+    const incoming = (items || []).slice(0, MAX_CART_LINES);
     const formattedItems = [];
-    for (const item of items || []) {
-      const prodVal = item.product || item.productId;
-      if (!prodVal) continue;
+    const seen = new Set();
 
-      let dbProduct = null;
-      if (typeof prodVal === 'object') {
-        const pId = prodVal._id || prodVal.id;
-        if (pId && String(pId).match(/^[0-9a-fA-F]{24}$/)) {
-          dbProduct = await Card.findById(pId);
-        }
-      } else if (String(prodVal).match(/^[0-9a-fA-F]{24}$/)) {
-        dbProduct = await Card.findById(prodVal);
-      }
+    for (const item of incoming) {
+      const dbProduct = await findCatalogueProduct(extractProductId(item && (item.product || item.productId)));
 
-      // Discard affiliate products from sync cart
-      if (dbProduct && dbProduct.productType === 'affiliate') {
-        continue;
-      }
+      // Unknown products are dropped rather than stored verbatim: an unresolved
+      // entry used to be persisted as the raw client object and could then be
+      // priced from at checkout.
+      if (!dbProduct) continue;
+      if (dbProduct.isActive === false) continue;
+      if (dbProduct.productType === 'affiliate') continue;
+
+      const key = String(dbProduct._id);
+      if (seen.has(key)) continue;
+      seen.add(key);
 
       formattedItems.push({
-        product: prodVal,
-        quantity: Number(item.quantity) || 1
+        product: dbProduct._id,
+        quantity: clampQuantity(item.quantity)
       });
     }
 
@@ -81,7 +135,7 @@ exports.syncCart = async (req, res) => {
     res.status(200).json({ success: true, cart: populated });
   } catch (err) {
     console.error('syncCart error:', err);
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'Server error syncing cart' });
   }
 };
 
@@ -91,32 +145,45 @@ exports.syncCart = async (req, res) => {
 exports.addToCart = async (req, res) => {
   try {
     const { product, productId, quantity = 1 } = req.body;
-    const targetProduct = product || productId;
-    
-    // Check if product is affiliate
-    const targetId = typeof targetProduct === 'object' ? (targetProduct._id || targetProduct.id || targetProduct.slug) : targetProduct;
-    if (targetId && String(targetId).match(/^[0-9a-fA-F]{24}$/)) {
-      const dbProduct = await Card.findById(targetId);
-      if (dbProduct && dbProduct.productType === 'affiliate') {
-        return res.status(400).json({
-          success: false,
-          message: 'Affiliate products cannot be added to the shopping cart.'
-        });
-      }
+
+    // Resolve against the catalogue. Unresolvable products are rejected instead
+    // of being stored as opaque client data.
+    const dbProduct = await findCatalogueProduct(extractProductId(product || productId));
+    if (!dbProduct) {
+      return res.status(404).json({ success: false, message: 'Product not found.' });
     }
+    if (dbProduct.isActive === false) {
+      return res.status(400).json({ success: false, message: 'This product is no longer available.' });
+    }
+    if (dbProduct.productType === 'affiliate') {
+      return res.status(400).json({
+        success: false,
+        message: 'Affiliate products cannot be added to the shopping cart.'
+      });
+    }
+
+    const addQty = clampQuantity(quantity);
 
     let cart = await Cart.findOne({ user: req.user._id });
     if (!cart) {
-      cart = new Cart({ user: req.user._id, items: [{ product: targetProduct, quantity: Number(quantity) || 1 }] });
+      cart = new Cart({ user: req.user._id, items: [{ product: dbProduct._id, quantity: addQty }] });
     } else {
-      const existingIdx = cart.items.findIndex(item => {
-        const itemId = typeof item.product === 'object' ? (item.product._id || item.product.slug) : item.product;
-        return String(itemId) === String(targetId);
+      const existingIdx = cart.items.findIndex((item) => {
+        const itemId = item.product && typeof item.product === 'object'
+          ? (item.product._id || item.product.slug)
+          : item.product;
+        return String(itemId) === String(dbProduct._id);
       });
       if (existingIdx > -1) {
-        cart.items[existingIdx].quantity += Number(quantity) || 1;
+        // Clamp the running total too, not just the increment.
+        cart.items[existingIdx].quantity = clampQuantity(
+          (Number(cart.items[existingIdx].quantity) || 0) + addQty
+        );
       } else {
-        cart.items.push({ product: targetProduct, quantity: Number(quantity) || 1 });
+        if (cart.items.length >= MAX_CART_LINES) {
+          return res.status(400).json({ success: false, message: 'Your cart is full.' });
+        }
+        cart.items.push({ product: dbProduct._id, quantity: addQty });
       }
     }
     await cart.save();
@@ -124,7 +191,7 @@ exports.addToCart = async (req, res) => {
     res.status(200).json({ success: true, cart: populated });
   } catch (err) {
     console.error('addToCart error:', err);
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'Server error updating cart' });
   }
 };
 
@@ -146,7 +213,7 @@ exports.removeFromCart = async (req, res) => {
     res.status(200).json({ success: true, cart: populated });
   } catch (err) {
     console.error('removeFromCart error:', err);
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'Server error' });
   }
 };
 
@@ -162,6 +229,6 @@ exports.clearCart = async (req, res) => {
     }
     res.status(200).json({ success: true, cart });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'Server error' });
   }
 };

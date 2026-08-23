@@ -5,6 +5,7 @@ import TypingEngine from '../../components/common/TypingEngine';
 import ExamInfoContent from '../../components/common/ExamInfoContent';
 import { useCourse } from '../../contexts/CourseContext';
 import { juniorAssistantData } from '../../data/examData/juniorAssistantData';
+import { readJSONArray } from '../../utils/safeStorage';
 
 const JuniorAssistantCourse: React.FC = () => {
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ const JuniorAssistantCourse: React.FC = () => {
     console.log('Junior Assistant Test Results:', results);
     
     // Save test results to localStorage for progress tracking
-    const testResults = JSON.parse(localStorage.getItem('juniorAssistantTestResults') || '[]');
+    const testResults = readJSONArray<any>('juniorAssistantTestResults', []);
     const newResult = {
       id: Date.now(),
       date: new Date().toISOString(),

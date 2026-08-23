@@ -59,24 +59,36 @@ const TypingLevelPractice: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const level: TypingLevel = location.state?.level;
-  const [userInput, setUserInput] = useState(level?.content || '');
+  // Starts EMPTY. Seeding this with `level.content` meant the practice box
+  // already contained the full answer before the user pressed a key, so the
+  // exercise showed 100% complete and taught nothing.
+  const [userInput, setUserInput] = useState('');
   const [isRunning, setIsRunning] = useState(false);
   const [startTime, setStartTime] = useState<number | null>(null);
   const [timeLeft, setTimeLeft] = useState(60); // 1 min default
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
   const editableRef = useRef<HTMLDivElement>(null);
 
+  // Countdown driven by the wall clock rather than a chained setTimeout.
+  // Each `setTimeout(..., 1000)` link added its own scheduling latency, so the
+  // "1 minute" drill actually ran noticeably long.
   useEffect(() => {
-    if (isRunning && timeLeft > 0) {
-      timerRef.current = setTimeout(() => setTimeLeft(t => t - 1), 1000);
-    } else if (timeLeft === 0 && isRunning) {
-      setIsRunning(false);
-    }
-    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
-  }, [isRunning, timeLeft]);
+    if (!isRunning || startTime === null) return;
+
+    const tick = () => {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const remaining = Math.max(0, 60 - elapsed);
+      setTimeLeft(remaining);
+      if (remaining === 0) setIsRunning(false);
+    };
+
+    tick();
+    const id = setInterval(tick, 250);
+    return () => clearInterval(id);
+  }, [isRunning, startTime]);
 
   useEffect(() => {
-    if (level) setUserInput(level.content);
+    // Reset to an empty box when the level changes — not to the level's text.
+    setUserInput('');
     setTimeLeft(60);
     setIsRunning(false);
     setStartTime(null);
@@ -126,16 +138,23 @@ const TypingLevelPractice: React.FC = () => {
 
   // Control handlers
   const handleStart = () => {
-    setIsRunning(true);
+    // Clear the box — starting a drill pre-filled with the answer made the
+    // exercise pointless and reported instant completion.
+    setUserInput('');
     setStartTime(Date.now());
-    setUserInput(level.content);
+    setIsRunning(true);
     setTimeLeft(60);
     setTimeout(() => editableRef.current?.focus(), 100);
   };
   const handlePause = () => setIsRunning(false);
-  const handleResume = () => setIsRunning(true);
+  const handleResume = () => {
+    // Shift the start instant forward by the paused duration so the countdown
+    // does not silently consume the break.
+    setStartTime((prev) => (prev === null ? Date.now() : Date.now() - (60 - timeLeft) * 1000));
+    setIsRunning(true);
+  };
   const handleRestart = () => {
-    setUserInput(level.content);
+    setUserInput('');
     setIsRunning(false);
     setTimeLeft(60);
     setStartTime(null);

@@ -112,28 +112,41 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
       // 2. Load Razorpay SDK dynamically
       await paymentService.loadRazorpaySDK();
 
-      // 3. Create order on backend via paymentService
-      const receiptId = `course_${course.id}_${Date.now()}`;
-      const order = await paymentService.createOrder(
-        finalAmount, 
-        receiptId,
-        { courseId: course.id, userId: user?.id || user?._id }
-      );
+      // 3. Create the COURSE order on the backend. This must be the course
+      //    endpoint, not /payment/create-order — that one prices against the
+      //    competition entry fee, so buyers were charged the wrong amount and
+      //    enrolment then failed its server-side amount check.
+      const order = await paymentService.createCourseOrder(course.id, appliedCoupon?.code);
 
-      // 4. Trigger checkout popup
-      const response = await paymentService.initializeRazorpayPayment(
-        order.orderId,
-        finalAmount,
-        'INR',
-        'TypingHub.in',
-        `Enrollment: ${course.title}`,
-        {
+      // The server may decide the course is free (100% coupon) even if the UI
+      // computed a non-zero amount; honour the server's decision.
+      if (order.free) {
+        const freeSuccess = await purchaseCourse(course, {
+          razorpayPaymentId: '',
+          razorpayOrderId: '',
+          razorpaySignature: '',
+          couponCode: appliedCoupon?.code
+        });
+        if (!freeSuccess) throw new Error('Failed to register free course enrollment');
+        onSuccess();
+        return;
+      }
+
+      // 4. Trigger checkout popup using the server-computed amount and key.
+      const response = await paymentService.openCheckout({
+        keyId: order.keyId,
+        orderId: order.razorpayOrderId as string,
+        amountInPaise: order.amountInPaise,
+        currency: order.currency || 'INR',
+        name: 'TypingHub.in',
+        description: `Enrollment: ${course.title}`,
+        prefill: {
           name: user?.name || '',
           email: user?.email || '',
           contact: user?.mobile || ''
         },
-        { courseId: course.id }
-      );
+        notes: { courseId: course.id }
+      });
 
       // 5. Verify payment and finalize course purchase on backend
       const success = await purchaseCourse(course, {

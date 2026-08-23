@@ -38,18 +38,40 @@ const redactObjectDeep = (input, depth = 0) => {
 };
 
 const errorHandler = (err, req, res, next) => {
-  // Log error in development
-  if (process.env.NODE_ENV === 'development') {
-    console.error('Error:', {
-      message: err.message,
-      stack: err.stack,
-      status: err.status || 500,
-      path: req.path,
-      method: req.method,
-      body: redactObjectDeep(req.body),
-      query: req.query,
-      params: req.params
-    });
+  // If the response has already started streaming there is nothing useful we
+  // can add — handing off to Express aborts the connection instead of throwing
+  // ERR_HTTP_HEADERS_SENT on top of the original error.
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  // Log in EVERY environment. This was previously gated on
+  // NODE_ENV === 'development', which meant production failures vanished
+  // silently and outages were invisible in the PM2 logs. Request bodies are
+  // redacted before they are written out.
+  const logPayload = {
+    message: err.message,
+    name: err.name,
+    code: err.code,
+    type: err.type,
+    // The status the error itself declared. The branches below may map it to a
+    // more specific 4xx, so don't claim 500 here when nothing said 500.
+    declaredStatus: err.status || err.statusCode || null,
+    path: req.path,
+    method: req.method,
+    ip: req.ip,
+    body: redactObjectDeep(req.body),
+    query: redactObjectDeep(req.query),
+    params: redactObjectDeep(req.params)
+  };
+  if (process.env.NODE_ENV !== 'production') {
+    logPayload.stack = err.stack;
+  }
+  console.error('[error]', JSON.stringify(logPayload));
+  if (process.env.NODE_ENV === 'production' && (err.status || err.statusCode || 500) >= 500) {
+    // Keep the stack for genuine server faults, on its own line so log
+    // scrapers can pick it up without parsing the JSON above.
+    console.error('[error-stack]', err.stack);
   }
 
   // Handle specific types of errors
@@ -69,11 +91,16 @@ const errorHandler = (err, req, res, next) => {
   }
 
   if (err.code === 11000) {
-    const field = Object.keys(err.keyPattern)[0];
-    return res.status(400).json({
+    // keyPattern/keyValue are not guaranteed to be present (older drivers, and
+    // errors surfaced through bulk writes omit them). Reading [0] off an
+    // undefined object here used to throw *inside* the error handler, which
+    // Express turns into a hung request with no response at all.
+    const field = Object.keys(err.keyPattern || err.keyValue || {})[0];
+    const label = field ? field.charAt(0).toUpperCase() + field.slice(1) : 'This value';
+    return res.status(409).json({
       status: 'error',
-      message: `${field.charAt(0).toUpperCase() + field.slice(1)} already exists. Please use a different one.`,
-      field: field
+      message: `${label} already exists. Please use a different one.`,
+      field: field || null
     });
   }
 
@@ -111,8 +138,42 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
-  // Default error response
-  const statusCode = err.status || 500;
+  // Multer rejects oversized or wrong-typed uploads with a MulterError. Without
+  // this branch every rejected upload surfaced as an opaque 500.
+  if (err.name === 'MulterError') {
+    const multerMessages = {
+      LIMIT_FILE_SIZE: 'File is too large. Maximum allowed size is 5MB.',
+      LIMIT_FILE_COUNT: 'Too many files uploaded.',
+      LIMIT_UNEXPECTED_FILE: 'Unexpected file field in upload.'
+    };
+    return res.status(400).json({
+      status: 'error',
+      message: multerMessages[err.code] || 'File upload rejected.'
+    });
+  }
+
+  // body-parser rejects bodies over the configured limit.
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({
+      status: 'error',
+      message: 'Request body is too large.'
+    });
+  }
+
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      status: 'error',
+      message: 'Malformed JSON in request body.'
+    });
+  }
+
+  // Default error response. http-errors and express use `status`; several
+  // libraries use `statusCode` instead, and ignoring it turned intentional 4xx
+  // responses into 500s.
+  const rawStatus = Number(err.status || err.statusCode || 500);
+  const statusCode = Number.isInteger(rawStatus) && rawStatus >= 400 && rawStatus <= 599
+    ? rawStatus
+    : 500;
   res.status(statusCode).json({
     status: 'error',
     message: statusCode === 500 ? 'Internal server error' : err.message,

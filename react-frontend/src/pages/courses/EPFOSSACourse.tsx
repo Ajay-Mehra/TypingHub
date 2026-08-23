@@ -5,6 +5,7 @@ import TypingEngine from '../../components/common/TypingEngine';
 import ExamInfoContent from '../../components/common/ExamInfoContent';
 import { useCourse } from '../../contexts/CourseContext';
 import { epfoSsaData } from '../../data/examData/epfoSsaData';
+import { readJSONArray } from '../../utils/safeStorage';
 
 const EPFOSSACourse: React.FC = () => {
   const navigate = useNavigate();
@@ -27,7 +28,7 @@ const EPFOSSACourse: React.FC = () => {
 
   const handleTestComplete = (results: any) => {
     console.log('EPFO SSA Test Results:', results);
-    const testResults = JSON.parse(localStorage.getItem('epfoSsaTestResults') || '[]');
+    const testResults = readJSONArray<any>('epfoSsaTestResults', []);
     const newResult = {
       id: Date.now(),
       date: new Date().toISOString(),

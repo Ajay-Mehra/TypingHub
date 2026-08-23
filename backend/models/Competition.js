@@ -56,6 +56,15 @@ const competitionSchema = new mongoose.Schema({
     type: String,
     default: 'Welcome to TypingHub Weekly Competition! This is a test passage for the typing competition. Participants will be tested on their typing speed and accuracy using this text. The competition aims to improve typing skills and provide a platform for users to showcase their abilities. Good luck to all participants!'
   },
+  // Upper bound on a single attempt, in seconds. The server clamps the
+  // client-reported elapsed time to this so a forged short duration cannot
+  // inflate words-per-minute.
+  durationSeconds: {
+    type: Number,
+    default: 600,
+    min: 30,
+    max: 7200
+  },
   startDate: {
     type: Date
   },

@@ -1,6 +1,7 @@
 const Admin = require('../models/Admin');
 const bcrypt = require('bcryptjs');
 const { removeAadharFileIfExists } = require('../utils/aadharSecurity');
+const { publicError } = require('../utils/safeError');
 
 // Get all admin requests and approved admins
 const getAdminRequests = async (req, res) => {
@@ -10,7 +11,11 @@ const getAdminRequests = async (req, res) => {
         isApproved: false,
         isDefaultAdmin: { $ne: true } 
       })
-      .select('-password -refreshToken')
+      // Explicit allow-list. The old projection excluded '-refreshToken', a
+      // field that does not exist on the Admin schema — the real field is
+      // `refreshTokenHash`, so every admin's session credential was returned,
+      // along with their 12-digit Aadhaar number.
+      .select('name email phone address isApproved role isDefaultAdmin registrationDate aadharImage lastLogin')
       .sort({ registrationDate: -1 });
 
     // Fetch approved admins (excluding default/super admins)
@@ -18,7 +23,11 @@ const getAdminRequests = async (req, res) => {
         isApproved: true,
         isDefaultAdmin: { $ne: true } 
       })
-      .select('-password -refreshToken')
+      // Explicit allow-list. The old projection excluded '-refreshToken', a
+      // field that does not exist on the Admin schema — the real field is
+      // `refreshTokenHash`, so every admin's session credential was returned,
+      // along with their 12-digit Aadhaar number.
+      .select('name email phone address isApproved role isDefaultAdmin registrationDate aadharImage lastLogin')
       .sort({ registrationDate: -1 });
 
     // Format the dates and prepare the response
@@ -45,7 +54,7 @@ const getAdminRequests = async (req, res) => {
     console.error('Error in getAdminRequests:', error);
     res.status(500).json({ 
       message: 'Error fetching admin requests',
-      error: error.message 
+      error: publicError(error) 
     });
   }
 };
@@ -68,7 +77,7 @@ const approveAdmin = async (req, res) => {
     console.error('Error in approveAdmin:', error);
     res.status(500).json({ 
       message: 'Error approving admin',
-      error: error.message 
+      error: publicError(error) 
     });
   }
 };
@@ -90,7 +99,7 @@ const rejectAdmin = async (req, res) => {
     console.error('Error in rejectAdmin:', error);
     res.status(500).json({ 
       message: 'Error rejecting admin',
-      error: error.message 
+      error: publicError(error) 
     });
   }
 };
@@ -119,7 +128,7 @@ const removeAdmin = async (req, res) => {
     console.error('Error in removeAdmin:', error);
     res.status(500).json({ 
       message: 'Error removing admin',
-      error: error.message 
+      error: publicError(error) 
     });
   }
 };

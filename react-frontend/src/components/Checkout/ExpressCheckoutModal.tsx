@@ -21,7 +21,13 @@ interface ExpressCheckoutModalProps {
   subtotal: number;
   discount: number;
   couponCode?: string;
-  onOrderSuccess: (order: any) => void;
+  /**
+   * Fired once the order exists on the server.
+   * `paid` distinguishes a completed purchase from an order that was created
+   * but whose payment failed, was cancelled, or could not be started — the
+   * caller must not claim success for the latter.
+   */
+  onOrderSuccess: (order: any, paid: boolean) => void;
 }
 
 export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
@@ -216,17 +222,20 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
                   if (verifyResp.success && verifyResp.order) {
                     setPlacedOrder(verifyResp.order);
                     setStep('success');
-                    onOrderSuccess(verifyResp.order);
+                    onOrderSuccess(verifyResp.order, true);
                   } else {
-                    setError(verifyResp.message || 'Payment verification failed.');
+                    // Verification failed: the order exists but is UNPAID.
+                    // Reporting this as a success told the customer their order
+                    // was placed and cleared their cart after a failed charge.
+                    setError(verifyResp.message || 'Payment verification failed. Your order is saved as payment pending.');
                     setPlacedOrder(createdOrder);
-                    onOrderSuccess(createdOrder);
+                    onOrderSuccess(createdOrder, false);
                   }
                 } catch (err: any) {
                   console.error('Razorpay verification error:', err);
-                  setError('Payment verification failed. You can retry below.');
+                  setError('Payment verification failed. Your order is saved as payment pending — you can retry below.');
                   setPlacedOrder(createdOrder);
-                  onOrderSuccess(createdOrder);
+                  onOrderSuccess(createdOrder, false);
                 } finally {
                   setLoading(false);
                 }
@@ -235,25 +244,47 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
                 ondismiss: function () {
                   setError(`⚠️ Payment Incomplete: Order ${createdOrder.orderId} saved as Payment Pending. Click below to retry Razorpay or switch to COD.`);
                   setPlacedOrder(createdOrder);
-                  onOrderSuccess(createdOrder);
+                  onOrderSuccess(createdOrder, false);
                   setLoading(false);
                 }
               }
             };
 
             const rzp1 = new (window as any).Razorpay(options);
+            rzp1.on('payment.failed', (resp: any) => {
+              setError(resp?.error?.description
+                ? `Payment failed: ${resp.error.description}. Your order is saved as payment pending.`
+                : 'Payment failed. Your order is saved as payment pending.');
+              setPlacedOrder(createdOrder);
+              onOrderSuccess(createdOrder, false);
+              setLoading(false);
+            });
             rzp1.open();
             return;
           }
+
+          // The gateway order could not be created. Falling through from here
+          // reached the COD branch below and showed an "Order Placed
+          // Successfully" screen for an order that was never paid for.
+          setError(rzpResp?.message || 'Could not start the online payment. Your order is saved as payment pending — retry below or switch to Cash on Delivery.');
+          setPlacedOrder(createdOrder);
+          onOrderSuccess(createdOrder, false);
+          setLoading(false);
+          return;
         } catch (rzpErr) {
-          console.warn('Razorpay SDK init warning:', rzpErr);
+          console.error('Razorpay init error:', rzpErr);
+          setError('Could not start the online payment. Your order is saved as payment pending — retry below or switch to Cash on Delivery.');
+          setPlacedOrder(createdOrder);
+          onOrderSuccess(createdOrder, false);
+          setLoading(false);
+          return;
         }
       }
 
       // Default COD flow
       setPlacedOrder(createdOrder);
       setStep('success');
-      onOrderSuccess(createdOrder);
+      onOrderSuccess(createdOrder, true);
     } catch (err: any) {
       setError(err.message || 'Something went wrong. Please try again.');
     } finally {

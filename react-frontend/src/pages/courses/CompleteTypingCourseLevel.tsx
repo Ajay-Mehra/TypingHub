@@ -16,6 +16,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useCourse } from '../../contexts/CourseContext';
 import { getAccessToken } from '../../utils/authToken';
 import './CompleteTypingCourseLevel.css';
+import { readJSON, readJSONArray, writeJSON } from '../../utils/safeStorage';
 
 interface LevelData {
   id: number;
@@ -589,8 +590,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
   const handleNextLevel = () => {
     const nextLevel = levelNumber + 1;
     // Save progress to localStorage
-    const savedProgress = localStorage.getItem('completeTypingCourseProgress');
-    const progressData = savedProgress ? JSON.parse(savedProgress) : {
+    const progressData = readJSON<any>('completeTypingCourseProgress', null) ?? {
       completedLevels: [],
       currentLevel: 1,
       overallProgress: 0,
@@ -619,8 +619,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
     setTotalChars(results.totalWords * 5 || 0); // Approximate
     
     // Save progress
-    const savedProgress = localStorage.getItem('completeTypingCourseProgress');
-    const progressData = savedProgress ? JSON.parse(savedProgress) : {
+    const progressData = readJSON<any>('completeTypingCourseProgress', null) ?? {
       completedLevels: [],
       currentLevel: 1,
       overallProgress: 0,

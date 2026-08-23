@@ -38,6 +38,7 @@ import fingerStretchesImg from '../../assets/finger-stretches-guide.png';
 import wristPostureImg from '../../assets/wrist-posture-guide.png';
 import homeRowHandImg from '../../assets/home-row-hand-guide.png';
 import './CompleteTypingCourse.css';
+import { readJSON } from '../../utils/safeStorage';
 
 interface Level {
   id: number;
@@ -145,8 +146,9 @@ const CompleteTypingCourse: React.FC = () => {
 
   // Initialize levels from localStorage
   useEffect(() => {
-    const savedProgress = localStorage.getItem('completeTypingCourseProgress');
-    const progressData = savedProgress ? JSON.parse(savedProgress) : {
+    // readJSON never throws: this runs inside a mount effect, and an
+    // exception here blanked the entire course page.
+    const progressData = readJSON<any>('completeTypingCourseProgress', null) ?? {
       completedLevels: [],
       currentLevel: 1,
       overallProgress: 0,

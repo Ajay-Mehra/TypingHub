@@ -5,6 +5,7 @@ import TypingEngine from '../../components/common/TypingEngine';
 import ExamInfoContent from '../../components/common/ExamInfoContent';
 import { useCourse } from '../../contexts/CourseContext';
 import { delhiPoliceHcmData } from '../../data/examData/delhiPoliceHcmData';
+import { readJSONArray } from '../../utils/safeStorage';
 
 const DelhiPoliceHCMCourse: React.FC = () => {
   const navigate = useNavigate();
@@ -27,7 +28,7 @@ const DelhiPoliceHCMCourse: React.FC = () => {
 
   const handleTestComplete = (results: any) => {
     console.log('Delhi Police HCM Test Results:', results);
-    const testResults = JSON.parse(localStorage.getItem('delhiPoliceHcmTestResults') || '[]');
+    const testResults = readJSONArray<any>('delhiPoliceHcmTestResults', []);
     const newResult = {
       id: Date.now(),
       date: new Date().toISOString(),
