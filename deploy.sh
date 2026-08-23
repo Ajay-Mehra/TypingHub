@@ -38,20 +38,41 @@ sudo -u sarkari npm run build
 
 echo "Reloading backend server..."
 cd ../backend
-# Reload through the ecosystem file with --env production. Reloading by process
-# name alone reuses whatever env the process was first started with, and the
-# default env block in ecosystem.config.js is NODE_ENV=development — which
-# disables secure cookies and leaks stack traces on the live site.
-sudo -u sarkari pm2 reload ecosystem.config.js --env production --update-env
+# Reloading by process name alone reuses whatever env the process was first
+# started with, and that was NODE_ENV=development — which disables secure
+# cookies, switches off rate limiting and leaks stack traces on the live site.
+#
+# ecosystem.config.js is gitignored, so it is NOT guaranteed to exist on the
+# server; fall back to reloading by name with NODE_ENV forced explicitly.
+if [ -f ecosystem.config.js ]; then
+  sudo -u sarkari pm2 reload ecosystem.config.js --env production --update-env
+else
+  echo "ecosystem.config.js not found; reloading by process name with NODE_ENV=production"
+  sudo -u sarkari env NODE_ENV=production pm2 reload typinghub-backend --update-env
+fi
 
-# Basic healthcheck against the real endpoint exposed by server.js.
+# Healthcheck against the real endpoint exposed by server.js.
+# Retries rather than checking once: PM2 reload plus a Mongo connection can
+# take longer than a fixed sleep, and failing a good deploy is its own outage.
 BACKEND_PORT="${BACKEND_PORT:-9501}"
-sleep 3
-if ! curl -fsS "http://127.0.0.1:${BACKEND_PORT}/api/health" >/dev/null 2>&1; then
-  echo "Healthcheck FAILED against http://127.0.0.1:${BACKEND_PORT}/api/health"
+HEALTH_URL="http://127.0.0.1:${BACKEND_PORT}/api/health"
+healthy=0
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
+  if curl -fsS --max-time 5 "$HEALTH_URL" >/dev/null 2>&1; then
+    healthy=1
+    echo "Healthcheck passed on attempt ${attempt}."
+    break
+  fi
+  sleep 3
+done
+
+if [ "$healthy" -ne 1 ]; then
+  echo "Healthcheck FAILED against ${HEALTH_URL} after 10 attempts."
   sudo -u sarkari pm2 logs typinghub-backend --lines 40 --nostream || true
   exit 1
 fi
-echo "Healthcheck passed."
+
+# Confirm the process actually came up in production mode.
+sudo -u sarkari pm2 env typinghub-backend 2>/dev/null | grep -E '^NODE_ENV' || true
 
 echo "=== Deployment Successfully Completed! ==="

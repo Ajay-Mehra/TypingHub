@@ -52,13 +52,21 @@ jobs:
             set -euo pipefail
             cd /var/www/Typinghub
 
-            # deploy.sh is NOT run under `sudo` any more.
+            # No `chmod` here: deploy.sh is committed with mode 100755, so the
+            # execute bit already arrives with the checkout. Running chmod was
+            # not just redundant — the SSH user does not own the file (deploy.sh
+            # chowns the tree to sarkari), and only the owner or root may chmod,
+            # so it failed with EPERM and aborted every deploy.
             #
-            # It is a file in this repository, so `sudo ./deploy.sh` gave anyone
-            # who could land a commit on main — or any compromised contributor
-            # account — arbitrary root code execution on the production server.
-            # The script escalates internally (`sudo chown`, `sudo -u sarkari`)
-            # for exactly the steps that need it, so running it as the deploy
-            # user preserves the same operations with far less blast radius.
-            chmod +x deploy.sh
-            ./deploy.sh
+            # `sudo` is required. The script's first real action is a git
+            # fetch/reset against a working tree owned by another user, which an
+            # unprivileged deploy user cannot write to.
+            #
+            # This does mean a repository file executes as root. That is
+            # inherent to push-to-deploy — inlining the same commands into this
+            # workflow would be no different, since the workflow is also a
+            # repository file. The effective control is restricting who can land
+            # a commit on main: enable branch protection with required review,
+            # and keep the push allow-list short. See the deploy notes in
+            # security-audit-report.html.
+            sudo ./deploy.sh
