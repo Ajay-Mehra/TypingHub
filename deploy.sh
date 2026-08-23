@@ -11,7 +11,7 @@ echo "=== Auto Deployment Started ==="
 # still auto-adds a key the first time (keeping unattended deploys working) but
 # refuses to connect if a known host's key ever CHANGES — which is the case that
 # actually indicates an interception.
-export GIT_SSH_COMMAND="ssh -i /home/typinghub/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new"
+export GIT_SSH_COMMAND="ssh -i /home/typinghub/.ssh/id_ed25519_typinghub -o StrictHostKeyChecking=accept-new"
 
 cd /var/www/Typinghub || { echo "Directory /var/www/Typinghub not found"; exit 1; }
 
