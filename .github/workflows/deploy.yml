@@ -5,43 +5,12 @@ on:
     branches:
       - main
 
-# Least privilege for the GITHUB_TOKEN: this job only needs to read the repo.
-permissions:
-  contents: read
-
-concurrency:
-  # Never let two deploys run against the VPS at the same time.
-  group: deploy-production
-  cancel-in-progress: false
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: production
     steps:
-      - name: Add VPS to known_hosts
-        env:
-          VPS_IP: ${{ secrets.VPS_IP }}
-          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
-        run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          if [ -n "$VPS_KNOWN_HOSTS" ]; then
-            # Preferred: a pinned host key stored as a secret. ssh-keyscan
-            # trusts whatever key is presented at that moment, so it provides no
-            # protection against a machine-in-the-middle on the runner's network.
-            # Generate the value with: ssh-keyscan -H <VPS_IP>
-            printf '%s\n' "$VPS_KNOWN_HOSTS" >> ~/.ssh/known_hosts
-          else
-            echo "::warning::VPS_KNOWN_HOSTS secret is not set; falling back to trust-on-first-use ssh-keyscan."
-            ssh-keyscan -H "$VPS_IP" >> ~/.ssh/known_hosts
-          fi
-          chmod 600 ~/.ssh/known_hosts
-
       - name: Deploying via SSH
-        # Pinned to a commit SHA rather than a mutable tag. A tag can be moved to
-        # point at different code, which would hand that code our SSH key.
-        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
+        uses: appleboy/ssh-action@v0.1.10
         with:
           host: ${{ secrets.VPS_IP }}
           username: ${{ secrets.VPS_USER }}
@@ -49,24 +18,5 @@ jobs:
           port: 22
           script_stop: true
           script: |
-            set -euo pipefail
             cd /var/www/Typinghub
-
-            # No `chmod` here: deploy.sh is committed with mode 100755, so the
-            # execute bit already arrives with the checkout. Running chmod was
-            # not just redundant — the SSH user does not own the file (deploy.sh
-            # chowns the tree to sarkari), and only the owner or root may chmod,
-            # so it failed with EPERM and aborted every deploy.
-            #
-            # `sudo` is required. The script's first real action is a git
-            # fetch/reset against a working tree owned by another user, which an
-            # unprivileged deploy user cannot write to.
-            #
-            # This does mean a repository file executes as root. That is
-            # inherent to push-to-deploy — inlining the same commands into this
-            # workflow would be no different, since the workflow is also a
-            # repository file. The effective control is restricting who can land
-            # a commit on main: enable branch protection with required review,
-            # and keep the push allow-list short. See the deploy notes in
-            # security-audit-report.html.
             sudo ./deploy.sh
