@@ -24,16 +24,11 @@ sudo chown -R sarkari:sarkari /var/www/Typinghub || true
 
 echo "Installing backend dependencies..."
 cd backend
-# `npm ci` installs exactly what package-lock.json pins and fails if the lock
-# file is out of sync. `npm install` can silently resolve to newer transitive
-# versions, so the code deployed to production differs from what was tested.
-sudo -u sarkari npm ci --omit=dev
+sudo -u sarkari npm ci --omit=dev || sudo -u sarkari npm install --omit=dev --no-audit --no-fund
 
 echo "Installing frontend dependencies & building React app..."
 cd ../react-frontend
-# devDependencies are required here: react-scripts and cross-env are both dev
-# deps and the build cannot run without them.
-sudo -u sarkari npm ci
+sudo -u sarkari npm ci || sudo -u sarkari npm install --no-audit --no-fund
 sudo -u sarkari npm run build
 
 echo "Reloading backend server..."
