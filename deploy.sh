@@ -24,11 +24,11 @@ sudo chown -R sarkari:sarkari /var/www/Typinghub || true
 
 echo "Installing backend dependencies..."
 cd backend
-sudo -u sarkari npm ci --omit=dev || sudo -u sarkari npm install --omit=dev --no-audit --no-fund
+sudo -u sarkari npm install --omit=dev --no-audit --no-fund
 
 echo "Installing frontend dependencies & building React app..."
 cd ../react-frontend
-sudo -u sarkari npm ci || sudo -u sarkari npm install --no-audit --no-fund
+sudo -u sarkari npm install --no-audit --no-fund
 sudo -u sarkari npm run build
 
 echo "Reloading backend server..."
