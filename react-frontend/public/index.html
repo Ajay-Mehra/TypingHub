@@ -53,11 +53,17 @@
       *{margin:0;padding:0;box-sizing:border-box;font-display:swap}html{scroll-behavior:smooth}body{margin:0;font-family:'Roboto Serif',-apple-system,BlinkMacSystemFont,'Segoe UI','Roboto','Oxygen','Ubuntu','Cantarell','Fira Sans','Droid Sans','Helvetica Neue',sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background:#f5f5f5;color:#1a2a44;line-height:1.6;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;font-display:swap}#root{min-height:100vh;display:flex;flex-direction:column}.main-content{flex:1;padding:0;background:#fff;display:flex;flex-direction:column}.container{width:100%;max-width:1200px;margin:0 auto;padding:0 20px}header>nav{background:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,0.1);position:sticky;top:0;z-index:6000;width:100%}.loading-spinner{display:flex;justify-content:center;align-items:center;min-height:200px}.btn{display:inline-block;padding:10px 20px;background:#1976d2;color:white;text-decoration:none;border-radius:6px;border:none;cursor:pointer;font-size:16px;transition:background 0.3s ease}.btn:hover{background:#1565c0}input,textarea,select{font-family:inherit;font-size:16px;padding:10px;border:1px solid #ddd;border-radius:6px;width:100%}@media (max-width:768px){.container{padding:0 15px}header>nav{padding:10px 15px}}.main-logo{will-change:auto;transform:translateZ(0)}.youtube-video{will-change:auto;transform:translateZ(0)}body{font-display:swap;font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
     </style>
     
-    <!-- Google Fonts - Direct link for instant certificate rendering & typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@700;800;900&family=Alex+Brush&family=Great+Vibes&family=Sacramento&family=Playfair+Display:ital,wght@0,700;1,700&family=Montserrat:wght@400;500;600;700;800&family=Dancing+Script:wght@700&display=swap">
+    <!-- Preload Mobile LCP Hero Logo -->
+    <link rel="preload" as="image" href="%PUBLIC_URL%/images/Main_LOGO.webp" fetchpriority="high" type="image/webp" />
+
+    <!-- Google Fonts - Asynchronous Non-Blocking Delivery for Mobile Core Web Vitals (LCP < 1.2s) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Roboto+Serif:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Cinzel:wght@700&family=Alex+Brush&family=Great+Vibes&family=Sacramento&family=Playfair+Display:wght@700&family=Montserrat:wght@500;700&family=Dancing+Script:wght@700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Serif:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Cinzel:wght@700&family=Alex+Brush&family=Great+Vibes&family=Sacramento&family=Playfair+Display:wght@700&family=Montserrat:wght@500;700&family=Dancing+Script:wght@700&display=swap" media="print" onload="this.media='all'" />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Serif:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Cinzel:wght@700&family=Alex+Brush&family=Great+Vibes&family=Sacramento&family=Playfair+Display:wght@700&family=Montserrat:wght@500;700&family=Dancing+Script:wght@700&display=swap" />
+    </noscript>
     
     
     <!-- Font Awesome CSS removed to reduce unused CSS; icons are bundled via React components -->
