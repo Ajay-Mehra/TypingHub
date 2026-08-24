@@ -4,7 +4,8 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCheck, faTimes, faTrash, faSpinner,
-  faExclamationTriangle, faUserCheck, faUserClock, faEye, faLock
+  faExclamationTriangle, faUserCheck, faUserClock, faEye, faLock,
+  faDownload
 } from '@fortawesome/free-solid-svg-icons';
 import './AdminRequests.css';
 import { API_CONFIG } from '../../../config/api';
@@ -23,16 +24,19 @@ interface Admin {
   role: 'super_admin' | 'sub_admin';
 }
 
-const STATIC_FILE_BASE_URL = API_CONFIG.STATIC_URL;
-
 const AdminRequests: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [pendingAdmins, setPendingAdmins] = useState<Admin[]>([]);
   const [approvedAdmins, setApprovedAdmins] = useState<Admin[]>([]);
   const [loading, setLoading] = useState(true);
+  const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showApproved, setShowApproved] = useState(false);
+  
+  // Modal for Viewing Secure Aadhar Card
+  const [viewingAadhar, setViewingAadhar] = useState<{ name: string; url: string } | null>(null);
+  const [aadharLoading, setAadharLoading] = useState(false);
 
   useEffect(() => {
     if (user && user.role !== 'super_admin') {
@@ -66,42 +70,107 @@ const AdminRequests: React.FC = () => {
   };
 
   const handleApprove = async (id: string) => {
-    if (!window.confirm('Approve this admin?')) return;
-    setLoading(true);
+    if (!window.confirm('Approve this admin request?')) return;
+    setActionLoadingId(id);
     try {
       const token = getAccessToken();
-      const res = await fetch(`${API_CONFIG.BASE_URL}/admin/approve/${id}`, {
-        method: 'PUT', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+      const res = await fetch(`${API_CONFIG.BASE_URL}/admin/requests/approve/${id}`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || 'Failed');
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to approve admin');
+      }
+      // Optimistically update list
+      const approvedAdmin = pendingAdmins.find(a => a._id === id);
+      if (approvedAdmin) {
+        setPendingAdmins(prev => prev.filter(a => a._id !== id));
+        setApprovedAdmins(prev => [{ ...approvedAdmin, isApproved: true }, ...prev]);
+      }
       fetchAdminRequests();
-    } catch (err: any) { setError(err.message); } finally { setLoading(false); }
+    } catch (err: any) {
+      alert(`Error: ${err.message}`);
+    } finally {
+      setActionLoadingId(null);
+    }
   };
 
   const handleReject = async (id: string) => {
-    if (!window.confirm('Reject this admin?')) return;
-    setLoading(true);
+    if (!window.confirm('Reject and delete this admin request?')) return;
+    setActionLoadingId(id);
     try {
       const token = getAccessToken();
-      const res = await fetch(`${API_CONFIG.BASE_URL}/admin/reject/${id}`, {
-        method: 'PUT', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+      const res = await fetch(`${API_CONFIG.BASE_URL}/admin/requests/reject/${id}`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || 'Failed');
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to reject admin');
+      }
+      // Optimistically remove from pending
+      setPendingAdmins(prev => prev.filter(a => a._id !== id));
       fetchAdminRequests();
-    } catch (err: any) { setError(err.message); } finally { setLoading(false); }
+    } catch (err: any) {
+      alert(`Error: ${err.message}`);
+    } finally {
+      setActionLoadingId(null);
+    }
   };
 
   const handleRemove = async (id: string) => {
-    if (!window.confirm('Remove this admin?')) return;
-    setLoading(true);
+    if (!window.confirm('Permanently remove this approved administrator?')) return;
+    setActionLoadingId(id);
     try {
       const token = getAccessToken();
-      const res = await fetch(`${API_CONFIG.BASE_URL}/admin/remove/${id}`, {
-        method: 'DELETE', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+      const res = await fetch(`${API_CONFIG.BASE_URL}/admin/requests/remove/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || 'Failed');
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to remove admin');
+      }
+      // Optimistically remove from approved list
+      setApprovedAdmins(prev => prev.filter(a => a._id !== id));
       fetchAdminRequests();
-    } catch (err: any) { setError(err.message); } finally { setLoading(false); }
+    } catch (err: any) {
+      alert(`Error: ${err.message}`);
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  // Securely Fetch and View Aadhar Card
+  const handleViewAadhar = async (admin: Admin) => {
+    if (!admin.aadharImage) {
+      alert('No Aadhar image uploaded for this applicant.');
+      return;
+    }
+    const filename = admin.aadharImage.replace(/^[\\/]?uploads[\\/]/, '');
+    const token = getAccessToken();
+    setAadharLoading(true);
+    try {
+      const res = await fetch(`${API_CONFIG.BASE_URL}/admin/auth/aadhar/${filename}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error('Could not securely load Aadhar image');
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      setViewingAadhar({ name: admin.name, url: objectUrl });
+    } catch (err: any) {
+      alert(err.message || 'Failed to open Aadhar image');
+    } finally {
+      setAadharLoading(false);
+    }
+  };
+
+  const closeAadharModal = () => {
+    if (viewingAadhar?.url) {
+      URL.revokeObjectURL(viewingAadhar.url);
+    }
+    setViewingAadhar(null);
   };
 
   if (user && user.role !== 'super_admin') {
@@ -115,7 +184,7 @@ const AdminRequests: React.FC = () => {
     );
   }
 
-  if (loading) {
+  if (loading && !actionLoadingId) {
     return (
       <div className="admin-requests-loading">
         <FontAwesomeIcon icon={faSpinner} spin size="2x" />
@@ -185,49 +254,63 @@ const AdminRequests: React.FC = () => {
                     <th>Phone</th>
                     <th>Address</th>
                     <th>Aadhar No.</th>
-                    <th>Aadhar Image</th>
+                    <th>Aadhar Document</th>
                     <th>Registered</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {currentList.map(admin => {
-                    const aadharFilename = admin.aadharImage
-                      ? admin.aadharImage.replace(/^[\\/]?uploads[\\/]/, '')
-                      : null;
+                    const isProcessing = actionLoadingId === admin._id;
                     return (
                       <tr key={admin._id} className={showApproved ? 'approved-row' : 'pending-row'}>
-                        <td>{admin.name}</td>
+                        <td><strong>{admin.name}</strong></td>
                         <td>{admin.email}</td>
                         <td>{admin.phone}</td>
                         <td>{admin.address}</td>
                         <td>{admin.aadharNumber}</td>
                         <td>
-                          {aadharFilename ? (
-                            <a
-                              href={`${STATIC_FILE_BASE_URL}/${aadharFilename}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="ar-aadhar-link"
+                          {admin.aadharImage ? (
+                            <button
+                              type="button"
+                              onClick={() => handleViewAadhar(admin)}
+                              className="ar-aadhar-btn"
+                              disabled={aadharLoading}
                             >
-                              <FontAwesomeIcon icon={faEye} /> View
-                            </a>
-                          ) : 'N/A'}
+                              <FontAwesomeIcon icon={faEye} /> View Document
+                            </button>
+                          ) : (
+                            <span style={{ color: '#94a3b8' }}>N/A</span>
+                          )}
                         </td>
-                        <td>{new Date(admin.registrationDate).toLocaleDateString('en-IN')}</td>
+                        <td>{admin.registrationDate}</td>
                         <td>
                           <div className="ar-actions">
-                            {showApproved ? (
-                              <button className="ar-btn remove" onClick={() => handleRemove(admin._id)} title="Remove">
-                                <FontAwesomeIcon icon={faTrash} />
+                            {isProcessing ? (
+                              <FontAwesomeIcon icon={faSpinner} spin style={{ color: '#1e3a8a' }} />
+                            ) : showApproved ? (
+                              <button 
+                                className="ar-btn remove" 
+                                onClick={() => handleRemove(admin._id)} 
+                                title="Remove Administrator"
+                              >
+                                <FontAwesomeIcon icon={faTrash} /> Remove
                               </button>
                             ) : (
                               <>
-                                <button className="ar-btn approve" onClick={() => handleApprove(admin._id)} title="Approve">
-                                  <FontAwesomeIcon icon={faCheck} />
+                                <button 
+                                  className="ar-btn approve" 
+                                  onClick={() => handleApprove(admin._id)} 
+                                  title="Approve Admin"
+                                >
+                                  <FontAwesomeIcon icon={faCheck} /> Approve
                                 </button>
-                                <button className="ar-btn reject" onClick={() => handleReject(admin._id)} title="Reject">
-                                  <FontAwesomeIcon icon={faTimes} />
+                                <button 
+                                  className="ar-btn reject" 
+                                  onClick={() => handleReject(admin._id)} 
+                                  title="Reject Admin"
+                                >
+                                  <FontAwesomeIcon icon={faTimes} /> Reject
                                 </button>
                               </>
                             )}
@@ -242,6 +325,29 @@ const AdminRequests: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Secure Aadhar Viewer Modal */}
+      {viewingAadhar && (
+        <div className="ar-modal-overlay" onClick={closeAadharModal}>
+          <div className="ar-modal-content" onClick={e => e.stopPropagation()}>
+            <div className="ar-modal-header">
+              <h3>Aadhaar Document — {viewingAadhar.name}</h3>
+              <button className="ar-modal-close" onClick={closeAadharModal}>
+                <FontAwesomeIcon icon={faTimes} />
+              </button>
+            </div>
+            <div className="ar-modal-body">
+              <img src={viewingAadhar.url} alt="Aadhaar Document" className="ar-modal-img" />
+            </div>
+            <div className="ar-modal-footer">
+              <a href={viewingAadhar.url} download={`aadhar-${viewingAadhar.name}.jpg`} className="ar-modal-download">
+                <FontAwesomeIcon icon={faDownload} /> Download Copy
+              </a>
+              <button className="ar-modal-close-btn" onClick={closeAadharModal}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -32,7 +32,8 @@ export const API_CONFIG = {
     ADMIN: {
       REQUESTS: '/admin/requests',
       APPROVE: (id: string) => `/admin/requests/approve/${id}`,
-      REJECT: (id: string) => `/admin/requests/reject/${id}`
+      REJECT: (id: string) => `/admin/requests/reject/${id}`,
+      REMOVE: (id: string) => `/admin/requests/remove/${id}`
     },
     PASSAGES: {
       BASE: '/passages',

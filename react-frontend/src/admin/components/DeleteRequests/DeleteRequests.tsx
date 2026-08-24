@@ -25,6 +25,7 @@ const DeleteRequests: React.FC = () => {
   const { user } = useAuth();
   const [requests, setRequests] = useState<DeleteRequest[]>([]);
   const [loading, setLoading] = useState(false);
+  const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
 
@@ -37,7 +38,10 @@ const DeleteRequests: React.FC = () => {
       const res = await fetch(`${API_CONFIG.BASE_URL}/delete-requests`, {
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || `Failed (${res.status})`);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `Failed to load delete requests (${res.status})`);
+      }
       setRequests(await res.json());
     } catch (err: any) {
       setError(err.message || 'Failed to load delete requests');
@@ -49,29 +53,49 @@ const DeleteRequests: React.FC = () => {
   useEffect(() => { fetchRequests(); }, []);
 
   const handleApprove = async (id: string) => {
-    if (!window.confirm('Approve this delete request?')) return;
-    setLoading(true);
+    if (!window.confirm('Approve this deletion? The item will be permanently removed.')) return;
+    setActionLoadingId(id);
     try {
       const token = getAccessToken();
       const res = await fetch(`${API_CONFIG.BASE_URL}/delete-requests/${id}/approve`, {
-        method: 'PUT', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || 'Failed');
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to approve delete request');
+      }
+      // Optimistic update
+      setRequests(prev => prev.map(r => r._id === id ? { ...r, status: 'approved' } : r));
       fetchRequests();
-    } catch (err: any) { setError(err.message); } finally { setLoading(false); }
+    } catch (err: any) {
+      alert(`Error: ${err.message}`);
+    } finally {
+      setActionLoadingId(null);
+    }
   };
 
   const handleReject = async (id: string) => {
     if (!window.confirm('Reject this delete request?')) return;
-    setLoading(true);
+    setActionLoadingId(id);
     try {
       const token = getAccessToken();
       const res = await fetch(`${API_CONFIG.BASE_URL}/delete-requests/${id}/reject`, {
-        method: 'PUT', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || 'Failed');
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to reject delete request');
+      }
+      // Optimistic update
+      setRequests(prev => prev.map(r => r._id === id ? { ...r, status: 'rejected' } : r));
       fetchRequests();
-    } catch (err: any) { setError(err.message); } finally { setLoading(false); }
+    } catch (err: any) {
+      alert(`Error: ${err.message}`);
+    } finally {
+      setActionLoadingId(null);
+    }
   };
 
   if (user && user.role !== 'super_admin') {
@@ -85,7 +109,7 @@ const DeleteRequests: React.FC = () => {
     );
   }
 
-  if (loading) {
+  if (loading && !actionLoadingId) {
     return (
       <div className="delete-requests-loading">
         <FontAwesomeIcon icon={faSpinner} spin size="2x" />
@@ -118,8 +142,8 @@ const DeleteRequests: React.FC = () => {
       {/* Fixed header */}
       <div className="delete-requests-fixed-header">
         <div className="dr-page-header">
-          <h2>Delete Requests</h2>
-          <p>Review and approve or reject deletion requests from sub-admins</p>
+          <h2>Delete Requests Management</h2>
+          <p>Review and approve or reject deletion requests from sub-administrators</p>
         </div>
 
         <div className="dr-filter-bar">
@@ -151,39 +175,46 @@ const DeleteRequests: React.FC = () => {
                     <th>Type</th>
                     <th>Item Name</th>
                     <th>Requested By</th>
-                    <th>Date</th>
+                    <th>Request Date</th>
                     <th>Status</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map(req => (
-                    <tr key={req._id}>
-                      <td>
-                        <span className="dr-type-badge">{req.type}</span>
-                      </td>
-                      <td>{req.itemName}</td>
-                      <td>{req.requestedBy.email}</td>
-                      <td>{new Date(req.createdAt).toLocaleDateString('en-IN')}</td>
-                      <td>
-                        <span className={`dr-status-badge ${req.status}`}>
-                          {req.status}
-                        </span>
-                      </td>
-                      <td>
-                        {req.status === 'pending' ? (
-                          <div className="dr-actions">
-                            <button className="dr-btn approve" onClick={() => handleApprove(req._id)} title="Approve">
-                              <FontAwesomeIcon icon={faCheck} />
-                            </button>
-                            <button className="dr-btn reject" onClick={() => handleReject(req._id)} title="Reject">
-                              <FontAwesomeIcon icon={faTimes} />
-                            </button>
-                          </div>
-                        ) : '—'}
-                      </td>
-                    </tr>
-                  ))}
+                  {filtered.map(req => {
+                    const isProcessing = actionLoadingId === req._id;
+                    return (
+                      <tr key={req._id}>
+                        <td>
+                          <span className="dr-type-badge">{req.type}</span>
+                        </td>
+                        <td><strong>{req.itemName}</strong></td>
+                        <td>{req.requestedBy?.email || 'N/A'}</td>
+                        <td>{new Date(req.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}</td>
+                        <td>
+                          <span className={`dr-status-badge ${req.status}`}>
+                            {req.status.toUpperCase()}
+                          </span>
+                        </td>
+                        <td>
+                          {isProcessing ? (
+                            <FontAwesomeIcon icon={faSpinner} spin style={{ color: '#1e3a8a' }} />
+                          ) : req.status === 'pending' ? (
+                            <div className="dr-actions">
+                              <button className="dr-btn approve" onClick={() => handleApprove(req._id)} title="Approve and Delete Item">
+                                <FontAwesomeIcon icon={faCheck} /> Approve
+                              </button>
+                              <button className="dr-btn reject" onClick={() => handleReject(req._id)} title="Reject Request">
+                                <FontAwesomeIcon icon={faTimes} /> Reject
+                              </button>
+                            </div>
+                          ) : (
+                            <span style={{ color: '#94a3b8', fontSize: '12px' }}>Processed</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
