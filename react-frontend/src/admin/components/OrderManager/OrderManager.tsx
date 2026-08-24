@@ -70,7 +70,7 @@ export const OrderManager: React.FC = () => {
   });
   const [updateMsg, setUpdateMsg] = useState<string | null>(null);
 
-  const getToken = () => localStorage.getItem('adminToken') || getAccessToken() || localStorage.getItem('accessToken') || '';
+  const getToken = () => getAccessToken() || '';
 
   // Fetch Store Config & Orders
   const fetchData = async (isSilent = false) => {

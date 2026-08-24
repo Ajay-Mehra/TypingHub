@@ -10,7 +10,6 @@ import {
   faPlus, 
   faList, 
   faUserPlus, 
-  faClipboardList,
   faSignOutAlt,
   faTimes,
   faTrash,
@@ -19,7 +18,8 @@ import {
   faCheckCircle,
   faTrophy,
   faBox,
-  faTruck
+  faTruck,
+  faBars
 } from '@fortawesome/free-solid-svg-icons';
 import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
 import Toast, { ToastType } from '../../../components/Toast/Toast';
@@ -40,23 +40,6 @@ import { clearAccessToken, getAccessToken, getCsrfToken } from '../../../utils/a
 import './Dashboard.css';
 import { API_CONFIG } from '../../../config/api';
 
-// Types
-interface Passage {
-  _id: string;
-  title: string;
-  content: string;
-  category?: string;
-  createdAt: string;
-}
-
-interface AddPassageProps {
-  onPassageAdded: () => Promise<void>;
-}
-
-
-
-
-
 interface ConfirmationDialog {
   show: boolean;
   title: string;
@@ -69,8 +52,6 @@ interface ConfirmationDialog {
 
 // Constants
 const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 minutes
-const MAX_LOGIN_ATTEMPTS = 5;
-const LOCKOUT_DURATION = 15 * 60 * 1000; // 15 minutes
 const API_BASE_URL = API_CONFIG.BASE_URL;
 
 const Dashboard: React.FC = () => {
@@ -79,16 +60,10 @@ const Dashboard: React.FC = () => {
   const { passages, setPassages } = useAdmin();
   const [activeSection, setActiveSection] = useState('welcome');
   const [sessionTimer, setSessionTimer] = useState<NodeJS.Timeout | null>(null);
-  const [loginAttempts, setLoginAttempts] = useState(0);
-  const [lastLoginAttempt, setLastLoginAttempt] = useState(0);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [currentEditPassage, setCurrentEditPassage] = useState<any>(null);
 
-  const [selectedTestType, setSelectedTestType] = useState<string>('');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const passagesPerPage = 10;
   const [isLoading, setIsLoading] = useState(false);
   const [toast, setToast] = useState<{
     show: boolean;
@@ -123,23 +98,6 @@ const Dashboard: React.FC = () => {
         } catch (error) {
           console.error('Error during logout:', error);
         }
-      }
-    });
-  };
-
-  // Force logout function to clear old tokens
-  const forceLogout = () => {
-    showConfirmationDialog({
-      title: 'Force Logout',
-      message: 'This will clear all authentication tokens and force you to login again. Are you sure?',
-      confirmText: 'Force Logout',
-      cancelText: 'Cancel',
-      type: 'danger',
-      action: () => {
-        clearAccessToken();
-        localStorage.removeItem('user');
-        sessionStorage.clear();
-        navigate('/admin-secret-9382xj');
       }
     });
   };
@@ -186,22 +144,6 @@ const Dashboard: React.FC = () => {
       if (sessionTimer) clearTimeout(sessionTimer);
     };
   }, [resetSessionTimer, sessionTimer]);
-
-  // Security Functions
-  const isSecureContext = () => {
-    return window.isSecureContext || window.location.protocol === 'https:' || window.location.hostname === 'localhost';
-  };
-
-  const checkBrowserSecurity = () => {
-    if (!isSecureContext()) {
-      console.warn('Warning: Application is not running in a secure context');
-    }
-    if (!window.crypto || !window.crypto.subtle) {
-      console.error('Error: Cryptographic features are not available');
-      return false;
-    }
-    return true;
-  };
 
   // Token Management
   const refreshToken = async () => {
@@ -270,13 +212,11 @@ const Dashboard: React.FC = () => {
   };
 
   const handleEditPassage = async (passageId: string) => {
-    console.log('Dashboard handleEditPassage called with ID:', passageId);
     const passage = passages.find(p => p._id === passageId);
     if (!passage) {
       showToast('error', 'Passage not found. Please refresh the page and try again.');
       return;
     }
-    console.log('Opening edit modal for passage:', passage);
     setCurrentEditPassage(passage);
     setIsEditModalOpen(true);
   };
@@ -300,14 +240,12 @@ const Dashboard: React.FC = () => {
   };
 
   const handleDeletePassage = (passageId: string) => {
-    console.log('Dashboard handleDeletePassage called with ID:', passageId);
     const passage = passages.find(p => p._id === passageId);
     if (!passage) {
       showToast('error', 'Passage not found.');
       return;
     }
 
-    console.log('Showing delete confirmation for passage:', passage);
     showConfirmationDialog({
       title: 'Delete Passage',
       message: `Are you sure you want to delete the passage "${passage.title}"? This action cannot be undone and will permanently remove the passage from the system.`,
@@ -316,11 +254,9 @@ const Dashboard: React.FC = () => {
       type: 'danger',
       action: async () => {
         try {
-          console.log('Deleting passage from database:', passageId);
           await fetchWithAuth(`${API_BASE_URL}/passages/${passageId}`, {
             method: 'DELETE'
           });
-          console.log('Delete successful, refreshing passages');
           await fetchAllPassages();
           showToast('success', 'Passage deleted successfully!');
         } catch (error) {
@@ -358,6 +294,7 @@ const Dashboard: React.FC = () => {
 
   // Navigation
   const handleSectionChange = (section: string) => {
+    setIsSidebarOpen(false); // Auto close sidebar on mobile screen
     if (isEditModalOpen) {
       showConfirmationDialog({
         title: 'Unsaved Changes',
@@ -369,14 +306,14 @@ const Dashboard: React.FC = () => {
           setIsEditModalOpen(false);
           setCurrentEditPassage(null);
           setActiveSection(section);
-          if (section === 'view-passages' || section === 'assign-passage') {
+          if (section === 'view-passages') {
             fetchAllPassages();
           }
         }
       });
     } else {
       setActiveSection(section);
-      if (section === 'view-passages' || section === 'assign-passage') {
+      if (section === 'view-passages') {
         fetchAllPassages();
       }
     }
@@ -386,20 +323,10 @@ const Dashboard: React.FC = () => {
   const renderContent = () => {
     switch (activeSection) {
       case 'welcome':
-        return <Welcome />;
+        return <Welcome onNavigate={handleSectionChange} />;
       case 'add-passage':
         return <AddPassage onPassageAdded={fetchAllPassages} />;
       case 'view-passages':
-        return (
-          <ViewPassages
-            passages={passages}
-            onEdit={handleEditPassage}
-            onDelete={handleDeletePassage}
-          />
-        );
-      case 'assign-passage':
-        return <AddPassage onPassageAdded={fetchAllPassages} />;
-      case 'assigned-passages':
         return (
           <ViewPassages
             passages={passages}
@@ -426,7 +353,7 @@ const Dashboard: React.FC = () => {
       case 'delete-requests':
         return <DeleteRequests />;
       default:
-        return <Welcome />;
+        return <Welcome onNavigate={handleSectionChange} />;
     }
   };
 
@@ -451,11 +378,9 @@ const Dashboard: React.FC = () => {
     }
   };
 
-  // Initial Data Load - Fetch passages when component mounts
+  // Initial Data Load
   useEffect(() => {
-    checkBrowserSecurity();
     startSessionTimer();
-    // Fetch passages on component mount
     fetchAllPassages();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -470,10 +395,32 @@ const Dashboard: React.FC = () => {
         <meta name="twitter:robots" content="noindex, nofollow" />
       </Helmet>
       <div className="admin-dashboard">
+        
+        {/* Mobile Top Navigation Header */}
+        <div className="mobile-admin-bar">
+          <button 
+            className="mobile-hamburger-btn" 
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            aria-label="Toggle navigation menu"
+          >
+            <FontAwesomeIcon icon={isSidebarOpen ? faTimes : faBars} />
+          </button>
+          <span className="mobile-admin-title">TypingHub Admin</span>
+          <span className="mobile-section-badge">{activeSection.replace('-', ' ')}</span>
+        </div>
+
+        {/* Sidebar Backdrop Overlay on Mobile */}
+        {isSidebarOpen && (
+          <div className="sidebar-backdrop" onClick={() => setIsSidebarOpen(false)} />
+        )}
+
         <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`}>
           {/* Fixed Header: Dashboard */}
           <div className="sidebar-header">
-            <h3>Dashboard</h3>
+            <h3>TypingHub Admin</h3>
+            <button className="sidebar-close-btn" onClick={() => setIsSidebarOpen(false)}>
+              <FontAwesomeIcon icon={faTimes} />
+            </button>
           </div>
           
           {/* Scrollable Content */}
@@ -482,7 +429,7 @@ const Dashboard: React.FC = () => {
               onClick={() => handleSectionChange('welcome')}
               className={`sidebar-item sidebar-home ${activeSection === 'welcome' ? 'active' : ''}`}
             >
-              <FontAwesomeIcon icon={faHome} /> Home
+              <FontAwesomeIcon icon={faHome} /> Home Overview
             </button>
             <button 
               onClick={() => handleSectionChange('add-passage')}
@@ -644,4 +591,4 @@ const Dashboard: React.FC = () => {
   );
 };
 
-export default Dashboard; 
+export default Dashboard;
