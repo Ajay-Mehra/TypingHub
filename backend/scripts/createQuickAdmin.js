@@ -14,17 +14,29 @@ const createQuickAdmin = async () => {
       throw new Error('DEFAULT_ADMIN_PASSWORD must be set to at least 12 characters before seeding an admin.');
     }
 
-    // Check if admin already exists
-    const existingAdmin = await Admin.findOne({ email: config.DEFAULT_ADMIN_EMAIL });
+    const normalisedEmail = String(config.DEFAULT_ADMIN_EMAIL).toLowerCase().trim();
+
+    // Check if admin already exists by email, aadhar number, or default admin flag
+    const existingAdmin = await Admin.findOne({
+      $or: [
+        { email: normalisedEmail },
+        { aadharNumber: '123456789012' },
+        { isDefaultAdmin: true }
+      ]
+    }).select('+password +aadharNumber');
     
     if (existingAdmin) {
-      console.log('Admin already exists:', existingAdmin.email);
-      // Approve the existing admin
+      console.log('Found existing admin:', existingAdmin.email);
+      // Synchronize email, password, and approval
+      existingAdmin.email = normalisedEmail;
+      const hashedPassword = await bcrypt.hash(config.DEFAULT_ADMIN_PASSWORD, 12);
+      existingAdmin.password = hashedPassword;
       existingAdmin.isApproved = true;
       existingAdmin.isDefaultAdmin = true;
       existingAdmin.role = 'super_admin';
       await existingAdmin.save();
-      console.log('Admin approved and set as super_admin successfully!');
+      console.log('Admin credentials successfully synchronized and approved!');
+      console.log(`Email: ${normalisedEmail}`);
     } else {
       // Create new admin. Cost 12 to match utils/authUtils.hashPassword.
       const hashedPassword = await bcrypt.hash(config.DEFAULT_ADMIN_PASSWORD, 12);
