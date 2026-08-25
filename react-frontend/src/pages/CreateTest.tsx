@@ -8,6 +8,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp, faTelegram } from '@fortawesome/free-brands-svg-icons';
 import TypingEngine from '../components/common/TypingEngine';
+import '../styles/th-system.css';
 import './CreateTest.css';
 
 const getBackendUrl = () => {
@@ -17,322 +18,337 @@ const getBackendUrl = () => {
 };
 const API_BASE_URL = getBackendUrl();
 
-/* ── Shared info sections used in both views ── */
+const MIN_WORDS = 10;
+const TARGET_WORDS = 150;
+
+// Custom Test FAQs for candidate guidance and FAQPage Schema
+const customTestFaqs = [
+  {
+    topic: 'AI Passage Generator',
+    q: 'How does the AI passage generator create realistic exam text?',
+    a: 'Our AI engine is trained on thousands of official SSC, RRB, High Court, and State Commission DEST passages. When you specify a topic (e.g. "Indian Space Program" or "Judicial Reforms"), it synthesizes text with authentic vocabulary, punctuation density, and sentence complexity matching real government typing exam papers.'
+  },
+  {
+    topic: 'Passage Length & Clock',
+    q: 'What is the recommended passage length for 10-minute and 15-minute tests?',
+    a: 'For 10-minute exams (like SSC CHSL or RRB NTPC requiring 30–35 WPM), choose 300–400 words. For 15-minute exams (like SSC CGL DEST requiring 2000 KDPH / 27 WPM), select 400–450 words. Practicing slightly longer passages ensures you never run out of words before time expires.'
+  },
+  {
+    topic: 'Custom Text & Hindi',
+    q: 'Can I paste my own Hindi passages or legal court judgments?',
+    a: 'Yes! Select "Paste my own text" and paste any English or Hindi (Mangal Inscript, Remington CBI, Krutidev) text. You can paste newspaper editorials, legal court judgments, official circulars, or specific technical terms you want to master.'
+  },
+  {
+    topic: 'DEST Evaluation Formula',
+    q: 'How are Gross WPM, Net WPM, and errors evaluated on custom tests?',
+    a: 'TypingHub uses the official DEST calculation rule: Gross WPM = (Total Typed Characters ÷ 5) ÷ Duration in Minutes. Net WPM = Gross WPM − (Total Mistakes Penalty ÷ Duration in Minutes). Full mistakes (omissions, wrong words, substitutions) carry a 1.0 penalty, while half mistakes (spacing, capitalization, minor punctuation) carry 0.5 penalty.'
+  },
+  {
+    topic: 'Save & Load Passages',
+    q: 'Can I save custom passages for repeated practice drills?',
+    a: 'Yes. After generating or pasting your text, click the "Save" button in the toolbar. It stores the passage in your browser local storage so you can easily click "Load" to practice the same challenging drill tomorrow.'
+  },
+  {
+    topic: 'Backspace Rule',
+    q: 'Is backspace enabled during custom typing tests?',
+    a: 'Yes, backspace is enabled by default in custom tests to let you practice correcting mistakes smoothly. If you want to prepare for backspace-restricted exams like RRB NTPC or Allahabad High Court, you can also practice on our dedicated Exam-Wise Test modules where backspace rules are strictly simulated.'
+  },
+  {
+    topic: 'Typing Certificate',
+    q: 'Can I get a verified typing certificate from a custom test?',
+    a: 'Custom tests are designed for personalized practice, targeted error drilling, and stamina building. Official verified PDF speed certificates with QR verification are awarded on our Typing Certificate Test page after completing 3 standardized benchmark stages.'
+  },
+  {
+    topic: 'Free & Unlimited Access',
+    q: 'Is the Custom Typing Test generator completely free to use?',
+    a: 'Yes, 100% free with unlimited custom tests and AI passage generations. There are no paywalls, subscriptions, or daily limits on TypingHub.'
+  }
+];
+
+const examBenchmarks = [
+  { exam: 'SSC CGL DEST', speed: '27 WPM (2000 KDPH)', accuracy: '95% (UR) / 93% (Res)', duration: '15 min', lang: 'English' },
+  { exam: 'SSC CHSL Skill Test', speed: '35 WPM / 30 WPM', accuracy: '93% – 95%', duration: '10 min', lang: 'English / Hindi' },
+  { exam: 'RRB NTPC Typing Skill Test', speed: '30 WPM / 25 WPM', accuracy: '95% (Max 5% Error)', duration: '10 min', lang: 'English / Hindi' },
+  { exam: 'High Court & District Court DEST', speed: '35 – 40 WPM', accuracy: '95%+', duration: '10 min', lang: 'English / Hindi' },
+  { exam: 'State Police Computer Operator', speed: '30 WPM / 25 WPM', accuracy: '85% – 90%', duration: '15 min', lang: 'English / Hindi' },
+  { exam: 'Supreme Court & High Court JCA', speed: '35 WPM (10,500 KDPH)', accuracy: '97% (Max 3% Error)', duration: '10 min', lang: 'English' },
+];
+
+/* ── Shared info sections, rendered under both the builder and the test ── */
 const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; useAiText: boolean }> = ({
   durationSeconds, activeWords, useAiText
 }) => (
   <>
-    {/* About This Tool */}
-    <section className="exam-categories-clean" style={{ marginTop: '16px' }}>
-      <h2 className="home-section-heading">
-        <FontAwesomeIcon icon={faInfoCircle} className="home-section-icon" style={{ color: '#2563eb' }} />
-        About This Tool — Custom Test Generator
+    {/* 1. 3 Step Guide */}
+    <section className="ct-section" aria-labelledby="ct-steps-heading">
+      <h2 className="home-section-heading" id="ct-steps-heading">
+        <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" aria-hidden="true" />
+        How to Build Your Custom Test
       </h2>
       <p className="home-section-subtext">
-        The <strong>Create Test</strong> tool lets you build a fully personalised typing test using either an
-        AI-generated passage on any topic, or your own custom text. Ideal for targeted practice — whether focusing on government exam vocabulary, Hindi typing, legal passages, or specific syllabus content.
+        Three simple steps from topic or text to a real exam-scored typing test.
       </p>
-    </section>
 
-    {/* Test Details grid */}
-    <section className="resources-section-clean" style={{ marginTop: '16px' }}>
-      <h2 className="home-section-heading">
-        <FontAwesomeIcon icon={faClipboardList} className="home-section-icon" style={{ color: '#16a34a' }} />
-        Test Configuration Details
-      </h2>
-      <p className="home-section-subtext">Current parameters selected for your custom typing test session</p>
-
-      <div className="details-grid">
-        <div className="detail-card">
-          <div className="detail-card-icon">⏱️</div>
-          <div className="detail-card-label">Duration</div>
-          <div className="detail-card-value">{durationSeconds / 60} Minutes</div>
-          <div className="detail-card-sub">As selected by you</div>
+      <div className="th-grid ct-steps-grid">
+        <div className="th-card th-card--accent">
+          <span className="th-pill">Step 01</span>
+          <h3>Choose your passage source</h3>
+          <p>A passage is written for you from the topic you give, or paste any custom text you want to practise on.</p>
         </div>
-
-        <div className="detail-card">
-          <div className="detail-card-icon">📝</div>
-          <div className="detail-card-label">Passage Words</div>
-          <div className="detail-card-value">{activeWords} Words</div>
-          <div className="detail-card-sub">Custom passage length</div>
+        <div className="th-card th-card--accent">
+          <span className="th-pill">Step 02</span>
+          <h3>Set it up</h3>
+          <p>Match the duration to the exam you are preparing for (5, 10, or 15 minutes) along with your desired passage length.</p>
         </div>
-
-        <div className="detail-card">
-          <div className="detail-card-icon">{useAiText ? '🤖' : '✏️'}</div>
-          <div className="detail-card-label">Mode</div>
-          <div className="detail-card-value">{useAiText ? 'AI Generated' : 'Custom'}</div>
-          <div className="detail-card-sub">{useAiText ? 'Topic-based passage' : 'User-provided text'}</div>
-        </div>
-
-        <div className="detail-card">
-          <div className="detail-card-icon">🎯</div>
-          <div className="detail-card-label">Target Speed</div>
-          <div className="detail-card-value">25+ WPM</div>
-          <div className="detail-card-sub">Qualification threshold</div>
-        </div>
-
-        <div className="detail-card">
-          <div className="detail-card-icon">✅</div>
-          <div className="detail-card-label">Min. Accuracy</div>
-          <div className="detail-card-value">85%</div>
-          <div className="detail-card-sub">For certificate eligibility</div>
-        </div>
-
-        <div className="detail-card">
-          <div className="detail-card-icon">🌐</div>
-          <div className="detail-card-label">Language</div>
-          <div className="detail-card-value">Any</div>
-          <div className="detail-card-sub">Hindi, English or other</div>
-        </div>
-
-        <div className="detail-card">
-          <div className="detail-card-icon">⌨️</div>
-          <div className="detail-card-label">Passage Source</div>
-          <div className="detail-card-value">Custom</div>
-          <div className="detail-card-sub">You control the content</div>
-        </div>
-
-        <div className="detail-card">
-          <div className="detail-card-icon">🔓</div>
-          <div className="detail-card-label">Backspace</div>
-          <div className="detail-card-value">Allowed</div>
-          <div className="detail-card-sub">Errors can be corrected</div>
+        <div className="th-card th-card--accent">
+          <span className="th-pill">Step 03</span>
+          <h3>Review your passage</h3>
+          <p>Edit it freely. {MIN_WORDS} words is the minimum; around {TARGET_WORDS} gives a realistic exam-length run.</p>
         </div>
       </div>
     </section>
 
-    {/* How to Use */}
-    <section className="certificate-info-section-clean" style={{ marginTop: '16px' }}>
-      <h2 className="home-section-heading">
-        <FontAwesomeIcon icon={faBookOpen} className="home-section-icon" style={{ color: '#ea580c' }} />
-        How to Use This Tool
+    <section className="ct-section" aria-labelledby="ct-params-heading">
+      <h2 className="home-section-heading" id="ct-params-heading">
+        <FontAwesomeIcon icon={faClipboardList} className="home-section-icon" aria-hidden="true" />
+        Your Test Settings
       </h2>
-      <p className="home-section-subtext">Choose between AI topic generation or pasting custom passages tailored for your exam syllabus.</p>
+      <p className="home-section-subtext">
+        What the engine will use when you start. Change any of it in the builder above.
+      </p>
 
-      <div className="category-grid-clean cols-2">
-        <div className="category-card-clean blue" style={{ textAlign: 'center', alignItems: 'center' }}>
-          <span className="faq-pill" style={{ marginBottom: '8px' }}>AI GENERATOR</span>
-          <h3 className="category-title-clean" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', margin: '0 0 8px 0', textAlign: 'center' }}>
-            🤖 AI Generated Passage
-          </h3>
-          <p className="category-desc-clean" style={{ textAlign: 'center', marginBottom: '10px' }}>
-            Enter any topic — <strong>Indian Railways</strong>, <strong>Digital India</strong>, <strong>SSC CGL</strong> — and AI generates a structured passage of 100–450 words.
+      <div className="th-grid ct-params-grid">
+        <div className="ct-param">
+          <span className="ct-param-label">Duration</span>
+          <span className="ct-param-value"><span className="ct-num">{durationSeconds / 60}</span> min</span>
+        </div>
+        <div className="ct-param">
+          <span className="ct-param-label">Passage length</span>
+          <span className="ct-param-value"><span className="ct-num">{activeWords}</span> words</span>
+        </div>
+        <div className="ct-param">
+          <span className="ct-param-label">Source</span>
+          <span className="ct-param-value">{useAiText ? 'AI generated' : 'Your own text'}</span>
+        </div>
+        <div className="ct-param">
+          <span className="ct-param-label">Backspace</span>
+          <span className="ct-param-value">Allowed</span>
+        </div>
+        <div className="ct-param">
+          <span className="ct-param-label">Target speed</span>
+          <span className="ct-param-value"><span className="ct-num">25</span>+ WPM</span>
+        </div>
+        <div className="ct-param">
+          <span className="ct-param-label">Target accuracy</span>
+          <span className="ct-param-value"><span className="ct-num">85</span>%</span>
+        </div>
+        <div className="ct-param">
+          <span className="ct-param-label">Language</span>
+          <span className="ct-param-value">Any</span>
+        </div>
+        <div className="ct-param">
+          <span className="ct-param-label">Scoring</span>
+          <span className="ct-param-value">Same as exam mocks</span>
+        </div>
+      </div>
+    </section>
+
+    <section className="ct-section" aria-labelledby="ct-eval-heading">
+      <h2 className="home-section-heading" id="ct-eval-heading">
+        <FontAwesomeIcon icon={faClipboardList} className="home-section-icon" aria-hidden="true" />
+        DEST Evaluation &amp; Scoring Rules
+      </h2>
+      <p className="home-section-subtext">
+        Every custom test is evaluated using official Staff Selection Commission &amp; Railway recruitment formulas.
+      </p>
+
+      <div className="th-grid ct-tips-grid">
+        <div className="th-card th-card--accent">
+          <span className="th-pill">1.0 Penalty</span>
+          <h3>Full Mistakes</h3>
+          <p>Omission of words, substitution of wrong words, and additional words typed count as full mistakes (1.0 error penalty).</p>
+        </div>
+        <div className="th-card th-card--accent">
+          <span className="th-pill">0.5 Penalty</span>
+          <h3>Half Mistakes</h3>
+          <p>Spacing errors (double spaces or missing spaces), capitalisation slips, and minor punctuation errors count as half mistakes (0.5 error penalty).</p>
+        </div>
+        <div className="th-card th-card--accent">
+          <span className="th-pill">Formula</span>
+          <h3>Net Speed Formula</h3>
+          <p>Net WPM = Gross WPM − (Total Error Penalties ÷ Test Duration in Minutes). Net speed determines your qualification status.</p>
+        </div>
+        <div className="th-card th-card--accent">
+          <span className="th-pill">Standard</span>
+          <h3>Keystroke Counting</h3>
+          <p>Calculated at 5 key depressions per word standard. A 15-minute passage with 2000 key depressions equals ~27 WPM.</p>
+        </div>
+      </div>
+    </section>
+
+    {/* 5. Exam Benchmarks Reference Table */}
+    <section className="ct-section" aria-labelledby="ct-benchmarks-heading">
+      <h2 className="home-section-heading" id="ct-benchmarks-heading">
+        <FontAwesomeIcon icon={faClipboardList} className="home-section-icon" aria-hidden="true" />
+        Government Exam Speed &amp; Accuracy Benchmarks
+      </h2>
+      <p className="home-section-subtext">
+        Benchmark standards for major government recruitment typing skill tests in India.
+      </p>
+
+      <div className="gov-table-responsive ct-benchmarks-wrap">
+        <table className="gov-exam-details-table">
+          <thead>
+            <tr>
+              <th scope="col">Examination</th>
+              <th scope="col">Required Speed</th>
+              <th scope="col">Accuracy Cut-off</th>
+              <th scope="col">Duration</th>
+              <th scope="col">Medium</th>
+            </tr>
+          </thead>
+          <tbody>
+            {examBenchmarks.map((b) => (
+              <tr key={b.exam}>
+                <td><span className="ct-table-exam-name">{b.exam}</span></td>
+                <td><span className="ct-table-speed">{b.speed}</span></td>
+                <td><span className="ct-table-accuracy">{b.accuracy}</span></td>
+                <td><span className="ct-table-duration">{b.duration}</span></td>
+                <td><span className="ct-table-lang">{b.lang}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section className="ct-section" aria-labelledby="ct-usecases-heading">
+      <h2 className="home-section-heading" id="ct-usecases-heading">
+        <FontAwesomeIcon icon={faBookOpen} className="home-section-icon" aria-hidden="true" />
+        Popular Use Cases for Custom Tests
+      </h2>
+      <p className="home-section-subtext">
+        Target specific weakness areas, vocabulary sets, and actual exam syllabi.
+      </p>
+
+      <div className="th-grid ct-usecases-grid">
+        <div className="th-card blue">
+          <div className="th-icon blue"><FontAwesomeIcon icon={faRobot} aria-hidden="true" /></div>
+          <h3>Government Exam Topics</h3>
+          <p>
+            Generate passages on Indian Polity, Economics, Railways, Budget, and Governance to master domain-specific vocabulary.
           </p>
-          <ul style={{ margin: 0, paddingLeft: 0, listStyle: 'none', fontSize: '13px', color: '#475569', lineHeight: '1.6', textAlign: 'center' }}>
-            <li>• Edit generated text freely before starting the test.</li>
-            <li>• Use <strong>Save</strong> and <strong>Load</strong> to keep passages in browser storage.</li>
-            <li>• Click <strong>Fix spacing</strong> to clean extra line breaks or double spaces.</li>
-          </ul>
         </div>
-
-        <div className="category-card-clean green" style={{ textAlign: 'center', alignItems: 'center' }}>
-          <span className="faq-pill" style={{ marginBottom: '8px', background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0' }}>CUSTOM TEXT</span>
-          <h3 className="category-title-clean" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', margin: '0 0 8px 0', textAlign: 'center' }}>
-            ✏️ Custom Passage
-          </h3>
-          <p className="category-desc-clean" style={{ textAlign: 'center', marginBottom: '10px' }}>
-            Paste any text from news articles, government circulars, court orders, or textbooks. Fully supports Krutidev, Mangal &amp; English.
+        <div className="th-card green">
+          <div className="th-icon green"><FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" /></div>
+          <h3>Legal Judgments &amp; Law Texts</h3>
+          <p>
+            Paste High Court / Supreme Court case law, constitutional acts, and legal petitions to prepare for Court DEST exams.
           </p>
-          <ul style={{ margin: 0, paddingLeft: 0, listStyle: 'none', fontSize: '13px', color: '#475569', lineHeight: '1.6', textAlign: 'center' }}>
-            <li>• Requires a minimum of <strong>10 words</strong> to launch test.</li>
-            <li>• Recommended: <strong>150–300 words</strong> for reliable WPM &amp; accuracy data.</li>
-            <li>• Ideal for domain-specific legal or government exam syllabus practice.</li>
-          </ul>
+        </div>
+        <div className="th-card orange">
+          <div className="th-icon orange"><FontAwesomeIcon icon={faBullhorn} aria-hidden="true" /></div>
+          <h3>Newspaper Editorials</h3>
+          <p>
+            Paste columns from The Hindu or Indian Express to practice complex sentence structures, punctuation, and capitalisation.
+          </p>
+        </div>
+        <div className="th-card purple">
+          <div className="th-icon purple"><FontAwesomeIcon icon={faGraduationCap} aria-hidden="true" /></div>
+          <h3>Personal Weak-Word Drills</h3>
+          <p>
+            Paste words and character combinations you frequently mistype in regular tests to build focused muscle memory.
+          </p>
         </div>
       </div>
     </section>
 
-    {/* Preparation Tips */}
-    <section className="certificate-info-section-clean" style={{ marginTop: '16px' }}>
-      <h2 className="home-section-heading">
-        <FontAwesomeIcon icon={faGraduationCap} className="home-section-icon" style={{ color: '#16a34a' }} />
-        Expert Preparation Tips
-      </h2>
-      <p className="home-section-subtext">Proven strategies to improve speed, build muscle memory, and avoid burnout.</p>
-
-      <div className="cert-steps-grid-clean">
-        <div className="cert-step-card-clean">
-          <span className="cert-step-number">STEP 01</span>
-          <h3 className="cert-step-title">Accuracy First</h3>
-          <p className="cert-step-desc">Type slowly and correctly. Speed builds naturally with muscle memory — never sacrifice accuracy for speed.</p>
-        </div>
-
-        <div className="cert-step-card-clean">
-          <span className="cert-step-number">STEP 02</span>
-          <h3 className="cert-step-title">Daily 15–30 Min Practice</h3>
-          <p className="cert-step-desc">Consistent daily practice of 15–30 minutes is more effective than occasional 2-hour long sessions.</p>
-        </div>
-
-        <div className="cert-step-card-clean">
-          <span className="cert-step-number">STEP 03</span>
-          <h3 className="cert-step-title">Build Endurance</h3>
-          <p className="cert-step-desc">Use 300+ word texts to build endurance — government exams rarely use short passages under 150 words.</p>
-        </div>
-
-        <div className="cert-step-card-clean">
-          <span className="cert-step-number">STEP 04</span>
-          <h3 className="cert-step-title">Touch Typing Layout</h3>
-          <p className="cert-step-desc">Learn home row position (ASDF JKL;) and practice without looking down at the physical keys.</p>
-        </div>
-      </div>
-    </section>
-
-    {/* Common Mistakes */}
-    <section className="why-typinghub-section" style={{ marginTop: '16px' }}>
-      <h2 className="home-section-heading">
-        <FontAwesomeIcon icon={faExclamationTriangle} className="home-section-icon" style={{ color: '#dc2626' }} />
-        Common Mistakes to Avoid
-      </h2>
-      <p className="home-section-subtext">Key errors candidates make during custom practice sessions</p>
-
-      <div className="why-grid-container">
-        <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #ef4444' }}>
-          <span className="why-pill-badge" style={{ background: '#fef2f2', color: '#dc2626', border: '1px solid #fca5a5' }}>PRACTICE MISTAKES</span>
-          <h4>During Practice</h4>
-          <p>• Practicing only for speed without focusing on accuracy.<br />• Using very short passages (under 100 words).<br />• Practicing only one topic repeatedly.</p>
-        </div>
-
-        <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #f59e0b' }}>
-          <span className="why-pill-badge" style={{ background: '#fffbeb', color: '#d97706', border: '1px solid #fde68a' }}>TEST MISTAKES</span>
-          <h4>During Test</h4>
-          <p>• Typing too fast and accumulating uncorrected errors.<br />• Over-correcting minor errors mid-passage.<br />• Looking down at physical keyboard instead of screen.</p>
-        </div>
-
-        <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #3b82f6' }}>
-          <span className="why-pill-badge" style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' }}>SETUP MISTAKES</span>
-          <h4>Setup Mistakes</h4>
-          <p>• Short passage for a long 15-minute test.<br />• Forgetting to save passage before starting test.<br />• Generating AI text without editing for formatting.</p>
-        </div>
-      </div>
-    </section>
-
-    {/* FAQ */}
-    <section className="faq-section-clean" style={{ marginTop: '16px' }}>
-      <h2 className="home-section-heading">
-        <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" style={{ color: '#2563eb' }} />
+    <section className="ct-section" aria-labelledby="ct-faq-heading">
+      <h2 className="home-section-heading" id="ct-faq-heading">
+        <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" aria-hidden="true" />
         Frequently Asked Questions
       </h2>
-      <p className="home-section-subtext">Find quick answers to common queries regarding custom passages, AI generation, and saving options.</p>
+      <p className="home-section-subtext">
+        Common questions about creating custom typing tests, AI generation, and scoring formulas.
+      </p>
 
-      <div className="faq-grid-clean">
-        <div className="faq-card-clean">
-          <div className="faq-card-header">
-            <span className="faq-pill">HINDI TYPING</span>
-            <h3>Can I use Hindi text for practice?</h3>
+      <div className="th-grid faq-grid-clean">
+        {customTestFaqs.map((faq) => (
+          <div className="faq-item" key={faq.q}>
+            <div className="faq-item-body">
+              <span className="faq-item-topic">{faq.topic}</span>
+              <h3>{faq.q}</h3>
+              <p className="faq-item-answer">{faq.a}</p>
+            </div>
           </div>
-          <p className="faq-answer-clean">
-            Yes. Paste Hindi text in Custom mode. Works with Krutidev and Mangal fonts. AI generation is English-only but you can manually edit the output.
-          </p>
-        </div>
-
-        <div className="faq-card-clean">
-          <div className="faq-card-header">
-            <span className="faq-pill">WPM SPEED</span>
-            <h3>How is WPM calculated?</h3>
-          </div>
-          <p className="faq-answer-clean">
-            WPM = (Total characters typed ÷ 5) ÷ Minutes elapsed. The 5-character standard word length is used in SSC, RRB, and all major government exams.
-          </p>
-        </div>
-
-        <div className="faq-card-clean">
-          <div className="faq-card-header">
-            <span className="faq-pill">STORAGE</span>
-            <h3>Will my passage be saved after I close the page?</h3>
-          </div>
-          <p className="faq-answer-clean">
-            Not automatically. Click <strong>Save</strong> to store in browser local storage. Use <strong>Load</strong> to retrieve it anytime — persists until you clear browser data.
-          </p>
-        </div>
-
-        <div className="faq-card-clean">
-          <div className="faq-card-header">
-            <span className="faq-pill">AI EDITING</span>
-            <h3>Can I edit the AI-generated text before starting?</h3>
-          </div>
-          <p className="faq-answer-clean">
-            Yes. The generated passage appears in an editable textarea. Add, delete, or modify content freely. Use <strong>Fix spacing</strong> to clean up formatting.
-          </p>
-        </div>
-
-        <div className="faq-card-clean">
-          <div className="faq-card-header">
-            <span className="faq-pill">DURATION</span>
-            <h3>Does test duration affect my score?</h3>
-          </div>
-          <p className="faq-answer-clean">
-            Duration sets the time limit. Shorter (5 min) tests burst speed; longer (15 min) tests build endurance. Choose based on the exam you are preparing for.
-          </p>
-        </div>
-
-        <div className="faq-card-clean">
-          <div className="faq-card-header">
-            <span className="faq-pill">CUSTOM CONTENT</span>
-            <h3>Can I paste content from news articles or books?</h3>
-          </div>
-          <p className="faq-answer-clean">
-            Yes. Custom mode accepts any text — newspapers, textbooks, official documents, court orders — great for domain-specific vocabulary practice.
-          </p>
-        </div>
-
-        <div className="faq-card-clean">
-          <div className="faq-card-header">
-            <span className="faq-pill">LIMITS</span>
-            <h3>Is there a limit on how many tests I can create?</h3>
-          </div>
-          <p className="faq-answer-clean">
-            No limit. Create as many custom tests as you want — each session is completely independent. Practice with different topics every day.
-          </p>
-        </div>
-
-        <div className="faq-card-clean">
-          <div className="faq-card-header">
-            <span className="faq-pill">PASSAGE LENGTH</span>
-            <h3>What is the minimum text required to start?</h3>
-          </div>
-          <p className="faq-answer-clean">
-            Minimum 10 words to start. For accurate WPM and accuracy readings, 150+ words per session is recommended.
-          </p>
-        </div>
+        ))}
       </div>
     </section>
 
-    {/* Disclaimer & Aspirant Community */}
-    <section className="achievements-section-clean" style={{ marginTop: '16px' }}>
-      <h2 className="home-section-heading">
-        <FontAwesomeIcon icon={faBullhorn} className="home-section-icon" style={{ color: '#d97706' }} />
-        Disclaimer &amp; Aspirants Community
+    <section className="ct-section" aria-labelledby="ct-links-heading">
+      <h2 className="home-section-heading" id="ct-links-heading">
+        <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" aria-hidden="true" />
+        Explore More Typing Tools
       </h2>
       <p className="home-section-subtext">
-        Create Test results are for practice only. This tool does not issue official certificates based on custom passages. To earn a TypingHub certificate, complete tests on the <a href="/certificate" style={{ color: '#2563eb', fontWeight: 600 }}>Certificate page</a> using standard exam passages.
+        Move on to exam-specific mocks, standardized passages, or the certificate track.
       </p>
 
-      <div className="lt-groups-grid-clean" style={{ marginTop: '16px' }}>
-        <div className="lt-group-card-clean telegram">
-          <div className="lt-group-icon-clean telegram">
-            <FontAwesomeIcon icon={faTelegram} />
-          </div>
-          <div className="lt-group-text-clean">
-            <h3>Telegram Official Channel</h3>
-            <p>Passage schedule PDFs, exam alerts &amp; candidate community support.</p>
-          </div>
-          <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn telegram">
-            <FontAwesomeIcon icon={faTelegram} /> Join Telegram
-          </a>
-        </div>
+      <div className="th-grid ct-links-grid">
+        <a href="/typing-test" className="ct-link-card">
+          <FontAwesomeIcon icon={faKeyboard} aria-hidden="true" />
+          <span className="ct-link-title">Free Typing Test</span>
+          <span className="ct-link-note">Standard passages, unlimited attempts</span>
+        </a>
+        <a href="/exam-wise-test" className="ct-link-card">
+          <FontAwesomeIcon icon={faClipboardList} aria-hidden="true" />
+          <span className="ct-link-title">Exam-Wise Mocks</span>
+          <span className="ct-link-note">Built to each exam&rsquo;s own pattern</span>
+        </a>
+        <a href="/typing-certificate-test" className="ct-link-card">
+          <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
+          <span className="ct-link-title">Typing Certificate</span>
+          <span className="ct-link-note">Clear 3 stages for a verified PDF</span>
+        </a>
+        <a href="/live-typing-test" className="ct-link-card">
+          <FontAwesomeIcon icon={faClock} aria-hidden="true" />
+          <span className="ct-link-title">Live Typing Test</span>
+          <span className="ct-link-note">Scheduled, same passage for all</span>
+        </a>
+      </div>
+    </section>
 
-        <div className="lt-group-card-clean whatsapp">
-          <div className="lt-group-icon-clean whatsapp">
-            <FontAwesomeIcon icon={faWhatsapp} />
-          </div>
-          <div className="lt-group-text-clean">
-            <h3>WhatsApp Official Channel</h3>
-            <p>Daily practice reminders, result notifications &amp; support.</p>
-          </div>
-          <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn whatsapp">
-            <FontAwesomeIcon icon={faWhatsapp} /> Join WhatsApp
-          </a>
-        </div>
+    <section className="ct-section ct-support-strip" aria-labelledby="ct-support-heading">
+      <div className="ct-support-icon" aria-hidden="true">
+        <FontAwesomeIcon icon={faUsers} />
+      </div>
+      <div className="ct-support-copy">
+        <span className="ct-support-eyebrow">Please note</span>
+        <h2 id="ct-support-heading">Custom tests do not issue certificates</h2>
+        <p>
+          Results here are for practice only. Certificates come from standard exam passages on the{' '}
+          <a href="/typing-certificate-test">Typing Certificate page</a>.
+        </p>
+      </div>
+      <div className="ct-support-actions">
+        <a
+          href="https://whatsapp.com/channel/0029Vb4qN6q1Hspz0VdYyC1v"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="th-btn th-btn--sm th-btn--secondary"
+        >
+          <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" />
+          WhatsApp
+        </a>
+        <a
+          href="https://t.me/TypingHub_in"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="th-btn th-btn--sm th-btn--secondary"
+        >
+          <FontAwesomeIcon icon={faTelegram} aria-hidden="true" />
+          Telegram
+        </a>
       </div>
     </section>
   </>
@@ -363,16 +379,15 @@ const CreateTest = () => {
   const getWordCount = (text: string) =>
     text.trim() === '' ? 0 : text.trim().split(/\s+/).filter((w) => w.length > 0).length;
 
-  const MIN_WORDS = 10;
-  const TARGET_WORDS = 150;
   const activeWords = getWordCount(getActiveText());
-  const progressPct = Math.min(100, (activeWords / TARGET_WORDS) * 100);
+  const progressTarget = activeWords < MIN_WORDS ? MIN_WORDS : TARGET_WORDS;
+  const progressPct = Math.min(100, (activeWords / progressTarget) * 100);
   const isReady = activeWords >= MIN_WORDS;
 
   const handleCopy = async () => {
     const text = getActiveText().trim();
     if (!text) return;
-    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
+    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { }
   };
 
   const handleSave = () => {
@@ -383,80 +398,94 @@ const CreateTest = () => {
   };
 
   const handleLoad = () => {
-    const saved = localStorage.getItem('createTest.savedPassage') || '';
-    if (!saved) { alert('No saved passage found.'); return; }
-    useAiText ? setAiGeneratedText(saved) : setCustomText(saved);
+    const text = localStorage.getItem('createTest.savedPassage') || '';
+    if (!text) { alert('No saved passage found.'); return; }
+    if (useAiText) setAiGeneratedText(text);
+    else setCustomText(text);
   };
 
   const handleFix = () => {
     const text = getActiveText();
-    if (!text.trim()) return;
-    const cleaned = text.replace(/\r\n/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
-    useAiText ? setAiGeneratedText(cleaned) : setCustomText(cleaned);
+    if (!text) return;
+    const fixed = text
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .replace(/\s+([.,!?;:])/g, '$1')
+      .trim();
+    if (useAiText) setAiGeneratedText(fixed);
+    else setCustomText(fixed);
   };
 
   const generateAi = async () => {
-    if (!searchText.trim()) { alert('Please enter a topic.'); return; }
+    if (!searchText.trim()) { alert('Please enter a topic first.'); return; }
     setIsGenerating(true);
     try {
       const res = await fetch(`${API_BASE_URL}/api/ai/generate-text`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ searchText: searchText.trim(), textLength }),
+        body: JSON.stringify({ searchText: searchText.trim(), prompt: searchText.trim(), textLength }),
       });
-      if (!res.ok) { const e = await res.json(); throw new Error(e.message || 'Failed'); }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to generate passage');
+      }
       const data = await res.json();
-      setAiGeneratedText(data.text);
-      setSearchText('');
+      const generated = data.text || data.passage || '';
+      setAiGeneratedText(generated);
     } catch (err: any) {
-      alert(err.message || 'Failed to generate. Please try again.');
+      alert(`AI generation failed: ${err.message || 'Please try again.'}`);
     } finally {
       setIsGenerating(false);
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && !isGenerating && searchText.trim()) generateAi();
+    if (e.key === 'Enter' && !isGenerating) {
+      e.preventDefault();
+      generateAi();
+    }
   };
 
   const handleProceed = () => {
-    if (activeWords < MIN_WORDS) { alert(`Please add at least ${MIN_WORDS} words.`); return; }
+    const text = getActiveText().trim();
+    if (activeWords < MIN_WORDS) {
+      alert(`Please add at least ${MIN_WORDS} words to start the test (currently ${activeWords}).`);
+      return;
+    }
     setShowSetup(false);
   };
 
-  const config = {
-    testName: 'Create Test',
-    timeLimit: durationSeconds,
-    passageCategory: 'Create Test',
-    qualificationCriteria: { minWpm: 25, minAccuracy: 85 },
-    customPassage: useAiText ? aiGeneratedText.trim() : customText.trim(),
-  };
-
+  /* ── Test runner view ── */
   if (!showSetup) {
+    const text = getActiveText().trim();
     return (
       <>
-        <TypingEngine
-          config={config}
-          hideDurationSelector={true}
-          hidePassageSelector={true}
-          backButton={
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setShowSetup(true)}
-              style={{
-                fontWeight: 700,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px'
-              }}
-            >
-              ⬅️ Exit Test
-            </button>
-          }
-        />
-        <div className="create-test-page" style={{ paddingTop: 0 }}>
+        <Helmet>
+          <title>Custom Typing Test In Progress | TypingHub</title>
+          <meta name="robots" content="noindex, follow" />
+        </Helmet>
+        <div className="create-test-page th-scope">
           <div className="lt-container">
+            <TypingEngine
+              config={{
+                testName: 'Custom Typing Test',
+                timeLimit: durationSeconds,
+                passageCategory: 'Create Test',
+                qualificationCriteria: { minWpm: 25, minAccuracy: 85 },
+                customPassage: text,
+              }}
+              hideDurationSelector={true}
+              hidePassageSelector={true}
+              backButton={
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setShowSetup(true)}
+                >
+                  Exit Test
+                </button>
+              }
+            />
             <InfoSections
               durationSeconds={durationSeconds}
               activeWords={activeWords}
@@ -475,179 +504,224 @@ const CreateTest = () => {
         <title>Create Custom Typing Test — AI Passage Generator | TypingHub</title>
         <meta name="description" content="Create your own typing test with AI-generated passages or custom text. Practice for SSC, RRB, Police and other government exams on TypingHub." />
         <link rel="canonical" href="https://typinghub.in/create-test" />
+        <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="TypingHub" />
+        <meta property="og:title" content="Create Custom Typing Test — AI Passage Generator | TypingHub" />
+        <meta property="og:description" content="Build your own typing test from an AI-generated passage or your own text, scored exactly like the exam mocks." />
+        <meta property="og:url" content="https://typinghub.in/create-test" />
+        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Create Custom Typing Test — AI Passage Generator" />
+        <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+
+        {/* Structured Data: WebApplication & FAQPage */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": "Custom Typing Test & AI Passage Generator",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web",
+            "url": "https://typinghub.in/create-test",
+            "description": "Create custom typing tests with AI-generated passages or custom text for SSC, RRB, and government exams.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "INR"
+            },
+            "mainEntity": {
+              "@type": "FAQPage",
+              "mainEntity": customTestFaqs.map(f => ({
+                "@type": "Question",
+                "name": f.q,
+                "acceptedAnswer": { "@type": "Answer", "text": f.a }
+              }))
+            }
+          })}
+        </script>
       </Helmet>
 
-      <div className="create-test-page">
+      <div className="create-test-page th-scope">
         <div className="lt-container">
 
           {/* ── Tool Card ── */}
-          <div className="create-test-tool-card">
+          <div className="ct-tool">
 
-            {/* Card Header */}
-            <div className="create-test-card-header">
-              <h2 className="create-test-card-title">
-                <FontAwesomeIcon icon={faKeyboard} style={{ color: '#f97316', marginRight: '6px' }} />
-                Create Custom Test
-                <span className="create-test-card-title-hi">/ कस्टम टेस्ट</span>
-              </h2>
-              <div className="create-test-mode-tabs">
+            {/* Page header */}
+            <div className="ct-tool-head">
+              <div className="ct-tool-heading">
+                <div className="ct-title-row">
+                  <div className="ct-title-icon-badge" aria-hidden="true">
+                    <FontAwesomeIcon icon={faKeyboard} />
+                  </div>
+                  <div>
+                    <h1>Create a Custom Typing Test</h1>
+                    <p>
+                      Generate an AI passage on any exam topic, or paste your own custom text to practice.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="ct-tool-tabs" role="tablist" aria-label="Passage source">
                 <button
-                  className={`create-test-mode-tab${useAiText ? ' active' : ''}`}
+                  role="tab"
+                  aria-selected={useAiText}
+                  className={`ct-tool-tab${useAiText ? ' active' : ''}`}
                   onClick={() => setUseAiText(true)}
                 >
-                  🤖 AI Passage
+                  <FontAwesomeIcon icon={faRobot} className="ct-tab-icon" aria-hidden="true" />
+                  AI Passage
                 </button>
                 <button
-                  className={`create-test-mode-tab${!useAiText ? ' active' : ''}`}
+                  role="tab"
+                  aria-selected={!useAiText}
+                  className={`ct-tool-tab${!useAiText ? ' active' : ''}`}
                   onClick={() => setUseAiText(false)}
                 >
-                  ✏️ Custom Passage
+                  <FontAwesomeIcon icon={faPenToSquare} className="ct-tab-icon" aria-hidden="true" />
+                  Custom Passage
                 </button>
               </div>
             </div>
 
-            {/* Card Body */}
-            <div className="create-test-card-body">
+            <div className="ct-tool-body">
 
-              {useAiText ? (
-                <>
-                  <div className="gov-setup-table-container">
-                    <table className="gov-setup-table-form horizontal-inline">
-                      <tbody>
-                        <tr>
-                          <td className="field-cell" data-label="Topic / Subject">
-                            <span className="gov-cell-label">Topic / Subject (विषय)</span>
-                            <input
-                              type="text"
-                              className="create-test-input"
-                              placeholder="e.g. Indian Railways, Digital India, SSC CGL..."
-                              value={searchText}
-                              onChange={(e) => setSearchText(e.target.value)}
-                              onKeyDown={handleKeyDown}
-                            />
-                          </td>
-                          <td className="field-cell" data-label="Passage Word Count">
-                            <span className="gov-cell-label">Word Count</span>
-                            <select className="create-test-select" value={textLength} onChange={(e) => setTextLength(e.target.value)}>
-                              {lengthOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                            </select>
-                          </td>
-                          <td className="field-cell" data-label="Test Duration">
-                            <span className="gov-cell-label">Duration</span>
-                            <select className="create-test-select" value={durationSeconds} onChange={(e) => setDurationSeconds(Number(e.target.value))}>
-                              <option value={300}>5 minutes</option>
-                              <option value={600}>10 minutes</option>
-                              <option value={900}>15 minutes</option>
-                            </select>
-                          </td>
-                          <td className="action-cell" data-label="Action">
-                            <button className="create-test-generate-btn" onClick={generateAi} disabled={isGenerating}>
-                              {isGenerating ? '⏳ Generating...' : '⚡ Generate Passage'}
-                            </button>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div className="create-test-textarea-wrap">
-                    <div className="create-test-textarea-header">
-                      <span className="create-test-textarea-label">📄 Generated Passage</span>
-                      <div className="create-test-textarea-actions">
-                        <span className="create-test-stat">Words: {getWordCount(aiGeneratedText)}</span>
-                        <span className="create-test-stat">Chars: {aiGeneratedText.length}</span>
-                        <button className="create-test-action-btn" onClick={handleCopy}>{copied ? '✓ Copied' : 'Copy'}</button>
-                        <button className="create-test-action-btn" onClick={handleSave}>Save</button>
-                        <button className="create-test-action-btn" onClick={handleLoad}>Load</button>
-                        <button className="create-test-action-btn" onClick={handleFix}>Fix spacing</button>
-                      </div>
-                    </div>
-                    <textarea
-                      className="create-test-textarea"
-                      rows={7}
-                      value={aiGeneratedText}
-                      onChange={(e) => setAiGeneratedText(e.target.value)}
-                      placeholder="Generated text will appear here. Enter a topic above and click ⚡ Generate Passage."
+              {/* One row of settings */}
+              <div className="ct-controls">
+                {useAiText && (
+                  <div className="ct-control ct-control--grow">
+                    <label className="ct-control-label" htmlFor="ct-topic">Topic / Subject</label>
+                    <input
+                      id="ct-topic"
+                      type="text"
+                      className="ct-control-field"
+                      placeholder="e.g. Indian Railways, Digital India, SSC CGL"
+                      value={searchText}
+                      onChange={(e) => setSearchText(e.target.value)}
+                      onKeyDown={handleKeyDown}
                     />
-                    <div className="create-test-word-bar">
-                      <div className="create-test-word-bar-track">
-                        <div className={`create-test-word-bar-fill${isReady ? ' ready' : ''}`} style={{ width: `${progressPct}%` }} />
-                      </div>
-                      <span className={`create-test-word-bar-text${isReady ? ' ready' : ''}`}>
-                        {isReady ? `✓ ${activeWords} words — Ready` : `${activeWords} / ${TARGET_WORDS} words`}
-                      </span>
-                    </div>
                   </div>
-                </>
-              ) : (
-                <>
-                  <div className="gov-setup-table-container custom-mode-setup">
-                    <table className="gov-setup-table-form horizontal-inline">
-                      <tbody>
-                        <tr>
-                          <td className="field-cell" data-label="Test Duration">
-                            <span className="gov-cell-label">Test Duration</span>
-                            <select className="create-test-select" value={durationSeconds} onChange={(e) => setDurationSeconds(Number(e.target.value))}>
-                              <option value={300}>5 minutes</option>
-                              <option value={600}>10 minutes</option>
-                              <option value={900}>15 minutes</option>
-                            </select>
-                          </td>
-                          <td className="field-cell" data-label="Min. Words Required">
-                            <span className="gov-cell-label">Min. Words Required</span>
-                            <span className="gov-setup-badge-static">10 words minimum</span>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
+                )}
 
-                  <div className="create-test-textarea-wrap custom-mode">
-                    <div className="create-test-textarea-header">
-                      <span className="create-test-textarea-label">✏️ Your Custom Text</span>
-                      <div className="create-test-textarea-actions">
-                        <span className="create-test-stat">Words: {getWordCount(customText)}</span>
-                        <span className="create-test-stat">Chars: {customText.length}</span>
-                        <button className="create-test-action-btn" onClick={handleSave}>Save</button>
-                        <button className="create-test-action-btn" onClick={handleLoad}>Load</button>
-                        <button className="create-test-action-btn" onClick={handleFix}>Fix spacing</button>
-                      </div>
-                    </div>
-                    <textarea
-                      className="create-test-textarea"
-                      rows={9}
-                      value={customText}
-                      onChange={(e) => setCustomText(e.target.value)}
-                      placeholder="Write or paste your text here...&#10;&#10;Minimum 10 words required. Recommended: 150–300 words.&#10;Paste from a news article, government circular, or any exam-relevant content."
-                    />
-                    <div className="create-test-word-bar">
-                      <div className="create-test-word-bar-track">
-                        <div className={`create-test-word-bar-fill${isReady ? ' ready' : ''}`} style={{ width: `${progressPct}%` }} />
-                      </div>
-                      <span className={`create-test-word-bar-text${isReady ? ' ready' : ''}`}>
-                        {isReady ? `✓ ${activeWords} words — Ready` : `${activeWords} / ${TARGET_WORDS} words`}
-                      </span>
-                    </div>
+                {useAiText && (
+                  <div className="ct-control">
+                    <label className="ct-control-label" htmlFor="ct-length">Word Count</label>
+                    <select
+                      id="ct-length"
+                      className="ct-control-field"
+                      value={textLength}
+                      onChange={(e) => setTextLength(e.target.value)}
+                    >
+                      {lengthOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
                   </div>
-                </>
-              )}
+                )}
 
-              {/* Proceed row */}
-              <div className="create-test-proceed-row">
-                <button
-                  className="create-test-proceed-btn"
-                  onClick={handleProceed}
-                  disabled={isGenerating}
-                >
-                  ▶ Start Typing Test
-                </button>
-                {activeWords < MIN_WORDS && (
-                  <p className="create-test-proceed-hint">
-                    Add at least {MIN_WORDS} words to begin — you have {activeWords} so far.
-                  </p>
+                <div className="ct-control">
+                  <label className="ct-control-label" htmlFor="ct-duration">Test Duration</label>
+                  <select
+                    id="ct-duration"
+                    className="ct-control-field"
+                    value={durationSeconds}
+                    onChange={(e) => setDurationSeconds(Number(e.target.value))}
+                  >
+                    <option value={300}>5 minutes</option>
+                    <option value={600}>10 minutes</option>
+                    <option value={900}>15 minutes</option>
+                  </select>
+                </div>
+
+                {!useAiText && (
+                  <div className="ct-control">
+                    <span className="ct-control-label">Min. Words Required</span>
+                    <span className="ct-control-field ct-control-field--static">
+                      {MIN_WORDS} words minimum
+                    </span>
+                  </div>
+                )}
+
+                {useAiText && (
+                  <button
+                    type="button"
+                    className="ct-generate-btn"
+                    onClick={generateAi}
+                    disabled={isGenerating}
+                  >
+                    {isGenerating ? 'Generating…' : 'Generate Passage'}
+                  </button>
                 )}
               </div>
 
+              {/* Passage panel */}
+              <div className="ct-passage">
+                <div className="ct-passage-head">
+                  <span className="ct-passage-label">
+                    {useAiText ? 'Generated Passage' : 'Your Custom Text'}
+                  </span>
+                  <div className="ct-passage-actions">
+                    <span className="ct-stat">
+                      Words <span className="ct-stat-num">{activeWords}</span>
+                    </span>
+                    <span className="ct-stat">
+                      Chars <span className="ct-stat-num">{useAiText ? aiGeneratedText.length : customText.length}</span>
+                    </span>
+                    {useAiText && (
+                      <button type="button" className="ct-action-btn" onClick={handleCopy}>
+                        {copied ? 'Copied' : 'Copy'}
+                      </button>
+                    )}
+                    <button type="button" className="ct-action-btn" onClick={handleSave}>Save</button>
+                    <button type="button" className="ct-action-btn" onClick={handleLoad}>Load</button>
+                    <button type="button" className="ct-action-btn" onClick={handleFix}>Fix spacing</button>
+                  </div>
+                </div>
+
+                {useAiText ? (
+                  <textarea
+                    className="ct-textarea"
+                    value={aiGeneratedText}
+                    onChange={(e) => setAiGeneratedText(e.target.value)}
+                    placeholder="Your generated passage will appear here. Enter a topic above and press Generate Passage."
+                  />
+                ) : (
+                  <textarea
+                    className="ct-textarea"
+                    value={customText}
+                    onChange={(e) => setCustomText(e.target.value)}
+                    placeholder="Write or paste your text here. Minimum 10 words; around 150–300 gives a realistic exam-length run.&#10;Paste from a news article, a government circular, or any exam-relevant content."
+                  />
+                )}
+
+                <div className="ct-progress">
+                  <div className="ct-progress-track">
+                    <div
+                      className={`ct-progress-fill${isReady ? ' ready' : ''}`}
+                      style={{ '--fill': progressPct / 100 } as React.CSSProperties}
+                    />
+                  </div>
+                  <span className={`ct-progress-text${isReady ? ' ready' : ''}`}>
+                    <span className="ct-stat-num">{activeWords}</span> / {progressTarget} words
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Start */}
+            <div className="ct-tool-foot">
+              <button
+                type="button"
+                className="ct-start-btn"
+                onClick={handleProceed}
+                disabled={isGenerating || activeWords < MIN_WORDS}
+              >
+                Start Typing Test
+              </button>
+              <p className="ct-start-hint">
+                {activeWords < MIN_WORDS
+                  ? `Add at least ${MIN_WORDS} words to begin — you have ${activeWords} so far.`
+                  : `${durationSeconds / 60}-minute test · ${activeWords} words · backspace allowed`}
+              </p>
             </div>
           </div>
 

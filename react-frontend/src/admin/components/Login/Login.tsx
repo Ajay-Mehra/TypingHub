@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaEnvelope, FaLock, FaEye, FaEyeSlash, FaUser, FaPhone, FaMapMarkerAlt, FaIdCard, FaCamera } from 'react-icons/fa';
+import { FaEye, FaEyeSlash, FaCamera } from 'react-icons/fa';
 import { useAuth } from '../../../contexts/AuthContext';
 import './Login.css';
 
@@ -39,6 +39,14 @@ const Login: React.FC<LoginProps> = ({ isOpen, onClose, modalType = 'login' }) =
   useEffect(() => {
     setIsLoginMode(modalType === 'login');
   }, [modalType]);
+
+  // Escape closes the modal, like every other dialog on the site
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -102,8 +110,11 @@ const Login: React.FC<LoginProps> = ({ isOpen, onClose, modalType = 'login' }) =
       setErrorMessage('Password is required');
       return false;
     }
-    if (registerData.password.length < 6) {
-      setErrorMessage('Password must be at least 6 characters long');
+    // The server rejects anything under 10 characters for admin accounts.
+    // This used to check 6, so a 6-character password failed only after the
+    // round trip, with a generic server error.
+    if (registerData.password.length < 10) {
+      setErrorMessage('Password must be at least 10 characters long');
       return false;
     }
     if (registerData.password !== registerData.confirmPassword) {
@@ -162,7 +173,7 @@ const Login: React.FC<LoginProps> = ({ isOpen, onClose, modalType = 'login' }) =
 
     setIsLoading(true);
     setErrorMessage('');
-    
+
     try {
       const formData = new FormData();
       formData.append('name', registerData.name);
@@ -234,22 +245,27 @@ const Login: React.FC<LoginProps> = ({ isOpen, onClose, modalType = 'login' }) =
 
   return (
     <div className="login-modal-overlay" onClick={handleBackdropClick}>
-      <div className="login-modal">
+      <div
+        className={`login-modal ${isLoginMode ? 'is-login' : 'is-register'}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="admin-login-title"
+      >
         <div className="login-modal-header">
-          <h2>{isLoginMode ? 'Admin Login' : 'Admin Registration'}</h2>
-          <button className="close-btn" onClick={onClose}>
-            ×
-          </button>
-      </div>
-      
+          <h2 id="admin-login-title">{isLoginMode ? 'Admin Login' : 'Admin Registration'}</h2>
+          <button className="close-btn" onClick={onClose} aria-label="Close">&times;</button>
+        </div>
+
         <div className="mode-toggle">
-          <button 
+          <button
+            type="button"
             className={`toggle-btn ${isLoginMode ? 'active' : ''}`}
             onClick={() => !isLoginMode && toggleMode()}
           >
             Login
           </button>
-          <button 
+          <button
+            type="button"
             className={`toggle-btn ${!isLoginMode ? 'active' : ''}`}
             onClick={() => isLoginMode && toggleMode()}
           >
@@ -258,224 +274,214 @@ const Login: React.FC<LoginProps> = ({ isOpen, onClose, modalType = 'login' }) =
         </div>
 
         {isLoginMode ? (
-          <form onSubmit={handleLoginSubmit} className="login-form">
-            <div className="form-group">
-              <label htmlFor="email">
-                <FaEnvelope /> Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={loginData.email}
-                onChange={handleInputChange}
-                placeholder="Enter your email"
-                required
-              />
-            </div>
+          <form onSubmit={handleLoginSubmit} className="login-form alm-form">
+            <div className="alm-body">
+              {/* placeholder=" " is required: the floating label is driven by
+                  :placeholder-shown, which needs a non-empty placeholder. */}
+              <div className="alm-field">
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  value={loginData.email}
+                  onChange={handleInputChange}
+                  placeholder=" "
+                  autoComplete="username"
+                  required
+                />
+                <label htmlFor="email">Email address</label>
+              </div>
 
-            <div className="form-group">
-              <label htmlFor="password">
-                <FaLock /> Password
-              </label>
-              <div className="password-container">
+              <div className="alm-field alm-field--password">
                 <input
                   type={showPassword ? 'text' : 'password'}
                   id="password"
                   name="password"
                   value={loginData.password}
                   onChange={handleInputChange}
-                  placeholder="Enter your password"
+                  placeholder=" "
+                  autoComplete="current-password"
                   required
                 />
+                <label htmlFor="password">Password</label>
                 <button
                   type="button"
-                  className="password-toggle"
+                  className="alm-reveal"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
               </div>
+
+              <p className="alm-note">
+                Five failed attempts lock this email for 15&nbsp;minutes.
+              </p>
             </div>
 
-            {errorMessage && (
-              <div className="error-message">{errorMessage}</div>
-            )}
+            {errorMessage && <div className="error-message">{errorMessage}</div>}
 
-            <button 
-              type="submit" 
-              className="submit-btn" 
-              disabled={isLoading}
-            >
-              {isLoading ? 'Logging in...' : 'Login'}
+            <button type="submit" className="submit-btn" disabled={isLoading}>
+              {isLoading ? 'Signing in…' : 'Sign In'}
             </button>
           </form>
         ) : (
-          <form onSubmit={handleRegisterSubmit} className="register-form">
-              <div className="form-group">
-                <label htmlFor="name">
-                  <FaUser /> Full Name
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                value={registerData.name}
-                  onChange={handleInputChange}
-                  placeholder="Enter your full name"
-                required
-              />
+          <form onSubmit={handleRegisterSubmit} className="register-form alm-form">
+            <div className="alm-body">
+              <div className="alm-grid">
+                <div className="alm-field">
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value={registerData.name}
+                    onChange={handleInputChange}
+                    placeholder=" "
+                    autoComplete="name"
+                    required
+                  />
+                  <label htmlFor="name">Full name</label>
+                </div>
+
+                <div className="alm-field">
+                  <input
+                    type="email"
+                    id="reg-email"
+                    name="email"
+                    value={registerData.email}
+                    onChange={handleInputChange}
+                    placeholder=" "
+                    autoComplete="email"
+                    required
+                  />
+                  <label htmlFor="reg-email">Email address</label>
+                </div>
+
+                <div className="alm-field">
+                  <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    value={registerData.phone}
+                    onChange={handleInputChange}
+                    placeholder=" "
+                    pattern="[0-9]{10}"
+                    maxLength={10}
+                    autoComplete="tel"
+                    required
+                  />
+                  <label htmlFor="phone">Phone number (10 digits)</label>
+                </div>
+
+                <div className="alm-field">
+                  <input
+                    type="text"
+                    id="aadharNumber"
+                    name="aadharNumber"
+                    value={registerData.aadharNumber}
+                    onChange={handleInputChange}
+                    placeholder=" "
+                    pattern="[0-9]{12}"
+                    maxLength={12}
+                    required
+                  />
+                  <label htmlFor="aadharNumber">Aadhaar number (12 digits)</label>
+                </div>
+
+                <div className="alm-field alm-field--wide alm-field--area">
+                  <textarea
+                    id="address"
+                    name="address"
+                    value={registerData.address}
+                    onChange={handleInputChange}
+                    placeholder=" "
+                    rows={2}
+                    required
+                  />
+                  <label htmlFor="address">Full address</label>
+                </div>
+
+                <div className="alm-field alm-field--password">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    id="reg-password"
+                    name="password"
+                    value={registerData.password}
+                    onChange={handleInputChange}
+                    placeholder=" "
+                    autoComplete="new-password"
+                    required
+                  />
+                  <label htmlFor="reg-password">Password (min 10 characters)</label>
+                  <button
+                    type="button"
+                    className="alm-reveal"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
+
+                <div className="alm-field alm-field--password">
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    value={registerData.confirmPassword}
+                    onChange={handleInputChange}
+                    placeholder=" "
+                    autoComplete="new-password"
+                    required
+                  />
+                  <label htmlFor="confirmPassword">Confirm password</label>
+                  <button
+                    type="button"
+                    className="alm-reveal"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
+
+                <div className="alm-field--wide">
+                  <input
+                    type="file"
+                    id="aadharImage"
+                    name="aadharImage"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="alm-file-input"
+                    required
+                  />
+                  <label htmlFor="aadharImage" className={`alm-file${aadharImage ? ' is-set' : ''}`}>
+                    {imagePreview
+                      ? <img src={imagePreview} alt="Aadhaar preview" className="alm-file-thumb" />
+                      : <span className="alm-file-icon"><FaCamera /></span>}
+                    <span className="alm-file-text">
+                      {aadharImage ? aadharImage.name : 'Upload Aadhaar card image'}
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <p className="alm-note">
+                Applications are reviewed by a super admin before the account can sign in.
+              </p>
             </div>
 
-            <div className="form-group">
-              <label htmlFor="email">
-                <FaEnvelope /> Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={registerData.email}
-                onChange={handleInputChange}
-                placeholder="Enter your email"
-                required
-              />
-              </div>
+            {errorMessage && <div className="error-message">{errorMessage}</div>}
+            {successMessage && <div className="success-message">{successMessage}</div>}
 
-              <div className="form-group">
-                <label htmlFor="phone">
-                  <FaPhone /> Phone Number
-                </label>
-                <input
-                  type="tel"
-                  id="phone"
-                  name="phone"
-                value={registerData.phone}
-                  onChange={handleInputChange}
-                placeholder="Enter 10-digit phone number"
-                pattern="[0-9]{10}"
-                required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="address">
-                <FaMapMarkerAlt /> Address
-                </label>
-              <textarea
-                  id="address"
-                  name="address"
-                value={registerData.address}
-                  onChange={handleInputChange}
-                placeholder="Enter your complete address"
-                required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="aadharNumber">
-                  <FaIdCard /> Aadhar Number
-                </label>
-                <input
-                  type="text"
-                  id="aadharNumber"
-                  name="aadharNumber"
-                value={registerData.aadharNumber}
-                  onChange={handleInputChange}
-                placeholder="Enter 12-digit Aadhar number"
-                pattern="[0-9]{12}"
-                  maxLength={12}
-                required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="aadharImage">
-                <FaCamera /> Aadhar Card Image
-                </label>
-                <input
-                  type="file"
-                  id="aadharImage"
-                  name="aadharImage"
-                accept="image/*"
-                  onChange={handleImageChange}
-                required
-                />
-                {imagePreview && (
-                  <div className="image-preview">
-                    <img src={imagePreview} alt="Aadhar preview" />
-                  </div>
-                )}
-          </div>
-
-          <div className="form-group">
-          <label htmlFor="password">
-            <FaLock /> Password
-          </label>
-          <div className="password-container">
-            <input
-              type={showPassword ? 'text' : 'password'}
-              id="password"
-                name="password"
-                  value={registerData.password}
-                onChange={handleInputChange}
-                  placeholder="Enter password (min 6 characters)"
-                  required
-            />
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-              {showPassword ? <FaEyeSlash /> : <FaEye />}
-                </button>
-            </div>
-          </div>
-
-            <div className="form-group">
-              <label htmlFor="confirmPassword">
-                <FaLock /> Confirm Password
-              </label>
-              <div className="password-container">
-                <input
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  value={registerData.confirmPassword}
-                  onChange={handleInputChange}
-                  placeholder="Confirm your password"
-                  required
-                />
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                >
-                  {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
-                </button>
-              </div>
-            </div>
-
-            {errorMessage && (
-              <div className="error-message">{errorMessage}</div>
-            )}
-
-            {successMessage && (
-              <div className="success-message">{successMessage}</div>
-            )}
-
-            <button 
-              type="submit" 
-              className="submit-btn" 
-              disabled={isLoading}
-            >
-              {isLoading ? 'Registering...' : 'Register'}
-          </button>
-        </form>
+            <button type="submit" className="submit-btn" disabled={isLoading}>
+              {isLoading ? 'Submitting…' : 'Submit Application'}
+            </button>
+          </form>
         )}
       </div>
     </div>
   );
 };
 
-export default Login; 
+export default Login;

@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { useLocation } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
+import '../styles/th-system.css';
 import './CertificateVerification.css';
-import { API_CONFIG } from '../config/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { OfficialCertificate } from '../components/Certificate/OfficialCertificate';
 import { downloadRenderedCertificate } from '../utils/certificateDownloader';
@@ -16,9 +16,7 @@ import {
   faTimesCircle,
   faShieldAlt,
   faQrcode,
-  faBuildingColumns,
   faKeyboard,
-  faDownload,
   faFilePdf,
   faImage,
   faAward
@@ -37,6 +35,41 @@ interface CertificateData {
   courseName?: string;
   totalModules?: number;
 }
+
+// Verification-specific FAQ. Deliberately different from the certificate page's
+// list — these are the questions an employer checking a code actually asks.
+const verifyFaqs = [
+  {
+    topic: 'Code',
+    q: 'Where is the verification code printed?',
+    a: 'On the bottom-left of the certificate, next to the QR code. Typing test codes begin with VC- and course completion codes begin with CC-.'
+  },
+  {
+    topic: 'Two fields',
+    q: 'Why is the candidate name required as well?',
+    a: 'The lookup is deliberately two-factor. A code on its own will not open a record, so a copied or forwarded code cannot be used to browse someone else\u2019s result.'
+  },
+  {
+    topic: 'No match',
+    q: 'The code does not return a certificate. What now?',
+    a: 'Check for a leading or trailing space, confirm the name is spelt exactly as printed on the certificate, and make sure the full prefix was entered. If it still fails, the document was not issued by TypingHub.'
+  },
+  {
+    topic: 'Tampering',
+    q: 'Can a candidate edit their speed or accuracy after issue?',
+    a: 'No. Speed, accuracy, test date and candidate name are written into the registry at the moment the certificate is generated. This page reads that stored record, not the PDF, so an edited file will not match.'
+  },
+  {
+    topic: 'Status',
+    q: 'Is this a government-issued certificate?',
+    a: 'No. It is a verifiable record of the speed and accuracy achieved in a TypingHub test. It is useful for resumes and shortlisting, but it does not replace the official skill test conducted by the recruiting authority.'
+  },
+  {
+    topic: 'Copy',
+    q: 'Can I keep a copy for my records?',
+    a: 'Yes. Once a record is verified you can download the same A4 PDF or a PNG image from this page \u2014 identical to the candidate\u2019s copy, generated from the registry data.'
+  }
+];
 
 const CertificateVerification: React.FC = () => {
   const location = useLocation();
@@ -128,7 +161,7 @@ const CertificateVerification: React.FC = () => {
   };
 
   return (
-    <div className="certificate-verification-page">
+    <div className="certificate-verification-page th-scope">
       <Helmet>
         <title>Verify Typing Certificate — Public Lookup | TypingHub</title>
         <meta name="description" content="Verify the authenticity of any TypingHub typing certificate instantly using its unique verification code. Trusted by employers and government departments." />
@@ -137,249 +170,333 @@ const CertificateVerification: React.FC = () => {
         <meta property="og:description" content="Verify the authenticity of any TypingHub typing certificate instantly using its unique verification code." />
         <meta property="og:url" content="https://typinghub.in/certificate-verification" />
         <meta name="twitter:card" content="summary" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: verifyFaqs.map(f => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: { '@type': 'Answer', text: f.a }
+            }))
+          })}
+        </script>
       </Helmet>
 
-      {/* Hero Header */}
-      <div className="verification-hero-header">
-        <div className="verification-hero-inner">
-          <div className="gov-badge"><FontAwesomeIcon icon={faShieldAlt} /> Public Verification Portal</div>
+      {/* 1. Page header + the lookup itself — this page's instrument */}
+      <section className="cv-section cv-lookup-section">
+        <div className="cv-page-head">
+          <span className="cv-gov-badge">
+            <FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" />
+            Public Verification Portal
+          </span>
           <h1>Official Typing Certificate Verification</h1>
           <p>
-            Authenticate digital typing skill certificates issued by TypingHub. Enter the candidate&apos;s 
-            unique Verification Code (e.g., VC-ABC123DEF) or scan the certificate QR code to verify real-time test results.
+            Authenticate a digital typing skill certificate issued by TypingHub. Enter the
+            verification code printed on the certificate along with the candidate name, or
+            scan the QR code, to check the recorded speed and accuracy against the registry.
           </p>
         </div>
-      </div>
 
-      <div className="verification-main-container">
-        {/* Verification Form Card */}
-        <div className="verification-form-card">
-          <form onSubmit={handleVerification} className="verification-form">
-            <div className="verification-search-bar">
-              <div className="search-field-group">
-                <label htmlFor="verificationCode">Verification Code:</label>
-                <input
-                  type="text"
-                  id="verificationCode"
-                  value={verificationCode}
-                  onChange={(e) => setVerificationCode(e.target.value)}
-                  placeholder="e.g., VC-ABC123DEF"
-                  className="verification-input"
-                  disabled={loading}
-                  autoFocus
-                />
-              </div>
-              <div className="search-field-group">
-                <label htmlFor="candidateName">Candidate Name:</label>
-                <input
-                  type="text"
-                  id="candidateName"
-                  value={candidateName}
-                  onChange={(e) => setCandidateName(e.target.value)}
-                  placeholder="e.g., Vijay"
-                  className="verification-input"
-                  disabled={loading}
-                />
-              </div>
-              <div className="search-actions">
-                <button
-                  type="submit"
-                  className="verify-btn"
-                  disabled={loading || !verificationCode.trim() || !candidateName.trim()}
-                >
-                  <FontAwesomeIcon icon={faSearch} style={{ marginRight: 6 }} />
-                  {loading ? 'Verifying...' : 'Verify Certificate'}
-                </button>
-                {verified && (
-                  <button
-                    type="button"
-                    className="reset-btn"
-                    onClick={resetForm}
-                  >
-                    Reset
-                  </button>
-                )}
-              </div>
-            </div>
-            {error && (
-              <div className="error-message" style={{ marginTop: '16px' }}>
-                <FontAwesomeIcon icon={faTimesCircle} style={{ color: '#d6001c', marginRight: 6 }} />
-                {error}
-              </div>
+        <form onSubmit={handleVerification} className="cv-form">
+          <div className="cv-field">
+            <label htmlFor="verificationCode">Verification Code</label>
+            <input
+              type="text"
+              id="verificationCode"
+              value={verificationCode}
+              onChange={(e) => setVerificationCode(e.target.value)}
+              placeholder="e.g. VC-ABC123DEF"
+              className="cv-input"
+              disabled={loading}
+              autoFocus
+            />
+          </div>
+
+          <div className="cv-field">
+            <label htmlFor="candidateName">Candidate Name</label>
+            <input
+              type="text"
+              id="candidateName"
+              value={candidateName}
+              onChange={(e) => setCandidateName(e.target.value)}
+              placeholder="As printed on the certificate"
+              className="cv-input"
+              disabled={loading}
+            />
+          </div>
+
+          <div className="cv-form-actions">
+            <button
+              type="submit"
+              className="th-btn th-btn--primary"
+              disabled={loading || !verificationCode.trim() || !candidateName.trim()}
+            >
+              <FontAwesomeIcon icon={faSearch} aria-hidden="true" />
+              {loading ? 'Verifying…' : 'Verify Certificate'}
+            </button>
+            {verified && (
+              <button type="button" className="th-btn th-btn--secondary" onClick={resetForm}>
+                Reset
+              </button>
             )}
-          </form>
+          </div>
+        </form>
 
-          {verified && certificate && (
-            <div className="certificate-result-card" style={{ maxWidth: '900px', margin: '24px auto 0' }}>
-              <div className="result-header" style={{ marginBottom: '20px' }}>
-                <FontAwesomeIcon icon={faCheckCircle} style={{ color: '#16a34a', fontSize: 36, marginBottom: 8 }} />
-                <h2>Certificate Successfully Authenticated</h2>
-                <p>Official record matched in TypingHub certification registry.</p>
+        {error && (
+          <div className="cv-error" role="alert">
+            <FontAwesomeIcon icon={faTimesCircle} aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {verified && certificate && (
+          <div className="cv-result">
+            <div className="cv-result-head">
+              <span className="cv-result-icon" aria-hidden="true">
+                <FontAwesomeIcon icon={faCheckCircle} />
+              </span>
+              <div className="cv-result-copy">
+                <span className="cv-result-eyebrow">Authenticated</span>
+                <h2>Certificate found in the TypingHub registry</h2>
+                <p>The record below matches the code and candidate name you entered.</p>
               </div>
-              
-              {/* Single Source of Truth — Official Certificate Component */}
-              <div style={{ width: '100%', overflowX: 'auto', marginBottom: '24px', paddingBottom: '6px' }}>
-                <OfficialCertificate
-                  ref={certRef}
-                  userName={certificate.userName}
-                  fatherName={certificate.fatherName}
-                  relationType={certificate.relationType}
-                  typingSpeed={certificate.typingSpeed}
-                  accuracy={certificate.accuracy}
-                  testDate={certificate.testDate}
-                  certificateId={certificate.certificateId}
-                  verificationCode={verificationCode || certificate.verificationCode || ''}
-                  certificateType={
-                    (certificate.certificateType === 'course_completion' ||
-                     (certificate.verificationCode && certificate.verificationCode.startsWith('CC-')) ||
-                     (verificationCode && verificationCode.startsWith('CC-')) ||
-                     (certificate.certificateId && certificate.certificateId.startsWith('COURSE-CERT-')))
-                      ? 'course_completion'
-                      : 'typing_test'
+            </div>
+
+            {/* The fetched record in plain text — readable without opening the image */}
+            <dl className="cv-facts">
+              <div className="cv-fact">
+                <dt><FontAwesomeIcon icon={faUser} aria-hidden="true" /> Candidate</dt>
+                <dd>{certificate.userName}</dd>
+              </div>
+              <div className="cv-fact">
+                <dt><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /> Net Speed</dt>
+                <dd>{certificate.typingSpeed} WPM</dd>
+              </div>
+              <div className="cv-fact">
+                <dt><FontAwesomeIcon icon={faAward} aria-hidden="true" /> Accuracy</dt>
+                <dd>{certificate.accuracy}%</dd>
+              </div>
+              <div className="cv-fact">
+                <dt><FontAwesomeIcon icon={faCalendarAlt} aria-hidden="true" /> Test Date</dt>
+                <dd>{certificate.testDate}</dd>
+              </div>
+              <div className="cv-fact">
+                <dt><FontAwesomeIcon icon={faIdCard} aria-hidden="true" /> Certificate ID</dt>
+                <dd className="cv-fact-code">{certificate.certificateId}</dd>
+              </div>
+            </dl>
+
+            {/* Single source of truth — the same component that produced the PDF */}
+            <div className="cv-cert-stage">
+              <OfficialCertificate
+                ref={certRef}
+                userName={certificate.userName}
+                fatherName={certificate.fatherName}
+                relationType={certificate.relationType}
+                typingSpeed={certificate.typingSpeed}
+                accuracy={certificate.accuracy}
+                testDate={certificate.testDate}
+                certificateId={certificate.certificateId}
+                verificationCode={verificationCode || certificate.verificationCode || ''}
+                certificateType={
+                  (certificate.certificateType === 'course_completion' ||
+                   (certificate.verificationCode && certificate.verificationCode.startsWith('CC-')) ||
+                   (verificationCode && verificationCode.startsWith('CC-')) ||
+                   (certificate.certificateId && certificate.certificateId.startsWith('COURSE-CERT-')))
+                    ? 'course_completion'
+                    : 'typing_test'
+                }
+                courseName={certificate.courseName || (certificate.certificateType === 'course_completion' ? 'Complete Touch Typing Course' : undefined)}
+                totalModules={certificate.totalModules || (certificate.certificateType === 'course_completion' ? 30 : undefined)}
+              />
+            </div>
+
+            <div className="cv-download-actions">
+              <button
+                type="button"
+                className="th-btn th-btn--primary"
+                disabled={downloading}
+                onClick={async () => {
+                  if (!certRef.current) return;
+                  setDownloading(true);
+                  try {
+                    await downloadRenderedCertificate({
+                      element: certRef.current,
+                      filename: `TypingHub-Certificate-${certificate.certificateId}`,
+                      format: 'pdf',
+                      onProgress: (msg) => setDownloadStatus(msg)
+                    });
+                  } catch (e) {
+                    console.error('PDF download error:', e);
+                    alert('Failed to generate PDF. Please try downloading PNG image.');
+                  } finally {
+                    setDownloading(false);
+                    setDownloadStatus('');
                   }
-                  courseName={certificate.courseName || (certificate.certificateType === 'course_completion' ? 'Complete Touch Typing Course' : undefined)}
-                  totalModules={certificate.totalModules || (certificate.certificateType === 'course_completion' ? 30 : undefined)}
-                />
-              </div>
+                }}
+              >
+                <FontAwesomeIcon icon={faFilePdf} aria-hidden="true" />
+                {downloading ? (downloadStatus || 'Generating A4 PDF…') : 'Download Official PDF Copy'}
+              </button>
 
-              {/* Action Buttons for downloading verified PDF / PNG */}
-              <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  disabled={downloading}
-                  onClick={async () => {
-                    if (!certRef.current) return;
-                    setDownloading(true);
-                    try {
-                      await downloadRenderedCertificate({
-                        element: certRef.current,
-                        filename: `TypingHub-Certificate-${certificate.certificateId}`,
-                        format: 'pdf',
-                        onProgress: (msg) => setDownloadStatus(msg)
-                      });
-                    } catch (e) {
-                      console.error('PDF download error:', e);
-                      alert('Failed to generate PDF. Please try downloading PNG image.');
-                    } finally {
-                      setDownloading(false);
-                      setDownloadStatus('');
-                    }
-                  }}
-                  className="verify-btn"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '8px',
-                    fontWeight: 700,
-                    fontSize: '14px',
-                    padding: '12px 26px',
-                    borderRadius: '8px',
-                    background: downloading ? '#86efac' : 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
-                    color: '#ffffff',
-                    border: 'none',
-                    boxShadow: '0 4px 12px rgba(22, 163, 74, 0.25)',
-                    cursor: downloading ? 'wait' : 'pointer'
-                  }}
-                >
-                  <FontAwesomeIcon icon={faFilePdf} />
-                  {downloading ? (downloadStatus || 'Generating A4 PDF...') : 'Download Official PDF Copy'}
-                </button>
-
-                <button
-                  type="button"
-                  disabled={downloading}
-                  onClick={async () => {
-                    if (!certRef.current) return;
-                    setDownloading(true);
-                    try {
-                      await downloadRenderedCertificate({
-                        element: certRef.current,
-                        filename: `TypingHub-Certificate-${certificate.certificateId}`,
-                        format: 'png',
-                        onProgress: (msg) => setDownloadStatus(msg)
-                      });
-                    } catch (e) {
-                      console.error('PNG download error:', e);
-                    } finally {
-                      setDownloading(false);
-                      setDownloadStatus('');
-                    }
-                  }}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '8px',
-                    fontWeight: 700,
-                    fontSize: '14px',
-                    padding: '12px 22px',
-                    borderRadius: '8px',
-                    background: '#ffffff',
-                    color: '#0f172a',
-                    border: '1.5px solid #cbd5e1',
-                    boxShadow: '0 2px 6px rgba(15, 23, 42, 0.05)',
-                    cursor: downloading ? 'wait' : 'pointer',
-                    fontFamily: "'Roboto Serif', serif"
-                  }}
-                >
-                  <FontAwesomeIcon icon={faImage} style={{ color: '#2563eb' }} />
-                  Download Image (PNG)
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* 3 Core Verification Pillars */}
-        <div className="features-grid-section">
-          <div className="features-grid">
-            <div className="feature-card">
-              <FontAwesomeIcon icon={faCertificate} className="feature-icon blue" />
-              <h3>Official Digitally Signed Record</h3>
-              <p>Every certificate is cryptographically recorded with exact candidate test metrics.</p>
-            </div>
-            <div className="feature-card">
-              <FontAwesomeIcon icon={faCheckCircle} className="feature-icon green" />
-              <h3>Instant 24x7 Verification</h3>
-              <p>Employers can verify candidate credentials instantly without manual inquiries.</p>
-            </div>
-            <div className="feature-card">
-              <FontAwesomeIcon icon={faShieldAlt} className="feature-icon orange" />
-              <h3>Tamper-Proof Anti-Fraud Code</h3>
-              <p>Protected against forgery with unique verification codes and QR scanner links.</p>
+              <button
+                type="button"
+                className="th-btn th-btn--secondary"
+                disabled={downloading}
+                onClick={async () => {
+                  if (!certRef.current) return;
+                  setDownloading(true);
+                  try {
+                    await downloadRenderedCertificate({
+                      element: certRef.current,
+                      filename: `TypingHub-Certificate-${certificate.certificateId}`,
+                      format: 'png',
+                      onProgress: (msg) => setDownloadStatus(msg)
+                    });
+                  } catch (e) {
+                    console.error('PNG download error:', e);
+                  } finally {
+                    setDownloading(false);
+                    setDownloadStatus('');
+                  }
+                }}
+              >
+                <FontAwesomeIcon icon={faImage} aria-hidden="true" />
+                Download Image (PNG)
+              </button>
             </div>
           </div>
-        </div>
+        )}
+      </section>
 
-        {/* Employer & Agency Guidelines */}
-        <div className="verification-info-section">
-          <h3>Verification Instructions for Employers &amp; Recruitment Agencies</h3>
-          <div className="info-steps">
-            <div className="step">
-              <span className="step-number">1</span>
-              <div className="step-content">
-                <h4>Locate Verification Code</h4>
-                <p>Find the unique 10-character Verification Code printed on the bottom left of the candidate&apos;s PDF certificate.</p>
-              </div>
+      {/* 2. What the record actually guarantees */}
+      <section className="cv-section" aria-labelledby="cv-trust-heading">
+        <h2 className="home-section-heading" id="cv-trust-heading">
+          <FontAwesomeIcon icon={faCertificate} className="home-section-icon" aria-hidden="true" />
+          What a Verified Record Confirms
+        </h2>
+        <p className="home-section-subtext">
+          Three things a recruiter can rely on once a code returns a match.
+        </p>
+
+        <div className="th-grid cv-trust-grid">
+          <div className="th-card th-card--accent blue">
+            <div className="th-icon">
+              <FontAwesomeIcon icon={faCertificate} aria-hidden="true" />
             </div>
-            <div className="step">
-              <span className="step-number">2</span>
-              <div className="step-content">
-                <h4>Perform Direct Lookup</h4>
-                <p>Type the code into the input field above or scan the embedded QR code using any smartphone camera.</p>
-              </div>
+            <h3>Result Recorded at Issue</h3>
+            <p>
+              Net WPM, accuracy, test date and candidate name are stored when the certificate is
+              generated. This page reads that stored record, not the uploaded file.
+            </p>
+          </div>
+          <div className="th-card th-card--accent green">
+            <div className="th-icon">
+              <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
             </div>
-            <div className="step">
-              <span className="step-number">3</span>
-              <div className="step-content">
-                <h4>Match Official Candidate Data</h4>
-                <p>Cross-check the displayed Net WPM speed, accuracy percentage, and test date against the candidate&apos;s document.</p>
-              </div>
+            <h3>Available Around the Clock</h3>
+            <p>
+              No email, no login and no waiting on a support reply. A code can be checked at any
+              time, including during a walk-in shortlisting round.
+            </p>
+          </div>
+          <div className="th-card th-card--accent orange">
+            <div className="th-icon">
+              <FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" />
             </div>
+            <h3>Code and Name Must Both Match</h3>
+            <p>
+              A forwarded code alone will not open a record, and an edited PDF will not match the
+              stored figures, so altered documents fail the lookup.
+            </p>
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* 3. How to verify */}
+      <section className="cv-section" aria-labelledby="cv-steps-heading">
+        <h2 className="home-section-heading" id="cv-steps-heading">
+          <FontAwesomeIcon icon={faQrcode} className="home-section-icon" aria-hidden="true" />
+          How to Verify a Certificate
+        </h2>
+        <p className="home-section-subtext">
+          For employers, institutes and recruitment agencies.
+        </p>
+
+        <div className="th-grid cv-steps-grid">
+          <div className="th-card th-card--accent blue">
+            <span className="th-pill">Step 1</span>
+            <h3>Locate the Verification Code</h3>
+            <p>
+              Read the code from the bottom-left of the candidate&apos;s certificate, beside the QR
+              box. Typing test codes start with VC-, course codes with CC-.
+            </p>
+          </div>
+          <div className="th-card th-card--accent green">
+            <span className="th-pill">Step 2</span>
+            <h3>Run the Lookup</h3>
+            <p>
+              Enter the code and the candidate name into the form above, or scan the QR code with a
+              phone camera — it opens this page with both fields already filled.
+            </p>
+          </div>
+          <div className="th-card th-card--accent orange">
+            <span className="th-pill">Step 3</span>
+            <h3>Compare Against the Document</h3>
+            <p>
+              Check the Net WPM, accuracy percentage and test date shown here against the copy in
+              front of you. Any difference means the document has been altered.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. FAQ */}
+      <section className="cv-section" aria-labelledby="cv-faq-heading">
+        <h2 className="home-section-heading" id="cv-faq-heading">
+          <FontAwesomeIcon icon={faSearch} className="home-section-icon" aria-hidden="true" />
+          Verification Questions
+        </h2>
+        <p className="home-section-subtext">
+          What employers ask most often when checking a TypingHub code.
+        </p>
+
+        <div className="th-grid cv-faq-grid">
+          {verifyFaqs.map(faq => (
+            <div className="faq-item" key={faq.q}>
+              <div className="faq-item-body">
+                <span className="faq-item-topic">{faq.topic}</span>
+                <h3>{faq.q}</h3>
+                <p className="faq-item-answer">{faq.a}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 5. Hand-off for candidates who landed here by mistake */}
+      <section className="cv-section cv-support-strip" aria-labelledby="cv-support-heading">
+        <div className="cv-support-icon" aria-hidden="true">
+          <FontAwesomeIcon icon={faKeyboard} />
+        </div>
+        <div className="cv-support-copy">
+          <span className="cv-support-eyebrow">Looking for your own certificate?</span>
+          <h2 id="cv-support-heading">This page checks a code — it does not issue one</h2>
+          <p>
+            Candidates who have not been certified yet should start the certificate test instead.
+            Three qualified sessions unlock a downloadable certificate with its own code.
+          </p>
+        </div>
+        <div className="cv-support-actions">
+          <Link to="/typing-certificate-test" className="th-btn th-btn--sm th-btn--primary">
+            Start Certificate Test
+          </Link>
+          <Link to="/certificate" className="th-btn th-btn--sm th-btn--secondary">
+            Certificate Details
+          </Link>
+        </div>
+      </section>
     </div>
   );
 };

@@ -3,6 +3,44 @@
    ============================================================ */
 
 .user-dashboard-landing {
+  /* --- Design system, mirrored from styles/th-system.css / Home.css --------
+     Declared locally rather than adopting .th-scope, whose bare-element rules
+     (p / h3 / a) would override this page's own card typography.
+     Keep in step with th-system.css. */
+  --home-container: 1840px;
+  --section-gap: 16px;
+  --grid-gap: 16px;
+
+  --gov-surface: #ffffff;
+  --gov-border: #e3e9f2;
+  --gov-border-strong: #cfdcf3;
+  --gov-text: #0f172a;
+  --gov-subtext: #4a5568;
+  --gov-muted: #576578;
+  --gov-primary: #1e3a8a;
+  --gov-primary-hover: #1d4ed8;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  --e-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 22px -18px rgba(15, 23, 42, 0.32);
+  --e-card-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 22px 34px -22px rgba(15, 23, 42, 0.4);
+  --e-section: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 28px -24px rgba(15, 23, 42, 0.4);
+
+  --btn-h: 38px;
+  --btn-h-sm: 32px;
+  --btn-radius: 8px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --fs-h2: 23px;
+  --fs-h3: 16.5px;
+  --fs-body: 15px;
+  --fs-card: 14px;
+  --fs-sm: 13px;
+  --fs-pill: 11.5px;
+
   --udb-bg:            #ffffff;
   --udb-page-bg:       linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
   --udb-surface:       #f8fafc;
@@ -31,7 +69,7 @@
   padding: 0 var(--udb-page-pad) 40px;
   background: var(--udb-page-bg);
   color: var(--udb-text);
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: var(--udb-body);
   line-height: 1.6;
   box-sizing: border-box;
@@ -46,7 +84,7 @@
    ============================================================ */
 .user-dashboard-landing .udb-header {
   width: 100%;
-  max-width: min(1400px, 100%);
+  max-width: min(var(--home-container), 100%);
   margin: 0 auto;
   padding: 10px clamp(14px, 2.8vw, 22px);
   background: #0f172a; /* Dark slate matching landing page top bar */
@@ -84,12 +122,12 @@
   gap: 6px;
   padding: 6px 14px;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   background: rgba(255, 255, 255, 0.08);
   color: #cbd5e1;
   font-size: 13px;
   font-weight: 600;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s, color 0.15s;
   white-space: nowrap;
@@ -133,7 +171,7 @@
   gap: 0;
   background: rgba(255, 255, 255, 0.08); /* Transparent dark background matching header buttons */
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   padding: 0 10px;
   height: 32px;
   width: 220px;
@@ -162,7 +200,7 @@
   outline: none;
   background: transparent;
   font-size: 13px;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: #ffffff; /* White text on dark transparent background */
   padding: 0 6px;
 }
@@ -196,12 +234,12 @@
   gap: 6px;
   padding: 6px 14px;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   white-space: nowrap;
   transition: background 0.15s, border-color 0.15s;
 }
@@ -234,7 +272,7 @@
   border: none;
   font-size: 13px;
   font-weight: 600;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   color: var(--udb-text);
   cursor: pointer;
   text-align: left;
@@ -261,7 +299,7 @@
    ============================================================ */
 .user-dashboard-landing .udb-main {
   width: 100%;
-  max-width: min(1400px, 100%);
+  max-width: min(var(--home-container), 100%);
   margin: var(--udb-gap) auto 0;
   display: flex;
   flex-direction: column;
@@ -271,12 +309,13 @@
 /* ============================================================
    SECTION CARD — same as Home/ExamWiseTest panel
    ============================================================ */
+/* Identical to .th-scope section in th-system.css */
 .user-dashboard-landing .udb-section {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid rgba(203, 213, 225, 0.95);
-  border-radius: var(--udb-radius);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-  padding: var(--udb-card-pad) clamp(14px, 2.8vw, 22px);
+  background: var(--gov-surface, #ffffff);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-lg, 14px);
+  box-shadow: var(--e-section);
+  padding: 26px 28px;
 }
 
 /* Section header — title left, count right */
@@ -293,15 +332,16 @@
 
 .user-dashboard-landing .udb-section-title {
   margin: 0 0 3px;
-  font-size: var(--udb-h1);
+  font-size: var(--fs-h2, 23px);
+  letter-spacing: -0.3px;
   font-weight: 700;
   color: var(--udb-text);
 }
 
 .user-dashboard-landing .udb-section-subtitle {
   margin: 0;
-  font-size: 13px;
-  color: var(--udb-subtext);
+  font-size: var(--fs-body, 15px);
+  color: var(--gov-subtext, #4a5568);
 }
 
 .user-dashboard-landing .udb-result-pill {
@@ -324,35 +364,58 @@
   gap: var(--udb-gap);
 }
 
+/* Home's .th-card: white-to-tint gradient with a top glow, 12px radius and
+   the shared card shadow. */
 .user-dashboard-landing .udb-exam-card {
-  border: 1px solid var(--udb-border);
-  border-radius: var(--udb-radius);
-  background: var(--udb-surface);
-  padding: var(--udb-card-pad);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
+  background:
+    radial-gradient(120% 70px at 50% 0%, rgba(37, 99, 235, 0.045) 0%, rgba(37, 99, 235, 0) 100%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  padding: 20px 16px 18px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  box-shadow: var(--e-card);
+  transition: transform 0.22s var(--ease, ease), box-shadow 0.22s var(--ease, ease),
+    border-color 0.22s var(--ease, ease);
+}
+
+/* Hairline highlight along the top edge */
+.user-dashboard-landing .udb-exam-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
 }
 
 .user-dashboard-landing .udb-exam-card:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+  transform: translateY(-2px);
+  border-color: #2563eb;
+  box-shadow: var(--e-card-hover);
 }
 
+/* Home's .th-icon geometry; the per-card colour still comes from the inline
+   background/border the component sets. */
 .user-dashboard-landing .udb-exam-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--r-md, 12px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 19px;
   border: 1px solid;
   color: #fff;
-  margin: 0 auto 10px;
+  margin: 0 auto 12px;
   flex-shrink: 0;
 }
 
@@ -370,7 +433,7 @@
   font-size: var(--udb-h2);
   font-weight: 700;
   color: var(--udb-text);
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.3;
 }
 
@@ -418,12 +481,12 @@
   height: 32px;
   padding: 0 14px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   font-size: 12px;
   font-weight: 700;
   color: #fff;
   cursor: pointer;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   transition: opacity 0.15s, transform 0.15s;
   white-space: nowrap;
 }
@@ -471,11 +534,95 @@
 }
 
 /* No results */
+/* ── Empty state ───────────────────────────────────────────────────────────
+   Icon tile, a heading naming what is missing, one supporting line and an
+   optional CTA. Sits on the same tinted panel the rest of the site uses for
+   "nothing here" blocks rather than floating in the card. */
 .user-dashboard-landing .udb-no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 38px 24px;
   text-align: center;
-  padding: 32px;
-  color: var(--udb-subtext);
-  font-size: var(--udb-body);
+  color: var(--gov-subtext, #4a5568);
+  font-size: var(--fs-card, 14px);
+  background: linear-gradient(180deg, #fbfcfe 0%, #f6f9fd 100%);
+  border: 1px dashed var(--gov-border-strong, #cfdcf3);
+  border-radius: var(--r-md, 12px);
+}
+
+/* Soft tile, same geometry as .th-icon */
+.user-dashboard-landing .udb-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 0 14px;
+  font-size: 21px;
+  color: var(--gov-primary, #1e3a8a);
+  background: #eef4ff;
+  border: 1px solid #cddcf7;
+  border-radius: var(--r-md, 12px);
+}
+
+.user-dashboard-landing .udb-empty-title {
+  margin: 0;
+  font-size: var(--fs-h3, 16.5px);
+  font-weight: 700;
+  color: var(--gov-text, #0f172a);
+}
+
+.user-dashboard-landing .udb-no-results p {
+  margin: 0;
+  max-width: 420px;
+  font-size: var(--fs-sm, 13px);
+  line-height: 1.6;
+  color: var(--gov-subtext, #4a5568);
+}
+
+/* The CTA had no rule at all, which is why it rendered as a browser default */
+.user-dashboard-landing .udb-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--btn-h, 38px);
+  margin-top: 16px;
+  padding: 0 20px;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #ffffff;
+  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
+  border: 1px solid #1a327a;
+  border-radius: var(--btn-radius, 8px);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease, ease), border-color 0.18s var(--ease, ease),
+    transform 0.18s var(--ease, ease);
+}
+
+.user-dashboard-landing .udb-action-btn:hover {
+  background: linear-gradient(180deg, #2f5fd0 0%, #1d4ed8 100%);
+  border-color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.user-dashboard-landing .udb-action-btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* Loading variant: no tile, just the line */
+.user-dashboard-landing .udb-no-results.is-loading {
+  padding: 30px 24px;
+  font-size: var(--fs-sm, 13px);
 }
 
 /* ============================================================
@@ -515,7 +662,7 @@
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .user-dashboard-landing .udb-modal-close {
@@ -555,7 +702,7 @@
   padding: 8px 12px;
   background: var(--udb-surface);
   border: 1px solid var(--udb-border);
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   font-size: var(--udb-body);
 }
 
@@ -585,7 +732,7 @@
   gap: 8px;
   background: var(--udb-surface);
   border: 1px solid var(--udb-border);
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   padding: 8px 12px;
   transition: border-color 0.2s;
 }
@@ -607,7 +754,7 @@
   outline: none;
   background: transparent;
   font-size: var(--udb-body);
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: var(--udb-text);
 }
 
@@ -615,10 +762,10 @@
   background: var(--udb-primary);
   color: #fff;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   font-size: var(--udb-body);
   font-weight: 700;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   padding: 9px 0;
   cursor: pointer;
   margin-top: 4px;
@@ -653,7 +800,7 @@
   color: #0f172a;
   margin-bottom: 8px;
   text-align: center;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.3;
   display: flex;
   align-items: center;
@@ -672,7 +819,7 @@
   text-align: center;
   margin-bottom: 20px;
   line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   width: 100%;
 }
 
@@ -682,12 +829,12 @@
 .user-dashboard-landing .faq-section-clean,
 .user-dashboard-landing .achievements-section-clean {
   width: 100%;
-  max-width: min(1400px, 100%);
+  max-width: min(var(--home-container), 100%);
   margin: 16px auto 0;
   padding: 22px 20px;
   background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
   box-sizing: border-box;
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
 }
@@ -712,17 +859,53 @@
   }
 }
 
+/* Accent families, as th-system.css defines them */
+.user-dashboard-landing .why-grid-container > *:nth-child(4n + 1) {
+  --accent: #2563eb; --accent-soft: #eff6ff; --accent-line: #bfdbfe; --accent-ink: #1d4ed8;
+}
+.user-dashboard-landing .why-grid-container > *:nth-child(4n + 2) {
+  --accent: #16a34a; --accent-soft: #f0fdf4; --accent-line: #bbf7d0; --accent-ink: #166534;
+}
+.user-dashboard-landing .why-grid-container > *:nth-child(4n + 3) {
+  --accent: #ea580c; --accent-soft: #fff7ed; --accent-line: #fed7aa; --accent-ink: #c2410c;
+}
+.user-dashboard-landing .why-grid-container > *:nth-child(4n + 4) {
+  --accent: #9333ea; --accent-soft: #faf5ff; --accent-line: #e9d5ff; --accent-ink: #7e22ce;
+}
+
 .user-dashboard-landing .why-feature-pill-card {
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 18px 16px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
+  background:
+    radial-gradient(120% 70px at 50% 0%, rgba(37, 99, 235, 0.045) 0%, rgba(37, 99, 235, 0) 100%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  padding: 20px 16px 18px;
+  box-shadow: var(--e-card);
+  transition: transform 0.22s var(--ease, ease), box-shadow 0.22s var(--ease, ease),
+    border-color 0.22s var(--ease, ease);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+}
+
+/* Home's .th-card--accent rail */
+.user-dashboard-landing .why-feature-pill-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 62%, rgba(148, 163, 184, 0.35) 100%);
+}
+
+.user-dashboard-landing .why-feature-pill-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--e-card-hover);
 }
 
 .user-dashboard-landing .why-feature-pill-card:hover {
@@ -730,14 +913,19 @@
   box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
 }
 
+/* Home's .th-pill, driven by the card's accent family */
 .user-dashboard-landing .why-pill-badge {
-  font-size: 10.5px;
-  font-weight: 800;
+  font-size: var(--fs-pill, 11.5px);
+  font-weight: 700;
   letter-spacing: 0.5px;
-  padding: 2px 8px;
-  border-radius: 999px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: var(--r-pill, 999px);
   margin-bottom: 10px;
-  font-family: 'Roboto Serif', serif;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   text-align: center;
 }
 
@@ -746,7 +934,7 @@
   font-size: 16px;
   font-weight: 700;
   color: #0f172a;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   text-align: center;
 }
 
@@ -755,7 +943,7 @@
   font-size: 13px;
   color: #475569;
   line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   text-align: center;
 }
 
@@ -770,7 +958,7 @@
 
 .user-dashboard-landing .udb-pricing-card {
   background: #f8fafc;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: 8px;
   padding: 16px clamp(14px, 2.8vw, 20px) var(--udb-card-pad);
   padding-top: 28px; /* room for absolute badge */
@@ -829,7 +1017,7 @@
 .user-dashboard-landing .udb-plan-header {
   margin-bottom: 8px;
   padding-bottom: 8px;
-  border-bottom: 1px solid #cbd5e1;
+  border-bottom: 1px solid var(--gov-border, #e3e9f2);
 }
 
 .user-dashboard-landing .udb-pricing-card h3 {
@@ -913,7 +1101,7 @@
   color: #0f172a;
   padding: 5px 8px;
   background: #fff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: 5px;
   line-height: 1.45;
 }
@@ -931,10 +1119,10 @@
   justify-content: center;
   width: 100%;
   height: 36px;
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   font-size: 13px;
   font-weight: 700;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   cursor: pointer;
   border: none;
   transition: background 0.15s;
@@ -944,7 +1132,7 @@
 .user-dashboard-landing .udb-btn.btn-outline {
   background: #fff;
   color: #1e3a8a;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border, #e3e9f2);
 }
 
 .user-dashboard-landing .udb-btn.btn-outline:hover {
@@ -975,18 +1163,23 @@
   }
 }
 
+/* Identical to #home-page .faq-item */
 .user-dashboard-landing .faq-card-clean {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-left: 4px solid #2563eb;
-  border-radius: 10px;
-  padding: 18px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  text-align: left;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  text-align: left;
+  padding: 18px 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
+  box-shadow: var(--e-card);
+  transition: border-color 0.2s var(--ease, ease), box-shadow 0.2s var(--ease, ease);
+}
+
+.user-dashboard-landing .faq-card-clean:hover {
+  border-color: #2563eb;
+  box-shadow: var(--e-card-hover);
 }
 
 .user-dashboard-landing .faq-card-clean:hover {
@@ -1001,20 +1194,39 @@
   width: 100%;
 }
 
+/* Base chip — used by the pricing plan badges. */
 .user-dashboard-landing .faq-pill {
   display: inline-block;
-  font-size: 10.5px;
-  font-weight: 800;
+  font-size: var(--fs-pill, 11.5px);
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #eff6ff;
+  padding: 4px 12px;
+  border-radius: var(--r-pill, 999px);
+  background: #eef4ff;
+  color: var(--gov-primary, #1e3a8a);
+  border: 1px solid #cddcf7;
+  text-align: center;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Home's .faq-item-topic: a plain uppercase label, not a chip.
+   Scoped to the FAQ cards — the pricing cards reuse .faq-pill as a plan badge
+   and still want the chip treatment. */
+.user-dashboard-landing .faq-card-clean .faq-pill {
+  display: block;
+  font-size: var(--fs-pill, 11.5px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
   color: #2563eb;
-  border: 1px solid #bfdbfe;
-  margin-bottom: 6px;
+  border: none;
+  margin-bottom: 3px;
   text-align: left;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .user-dashboard-landing .faq-card-header h3 {
@@ -1024,7 +1236,7 @@
   color: #0f172a;
   line-height: 1.45;
   text-align: left;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .user-dashboard-landing .faq-answer-clean {
@@ -1032,7 +1244,7 @@
   font-size: 13.5px;
   color: #475569;
   line-height: 1.55;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* Community Study Groups */
@@ -1050,8 +1262,8 @@
 }
 
 .user-dashboard-landing .lt-group-card-clean {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
   background: #ffffff;
   padding: 18px 20px;
   display: flex;
@@ -1072,7 +1284,7 @@
 .user-dashboard-landing .lt-group-icon-clean {
   width: 46px;
   height: 46px;
-  border-radius: 12px;
+  border-radius: var(--r-md, 12px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1095,7 +1307,7 @@
   font-size: 15.5px;
   font-weight: 700;
   color: #0f172a;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .user-dashboard-landing .lt-group-text-clean p {
@@ -1103,7 +1315,7 @@
   font-size: 13px;
   color: #64748b;
   line-height: 1.45;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .user-dashboard-landing .lt-clean-join-btn {
@@ -1118,7 +1330,7 @@
   white-space: nowrap;
   flex-shrink: 0;
   transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .user-dashboard-landing .lt-clean-join-btn.whatsapp { background: #25D366; color: #ffffff; }
@@ -1150,8 +1362,8 @@
 .user-dashboard-landing .tcl-pricing-comparison-table-wrap {
   margin-top: 30px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
   padding: 32px 28px;
   box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
   width: 100%;
@@ -1163,7 +1375,7 @@
   border-collapse: collapse;
   font-size: 13.5px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -1172,19 +1384,19 @@
 .user-dashboard-landing .tcl-pricing-comparison-table td {
   padding: 16px 24px;
   text-align: center;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--gov-border, #e3e9f2);
 }
 
 .user-dashboard-landing .tcl-pricing-comparison-table th:nth-child(2),
 .user-dashboard-landing .tcl-pricing-comparison-table td:nth-child(2) {
-  border-left: 1px solid #e2e8f0;
-  border-right: 1px solid #e2e8f0;
+  border-left: 1px solid var(--gov-border, #e3e9f2);
+  border-right: 1px solid var(--gov-border, #e3e9f2);
   background: #ffffff;
 }
 
 .user-dashboard-landing .tcl-pricing-comparison-table th:nth-child(3),
 .user-dashboard-landing .tcl-pricing-comparison-table td:nth-child(3) {
-  border-right: 1px solid #e2e8f0;
+  border-right: 1px solid var(--gov-border, #e3e9f2);
   background: rgba(37, 99, 235, 0.01);
 }
 
@@ -1200,14 +1412,14 @@
   color: #1e293b;
   background: #f8fafc;
   width: 25%;
-  border-right: 1px solid #cbd5e1;
+  border-right: 1px solid var(--gov-border, #e3e9f2);
 }
 
 .user-dashboard-landing .tcl-pricing-comparison-table th {
   font-weight: 600;
   color: #0f172a;
   background: #f1f5f9 !important;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 13.5px;
   border-bottom: 2px solid #cbd5e1;
 }
@@ -1249,5 +1461,318 @@
 @media (max-width: 768px) {
   .user-dashboard-landing .tcl-pricing-comparison-table-wrap {
     overflow-x: auto;
+  }
+}
+
+/* Mirrors Home.css:1274-1288 — Header.css drops its zoom at this same
+   breakpoint, so every declared px renders 1:1 and the scale is tuned about a
+   tenth smaller to compensate. */
+@media (max-width: 900px) {
+  .user-dashboard-landing {
+    zoom: 1;
+    --grid-gap: 12px;
+    --section-gap: 12px;
+    --fs-h2: 19px;
+    --fs-h3: 15.5px;
+    --fs-body: 14.5px;
+    --fs-card: 13.5px;
+    --fs-sm: 12.5px;
+    --fs-pill: 11px;
+  }
+}
+
+/* ============================================================================
+   MY TYPEGEAR ORDERS + MY COURSES
+   ----------------------------------------------------------------------------
+   These two views were built entirely from inline style objects with hardcoded
+   hexes and radii, which is why they never picked up the design system. The
+   rules below replace those objects; the markup now carries class names only.
+   ========================================================================== */
+
+.user-dashboard-landing .udb-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--grid-gap, 16px);
+}
+
+/* --- Order card — the same surface as every other card on the site -------- */
+.user-dashboard-landing .udb-order-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--gov-surface, #ffffff);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
+  box-shadow: var(--e-card);
+  transition: border-color 0.2s var(--ease, ease), box-shadow 0.2s var(--ease, ease);
+}
+
+.user-dashboard-landing .udb-order-card:hover {
+  border-color: #2563eb;
+  box-shadow: var(--e-card-hover);
+}
+
+/* --- Head: id + date on the left, status pill on the right --------------- */
+.user-dashboard-landing .udb-order-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--gov-border, #e3e9f2);
+}
+
+.user-dashboard-landing .udb-order-id {
+  font-family: var(--font-numeric, 'Montserrat', sans-serif);
+  font-size: var(--fs-h3, 16.5px);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--gov-primary-hover, #1d4ed8);
+}
+
+.user-dashboard-landing .udb-order-date {
+  margin-left: 10px;
+  font-size: var(--fs-pill, 11.5px);
+  font-weight: 600;
+  color: var(--gov-muted, #576578);
+}
+
+/* Status pill — the site's pill geometry; colour comes from status-* below */
+.user-dashboard-landing .udb-order-card .status-badge {
+  padding: 4px 12px;
+  border-radius: var(--r-pill, 999px);
+  font-size: var(--fs-pill, 11.5px);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* --- Body: items on the left, delivery + payment on the right ------------ */
+.user-dashboard-landing .udb-order-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--grid-gap, 16px);
+}
+
+.user-dashboard-landing .udb-order-block-label {
+  margin-bottom: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--gov-muted, #576578);
+}
+
+.user-dashboard-landing .udb-order-items {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.user-dashboard-landing .udb-order-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--fs-sm, 13px);
+  line-height: 1.5;
+  color: var(--gov-subtext, #4a5568);
+}
+
+.user-dashboard-landing .udb-order-item strong {
+  font-weight: 700;
+  color: var(--gov-text, #0f172a);
+  white-space: nowrap;
+}
+
+.user-dashboard-landing .udb-order-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: var(--fs-sm, 13px);
+  line-height: 1.5;
+  color: var(--gov-subtext, #4a5568);
+}
+
+.user-dashboard-landing .udb-order-meta strong {
+  color: var(--gov-text, #0f172a);
+}
+
+.user-dashboard-landing .udb-pay-paid { color: #15803d; font-weight: 700; }
+.user-dashboard-landing .udb-pay-pending { color: #b45309; font-weight: 700; }
+
+/* Courier strip — the green callout used across the site */
+.user-dashboard-landing .udb-order-courier {
+  margin-top: 2px;
+  padding: 9px 12px;
+  font-size: var(--fs-sm, 13px);
+  line-height: 1.5;
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #86d3a4;
+  border-radius: var(--r-sm, 8px);
+}
+
+.user-dashboard-landing .udb-order-courier svg { color: #16a34a; margin-right: 6px; }
+
+.user-dashboard-landing .udb-track-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  font-weight: 700;
+  color: var(--gov-primary-hover, #1d4ed8);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* --- Foot: total + Pay Now ---------------------------------------------- */
+.user-dashboard-landing .udb-order-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--gov-border, #e3e9f2);
+}
+
+.user-dashboard-landing .udb-order-total-label {
+  font-size: var(--fs-sm, 13px);
+  color: var(--gov-muted, #576578);
+}
+
+.user-dashboard-landing .udb-order-total-value {
+  font-family: var(--font-numeric, 'Montserrat', sans-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gov-text, #0f172a);
+}
+
+.user-dashboard-landing .udb-order-total-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* --- Empty state --------------------------------------------------------- */
+.user-dashboard-landing .udb-empty-icon {
+  display: block;
+  margin: 0 auto 10px;
+  font-size: 32px;
+  color: #cbd5e1;
+}
+
+/* --- Certificate claim card (My Courses) ---------------------------------
+   Uses the site's success strip — the same treatment CertificateVerification
+   gives its "Certificate found" result: white-to-green gradient, green icon
+   tile, eyebrow + title + line, and a primary button. */
+.user-dashboard-landing .udb-cert-claim {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: var(--grid-gap, 16px);
+  padding: 18px 22px;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 65%);
+  border: 1px solid #bbf7d0;
+  border-radius: var(--r-md, 12px);
+  box-shadow: var(--e-card);
+}
+
+.user-dashboard-landing .udb-cert-claim-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+}
+
+.user-dashboard-landing .udb-cert-claim-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  font-size: 20px;
+  color: #ffffff;
+  background: linear-gradient(140deg, #16a34a 0%, #15803d 100%);
+  border: none;
+  border-radius: var(--r-md, 12px);
+  flex-shrink: 0;
+}
+
+.user-dashboard-landing .udb-cert-claim-eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #15803d;
+}
+
+.user-dashboard-landing .udb-cert-claim h3 {
+  margin: 0 0 2px;
+  font-size: var(--fs-h3, 16.5px);
+  font-weight: 700;
+  color: var(--gov-text, #0f172a);
+}
+
+.user-dashboard-landing .udb-cert-claim p {
+  margin: 0;
+  font-size: var(--fs-sm, 13px);
+  line-height: 1.55;
+  color: var(--gov-subtext, #4a5568);
+}
+
+/* Primary button — the site's, not a gold one */
+.user-dashboard-landing .udb-cert-claim-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--btn-h, 38px);
+  padding: 0 20px;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #ffffff;
+  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
+  border: 1px solid #1a327a;
+  border-radius: var(--btn-radius, 8px);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s var(--ease, ease), border-color 0.18s var(--ease, ease),
+    transform 0.18s var(--ease, ease);
+}
+
+.user-dashboard-landing .udb-cert-claim-btn:hover {
+  background: linear-gradient(180deg, #2f5fd0 0%, #1d4ed8 100%);
+  border-color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 900px) {
+  .user-dashboard-landing .udb-order-body {
+    grid-template-columns: 1fr;
+  }
+
+  .user-dashboard-landing .udb-cert-claim {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .user-dashboard-landing .udb-cert-claim-btn {
+    width: 100%;
+    justify-content: center;
   }
 }

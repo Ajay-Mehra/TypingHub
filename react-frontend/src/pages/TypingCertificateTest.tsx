@@ -7,20 +7,20 @@ import { downloadRenderedCertificate } from '../utils/certificateDownloader';
 import { 
   faAward, 
   faCheckCircle, 
-  faClock, 
   faShieldAlt, 
   faCalculator, 
-  faBuildingColumns,
-  faDownload,
   faUser,
   faIdCard,
   faMobileAlt,
   faFilePdf,
   faTimes,
+  faTimesCircle,
+  faQuestionCircle,
   faImage
 } from '@fortawesome/free-solid-svg-icons';
 import TypingEngine from '../components/common/TypingEngine';
-import { API_CONFIG } from '../config/api';
+import '../styles/th-system.css';
+import './TypingCertificateTest.css';
 
 interface TestResultStage {
   stage: number;
@@ -29,12 +29,50 @@ interface TestResultStage {
   mistakes: number;
 }
 
+// FAQ specific to the certificate test itself — the rules a candidate hits while
+// sitting it. The certificate page answers the "what is the certificate" side.
+const testFaqs = [
+  {
+    topic: 'Stages',
+    q: 'Why are there three stages instead of one test?',
+    a: 'A single strong run can be luck. Three separate 10-minute sessions show the speed is repeatable, which is the whole claim the certificate makes.'
+  },
+  {
+    topic: 'Submit',
+    q: 'Why is there no submit button during the test?',
+    a: 'Each stage runs the full 10 minutes so every candidate is measured over the same duration. The test ends and scores itself when the timer reaches zero.'
+  },
+  {
+    topic: 'Failing',
+    q: 'What happens if I fail a stage?',
+    a: 'Only that stage is repeated. Stages already passed are kept, so a failed Stage 2 does not send you back to Stage 1.'
+  },
+  {
+    topic: '150 words',
+    q: 'Why is a minimum of 150 typed words required?',
+    a: 'Speed and accuracy calculated from a very short sample are unreliable. 150 words over 10 minutes is the floor at which the figures become meaningful enough to certify.'
+  },
+  {
+    topic: 'Cost',
+    q: 'Is the certificate test free?',
+    a: 'Yes, at every stage. There is no fee to sit the test, to generate the certificate or to download the PDF.'
+  },
+  {
+    topic: 'Employers',
+    q: 'How does an employer check the certificate?',
+    a: 'Every certificate carries a QR code and a verification code. Scanning the code opens the public verification page, where the recorded speed, accuracy and test date are shown from the registry.'
+  }
+];
+
 const TypingCertificateTest = () => {
   const testCertRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState<boolean>(false);
   const [stage, setStage] = useState<number>(1);
   const [stageResults, setStageResults] = useState<TestResultStage[]>([]);
   const [stageNotification, setStageNotification] = useState<string | null>(null);
+  // Drives the banner's colour and icon. Sniffing the message text for
+  // 'Disqualified' used to show a green tick on a failed stage.
+  const [stageFailed, setStageFailed] = useState<boolean>(false);
   
   // Form modal state
   const [showCandidateModal, setShowCandidateModal] = useState<boolean>(false);
@@ -117,7 +155,8 @@ const TypingCertificateTest = () => {
       } else {
         failReason = `Accuracy ${accuracy}% is below minimum ${MIN_ACCURACY}% threshold.`;
       }
-      setStageNotification(`❌ Stage ${stage} Disqualified: ${failReason} Please retake Stage ${stage}.`);
+      setStageFailed(true);
+      setStageNotification(`Stage ${stage} disqualified: ${failReason} Please retake Stage ${stage}.`);
       return;
     }
 
@@ -126,12 +165,14 @@ const TypingCertificateTest = () => {
     setStageResults(updatedResults);
 
     if (stage === 1) {
+      setStageFailed(false);
       setStageNotification(`Stage 1 Passed! (Speed: ${netSpeed} WPM, Accuracy: ${accuracy}%). Starting Stage 2…`);
       setTimeout(() => {
         setStage(2);
         setStageNotification(null);
       }, 2500);
     } else if (stage === 2) {
+      setStageFailed(false);
       setStageNotification(`Stage 2 Passed! (Speed: ${netSpeed} WPM, Accuracy: ${accuracy}%). Starting Final Stage 3…`);
       setTimeout(() => {
         setStage(3);
@@ -235,21 +276,40 @@ const TypingCertificateTest = () => {
       <Helmet>
         <title>{`Typing Certificate Test (Stage ${stage} of 3) | TypingHub`}</title>
         <meta name="description" content="Take the official 3-Stage TypingHub certificate test. 10-minute timed exam sessions with verified speed and accuracy evaluation." />
+        <link rel="canonical" href="https://typinghub.in/typing-certificate-test" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: testFaqs.map(f => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: { '@type': 'Answer', text: f.a }
+            }))
+          })}
+        </script>
       </Helmet>
 
-      {/* Stage Transition Banner */}
+      {/* Stage transition banner — a full-bleed status strip, deliberately not a
+          card, and outside the scoped wrapper so it spans the viewport */}
       {stageNotification && (
-        <div style={{ background: stageNotification.includes('Disqualified') || stageNotification.includes('Failed') ? '#fef2f2' : '#f0fdf4', borderBottom: stageNotification.includes('Disqualified') || stageNotification.includes('Failed') ? '2px solid #ef4444' : '2px solid #22c55e', color: stageNotification.includes('Disqualified') || stageNotification.includes('Failed') ? '#b91c1c' : '#15803d', padding: '14px 20px', textAlign: 'center', fontWeight: 700, fontSize: '15px' }}>
-          <FontAwesomeIcon icon={faCheckCircle} style={{ marginRight: '8px' }} />
-          {stageNotification}
+        <div
+          className={`cert-stage-banner ${stageFailed ? 'is-fail' : 'is-pass'}`}
+          role="status"
+          aria-live="polite"
+        >
+          <FontAwesomeIcon icon={stageFailed ? faTimesCircle : faCheckCircle} aria-hidden="true" />
+          <span>{stageNotification}</span>
         </div>
       )}
 
-      {/* Typing Engine — key={stage} remounts so each stage is a fresh session */}
-      <TypingEngine 
-        key={stage} 
-        config={config} 
-        hideDurationSelector={true} 
+      {/* Typing Engine — key={stage} remounts so each stage is a fresh session.
+          Left outside every wrapper on this page: it carries its own zoom and
+          responsive rules and is shared with four other pages. */}
+      <TypingEngine
+        key={stage}
+        config={config}
+        hideDurationSelector={true}
         hidePassageSelector={true}
         hideReportModal={true}
         hideSubmitButton={true}
@@ -257,219 +317,125 @@ const TypingCertificateTest = () => {
         onTestComplete={handleTestComplete}
       />
 
-      <div style={{ minHeight: 'auto', background: 'linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%)', padding: '0 0 50px 0', fontFamily: "'Roboto Serif', serif", zoom: '0.9' }}>
-
-      {/* ── Candidate Data Modal ──────────────────────────────────────── */}
+      {/* ── Candidate data modal ───────────────────────────────────────────
+          Rendered outside the zoomed page wrapper on purpose: the certificate
+          inside it is rasterised as-is into the PDF/PNG, so it must be measured
+          at its true 1000px design width with no zoom layer above it. */}
       {showCandidateModal && (
-        <div 
+        <div
+          className="cert-modal-overlay"
           onClick={(e) => {
             if (e.target === e.currentTarget) handleCloseModal(e);
           }}
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            background: 'rgba(15, 23, 42, 0.75)',
-            zIndex: 9999,
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            backdropFilter: 'blur(8px)',
-            padding: '16px',
-            boxSizing: 'border-box'
-          }}
         >
-          <div style={{
-            background: '#ffffff',
-            borderRadius: '16px',
-            padding: '26px 26px 24px 26px',
-            maxWidth: '540px',
-            width: '100%',
-            boxShadow: '0 25px 50px -12px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.1)',
-            textAlign: 'left',
-            maxHeight: '90vh',
-            overflowY: 'auto',
-            position: 'relative',
-            borderTop: generatedCertificate ? '5px solid #16a34a' : '5px solid #2563eb',
-            zoom: '0.9'
-          }}>
-            {/* Single Top-Right Close Button (X) */}
+          <div
+            className={`cert-modal-panel${generatedCertificate ? ' is-issued' : ''}`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cert-modal-title"
+          >
             <button
               type="button"
+              className="cert-modal-close"
               onClick={handleCloseModal}
               aria-label="Close modal"
               title="Close"
-              style={{
-                position: 'absolute',
-                top: '16px',
-                right: '16px',
-                background: '#f1f5f9',
-                border: '1px solid #cbd5e1',
-                borderRadius: '50%',
-                width: '32px',
-                height: '32px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#475569',
-                fontSize: '14px',
-                transition: 'all 0.2s ease'
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.background = '#e2e8f0';
-                (e.currentTarget as HTMLButtonElement).style.color = '#0f172a';
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.background = '#f1f5f9';
-                (e.currentTarget as HTMLButtonElement).style.color = '#475569';
-              }}
             >
-              <FontAwesomeIcon icon={faTimes} style={{ pointerEvents: 'none' }} />
+              <FontAwesomeIcon icon={faTimes} />
             </button>
 
             {!generatedCertificate ? (
               <div>
-                {/* Header */}
-                <div style={{ textAlign: 'center', borderBottom: '1px solid #f1f5f9', paddingBottom: '14px', marginBottom: '18px', paddingTop: '4px' }}>
-                  <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#dcfce7', color: '#16a34a', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', marginBottom: '10px' }}>
+                <div className="cert-modal-head">
+                  <span className="cert-modal-icon" aria-hidden="true">
                     <FontAwesomeIcon icon={faCheckCircle} />
-                  </div>
-                  <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', margin: '0 0 4px 0', fontFamily: "'Roboto Serif', serif" }}>
-                    Congratulations! All 3 Tests Completed
-                  </h2>
-                  <p style={{ fontSize: '13px', color: '#64748b', margin: 0 }}>
-                    Enter candidate details to generate your official verified certificate.
-                  </p>
+                  </span>
+                  <h2 id="cert-modal-title">Congratulations! All 3 Tests Completed</h2>
+                  <p>Enter candidate details to generate your official verified certificate.</p>
                 </div>
 
                 {formError && (
-                  <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', padding: '12px 16px', borderRadius: '10px', fontSize: '13.5px', marginBottom: '18px', fontWeight: 600 }}>
-                    {formError}
-                  </div>
+                  <div className="cert-modal-error" role="alert">{formError}</div>
                 )}
 
                 <form onSubmit={handleFormSubmit}>
-                  {/* Full Name */}
-                  <div style={{ marginBottom: '14px' }}>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#1e293b', marginBottom: '5px', fontFamily: "'Roboto Serif', serif" }}>
-                      <FontAwesomeIcon icon={faUser} style={{ color: '#2563eb', marginRight: '8px' }} />
+                  <div className="cert-field">
+                    <label htmlFor="cert-full-name">
+                      <FontAwesomeIcon icon={faUser} className="cert-field-icon blue" aria-hidden="true" />
                       Full Name of Candidate *
                     </label>
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
+                      id="cert-full-name"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Rahul Sharma"
                       required
-                      style={{ width: '100%', padding: '10px 14px', border: '1.5px solid #cbd5e1', borderRadius: '8px', fontSize: '14px', boxSizing: 'border-box', fontFamily: "'Roboto Serif', serif", outline: 'none', transition: 'border-color 0.2s' }}
-                      onFocus={(e) => (e.target.style.borderColor = '#2563eb')}
-                      onBlur={(e) => (e.target.style.borderColor = '#cbd5e1')}
                     />
                   </div>
 
-                  {/* Relation & Guardian / Father Name */}
-                  <div style={{ marginBottom: '14px' }}>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#1e293b', marginBottom: '5px', fontFamily: "'Roboto Serif', serif" }}>
-                      <FontAwesomeIcon icon={faIdCard} style={{ color: '#16a34a', marginRight: '8px' }} />
-                      Relation & Guardian / Parent Name *
+                  <div className="cert-field">
+                    <label htmlFor="cert-father-name">
+                      <FontAwesomeIcon icon={faIdCard} className="cert-field-icon green" aria-hidden="true" />
+                      Relation &amp; Guardian / Parent Name *
                     </label>
-                    <div style={{ display: 'flex', gap: '8px' }}>
+                    <div className="cert-field-row">
                       <select
                         value={relationType}
                         onChange={(e) => setRelationType(e.target.value as any)}
-                        style={{
-                          padding: '10px 10px',
-                          border: '1.5px solid #cbd5e1',
-                          borderRadius: '8px',
-                          background: '#f8fafc',
-                          fontSize: '13.5px',
-                          fontWeight: 700,
-                          color: '#0f172a',
-                          fontFamily: "'Roboto Serif', serif",
-                          outline: 'none',
-                          cursor: 'pointer'
-                        }}
+                        aria-label="Relation to guardian or parent"
+                        className="cert-relation-select"
                       >
                         <option value="S/o">S/o (Son of)</option>
                         <option value="D/o">D/o (Daughter of)</option>
                         <option value="W/o">W/o (Wife of)</option>
                         <option value="C/o">C/o (Care of / Guardian)</option>
                       </select>
-                      <input 
-                        type="text" 
+                      <input
+                        type="text"
+                        id="cert-father-name"
                         value={fatherName}
                         onChange={(e) => setFatherName(e.target.value)}
                         placeholder="e.g. Suresh Sharma"
                         required
-                        style={{ flex: 1, padding: '10px 14px', border: '1.5px solid #cbd5e1', borderRadius: '8px', fontSize: '14px', boxSizing: 'border-box', fontFamily: "'Roboto Serif', serif", outline: 'none', transition: 'border-color 0.2s' }}
-                        onFocus={(e) => (e.target.style.borderColor = '#16a34a')}
-                        onBlur={(e) => (e.target.style.borderColor = '#cbd5e1')}
                       />
                     </div>
                   </div>
 
-                  {/* Combined Mobile / Email field */}
-                  <div style={{ marginBottom: '18px' }}>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#1e293b', marginBottom: '5px', fontFamily: "'Roboto Serif', serif" }}>
-                      <FontAwesomeIcon icon={faMobileAlt} style={{ color: '#ea580c', marginRight: '8px' }} />
+                  <div className="cert-field">
+                    <label htmlFor="cert-contact">
+                      <FontAwesomeIcon icon={faMobileAlt} className="cert-field-icon orange" aria-hidden="true" />
                       Mobile Number or Email Address *
                     </label>
-                    <input 
+                    <input
                       type="text"
+                      id="cert-contact"
                       value={contactInfo}
                       onChange={(e) => setContactInfo(e.target.value)}
                       placeholder="9876543210  or  rahul@example.com"
-                      style={{ width: '100%', padding: '10px 14px', border: '1.5px solid #cbd5e1', borderRadius: '8px', fontSize: '14px', boxSizing: 'border-box', fontFamily: "'Roboto Serif', serif", outline: 'none', transition: 'border-color 0.2s' }}
-                      onFocus={(e) => (e.target.style.borderColor = '#ea580c')}
-                      onBlur={(e) => (e.target.style.borderColor = '#cbd5e1')}
                     />
-                    <p style={{ margin: '5px 0 0 0', fontSize: '12px', color: '#64748b' }}>
+                    <p className="cert-field-hint">
                       Enter a 10-digit mobile number <em>or</em> a valid email address.
                     </p>
                   </div>
 
-                  <button 
-                    type="submit" 
-                    disabled={submitting}
-                    style={{
-                      width: '100%',
-                      background: submitting ? '#86efac' : 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
-                      color: '#ffffff',
-                      padding: '12px 20px',
-                      borderRadius: '10px',
-                      fontWeight: 700,
-                      fontSize: '15px',
-                      border: 'none',
-                      cursor: submitting ? 'not-allowed' : 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '8px',
-                      fontFamily: "'Roboto Serif', serif",
-                      boxShadow: '0 4px 12px rgba(22, 163, 74, 0.3)',
-                      transition: 'all 0.2s ease'
-                    }}
-                  >
-                    <FontAwesomeIcon icon={faFilePdf} />
+                  <button type="submit" className="cert-modal-submit" disabled={submitting}>
+                    <FontAwesomeIcon icon={faFilePdf} aria-hidden="true" />
                     {submitting ? 'Generating PDF Certificate…' : 'Generate Verified Certificate'}
                   </button>
                 </form>
               </div>
             ) : (
-              <div style={{ textAlign: 'center', paddingTop: '4px' }}>
-                <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#dcfce7', color: '#16a34a', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', margin: '0 auto 8px auto' }}>
-                  <FontAwesomeIcon icon={faCheckCircle} />
+              <div className="cert-modal-issued">
+                <div className="cert-modal-head">
+                  <span className="cert-modal-icon" aria-hidden="true">
+                    <FontAwesomeIcon icon={faCheckCircle} />
+                  </span>
+                  <h2 id="cert-modal-title">Official Certificate Issued!</h2>
                 </div>
 
-                <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', margin: '0 0 12px 0', fontFamily: "'Roboto Serif', serif" }}>
-                  Official Certificate Issued!
-                </h2>
-
-                {/* Single Source of Truth — Master Official Certificate Preview */}
-                <div style={{ width: '100%', overflowX: 'auto', marginBottom: '18px', paddingBottom: '4px' }}>
+                {/* Single source of truth — this exact node is what gets captured */}
+                <div className="cert-modal-stage">
                   <OfficialCertificate
                     ref={testCertRef}
                     userName={generatedCertificate?.userName || fullName}
@@ -483,10 +449,10 @@ const TypingCertificateTest = () => {
                   />
                 </div>
 
-                {/* Actions: Download PDF & PNG & Verify Online */}
-                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>
+                <div className="cert-modal-actions">
                   <button
                     type="button"
+                    className="cert-action-btn is-primary"
                     disabled={downloading}
                     onClick={async () => {
                       if (!testCertRef.current || !generatedCertificate) return;
@@ -503,29 +469,14 @@ const TypingCertificateTest = () => {
                         setDownloading(false);
                       }
                     }}
-                    style={{
-                      background: downloading ? '#86efac' : 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
-                      color: '#ffffff',
-                      padding: '11px 18px',
-                      borderRadius: '8px',
-                      fontWeight: 700,
-                      fontSize: '13px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '6px',
-                      fontFamily: "'Roboto Serif', serif",
-                      border: 'none',
-                      cursor: downloading ? 'wait' : 'pointer',
-                      boxShadow: '0 3px 10px rgba(22, 163, 74, 0.25)'
-                    }}
                   >
-                    <FontAwesomeIcon icon={faFilePdf} />
-                    {downloading ? 'Preparing PDF...' : 'Download PDF Certificate'}
+                    <FontAwesomeIcon icon={faFilePdf} aria-hidden="true" />
+                    {downloading ? 'Preparing PDF…' : 'Download PDF Certificate'}
                   </button>
 
                   <button
                     type="button"
+                    className="cert-action-btn"
                     disabled={downloading}
                     onClick={async () => {
                       if (!testCertRef.current || !generatedCertificate) return;
@@ -542,48 +493,18 @@ const TypingCertificateTest = () => {
                         setDownloading(false);
                       }
                     }}
-                    style={{
-                      background: '#ffffff',
-                      color: '#0f172a',
-                      border: '1.5px solid #cbd5e1',
-                      padding: '11px 16px',
-                      borderRadius: '8px',
-                      fontWeight: 700,
-                      fontSize: '13px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '6px',
-                      fontFamily: "'Roboto Serif', serif",
-                      cursor: downloading ? 'wait' : 'pointer',
-                      boxShadow: '0 2px 6px rgba(15, 23, 42, 0.05)'
-                    }}
                   >
-                    <FontAwesomeIcon icon={faImage} style={{ color: '#2563eb' }} />
+                    <FontAwesomeIcon icon={faImage} aria-hidden="true" />
                     Download PNG
                   </button>
 
-                  <a 
+                  <a
+                    className="cert-action-btn is-verify"
                     href={`/certificate-verification?code=${generatedCertificate?.verificationCode}&name=${encodeURIComponent(generatedCertificate?.userName || '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{
-                      background: 'linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)',
-                      color: '#ffffff',
-                      padding: '11px 18px',
-                      borderRadius: '8px',
-                      textDecoration: 'none',
-                      fontWeight: 700,
-                      fontSize: '13px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '6px',
-                      fontFamily: "'Roboto Serif', serif",
-                      boxShadow: '0 3px 10px rgba(30, 58, 138, 0.25)'
-                    }}
                   >
-                    <FontAwesomeIcon icon={faShieldAlt} />
+                    <FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" />
                     Verify Online
                   </a>
                 </div>
@@ -593,91 +514,159 @@ const TypingCertificateTest = () => {
         </div>
       )}
 
-      {/* ── Guidelines & Information Section ─────────────────────────── */}
-      <div style={{ maxWidth: '1400px', width: '96%', margin: '30px auto 40px auto', padding: '0 10px', boxSizing: 'border-box' }}>
-        <div style={{
-          background: 'rgba(255, 255, 255, 0.98)',
-          border: '1px solid rgba(203, 213, 225, 0.95)',
-          borderRadius: '10px',
-          padding: '28px',
-          boxShadow: '0 2px 8px rgba(15, 23, 42, 0.05)',
-          boxSizing: 'border-box',
-          width: '100%',
-          textAlign: 'left'
-        }}>
-          <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', marginBottom: '16px', borderBottom: '2px solid #2563eb', paddingBottom: '8px', marginTop: 0, textAlign: 'left', display: 'inline-block' }}>
-            <FontAwesomeIcon icon={faAward} style={{ color: '#1976d2', marginRight: '8px' }} />
-            Typing Certification Rules &amp; Assessment Protocol
+      <div className="typing-certificate-test-page th-scope">
+        {/* 1. What this page is, and where the candidate is in it */}
+        <section className="tct-section tct-intro-section">
+          <div className="tct-page-head">
+            <div className="tct-page-heading">
+              <h1>Official Typing Certificate Test — 3 Stage Assessment</h1>
+              <p>
+                Three 10-minute timed sessions measuring net speed and accuracy against
+                government skill-test standards. Clear all three and a verifiable PDF
+                certificate with its own QR verification code is issued free of charge.
+              </p>
+            </div>
+            <div className="tct-stage-track" aria-label={`Stage ${stage} of 3`}>
+              {[1, 2, 3].map(num => {
+                const done = stageResults.some(r => r.stage === num);
+                const current = !done && num === stage;
+                return (
+                  <span
+                    key={num}
+                    className={`tct-stage-pill${done ? ' is-done' : ''}${current ? ' is-current' : ''}`}
+                  >
+                    {done && <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />}
+                    Stage {num}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 2. The rules */}
+        <section className="tct-section" aria-labelledby="tct-rules-heading">
+          <h2 className="home-section-heading" id="tct-rules-heading">
+            <FontAwesomeIcon icon={faAward} className="home-section-icon" aria-hidden="true" />
+            How the Certificate Test Works
           </h2>
-          
-          <p style={{ fontSize: '14px', lineHeight: '1.6', color: '#475569', marginBottom: '20px' }}>
-            Welcome to the TypingHub Certification Assessment Portal. This official 10-minute timed typing test evaluates your touch typing speed (WPM) and error tolerance parameters based on government and international typing examination standards. Completing 3 qualified test attempts unlocks your verifiable PDF certificate.
+          <p className="home-section-subtext">
+            The same three rules apply to every stage and every candidate.
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px', margin: '24px 0' }}>
-            <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '18px' }}>
-              <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a', margin: '0 0 8px 0', display: 'flex', alignItems: 'center' }}>
-                <FontAwesomeIcon icon={faClock} style={{ color: '#16a34a', marginRight: '8px' }} />
-                Test Duration
-              </h3>
-              <p style={{ fontSize: '13px', color: '#475569', margin: 0, lineHeight: '1.5' }}>
-                Runs for a full <strong>10 minutes (600 seconds)</strong> without early manual submission to evaluate sustained typing endurance.
+          <div className="th-grid tct-rules-grid">
+            <div className="th-card th-card--accent blue">
+              <span className="th-pill">10 Minutes</span>
+              <h3>Full Test Duration</h3>
+              <p>
+                Each stage runs the complete 600 seconds with no early submission, so every
+                candidate is measured over exactly the same window and sustained endurance counts.
               </p>
             </div>
-
-            <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '18px' }}>
-              <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a', margin: '0 0 8px 0', display: 'flex', alignItems: 'center' }}>
-                <FontAwesomeIcon icon={faCheckCircle} style={{ color: '#2563eb', marginRight: '8px' }} />
-                Passing Criteria
-              </h3>
-              <p style={{ fontSize: '13px', color: '#475569', margin: 0, lineHeight: '1.5' }}>
-                Requires minimum Net Speed of <strong>20 WPM</strong>, <strong>75% Accuracy</strong>, and at least <strong>150 typed words</strong> per session.
+            <div className="th-card th-card--accent green">
+              <span className="th-pill">20 WPM · 75% · 150 Words</span>
+              <h3>Passing Criteria</h3>
+              <p>
+                A stage counts only when net speed reaches 20 WPM, accuracy reaches 75% and at
+                least 150 words are typed. Miss any one and that stage is repeated.
               </p>
             </div>
-
-            <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '18px' }}>
-              <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a', margin: '0 0 8px 0', display: 'flex', alignItems: 'center' }}>
-                <FontAwesomeIcon icon={faShieldAlt} style={{ color: '#d97706', marginRight: '8px' }} />
-                Anti-Cheat &amp; Verification
-              </h3>
-              <p style={{ fontSize: '13px', color: '#475569', margin: 0, lineHeight: '1.5' }}>
-                Includes sample size validation and copy prevention. Every certificate features a unique QR code for online verification.
+            <div className="th-card th-card--accent orange">
+              <span className="th-pill">QR Verified</span>
+              <h3>Anti-Cheat &amp; Verification</h3>
+              <p>
+                Sample-size validation and copy prevention run during the test, and every issued
+                certificate carries a unique QR code that resolves to the public registry.
               </p>
             </div>
           </div>
+        </section>
 
-          <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a', margin: '24px 0 12px 0', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px' }}>
-            <FontAwesomeIcon icon={faCalculator} style={{ color: '#2563eb', marginRight: '8px' }} />
-            WPM Calculation Formula
-          </h3>
-          <p style={{ fontSize: '13.5px', lineHeight: '1.6', color: '#475569', marginBottom: '12px' }}>
-            Net speed is calculated following standardized government formulas:
-          </p>
-          <div style={{ background: '#f1f5f9', borderLeft: '4px solid #2563eb', padding: '12px 16px', borderRadius: '4px', fontSize: '13.5px', fontFamily: 'monospace', color: '#0f172a', marginBottom: '20px' }}>
-            Gross WPM = (Total Keystrokes / 5) / 10 Minutes<br />
-            Net WPM = Gross WPM - (Total Uncorrected Mistakes / 10)
-          </div>
-
-          <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a', margin: '24px 0 12px 0', borderBottom: '1px solid #e2e8f0', paddingBottom: '6px' }}>
-            <FontAwesomeIcon icon={faBuildingColumns} style={{ color: '#16a34a', marginRight: '8px' }} />
-            Government Exam Compatibility
-          </h3>
-          <p style={{ fontSize: '13.5px', lineHeight: '1.6', color: '#475569', margin: '0 0 16px 0' }}>
-            Our 10-minute certification test pattern prepares candidates for competitive exams including SSC CGL DEST (27 WPM), SSC CHSL (35 WPM), RRB NTPC (30 WPM), Allahabad High Court (30 WPM), and State Police Clerk examinations.
+        {/* 3. The formula — the page's most specific content */}
+        <section className="tct-section" aria-labelledby="tct-formula-heading">
+          <h2 className="home-section-heading" id="tct-formula-heading">
+            <FontAwesomeIcon icon={faCalculator} className="home-section-icon" aria-hidden="true" />
+            How Net Speed Is Calculated
+          </h2>
+          <p className="home-section-subtext">
+            The standard government formula, applied identically in all three stages.
           </p>
 
-          <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '8px', padding: '16px', marginTop: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-            <div>
-              <strong style={{ color: '#1e3a8a', fontSize: '14px' }}>Want to check your qualification progress?</strong>
-              <p style={{ margin: 0, fontSize: '13px', color: '#475569' }}>View your 3-test progress tracker and download your certificate once qualified.</p>
+          <div className="th-grid tct-formula-grid">
+            <div className="th-card th-card--accent blue">
+              <span className="th-pill">STEP 01</span>
+              <h3>Gross WPM</h3>
+              <p>
+                <strong>(Total Keystrokes / 5) / 10 Minutes</strong> — every keystroke counts,
+                spaces included, divided by five to convert it into standard words.
+              </p>
             </div>
-            <Link to="/certificate" style={{ background: '#1e3a8a', color: '#ffffff', padding: '9px 18px', borderRadius: '6px', textDecoration: 'none', fontWeight: 600, fontSize: '13.5px', whiteSpace: 'nowrap', fontFamily: "'Roboto Serif', serif" }}>
-              View Progress Tracker →
+            <div className="th-card th-card--accent green">
+              <span className="th-pill">STEP 02</span>
+              <h3>Net WPM</h3>
+              <p>
+                <strong>Gross WPM − (Total Uncorrected Mistakes / 10)</strong> — mistakes left
+                uncorrected are deducted, and this is the figure printed on the certificate.
+              </p>
+            </div>
+            <div className="th-card th-card--accent orange">
+              <span className="th-pill">EXAM PATTERN</span>
+              <h3>Where This Applies</h3>
+              <p>
+                The same 10-minute pattern is used by SSC CGL DEST, SSC CHSL, RRB NTPC, Allahabad
+                High Court and state police clerk recruitment. Per-exam speeds are listed on the{' '}
+                <Link to="/exam-wise-test">exam wise test</Link> page.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. FAQ */}
+        <section className="tct-section" aria-labelledby="tct-faq-heading">
+          <h2 className="home-section-heading" id="tct-faq-heading">
+            <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" aria-hidden="true" />
+            Certificate Test Questions
+          </h2>
+          <p className="home-section-subtext">
+            What candidates ask while sitting the three stages.
+          </p>
+
+          <div className="th-grid tct-faq-grid">
+            {testFaqs.map(faq => (
+              <div className="faq-item" key={faq.q}>
+                <div className="faq-item-body">
+                  <span className="faq-item-topic">{faq.topic}</span>
+                  <h3>{faq.q}</h3>
+                  <p className="faq-item-answer">{faq.a}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. Hand-off */}
+        <section className="tct-section tct-support-strip" aria-labelledby="tct-support-heading">
+          <div className="tct-support-icon" aria-hidden="true">
+            <FontAwesomeIcon icon={faAward} />
+          </div>
+          <div className="tct-support-copy">
+            <span className="tct-support-eyebrow">Progress</span>
+            <h2 id="tct-support-heading">Check your qualification progress</h2>
+            <p>
+              The tracker shows how many of the three sessions you have cleared and unlocks the
+              certificate download once all three are done.
+            </p>
+          </div>
+          <div className="tct-support-actions">
+            <Link to="/certificate" className="th-btn th-btn--sm th-btn--primary">
+              View Progress Tracker
+            </Link>
+            <Link to="/certificate-verification" className="th-btn th-btn--sm th-btn--secondary">
+              Verify a Certificate
             </Link>
           </div>
-        </div>
+        </section>
       </div>
-    </div>
     </>
   );
 };

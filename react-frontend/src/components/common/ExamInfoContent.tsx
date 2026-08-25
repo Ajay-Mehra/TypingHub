@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -17,7 +17,6 @@ import {
   faQuestionCircle, 
   faExternalLinkAlt,
   faChevronRight,
-  faChevronDown,
   faBalanceScale
 } from '@fortawesome/free-solid-svg-icons';
 import { ExamInfoData, ListCardData, NumberedTipsSectionData } from '../../types/examInfo';
@@ -61,8 +60,6 @@ const SectionHeading: React.FC<{ title: string; sectionIdx: number }> = ({ title
 );
 
 const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
   /* Render a list card with contextual theme class */
   const renderListCard = (card: ListCardData, themeClass?: string) => (
     <div className={`inner-card ${themeClass || 'card-neutral'}`}>

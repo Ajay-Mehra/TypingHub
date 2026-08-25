@@ -313,7 +313,7 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
               fontWeight: 800, 
               cursor: 'pointer', 
               color: '#334155', 
-              fontFamily: "'Roboto Serif', serif !important" 
+              fontFamily: "inherit" 
             }}
           >
             Close

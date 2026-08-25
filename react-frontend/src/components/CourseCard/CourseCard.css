@@ -8,40 +8,69 @@
    ============================================================ */
 
 .course-card {
-  --card-color: var(--color-secondary); /* overridden inline per card */
+  --card-color: var(--gov-primary, #1e3a8a); /* overridden inline per card */
+  --accent: var(--card-color);
 
-  border: 1px solid var(--color-border-primary);
-  border-top: 3px solid var(--card-color);
-  border-radius: var(--radius);
-  background: var(--color-bg-secondary);
-  padding: var(--space-3);  /* 12px - close to original 14px */
-  text-align: center;
+  /* Tints derived from the course colour, exactly the roles ExamWiseTest's
+     accent families fill (--accent-soft / --accent-line / --accent-ink). */
+  --accent-soft: color-mix(in srgb, var(--card-color) 8%, #ffffff);
+  --accent-line: color-mix(in srgb, var(--card-color) 32%, #ffffff);
+  --accent-ink: color-mix(in srgb, var(--card-color) 82%, #0f172a);
+
+  /* .th-card shell + .exam-card sizing */
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+  text-align: center;
+  min-height: 210px;
+  padding: 22px 16px;
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s;
-  font-family: var(--font-family-primary);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70px at 50% 0%, rgba(37, 99, 235, 0.045) 0%, rgba(37, 99, 235, 0) 100%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
+  box-shadow: var(--e-card, 0 1px 2px rgba(15, 23, 42, 0.04));
+  box-sizing: border-box;
+  text-decoration: none;
+  transition: transform 0.22s var(--ease, ease), box-shadow 0.22s var(--ease, ease),
+    border-color 0.22s var(--ease, ease);
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Hairline highlight along the top edge — copied verbatim from
+   .th-scope .th-card::after in th-system.css (an inset shadow over the whole
+   card, not a 1px strip). */
+.course-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  pointer-events: none;
 }
 
 .course-card:hover {
-  border-color: var(--color-text-muted);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--e-card-hover, 0 8px 20px rgba(15, 23, 42, 0.1));
 }
 
-/* ── Icon ── */
+/* ── Icon tile — .exam-icon: soft tint, not a solid fill ── */
 .course-card__icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-sm);  /* 4px - close to 6px */
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 12px;
   font-size: 20px;
-  color: #fff;
-  background: var(--card-color);
-  border: 1px solid var(--card-color);
-  margin: 0 auto var(--space-2);  /* 0 auto 8px - close to 10px */
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md, 12px);
   flex-shrink: 0;
 }
 
@@ -51,83 +80,115 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);  /* 4px - close to 5px */
   width: 100%;
 }
 
+/* 2-line clamp with a reserved height, so a one-line title still lines up
+   with a two-line one — .exam-title */
 .course-card__title {
-  margin: 0;
-  font-size: var(--font-size-base);  /* 16px */
-  font-weight: var(--font-weight-bold);  /* 700 */
-  color: var(--color-text-primary);
-  line-height: var(--line-height-tight);  /* 1.3 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(2 * 1.35 * var(--fs-h3, 16.5px));
+  margin: 0 0 6px;
+  font-size: var(--fs-h3, 16.5px);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gov-text, #0f172a);
 }
 
+/* 3-line clamp, same reasoning — .exam-desc */
 .course-card__desc {
-  margin: 0;
-  font-size: var(--font-size-sm);  /* 14px */
-  color: var(--color-text-secondary);
-  line-height: var(--line-height-normal);  /* 1.5 */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(3 * 1.5 * var(--fs-sm, 13px));
+  /* The 16px .exam-desc leaves before its CTA is split around the footer's
+     separator line, so the card keeps the exam card's height. */
+  margin: 0 0 8px;
+  font-size: var(--fs-sm, 13px);
+  line-height: 1.5;
+  color: var(--gov-subtext, #4a5568);
+  text-align: center;
 }
 
+/* The category badge is gone; keep the rule inert in case markup lingers */
 .course-card__badge {
-  font-size: 11px;
-  font-weight: var(--font-weight-bold);  /* 700 */
-  color: var(--color-primary);  /* Government blue */
-  background: var(--color-primary-light);
-  border: 1px solid var(--color-primary-border);
-  padding: 2px var(--space-2);  /* 2px 8px */
-  border-radius: var(--radius-full);  /* 999px */
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
+  display: none;
 }
 
-/* ── Footer: price + button ── */
+/* ── Footer: price + CTA, pinned to the bottom like .exam-start ── */
+/* A hairline sets the price + CTA apart from the description. Its 7px of
+   padding plus the 8px above the line reproduce the 16px gap .exam-card
+   leaves, so the card height still matches the exam cards exactly. */
 .course-card__footer {
-  width: 100%;
-  margin-top: var(--space-2);  /* 8px - close to 10px */
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);  /* 8px */
-  padding-top: var(--space-2);  /* 8px - close to 10px */
-  border-top: 1px solid var(--color-border-primary);
+  gap: 10px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 7px;
+  border-top: 1px solid var(--gov-border, #e3e9f2);
 }
 
 .course-card__price {
-  font-size: var(--font-size-sm);  /* 14px */
-  font-weight: var(--font-weight-bold);  /* 700 */
-  color: var(--color-success);
+  font-size: var(--fs-h3, 16.5px);
+  font-weight: 700;
+  color: var(--gov-text, #0f172a);
   white-space: nowrap;
+  flex-shrink: 0;
   font-family: 'Montserrat', sans-serif;
 }
 
+/* ── CTA — .exam-start: soft accent, fills the remaining width ── */
 .course-card__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 32px;
-  padding: 0 var(--space-3);  /* 0 12px - close to 14px */
-  border: none;
-  border-radius: var(--radius-sm);  /* 4px - close to 6px */
-  font-size: var(--font-size-xs);  /* 12px */
-  font-weight: var(--font-weight-bold);  /* 700 */
-  color: #fff;
-  background: var(--card-color);
-  cursor: pointer;
-  font-family: var(--font-family-primary);
-  transition: opacity var(--transition-fast), transform var(--transition-fast);
+  /* sized to its own label, not stretched across the footer */
+  flex: 0 0 auto;
+  width: auto;
+  height: var(--btn-h-sm, 32px);
+  padding: 0 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1;
   white-space: nowrap;
+  color: var(--accent-ink);
+  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
+  border: 1px solid var(--accent);
+  border-radius: var(--btn-radius, 8px);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
+  cursor: pointer;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: color 0.18s var(--ease, ease), background-color 0.18s var(--ease, ease),
+    transform 0.18s var(--ease, ease);
 }
 
-.course-card__btn:hover {
-  opacity: 0.88;
+.course-card__btn:hover,
+.course-card:hover .course-card__btn {
+  color: #ffffff;
+  background: var(--accent);
   transform: translateY(-1px);
 }
 
-/* purchased state */
-.course-card__btn--purchased {
-  background: var(--color-success);
+.course-card__btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* purchased — a status, so it reads green rather than the course accent */
+.course-card__btn--purchased,
+.course-card:hover .course-card__btn--purchased {
+  color: #ffffff;
+  background: #16a34a;
+  border-color: #15803d;
 }
 
 /* ── Progress bar (My Courses view) ── */
@@ -141,58 +202,59 @@
 
 .course-card__progress-track {
   flex: 1;
-  height: 5px;
-  background: var(--color-border-light);
-  border-radius: 3px;
+  height: 6px;
+  background: #eef1f6;
+  border-radius: var(--r-pill, 999px);
   overflow: hidden;
 }
 
 .course-card__progress-fill {
   height: 100%;
-  border-radius: 3px;
+  border-radius: var(--r-pill, 999px);
   background: var(--card-color);
   transition: width var(--transition-normal);
 }
 
 .course-card__progress-label {
-  font-size: 11px;
-  font-weight: var(--font-weight-bold);  /* 700 */
-  color: var(--color-text-secondary);
+  font-size: var(--fs-pill, 11.5px);
+  font-weight: 700;
+  color: var(--gov-subtext, #4a5568);
   white-space: nowrap;
 }
 
 .course-card__enrolled-date {
-  font-size: 11px;
-  color: var(--color-text-secondary);
+  font-size: var(--fs-pill, 11.5px);
+  color: var(--gov-subtext, #4a5568);
   font-weight: var(--font-weight-semibold);  /* 600 */
   white-space: nowrap;
 }
 
 .course-card__validity {
-  font-size: 11px;
-  color: var(--color-success);
-  font-weight: var(--font-weight-bold);  /* 700 */
+  font-size: var(--fs-pill, 11.5px);
+  color: #15803d;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
   white-space: nowrap;
-  background: var(--color-success-light);
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-success-border);
+  background: #f0fdf4;
+  padding: 4px 11px;
+  border-radius: var(--r-pill, 999px);
+  border: 1px solid #86d3a4;
 }
 
 .course-card__validity--expired {
-  color: #dc2626;
-  background: #fee;
-  border-color: #fca5a5;
+  color: #b3121b;
+  background: #fef2f2;
+  border-color: #fbc9c9;
 }
 
 .course-card--expired {
   opacity: 0.75;
 }
 
-.course-card__btn--renew {
-  background: #f59e0b;
-}
-
-.course-card__btn--renew:hover {
-  opacity: 0.9;
+.course-card__btn--renew,
+.course-card:hover .course-card__btn--renew {
+  color: #ffffff;
+  background: #ea580c;
+  border-color: #c2410c;
 }

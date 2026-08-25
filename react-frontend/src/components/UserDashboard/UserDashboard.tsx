@@ -368,7 +368,7 @@ const Dashboard: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh', fontFamily: "'Roboto Serif', serif" }}>
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh' }}>
         <div style={{ fontSize: '18px', color: '#0f2552', fontWeight: 600 }}>Loading Dashboard...</div>
       </div>
     );
@@ -468,57 +468,61 @@ const Dashboard: React.FC = () => {
               </div>
 
               {ordersLoading ? (
-                <div className="udb-no-results">Loading your orders...</div>
+                <div className="udb-no-results is-loading">Loading your orders…</div>
               ) : userOrders.length === 0 ? (
                 <div className="udb-no-results">
-                  <FontAwesomeIcon icon={faBox} style={{ fontSize: 32, color: '#cbd5e1', display: 'block', margin: '0 auto 10px' }} />
-                  <p>You haven't placed any TypeGear store orders yet.</p>
-                  <button className="udb-action-btn" style={{ marginTop: 10 }} onClick={() => navigate('/typegear')}>Explore TypeGear Store</button>
+                  <span className="udb-empty-icon"><FontAwesomeIcon icon={faBox} /></span>
+                  <h3 className="udb-empty-title">No orders yet</h3>
+                  <p>Anything you buy from the TypeGear store will show up here with its live shipping status and receipt.</p>
+                  <button className="udb-action-btn" onClick={() => navigate('/typegear')}>
+                    <FontAwesomeIcon icon={faBox} />
+                    Explore TypeGear Store
+                  </button>
                 </div>
               ) : (
-                <div className="user-orders-list" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div className="user-orders-list udb-orders-list">
                   {userOrders.map(order => (
-                    <div key={order.orderId} style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 12, boxShadow: '0 2px 8px rgba(15,23,42,0.04)', fontFamily: "'Roboto Serif', serif !important" }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: 10 }}>
+                    <div key={order.orderId} className="udb-order-card">
+                      <div className="udb-order-head">
                         <div>
-                          <strong style={{ color: '#2563eb', fontFamily: 'monospace', fontSize: 15 }}>{order.orderId}</strong>
-                          <span style={{ fontSize: 12, color: '#64748b', marginLeft: 10 }}>{new Date(order.createdAt).toLocaleDateString('en-IN')}</span>
+                          <strong className="udb-order-id">{order.orderId}</strong>
+                          <span className="udb-order-date">{new Date(order.createdAt).toLocaleDateString('en-IN')}</span>
                         </div>
-                        <span className={`status-badge status-${order.orderStatus.toLowerCase().replace(/\s+/g, '-')}`} style={{ padding: '4px 12px', borderRadius: 999, fontSize: 12, fontWeight: 800, fontFamily: "'Roboto Serif', serif !important" }}>
+                        <span className={`status-badge status-${order.orderStatus.toLowerCase().replace(/\s+/g, '-')}`}>
                           ● {order.orderStatus}
                         </span>
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                      <div className="udb-order-body">
                         <div>
-                          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#334155', marginBottom: 6 }}>Order Items:</div>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          <div className="udb-order-block-label">Order Items</div>
+                          <div className="udb-order-items">
                             {order.items.map((it: any, idx: number) => (
-                              <div key={idx} style={{ fontSize: 12.5, color: '#475569', display: 'flex', justifyContent: 'space-between' }}>
+                              <div key={idx} className="udb-order-item">
                                 <span>• {it.product?.title || 'TypeGear Item'} (x{it.quantity})</span>
-                                <strong style={{ color: '#0f172a' }}>₹{(it.price * it.quantity).toLocaleString('en-IN')}</strong>
+                                <strong>₹{(it.price * it.quantity).toLocaleString('en-IN')}</strong>
                               </div>
                             ))}
                           </div>
                         </div>
 
-                        <div style={{ fontSize: 12.5, color: '#475569', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        <div className="udb-order-meta">
                           <div><strong>Deliver To:</strong> {order.shippingAddress?.fullName}, {order.shippingAddress?.city} ({order.shippingAddress?.pincode})</div>
                           <div>
                             <strong>Payment Status: </strong>
-                            <span style={{ color: order.paymentStatus === 'Paid' ? '#15803d' : '#d97706', fontWeight: 800 }}>
+                            <span className={order.paymentStatus === 'Paid' ? 'udb-pay-paid' : 'udb-pay-pending'}>
                               {order.paymentMethod} ({order.paymentStatus})
                             </span>
                           </div>
                           {order.courierPartner && (
-                            <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: 8, borderRadius: 8, color: '#15803d', marginTop: 2 }}>
-                              <FontAwesomeIcon icon={faTruck} style={{ color: '#16a34a', marginRight: 6 }} />
+                            <div className="udb-order-courier">
+                              <FontAwesomeIcon icon={faTruck} />
                               Courier: <strong>{order.courierPartner}</strong> {order.trackingNumber ? `(AWB: ${order.trackingNumber})` : ''}
                               {/* Scheme-checked: trackingUrl is entered by an
                                   administrator and rendered into an href, so a
                                   `javascript:` value would run on click. */}
                               {isSafeExternalUrl(order.trackingUrl) && (
-                                <a href={safeExternalUrl(order.trackingUrl)} target="_blank" rel="noopener noreferrer" style={{ display: 'block', color: '#2563eb', fontWeight: 800, marginTop: 4 }}>
+                                <a href={safeExternalUrl(order.trackingUrl)} target="_blank" rel="noopener noreferrer" className="udb-track-link">
                                   Track Package Live <FontAwesomeIcon icon={faExternalLinkAlt} style={{ fontSize: 10 }} />
                                 </a>
                               )}
@@ -528,10 +532,10 @@ const Dashboard: React.FC = () => {
                       </div>
 
                       {/* Footer Total & Pay Now Button */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px dashed #cbd5e1', paddingTop: 10, marginTop: 2 }}>
-                        <span style={{ fontSize: 13, color: '#64748b' }}>Total Order Amount:</span>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                          <strong style={{ fontSize: 16, color: '#0f172a', fontWeight: 800 }}>₹{order.totalAmount.toLocaleString('en-IN')}</strong>
+                      <div className="udb-order-foot">
+                        <span className="udb-order-total-label">Total Order Amount</span>
+                        <div className="udb-order-total-wrap">
+                          <strong className="udb-order-total-value">₹{order.totalAmount.toLocaleString('en-IN')}</strong>
                           {order.paymentMethod === 'ONLINE' && order.paymentStatus === 'Pending' && order.orderStatus !== 'Cancelled' && (
                             <button
                               onClick={() => handlePayNow(order)}
@@ -582,8 +586,9 @@ const Dashboard: React.FC = () => {
 
                 {filteredCourses.length === 0 && (
                   <div className="udb-no-results">
-                    <FontAwesomeIcon icon={faSearch} style={{ fontSize: 28, color: '#cbd5e1', display: 'block', margin: '0 auto 10px' }} />
-                    <p>No courses found for "{searchTerm}"</p>
+                    <span className="udb-empty-icon"><FontAwesomeIcon icon={faSearch} /></span>
+                    <h3 className="udb-empty-title">No courses match “{searchTerm}”</h3>
+                    <p>Try a shorter word, or clear the search to see every course again.</p>
                   </div>
                 )}
               </section>
@@ -597,26 +602,26 @@ const Dashboard: React.FC = () => {
                 <p className="home-section-subtext">Everything you need to crack government exam typing tests on your first attempt</p>
 
                 <div className="why-grid-container" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
-                  <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #2563eb' }}>
-                    <span className="why-pill-badge" style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' }}>EXAM SOFTWARE</span>
+                  <div className="why-feature-pill-card">
+                    <span className="why-pill-badge">EXAM SOFTWARE</span>
                     <h4>Real Exam Interface</h4>
                     <p>Practice on the exact software layout used in SSC, RRB, and state government typing exams.</p>
                   </div>
 
-                  <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #16a34a' }}>
-                    <span className="why-pill-badge" style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0' }}>LIVE ANALYTICS</span>
+                  <div className="why-feature-pill-card">
+                    <span className="why-pill-badge">LIVE ANALYTICS</span>
                     <h4>Live Progress Tracking</h4>
                     <p>Monitor WPM speed, net accuracy percentage, and key-wise error trends with real-time reports.</p>
                   </div>
 
-                  <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #ea580c' }}>
-                    <span className="why-pill-badge" style={{ background: '#fff7ed', color: '#ea580c', border: '1px solid #ffedd5' }}>CERTIFICATION</span>
+                  <div className="why-feature-pill-card">
+                    <span className="why-pill-badge">CERTIFICATION</span>
                     <h4>Verified Certificate</h4>
                     <p>Earn official typing certificates with unique verification QR codes to enhance your candidate resume.</p>
                   </div>
 
-                  <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #9333ea' }}>
-                    <span className="why-pill-badge" style={{ background: '#faf5ff', color: '#9333ea', border: '1px solid #e9d5ff' }}>100% REFUND</span>
+                  <div className="why-feature-pill-card">
+                    <span className="why-pill-badge">100% REFUND</span>
                     <h4>7-Day Money Back</h4>
                     <p>Not satisfied with your course? Get a 100% full refund within 7 days — no hassle, no questions asked.</p>
                   </div>
@@ -929,63 +934,21 @@ const Dashboard: React.FC = () => {
 
               {/* 🎓 Course Completion Certificate Claim Card */}
               {isCompleteCourseFinished && (
-                <div style={{
-                  background: 'linear-gradient(135deg, #0a192f 0%, #1e3a8a 100%)',
-                  borderRadius: '12px',
-                  padding: '20px 24px',
-                  color: '#ffffff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '16px',
-                  marginBottom: '24px',
-                  border: '1px solid #c5a059',
-                  boxShadow: '0 4px 16px rgba(10, 25, 47, 0.12)'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                    <div style={{
-                      width: '48px',
-                      height: '48px',
-                      borderRadius: '50%',
-                      background: 'rgba(197, 160, 89, 0.25)',
-                      border: '1.5px solid #c5a059',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '22px',
-                      color: '#c5a059',
-                      flexShrink: 0
-                    }}>
+                <div className="udb-cert-claim">
+                  <div className="udb-cert-claim-left">
+                    <div className="udb-cert-claim-icon">
                       <FontAwesomeIcon icon={faAward} />
                     </div>
                     <div>
-                      <h3 style={{ margin: 0, color: '#ffffff', fontSize: '17px', fontWeight: 800 }}>
-                        Complete Touch Typing Course • 100% Completed
-                      </h3>
-                      <p style={{ margin: '3px 0 0 0', color: '#cbd5e1', fontSize: '13px' }}>
-                        Your official verified graduation certificate is available. Download PDF or PNG anytime.
-                      </p>
+                      <span className="udb-cert-claim-eyebrow">Course completed</span>
+                      <h3>Complete Touch Typing Course</h3>
+                      <p>Your official verified graduation certificate is ready. Download it as a PDF or PNG anytime.</p>
                     </div>
                   </div>
                   <button
                     type="button"
+                    className="udb-cert-claim-btn"
                     onClick={() => setShowCourseCertModal(true)}
-                    style={{
-                      background: 'linear-gradient(135deg, #c5a059 0%, #dfba73 100%)',
-                      color: '#0a192f',
-                      border: 'none',
-                      borderRadius: '6px',
-                      padding: '11px 20px',
-                      fontSize: '14px',
-                      fontWeight: 700,
-                      fontFamily: "'Roboto Serif', 'Georgia', serif",
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      boxShadow: '0 4px 12px rgba(197, 160, 89, 0.35)'
-                    }}
                   >
                     <FontAwesomeIcon icon={faGraduationCap} />
                     Claim / Download Certificate ➔
@@ -1010,8 +973,13 @@ const Dashboard: React.FC = () => {
 
               {filteredEnrolled.length === 0 && (
                 <div className="udb-no-results">
-                  <FontAwesomeIcon icon={faGraduationCap} style={{ fontSize: 28, color: '#cbd5e1', display: 'block', margin: '0 auto 10px' }} />
-                  <p>No enrolled courses yet. Go to Home to explore courses.</p>
+                  <span className="udb-empty-icon"><FontAwesomeIcon icon={faGraduationCap} /></span>
+                  <h3 className="udb-empty-title">No enrolled courses yet</h3>
+                  <p>Enrol in a course and it will appear here with your progress and validity.</p>
+                  <button className="udb-action-btn" onClick={() => setCurrentView('home')}>
+                    <FontAwesomeIcon icon={faGraduationCap} />
+                    Browse Courses
+                  </button>
                 </div>
               )}
             </section>

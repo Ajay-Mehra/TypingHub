@@ -190,7 +190,7 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
               fontWeight: 800, 
               cursor: 'pointer', 
               color: '#334155', 
-              fontFamily: "'Roboto Serif', serif !important" 
+              fontFamily: "inherit" 
             }}
             aria-label="Close modal"
           >

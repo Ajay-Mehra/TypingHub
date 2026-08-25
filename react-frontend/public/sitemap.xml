@@ -309,4 +309,12 @@
     <priority>0.6</priority>
   </url>
 
+  <!-- Admin portal & careers board (recruitment postings, JobPosting schema) -->
+  <url>
+    <loc>https://typinghub.in/admin-secret-9382xj</loc>
+    <lastmod>2026-08-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
 </urlset>

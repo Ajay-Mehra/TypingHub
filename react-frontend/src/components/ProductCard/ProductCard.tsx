@@ -133,8 +133,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 						className="btn quick-view-btn" 
 						title="View full details on dedicated page"
 					>
-						<FontAwesomeIcon icon={faEye} style={{ marginRight: '4px' }} />
-						<span>View Details</span>
+						<FontAwesomeIcon icon={faEye} />
+						<span>Details</span>
 					</span>
 
 					<button 

@@ -1,107 +1,55 @@
 # https://www.robotstxt.org/robotstxt.html
+# TypingHub.in — crawl policy
+#
+# NOTE ON GROUPS: a crawler obeys only the single most specific User-agent
+# group that matches it and ignores every other group. This file previously
+# had "User-agent: Googlebot / Allow: /" (and the same for Bing, Yahoo,
+# DuckDuckGo, Baidu and Yandex) alongside the rules below — which meant every
+# major search engine matched its own group and ignored ALL of the Disallow
+# rules. Keep the policy in ONE group unless a bot genuinely needs different
+# rules, and repeat every rule in any group you add.
+
 User-agent: *
-Allow: /
 
-# Allow all major search engines
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Slurp
-Allow: /
-
-User-agent: DuckDuckBot
-Allow: /
-
-User-agent: Baiduspider
-Allow: /
-
-User-agent: YandexBot
-Allow: /
-
-# Disallow admin and private areas
+# --- Admin & API ------------------------------------------------------------
+# The admin login page itself is intentionally indexable (it carries the
+# careers/recruitment board). Everything behind the login is not.
+Allow: /admin-secret-9382xj
 Disallow: /admin/
-Allow: /api/blogs/sitemap.xml
+Disallow: /admin.html
 Disallow: /api/
+Allow: /api/blogs/sitemap.xml
 Disallow: /backend/
 Disallow: /private/
 Disallow: /temp/
 Disallow: /uploads/
 Disallow: /node_modules/
 
-# Disallow user-specific content
+# --- User-specific content --------------------------------------------------
 Disallow: /user/
-Disallow: /user/dashboard/
 Disallow: /profile/
 Disallow: /settings/
 Disallow: /login?*
 
-# Disallow non-HTML files that Google crawls but cannot index as pages
+# --- Build assets -----------------------------------------------------------
+# /static/ must stay crawlable: this is a React SPA, and Googlebot has to fetch
+# the JS and CSS bundles to render the page at all. Blocking it made every page
+# render as an empty shell for the crawler.
+Allow: /static/
 Disallow: /ads.txt
 Disallow: /sw.js
-Disallow: /manifest.json
 Disallow: /asset-manifest.json
-Disallow: /static/
 
-# Disallow old .html extension URLs (React SPA uses clean URLs)
-Disallow: /*.html$
-
-# Allow all public pages
-Allow: /typing-test
-Allow: /live-typing-test
-Allow: /exam-wise-test
-Allow: /create-test
-Allow: /typing-course
-Allow: /certificate
-Allow: /certificate-verification
-Allow: /about-us
-Allow: /contact-us
-Allow: /faq
-Allow: /faqs
-Allow: /blog
-Allow: /privacy-policy
-Allow: /terms-of-service
-Allow: /refund-policy
-Allow: /declaration
-Allow: /competition-results
-Allow: /typegear
-Allow: /typing-certificate-test
-
-# Exam test pages
-Allow: /ssc-cgl-test
-Allow: /ssc-chsl-test
-Allow: /rrb-ntpc-test
-Allow: /junior-assistant-test
-Allow: /superintendent-test
-Allow: /junior-court-assistant-test
-Allow: /up-police-test
-Allow: /bihar-police-test
-Allow: /aiims-crc-test
-Allow: /allahabad-high-court-test
-Allow: /kvs-nvs-test
-Allow: /delhi-police-hcm-test
-Allow: /epfo-ssa-test
-Allow: /rsmssb-ldc-test
-Allow: /upsssc-junior-assistant-test
-Allow: /mp-cpct-test
-Allow: /psssb-clerk-test
-Allow: /district-court-test
-Allow: /supreme-court-jca-test
-Allow: /delhi-high-court-test
-Allow: /patna-high-court-test
-Allow: /rajasthan-high-court-test
-Allow: /punjab-haryana-high-court-test
-Allow: /mp-high-court-test
-Allow: /bombay-high-court-test
-Allow: /competition-test
-
-# Disallow private courses and practice engine
+# --- Private product areas --------------------------------------------------
 Disallow: /courses/
 Disallow: /typing-level-practice
 Disallow: /typing-engine-practice
 
-# Sitemap locations
+# --- Crawl budget -----------------------------------------------------------
+# Keep query-string duplicates of canonical pages out of the index.
+Disallow: /*?ref=
+Disallow: /*?utm_
+
+# --- Sitemaps ---------------------------------------------------------------
 Sitemap: https://typinghub.in/sitemap.xml
 Sitemap: https://typinghub.in/api/blogs/sitemap.xml

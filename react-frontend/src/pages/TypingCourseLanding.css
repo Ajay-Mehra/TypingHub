@@ -5,6 +5,44 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
 
 .typing-course-landing {
+  /* --- Design system, mirrored from styles/th-system.css / Home.css --------
+     Declared locally rather than adopting .th-scope, whose bare-element rules
+     (p / h3 / a) would override this page's own card typography.
+     Keep in step with th-system.css. */
+  --home-container: 1840px;
+  --section-gap: 16px;
+  --grid-gap: 16px;
+
+  --gov-surface: #ffffff;
+  --gov-border: #e3e9f2;
+  --gov-border-strong: #cfdcf3;
+  --gov-text: #0f172a;
+  --gov-subtext: #4a5568;
+  --gov-muted: #576578;
+  --gov-primary: #1e3a8a;
+  --gov-primary-hover: #1d4ed8;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  --e-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 22px -18px rgba(15, 23, 42, 0.32);
+  --e-card-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 22px 34px -22px rgba(15, 23, 42, 0.4);
+  --e-section: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 28px -24px rgba(15, 23, 42, 0.4);
+
+  --btn-h: 38px;
+  --btn-h-sm: 32px;
+  --btn-radius: 8px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --fs-h2: 23px;
+  --fs-h3: 16.5px;
+  --fs-body: 15px;
+  --fs-card: 14px;
+  --fs-sm: 13px;
+  --fs-pill: 11.5px;
+
   --tcl-bg:            #ffffff;
   --tcl-page-bg:       linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
   --tcl-surface:       #f8fafc;
@@ -33,7 +71,7 @@
   padding: 0 var(--tcl-page-pad) 40px;
   background: var(--tcl-page-bg);
   color: var(--tcl-text);
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: var(--tcl-body);
   line-height: 1.6;
   box-sizing: border-box;
@@ -44,13 +82,13 @@
 /* ── Base section card (same as Home.css `section`) ── */
 .typing-course-landing .tcl-section {
   width: 100%;
-  max-width: min(1400px, 100%);
-  margin: var(--tcl-gap) auto 0;
-  padding: var(--tcl-card-pad) clamp(14px, 2.8vw, 22px);
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid rgba(203, 213, 225, 0.95);
-  border-radius: var(--tcl-radius);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  max-width: min(var(--home-container), 100%);
+  margin: var(--section-gap, 16px) auto 0;
+  padding: 26px 28px;
+  background: var(--gov-surface, #ffffff);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-lg, 14px);
+  box-shadow: var(--e-section);
   box-sizing: border-box;
 }
 
@@ -73,7 +111,7 @@
 }
 
 .typing-course-landing .tcl-top-bar-inner {
-  max-width: 1400px;
+  max-width: min(var(--home-container), 100%);
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -112,7 +150,7 @@
 .typing-course-landing .tcl-subtext {
   font-size: 10.5px;
   color: #94a3b8;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   font-weight: 500;
 }
 
@@ -120,7 +158,7 @@
   font-size: 12.5px;
   font-weight: 700;
   color: #ffffff;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 /* Center Merged Search Bar */
@@ -146,11 +184,11 @@
 .typing-course-landing .tcl-category-dropdown {
   background: #f1f5f9;
   border: none;
-  border-right: 1px solid #cbd5e1;
+  border-right: 1px solid var(--gov-border, #e3e9f2);
   color: #0f172a;
   font-size: 12.5px;
   font-weight: 700;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   padding: 10px 10px 10px 12px;
   outline: none;
   cursor: pointer;
@@ -164,7 +202,7 @@
   padding: 10px 14px;
   font-size: 13.5px;
   color: #0f172a;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   background: transparent;
 }
 
@@ -217,7 +255,7 @@
   align-items: flex-start;
   color: #ffffff;
   transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 .typing-course-landing .tcl-action-btn:hover {
@@ -234,7 +272,7 @@
   top: 105%;
   right: 0;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: 8px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
   width: 210px;
@@ -272,7 +310,7 @@
   border: none;
   padding: 8px 14px;
   font-size: 12.5px;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: #334155;
   text-align: left;
   cursor: pointer;
@@ -303,7 +341,7 @@
 }
 
 .typing-course-landing .tcl-subbar-inner {
-  max-width: 1400px;
+  max-width: min(var(--home-container), 100%);
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -329,7 +367,7 @@
   color: #cbd5e1;
   font-size: 12.5px;
   font-weight: 600;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   padding: 5px 12px;
   border-radius: 4px;
   cursor: pointer;
@@ -366,11 +404,11 @@
   color: #38bdf8;
   white-space: nowrap;
   flex-shrink: 0;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 .typing-course-landing .trust-tag-text {
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   animation: tclTrustFadeIn 0.4s ease-out;
 }
 
@@ -412,7 +450,7 @@
   height: 32px;
   border-radius: 50%;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border, #e3e9f2);
   color: #334155;
   display: flex;
   align-items: center;
@@ -429,15 +467,27 @@
   transform: translateY(-1px);
 }
 
-.typing-course-landing .tcl-horizontal-courses-row {
-  display: flex;
-  gap: 14px;
-  overflow-x: auto;
-  padding: 6px 4px 16px;
-  margin-bottom: -10px;
-  scrollbar-width: thin;
-  scroll-behavior: smooth;
+/* Nothing scrolls now, so the carousel arrows have nothing to do. */
+.typing-course-landing .tcl-slider-nav-buttons {
+  display: none;
 }
+
+/* Courses were a horizontal scroller of fixed 312px cards, so cards in view
+   had different heights and 16 courses sat behind a scrollbar. Now the same
+   grid Home uses for .services-grid — which is the card these are modelled on
+   — so every row is equal height and every course is visible. */
+.typing-course-landing .tcl-horizontal-courses-row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: var(--grid-gap, 16px);
+  padding: 6px 0 4px;
+  margin-bottom: 0;
+  overflow: visible;
+}
+
+/* Home's ladder: 4 down to 1180, then 2, then 1 */
+@media (max-width: 1180px) { .typing-course-landing .tcl-horizontal-courses-row { --cols: 2; } }
+@media (max-width: 620px)  { .typing-course-landing .tcl-horizontal-courses-row { --cols: 1; } }
 
 .typing-course-landing .tcl-horizontal-courses-row::-webkit-scrollbar {
   height: 6px;
@@ -454,8 +504,13 @@
 }
 
 .typing-course-landing .tcl-slider-card-item {
-  flex-shrink: 0;
-  width: 312px;
+  min-width: 0;
+  width: 100%;
+  display: flex; /* lets the card fill the row height so footers line up */
+}
+
+.typing-course-landing .tcl-slider-card-item > .course-card {
+  width: 100%;
 }
 
 
@@ -513,7 +568,7 @@
   flex-shrink: 0;
   background: #fff;
   border: 1px solid var(--tcl-border);
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   padding: 0 10px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -538,7 +593,7 @@
   flex: 1;
   padding: 7px 8px;
   font-size: var(--tcl-body);
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   border: none;
   background: transparent;
   color: var(--tcl-text);
@@ -592,7 +647,7 @@
 .typing-course-landing .tcl-exam-icon {
   width: 44px;
   height: 44px;
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -617,7 +672,7 @@
   font-size: var(--tcl-h2);
   font-weight: 700;
   color: var(--tcl-text);
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.3;
 }
 
@@ -665,12 +720,12 @@
   height: 32px;
   padding: 0 14px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   font-size: 12px;
   font-weight: 700;
   color: #fff;
   cursor: pointer;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   transition: opacity 0.15s, transform 0.15s;
   white-space: nowrap;
 }
@@ -718,7 +773,7 @@
 .typing-course-landing .tcl-feature-icon-wrap {
   width: 44px;
   height: 44px;
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -887,10 +942,10 @@
   justify-content: center;
   width: 100%;
   height: 36px;
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   font-size: 13px;
   font-weight: 700;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   cursor: pointer;
   border: none;
   transition: background 0.15s;
@@ -919,12 +974,14 @@
    SHARED CLEAN DESIGN SYSTEM (Identical to Home.css / CreateTest.css)
    ============================================================ */
 .typing-course-landing .home-section-heading {
-  font-size: 20px;
+  font-size: var(--fs-h2, 23px);
+  gap: 10px;
+  letter-spacing: -0.3px;
   font-weight: 700;
   color: #0f172a;
   margin-bottom: 8px;
   text-align: center;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.3;
   display: flex;
   align-items: center;
@@ -938,29 +995,32 @@
 }
 
 .typing-course-landing .home-section-subtext {
-  font-size: 14px;
-  color: #475569;
+  font-size: var(--fs-body, 15px);
+  color: var(--gov-subtext, #4a5568);
   text-align: center;
-  margin-bottom: 20px;
+  max-width: 780px;
+  margin: 8px auto 22px;
   line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   width: 100%;
 }
 
 /* Panels */
 .typing-course-landing .resources-section-clean,
+/* Identical to .th-scope section in th-system.css */
 .typing-course-landing .why-typinghub-section,
 .typing-course-landing .faq-section-clean,
-.typing-course-landing .achievements-section-clean {
+.typing-course-landing .achievements-section-clean,
+.typing-course-landing .resources-section-clean {
   width: 100%;
-  max-width: min(1400px, 100%);
-  margin: 16px auto 0;
-  padding: 22px 20px;
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  max-width: min(var(--home-container), 100%);
+  margin: var(--section-gap, 16px) auto 0;
+  padding: 26px 28px;
+  background: var(--gov-surface, #ffffff);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-lg, 14px);
   box-sizing: border-box;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--e-section);
 }
 
 /* Why Feature Pill Grid */
@@ -984,8 +1044,8 @@
 }
 
 .typing-course-landing .why-feature-pill-card {
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
   background: #ffffff;
   padding: 18px 16px;
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
@@ -1007,7 +1067,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   margin-bottom: 10px;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .typing-course-landing .why-feature-pill-card h4 {
@@ -1015,7 +1075,7 @@
   font-size: 16px;
   font-weight: 700;
   color: #0f172a;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .typing-course-landing .why-feature-pill-card p {
@@ -1023,7 +1083,7 @@
   font-size: 13px;
   color: #475569;
   line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* FAQ Clean Grid */
@@ -1040,18 +1100,23 @@
   }
 }
 
+/* Identical to #home-page .faq-item — no accent border, card shadow, hover */
 .typing-course-landing .faq-card-clean {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-left: 4px solid #2563eb;
-  border-radius: 10px;
-  padding: 18px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  text-align: left;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  text-align: left;
+  padding: 18px 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
+  box-shadow: var(--e-card);
+  transition: border-color 0.2s var(--ease, ease), box-shadow 0.2s var(--ease, ease);
+}
+
+.typing-course-landing .faq-card-clean:hover {
+  border-color: #2563eb;
+  box-shadow: var(--e-card-hover);
 }
 
 .typing-course-landing .faq-card-clean:hover {
@@ -1061,43 +1126,62 @@
 }
 
 .typing-course-landing .faq-card-header {
-  margin-bottom: 8px;
+  margin-bottom: 5px;
   text-align: left;
   width: 100%;
 }
 
+/* Base chip — used by the pricing plan badges. */
 .typing-course-landing .faq-pill {
   display: inline-block;
-  font-size: 10.5px;
-  font-weight: 800;
+  font-size: var(--fs-pill, 11.5px);
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #eff6ff;
+  padding: 4px 12px;
+  border-radius: var(--r-pill, 999px);
+  background: #eef4ff;
+  color: var(--gov-primary, #1e3a8a);
+  border: 1px solid #cddcf7;
+  text-align: center;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Home's .faq-item-topic: a plain uppercase label, not a chip.
+   Scoped to the FAQ cards — the pricing cards reuse .faq-pill as a plan badge
+   and still want the chip treatment. */
+.typing-course-landing .faq-card-clean .faq-pill {
+  display: block;
+  font-size: var(--fs-pill, 11.5px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
   color: #2563eb;
-  border: 1px solid #bfdbfe;
-  margin-bottom: 6px;
+  border: none;
+  margin-bottom: 3px;
   text-align: left;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .typing-course-landing .faq-card-header h3 {
-  margin: 0;
-  font-size: 15.5px;
+  margin: 0 0 5px;
+  font-size: var(--fs-h3, 16.5px);
   font-weight: 700;
   color: #0f172a;
   line-height: 1.45;
   text-align: left;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .typing-course-landing .faq-answer-clean {
   margin: 0;
-  font-size: 13.5px;
-  color: #475569;
-  line-height: 1.55;
-  font-family: 'Roboto Serif', serif;
+  font-size: var(--fs-card, 14px);
+  color: var(--gov-subtext, #4a5568);
+  line-height: 1.6;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* Community Study Groups */
@@ -1115,8 +1199,8 @@
 }
 
 .typing-course-landing .lt-group-card-clean {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
   background: #ffffff;
   padding: 18px 20px;
   display: flex;
@@ -1137,7 +1221,7 @@
 .typing-course-landing .lt-group-icon-clean {
   width: 46px;
   height: 46px;
-  border-radius: 12px;
+  border-radius: var(--r-md, 12px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1160,7 +1244,7 @@
   font-size: 15.5px;
   font-weight: 700;
   color: #0f172a;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .typing-course-landing .lt-group-text-clean p {
@@ -1168,7 +1252,7 @@
   font-size: 13px;
   color: #64748b;
   line-height: 1.45;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .typing-course-landing .lt-clean-join-btn {
@@ -1183,7 +1267,7 @@
   white-space: nowrap;
   flex-shrink: 0;
   transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .typing-course-landing .lt-clean-join-btn.whatsapp { background: #25D366; color: #ffffff; }
@@ -1199,7 +1283,7 @@
   padding: 14px 20px;
   margin-top: var(--tcl-gap);
   background: rgba(255, 255, 255, 0.98);
-  border: 1px solid rgba(203, 213, 225, 0.95);
+  border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: var(--tcl-radius);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
@@ -1474,8 +1558,8 @@
 .typing-course-landing .tcl-pricing-comparison-table-wrap {
   margin-top: 30px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
   padding: 32px 28px;
   box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
   width: 100%;
@@ -1488,7 +1572,7 @@
   color: #0f172a;
   margin: 0 0 24px 0;
   text-align: center;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   width: 100%;
   letter-spacing: -0.2px;
 }
@@ -1498,7 +1582,7 @@
   border-collapse: collapse;
   font-size: 13.5px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -1507,20 +1591,20 @@
 .typing-course-landing .tcl-pricing-comparison-table td {
   padding: 16px 24px;
   text-align: center;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--gov-border, #e3e9f2);
 }
 
 /* Explicit vertical column tracks to make things stand out alag-alag */
 .typing-course-landing .tcl-pricing-comparison-table th:nth-child(2),
 .typing-course-landing .tcl-pricing-comparison-table td:nth-child(2) {
-  border-left: 1px solid #e2e8f0;
-  border-right: 1px solid #e2e8f0;
+  border-left: 1px solid var(--gov-border, #e3e9f2);
+  border-right: 1px solid var(--gov-border, #e3e9f2);
   background: #ffffff;
 }
 
 .typing-course-landing .tcl-pricing-comparison-table th:nth-child(3),
 .typing-course-landing .tcl-pricing-comparison-table td:nth-child(3) {
-  border-right: 1px solid #e2e8f0;
+  border-right: 1px solid var(--gov-border, #e3e9f2);
   background: rgba(37, 99, 235, 0.01); /* very light blue tint to distinguish column */
 }
 
@@ -1536,14 +1620,14 @@
   color: #1e293b;
   background: #f8fafc;
   width: 25%;
-  border-right: 1px solid #cbd5e1; /* solid border to separate titles from values! */
+  border-right: 1px solid var(--gov-border, #e3e9f2); /* solid border to separate titles from values! */
 }
 
 .typing-course-landing .tcl-pricing-comparison-table th {
   font-weight: 600;
   color: #0f172a;
   background: #f1f5f9 !important;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 13.5px;
   border-bottom: 2px solid #cbd5e1;
 }
@@ -1586,5 +1670,22 @@
 @media (max-width: 768px) {
   .typing-course-landing .tcl-pricing-comparison-table-wrap {
     overflow-x: auto;
+  }
+}
+
+/* Mirrors Home.css:1274-1288 — Header.css drops its zoom at this same
+   breakpoint, so every declared px renders 1:1 and the scale is tuned about a
+   tenth smaller to compensate. */
+@media (max-width: 900px) {
+  .typing-course-landing {
+    zoom: 1;
+    --grid-gap: 12px;
+    --section-gap: 12px;
+    --fs-h2: 19px;
+    --fs-h3: 15.5px;
+    --fs-body: 14.5px;
+    --fs-card: 13.5px;
+    --fs-sm: 12.5px;
+    --fs-pill: 11px;
   }
 }

@@ -1,342 +1,929 @@
-/* Admin Login Page - Redesigned to Aligned Home Page Category Style */
+/* ============================================================================
+   Admin Portal & Careers — the public entry page for the admin panel.
 
-/* Force typography consistency across all elements */
-.admin-page,
-.admin-page * {
-  font-family: 'Roboto Serif', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif !important;
-}
+   Built on the same design system as the rest of the site (styles/th-system.css):
+   same type ladder, same section shell, same card surface, same accent cycle.
+   Selectors stay scoped to .admin-page because CRA bundles all CSS globally.
+   ========================================================================== */
 
 .admin-page {
-  --gov-bg: #ffffff;
+  /* --- Layout ------------------------------------------------------------ */
+  --home-container: 1840px;
+  --page-pad: clamp(12px, 3vw, 28px);
+  --section-gap: 16px;
+  --section-pad: 26px 28px;
+  --grid-gap: 16px;
+
+  /* --- Colour ------------------------------------------------------------ */
   --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
-  --gov-surface: #f8fafc;
-  --gov-border: #cbd5e1;
+  --gov-surface: #ffffff;
+  --gov-border: #e3e9f2;
+  --gov-border-strong: #cfdcf3;
   --gov-text: #0f172a;
-  --gov-subtext: #475569;
+  --gov-subtext: #4a5568;
+  --gov-muted: #576578;
   --gov-primary: #1e3a8a;
-  --gov-radius: 8px;
-  --page-pad: clamp(10px, 2vw, 18px);
-  --card-pad: 10px;
-  --grid-gap: 10px;
+  --gov-primary-hover: #1d4ed8;
+
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-line: #bfdbfe;
+  --accent-ink: #1d4ed8;
+
+  /* --- Radius / elevation ------------------------------------------------ */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+  --btn-h: 38px;
+  --btn-h-sm: 34px;
+  --btn-radius: 8px;
+  --e-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 22px -18px rgba(15, 23, 42, 0.32);
+  --e-card-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 22px 34px -22px rgba(15, 23, 42, 0.4);
+  --e-section: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 28px -24px rgba(15, 23, 42, 0.4);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* --- Type scale --------------------------------------------------------- */
+  --fs-h2: 23px;
+  --fs-h3: 16.5px;
+  --fs-body: 15px;
+  --fs-card: 14px;
+  --fs-sm: 13px;
+  --fs-pill: 11.5px;
 
   min-height: 100vh;
+  padding: 16px var(--page-pad) 48px;
+  box-sizing: border-box;
+  overflow-x: hidden;
   background: var(--gov-page-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--page-pad);
   color: var(--gov-text);
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* 8% below the site's 0.9: this page is a dense single-screen console and
+     reads better a notch smaller. zoom scales type, spacing, icons and borders
+     together, so the whole layout stays in proportion. */
+  zoom: 0.83;
 }
 
-/* Master Container (Full Width Aligned) */
-.admin-center-section {
-  max-width: min(1400px, 100%);
+.admin-shell {
   width: 100%;
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid rgba(203, 213, 225, 0.95);
-  border-radius: var(--gov-radius);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-  overflow: hidden;
-}
-
-/* Header Section */
-.department-header {
-  padding: var(--card-pad) clamp(14px, 2.8vw, 22px);
-  border-bottom: 1px solid #e2e8f0;
+  max-width: min(var(--home-container), 100%);
+  margin: 0 auto;
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 20px;
+  flex-direction: column;
+  gap: var(--section-gap);
 }
 
-.header-content {
-  flex: 1;
-  text-align: left;
+/* ============================================================================
+   HERO — masthead and sign-in in ONE section, so the login is in the first
+   view without scrolling.
+   ========================================================================== */
+.admin-page .admin-hero {
+  background:
+    radial-gradient(900px 220px at 22% -20%, rgba(37, 99, 235, 0.12) 0%, rgba(37, 99, 235, 0) 72%),
+    radial-gradient(rgba(30, 58, 138, 0.05) 1px, transparent 1px),
+    linear-gradient(180deg, #ffffff 0%, #f4f8ff 58%, #ffffff 100%);
+  background-size: auto, 22px 22px, auto;
 }
 
-.department-main-title {
-  font-size: 20px;
+.admin-page .admin-hero-top {
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--gov-border);
+  text-align: center;
+}
+
+.admin-page .admin-title {
+  margin: 0 0 5px;
+  font-size: 26px;
   font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+  text-align: center;
   color: var(--gov-text);
-  margin: 0 0 4px 0;
-  line-height: 1.3;
 }
 
-.department-subtitle {
-  font-size: 14px;
-  color: var(--gov-subtext);
+/* Kept to one line above the mobile breakpoint, where it is allowed to wrap
+   instead of being clipped. */
+.admin-page .admin-subtitle {
   margin: 0;
+  font-size: var(--fs-body);
   line-height: 1.5;
+  text-align: center;
+  color: var(--gov-subtext);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Unified 4-Column Cards Grid */
-.all-cards-grid {
-  padding: var(--card-pad) clamp(14px, 2.8vw, 22px);
+
+.admin-page .admin-hero-note {
+  margin: 14px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  text-align: center;
+  color: var(--gov-muted);
+}
+
+/* ============================================================================
+   SECTION SHELL — identical recipe to #home-page section
+   ========================================================================== */
+.admin-page .admin-section {
+  width: 100%;
+  padding: var(--section-pad);
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-section);
+  box-sizing: border-box;
+}
+
+.admin-page .admin-section-head {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.admin-page .admin-section-eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--fs-pill);
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--gov-primary-hover);
+}
+
+.admin-page .admin-section-head h2 {
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.2px;
+  color: var(--gov-text);
+}
+
+.admin-page .admin-section-head p {
+  max-width: 720px;
+  margin: 8px auto 0;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+}
+
+
+/* Two lines at desktop: the copy is ~165 characters and this width fits ~85
+   per line. Widen the column and it drops to one; narrow it and it runs to
+   three. */
+.admin-page .admin-section-head p.admin-lede {
+  max-width: 760px;
+}
+
+/* ============================================================================
+   MISSION
+   ========================================================================== */
+.admin-page .admin-mission-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--grid-gap);
+  align-items: stretch;
 }
 
-/* ============================
-   Category Cards Design (From Homepage)
-   ============================ */
-.category-card-clean {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 16px 12px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+.admin-page .admin-mission-card {
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 22px 18px 20px;
   text-align: center;
-  position: relative;
-  text-decoration: none;
+  background:
+    radial-gradient(120% 70px at 50% 0%, rgba(37, 99, 235, 0.045) 0%, rgba(37, 99, 235, 0) 100%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
   box-sizing: border-box;
-  height: 100%;
+  transition: transform 0.22s var(--ease), border-color 0.22s var(--ease),
+    box-shadow 0.22s var(--ease);
 }
 
-.category-card-clean:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
+.admin-page .admin-mission-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-line);
+  box-shadow: var(--e-card-hover);
 }
 
-/* Distinguish Action Cards (Login & Register) - Clean Government style with Sharp Corners */
-.category-card-clean.action-card-trigger {
-  background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 0px !important; /* Sharp corners */
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
-  transition: all 0.2s ease !important;
-}
+.admin-page .admin-mission-card.blue   { --accent: #2563eb; --accent-soft: #eff6ff; --accent-line: #bfdbfe; --accent-ink: #1d4ed8; }
+.admin-page .admin-mission-card.green  { --accent: #16a34a; --accent-soft: #f0fdf4; --accent-line: #bbf7d0; --accent-ink: #166534; }
+.admin-page .admin-mission-card.orange { --accent: #ea580c; --accent-soft: #fff7ed; --accent-line: #fed7aa; --accent-ink: #c2410c; }
+.admin-page .admin-mission-card.purple { --accent: #9333ea; --accent-soft: #faf5ff; --accent-line: #e9d5ff; --accent-ink: #7e22ce; }
 
-.category-card-clean.action-card-trigger:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
-  border-color: #94a3b8 !important;
-}
-
-/* Accent top-borders with sharp corners */
-.category-card-clean.blue.action-card-trigger {
-  border-top: 4px solid #1e3a8a !important;
-}
-
-.category-card-clean.green.action-card-trigger {
-  border-top: 4px solid #16a34a !important;
-}
-
-/* Sharp badges */
-.category-card-clean.action-card-trigger .category-badge {
-  border-radius: 0px !important; /* Sharp corners */
-  font-weight: 700 !important;
-}
-
-.category-card-clean.blue.action-card-trigger .category-badge {
-  background: #eff6ff !important;
-  color: #1e3a8a !important;
-  border: 1px solid #bfdbfe !important;
-}
-
-.category-card-clean.green.action-card-trigger .category-badge {
-  background: #f0fdf4 !important;
-  color: #166534 !important;
-  border: 1px solid #bbf7d0 !important;
-}
-
-/* Sharp Icon wrappers */
-.category-card-clean.action-card-trigger .category-icon-clean {
-  border-radius: 4px !important; /* Sharp corners with slight curve */
-  font-size: 18px !important;
-}
-
-.category-card-clean.blue.action-card-trigger .category-icon-clean {
-  background: #eff6ff !important;
-  color: #1e3a8a !important;
-  border: 1px solid #bfdbfe !important;
-}
-
-.category-card-clean.green.action-card-trigger .category-icon-clean {
-  background: #f0fdf4 !important;
-  color: #16a34a !important;
-  border: 1px solid #bbf7d0 !important;
-}
-
-/* Sharp buttons matching gov-table-btn-start */
-.category-card-clean.action-card-trigger .category-btn {
-  border-radius: 0px !important; /* Sharp corners */
-  font-weight: 700 !important;
-  color: #ffffff !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.category-card-clean.blue.action-card-trigger .category-btn {
-  background: #1e3a8a !important;
-}
-
-.category-card-clean.blue.action-card-trigger .category-btn:hover {
-  background: #1e40af !important;
-}
-
-.category-card-clean.green.action-card-trigger .category-btn {
-  background: #16a34a !important;
-}
-
-.category-card-clean.green.action-card-trigger .category-btn:hover {
-  background: #15803d !important;
-}
-
-/* Reset colors for action cards texts back to normal slate/black */
-.category-card-clean.action-card-trigger .category-title-clean {
-  color: #0f172a !important;
-}
-
-.category-card-clean.action-card-trigger .category-desc-clean {
-  color: #475569 !important;
-}
-
-/* Action Triggers pointer */
-.action-card-trigger,
-.link-card-trigger {
-  cursor: pointer;
-}
-
-/* Border Accent Colors */
-.category-card-clean.blue { border-top: 4px solid #1976d2; }
-.category-card-clean.green { border-top: 4px solid #2e7d32; }
-.category-card-clean.orange { border-top: 4px solid #e65100; }
-.category-card-clean.purple { border-top: 4px solid #8e24aa; }
-.category-card-clean.red { border-top: 4px solid #c62828; }
-.category-card-clean.teal { border-top: 4px solid #0d9488; }
-
-/* Category Icon Wrapper */
-.category-icon-clean {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+.admin-page .admin-mission-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
-  margin-bottom: 10px;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 12px;
+  font-size: 20px;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
   flex-shrink: 0;
 }
 
-.category-icon-clean.blue { background: #eff6ff; color: #1976d2; border: 1px solid #bfdbfe; }
-.category-icon-clean.green { background: #f0fdf4; color: #2e7d32; border: 1px solid #bbf7d0; }
-.category-icon-clean.orange { background: #fff7ed; color: #e65100; border: 1px solid #fed7aa; }
-.category-icon-clean.purple { background: #faf5ff; color: #8e24aa; border: 1px solid #e9d5ff; }
-.category-icon-clean.red { background: #fef2f2; color: #c62828; border: 1px solid #fecaca; }
-.category-icon-clean.teal { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
-
-/* Category Badges */
-.category-badge {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  margin-bottom: 10px;
-  text-transform: uppercase;
-}
-
-.category-badge.blue { background: #eff6ff; color: #1976d2; border: 1px solid #bfdbfe; }
-.category-badge.green { background: #f0fdf4; color: #2e7d32; border: 1px solid #bbf7d0; }
-.category-badge.orange { background: #fff7ed; color: #e65100; border: 1px solid #fed7aa; }
-.category-badge.purple { background: #faf5ff; color: #8e24aa; border: 1px solid #e9d5ff; }
-.category-badge.red { background: #fef2f2; color: #c62828; border: 1px solid #fecaca; }
-.category-badge.teal { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
-
-/* Card Title & Desc */
-.category-title-clean {
-  font-size: 14.5px;
+.admin-page .admin-mission-card h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-h3);
   font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-}
-
-.category-desc-clean {
-  font-size: 11.5px;
-  color: #475569;
-  margin: 0 0 12px 0;
-  line-height: 1.4;
-  flex-grow: 1;
-}
-
-/* Category Buttons */
-.category-btn {
-  margin-top: auto;
-  font-size: 11.5px;
-  font-weight: 700;
-  text-decoration: none;
-  padding: 6px 12px;
-  border-radius: 6px;
-  width: 100%;
-  box-sizing: border-box;
-  text-align: center;
-  transition: all 0.2s ease;
-  border: none;
-  cursor: pointer;
-  display: inline-block;
-}
-
-.category-btn.blue { background: #eff6ff; color: #1976d2; border: 1px solid #bfdbfe; }
-.category-btn.blue:hover { background: #1976d2; color: #ffffff; }
-
-.category-btn.green { background: #f0fdf4; color: #2e7d32; border: 1px solid #bbf7d0; }
-.category-btn.green:hover { background: #2e7d32; color: #ffffff; }
-
-.category-btn.orange { background: #fff7ed; color: #e65100; border: 1px solid #fed7aa; }
-.category-btn.orange:hover { background: #e65100; color: #ffffff; }
-
-.category-btn.purple { background: #faf5ff; color: #8e24aa; border: 1px solid #e9d5ff; }
-.category-btn.purple:hover { background: #8e24aa; color: #ffffff; }
-
-.category-btn.red { background: #fef2f2; color: #c62828; border: 1px solid #fecaca; }
-.category-btn.red:hover { background: #c62828; color: #ffffff; }
-
-.category-btn.teal { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
-.category-btn.teal:hover { background: #0d9488; color: #ffffff; }
-
-/* Footer Section */
-.center-footer-message {
-  padding: var(--card-pad) clamp(14px, 2.8vw, 22px);
-  border-top: 1px solid #e2e8f0;
-  text-align: center;
-}
-
-.center-footer-message p {
-  font-size: 14px;
+  line-height: 1.35;
   color: var(--gov-text);
+}
+
+.admin-page .admin-mission-card p {
   margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+}
+
+/* ============================================================================
+   PORTAL ACCESS
+   ========================================================================== */
+.admin-page .admin-access-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+.admin-page .admin-access-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 20px 22px;
+  text-align: left;
+  font-family: inherit;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: transform 0.22s var(--ease), border-color 0.22s var(--ease),
+    box-shadow 0.22s var(--ease), background 0.22s var(--ease);
+}
+
+.admin-page .admin-access-card:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+  border-color: #bfdbfe;
+  box-shadow: var(--e-card-hover);
+}
+
+.admin-page .admin-access-card:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.admin-page .admin-access-card.is-primary {
+  background: linear-gradient(180deg, #f7faff 0%, #eef4ff 100%);
+  border-color: #bfdbfe;
+}
+
+.admin-page .admin-access-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  font-size: 19px;
+  color: #ffffff;
+  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
+  border: 1px solid #1a327a;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+}
+
+.admin-page .admin-access-body { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+
+.admin-page .admin-access-title {
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gov-text);
+}
+
+.admin-page .admin-access-desc {
+  margin-top: 3px;
+  font-size: var(--fs-sm);
   line-height: 1.5;
+  color: var(--gov-subtext);
 }
 
-.center-footer-message strong {
-  color: var(--gov-primary);
+.admin-page .admin-access-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: var(--btn-h);
+  padding: 0 18px;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  color: #ffffff;
+  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
+  border: 1px solid #1a327a;
+  border-radius: var(--btn-radius);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+  transition: background 0.18s var(--ease);
 }
 
-/* Responsive Design */
-@media (max-width: 1024px) {
-  .all-cards-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.admin-page .admin-access-card:hover .admin-access-cta {
+  background: linear-gradient(180deg, #2f5fd0 0%, #1d4ed8 100%);
+}
+
+.admin-page .admin-access-cta svg { font-size: 11px; }
+
+/* ============================================================================
+   RECRUITMENT
+   ========================================================================== */
+.admin-page .admin-jobs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: var(--grid-gap);
+  align-items: stretch;
+}
+
+.admin-page .admin-job-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: transform 0.22s var(--ease), border-color 0.22s var(--ease),
+    box-shadow 0.22s var(--ease);
+}
+
+.admin-page .admin-job-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #2563eb 0%, #bfdbfe 100%);
+}
+
+.admin-page .admin-job-card.is-pinned::before {
+  background: linear-gradient(90deg, #ea580c 0%, #fed7aa 100%);
+}
+
+.admin-page .admin-job-card:hover {
+  transform: translateY(-2px);
+  border-color: #bfdbfe;
+  box-shadow: var(--e-card-hover);
+}
+
+.admin-page .admin-job-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+
+.admin-page .admin-job-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  font-size: 17px;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: var(--r-md);
+  flex-shrink: 0;
+}
+
+.admin-page .admin-job-head h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gov-text);
+}
+
+.admin-page .admin-job-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-page .admin-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  font-size: var(--fs-pill);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--r-pill);
+}
+
+.admin-page .admin-job-metaitem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-sm);
+  color: var(--gov-muted);
+}
+
+.admin-page .admin-job-metaitem svg { font-size: 11px; color: #94a3b8; }
+
+.admin-page .admin-job-body {
+  margin: 0 0 14px;
+  font-size: var(--fs-card);
+  line-height: 1.6;
+  color: var(--gov-subtext);
+}
+
+.admin-page .admin-job-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--gov-border);
+}
+
+.admin-page .admin-job-deadline {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: #c2410c;
+}
+
+.admin-page .admin-job-deadline.is-open { color: #166534; }
+
+.admin-page .admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: var(--btn-h);
+  padding: 0 18px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  color: #ffffff;
+  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
+  border: 1px solid #1a327a;
+  border-radius: var(--btn-radius);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  transition: background 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.admin-page .admin-btn:hover {
+  background: linear-gradient(180deg, #2f5fd0 0%, #1d4ed8 100%);
+  transform: translateY(-1px);
+}
+
+.admin-page .admin-btn--sm { height: var(--btn-h-sm); padding: 0 14px; font-size: 12.5px; }
+.admin-page .admin-btn svg { font-size: 11px; }
+
+/* ============================================================================
+   ANNOUNCEMENTS
+   ========================================================================== */
+.admin-page .admin-notice-list { display: flex; flex-direction: column; gap: 10px; }
+
+.admin-page .admin-notice-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-left: 3px solid #2563eb;
+  border-radius: var(--r-sm);
+  box-sizing: border-box;
+}
+
+.admin-page .admin-notice-item.is-pinned { border-left-color: #ea580c; background: #fffdf9; }
+
+.admin-page .admin-notice-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: var(--r-sm);
+  flex-shrink: 0;
+}
+
+.admin-page .admin-notice-item h3 {
+  margin: 0 0 3px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gov-text);
+}
+
+.admin-page .admin-notice-item p {
+  margin: 0;
+  font-size: var(--fs-card);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+}
+
+/* ============================================================================
+   QUICK LINKS
+   ========================================================================== */
+.admin-page .admin-links-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--grid-gap);
+  align-items: stretch;
+}
+
+.admin-page .admin-link-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 210px;
+  padding: 20px 14px 18px;
+  text-align: center;
+  text-decoration: none;
+  background:
+    radial-gradient(120% 70px at 50% 0%, rgba(37, 99, 235, 0.045) 0%, rgba(37, 99, 235, 0) 100%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  box-sizing: border-box;
+  transition: transform 0.22s var(--ease), border-color 0.22s var(--ease),
+    box-shadow 0.22s var(--ease);
+}
+
+.admin-page .admin-link-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-line);
+  box-shadow: var(--e-card-hover);
+}
+
+.admin-page .admin-link-card.blue   { --accent: #2563eb; --accent-soft: #eff6ff; --accent-line: #bfdbfe; --accent-ink: #1d4ed8; }
+.admin-page .admin-link-card.green  { --accent: #16a34a; --accent-soft: #f0fdf4; --accent-line: #bbf7d0; --accent-ink: #166534; }
+.admin-page .admin-link-card.orange { --accent: #ea580c; --accent-soft: #fff7ed; --accent-line: #fed7aa; --accent-ink: #c2410c; }
+.admin-page .admin-link-card.purple { --accent: #9333ea; --accent-soft: #faf5ff; --accent-line: #e9d5ff; --accent-ink: #7e22ce; }
+
+.admin-page .admin-link-badge {
+  margin-bottom: 8px;
+  font-size: var(--fs-pill);
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.admin-page .admin-link-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+  font-size: 19px;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
+  flex-shrink: 0;
+}
+
+.admin-page .admin-link-card h3 {
+  margin: 0 0 5px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gov-text);
+}
+
+.admin-page .admin-link-card p {
+  margin: 0 0 12px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--gov-subtext);
+}
+
+.admin-page .admin-link-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: var(--btn-h-sm);
+  margin-top: auto;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  color: var(--accent-ink);
+  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
+  border: 1px solid var(--accent);
+  border-radius: var(--btn-radius);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
+  box-sizing: border-box;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.admin-page .admin-link-card:hover .admin-link-cta {
+  color: #ffffff;
+  background: var(--accent);
+}
+
+.admin-page .admin-link-cta svg { font-size: 10px; }
+
+/* ============================================================================
+   FAQ — same card as the FAQ everywhere else on the site
+   ========================================================================== */
+.admin-page .admin-faq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
+  align-items: stretch;
+}
+
+.admin-page .admin-faq-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 18px 20px;
+  text-align: left;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  box-sizing: border-box;
+  transition: transform 0.22s var(--ease), border-color 0.22s var(--ease),
+    box-shadow 0.22s var(--ease);
+}
+
+.admin-page .admin-faq-card:hover {
+  transform: translateY(-2px);
+  border-color: #bfdbfe;
+  box-shadow: var(--e-card-hover);
+}
+
+/* A plain uppercase label, not a chip — matches the FAQ on the other pages. */
+.admin-page .admin-faq-pill {
+  display: block;
+  margin-bottom: 3px;
+  font-size: var(--fs-pill);
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.admin-page .admin-faq-card h3 {
+  margin: 0 0 5px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--gov-text);
+}
+
+.admin-page .admin-faq-card p {
+  margin: 0;
+  font-size: var(--fs-card);
+  line-height: 1.6;
+  color: var(--gov-subtext);
+}
+
+/* ============================================================================
+   FOOTER — the "why" note, then the two standing reminders
+   ========================================================================== */
+/* index.css styles the bare `footer` element with display:flex, 45px padding
+   and its own background. This IS a <footer>, so all of that landed here and
+   squashed the two note cards into shrink-to-fit flex items instead of a
+   full-width two-column grid. Reset the inherited properties explicitly. */
+.admin-page .admin-foot {
+  display: block;
+  flex-wrap: nowrap;
+  align-items: normal;
+  justify-content: normal;
+  gap: 0;
+  width: 100%;
+  color: var(--gov-text);
+  padding: var(--section-pad);
+  background:
+    radial-gradient(760px 200px at 50% 0%, rgba(214, 0, 28, 0.06) 0%, rgba(214, 0, 28, 0) 70%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-section);
+  box-sizing: border-box;
+}
+
+.admin-page .admin-foot-love {
+  text-align: center;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--gov-border);
+}
+
+/* Tricolour ring around the heart — the only place on the site that uses it,
+   so it reads as a signature rather than decoration. */
+.admin-page .admin-foot-heart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 12px;
+  font-size: 21px;
+  color: #d6001c;
+  background: #ffffff;
+  border: 2px solid transparent;
+  border-radius: var(--r-pill);
+  background-image:
+    linear-gradient(#ffffff, #ffffff),
+    linear-gradient(180deg, #ff9933 0%, #ffffff 50%, #138808 100%);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: 0 2px 10px -4px rgba(214, 0, 28, 0.4);
+}
+
+.admin-page .admin-foot-love h2 {
+  margin: 0 0 8px;
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.2px;
+  color: var(--gov-text);
+}
+
+.admin-page .admin-foot-love p {
+  max-width: 720px;
+  margin: 0 auto;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--gov-subtext);
+}
+
+.admin-page .admin-foot-notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+.admin-page .admin-foot-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-sizing: border-box;
+}
+
+.admin-page .admin-foot-note-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--r-sm);
+  flex-shrink: 0;
+}
+
+.admin-page .admin-foot-note h3 {
+  margin: 0 0 3px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gov-text);
+}
+
+.admin-page .admin-foot-note p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+}
+
+/* Held on one line; below the desktop breakpoint it is allowed to wrap rather
+   than be clipped. */
+.admin-page .admin-foot-oneline {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A global rule makes bare <a> display:block, which put this link on its own
+   line and pushed the trailing text onto a third. Force it back inline. */
+.admin-page .admin-foot-note a {
+  display: inline;
+  color: var(--gov-primary-hover);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ============================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (min-width: 2000px) {
+  .admin-page { --home-container: 2000px; --grid-gap: 20px; --section-pad: 30px 28px; }
+}
+
+@media (max-width: 1250px) {
+  .admin-page .admin-links-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1100px) {
+  .admin-page { --section-pad: 22px 20px; }
+  .admin-page .admin-mission-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-page .admin-access-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The header drops its zoom here, so this page has to as well — otherwise it
+   renders ~10% larger than the rest of the site on a phone. */
+@media (max-width: 900px) {
+  .admin-page { zoom: 1; }
+
+  .admin-page .admin-title { font-size: 22px; }
+  .admin-page .admin-section-head h2,
+  .admin-page .admin-foot-love h2 { font-size: 19px; }
+
+  /* Below the desktop breakpoint the subtitle is allowed to wrap rather than
+     be clipped by the one-line rule. */
+  .admin-page .admin-subtitle,
+  .admin-page .admin-foot-oneline { white-space: normal; overflow: visible; }
 }
 
 @media (max-width: 768px) {
-  .all-cards-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .admin-page {
+    --section-pad: 18px 16px;
+    --grid-gap: 12px;
+    --fs-h3: 15.5px;
+    --fs-body: 14.5px;
+    --fs-card: 13.5px;
+    --fs-sm: 12.5px;
+    --fs-pill: 11px;
   }
+
+  .admin-page .admin-links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-page .admin-jobs-grid,
+  .admin-page .admin-faq-grid,
+  .admin-page .admin-foot-notes { grid-template-columns: minmax(0, 1fr); }
+
+  .admin-page .admin-access-card { flex-wrap: wrap; }
+  .admin-page .admin-access-cta { width: 100%; }
 }
 
-@media (max-width: 480px) {
-  .admin-page {
-    padding: 12px;
-  }
+@media (max-width: 560px) {
+  .admin-page .admin-mission-grid,
+  .admin-page .admin-links-grid { grid-template-columns: minmax(0, 1fr); }
 
-  .all-cards-grid {
-    grid-template-columns: 1fr;
+  .admin-page .admin-title { font-size: 20px; }
+  .admin-page .admin-section-head h2,
+  .admin-page .admin-foot-love h2 { font-size: 17.5px; }
+  .admin-page .admin-job-foot { flex-direction: column; align-items: stretch; }
+  .admin-page .admin-job-foot .admin-btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-page .admin-mission-card,
+  .admin-page .admin-mission-card:hover,
+  .admin-page .admin-access-card,
+  .admin-page .admin-access-card:hover,
+  .admin-page .admin-job-card,
+  .admin-page .admin-job-card:hover,
+  .admin-page .admin-link-card,
+  .admin-page .admin-link-card:hover,
+  .admin-page .admin-faq-card,
+  .admin-page .admin-faq-card:hover,
+  .admin-page .admin-btn:hover {
+    transform: none;
+    transition: none;
   }
 }

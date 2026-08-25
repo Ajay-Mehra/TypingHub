@@ -1,15 +1,21 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Lato:ital,wght@0,300;0,400;0,700;1,400&family=Montserrat:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Roboto+Serif:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
 
+/* NOTE: CRA bundles every page stylesheet together, so a bare `#blog-page .x`
+   rule here also lands on the Blog list page. The two selectors this file
+   shares with Blog.css (.blog-main-content, .blog-toolbar) are therefore
+   scoped to #blog-page.individual-blog-page. Keep new rules scoped the same
+   way if the class name already exists in Blog.css. */
+
 /* ============================================================
    IndividualBlog.css — World-Class Reading Experience
-   Font: 'Roboto Serif', serif !important Everywhere
+   Font: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important Everywhere
    Guaranteed Zero Horizontal Text Overflow
    ============================================================ */
 
 #blog-page.individual-blog-page,
 .individual-blog-page,
 .individual-blog-page * {
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   box-sizing: border-box;
 }
 
@@ -62,13 +68,13 @@
   color: #ffffff;
   border: none;
   border-radius: 5px;
-  font-size: 12px;
+  font-size: var(--blog-fs-small);
   font-weight: 600;
   cursor: pointer;
 }
 
 /* Breadcrumb Navigation Bar — Ultra Compact */
-#blog-page .blog-toolbar {
+#blog-page.individual-blog-page .blog-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -84,7 +90,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px !important;
+  font-size: var(--blog-fs-pill) !important;
   color: #64748b;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -105,7 +111,7 @@
 }
 
 #blog-page .breadcrumb-sep {
-  font-size: 9px;
+  font-size: var(--blog-fs-pill);
   color: #94a3b8;
 }
 
@@ -118,11 +124,13 @@
 }
 
 /* Main Layout Grid */
-#blog-page .blog-main-content {
+#blog-page.individual-blog-page .blog-main-content {
   width: 100%;
-  max-width: min(1560px, 100%);
+  /* Same content column as every other page. This page root sets padding:0
+     (see the .individual-blog-page rule above), so the gutter lives here. */
+  max-width: min(var(--home-container, 1840px), 100%);
   margin: 6px auto 30px !important;
-  padding: 0 var(--blog-pad, 14px);
+  padding: 0 var(--blog-pad, 28px);
   display: flex;
   flex-direction: column;
   gap: 8px !important;
@@ -143,11 +151,11 @@
 }
 
 #blog-page .ind-article-card {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 18px 22px !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  background: var(--gov-surface, #ffffff);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-lg, 14px);
+  padding: 26px 28px !important;
+  box-shadow: var(--e-section);
   overflow: hidden;
   max-width: 100%;
 }
@@ -160,7 +168,7 @@
 }
 
 #blog-page .ind-cat-pill {
-  font-size: 10.5px;
+  font-size: var(--blog-fs-pill);
   font-weight: 800;
   color: #1e3a8a;
   background: #eff6ff;
@@ -171,7 +179,7 @@
 }
 
 #blog-page .ind-meta-item {
-  font-size: 12px;
+  font-size: var(--blog-fs-small);
   color: #64748b;
   display: flex;
   align-items: center;
@@ -180,7 +188,8 @@
 
 /* Bold Main Title (24px) */
 #blog-page .ind-title {
-  font-size: 24px !important;
+  font-size: 26px !important; /* same as the h1 on every other page */
+  letter-spacing: -0.4px !important;
   font-weight: 800 !important;
   color: #0f172a !important;
   line-height: 1.3 !important;
@@ -193,11 +202,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px !important;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  margin-bottom: 14px !important;
+  padding: 11px 15px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
+  margin-bottom: 22px !important;
 }
 
 #blog-page .ind-author-info {
@@ -215,18 +224,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: var(--blog-fs-meta);
 }
 
 #blog-page .ind-author-name {
   display: block;
-  font-size: 13px;
+  font-size: var(--blog-fs-meta);
   font-weight: 700;
   color: #1e293b;
 }
 
 #blog-page .ind-publish-date {
-  font-size: 11.5px;
+  font-size: var(--blog-fs-pill);
   color: #64748b;
   display: flex;
   align-items: center;
@@ -246,7 +255,7 @@
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #475569;
-  font-size: 11.5px;
+  font-size: var(--blog-fs-pill);
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -296,7 +305,7 @@
 
 #blog-page .ind-toc-header {
   padding: 9px 14px;
-  font-size: 13px;
+  font-size: var(--blog-fs-meta);
   font-weight: 700;
   color: #0f172a;
   display: flex;
@@ -319,7 +328,7 @@
 }
 
 #blog-page .ind-toc-item {
-  font-size: 12.5px !important;
+  font-size: var(--blog-fs-small) !important;
   color: #1e3a8a !important;
   font-weight: 600 !important;
   line-height: 1.5 !important;
@@ -342,7 +351,7 @@
 
 #blog-page .ind-toc-item.level-3 {
   margin-left: 12px;
-  font-size: 12px !important;
+  font-size: var(--blog-fs-small) !important;
   color: #475569 !important;
 }
 
@@ -355,10 +364,12 @@
   max-width: 100% !important;
 }
 
+/* Long-form reading measure: a step above the site's --fs-body, because this
+   is an article rather than card copy. */
 #blog-page .ind-article-body {
-  font-size: 14px !important;
-  line-height: 1.7 !important;
-  color: #334155;
+  font-size: 16px !important;
+  line-height: 1.75 !important;
+  color: var(--gov-subtext, #4a5568);
 }
 
 #blog-page .ind-article-body.prevent-copy-select,
@@ -370,106 +381,217 @@
 }
 
 /* Sleek Section Headings (H1, H2) */
+/* Clean section headings — a grey chip around every H2 made the article read
+   like a form. A hairline rule is quieter and more document-like. */
 #blog-page .ind-article-body h1,
 #blog-page .ind-article-body h2 {
-  font-size: 17.5px !important;
   font-weight: 700 !important;
-  color: #0f172a !important;
-  margin: 20px 0 10px !important;
-  padding: 6px 12px !important;
-  background: #f8fafc !important;
-  border: 1px solid #e2e8f0 !important;
-  border-left: 4px solid #1e3a8a !important;
-  border-radius: 5px !important;
+  letter-spacing: -0.3px !important;
+  margin: 30px 0 14px !important;
+  padding: 0 0 9px !important;
+  background: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--gov-border, #e3e9f2) !important;
+  border-radius: 0 !important;
   line-height: 1.35 !important;
   scroll-margin-top: 20px;
   display: block !important;
 }
 
+#blog-page .ind-article-body > h1:first-child,
+#blog-page .ind-article-body > h2:first-child {
+  margin-top: 4px !important;
+}
+
+#blog-page .ind-article-body h1:not([style*="font-size"]),
+#blog-page .ind-article-body h2:not([style*="font-size"]) {
+  font-size: 20px !important;
+}
+
+#blog-page .ind-article-body h1:not([style*="color"]),
+#blog-page .ind-article-body h2:not([style*="color"]) {
+  color: var(--gov-text, #0f172a) !important;
+}
+
 #blog-page .ind-article-body h3 {
-  font-size: 15px !important;
+  font-size: 17px !important;
   font-weight: 700 !important;
-  color: #1e293b !important;
-  margin: 14px 0 6px !important;
-  padding-left: 6px !important;
-  border-left: 3px solid #38bdf8 !important;
+  margin: 22px 0 8px !important;
+  padding-left: 11px !important;
+  border-left: 3px solid var(--gov-primary, #1e3a8a) !important;
   display: block !important;
 }
 
+#blog-page .ind-article-body h3:not([style*="color"]) {
+  color: var(--gov-text, #0f172a) !important;
+}
+
 #blog-page .ind-article-body p {
-  margin-bottom: 12px !important;
-  color: #334155 !important;
-  line-height: 1.7 !important;
+  margin-bottom: 16px !important;
   display: block !important;
+}
+
+/* Defaults only — an author-set colour or line spacing (the editor's Word-style
+   controls emit inline styles) must win over the design default. */
+#blog-page .ind-article-body p:not([style*="color"]) {
+  color: var(--gov-subtext, #4a5568) !important;
+}
+
+#blog-page .ind-article-body p:not([style*="line-height"]) {
+  line-height: 1.75 !important;
 }
 
 #blog-page .ind-article-body strong,
 #blog-page .ind-article-body b {
   font-weight: 700 !important;
-  color: #0f172a !important;
 }
 
-#blog-page .ind-article-body ul, 
+#blog-page .ind-article-body strong:not([style*="color"]),
+#blog-page .ind-article-body b:not([style*="color"]) {
+  color: var(--gov-text, #0f172a) !important;
+}
+
+/* ─── Author-styled boxes ──────────────────────────────────────────────────
+   The editor lets an author give a box its own inline background (the blue
+   "Start Day 1" CTA, coloured callouts, etc.) together with a matching text
+   colour on that box. The typography rules above set colours with !important,
+   which would otherwise paint near-black text onto a dark blue panel. Inside
+   any inline-styled box, text inherits the box's own colour instead. */
+#blog-page .ind-article-body [style*="background"] h1,
+#blog-page .ind-article-body [style*="background"] h2,
+#blog-page .ind-article-body [style*="background"] h3,
+#blog-page .ind-article-body [style*="background"] h4,
+#blog-page .ind-article-body [style*="background"] h5,
+#blog-page .ind-article-body [style*="background"] h6,
+#blog-page .ind-article-body [style*="background"] p,
+#blog-page .ind-article-body [style*="background"] li,
+#blog-page .ind-article-body [style*="background"] span,
+#blog-page .ind-article-body [style*="background"] strong,
+#blog-page .ind-article-body [style*="background"] b,
+#blog-page .ind-article-body [style*="background"] em {
+  color: inherit !important;
+}
+
+/* A link on a coloured panel still has to read as a link */
+#blog-page .ind-article-body [style*="background"] a {
+  color: inherit !important;
+  text-decoration: underline !important;
+}
+
+/* Links inside the article read as links */
+#blog-page .ind-article-body a {
+  font-weight: 600 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px !important;
+}
+
+#blog-page .ind-article-body a:not([style*="color"]) {
+  color: var(--gov-primary-hover, #1d4ed8) !important;
+}
+
+#blog-page .ind-article-body a:hover {
+  color: var(--gov-primary, #1e3a8a) !important;
+}
+
+#blog-page .ind-article-body hr {
+  margin: 26px 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--gov-border, #e3e9f2) !important;
+}
+
+#blog-page .ind-article-body ul,
 #blog-page .ind-article-body ol {
-  margin: 8px 0 14px 20px !important;
+  margin: 12px 0 18px 22px !important;
   padding: 0 !important;
   display: block !important;
 }
 
 #blog-page .ind-article-body li {
-  margin-bottom: 6px !important;
-  line-height: 1.6 !important;
-  color: #334155 !important;
+  margin-bottom: 8px !important;
   display: list-item !important;
+}
+
+#blog-page .ind-article-body li:not([style*="line-height"]) {
+  line-height: 1.7 !important;
+}
+
+#blog-page .ind-article-body li:not([style*="color"]) {
+  color: var(--gov-subtext, #4a5568) !important;
+}
+
+#blog-page .ind-article-body li::marker {
+  color: var(--gov-primary, #1e3a8a);
+  font-weight: 700;
 }
 
 /* Callout Quote Boxes */
 #blog-page .ind-article-body blockquote {
-  margin: 12px 0 !important;
-  padding: 10px 14px !important;
-  background: #f8fafc !important;
-  border-left: 3px solid #1e3a8a !important;
-  border-radius: 0 6px 6px 0 !important;
-  font-style: italic !important;
-  font-size: 13.5px !important;
-  color: #334155 !important;
+  margin: 20px 0 !important;
+  padding: 16px 20px !important;
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  border-left: 3px solid #2563eb !important;
+  border-radius: var(--r-md, 12px) !important;
+  font-style: normal !important;
+  font-size: 15px !important;
+  line-height: 1.7 !important;
+  color: var(--gov-subtext, #4a5568) !important;
   display: block !important;
 }
 
 /* Keycaps & Code Badges */
-#blog-page .ind-article-body code,
+/* <kbd> stays a keycap — this is a typing site and articles name real keys.
+   <code> goes monospace, which is what it is for. */
 #blog-page .ind-article-body kbd {
   background: #ffffff !important;
-  color: #0f172a !important;
-  padding: 2px 7px !important;
-  border-radius: 4px !important;
-  border: 1px solid #cbd5e1 !important;
-  box-shadow: 0 2px 0 #cbd5e1 !important;
-  font-size: 12px !important;
+  color: var(--gov-text, #0f172a) !important;
+  padding: 2px 8px !important;
+  border-radius: var(--r-sm, 8px) !important;
+  border: 1px solid var(--gov-border, #e3e9f2) !important;
+  box-shadow: 0 2px 0 #d9e0ea !important;
+  font-size: 13px !important;
   font-weight: 700 !important;
   font-family: inherit !important;
   display: inline-block !important;
   margin: 0 2px !important;
 }
 
+#blog-page .ind-article-body code {
+  background: #f4f6fa !important;
+  color: var(--gov-text, #0f172a) !important;
+  padding: 2px 7px !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--gov-border, #e3e9f2) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  font-family: 'Roboto Mono', 'Consolas', 'Courier New', monospace !important;
+}
+
 /* H4, H5, H6 Headings */
 #blog-page .ind-article-body h4 {
-  font-size: 14px !important;
+  font-size: 15.5px !important;
   font-weight: 700 !important;
-  color: #1e293b !important;
   margin: 12px 0 5px !important;
   padding-left: 4px !important;
   border-left: 3px solid #94a3b8 !important;
   display: block !important;
 }
 
+#blog-page .ind-article-body h4:not([style*="color"]) {
+  color: #1e293b !important;
+}
+
 #blog-page .ind-article-body h5,
 #blog-page .ind-article-body h6 {
   font-size: 13px !important;
   font-weight: 700 !important;
-  color: #475569 !important;
   margin: 10px 0 4px !important;
   display: block !important;
+}
+
+#blog-page .ind-article-body h5:not([style*="color"]),
+#blog-page .ind-article-body h6:not([style*="color"]) {
+  color: #475569 !important;
 }
 
 /* ─── Inline Images in Article Body ────────────────────────────────────────── */
@@ -515,11 +637,31 @@
   width: 100% !important;
   border-collapse: collapse !important;
   margin: 20px 0 !important;
-  font-size: 13.5px !important;
+  font-size: 14px !important;
   overflow-x: auto !important;
   display: table !important;
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 6px !important;
+  border: 1px solid var(--gov-border, #e3e9f2) !important;
+  border-radius: var(--r-md, 12px) !important;
+  overflow: hidden !important;
+}
+
+/* A wide table must stay reachable on a phone. Without this the article body
+   clips it and the last columns simply vanish — the finger-matrix table loses
+   two of its five columns at 375px. display:block lets the table scroll on its
+   own; the wrapper rule below only helps when the editor emitted a wrapper. */
+@media (max-width: 900px) {
+  #blog-page .ind-article-body table {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  #blog-page .ind-article-body table th,
+  #blog-page .ind-article-body table td {
+    white-space: nowrap !important;
+  }
 }
 
 /* Responsive scroll wrapper for tables on mobile */
@@ -530,20 +672,32 @@
 }
 
 #blog-page .ind-article-body table th {
-  background: #1e3a8a !important;
-  color: #ffffff !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase !important;
   font-weight: 700 !important;
   padding: 10px 14px !important;
   text-align: left !important;
-  border: 1px solid #1e3a8a !important;
+  border: 1px solid var(--gov-primary, #1e3a8a) !important;
   white-space: nowrap !important;
 }
 
+#blog-page .ind-article-body table th:not([style*="background"]) {
+  background: var(--gov-primary, #1e3a8a) !important;
+}
+
+#blog-page .ind-article-body table th:not([style*="color"]) {
+  color: #ffffff !important;
+}
+
 #blog-page .ind-article-body table td {
-  padding: 9px 14px !important;
-  border: 1px solid #e2e8f0 !important;
-  color: #334155 !important;
-  line-height: 1.5 !important;
+  padding: 10px 14px !important;
+  border: 1px solid var(--gov-border, #e3e9f2) !important;
+  line-height: 1.6 !important;
+}
+
+#blog-page .ind-article-body table td:not([style*="color"]) {
+  color: var(--gov-subtext, #4a5568) !important;
 }
 
 /* Alternating row colors */
@@ -570,13 +724,13 @@
 }
 
 #blog-page .ind-tags-label {
-  font-size: 12px;
+  font-size: var(--blog-fs-small);
   font-weight: 700;
   color: #475569;
 }
 
 #blog-page .ind-tag-pill {
-  font-size: 11.5px;
+  font-size: var(--blog-fs-pill);
   color: #1e3a8a;
   background: #eff6ff;
   border: 1px solid #bfdbfe;
@@ -604,7 +758,7 @@
 }
 
 #blog-page .ind-share-title {
-  font-size: 12.5px;
+  font-size: var(--blog-fs-small);
   font-weight: 700;
   color: #1e293b;
 }
@@ -625,7 +779,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--blog-fs-meta);
   transition: transform 0.15s ease;
 }
 
@@ -644,7 +798,7 @@
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #334155;
-  font-size: 11.5px;
+  font-size: var(--blog-fs-pill);
   font-weight: 600;
   border-radius: 4px;
   cursor: pointer;
@@ -676,7 +830,7 @@
   background: #f1f5f9 !important;
   color: #334155 !important;
   border: 1px solid #cbd5e1 !important;
-  font-size: 13.5px !important;
+  font-size: var(--blog-fs-body) !important;
   font-weight: 700 !important;
   cursor: pointer !important;
   transition: all 0.2s ease !important;
@@ -720,21 +874,21 @@
   padding: 6px 12px;
   border-radius: 20px;
   font-weight: 700;
-  font-size: 13px;
+  font-size: var(--blog-fs-meta);
 }
 
 /* Comments Card */
 #blog-page .ind-comments-card {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 16px 20px !important;
-  margin-top: 14px !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  background: var(--gov-surface, #ffffff);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-lg, 14px);
+  padding: 22px 24px !important;
+  margin-top: var(--section-gap, 16px) !important;
+  box-shadow: var(--e-section);
 }
 
 #blog-page .ind-card-heading {
-  font-size: 15.5px !important;
+  font-size: var(--blog-fs-title) !important;
   font-weight: 700;
   color: #0f172a;
   margin: 0 0 12px !important;
@@ -766,7 +920,7 @@
   padding: 6px 10px;
   border: 1px solid #cbd5e1;
   border-radius: 4px;
-  font-size: 12.5px;
+  font-size: var(--blog-fs-small);
   background: #ffffff;
   box-sizing: border-box;
 }
@@ -779,7 +933,7 @@
   color: #ffffff;
   border: none;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: var(--blog-fs-small);
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -794,7 +948,7 @@
 }
 
 #blog-page .ind-no-comments {
-  font-size: 12px;
+  font-size: var(--blog-fs-small);
   color: #64748b;
   font-style: italic;
 }
@@ -827,17 +981,17 @@
 }
 
 #blog-page .ind-comment-user {
-  font-size: 12.5px;
+  font-size: var(--blog-fs-small);
   color: #0f172a;
 }
 
 #blog-page .ind-comment-time {
-  font-size: 11px;
+  font-size: var(--blog-fs-pill);
   color: #94a3b8;
 }
 
 #blog-page .ind-comment-text {
-  font-size: 12.5px;
+  font-size: var(--blog-fs-small);
   color: #334155;
   margin: 0;
   line-height: 1.45;
@@ -854,11 +1008,11 @@
 }
 
 #blog-page .ind-widget-card {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 14px 16px !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  background: var(--gov-surface, #ffffff);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-lg, 14px);
+  padding: 16px 18px !important;
+  box-shadow: var(--e-card);
 }
 
 #blog-page .ind-widget-header {
@@ -870,7 +1024,7 @@
 
 #blog-page .ind-widget-header h4 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--blog-fs-meta);
   font-weight: 700;
   color: #0f172a;
 }
@@ -885,7 +1039,7 @@
 }
 
 #blog-page .ind-widget-text {
-  font-size: 12px;
+  font-size: var(--blog-fs-small);
   color: #475569;
   line-height: 1.45;
   margin: 0;
@@ -914,12 +1068,12 @@
 
 #blog-page .ind-widget-card.cta-widget h4 {
   color: #ffffff;
-  font-size: 15px;
+  font-size: var(--blog-fs-title);
   margin-bottom: 6px;
 }
 
 #blog-page .ind-widget-card.cta-widget p {
-  font-size: 12px;
+  font-size: var(--blog-fs-small);
   color: #dbeafe;
   margin-bottom: 12px;
   line-height: 1.4;
@@ -932,7 +1086,7 @@
   color: #1e3a8a;
   border: none;
   border-radius: 6px;
-  font-size: 12.5px;
+  font-size: var(--blog-fs-small);
   font-weight: 700;
   cursor: pointer;
 }
@@ -959,11 +1113,11 @@
 
 #blog-page .ind-related-card-title {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--blog-fs-meta);
   font-weight: 700;
   color: #0f172a;
   line-height: 1.35;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -1025,7 +1179,7 @@
 }
 
 #blog-page .ind-related-cat {
-  font-size: 10px;
+  font-size: var(--blog-fs-pill);
   font-weight: 800;
   color: #1e3a8a;
   background: #dbeafe;
@@ -1037,7 +1191,7 @@
 }
 
 #blog-page .ind-related-title {
-  font-size: 13.5px;
+  font-size: var(--blog-fs-body);
   font-weight: 700;
   color: #0f172a;
   margin: 2px 0 4px;
@@ -1047,11 +1201,11 @@
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 #blog-page .ind-related-time {
-  font-size: 11.5px;
+  font-size: var(--blog-fs-pill);
   font-weight: 600;
   color: #64748b;
   display: flex;
@@ -1061,118 +1215,299 @@
 
 /* Responsive Media Queries */
 @media (max-width: 900px) {
+  /* This page sets its own zoom on the root (see the .individual-blog-page
+     rule near the top), so the 900px reset has to be repeated here or the
+     article would stay at 0.9 while the rest of the site renders 1:1. */
+  #blog-page.individual-blog-page {
+    zoom: 1;
+  }
+
   #blog-page .ind-layout-grid {
     grid-template-columns: 1fr;
   }
 }
 
 /* ─── TYPINGHUB ECOSYSTEM MULTI-CARD FOOTER BANNER ─── */
+/* ============================================================================
+   ECOSYSTEM FOOTER — same section shell as every other page, and the same card
+   anatomy as Home's category cards / the sidebar promos.
+   ========================================================================== */
 #blog-page .ind-ecosystem-banner {
   width: 100%;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  padding: 20px 24px;
-  margin-top: 24px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  margin-top: var(--section-gap, 16px);
+  padding: var(--section-pad, 26px 28px);
+  background: var(--gov-surface, #ffffff);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-lg, 14px);
+  box-shadow: var(--e-section);
+  box-sizing: border-box;
 }
 
+/* Section heading — the pattern used by .home-section-heading */
 #blog-page .ind-ecosystem-title {
-  margin: 0 0 16px;
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: var(--fs-h2, 23px);
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--gov-text, #0f172a);
 }
 
 #blog-page .eco-title-icon {
+  font-size: 20px;
   color: #2563eb;
 }
 
 #blog-page .ind-ecosystem-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--grid-gap, 16px);
+  margin-top: 18px;
 }
 
 @media (max-width: 1200px) {
   #blog-page .ind-ecosystem-grid {
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   }
 }
 
+/* ── Accent families, matching the sidebar promo cards ── */
+#blog-page .eco-card:nth-child(1),
+#blog-page .eco-card:nth-child(5) {
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-line: #bfdbfe;
+  --accent-ink: #1d4ed8;
+}
+
+#blog-page .eco-card:nth-child(2) {
+  --accent: #16a34a;
+  --accent-soft: #f0fdf4;
+  --accent-line: #bbf7d0;
+  --accent-ink: #166534;
+}
+
+#blog-page .eco-card:nth-child(3) {
+  --accent: #ea580c;
+  --accent-soft: #fff7ed;
+  --accent-line: #fed7aa;
+  --accent-ink: #c2410c;
+}
+
+#blog-page .eco-card:nth-child(4) {
+  --accent: #9333ea;
+  --accent-soft: #faf5ff;
+  --accent-line: #e9d5ff;
+  --accent-ink: #7e22ce;
+}
+
+/* ── Card shell — Home's .th-card ── */
 #blog-page .eco-card {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 12px 14px;
+  position: relative;
   display: flex;
-  gap: 12px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 20px 16px 18px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70px at 50% 0%, rgba(37, 99, 235, 0.045) 0%, rgba(37, 99, 235, 0) 100%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
+  box-shadow: var(--e-card);
+  transition: transform 0.22s var(--ease, ease), box-shadow 0.22s var(--ease, ease),
+    border-color 0.22s var(--ease, ease);
+}
+
+#blog-page .eco-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 62%, rgba(148, 163, 184, 0.35) 100%);
+}
+
+#blog-page .eco-card::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
 }
 
 #blog-page .eco-card:hover {
-  background: #eff6ff;
-  border-color: #bfdbfe;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+  border-color: var(--accent);
+  box-shadow: var(--e-card-hover);
 }
 
+/* Icon tile — Home's .th-icon */
 #blog-page .eco-card-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--r-md, 12px);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 19px;
   flex-shrink: 0;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
 }
 
-#blog-page .eco-card-icon.exam { background: #dbeafe; color: #1e40af; }
-#blog-page .eco-card-icon.course { background: #dcfce7; color: #166534; }
-#blog-page .eco-card-icon.cert { background: #fef9c3; color: #854d0e; }
-#blog-page .eco-card-icon.custom { background: #f3e8ff; color: #6b21a8; }
-#blog-page .eco-card-icon.store { background: #fee2e2; color: #991b1b; }
+#blog-page .eco-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
 
 #blog-page .eco-card-content h4 {
-  margin: 0 0 4px;
-  font-size: 13px;
+  margin: 0 0 5px;
+  font-size: var(--blog-fs-title);
   font-weight: 700;
-  color: #0f172a;
+  line-height: 1.35;
+  color: var(--gov-text, #0f172a);
 }
 
 #blog-page .eco-card-content p {
-  margin: 0 0 6px;
-  font-size: 11.5px;
-  color: #475569;
-  line-height: 1.35;
+  margin: 0;
+  font-size: var(--blog-fs-meta);
+  line-height: 1.5;
+  color: var(--gov-subtext, #4a5568);
 }
 
+/* Call to action — Home's .th-btn--sm .th-btn--soft .th-btn--block */
 #blog-page .eco-link {
-  font-size: 11px;
+  width: 100%;
+  height: 32px;
+  margin-top: 14px;
+  padding: 0 14px;
+  border-radius: var(--btn-radius, 8px);
+  font-size: 12.5px;
   font-weight: 700;
-  color: #2563eb;
+  letter-spacing: 0.2px;
+  color: var(--accent-ink);
+  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
+  border: 1px solid var(--accent);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 7px;
+  transition: color 0.18s var(--ease, ease), background-color 0.18s var(--ease, ease),
+    transform 0.18s var(--ease, ease);
+}
+
+#blog-page .eco-card:hover .eco-link {
+  color: #ffffff;
+  background: var(--accent);
+  transform: translateY(-1px);
 }
 
 /* ─── STICKY PROMOTIONAL SIDEBAR WIDGETS ─── */
+/* ── Accent families, copied from th-system.css so the sidebar cards sit in
+      the same colour system as Home's category cards ── */
+#blog-page .promo-widget.exam-promo,
+#blog-page .promo-widget.store-promo {
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-line: #bfdbfe;
+  --accent-ink: #1d4ed8;
+}
+
+#blog-page .promo-widget.course-promo {
+  --accent: #16a34a;
+  --accent-soft: #f0fdf4;
+  --accent-line: #bbf7d0;
+  --accent-ink: #166534;
+}
+
+#blog-page .promo-widget.cert-promo {
+  --accent: #ea580c;
+  --accent-soft: #fff7ed;
+  --accent-line: #fed7aa;
+  --accent-ink: #c2410c;
+}
+
+/* Related-article cards share the promo shell but are a repeated list, so they
+   take the design system's default navy accent rather than one of the four
+   feature colours — that keeps the five product cards visually distinct. */
+#blog-page .promo-widget.article-promo {
+  --accent: #1e3a8a;
+  --accent-soft: #eef4ff;
+  --accent-line: #cddcf7;
+  --accent-ink: #1e3a8a;
+}
+
+#blog-page .promo-widget.custom-promo {
+  --accent: #9333ea;
+  --accent-soft: #faf5ff;
+  --accent-line: #e9d5ff;
+  --accent-ink: #7e22ce;
+}
+
+/* ── Card shell — the same recipe as .th-card on Home ── */
 #blog-page .promo-widget {
   position: relative;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20px 16px 18px !important;
   cursor: pointer;
-  transition: all 0.2s ease;
-  border: 1px solid #cbd5e1 !important;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70px at 50% 0%, rgba(37, 99, 235, 0.045) 0%, rgba(37, 99, 235, 0) 100%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%) !important;
+  border: 1px solid var(--gov-border, #e3e9f2) !important;
+  border-radius: var(--r-md, 12px) !important;
+  box-shadow: var(--e-card) !important;
+  transition: transform 0.22s var(--ease, ease), box-shadow 0.22s var(--ease, ease),
+    border-color 0.22s var(--ease, ease);
+}
+
+/* Accent rail across the top — Home's .th-card--accent */
+#blog-page .promo-widget::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 62%, rgba(148, 163, 184, 0.35) 100%);
+}
+
+/* Hairline highlight along the top edge — the "crafted" detail from Home */
+#blog-page .promo-widget::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
 }
 
 #blog-page .promo-widget:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08) !important;
+  border-color: var(--accent) !important;
+  box-shadow: var(--e-card-hover) !important;
 }
 
 /* All Articles Top Toolbar Button — Bold Vibrant Blue UI */
@@ -1187,7 +1522,7 @@
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
-  font-size: 12px !important;
+  font-size: var(--blog-fs-small) !important;
   box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25) !important;
   cursor: pointer !important;
   transition: all 0.2s ease !important;
@@ -1202,107 +1537,277 @@
 }
 
 /* Centered Promo Badge Tags */
-#blog-page .promo-badge-wrapper {
-  display: flex !important;
-  justify-content: center !important;
-  width: 100% !important;
-  margin-bottom: 8px !important;
-}
-
+/* ── Header stacks like Home's card: icon tile, then title ── */
 #blog-page .promo-header {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 10px;
   margin-bottom: 8px;
+  width: 100%;
 }
 
-#blog-page .promo-badge-tag {
-  display: inline-block !important;
-  font-size: 8.5px !important;
-  font-weight: 800 !important;
-  padding: 3px 9px !important;
-  border-radius: 4px !important;
-  letter-spacing: 0.4px !important;
-  background: #dbeafe !important;
-  color: #1e40af !important;
-  text-align: center !important;
-}
-
-#blog-page .promo-badge-tag.course-tag { background: #dcfce7 !important; color: #15803d !important; }
-#blog-page .promo-badge-tag.cert-tag { background: #fef08a !important; color: #854d0e !important; }
-
+/* Icon tile — Home's .th-icon */
 #blog-page .promo-icon-box {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--r-md, 12px);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 19px;
   flex-shrink: 0;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
 }
-
-#blog-page .promo-icon-box.exam { background: #eff6ff; color: #1d4ed8; }
-#blog-page .promo-icon-box.course { background: #f0fdf4; color: #15803d; }
-#blog-page .promo-icon-box.cert { background: #fefce8; color: #a16207; }
-#blog-page .promo-icon-box.custom { background: #faf5ff; color: #7e22ce; }
-#blog-page .promo-icon-box.store { background: #fff1f2; color: #be123c; }
 
 #blog-page .promo-header h4 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--blog-fs-title);
   font-weight: 700;
-  color: #0f172a;
+  line-height: 1.35;
+  color: var(--gov-text, #0f172a);
 }
 
 #blog-page .promo-sub {
-  font-size: 10.5px;
-  color: #64748b;
   display: block;
+  margin-top: 3px;
+  font-size: var(--blog-fs-pill);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--accent-ink);
 }
 
+/* ── Description — Home's card copy ── */
+#blog-page .promo-widget .ind-widget-text {
+  margin: 0;
+  /* --fs-sm, the same size Home uses for .category-desc-clean */
+  font-size: var(--blog-fs-meta);
+  line-height: 1.5;
+  color: var(--gov-subtext, #4a5568);
+  text-align: center;
+}
+
+/* ── Feature pills ── */
+/* Kept tight: this row is the only reason the exam card would run taller
+   than its neighbours. */
 #blog-page .promo-exam-pills {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 4px;
-  margin: 8px 0 10px;
+  margin: 9px 0 0;
 }
 
 #blog-page .p-pill {
   font-size: 10px;
   font-weight: 700;
-  background: #f1f5f9;
-  color: #334155;
+  line-height: 1.5;
+  letter-spacing: 0;
+  white-space: nowrap;
+  background: #f4f6fa;
+  color: var(--gov-muted, #576578);
   padding: 2px 6px;
-  border-radius: 4px;
-  border: 1px solid #e2e8f0;
+  border-radius: var(--r-pill, 999px);
+  border: 1px solid var(--gov-border, #e3e9f2);
 }
 
+/* ── Related-article cards keep the compact row layout they already had.
+      Only the five product cards use the centred, Home-style treatment; a
+      repeated list of headlines reads better left-aligned and dense. ── */
+#blog-page .promo-widget.article-promo {
+  align-items: stretch;
+  text-align: left;
+  padding: 14px 15px 13px !important;
+}
+
+#blog-page .article-promo .promo-header {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+#blog-page .article-promo .promo-icon-box {
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
+  border-radius: var(--r-sm, 8px);
+}
+
+/* .ind-related-card-title already sets 13px + a 2-line clamp; this only has to
+   out-rank the generic .promo-header h4 rule above. */
+#blog-page .article-promo .promo-header h4 {
+  font-size: var(--blog-fs-meta);
+  line-height: 1.35;
+}
+
+#blog-page .article-promo .promo-sub {
+  color: var(--gov-muted, #576578);
+  font-weight: 500;
+}
+
+/* ── CTA — Home's .th-btn--sm .th-btn--soft .th-btn--block ── */
 #blog-page .promo-btn {
   width: 100%;
   height: 32px;
-  padding: 0 12px;
-  border-radius: 6px;
-  font-size: 11.5px;
+  margin-top: 14px;
+  padding: 0 14px;
+  border-radius: var(--btn-radius, 8px);
+  font-size: 12.5px;
   font-weight: 700;
-  background: #1e3a8a;
-  color: #ffffff;
-  border: none;
+  letter-spacing: 0.2px;
+  color: var(--accent-ink);
+  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
+  border: 1px solid var(--accent);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  transition: background 0.15s ease;
-  margin-top: 10px;
+  gap: 7px;
+  transition: color 0.18s var(--ease, ease), background-color 0.18s var(--ease, ease),
+    transform 0.18s var(--ease, ease);
 }
 
-#blog-page .promo-btn:hover { background: #1d4ed8; }
-#blog-page .promo-btn.course { background: #15803d; }
-#blog-page .promo-btn.course:hover { background: #166534; }
-#blog-page .promo-btn.cert { background: #a16207; }
-#blog-page .promo-btn.cert:hover { background: #854d0e; }
-#blog-page .promo-btn.custom { background: #7e22ce; }
-#blog-page .promo-btn.custom:hover { background: #6b21a8; }
-#blog-page .promo-btn.store { background: #be123c; }
-#blog-page .promo-btn.store:hover { background: #9f1239; }
+#blog-page .promo-btn:hover,
+#blog-page .promo-widget:hover .promo-btn {
+  color: #ffffff;
+  background: var(--accent);
+  transform: translateY(-1px);
+}
+
+#blog-page .promo-btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* ============================================================================
+   EDITOR OUTPUT SUPPORT — everything the admin's Word-style editor can emit
+   must survive to the reader. quill.snow.css is admin-only, so the class-based
+   formats (.ql-align-*, .ql-indent-*, data-list bullets) are restated here,
+   and the font-family whitelist keys are mapped to real stacks.
+   ========================================================================== */
+
+/* ── Alignment (class attributor) ── */
+#blog-page .ind-article-body .ql-align-center { text-align: center !important; }
+#blog-page .ind-article-body .ql-align-right { text-align: right !important; }
+#blog-page .ind-article-body .ql-align-justify { text-align: justify !important; }
+
+/* ── Indent levels (class attributor) ── */
+#blog-page .ind-article-body .ql-indent-1 { padding-left: 2em !important; }
+#blog-page .ind-article-body .ql-indent-2 { padding-left: 4em !important; }
+#blog-page .ind-article-body .ql-indent-3 { padding-left: 6em !important; }
+#blog-page .ind-article-body .ql-indent-4 { padding-left: 8em !important; }
+#blog-page .ind-article-body .ql-indent-5 { padding-left: 10em !important; }
+#blog-page .ind-article-body .ql-indent-6 { padding-left: 12em !important; }
+#blog-page .ind-article-body .ql-indent-7 { padding-left: 14em !important; }
+#blog-page .ind-article-body .ql-indent-8 { padding-left: 16em !important; }
+
+/* ── Quill 2 lists: EVERY list is an <ol>, the type lives in data-list.
+      Without these, bullet lists read as 1. 2. 3. on the public page. ── */
+#blog-page .ind-article-body li[data-list='bullet'] {
+  list-style-type: disc !important;
+}
+
+#blog-page .ind-article-body li[data-list='ordered'] {
+  list-style-type: decimal !important;
+}
+
+#blog-page .ind-article-body li[data-list='checked'],
+#blog-page .ind-article-body li[data-list='unchecked'] {
+  list-style-type: none !important;
+  position: relative;
+}
+
+#blog-page .ind-article-body li[data-list='checked']::before,
+#blog-page .ind-article-body li[data-list='unchecked']::before {
+  position: absolute;
+  left: -1.4em;
+  font-size: 0.95em;
+}
+
+#blog-page .ind-article-body li[data-list='unchecked']::before {
+  content: '\2610'; /* empty checkbox */
+  color: var(--gov-muted, #576578);
+}
+
+#blog-page .ind-article-body li[data-list='checked']::before {
+  content: '\2611'; /* checked box */
+  color: #16a34a;
+}
+
+/* Quill wraps the marker in a ql-ui span in the editor; it is empty noise here */
+#blog-page .ind-article-body li > .ql-ui {
+  display: none !important;
+}
+
+/* ── Font whitelist keys → real stacks. The editor stores
+      style="font-family: <key>", so each key needs a mapping. Substring
+      caveat: 'roboto-serif' must come AFTER 'roboto' so the longer key wins.
+      Poppins/Roboto/Open Sans/Lato are not loaded on the public bundle —
+      they fall back to close, always-available faces. ── */
+#blog-page .ind-article-body [style*='font-family: roboto'],
+#blog-page .ind-article-body [style*='font-family:roboto'] { font-family: 'Segoe UI', Arial, sans-serif !important; }
+#blog-page .ind-article-body [style*='font-family: roboto-serif'],
+#blog-page .ind-article-body [style*='font-family:roboto-serif'] { font-family: 'Roboto Serif', Georgia, serif !important; }
+#blog-page .ind-article-body [style*='font-family: open-sans'],
+#blog-page .ind-article-body [style*='font-family:open-sans'] { font-family: 'Segoe UI', Arial, sans-serif !important; }
+#blog-page .ind-article-body [style*='font-family: lato'],
+#blog-page .ind-article-body [style*='font-family:lato'] { font-family: 'Trebuchet MS', 'Segoe UI', sans-serif !important; }
+#blog-page .ind-article-body [style*='font-family: montserrat'],
+#blog-page .ind-article-body [style*='font-family:montserrat'] { font-family: 'Montserrat', 'Segoe UI', sans-serif !important; }
+#blog-page .ind-article-body [style*='font-family: poppins'],
+#blog-page .ind-article-body [style*='font-family:poppins'] { font-family: 'Montserrat', 'Segoe UI', sans-serif !important; }
+#blog-page .ind-article-body [style*='font-family: georgia'],
+#blog-page .ind-article-body [style*='font-family:georgia'] { font-family: Georgia, 'Times New Roman', serif !important; }
+#blog-page .ind-article-body [style*='font-family: times-new-roman'],
+#blog-page .ind-article-body [style*='font-family:times-new-roman'] { font-family: 'Times New Roman', Times, serif !important; }
+#blog-page .ind-article-body [style*='font-family: courier-new'],
+#blog-page .ind-article-body [style*='font-family:courier-new'] { font-family: 'Courier New', Courier, monospace !important; }
+#blog-page .ind-article-body [style*='font-family: verdana'],
+#blog-page .ind-article-body [style*='font-family:verdana'] { font-family: Verdana, Geneva, sans-serif !important; }
+#blog-page .ind-article-body [style*='font-family: trebuchet-ms'],
+#blog-page .ind-article-body [style*='font-family:trebuchet-ms'] { font-family: 'Trebuchet MS', 'Segoe UI', sans-serif !important; }
+#blog-page .ind-article-body [style*='font-family: arial'],
+#blog-page .ind-article-body [style*='font-family:arial'] { font-family: Arial, Helvetica, sans-serif !important; }
+#blog-page .ind-article-body [style*='font-family: calibri'],
+#blog-page .ind-article-body [style*='font-family:calibri'] { font-family: Calibri, 'Segoe UI', sans-serif !important; }
+#blog-page .ind-article-body [style*='font-family: cambria'],
+#blog-page .ind-article-body [style*='font-family:cambria'] { font-family: Cambria, Georgia, serif !important; }
+#blog-page .ind-article-body [style*='font-family: consolas'],
+#blog-page .ind-article-body [style*='font-family:consolas'] { font-family: Consolas, 'Courier New', monospace !important; }
+
+/* ── Quill 2 code blocks: div.ql-code-block-container, one div per line.
+      Must keep pre-style whitespace, so this sits AFTER the global
+      white-space:normal reset and re-asserts pre. ── */
+#blog-page .ind-article-body .ql-code-block-container {
+  margin: 16px 0 !important;
+  padding: 14px 16px !important;
+  background: #0f172a !important;
+  color: #e2e8f0 !important;
+  border-radius: var(--r-sm, 8px) !important;
+  overflow-x: auto !important;
+  font-family: 'Roboto Mono', Consolas, 'Courier New', monospace !important;
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+}
+
+#blog-page .ind-article-body .ql-code-block {
+  white-space: pre !important;
+  color: #e2e8f0 !important;
+}
+
+/* ── Video embeds: responsive 16:9 instead of a fixed height ── */
+#blog-page .ind-article-body iframe,
+#blog-page .ind-article-body .ql-video {
+  display: block;
+  width: 100% !important;
+  aspect-ratio: 16 / 9;
+  height: auto !important;
+  border: 0;
+  border-radius: var(--r-md, 12px);
+  margin: 18px 0;
+  background: #0f172a;
+}

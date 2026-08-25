@@ -5,18 +5,59 @@
    ============================================================ */
 
 #blog-page {
-  --gov-bg: #ffffff;
+  /* --- Design system values, mirrored from styles/th-system.css -----------
+     Kept as local declarations rather than adopting `.th-scope`, because that
+     class also carries bare-element rules (p / h3 / a) that out-specify this
+     page's card typography. Keep these in step with th-system.css. */
+  --home-container: 1840px;
+  --section-gap: 16px;
+  --grid-gap: 16px;
+
   --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
-  --gov-surface: #f8fafc;
-  --gov-border: #cbd5e1;
+  --gov-surface: #ffffff;
+  --gov-border: #e3e9f2;
   --gov-text: #0f172a;
-  --gov-subtext: #475569;
+  --gov-subtext: #4a5568;
+  --gov-muted: #576578;
   --gov-primary: #1e3a8a;
-  --gov-primary-hover: #1e40af;
-  --gov-radius: 8px;
+  --gov-primary-hover: #1d4ed8;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  --e-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 22px -18px rgba(15, 23, 42, 0.32);
+  --e-card-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 22px 34px -22px rgba(15, 23, 42, 0.4);
+  --e-section: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 28px -24px rgba(15, 23, 42, 0.4);
+
+  --btn-h: 38px;
+  --btn-h-sm: 32px;
+  --btn-radius: 8px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* --- Type scale -----------------------------------------------------
+     The same six tokens Home.css and th-system.css declare, at the same
+     values, so the blog steps down with them at the 900px breakpoint below.
+     The --blog-fs-* aliases exist only so the rules in this file read by
+     role; they must always derive from a token, never a raw px. */
+  --fs-h2: 23px;       /* section headings */
+  --fs-h3: 16.5px;     /* card titles */
+  --fs-body: 15px;     /* intro copy */
+  --fs-card: 14px;     /* card body copy */
+  --fs-sm: 13px;       /* meta, controls */
+  --fs-pill: 11.5px;   /* badges, tags, counters */
+
+  --blog-fs-title: var(--fs-h3);
+  --blog-fs-body: var(--fs-card);
+  --blog-fs-meta: var(--fs-sm);
+  --blog-fs-small: var(--fs-pill);
+  --blog-fs-pill: var(--fs-pill);
+
+  /* --- Blog-specific ------------------------------------------------------ */
   --blog-pad: clamp(12px, 3vw, 28px);
-  --gov-section-gap: 12px;
-  --gov-card-padding: 14px;
+  --gov-section-gap: var(--section-gap);
+  --gov-radius: var(--r-lg);
   width: 100%;
   max-width: 100%;
   min-height: 100vh;
@@ -26,9 +67,19 @@
   overflow-x: hidden;
   background: var(--gov-page-bg);
   color: var(--gov-text);
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   scroll-behavior: smooth;
   zoom: 0.9;
+}
+
+/* Form controls do not inherit font-family from their parent, so icon buttons
+   and their labels (.like-count, .copy-text) were still rendering in the UA
+   default. Pull them onto the page font. */
+#blog-page button,
+#blog-page input,
+#blog-page select,
+#blog-page textarea {
+  font-family: inherit;
 }
 
 #blog-page * {
@@ -56,7 +107,7 @@
 }
 
 #blog-page .blog-top-bar-inner {
-  max-width: min(1560px, 100%);
+  max-width: min(var(--home-container), 100%);
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -87,13 +138,13 @@
 }
 
 #blog-page .blog-subtext {
-  font-size: 11px;
+  font-size: var(--blog-fs-pill);
   color: #94a3b8;
   white-space: nowrap !important;
 }
 
 #blog-page .blog-maintext {
-  font-size: 13px;
+  font-size: var(--blog-fs-meta);
   font-weight: 700;
   color: #ffffff;
   white-space: nowrap !important;
@@ -130,9 +181,9 @@
   border: none;
   border-right: 1px solid #cbd5e1;
   color: #0f172a;
-  font-size: 12.5px;
+  font-size: var(--blog-fs-meta);
   font-weight: 700;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   padding: 10px 14px;
   outline: none;
   cursor: pointer;
@@ -145,9 +196,9 @@
   border: none;
   outline: none;
   padding: 10px 14px;
-  font-size: 13.5px;
+  font-size: var(--blog-fs-body);
   color: #0f172a;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   background: transparent;
 }
 
@@ -212,26 +263,31 @@
 }
 
 #blog-page .blog-action-sub {
-  font-size: 11px;
+  font-size: var(--blog-fs-pill);
   color: #94a3b8;
 }
 
 #blog-page .blog-action-main {
-  font-size: 12.5px;
+  font-size: var(--blog-fs-meta);
   font-weight: 700;
 }
 
 /* Category Navigation Bar */
 #blog-page .blog-category-bar {
-  background: #1e293b;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 4px var(--blog-pad);
+  background: #16233a;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 9px var(--blog-pad);
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#blog-page .blog-category-bar::-webkit-scrollbar {
+  display: none;
 }
 
 #blog-page .blog-category-bar-inner {
-  max-width: min(1560px, 100%);
+  max-width: min(var(--home-container), 100%);
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -239,35 +295,49 @@
   white-space: nowrap;
 }
 
+/* Pill tabs on a dark rail — the same pill geometry the rest of the site
+   uses, inverted for the dark bar. */
 #blog-page .blog-cat-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: #cbd5e1;
-  font-size: 13px;
+  gap: 7px;
+  height: var(--btn-h-sm);
+  padding: 0 15px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #d7e0ee;
+  font-size: var(--blog-fs-meta);
   font-weight: 600;
-  border-radius: 4px;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  border-radius: var(--r-pill);
   cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif !important;
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease),
+    color 0.18s var(--ease);
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 #blog-page .blog-cat-tab:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
   color: #ffffff;
 }
 
 #blog-page .blog-cat-tab.active {
-  background: #1d4ed8;
+  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
+  border-color: #2f5fd0;
   color: #ffffff;
   font-weight: 700;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+#blog-page .blog-cat-tab:focus-visible {
+  outline: 2px solid #93b4ff;
+  outline-offset: 2px;
 }
 
 #blog-page .blog-cat-emoji {
-  font-size: 14px;
+  font-size: var(--blog-fs-body);
 }
 
 /* ============================================================
@@ -276,20 +346,20 @@
 
 #blog-page .blog-main-content {
   width: 100%;
-  max-width: min(1560px, 100%);
+  max-width: min(var(--home-container), 100%);
   margin: var(--gov-section-gap) auto 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--grid-gap);
 }
 
 /* Featured Section Slider */
-.blog-featured-section {
-  background: rgba(255, 255, 255, 0.98);
+#blog-page .blog-featured-section {
+  background: var(--gov-surface);
   border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
+  border-radius: var(--r-lg);
   padding: 16px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--e-section);
 }
 
 .featured-section-header {
@@ -301,7 +371,7 @@
 
 .blog-featured-title {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--blog-fs-title);
   font-weight: 700;
   color: #0f172a;
   display: flex;
@@ -323,7 +393,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border);
   background: #ffffff;
   color: #334155;
   display: flex;
@@ -360,7 +430,7 @@
   flex: 0 0 320px;
   width: 320px;
   background: #f8fafc;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border);
   border-radius: 8px;
   overflow: hidden;
   cursor: pointer;
@@ -391,7 +461,7 @@
 }
 
 .featured-cat-badge {
-  font-size: 10px;
+  font-size: var(--blog-fs-pill);
   font-weight: 800;
   color: #1e3a8a;
   background: #eff6ff;
@@ -404,7 +474,7 @@
 
 .featured-blog-title {
   margin: 0 0 8px;
-  font-size: 14px;
+  font-size: var(--blog-fs-body);
   font-weight: 700;
   color: #0f172a;
   line-height: 1.35;
@@ -415,7 +485,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 12px;
+  font-size: var(--blog-fs-small);
   color: #64748b;
 }
 
@@ -424,16 +494,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: var(--grid-gap);
   padding: 10px 16px;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-card);
 }
 
 #blog-page .blog-results-info {
-  font-size: 13.5px;
+  font-size: var(--blog-fs-meta);
   font-weight: 600;
   color: #475569;
 }
@@ -441,14 +511,14 @@
 #blog-page .blog-sort-select {
   padding: 6px 12px;
   border-radius: 6px;
-  border: 1px solid #cbd5e1;
-  font-size: 13px;
+  border: 1px solid var(--gov-border);
+  font-size: var(--blog-fs-meta);
   font-weight: 600;
   color: #0f172a;
   background: #f8fafc;
   outline: none;
   cursor: pointer;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 /* Clean Whole Word Wrapping & Multi-Line Text Flow */
@@ -468,15 +538,15 @@
 .blog-list-section {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--grid-gap);
 }
 
 .blog-card {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
   padding: 18px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--e-card);
   transition: all 0.2s ease;
   display: flex;
   gap: 18px;
@@ -489,8 +559,8 @@
 }
 
 .blog-card:hover {
-  border-color: #3b82f6;
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.1);
+  border-color: #2563eb;
+  box-shadow: var(--e-card-hover);
   transform: translateY(-2px);
 }
 
@@ -526,7 +596,7 @@
 }
 
 .blog-featured-badge {
-  font-size: 10.5px;
+  font-size: var(--blog-fs-pill);
   font-weight: 800;
   color: #854d0e;
   background: #fef9c3;
@@ -536,7 +606,7 @@
 }
 
 .blog-category {
-  font-size: 11px;
+  font-size: var(--blog-fs-pill);
   font-weight: 700;
   color: #1e3a8a;
   background: #eff6ff;
@@ -546,13 +616,13 @@
 }
 
 .blog-read-time {
-  font-size: 12px;
+  font-size: var(--blog-fs-small);
   color: #64748b;
 }
 
 .blog-title {
   margin: 4px 0 6px;
-  font-size: 18px;
+  font-size: var(--blog-fs-title);
   font-weight: 700;
   color: #0f172a;
   line-height: 1.35;
@@ -567,8 +637,8 @@
 .blog-meta-info {
   display: flex;
   align-items: center;
-  gap: 14px;
-  font-size: 12.5px;
+  gap: var(--grid-gap);
+  font-size: var(--blog-fs-small);
   color: #64748b;
   margin-bottom: 10px;
 }
@@ -580,7 +650,7 @@
 }
 
 .blog-content-text {
-  font-size: 14px;
+  font-size: var(--blog-fs-body);
   color: #334155;
   line-height: 1.6;
   margin-bottom: 10px;
@@ -594,7 +664,7 @@
 }
 
 .blog-tag {
-  font-size: 11.5px;
+  font-size: var(--blog-fs-pill);
   color: #475569;
   background: #f1f5f9;
   padding: 2px 8px;
@@ -606,7 +676,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: var(--grid-gap);
   padding-top: 10px;
   border-top: 1px solid #f1f5f9;
   flex-wrap: wrap;
@@ -619,7 +689,7 @@
   background: #eff6ff;
   border: 1px solid #bfdbfe;
   color: #1e3a8a;
-  font-size: 13px;
+  font-size: var(--blog-fs-meta);
   font-weight: 700;
   padding: 6px 12px;
   border-radius: 6px;
@@ -647,7 +717,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 12.5px;
+  font-size: var(--blog-fs-small);
   color: #64748b;
 }
 
@@ -670,7 +740,7 @@
   border: 1px solid #cbd5e1 !important;
   padding: 5px 12px !important;
   border-radius: 20px !important;
-  font-size: 12.5px !important;
+  font-size: var(--blog-fs-small) !important;
   font-weight: 700 !important;
   color: #475569 !important;
   cursor: pointer !important;
@@ -710,7 +780,7 @@
 }
 
 .share-label {
-  font-size: 12px;
+  font-size: var(--blog-fs-small);
   color: #64748b;
 }
 
@@ -729,7 +799,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: var(--blog-fs-small);
   cursor: pointer;
 }
 
@@ -744,9 +814,9 @@
   gap: 4px;
   padding: 4px 10px;
   border-radius: 6px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border);
   background: #ffffff;
-  font-size: 12px;
+  font-size: var(--blog-fs-small);
   color: #475569;
   cursor: pointer;
 }
@@ -759,6 +829,22 @@
 
 /* Responsive */
 @media (max-width: 900px) {
+  /* Mirrors Home.css:1274-1288 — Header.css drops its zoom at this same
+     breakpoint, so every declared px renders 1:1 and the scale is tuned ~10%
+     smaller to compensate. Without this the blog rendered ~10% larger than
+     every other page on a phone. */
+  #blog-page {
+    zoom: 1;
+    --grid-gap: 12px;
+    --section-gap: 12px;
+    --fs-h2: 19px;
+    --fs-h3: 15.5px;
+    --fs-body: 14.5px;
+    --fs-card: 13.5px;
+    --fs-sm: 12.5px;
+    --fs-pill: 11px;
+  }
+
   .featured-blogs-grid {
     grid-template-columns: 1fr;
   }

@@ -140,9 +140,20 @@ const IndividualBlog: React.FC = () => {
     return text;
   };
 
+  // One sanitize config for BOTH the article body and the TOC effect — the two
+  // must see identical heading sets or TOC anchors drift.
+  // iframes are allowed through so the editor's video embeds survive; an
+  // allowlist below (processBlogContent) restricts them to trusted players.
+  const SANITIZE_CONFIG = {
+    ADD_TAGS: ['iframe'],
+    ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling'],
+  };
+
+  const VIDEO_HOSTS = /^https:\/\/(www\.)?(youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/|player\.vimeo\.com\/video\/)/;
+
   const getSanitizedHtml = (html: string): string => {
     const decoded = decodeHtml(html);
-    return DOMPurify.sanitize(decoded);
+    return DOMPurify.sanitize(decoded, SANITIZE_CONFIG);
   };
 
   const stripHtml = (html: string): string => {
@@ -196,6 +207,18 @@ const IndividualBlog: React.FC = () => {
         }
       });
 
+      // Video embeds: only trusted players may render; anything else is removed.
+      const frames = doc.querySelectorAll('iframe');
+      frames.forEach((frame) => {
+        const src = frame.getAttribute('src') || '';
+        if (!VIDEO_HOSTS.test(src)) {
+          frame.remove();
+          return;
+        }
+        frame.setAttribute('loading', 'lazy');
+        frame.setAttribute('allowfullscreen', 'true');
+      });
+
       const headings = doc.querySelectorAll('h1, h2');
       let idx = 0;
       headings.forEach((heading) => {
@@ -219,7 +242,7 @@ const IndividualBlog: React.FC = () => {
     if (blog?.content) {
       const decoded = decodeHtml(blog.content);
       const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = DOMPurify.sanitize(decoded);
+      tempDiv.innerHTML = DOMPurify.sanitize(decoded, SANITIZE_CONFIG);
       const headings = tempDiv.querySelectorAll('h1, h2');
       const items: { id: string; text: string; level: number }[] = [];
 
@@ -857,9 +880,6 @@ const IndividualBlog: React.FC = () => {
             
             {/* 1. GOVT EXAM SIMULATION WIDGET */}
             <div className="ind-widget-card promo-widget exam-promo" onClick={() => navigate('/exam-wise-test')}>
-              <div className="promo-badge-wrapper">
-                <span className="promo-badge-tag">OFFICIAL SIMULATION</span>
-              </div>
               <div className="promo-header">
                 <div className="promo-icon-box exam"><FontAwesomeIcon icon={faBuilding} /></div>
                 <div>
@@ -883,9 +903,6 @@ const IndividualBlog: React.FC = () => {
 
             {/* 2. TYPING MASTERCLASS COURSE WIDGET */}
             <div className="ind-widget-card promo-widget course-promo" onClick={() => navigate('/typing-course')}>
-              <div className="promo-badge-wrapper">
-                <span className="promo-badge-tag course-tag">BEGINNER TO PRO</span>
-              </div>
               <div className="promo-header">
                 <div className="promo-icon-box course"><FontAwesomeIcon icon={faGraduationCap} /></div>
                 <div>
@@ -903,9 +920,6 @@ const IndividualBlog: React.FC = () => {
 
             {/* 3. WPM CERTIFICATE TEST WIDGET */}
             <div className="ind-widget-card promo-widget cert-promo" onClick={() => navigate('/typing-certificate-test')}>
-              <div className="promo-badge-wrapper">
-                <span className="promo-badge-tag cert-tag">VERIFIABLE CERTIFICATE</span>
-              </div>
               <div className="promo-header">
                 <div className="promo-icon-box cert"><FontAwesomeIcon icon={faAward} /></div>
                 <div>
@@ -962,11 +976,6 @@ const IndividualBlog: React.FC = () => {
                 className="ind-widget-card promo-widget article-promo" 
                 onClick={() => navigate(`/blog/${item.slug || item._id}`)}
               >
-                <div className="promo-badge-wrapper">
-                  <span className="promo-badge-tag cert-tag">
-                    {item.category ? item.category.replace('-', ' ').toUpperCase() : 'RECOMMENDED READ'}
-                  </span>
-                </div>
                 <div className="promo-header">
                   <div className="promo-icon-box cert"><FontAwesomeIcon icon={faNewspaper} /></div>
                   <div>
@@ -976,7 +985,7 @@ const IndividualBlog: React.FC = () => {
                 </div>
                 {item.image && (
                   <div className="ind-related-card-img-box">
-                    <img src={item.image} alt={item.title} className="ind-related-card-img" />
+                    <img src={item.image} alt="" aria-hidden="true" className="ind-related-card-img" />
                   </div>
                 )}
                 <button className="ind-cta-btn promo-btn cert" style={{ marginTop: '8px' }}>

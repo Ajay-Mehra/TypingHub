@@ -6,14 +6,11 @@ import {
   faEdit,
   faTrash,
   faTimes,
-  faInfoCircle,
   faImage,
   faTags,
   faClock,
   faEye,
-  faHeart,
   faUser,
-  faCalendarAlt,
   faChevronLeft,
   faChevronRight,
   faSpinner,
@@ -22,50 +19,21 @@ import {
   faChartBar,
   faUndo,
   faCheckCircle,
-  faExclamationCircle,
   faComments,
-  faFilter,
   faBroom,
   faFolderPlus
 } from '@fortawesome/free-solid-svg-icons';
-import ReactQuill, { Quill } from 'react-quill-new';
+import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
+import { wordModules } from './quillWordSetup';
 import Toast, { ToastType } from '../../../components/Toast/Toast';
 import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
 import './BlogManager.css';
 import { API_CONFIG } from '../../../config/api';
 import { getAccessToken } from '../../../utils/authToken';
 
-// ── Use class-based Font/Size attributors so Quill renders named dropdown labels.
-//    We keep style-based for SIZE (so px values stored as inline style),
-//    but use class-based for FONT (Quill applies .ql-font-roboto class which
-//    we then map to actual font-family via CSS below).
-const FontStyle = Quill.import('attributors/style/font') as any;
-const SizeStyle = Quill.import('attributors/style/size') as any;
-
-// Fonts: whitelist keys become CSS class suffixes AND dropdown labels
-FontStyle.whitelist = [
-  'roboto',         // Roboto (sans)
-  'roboto-serif',   // Roboto Serif (serif)
-  'open-sans',      // Open Sans
-  'lato',           // Lato
-  'montserrat',     // Montserrat
-  'poppins',        // Poppins
-  'georgia',        // Georgia (serif)
-  'times-new-roman',// Times New Roman
-  'courier-new',    // Courier New (mono)
-  'verdana',        // Verdana
-  'trebuchet-ms',   // Trebuchet MS
-];
-
-// Sizes: shown exactly as '10px', '12px' etc in the dropdown
-SizeStyle.whitelist = [
-  '10px', '12px', '14px', '16px', '18px',
-  '20px', '24px', '28px', '32px', '36px', '48px'
-];
-
-Quill.register(FontStyle, true);
-Quill.register(SizeStyle, true);
+// Quill registration, table module, toolbar and handlers all live in
+// quillWordSetup.ts — imported above for its side effects and wordModules.
 
 interface Comment {
   _id: string;
@@ -178,93 +146,6 @@ const BlogManager: React.FC = () => {
     { id: 'draft', name: 'Draft' },
     { id: 'published', name: 'Published' },
     { id: 'archived', name: 'Archived' }
-  ];
-
-  // React Quill modules — image upload + YouTube embed + font size/family + Undo/Redo
-  const quillModules = {
-    history: {
-      delay: 500,
-      maxStack: 200,
-      userOnly: true
-    },
-    toolbar: {
-      container: [
-        // Row 1: Headings, Fonts, Sizes
-        [{ header: [1, 2, 3, 4, 5, 6, false] }],
-        [{ font: [
-          'roboto', 'roboto-serif', 'open-sans', 'lato', 'montserrat', 'poppins',
-          'georgia', 'times-new-roman', 'courier-new', 'verdana', 'trebuchet-ms'
-        ] }],
-        [{ size: [
-          '10px', '12px', '14px', false,
-          '16px', '18px', '20px', '24px', '28px', '32px', '36px', '48px'
-        ] }],
-        // Row 2: Basic formatting, Colors, Align, Revert
-        ['bold', 'italic', 'underline', 'strike'],
-        [{ color: [] }, { background: [] }],
-        [{ align: [] }],
-        ['undo'],
-        // Row 3: Lists, Block elements, Media, Clear formatting
-        [{ list: 'ordered' }, { list: 'bullet' }],
-        ['blockquote', 'code-block'],
-        ['link', 'image', 'video'],
-        ['clean']
-      ],
-      handlers: {
-        image: function () {
-          const input = document.createElement('input');
-          input.setAttribute('type', 'file');
-          input.setAttribute('accept', 'image/png,image/jpeg,image/jpg,image/gif,image/webp,image/svg+xml');
-          input.click();
-          input.onchange = async () => {
-            const file = input.files?.[0];
-            if (!file) return;
-            const token = getAccessToken();
-            if (!token) { alert('Authentication required'); return; }
-
-            const formData = new FormData();
-            formData.append('image', file);
-            try {
-              const response = await fetch(`${API_CONFIG.BASE_URL}/blogs/upload-image`, {
-                method: 'POST',
-                headers: { 'Authorization': `Bearer ${token}` },
-                body: formData
-              });
-              if (!response.ok) throw new Error('Image upload failed');
-              const data = await response.json();
-              const quill = (this as any).quill;
-              if (quill) {
-                const range = quill.getSelection(true);
-                quill.insertEmbed(range.index, 'image', data.url);
-                quill.setSelection(range.index + 1);
-              }
-            } catch (err) {
-              console.error('Image upload error:', err);
-              alert('Failed to upload image. Supported formats: PNG, JPG, JPEG, GIF, WEBP, SVG. Max size: 5MB.');
-            }
-          };
-        },
-        video: function () {
-          const url = prompt('YouTube ya video URL paste karo:');
-          if (url) {
-            const quill = (this as any).quill;
-            if (quill) {
-              const range = quill.getSelection(true);
-              quill.insertEmbed(range.index, 'video', url);
-              quill.setSelection(range.index + 1);
-            }
-          }
-        }
-      }
-    },
-  };
-
-  const quillFormats = [
-    'header', 'font', 'size',
-    'bold', 'italic', 'underline', 'strike',
-    'list', 'blockquote', 'code-block',
-    'link', 'image', 'video',
-    'color', 'background', 'align'
   ];
 
   const fetchBlogs = async (isInitial = false) => {
@@ -1171,8 +1052,7 @@ const BlogManager: React.FC = () => {
                       ref={quillRef}
                       value={form.content || ''}
                       onChange={handleContentChange}
-                      modules={quillModules}
-                      formats={quillFormats}
+                      modules={wordModules}
                       placeholder="Write your blog article content here..."
                       theme="snow"
                       className="blog-quill-editor"

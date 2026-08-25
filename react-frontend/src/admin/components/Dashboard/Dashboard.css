@@ -4,7 +4,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .admin-dashboard {
@@ -19,7 +19,7 @@
   display: flex;
   min-height: 100vh;
   background: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   position: relative;
 }
 
@@ -108,8 +108,8 @@
 .sidebar-header {
   flex-shrink: 0;
   padding: 16px 18px;
-  border-bottom: 2px solid #e3f2fd;
-  background: #eef4fb;
+  border-bottom: 2px solid #d7e3f8;
+  background: #eef4ff;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -118,7 +118,7 @@
 .sidebar-header h3 {
   font-size: 18px;
   font-weight: 700;
-  color: #1976d2;
+  color: var(--gov-primary, #1e3a8a);
   margin: 0;
   letter-spacing: 0.3px;
 }
@@ -159,7 +159,7 @@
   font-weight: 500;
   border-radius: 6px;
   cursor: pointer;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   transition: all 0.15s ease;
 }
 

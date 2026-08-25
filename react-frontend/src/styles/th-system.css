@@ -226,6 +226,20 @@
   outline-offset: 2px;
 }
 
+/* --- Capture firewall ------------------------------------------------------
+   The official certificate is rasterised exactly as rendered into the
+   downloadable PDF/PNG, so components/Certificate/OfficialCertificate.css is
+   the single source of truth for everything inside it. The bare-element rules
+   above (.th-scope p / h3 / a) out-specify its .oc-* classes, so restate the
+   certificate's own values here. Values mirror OfficialCertificate.css:228-235.
+   If a new p / h3 / a ever appears inside .official-certificate-root, add it. */
+.th-scope .official-certificate-root p.oc-evaluation-desc {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #334155;
+  margin: 0 auto;
+}
+
 /* ============================================================================
    3. PRIMITIVES
    ========================================================================== */
@@ -416,6 +430,22 @@
   background: var(--accent);
   border-color: var(--accent);
   transform: translateY(-1px);
+}
+
+/* Disabled — one flat treatment for every variant, declared after them (and
+   with a matching :hover) so a locked action always reads as locked instead of
+   inviting a click. */
+.th-scope .th-btn:disabled,
+.th-scope .th-btn[aria-disabled="true"],
+.th-scope .th-btn:disabled:hover,
+.th-scope .th-btn[aria-disabled="true"]:hover {
+  color: #6b7686;
+  background: #eef1f6;
+  background-image: none;
+  border-color: #dbe1ea;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
 }
 
 /* Press state — declared after the variants so it wins over their :hover lift */

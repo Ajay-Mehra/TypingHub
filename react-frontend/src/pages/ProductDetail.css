@@ -4,7 +4,45 @@
    ============================================================ */
 
 .product-detail-page {
-  font-family: 'Roboto Serif', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* --- Design system, mirrored from styles/th-system.css / Home.css --------
+     Declared locally rather than adopting .th-scope, because that class also
+     carries bare-element rules (p / h3 / a) that would override this page's
+     own card typography. Keep in step with th-system.css. */
+  --home-container: 1840px;
+  --section-gap: 16px;
+  --grid-gap: 16px;
+
+  --gov-surface: #ffffff;
+  --gov-border: #e3e9f2;
+  --gov-border-strong: #cfdcf3;
+  --gov-text: #0f172a;
+  --gov-subtext: #4a5568;
+  --gov-muted: #576578;
+  --gov-primary: #1e3a8a;
+  --gov-primary-hover: #1d4ed8;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  --e-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 22px -18px rgba(15, 23, 42, 0.32);
+  --e-card-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 22px 34px -22px rgba(15, 23, 42, 0.4);
+  --e-section: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 28px -24px rgba(15, 23, 42, 0.4);
+
+  --btn-h: 38px;
+  --btn-h-sm: 32px;
+  --btn-radius: 8px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --fs-h2: 23px;
+  --fs-h3: 16.5px;
+  --fs-body: 15px;
+  --fs-card: 14px;
+  --fs-sm: 13px;
+  --fs-pill: 11.5px;
+
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: #f8fafc;
   color: #0f172a;
   min-height: 100vh;
@@ -12,7 +50,7 @@
   max-width: 100%;
   padding: 16px clamp(16px, 3.5vw, 48px) 60px;
   box-sizing: border-box;
-  zoom: 0.9;
+  zoom: 0.9; /* matches header, footer and every other page */
 }
 
 .product-detail-page * {
@@ -25,14 +63,14 @@
   width: 100%;
   background: #0f172a;
   color: #f8fafc;
-  border-radius: 10px;
+  border-radius: var(--r-md, 12px);
   padding: 10px 16px;
   margin-bottom: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12px;
+  font-size: var(--fs-pill, 11.5px);
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
   flex-wrap: wrap;
 }
@@ -60,7 +98,7 @@
 }
 
 .pd-breadcrumb {
-  font-size: 12.5px;
+  font-size: var(--fs-sm, 13px);
   color: #64748b;
   display: flex;
   align-items: center;
@@ -102,6 +140,14 @@
   align-items: start;
 }
 
+/* Grid children default to min-width:auto, so anything with a wide intrinsic
+   minimum (the image stage, the spec rows) pushes the track past the viewport
+   and gets clipped on a phone instead of wrapping. */
+.pd-apple-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* ── MEDIA COLUMN ── */
 .pd-media-column {
   display: flex;
@@ -115,8 +161,8 @@
 /* PART 1: Main Product Image Stage Container */
 .pd-media-part1-container {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
   padding: 10px;
   display: flex;
   flex-direction: column;
@@ -128,8 +174,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
-  border-bottom: 1px solid #f1f5f9;
+  font-size: var(--fs-pill, 11.5px);
+  border-bottom: 1px solid var(--gov-border, #e3e9f2);
   padding-bottom: 6px;
 }
 
@@ -150,8 +196,8 @@
 
 .pd-subpart-box {
   position: relative;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
   background: #ffffff;
   height: 240px;
   max-height: 240px;
@@ -172,7 +218,7 @@
   left: 6px;
   background: rgba(15, 23, 42, 0.75);
   color: #ffffff;
-  font-size: 9.5px;
+  font-size: var(--fs-pill, 11.5px);
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 4px;
@@ -198,7 +244,7 @@
   top: 6px;
   right: 6px;
   background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: 50%;
   width: 30px;
   height: 30px;
@@ -220,8 +266,8 @@
 /* PART 2: All Angles & Demo Video Stage Box */
 .pd-media-part2-container {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
   padding: 10px;
   display: flex;
   flex-direction: column;
@@ -233,16 +279,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--gov-border, #e3e9f2);
   padding-bottom: 6px;
 }
 
 .pd-part2-tab {
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-sm, 8px);
   padding: 5px 10px;
-  font-size: 11px;
+  font-size: var(--fs-pill, 11.5px);
   font-weight: 700;
   color: #475569;
   cursor: pointer;
@@ -294,11 +340,11 @@
   align-items: center;
   gap: 5px;
   padding: 4px 10px;
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   background: #f1f5f9;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border, #e3e9f2);
   color: #1e293b;
-  font-size: 11px;
+  font-size: var(--fs-pill, 11.5px);
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -345,13 +391,13 @@
 }
 
 .pd-video-info strong {
-  font-size: 12px;
+  font-size: var(--fs-pill, 11.5px);
   color: #0f172a;
   font-weight: 700;
 }
 
 .pd-video-info span {
-  font-size: 11px;
+  font-size: var(--fs-pill, 11.5px);
   color: #2563eb;
   font-weight: 600;
 }
@@ -359,8 +405,8 @@
 /* ── RIGHT PRODUCT DETAILS ENCLOSED WHITE CARD WRAPPER ── */
 .pd-info-card-wrapper {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-lg, 14px);
   padding: 18px 20px;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
   width: 100%;
@@ -380,7 +426,7 @@
 }
 
 .pd-brand-tag {
-  font-size: 11.5px;
+  font-size: var(--fs-pill, 11.5px);
   font-weight: 700;
   color: #2563eb;
   letter-spacing: 0.5px;
@@ -391,7 +437,7 @@
 }
 
 .pd-stock-pill {
-  font-size: 11px;
+  font-size: var(--fs-pill, 11.5px);
   font-weight: 700;
   color: #16a34a;
   background: #f0fdf4;
@@ -414,7 +460,7 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 12px;
+  font-size: var(--fs-pill, 11.5px);
 }
 
 .pd-stars-wrap {
@@ -448,7 +494,7 @@
   background: #f0fdf4;
   border: 1px solid #bbf7d0;
   color: #15803d;
-  font-size: 11px;
+  font-size: var(--fs-pill, 11.5px);
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 4px;
@@ -460,7 +506,7 @@
 .pd-popular-choice-tag {
   background: #f1f5f9;
   color: #475569;
-  font-size: 11px;
+  font-size: var(--fs-pill, 11.5px);
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 4px;
@@ -469,8 +515,8 @@
 /* Compact Price Section */
 .pd-pricing-wrapper {
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -486,7 +532,7 @@
 
 .pd-discount-pill-large {
   color: #dc2626;
-  font-size: 18px;
+  font-size: var(--fs-h2, 23px);
   font-weight: 700;
   line-height: 1;
 }
@@ -499,20 +545,20 @@
 }
 
 .pd-price-currency {
-  font-size: 13px;
+  font-size: var(--fs-sm, 13px);
   font-weight: 700;
   color: #0f172a;
 }
 
 .pd-price-discounted {
-  font-size: 20px;
+  font-size: var(--fs-h2, 23px);
   font-weight: 700;
   color: #0f172a;
   line-height: 1;
 }
 
 .pd-price-mrp {
-  font-size: 12.5px;
+  font-size: var(--fs-sm, 13px);
   color: #64748b;
   text-decoration: line-through;
   margin-left: 2px;
@@ -523,7 +569,7 @@
   background: #f0fdf4;
   border: 1px solid #bbf7d0;
   color: #15803d;
-  font-size: 11.5px;
+  font-size: var(--fs-pill, 11.5px);
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 4px;
@@ -532,7 +578,7 @@
 
 .pd-tax-note {
   margin: 0;
-  font-size: 11.5px;
+  font-size: var(--fs-pill, 11.5px);
   color: #64748b;
 }
 
@@ -545,7 +591,7 @@
 
 .pd-offer-card {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: 8px;
   padding: 8px 10px;
 }
@@ -554,7 +600,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: var(--fs-pill, 11.5px);
   color: #0f172a;
   margin-bottom: 2px;
 }
@@ -566,7 +612,7 @@
 
 .pd-offer-card p {
   margin: 0;
-  font-size: 10.5px;
+  font-size: var(--fs-pill, 11.5px);
   color: #64748b;
   line-height: 1.25;
 }
@@ -591,17 +637,17 @@
   align-items: center;
   gap: 4px;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border, #e3e9f2);
   padding: 6px 10px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: var(--fs-pill, 11.5px);
   font-weight: 700;
 }
 
 .pd-qty-box select {
   border: none;
   background: transparent;
-  font-size: 12.5px;
+  font-size: var(--fs-sm, 13px);
   font-weight: 700;
   color: #0f172a;
   outline: none;
@@ -616,7 +662,7 @@
   background: linear-gradient(135deg, #ffa41c 0%, #ff8f00 100%);
   color: #0f172a;
   font-weight: 800;
-  font-size: 13.5px;
+  font-size: var(--fs-card, 14px);
   border-radius: 8px;
   padding: 8px 20px;
   display: inline-flex;
@@ -659,7 +705,7 @@
   background: #0f172a;
   color: #ffffff !important;
   font-weight: 800;
-  font-size: 13.5px;
+  font-size: var(--fs-card, 14px);
   border-radius: 8px;
   padding: 8px 18px;
   display: inline-flex;
@@ -687,7 +733,7 @@
   background: #2563eb;
   color: #ffffff !important;
   font-weight: 800;
-  font-size: 13.5px;
+  font-size: var(--fs-card, 14px);
   border-radius: 8px;
   padding: 8px 18px;
   display: inline-flex;
@@ -712,7 +758,7 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border, #e3e9f2);
   background: #ffffff;
   color: #64748b;
   font-size: 14px;
@@ -731,7 +777,7 @@
 }
 
 .pd-trust-microcopy {
-  font-size: 11.5px;
+  font-size: var(--fs-pill, 11.5px);
   color: #64748b;
   display: flex;
   align-items: center;
@@ -750,7 +796,7 @@
 
 .pd-trust-card {
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: 8px;
   padding: 8px 4px;
   display: flex;
@@ -775,7 +821,7 @@
 
 .pd-trust-card strong {
   display: block;
-  font-size: 10.5px;
+  font-size: var(--fs-pill, 11.5px);
   color: #0f172a;
   font-weight: 700;
   line-height: 1.2;
@@ -783,7 +829,7 @@
 
 .pd-trust-card span {
   display: block;
-  font-size: 10px;
+  font-size: var(--fs-pill, 11.5px);
   color: #64748b;
   line-height: 1.2;
 }
@@ -798,7 +844,7 @@
 
 .pd-accordion-item {
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -811,7 +857,7 @@
   padding: 11px 14px;
   background: #f8fafc;
   border: none;
-  font-size: 13px;
+  font-size: var(--fs-sm, 13px);
   font-weight: 700;
   color: #0f172a;
   cursor: pointer;
@@ -819,16 +865,16 @@
 }
 
 .pd-acc-arrow {
-  font-size: 11px;
+  font-size: var(--fs-pill, 11.5px);
   color: #64748b;
 }
 
 .pd-accordion-body {
   padding: 0 14px 12px;
-  font-size: 12.5px;
+  font-size: var(--fs-sm, 13px);
   color: #334155;
   line-height: 1.55;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--gov-border, #e3e9f2);
   background: #ffffff;
 }
 
@@ -849,15 +895,15 @@
   width: 100%;
   border-collapse: collapse;
   margin-top: 8px;
-  font-size: 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
+  font-size: var(--fs-pill, 11.5px);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-sm, 8px);
   overflow: hidden;
 }
 
 .pd-acc-specs-table td {
   padding: 6px 10px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--gov-border, #e3e9f2);
 }
 
 .pd-acc-key {
@@ -878,21 +924,29 @@
   max-width: 100%;
   margin-top: 36px;
   padding-top: 20px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--gov-border, #e3e9f2);
 }
 
 .pd-similar-section h2 {
-  font-size: 17px;
+  font-size: var(--fs-h2, 23px);
   font-weight: 800;
   color: #0f172a;
   margin: 0 0 14px;
 }
 
+/* Five per row, matching the Deals and Explore grids on the store page. The
+   ladder below is the same one TypeGear.css uses so the two pages break at
+   identical widths. */
 .pd-similar-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
+  gap: var(--grid-gap, 16px);
 }
+
+@media (max-width: 1300px) { .pd-similar-grid { --cols: 4; } }
+@media (max-width: 900px)  { .pd-similar-grid { --cols: 3; } }
+@media (max-width: 700px)  { .pd-similar-grid { --cols: 2; } }
+@media (max-width: 440px)  { .pd-similar-grid { --cols: 1; } }
 
 /* ── Lightbox Modal ── */
 .amazon-lightbox-overlay {
@@ -911,7 +965,7 @@
 
 .amazon-lightbox-content {
   background: #ffffff;
-  border-radius: 14px;
+  border-radius: var(--r-lg, 14px);
   width: 90vw;
   max-width: 720px;
   height: 520px;
@@ -921,7 +975,7 @@
   position: relative;
   overflow: hidden;
   box-shadow: 0 20px 40px rgba(15, 23, 42, 0.3);
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 .amazon-lightbox-close {
@@ -940,19 +994,19 @@
   display: flex;
   gap: 16px;
   padding: 12px 18px;
-  border-bottom: 1px solid #e2e8f0;
-  font-family: 'Roboto Serif', serif !important;
+  border-bottom: 1px solid var(--gov-border, #e3e9f2);
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 .lightbox-tab {
   background: none;
   border: none;
-  font-size: 12.5px;
+  font-size: var(--fs-sm, 13px);
   font-weight: 700;
   color: #64748b;
   padding-bottom: 4px;
   cursor: pointer;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 .lightbox-tab.active {
@@ -983,14 +1037,14 @@
 
 .amazon-lightbox-sidebar {
   width: 240px;
-  border-left: 1px solid #e2e8f0;
+  border-left: 1px solid var(--gov-border, #e3e9f2);
   padding: 14px;
   overflow-y: auto;
   background: #f8fafc;
 }
 
 .lightbox-prod-title {
-  font-size: 12.5px;
+  font-size: var(--fs-sm, 13px);
   font-weight: 700;
   color: #0f172a;
   margin: 0 0 10px;
@@ -1004,8 +1058,8 @@
 }
 
 .lightbox-thumb-box {
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-sm, 8px);
   height: 55px;
   padding: 3px;
   cursor: pointer;
@@ -1032,9 +1086,6 @@
     position: relative;
     top: 0;
   }
-  .pd-similar-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 @media (max-width: 640px) {
@@ -1054,9 +1105,6 @@
   .pd-trust-grid-cards {
     grid-template-columns: repeat(2, 1fr);
   }
-  .pd-similar-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* ============================================================
@@ -1067,8 +1115,8 @@
 .pd-breadcrumb-wrap {
   padding: 8px 16px !important;
   background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 10px !important;
+  border: 1px solid var(--gov-border, #e3e9f2) !important;
+  border-radius: var(--r-md, 12px) !important;
   display: inline-block !important;
   margin-bottom: 24px !important;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02) !important;
@@ -1076,8 +1124,8 @@
 
 /* 2. Premium Accordions (Open by default sections) */
 .pd-accordion-item {
-  border-radius: 12px !important;
-  border: 1px solid #e2e8f0 !important;
+  border-radius: var(--r-md, 12px) !important;
+  border: 1px solid var(--gov-border, #e3e9f2) !important;
   box-shadow: 0 4px 15px rgba(15, 23, 42, 0.02) !important;
   margin-bottom: 14px !important;
   overflow: hidden !important;
@@ -1094,16 +1142,16 @@
   background: #ffffff !important;
   padding: 16px 20px !important;
   font-weight: 700 !important;
-  font-size: 14px !important;
+  font-size: var(--fs-card, 14px) !important;
   color: #0f172a !important;
-  border-bottom: 1px solid #f1f5f9 !important;
+  border-bottom: 1px solid var(--gov-border, #e3e9f2) !important;
 }
 
 .pd-accordion-body {
   padding: 18px 20px !important;
   line-height: 1.6 !important;
   color: #334155 !important;
-  font-size: 13.5px !important;
+  font-size: var(--fs-card, 14px) !important;
 }
 
 /* Specs Table Inside Accordion */
@@ -1113,7 +1161,7 @@
   border-spacing: 0 !important;
   border-radius: 8px !important;
   overflow: hidden !important;
-  border: 1px solid #f1f5f9 !important;
+  border: 1px solid var(--gov-border, #e3e9f2) !important;
 }
 
 .pd-acc-specs-table tr:nth-child(even) {
@@ -1125,21 +1173,21 @@
   color: #475569 !important;
   width: 35% !important;
   padding: 12px 16px !important;
-  border-bottom: 1px solid #f1f5f9 !important;
+  border-bottom: 1px solid var(--gov-border, #e3e9f2) !important;
 }
 
 .pd-acc-val {
   color: #0f172a !important;
   padding: 12px 16px !important;
-  border-bottom: 1px solid #f1f5f9 !important;
+  border-bottom: 1px solid var(--gov-border, #e3e9f2) !important;
 }
 
 /* 3. Action / Buy Buttons */
 .pd-btn-market-primary {
-  border-radius: 12px !important;
+  border-radius: var(--r-md, 12px) !important;
   font-weight: 700 !important;
   padding: 14px 28px !important;
-  font-size: 15px !important;
+  font-size: var(--fs-h3, 16.5px) !important;
   letter-spacing: 0.5px !important;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
 }
@@ -1153,7 +1201,7 @@
 .pd-offer-card {
   background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
   border: 1px dashed #0284c7 !important;
-  border-radius: 14px !important;
+  border-radius: var(--r-lg, 14px) !important;
   padding: 14px 18px !important;
   transition: all 0.3s ease !important;
 }
@@ -1166,8 +1214,8 @@
 /* 5. 4-Card Genuine Guarantee Badges */
 .pd-trust-card {
   background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 14px !important;
+  border: 1px solid var(--gov-border, #e3e9f2) !important;
+  border-radius: var(--r-lg, 14px) !important;
   padding: 14px !important;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.02) !important;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
@@ -1185,3 +1233,21 @@
   margin-right: 12px !important;
 }
 
+
+/* Mirrors Home.css:1274-1288 — Header.css drops its zoom at this same
+   breakpoint, so every declared px renders 1:1 and the scale is tuned ~10%
+   smaller to compensate. Without this the store rendered ~10% larger than
+   the rest of the site on a phone. */
+@media (max-width: 900px) {
+  .product-detail-page {
+    zoom: 1;
+    --grid-gap: 12px;
+    --section-gap: 12px;
+    --fs-h2: 19px;
+    --fs-h3: 15.5px;
+    --fs-body: 14.5px;
+    --fs-card: 13.5px;
+    --fs-sm: 12.5px;
+    --fs-pill: 11px;
+  }
+}

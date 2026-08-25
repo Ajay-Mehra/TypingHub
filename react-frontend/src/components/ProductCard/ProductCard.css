@@ -1,15 +1,19 @@
 .product-card {
-	background: #ffffff;
-	border-radius: 14px;
-	box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
-	border: 1px solid #e2e8f0;
+	position: relative;
+	background:
+		radial-gradient(120% 70px at 50% 0%, rgba(37, 99, 235, 0.045) 0%, rgba(37, 99, 235, 0) 100%),
+		linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+	border-radius: var(--r-md, 12px);
+	box-shadow: var(--e-card, 0 4px 15px rgba(15, 23, 42, 0.05));
+	border: 1px solid var(--gov-border, #e3e9f2);
 	overflow: hidden;
-	transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+	transition: transform 0.22s var(--ease, ease), box-shadow 0.22s var(--ease, ease),
+		border-color 0.22s var(--ease, ease);
 	display: flex;
 	flex-direction: column;
-	height: 340px !important;
+	min-height: 0;
 	width: 100%;
-	font-family: 'Roboto Serif', serif;
+	font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 	cursor: pointer;
 	text-decoration: none;
 	color: inherit;
@@ -17,20 +21,35 @@
 
 .product-card:hover {
 	border-color: #2563eb;
-	transform: translateY(-5px);
-	box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+	transform: translateY(-3px);
+	box-shadow: var(--e-card-hover, 0 12px 30px rgba(15, 23, 42, 0.12));
+}
+
+/* Hairline highlight along the top edge — the detail Home's .th-card uses */
+.product-card::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 1px;
+	background: rgba(255, 255, 255, 0.9);
+	pointer-events: none;
+	z-index: 1;
 }
 
 .product-image-wrapper {
 	position: relative;
 	width: 100%;
-	height: 220px;
+	/* the image was over half the card; a shorter frame keeps the row compact
+	   without cropping (object-fit is contain) */
+	height: 165px;
 	background: #ffffff;
 	overflow: hidden;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	border-bottom: 1px solid #f1f5f9;
+	border-bottom: 1px solid var(--gov-border, #e3e9f2);
 	padding: 5px;
 	box-sizing: border-box;
 }
@@ -60,8 +79,8 @@
 }
 
 .vendor-badge {
-	padding: 3px 8px;
-	border-radius: 6px;
+	padding: 3px 10px;
+	border-radius: var(--r-pill, 999px);
 	font-size: 10px;
 	font-weight: 800;
 	text-transform: uppercase;
@@ -80,8 +99,8 @@
 	color: #ffffff;
 	font-size: 10.5px;
 	font-weight: 800;
-	padding: 3px 8px;
-	border-radius: 6px;
+	padding: 3px 10px;
+	border-radius: var(--r-pill, 999px);
 	box-shadow: 0 2px 4px rgba(220, 38, 38, 0.25);
 }
 
@@ -101,25 +120,25 @@
 }
 
 .brand-badge {
-	font-size: 11px;
+	font-size: var(--fs-pill, 11.5px);
 	font-weight: 700;
-	color: #2563eb;
+	color: var(--gov-primary-hover, #1d4ed8);
 	text-transform: uppercase;
 	letter-spacing: 0.5px;
 }
 
 .category-pill {
 	font-size: 10.5px;
-	color: #64748b;
-	background: #f1f5f9;
-	padding: 2px 8px;
-	border-radius: 999px;
-	border: 1px solid #e2e8f0;
+	color: var(--gov-muted, #576578);
+	background: #f4f6fa;
+	padding: 2px 9px;
+	border-radius: var(--r-pill, 999px);
+	border: 1px solid var(--gov-border, #e3e9f2);
 	text-transform: capitalize;
 }
 
 .product-card .product-title {
-	font-size: 13.5px;
+	font-size: var(--fs-card, 14px);
 	font-weight: 700;
 	color: #0f172a;
 	line-height: 1.35;
@@ -162,8 +181,8 @@
 }
 
 .review-count {
-	font-size: 11px;
-	color: #64748b;
+	font-size: var(--fs-pill, 11.5px);
+	color: var(--gov-muted, #576578);
 }
 
 /* Pricing (Amazon Deal Style) */
@@ -177,38 +196,43 @@
 }
 
 .product-pricing .discounted {
-	color: #0f172a;
+	color: var(--gov-text, #0f172a);
 	font-weight: 700;
-	font-size: 15.5px;
+	font-size: var(--fs-h3, 16.5px);
 }
 
 .product-pricing .original {
-	color: #64748b;
+	color: var(--gov-muted, #576578);
 	text-decoration: line-through;
 	font-size: 11.5px;
 	font-weight: 500;
 }
 
 /* ── Actions: Enhanced Button Height & Scoped CSS ── */
+/* One row. The secondary is a compact chip so the primary keeps enough room
+   for its full label ("Buy on Flipkart") inside a ~247px card. */
 .product-card .product-actions {
 	display: flex !important;
+	flex-direction: row !important;
 	align-items: center !important;
-	gap: 6px !important;
+	gap: 5px !important;
 	margin-top: auto !important;
-	padding-top: 4px !important;
+	padding-top: 6px !important;
 	width: 100% !important;
 }
 
 .product-card .btn {
-	flex: 1 !important;
-	min-height: 34px !important;
-	height: 34px !important;
-	border-radius: 8px !important;
-	padding: 4px 8px !important;
+	flex: 1 1 auto !important;
+	min-height: 30px !important;
+	height: 30px !important;
+	border-radius: var(--btn-radius, 8px) !important;
+	/* every px counts: "Buy on Flipkart" has to fit beside the Details chip
+	   inside a ~247px card */
+	padding: 0 8px !important;
 	cursor: pointer !important;
 	font-weight: 700 !important;
 	font-size: 11.5px !important;
-	font-family: 'Roboto Serif', serif !important;
+	font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 	transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 	display: inline-flex;
 	align-items: center;
@@ -224,20 +248,41 @@
 
 .product-card .btn span {
 	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
+	overflow: visible;
+}
+
+/* A global `.btn { width: 150px }` from another stylesheet leaks in here and
+   becomes the flex-basis, which is why both buttons came out the same width.
+   Reset it: "Details" is a chip sized to its content, and the buy CTA takes
+   the rest of the row so its label always shows in full. The whole card links
+   to the same page, so the shorter secondary label loses nothing. */
+.product-card .btn {
+	width: auto !important;
 }
 
 .product-card .quick-view-btn {
-	background: #f1f5f9;
-	color: #1e293b;
-	border: 1px solid #cbd5e1;
+	flex: 0 0 auto !important;
+	gap: 4px !important;
+	padding: 0 9px !important;
+}
+
+.product-card .buy-btn {
+	flex: 1 1 auto !important;
+	min-width: 0 !important;
+	justify-content: center !important;
+}
+
+/* Secondary action — matches .th-btn--secondary on the rest of the site */
+.product-card .quick-view-btn {
+	background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+	color: var(--gov-primary, #1e3a8a);
+	border: 1px solid var(--gov-border-strong, #cfdcf3) !important;
 }
 
 .product-card .quick-view-btn:hover {
-	background: #e2e8f0;
-	color: #0f172a;
-	border-color: #94a3b8;
+	background: #eef4ff;
+	color: var(--gov-primary-hover, #1d4ed8);
+	border-color: #2563eb !important;
 }
 
 .product-card .buy-btn.affiliate-cta {
@@ -272,7 +317,7 @@
 }
 
 .product-card .cta-icon {
-	font-size: 12px;
+	font-size: 10px;
 }
 
 /* ============================================================
@@ -311,7 +356,7 @@
 	box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35);
 	position: relative;
 	padding: 28px;
-	font-family: 'Roboto Serif', serif;
+	font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 	animation: modal-pop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 

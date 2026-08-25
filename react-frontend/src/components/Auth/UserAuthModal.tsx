@@ -103,12 +103,11 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
                 if (jwtToken) {
                   const res = await authService.googleLogin({ token: jwtToken });
                   if (res.success) {
-                    setSuccessMessage('🎉 Google Sign-In successful!');
-                    setTimeout(() => {
-                      login(res.accessToken || res.token, res.user);
-                      onClose();
-                      if (redirectOnSuccess) navigate('/user/dashboard');
-                    }, 800);
+                    // No success message: signing in is not an announcement,
+                    // the app switching to the signed-in state is the feedback.
+                    login(res.accessToken || res.token, res.user);
+                    onClose();
+                    if (redirectOnSuccess) navigate('/user/dashboard');
                   } else {
                     setErrorMessage(res.message || 'Google Sign-In failed');
                   }
@@ -137,14 +136,31 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       if ((window as any).google?.accounts?.id) {
         setTimeout(renderGoogleBtn, 150);
       } else {
-        const script = document.createElement('script');
-        script.src = 'https://accounts.google.com/gsi/client';
-        script.async = true;
-        script.onload = () => setTimeout(renderGoogleBtn, 150);
-        document.body.appendChild(script);
+        // Load the GSI client once. Without the id check a fresh <script> was
+        // appended every time the modal opened before the previous one had
+        // finished loading.
+        const existing = document.getElementById('google-gsi-client') as HTMLScriptElement | null;
+        if (existing) {
+          existing.addEventListener('load', () => setTimeout(renderGoogleBtn, 150), { once: true });
+        } else {
+          const script = document.createElement('script');
+          script.id = 'google-gsi-client';
+          script.src = 'https://accounts.google.com/gsi/client';
+          script.async = true;
+          script.onload = () => setTimeout(renderGoogleBtn, 150);
+          document.body.appendChild(script);
+        }
       }
     }
   }, [isOpen, step]);
+
+  // Escape closes the modal, like every other dialog on the site
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -229,12 +245,11 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setSuccessMessage('Login successful!');
-        setTimeout(() => {
-          onClose();
-          login(data.accessToken || data.token || '', data.user);
-          if (redirectOnSuccess) navigate('/user/dashboard');
-        }, 800);
+        // Set auth state first, then close — closing first left one frame
+        // with the modal gone and the app still logged out.
+        login(data.accessToken || data.token || '', data.user);
+        onClose();
+        if (redirectOnSuccess) navigate('/user/dashboard');
       } else {
         setErrorMessage(data.message || data.error || 'Login failed');
       }
@@ -265,12 +280,9 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setSuccessMessage('Registration successful!');
-        setTimeout(() => {
-          onClose();
-          login(data.accessToken || data.token || '', data.user);
-          if (redirectOnSuccess) navigate('/user/dashboard');
-        }, 800);
+        login(data.accessToken || data.token || '', data.user);
+        onClose();
+        if (redirectOnSuccess) navigate('/user/dashboard');
       } else {
         setErrorMessage(data.message || data.error || 'Registration failed');
       }
@@ -364,7 +376,9 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setSuccessMessage('Password reset successful! Logging you in...');
+        // This endpoint does not return a session, so the user has to sign in
+        // with the new password. The old copy claimed it was logging them in.
+        setSuccessMessage('Password updated. Sign in with your new password.');
         setTimeout(() => {
           setStep('login');
         }, 1200);
@@ -616,11 +630,19 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
   };
 
   return (
-    <div className="user-auth-modal-backdrop glass-bg">
-      <div className="user-auth-modal modern-auth-modal" style={{ fontFamily: 'Roboto Serif, serif' }}>
+    <div
+      className="user-auth-modal-backdrop glass-bg"
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        className="user-auth-modal modern-auth-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="user-auth-modal-title"
+      >
         <div className="modal-header-bar">
-          <span className="modal-title">{getModalTitle()}</span>
-          <button className="close-btn" onClick={onClose}>&times;</button>
+          <span className="modal-title" id="user-auth-modal-title">{getModalTitle()}</span>
+          <button className="close-btn" onClick={onClose} aria-label="Close">&times;</button>
         </div>
 
         {/* Mode toggle tabs for login/register */}

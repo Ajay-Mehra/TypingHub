@@ -84,7 +84,6 @@ const CourseCard: React.FC<CourseCardProps> = ({
       <div className="course-card__content">
         <h5 className="course-card__title">{course.title}</h5>
         <p className="course-card__desc">{course.description}</p>
-        <span className="course-card__badge">{course.category}</span>
 
         {/* Progress — shown in My Courses view */}
         {progress !== undefined && (

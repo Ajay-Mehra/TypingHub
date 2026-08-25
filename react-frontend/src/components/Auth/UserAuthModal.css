@@ -1,19 +1,39 @@
-/* UserAuthModal.css - Premium layout using Roboto Serif */
+/* UserAuthModal.css — premium layout on the site's design system */
 
 .user-auth-modal-backdrop {
+  /* Mirrored from styles/th-system.css — keep the two in step */
   --primary-color: #2563eb;
   --primary-hover: #1d4ed8;
+  --gov-primary: #1e3a8a;
   --text-dark: #0f172a;
-  --text-muted: #64748b;
+  --text-muted: #576578;
+  --text-subtext: #4a5568;
   --bg-white: #ffffff;
-  --border-light: #e2e8f0;
-  --glow-color: rgba(37, 99, 235, 0.1);
+  --border-light: #e3e9f2;
+  --border-strong: #cfdcf3;
+  --glow-color: rgba(37, 99, 235, 0.14);
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+  --btn-h: 38px;
+  --btn-radius: 8px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --e-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 22px -18px rgba(15, 23, 42, 0.32);
+
+  --fs-h3: 16.5px;
+  --fs-body: 15px;
+  --fs-card: 14px;
+  --fs-sm: 13px;
+  --fs-pill: 11.5px;
+
   --error-bg: #fef2f2;
-  --error-border: #fecaca;
-  --error-text: #dc2626;
+  --error-border: #fbc9c9;
+  --error-text: #b3121b;
   --success-bg: #f0fdf4;
-  --success-border: #bbf7d0;
-  --success-text: #166534;
+  --success-border: #86d3a4;
+  --success-text: #15803d;
 
   position: fixed;
   top: 0;
@@ -26,12 +46,12 @@
   justify-content: center;
   align-items: center;
   z-index: 9999;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   animation: backdropFadeIn 0.3s ease;
 }
 
 .user-auth-modal-backdrop * {
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   box-sizing: border-box;
 }
 
@@ -42,11 +62,11 @@
 
 .modern-auth-modal {
   background: var(--bg-white) !important;
-  border: 1px solid rgba(226, 232, 240, 0.9) !important;
-  border-radius: 16px !important;
+  border: 1px solid var(--border-light) !important;
+  border-radius: var(--r-lg) !important;
   padding: 0 !important;
   width: 90% !important;
-  max-width: 360px !important;
+  max-width: 372px !important;
   max-height: 90vh !important;
   overflow: hidden !important;
   box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15) !important;
@@ -70,15 +90,16 @@
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
-  padding: 12px 18px !important;
+  padding: 10px 16px !important;
   border-bottom: 1px solid var(--border-light) !important;
 }
 
 .modal-title {
   margin: 0 !important;
   color: var(--text-dark) !important;
-  font-size: 18px !important;
-  font-weight: 800 !important;
+  font-size: var(--fs-body) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.2px !important;
 }
 
 .close-btn {
@@ -86,10 +107,10 @@
   border: 1px solid var(--border-light) !important;
   color: var(--text-muted) !important;
   cursor: pointer !important;
-  border-radius: 8px !important;
-  width: 32px !important;
-  height: 32px !important;
-  font-size: 16px !important;
+  border-radius: var(--r-sm) !important;
+  width: 28px !important;
+  height: 28px !important;
+  font-size: 14px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -106,22 +127,22 @@
 .mode-toggle {
   display: flex !important;
   gap: 4px !important;
-  margin: 12px 18px 0 !important;
+  margin: 10px 16px 0 !important;
   background: #f1f5f9 !important;
   padding: 3px !important;
-  border-radius: 10px !important;
+  border-radius: var(--r-sm, 8px) !important;
   border: 1px solid var(--border-light) !important;
 }
 
 .toggle-tab-btn {
   flex: 1 !important;
-  padding: 6px 12px !important;
+  padding: 5px 12px !important;
   border: none !important;
   background: transparent !important;
   color: var(--text-muted) !important;
-  font-size: 13px !important;
+  font-size: 12.5px !important;
   font-weight: 700 !important;
-  border-radius: 7px !important;
+  border-radius: 6px !important;
   cursor: pointer !important;
   transition: all 0.2s ease !important;
 }
@@ -137,10 +158,10 @@
 }
 
 .auth-form {
-  padding: 14px 18px 18px !important;
+  padding: 12px 16px 16px !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 10px !important;
+  gap: 8px !important;
   overflow-y: auto !important;
 }
 
@@ -152,7 +173,7 @@
   gap: 10px !important;
   width: 100% !important;
   padding: 9px 16px !important;
-  border-radius: 10px !important;
+  border-radius: var(--r-sm, 8px) !important;
   background: var(--bg-white) !important;
   color: #3c4043 !important;
   border: 1px solid #dadce0 !important;
@@ -173,11 +194,11 @@
   display: flex !important;
   align-items: center !important;
   text-align: center !important;
-  margin: 6px 0 !important;
+  margin: 8px 0 !important;
   color: var(--text-muted) !important;
   font-size: 11px !important;
   font-weight: 700 !important;
-  letter-spacing: 1px !important;
+  letter-spacing: 0.8px !important;
 }
 
 .auth-divider::before,
@@ -210,21 +231,30 @@
   z-index: 2 !important;
 }
 
+/* Same control metric as every form on the site: 38px, 8px radius, 1px
+   border, and the blue 3px focus ring. */
 .input-group input {
   width: 100% !important;
-  padding: 10px 38px 10px 36px !important;
-  border: 1.5px solid var(--border-light) !important;
-  border-radius: 10px !important;
-  font-size: 13px !important;
+  height: var(--btn-h) !important;
+  padding: 0 38px 0 36px !important;
+  border: 1px solid #cbd6e6 !important;
+  border-radius: var(--btn-radius) !important;
+  font-size: var(--fs-sm) !important;
+  font-weight: 600 !important;
   background: var(--bg-white) !important;
   color: var(--text-dark) !important;
   outline: none !important;
-  transition: all 0.2s ease !important;
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease) !important;
+}
+
+.input-group input::placeholder {
+  font-weight: 500 !important;
+  color: #9aa8bb !important;
 }
 
 .input-group input:focus {
   border-color: var(--primary-color) !important;
-  box-shadow: 0 0 0 3px var(--glow-color) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
 }
 
 .toggle-password {
@@ -269,16 +299,25 @@
 }
 
 /* Submit and Action Buttons */
+/* .th-btn--primary from th-system.css */
 .submit-btn {
-  background: var(--primary-color) !important;
-  color: white !important;
-  border: none !important;
-  padding: 12px 20px !important;
-  border-radius: 10px !important;
-  font-size: 14px !important;
-  font-weight: 600 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: var(--btn-h) !important;
+  padding: 0 20px !important;
+  color: #ffffff !important;
+  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%) !important;
+  border: 1px solid #1a327a !important;
+  border-radius: var(--btn-radius) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2px !important;
   cursor: pointer !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease),
+    transform 0.18s var(--ease) !important;
 }
 
 .submit-btn:hover {
@@ -318,12 +357,14 @@
 .forgot-btn {
   background: none !important;
   border: none !important;
-  color: var(--primary-color) !important;
-  font-size: 13px !important;
+  color: var(--primary-hover) !important;
+  font-size: 12.5px !important;
   font-weight: 600 !important;
   cursor: pointer !important;
   padding: 0 !important;
-  transition: color 0.2s ease !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px !important;
+  transition: color 0.18s var(--ease) !important;
 }
 
 .forgot-btn:hover {
@@ -331,25 +372,31 @@
 }
 
 /* Alerts */
+/* Same callout the forms on the rest of the site use: tint, hairline and a
+   3px rail on the leading edge. */
 .error-message {
   background: var(--error-bg) !important;
   color: var(--error-text) !important;
   border: 1px solid var(--error-border) !important;
-  padding: 8px 12px !important;
-  border-radius: 8px !important;
-  font-size: 13px !important;
-  line-height: 1.4 !important;
+  border-left: 3px solid #d6001c !important;
+  padding: 9px 13px !important;
+  border-radius: var(--r-sm) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
 }
 
 .success-message {
   background: var(--success-bg) !important;
   color: var(--success-text) !important;
   border: 1px solid var(--success-border) !important;
-  padding: 8px 12px !important;
-  border-radius: 8px !important;
-  font-size: 13px !important;
-  line-height: 1.4 !important;
-  text-align: center;
+  border-left: 3px solid #16a34a !important;
+  padding: 9px 13px !important;
+  border-radius: var(--r-sm) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  text-align: left;
 }
 
 /* Device Kick Resolution UI */
@@ -373,7 +420,7 @@
   align-items: center;
   background: #f8fafc;
   border: 1.5px solid var(--border-light);
-  border-radius: 10px;
+  border-radius: var(--r-sm, 8px);
   padding: 10px 14px;
 }
 

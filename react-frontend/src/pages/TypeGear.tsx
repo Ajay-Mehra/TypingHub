@@ -940,26 +940,26 @@ const TypeGear: React.FC = () => {
 				<p className="home-section-subtext">Expert guidelines on key actuation force, keycap profiles, and membrane vs mechanical switches for DEST &amp; NTPC exams.</p>
 
 				<div className="why-grid-container" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
-					<div className="why-feature-pill-card" style={{ borderTop: '4px solid #2563eb' }}>
-						<span className="why-pill-badge" style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' }}>EXAM CENTER STANDARD</span>
+					<div className="why-feature-pill-card">
+						<span className="why-pill-badge">EXAM CENTER STANDARD</span>
 						<h4>Membrane Keyboards</h4>
 						<p>Rubber dome actuation matching <strong>TCS iON exam centers</strong> (SSC DEST &amp; RRB NTPC). Requires full key press to simulate real exam hall resistance.</p>
 					</div>
 
-					<div className="why-feature-pill-card" style={{ borderTop: '4px solid #ea580c' }}>
-						<span className="why-pill-badge" style={{ background: '#fff7ed', color: '#ea580c', border: '1px solid #ffedd5' }}>HOME SPEED PRACTICE</span>
+					<div className="why-feature-pill-card">
+						<span className="why-pill-badge">HOME SPEED PRACTICE</span>
 						<h4>Tactile Blue/Brown Switches</h4>
 						<p>Crisp tactile bump at actuation point. Recommended for building finger placement muscle memory and rhythmic key press speed at home.</p>
 					</div>
 
-					<div className="why-feature-pill-card" style={{ borderTop: '4px solid #16a34a' }}>
-						<span className="why-pill-badge" style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0' }}>MARATHON ERGONOMICS</span>
+					<div className="why-feature-pill-card">
+						<span className="why-pill-badge">MARATHON ERGONOMICS</span>
 						<h4>Linear Red Switches</h4>
 						<p>Smooth keypress without tactile bump. Extremely low actuation force (45g) to eliminate wrist &amp; finger fatigue during 15-min speed marathons.</p>
 					</div>
 
-					<div className="why-feature-pill-card" style={{ borderTop: '4px solid #9333ea' }}>
-						<span className="why-pill-badge" style={{ background: '#faf5ff', color: '#9333ea', border: '1px solid #e9d5ff' }}>TYPINGHUB TESTING INDEX</span>
+					<div className="why-feature-pill-card">
+						<span className="why-pill-badge">TYPINGHUB TESTING INDEX</span>
 						<h4>Lab Evaluation Criteria</h4>
 						<p>Tested on 3 key metrics: <strong>Actuation Force</strong>, <strong>Keycap Spacing</strong> (preventing accidental double taps), and <strong>500,000+ Keystroke Durability</strong>.</p>
 					</div>
@@ -975,26 +975,26 @@ const TypeGear: React.FC = () => {
 				<p className="home-section-subtext">Curated hardware and study gear tested specifically for government typing exam candidates</p>
 
 				<div className="why-grid-container" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
-					<div className="why-feature-pill-card" style={{ borderLeft: '4px solid #2563eb' }}>
-						<span className="why-pill-badge" style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' }}>EXAM TESTED</span>
+					<div className="why-feature-pill-card">
+						<span className="why-pill-badge">EXAM TESTED</span>
 						<h4>Govt Exam Standard</h4>
 						<p>Keyboards and accessories selected to match TCS iON, SSC, and RRB NTPC testing center standards.</p>
 					</div>
 
-					<div className="why-feature-pill-card" style={{ borderLeft: '4px solid #16a34a' }}>
-						<span className="why-pill-badge" style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0' }}>VERIFIED PARTNERS</span>
+					<div className="why-feature-pill-card">
+						<span className="why-pill-badge">VERIFIED PARTNERS</span>
 						<h4>100% Genuine Products</h4>
 						<p>Direct links to verified sellers on Amazon, Flipkart, and TypeGear Official Store.</p>
 					</div>
 
-					<div className="why-feature-pill-card" style={{ borderLeft: '4px solid #ea580c' }}>
-						<span className="why-pill-badge" style={{ background: '#fff7ed', color: '#ea580c', border: '1px solid #ffedd5' }}>ERGONOMICS</span>
+					<div className="why-feature-pill-card">
+						<span className="why-pill-badge">ERGONOMICS</span>
 						<h4>Strain-Free Practice</h4>
 						<p>High-density wrist cushions and anti-slip desk pads to prevent wrist fatigue during 15-min tests.</p>
 					</div>
 
-					<div className="why-feature-pill-card" style={{ borderLeft: '4px solid #9333ea' }}>
-						<span className="why-pill-badge" style={{ background: '#faf5ff', color: '#9333ea', border: '1px solid #e9d5ff' }}>BEST DISCOUNTS</span>
+					<div className="why-feature-pill-card">
+						<span className="why-pill-badge">BEST DISCOUNTS</span>
 						<h4>Exclusive Deals</h4>
 						<p>Hand-picked discounts up to 50% OFF on essential mechanical keyboards and study guides.</p>
 					</div>
@@ -1047,6 +1047,36 @@ const TypeGear: React.FC = () => {
 						</div>
 						<p className="faq-answer-clean">
 							Amazon / Flipkart purchases par standard 7-day replacement guarantee hoti hai. TypeGear Direct products par 7-day hassle-free returns hain.
+						</p>
+					</div>
+
+					<div className="faq-card-clean">
+						<div className="faq-card-header">
+							<span className="faq-pill">PAYMENT</span>
+							<h3>Kaun se payment options available hain?</h3>
+						</div>
+						<p className="faq-answer-clean">
+							TypeGear Direct par UPI, debit/credit card, net banking aur Cash on Delivery — sab Razorpay ke through secure hain. Amazon / Flipkart products par unke apne payment options milte hain.
+						</p>
+					</div>
+
+					<div className="faq-card-clean">
+						<div className="faq-card-header">
+							<span className="faq-pill">WARRANTY</span>
+							<h3>Warranty claim kaise karein?</h3>
+						</div>
+						<p className="faq-answer-clean">
+							Har product apni brand warranty ke saath aata hai (zyadatar keyboards par 1 saal). Invoice sambhaal kar rakhein — claim seller ya brand service centre se direct hota hai, aur hamari support desk aapko sahi jagah point kar degi.
+						</p>
+					</div>
+
+					<div className="faq-card-clean">
+						<div className="faq-card-header">
+							<span className="faq-pill">BUDGET</span>
+							<h3>Kam budget mein exam practice ke liye kya lein?</h3>
+						</div>
+						<p className="faq-answer-clean">
+							₹700–₹1,200 ka full-size membrane keyboard exam hall ke liye kaafi hai. Mechanical switches speed practice ke liye achhe hain, lekin DEST / NTPC clear karne ke liye zaroori nahi.
 						</p>
 					</div>
 				</div>
@@ -1164,7 +1194,7 @@ const TypeGear: React.FC = () => {
 											<div className="cart-item-details">
 												<h4 className="cart-item-title">{item.product.title}</h4>
 												{item.product.couponCode && (
-													<div className="cart-item-coupon-hint" style={{ fontSize: '11px', color: '#ea580c', fontWeight: 600, marginTop: '2px', fontFamily: "'Roboto Serif', serif" }}>
+													<div className="cart-item-coupon-hint" style={{ fontSize: '11px', color: '#ea580c', fontWeight: 600, marginTop: '2px' }}>
 														🏷️ Coupon: use code <strong>{item.product.couponCode}</strong>
 													</div>
 												)}
@@ -1310,13 +1340,13 @@ const TypeGear: React.FC = () => {
 			{/* User Orders Side Drawer / Modal */}
 			{isUserOrdersModalOpen && (
 				<div className="cart-modal-overlay" onClick={() => setIsUserOrdersModalOpen(false)}>
-					<div className="cart-modal-container" onClick={e => e.stopPropagation()} style={{ width: 540, maxWidth: '90vw', fontFamily: "'Roboto Serif', serif !important" }}>
+					<div className="cart-modal-container" onClick={e => e.stopPropagation()} style={{ width: 540, maxWidth: '90vw', fontFamily: "inherit" }}>
 
 						{/* Header: Icon + Heading + Close Button in ONE Horizontal Line */}
 						<div className="cart-modal-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
 							<div className="cart-modal-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
 								<FontAwesomeIcon icon={faBox} style={{ color: '#2563eb', fontSize: 18 }} />
-								<h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#0f172a', fontFamily: "'Roboto Serif', serif !important" }}>
+								<h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#0f172a', fontFamily: "inherit" }}>
 									My Orders ({userOrders.length})
 								</h3>
 							</div>
@@ -1333,27 +1363,27 @@ const TypeGear: React.FC = () => {
 									fontWeight: 800,
 									cursor: 'pointer',
 									color: '#334155',
-									fontFamily: "'Roboto Serif', serif !important"
+									fontFamily: "inherit"
 								}}
 							>
 								Close
 							</button>
 						</div>
 
-						<div className="cart-modal-body" style={{ padding: 18, maxHeight: '80vh', overflowY: 'auto', fontFamily: "'Roboto Serif', serif !important" }}>
+						<div className="cart-modal-body" style={{ padding: 18, maxHeight: '80vh', overflowY: 'auto', fontFamily: "inherit" }}>
 							{ordersLoading ? (
-								<div style={{ textAlign: 'center', padding: 30, color: '#64748b', fontSize: 13, fontFamily: "'Roboto Serif', serif !important" }}>
+								<div style={{ textAlign: 'center', padding: 30, color: '#64748b', fontSize: 13, fontFamily: "inherit" }}>
 									Loading your orders...
 								</div>
 							) : userOrders.length === 0 ? (
-								<div style={{ textAlign: 'center', padding: 30, color: '#64748b', fontFamily: "'Roboto Serif', serif !important" }}>
+								<div style={{ textAlign: 'center', padding: 30, color: '#64748b', fontFamily: "inherit" }}>
 									<FontAwesomeIcon icon={faBox} style={{ fontSize: 36, color: '#cbd5e1', marginBottom: 10 }} />
 									<p style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>You haven't placed any TypeGear orders yet.</p>
 								</div>
 							) : (
 								<div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 									{userOrders.map(order => (
-										<div key={order.orderId} style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: 12, padding: 14, display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 2px 8px rgba(15,23,42,0.04)', fontFamily: "'Roboto Serif', serif !important" }}>
+										<div key={order.orderId} style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: 12, padding: 14, display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 2px 8px rgba(15,23,42,0.04)', fontFamily: "inherit" }}>
 
 											{/* Top Row: Order ID + RED Status Tag */}
 											<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
@@ -1375,14 +1405,14 @@ const TypeGear: React.FC = () => {
 													display: 'inline-flex',
 													alignItems: 'center',
 													gap: 4,
-													fontFamily: "'Roboto Serif', serif !important"
+													fontFamily: "inherit"
 												}}>
 													● {order.orderStatus}
 												</span>
 											</div>
 
 											{/* Items List */}
-											<div style={{ fontSize: 12.5, color: '#334155', display: 'flex', flexDirection: 'column', gap: 4, fontFamily: "'Roboto Serif', serif !important" }}>
+											<div style={{ fontSize: 12.5, color: '#334155', display: 'flex', flexDirection: 'column', gap: 4, fontFamily: "inherit" }}>
 												<strong style={{ fontSize: 12.5, color: '#0f172a' }}>Order Items:</strong>
 												{order.items.map((it: any, i: number) => (
 													<div key={i} style={{ display: 'flex', justifyContent: 'space-between', color: '#475569', fontSize: 12.5 }}>
@@ -1393,13 +1423,13 @@ const TypeGear: React.FC = () => {
 											</div>
 
 											{/* Delivery Address */}
-											<div style={{ fontSize: 12, color: '#64748b', marginTop: 2, fontFamily: "'Roboto Serif', serif !important" }}>
+											<div style={{ fontSize: 12, color: '#64748b', marginTop: 2, fontFamily: "inherit" }}>
 												<strong>Deliver To:</strong> {order.shippingAddress?.fullName}, {order.shippingAddress?.city} ({order.shippingAddress?.pincode})
 											</div>
 
 											{/* Courier & Tracking Box */}
 											{order.courierPartner && (
-												<div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: 8, borderRadius: 8, fontSize: 12, color: '#15803d', fontFamily: "'Roboto Serif', serif !important" }}>
+												<div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', padding: 8, borderRadius: 8, fontSize: 12, color: '#15803d', fontFamily: "inherit" }}>
 													<FontAwesomeIcon icon={faTruckFast} style={{ marginRight: 6 }} />
 													Courier: <strong>{order.courierPartner}</strong> {order.trackingNumber ? `(AWB: ${order.trackingNumber})` : ''}
 													{order.trackingUrl && (
@@ -1411,7 +1441,7 @@ const TypeGear: React.FC = () => {
 											)}
 
 											{/* Footer Total & Pay Now Button */}
-											<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px dashed #cbd5e1', paddingTop: 8, marginTop: 2, fontSize: 13, fontFamily: "'Roboto Serif', serif !important" }}>
+											<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px dashed #cbd5e1', paddingTop: 8, marginTop: 2, fontSize: 13, fontFamily: "inherit" }}>
 												<div>
 													<span style={{ color: '#64748b', fontSize: 12 }}>Payment Status: </span>
 													<strong style={{ color: order.paymentStatus === 'Paid' ? '#15803d' : '#d97706', fontSize: 12 }}>
@@ -1443,13 +1473,13 @@ const TypeGear: React.FC = () => {
 			{/* User Profile Modal */}
 			{showProfileModal && user && (
 				<div className="cart-modal-overlay" onClick={() => setShowProfileModal(false)}>
-					<div className="cart-modal-container" onClick={e => e.stopPropagation()} style={{ width: 480, maxWidth: '90vw', fontFamily: "'Roboto Serif', serif !important" }}>
+					<div className="cart-modal-container" onClick={e => e.stopPropagation()} style={{ width: 480, maxWidth: '90vw', fontFamily: "inherit" }}>
 
 						{/* Header: Icon + Heading + Close Text Button in ONE Horizontal Line */}
 						<div className="cart-modal-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
 							<div className="cart-modal-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
 								<FontAwesomeIcon icon={faUser} style={{ color: '#2563eb', fontSize: 17 }} />
-								<h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#0f172a', fontFamily: "'Roboto Serif', serif !important" }}>
+								<h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#0f172a', fontFamily: "inherit" }}>
 									My Profile Details
 								</h3>
 							</div>
@@ -1466,15 +1496,15 @@ const TypeGear: React.FC = () => {
 									fontWeight: 800,
 									cursor: 'pointer',
 									color: '#334155',
-									fontFamily: "'Roboto Serif', serif !important"
+									fontFamily: "inherit"
 								}}
 							>
 								Close
 							</button>
 						</div>
 
-						<div className="cart-modal-body" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14, fontFamily: "'Roboto Serif', serif !important" }}>
-							<div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 10, fontFamily: "'Roboto Serif', serif !important" }}>
+						<div className="cart-modal-body" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14, fontFamily: "inherit" }}>
+							<div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 10, fontFamily: "inherit" }}>
 								<div style={{ fontSize: 13, color: '#334155', display: 'flex', justifyContent: 'space-between' }}>
 									<span style={{ color: '#64748b' }}>Full Name:</span>
 									<strong style={{ color: '#0f172a', fontWeight: 800 }}>{user.name || 'Student Candidate'}</strong>
@@ -1495,7 +1525,7 @@ const TypeGear: React.FC = () => {
 
 							<button
 								className="checkout-primary-btn"
-								style={{ width: '100%', justifyContent: 'center', padding: '11px', borderRadius: 8, fontSize: 13.5, fontWeight: 800, fontFamily: "'Roboto Serif', serif !important" }}
+								style={{ width: '100%', justifyContent: 'center', padding: '11px', borderRadius: 8, fontSize: 13.5, fontWeight: 800, fontFamily: "inherit" }}
 								onClick={() => { setShowProfileModal(false); setIsUserOrdersModalOpen(true); }}
 							>
 								View My Orders &amp; Track Package

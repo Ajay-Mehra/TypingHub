@@ -10,8 +10,6 @@ import {
   faKeyboard,
   faGraduationCap,
   faCertificate,
-  faUser,
-  faDesktop,
   faCreditCard,
   faHeadset,
   faChevronDown,
@@ -23,7 +21,8 @@ import {
   faClock
 } from '@fortawesome/free-solid-svg-icons';
 import { faTelegram } from '@fortawesome/free-brands-svg-icons';
-import './FAQ.css';
+import '../styles/th-system.css';
+import '../styles/th-doc.css';
 
 interface FaqData {
   id: string;
@@ -33,33 +32,13 @@ interface FaqData {
   tip?: { title: string; text: React.ReactNode };
 }
 
-const categoryIcons: Record<string, any> = {
-  'General': faInfoCircle,
-  'Typing Tests': faKeyboard,
-  'Typing Courses': faGraduationCap,
-  'Certificates': faCertificate,
-  'Account & Profile': faUser,
-  'Technical Issues': faDesktop,
-  'Payment & Billing': faCreditCard,
-  'Support & Help': faHeadset,
-};
 
-const categoryColors: Record<string, string> = {
-  'General': '#1976d2',
-  'Typing Tests': '#2e7d32',
-  'Typing Courses': '#e65100',
-  'Certificates': '#8e24aa',
-  'Account & Profile': '#1976d2',
-  'Technical Issues': '#2e7d32',
-  'Payment & Billing': '#e65100',
-  'Support & Help': '#8e24aa',
-};
 
 const helpCategories = [
-  { icon: faKeyboard, title: 'Speed & WPM Rules', desc: 'SSC, RRB, and Net WPM evaluation algorithms.', color: '#1976d2' },
-  { icon: faGraduationCap, title: 'Govt Exam Formats', desc: 'TCS iON and NIC software layout specifications.', color: '#2e7d32' },
-  { icon: faCertificate, title: 'Verified Certificates', desc: 'QR code verification & official skill certificates.', color: '#e65100' },
-  { icon: faCreditCard, title: 'Payments & Access', desc: 'Course access, refund rules, & billing help.', color: '#8e24aa' },
+  { icon: faKeyboard, title: 'Speed & WPM Rules', desc: 'SSC, RRB, and Net WPM evaluation algorithms.', family: 'blue' },
+  { icon: faGraduationCap, title: 'Govt Exam Formats', desc: 'TCS iON and NIC software layout specifications.', family: 'green' },
+  { icon: faCertificate, title: 'Verified Certificates', desc: 'QR code verification & official skill certificates.', family: 'orange' },
+  { icon: faCreditCard, title: 'Payments & Access', desc: 'Course access, refund rules, & billing help.', family: 'purple' },
 ];
 
 const faqList: FaqData[] = [
@@ -182,7 +161,7 @@ const FAQ: React.FC = () => {
   };
 
   return (
-    <div id="faq-page">
+    <div id="faq-page" className="th-scope th-doc th-doc--centered">
       <Helmet>
         <title>FAQs — Typing Test &amp; Course Help | TypingHub</title>
         <meta name="description" content="Find answers to all questions about TypingHub's typing tests, courses, certificates, WPM calculation, and government exam preparation." />
@@ -193,124 +172,164 @@ const FAQ: React.FC = () => {
         <meta property="og:url" content="https://typinghub.in/faq/" />
       </Helmet>
 
-      {/* ── Hero Banner ── */}
-      <section className="faq-hero-banner">
-        <div className="faq-hero-container">
-          <h1>Frequently Asked Questions</h1>
-          <p>Instant answers to all candidate queries regarding typing tests, WPM formulas, government exam software layouts, certificates, and account help.</p>
-          <div className="faq-meta-row">
-            <span className="faq-meta-tag"><FontAwesomeIcon icon={faClock} /> Updated: July 20, 2026</span>
-            <span className="faq-meta-tag faq-meta-tag--green"><FontAwesomeIcon icon={faCheckCircle} /> Verified Exam Guidelines</span>
-          </div>
+      {/* 1. Page header */}
+      <section className="doc-section doc-head">
+        <h1>Frequently Asked Questions</h1>
+        <p className="doc-head-lead">
+          Instant answers to all candidate queries regarding typing tests, WPM formulas, government
+          exam software layouts, certificates, and account help.
+        </p>
+        <div className="doc-meta">
+          <span className="doc-meta-pill">
+            <FontAwesomeIcon icon={faClock} aria-hidden="true" /> Updated: July 20, 2026
+          </span>
+          <span className="doc-meta-pill is-green">
+            <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /> Verified Exam Guidelines
+          </span>
         </div>
       </section>
 
-      {/* ── Main Container ── */}
-      <div className="faq-wrapper">
+      {/* 2. What people ask about */}
+      <section className="doc-section" aria-labelledby="faq-topics-heading">
+        <h2 className="home-section-heading" id="faq-topics-heading">
+          <FontAwesomeIcon icon={faInfoCircle} className="home-section-icon" aria-hidden="true" />
+          Browse by Topic
+        </h2>
+        <p className="home-section-subtext">
+          The four areas most candidate questions fall into.
+        </p>
 
-        {/* Category Cards Grid */}
-        <div className="faq-grid-4">
+        <div className="th-grid doc-grid-4">
           {helpCategories.map((c, i) => (
-            <div key={i} className="faq-category-card" style={{ borderTopColor: c.color }}>
-              <div className="faq-cat-icon" style={{ background: `${c.color}15`, color: c.color }}>
-                <FontAwesomeIcon icon={c.icon} />
+            <div className={`th-card th-card--accent ${c.family}`} key={i}>
+              <div className="th-icon">
+                <FontAwesomeIcon icon={c.icon} aria-hidden="true" />
               </div>
-              <div className="faq-cat-info">
-                <h3>{c.title}</h3>
-                <p>{c.desc}</p>
-              </div>
+              <h3>{c.title}</h3>
+              <p>{c.desc}</p>
             </div>
           ))}
         </div>
+      </section>
 
-        {/* FAQ Accordion Stack */}
-        <div className="faq-accordion-stack">
+      {/* 3. The questions */}
+      <section className="doc-section" aria-labelledby="faq-list-heading">
+        <h2 className="home-section-heading" id="faq-list-heading">
+          <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" aria-hidden="true" />
+          All Questions
+        </h2>
+        <p className="home-section-subtext">
+          Select a question to open its answer.
+        </p>
+
+        <div className="doc-accordion">
           {faqList.map((item) => {
             const isOpen = !!openItems[item.id];
-            const color = categoryColors[item.category] || '#1976d2';
             const feedback = helpfulFeedback[item.id];
 
             return (
-              <article key={item.id} className={`faq-accordion-card ${isOpen ? 'open' : ''}`}>
-                <header className="faq-card-head" onClick={() => toggleItem(item.id)}>
-                  <div className="faq-head-left">
-                    <span className="faq-bullet-icon" style={{ color: color }}>•</span>
-                    <h3>{item.question}</h3>
-                  </div>
-                  <div className="faq-head-right">
-                    <span className="faq-tag" style={{ background: `${color}15`, color: color, borderColor: `${color}40` }}>
-                      {item.category}
-                    </span>
-                    <button className="faq-toggle-btn" aria-label="Toggle answer">
+              <div className={`doc-acc-item${isOpen ? ' is-open' : ''}`} key={item.id}>
+                <h3 className="doc-acc-q">
+                  <button
+                    type="button"
+                    className="doc-acc-trigger"
+                    id={`faq-btn-${item.id}`}
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${item.id}`}
+                    onClick={() => toggleItem(item.id)}
+                  >
+                    <span className="doc-acc-text">{item.question}</span>
+                    <span className="doc-acc-chevron" aria-hidden="true">
                       <FontAwesomeIcon icon={isOpen ? faChevronUp : faChevronDown} />
-                    </button>
-                  </div>
-                </header>
+                    </span>
+                  </button>
+                </h3>
 
                 {isOpen && (
-                  <div className="faq-card-body">
-                    <div className="faq-answer-content">{item.answer}</div>
+                  <div
+                    className="doc-acc-body"
+                    id={`faq-panel-${item.id}`}
+                    role="region"
+                    aria-labelledby={`faq-btn-${item.id}`}
+                  >
+                    <div className="doc-acc-answer">{item.answer}</div>
 
                     {item.tip && (
-                      <div className="faq-tip-box">
-                        <div className="faq-tip-header">
-                          <FontAwesomeIcon icon={faLightbulb} className="faq-tip-icon" />
+                      <div className="doc-tip">
+                        <div className="doc-tip-head">
+                          <FontAwesomeIcon icon={faLightbulb} aria-hidden="true" />
                           <h4>{item.tip.title}</h4>
                         </div>
-                        <div className="faq-tip-text">{item.tip.text}</div>
+                        <div className="doc-tip-text">{item.tip.text}</div>
                       </div>
                     )}
 
-                    {/* Feedback Rating Widget */}
-                    <div className="faq-feedback-widget">
-                      <span className="feedback-label">Was this answer helpful?</span>
-                      <div className="feedback-buttons">
+                    <div className="doc-feedback">
+                      <span className="doc-feedback-label" id={`faq-fb-${item.id}`}>
+                        Was this answer helpful?
+                      </span>
+                      <div className="doc-feedback-btns" role="group" aria-labelledby={`faq-fb-${item.id}`}>
                         <button
-                          className={`feedback-btn ${feedback === 'yes' ? 'selected-yes' : ''}`}
+                          type="button"
+                          className={`doc-feedback-btn${feedback === 'yes' ? ' is-yes' : ''}`}
+                          aria-pressed={feedback === 'yes'}
                           onClick={() => handleFeedback(item.id, 'yes')}
                         >
-                          <FontAwesomeIcon icon={faThumbsUp} /> Yes
+                          <FontAwesomeIcon icon={faThumbsUp} aria-hidden="true" /> Yes
                         </button>
                         <button
-                          className={`feedback-btn ${feedback === 'no' ? 'selected-no' : ''}`}
+                          type="button"
+                          className={`doc-feedback-btn${feedback === 'no' ? ' is-no' : ''}`}
+                          aria-pressed={feedback === 'no'}
                           onClick={() => handleFeedback(item.id, 'no')}
                         >
-                          <FontAwesomeIcon icon={faThumbsDown} /> No
+                          <FontAwesomeIcon icon={faThumbsDown} aria-hidden="true" /> No
                         </button>
                       </div>
                       {feedback && (
-                        <span className="feedback-thanks">Thank you for your feedback!</span>
+                        <span className="doc-feedback-thanks" role="status">
+                          Thank you for your feedback!
+                        </span>
                       )}
                     </div>
                   </div>
                 )}
-              </article>
+              </div>
             );
           })}
         </div>
+      </section>
 
-        {/* Support Help Banner */}
-        <div className="faq-support-banner">
-          <div className="faq-banner-left">
-            <div className="faq-banner-icon">
-              <FontAwesomeIcon icon={faHeadset} />
-            </div>
-            <div className="faq-banner-text">
-              <h3>Still Have Questions or Need Personal Help?</h3>
-              <p>Our candidate support team is online to assist you with exam patterns, custom test setup, certificate queries, or account support.</p>
-            </div>
-          </div>
-          <div className="faq-banner-actions">
-            <Link to="/contact-us" className="faq-btn faq-btn-primary">
-              <FontAwesomeIcon icon={faEnvelope} /> Contact Support Desk
-            </Link>
-            <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="faq-btn faq-btn-telegram">
-              <FontAwesomeIcon icon={faTelegram} /> Telegram Help <FontAwesomeIcon icon={faExternalLinkAlt} style={{ fontSize: 11 }} />
-            </a>
-          </div>
+      {/* 4. Support hand-off */}
+      <section className="doc-section doc-strip" aria-labelledby="faq-support-heading">
+        <div className="doc-strip-icon" aria-hidden="true">
+          <FontAwesomeIcon icon={faHeadset} />
         </div>
-
-      </div>
+        <div className="doc-strip-copy">
+          <span className="doc-strip-eyebrow">Support Desk</span>
+          <h2 id="faq-support-heading">Still have questions or need personal help?</h2>
+          <p>
+            Our candidate support team is online to assist you with exam patterns, custom test setup,
+            certificate queries, or account support.
+          </p>
+        </div>
+        <div className="doc-strip-actions">
+          <Link to="/contact-us" className="th-btn th-btn--sm th-btn--primary">
+            <FontAwesomeIcon icon={faEnvelope} aria-hidden="true" />
+            Contact Support Desk
+          </Link>
+          <a
+            href="https://t.me/TypingHubOfficial"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="th-btn th-btn--sm th-btn--secondary"
+          >
+            <FontAwesomeIcon icon={faTelegram} aria-hidden="true" />
+            Telegram Help
+            <FontAwesomeIcon icon={faExternalLinkAlt} aria-hidden="true" />
+          </a>
+        </div>
+      </section>
     </div>
   );
 };

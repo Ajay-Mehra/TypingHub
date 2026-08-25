@@ -1,14 +1,73 @@
 #typegear-store-page {
-	min-height: 100vh;
-	background: #f8fafc;
-	font-family: 'Roboto Serif', serif;
-	zoom: 0.9;
+  /* Same gutter every other page uses, so the content column lines up */
+  --home-page-pad: clamp(12px, 3vw, 28px);
+
+  /* --- Design system, mirrored from styles/th-system.css / Home.css --------
+     Declared locally rather than adopting .th-scope, because that class also
+     carries bare-element rules (p / h3 / a) that would override this page's
+     own card typography. Keep in step with th-system.css. */
+  --home-container: 1840px;
+  --section-gap: 16px;
+  --grid-gap: 16px;
+
+  --gov-surface: #ffffff;
+  --gov-border: #e3e9f2;
+  --gov-border-strong: #cfdcf3;
+  --gov-text: #0f172a;
+  --gov-subtext: #4a5568;
+  --gov-muted: #576578;
+  --gov-primary: #1e3a8a;
+  --gov-primary-hover: #1d4ed8;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  --e-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 22px -18px rgba(15, 23, 42, 0.32);
+  --e-card-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 22px 34px -22px rgba(15, 23, 42, 0.4);
+  --e-section: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 28px -24px rgba(15, 23, 42, 0.4);
+
+  --btn-h: 38px;
+  --btn-h-sm: 32px;
+  --btn-radius: 8px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --fs-h2: 23px;
+  --fs-h3: 16.5px;
+  --fs-body: 15px;
+  --fs-card: 14px;
+  --fs-sm: 13px;
+  --fs-pill: 11.5px;
+
+  min-height: 100vh;
+  background: #f8fafc;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  zoom: 0.9; /* matches header, footer and every other page */
 }
+/* Mirrors Home.css:1274-1288 — Header.css drops its zoom at this same
+   breakpoint, so every declared px renders 1:1 and the scale is tuned ~10%
+   smaller to compensate. Without this the store rendered ~10% larger than
+   the rest of the site on a phone. */
+@media (max-width: 900px) {
+  #typegear-store-page {
+    zoom: 1;
+    --grid-gap: 12px;
+    --section-gap: 12px;
+    --fs-h2: 19px;
+    --fs-h3: 15.5px;
+    --fs-body: 14.5px;
+    --fs-card: 13.5px;
+    --fs-sm: 12.5px;
+    --fs-pill: 11px;
+  }
+}
+
 
 #typegear-store-page .details-btn {
   padding: 10px 20px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-sm, 8px);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -45,7 +104,7 @@
    ============================================================ */
 #typegear-store-page .amazon-store-header-wrap,
 #typegear-store-page .amazon-store-header-wrap * {
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 #typegear-store-page .amazon-store-header-wrap {
@@ -62,7 +121,7 @@
 }
 
 #typegear-store-page .amazon-top-bar-inner {
-  max-width: 1400px;
+  max-width: min(var(--home-container), 100%);
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -101,14 +160,14 @@
 #typegear-store-page .amazon-subtext {
   font-size: 11px;
   color: #94a3b8;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 #typegear-store-page .amazon-maintext {
   font-size: 12.5px;
   font-weight: 700;
   color: #ffffff;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 /* Center Merged Search Bar */
@@ -134,11 +193,11 @@
 #typegear-store-page .amazon-category-dropdown {
   background: #f1f5f9;
   border: none;
-  border-right: 1px solid #cbd5e1;
+  border-right: 1px solid var(--gov-border, #e3e9f2);
   color: #0f172a;
   font-size: 12.5px;
   font-weight: 700;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   padding: 10px 10px 10px 12px;
   outline: none;
   cursor: pointer;
@@ -152,7 +211,7 @@
   padding: 10px 14px;
   font-size: 13.5px;
   color: #0f172a;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   background: transparent;
 }
 
@@ -205,7 +264,7 @@
   align-items: flex-start;
   color: #ffffff;
   transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 #typegear-store-page .amazon-action-btn:hover {
@@ -242,7 +301,7 @@
 
 #typegear-store-page .cart-label {
   font-size: 14px;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 /* Horizontal Subbar Categories */
@@ -253,7 +312,7 @@
 }
 
 #typegear-store-page .amazon-subbar-inner {
-  max-width: 1400px;
+  max-width: min(var(--home-container), 100%);
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -279,7 +338,7 @@
   color: #cbd5e1;
   font-size: 12.5px;
   font-weight: 600;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   padding: 5px 12px;
   border-radius: 4px;
   cursor: pointer;
@@ -316,11 +375,11 @@
   color: #60a5fa;
   white-space: nowrap;
   flex-shrink: 0;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 #typegear-store-page .trust-tag-text {
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   animation: trustFadeIn 0.4s ease-out;
 }
 
@@ -343,7 +402,7 @@
 }
 
 #typegear-store-page .typegear-hero-inner {
-  max-width: 1400px;
+  max-width: min(var(--home-container), 100%);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -441,7 +500,7 @@
   border: 1px solid rgba(255, 255, 255, 0.25);
   font-size: 13px;
   font-weight: 700;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   cursor: pointer;
   transition: all 0.25s ease;
   backdrop-filter: blur(8px);
@@ -503,7 +562,7 @@
   font-weight: 900;
   letter-spacing: -0.5px;
   color: #ffffff;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.25;
 }
 
@@ -519,7 +578,7 @@
   font-size: 14px;
   color: #cbd5e1;
   font-weight: 400;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   max-width: 820px;
 }
@@ -547,7 +606,7 @@
   font-size: 12px;
   font-weight: 700;
   color: #f1f5f9;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   letter-spacing: 0.2px;
 }
 
@@ -582,7 +641,7 @@
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   padding: 6px 8px;
-  border-radius: 16px;
+  border-radius: var(--r-lg, 14px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
   transition: all 0.25s ease;
 }
@@ -615,7 +674,7 @@
   font-size: 14.5px;
   font-weight: 500;
   color: #ffffff;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 #typegear-store-page .hero-search-input::placeholder {
@@ -651,9 +710,9 @@
   color: #ffffff;
   font-size: 12.5px;
   font-weight: 700;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   padding: 8px 14px;
-  border-radius: 12px;
+  border-radius: var(--r-md, 12px);
   outline: none;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -702,7 +761,7 @@
   #typegear-store-page .hero-trust-row {
     flex-direction: column;
     gap: 6px;
-    border-radius: 12px;
+    border-radius: var(--r-md, 12px);
     padding: 8px 14px;
   }
 
@@ -752,7 +811,7 @@
   font-weight: 800;
   letter-spacing: -0.5px;
   color: #ffffff;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.3;
   text-align: center;
   width: 100%;
@@ -763,7 +822,7 @@
   font-size: 14px;
   color: #cbd5e1;
   font-weight: 400;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   text-align: center;
   max-width: 800px;
@@ -796,13 +855,13 @@
   background: rgba(248, 250, 252, 0.95);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid #cbd5e1;
+  border-bottom: 1px solid var(--gov-border, #e3e9f2);
   padding: 10px 20px;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
 }
 
 #typegear-store-page .search-container {
-	max-width: 1400px;
+	max-width: min(var(--home-container), 100%);
 	margin: 0 auto;
 	display: flex;
 	flex-direction: column;
@@ -827,13 +886,13 @@
   align-items: center;
   gap: 7px;
   padding: 7px 16px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: 999px;
   background: #ffffff;
   color: #475569;
   font-size: 13px;
   font-weight: 700;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -888,10 +947,10 @@
 #typegear-store-page .search-input-large {
 	width: 100%;
 	padding: 10px 16px 10px 42px;
-	border: 1px solid #cbd5e1;
+	border: 1px solid var(--gov-border, #e3e9f2);
 	border-radius: 8px;
 	font-size: 13.5px;
-	font-family: 'Roboto Serif', serif;
+	font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 	transition: all 0.2s ease;
 	background: #ffffff;
 	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
@@ -905,12 +964,12 @@
 
 #typegear-store-page .sort-filter-right {
 	padding: 10px 14px;
-	border: 1px solid #cbd5e1;
+	border: 1px solid var(--gov-border, #e3e9f2);
 	border-radius: 8px;
 	background: #ffffff;
 	color: #0f172a;
 	font-size: 13px;
-	font-family: 'Roboto Serif', serif;
+	font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 	font-weight: 600;
 	cursor: pointer;
 	transition: all 0.2s ease;
@@ -918,31 +977,35 @@
 
 #typegear-store-page .products-container {
 	width: 100%;
-	padding: 16px 20px;
+	padding: 16px 4px;
 	box-sizing: border-box;
 }
 
+/* Five per row on desktop. Fixed 310px columns used to leave a ragged
+   trailing gap; equal fractions fill the row and step down cleanly. */
 #typegear-store-page .products-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, 310px) !important;
-	justify-content: start !important;
-	gap: 16px !important;
-	width: 100% !important;
-	margin: 0 !important;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)) !important;
+  justify-content: stretch !important;
+  gap: var(--grid-gap, 16px) !important;
+  width: 100% !important;
+  margin: 0 !important;
 }
 
-@media (max-width: 350px) {
-	#typegear-store-page .products-grid {
-		grid-template-columns: 1fr !important;
-	}
-}
+/* Five holds down to 1300, which is where a column is still wide enough for
+   "Buy on Flipkart" to sit beside the Details chip on one line. Below that
+   the row would start clipping the label, so it drops to four. */
+@media (max-width: 1300px) { #typegear-store-page .products-grid { --cols: 4; } }
+@media (max-width: 900px)  { #typegear-store-page .products-grid { --cols: 3; } }
+@media (max-width: 700px)  { #typegear-store-page .products-grid { --cols: 2; } }
+@media (max-width: 440px)  { #typegear-store-page .products-grid { --cols: 1; } }
 
 #typegear-store-page .no-products {
 	text-align: center;
 	padding: 50px 20px;
 	background: #ffffff;
-	border: 1px solid #cbd5e1;
-	border-radius: 12px;
+	border: 1px solid var(--gov-border, #e3e9f2);
+	border-radius: var(--r-md, 12px);
 	max-width: 600px;
 	margin: 20px auto;
 }
@@ -967,18 +1030,28 @@
 }
 
 /* Platform Shared Sections */
+/* Same spec as .th-scope .home-section-heading in th-system.css — this page
+   uses that class name but has no .th-scope, so the rule has to live here. */
 #typegear-store-page .home-section-heading {
-  font-size: 20px;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 8px;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-  line-height: 1.3;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 6px;
   width: 100%;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: var(--fs-h2, 23px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.2px;
+  text-align: center;
+  color: var(--gov-text, #0f172a);
+}
+
+#typegear-store-page .home-section-icon {
+  color: #2563eb;
+  font-size: 18px;
 }
 
 #typegear-store-page .home-section-icon {
@@ -987,28 +1060,33 @@
 }
 
 #typegear-store-page .home-section-subtext {
-  font-size: 14px;
-  color: #475569;
+  max-width: 780px;
+  margin: 8px auto 22px;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: var(--fs-body, 15px);
+  line-height: 1.55;
+  color: var(--gov-subtext, #4a5568);
   text-align: center;
-  margin-bottom: 20px;
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
-  width: 100%;
 }
 
+/* Identical to .th-scope section in th-system.css — this page cannot use
+   .th-scope, so the section shell is restated here. */
 #typegear-store-page .resources-section-clean,
 #typegear-store-page .why-typinghub-section,
 #typegear-store-page .faq-section-clean,
 #typegear-store-page .achievements-section-clean {
   width: 100%;
-  max-width: min(1400px, 100%);
-  margin: 16px auto 0;
-  padding: 22px 20px;
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  max-width: min(var(--home-container), 100%);
+  margin: var(--section-gap, 16px) auto 0;
+  padding: 26px 28px;
+  /* the store root is full-bleed for its dark header, so the content sections
+     carry their own gutter rather than inheriting one */
+  width: calc(100% - (2 * var(--home-page-pad)));
+  background: var(--gov-surface, #ffffff);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-lg, 14px);
   box-sizing: border-box;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--e-section);
 }
 
 #typegear-store-page .why-grid-container {
@@ -1026,14 +1104,55 @@
   #typegear-store-page .why-grid-container { grid-template-columns: 1fr; }
 }
 
+/* Accent families, exactly as th-system.css defines them */
+#typegear-store-page .why-grid-container > *:nth-child(4n + 1) {
+  --accent: #2563eb; --accent-soft: #eff6ff; --accent-line: #bfdbfe; --accent-ink: #1d4ed8;
+}
+#typegear-store-page .why-grid-container > *:nth-child(4n + 2) {
+  --accent: #16a34a; --accent-soft: #f0fdf4; --accent-line: #bbf7d0; --accent-ink: #166534;
+}
+#typegear-store-page .why-grid-container > *:nth-child(4n + 3) {
+  --accent: #ea580c; --accent-soft: #fff7ed; --accent-line: #fed7aa; --accent-ink: #c2410c;
+}
+#typegear-store-page .why-grid-container > *:nth-child(4n + 4) {
+  --accent: #9333ea; --accent-soft: #faf5ff; --accent-line: #e9d5ff; --accent-ink: #7e22ce;
+}
+
+/* Home's .th-card--accent: a 3px gradient rail, not a flat 4px border */
+#typegear-store-page .why-feature-pill-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 62%, rgba(148, 163, 184, 0.35) 100%);
+}
+
+#typegear-store-page .why-feature-pill-card::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+
 #typegear-store-page .why-feature-pill-card {
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #2563eb;
-  border-radius: 10px;
-  background: #ffffff;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--gov-border, #e3e9f2) !important;
+  border-radius: var(--r-md, 12px);
+  /* Home's .th-card surface: radial top glow over a white gradient */
+  background:
+    radial-gradient(120% 70px at 50% 0%, rgba(37, 99, 235, 0.045) 0%, rgba(37, 99, 235, 0) 100%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
   padding: 18px 16px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
+  box-shadow: var(--e-card);
+  transition: transform 0.22s var(--ease, ease), box-shadow 0.22s var(--ease, ease),
+    border-color 0.22s var(--ease, ease);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1045,32 +1164,37 @@
   box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
 }
 
+/* Home's .th-pill, driven by the card's accent family */
 #typegear-store-page .why-pill-badge {
-  font-size: 10.5px;
-  font-weight: 800;
+  font-size: var(--fs-pill, 11.5px) !important;
+  font-weight: 700;
   letter-spacing: 0.5px;
-  padding: 2px 8px;
-  border-radius: 999px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: var(--r-pill, 999px);
   margin-bottom: 10px;
-  font-family: 'Roboto Serif', serif;
+  color: var(--accent-ink) !important;
+  background: var(--accent-soft) !important;
+  border: 1px solid var(--accent-line) !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   text-align: center;
 }
 
 #typegear-store-page .why-feature-pill-card h4 {
   margin: 0 0 6px 0;
-  font-size: 16px;
+  font-size: var(--fs-h3, 16.5px);
   font-weight: 700;
   color: #0f172a;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   text-align: center;
 }
 
 #typegear-store-page .why-feature-pill-card p {
   margin: 0;
-  font-size: 13px;
-  color: #475569;
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
+  font-size: var(--fs-card, 14px);
+  color: var(--gov-subtext, #4a5568);
+  line-height: 1.55;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   text-align: center;
 }
 
@@ -1085,18 +1209,23 @@
   #typegear-store-page .faq-grid-clean { grid-template-columns: 1fr; }
 }
 
+/* Identical to #home-page .faq-item — left-aligned, no accent border */
 #typegear-store-page .faq-card-clean {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #2563eb;
-  border-radius: 10px;
-  padding: 18px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  text-align: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
+  text-align: left;
+  padding: 18px 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
+  box-shadow: var(--e-card);
+  transition: border-color 0.2s var(--ease, ease), box-shadow 0.2s var(--ease, ease);
+}
+
+#typegear-store-page .faq-card-clean:hover {
+  border-color: #2563eb;
+  box-shadow: var(--e-card-hover);
 }
 
 #typegear-store-page .faq-card-clean:hover {
@@ -1106,44 +1235,45 @@
 }
 
 #typegear-store-page .faq-card-header {
-  margin-bottom: 8px;
-  text-align: center;
+  margin-bottom: 5px;
+  text-align: left;
   width: 100%;
 }
 
+/* Home's .faq-item-topic: a plain uppercase label, not a chip */
 #typegear-store-page .faq-pill {
-  display: inline-block;
-  font-size: 10.5px;
-  font-weight: 800;
+  display: block;
+  font-size: var(--fs-pill, 11.5px);
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: #eff6ff;
+  letter-spacing: 0.7px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
   color: #2563eb;
-  border: 1px solid #bfdbfe;
-  margin-bottom: 8px;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
+  border: none;
+  margin-bottom: 3px;
+  text-align: left;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 #typegear-store-page .faq-card-header h3 {
-  margin: 0;
-  font-size: 15.5px;
+  margin: 0 0 5px;
+  font-size: var(--fs-h3, 16.5px);
   font-weight: 700;
-  color: #0f172a;
-  line-height: 1.45;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
+  color: var(--gov-text, #0f172a);
+  line-height: 1.4;
+  text-align: left;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 #typegear-store-page .faq-answer-clean {
   margin: 0;
-  font-size: 13.5px;
-  color: #475569;
-  line-height: 1.55;
-  font-family: 'Roboto Serif', serif;
-  text-align: center;
+  font-size: var(--fs-card, 14px);
+  color: var(--gov-subtext, #4a5568);
+  line-height: 1.6;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  text-align: left;
 }
 
 #typegear-store-page .lt-groups-grid-clean {
@@ -1158,8 +1288,8 @@
 }
 
 #typegear-store-page .lt-group-card-clean {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
   background: #ffffff;
   padding: 18px 20px;
   display: flex;
@@ -1180,7 +1310,7 @@
 #typegear-store-page .lt-group-icon-clean {
   width: 46px;
   height: 46px;
-  border-radius: 12px;
+  border-radius: var(--r-md, 12px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1203,7 +1333,7 @@
   font-size: 15.5px;
   font-weight: 700;
   color: #0f172a;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 #typegear-store-page .lt-group-text-clean p {
@@ -1211,7 +1341,7 @@
   font-size: 13px;
   color: #64748b;
   line-height: 1.45;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 #typegear-store-page .lt-clean-join-btn {
@@ -1226,7 +1356,7 @@
   white-space: nowrap;
   flex-shrink: 0;
   transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 #typegear-store-page .lt-clean-join-btn.whatsapp { background: #25D366; color: #ffffff; }
@@ -1236,7 +1366,7 @@
 
 #typegear-store-page .affiliate-disclosure {
 	background: #f1f5f9;
-	border-top: 1px solid #e2e8f0;
+	border-top: 1px solid var(--gov-border, #e3e9f2);
 	padding: 15px;
 	text-align: center;
 }
@@ -1263,7 +1393,7 @@
   z-index: 2000;
   font-size: 13.5px;
   font-weight: 700;
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   animation: toast-slide 0.3s ease;
 }
 
@@ -1306,7 +1436,7 @@
   display: flex;
   flex-direction: column;
   box-shadow: -12px 0 40px rgba(15, 23, 42, 0.25);
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   animation: drawer-slide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
 }
@@ -1360,12 +1490,12 @@
   border: 1px solid #3b82f6;
   padding: 3px 10px;
   border-radius: 999px;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 .cart-close-btn {
   background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid var(--gov-border, #e3e9f2) !important;
   color: #0f172a !important;
   width: 32px;
   height: 32px;
@@ -1429,7 +1559,7 @@
   font-weight: 800;
   color: #0f172a;
   margin: 0 0 8px 0;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 .empty-sub {
@@ -1438,7 +1568,7 @@
   margin: 0 0 20px 0;
   line-height: 1.55;
   max-width: 320px;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 .empty-cart-perks {
@@ -1452,14 +1582,14 @@
 
 .empty-perk-item {
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: 8px;
   padding: 8px 14px;
   font-size: 12px;
   font-weight: 700;
   color: #334155;
   text-align: center;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
@@ -1471,7 +1601,7 @@
   border-radius: 999px;
   font-size: 14px;
   font-weight: 800;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   cursor: pointer;
   transition: all 0.25s ease;
   box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
@@ -1498,8 +1628,8 @@
   align-items: center;
   gap: 14px;
   padding: 12px 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 14px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-lg, 14px);
   background: #ffffff;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
   transition: all 0.25s ease;
@@ -1514,10 +1644,10 @@
 .cart-img-wrap {
   width: 60px;
   height: 60px;
-  border-radius: 10px;
+  border-radius: var(--r-md, 12px);
   overflow: hidden;
   background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--gov-border, #e3e9f2);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -1580,7 +1710,7 @@
 .quantity-stepper {
   display: inline-flex;
   align-items: center;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: 999px;
   overflow: hidden;
   background: #f1f5f9;
@@ -1639,13 +1769,13 @@
 /* Footer Summary Box */
 .cart-modal-footer {
   padding: 18px 20px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--gov-border, #e3e9f2);
   background: #ffffff;
   display: flex;
   flex-direction: column;
   gap: 12px;
   box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 /* Shipping Progress Bar */
@@ -1658,7 +1788,7 @@
   gap: 6px;
   font-size: 12px;
   color: #1e40af;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 .unlocked-text {
@@ -1696,10 +1826,10 @@
 .cart-coupon-input-wrap input {
   flex: 1;
   padding: 8px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-sm, 8px);
   font-size: 12.5px;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   background: #f8fafc;
   outline: none;
   text-transform: uppercase;
@@ -1712,13 +1842,13 @@
 
 .cart-coupon-input-wrap button {
   padding: 8px 14px;
-  border-radius: 6px;
+  border-radius: var(--r-sm, 8px);
   background: #1e3a8a;
   color: #ffffff;
   border: none;
   font-size: 12.5px;
   font-weight: 700;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1741,13 +1871,13 @@
 /* Price Rows */
 .cart-summary-box {
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 .cart-subtotal-row, .cart-delivery-row, .cart-tax-row, .cart-discount-row {
@@ -1810,10 +1940,10 @@
   color: #334155;
   padding: 8px 6px;
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: 8px;
   white-space: nowrap;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   box-sizing: border-box;
   width: 100%;
 }
@@ -1832,10 +1962,10 @@
   background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
   color: #ffffff !important;
   border: 1px solid rgba(147, 197, 253, 0.4);
-  border-radius: 12px;
+  border-radius: var(--r-md, 12px);
   font-size: 14.5px;
   font-weight: 800;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1864,9 +1994,9 @@
   margin-top: 8px;
   width: 240px;
   background: #ffffff;
-  border-radius: 12px;
+  border-radius: var(--r-md, 12px);
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--gov-border, #e3e9f2);
   z-index: 9999;
   padding: 8px 0;
   display: flex;
@@ -1911,7 +2041,7 @@
   width: 100%;
   text-align: left;
   transition: all 0.15s ease;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 #typegear-store-page .typegear-account-dropdown .dropdown-item:hover {
@@ -1933,7 +2063,7 @@
   min-height: 36px !important;
   font-size: 12.5px !important;
   font-weight: 800 !important;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   cursor: pointer !important;
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3) !important;
   display: inline-flex !important;
@@ -1951,7 +2081,7 @@
 }
 
 .pay-now-rzp-btn *, .pay-now-rzp-btn span {
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   color: #ffffff !important;
   font-weight: 800 !important;
 }
@@ -1964,7 +2094,7 @@
    AMAZON & FLIPKART STYLE PRODUCT CAROUSEL / SLIDER
    ============================================================ */
 #typegear-store-page .amazon-carousel-section {
-  max-width: 1400px;
+  max-width: min(var(--home-container), 100%);
   margin: 16px auto 36px;
   padding-bottom: 24px;
   border-bottom: 1.5px dashed #cbd5e1;
@@ -1989,8 +2119,8 @@
 
 #typegear-store-page .lightning-deal-card {
   background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
   padding: 16px;
   box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
   display: flex;
@@ -2044,7 +2174,7 @@
   flex-shrink: 0;
   background: #ffffff;
   border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--gov-border, #e3e9f2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2143,7 +2273,7 @@
   border-radius: 20px;
   font-size: 12.5px;
   font-weight: 800;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -2153,7 +2283,7 @@
 }
 
 #typegear-store-page .hero-deal-buy-btn * {
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   font-weight: 800 !important;
 }
 
@@ -2170,7 +2300,7 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 700;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -2188,7 +2318,7 @@
   color: #2563eb;
   font-size: 11.5px;
   font-weight: 700;
-  font-family: 'Roboto Serif', serif !important;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   cursor: pointer;
   padding: 2px 0 0 0;
   text-decoration: underline;
@@ -2202,8 +2332,8 @@
 #typegear-store-page .horizontal-slider-block,
 #typegear-store-page .main-products-block {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
   padding: 16px 20px;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
@@ -2213,20 +2343,23 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 14px;
-  padding-bottom: 10px;
-  border-bottom: 1.5px solid #f1f5f9;
+  padding-bottom: 4px;
 }
 
 #typegear-store-page .slider-header-title h2 {
   margin: 0;
-  font-size: 18px;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: var(--fs-h2, 23px);
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: var(--gov-text, #0f172a);
 }
 
 #typegear-store-page .slider-subtitle {
-  font-size: 12.5px;
-  color: #64748b;
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-body, 15px);
+  line-height: 1.55;
+  color: var(--gov-subtext, #4a5568);
 }
 
 #typegear-store-page .slider-nav-buttons {
@@ -2256,17 +2389,28 @@
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
 }
 
-#typegear-store-page .horizontal-products-row {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  padding: 12px 6px 12px 6px !important;
-  margin-top: -8px !important;
-  scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+/* Nothing scrolls any more, so the carousel arrows have nothing to do.
+   (The 4s auto-slide effect in TypeGear.tsx is now a no-op on a grid — worth
+   removing next time that file is touched.) */
+#typegear-store-page .horizontal-slider-header .slider-nav-buttons {
+  display: none;
 }
+
+/* Deals used to be a horizontal scroller of fixed 310px cards. It now uses the
+   same five-column grid as Explore All Products so both blocks line up. */
+#typegear-store-page .horizontal-products-row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
+  gap: var(--grid-gap, 16px);
+  padding: 12px 4px !important;
+  margin-top: -8px !important;
+  overflow: visible;
+}
+
+@media (max-width: 1300px) { #typegear-store-page .horizontal-products-row { --cols: 4; } }
+@media (max-width: 900px)  { #typegear-store-page .horizontal-products-row { --cols: 3; } }
+@media (max-width: 700px)  { #typegear-store-page .horizontal-products-row { --cols: 2; } }
+@media (max-width: 440px)  { #typegear-store-page .horizontal-products-row { --cols: 1; } }
 
 #typegear-store-page .horizontal-products-row::-webkit-scrollbar {
   height: 6px;
@@ -2278,10 +2422,8 @@
 }
 
 #typegear-store-page .slider-card-item {
-  flex: 0 0 310px;
-  width: 310px;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+  min-width: 0;
+  width: 100%;
 }
 
 /* ============================================================
@@ -2319,9 +2461,9 @@
 /* 2. Premium Design for Banners & Lightning Deal Grid */
 #typegear-store-page .lightning-deal-card {
   background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
+  border: 1px solid var(--gov-border, #e3e9f2) !important;
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04) !important;
-  border-radius: 16px !important;
+  border-radius: var(--r-lg, 14px) !important;
   overflow: hidden !important;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
 }
@@ -2356,7 +2498,7 @@
 
 #typegear-store-page .lightning-details-btn {
   border-radius: 8px !important;
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid var(--gov-border, #e3e9f2) !important;
   font-weight: 600 !important;
   transition: all 0.2s ease !important;
 }
@@ -2385,25 +2527,16 @@
 }
 
 #typegear-store-page .slider-header-title h2 {
-  position: relative !important;
-  display: inline-block !important;
-  padding-bottom: 8px !important;
-  font-weight: 800 !important;
-  color: #0f172a !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding-bottom: 0 !important;
+  font-weight: 700 !important;
+  color: var(--gov-text, #0f172a) !important;
 }
 
-#typegear-store-page .slider-header-title h2::after {
-  content: '' !important;
-  display: block !important;
-  position: absolute !important;
-  left: 0 !important;
-  bottom: 0 !important;
-  width: 50px !important;
-  height: 3.5px !important;
-  background: linear-gradient(90deg, #3b82f6, #60a5fa) !important;
-  border-radius: 999px !important;
-  z-index: 2 !important;
-}
+/* (The gradient underline bar under the slider heading is gone — the section
+   headings on this site carry no rule beneath them.) */
 
 #typegear-store-page .horizontal-products-row::-webkit-scrollbar-thumb {
   background: #cbd5e1 !important;

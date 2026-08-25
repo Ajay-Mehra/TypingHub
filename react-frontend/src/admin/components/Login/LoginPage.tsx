@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faKey,
@@ -10,125 +9,452 @@ import {
   faTrophy,
   faGraduationCap,
   faShoppingCart,
-  faCheckCircle
+  faCheckCircle,
+  faShieldHalved,
+  faBriefcase,
+  faBullhorn,
+  faLocationDot,
+  faUsers,
+  faArrowRight,
+  faHeart,
+  faIndianRupeeSign,
+  faCertificate,
+  faLandmark,
+  faNewspaper,
+  faAward
 } from '@fortawesome/free-solid-svg-icons';
 import Login from './Login';
+import { API_CONFIG } from '../../../config/api';
 
 import './LoginPage.css';
 
-interface PortalCardItem {
+interface QuickLink {
   id: string;
   title: string;
   desc: string;
   icon: any;
   color: string;
   label: string;
-  btnText: string;
-  type: 'action' | 'link';
-  path?: string;
+  path: string;
 }
+
+interface AdminNotice {
+  _id: string;
+  type: 'recruitment' | 'announcement';
+  title: string;
+  body: string;
+  roleType?: string;
+  location?: string;
+  openings?: number;
+  applyUrl?: string;
+  applyEmail?: string;
+  deadline?: string | null;
+  pinned?: boolean;
+}
+
+const SITE_URL = 'https://typinghub.in';
+const ADMIN_PATH = '/admin-secret-9382xj';
+
+/* Only http(s) links reach the apply button, even though the API already
+   filters them — the board renders data an admin typed. */
+const safeUrl = (value?: string): string => {
+  if (!value) return '';
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : '';
+  } catch {
+    return '';
+  }
+};
+
+const formatDeadline = (value?: string | null): string => {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+/* Two full rows of four. Every path is a real route in App.tsx. */
+const QUICK_LINKS: QuickLink[] = [
+  { id: 'live-test', title: 'Live Typing Test', desc: 'Real-time exam simulation with live ranking', icon: faGlobe, color: 'blue', label: 'Mock Exam', path: '/live-typing-test' },
+  { id: 'typing-test', title: 'Standard Practice', desc: 'Custom practice with WPM and accuracy analytics', icon: faKeyboard, color: 'green', label: 'Practice', path: '/typing-test' },
+  { id: 'exam-wise', title: 'Exam Mocks', desc: 'Government exam patterns, department by department', icon: faTrophy, color: 'orange', label: 'Test Series', path: '/exam-wise-test' },
+  { id: 'course', title: 'Typing Course', desc: 'Structured lessons from home row to exam speed', icon: faGraduationCap, color: 'purple', label: 'Learning', path: '/typing-course' },
+  { id: 'cert-test', title: 'Certificate Test', desc: 'Graded test that issues a verifiable certificate', icon: faAward, color: 'blue', label: 'Certification', path: '/typing-certificate-test' },
+  { id: 'certificate', title: 'Verify Certificate', desc: 'Check a candidate validation code instantly', icon: faCheckCircle, color: 'green', label: 'Compliance', path: '/certificate-verification' },
+  { id: 'typegear', title: 'TypeGear Store', desc: 'Keyboards and gear at student-first pricing', icon: faShoppingCart, color: 'orange', label: 'Store', path: '/typegear' },
+  { id: 'blog', title: 'Knowledge Hub', desc: 'Guides and exam updates published from the panel', icon: faNewspaper, color: 'purple', label: 'Content', path: '/blog' }
+];
+
+const FAQS = [
+  {
+    tag: 'Access',
+    q: 'How do I get an admin account?',
+    a: 'Use Request Access above and submit your details for verification. A super admin reviews every application — the account cannot sign in until it is approved.'
+  },
+  {
+    tag: 'Dashboard',
+    q: 'What can I manage from the panel?',
+    a: 'Typing passages, blog posts, TypeGear products and orders, courses and coupons, hero slides, live exams, certificates, and the recruitment board on this page.'
+  },
+  {
+    tag: 'Sign In',
+    q: 'I am locked out after failed sign-ins.',
+    a: 'Five failed attempts lock that email for 15 minutes. Wait for the lock to clear, or use the forgot-password link to reset your credentials by email.'
+  },
+  {
+    tag: 'Recruitment',
+    q: 'Where do the job posts on this page come from?',
+    a: 'From Ads & News → Recruitment & Notices inside the panel. Anything marked Published appears here publicly; drafts stay private until you publish them.'
+  },
+  {
+    tag: 'Pricing',
+    q: 'Is TypingHub free for students?',
+    a: 'Practice tests, exam mocks and the typing engine are free. Courses and certificates carry a minimal charge — enough to keep the platform running, not to profit from aspirants.'
+  },
+  {
+    tag: 'Certificates',
+    q: 'How does certificate verification work?',
+    a: 'Every certificate carries a unique validation code. Anyone — including an employer — can check it on our public verification portal without needing an account.'
+  }
+];
 
 const LoginPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalType, setModalType] = useState<'login' | 'register'>('login');
+  const [notices, setNotices] = useState<AdminNotice[]>([]);
+  const [noticesLoaded, setNoticesLoaded] = useState(false);
 
   const handleOpenModal = (type: 'login' | 'register') => {
     setModalType(type);
     setIsModalOpen(true);
   };
 
-  const handleClose = () => {
-    setIsModalOpen(false);
-  };
+  const handleClose = useCallback(() => setIsModalOpen(false), []);
 
-  const portalCards: PortalCardItem[] = [
-    { id: 'login', title: 'Login', desc: 'Access admin dashboard', icon: faKey, color: 'blue', label: 'Portal Access', btnText: 'Click to Enter', type: 'action' },
-    { id: 'register', title: 'Register', desc: 'Create admin account', icon: faUserPlus, color: 'green', label: 'Portal Access', btnText: 'Apply for Access', type: 'action' },
-    { id: 'live-test', title: 'Live Typing Test', desc: 'Start live exam simulation', icon: faGlobe, color: 'orange', label: 'Mock Exam', btnText: 'Start Live Test →', type: 'link', path: '/live-typing-test' },
-    { id: 'typing-test', title: 'Standard Practice', desc: 'Custom practice typing test', icon: faKeyboard, color: 'purple', label: 'Practice Mode', btnText: 'Practice Typing →', type: 'link', path: '/typing-test' },
-    { id: 'exam-wise', title: 'Exam Mocks', desc: 'Govt exam patterns simulation', icon: faTrophy, color: 'blue', label: 'Test Series', btnText: 'Start Exam Mock →', type: 'link', path: '/exam-wise-test' },
-    { id: 'course', title: 'Typing Course', desc: 'Step-by-step typing lessons', icon: faGraduationCap, color: 'teal', label: 'Learning Path', btnText: 'Browse Courses →', type: 'link', path: '/typing-course' },
-    { id: 'typegear', title: 'TypeGear Store', desc: 'Premium mechanical keyboards', icon: faShoppingCart, color: 'red', label: 'Store Link', btnText: 'Visit Store →', type: 'link', path: '/typegear' },
-    { id: 'certificate', title: 'Verify Certificate', desc: 'Verify student validation codes', icon: faCheckCircle, color: 'orange', label: 'Compliance', btnText: 'Verify Code →', type: 'link', path: '/certificate-verification' }
-  ];
+  /* The board is optional furniture: if the API is down the page still works,
+     it just renders without the notices section. */
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_CONFIG.BASE_URL}/admin-notices/public`)
+      .then(res => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then(data => {
+        if (cancelled) return;
+        setNotices(Array.isArray(data?.notices) ? data.notices : []);
+        setNoticesLoaded(true);
+      })
+      .catch(() => { if (!cancelled) setNoticesLoaded(true); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const recruitment = notices.filter(n => n.type === 'recruitment');
+  const announcements = notices.filter(n => n.type === 'announcement');
+
+  /* Recruitment posts on an indexed page are eligible for Google Jobs, so each
+     one is emitted as a JobPosting alongside the page's Organization data. */
+  const jobPostingLd = recruitment.map(job => ({
+    '@context': 'https://schema.org',
+    '@type': 'JobPosting',
+    title: job.title,
+    description: job.body,
+    datePosted: new Date().toISOString().split('T')[0],
+    ...(job.deadline ? { validThrough: job.deadline } : {}),
+    employmentType: (job.roleType || 'Full Time').toUpperCase().replace(/\s+/g, '_'),
+    hiringOrganization: {
+      '@type': 'Organization',
+      name: 'TypingHub',
+      sameAs: SITE_URL,
+      logo: `${SITE_URL}/images/Main_LOGO.webp`
+    },
+    jobLocation: {
+      '@type': 'Place',
+      address: { '@type': 'PostalAddress', addressLocality: job.location || 'India', addressCountry: 'IN' }
+    },
+    ...(job.openings ? { totalJobOpenings: job.openings } : {})
+  }));
+
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQS.map(f => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a }
+    }))
+  };
 
   return (
     <>
       <Helmet>
-        <title>Admin Login - TypingHub</title>
-        <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
-        <meta name="googlebot" content="noindex, nofollow" />
-        <meta name="description" content="Admin access only" />
-        <meta property="og:robots" content="noindex, nofollow" />
-        <meta name="twitter:robots" content="noindex, nofollow" />
+        <title>Admin Portal &amp; Careers — TypingHub</title>
+        <meta
+          name="description"
+          content="TypingHub administrator portal and open roles. TypingHub makes government exam typing practice affordable for students who cannot pay premium coaching fees. View current openings and team announcements."
+        />
+        <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+        <link rel="canonical" href={`${SITE_URL}${ADMIN_PATH}`} />
+        <meta property="og:title" content="Admin Portal & Careers — TypingHub" />
+        <meta property="og:description" content="Open roles at TypingHub and secure access for platform administrators." />
+        <meta property="og:url" content={`${SITE_URL}${ADMIN_PATH}`} />
+        <meta property="og:image" content={`${SITE_URL}/images/Main_LOGO.webp`} />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">{JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'TypingHub',
+          url: SITE_URL,
+          logo: `${SITE_URL}/images/Main_LOGO.webp`,
+          description: 'Affordable government exam typing practice for Indian students.'
+        })}</script>
+        <script type="application/ld+json">{JSON.stringify(faqLd)}</script>
+        {jobPostingLd.map((ld, i) => (
+          <script type="application/ld+json" key={i}>{JSON.stringify(ld)}</script>
+        ))}
       </Helmet>
+
       <div className="admin-page">
-        <div className="admin-center-section">
-          {/* Header */}
-          <div className="department-header">
-            <div className="header-content">
-              <h1 className="department-main-title">TypingHub Admin Access</h1>
-              <p className="department-subtitle">Secure control center for platform management and operations</p>
+        <div className="admin-shell">
+
+          {/* ── Masthead + sign-in, one section so login is in first view ── */}
+          <section className="admin-section admin-hero">
+            <div className="admin-hero-top">
+              <h1 className="admin-title">Admin Portal &amp; Careers</h1>
+              <p className="admin-subtitle">
+                Secure control centre for platform operations and team recruitment.
+              </p>
             </div>
-          </div>
 
-          {/* Unified 4-Column Grid */}
-          <div className="all-cards-grid">
-            {portalCards.map((card) => {
-              const isAction = card.type === 'action';
-              const cardContent = (
-                <>
-                  <span className={`category-badge ${card.color}`}>{card.label}</span>
-                  <div className={`category-icon-clean ${card.color}`}>
-                    <FontAwesomeIcon icon={card.icon} />
-                  </div>
-                  <h3 className="category-title-clean">{card.title}</h3>
-                  <p className="category-desc-clean">{card.desc}</p>
-                  {isAction ? (
-                    <button className={`category-btn ${card.color}`}>{card.btnText}</button>
-                  ) : (
-                    <span className={`category-btn ${card.color}`}>{card.btnText}</span>
-                  )}
-                </>
-              );
+            <div className="admin-access-row">
+              <button type="button" className="admin-access-card is-primary" onClick={() => handleOpenModal('login')}>
+                <span className="admin-access-icon"><FontAwesomeIcon icon={faKey} /></span>
+                <span className="admin-access-body">
+                  <span className="admin-access-title">Administrator Login</span>
+                  <span className="admin-access-desc">Access the dashboard, passages, orders and blog manager</span>
+                </span>
+                <span className="admin-access-cta">Enter <FontAwesomeIcon icon={faArrowRight} /></span>
+              </button>
 
-              if (isAction) {
-                return (
-                  <div
-                    key={card.id}
-                    className={`category-card-clean ${card.color} action-card-trigger`}
-                    onClick={() => handleOpenModal(card.id as 'login' | 'register')}
-                  >
-                    {cardContent}
-                  </div>
-                );
-              }
+              <button type="button" className="admin-access-card" onClick={() => handleOpenModal('register')}>
+                <span className="admin-access-icon"><FontAwesomeIcon icon={faUserPlus} /></span>
+                <span className="admin-access-body">
+                  <span className="admin-access-title">Request Access</span>
+                  <span className="admin-access-desc">Apply for an admin account — reviewed before activation</span>
+                </span>
+                <span className="admin-access-cta">Apply <FontAwesomeIcon icon={faArrowRight} /></span>
+              </button>
+            </div>
 
-              return (
+            <p className="admin-hero-note">
+              Administrator accounts are approved manually. New requests are reviewed by a super admin.
+            </p>
+          </section>
+
+          {/* ── Recruitment ──────────────────────────────────────────── */}
+          {noticesLoaded && recruitment.length > 0 && (
+            <section className="admin-section admin-jobs">
+              <div className="admin-section-head">
+                <span className="admin-section-eyebrow">We Are Hiring</span>
+                <h2>Open roles on the TypingHub team</h2>
+                <p>Help build the tooling that keeps government exam preparation affordable.</p>
+              </div>
+
+              <div className="admin-jobs-grid">
+                {recruitment.map(job => {
+                  const url = safeUrl(job.applyUrl);
+                  const deadline = formatDeadline(job.deadline);
+                  return (
+                    <article key={job._id} className={`admin-job-card${job.pinned ? ' is-pinned' : ''}`}>
+                      <div className="admin-job-head">
+                        <span className="admin-job-icon"><FontAwesomeIcon icon={faBriefcase} /></span>
+                        <div>
+                          <h3>{job.title}</h3>
+                          <div className="admin-job-meta">
+                            {job.roleType && <span className="admin-chip">{job.roleType}</span>}
+                            {job.location && (
+                              <span className="admin-job-metaitem">
+                                <FontAwesomeIcon icon={faLocationDot} /> {job.location}
+                              </span>
+                            )}
+                            {!!job.openings && job.openings > 0 && (
+                              <span className="admin-job-metaitem">
+                                <FontAwesomeIcon icon={faUsers} /> {job.openings} {job.openings === 1 ? 'opening' : 'openings'}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <p className="admin-job-body">{job.body}</p>
+
+                      <div className="admin-job-foot">
+                        {deadline
+                          ? <span className="admin-job-deadline">Apply by {deadline}</span>
+                          : <span className="admin-job-deadline is-open">Rolling applications</span>}
+                        {url ? (
+                          <a className="admin-btn admin-btn--sm" href={url} target="_blank" rel="noopener noreferrer">
+                            Apply Now <FontAwesomeIcon icon={faArrowRight} />
+                          </a>
+                        ) : job.applyEmail ? (
+                          <a className="admin-btn admin-btn--sm" href={`mailto:${job.applyEmail}`}>
+                            Email Us <FontAwesomeIcon icon={faArrowRight} />
+                          </a>
+                        ) : null}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* ── Announcements ────────────────────────────────────────── */}
+          {noticesLoaded && announcements.length > 0 && (
+            <section className="admin-section admin-notices">
+              <div className="admin-section-head">
+                <span className="admin-section-eyebrow">Notice Board</span>
+                <h2>Announcements for the admin team</h2>
+              </div>
+
+              <div className="admin-notice-list">
+                {announcements.map(note => (
+                  <article key={note._id} className={`admin-notice-item${note.pinned ? ' is-pinned' : ''}`}>
+                    <span className="admin-notice-icon"><FontAwesomeIcon icon={faBullhorn} /></span>
+                    <div>
+                      <h3>{note.title}</h3>
+                      <p>{note.body}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ── Why this platform exists (motivation) ────────────────── */}
+          <section className="admin-section admin-mission">
+            <div className="admin-section-head">
+              <span className="admin-section-eyebrow">Why We Do This</span>
+              <h2>Premium preparation, priced for the students who need it most</h2>
+              <p className="admin-lede">
+                Aspirants who need a typing certificate most are often the ones who can least
+                afford coaching. TypingHub closes that gap — real exam software at a fraction of the price.
+              </p>
+            </div>
+
+            <div className="admin-mission-grid">
+              <article className="admin-mission-card blue">
+                <span className="admin-mission-icon"><FontAwesomeIcon icon={faIndianRupeeSign} /></span>
+                <h3>Minimal charges, premium tooling</h3>
+                <p>
+                  Exam-accurate simulators, analytics and course material that would cost
+                  thousands offline are kept at a price a student can actually pay.
+                </p>
+              </article>
+              <article className="admin-mission-card green">
+                <span className="admin-mission-icon"><FontAwesomeIcon icon={faLandmark} /></span>
+                <h3>Built on the real exam patterns</h3>
+                <p>
+                  Every mock follows the department's own pattern, timing and error
+                  evaluation rules — so nobody walks into the hall with a surprise.
+                </p>
+              </article>
+              <article className="admin-mission-card orange">
+                <span className="admin-mission-icon"><FontAwesomeIcon icon={faCertificate} /></span>
+                <h3>Verifiable, not decorative</h3>
+                <p>
+                  Certificates carry a validation code any employer can check on our public
+                  verification portal. A result here means something outside here.
+                </p>
+              </article>
+              <article className="admin-mission-card purple">
+                <span className="admin-mission-icon"><FontAwesomeIcon icon={faHeart} /></span>
+                <h3>Your work is the reason it holds up</h3>
+                <p>
+                  Every passage you upload and every result you verify is one more aspirant
+                  who walks in prepared instead of guessing. That is the job.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          {/* ── Quick links ──────────────────────────────────────────── */}
+          <section className="admin-section admin-links">
+            <div className="admin-section-head">
+              <span className="admin-section-eyebrow">Platform Shortcuts</span>
+              <h2>Jump straight into the product</h2>
+              <p>The same pages an aspirant sees — useful for spot-checking after a content change.</p>
+            </div>
+
+            <div className="admin-links-grid">
+              {QUICK_LINKS.map(card => (
                 <a
                   key={card.id}
-                  href={card.path || '/'}
+                  href={card.path}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`category-card-clean ${card.color} link-card-trigger`}
+                  className={`admin-link-card ${card.color}`}
                 >
-                  {cardContent}
+                  <span className="admin-link-badge">{card.label}</span>
+                  <span className="admin-link-icon"><FontAwesomeIcon icon={card.icon} /></span>
+                  <h3>{card.title}</h3>
+                  <p>{card.desc}</p>
+                  <span className="admin-link-cta">Open <FontAwesomeIcon icon={faArrowRight} /></span>
                 </a>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          </section>
 
-          {/* Footer */}
-          <div className="center-footer-message">
-            <p>🛡️ <strong>Authorized Access Only</strong> — Secure admin portal for platform operations</p>
-          </div>
+          {/* ── FAQ ──────────────────────────────────────────────────── */}
+          <section className="admin-section admin-faq">
+            <div className="admin-section-head">
+              <span className="admin-section-eyebrow">Questions</span>
+              <h2>Frequently asked questions</h2>
+              <p>The things new administrators ask most often, answered.</p>
+            </div>
+
+            <div className="admin-faq-grid">
+              {FAQS.map((faq, i) => (
+                <article key={i} className="admin-faq-card">
+                  <span className="admin-faq-pill">{faq.tag}</span>
+                  <h3>{faq.q}</h3>
+                  <p>{faq.a}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {/* ── Footer ───────────────────────────────────────────────── */}
+          <footer className="admin-foot">
+            <div className="admin-foot-love">
+              <span className="admin-foot-heart"><FontAwesomeIcon icon={faHeart} /></span>
+              <h2>Made with love in India, for India's students</h2>
+              <p>
+                Every feature here was built for the aspirant who prints one certificate, walks into
+                one exam hall, and changes one family's year. That is who we work for.
+              </p>
+            </div>
+
+            <div className="admin-foot-notes">
+              <div className="admin-foot-note">
+                <span className="admin-foot-note-icon"><FontAwesomeIcon icon={faShieldHalved} /></span>
+                <div>
+                  <h3>Authorised access only</h3>
+                  <p>Every sign-in attempt is rate limited and locked out after repeated failures.</p>
+                </div>
+              </div>
+              <div className="admin-foot-note">
+                <span className="admin-foot-note-icon"><FontAwesomeIcon icon={faKeyboard} /></span>
+                <div>
+                  <h3>Looking for practice tests?</h3>
+                  <p className="admin-foot-oneline">
+                    <a href="/" target="_blank" rel="noopener noreferrer">typinghub.in</a> — free or near-free, on purpose.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </footer>
         </div>
 
-        <Login
-          isOpen={isModalOpen}
-          onClose={handleClose}
-          modalType={modalType}
-        />
+        <Login isOpen={isModalOpen} onClose={handleClose} modalType={modalType} />
       </div>
     </>
   );

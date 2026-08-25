@@ -1,428 +1,520 @@
-/* ============================================================
-   ExamInfoContent Component — Premium Government Portal Design
-   Synchronized with Home.css & ExamWiseTest.css design tokens
-   ============================================================ */
+/* ============================================================================
+   ExamInfoContent — the exam information block shared by 39 exam pages.
+
+   Rebuilt on the same recipe as the home page and the exam-wise test page:
+   one section card per topic, the site's type scale, the soft tinted icon
+   tile, and the .th-card surface (white → #fcfdff with a radial glow).
+
+   Because CRA bundles every stylesheet globally and this component reuses
+   generic class names (.faq-pill, .badge, .inner-card), every selector below
+   stays scoped to .exam-info-container. Do not un-scope any of them.
+   ========================================================================== */
 
 .exam-info-container {
-  --gov-bg: #ffffff;
-  --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
-  --gov-surface: #f8fafc;
-  --gov-border: #cbd5e1;
-  --gov-text: #0f172a;
-  --gov-subtext: #475569;
-  --gov-primary: #1e3a8a;
-  --gov-primary-hover: #1e40af;
-  --gov-radius: 8px;
+  /* --- Layout ------------------------------------------------------------ */
+  /* Mirrors styles/th-system.css. The panel is capped at --home-container so
+     it lines up with the header, the footer and every other page instead of
+     stopping 400px short the way the old 1400px cap did. */
+  --home-container: 1840px;
   --page-pad: clamp(12px, 3vw, 28px);
-  --section-gap: 12px;
-  --card-pad: 14px;
-  --heading-size: 20px;
-  --subheading-size: 16px;
-  --body-size: 14px;
+  --section-gap: 16px;
+  --section-pad: 26px 28px;
+  --grid-gap: 16px;
 
-  /* 4-color accent palette (matches Home.css Services cards) */
-  --accent-blue: #1976d2;
-  --accent-green: #2e7d32;
-  --accent-orange: #e65100;
-  --accent-purple: #8e24aa;
+  /* --- Colour ------------------------------------------------------------ */
+  --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
+  --gov-surface: #ffffff;
+  --gov-border: #e3e9f2;
+  --gov-border-strong: #cfdcf3;
+  --gov-text: #0f172a;
+  --gov-subtext: #4a5568;
+  --gov-muted: #576578;
+  --gov-primary: #1e3a8a;
+  --gov-primary-hover: #1d4ed8;
+
+  /* Four-colour accent cycle — the same families the home page rotates
+     through, each carried as a full set so tile, rail and ink stay in one
+     colour per card. */
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-line: #bfdbfe;
+  --accent-ink: #1d4ed8;
+
+  /* --- Radius / elevation ------------------------------------------------ */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+  --e-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 22px -18px rgba(15, 23, 42, 0.32);
+  --e-card-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 22px 34px -22px rgba(15, 23, 42, 0.4);
+  --e-section: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 28px -24px rgba(15, 23, 42, 0.4);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* --- Type scale --------------------------------------------------------- */
+  --fs-h2: 23px;      /* section headings */
+  --fs-h3: 16.5px;    /* card titles */
+  --fs-body: 15px;    /* intro / lead paragraphs */
+  --fs-card: 14px;    /* card body copy */
+  --fs-sm: 13px;      /* secondary notes */
+  --fs-pill: 11.5px;  /* badges, chips, pills */
 
   width: 100%;
   max-width: 100%;
   padding: 0 var(--page-pad) 40px;
   box-sizing: border-box;
+  overflow-x: hidden;
   background: var(--gov-page-bg);
   color: var(--gov-text);
-  font-family: 'Roboto Serif', serif;
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   zoom: 0.9;
 }
 
-/* Reset zoom to prevent double-zooming when nested under an already scaled page/container */
+/* Reset zoom when nested under an already scaled page/container, so the block
+   is never double-scaled. */
 .typing-test-container .exam-info-container,
-#exam-wise-test-page .exam-info-container {
+#exam-wise-test-page .exam-info-container,
+.exam-wise-test-page .exam-info-container {
   zoom: 1;
 }
 
-/* ============================================================
-   MAIN PANEL CONTAINER
-   ============================================================ */
+/* ============================================================================
+   PANEL — a plain column; each topic below is its own section card
+   ========================================================================== */
 .exam-info-container .exam-info-panel {
   width: 100%;
-  max-width: min(1400px, 100%);
+  max-width: min(var(--home-container), 100%);
   margin: var(--section-gap) auto 0;
-  padding: var(--card-pad) clamp(14px, 2.8vw, 22px);
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid rgba(203, 213, 225, 0.95);
-  border-radius: var(--gov-radius);
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   box-sizing: border-box;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--section-gap);
 }
 
-/* ============================================================
-   SUBSECTIONS — Clean dividers with alternating tint
-   ============================================================ */
+/* ============================================================================
+   SECTION CARD — identical recipe to #home-page section
+   ========================================================================== */
 .exam-info-container .info-subsection {
   width: 100%;
   box-sizing: border-box;
-  padding: 18px 16px;
-  border-bottom: 1px solid #e2e8f0;
-  border-radius: 6px;
-  background: transparent;
-  transition: background 0.2s ease;
+  padding: var(--section-pad);
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-section);
 }
 
-/* Alternating subtle tint for visual hierarchy */
-.exam-info-container .info-subsection:nth-child(even) {
-  background: rgba(241, 245, 249, 0.5);
-}
-
-.exam-info-container .info-subsection:last-child {
-  border-bottom: none;
-}
-
-/* ============================================================
-   SECTION HEADINGS — With Icon Wrapper Badges
-   ============================================================ */
+/* ============================================================================
+   SECTION HEADING — soft tinted tile + centred title, same as
+   #home-page .home-section-heading. The body copy under it stays ranged left:
+   centred multi-line prose is hard to read.
+   ========================================================================== */
 .exam-info-container .section-heading {
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 12px;
-  margin: 0 0 14px;
+  margin: 0 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--gov-border);
+  text-align: center;
   line-height: 1.3;
 }
 
+/* Same geometry as .th-icon / .exam-icon */
 .exam-info-container .heading-icon-badge {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
   font-size: 16px;
-  color: #ffffff;
   flex-shrink: 0;
 }
 
-/* Cycling accent colors for heading icon badges */
-.exam-info-container .heading-icon-badge.accent-blue   { background: var(--accent-blue); }
-.exam-info-container .heading-icon-badge.accent-green  { background: var(--accent-green); }
-.exam-info-container .heading-icon-badge.accent-orange { background: var(--accent-orange); }
-.exam-info-container .heading-icon-badge.accent-purple { background: var(--accent-purple); }
+.exam-info-container .heading-icon-badge.accent-blue {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+.exam-info-container .heading-icon-badge.accent-green {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+.exam-info-container .heading-icon-badge.accent-orange {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  color: #c2410c;
+}
+.exam-info-container .heading-icon-badge.accent-purple {
+  background: #faf5ff;
+  border-color: #e9d5ff;
+  color: #7e22ce;
+}
 
 .exam-info-container .section-heading h2 {
   margin: 0;
-  font-size: var(--heading-size);
+  font-size: var(--fs-h2);
   font-weight: 700;
-  color: var(--gov-text);
-  font-family: 'Roboto Serif', serif;
   line-height: 1.3;
+  letter-spacing: -0.2px;
+  text-align: center;
+  color: var(--gov-text);
+  font-family: inherit;
 }
 
 .exam-info-container .info-subsection h3 {
   margin: 0 0 10px;
-  font-size: var(--subheading-size);
+  font-size: var(--fs-h3);
   font-weight: 700;
+  line-height: 1.35;
   color: var(--gov-text);
-  font-family: 'Roboto Serif', serif;
+  font-family: inherit;
 }
 
 .exam-info-container .intro-text {
-  font-size: var(--body-size);
+  margin: 0 0 10px;
+  font-size: var(--fs-body);
+  line-height: 1.65;
   color: var(--gov-subtext);
-  line-height: 1.7;
-  margin: 0 0 8px;
 }
 
 .exam-info-container .intro-text:last-child {
   margin-bottom: 0;
 }
 
-/* ============================================================
-   BASIC DETAILS GRID — 4-col metric cards
-   ============================================================ */
+.exam-info-container .intro-text strong {
+  color: var(--gov-text);
+  font-weight: 700;
+}
+
+.exam-info-container a {
+  color: var(--gov-primary-hover);
+}
+
+/* ============================================================================
+   BASIC DETAILS — metric cards on the .th-card surface
+   ========================================================================== */
 .exam-info-container .details-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 12px;
+  gap: var(--grid-gap);
   align-items: stretch;
 }
 
 .exam-info-container .detail-card {
-  border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
-  background: var(--gov-surface);
-  padding: 16px var(--card-pad);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  position: relative;
   display: flex;
   flex-direction: column;
+  padding: 18px 16px;
+  background:
+    radial-gradient(120% 70px at 50% 0%, rgba(37, 99, 235, 0.045) 0%, rgba(37, 99, 235, 0) 100%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease),
+    border-color 0.22s var(--ease);
 }
 
 .exam-info-container .detail-card:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  border-color: var(--accent-line);
+  box-shadow: var(--e-card-hover);
 }
 
-/* Icon badge 40×40 with cycling accent colors */
+/* Soft tinted tile — the emoji supplies its own colour, so a solid fill only
+   fought with it. */
 .exam-info-container .detail-card-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
-  margin: 0 0 10px;
-  color: #ffffff;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 12px;
+  font-size: 19px;
+  line-height: 1;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
   flex-shrink: 0;
 }
 
-.exam-info-container .details-grid .detail-card:nth-child(4n+1) .detail-card-icon { background: var(--accent-blue); }
-.exam-info-container .details-grid .detail-card:nth-child(4n+2) .detail-card-icon { background: var(--accent-green); }
-.exam-info-container .details-grid .detail-card:nth-child(4n+3) .detail-card-icon { background: var(--accent-orange); }
-.exam-info-container .details-grid .detail-card:nth-child(4n+4) .detail-card-icon { background: var(--accent-purple); }
-
-/* Top accent bar on detail cards */
-.exam-info-container .details-grid .detail-card:nth-child(4n+1) { border-top: 3px solid var(--accent-blue); }
-.exam-info-container .details-grid .detail-card:nth-child(4n+2) { border-top: 3px solid var(--accent-green); }
-.exam-info-container .details-grid .detail-card:nth-child(4n+3) { border-top: 3px solid var(--accent-orange); }
-.exam-info-container .details-grid .detail-card:nth-child(4n+4) { border-top: 3px solid var(--accent-purple); }
+.exam-info-container .details-grid .detail-card:nth-child(4n + 1) {
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-line: #bfdbfe;
+  --accent-ink: #1d4ed8;
+}
+.exam-info-container .details-grid .detail-card:nth-child(4n + 2) {
+  --accent: #16a34a;
+  --accent-soft: #f0fdf4;
+  --accent-line: #bbf7d0;
+  --accent-ink: #166534;
+}
+.exam-info-container .details-grid .detail-card:nth-child(4n + 3) {
+  --accent: #ea580c;
+  --accent-soft: #fff7ed;
+  --accent-line: #fed7aa;
+  --accent-ink: #c2410c;
+}
+.exam-info-container .details-grid .detail-card:nth-child(4n + 4) {
+  --accent: #9333ea;
+  --accent-soft: #faf5ff;
+  --accent-line: #e9d5ff;
+  --accent-ink: #7e22ce;
+}
 
 .exam-info-container .detail-card-label {
-  font-size: 11px;
+  margin: 0 0 5px;
+  font-size: var(--fs-pill);
   font-weight: 700;
-  color: var(--gov-subtext);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin: 0 0 4px;
+  letter-spacing: 0.7px;
+  color: var(--accent-ink);
 }
 
 .exam-info-container .detail-card-value {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--gov-text);
   margin: 0;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gov-text);
 }
 
 .exam-info-container .detail-card-sub {
-  font-size: 12px;
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
   color: var(--gov-subtext);
-  margin: 5px 0 0;
-  line-height: 1.4;
   flex: 1;
 }
 
-/* ============================================================
-   TWO-COLUMN & THREE-COLUMN GRIDS — Height equalized
-   ============================================================ */
+/* ============================================================================
+   TWO / THREE COLUMN GRIDS + INNER CARDS
+   Semantic colour is carried by a 3px top rail plus a very light tint, the
+   same treatment the feature cards use elsewhere on the site.
+   ========================================================================== */
 .exam-info-container .two-col {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 12px;
+  gap: var(--grid-gap);
   align-items: stretch;
 }
 
 .exam-info-container .three-col {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 12px;
+  gap: var(--grid-gap);
   align-items: stretch;
 }
 
 .exam-info-container .inner-card {
-  border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
-  background: var(--gov-surface);
-  padding: 16px;
-  box-shadow: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  --rail: #94a3b8;
+  --tint: #ffffff;
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
+  padding: 20px 18px 18px;
+  background: linear-gradient(180deg, #ffffff 0%, var(--tint) 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: box-shadow 0.22s var(--ease), border-color 0.22s var(--ease);
+}
+
+.exam-info-container .inner-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--rail) 0%, color-mix(in srgb, var(--rail) 35%, #ffffff) 100%);
 }
 
 .exam-info-container .inner-card:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  border-color: var(--gov-border-strong);
+  box-shadow: var(--e-card-hover);
 }
 
-/* ── Contextual Card Theming ── */
-.exam-info-container .inner-card.card-ok {
-  background: #f0fdf4;
-  border-left: 4px solid #16a34a;
+.exam-info-container .inner-card > h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
 }
 
-.exam-info-container .inner-card.card-warn {
-  background: #fef2f2;
-  border-left: 4px solid #dc2626;
-}
+.exam-info-container .inner-card.card-ok      { --rail: #16a34a; --tint: #f7fdf9; }
+.exam-info-container .inner-card.card-warn    { --rail: #dc2626; --tint: #fffafa; }
+.exam-info-container .inner-card.card-info    { --rail: #2563eb; --tint: #f9fbff; }
+.exam-info-container .inner-card.card-amber   { --rail: #ca8a04; --tint: #fffdf5; }
+.exam-info-container .inner-card.card-neutral { --rail: #64748b; --tint: #fcfdff; }
 
-.exam-info-container .inner-card.card-info {
-  background: #eff6ff;
-  border-left: 4px solid #2563eb;
-}
-
-.exam-info-container .inner-card.card-amber {
-  background: #fefce8;
-  border-left: 4px solid #ca8a04;
-}
-
-.exam-info-container .inner-card.card-neutral {
-  background: var(--gov-surface);
-}
-
-/* ============================================================
-   CHECKLIST & LIST ITEMS
-   ============================================================ */
+/* ============================================================================
+   CHECKLIST
+   ========================================================================== */
 .exam-info-container .checklist {
   list-style: none;
   padding: 0;
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   gap: 7px;
   flex: 1;
 }
 
 .exam-info-container .checklist li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
-  font-size: var(--body-size);
-  color: var(--gov-text);
-  padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(203, 213, 225, 0.6);
-  border-radius: 6px;
+  padding: 9px 12px;
+  font-size: var(--fs-card);
   line-height: 1.55;
-  transition: background 0.15s ease;
-  flex: 1;
+  color: var(--gov-subtext);
+  background: #ffffff;
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-sm);
+  transition: border-color 0.15s var(--ease);
 }
 
 .exam-info-container .checklist li:hover {
-  background: rgba(255, 255, 255, 1);
+  border-color: var(--gov-border-strong);
+}
+
+.exam-info-container .checklist li strong {
+  color: var(--gov-text);
+  font-weight: 700;
 }
 
 .exam-info-container .checklist li .check {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  flex-shrink: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  font-size: 10.5px;
   font-weight: 800;
-  align-self: flex-start;
+  line-height: 1;
   margin-top: 2px;
 }
 
-.exam-info-container .checklist li .check.ok    { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-.exam-info-container .checklist li .check.warn  { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-.exam-info-container .checklist li .check.info  { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+.exam-info-container .checklist li .check.ok   { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+.exam-info-container .checklist li .check.warn { background: #fef2f2; color: #b3121b; border: 1px solid #fbc9c9; }
+.exam-info-container .checklist li .check.info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
 
-/* ============================================================
-   TIPS NUMBERED LIST — With accent color cycling
-   ============================================================ */
+/* ============================================================================
+   NUMBERED TIPS
+   ========================================================================== */
 .exam-info-container .tips-list {
   list-style: none;
   padding: 0;
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   gap: 7px;
   flex: 1;
 }
 
 .exam-info-container .tips-list li {
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-line: #bfdbfe;
+  --accent-ink: #1d4ed8;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: var(--body-size);
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 13px;
+  font-size: var(--fs-card);
+  line-height: 1.55;
   color: var(--gov-subtext);
-  padding: 10px 14px;
   background: #ffffff;
   border: 1px solid var(--gov-border);
-  border-radius: 8px;
-  line-height: 1.55;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  flex: 1;
+  border-radius: var(--r-sm);
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
 
 .exam-info-container .tips-list li:hover {
-  transform: translateX(2px);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  border-color: var(--accent-line);
+  box-shadow: var(--e-card);
 }
 
 .exam-info-container .tips-list li .tip-num {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-pill);
   font-size: 11px;
   font-weight: 800;
+  line-height: 1;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
   margin-top: 1px;
 }
 
-/* Cycling accent colors for tip numbers */
-.exam-info-container .tips-list li:nth-child(4n+1) .tip-num { background: var(--accent-blue); }
-.exam-info-container .tips-list li:nth-child(4n+2) .tip-num { background: var(--accent-green); }
-.exam-info-container .tips-list li:nth-child(4n+3) .tip-num { background: var(--accent-orange); }
-.exam-info-container .tips-list li:nth-child(4n+4) .tip-num { background: var(--accent-purple); }
+.exam-info-container .tips-list li:nth-child(4n + 2) {
+  --accent: #16a34a; --accent-soft: #f0fdf4; --accent-line: #bbf7d0; --accent-ink: #166534;
+}
+.exam-info-container .tips-list li:nth-child(4n + 3) {
+  --accent: #ea580c; --accent-soft: #fff7ed; --accent-line: #fed7aa; --accent-ink: #c2410c;
+}
+.exam-info-container .tips-list li:nth-child(4n + 4) {
+  --accent: #9333ea; --accent-soft: #faf5ff; --accent-line: #e9d5ff; --accent-ink: #7e22ce;
+}
 
-/* Left accent border for tips matching number color */
-.exam-info-container .tips-list li:nth-child(4n+1) { border-left: 3px solid var(--accent-blue); }
-.exam-info-container .tips-list li:nth-child(4n+2) { border-left: 3px solid var(--accent-green); }
-.exam-info-container .tips-list li:nth-child(4n+3) { border-left: 3px solid var(--accent-orange); }
-.exam-info-container .tips-list li:nth-child(4n+4) { border-left: 3px solid var(--accent-purple); }
+.exam-info-container .tips-list li strong { color: var(--gov-text); font-weight: 700; }
 
-.exam-info-container .tips-list li strong { color: var(--gov-text); }
-
-/* ============================================================
-   POSTS PILLS — Color cycling
-   ============================================================ */
+/* ============================================================================
+   POST PILLS
+   ========================================================================== */
 .exam-info-container .posts-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 10px;
 }
 
 .exam-info-container .post-pill {
   display: inline-flex;
   align-items: center;
-  padding: 5px 14px;
-  font-size: 12.5px;
+  padding: 6px 14px;
+  font-size: var(--fs-pill);
   font-weight: 700;
-  border-radius: 999px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  letter-spacing: 0.3px;
+  border-radius: var(--r-pill);
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
 }
 
-.exam-info-container .post-pill:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
+.exam-info-container .post-pill:nth-child(4n + 1) { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; }
+.exam-info-container .post-pill:nth-child(4n + 2) { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+.exam-info-container .post-pill:nth-child(4n + 3) { background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; }
+.exam-info-container .post-pill:nth-child(4n + 4) { background: #faf5ff; border: 1px solid #e9d5ff; color: #7e22ce; }
 
-/* Cycling pill colors */
-.exam-info-container .post-pill:nth-child(4n+1) { background: #dbeafe; border: 1px solid #93c5fd; color: #1e3a8a; }
-.exam-info-container .post-pill:nth-child(4n+2) { background: #dcfce7; border: 1px solid #86efac; color: #14532d; }
-.exam-info-container .post-pill:nth-child(4n+3) { background: #ffedd5; border: 1px solid #fdba74; color: #7c2d12; }
-.exam-info-container .post-pill:nth-child(4n+4) { background: #f3e8ff; border: 1px solid #d8b4fe; color: #581c87; }
-
-/* ============================================================
-   QUALIFYING STANDARDS TABLE — Better padding + overflow
-   ============================================================ */
+/* ============================================================================
+   QUALIFYING STANDARDS TABLE
+   ========================================================================== */
 .exam-info-container .table-card {
   display: flex;
   flex-direction: column;
@@ -431,34 +523,35 @@
 .exam-info-container .table-responsive-wrapper {
   width: 100%;
   overflow-x: auto;
-  border-radius: 8px;
-  border: 1px solid var(--gov-border);
-  background: #ffffff;
   margin-top: 10px;
+  background: #ffffff;
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-sm);
 }
 
 .exam-info-container .standards-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--body-size);
+  font-size: var(--fs-card);
 }
 
 .exam-info-container .standards-table th {
+  padding: 11px 16px;
+  text-align: left;
   background: var(--gov-primary);
   color: #ffffff;
-  padding: 12px 16px;
-  text-align: left;
+  font-size: var(--fs-pill);
   font-weight: 700;
-  font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.7px;
+  white-space: nowrap;
 }
 
 .exam-info-container .standards-table td {
-  padding: 12px 16px;
-  border-bottom: 1px solid #e2e8f0;
-  color: var(--gov-text);
-  font-size: 13.5px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--gov-border);
+  font-size: var(--fs-card);
+  color: var(--gov-subtext);
   vertical-align: middle;
 }
 
@@ -467,254 +560,259 @@
   text-align: right;
 }
 
-.exam-info-container .standards-table tr:last-child td {
-  border-bottom: none;
-}
-
-.exam-info-container .standards-table tr:nth-child(even) td {
-  background: #f8fafc;
-}
-
-.exam-info-container .standards-table tr:hover td {
-  background: #eff6ff;
-}
+.exam-info-container .standards-table tr:last-child td { border-bottom: none; }
+.exam-info-container .standards-table tr:hover td { background: #f9fbff; }
 
 .exam-info-container .category-tag {
   display: inline-block;
-  font-size: 13px;
+  font-size: var(--fs-card);
   font-weight: 700;
-  color: #0f172a;
+  color: var(--gov-text);
 }
 
 .exam-info-container .badge {
   display: inline-block;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-pill);
+  font-weight: 700;
   letter-spacing: 0.3px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  white-space: nowrap;
 }
 
-.exam-info-container .badge-green  { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
-.exam-info-container .badge-yellow { background: #fef9c3; color: #a16207; border: 1px solid #fde047; }
-.exam-info-container .badge-red    { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-.exam-info-container .badge-blue   { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+.exam-info-container .badge-green  { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+.exam-info-container .badge-yellow { background: #fffbeb; color: #a16207; border: 1px solid #fde68a; }
+.exam-info-container .badge-red    { background: #fef2f2; color: #b3121b; border: 1px solid #fbc9c9; }
+.exam-info-container .badge-blue   { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
 
-/* ============================================================
-   FAQ GRID CLEAN — Exact match to Home.css .faq-grid-clean
-   ============================================================ */
+/* ============================================================================
+   FAQ — same card as the home page and the TypeGear FAQ
+   ========================================================================== */
 .exam-info-container .faq-grid-clean {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 12px;
+  gap: var(--grid-gap);
   align-items: stretch;
 }
 
+/* An odd last card spans the row rather than leaving a hole */
+.exam-info-container .faq-grid-clean > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .exam-info-container .faq-card-clean {
-  background: #ffffff;
-  border: 1px solid var(--gov-border);
-  border-left: 4px solid var(--accent-blue);
-  border-radius: 8px;
-  padding: 16px 18px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-  text-align: left;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  text-align: left;
+  padding: 18px 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  box-sizing: border-box;
+  transition: transform 0.22s var(--ease), border-color 0.22s var(--ease),
+    box-shadow 0.22s var(--ease);
 }
 
 .exam-info-container .faq-card-clean:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+  border-color: #bfdbfe;
+  box-shadow: var(--e-card-hover);
 }
-
-/* 4-Color Accent Cycle for FAQ Cards & Pills */
-.exam-info-container .faq-card-clean:nth-child(4n+1) { border-left-color: var(--accent-blue); }
-.exam-info-container .faq-card-clean:nth-child(4n+2) { border-left-color: var(--accent-green); }
-.exam-info-container .faq-card-clean:nth-child(4n+3) { border-left-color: var(--accent-orange); }
-.exam-info-container .faq-card-clean:nth-child(4n+4) { border-left-color: var(--accent-purple); }
 
 .exam-info-container .faq-card-header {
-  margin-bottom: 8px;
-  text-align: left;
   width: 100%;
-}
-
-.exam-info-container .faq-pill {
-  display: inline-block;
-  font-size: 10.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
   text-align: left;
 }
 
-.exam-info-container .faq-card-clean:nth-child(4n+1) .faq-pill { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
-.exam-info-container .faq-card-clean:nth-child(4n+2) .faq-pill { background: #f0fdf4; color: #14532d; border: 1px solid #bbf7d0; }
-.exam-info-container .faq-card-clean:nth-child(4n+3) .faq-pill { background: #fff7ed; color: #7c2d12; border: 1px solid #fed7aa; }
-.exam-info-container .faq-card-clean:nth-child(4n+4) .faq-pill { background: #faf5ff; color: #581c87; border: 1px solid #e9d5ff; }
+/* A plain uppercase label, not a chip — matches the FAQ elsewhere on the site */
+.exam-info-container .faq-pill {
+  display: block;
+  margin-bottom: 3px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  color: #2563eb;
+  font-size: var(--fs-pill);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  text-align: left;
+}
 
 .exam-info-container .faq-card-header h3 {
-  margin: 0;
-  font-size: 15px;
+  margin: 0 0 5px;
+  font-size: var(--fs-h3);
   font-weight: 700;
+  line-height: 1.4;
   color: var(--gov-text);
-  line-height: 1.45;
   text-align: left;
-  font-family: 'Roboto Serif', serif;
+  font-family: inherit;
 }
 
 .exam-info-container .faq-answer-clean {
   margin: 0;
-  font-size: 13.5px;
-  color: var(--gov-subtext);
+  font-size: var(--fs-card);
   line-height: 1.6;
-  font-family: 'Roboto Serif', serif;
+  color: var(--gov-subtext);
+  text-align: left;
+  font-family: inherit;
 }
 
-/* ============================================================
-   RELATED TESTS GRID — Upgraded chips with accent + arrow
-   ============================================================ */
+/* ============================================================================
+   RELATED TESTS
+   ========================================================================== */
 .exam-info-container .related-tests-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 10px;
   margin-top: 12px;
 }
 
 .exam-info-container .related-test-chip {
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-line: #bfdbfe;
+  --accent-ink: #1d4ed8;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   padding: 12px 14px;
-  background: #ffffff;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
   border: 1px solid var(--gov-border);
-  border-radius: 8px;
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
   text-decoration: none;
-  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease),
+    background 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
-/* Cycling left accent border on chips */
-.exam-info-container .related-test-chip:nth-child(4n+1) { border-left: 4px solid var(--accent-blue); }
-.exam-info-container .related-test-chip:nth-child(4n+2) { border-left: 4px solid var(--accent-green); }
-.exam-info-container .related-test-chip:nth-child(4n+3) { border-left: 4px solid var(--accent-orange); }
-.exam-info-container .related-test-chip:nth-child(4n+4) { border-left: 4px solid var(--accent-purple); }
+.exam-info-container .related-tests-grid .related-test-chip:nth-child(4n + 2) {
+  --accent: #16a34a; --accent-soft: #f0fdf4; --accent-line: #bbf7d0; --accent-ink: #166534;
+}
+.exam-info-container .related-tests-grid .related-test-chip:nth-child(4n + 3) {
+  --accent: #ea580c; --accent-soft: #fff7ed; --accent-line: #fed7aa; --accent-ink: #c2410c;
+}
+.exam-info-container .related-tests-grid .related-test-chip:nth-child(4n + 4) {
+  --accent: #9333ea; --accent-soft: #faf5ff; --accent-line: #e9d5ff; --accent-ink: #7e22ce;
+}
 
 .exam-info-container .related-test-chip:hover {
-  border-color: var(--gov-primary);
-  background: #eff6ff;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
+  border-color: var(--accent-line);
+  box-shadow: var(--e-card-hover);
 }
 
 .exam-info-container .chip-content {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .exam-info-container .related-test-chip .chip-title {
-  font-size: 14px;
+  font-size: var(--fs-card);
   font-weight: 700;
+  line-height: 1.35;
   color: var(--gov-text);
-  transition: color 0.2s ease;
+  transition: color 0.2s var(--ease);
 }
 
-.exam-info-container .related-test-chip:hover .chip-title {
-  color: var(--gov-primary);
-}
+.exam-info-container .related-test-chip:hover .chip-title { color: var(--accent-ink); }
 
 .exam-info-container .related-test-chip .chip-sub {
-  font-size: 12px;
-  color: var(--gov-subtext);
   margin-top: 2px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--gov-muted);
 }
 
 .exam-info-container .chip-arrow {
-  font-size: 12px;
-  color: var(--gov-subtext);
-  transition: transform 0.2s ease, color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--accent-ink);
+  font-size: 10px;
   flex-shrink: 0;
+  transition: transform 0.2s var(--ease);
 }
 
-.exam-info-container .related-test-chip:hover .chip-arrow {
-  transform: translateX(3px);
-  color: var(--gov-primary);
-}
+.exam-info-container .related-test-chip:hover .chip-arrow { transform: translateX(3px); }
 
-/* ============================================================
-   DISCLAIMER BOX
-   ============================================================ */
+/* ============================================================================
+   DISCLAIMER + FOOTER NOTES
+   ========================================================================== */
 .exam-info-container .disclaimer-box {
   display: flex;
   align-items: flex-start;
   gap: 12px;
+  padding: 16px 18px;
   background: #fffbeb;
   border: 1px solid #fde68a;
-  border-left: 4px solid #f59e0b;
-  border-radius: var(--gov-radius);
-  padding: 16px 18px;
-  font-size: 13.5px;
-  color: #92400e;
+  border-left: 3px solid #f59e0b;
+  border-radius: var(--r-md);
+  font-size: var(--fs-card);
   line-height: 1.65;
+  color: #92400e;
 }
 
+.exam-info-container .disclaimer-box strong { color: #78350f; font-weight: 700; }
+
 .exam-info-container .disclaimer-icon-badge {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: #fef3c7;
-  border: 1px solid #fde68a;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  background: #fef3c7;
+  border: 1px solid #fde68a;
   color: #d97706;
+  font-size: 14px;
   flex-shrink: 0;
 }
 
 .exam-info-container .disclaimer-box a {
   color: #b45309;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-.exam-info-container .disclaimer-box a:hover {
-  color: #92400e;
-}
+.exam-info-container .disclaimer-box a:hover { color: #92400e; }
 
-/* ============================================================
-   FOOTER NOTE STYLE
-   ============================================================ */
 .exam-info-container .footer-note {
-  margin-top: 10px;
-  font-size: 13px;
-  color: var(--gov-subtext);
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--gov-muted);
 }
 
 .exam-info-container .table-footer-note {
-  margin-top: 12px;
-  font-size: 12.5px;
-  color: #92400e;
   display: flex;
   align-items: flex-start;
   gap: 10px;
+  margin-top: 12px;
   padding: 10px 14px;
   background: #fffbeb;
   border: 1px solid #fde68a;
-  border-left: 4px solid #f59e0b;
-  border-radius: 6px;
+  border-left: 3px solid #f59e0b;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
   line-height: 1.55;
+  color: #92400e;
 }
 
 .exam-info-container .table-footer-note .footer-icon {
@@ -724,34 +822,101 @@
   flex-shrink: 0;
 }
 
-/* ============================================================
-   RESPONSIVE BREAKPOINTS
-   ============================================================ */
-@media (max-width: 1024px) {
+/* ============================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (min-width: 2000px) {
+  .exam-info-container {
+    --home-container: 2000px;
+    --grid-gap: 20px;
+    --section-pad: 30px 28px;
+  }
+}
+
+@media (max-width: 1280px) {
   .exam-info-container .details-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .exam-info-container {
+    --section-pad: 22px 20px;
+  }
+
+  .exam-info-container .details-grid,
+  .exam-info-container .three-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The header drops its zoom here, so this block has to as well — without it
+   the whole component renders ~10% larger than the rest of the site on a
+   phone. */
+@media (max-width: 900px) {
+  .exam-info-container {
+    zoom: 1;
+  }
+
+  .exam-info-container .section-heading h2 {
+    font-size: 19px;
   }
 }
 
 @media (max-width: 768px) {
+  .exam-info-container {
+    --section-pad: 18px 16px;
+    --grid-gap: 12px;
+    --fs-h3: 15.5px;
+    --fs-body: 14.5px;
+    --fs-card: 13.5px;
+    --fs-sm: 12.5px;
+    --fs-pill: 11px;
+  }
+
   .exam-info-container .two-col,
   .exam-info-container .three-col,
   .exam-info-container .faq-grid-clean {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .exam-info-container .details-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .exam-info-container .info-subsection {
-    padding: 14px 12px;
+  .exam-info-container .section-heading {
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 11px;
+  }
+
+  .exam-info-container .heading-icon-badge {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .exam-info-container .details-grid,
   .exam-info-container .related-tests-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .exam-info-container .section-heading h2 {
+    font-size: 17.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exam-info-container .detail-card,
+  .exam-info-container .detail-card:hover,
+  .exam-info-container .faq-card-clean,
+  .exam-info-container .faq-card-clean:hover,
+  .exam-info-container .related-test-chip,
+  .exam-info-container .related-test-chip:hover,
+  .exam-info-container .related-test-chip:hover .chip-arrow {
+    transform: none;
+    transition: none;
   }
 }

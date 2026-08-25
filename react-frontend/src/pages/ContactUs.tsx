@@ -10,7 +10,8 @@ import {
   faWhatsapp, faInstagram, faTwitter, faYoutube, faTelegram
 } from '@fortawesome/free-brands-svg-icons';
 import { API_CONFIG } from '../config/api';
-import './ContactUs.css';
+import '../styles/th-system.css';
+import '../styles/th-doc.css';
 
 interface ContactForm {
   name: string;
@@ -105,9 +106,9 @@ const ContactUs: React.FC = () => {
   };
 
   return (
-    <div id="cu-page">
+    <div id="cu-page" className="th-scope th-doc">
       <Helmet>
-        <title>Contact Us — TypingHub | Support & Feedback</title>
+        <title>Contact Us — TypingHub | Support &amp; Feedback</title>
         <meta name="description" content="Get in touch with the TypingHub team. Contact us on Telegram, WhatsApp, or through our form for technical support, partnerships, or general queries." />
         <meta name="keywords" content="contact TypingHub, typing test support, typing course help, TypingHub customer service" />
         <link rel="canonical" href="https://typinghub.in/contact-us/" />
@@ -123,113 +124,119 @@ const ContactUs: React.FC = () => {
         <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
       </Helmet>
 
-      {/* ── Hero Banner ── */}
-      <section className="cu-hero-banner">
-        <div className="cu-hero-container">
-          <h1>Contact Us</h1>
-          <p>Reach us on Telegram, WhatsApp, or email. Our candidate support team typically responds within 24 hours on business days.</p>
-          <div className="cu-meta-row">
-            <span className="cu-meta-tag"><FontAwesomeIcon icon={faClock} /> 24-Hour SLA Response</span>
-            <span className="cu-meta-tag cu-meta-tag--green"><FontAwesomeIcon icon={faCheckCircle} /> Official Support Desk</span>
-          </div>
+      {/* Page header */}
+      <section className="doc-section doc-head is-centered">
+        <h1>Contact Us</h1>
+        <p className="doc-head-lead">
+          Reach us on Telegram, WhatsApp, or email. Our candidate support team typically responds
+          within 24 hours on business days.
+        </p>
+        <div className="doc-meta">
+          <span className="doc-meta-pill">
+            <FontAwesomeIcon icon={faClock} aria-hidden="true" /> 24-Hour SLA Response
+          </span>
+          <span className="doc-meta-pill is-green">
+            <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /> Official Support Desk
+          </span>
         </div>
       </section>
 
-      <div className="cu-body">
-        <aside className="cu-sidebar">
-          <div className="cu-info-card">
-            <div className="cu-info-header">
-              <div className="cu-info-icon" style={{ background: '#1976d2' }}>
+      {/* Information rail + message form */}
+      <div className="doc-split">
+        <aside className="doc-split-aside">
+          <section className="doc-section doc-aside-card" aria-labelledby="cu-primary-heading">
+            <div className="doc-aside-head">
+              <span className="th-icon blue" aria-hidden="true">
                 <FontAwesomeIcon icon={faTelegram} />
-              </div>
-              <h3>Primary Support</h3>
+              </span>
+              <h2 id="cu-primary-heading">Primary Support</h2>
             </div>
-            <div className="cu-info-rows">
-              <div className="cu-info-row">
-                <span className="cu-info-label">Support</span>
-                <a href="mailto:support@typinghub.in" className="cu-link">support@typinghub.in</a>
+            <div className="doc-info-rows">
+              <div className="doc-info-row">
+                <span className="doc-info-label">Support</span>
+                <a href="mailto:support@typinghub.in" className="doc-info-value doc-link">support@typinghub.in</a>
               </div>
-              <div className="cu-info-row">
-                <span className="cu-info-label">Payments</span>
-                <a href="mailto:payments@typinghub.in" className="cu-link">payments@typinghub.in</a>
+              <div className="doc-info-row">
+                <span className="doc-info-label">Payments</span>
+                <a href="mailto:payments@typinghub.in" className="doc-info-value doc-link">payments@typinghub.in</a>
               </div>
-              <div className="cu-info-row">
-                <span className="cu-info-label">Founder</span>
-                <a href="mailto:founder@typinghub.in" className="cu-link">founder@typinghub.in</a>
+              <div className="doc-info-row">
+                <span className="doc-info-label">Founder</span>
+                <a href="mailto:founder@typinghub.in" className="doc-info-value doc-link">founder@typinghub.in</a>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className="cu-info-card">
-            <div className="cu-info-header">
-              <div className="cu-info-icon" style={{ background: '#2e7d32' }}>
+          <section className="doc-section doc-aside-card" aria-labelledby="cu-hours-heading">
+            <div className="doc-aside-head">
+              <span className="th-icon green" aria-hidden="true">
                 <FontAwesomeIcon icon={faClock} />
-              </div>
-              <h3>Support Hours</h3>
+              </span>
+              <h2 id="cu-hours-heading">Support Hours</h2>
             </div>
-            <div className="cu-info-rows">
-              <div className="cu-info-row">
-                <span className="cu-info-label">Mon–Fri</span>
-                <span className="cu-info-value">9 AM – 6 PM IST</span>
+            <div className="doc-info-rows">
+              <div className="doc-info-row">
+                <span className="doc-info-label">Mon–Fri</span>
+                <span className="doc-info-value">9 AM – 6 PM IST</span>
               </div>
-              <div className="cu-info-row">
-                <span className="cu-info-label">Saturday</span>
-                <span className="cu-info-value">10 AM – 2 PM IST</span>
+              <div className="doc-info-row">
+                <span className="doc-info-label">Saturday</span>
+                <span className="doc-info-value">10 AM – 2 PM IST</span>
               </div>
-              <div className="cu-info-row">
-                <span className="cu-info-label">Sunday</span>
-                <span className="cu-info-value cu-closed">Closed</span>
+              <div className="doc-info-row">
+                <span className="doc-info-label">Sunday</span>
+                <span className="doc-info-value is-closed">Closed</span>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className="cu-info-card">
-            <div className="cu-info-header">
-              <div className="cu-info-icon" style={{ background: '#e65100' }}>
+          <section className="doc-section doc-aside-card" aria-labelledby="cu-quick-heading">
+            <div className="doc-aside-head">
+              <span className="th-icon orange" aria-hidden="true">
                 <FontAwesomeIcon icon={faComments} />
-              </div>
-              <h3>Quick Help</h3>
+              </span>
+              <h2 id="cu-quick-heading">Quick Help</h2>
             </div>
-            <div className="cu-info-rows">
-              <div className="cu-info-row">
-                <span className="cu-info-label">FAQs</span>
-                <Link to="/faq" className="cu-link">Common questions</Link>
+            <div className="doc-info-rows">
+              <div className="doc-info-row">
+                <span className="doc-info-label">FAQs</span>
+                <Link to="/faq" className="doc-info-value doc-link">Common questions</Link>
               </div>
-              <div className="cu-info-row">
-                <span className="cu-info-label">Response</span>
-                <span className="cu-info-value">Usually within 24 hours</span>
+              <div className="doc-info-row">
+                <span className="doc-info-label">Response</span>
+                <span className="doc-info-value">Within 24 hours</span>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className="cu-info-card">
-            <div className="cu-info-header">
-              <div className="cu-info-icon" style={{ background: '#8e24aa' }}>
+          <section className="doc-section doc-aside-card" aria-labelledby="cu-social-heading">
+            <div className="doc-aside-head">
+              <span className="th-icon purple" aria-hidden="true">
                 <FontAwesomeIcon icon={faShareAlt} />
-              </div>
-              <h3>Social Media</h3>
+              </span>
+              <h2 id="cu-social-heading">Social Media</h2>
             </div>
-            <div className="cu-social-row">
-              <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="cu-social-btn cu-wa" aria-label="WhatsApp">
+            <div className="doc-social-row">
+              <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="doc-social-btn is-wa" aria-label="WhatsApp">
                 <FontAwesomeIcon icon={faWhatsapp} />
               </a>
-              <a href="https://www.instagram.com/typinghub.in/?hl=en" target="_blank" rel="noopener noreferrer" className="cu-social-btn cu-ig" aria-label="Instagram">
+              <a href="https://www.instagram.com/typinghub.in/?hl=en" target="_blank" rel="noopener noreferrer" className="doc-social-btn is-ig" aria-label="Instagram">
                 <FontAwesomeIcon icon={faInstagram} />
               </a>
-              <a href="https://x.com/typinghub?t=iMSzEgwq3aHVyKXyYtZ6NA&s=09" target="_blank" rel="noopener noreferrer" className="cu-social-btn cu-tw" aria-label="Twitter">
+              <a href="https://x.com/typinghub?t=iMSzEgwq3aHVyKXyYtZ6NA&s=09" target="_blank" rel="noopener noreferrer" className="doc-social-btn is-tw" aria-label="Twitter">
                 <FontAwesomeIcon icon={faTwitter} />
               </a>
-              <a href="https://www.youtube.com/@TypingHub-TypingPracticeforSSC" target="_blank" rel="noopener noreferrer" className="cu-social-btn cu-yt" aria-label="YouTube">
+              <a href="https://www.youtube.com/@TypingHub-TypingPracticeforSSC" target="_blank" rel="noopener noreferrer" className="doc-social-btn is-yt" aria-label="YouTube">
                 <FontAwesomeIcon icon={faYoutube} />
               </a>
-              <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="cu-social-btn cu-tg" aria-label="Telegram">
+              <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="doc-social-btn is-tg" aria-label="Telegram">
                 <FontAwesomeIcon icon={faTelegram} />
               </a>
             </div>
-          </div>
+          </section>
 
-          <div className="cu-guarantee">
-            <FontAwesomeIcon icon={faCheckCircle} className="cu-guarantee-icon" />
+          <div className="doc-guarantee">
+            <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
             <div>
               <strong>We Are Here to Help</strong>
               <p>Message us on Telegram or WhatsApp for the fastest response.</p>
@@ -237,119 +244,125 @@ const ContactUs: React.FC = () => {
           </div>
         </aside>
 
-        <div className="cu-form-card">
-          {submitted ? (
-            <div className="cu-success">
-              <FontAwesomeIcon icon={faCheckCircle} className="cu-success-icon" />
-              <h2 className="cu-form-title">Message Sent Successfully</h2>
-              <p>Thank you for contacting us. We have received your message and will get back to you within 24 hours.</p>
-              <div className="cu-success-actions">
-                <button type="button" className="cu-submit-btn" onClick={resetForm}>
+        <div className="doc-split-main">
+          <section className="doc-section" aria-labelledby="cu-form-heading">
+            {submitted ? (
+              <div className="doc-form-success" role="status">
+                <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
+                <h2 id="cu-form-heading">Message Sent Successfully</h2>
+                <p>
+                  Thank you for contacting us. We have received your message and will get back to you
+                  within 24 hours.
+                </p>
+                <button type="button" className="th-btn th-btn--primary" onClick={resetForm}>
                   Send Another Message
                 </button>
               </div>
-            </div>
-          ) : (
-            <>
-              <h2 className="cu-form-title">Send Us a Message</h2>
-              <p className="cu-form-subtitle">Fill the form below and we'll get back to you as soon as possible.</p>
+            ) : (
+              <>
+                <h2 className="home-section-heading" id="cu-form-heading">
+                  <FontAwesomeIcon icon={faPaperPlane} className="home-section-icon" aria-hidden="true" />
+                  Send Us a Message
+                </h2>
+                <p className="home-section-subtext">
+                  Fill the form below and we&apos;ll get back to you as soon as possible.
+                </p>
 
-              {error && (
-                <div className="cu-error" style={{ 
-                  background: '#fef2f2', 
-                  border: '1px solid #fecaca', 
-                  borderRadius: '8px', 
-                  padding: '15px', 
-                  marginBottom: '20px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px'
-                }}>
-                  <FontAwesomeIcon icon={faExclamationCircle} style={{ color: '#dc2626', fontSize: '20px' }} />
-                  <p style={{ margin: 0, color: '#991b1b' }}>{error}</p>
-                </div>
-              )}
+                {error && (
+                  <div className="doc-form-error" role="alert">
+                    <FontAwesomeIcon icon={faExclamationCircle} aria-hidden="true" />
+                    <span>{error}</span>
+                  </div>
+                )}
 
-              <form onSubmit={handleSubmit} className="cu-form">
-                <div className="cu-form-grid">
-                  <div className="cu-form-group">
-                    <label htmlFor="name">Full Name <span className="cu-required">*</span></label>
-                    <input
-                      type="text" id="name" name="name"
-                      value={formData.name} onChange={handleChange}
-                      placeholder="Enter your full name" required
-                    />
+                <form onSubmit={handleSubmit}>
+                  <div className="doc-form-grid">
+                    <div className="doc-field">
+                      <label htmlFor="name">
+                        Full Name <span className="doc-required">*</span>
+                      </label>
+                      <input
+                        type="text" id="name" name="name"
+                        value={formData.name} onChange={handleChange}
+                        placeholder="Enter your full name" required
+                      />
+                    </div>
+
+                    <div className="doc-field">
+                      <label htmlFor="email">
+                        Your Email / Phone <span className="doc-required">*</span>
+                      </label>
+                      <input
+                        type="text" id="email" name="email"
+                        value={formData.email} onChange={handleChange}
+                        placeholder="So we can reply to you" required
+                      />
+                    </div>
+
+                    <div className="doc-field doc-field-full">
+                      <label htmlFor="subject">
+                        Subject <span className="doc-required">*</span>
+                      </label>
+                      <select id="subject" name="subject" value={formData.subject} onChange={handleChange} required>
+                        <option value="">Select a subject</option>
+                        {Object.entries(SUBJECT_LABELS).map(([value, label]) => (
+                          <option value={value} key={value}>{label}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="doc-field doc-field-full">
+                      <label htmlFor="message">
+                        Message <span className="doc-required">*</span>
+                      </label>
+                      <textarea
+                        id="message" name="message"
+                        value={formData.message} onChange={handleChange}
+                        placeholder="Describe your query in detail…" rows={4} required
+                      />
+                    </div>
+
+                    <div className="doc-field doc-field-full">
+                      <label htmlFor="attachment">
+                        Attachment <span className="doc-optional">(Optional)</span>
+                      </label>
+                      <input
+                        type="file" id="attachment" name="attachment"
+                        onChange={handleFileChange}
+                        accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
+                        ref={fileInputRef}
+                        aria-describedby="attachment-hint"
+                      />
+                      <span className="doc-field-hint" id="attachment-hint">JPG, PNG, PDF, DOC — max 5MB</span>
+                    </div>
                   </div>
 
-                  <div className="cu-form-group">
-                    <label htmlFor="email">Your Email / Phone <span className="cu-required">*</span></label>
-                    <input
-                      type="text" id="email" name="email"
-                      value={formData.email} onChange={handleChange}
-                      placeholder="So we can reply to you" required
-                    />
+                  <button type="submit" className="th-btn th-btn--primary" disabled={submitting}>
+                    {submitting ? (
+                      <>
+                        <FontAwesomeIcon icon={faSpinner} className="fa-spin" aria-hidden="true" />
+                        Sending…
+                      </>
+                    ) : (
+                      <>
+                        <FontAwesomeIcon icon={faPaperPlane} aria-hidden="true" />
+                        Send Message
+                      </>
+                    )}
+                  </button>
+
+                  <div className="doc-form-note">
+                    <FontAwesomeIcon icon={faExclamationCircle} aria-hidden="true" />
+                    <p>
+                      By submitting this form, you agree to our{' '}
+                      <Link to="/privacy-policy">Privacy Policy</Link> and consent to the processing
+                      of your personal data.
+                    </p>
                   </div>
-
-                  <div className="cu-form-group cu-full">
-                    <label htmlFor="subject">Subject <span className="cu-required">*</span></label>
-                    <select id="subject" name="subject" value={formData.subject} onChange={handleChange} required>
-                      <option value="">Select a subject</option>
-                      <option value="general">General Inquiry</option>
-                      <option value="support">Technical Support</option>
-                      <option value="feedback">Feedback</option>
-                      <option value="billing">Billing Question</option>
-                      <option value="bug">Report a Bug</option>
-                      <option value="feature">Feature Request</option>
-                      <option value="other">Other</option>
-                    </select>
-                  </div>
-
-                  <div className="cu-form-group cu-full">
-                    <label htmlFor="message">Message <span className="cu-required">*</span></label>
-                    <textarea
-                      id="message" name="message"
-                      value={formData.message} onChange={handleChange}
-                      placeholder="Describe your query in detail..." rows={5} required
-                    />
-                  </div>
-
-                  <div className="cu-form-group cu-full">
-                    <label htmlFor="attachment">Attachment <span className="cu-optional">(Optional)</span></label>
-                    <input
-                      type="file" id="attachment" name="attachment"
-                      onChange={handleFileChange}
-                      accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
-                      ref={fileInputRef}
-                    />
-                    <span className="cu-file-hint">JPG, PNG, PDF, DOC — max 5MB</span>
-                  </div>
-                </div>
-
-                <button type="submit" className="cu-submit-btn" disabled={submitting}>
-                  {submitting ? (
-                    <>
-                      <FontAwesomeIcon icon={faSpinner} className="fa-spin" />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      <FontAwesomeIcon icon={faPaperPlane} />
-                      Send Message
-                    </>
-                  )}
-                </button>
-
-                <div className="cu-privacy-note">
-                  <FontAwesomeIcon icon={faExclamationCircle} className="cu-privacy-icon" />
-                  <p>
-                    By submitting this form, you agree to our{' '}
-                    <Link to="/privacy-policy" className="cu-link">Privacy Policy</Link>{' '}
-                    and consent to the processing of your personal data.
-                  </p>
-                </div>
-              </form>
-            </>
-          )}
+                </form>
+              </>
+            )}
+          </section>
         </div>
       </div>
     </div>

@@ -14,7 +14,8 @@ const aiLimiter = rateLimit({
   }
 });
 
-// AI Text Generation Route
+// AI Text Generation Routes
 router.post('/generate-text', aiLimiter, generateText);
+router.post('/generate-passage', aiLimiter, generateText);
 
 module.exports = router;

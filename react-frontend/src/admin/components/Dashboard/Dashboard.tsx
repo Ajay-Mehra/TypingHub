@@ -38,6 +38,7 @@ import DeleteRequests from '../DeleteRequests/DeleteRequests';
 import { clearAccessToken, getAccessToken, getCsrfToken } from '../../../utils/authToken';
 
 import './Dashboard.css';
+import '../../styles/admin-theme.css';
 import { API_CONFIG } from '../../../config/api';
 
 interface ConfirmationDialog {

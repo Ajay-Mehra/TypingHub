@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { API_CONFIG } from '../config/api';
 import { 
   faCertificate, 
   faCheckCircle, 
@@ -16,8 +15,43 @@ import {
   faQuestionCircle,
   faLock
 } from '@fortawesome/free-solid-svg-icons';
+import '../styles/th-system.css';
 import './Certificate.css';
 
+
+// FAQ content — one source for the visible cards and the FAQPage schema.
+const certFaqs = [
+  {
+    topic: 'Cost',
+    q: 'Is the certificate free?',
+    a: 'Yes. TypingHub certificates are free once you pass three qualifying sessions. There is no fee at any stage.'
+  },
+  {
+    topic: 'Validity',
+    q: 'How long is the certificate valid?',
+    a: 'It does not expire. Anyone can verify it online at any time using the unique code printed on it.'
+  },
+  {
+    topic: 'Retakes',
+    q: 'Can I retake the test to improve my score?',
+    a: 'Yes, as many times as you like. Your latest qualifying result is the one the certificate shows.'
+  },
+  {
+    topic: 'Backspace',
+    q: 'Is backspace allowed during the certificate test?',
+    a: 'Yes. Backspace stays enabled so you can correct mistakes, the same as SSC CGL and RRB NTPC skill tests.'
+  },
+  {
+    topic: 'Recognition',
+    q: 'Will employers accept this certificate?',
+    a: 'It records the speed and accuracy you actually achieved here and is verifiable online, which makes it useful for resumes and skill checks. It is not a government-issued credential and does not replace the official skill test conducted by the exam authority.'
+  },
+  {
+    topic: 'Sessions',
+    q: 'Why three sessions instead of one?',
+    a: 'One good run can be luck. Three separate 10-minute sessions show the speed is repeatable, which is what the certificate is claiming.'
+  }
+];
 
 const Certificate: React.FC = () => {
   const [testsCompleted, setTestsCompleted] = useState(0);
@@ -105,7 +139,7 @@ const Certificate: React.FC = () => {
   ];
 
   return (
-    <div className="certificate-page">
+    <div className="certificate-page th-scope">
       <Helmet>
         <title>Free Typing Certificate — Earn &amp; Download Verified Certificate | TypingHub</title>
         <meta name="description" content="Earn a free, verifiable typing speed certificate on TypingHub. Complete 3 tests to unlock your personalized PDF certificate with QR verification code. Accepted for CPCT, SSC, RRB, and Police exam preparation." />
@@ -117,180 +151,190 @@ const Certificate: React.FC = () => {
         <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
       </Helmet>
 
-      {/* 1. Hero Section (Government Portal Light Theme) */}
-      <section className="cert-hero-section">
-        <div className="cert-hero-inner">
-          <div className="cert-hero-badge">
-            <FontAwesomeIcon icon={faAward} className="hero-badge-icon" /> Official Typing Certification Portal
+      {/* 1. Page header + qualification status — the two things a returning
+             candidate needs first */}
+      <section className="cert-section cert-status-section">
+        <div className="cert-page-head">
+          <div className="cert-page-heading">
+            <h1>Earn Your Verifiable Typing Certificate</h1>
+            <p>
+              Complete 3 qualified test sessions to generate a digitally signed PDF
+              certificate showing your Net WPM, accuracy and a unique QR verification code.
+            </p>
           </div>
-          <h1>Earn Your Verifiable Typing Certificate</h1>
-          <p>
-            Demonstrate your typing proficiency with an official TypingHub Skill Certificate. 
-            Complete 3 qualified test sessions to generate a digitally signed PDF certificate featuring 
-            your Net WPM speed, accuracy, and a unique QR verification code.
+          <span className={`cert-status-pill${testsCompleted >= 3 ? ' is-ready' : ''}`}>
+            {testsCompleted >= 3
+              ? 'Certificate unlocked'
+              : `${testsCompleted} of 3 sessions cleared`}
+          </span>
+        </div>
+
+        <div className="cert-tracker">
+          <div className="cert-tracker-steps">
+            {[1, 2, 3].map(num => (
+              <div
+                key={num}
+                className={`cert-tracker-step${testsCompleted >= num ? ' done' : ''}`}
+              >
+                <span className="cert-tracker-circle">
+                  {testsCompleted >= num
+                    ? <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
+                    : <span className="cert-num">{num}</span>}
+                </span>
+                <span className="cert-tracker-label">Session {num}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="cert-tracker-track">
+            <div
+              className={`cert-tracker-fill${testsCompleted >= 3 ? ' done' : ''}`}
+              style={{ '--fill': Math.min(testsCompleted, 3) / 3 } as React.CSSProperties}
+            />
+          </div>
+
+          <p className="cert-tracker-note">
+            {testsCompleted >= 3
+              ? 'All three sessions cleared. Your certificate is ready to download.'
+              : `Each session is 10 minutes and needs 20+ WPM, 75% accuracy and 150 typed words. ${3 - testsCompleted} to go.`}
           </p>
+        </div>
+
+        <div className="cert-actions">
+          <button type="button" className="th-btn th-btn--primary" onClick={handleTakeTest}>
+            <FontAwesomeIcon icon={faPlay} aria-hidden="true" />
+            {testsCompleted === 0 ? 'Start First Session' : testsCompleted >= 3 ? 'Retake Test' : 'Continue Next Session'}
+          </button>
+          <button
+            type="button"
+            className="th-btn th-btn--secondary"
+            onClick={handleDownloadClick}
+            disabled={testsCompleted < 3}
+          >
+            <FontAwesomeIcon icon={testsCompleted >= 3 ? faDownload : faLock} aria-hidden="true" />
+            {testsCompleted >= 3 ? 'Download Certificate' : `Locked — ${testsCompleted}/3 sessions`}
+          </button>
         </div>
       </section>
 
-      {/* 2. Main Content Container */}
-      <div className="certificate-content">
-        
-        {/* Progress Card (Premium Government Card) */}
-        <div className="cert-progress-card">
-          <div className="progress-header">
-            <h2><FontAwesomeIcon icon={faTrophy} style={{ color: '#d97706' }} /> Qualification Tracker</h2>
-            <span className="progress-status-badge">
-              {testsCompleted >= 3 ? '🎉 Ready to Download!' : `Progress: ${testsCompleted}/3 Tests`}
-            </span>
-          </div>
+      {/* 2. What the certificate carries */}
+      <section className="cert-section" aria-labelledby="cert-features-heading">
+        <h2 className="home-section-heading" id="cert-features-heading">
+          <FontAwesomeIcon icon={faCertificate} className="home-section-icon" aria-hidden="true" />
+          What Your Certificate Includes
+        </h2>
+        <p className="home-section-subtext">
+          Every certificate carries the same verifiable record, whatever your score.
+        </p>
 
-          <div className="progress-bar-container">
-            <div className="progress-steps-row">
-              {[1, 2, 3].map((num) => (
-                <div 
-                  key={num} 
-                  className={`progress-step-item ${num <= testsCompleted ? 'completed' : num === testsCompleted + 1 ? 'current' : ''}`}
-                >
-                  <div className="step-circle">
-                    {num <= testsCompleted ? <FontAwesomeIcon icon={faCheckCircle} /> : num}
-                  </div>
-                  <span className="step-label">Test {num}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="progress-track">
-              <div 
-                className="progress-fill" 
-                style={{ width: `${Math.min(100, (testsCompleted / 3) * 100)}%` }} 
-              />
-            </div>
-          </div>
-
-          <p className="progress-instruction">
-            {testsCompleted >= 3 
-              ? "Congratulations! You have completed all 3 qualifying tests. Click 'Download Certificate' below to receive your PDF."
-              : `You have completed ${testsCompleted} out of 3 tests. Complete ${3 - testsCompleted} more test(s) to unlock your certificate.`}
-          </p>
-
-          <div className="certificate-buttons">
-            <button 
-              className="btn btn-primary"
-              onClick={handleTakeTest}
-            >
-              <FontAwesomeIcon icon={faPlay} />
-              <span>{testsCompleted === 0 ? "Start First Test" : testsCompleted >= 3 ? "Retake Test" : "Continue Next Test"}</span>
-            </button>
-            <button 
-              className={`btn ${testsCompleted >= 3 ? 'btn-success' : 'btn-disabled'}`}
-              onClick={handleDownloadClick}
-              disabled={testsCompleted < 3}
-            >
-              {testsCompleted >= 3 ? (
-                <>
-                  <FontAwesomeIcon icon={faDownload} /> <span>Download Certificate</span>
-                </>
-              ) : (
-                <>
-                  <FontAwesomeIcon icon={faLock} /> <span>Locked ({testsCompleted}/3 Tests)</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* 4 Key Features */}
-        <div className="features-grid">
+        <div className="th-grid cert-features-grid">
           {features.map((feature, index) => (
-            <div key={index} className="feature-card">
-              <div className="feature-icon-wrapper" style={{ background: `${feature.color}15`, color: feature.color, border: `1px solid ${feature.color}30` }}>
-                <FontAwesomeIcon icon={feature.icon} />
+            <div className="th-card" key={index}>
+              <div className="th-icon">
+                <FontAwesomeIcon icon={feature.icon} aria-hidden="true" />
               </div>
               <h3>{feature.title}</h3>
               <p>{feature.description}</p>
             </div>
           ))}
         </div>
+      </section>
 
-        {/* Step-by-Step Process */}
-        <section className="cert-section">
-          <h2 className="cert-section-title">How to Get Certified</h2>
-          <div className="steps-grid">
-            {steps.map((s, i) => (
-              <div key={i} className="step-card">
-                <span className="step-number">{s.step}</span>
-                <h3>{s.title}</h3>
-                <p>{s.desc}</p>
+      {/* 3. How to get it */}
+      <section className="cert-section" aria-labelledby="cert-steps-heading">
+        <h2 className="home-section-heading" id="cert-steps-heading">
+          <FontAwesomeIcon icon={faTrophy} className="home-section-icon" aria-hidden="true" />
+          How to Get Certified
+        </h2>
+        <p className="home-section-subtext">
+          Four steps from your first session to a downloadable certificate.
+        </p>
+
+        <div className="th-grid cert-steps-grid">
+          {steps.map((s2, i) => (
+            <div className="th-card th-card--accent" key={i}>
+              <span className="th-pill">Step {s2.step}</span>
+              <h3>{s2.title}</h3>
+              <p>{s2.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Benchmarks */}
+      <section className="cert-section" aria-labelledby="cert-benchmarks-heading">
+        <h2 className="home-section-heading" id="cert-benchmarks-heading">
+          <FontAwesomeIcon icon={faAward} className="home-section-icon" aria-hidden="true" />
+          Certification Speed Benchmarks
+        </h2>
+        <p className="home-section-subtext">
+          Which band your result falls into, and the posts it lines up with.
+        </p>
+
+        <div className="th-grid cert-benchmarks-grid">
+          {benchmarks.map((b, i) => (
+            <div className="th-card th-card--accent" key={i}>
+              <div className="th-icon">
+                <FontAwesomeIcon icon={faAward} aria-hidden="true" />
               </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Speed Benchmarks Even Cards Grid */}
-        <section className="cert-section">
-          <h2 className="cert-section-title">Certification Speed Benchmarks</h2>
-          <p className="cert-section-subtitle">
-            Certificates are awarded based on standardized typing speed and accuracy qualification tiers:
-          </p>
-          <div className="benchmarks-cards-grid">
-            {benchmarks.map((b, i) => (
-              <div key={i} className="benchmark-card">
-                <div className="benchmark-card-header">
-                  <FontAwesomeIcon icon={faAward} className="benchmark-card-icon" />
-                  <h3>{b.level}</h3>
-                </div>
-                <div className="benchmark-badges">
-                  <span className="badge-wpm">{b.wpm}</span>
-                  <span className="badge-accuracy">{b.accuracy}</span>
-                </div>
-                <p className="benchmark-target">
-                  <strong>Target Exams:</strong> {b.target}
-                </p>
+              <h3>{b.level}</h3>
+              <div className="cert-benchmark-stats">
+                <span className="cert-benchmark-stat">{b.wpm}</span>
+                <span className="cert-benchmark-stat">{b.accuracy}</span>
               </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Verification & Credibility Info Box */}
-        <section className="cert-info-box">
-          <div className="info-box-header">
-            <FontAwesomeIcon icon={faShieldAlt} className="info-box-icon" />
-            <div>
-              <h3>Tamper-Proof Verification System</h3>
-              <p>Every certificate issued by TypingHub includes a unique Verification Code (e.g., VC-789X2K) and QR code.</p>
+              <p>{b.target}</p>
             </div>
-          </div>
-          <p className="info-box-body">
-            Employers, government coaching institutes, and recruitment bodies can verify the validity of your certificate at any time via our public <Link to="/certificate-verification" className="cert-link">Certificate Verification Portal</Link>. The verification portal displays the exact candidate name, test date, WPM speed, and accuracy recorded during the assessment session.
+          ))}
+        </div>
+      </section>
+
+      {/* 5. FAQ */}
+      <section className="cert-section" aria-labelledby="cert-faq-heading">
+        <h2 className="home-section-heading" id="cert-faq-heading">
+          <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" aria-hidden="true" />
+          Certificate Questions
+        </h2>
+        <p className="home-section-subtext">
+          What candidates ask before starting the certificate track.
+        </p>
+
+        <div className="th-grid cert-faq-grid">
+          {certFaqs.map(faq => (
+            <div className="faq-item" key={faq.q}>
+              <div className="faq-item-body">
+                <span className="faq-item-topic">{faq.topic}</span>
+                <h3>{faq.q}</h3>
+                <p className="faq-item-answer">{faq.a}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 6. Verification note */}
+      <section className="cert-section cert-support-strip" aria-labelledby="cert-verify-heading">
+        <div className="cert-support-icon" aria-hidden="true">
+          <FontAwesomeIcon icon={faShieldAlt} />
+        </div>
+        <div className="cert-support-copy">
+          <span className="cert-support-eyebrow">Verification</span>
+          <h2 id="cert-verify-heading">Anyone can check a certificate is genuine</h2>
+          <p>
+            Employers and institutes can confirm the candidate name, test date, WPM and
+            accuracy recorded during the session, using the code printed on the certificate.
           </p>
-        </section>
+        </div>
+        <div className="cert-support-actions">
+          <Link to="/certificate-verification" className="th-btn th-btn--sm th-btn--secondary">
+            Verify a Certificate
+          </Link>
+          <Link to="/typing-test" className="th-btn th-btn--sm th-btn--secondary">
+            Free Practice Test
+          </Link>
+        </div>
+      </section>
 
-        {/* FAQs */}
-        <section className="cert-section cert-faq-section">
-          <h2 className="cert-section-title">Frequently Asked Questions</h2>
-          <div className="cert-faq-grid">
-            <div className="cert-faq-card">
-              <h4><FontAwesomeIcon icon={faQuestionCircle} style={{ color: '#1976d2', marginRight: '8px' }} /> Is the certificate free?</h4>
-              <p>Yes! TypingHub certificates are 100% free of charge after passing 3 qualifying test sessions.</p>
-            </div>
-            <div className="cert-faq-card">
-              <h4><FontAwesomeIcon icon={faQuestionCircle} style={{ color: '#1976d2', marginRight: '8px' }} /> How long is the certificate valid?</h4>
-              <p>TypingHub certificates have lifetime validity and can be verified online 24/7 using the unique code.</p>
-            </div>
-            <div className="cert-faq-card">
-              <h4><FontAwesomeIcon icon={faQuestionCircle} style={{ color: '#1976d2', marginRight: '8px' }} /> Can I retake the test to improve my score?</h4>
-              <p>Yes, you can retake the certificate test anytime. Your latest qualified score will be reflected on your certificate.</p>
-            </div>
-            <div className="cert-faq-card">
-              <h4><FontAwesomeIcon icon={faQuestionCircle} style={{ color: '#1976d2', marginRight: '8px' }} /> Is backspace allowed during the test?</h4>
-              <p>Yes, backspace is enabled so you can correct errors, just like standard government typing exams (SSC CGL, RRB NTPC).</p>
-            </div>
-          </div>
-        </section>
-
-      </div>
     </div>
   );
 };
-
 export default Certificate;

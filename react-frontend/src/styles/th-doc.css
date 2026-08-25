@@ -1,0 +1,1550 @@
+/* ============================================================================
+   TYPINGHUB.IN — DOCUMENT PAGE LAYER
+   ----------------------------------------------------------------------------
+   Shared shell for the content pages: About Us, Declaration, Terms of Service,
+   Privacy Policy, Refund Policy, Contact Us, FAQs and Blog.
+
+   Sits on top of styles/th-system.css and adds only what those pages need and
+   the tool pages do not: a page shell, a page header card, numbered document
+   sections, prose, lists, callouts and a closing hand-off strip.
+
+   Tokens, cards, pills, icons, buttons and the grid still come from
+   th-system.css. Use it as:
+
+       import '../styles/th-system.css';
+       import '../styles/th-doc.css';
+       <div id="pp-page" className="th-scope th-doc"> … </div>
+
+   Every value here is copied from the already-approved tool pages so the two
+   families render identically: same container, same section padding, same
+   card, same button.
+   ========================================================================== */
+
+/* ============================================================================
+   1. PAGE SHELL
+   ========================================================================== */
+.th-doc {
+  --doc-page-pad: clamp(12px, 3vw, 28px);
+
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 16px var(--doc-page-pad) 48px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  background: var(--gov-page-bg);
+  color: var(--gov-text);
+  zoom: 0.9; /* matches header, footer and every other page */
+}
+
+.th-doc .doc-section {
+  width: 100%;
+  max-width: min(var(--home-container), 100%);
+  margin: var(--section-gap) auto 0;
+  padding: var(--section-pad);
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-section);
+  box-sizing: border-box;
+}
+
+.th-doc .doc-section:first-of-type {
+  margin-top: 0;
+}
+
+/* ============================================================================
+   2. PAGE HEADER
+   The first card on the page: title, one-paragraph lead and status pills.
+   ========================================================================== */
+.th-doc .doc-head {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Accent rail — the same rail the tool pages put on their instrument card */
+.th-doc .doc-head::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 45%, rgba(148, 163, 184, 0.35) 100%);
+}
+
+.th-doc .doc-head h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+  color: var(--gov-text);
+}
+
+.th-doc .doc-head-lead {
+  margin: 0;
+  max-width: 860px;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--gov-subtext);
+}
+
+.th-doc .doc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  padding: 6px 13px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--gov-primary);
+  background: #eef4ff;
+  border: 1px solid #cddcf7;
+  border-radius: var(--r-pill);
+}
+
+/* --- Status pill row ------------------------------------------------------ */
+.th-doc .doc-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--gov-border);
+}
+
+.th-doc .doc-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--gov-muted);
+  background: #f4f6fa;
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-pill);
+}
+
+.th-doc .doc-meta-pill svg {
+  font-size: 11px;
+  color: var(--gov-muted);
+}
+
+.th-doc .doc-meta-pill.is-blue {
+  color: var(--gov-primary);
+  background: #eef4ff;
+  border-color: #cddcf7;
+}
+
+.th-doc .doc-meta-pill.is-blue svg { color: #2563eb; }
+
+.th-doc .doc-meta-pill.is-green {
+  color: #15803d;
+  background: #f0fdf4;
+  border-color: #86d3a4;
+}
+
+.th-doc .doc-meta-pill.is-green svg { color: #16a34a; }
+
+.th-doc .doc-meta-pill.is-orange {
+  color: #c2410c;
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.th-doc .doc-meta-pill.is-orange svg { color: #ea580c; }
+
+.th-doc .doc-meta-pill.is-purple {
+  color: #7e22ce;
+  background: #faf5ff;
+  border-color: #e9d5ff;
+}
+
+.th-doc .doc-meta-pill.is-purple svg { color: #9333ea; }
+
+/* A tighter row that keeps every pill on one line: smaller type, less padding
+   and each pill allowed to shrink rather than wrap the row. */
+.th-doc .doc-meta.is-compact {
+  flex-wrap: nowrap;
+  gap: 7px;
+}
+
+.th-doc .doc-meta.is-compact .doc-meta-pill {
+  padding: 6px 12px;
+  font-size: 10.5px;
+  letter-spacing: 0.3px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+/* ============================================================================
+   3. NUMBERED DOCUMENT SECTION
+   Legal clauses: an index chip, the clause heading and a category tag.
+   ========================================================================== */
+.th-doc .doc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--gov-border);
+}
+
+.th-doc .doc-head-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.th-doc .doc-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  font-family: var(--font-numeric);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(140deg, #1e3a8a 0%, #2563eb 100%);
+  border-radius: var(--r-md);
+  flex-shrink: 0;
+}
+
+.th-doc .doc-card-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.3px;
+  color: var(--gov-text);
+  min-width: 0;
+}
+
+.th-doc .doc-card-head h2 svg {
+  font-size: 18px;
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.th-doc .doc-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--gov-primary);
+  background: #eef4ff;
+  border: 1px solid #cddcf7;
+  border-radius: var(--r-pill);
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   4. PROSE
+   ========================================================================== */
+.th-doc .doc-body > p {
+  margin: 0 0 14px;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  color: var(--gov-subtext);
+}
+
+.th-doc .doc-body > p:last-child {
+  margin-bottom: 0;
+}
+
+.th-doc .doc-body strong {
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.th-doc .doc-body a,
+.th-doc .doc-link {
+  font-weight: 600;
+  color: var(--gov-primary-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.th-doc .doc-body a:hover,
+.th-doc .doc-link:hover {
+  color: var(--gov-primary);
+}
+
+/* --- Checklist ------------------------------------------------------------ */
+.th-doc .doc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.th-doc .doc-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 16px;
+  font-size: var(--fs-card);
+  line-height: 1.6;
+  color: var(--gov-subtext);
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+}
+
+.th-doc .doc-check {
+  margin-top: 3px;
+  font-size: 13px;
+  color: #16a34a;
+  flex-shrink: 0;
+}
+
+.th-doc .doc-body > * + .doc-list,
+.th-doc .doc-body > * + .doc-callout,
+.th-doc .doc-body > * + .th-grid {
+  margin-top: 16px;
+}
+
+.th-doc .doc-body > .doc-list + p,
+.th-doc .doc-body > .doc-callout + p,
+.th-doc .doc-body > .th-grid + p {
+  margin-top: 16px;
+}
+
+/* --- Callout -------------------------------------------------------------- */
+.th-doc .doc-callout {
+  padding: 16px 20px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-left: 3px solid #2563eb;
+  border-radius: var(--r-md);
+}
+
+.th-doc .doc-callout h4 {
+  margin: 0 0 6px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.th-doc .doc-callout p {
+  margin: 0;
+  font-size: var(--fs-card);
+  line-height: 1.65;
+  color: var(--gov-subtext);
+}
+
+.th-doc .doc-callout.is-amber {
+  background: linear-gradient(180deg, #fffdf5 0%, #fffbeb 100%);
+  border-color: #fadf8f;
+  border-left-color: #d97706;
+}
+
+.th-doc .doc-callout.is-amber h4 { color: #92400e; }
+
+.th-doc .doc-callout.is-danger {
+  background: #fef2f2;
+  border-color: #fbc9c9;
+  border-left-color: #d6001c;
+}
+
+.th-doc .doc-callout.is-danger h4 { color: #b3121b; }
+
+/* A callout that leads with a warning icon beside its heading */
+.th-doc .doc-callout-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.th-doc .doc-callout-head svg {
+  font-size: 16px;
+  color: #d6001c;
+  flex-shrink: 0;
+}
+
+.th-doc .doc-callout-head h4 { margin: 0; }
+
+.th-doc .doc-tag.is-success {
+  color: #15803d;
+  background: #f0fdf4;
+  border-color: #86d3a4;
+}
+
+/* A checklist of exclusions rather than inclusions */
+.th-doc .doc-cross {
+  margin-top: 3px;
+  font-size: 13px;
+  color: #d6001c;
+  flex-shrink: 0;
+}
+
+.th-doc .doc-list.is-danger li {
+  background: #ffffff;
+  border-color: #fbc9c9;
+}
+
+.th-doc .doc-tag.is-danger {
+  color: #b3121b;
+  background: #fef2f2;
+  border-color: #fbc9c9;
+}
+
+/* ============================================================================
+   5. GRIDS
+   ========================================================================== */
+.th-doc .doc-grid-4 { --cols: 4; }
+.th-doc .doc-grid-3 { --cols: 3; }
+.th-doc .doc-grid-2 { --cols: 2; }
+
+/* --- FAQ — same spec as every other page ---------------------------------- */
+.th-doc .faq-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  text-align: left;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.th-doc .faq-item:hover {
+  border-color: #2563eb;
+  box-shadow: var(--e-card-hover);
+}
+
+.th-doc .faq-item-body { min-width: 0; }
+
+.th-doc .faq-item-topic {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.th-doc .faq-item-body h3 {
+  margin: 0 0 5px;
+  font-size: var(--fs-h3);
+  line-height: 1.4;
+  text-align: left;
+}
+
+.th-doc .faq-item-answer {
+  margin: 0;
+  font-size: var(--fs-card);
+  line-height: 1.6;
+  text-align: left;
+  color: var(--gov-subtext);
+}
+
+/* --- Tag colour variants -------------------------------------------------- */
+.th-doc .doc-tag.is-green {
+  color: #15803d;
+  background: #f0fdf4;
+  border-color: #86d3a4;
+}
+
+.th-doc .doc-tag.is-orange {
+  color: #c2410c;
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.th-doc .doc-tag.is-purple {
+  color: #7e22ce;
+  background: #faf5ff;
+  border-color: #e9d5ff;
+}
+
+/* ============================================================================
+   5b. ACCORDION
+   A disclosure list: the question is the button, the answer is its panel.
+   ========================================================================== */
+.th-doc .doc-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.th-doc .doc-acc-item {
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  overflow: hidden;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.th-doc .doc-acc-item:hover,
+.th-doc .doc-acc-item.is-open {
+  border-color: #2563eb;
+  box-shadow: var(--e-card-hover);
+}
+
+.th-doc .doc-acc-q {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.th-doc .doc-acc-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 20px;
+  font-family: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.th-doc .doc-acc-text {
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--gov-text);
+  min-width: 0;
+}
+
+.th-doc .doc-acc-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.th-doc .doc-acc-chevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+  color: var(--gov-muted);
+  background: #f4f6fa;
+  border: 1px solid var(--gov-border);
+  border-radius: 50%;
+}
+
+.th-doc .doc-acc-item.is-open .doc-acc-chevron {
+  color: #ffffff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.th-doc .doc-acc-body {
+  padding: 0 20px 18px;
+  border-top: 1px solid var(--gov-border);
+}
+
+.th-doc .doc-acc-body > * { margin-top: 16px; }
+
+.th-doc .doc-acc-answer,
+.th-doc .doc-acc-answer p {
+  margin: 0 0 12px;
+  font-size: var(--fs-card);
+  line-height: 1.7;
+  color: var(--gov-subtext);
+}
+
+.th-doc .doc-acc-answer > *:last-child { margin-bottom: 0; }
+
+.th-doc .doc-acc-answer ul,
+.th-doc .doc-acc-answer ol {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+.th-doc .doc-acc-answer li {
+  margin-bottom: 6px;
+  font-size: var(--fs-card);
+  line-height: 1.65;
+  color: var(--gov-subtext);
+}
+
+.th-doc .doc-acc-answer strong {
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.th-doc .doc-acc-answer a {
+  font-weight: 600;
+  color: var(--gov-primary-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* --- Tip box -------------------------------------------------------------- */
+.th-doc .doc-tip {
+  padding: 14px 18px;
+  background: linear-gradient(180deg, #fffdf5 0%, #fffbeb 100%);
+  border: 1px solid #fadf8f;
+  border-left: 3px solid #d97706;
+  border-radius: var(--r-md);
+}
+
+.th-doc .doc-tip-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 5px;
+}
+
+.th-doc .doc-tip-head svg {
+  font-size: 14px;
+  color: #d97706;
+  flex-shrink: 0;
+}
+
+.th-doc .doc-tip-head h4 {
+  margin: 0;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: #92400e;
+}
+
+.th-doc .doc-tip-text,
+.th-doc .doc-tip-text p {
+  margin: 0;
+  font-size: var(--fs-card);
+  line-height: 1.65;
+  color: var(--gov-subtext);
+}
+
+/* --- Feedback ------------------------------------------------------------- */
+.th-doc .doc-feedback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--gov-border);
+}
+
+.th-doc .doc-feedback-label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--gov-muted);
+}
+
+.th-doc .doc-feedback-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.th-doc .doc-feedback-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--btn-h-sm);
+  padding: var(--btn-pad-sm);
+  font-family: inherit;
+  font-size: var(--btn-fs-sm);
+  font-weight: 700;
+  color: var(--gov-subtext);
+  background: #ffffff;
+  border: 1px solid var(--gov-border);
+  border-radius: var(--btn-radius);
+  cursor: pointer;
+  transition: color 0.18s var(--ease), background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease);
+}
+
+.th-doc .doc-feedback-btn:hover {
+  border-color: #2563eb;
+  color: var(--gov-primary);
+}
+
+.th-doc .doc-feedback-btn.is-yes {
+  color: #15803d;
+  background: #f0fdf4;
+  border-color: #86d3a4;
+}
+
+.th-doc .doc-feedback-btn.is-no {
+  color: #b3121b;
+  background: #fef2f2;
+  border-color: #fbc9c9;
+}
+
+.th-doc .doc-feedback-thanks {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: #15803d;
+}
+
+/* ============================================================================
+   5c. FORM
+   Same field metric as the tool pages: 38px control, 8px radius, blue focus.
+   ========================================================================== */
+.th-doc .doc-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.th-doc .doc-field-full { grid-column: 1 / -1; }
+
+.th-doc .doc-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--gov-muted);
+}
+
+.th-doc .doc-required { color: #d6001c; }
+.th-doc .doc-optional {
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #9aa8bb;
+}
+
+.th-doc .doc-field input[type='text'],
+.th-doc .doc-field input[type='email'],
+.th-doc .doc-field select,
+.th-doc .doc-field textarea {
+  width: 100%;
+  padding: 0 13px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: var(--fs-card);
+  font-weight: 600;
+  color: var(--gov-text);
+  background: #ffffff;
+  border: 1px solid #cbd6e6;
+  border-radius: var(--btn-radius);
+  outline: none;
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.th-doc .doc-field input[type='text'],
+.th-doc .doc-field input[type='email'],
+.th-doc .doc-field select {
+  height: var(--btn-h);
+}
+
+.th-doc .doc-field select { cursor: pointer; }
+
+.th-doc .doc-field textarea {
+  padding: 11px 13px;
+  font-weight: 500;
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 110px;
+}
+
+.th-doc .doc-field input::placeholder,
+.th-doc .doc-field textarea::placeholder {
+  font-weight: 500;
+  color: #9aa8bb;
+}
+
+.th-doc .doc-field input:focus,
+.th-doc .doc-field select:focus,
+.th-doc .doc-field textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.th-doc .doc-field input[type='file'] {
+  width: 100%;
+  padding: 9px 12px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  color: var(--gov-subtext);
+  background: #f8fafc;
+  border: 1px dashed #cbd6e6;
+  border-radius: var(--btn-radius);
+  cursor: pointer;
+}
+
+.th-doc .doc-field-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--gov-muted);
+}
+
+.th-doc .doc-form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  font-size: var(--fs-card);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #b3121b;
+  background: #fef2f2;
+  border: 1px solid #fbc9c9;
+  border-left: 3px solid #d6001c;
+  border-radius: var(--r-md);
+}
+
+.th-doc .doc-form-error svg { margin-top: 2px; flex-shrink: 0; }
+
+.th-doc .doc-form-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--gov-muted);
+}
+
+.th-doc .doc-form-note svg {
+  margin-top: 3px;
+  font-size: 13px;
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.th-doc .doc-form-note p { margin: 0; }
+
+/* --- Success state -------------------------------------------------------- */
+.th-doc .doc-form-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 20px;
+  text-align: center;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 65%);
+  border: 1px solid #bbf7d0;
+  border-radius: var(--r-md);
+}
+
+.th-doc .doc-form-success svg {
+  font-size: 34px;
+  color: #16a34a;
+}
+
+.th-doc .doc-form-success h2 {
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.th-doc .doc-form-success p {
+  margin: 0;
+  max-width: 520px;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--gov-subtext);
+}
+
+/* --- Label / value rows inside an info card ------------------------------- */
+/* Plain label/value lines, not chips — the rail has to stay about as tall as
+   the form beside it, and boxed rows make it run hundreds of px longer. */
+.th-doc .doc-info-rows {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0;
+}
+
+.th-doc .doc-info-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px; /* the longest email needs every px it can get in a 265px rail */
+  padding: 6px 0;
+}
+
+.th-doc .doc-info-row + .doc-info-row {
+  border-top: 1px dashed var(--gov-border);
+}
+
+.th-doc .doc-info-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gov-muted);
+  flex-shrink: 0;
+}
+
+/* The longest value (payments@typinghub.in) has to clear its label on one line
+   in a 265px rail, so the value keeps its own line and the label yields first. */
+.th-doc .doc-info-value {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gov-text);
+  text-align: right;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.th-doc .doc-info-row {
+  min-width: 0;
+}
+
+.th-doc .doc-info-value.is-closed { color: #b3121b; }
+
+.th-doc .doc-social-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.th-doc .doc-social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+  color: var(--gov-subtext);
+  background: #ffffff;
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-sm);
+  transition: color 0.18s var(--ease), border-color 0.18s var(--ease),
+    transform 0.18s var(--ease);
+}
+
+/* Brand colours on hover, one per network */
+.th-doc .doc-social-btn.is-wa:hover { color: #25d366; border-color: #25d366; }
+.th-doc .doc-social-btn.is-ig:hover { color: #e1306c; border-color: #e1306c; }
+.th-doc .doc-social-btn.is-tw:hover { color: #1d9bf0; border-color: #1d9bf0; }
+.th-doc .doc-social-btn.is-yt:hover { color: #ff0000; border-color: #ff0000; }
+.th-doc .doc-social-btn.is-tg:hover { color: #229ed9; border-color: #229ed9; }
+
+.th-doc .doc-social-btn:hover {
+  color: #2563eb;
+  border-color: #2563eb;
+  transform: translateY(-1px);
+}
+
+/* --- Headline figure inside a card ---------------------------------------- */
+.th-doc .doc-stat-num {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-numeric);
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.6px;
+  color: var(--accent-ink);
+}
+
+/* --- Compact bullet list inside a card ------------------------------------ */
+.th-doc .doc-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.th-doc .doc-mini-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: var(--fs-card);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+}
+
+.th-doc .doc-mini-dot {
+  margin-top: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.th-doc .doc-mini-list strong {
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+/* ============================================================================
+   5d. CENTRED VARIANT
+   The policy documents (Declaration, Terms, Privacy, Refund, FAQ) centre their
+   page header and every section heading. About Us keeps the left-aligned
+   reading rhythm because it is prose, not a legal document.
+   ========================================================================== */
+.th-doc--centered .doc-head,
+.th-doc .doc-head.is-centered {
+  text-align: center;
+}
+
+.th-doc--centered .doc-head-lead,
+.th-doc .doc-head.is-centered .doc-head-lead {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.th-doc--centered .doc-meta,
+.th-doc .doc-head.is-centered .doc-meta {
+  justify-content: center;
+}
+
+.th-doc--centered .home-section-heading {
+  justify-content: center;
+  text-align: center;
+}
+
+.th-doc--centered .home-section-subtext {
+  text-align: center;
+}
+
+/* Body copy under a centred heading stays left-aligned — centred paragraphs of
+   legal text are hard to read. */
+.th-doc--centered .doc-body {
+  text-align: left;
+}
+
+/* ============================================================================
+   5e. SPLIT LAYOUT
+   A narrow information rail beside a wide working column (Contact Us).
+   ========================================================================== */
+.th-doc .doc-split {
+  display: grid;
+  grid-template-columns: 265px minmax(0, 1fr);
+  align-items: stretch; /* both columns finish on the same line */
+  gap: var(--section-gap);
+  width: 100%;
+  max-width: min(var(--home-container), 100%);
+  margin: var(--section-gap) auto 0;
+}
+
+.th-doc .doc-split-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 12px; /* tighter than the page rhythm so the rail tracks the form height */
+  min-width: 0;
+}
+
+.th-doc .doc-split-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The form card fills its column so its bottom edge meets the rail's */
+.th-doc .doc-split-main > .doc-section {
+  flex: 1;
+}
+
+/* ...and if the form is ever the taller side, the reassurance strip drops to
+   the foot of the rail instead of leaving a gap under it. */
+.th-doc .doc-split-aside > .doc-guarantee {
+  margin-top: auto;
+}
+
+/* Inside the split, cards own their own flow — the shared top margin would
+   double up against the grid gap. */
+.th-doc .doc-split .doc-section {
+  margin-top: 0;
+  max-width: 100%;
+}
+
+/* The split is a working panel, not a landing section — headings sit a step
+   below the page scale so nothing inside it reads as oversized. */
+.th-doc .doc-split .home-section-heading {
+  font-size: 19px;
+  margin-bottom: 4px;
+}
+
+.th-doc .doc-split .home-section-icon {
+  font-size: 17px;
+}
+
+.th-doc .doc-split .home-section-subtext {
+  font-size: var(--fs-card);
+  margin-bottom: 18px;
+}
+
+/* --- Compact rail card ---------------------------------------------------- */
+.th-doc .doc-aside-card {
+  padding: 15px 17px;
+}
+
+.th-doc .doc-aside-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--gov-border);
+}
+
+/* Compact icon tile — the rail is a summary, not a card grid */
+.th-doc .doc-aside-head .th-icon {
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+  margin-bottom: 0;
+}
+
+.th-doc .doc-aside-head h2 {
+  margin: 0;
+  font-size: 15px; /* a step under the card scale — the rail is a summary */
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.th-doc .doc-aside-card .doc-info-rows,
+.th-doc .doc-aside-card .doc-social-row {
+  margin-top: 0;
+}
+
+/* --- Reassurance strip at the foot of the rail ---------------------------- */
+.th-doc .doc-guarantee {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 18px;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 65%);
+  border: 1px solid #bbf7d0;
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-section);
+}
+
+.th-doc .doc-guarantee > svg {
+  margin-top: 2px;
+  font-size: 18px;
+  color: #16a34a;
+  flex-shrink: 0;
+}
+
+.th-doc .doc-guarantee strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.th-doc .doc-guarantee p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+}
+
+/* ============================================================================
+   5f. STORY PANEL
+   Long-form narrative set apart from the surrounding card grid.
+   ========================================================================== */
+.th-doc .doc-story {
+  position: relative;
+  padding: 20px 24px 20px 27px; /* 24 + the 3px rail */
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  overflow: hidden;
+}
+
+.th-doc .doc-story::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #1e3a8a 0%, #2563eb 100%);
+}
+
+.th-doc .doc-story p {
+  margin: 0 0 16px;
+  font-size: var(--fs-body);
+  line-height: 1.75;
+  color: var(--gov-subtext);
+}
+
+.th-doc .doc-story p:last-child { margin-bottom: 0; }
+
+/* Blocks stacked directly inside a section need the same rhythm the ones
+   inside .doc-body get. */
+.th-doc .doc-story + .th-grid,
+.th-doc .doc-story + .doc-story,
+.th-doc .th-grid + .doc-story,
+.th-doc .doc-story + .doc-tree,
+.th-doc .doc-tree + .doc-story {
+  margin-top: var(--grid-gap);
+}
+
+/* ============================================================================
+   5g. MISSION / VISION PANEL
+   A statement card: eyebrow, the promise, then the commitments as rows.
+   ========================================================================== */
+.th-doc .doc-statement {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 260%);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-card);
+  overflow: hidden;
+}
+
+.th-doc .doc-statement::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent);
+}
+
+.th-doc .doc-statement-head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 14px;
+}
+
+.th-doc .doc-statement-eyebrow {
+  display: block;
+  margin-bottom: 1px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.th-doc .doc-statement-head h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+  color: var(--gov-text);
+}
+
+.th-doc .doc-statement-lead {
+  margin: 0 0 16px;
+  padding-bottom: 16px;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  color: var(--gov-subtext);
+  border-bottom: 1px dashed var(--accent-line);
+}
+
+.th-doc .doc-statement-points {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.th-doc .doc-statement-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 14px;
+  font-size: var(--fs-card);
+  line-height: 1.6;
+  color: var(--gov-subtext);
+  background: #ffffff;
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+}
+
+.th-doc .doc-statement-points svg {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.th-doc .doc-statement-points strong {
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+/* ============================================================================
+   5h. JOURNEY TREE
+   Year badges strung on a single spine, each opening one milestone card.
+   ========================================================================== */
+.th-doc .doc-tree {
+  position: relative;
+  padding-left: 97px;
+}
+
+.th-doc .doc-tree::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 33px;
+  width: 2px;
+  background: linear-gradient(180deg, #1e3a8a 0%, #2563eb 55%, #bfdbfe 100%);
+}
+
+.th-doc .doc-tree-item {
+  position: relative;
+  padding: 16px 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.th-doc .doc-tree-item:hover {
+  border-color: var(--accent);
+  box-shadow: var(--e-card-hover);
+}
+
+.th-doc .doc-tree-item + .doc-tree-item { margin-top: 14px; }
+
+/* Branch from the spine into the card */
+.th-doc .doc-tree-item::before {
+  content: '';
+  position: absolute;
+  top: 28px;
+  left: -29px;
+  width: 29px;
+  height: 2px;
+  background: var(--accent-line);
+}
+
+.th-doc .doc-tree-year {
+  position: absolute;
+  top: 14px;
+  left: -97px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 30px;
+  font-family: var(--font-numeric);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: #ffffff;
+  background: var(--accent);
+  border-radius: var(--r-pill);
+  box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px var(--accent-line);
+}
+
+.th-doc .doc-tree-item h3 {
+  margin: 0 0 5px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.th-doc .doc-tree-item p {
+  margin: 0;
+  font-size: var(--fs-card);
+  line-height: 1.6;
+  color: var(--gov-subtext);
+}
+
+/* ============================================================================
+   6. CLOSING HAND-OFF STRIP
+   ========================================================================== */
+.th-doc .doc-strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 24px;
+  background: linear-gradient(135deg, #f2f7ff 0%, #ffffff 60%);
+  border-color: #d9e4f8;
+}
+
+.th-doc .doc-strip-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  font-size: 20px;
+  color: #ffffff;
+  background: linear-gradient(140deg, #1e3a8a 0%, #2563eb 100%);
+  border-radius: var(--r-md);
+  flex-shrink: 0;
+}
+
+.th-doc .doc-strip-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.th-doc .doc-strip-eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.th-doc .doc-strip-copy h2,
+.th-doc .doc-strip-copy h3 {
+  margin: 0 0 2px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.th-doc .doc-strip-copy p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+}
+
+.th-doc .doc-strip-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.th-doc a:focus-visible,
+.th-doc button:focus-visible,
+.th-doc input:focus-visible,
+.th-doc select:focus-visible,
+.th-doc textarea:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   7. RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .th-doc .doc-grid-4 { --cols: 2; }
+  .th-doc .doc-grid-3 { --cols: 2; }
+}
+
+@media (max-width: 1100px) {
+  .th-doc .doc-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .th-doc {
+    zoom: 1; /* the sitewide 0.9 is reset on small screens, as on every page */
+    --section-pad: 18px 14px;
+    --grid-gap: 12px;
+    --section-gap: 12px;
+  }
+
+  .th-doc .doc-head h1 { font-size: 22px; }
+
+  /* The compact pill row wraps once there is no room for one line */
+  .th-doc .doc-meta.is-compact { flex-wrap: wrap; }
+
+  .th-doc .doc-statement { padding: 20px 18px; }
+
+  .th-doc .doc-card-head h2 { font-size: 19px; }
+
+  .th-doc .doc-index {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
+
+  .th-doc .doc-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px;
+  }
+
+  .th-doc .doc-strip-actions { width: 100%; }
+  .th-doc .doc-strip-actions .th-btn { flex: 1; }
+}
+
+@media (max-width: 640px) {
+  .th-doc .doc-grid-4,
+  .th-doc .doc-grid-3,
+  .th-doc .doc-grid-2 { --cols: 1; }
+
+  .th-doc .doc-head h1 { font-size: 20px; }
+
+  /* The spine costs too much width on a phone: the year badge moves inline
+     above its card and the branch lines go away. */
+  .th-doc .doc-tree { padding-left: 0; }
+  .th-doc .doc-tree::before { display: none; }
+  .th-doc .doc-tree-item::before { display: none; }
+
+  .th-doc .doc-tree-year {
+    position: static;
+    margin-bottom: 9px;
+    box-shadow: none;
+  }
+
+  .th-doc .doc-meta.is-compact .doc-meta-pill {
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  /* Long status pills (About Us carries full sentences) must wrap rather than
+     run past the viewport and get clipped by the shell's overflow-x: hidden. */
+  .th-doc .doc-meta-pill {
+    align-items: flex-start;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  .th-doc .doc-meta-pill svg { margin-top: 2px; }
+
+  .th-doc .doc-card-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .th-doc .doc-card-head h2 { font-size: 17.5px; }
+}

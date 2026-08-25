@@ -4,9 +4,11 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faArrowLeft,
   faNewspaper,
-  faBullhorn
+  faBullhorn,
+  faBriefcase
 } from '@fortawesome/free-solid-svg-icons';
 import HeroSlideManager from './HeroSlideManager';
+import NoticeManager from './NoticeManager';
 import './DepartmentPages.css';
 
 interface Section {
@@ -28,6 +30,13 @@ const AdsAndNews: React.FC = () => {
       description: 'Manage custom news and slides for hero section',
       icon: faNewspaper,
       color: 'red'
+    },
+    {
+      id: 'notice-manager',
+      title: 'Recruitment & Notices',
+      description: 'Post open roles and team announcements to the admin login page',
+      icon: faBriefcase,
+      color: 'blue'
     }
   ];
 
@@ -47,6 +56,8 @@ const AdsAndNews: React.FC = () => {
     switch (activeSection) {
       case 'news-manager':
         return <HeroSlideManager />;
+      case 'notice-manager':
+        return <NoticeManager />;
       default:
         return null;
     }
@@ -76,7 +87,7 @@ const AdsAndNews: React.FC = () => {
       <div className="department-page-header">
         <div className="header-info">
           <h1 className="department-page-title">Ads and News</h1>
-          <p className="department-page-subtitle">Manage custom news and slides for hero section</p>
+          <p className="department-page-subtitle">Hero slides, recruitment posts and admin notices</p>
         </div>
         <button onClick={handleBack} className="back-button">
           <FontAwesomeIcon icon={faArrowLeft} />
