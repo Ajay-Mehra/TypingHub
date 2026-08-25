@@ -26,6 +26,36 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({ report, isOpen, o
   const testName = config?.testName || 'Typing Skill Examination';
   const minWpm = config?.qualificationCriteria?.minWpm ?? 25;
   const minAccuracy = config?.qualificationCriteria?.minAccuracy ?? 85;
+  const minDuration = summary.minDurationSeconds ?? 0;
+
+  const formatDuration = (seconds: number) =>
+    seconds >= 60 ? `${Math.round(seconds / 60)} min` : `${Math.round(seconds)}s`;
+
+  // Qualifying is an AND of three rules. The old sheet printed only the speed
+  // and accuracy cut-offs, so an attempt that cleared both but ran under the
+  // minimum duration read as "Not Qualified" with no stated reason.
+  const criteria = [
+    {
+      label: 'Net speed',
+      achieved: `${summary.netWpm} WPM`,
+      required: `${minWpm} WPM`,
+      met: summary.netWpm >= minWpm,
+    },
+    {
+      label: 'Accuracy',
+      achieved: `${summary.characterAccuracy}%`,
+      required: `${minAccuracy}%`,
+      met: summary.characterAccuracy >= minAccuracy,
+    },
+    {
+      label: 'Attempt length',
+      achieved: formatDuration(summary.durationSeconds),
+      required: formatDuration(minDuration),
+      met: summary.durationSeconds >= minDuration,
+    },
+  ];
+
+  const failed = criteria.filter((c) => !c.met);
 
   return (
     <div className="typing-report-overlay" onClick={onClose}>
@@ -42,16 +72,31 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({ report, isOpen, o
           </div>
 
           <div className={`typing-report-qualify ${summary.isQualified ? 'pass' : 'fail'}`}>
-            <FontAwesomeIcon icon={summary.isQualified ? faCheckCircle : faTimesCircle} />
-            <div className="qualify-status-text">
-              <div className="status-main-title">
-                {summary.isQualified ? 'Qualified' : 'Not Qualified'}
+            <div className="qualify-status-row">
+              <FontAwesomeIcon icon={summary.isQualified ? faCheckCircle : faTimesCircle} />
+              <div className="qualify-status-text">
+                <div className="status-main-title">
+                  {summary.isQualified ? 'Qualified' : 'Not Qualified'}
+                </div>
+                <span className="typing-report-qualify-detail">
+                  {summary.isQualified
+                    ? `All ${testName} qualifying criteria met.`
+                    : failed.length === 1
+                      ? `${failed[0].label} is below the ${testName} cut-off.`
+                      : `${failed.length} of the ${testName} qualifying criteria were not met.`}
+                </span>
               </div>
-              <span className="typing-report-qualify-detail">
-                Achieved <strong>{summary.netWpm} Net WPM</strong> &amp; <strong>{summary.characterAccuracy}% Accuracy</strong> —
-                ({testName} Required Cut-off: Min {minWpm} Net WPM &amp; {minAccuracy}% Accuracy)
-              </span>
             </div>
+
+            <ul className="qualify-criteria">
+              {criteria.map((c) => (
+                <li key={c.label} className={c.met ? 'is-met' : 'is-unmet'}>
+                  <FontAwesomeIcon icon={c.met ? faCheckCircle : faTimesCircle} aria-hidden="true" />
+                  <span className="criteria-label">{c.label}</span>
+                  <span className="criteria-value">{c.achieved}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
@@ -123,7 +168,7 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({ report, isOpen, o
           )}
 
           <div className="typing-report-footer">
-            <button type="button" className="btn btn-primary" onClick={onClose}>
+            <button type="button" className="typing-report-close-btn" onClick={onClose}>
               Close Evaluation Sheet
             </button>
           </div>

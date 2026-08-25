@@ -71,6 +71,8 @@ export interface ForensicReport {
     backspaces: number;
     durationSeconds: number;
     isQualified: boolean;
+    /** Minimum attempt length for this test, so the report can explain a fail */
+    minDurationSeconds: number;
     totalTypedChars: number;
     correctChars: number;
     totalTypedWords: number;
@@ -90,6 +92,7 @@ export interface SscTypingStats {
   fullMistakes: number;
   halfMistakes: number;
   timeTaken: number;
+  minDurationSeconds: number;
   backspaces: number;
   totalWords: number;
   correctWords: number;

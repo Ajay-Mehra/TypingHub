@@ -1,1029 +1,735 @@
-/* ============================================================
-   ExamWiseTest Page — Government-style layout
-   Mirrors Home.css design tokens exactly
-   ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
+/* ============================================================================
+   TYPINGHUB.IN — EXAM WISE TEST
+   ----------------------------------------------------------------------------
+   Tokens, section shell, cards, pills, icons, buttons and the grid come from
+   styles/th-system.css (.th-scope), generated from Home.css. This file only
+   adds what is specific to this page: the exam directory — its category tabs,
+   search field and exam cards.
+   ========================================================================== */
 
-#exam-wise-test-page {
-  --gov-bg: #ffffff;
-  --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
-  --gov-surface: #f8fafc;
-  --gov-border: #cbd5e1;
-  --gov-text: #0f172a;
-  --gov-subtext: #475569;
-  --gov-primary: #1e3a8a;
-  --gov-primary-hover: #1e40af;
-  --gov-radius: 8px;
-  --page-pad: clamp(12px, 3vw, 28px);
-  --section-gap: 12px;
-  --grid-gap: 12px;
-  --card-pad: 14px;
-  --heading-size: 20px;
-  --subheading-size: 16px;
-  --body-size: 14px;
-
-  /* Icon palette */
-  --icon-blue: #1976d2;
-  --icon-green: #2e7d32;
-  --icon-orange: #e65100;
-  --icon-purple: #8e24aa;
+/* ============================================================================
+   1. PAGE SHELL
+   ========================================================================== */
+.exam-wise-test-page {
+  --ewt-page-pad: clamp(12px, 3vw, 28px);
 
   width: 100%;
   max-width: 100%;
   min-height: 100vh;
   margin: 0 auto;
-  padding: 0 var(--page-pad) 40px;
+  padding: 16px var(--ewt-page-pad) 48px;
   box-sizing: border-box;
   overflow-x: hidden;
   background: var(--gov-page-bg);
   color: var(--gov-text);
-  font-family: 'Roboto Serif', serif;
-  zoom: 0.9;
+  zoom: 0.9; /* matches header, footer and every other page */
 }
 
-/* ============================================================
-   LAYOUT
-   ============================================================ */
-#exam-wise-test-page .main-content {
-  padding: 0;
-  background: transparent;
-  display: flex;
-  flex-direction: column;
-}
-
-#exam-wise-test-page .container {
-  max-width: 100%;
+/* Section shell — identical recipe to the home page */
+.exam-wise-test-page .panel,
+.exam-wise-test-page .ewt-section {
   width: 100%;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Main panel — same as Home.css section */
-#exam-wise-test-page .panel {
-  width: 100%;
-  max-width: min(1400px, 100%);
-  margin: 16px auto 0;
-  padding: 22px 20px;
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  max-width: min(var(--home-container), 100%);
+  margin: var(--section-gap) auto 0;
+  padding: var(--section-pad);
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-section);
   box-sizing: border-box;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-  display: flex;
-  flex-direction: column;
 }
 
-/* ============================================================
-   PAGE HEADING — text left, logos right
-   ============================================================ */
-#exam-wise-test-page .page-heading {
+.exam-wise-test-page .panel {
+  margin-top: 0;
+}
+
+/* ============================================================================
+   2. PAGE HEADING + RECOGNISED BOARDS
+   ========================================================================== */
+.exam-wise-test-page .page-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: var(--card-pad);
-  padding-bottom: var(--card-pad);
-  border-bottom: 1px solid var(--gov-border);
   flex-wrap: wrap;
+  gap: 20px;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--gov-border);
 }
 
-#exam-wise-test-page .page-heading-text {
-  flex: 1;
-  min-width: 200px;
+.exam-wise-test-page .page-heading-text {
+  flex: 1 1 320px;
+  min-width: 0;
 }
 
-#exam-wise-test-page .page-heading-text h2 {
-  margin: 0 0 4px;
-  font-size: var(--heading-size);
+.exam-wise-test-page .page-heading-text h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
   font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
   color: var(--gov-text);
-  font-family: 'Roboto Serif', serif;
 }
 
-#exam-wise-test-page .page-heading-text p {
+.exam-wise-test-page .page-heading-text p {
   margin: 0;
-  font-size: var(--body-size);
+  max-width: 560px;
+  font-size: var(--fs-body);
+  line-height: 1.6;
   color: var(--gov-subtext);
 }
 
-/* Logo row — right side of heading */
-#exam-wise-test-page .page-heading-logos {
+.exam-wise-test-page .page-heading-logos {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px;
+  background: #f6f9ff;
+  border: 1px solid #dde7f6;
+  border-radius: var(--r-md);
+}
+
+.exam-wise-test-page .org-logo-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 62px;
+  padding: 8px 4px;
+  background: #ffffff;
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-sm);
+}
+
+.exam-wise-test-page .org-logo-item img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.exam-wise-test-page .org-logo-item span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--gov-muted);
+}
+
+.exam-wise-test-page .org-logo-placeholder {
+  background: #f8fafc;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.exam-wise-test-page .logo-placeholder-box {
+  width: 26px;
+  height: 26px;
+  background: #eef2f7;
+  border-radius: 6px;
+}
+
+/* ============================================================================
+   3. TOOLBAR — category tabs + search
+   ========================================================================== */
+.exam-wise-test-page .exam-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.exam-wise-test-page .category-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exam-wise-test-page .cat-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: var(--btn-h-sm);
+  padding: var(--btn-pad-sm);
+  font-family: inherit;
+  font-size: var(--btn-fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  color: var(--gov-primary);
+  background: linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%);
+  border: 1px solid #cbd7e8;
+  border-radius: var(--btn-radius);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease),
+    color 0.18s var(--ease), box-shadow 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.exam-wise-test-page .cat-tab:hover {
+  border-color: #5b86d6;
+  background: linear-gradient(180deg, #f4f8ff 0%, #e8f0ff 100%);
+  transform: translateY(-1px);
+}
+
+.exam-wise-test-page .cat-tab.active {
+  color: #ffffff;
+  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
+  border-color: #1a327a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.exam-wise-test-page .cat-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  font-family: var(--font-numeric);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--gov-primary);
+  background: #eef4ff;
+  border-radius: var(--r-pill);
+}
+
+.exam-wise-test-page .cat-tab.active .cat-count {
+  color: #1e3a8a;
+  background: #ffffff;
+}
+
+.exam-wise-test-page .search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 300px;
+}
+
+.exam-wise-test-page .search-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 13px;
+  color: var(--gov-muted);
+  pointer-events: none;
+}
+
+.exam-wise-test-page .search-input-wrap input {
+  width: 100%;
+  height: var(--btn-h);
+  padding: 0 12px 0 34px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--gov-text);
+  background: #ffffff;
+  border: 1px solid #cbd7e8;
+  border-radius: var(--btn-radius);
+  box-sizing: border-box;
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.exam-wise-test-page .search-input-wrap input::placeholder {
+  color: var(--gov-muted);
+}
+
+.exam-wise-test-page .search-input-wrap input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.exam-wise-test-page .search-count {
+  position: absolute;
+  right: 10px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--gov-primary);
+  background: #eef4ff;
+  border: 1px solid #cddcf7;
+  border-radius: var(--r-pill);
+}
+
+/* ============================================================================
+   4. EXAM DIRECTORY
+   ========================================================================== */
+.exam-wise-test-page .exams-section {
+  width: 100%;
+}
+
+.exam-wise-test-page .panel-container {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: var(--grid-gap);
+  /* it is a grid of cards, not a section panel */
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Mirrors #home-page .category-card-clean exactly. The base surface, the
+   ::after hairline and the hover lift all come from .th-card in
+   styles/th-system.css — only the deltas live here. */
+.exam-wise-test-page .exam-card {
+  min-height: 210px;
+  padding: 22px 16px;
+  text-decoration: none;
+}
+
+/* Soft tinted icon tile — identical to .th-icon */
+.exam-wise-test-page .exam-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 12px;
+  font-size: 20px;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
+  flex-shrink: 0;
+}
+
+.exam-wise-test-page .exam-icon-glyph {
+  font-size: 20px;
+}
+
+/* Two lines reserved: some exam names run long ("Punjab & Haryana High Court
+   Typing Test"), and a card that wrapped to a second line used to make its
+   whole grid row taller than the rest. */
+.exam-wise-test-page .exam-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(2 * 1.35 * var(--fs-h3));
+  margin: 0 0 6px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gov-text);
+}
+
+/* Needs the extra class: the generic `.th-card p` rule below is (0,2,1) and
+   would otherwise win on specificity. */
+.exam-wise-test-page .exam-card .exam-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(3 * 1.5 * var(--fs-sm));
+  margin: 0 0 16px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--gov-subtext);
+  text-align: center;
+}
+
+/* Same as .th-btn--sm .th-btn--soft .th-btn--block */
+.exam-wise-test-page .exam-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--btn-h-sm);
+  margin-top: auto;
+  padding: var(--btn-pad-sm);
+  font-size: var(--btn-fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--accent-ink);
+  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
+  border: 1px solid var(--accent);
+  border-radius: var(--btn-radius);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
+  box-sizing: border-box;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease),
+    border-color 0.18s var(--ease);
+}
+
+.exam-wise-test-page .exam-card:hover .exam-start {
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.exam-wise-test-page .exam-card:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* The same four-colour accent cycle the home page rotates through, with the
+   full family per card so icon, CTA and hover all stay in one colour. */
+.exam-wise-test-page .panel-container .exam-card:nth-child(4n + 1) {
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-line: #bfdbfe;
+  --accent-ink: #1d4ed8;
+}
+.exam-wise-test-page .panel-container .exam-card:nth-child(4n + 2) {
+  --accent: #16a34a;
+  --accent-soft: #f0fdf4;
+  --accent-line: #bbf7d0;
+  --accent-ink: #166534;
+}
+.exam-wise-test-page .panel-container .exam-card:nth-child(4n + 3) {
+  --accent: #ea580c;
+  --accent-soft: #fff7ed;
+  --accent-line: #fed7aa;
+  --accent-ink: #c2410c;
+}
+.exam-wise-test-page .panel-container .exam-card:nth-child(4n + 4) {
+  --accent: #9333ea;
+  --accent-soft: #faf5ff;
+  --accent-line: #e9d5ff;
+  --accent-ink: #7e22ce;
+}
+
+/* Empty state */
+.exam-wise-test-page .no-results {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 24px;
+  text-align: center;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
+  border: 1px dashed #c9d5e6;
+  border-radius: var(--r-md);
+}
+
+.exam-wise-test-page .no-results > svg {
+  font-size: 22px;
+  color: var(--gov-primary);
+  margin-bottom: 12px;
+}
+
+.exam-wise-test-page .no-results h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.exam-wise-test-page .no-results p {
+  margin: 0;
+  font-size: var(--fs-card);
+  color: var(--gov-subtext);
+}
+
+/* ============================================================================
+   5. CONTENT SECTIONS
+   ========================================================================== */
+.exam-wise-test-page .ewt-features-grid { --cols: 3; }
+.exam-wise-test-page .ewt-why-grid { --cols: 3; }
+.exam-wise-test-page .ewt-tips-grid { --cols: 4; }
+.exam-wise-test-page .ewt-faq-grid { --cols: 2; }
+
+.exam-wise-test-page .th-card h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gov-text);
+}
+
+.exam-wise-test-page .th-card p {
+  margin: 0;
+  font-size: var(--fs-card);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+}
+
+/* --- FAQ — same spec as Home, TypingTest and LiveTypingTest ---------------- */
+.exam-wise-test-page .faq-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  text-align: left;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.exam-wise-test-page .faq-item:hover {
+  border-color: #2563eb;
+  box-shadow: var(--e-card-hover);
+}
+
+.exam-wise-test-page .faq-item-body {
+  min-width: 0;
+}
+
+.exam-wise-test-page .faq-item-topic {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.exam-wise-test-page .faq-item-body h3 {
+  margin: 0 0 5px;
+  font-size: var(--fs-h3);
+  line-height: 1.4;
+  text-align: left;
+}
+
+.exam-wise-test-page .faq-item-answer {
+  margin: 0;
+  font-size: var(--fs-card);
+  line-height: 1.6;
+  text-align: left;
+  color: var(--gov-subtext);
+}
+
+/* --- Community strip ------------------------------------------------------ */
+.exam-wise-test-page .ewt-support-strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 24px;
+  background: linear-gradient(135deg, #f2f7ff 0%, #ffffff 60%);
+  border-color: #d9e4f8;
+}
+
+.exam-wise-test-page .ewt-support-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  font-size: 20px;
+  color: #ffffff;
+  background: linear-gradient(140deg, #1e3a8a 0%, #2563eb 100%);
+  border-radius: var(--r-md);
+  flex-shrink: 0;
+}
+
+.exam-wise-test-page .ewt-support-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.exam-wise-test-page .ewt-support-eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.exam-wise-test-page .ewt-support-copy h2 {
+  margin: 0 0 2px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.exam-wise-test-page .ewt-support-copy p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--gov-subtext);
+}
+
+.exam-wise-test-page .ewt-support-actions {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
-  flex-wrap: wrap;
 }
 
-#exam-wise-test-page .org-logo-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+/* ============================================================================
+   INTERNAL LINKS
+   ========================================================================== */
+.exam-wise-test-page .ewt-links {
+  /* section shell comes from .ewt-section; nothing extra needed here */
 }
 
-#exam-wise-test-page .org-logo-item img {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-  border-radius: 6px;
-  border: 1px solid var(--gov-border);
-  background: #fff;
-  padding: 2px;
-}
-
-#exam-wise-test-page .org-logo-item span {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--gov-subtext);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  text-align: center;
-}
-
-/* Placeholder slots */
-#exam-wise-test-page .org-logo-placeholder .logo-placeholder-box {
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
-  border: 1.5px dashed var(--gov-border);
-  background: var(--gov-surface);
-}
-
-#exam-wise-test-page .org-logo-placeholder span {
-  color: #94a3b8;
-}
-
-/* ============================================================
-   EXAM TOOLBAR — tabs (left) + search (right)
-   ============================================================ */
-#exam-wise-test-page .exam-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: var(--card-pad);
-  padding: 8px 10px;
-  background: var(--gov-surface);
-  border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
-  flex-wrap: wrap;
-}
-
-/* Category filter tabs */
-#exam-wise-test-page .category-tabs {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-  flex: 1;
-}
-
-#exam-wise-test-page .cat-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
-  border: 1px solid var(--gov-border);
-  border-radius: 6px;
-  background: #fff;
-  color: var(--gov-subtext);
-  font-size: 13px;
-  font-weight: 600;
-  font-family: 'Roboto Serif', serif;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-  white-space: nowrap;
-}
-
-#exam-wise-test-page .cat-tab:hover {
-  border-color: var(--gov-primary);
-  color: var(--gov-primary);
-  background: #fff;
-}
-
-#exam-wise-test-page .cat-tab.active {
-  border-color: var(--gov-primary);
-  background: var(--gov-primary);
-  color: #fff;
-}
-
-#exam-wise-test-page .cat-tab.active .cat-count {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-}
-
-#exam-wise-test-page .cat-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: #e2e8f0;
-  color: var(--gov-subtext);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-/* Search input — right side of toolbar */
-#exam-wise-test-page .search-input-wrap {
-  display: flex;
-  align-items: center;
-  position: relative;
-  flex-shrink: 0;
-  width: 200px;
-}
-
-#exam-wise-test-page #examSearchInput {
-  width: 100%;
-  padding: 6px 32px 6px 12px;
-  font-size: var(--body-size);
-  border: 1px solid var(--gov-border);
-  border-radius: 6px;
-  background: #fff;
-  color: var(--gov-text);
-  font-family: 'Roboto Serif', serif;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-#exam-wise-test-page #examSearchInput::placeholder {
-  color: #94a3b8;
-}
-
-#exam-wise-test-page #examSearchInput:focus {
-  border-color: var(--gov-primary);
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.08);
-}
-
-#exam-wise-test-page .search-icon {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #94a3b8;
-  font-size: 12px;
-  pointer-events: none;
-  transition: color 0.2s ease;
-}
-
-#exam-wise-test-page .search-input-wrap:focus-within .search-icon {
-  color: var(--gov-primary);
-}
-
-#exam-wise-test-page .search-count {
-  position: absolute;
-  right: -66px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--gov-primary);
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 999px;
-  padding: 2px 7px;
-  white-space: nowrap;
-}
-
-/* ============================================================
-   EXAM CARDS GRID
-   ============================================================ */
-#exam-wise-test-page .exams-section {
-  width: 100%;
-  max-width: min(1400px, 100%);
-  margin: 0 auto;
-}
-
-#exam-wise-test-page .panel-container {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--grid-gap);
-  width: 100%;
-}
-
-/* ============================================================
-   EXAM CARDS - Exact CourseCard Pattern Match
-   ============================================================ */
-#exam-wise-test-page .exam-card {
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background: #f8fafc;
-  padding: 12px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s;
-  font-family: 'Roboto Serif', serif;
-  position: relative;
-  min-height: 220px;
-  min-width: 200px;
-  text-decoration: none;
-  color: inherit;
-}
-
-/* Border-top accent (staggered pattern - no vertical repetition) */
-/* Row 1: Blue, Green, Orange, Purple */
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 1) {
-  border-top: 3px solid #1976d2;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 2) {
-  border-top: 3px solid #2e7d32;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 3) {
-  border-top: 3px solid #e65100;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 4) {
-  border-top: 3px solid #8e24aa;
-}
-/* Row 2: Green, Orange, Purple, Blue (shifted by 1) */
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 5) {
-  border-top: 3px solid #2e7d32;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 6) {
-  border-top: 3px solid #e65100;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 7) {
-  border-top: 3px solid #8e24aa;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 8) {
-  border-top: 3px solid #1976d2;
-}
-
-#exam-wise-test-page .exam-card:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-}
-
-/* Exam icon - 44x44 square like CourseCard */
-#exam-wise-test-page .exam-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  color: #fff;
-  margin: 0 auto 8px;
-  flex-shrink: 0;
-}
-
-/* Icon colors matching border-top accent (staggered) */
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 1) .exam-icon {
-  background: #1976d2;
-  border: 1px solid #1976d2;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 2) .exam-icon {
-  background: #2e7d32;
-  border: 1px solid #2e7d32;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 3) .exam-icon {
-  background: #e65100;
-  border: 1px solid #e65100;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 4) .exam-icon {
-  background: #8e24aa;
-  border: 1px solid #8e24aa;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 5) .exam-icon {
-  background: #2e7d32;
-  border: 1px solid #2e7d32;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 6) .exam-icon {
-  background: #e65100;
-  border: 1px solid #e65100;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 7) .exam-icon {
-  background: #8e24aa;
-  border: 1px solid #8e24aa;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 8) .exam-icon {
-  background: #1976d2;
-  border: 1px solid #1976d2;
-}
-
-/* Content section */
-#exam-wise-test-page .exam-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-}
-
-#exam-wise-test-page .exam-card h5 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  font-family: 'Roboto Serif', serif;
-  line-height: 1.3;
-}
-
-#exam-wise-test-page .exam-card p {
-  margin: 0;
-  font-size: 14px;
-  color: #475569;
-  line-height: 1.5;
-}
-
-#exam-wise-test-page .exam-category {
-  font-size: 11px;
-  font-weight: 700;
-  color: #1e3a8a;
-  background: #dbeafe;
-  border: 1px solid #93c5fd;
-  padding: 2px 8px;
-  border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-}
-
-/* Footer area - add separator line like CourseCard */
-#exam-wise-test-page .exam-footer {
-  width: 100%;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid #cbd5e1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-/* FREE badge - styled like CourseCard price */
-#exam-wise-test-page .exam-price {
-  font-size: 14px;
-  font-weight: 700;
-  color: #2e7d32;
-  white-space: nowrap;
-}
-
-/* Footer with button - CourseCard pattern (right-aligned) */
-#exam-wise-test-page .exam-card .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 32px;
-  min-width: 100px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #fff;
-  cursor: pointer;
-  font-family: 'Roboto Serif', serif;
-  text-decoration: none;
-  transition: opacity 0.2s, transform 0.2s;
-  white-space: nowrap;
-}
-
-/* Button colors matching card accent (staggered) */
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 1) .btn {
-  background: #1976d2;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 2) .btn {
-  background: #2e7d32;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 3) .btn {
-  background: #e65100;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 4) .btn {
-  background: #8e24aa;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 5) .btn {
-  background: #2e7d32;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 6) .btn {
-  background: #e65100;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 7) .btn {
-  background: #8e24aa;
-}
-#exam-wise-test-page .panel-container .exam-card:nth-child(8n + 8) .btn {
-  background: #1976d2;
-}
-
-#exam-wise-test-page .exam-card .btn:hover {
-  opacity: 0.88;
-  transform: translateY(-1px);
-}
-
-#exam-wise-test-page .btn-primary {
-  background: var(--gov-primary);
-  color: #fff;
-}
-
-#exam-wise-test-page .btn-primary:hover {
-  background: var(--gov-primary-hover);
-}
-
-/* No results */
-#exam-wise-test-page .no-results {
-  grid-column: 1 / -1;
-  text-align: center;
-  padding: 40px 20px;
-  color: var(--gov-subtext);
-}
-
-#exam-wise-test-page .no-results svg {
-  font-size: 32px;
-  color: var(--gov-border);
-  display: block;
-  margin: 0 auto 12px;
-}
-
-#exam-wise-test-page .no-results h3 {
-  font-size: var(--heading-size);
-  color: var(--gov-text);
-  margin: 0 0 8px;
-  font-family: 'Roboto Serif', serif;
-}
-
-#exam-wise-test-page .no-results p {
-  margin: 0;
-  font-size: var(--body-size);
-}
-
-/* ============================================================
-   LOWER SECTIONS (Home page design system panels)
-   ============================================================ */
-#exam-wise-test-page .key-features-section,
-#exam-wise-test-page .why-exam-specific-section,
-#exam-wise-test-page .preparation-tips-section,
-#exam-wise-test-page .faq-section,
-#exam-wise-test-page .study-groups-section,
-#exam-wise-test-page .exam-categories-clean,
-#exam-wise-test-page .achievements-section-clean,
-#exam-wise-test-page .certificate-info-section-clean,
-#exam-wise-test-page .faq-section-clean {
-  width: 100%;
-  max-width: min(1400px, 100%);
-  margin: 16px auto 0;
-  padding: 22px 20px;
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  box-sizing: border-box;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-#exam-wise-test-page .home-section-heading {
-  font-size: 20px;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 8px;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-  line-height: 1.3;
-}
-
-#exam-wise-test-page .home-section-icon {
-  margin-right: 10px;
-}
-
-#exam-wise-test-page .home-section-subtext {
-  font-size: 14px;
-  color: #475569;
-  text-align: center;
-  margin-bottom: 20px;
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* ============================================================
-   EXAM CATEGORIES CLEAN GRID
-   ============================================================ */
-#exam-wise-test-page .category-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
-}
-
-@media (max-width: 992px) {
-  #exam-wise-test-page .category-grid-clean {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 576px) {
-  #exam-wise-test-page .category-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-#exam-wise-test-page .category-card-clean {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 20px 16px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  position: relative;
-}
-
-#exam-wise-test-page .category-card-clean.blue { border-top: 4px solid #2563eb; }
-#exam-wise-test-page .category-card-clean.green { border-top: 4px solid #16a34a; }
-#exam-wise-test-page .category-card-clean.orange { border-top: 4px solid #ea580c; }
-#exam-wise-test-page .category-card-clean.purple { border-top: 4px solid #9333ea; }
-#exam-wise-test-page .category-card-clean.teal { border-top: 4px solid #0d9488; }
-#exam-wise-test-page .category-card-clean.indigo { border-top: 4px solid #4f46e5; }
-
-#exam-wise-test-page .category-card-clean:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-#exam-wise-test-page .category-icon-clean {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  margin-bottom: 12px;
-}
-
-#exam-wise-test-page .category-icon-clean.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-#exam-wise-test-page .category-icon-clean.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-#exam-wise-test-page .category-icon-clean.orange { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
-#exam-wise-test-page .category-icon-clean.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
-#exam-wise-test-page .category-icon-clean.teal { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
-#exam-wise-test-page .category-icon-clean.indigo { background: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe; }
-
-#exam-wise-test-page .category-title-clean {
-  font-size: 16.5px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-  font-family: 'Roboto Serif', serif;
-}
-
-#exam-wise-test-page .category-desc-clean {
-  font-size: 13px;
-  color: #475569;
-  margin: 0;
-  line-height: 1.45;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* ============================================================
-   TIPS / CERT STEPS GRID
-   ============================================================ */
-#exam-wise-test-page .cert-steps-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
-}
-
-@media (max-width: 992px) {
-  #exam-wise-test-page .cert-steps-grid-clean {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 576px) {
-  #exam-wise-test-page .cert-steps-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-#exam-wise-test-page .cert-step-card-clean {
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #1e3a8a;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 18px 16px;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-#exam-wise-test-page .cert-step-card-clean:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-  border-top-color: #1e3a8a;
-}
-
-#exam-wise-test-page .cert-step-number {
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.5px;
-  color: #1e3a8a;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  padding: 3px 10px;
-  border-radius: 999px;
-  margin-bottom: 10px;
-  font-family: 'Roboto Serif', serif;
-}
-
-#exam-wise-test-page .cert-step-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-  font-family: 'Roboto Serif', serif;
-}
-
-#exam-wise-test-page .cert-step-desc {
-  font-size: 13px;
-  color: #475569;
-  margin: 0;
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* ============================================================
-   FAQ CLEAN GRID
-   ============================================================ */
-#exam-wise-test-page .faq-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
-}
-
-@media (max-width: 768px) {
-  #exam-wise-test-page .faq-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
+.exam-wise-test-page .ewt-links-grid { --cols: 4; }
 
-#exam-wise-test-page .faq-card-clean {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-left: 4px solid #2563eb;
-  border-radius: 10px;
-  padding: 18px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  text-align: left;
+.exam-wise-test-page .ewt-link-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-}
-
-#exam-wise-test-page .faq-card-clean:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  border-left-color: #1d4ed8;
-}
-
-#exam-wise-test-page .faq-card-header {
-  margin-bottom: 8px;
-  text-align: left;
-  width: 100%;
-}
-
-#exam-wise-test-page .faq-pill {
-  display: inline-block;
-  font-size: 10.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-  margin-bottom: 6px;
-  text-align: left;
-  font-family: 'Roboto Serif', serif;
-}
-
-#exam-wise-test-page .faq-card-header h3 {
-  margin: 0;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: #0f172a;
-  line-height: 1.45;
-  text-align: left;
-  font-family: 'Roboto Serif', serif;
-}
-
-#exam-wise-test-page .faq-answer-clean {
-  margin: 0;
-  font-size: 13.5px;
-  color: #475569;
-  line-height: 1.55;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* ============================================================
-   COMMUNITY & ASPIRANTS SUPPORT (Exact LiveTypingTest.css UI)
-   ============================================================ */
-#exam-wise-test-page .lt-groups-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
-}
-
-@media (max-width: 768px) {
-  #exam-wise-test-page .lt-groups-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-#exam-wise-test-page .lt-group-card-clean {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 18px 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-  transition: all 0.25s ease;
-}
-
-#exam-wise-test-page .lt-group-card-clean:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-}
-
-#exam-wise-test-page .lt-group-card-clean.whatsapp { border-left: 4px solid #25D366; }
-#exam-wise-test-page .lt-group-card-clean.telegram { border-left: 4px solid #229ED9; }
-
-#exam-wise-test-page .lt-group-icon-clean {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  color: #ffffff;
-  flex-shrink: 0;
-}
-
-#exam-wise-test-page .lt-group-icon-clean.whatsapp {
-  background: #25D366;
-  box-shadow: 0 4px 10px rgba(37, 211, 102, 0.25);
-}
-
-#exam-wise-test-page .lt-group-icon-clean.telegram {
-  background: #229ED9;
-  box-shadow: 0 4px 10px rgba(34, 158, 217, 0.25);
-}
-
-#exam-wise-test-page .lt-group-text-clean {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-}
-
-#exam-wise-test-page .lt-group-text-clean h3 {
-  margin: 0 0 4px 0;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: #0f172a;
-  font-family: 'Roboto Serif', serif;
-}
-
-#exam-wise-test-page .lt-group-text-clean p {
-  margin: 0;
-  font-size: 13px;
-  color: #64748b;
-  line-height: 1.45;
-  font-family: 'Roboto Serif', serif;
-}
-
-#exam-wise-test-page .lt-clean-join-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 16px;
-  border-radius: 8px;
-  font-size: 12.5px;
-  font-weight: 700;
+  gap: 2px;
+  padding: 14px 16px;
   text-decoration: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
 }
 
-#exam-wise-test-page .lt-clean-join-btn.whatsapp {
-  background: #25D366;
-  color: #ffffff;
+.exam-wise-test-page .ewt-link-card:hover {
+  transform: translateY(-2px);
+  border-color: #2563eb;
+  box-shadow: var(--e-card-hover);
 }
 
-#exam-wise-test-page .lt-clean-join-btn.whatsapp:hover {
-  background: #1eb857;
-  transform: translateY(-1px);
+.exam-wise-test-page .ewt-link-card > svg {
+  margin-bottom: 8px;
+  font-size: 16px;
+  color: #2563eb;
 }
 
-#exam-wise-test-page .lt-clean-join-btn.telegram {
-  background: #229ED9;
-  color: #ffffff;
+.exam-wise-test-page .ewt-link-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gov-text);
 }
 
-#exam-wise-test-page .lt-clean-join-btn.telegram:hover {
-  background: #1c88bd;
-  transform: translateY(-1px);
+.exam-wise-test-page .ewt-link-note {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--gov-muted);
 }
 
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-@media (max-width: 1200px) {
-  #exam-wise-test-page .panel-container {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+.exam-wise-test-page .ewt-link-card:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   6. RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1280px) {
+  .exam-wise-test-page .panel-container { --cols: 3; }
+}
+
+@media (max-width: 1180px) {
+  .exam-wise-test-page .ewt-tips-grid { --cols: 2; }
+  .exam-wise-test-page .ewt-links-grid { --cols: 3; }
+}
+
+@media (max-width: 980px) {
+  .exam-wise-test-page .panel-container { --cols: 2; }
+  .exam-wise-test-page .ewt-links-grid { --cols: 2; }
+  .exam-wise-test-page .ewt-features-grid { --cols: 2; }
+  .exam-wise-test-page .ewt-why-grid { --cols: 2; }
+}
+
+@media (max-width: 900px) {
+  .exam-wise-test-page {
+    /* Matches Header.css:307, Footer.css:420 and Home.css:1277, which all drop
+       their zoom at this breakpoint. */
+    zoom: 1;
+    --section-pad: 18px 14px;
+    --grid-gap: 12px;
+    --section-gap: 12px;
+    --fs-h2: 19px;
+    --fs-h3: 15.5px;
+    --fs-body: 14.5px;
+    --fs-card: 13.5px;
+    --fs-sm: 12.5px;
+    --fs-pill: 11px;
   }
-}
 
-@media (max-width: 992px) {
-  #exam-wise-test-page .panel-container {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .exam-wise-test-page .page-heading-text h1 {
+    font-size: 22px;
+  }
+
+  .exam-wise-test-page .page-heading-logos {
+    width: 100%;
+  }
+
+  .exam-wise-test-page .ewt-support-strip {
+    flex-direction: column;
+    text-align: center;
   }
 }
 
 @media (max-width: 768px) {
-  #exam-wise-test-page {
-    padding: 0 12px 28px;
-  }
-  #exam-wise-test-page .page-heading {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  #exam-wise-test-page .page-heading-logos {
-    width: 100%;
-    justify-content: flex-start;
-  }
-  #exam-wise-test-page .exam-toolbar {
+  .exam-wise-test-page .ewt-faq-grid { --cols: 1; }
+
+  .exam-wise-test-page .exam-toolbar {
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
+    min-width: 0;
   }
-  #exam-wise-test-page .search-input-wrap {
+
+  .exam-wise-test-page .search-input-wrap {
+    flex: 1 1 auto;
     width: 100%;
+    /* min-width:auto on a flex item resolves to the content width, which let
+       the tab row push the whole toolbar past the panel edge */
+    min-width: 0;
   }
-  #exam-wise-test-page .search-count {
-    position: static;
-    transform: none;
-    margin-left: 6px;
+
+  /* Tabs scroll sideways rather than stacking into a tall block */
+  .exam-wise-test-page .category-tabs {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
   }
-  #exam-wise-test-page .panel-container {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  #exam-wise-test-page .key-features-section,
-  #exam-wise-test-page .why-exam-specific-section,
-  #exam-wise-test-page .preparation-tips-section,
-  #exam-wise-test-page .faq-section,
-  #exam-wise-test-page .study-groups-section,
-  #exam-wise-test-page .exam-categories-clean,
-  #exam-wise-test-page .certificate-info-section-clean,
-  #exam-wise-test-page .faq-section-clean,
-  #exam-wise-test-page .achievements-section-clean {
-    padding: 14px;
+
+  .exam-wise-test-page .cat-tab {
+    flex-shrink: 0;
   }
 }
 
-@media (max-width: 600px) {
-  #exam-wise-test-page {
-    padding: 0 8px 24px;
+@media (max-width: 620px) {
+  .exam-wise-test-page .ewt-links-grid { --cols: 1; }
+
+  .exam-wise-test-page .panel-container,
+  .exam-wise-test-page .ewt-features-grid,
+  .exam-wise-test-page .ewt-why-grid,
+  .exam-wise-test-page .ewt-tips-grid {
+    --cols: 1;
   }
-  #exam-wise-test-page .panel-container {
-    grid-template-columns: 1fr;
+
+  .exam-wise-test-page .ewt-support-actions {
+    width: 100%;
   }
-  #exam-wise-test-page .panel {
-    padding: 12px;
+
+  .exam-wise-test-page .ewt-support-actions .th-btn {
+    flex: 1;
   }
-  #exam-wise-test-page .exam-card h5 {
-    font-size: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exam-wise-test-page .exam-card,
+  .exam-wise-test-page .cat-tab,
+  .exam-wise-test-page .th-card,
+  .exam-wise-test-page .th-btn,
+  .exam-wise-test-page .faq-item {
+    transition: none;
   }
-  #exam-wise-test-page .btn {
-    max-width: 100%;
-  }
-  #exam-wise-test-page .category-tabs {
-    gap: 4px;
-  }
-  #exam-wise-test-page .cat-tab {
-    font-size: 12px;
-    padding: 5px 9px;
+
+  .exam-wise-test-page .exam-card:hover,
+  .exam-wise-test-page .cat-tab:hover,
+  .exam-wise-test-page .th-card:hover,
+  .exam-wise-test-page .th-btn:hover {
+    transform: none;
   }
 }

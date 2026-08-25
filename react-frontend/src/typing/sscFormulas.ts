@@ -60,12 +60,23 @@ export function checkQualification(
   // accuracy over a tiny sample. SSC_TYPING.MIN_TEST_SECONDS (60s) is the
   // intended floor; it is still capped by the configured limit so a genuinely
   // short drill can qualify.
-  const minRequiredTime = Math.min(SSC_TYPING.MIN_TEST_SECONDS, testTimeLimitSeconds);
+  const minRequiredTime = getMinRequiredSeconds(testTimeLimitSeconds);
   return (
     timeSeconds >= minRequiredTime &&
     netWpm >= minWpm &&
     accuracy >= minAccuracy
   );
+}
+
+/**
+ * The minimum attempt length for a result to count, given the test's own limit.
+ * Exported so the report can state the rule instead of silently failing a
+ * candidate who cleared both the speed and the accuracy cut-off.
+ */
+export function getMinRequiredSeconds(
+  testTimeLimitSeconds: number = SSC_TYPING.MIN_TEST_SECONDS
+): number {
+  return Math.min(SSC_TYPING.MIN_TEST_SECONDS, testTimeLimitSeconds);
 }
 
 /** Elapsed seconds → minutes for WPM; use actual elapsed, min ~1s only when typing started */

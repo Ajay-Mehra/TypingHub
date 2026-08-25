@@ -38,7 +38,9 @@ const Footer: React.FC = () => {
                 rel="noopener noreferrer" 
                 className="domain-link"
               >
-                TypingHub.in
+                <span className="f-typing">Typing</span>
+                <span className="f-hub">Hub</span>
+                <span className="f-in">.in</span>
               </a>
               <div className="brand-subtitle">
                 Typing Practice Portal

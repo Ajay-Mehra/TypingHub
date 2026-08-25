@@ -43,6 +43,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp, faTelegramPlane } from '@fortawesome/free-brands-svg-icons';
 import TypingEngine from '../components/common/TypingEngine';
+import '../styles/th-system.css';
 import './TypingTest.css';
 
   const config = {
@@ -75,15 +76,43 @@ const structuredData = {
     "Progress tracking",
     "Multiple language support",
     "Exam-specific patterns"
-  ],
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.8",
-    "ratingCount": "1200",
-    "bestRating": "5",
-    "worstRating": "1"
-  }
+  ]
 };
+
+// FAQ content — single source for the visible cards AND the FAQPage schema,
+// so the two can never drift apart.
+const faqs = [
+  {
+    topic: 'WPM Speed',
+    q: 'What typing speed do government exams actually require?',
+    a: 'Most central government posts ask for 35 WPM in English or 30 WPM in Hindi, usually written as 10,500 or 9,000 key depressions per hour. Practising to 40 WPM leaves you a margin for exam-day nerves.'
+  },
+  {
+    topic: 'Evaluation',
+    q: 'How is Net WPM calculated on this test?',
+    a: 'Gross WPM is your total characters divided by five, divided by minutes elapsed. Net WPM subtracts the penalty for uncorrected mistakes from that figure. Net WPM is the number your result depends on, so it is the one shown most prominently in the report.'
+  },
+  {
+    topic: 'Backspace',
+    q: 'Should I practise with backspace disabled?',
+    a: 'Yes, at least a few sessions a week. Several government tests restrict correction mid-passage, so the habit of stopping to fix an error costs you time you cannot recover. Use the Backspace control in the test panel to switch it off.'
+  },
+  {
+    topic: 'Hindi Typing',
+    q: 'Can I practise Hindi typing here?',
+    a: 'Yes. Switch Mode to Hindi to practise in Krutidev 010 or Mangal (Remington CBI and Inscript) layouts, the same mappings used in RRB and most state recruitment tests.'
+  },
+  {
+    topic: 'Certificate',
+    q: 'Is the certificate from this test valid for job applications?',
+    a: 'It records the speed and accuracy you actually achieved here and carries a QR code anyone can verify online, which makes it useful for resumes and skill verification. It is not a government-issued credential and does not replace the official skill test conducted by the exam authority.'
+  },
+  {
+    topic: 'Devices',
+    q: 'Does this work on a phone or tablet?',
+    a: 'The test runs in mobile browsers and supports physical keyboards connected over USB or OTG. Since the real exam is always taken on a full-size keyboard, practise on one wherever you can.'
+  }
+];
 
 const TypingTest = () => {
   // const breadcrumbItems = [
@@ -92,7 +121,7 @@ const TypingTest = () => {
   // ]; // Remove visual breadcrumb
 
   return (
-    <div className="typing-test-page">
+    <div className="typing-test-page th-scope">
       <Helmet>
         <title>Free Typing Test for Government Exams | Practice SSC, RRB Typing</title>
         <meta name="description" content="Practice typing test with real exam patterns for SSC, RRB, and other government exams. Get instant speed calculation, accuracy tracking, and detailed analysis." />
@@ -157,13 +186,6 @@ const TypingTest = () => {
               "priceCurrency": "INR",
               "availability": "https://schema.org/InStock"
             },
-            "aggregateRating": {
-              "@type": "AggregateRating",
-              "ratingValue": "4.8",
-              "ratingCount": "1200",
-              "bestRating": "5",
-              "worstRating": "1"
-            },
             "author": {
               "@type": "Organization",
               "name": "TypingHub",
@@ -176,32 +198,11 @@ const TypingTest = () => {
             },
             "mainEntity": {
               "@type": "FAQPage",
-              "mainEntity": [
-                {
-                  "@type": "Question",
-                  "name": "What is a good typing speed for government exams?",
-                  "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "A good typing speed for government exams is typically 30-35 WPM with 85-90% accuracy. However, requirements vary by exam and position."
-                  }
-                },
-                {
-                  "@type": "Question",
-                  "name": "How is typing speed calculated?",
-                  "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Typing speed is calculated as Words Per Minute (WPM) = (Total Characters ÷ 5) ÷ Time in Minutes. The standard word length is considered 5 characters."
-                  }
-                },
-                {
-                  "@type": "Question",
-                  "name": "Can I practice typing in Hindi?",
-                  "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Yes! We offer typing practice in both English and Hindi. Many government exams require proficiency in both languages."
-                  }
-                }
-              ]
+              "mainEntity": faqs.map(f => ({
+                "@type": "Question",
+                "name": f.q,
+                "acceptedAnswer": { "@type": "Answer", "text": f.a }
+              }))
             }
           })}
         </script>
@@ -251,278 +252,233 @@ const TypingTest = () => {
         </script>
       </Helmet>
 
-      {/* Removed container div for full-width layout */}
+      {/* ── Typing engine ────────────────────────────────────────────────────
+          Rendered by components/common/TypingEngine.tsx. Its markup, classes
+          and behaviour are owned by that component and the useTypingTest hook —
+          nothing below restyles it. */}
       <TypingEngine config={config} />
-      
-      {/* Enhanced SEO-Rich Content Section */}
+
       <div className="typing-test-info-section">
-        <div className="container">
-          {/* 1. Key Platform Features Section */}
-          <section className="exam-categories-clean">
-            <h2 className="home-section-heading">
-              <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" style={{ color: '#2563eb' }} />
-              Master Government Exam Typing Tests
-            </h2>
+        <div className="tt-inner">
+
+          {/* 1. How to drive the test above — carries the page's only h1 */}
+          <section className="tt-section" aria-labelledby="tt-howto-heading">
+            <h1 className="home-section-heading" id="tt-howto-heading">
+              <FontAwesomeIcon icon={faCog} className="home-section-icon" aria-hidden="true" />
+              Free Typing Test for Government Exams
+            </h1>
             <p className="home-section-subtext">
-              Prepare for SSC, RRB, Police, and Court DEST exams with standardized passage practice, real-time WPM analytics &amp; government evaluation rules.
+              A full-length practice test on real exam rules. Every control in the panel above maps
+              to something the actual skill test does.
             </p>
 
-            <div className="category-grid-clean">
-              <div className="category-card-clean blue">
-                <div className="category-icon-clean blue">
-                  <FontAwesomeIcon icon={faRocket} />
-                </div>
-                <h3 className="category-title-clean">Real-Time Speed &amp; WPM Analysis</h3>
-                <p className="category-desc-clean">Instant Gross WPM, Net WPM, accuracy %, and key depression calculation updated after every keystroke.</p>
+            <div className="th-grid cert-steps-grid-clean">
+              <div className="th-card th-card--accent">
+                <span className="th-pill">Passage</span>
+                <h3>Pick your passage</h3>
+                <p>Each passage matches real DEST length and punctuation density. Rotate through them rather than repeating one.</p>
               </div>
-
-              <div className="category-card-clean green">
-                <div className="category-icon-clean green">
-                  <FontAwesomeIcon icon={faBullseye} />
-                </div>
-                <h3 className="category-title-clean">Government Exam Patterns</h3>
-                <p className="category-desc-clean">Practice passages modeled strictly after SSC NIC software, TCS Rail, and High Court DEST standards.</p>
+              <div className="th-card th-card--accent">
+                <span className="th-pill">Mode</span>
+                <h3>Choose English or Hindi</h3>
+                <p>Hindi mode follows Krutidev 010 and Mangal Remington CBI / Inscript mappings used in state and railway tests.</p>
               </div>
-
-              <div className="category-card-clean orange">
-                <div className="category-icon-clean orange">
-                  <FontAwesomeIcon icon={faCertificate} />
-                </div>
-                <h3 className="category-title-clean">Verified Skill Certificate</h3>
-                <p className="category-desc-clean">Qualify 3 exam stages to generate your official PDF certificate with online QR verification.</p>
+              <div className="th-card th-card--accent">
+                <span className="th-pill">Backspace</span>
+                <h3>Lock the backspace</h3>
+                <p>Several exams disable correction mid-passage. Turn backspace off to train yourself to keep going past a mistake.</p>
               </div>
-
-              <div className="category-card-clean purple">
-                <div className="category-icon-clean purple">
-                  <FontAwesomeIcon icon={faMobileAlt} />
-                </div>
-                <h3 className="category-title-clean">Full Mobile &amp; OTG Support</h3>
-                <p className="category-desc-clean">Connect physical keyboards via USB/OTG cable and practice seamlessly on mobile or tablet devices.</p>
+              <div className="th-card th-card--accent">
+                <span className="th-pill">Duration</span>
+                <h3>Match the exam clock</h3>
+                <p>Set 10 or 15 minutes to match your notification. Practising the full duration is what builds stamina.</p>
               </div>
-
-              <div className="category-card-clean teal">
-                <div className="category-icon-clean teal">
-                  <FontAwesomeIcon icon={faGlobe} />
-                </div>
-                <h3 className="category-title-clean">Bilingual English &amp; Hindi Practice</h3>
-                <p className="category-desc-clean">Supports both English and Hindi Krutidev 010 &amp; Mangal Remington CBI / Inscript keyboard layouts.</p>
+              <div className="th-card th-card--accent">
+                <span className="th-pill">Report</span>
+                <h3>Read the error breakdown</h3>
+                <p>After you submit, the report separates full mistakes from half mistakes so you know which ones actually cost marks.</p>
               </div>
-
-              <div className="category-card-clean indigo">
-                <div className="category-icon-clean indigo">
-                  <FontAwesomeIcon icon={faChartBar} />
-                </div>
-                <h3 className="category-title-clean">Forensic Error Breakdown</h3>
-                <p className="category-desc-clean">Detailed analysis separating full mistakes (omissions/substitutions) from half mistakes (case/spelling).</p>
+              <div className="th-card th-card--accent">
+                <span className="th-pill">Certificate</span>
+                <h3>Qualify three sessions</h3>
+                <p>Clear three qualifying sessions to unlock a verified PDF certificate carrying a QR verification code.</p>
               </div>
             </div>
           </section>
 
-          {/* 2. Success Statistics & Achievements */}
-          <section className="achievements-section-clean">
-            <h2 className="home-section-heading">
-              <FontAwesomeIcon icon={faUsers} className="home-section-icon" style={{ color: '#16a34a' }} />
-              Success Stories &amp; Aspirant Reach
+          {/* 2. What the engine measures */}
+          <section className="tt-section" aria-labelledby="tt-features-heading">
+            <h2 className="home-section-heading" id="tt-features-heading">
+              <FontAwesomeIcon icon={faChartBar} className="home-section-icon" aria-hidden="true" />
+              What This Test Measures
             </h2>
-            <p className="home-section-subtext">Empowering thousands of aspirants across India to clear government typing skill tests.</p>
-            
-            <div className="achievements-grid-clean">
-              <div className="achievement-card-clean blue">
-                <span className="achievement-pill blue">ASPIRANTS ENROLLED</span>
-                <div className="achievement-number-clean">50,000+</div>
-                <div className="achievement-text-clean">Active Students Across India</div>
-              </div>
+            <p className="home-section-subtext">
+              Every figure the report shows is calculated the way exam evaluators calculate it.
+            </p>
 
-              <div className="achievement-card-clean green">
-                <span className="achievement-pill green">QUALIFYING RATE</span>
-                <div className="achievement-number-clean">95%</div>
-                <div className="achievement-text-clean">DEST Qualification Rate</div>
+            <div className="th-grid category-grid-clean">
+              <div className="th-card blue">
+                <div className="th-icon blue"><FontAwesomeIcon icon={faChartBar} aria-hidden="true" /></div>
+                <h3>Gross &amp; Net WPM</h3>
+                <p>Gross counts everything typed. Net subtracts uncorrected mistakes — the figure your result depends on.</p>
               </div>
-
-              <div className="achievement-card-clean orange">
-                <span className="achievement-pill orange">ISSUED CERTIFICATES</span>
-                <div className="achievement-number-clean">5,000+</div>
-                <div className="achievement-text-clean">Verified Certificates Issued</div>
+              <div className="th-card green">
+                <div className="th-icon green"><FontAwesomeIcon icon={faBullseye} aria-hidden="true" /></div>
+                <h3>Accuracy percentage</h3>
+                <p>Correct characters against total typed, updated live so you can feel accuracy slipping before the timer ends.</p>
               </div>
-
-              <div className="achievement-card-clean purple">
-                <span className="achievement-pill purple">COMMUNITY RATING</span>
-                <div className="achievement-number-clean">4.8★</div>
-                <div className="achievement-text-clean">User Satisfaction Score</div>
+              <div className="th-card orange">
+                <div className="th-icon orange"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
+                <h3>Key depressions</h3>
+                <p>The raw count notifications actually quote, alongside its WPM equivalent at five depressions per word.</p>
+              </div>
+              <div className="th-card purple">
+                <div className="th-icon purple"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
+                <h3>Full vs half mistakes</h3>
+                <p>Omissions and substitutions are weighted separately from spacing and capitalisation slips, as in real marking.</p>
+              </div>
+              <div className="th-card blue">
+                <div className="th-icon blue"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
+                <h3>Time on task</h3>
+                <p>A live countdown with the same pressure curve as the exam clock, including the final-30-second warning state.</p>
+              </div>
+              <div className="th-card green">
+                <div className="th-icon green"><FontAwesomeIcon icon={faMobileAlt} aria-hidden="true" /></div>
+                <h3>Physical keyboard support</h3>
+                <p>Works with a USB or OTG keyboard on phones and tablets, so you can practise on the hardware you own.</p>
               </div>
             </div>
           </section>
 
-          {/* 3. Expert Typing Tips & Preparation Guide */}
-          <section className="certificate-info-section-clean">
-            <h2 className="home-section-heading">
-              <FontAwesomeIcon icon={faLightbulb} className="home-section-icon" style={{ color: '#ea580c' }} />
-              Expert Typing Tips for Government Exams
+          {/* 3. Error diagnosis — what to do with a bad score */}
+          <section className="tt-section" aria-labelledby="tt-mistakes-heading">
+            <h2 className="home-section-heading" id="tt-mistakes-heading">
+              <FontAwesomeIcon icon={faBullseye} className="home-section-icon" aria-hidden="true" />
+              Mistakes That Cost the Most Marks
             </h2>
-            <p className="home-section-subtext">Proven strategies to boost your WPM speed and accuracy for competitive skill tests.</p>
-            
-            <div className="cert-steps-grid-clean">
-              <div className="cert-step-card-clean">
-                <span className="cert-step-number">TIP 01</span>
-                <h3 className="cert-step-title">Master Touch Typing</h3>
-                <p className="cert-step-desc">Keep your eyes on the screen, not the keyboard. Maintain home-row finger positioning (ASDF JKL;) to build muscle memory.</p>
-              </div>
+            <p className="home-section-subtext">
+              The report separates these for you. Fixing the first two moves your Net WPM fastest.
+            </p>
 
-              <div className="cert-step-card-clean">
-                <span className="cert-step-number">TIP 02</span>
-                <h3 className="cert-step-title">Prioritize Accuracy Over Speed</h3>
-                <p className="cert-step-desc">Accuracy is crucial in government exams. Aim for 95%+ accuracy first; speed naturally increases as mistakes drop.</p>
+            <div className="th-grid tt-mistakes-grid">
+              <div className="th-card th-card--accent">
+                <span className="th-pill">Highest cost</span>
+                <h3>Skipping a line</h3>
+                <p>Losing your place drops an entire line of words at full-mistake weight. Read one line ahead so your eyes never have to search for the position.</p>
               </div>
-
-              <div className="cert-step-card-clean">
-                <span className="cert-step-number">TIP 03</span>
-                <h3 className="cert-step-title">Practice Exam Mock Passages</h3>
-                <p className="cert-step-desc">Use exam-specific mock tests to familiarize yourself with actual DEST passage lengths, font sizes, and punctuation.</p>
+              <div className="th-card th-card--accent">
+                <span className="th-pill">High cost</span>
+                <h3>Stopping to correct</h3>
+                <p>Every pause to fix a typo costs seconds you cannot recover, and in a backspace-locked exam the correction is not even possible. Type through it.</p>
               </div>
-
-              <div className="cert-step-card-clean">
-                <span className="cert-step-number">TIP 04</span>
-                <h3 className="cert-step-title">Consistent Daily Practice</h3>
-                <p className="cert-step-desc">Practice for 30-45 minutes daily. Short, regular daily sessions build far greater muscle memory than long weekend sessions.</p>
+              <div className="th-card th-card--accent">
+                <span className="th-pill">Medium cost</span>
+                <h3>Wrong word endings</h3>
+                <p>Plural and tense slips count as full mistakes because the word no longer matches. These come from reading too far ahead, not from finger error.</p>
               </div>
-
-              <div className="cert-step-card-clean">
-                <span className="cert-step-number">TIP 05</span>
-                <h3 className="cert-step-title">Simulate Real Exam Restrictions</h3>
-                <p className="cert-step-desc">Practice with 10-minute timers and backspace restrictions enabled to prepare yourself for strict exam conditions.</p>
-              </div>
-
-              <div className="cert-step-card-clean">
-                <span className="cert-step-number">TIP 06</span>
-                <h3 className="cert-step-title">Maintain Comfortable Posture</h3>
-                <p className="cert-step-desc">Keep your back straight, feet flat on the floor, and elbows at a 90° angle to prevent wrist strain during long tests.</p>
+              <div className="th-card th-card--accent">
+                <span className="th-pill">Low cost</span>
+                <h3>Spacing and capitals</h3>
+                <p>Double spaces and missed capitals are half mistakes. Worth cleaning up, but never at the expense of the three above.</p>
               </div>
             </div>
           </section>
 
-          {/* 4. Frequently Asked Questions — Home Page FAQ Cards */}
-          <section className="faq-section-clean">
-            <h2 className="home-section-heading">
-              <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" style={{ color: '#2563eb' }} />
-              Frequently Asked Questions
+          {/* 4. FAQ — schema below is generated from this same array */}
+          <section className="tt-section" aria-labelledby="tt-faq-heading">
+            <h2 className="home-section-heading" id="tt-faq-heading">
+              <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" aria-hidden="true" />
+              Typing Test Questions
             </h2>
-            <p className="home-section-subtext">Find quick answers to common queries regarding typing speed, exam guidelines, and certificates.</p>
+            <p className="home-section-subtext">
+              What aspirants ask most about this test and how it is scored.
+            </p>
 
-            <div className="faq-grid-clean">
-              <div className="faq-card-clean">
-                <div className="faq-card-header">
-                  <span className="faq-pill">WPM SPEED</span>
-                  <h3>What is a good typing speed for government exams?</h3>
+            <div className="th-grid faq-grid-clean">
+              {faqs.map((faq) => (
+                <div className="faq-item" key={faq.q}>
+                  <div className="faq-item-body">
+                    <span className="faq-item-topic">{faq.topic}</span>
+                    <h3>{faq.q}</h3>
+                    <p className="faq-item-answer">{faq.a}</p>
+                  </div>
                 </div>
-                <p className="faq-answer-clean">
-                  For most government exams like SSC CGL/CHSL, the requirement is 35 WPM in English (10500 KDPH) and 30 WPM in Hindi (9000 KDPH). We recommend aiming for 40+ WPM to maintain a safe margin.
-                </p>
-              </div>
-
-              <div className="faq-card-clean">
-                <div className="faq-card-header">
-                  <span className="faq-pill">EVALUATION</span>
-                  <h3>How is Net WPM calculated in government tests?</h3>
-                </div>
-                <p className="faq-answer-clean">
-                  Net WPM = Gross WPM − (Total Error Penalty ÷ Test Duration in Minutes). Full mistakes (omitted/wrong words) deduct full penalties while half mistakes deduct 0.5.
-                </p>
-              </div>
-
-              <div className="faq-card-clean">
-                <div className="faq-card-header">
-                  <span className="faq-pill">HINDI TYPING</span>
-                  <h3>Can I practice Hindi typing on TypingHub?</h3>
-                </div>
-                <p className="faq-answer-clean">
-                  Yes! TypingHub provides full practice support for Krutidev 010 and Mangal font (Remington CBI &amp; Inscript layouts) used in UP Police, High Court &amp; Railway exams.
-                </p>
-              </div>
-
-              <div className="faq-card-clean">
-                <div className="faq-card-header">
-                  <span className="faq-pill">CERTIFICATE</span>
-                  <h3>Is the TypingHub certificate valid for resume &amp; jobs?</h3>
-                </div>
-                <p className="faq-answer-clean">
-                  Yes, TypingHub certificates contain a unique QR verification code and official score transcript, ideal for attaching to job applications, private roles, and resumes.
-                </p>
-              </div>
+              ))}
             </div>
           </section>
 
-          {/* 5. Official Community & Aspirant Helpdesk — Exact LiveTypingTest.tsx UI */}
-          <section className="achievements-section-clean" style={{ marginTop: '16px' }}>
-            <h2 className="home-section-heading">
-              <FontAwesomeIcon icon={faUsers} className="home-section-icon" style={{ color: '#2563eb' }} />
-              Join Official Aspirant Community
-            </h2>
-            <p className="home-section-subtext">Connect with fellow aspirants, receive passage schedule PDFs, and get instant exam updates.</p>
-
-            <div className="lt-groups-grid-clean">
-              <div className="lt-group-card-clean telegram">
-                <div className="lt-group-icon-clean telegram">
-                  <FontAwesomeIcon icon={faTelegramPlane} />
-                </div>
-                <div className="lt-group-text-clean">
-                  <h3>Telegram Study Channel</h3>
-                  <p>Get instant exam updates, daily passage schedule PDFs &amp; candidate doubt resolution.</p>
-                </div>
-                <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn telegram">
-                  <FontAwesomeIcon icon={faTelegramPlane} /> Join Telegram
-                </a>
-              </div>
-
-              <div className="lt-group-card-clean whatsapp">
-                <div className="lt-group-icon-clean whatsapp">
-                  <FontAwesomeIcon icon={faWhatsapp} />
-                </div>
-                <div className="lt-group-text-clean">
-                  <h3>WhatsApp Aspirants Group</h3>
-                  <p>Daily practice reminders, result notifications, roll number alerts &amp; helpdesk support.</p>
-                </div>
-                <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn whatsapp">
-                  <FontAwesomeIcon icon={faWhatsapp} /> Join WhatsApp
-                </a>
-              </div>
-            </div>
-          </section>
-
-          {/* 6. Quick Action Navigation Cards — Home Page resources-grid-clean */}
-          <section className="resources-section-clean" style={{ marginTop: '16px' }}>
-            <h2 className="home-section-heading">
-              <FontAwesomeIcon icon={faRocket} className="home-section-icon" style={{ color: '#2563eb' }} />
+          {/* 5. Onward links */}
+          <section className="tt-section" aria-labelledby="tt-more-heading">
+            <h2 className="home-section-heading" id="tt-more-heading">
+              <FontAwesomeIcon icon={faRocket} className="home-section-icon" aria-hidden="true" />
               Explore More Typing Tools
             </h2>
-            <p className="home-section-subtext">Choose your target practice module to accelerate your typing speed and clear DEST skill tests.</p>
+            <p className="home-section-subtext">
+              Move on to exam-specific mocks, your own passages, or the certificate track.
+            </p>
 
-            <div className="resources-grid-clean cols-3">
-              <div className="resource-card-clean">
-                <span className="resource-badge-pill blue">Exam Mock Tests</span>
-                <h3 className="resource-title-clean">Exam-Wise Mock Tests</h3>
-                <p className="resource-desc-clean">Practice 10 &amp; 15-minute mock tests tailored for SSC CGL, CHSL, RRB NTPC &amp; High Court DEST tests.</p>
-                <a href="/exam-wise-test" className="resource-action-btn blue">Start Exam Mocks →</a>
+            <div className="th-grid tt-tools-grid">
+              <div className="th-card blue">
+                <span className="th-pill">Exam Mocks</span>
+                <h3><a href="/exam-wise-test">Exam-Wise Mock Tests</a></h3>
+                <p>10 and 15-minute mocks tailored to SSC CGL, CHSL, RRB NTPC and High Court DEST patterns.</p>
+                <a href="/exam-wise-test" className="th-btn th-btn--sm th-btn--soft th-btn--block blue">Start Exam Mocks</a>
               </div>
-
-              <div className="resource-card-clean">
-                <span className="resource-badge-pill green">Custom Practice</span>
-                <h3 className="resource-title-clean">Custom Test Creator</h3>
-                <p className="resource-desc-clean">Paste your own custom passages, set custom time limits, and practice targeted weak words.</p>
-                <a href="/create-test" className="resource-action-btn green">Create Custom Test →</a>
+              <div className="th-card green">
+                <span className="th-pill">Custom Practice</span>
+                <h3><a href="/create-test">Custom Test Creator</a></h3>
+                <p>Paste your own passage, set your own timer and backspace rule, and drill the words you keep missing.</p>
+                <a href="/create-test" className="th-btn th-btn--sm th-btn--soft th-btn--block green">Create Custom Test</a>
               </div>
-
-              <div className="resource-card-clean">
-                <span className="resource-badge-pill purple">Skill Certification</span>
-                <h3 className="resource-title-clean">Get Typing Certified</h3>
-                <p className="resource-desc-clean">Complete 3 qualifying 10-minute exam stages to earn an official verified PDF speed certificate.</p>
-                <a href="/typing-certificate-test" className="resource-action-btn purple">Get Certified Now →</a>
+              <div className="th-card purple">
+                <span className="th-pill">Certification</span>
+                <h3><a href="/typing-certificate-test">Get Typing Certified</a></h3>
+                <p>Clear three qualifying 10-minute stages to earn a verified PDF speed certificate with QR verification.</p>
+                <a href="/typing-certificate-test" className="th-btn th-btn--sm th-btn--soft th-btn--block purple">Get Certified</a>
+              </div>
+              <div className="th-card orange">
+                <span className="th-pill">Live Exams</span>
+                <h3><a href="/live-typing-test">Live Typing Test</a></h3>
+                <p>Scheduled sessions where every candidate types the same passage under the same clock.</p>
+                <a href="/live-typing-test" className="th-btn th-btn--sm th-btn--soft th-btn--block orange">See Schedule</a>
               </div>
             </div>
           </section>
+
+          {/* 6. Community strip */}
+          <section className="tt-section tt-support-strip" aria-labelledby="tt-community-heading">
+            <div className="tt-support-icon" aria-hidden="true">
+              <FontAwesomeIcon icon={faUsers} />
+            </div>
+            <div className="tt-support-copy">
+              <span className="tt-support-eyebrow">Community</span>
+              <h2 id="tt-community-heading">Daily passages and exam alerts</h2>
+              <p>Practice reminders, passage schedule PDFs and result notifications, sent to the channel you already use.</p>
+            </div>
+            <div className="tt-support-actions">
+              <a
+                href="https://t.me/TypingHubOfficial"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="th-btn th-btn--sm th-btn--secondary"
+              >
+                <FontAwesomeIcon icon={faTelegramPlane} aria-hidden="true" /> Telegram
+              </a>
+              <a
+                href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="th-btn th-btn--sm th-btn--secondary"
+              >
+                <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" /> WhatsApp
+              </a>
+            </div>
+          </section>
+
         </div>
       </div>
     </div>
   );
 };
 
-export default TypingTest; 
+export default TypingTest;

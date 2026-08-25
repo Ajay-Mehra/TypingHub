@@ -1,2135 +1,792 @@
+/* ============================================================================
+   TYPINGHUB.IN — LIVE TYPING TEST
+   ----------------------------------------------------------------------------
+   Tokens, section shell, cards, pills, icons, buttons and the grid all come
+   from styles/th-system.css (.th-scope), which is generated from Home.css.
+   This file only adds what is specific to this page: the scheduled-exam table,
+   its loading and empty states, and the full-bleed wrapper the typing engine
+   renders into.
 
-/* NOTE: Keep styles scoped to this page (no global `*` / `body` overrides). */
+   ENGINE BOUNDARY
+   `.live-exam-engine-wrapper` is the container the shared TypingEngine renders
+   into when a candidate starts an exam. Its job is to let the engine run
+   full-bleed; the engine's own layout lives in components/common/TypingEngine.css
+   and is not touched here.
+   ========================================================================== */
 
-/* Live Typing Test Page — Consistent with Home.css Design System */
+/* ============================================================================
+   1. PAGE SHELL
+   ========================================================================== */
 .live-typing-test-page {
-  --lt-gov-bg: #ffffff;
-  --lt-gov-surface: #f8fafc;
-  --lt-gov-border: #cbd5e1;
-  --lt-gov-text: #0f172a;
-  --lt-gov-subtext: #475569;
-  --lt-gov-primary: #1e3a8a;
-  --lt-gov-primary-hover: #1e40af;
-  --lt-gov-radius: 8px;
-
+  /* Only tokens th-system does not define */
   --lt-page-pad: clamp(12px, 3vw, 28px);
-  --lt-section-gap: 12px;
 
-  min-height: 100vh;
-  scroll-behavior: smooth;
-  font-family: 'Roboto Serif', serif;
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
-  margin: 0;
-  padding: 0 var(--lt-page-pad) 40px;
-  position: relative;
-  box-sizing: border-box;
-  background: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
-  color: var(--lt-gov-text);
-  zoom: 0.9;
-}
-
-.live-typing-test-page * {
-  box-sizing: border-box;
-  font-family: inherit;
-}
-
-/* Main Container */
-.live-typing-test-page .lt-container {
-  max-width: 1400px;
+  min-height: 100vh;
   margin: 0 auto;
-  padding: 0;
-  position: relative;
-  width: 100%;
-}
-
-/* Standard Section Cards — Identical to Home.css sections */
-.live-typing-test-page section,
-.live-typing-test-page .lt-section,
-.live-typing-test-page .why-typinghub-section,
-.live-typing-test-page .certificate-info-section-clean,
-.live-typing-test-page .youtube-section-clean,
-.live-typing-test-page .exam-categories-clean,
-.live-typing-test-page .achievements-section-clean {
-  width: 100%;
-  max-width: min(1400px, 100%);
-  margin: var(--lt-section-gap) auto 0;
-  padding: 22px 20px;
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  padding: 0 var(--lt-page-pad) 48px;
   box-sizing: border-box;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-x: hidden;
+  background: var(--gov-page-bg);
+  color: var(--gov-text);
+  zoom: 0.9; /* matches header, footer and the home page */
 }
 
-.live-typing-test-page section:first-child,
-.live-typing-test-page .lt-notice-grid-container {
+.live-typing-test-page .lt-inner {
+  width: 100%;
+  max-width: min(var(--home-container), 100%);
+  margin: 0 auto;
+  padding-top: 16px;
+  box-sizing: border-box;
+}
+
+/* Section shell — identical recipe to the home page */
+.live-typing-test-page .lt-section {
+  width: 100%;
+  margin: var(--section-gap) 0 0;
+  padding: var(--section-pad);
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-section);
+  box-sizing: border-box;
+}
+
+.live-typing-test-page .lt-section:first-child {
   margin-top: 0;
 }
 
-/* Headings & Subtexts — Matching Home Page */
-.live-typing-test-page .home-section-heading {
-  font-size: 20px;
+/* ============================================================================
+   2. PAGE LEAD
+   ========================================================================== */
+.live-typing-test-page .lt-intro {
+  text-align: center;
+}
+
+.live-typing-test-page .lt-page-title {
+  margin: 0 0 10px;
+  font-size: 26px;
   font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 8px;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-  line-height: 1.3;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+  color: var(--gov-text);
 }
 
-.live-typing-test-page .home-section-icon {
-  margin-right: 10px;
+.live-typing-test-page .lt-lead {
+  max-width: 780px;
+  margin: 0 auto;
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--gov-subtext);
 }
 
-.live-typing-test-page .home-section-subtext {
-  font-size: 14px;
-  color: #475569;
-  text-align: center;
-  margin-bottom: 20px;
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* ── Top Notice Section — Clean Panel matching Home Page ── */
-.live-typing-test-page .lt-notice-section-clean {
-  width: 100%;
-  max-width: min(1400px, 100%);
-  margin: 28px auto 0 auto;
-  padding: 20px 22px;
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-  box-sizing: border-box;
-}
-
-.live-typing-test-page .lt-notice-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 768px) {
-  .live-typing-test-page .lt-notice-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-.live-typing-test-page .lt-notice-box-clean {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  padding: 16px 18px;
+.live-typing-test-page .lt-lead-chips {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-}
-
-.live-typing-test-page .lt-notice-box-clean.live-box {
-  border-top: 4px solid #dc2626;
-}
-
-.live-typing-test-page .lt-notice-box-clean.updates-box {
-  border-top: 4px solid #2563eb;
-}
-
-.live-typing-test-page .lt-notice-badge {
-  font-size: 10.5px;
-  font-weight: 800;
-  padding: 3px 10px;
-  border-radius: 999px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  width: fit-content;
-  margin-bottom: 10px;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .lt-notice-badge.red {
-  background: #fef2f2;
-  color: #dc2626;
-  border: 1px solid #fecaca;
-}
-
-.live-typing-test-page .lt-notice-badge.blue {
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-}
-
-.live-typing-test-page .lt-notice-text {
-  font-size: 13.5px;
-  color: #334155;
-  line-height: 1.55;
-  margin: 0 0 12px 0;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .lt-notice-btns-row {
-  display: flex;
-  gap: 10px;
+  align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
 }
 
-.live-typing-test-page .lt-social-pill {
+.live-typing-test-page .lt-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  padding: 6px 14px;
   font-size: 12.5px;
-  font-weight: 700;
-  padding: 7px 14px;
-  border-radius: 8px;
-  text-decoration: none;
-  transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .lt-social-pill.telegram {
-  background: #eff6ff;
-  color: #229ED9;
-  border: 1px solid #bfdbfe;
-}
-
-.live-typing-test-page .lt-social-pill.telegram:hover {
-  background: #229ED9;
-  color: #ffffff;
-}
-
-.live-typing-test-page .lt-social-pill.whatsapp {
-  background: #f0fdf4;
-  color: #16a34a;
-  border: 1px solid #bbf7d0;
-}
-
-.live-typing-test-page .lt-social-pill.whatsapp:hover {
-  background: #25D366;
-  color: #ffffff;
-}
-
-/* ── Live Exams Upgraded 4-Column Card Grid ── */
-.live-typing-test-page .lt-section-clean {
-  width: 100%;
-  max-width: min(1400px, 100%);
-  margin: 16px auto 0;
-  padding: 22px 20px;
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-  box-sizing: border-box;
-}
-
-.live-typing-test-page .lt-exams-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 1200px) {
-  .live-typing-test-page .lt-exams-grid-clean {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 576px) {
-  .live-typing-test-page .lt-exams-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-.live-typing-test-page .lt-exam-card-clean {
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #2563eb;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 14px 14px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  position: relative;
-}
-
-.live-typing-test-page .lt-exam-card-clean.blue { border-top-color: #2563eb; }
-.live-typing-test-page .lt-exam-card-clean.green { border-top-color: #16a34a; }
-.live-typing-test-page .lt-exam-card-clean.orange { border-top-color: #ea580c; }
-.live-typing-test-page .lt-exam-card-clean.purple { border-top-color: #9333ea; }
-.live-typing-test-page .lt-exam-card-clean.teal { border-top-color: #0d9488; }
-.live-typing-test-page .lt-exam-card-clean.indigo { border-top-color: #4f46e5; }
-.live-typing-test-page .lt-exam-card-clean.rose { border-top-color: #e11d48; }
-.live-typing-test-page .lt-exam-card-clean.cyan { border-top-color: #0891b2; }
-
-.live-typing-test-page .lt-exam-card-clean:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-/* Exam Title Row — Red color title + LIVE badge right side */
-.live-typing-test-page .lt-card-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-  width: 100%;
-}
-
-.live-typing-test-page .lt-card-title {
-  font-size: 15px;
   font-weight: 600;
-  color: #dc2626;
-  margin: 0;
-  line-height: 1.3;
-  font-family: 'Roboto Serif', serif;
+  color: var(--gov-primary);
+  background: linear-gradient(180deg, #ffffff 0%, #f3f7ff 100%);
+  border: 1px solid #c9d9f5;
+  border-radius: var(--r-pill);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07), inset 0 1px 0 #ffffff;
 }
 
-.live-typing-test-page .lt-status-live,
-.live-typing-test-page .lt-status-closed {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 9px;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 999px;
-  border-width: 1px;
-  border-style: solid;
-  font-family: 'Roboto Serif', serif;
-  text-transform: uppercase;
+.live-typing-test-page .lt-chip svg {
+  color: #2563eb;
+}
+
+/* ============================================================================
+   3. SCHEDULED EXAM TABLE (CLEAN GOVT STYLE)
+   ========================================================================== */
+.live-typing-test-page .gov-table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  background: #ffffff;
+  margin-top: 14px;
+}
+
+.live-typing-test-page .gov-exam-details-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+}
+
+.live-typing-test-page .gov-exam-details-table th {
+  padding: 12px 16px;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
   letter-spacing: 0.4px;
-  flex-shrink: 0;
-}
-
-.live-typing-test-page .lt-status-live {
-  background: #fef2f2;
-  color: #dc2626;
-  border-color: #fca5a5;
-}
-
-.live-typing-test-page .lt-status-live::before {
-  content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  background: #dc2626;
-  border-radius: 50%;
-  animation: lt-pulse 1.2s infinite;
-}
-
-@keyframes lt-pulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
-  50% { opacity: 0.4; box-shadow: 0 0 0 4px rgba(220, 38, 38, 0); }
-}
-
-.live-typing-test-page .lt-status-closed {
-  background: #f8fafc;
-  color: #64748b;
-  border-color: #cbd5e1;
-}
-
-/* Compact Spec Panel */
-.live-typing-test-page .lt-card-specs {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: 12px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  padding: 8px 10px;
-  width: 100%;
-}
-
-.live-typing-test-page .lt-spec-chip {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
-  font-size: 11.5px;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .lt-spec-chip .chip-icon {
-  color: #2563eb;
-  font-size: 11px;
-  width: 13px;
-  flex-shrink: 0;
-}
-
-.live-typing-test-page .lt-spec-chip .chip-label {
-  font-weight: 600;
-  color: #64748b;
-}
-
-.live-typing-test-page .lt-spec-chip .chip-val {
-  font-weight: 700;
-  color: #0f172a;
-  margin-left: auto;
-}
-
-.live-typing-test-page .lt-card-actions {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 6px;
-  margin-top: auto;
-  width: 100%;
-}
-
-.live-typing-test-page .lt-btn-main {
-  flex: 1;
-  min-width: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  background: #1e3a8a;
-  color: #ffffff;
-  padding: 7px 6px;
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 11.5px;
-  border: 1px solid #1e3a8a;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .lt-btn-main.blue { background: #2563eb; border-color: #2563eb; }
-.live-typing-test-page .lt-btn-main.green { background: #16a34a; border-color: #16a34a; }
-.live-typing-test-page .lt-btn-main.orange { background: #ea580c; border-color: #ea580c; }
-.live-typing-test-page .lt-btn-main.purple { background: #9333ea; border-color: #9333ea; }
-.live-typing-test-page .lt-btn-main.teal { background: #0d9488; border-color: #0d9488; }
-.live-typing-test-page .lt-btn-main.indigo { background: #4f46e5; border-color: #4f46e5; }
-.live-typing-test-page .lt-btn-main.rose { background: #e11d48; border-color: #e11d48; }
-.live-typing-test-page .lt-btn-main.cyan { background: #0891b2; border-color: #0891b2; }
-
-.live-typing-test-page .lt-btn-main:hover {
-  filter: brightness(0.92);
-  transform: translateY(-1px);
-}
-
-.live-typing-test-page .lt-btn-disabled {
-  flex: 1;
-  min-width: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  background: #f8fafc;
-  color: #94a3b8;
-  padding: 7px 6px;
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 11.5px;
-  cursor: not-allowed;
-  border: 1px solid #cbd5e1;
-  white-space: nowrap;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .lt-btn-share {
-  flex: 1;
-  min-width: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  background: #ffffff;
-  color: #2563eb;
-  padding: 7px 6px;
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 11.5px;
-  cursor: pointer;
-  border: 1px solid #bfdbfe;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .lt-btn-share:hover {
-  background: #eff6ff;
-  border-color: #2563eb;
-  color: #1d4ed8;
-  transform: translateY(-1px);
-}
-
-.live-typing-test-page .lt-btn-main {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: #1e3a8a;
-  color: #ffffff;
-  padding: 9.5px 16px;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 13px;
-  border: 1px solid #1e3a8a;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .lt-btn-main.blue { background: #2563eb; border-color: #2563eb; }
-.live-typing-test-page .lt-btn-main.green { background: #16a34a; border-color: #16a34a; }
-.live-typing-test-page .lt-btn-main.orange { background: #ea580c; border-color: #ea580c; }
-.live-typing-test-page .lt-btn-main.purple { background: #9333ea; border-color: #9333ea; }
-
-.live-typing-test-page .lt-btn-main:hover {
-  filter: brightness(0.92);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
-}
-
-.live-typing-test-page .lt-btn-disabled {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: #f8fafc;
-  color: #94a3b8;
-  padding: 9.5px 16px;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 13px;
-  cursor: not-allowed;
-  border: 1px solid #cbd5e1;
-  white-space: nowrap;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .lt-btn-share {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: #ffffff;
-  color: #2563eb;
-  padding: 9.5px 16px;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 13px;
-  cursor: pointer;
-  border: 1px solid #cbd5e1;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .lt-btn-share:hover {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-  color: #1d4ed8;
-  transform: translateY(-1px);
-}
-
-/* Notification Bar below exams */
-.live-typing-test-page .lt-join-updates {
-  text-align: center;
-  margin-top: 24px;
-  padding-top: 18px;
-  border-top: 1px solid #e2e8f0;
-}
-
-.live-typing-test-page .lt-join-text {
-  font-size: 14.5px;
-  font-weight: 700;
+  text-transform: uppercase;
   color: #1e293b;
-  margin-bottom: 14px;
-}
-
-.live-typing-test-page .lt-social-icons {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.live-typing-test-page .lt-social-icon {
-  width: 42px;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 1.5px solid #cbd5e1;
-  background: #ffffff;
-  transition: all 0.25s ease;
-  text-decoration: none;
-  font-size: 17px;
-}
-
-.live-typing-test-page .lt-social-icon:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
-}
-
-.live-typing-test-page .lt-social-icon.whatsapp { color: #25D366; border-color: #25D366; background: #f0fdf4; }
-.live-typing-test-page .lt-social-icon.telegram { color: #229ED9; border-color: #229ED9; background: #eff6ff; }
-.live-typing-test-page .lt-social-icon.instagram { color: #E1306C; border-color: #E1306C; background: #fdf2f8; }
-.live-typing-test-page .lt-social-icon.twitter { color: #1DA1F2; border-color: #1DA1F2; background: #eff6ff; }
-.live-typing-test-page .lt-social-icon.youtube { color: #FF0000; border-color: #FF0000; background: #fef2f2; }
-
-/* ── Why Practice Live Grid — Matching Home Page why-grid-container ── */
-.live-typing-test-page .why-grid-container {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 992px) {
-  .live-typing-test-page .why-grid-container {
-    grid-template-columns: 1fr;
-  }
-}
-
-.live-typing-test-page .why-feature-pill-card {
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #2563eb;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 20px 16px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.live-typing-test-page .why-feature-pill-card:nth-child(2) { border-top-color: #16a34a; }
-.live-typing-test-page .why-feature-pill-card:nth-child(3) { border-top-color: #9333ea; }
-
-.live-typing-test-page .why-feature-pill-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-.live-typing-test-page .why-pill-badge {
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-  margin-bottom: 12px;
-}
-
-.live-typing-test-page .why-feature-pill-card:nth-child(2) .why-pill-badge {
-  background: #f0fdf4;
-  color: #16a34a;
-  border-color: #bbf7d0;
-}
-
-.live-typing-test-page .why-feature-pill-card:nth-child(3) .why-pill-badge {
-  background: #faf5ff;
-  color: #9333ea;
-  border-color: #e9d5ff;
-}
-
-.live-typing-test-page .why-feature-pill-card h4 {
-  font-size: 16.5px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-}
-
-.live-typing-test-page .why-feature-pill-card p {
-  font-size: 13px;
-  color: #475569;
-  margin: 0;
-  line-height: 1.5;
-}
-
-/* ── How It Works Grid — Matching Home Page cert-steps-grid-clean ── */
-.live-typing-test-page .cert-steps-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 992px) {
-  .live-typing-test-page .cert-steps-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-.live-typing-test-page .cert-step-card-clean {
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #1e3a8a;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 20px 16px;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.live-typing-test-page .cert-step-card-clean:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-.live-typing-test-page .cert-step-number {
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.5px;
-  color: #1e3a8a;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  padding: 3px 10px;
-  border-radius: 999px;
-  margin-bottom: 12px;
-}
-
-.live-typing-test-page .cert-step-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-}
-
-.live-typing-test-page .cert-step-desc {
-  font-size: 13px;
-  color: #475569;
-  margin: 0;
-  line-height: 1.5;
-}
-
-/* ── Video Guide Section — Matching Home Page youtube-section-clean ── */
-.live-typing-test-page .youtube-container-clean {
-  max-width: 640px;
-  margin: 0 auto;
-}
-
-.live-typing-test-page .video-wrapper-clean {
-  position: relative;
-  width: 100%;
-  padding-bottom: 56.25%; /* 16:9 ratio */
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid #cbd5e1;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-}
-
-.live-typing-test-page .video-info-clean {
-  margin-top: 14px;
-  text-align: center;
-}
-
-.live-typing-test-page .video-info-clean p {
-  font-size: 13.5px;
-  color: #475569;
-  margin: 0;
-  line-height: 1.55;
-}
-
-/* ── Category Grid — Matching Home Page category-grid-clean ── */
-.live-typing-test-page .category-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 992px) {
-  .live-typing-test-page .category-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-.live-typing-test-page .category-card-clean {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 20px 16px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.live-typing-test-page .category-card-clean.blue { border-top: 4px solid #2563eb; }
-.live-typing-test-page .category-card-clean.green { border-top: 4px solid #16a34a; }
-.live-typing-test-page .category-card-clean.purple { border-top: 4px solid #9333ea; }
-
-.live-typing-test-page .category-card-clean:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-.live-typing-test-page .category-icon-clean {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  margin-bottom: 12px;
-}
-
-.live-typing-test-page .category-icon-clean.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-.live-typing-test-page .category-icon-clean.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-.live-typing-test-page .category-icon-clean.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
-
-.live-typing-test-page .category-title-clean {
-  font-size: 16.5px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-}
-
-.live-typing-test-page .category-desc-clean {
-  font-size: 13px;
-  color: #475569;
-  margin: 0 0 16px 0;
-  line-height: 1.45;
-}
-
-.live-typing-test-page .category-btn {
-  margin-top: auto;
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  padding: 9px 16px;
-  border-radius: 8px;
-  width: 100%;
-  box-sizing: border-box;
-  text-align: center;
-  transition: all 0.2s ease;
-}
-
-.live-typing-test-page .category-btn.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-.live-typing-test-page .category-btn.blue:hover { background: #2563eb; color: #ffffff; }
-
-.live-typing-test-page .category-btn.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-.live-typing-test-page .category-btn.green:hover { background: #16a34a; color: #ffffff; }
-
-.live-typing-test-page .category-btn.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
-.live-typing-test-page .category-btn.purple:hover { background: #9333ea; color: #ffffff; }
-
-/* ── Aspirant Community Section ── */
-.live-typing-test-page .lt-groups-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 768px) {
-  .live-typing-test-page .lt-groups-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-.live-typing-test-page .lt-group-card-clean {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 18px 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-  transition: all 0.25s ease;
-}
-
-.live-typing-test-page .lt-group-card-clean:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-}
-
-.live-typing-test-page .lt-group-card-clean.whatsapp { border-left: 4px solid #25D366; }
-.live-typing-test-page .lt-group-card-clean.telegram { border-left: 4px solid #229ED9; }
-
-.live-typing-test-page .lt-group-icon-clean {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  color: #ffffff;
-  flex-shrink: 0;
-}
-
-.live-typing-test-page .lt-group-icon-clean.whatsapp {
-  background: #25D366;
-  box-shadow: 0 4px 10px rgba(37, 211, 102, 0.25);
-}
-
-.live-typing-test-page .lt-group-icon-clean.telegram {
-  background: #229ED9;
-  box-shadow: 0 4px 10px rgba(34, 158, 217, 0.25);
-}
-
-.live-typing-test-page .lt-group-text-clean {
-  flex: 1;
-  min-width: 0;
+  background: #f1f5f9;
+  border-bottom: 2px solid #cbd5e1;
   text-align: left;
+  vertical-align: middle;
 }
 
-.live-typing-test-page .lt-group-text-clean h3 {
-  margin: 0 0 4px 0;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: #0f172a;
+.live-typing-test-page .gov-exam-details-table th + th {
+  border-left: 1px solid #e2e8f0;
 }
 
-.live-typing-test-page .lt-group-text-clean p {
-  margin: 0;
-  font-size: 13px;
-  color: #64748b;
-  line-height: 1.45;
-}
-
-.live-typing-test-page .lt-clean-join-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 16px;
-  border-radius: 8px;
-  font-size: 12.5px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: all 0.2s ease;
-}
-
-.live-typing-test-page .lt-clean-join-btn.whatsapp {
-  background: #25D366;
-  color: #ffffff;
-}
-
-.live-typing-test-page .lt-clean-join-btn.whatsapp:hover {
-  background: #1eb857;
-  transform: translateY(-1px);
-}
-
-.live-typing-test-page .lt-clean-join-btn.telegram {
-  background: #229ED9;
-  color: #ffffff;
-}
-
-.live-typing-test-page .lt-clean-join-btn.telegram:hover {
-  background: #1c88bd;
-  transform: translateY(-1px);
-}
-
-/* Fix for active typing test container alignment & preventing right shift */
-.live-typing-test-page .lt-test-active-wrapper {
-  width: 100%;
-  max-width: 100vw;
-  margin: 0 auto;
-  padding: 0;
-  box-sizing: border-box;
-  overflow-x: hidden;
-}
-
-.live-typing-test-page .lt-test-active-wrapper .typing-test-container {
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 auto !important;
-  box-sizing: border-box !important;
-}
-
-/* Empty State & Skeletons */
-.live-typing-test-page .lt-empty {
-  padding: 36px 24px;
-  text-align: center;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  border-radius: 12px;
-  color: #92400e;
-}
-
-.live-typing-test-page .lt-empty-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: #fef3c7;
-  color: #d97706;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  margin: 0 auto 12px auto;
-}
-
-.live-typing-test-page .lt-empty-title {
-  font-size: 16.5px;
-  font-weight: 700;
-  color: #78350f;
-  margin-bottom: 4px;
-}
-
-.live-typing-test-page .lt-empty-desc {
-  font-size: 13px;
-  color: #b45309;
-  max-width: 500px;
-  margin: 0 auto;
-  line-height: 1.5;
-}
-
-.live-typing-test-page .lt-skeleton-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.live-typing-test-page .lt-skeleton-row {
-  height: 64px;
-  border-radius: 10px;
-  background: linear-gradient(90deg, #eef2f7 25%, #f6f8fb 37%, #eef2f7 63%);
-  background-size: 400% 100%;
-  animation: shimmer 1.2s infinite;
-}
-
-@keyframes shimmer {
-  0% { background-position: 100% 0; }
-  100% { background-position: -100% 0; }
-}
-
-/* Fullscreen Typing Engine Container */
-.live-typing-test-page .lt-fullscreen {
-  min-height: 100vh;
-  background: #ffffff;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Responsive Mobile Layout adjustments */
-@media (max-width: 768px) {
-  .live-typing-test-page {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-
-  .live-typing-test-page section,
-  .live-typing-test-page .lt-section,
-  .live-typing-test-page .why-typinghub-section,
-  .live-typing-test-page .certificate-info-section-clean,
-  .live-typing-test-page .youtube-section-clean,
-  .live-typing-test-page .exam-categories-clean,
-  .live-typing-test-page .achievements-section-clean {
-    padding: 16px 14px;
-    margin-top: 12px;
-  }
-
-  .live-typing-test-page .lt-exam-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px;
-  }
-
-  .live-typing-test-page .lt-row-name-col {
-    width: 100%;
-    justify-content: space-between;
-    min-width: 0;
-  }
-
-  .live-typing-test-page .lt-row-details {
-    width: 100%;
-    gap: 6px;
-  }
-
-  .live-typing-test-page .lt-row-action {
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .live-typing-test-page .lt-start-btn,
-  .live-typing-test-page .lt-start-btn-disabled {
-    width: 100%;
-    justify-content: center;
-  }
-}
-
-/* ==========================================================================
-   GOVERNMENT PORTAL REDESIGN STYLES
-   ========================================================================= */
-
-/* Government Header Banner */
-.live-typing-test-page .lt-gov-header-banner {
-  background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
-  border-bottom: 3px solid #b45309; /* Deep Gold/Amber */
-  color: #ffffff;
-  padding: 16px var(--lt-page-pad);
-  width: 100vw;
-  position: relative;
-  left: 50%;
-  right: 50%;
-  margin-left: -50vw;
-  margin-right: -50vw;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-}
-
-.live-typing-test-page .lt-gov-header-content {
-  max-width: 1400px;
-  margin: 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.live-typing-test-page .lt-gov-emblem-badge {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.live-typing-test-page .lt-gov-emblem-badge .badge-shield {
-  font-size: 28px;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
-}
-
-.live-typing-test-page .lt-gov-emblem-badge .badge-text-group {
-  display: flex;
-  flex-direction: column;
-}
-
-.live-typing-test-page .lt-gov-emblem-badge .badge-title {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: 0.75px;
-  color: #f8fafc;
-}
-
-.live-typing-test-page .lt-gov-emblem-badge .badge-subtitle {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  color: #f59e0b; /* Amber */
-}
-
-.live-typing-test-page .lt-gov-header-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.1);
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.live-typing-test-page .lt-gov-header-status .status-dot {
-  width: 8px;
-  height: 8px;
-  background-color: #22c55e;
-  border-radius: 50%;
-  display: inline-block;
-  box-shadow: 0 0 8px #22c55e;
-  animation: pulse-dot 1.8s infinite;
-}
-
-@keyframes pulse-dot {
-  0% { transform: scale(0.9); opacity: 0.6; }
-  50% { transform: scale(1.15); opacity: 1; }
-  100% { transform: scale(0.9); opacity: 0.6; }
-}
-
-.live-typing-test-page .lt-gov-header-status .status-text {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #e2e8f0;
-}
-
-/* Breadcrumb Navigation */
-.live-typing-test-page .lt-gov-breadcrumb {
-  max-width: 1400px;
-  margin: 16px auto 0 auto;
-  font-size: 12.5px;
-  color: #64748b;
-  font-weight: 500;
-}
-
-.live-typing-test-page .lt-gov-breadcrumb a {
-  color: #1e3a8a;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.live-typing-test-page .lt-gov-breadcrumb a:hover {
-  text-decoration: underline;
-}
-
-.live-typing-test-page .lt-gov-breadcrumb .active {
-  color: #475569;
-}
-
-/* Single Portal Container Wrapper */
-.live-typing-test-page .lt-gov-portal-wrapper {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
-  padding: 30px;
-  margin-top: 14px;
-  margin-bottom: 40px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-/* Section divider override */
-.live-typing-test-page .lt-gov-divider {
-  border: 0;
-  height: 1px;
-  background: #cbd5e1;
-  margin: 28px 0;
-  width: 100%;
-}
-
-/* Notice Strips (Gov Style Alerts) */
-.live-typing-test-page .lt-gov-alerts {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.live-typing-test-page .lt-gov-alert-strip {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 18px;
-  border-radius: 8px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  width: 100%;
-}
-
-.live-typing-test-page .lt-gov-alert-strip.live-alert {
-  border-left: 4px solid #dc2626;
-  background: #fff5f5;
-  border-color: #fee2e2;
-}
-
-.live-typing-test-page .lt-gov-alert-strip.updates-alert {
-  border-left: 4px solid #2563eb;
-  background: #eff6ff;
-  border-color: #dbeafe;
-}
-
-.live-typing-test-page .lt-gov-alert-strip .alert-badge {
-  font-size: 10px;
-  font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
-
-.live-typing-test-page .lt-gov-alert-strip .alert-badge.red {
-  background: #fecaca;
-  color: #b91c1c;
-}
-
-.live-typing-test-page .lt-gov-alert-strip .alert-badge.blue {
-  background: #bfdbfe;
-  color: #1d4ed8;
-}
-
-.live-typing-test-page .lt-gov-alert-strip .alert-text {
-  font-size: 13.5px;
+.live-typing-test-page .gov-exam-details-table td {
+  padding: 13px 16px;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 14px;
   color: #334155;
-  margin: 0;
-  line-height: 1.5;
-  flex-grow: 1;
-}
-
-.live-typing-test-page .lt-gov-alert-strip .alert-btns-row {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-/* Sections inside portal */
-.live-typing-test-page .lt-gov-section {
-  width: 100%;
-  padding: 0;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  margin: 0 !important;
-}
-
-.live-typing-test-page .lt-gov-section-header {
-  margin-bottom: 22px;
-}
-
-.live-typing-test-page .lt-gov-section-header h2 {
-  font-size: 21px;
-  font-weight: 800;
-  color: #1e3a8a;
-  margin: 0 0 6px 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.live-typing-test-page .lt-gov-section-header h2 .section-icon.gold { color: #d97706; }
-.live-typing-test-page .lt-gov-section-header h2 .section-icon.blue { color: #2563eb; }
-.live-typing-test-page .lt-gov-section-header h2 .section-icon.green { color: #16a34a; }
-.live-typing-test-page .lt-gov-section-header h2 .section-icon.red { color: #dc2626; }
-
-.live-typing-test-page .lt-gov-section-header .section-subtitle {
-  font-size: 13.5px;
-  color: #64748b;
-  margin: 0;
-}
-
-/* Government List of Exams */
-.live-typing-test-page .lt-gov-exams-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.live-typing-test-page .lt-gov-exam-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  border-radius: 8px;
-  transition: all 0.2s ease;
-  gap: 16px;
-}
-
-.live-typing-test-page .lt-gov-exam-row:hover {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
-}
-
-.live-typing-test-page .lt-gov-exam-row.live {
-  border-left: 4px solid #22c55e;
-}
-
-.live-typing-test-page .lt-gov-exam-row.closed {
-  border-left: 4px solid #94a3b8;
-  opacity: 0.85;
-}
-
-.live-typing-test-page .exam-main-info {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex-grow: 1;
-}
-
-.live-typing-test-page .exam-name-group {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.live-typing-test-page .exam-name-link-btn {
-  background: transparent;
-  border: none;
-  color: #1e3a8a;
-  font-size: 16px;
-  font-weight: 700;
-  text-decoration: underline;
-  cursor: pointer;
-  padding: 0;
   text-align: left;
-  font-family: inherit;
+  vertical-align: middle;
+  border-bottom: 1px solid #e2e8f0;
 }
 
-.live-typing-test-page .exam-name-link-btn:hover {
-  color: #1d4ed8;
+.live-typing-test-page .gov-exam-details-table td + td {
+  border-left: 1px solid #edf2f7;
 }
 
-.live-typing-test-page .exam-name-disabled {
-  font-size: 16px;
-  font-weight: 700;
-  color: #475569;
+.live-typing-test-page .gov-exam-details-table tbody tr:nth-child(even) td {
+  background: #fbfcfe;
 }
 
-.live-typing-test-page .badge-live-dot {
-  font-size: 10px;
-  font-weight: 800;
-  color: #15803d;
-  background: #dcfce7;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid #bbf7d0;
-}
-
-.live-typing-test-page .badge-closed-dot {
-  font-size: 10px;
-  font-weight: 800;
-  color: #475569;
-  background: #f1f5f9;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid #cbd5e1;
-}
-
-.live-typing-test-page .exam-specs-row {
-  display: flex;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-
-.live-typing-test-page .spec-item {
-  font-size: 12.5px;
-  color: #475569;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.live-typing-test-page .spec-item .chip-icon {
-  color: #64748b;
-}
-
-.live-typing-test-page .exam-actions-group {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.live-typing-test-page .lt-gov-btn-primary {
-  background: #1e3a8a;
-  color: #ffffff;
-  border: none;
-  font-weight: 700;
-  font-size: 13.5px;
-  padding: 9px 18px;
-  border-radius: 6px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s ease;
-}
-
-.live-typing-test-page .lt-gov-btn-primary:hover {
-  background: #1d4ed8;
-}
-
-.live-typing-test-page .lt-gov-btn-disabled {
-  background: #cbd5e1;
-  color: #64748b;
-  font-weight: 700;
-  font-size: 13.5px;
-  padding: 9px 18px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: not-allowed;
-  border: 1px solid #94a3b8;
-}
-
-.live-typing-test-page .lt-gov-btn-share {
-  background: #ffffff;
-  color: #1e3a8a;
-  border: 1px solid #cbd5e1;
-  font-weight: 700;
-  font-size: 13.5px;
-  padding: 9px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s ease;
-}
-
-.live-typing-test-page .community-pills-row .community-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: 6px;
-  font-size: 13.5px;
-  font-weight: 700;
-  text-decoration: none;
-  color: #ffffff;
-  transition: all 0.2s ease;
-}
-
-.live-typing-test-page .community-pills-row .community-pill.whatsapp {
-  background: #25D366;
-}
-
-.live-typing-test-page .community-pills-row .community-pill.whatsapp:hover {
-  background: #1eb857;
-  transform: translateY(-1px);
-}
-
-.live-typing-test-page .community-pills-row .community-pill.telegram {
-  background: #229ED9;
-}
-
-.live-typing-test-page .community-pills-row .community-pill.telegram:hover {
-  background: #1c88bd;
-  transform: translateY(-1px);
-}
-
-/* Responsive updates */
-@media (max-width: 768px) {
-  .live-typing-test-page .lt-gov-header-banner {
-    padding: 12px 16px;
-  }
-  
-  .live-typing-test-page .lt-gov-emblem-badge .badge-title {
-    font-size: 17px;
-  }
-  
-  .live-typing-test-page .lt-gov-portal-wrapper {
-    padding: 16px;
-    margin-top: 10px;
-  }
-  
-  .live-typing-test-page .lt-gov-exam-row {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 14px;
-    gap: 12px;
-  }
-  
-  .live-typing-test-page .exam-actions-group {
-    justify-content: space-between;
-  }
-  
-  .live-typing-test-page .exam-actions-group .lt-gov-btn-primary,
-  .live-typing-test-page .exam-actions-group .lt-gov-btn-disabled {
-    flex-grow: 1;
-    justify-content: center;
-  }
-  
-  .live-typing-test-page .resources-link-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Page Heading with right logos */
-.live-typing-test-page .page-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #cbd5e1;
-  flex-wrap: wrap;
-  width: 100%;
-}
-
-.live-typing-test-page .page-heading-text {
-  flex: 1;
-  min-width: 200px;
-  text-align: left;
-}
-
-.live-typing-test-page .page-heading-text h2 {
-  margin: 0 0 4px;
-  font-size: 22px;
-  font-weight: 700;
-  color: #0f172a;
-  text-align: left;
-}
-
-.live-typing-test-page .page-heading-text p {
-  margin: 0;
-  font-size: 14px;
-  color: #475569;
-  text-align: left;
-}
-
-.live-typing-test-page .page-heading-logos {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-}
-
-.live-typing-test-page .org-logo-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.live-typing-test-page .org-logo-item img {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-  border-radius: 6px;
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  padding: 2px;
-}
-
-.live-typing-test-page .org-logo-item span {
-  font-size: 10px;
-  font-weight: 700;
-  color: #475569;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.live-typing-test-page .spec-item .chip-icon {
-  color: #64748b;
-}
-
-.live-typing-test-page .exam-actions-group {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.live-typing-test-page .lt-gov-btn-primary {
-  background: #1e3a8a;
-  color: #ffffff;
-  border: none;
-  font-weight: 700;
-  font-size: 13.5px;
-  padding: 9px 18px;
-  border-radius: 6px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s ease;
-}
-
-.live-typing-test-page .lt-gov-btn-primary:hover {
-  background: #1d4ed8;
-}
-
-.live-typing-test-page .lt-gov-btn-disabled {
-  background: #cbd5e1;
-  color: #64748b;
-  font-weight: 700;
-  font-size: 13.5px;
-  padding: 9px 18px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: not-allowed;
-  border: 1px solid #94a3b8;
-}
-
-.live-typing-test-page .lt-gov-btn-share {
-  background: #ffffff;
-  color: #1e3a8a;
-  border: 1px solid #cbd5e1;
-  font-weight: 700;
-  font-size: 13.5px;
-  padding: 9px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s ease;
-}
-
-.live-typing-test-page .community-pills-row .community-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: 6px;
-  font-size: 13.5px;
-  font-weight: 700;
-  text-decoration: none;
-  color: #ffffff;
-  transition: all 0.2s ease;
-}
-
-.live-typing-test-page .community-pills-row .community-pill.whatsapp {
-  background: #25D366;
-}
-
-.live-typing-test-page .community-pills-row .community-pill.whatsapp:hover {
-  background: #1eb857;
-  transform: translateY(-1px);
-}
-
-.live-typing-test-page .community-pills-row .community-pill.telegram {
-  background: #229ED9;
-}
-
-.live-typing-test-page .community-pills-row .community-pill.telegram:hover {
-  background: #1c88bd;
-  transform: translateY(-1px);
-}
-
-/* Responsive updates */
-@media (max-width: 768px) {
-  .live-typing-test-page .lt-gov-header-banner {
-    padding: 12px 16px;
-  }
-  
-  .live-typing-test-page .lt-gov-emblem-badge .badge-title {
-    font-size: 17px;
-  }
-  
-  .live-typing-test-page .lt-gov-portal-wrapper {
-    padding: 16px;
-    margin-top: 10px;
-  }
-  
-  .live-typing-test-page .lt-gov-exam-row {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 14px;
-    gap: 12px;
-  }
-  
-  .live-typing-test-page .exam-actions-group {
-    justify-content: space-between;
-  }
-  
-  .live-typing-test-page .exam-actions-group .lt-gov-btn-primary,
-  .live-typing-test-page .exam-actions-group .lt-gov-btn-disabled {
-    flex-grow: 1;
-    justify-content: center;
-  }
-  
-  .live-typing-test-page .resources-link-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Page Heading with right logos */
-.live-typing-test-page .page-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #cbd5e1;
-  flex-wrap: wrap;
-  width: 100%;
-}
-
-.live-typing-test-page .page-heading-text {
-  flex: 1;
-  min-width: 200px;
-  text-align: left;
-}
-
-.live-typing-test-page .page-heading-text h2 {
-  margin: 0 0 4px;
-  font-size: 22px;
-  font-weight: 700;
-  color: #0f172a;
-  text-align: left;
-}
-
-.live-typing-test-page .page-heading-text p {
-  margin: 0;
-  font-size: 14px;
-  color: #475569;
-  text-align: left;
-}
-
-.live-typing-test-page .page-heading-logos {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-}
-
-.live-typing-test-page .org-logo-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.live-typing-test-page .org-logo-item img {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-  border-radius: 6px;
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  padding: 2px;
-}
-
-.live-typing-test-page .org-logo-item span {
-  font-size: 10px;
-  font-weight: 700;
-  color: #475569;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  text-align: center;
-}
-
-.live-typing-test-page .org-logo-placeholder .logo-placeholder-box {
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
-  border: 1.5px dashed #cbd5e1;
-  background: transparent;
-}
-
-
-.live-typing-test-page .lt-gov-exam-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 8px;
-  border: none;
-  border-bottom: 1px solid #cbd5e1;
-  background: transparent;
-  border-radius: 0;
-  transition: all 0.2s ease;
-  gap: 16px;
-  width: 100%;
-}
-
-.live-typing-test-page .lt-gov-exam-row:last-child {
+.live-typing-test-page .gov-exam-details-table tbody tr:last-child td {
   border-bottom: none;
 }
 
-.live-typing-test-page .lt-gov-exam-row:hover {
+.live-typing-test-page .gov-exam-details-table tbody tr:hover td {
   background: #f8fafc;
 }
 
-.live-typing-test-page .lt-gov-exam-row.live {
-  border-left: none;
+/* Dimmed closed rows */
+.live-typing-test-page .closed-row td {
+  color: var(--gov-muted);
 }
 
-.live-typing-test-page .lt-gov-exam-row.closed {
-  border-left: none;
-  opacity: 0.75;
+.live-typing-test-page .exam-name-td {
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
 
-/* Flex Cells styling for flat exam rows */
-.live-typing-test-page .lt-gov-exam-row .exam-row-cell {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  font-size: 13px;
-  color: #475569;
-}
-
-.live-typing-test-page .lt-gov-exam-row .exam-row-cell .chip-icon {
-  color: #64748b;
-  font-size: 14px;
-}
-
-.live-typing-test-page .lt-gov-exam-row .exam-row-cell strong {
-  color: #334155;
-  font-weight: 600;
-}
-
-.live-typing-test-page .lt-gov-exam-row .name-cell {
-  flex: 2;
-  min-width: 150px;
-  white-space: normal;
-  text-align: left;
-}
-
-.live-typing-test-page .exam-name-link-btn {
-  background: transparent;
-  border: none;
-  color: #1e3a8a;
-  font-size: 15px;
-  font-weight: 500; /* Less bold (changed from 700) */
-  text-decoration: none; /* No underline */
-  cursor: pointer;
+/* Simple Official-Style Blue Link (Normal weight 500, turns Red on hover) */
+.live-typing-test-page .gov-table-link-btn {
+  display: inline-block;
   padding: 0;
-  text-align: left;
-  font-family: inherit;
-  transition: color 0.15s ease;
-}
-
-.live-typing-test-page .exam-name-link-btn:hover {
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 500; /* Regular weight matching other columns */
   color: #1d4ed8;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: none !important;
+  transition: color 0.18s var(--ease);
 }
 
-.live-typing-test-page .exam-name-disabled {
-  font-size: 15px;
-  font-weight: 500; /* Less bold (changed from 700) */
-  color: #475569;
+.live-typing-test-page .gov-table-link-btn:hover,
+.live-typing-test-page .gov-table-link-btn:focus {
+  color: #dc2626 !important; /* Turns RED on hover */
+  text-decoration: none !important; /* No underline */
 }
 
-.live-typing-test-page .lt-gov-exam-row .spec-cell {
-  flex: 1;
-  min-width: fit-content;
+.live-typing-test-page .gov-table-row-num {
+  color: #64748b;
+  font-weight: 600;
+  margin-right: 2px;
 }
 
-.live-typing-test-page .lt-gov-exam-row .actions-cell {
-  flex-shrink: 0;
-  display: flex;
+.live-typing-test-page .gov-table-text-disabled {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gov-muted);
+}
+
+/* Distinct Colors for Data Columns (Font weight preserved) */
+.live-typing-test-page .gov-table-date {
+  display: inline-block;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #0f172a; /* Deep Slate */
+}
+
+.live-typing-test-page .gov-table-time {
+  display: inline-block;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #ea580c; /* Warm Orange / Amber */
+}
+
+.live-typing-test-page .gov-table-duration {
+  display: inline-block;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #16a34a; /* Vibrant Green */
+}
+
+/* Action column alignment: no extra space on right side */
+.live-typing-test-page .gov-exam-details-table th:last-child {
+  text-align: right;
+  padding-right: 20px;
+  width: 1%;
+  white-space: nowrap;
+}
+
+.live-typing-test-page .gov-exam-details-table td:last-child {
+  text-align: right;
+  padding-right: 20px;
+  width: 1%;
+  white-space: nowrap;
+}
+
+.live-typing-test-page .gov-table-actions-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
   gap: 8px;
 }
 
-/* Related Resources Grid (4 Columns) */
-.live-typing-test-page .resources-link-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.live-typing-test-page .resource-link-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 16px 12px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  border-radius: 12px;
-  text-decoration: none;
-  color: inherit;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  position: relative;
-}
-
-.live-typing-test-page .resource-link-card.blue { border-top: 4px solid #2563eb; }
-.live-typing-test-page .resource-link-card.orange { border-top: 4px solid #ea580c; }
-.live-typing-test-page .resource-link-card.green { border-top: 4px solid #16a34a; }
-.live-typing-test-page .resource-link-card.purple { border-top: 4px solid #9333ea; }
-.live-typing-test-page .resource-link-card.red { border-top: 4px solid #e11d48; }
-.live-typing-test-page .resource-link-card.teal { border-top: 4px solid #0d9488; }
-
-.live-typing-test-page .resource-link-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-.live-typing-test-page .resource-link-card .card-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  display: flex;
+/* Standard Clean Action Buttons */
+.live-typing-test-page .gov-table-btn-start {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
-  margin-bottom: 8px;
-  flex-shrink: 0;
-}
-
-.live-typing-test-page .resource-link-card .card-icon.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-.live-typing-test-page .resource-link-card .card-icon.orange { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
-.live-typing-test-page .resource-link-card .card-icon.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-.live-typing-test-page .resource-link-card .card-icon.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
-.live-typing-test-page .resource-link-card .card-icon.red { background: #fff5f5; color: #e11d48; border: 1px solid #fee2e2; }
-.live-typing-test-page .resource-link-card .card-icon.teal { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
-
-.live-typing-test-page .resource-link-card h4 {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 4px 0;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .resource-link-card p {
-  font-size: 12px;
-  color: #475569;
-  margin: 0 0 12px 0;
-  line-height: 1.35;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .resource-link-card .card-action-btn {
-  margin-top: auto;
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-  padding: 6.5px 12px;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: #ffffff;
+  background: #1e3a8a;
+  border: 1px solid #1e3a8a;
   border-radius: 6px;
-  width: 100%;
-  box-sizing: border-box;
-  text-align: center;
-  transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif;
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease);
 }
 
-.live-typing-test-page .resource-link-card .card-action-btn.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-.live-typing-test-page .resource-link-card .card-action-btn.blue:hover { background: #2563eb; color: #ffffff; }
-
-.live-typing-test-page .resource-link-card .card-action-btn.orange { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
-.live-typing-test-page .resource-link-card .card-action-btn.orange:hover { background: #ea580c; color: #ffffff; }
-
-.live-typing-test-page .resource-link-card .card-action-btn.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-.live-typing-test-page .resource-link-card .card-action-btn.green:hover { background: #16a34a; color: #ffffff; }
-
-.live-typing-test-page .resource-link-card .card-action-btn.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
-.live-typing-test-page .resource-link-card .card-action-btn.purple:hover { background: #9333ea; color: #ffffff; }
-
-.live-typing-test-page .resource-link-card .card-action-btn.red { background: #fff5f5; color: #e11d48; border: 1px solid #fee2e2; }
-.live-typing-test-page .resource-link-card .card-action-btn.red:hover { background: #e11d48; color: #ffffff; }
-
-.live-typing-test-page .resource-link-card .card-action-btn.teal { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
-.live-typing-test-page .resource-link-card .card-action-btn.teal:hover { background: #0d9488; color: #ffffff; }
-
-/* Steps Cards Grid (3 Columns) */
-.live-typing-test-page .gov-steps-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
+.live-typing-test-page .gov-table-btn-start:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
 }
 
-.live-typing-test-page .gov-step-card {
+.live-typing-test-page .gov-table-btn-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: #475569;
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 16px 12px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+
+.live-typing-test-page .gov-table-btn-share:hover {
+  color: #1e293b;
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.live-typing-test-page .gov-table-btn-closed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gov-muted);
+  background: #f1f5f9;
+  border: 1px solid #d8e0ea;
+  border-radius: 6px;
+  cursor: default;
+}
+
+/* ============================================================================
+   4. LOADING + EMPTY STATES
+   ========================================================================== */
+.live-typing-test-page .lt-skeleton-list {
+  display: grid;
+  gap: 10px;
+}
+
+.live-typing-test-page .lt-skeleton-row {
+  height: 52px;
+  border-radius: var(--r-md);
+  background: linear-gradient(90deg, #f1f5f9 25%, #e8eef7 37%, #f1f5f9 63%);
+  background-size: 400% 100%;
+  animation: lt-skeleton 1.4s ease infinite;
+}
+
+@keyframes lt-skeleton {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+.live-typing-test-page .lt-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 34px 24px;
   text-align: center;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
+  border: 1px dashed #c9d5e6;
+  border-radius: var(--r-md);
 }
 
-.live-typing-test-page .gov-step-card.blue { border-top: 4px solid #2563eb; }
-.live-typing-test-page .gov-step-card.green { border-top: 4px solid #16a34a; }
-.live-typing-test-page .gov-step-card.orange { border-top: 4px solid #ea580c; }
-
-.live-typing-test-page .gov-step-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-.live-typing-test-page .gov-step-card .step-num {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+.live-typing-test-page .lt-empty-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
-  font-weight: 800;
-  margin-bottom: 8px;
-  flex-shrink: 0;
-  font-family: 'Roboto Serif', serif;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 14px;
+  font-size: 22px;
+  color: var(--gov-primary);
+  background: #eef4ff;
+  border: 1px solid #cddcf7;
+  border-radius: var(--r-md);
 }
 
-.live-typing-test-page .gov-step-card .step-num.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-.live-typing-test-page .gov-step-card .step-num.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-.live-typing-test-page .gov-step-card .step-num.orange { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
-
-.live-typing-test-page .gov-step-card h4 {
-  font-size: 14.5px;
+.live-typing-test-page .lt-empty-title {
+  margin-bottom: 6px;
+  font-size: var(--fs-h3);
   font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 4px 0;
-  font-family: 'Roboto Serif', serif;
+  color: var(--gov-text);
 }
 
-.live-typing-test-page .gov-step-card p {
-  font-size: 12px;
-  color: #475569;
-  margin: 0;
+.live-typing-test-page .lt-empty-desc {
+  max-width: 440px;
+  margin: 0 0 18px;
+  font-size: var(--fs-card);
+  line-height: 1.6;
+  color: var(--gov-subtext);
+}
+
+/* ============================================================================
+   5. CARD INTERNALS
+   ========================================================================== */
+.live-typing-test-page .th-card h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
   line-height: 1.35;
-  font-family: 'Roboto Serif', serif;
+  color: var(--gov-text);
 }
 
-.live-typing-test-page .community-pills-row {
+.live-typing-test-page .th-card h3 > a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.18s var(--ease);
+}
+
+.live-typing-test-page .th-card h3 > a:hover {
+  color: var(--accent-ink);
+}
+
+.live-typing-test-page .th-card p {
+  margin: 0;
+  font-size: var(--fs-card);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+}
+
+.live-typing-test-page .th-card .th-btn {
+  margin-top: 16px;
+}
+
+.live-typing-test-page .lt-step-num {
   display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 12px;
+  font-family: var(--font-numeric);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  background: linear-gradient(160deg, #2a4ba8 0%, #1e3a8a 100%);
+  border-radius: var(--r-sm);
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px -4px rgba(30, 58, 138, 0.6);
 }
 
-/* Responsive updates for grid overrides */
-@media (max-width: 1200px) {
-  .live-typing-test-page .resources-link-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  }
+/* Grid column counts */
+.live-typing-test-page .lt-steps-grid { --cols: 3; }
+.live-typing-test-page .lt-resources-grid { --cols: 4; }
+.live-typing-test-page .lt-faq-grid { --cols: 2; }
+
+/* ============================================================================
+   6. FAQ
+   ========================================================================== */
+/* --- FAQ — Home is the reference; the typing pages copy this block ------- */
+.live-typing-test-page .faq-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  text-align: left;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.live-typing-test-page .faq-item:hover {
+  border-color: #2563eb;
+  box-shadow: var(--e-card-hover);
+}
+
+.live-typing-test-page .faq-item-body {
+  min-width: 0;
+}
+
+.live-typing-test-page .faq-item-topic {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.live-typing-test-page .faq-item-body h3 {
+  margin: 0 0 5px;
+  font-size: var(--fs-h3);
+  line-height: 1.4;
+  text-align: left;
+}
+
+.live-typing-test-page .faq-item-answer {
+  margin: 0;
+  font-size: var(--fs-card);
+  line-height: 1.6;
+  text-align: left;
+  color: var(--gov-subtext);
+}
+
+/* An odd number of questions leaves a half-width card on the last row */
+.live-typing-test-page .lt-faq-grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* ============================================================================
+   7. ANNOUNCEMENT STRIP
+   ========================================================================== */
+.live-typing-test-page .lt-support-strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 24px;
+  background: linear-gradient(135deg, #f2f7ff 0%, #ffffff 60%);
+  border-color: #d9e4f8;
+}
+
+.live-typing-test-page .lt-support-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  font-size: 20px;
+  color: #ffffff;
+  background: linear-gradient(140deg, #1e3a8a 0%, #2563eb 100%);
+  border-radius: var(--r-md);
+  flex-shrink: 0;
+}
+
+.live-typing-test-page .lt-support-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.live-typing-test-page .lt-support-eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.live-typing-test-page .lt-support-copy h2 {
+  margin: 0 0 2px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.live-typing-test-page .lt-support-copy p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--gov-subtext);
+}
+
+.live-typing-test-page .lt-support-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   PRE-EXAM CHECKLIST + LIVE VS PRACTICE COMPARISON
+   ========================================================================== */
+.live-typing-test-page .lt-check-grid { --cols: 4; }
+
+.live-typing-test-page .lt-compare-wrap {
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  background: #ffffff;
+  box-shadow: var(--e-card);
+  overflow: hidden;
+}
+
+.live-typing-test-page .lt-compare-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.live-typing-test-page .lt-compare-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+}
+
+.live-typing-test-page .lt-compare-table th,
+.live-typing-test-page .lt-compare-table td {
+  padding: 12px 18px;
+  font-size: var(--fs-card);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--gov-border);
+}
+
+.live-typing-test-page .lt-compare-table th {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #46536b;
+  background: #eef3fb;
+  border-bottom: 1px solid #d6e0f0;
+}
+
+/* The live column is the page's subject, so it reads stronger than practice */
+.live-typing-test-page .lt-compare-table th:nth-child(2) {
+  color: #ffffff;
+  background: linear-gradient(180deg, #24438f 0%, #1a3175 100%);
+}
+
+.live-typing-test-page .lt-compare-table td:nth-child(2) {
+  font-weight: 600;
+  color: var(--gov-text);
+  background: #f5f8fd;
+}
+
+.live-typing-test-page .lt-compare-table th + th,
+.live-typing-test-page .lt-compare-table td + td {
+  border-left: 1px solid #edf1f7;
+}
+
+.live-typing-test-page .lt-compare-table td {
+  color: var(--gov-subtext);
+}
+
+.live-typing-test-page .lt-compare-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.live-typing-test-page .lt-compare-label {
+  font-weight: 700;
+  color: var(--gov-text) !important;
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   8. RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .live-typing-test-page .lt-resources-grid { --cols: 2; }
+  .live-typing-test-page .lt-check-grid { --cols: 2; }
 }
 
 @media (max-width: 900px) {
-  .live-typing-test-page .resources-link-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  .live-typing-test-page {
+    /* Matches Header.css:307, Footer.css:420 and Home.css:1277, which all drop
+       their zoom at this breakpoint. The engine is unaffected: TypingEngine.css
+       already resets .typing-test-container to zoom:1 inside this root, so the
+       engine simply follows the shell instead of being scaled twice. */
+    zoom: 1;
+    --section-pad: 18px 14px;
+    --grid-gap: 12px;
+    --section-gap: 12px;
+    --fs-h2: 19px;
+    --fs-h3: 15.5px;
+    --fs-body: 14.5px;
+    --fs-card: 13.5px;
+    --fs-sm: 12.5px;
+    --fs-pill: 11px;
   }
-  .live-typing-test-page .gov-steps-cards-grid {
-    grid-template-columns: 1fr !important;
+
+  .live-typing-test-page .lt-page-title {
+    font-size: 22px;
   }
-  .live-typing-test-page .lt-gov-exam-row {
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    padding: 16px 8px !important;
-    gap: 12px !important;
-    background: transparent !important;
-    border: none !important;
-    border-bottom: 1px solid #cbd5e1 !important;
-    border-radius: 0 !important;
-  }
-  .live-typing-test-page .lt-gov-exam-row .exam-row-cell {
-    width: 100% !important;
-    justify-content: flex-start !important;
-    white-space: normal !important;
-  }
-  .live-typing-test-page .lt-gov-exam-row .actions-cell {
-    width: 100% !important;
-    justify-content: space-between !important;
-    margin-top: 4px;
-  }
-  .live-typing-test-page .lt-gov-exam-row .actions-cell .lt-gov-btn-primary,
-  .live-typing-test-page .lt-gov-exam-row .actions-cell .lt-gov-btn-disabled,
-  .live-typing-test-page .lt-gov-exam-row .actions-cell .lt-gov-btn-share {
-    flex-grow: 1 !important;
-    justify-content: center !important;
+
+  .live-typing-test-page .lt-steps-grid { --cols: 1; }
+
+  .live-typing-test-page .lt-support-strip {
+    flex-direction: column;
+    text-align: center;
   }
 }
 
-@media (max-width: 600px) {
-  .live-typing-test-page .resources-link-grid {
-    grid-template-columns: 1fr !important;
+@media (max-width: 768px) {
+  .live-typing-test-page .lt-faq-grid { --cols: 1; }
+
+  /* The table stops being a table: each row becomes a labelled card, using the
+     data-label attributes already present on every cell. */
+  .live-typing-test-page .gov-table-responsive {
+    overflow-x: visible;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .live-typing-test-page .gov-exam-details-table,
+  .live-typing-test-page .gov-exam-details-table tbody,
+  .live-typing-test-page .gov-exam-details-table tr,
+  .live-typing-test-page .gov-exam-details-table td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .live-typing-test-page .gov-exam-details-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .live-typing-test-page .gov-exam-details-table tr {
+    margin-bottom: 12px;
+    background: #ffffff;
+    border: 1px solid var(--gov-border);
+    border-radius: var(--r-md);
+    box-shadow: var(--e-card);
+    overflow: hidden;
+  }
+
+  .live-typing-test-page .gov-exam-details-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    text-align: right;
+    border-left: none !important;
+  }
+
+  .live-typing-test-page .gov-exam-details-table tbody tr:nth-child(even) td {
+    background: transparent;
+  }
+
+  .live-typing-test-page .gov-exam-details-table td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--gov-muted);
+    text-align: left;
+  }
+
+  .live-typing-test-page .gov-table-actions-row {
+    justify-content: flex-end;
   }
 }
 
-/* Full width console inside .live-exam-engine-wrapper */
+@media (max-width: 620px) {
+  .live-typing-test-page .lt-resources-grid { --cols: 1; }
+  .live-typing-test-page .lt-check-grid { --cols: 1; }
+
+  .live-typing-test-page .lt-support-actions {
+    width: 100%;
+  }
+
+  .live-typing-test-page .lt-support-actions .th-btn {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-typing-test-page .th-card,
+  .live-typing-test-page .th-btn,
+  .live-typing-test-page .faq-item,
+  .live-typing-test-page .gov-table-btn-start,
+  .live-typing-test-page .gov-table-btn-share {
+    transition: none;
+  }
+
+  .live-typing-test-page .th-card:hover,
+  .live-typing-test-page .th-btn:hover,
+  .live-typing-test-page .gov-table-btn-start:hover,
+  .live-typing-test-page .gov-table-btn-share:hover {
+    transform: none;
+  }
+
+  .live-typing-test-page .lt-skeleton-row {
+    animation: none;
+  }
+}
+
+/* ============================================================================
+   9. ENGINE WRAPPER — preserved verbatim
+   Lets the shared TypingEngine run full-bleed once an exam starts. The engine's
+   own layout is owned by components/common/TypingEngine.css.
+   ========================================================================== */
 .live-exam-engine-wrapper {
   background: #ffffff;
   min-height: 100vh;
@@ -2156,294 +813,3 @@
   border-radius: 0;
   border: none;
 }
-
-/* Unified Government-Style Live Exam Portal Card */
-.live-typing-test-page .gov-exam-portal-card {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  margin: 6px auto 24px;
-  overflow: hidden;
-  width: 100%;
-}
-
-.live-typing-test-page .gov-exam-portal-header {
-  background: #1e3a8a;
-  color: #ffffff;
-  padding: 14px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  border-bottom: 2.5px solid #2563eb;
-}
-
-.live-typing-test-page .gov-exam-portal-header .gov-header-icon {
-  font-size: 16px;
-  color: #f97316;
-}
-
-.live-typing-test-page .gov-exam-portal-header h2 {
-  font-family: 'Roboto Serif', serif;
-  font-size: 15px;
-  font-weight: 800;
-  margin: 0;
-  letter-spacing: 0.5px;
-  color: #ffffff;
-  text-align: center;
-}
-
-.live-typing-test-page .gov-exam-portal-body {
-  padding: 20px;
-}
-
-.live-typing-test-page .portal-subheading-section {
-  margin-bottom: 20px;
-  text-align: center;
-}
-
-.live-typing-test-page .portal-subheading-section h3 {
-  font-family: 'Roboto Serif', serif;
-  font-size: 17px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-.live-typing-test-page .portal-subheading-section p {
-  font-family: 'Roboto Serif', serif;
-  font-size: 13.5px;
-  color: #475569;
-  margin: 0;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.live-typing-test-page .gov-table-responsive {
-  overflow-x: auto;
-  width: 100%;
-}
-
-.live-typing-test-page .gov-exam-details-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 10px;
-}
-
-.live-typing-test-page .gov-exam-details-table th {
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  color: #1e3a8a;
-  font-weight: 700;
-  font-size: 13px;
-  padding: 8px 10px;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .gov-exam-details-table td {
-  border: 1px solid #cbd5e1;
-  padding: 8px 10px;
-  font-size: 13.5px;
-  color: #334155;
-  vertical-align: middle;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* Table Column Widths & Alignments */
-.live-typing-test-page .gov-exam-details-table th:first-child,
-.live-typing-test-page .gov-exam-details-table td:first-child {
-  text-align: left;
-  width: 32%;
-}
-
-.live-typing-test-page .gov-exam-details-table th:not(:first-child),
-.live-typing-test-page .gov-exam-details-table td:not(:first-child) {
-  text-align: center;
-}
-
-.live-typing-test-page .gov-exam-details-table th:nth-child(2),
-.live-typing-test-page .gov-exam-details-table td:nth-child(2) {
-  width: 16%;
-}
-
-.live-typing-test-page .gov-exam-details-table th:nth-child(3),
-.live-typing-test-page .gov-exam-details-table td:nth-child(3) {
-  width: 22%;
-}
-
-.live-typing-test-page .gov-exam-details-table th:nth-child(4),
-.live-typing-test-page .gov-exam-details-table td:nth-child(4) {
-  width: 12%;
-}
-
-.live-typing-test-page .gov-exam-details-table th:nth-child(5),
-.live-typing-test-page .gov-exam-details-table td:nth-child(5) {
-  width: 18%;
-}
-
-.live-typing-test-page .gov-exam-details-table tr.live-row {
-  background: #ffffff;
-}
-
-.live-typing-test-page .gov-exam-details-table tr.closed-row {
-  background: #f8fafc;
-}
-
-.live-typing-test-page .gov-table-link-btn {
-  background: transparent;
-  border: none;
-  color: #0066cc;
-  font-weight: 500;
-  font-size: 13.5px;
-  cursor: pointer;
-  padding: 0;
-  text-decoration: underline;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .gov-table-link-btn:hover {
-  text-decoration: underline;
-  color: #0044aa;
-}
-
-.live-typing-test-page .gov-table-text-disabled {
-  color: #94a3b8;
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: 'Roboto Serif', serif;
-  text-decoration: none;
-}
-
-.live-typing-test-page .gov-table-date {
-  color: #dc2626;
-  font-weight: 600;
-}
-
-.live-typing-test-page .gov-table-time {
-  color: #0d9488;
-  font-weight: 600;
-}
-
-.live-typing-test-page .gov-table-duration {
-  font-weight: 600;
-  color: #334155;
-}
-
-.live-typing-test-page .gov-table-actions-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-}
-
-.live-typing-test-page .gov-table-btn-start {
-  background: #16a34a;
-  color: #ffffff;
-  border: none;
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-weight: 700;
-  cursor: pointer;
-  font-size: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: background 0.2s ease;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .gov-table-btn-start:hover {
-  background: #15803d;
-}
-
-.live-typing-test-page .gov-table-btn-closed {
-  background: #cbd5e1;
-  color: #64748b;
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-weight: 700;
-  font-size: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .gov-table-btn-share {
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  color: #475569;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-weight: 600;
-  cursor: pointer;
-  font-size: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif;
-}
-
-.live-typing-test-page .gov-table-btn-share:hover {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-@media (max-width: 768px) {
-  .live-typing-test-page .gov-exam-details-table, 
-  .live-typing-test-page .gov-exam-details-table thead, 
-  .live-typing-test-page .gov-exam-details-table tbody, 
-  .live-typing-test-page .gov-exam-details-table th, 
-  .live-typing-test-page .gov-exam-details-table td, 
-  .live-typing-test-page .gov-exam-details-table tr {
-    display: block;
-    width: 100%;
-  }
-
-  .live-typing-test-page .gov-exam-details-table thead {
-    display: none;
-  }
-
-  .live-typing-test-page .gov-exam-details-table tr {
-    margin-bottom: 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 10px;
-    background: #ffffff;
-  }
-
-  .live-typing-test-page .gov-exam-details-table td {
-    border: none;
-    border-bottom: 1px solid #f1f5f9;
-    padding: 8px 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 13px;
-  }
-
-  .live-typing-test-page .gov-exam-details-table td:last-child {
-    border-bottom: none;
-    padding-top: 10px;
-    justify-content: center;
-  }
-
-  .live-typing-test-page .gov-exam-details-table td::before {
-    content: attr(data-label);
-    font-weight: 700;
-    color: #1e3a8a;
-    font-family: 'Roboto Serif', serif;
-  }
-}
-

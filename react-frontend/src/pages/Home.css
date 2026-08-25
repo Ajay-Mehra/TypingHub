@@ -1,2737 +1,731 @@
-/* Home page: clean government-style layout */
+/* ============================================================================
+   TYPINGHUB.IN — HOME PAGE
+   Government-portal layout with a single, consistent design system.
+
+   Structure of this file
+   1.  Page shell + design tokens
+   2.  Section shell + section headings
+   3.  Primitives: .th-card / .th-pill / .th-icon / .th-btn
+   4.  Grid system (column counts live in one place)
+   5.  Hero + hero ticker            <- metrics deliberately frozen
+   6.  Section-specific styling
+   7.  Responsive breakpoints
+   8.  Motion / accessibility preferences
+
+   NOTE ON `zoom: 0.9`
+   The header (Header.css:19) and footer (Footer.css:13) both declare
+   `zoom: 0.9`, so #home-page keeps it too — every declared px in this file
+   renders at 90%. Do not remove it here in isolation or the home page will
+   render ~11% larger than the rest of the site.
+   Below 900px the zoom is dropped to 1 to match Header.css:292 (the header
+   uses the same 900px breakpoint; Footer.css:394 drops it at 768px). Without
+   this the shell renders at 100% on phones while the page content renders at
+   90%, which is the mismatch that made mobile text look undersized.
+
+   NOTE ON THE CONTENT WIDTH
+   --home-container caps the content column. The footer's inner container is
+   1480px and `header nav` has no cap at all, so the three do not line up yet;
+   aligning them means editing Header.css/Footer.css too.
+   ========================================================================== */
+
+/* ============================================================================
+   1. PAGE SHELL + DESIGN TOKENS
+   ========================================================================== */
 #home-page {
-  --gov-bg: #ffffff;
-  --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
-  --gov-surface: #f8fafc;
-  --gov-border: #cbd5e1;
-  --gov-text: #0f172a;
-  --gov-subtext: #475569;
-  --gov-primary: #1e3a8a;
-  --gov-primary-hover: #1e40af;
-  --gov-radius: 8px;
+  /* --- Layout ------------------------------------------------------------ */
+  /* Single source of truth for the content column width.
+     Header nav is full-bleed and .footer-container is capped at 1480px;
+     raise/lower this one value to re-align the whole page. */
+  --home-container: 1840px;
   --home-page-pad: clamp(12px, 3vw, 28px);
-  --gov-section-gap: 12px;
-  --gov-grid-gap: 12px;
-  --gov-card-padding: 14px;
-  --gov-heading-size: 20px;
-  --gov-subheading-size: 16px;
-  --gov-body-size: 14px;
+  --section-gap: 16px;
+  --section-pad: 26px 28px;
+  --grid-gap: 16px;
+
+  /* --- Colour ------------------------------------------------------------ */
+  --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
+  --gov-surface: #ffffff;
+  --gov-surface-soft: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
+  --gov-border: #e3e9f2;
+  --gov-border-strong: #cfdcf3;
+  --gov-text: #0f172a;
+  --gov-subtext: #4a5568;
+  --gov-muted: #576578;
+  --gov-primary: #1e3a8a;
+  --gov-primary-hover: #1d4ed8;
+
+  /* Accent set — overridden per card via the .blue/.green/.orange/.purple
+     modifiers so pills, icons, bars and buttons all stay in one colour family */
+  --accent: #1e3a8a;
+  --accent-soft: #eff6ff;
+  --accent-line: #bfdbfe;
+  --accent-ink: #1e3a8a;
+
+  /* --- Radius / elevation ------------------------------------------------ */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  --e-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 22px -18px rgba(15, 23, 42, 0.32);
+  --e-card-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 22px 34px -22px rgba(15, 23, 42, 0.4);
+  --e-section: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 28px -24px rgba(15, 23, 42, 0.4);
+
+  /* --- Standardized Type Scale (Consistent Hierarchy) ----------------- */
+  --fs-h2: 23px;       /* All Section Headings (Weight: 700) */
+  --fs-h3: 16.5px;     /* All Card Titles (Weight: 700) */
+  --fs-body: 15px;     /* Section Subtitles / Intro text (Weight: 400) */
+  --fs-card: 14px;     /* Card Body Copy / Descriptions (Weight: 400) */
+  --fs-sm: 13px;       /* Secondary notes / Footnotes */
+  --fs-pill: 11.5px;   /* All Badges, Chips & Pills (Weight: 700 Uppercase) */
+
+  /* --- Buttons ----------------------------------------------------------- */
+  --btn-radius: 8px;
+  --btn-h: 38px;
+  --btn-h-sm: 32px;
+  --btn-h-lg: 46px; /* reserved: hero / page-level CTAs on the other pages */
+  --btn-pad: 0 20px;
+  --btn-pad-sm: 0 14px;
+  --btn-pad-lg: 0 28px;
+  --btn-fs: 13.5px;
+  --btn-fs-sm: 12.5px;
+  --btn-fs-lg: 15px;
+
+  /* --- Single Typography Standard across entire page ----------------- */
+  --font-numeric: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
   width: 100%;
   max-width: 100%;
   min-height: 100vh;
   margin: 0 auto;
-  padding: 0 var(--home-page-pad) 40px;
+  padding: 0 var(--home-page-pad) 48px;
   box-sizing: border-box;
   overflow-x: hidden;
   background: var(--gov-page-bg);
   color: var(--gov-text);
-  font-family: 'Roboto Serif', serif;
-  zoom: 0.9; /* Set default page zoom level to 90% to match user preferred compact look */
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  zoom: 0.9; /* matches header + footer — see note at top of file */
 }
 
-/* Main content stretches with the viewport; inner panels stay readable */
+/* Ensure all elements & numbers inside Home page inherit Montserrat */
+#home-page,
+#home-page *,
+#home-page button,
+#home-page input,
+#home-page select,
+#home-page textarea {
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Preserve Devanagari font for Hindi lines */
+#home-page .gov-subline,
+#home-page .home-section-subtext-hi,
+#home-page .gov-help-bar-desc-hi {
+  font-family: 'Noto Sans Devanagari', 'Mangal', 'Montserrat', sans-serif !important;
+}
+
+/* Accent families ---------------------------------------------------------- */
+#home-page .blue {
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-line: #bfdbfe;
+  --accent-ink: #1d4ed8;
+}
+#home-page .green {
+  --accent: #16a34a;
+  --accent-soft: #f0fdf4;
+  --accent-line: #bbf7d0;
+  --accent-ink: #166534;
+}
+#home-page .orange {
+  --accent: #ea580c;
+  --accent-soft: #fff7ed;
+  --accent-line: #fed7aa;
+  --accent-ink: #c2410c;
+}
+#home-page .purple {
+  --accent: #9333ea;
+  --accent-soft: #faf5ff;
+  --accent-line: #e9d5ff;
+  --accent-ink: #7e22ce;
+}
+
+/* ============================================================================
+   2. SECTION SHELL + HEADINGS
+   ========================================================================== */
 #home-page section {
   width: 100%;
-  max-width: min(1400px, 100%);
-  margin: var(--gov-section-gap) auto 0;
-  padding: var(--gov-card-padding) clamp(14px, 2.8vw, 22px);
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid rgba(203, 213, 225, 0.95);
-  border-radius: var(--gov-radius);
+  max-width: min(var(--home-container), 100%);
+  margin: var(--section-gap) auto 0;
+  padding: var(--section-pad);
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-section);
   box-sizing: border-box;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
 #home-page section:first-child {
   margin-top: 0;
 }
 
-#home-page .section-title,
-#home-page .gov-section-title,
-#home-page .list-section h2 {
-  margin: 0 0 10px;
-  text-align: center;
-  font-size: var(--gov-heading-size);
+#home-page .home-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: var(--fs-h2);
   font-weight: 700;
   line-height: 1.3;
+  letter-spacing: -0.2px;
+  text-align: center;
   color: var(--gov-text);
 }
 
-#home-page .title-icon {
-  color: var(--gov-primary);
-  margin-right: 8px;
+#home-page .home-section-icon {
+  color: #2563eb;
+  font-size: 18px;
 }
 
-#home-page {
-  /* Icon palette (matches Services accent vibe) */
-  --icon-blue: #1976d2;
-  --icon-green: #2e7d32;
-  --icon-orange: #e65100;
-  --icon-purple: #8e24aa;
-  --icon-ink: #0f172a;
+#home-page .home-section-heading {
+  flex-wrap: wrap;
 }
 
-#home-page h3,
-#home-page .feature-title,
-#home-page .resource-content h3,
-#home-page .category-title,
-#home-page .tip-title,
-#home-page .faq-question {
-  margin: 0 0 6px;
-  font-size: var(--gov-subheading-size);
-  font-weight: 700;
-  color: var(--gov-text);
-}
 
-#home-page p,
-#home-page li,
-#home-page .feature-description,
-#home-page .resource-content p,
-#home-page .category-stats,
-#home-page .tip-description,
-#home-page .faq-answer,
-#home-page .gov-section-subtitle,
-#home-page .gov-help-text {
-  margin: 0;
-  font-size: var(--gov-body-size);
-  line-height: 1.5;
+#home-page .home-section-subtext {
+  max-width: 780px;
+  margin: 8px auto 22px;
+  font-size: var(--fs-body);
+  line-height: 1.55;
   color: var(--gov-subtext);
   text-align: center;
 }
 
-/* Hero — full-viewport stripe (gov portal feel) */
+#home-page .home-section-reviewed {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--gov-muted);
+}
+
+#home-page h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gov-text);
+}
+
+#home-page p {
+  margin: 0;
+  font-size: var(--fs-card);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+}
+
+#home-page a {
+  color: var(--gov-primary-hover);
+}
+
+/* A card heading that links to its own page: reads as a heading, behaves as a
+   link. Gives every card real anchor text for internal linking. */
+#home-page h3 > a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.18s var(--ease);
+}
+
+#home-page h3 > a:hover {
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+/* Shared focus ring — keyboard users get the same affordance everywhere */
+#home-page a:focus-visible,
+#home-page button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   3. PRIMITIVES
+   ========================================================================== */
+
+/* --- Card ----------------------------------------------------------------- */
+#home-page .th-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 18px 20px;
+  text-align: center;
+  background:
+    radial-gradient(120% 70px at 50% 0%, rgba(37, 99, 235, 0.045) 0%, rgba(37, 99, 235, 0) 100%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease),
+    border-color 0.22s var(--ease);
+}
+
+/* Hairline highlight along the top edge — the detail that reads "crafted"
+   rather than "bordered box". */
+#home-page .th-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+
+#home-page .th-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--e-card-hover);
+}
+
+/* Thin accent bar across the top — replaces the old 4px border-top so the
+   card outline stays even on all four sides */
+#home-page .th-card--accent::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 62%, rgba(148, 163, 184, 0.35) 100%);
+  z-index: 1;
+}
+
+/* Every standalone figure on the page — indices, counters, table values —
+   renders in the wordmark face with tabular digits so columns line up. */
+#home-page .eval-num,
+#home-page .eval-rule-num,
+#home-page .tip-step-num,
+#home-page .achievement-number-clean {
+  font-family: var(--font-numeric);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* --- Pill / badge --------------------------------------------------------- */
+#home-page .th-pill {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 10px;
+  font-size: var(--fs-pill);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-pill);
+}
+
+/* --- Icon tile ------------------------------------------------------------ */
+#home-page .th-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 12px;
+  font-size: 20px;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
+  flex-shrink: 0;
+}
+
+/* --- Button system -------------------------------------------------------- */
+/* One scale for the whole page: sm (32) / default (38) / lg (46).
+   Every call-to-action on this page uses it, so nothing drifts. */
+#home-page .th-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--btn-h);
+  padding: var(--btn-pad);
+  font-family: inherit;
+  font-size: var(--btn-fs);
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: var(--btn-radius);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease),
+    color 0.18s var(--ease), box-shadow 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+#home-page .th-btn--sm {
+  height: var(--btn-h-sm);
+  padding: var(--btn-pad-sm);
+  font-size: var(--btn-fs-sm);
+}
+
+#home-page .th-btn--lg {
+  height: var(--btn-h-lg);
+  padding: var(--btn-pad-lg);
+  font-size: var(--btn-fs-lg);
+}
+
+#home-page .th-btn--block {
+  width: 100%;
+}
+
+/* Primary — solid brand blue */
+#home-page .th-btn--primary {
+  color: #ffffff;
+  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
+  border-color: #1a327a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18), 0 6px 14px -8px rgba(30, 58, 138, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+#home-page .th-btn--primary:hover {
+  color: #ffffff;
+  background: linear-gradient(180deg, #2f5fd0 0%, #1d4ed8 100%);
+  border-color: #1d4ed8;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.16), 0 12px 22px -10px rgba(29, 78, 216, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+/* Secondary — outlined */
+#home-page .th-btn--secondary {
+  color: var(--gov-primary);
+  background: linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%);
+  border-color: #93a3b8; /* 3:1 against white — the button edge must be visible */
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff;
+}
+
+#home-page .th-btn--secondary:hover {
+  color: var(--gov-primary-hover);
+  background: linear-gradient(180deg, #f4f8ff 0%, #e8f0ff 100%);
+  border-color: #5b86d6;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.07), 0 10px 20px -12px rgba(30, 58, 138, 0.55),
+    inset 0 1px 0 #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Soft — tinted, takes the card's accent family */
+#home-page .th-btn--soft {
+  color: var(--accent-ink);
+  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
+  border-color: var(--accent); /* full accent, not the pale tint — see above */
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
+}
+
+#home-page .th-btn--soft:hover {
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* Press state — declared after the variants so it wins over their :hover lift */
+#home-page .th-btn:active,
+#home-page .th-btn:hover:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* ============================================================================
+   4. GRID SYSTEM
+   Column counts live in `--cols` so breakpoints only override one value.
+   ========================================================================== */
+#home-page .services-grid,
+#home-page .why-grid-container,
+#home-page .overview-specs-grid,
+#home-page .category-grid-clean,
+#home-page .tips-steps-grid,
+#home-page .cert-steps-grid-clean,
+#home-page .updates-board-grid,
+#home-page .testimonials-grid,
+#home-page .achievements-grid-clean,
+#home-page .faq-grid-clean {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+#home-page .services-grid { --cols: 4; }
+#home-page .why-grid-container { --cols: 3; }
+#home-page .overview-specs-grid { --cols: 4; }
+#home-page .category-grid-clean { --cols: 4; }
+#home-page .tips-steps-grid { --cols: 3; }
+#home-page .cert-steps-grid-clean { --cols: 3; }
+#home-page .updates-board-grid { --cols: 4; }
+#home-page .testimonials-grid { --cols: 3; }
+#home-page .achievements-grid-clean { --cols: 4; }
+#home-page .faq-grid-clean { --cols: 2; }
+
+/* ============================================================================
+   5. HERO
+   The hero's vertical metrics are intentionally frozen: padding, h1 size,
+   paragraph size, trust-chip box and ticker height together produce the
+   current background height. Restyle colours freely; do not change the
+   values marked FROZEN without re-measuring the hero height.
+   ========================================================================== */
 #home-page .hero-section {
+  position: relative;
   text-align: center;
   max-width: none;
   width: calc(100% + (2 * var(--home-page-pad)));
   margin-inline: calc(-1 * var(--home-page-pad));
-  padding: clamp(16px, 3.2vw, 30px) var(--home-page-pad);
+  padding: clamp(16px, 3.2vw, 30px) var(--home-page-pad); /* FROZEN */
   border: none;
-  border-bottom: 1px solid rgba(203, 213, 225, 0.9);
+  border-bottom: 1px solid #dbe4f3;
   border-radius: 0;
-  background: linear-gradient(180deg, #ffffff 0%, #edf4ff 60%, #f8fafc 100%);
-  box-shadow: 0 4px 15px -3px rgba(15, 23, 42, 0.05);
-  position: relative;
+  background:
+    radial-gradient(900px 200px at 50% -10%, rgba(37, 99, 235, 0.12) 0%, rgba(37, 99, 235, 0) 72%),
+    radial-gradient(rgba(30, 58, 138, 0.055) 1px, transparent 1px),
+    linear-gradient(180deg, #ffffff 0%, #eef4ff 58%, #f8fafc 100%);
+  background-size: auto, 22px 22px, auto;
+  box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.1);
   overflow: hidden;
 }
 
+/* Brand rule across the very top of the hero. Absolutely positioned, so it
+   adds zero height. */
+#home-page .hero-section::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 30%, #60a5fa 50%, #2563eb 70%, #1e3a8a 100%);
+  z-index: 2;
+}
+
+/* Soft centre glow */
 #home-page .hero-section::before {
   content: '';
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 600px;
-  height: 300px;
+  width: 680px;
+  height: 320px;
   background: radial-gradient(circle, rgba(37, 99, 235, 0.07) 0%, rgba(255, 255, 255, 0) 70%);
   pointer-events: none;
   z-index: 0;
 }
 
 #home-page .hero-content {
-  max-width: 1100px;
-  margin: 0 auto;
   position: relative;
   z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px; /* was inherited from index.css:183 — stated here so it is visible */
 }
 
 #home-page .hero-content h1 {
-  margin: 0 0 10px;
-  font-size: clamp(24px, 3.8vw, 34px);
-  line-height: 1.25;
-  font-weight: 700;
-  color: #0f172a;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  margin: 0 0 10px; /* FROZEN */
+  font-size: clamp(24px, 3.8vw, 36px); /* FROZEN */
+  line-height: 1.25; /* FROZEN */
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #0f172a; /* Full Deep Black */
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+#home-page .hero-content > p {
+  margin: 0; /* FROZEN */
+  font-size: 14px; /* FROZEN */
+  line-height: 1.5; /* FROZEN */
+  text-align: center;
+  color: var(--gov-subtext);
 }
 
 #home-page .gov-subline {
   display: block;
-  margin-top: 6px;
+  margin-top: 6px; /* FROZEN */
   font-weight: 600;
   color: #1e3a8a;
 }
 
-#home-page .gov-hero-badge {
+#home-page .home-hero-trust-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px; /* FROZEN */
+  margin-top: 12px; /* FROZEN */
+  margin-bottom: 8px; /* FROZEN */
+}
+
+#home-page .trust-chip {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-  padding: 5px 14px;
-  border: 1px solid #bfdbfe;
-  border-radius: 999px;
-  background: #eff6ff;
-  font-size: 13px;
-  font-weight: 700;
+  gap: 6px;
+  padding: 4px 12px; /* FROZEN */
+  font-size: 12px; /* FROZEN */
+  font-weight: 600;
   color: #1e3a8a;
-  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.08);
+  background: linear-gradient(180deg, #ffffff 0%, #f3f7ff 100%);
+  border: 1px solid #c9d9f5;
+  border-radius: var(--r-pill);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07), 0 6px 12px -8px rgba(30, 58, 138, 0.45),
+    inset 0 1px 0 #ffffff;
 }
 
-#home-page .gov-hero-badge-sep {
-  color: #93c5fd;
+#home-page .trust-chip svg {
+  color: #2563eb;
 }
 
-/* ============================================
-   NEWS TICKER BAR - Right to Left sliding
-   ============================================ */
-@keyframes ticker-scroll {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+/* --- Hero ticker ---------------------------------------------------------- */
+#home-page .home-hero-ticker-bar {
+  display: flex;
+  align-items: center;
+  height: 38px; /* FROZEN */
+  width: calc(100% + (2 * var(--home-page-pad)));
+  margin-inline: calc(-1 * var(--home-page-pad));
+  margin-top: 24px; /* FROZEN */
+  margin-bottom: calc(-1 * clamp(16px, 3.2vw, 30px)); /* FROZEN */
+  color: #1e3a8a;
+  font-size: 13px;
+  background: rgba(37, 99, 235, 0.06);
+  border-top: 1px solid rgba(37, 99, 235, 0.15);
+  border-bottom: 1px solid rgba(37, 99, 235, 0.15);
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
-/* Pause animation on hover so user can click */
-#home-page .news-ticker-track-wrapper:hover .news-ticker-track {
+#home-page .home-hero-ticker-bar.is-empty {
+  visibility: hidden;
+}
+
+/* Nothing to scroll — do not keep a compositor animation alive for it */
+#home-page .home-hero-ticker-bar.is-empty .home-hero-ticker-track,
+#home-page .home-hero-ticker-bar.is-paused .home-hero-ticker-track {
   animation-play-state: paused;
 }
 
-.news-ticker-bar {
-  display: flex;
-  flex-direction: row;
-  width: calc(100% + (2 * var(--home-page-pad)));
-  margin-inline: calc(-1 * var(--home-page-pad));
-  margin-top: 16px;
-  background: #1e3a8a;
-  border-radius: 0;
-  overflow: hidden;
-  box-shadow: 0 2px 10px rgba(30, 58, 138, 0.15);
-}
-
-.news-ticker-track-wrapper {
-  flex: 1;
-  overflow: hidden;
+#home-page .home-hero-ticker-track-wrapper {
   position: relative;
   display: flex;
   align-items: center;
-  padding: 0;
-}
-
-.news-ticker-track {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-  animation: ticker-scroll 30s linear infinite;
-  will-change: transform;
-  gap: 0;
-}
-
-.news-ticker-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-  border: none;
-  background: transparent;
-  font-family: inherit;
-  white-space: nowrap;
-  flex-shrink: 0;
-  border-right: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.news-ticker-item:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.news-ticker-tag {
-  flex: 0 0 auto;
-  padding: 3px 10px;
-  border-radius: 4px;
-  font-size: 11px;
-  line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  background: #2563eb;
-  color: white;
-  border: 1px solid #60a5fa;
-}
-
-.news-ticker-tag.live {
-  background: #dc2626;
-  color: white;
-  border-color: #f87171;
-  animation: live-pulse 1.5s ease-in-out infinite;
-}
-
-.news-ticker-tag.results {
-  background: #16a34a;
-  color: white;
-  border-color: #22c55e;
-}
-
-.news-ticker-tag.news {
-  background: #ea580c;
-  color: white;
-  border-color: #fb923c;
-}
-
-.news-ticker-tag.important {
-  background: #9333ea;
-  color: white;
-  border-color: #a855f7;
-}
-
-.news-ticker-tag.new {
-  background: #0891b2;
-  color: white;
-  border-color: #22d3ee;
-}
-
-.news-ticker-tag.update {
-  background: #7c3aed;
-  color: white;
-  border-color: #a78bfa;
-}
-
-.news-ticker-tag.urgent {
-  background: #be123c;
-  color: white;
-  border-color: #fb7185;
-}
-
-.news-ticker-tag.announcement {
-  background: #059669;
-  color: white;
-  border-color: #34d399;
-}
-
-.news-ticker-tag.alert {
-  background: #b45309;
-  color: white;
-  border-color: #fb923c;
-}
-
-.news-ticker-tag.info {
-  background: #0284c7;
-  color: white;
-  border-color: #38bdf8;
-}
-
-.news-ticker-tag.success {
-  background: #059669;
-  color: white;
-  border-color: #34d399;
-}
-
-.news-ticker-tag.warning {
-  background: #ca8a04;
-  color: white;
-  border-color: #facc15;
-}
-
-@keyframes live-pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
-}
-
-.news-ticker-text {
-  font-size: 13px;
-  font-weight: 600;
-  color: white;
-  line-height: 1.3;
-}
-
-.news-ticker-dot {
-  color: rgba(255, 255, 255, 0.35);
-  font-size: 10px;
-  margin: 0 8px;
-  flex-shrink: 0;
-}
-
-/* ============================================
-   END NEWS TICKER BAR
-   ============================================ */
-
-/* Gov section blocks */
-#home-page .gov-section {
-  border: none;
-  padding: 0;
-  margin-top: var(--gov-section-gap);
-  background: transparent;
-  box-shadow: none;
-}
-
-#home-page .gov-section-header {
-  padding: 16px 20px;
-  border: 1px solid #bfdbfe;
-  border-radius: 10px;
-  background: #eff6ff;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(30, 58, 138, 0.05);
-}
-
-#home-page .gov-help-bar-wrap {
-  margin-top: 14px;
-  padding: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  width: 100%;
-}
-
-#home-page .gov-services-bar,
-#home-page .gov-help-bar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 8px 16px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.04);
-  width: 100%;
-  box-sizing: border-box;
-}
-
-#home-page .gov-services-bar-icon,
-#home-page .gov-help-bar-icon {
-  font-size: 16px;
-  color: #1e3a8a;
-  display: flex;
-  align-items: center;
-}
-
-#home-page .gov-services-bar-content,
-#home-page .gov-help-bar-content {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  text-align: left;
-}
-
-#home-page .gov-services-bar-title,
-#home-page .gov-help-bar-title {
-  font-weight: 700;
-  color: #1e3a8a;
-  font-size: 14px;
-}
-
-#home-page .gov-services-bar-desc,
-#home-page .gov-help-bar-desc {
-  color: #334155;
-  font-size: 13.5px;
-}
-
-#home-page .gov-services-bar-desc a,
-#home-page .gov-help-bar-desc a {
-  color: #2563eb;
-  font-weight: 600;
-  text-decoration: underline;
-}
-
-#home-page .gov-services-bar-desc-hi,
-#home-page .gov-help-bar-desc-hi {
-  color: #475569;
-  font-size: 12.5px;
-  border-left: 1.5px solid #cbd5e1;
-  padding-left: 8px;
-}
-
-@media (max-width: 768px) {
-  #home-page .gov-services-bar,
-  #home-page .gov-help-bar {
-    flex-direction: column;
-    text-align: center;
-    gap: 6px;
-  }
-  #home-page .gov-services-bar-content,
-  #home-page .gov-help-bar-content {
-    flex-direction: column;
-    gap: 4px;
-    align-items: center;
-    text-align: center;
-  }
-  #home-page .gov-services-bar-desc-hi,
-  #home-page .gov-help-bar-desc-hi {
-    border-left: none;
-    padding-left: 0;
-  }
-}
-
-#home-page .gov-section-subtitle-hi {
-  display: block;
-  margin-top: 4px;
-  color: #475569;
-  font-size: 13px;
-}
-
-/* Services cards */
-#home-page .dashboard-cards-spacing {
-  margin-top: 10px !important;
-}
-
-#home-page .four-col-layout {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--gov-grid-gap);
-  width: 100%;
-}
-
-/* ============================================================
-   SERVICES CARDS - Exact CourseCard Pattern Match
-   ============================================================ */
-#home-page .modern-panel-card {
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background: #f8fafc;
-  padding: 12px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s;
-  font-family: 'Roboto Serif', serif;
-  position: relative;
-  min-height: 220px;
-  min-width: 200px;
-}
-
-/* Border-top accent per card (matching CourseCard pattern) */
-#home-page .user-dashboard-courses-modern .modern-panel-card:nth-child(1) {
-  border-top: 3px solid #1976d2;
-}
-#home-page .user-dashboard-courses-modern .modern-panel-card:nth-child(2) {
-  border-top: 3px solid #2e7d32;
-}
-#home-page .user-dashboard-courses-modern .modern-panel-card:nth-child(3) {
-  border-top: 3px solid #e65100;
-}
-#home-page .user-dashboard-courses-modern .modern-panel-card:nth-child(4) {
-  border-top: 3px solid #8e24aa;
-}
-
-#home-page .modern-panel-card:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-}
-
-/* Icon - 44x44 square matching CourseCard */
-#home-page .modern-panel-icon-wrapper {
-  width: 44px !important;
-  height: 44px !important;
-  border-radius: 6px !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 8px;
-  flex-shrink: 0;
-}
-
-/* Icon colors matching border-top accent */
-#home-page .user-dashboard-courses-modern .modern-panel-card:nth-child(1) .modern-panel-icon-wrapper {
-  background: #1976d2;
-  border: 1px solid #1976d2;
-}
-#home-page .user-dashboard-courses-modern .modern-panel-card:nth-child(2) .modern-panel-icon-wrapper {
-  background: #2e7d32;
-  border: 1px solid #2e7d32;
-}
-#home-page .user-dashboard-courses-modern .modern-panel-card:nth-child(3) .modern-panel-icon-wrapper {
-  background: #e65100;
-  border: 1px solid #e65100;
-}
-#home-page .user-dashboard-courses-modern .modern-panel-card:nth-child(4) .modern-panel-icon-wrapper {
-  background: #8e24aa;
-  border: 1px solid #8e24aa;
-}
-
-#home-page .modern-panel-icon {
-  color: #ffffff;
-  font-size: 20px;
-}
-
-/* Content section */
-#home-page .modern-panel-title {
-  text-align: center;
-  margin: 0 0 4px;
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  line-height: 1.3;
-}
-
-#home-page .modern-panel-desc {
   flex: 1;
-  text-align: center;
-  margin: 0;
-  font-size: 14px;
-  color: #475569;
-  line-height: 1.5;
-}
-
-/* Footer - tag left + button right (CourseCard pattern) */
-#home-page .modern-panel-footer {
-  width: 100%;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid #cbd5e1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-/* Tag - left side (like CourseCard price) */
-#home-page .modern-panel-tag {
-  font-size: 11px;
-  font-weight: 700;
-  color: #1e3a8a;
-  background: #dbeafe;
-  border: 1px solid #93c5fd;
-  padding: 2px 8px;
-  border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  white-space: nowrap;
-}
-
-/* Button - right side (CourseCard pattern) */
-#home-page .modern-panel-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 32px;
-  min-width: 100px;
-  padding: 0 12px;
-  border-radius: 6px;
-  color: #ffffff;
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 700;
-  transition: opacity 0.2s, transform 0.2s;
-  white-space: nowrap;
-  border: none;
-  cursor: pointer;
-}
-
-/* Button colors matching card accent */
-#home-page .user-dashboard-courses-modern .modern-panel-card:nth-child(1) .modern-panel-btn {
-  background: #1976d2;
-}
-#home-page .user-dashboard-courses-modern .modern-panel-card:nth-child(2) .modern-panel-btn {
-  background: #2e7d32;
-}
-#home-page .user-dashboard-courses-modern .modern-panel-card:nth-child(3) .modern-panel-btn {
-  background: #c2410c;
-}
-#home-page .user-dashboard-courses-modern .modern-panel-card:nth-child(4) .modern-panel-btn {
-  background: #8e24aa;
-}
-
-#home-page .modern-panel-btn:hover {
-  opacity: 0.88;
-  transform: translateY(-1px);
-}
-
-/* Shared card styles */
-#home-page .feature-card,
-#home-page .list-section,
-#home-page .resource-card,
-#home-page .category-card,
-#home-page .tip-card,
-#home-page .achievement-card,
-#home-page .faq-item,
-#home-page .certificate-info-card {
-  border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
-  background: var(--gov-surface);
-  box-shadow: none;
-  padding: var(--gov-card-padding);
-}
-
-#home-page .features-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gov-grid-gap);
-}
-
-#home-page .feature-card {
-  text-align: center;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-#home-page .feature-card:hover {
-  border-color: #94a3b8;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-}
-
-/* Colored icons across Home (gov + premium) */
-#home-page .section-title svg,
-#home-page .gov-section-title svg {
-  color: var(--icon-blue);
-}
-
-/* List check icons: use success green */
-#home-page .list-check-icon {
-  color: var(--icon-green);
-}
-
-/* Feature icons: cycle colors like the Services cards */
-#home-page .features-grid .feature-card:nth-child(4n + 1) .feature-icon {
-  background: var(--icon-blue);
-  border: 1px solid var(--icon-blue);
-}
-#home-page .features-grid .feature-card:nth-child(4n + 2) .feature-icon {
-  background: var(--icon-green);
-  border: 1px solid var(--icon-green);
-}
-#home-page .features-grid .feature-card:nth-child(4n + 3) .feature-icon {
-  background: var(--icon-orange);
-  border: 1px solid var(--icon-orange);
-}
-#home-page .features-grid .feature-card:nth-child(4n + 4) .feature-icon {
-  background: var(--icon-purple);
-  border: 1px solid var(--icon-purple);
-}
-
-/* Achievement icons: cycle same palette */
-#home-page .achievements-grid .achievement-card:nth-child(4n + 1) .achievement-icon {
-  background: var(--icon-blue);
-  border: 1px solid var(--icon-blue);
-}
-#home-page .achievements-grid .achievement-card:nth-child(4n + 2) .achievement-icon {
-  background: var(--icon-green);
-  border: 1px solid var(--icon-green);
-}
-#home-page .achievements-grid .achievement-card:nth-child(4n + 3) .achievement-icon {
-  background: var(--icon-orange);
-  border: 1px solid var(--icon-orange);
-}
-#home-page .achievements-grid .achievement-card:nth-child(4n + 4) .achievement-icon {
-  background: var(--icon-purple);
-  border: 1px solid var(--icon-purple);
-}
-
-/* Resource + category icons: keep gov look but slightly richer */
-#home-page .resource-icon,
-#home-page .category-icon {
-  background: rgba(30, 58, 138, 0.08);
-  border-color: rgba(30, 58, 138, 0.22);
-}
-
-#home-page .feature-accent-bar {
-  display: none;
-}
-
-/* List/info blocks align with `<section>` cards (they’re `<div>`s in markup) */
-#home-page .list-section {
-  width: 100%;
-  max-width: min(1400px, 100%);
-  margin: var(--gov-section-gap) auto 0;
-  box-sizing: border-box;
-}
-
-#home-page .list-section p {
-  margin-bottom: 10px;
-  text-align: center;
-}
-
-#home-page .list-section ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-
-#home-page .list-section li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  border: 1px solid var(--gov-border);
-  border-radius: 6px;
-  background: #ffffff;
-  padding: 8px 10px;
-}
-
-/* Media — centered layout (desktop + mobile) */
-#home-page section.youtube-section {
-  padding-top: 20px;
-  padding-bottom: 24px;
-}
-
-#home-page .youtube-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  max-width: min(920px, 100%);
-  margin-left: auto;
-  margin-right: auto;
-  width: 100%;
-}
-
-#home-page .youtube-section .section-title,
-#home-page .youtube-section .section-description,
-#home-page .video-description {
-  text-align: center;
-}
-
-#home-page .youtube-section .section-description {
-  margin-bottom: 10px;
-}
-
-#home-page .video-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-}
-
-#home-page .video-wrapper {
-  width: 100%;
-  max-width: 880px;
-  margin-left: auto;
-  margin-right: auto;
-  border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.12);
-}
-
-#home-page .youtube-video {
-  width: 100%;
   height: 100%;
-}
-
-#home-page .youtube-video iframe,
-#home-page .youtube-video > button {
-  width: 100% !important;
-  height: 100% !important;
-  border: none;
-}
-
-#home-page .video-description p {
-  margin-top: 8px;
-  max-width: 720px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* List sections — Upgraded modern card grids */
-#home-page .home-premium-list-section {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 22px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-#home-page .home-section-heading {
-  font-size: 20px;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 8px;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .home-section-icon {
-  color: #2563eb;
-  margin-right: 10px;
-}
-
-#home-page .home-section-subtext {
-  font-size: 14px;
-  color: #475569;
-  text-align: center;
-  margin-bottom: 18px;
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .home-list-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 14px;
-}
-
-#home-page .home-list-card-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid #cbd5e1;
-  border-left: 4px solid #2563eb;
-  border-radius: 10px;
-  background: #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-#home-page .home-list-card-item:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.08);
-  border-left-color: #1d4ed8;
-  border-color: #93c5fd;
-}
-
-#home-page .home-list-card-badge {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: #f0fdf4;
-  color: #16a34a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-#home-page .home-list-card-text {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #1e293b;
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
-}
-
-@keyframes homeListFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-#home-page .list-fade-in {
-  animation: homeListFadeIn 0.45s ease forwards;
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #home-page .list-fade-in {
-    animation: none;
-    opacity: 1;
-  }
-
-  #home-page .home-premium-list-section li:hover {
-    background: var(--gov-surface);
-  }
-
-  #home-page .feature-card {
-    transition: none;
-  }
-
-  #home-page .feature-card:hover {
-    box-shadow: none;
-  }
-}
-
-/* Achievements */
-#home-page .achievements-title {
-  text-align: center;
-}
-
-#home-page .achievements-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--gov-grid-gap);
-}
-
-#home-page .achievement-card {
-  text-align: center;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 18px 14px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-  transition: all 0.2s ease;
-}
-
-#home-page .achievement-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
-}
-
-#home-page .achievement-number {
-  margin: 0 0 4px;
-  font-size: 26px;
-  color: #1e3a8a;
-  font-weight: 800;
-}
-
-#home-page .achievement-text {
-  font-size: 13px;
-}
-
-/* Certificate section */
-#home-page .certificate-step {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 8px;
-  padding: 10px;
-  border: 1px solid var(--gov-border);
-  border-radius: 6px;
-  background: #ffffff;
-}
-
-#home-page .step-badge {
-  flex: 0 0 auto;
-  min-width: 62px;
-  border-radius: 999px;
-  text-align: center;
-  background: var(--gov-primary);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.4;
-  padding: 2px 10px;
-}
-
-#home-page .certificate-info-line {
-  margin: 0;
-}
-
-#home-page .certificate-actions {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: nowrap;
-  flex-direction: row;
-  margin-top: 12px;
-  min-height: 40px;
-}
-
-#home-page .certificate-btn,
-#home-page .primary-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  border-radius: 6px;
-  border: 1px solid var(--gov-primary);
-  background: var(--gov-primary);
-  color: #ffffff;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 9px 12px;
-}
-
-#home-page .certificate-btn:hover,
-#home-page .primary-button:hover {
-  background: var(--gov-primary-hover);
-  color: #ffffff;
-}
-
-#home-page .certificate-btn.secondary {
-  background: #ffffff;
-  color: var(--gov-primary);
-}
-
-#home-page .certificate-btn.secondary:hover {
-  background: #eff6ff;
-  color: var(--gov-primary);
-}
-
-/* Practice Resources Section */
-
-#home-page .resources-header {
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-#home-page .resources-subtitle {
-  font-size: var(--gov-body-size);
-  color: var(--gov-subtext);
-  margin-top: 6px;
-}
-
-#home-page .resources-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gov-grid-gap);
-}
-
-#home-page .resource-card {
-  border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
-  background: var(--gov-surface);
-  padding: var(--gov-card-padding);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-#home-page .resource-icon-wrapper {
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--gov-border);
-  background: var(--icon-blue);
-  margin-bottom: 10px;
-}
-
-#home-page .resource-card:nth-child(2) .resource-icon-wrapper {
-  background: var(--icon-green);
-}
-
-#home-page .resource-icon {
-  font-size: 20px;
-  color: #ffffff;
-  margin: 0;
-}
-
-#home-page .resource-title {
-  margin: 0 0 6px;
-  font-size: var(--gov-subheading-size);
-  font-weight: 700;
-  color: var(--gov-text);
-}
-
-#home-page .resource-desc {
-  margin: 0 0 10px;
-  font-size: var(--gov-body-size);
-  color: var(--gov-subtext);
-  line-height: 1.5;
-}
-
-#home-page .resource-features {
-  list-style: decimal;
-  padding-left: 20px;
-  margin: 0 auto;
-  width: fit-content;
-  text-align: left;
-}
-
-#home-page .resource-features li {
-  display: list-item;
-  padding: 4px 0;
-  font-size: var(--gov-body-size);
-  color: var(--gov-subtext);
-  list-style-position: outside;
-  text-align: left;
-}
-
-/* Category Cards */
-#home-page .category-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--gov-grid-gap);
-}
-
-#home-page .category-card {
-  border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
-  background: var(--gov-surface);
-  padding: var(--gov-card-padding);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 10px;
-}
-
-#home-page .category-icon-wrapper {
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--gov-border);
-  background: var(--icon-blue);
-  margin-bottom: 10px;
-}
-
-#home-page .category-grid .category-card:nth-child(4n + 1) .category-icon-wrapper {
-  background: var(--icon-blue);
-}
-#home-page .category-grid .category-card:nth-child(4n + 2) .category-icon-wrapper {
-  background: var(--icon-green);
-}
-#home-page .category-grid .category-card:nth-child(4n + 3) .category-icon-wrapper {
-  background: var(--icon-orange);
-}
-#home-page .category-grid .category-card:nth-child(4n + 4) .category-icon-wrapper {
-  background: var(--icon-purple);
-}
-
-#home-page .category-icon {
-  font-size: 20px;
-  color: #ffffff;
-  margin: 0;
-}
-
-#home-page .category-title {
-  margin: 0;
-  font-size: var(--gov-subheading-size);
-  font-weight: 700;
-  color: var(--gov-text);
-}
-
-#home-page .category-stats {
-  margin: 0;
-  font-size: var(--gov-body-size);
-  color: var(--gov-subtext);
-}
-
-#home-page .category-card .primary-button {
-  margin-top: auto;
-  font-weight: 600;
-  min-height: 32px;
-  height: 32px;
-}
-
-#home-page .category-grid .category-card:nth-child(4n + 1) .primary-button {
-  background: var(--icon-blue);
-  border-color: var(--icon-blue);
-}
-#home-page .category-grid .category-card:nth-child(4n + 2) .primary-button {
-  background: var(--icon-green);
-  border-color: var(--icon-green);
-}
-#home-page .category-grid .category-card:nth-child(4n + 3) .primary-button {
-  background: var(--icon-orange);
-  border-color: var(--icon-orange);
-}
-#home-page .category-grid .category-card:nth-child(4n + 4) .primary-button {
-  background: var(--icon-purple);
-  border-color: var(--icon-purple);
-}
-
-#home-page .category-grid .category-card:nth-child(4n + 1) .primary-button:hover,
-#home-page .category-grid .category-card:nth-child(4n + 2) .primary-button:hover,
-#home-page .category-grid .category-card:nth-child(4n + 3) .primary-button:hover,
-#home-page .category-grid .category-card:nth-child(4n + 4) .primary-button:hover {
-  filter: brightness(0.95);
-}
-
-/* Pro Typing Tips Section */
-
-#home-page .tips-header {
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-#home-page .tips-subtitle {
-  font-size: var(--gov-body-size);
-  color: var(--gov-subtext);
-  margin-top: 6px;
-}
-
-#home-page .tips-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gov-grid-gap);
-}
-
-#home-page .tip-card {
-  border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
-  background: var(--gov-surface);
-  padding: var(--gov-card-padding);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-#home-page .tip-icon-wrapper {
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--gov-border);
-  background: var(--icon-orange);
-  margin-bottom: 10px;
-}
-
-#home-page .tip-card:nth-child(2) .tip-icon-wrapper {
-  background: var(--icon-green);
-}
-
-#home-page .tip-card:nth-child(3) .tip-icon-wrapper {
-  background: var(--icon-purple);
-}
-
-#home-page .tip-icon {
-  font-size: 20px;
-  color: #ffffff;
-  margin: 0;
-}
-
-#home-page .tip-title {
-  margin: 0 0 6px;
-  font-size: var(--gov-subheading-size);
-  font-weight: 700;
-  color: var(--gov-text);
-}
-
-#home-page .tip-description {
-  margin: 0;
-  font-size: var(--gov-body-size);
-  color: var(--gov-subtext);
-  line-height: 1.5;
-}
-
-/* FAQ Section */
-
-#home-page .faq-header {
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-#home-page .faq-subtitle {
-  font-size: var(--gov-body-size);
-  color: var(--gov-subtext);
-  margin-top: 6px;
-}
-
-#home-page .faq-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gov-grid-gap);
-}
-
-#home-page .faq-item {
-  border: 1px solid #cbd5e1;
-  border-left: 4px solid #2563eb;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 16px;
-  min-height: 120px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.2s ease;
-}
-
-#home-page .faq-item:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
-  border-left-color: #1d4ed8;
-}
-
-#home-page .faq-question-wrapper {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
-#home-page .faq-question-icon {
-  font-size: 18px;
-  color: var(--gov-primary);
-  margin-top: 2px;
-  flex-shrink: 0;
-}
-
-#home-page .faq-question {
-  margin: 0;
-  font-size: var(--gov-subheading-size);
-  font-weight: 700;
-  color: var(--gov-text);
-  line-height: 1.4;
-  padding-left: 0;
-}
-
-#home-page .faq-answer {
-  margin: 0;
-  font-size: var(--gov-body-size);
-  color: var(--gov-subtext);
-  line-height: 1.5;
-  padding-left: 0;
-}
-
-/* Icon utility (single shared style) */
-#home-page .resource-icon,
-#home-page .category-icon,
-#home-page .feature-icon,
-#home-page .achievement-icon {
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  font-size: 20px;
-  margin: 0 auto 8px;
-  flex-shrink: 0;
-}
-
-/* White icon color for all */
-#home-page .resource-icon svg,
-#home-page .category-icon svg,
-#home-page .feature-icon svg,
-#home-page .achievement-icon svg {
-  color: #fff !important;
-  font-size: 20px !important;
-}
-
-/* Neutralize legacy flashy class names (keep list-section polish above) */
-#home-page .upgraded-panel-item,
-#home-page .upgraded-feature-card,
-#home-page .upgraded-achievement-card,
-#home-page .upgraded-resource-card,
-#home-page .upgraded-category-card,
-#home-page .feature-accent-bar,
-#home-page .icon-glow,
-#home-page .animate-counter {
-  animation: none;
-  transition: none;
-  transform: none;
-  box-shadow: none;
-}
-
-/* Responsive */
-@media (max-width: 1200px) {
-  #home-page .four-col-layout,
-  #home-page .category-grid,
-  #home-page .achievements-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 992px) {
-  #home-page .tips-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  #home-page .faq-list {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  #home-page section {
-    padding: 12px;
-    margin-top: var(--gov-section-gap);
-  }
-
-  /* Avoid horizontal scroll—card-style hero inset on narrow screens */
-  #home-page .hero-section {
-    width: 100%;
-    margin-inline: 0;
-    border-radius: var(--gov-radius);
-  }
-
-  #home-page .hero-content h1 {
-    font-size: 24px;
-  }
-
-  /* Ticker mobile responsive */
-  .news-ticker-bar {
-    width: 100%;
-    margin-inline: 0;
-    border-radius: 6px;
-  }
-
-  .news-ticker-label {
-    padding: 6px 10px;
-    font-size: 10px;
-  }
-
-  .news-ticker-text {
-    font-size: 12px;
-  }
-
-  .news-ticker-item {
-    padding: 8px 10px;
-    gap: 6px;
-  }
-
-  .news-ticker-tag {
-    font-size: 10px;
-    padding: 2px 7px;
-  }
-
-  #home-page .four-col-layout,
-  #home-page .features-grid,
-  #home-page .resources-grid,
-  #home-page .category-grid,
-  #home-page .tips-grid,
-  #home-page .achievements-grid {
-    grid-template-columns: 1fr;
-    gap: var(--gov-grid-gap);
-  }
-
-  #home-page .certificate-step {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  #home-page .certificate-actions {
-    flex-direction: row;
-  }
-}
-
-/* ── Upgraded Achievements Section ────────────────────────── */
-#home-page .achievements-section-clean {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 22px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-#home-page .achievements-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 992px) {
-  #home-page .achievements-grid-clean {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 576px) {
-  #home-page .achievements-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-#home-page .achievement-card-clean {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 18px 14px;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-}
-
-#home-page .achievement-card-clean.blue { border-top: 4px solid #2563eb; }
-#home-page .achievement-card-clean.green { border-top: 4px solid #16a34a; }
-#home-page .achievement-card-clean.orange { border-top: 4px solid #ea580c; }
-#home-page .achievement-card-clean.purple { border-top: 4px solid #9333ea; }
-
-#home-page .achievement-card-clean:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 22px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-#home-page .card-icon-pill-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 12px;
-  width: 100%;
-}
-
-#home-page .achievement-pill {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  margin-bottom: 12px;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .achievement-pill.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-#home-page .achievement-pill.green { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
-#home-page .achievement-pill.orange { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
-#home-page .achievement-pill.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
-
-#home-page .achievement-icon-clean {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  margin-bottom: 10px;
-}
-
-#home-page .achievement-icon-clean.blue {
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-}
-
-#home-page .achievement-icon-clean.green {
-  background: #f0fdf4;
-  color: #16a34a;
-  border: 1px solid #bbf7d0;
-}
-
-#home-page .achievement-icon-clean.orange {
-  background: #fff7ed;
-  color: #ea580c;
-  border: 1px solid #fed7aa;
-}
-
-#home-page .achievement-icon-clean.purple {
-  background: #faf5ff;
-  color: #9333ea;
-  border: 1px solid #e9d5ff;
-}
-
-#home-page .achievement-number-clean {
-  font-size: 26px;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 4px;
-  font-family: 'Montserrat', sans-serif;
-}
-
-#home-page .achievement-text-clean {
-  font-size: 13px;
-  color: #475569;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* ── Upgraded Official Certificate Instructions Section ────────── */
-#home-page .certificate-info-section-clean {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 22px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-#home-page .cert-steps-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-@media (max-width: 992px) {
-  #home-page .cert-steps-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-#home-page .cert-step-card-clean {
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #1e3a8a;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 18px 16px;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-#home-page .cert-step-card-clean:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-  border-top-color: #1e3a8a;
-}
-
-#home-page .cert-step-number {
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.5px;
-  color: #1e3a8a;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  padding: 3px 10px;
-  border-radius: 999px;
-  margin-bottom: 10px;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .cert-step-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .cert-step-desc {
-  font-size: 13px;
-  color: #475569;
-  margin: 0;
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .cert-actions-clean {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-#home-page .cert-main-btn {
-  background: #1e3a8a;
-  color: #ffffff;
-  border: 1px solid #1e3a8a;
-  font-size: 13.5px;
-  font-weight: 700;
-  padding: 10px 22px;
-  border-radius: 8px;
-  text-decoration: none;
-  transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .cert-main-btn:hover {
-  background: #1d4ed8;
-  border-color: #1d4ed8;
-  color: #ffffff;
-  transform: translateY(-1px);
-}
-
-#home-page .cert-sec-btn {
-  background: #ffffff;
-  color: #1e3a8a;
-  border: 1px solid #cbd5e1;
-  font-size: 13.5px;
-  font-weight: 700;
-  padding: 10px 18px;
-  border-radius: 8px;
-  text-decoration: none;
-  transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .cert-sec-btn:hover {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-  color: #1d4ed8;
-  transform: translateY(-1px);
-}
-
-/* ── Upgraded Exam Categories Section ────────────────────────── */
-#home-page .exam-categories-clean {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 22px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-#home-page .category-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 1200px) {
-  #home-page .category-grid-clean {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 576px) {
-  #home-page .category-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-#home-page .category-card-clean {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 20px 16px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  position: relative;
-}
-
-#home-page .category-card-clean.blue { border-top: 4px solid #2563eb; }
-#home-page .category-card-clean.green { border-top: 4px solid #16a34a; }
-#home-page .category-card-clean.orange { border-top: 4px solid #ea580c; }
-#home-page .category-card-clean.purple { border-top: 4px solid #9333ea; }
-
-#home-page .category-card-clean:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-#home-page .category-card-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 12px;
-  width: 100%;
-}
-
-#home-page .category-badge {
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .category-badge.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-#home-page .category-badge.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-#home-page .category-badge.orange { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
-#home-page .category-badge.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
-
-#home-page .category-enrolled {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #64748b;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .category-icon-clean {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  margin-bottom: 12px;
-}
-
-#home-page .category-icon-clean.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-#home-page .category-icon-clean.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-#home-page .category-icon-clean.orange { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
-#home-page .category-icon-clean.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
-
-#home-page .category-title-clean {
-  font-size: 16.5px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .category-desc-clean {
-  font-size: 12.5px;
-  color: #475569;
-  margin: 0 0 16px 0;
-  line-height: 1.45;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .category-btn {
-  margin-top: auto;
-  font-size: 12.5px;
-  font-weight: 700;
-  text-decoration: none;
-  padding: 8px 16px;
-  border-radius: 8px;
-  width: 100%;
-  box-sizing: border-box;
-  text-align: center;
-  transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .category-btn.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-#home-page .category-btn.blue:hover { background: #2563eb; color: #ffffff; }
-
-#home-page .category-btn.green { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
-#home-page .category-btn.green:hover { background: #166534; color: #ffffff; }
-
-#home-page .category-btn.orange { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
-#home-page .category-btn.orange:hover { background: #c2410c; color: #ffffff; }
-
-#home-page .category-btn.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
-#home-page .category-btn.purple:hover { background: #9333ea; color: #ffffff; }
-
-/* ── Upgraded Practice Resources Section ────────────────────────── */
-#home-page .resources-section-clean {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 22px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-#home-page .resources-grid-clean.cols-3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 992px) {
-  #home-page .resources-grid-clean.cols-3 {
-    grid-template-columns: 1fr;
-  }
-}
-
-#home-page .resource-card-clean {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 22px 18px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-}
-
-#home-page .resource-card-clean:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-#home-page .resource-badge-pill {
-  font-size: 10.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  margin-bottom: 12px;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .resource-badge-pill.blue {
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-}
-
-#home-page .resource-badge-pill.green {
-  background: #f0fdf4;
-  color: #166534;
-  border: 1px solid #bbf7d0;
-}
-
-#home-page .resource-badge-pill.purple {
-  background: #faf5ff;
-  color: #9333ea;
-  border: 1px solid #e9d5ff;
-}
-
-#home-page .resource-icon-clean {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  margin: 0;
-}
-
-#home-page .resource-icon-clean.blue {
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-}
-
-#home-page .resource-icon-clean.green {
-  background: #f0fdf4;
-  color: #16a34a;
-  border: 1px solid #bbf7d0;
-}
-
-#home-page .resource-icon-clean.purple {
-  background: #faf5ff;
-  color: #9333ea;
-  border: 1px solid #e9d5ff;
-}
-
-#home-page .resource-title-clean {
-  font-size: 16.5px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .resource-desc-clean {
-  font-size: 13px;
-  color: #64748b;
-  margin: 0 0 14px 0;
-  text-align: center;
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .resource-bullets-clean {
-  list-style: none;
-  padding: 0;
-  margin: 0 auto 16px auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-align: left;
-  width: fit-content;
-}
-
-#home-page .resource-bullets-clean li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  color: #334155;
-  text-align: left;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .resource-bullets-clean svg {
-  color: #16a34a;
-  font-size: 13px;
-  flex-shrink: 0;
-}
-
-#home-page .resource-action-btn {
-  margin-top: auto;
-  font-size: 12.5px;
-  font-weight: 700;
-  text-decoration: none;
-  padding: 8px 16px;
-  border-radius: 8px;
-  transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .resource-action-btn.blue {
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-}
-
-#home-page .resource-action-btn.blue:hover {
-  background: #2563eb;
-  color: #ffffff;
-}
-
-#home-page .resource-action-btn.green {
-  background: #f0fdf4;
-  color: #166534;
-  border: 1px solid #bbf7d0;
-}
-
-#home-page .resource-action-btn.green:hover {
-  background: #166534;
-  color: #ffffff;
-}
-
-#home-page .resource-action-btn.purple {
-  background: #faf5ff;
-  color: #9333ea;
-  border: 1px solid #e9d5ff;
-}
-
-#home-page .resource-action-btn.purple:hover {
-  background: #9333ea;
-  color: #ffffff;
-}
-
-/* ── Upgraded FAQ Section ────────────────────────── */
-#home-page .faq-section-clean {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 22px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-#home-page .faq-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 768px) {
-  #home-page .faq-grid-clean {
-    grid-template-columns: 1fr;
-  }
-  #home-page .faq-card-clean {
-    text-align: center;
-    align-items: center;
-    border-left: none;
-    border-top: 4px solid #2563eb;
-  }
-  #home-page .faq-card-header {
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  #home-page .faq-card-header h3 {
-    text-align: center;
-  }
-  #home-page .faq-answer-clean {
-    text-align: center;
-  }
-  #home-page .faq-pill {
-    margin-left: auto;
-    margin-right: auto;
-    align-self: center;
-  }
-}
-
-#home-page .faq-card-clean {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-left: 4px solid #2563eb;
-  border-radius: 10px;
-  padding: 18px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-#home-page .faq-card-clean:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  border-left-color: #1d4ed8;
-}
-
-#home-page .faq-card-header {
-  margin-bottom: 8px;
-  text-align: left;
-  width: 100%;
-}
-
-#home-page .faq-pill {
-  display: inline-block;
-  font-size: 10.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-  margin-bottom: 6px;
-  text-align: left;
-}
-
-#home-page .faq-card-header h3 {
-  margin: 0;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: #0f172a;
-  line-height: 1.45;
-  text-align: left;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .faq-answer-clean {
-  text-align: left;
-  margin: 0;
-  font-size: var(--gov-body-size);
-  line-height: 1.55;
-  color: var(--gov-subtext);
-}
-
-/* ── Upgraded Video Guide / Media Section ────────────────────────── */
-#home-page .youtube-section-clean {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 22px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-#home-page .youtube-container-clean {
-  max-width: 860px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-#home-page .video-wrapper-clean {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.1);
-  margin-bottom: 12px;
 }
 
-#home-page .video-info-clean {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 8px;
-  padding: 10px 16px;
-  text-align: center;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-#home-page .video-info-clean p {
-  margin: 0;
-  font-size: 13px;
-  color: #1e3a8a;
-  font-weight: 600;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* ============================================================
-   1. WHY TYPINGHUB SECTION
-   ============================================================ */
-#home-page .why-typinghub-section {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 22px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-#home-page .why-grid-container {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 992px) {
-  #home-page .why-grid-container {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 576px) {
-  #home-page .why-grid-container {
-    grid-template-columns: 1fr;
-  }
-}
-
-#home-page .why-feature-pill-card {
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #1e3a8a;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 18px 16px;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-#home-page .why-feature-pill-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 22px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-  border-top-color: #1e3a8a;
-}
-
-#home-page .why-pill-badge {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #eff6ff;
-  color: #1e3a8a;
-  border: 1px solid #bfdbfe;
-  margin-bottom: 10px;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .why-feature-pill-card h3 {
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .why-feature-pill-card p {
-  font-size: 13px;
-  color: #475569;
-  line-height: 1.5;
-  margin: 0;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* ============================================================
-   2. GOVERNMENT TYPING TEST SPECIFICATIONS
-   ============================================================ */
-#home-page .exam-overview-section {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 22px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-#home-page .overview-specs-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 992px) {
-  #home-page .overview-specs-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 576px) {
-  #home-page .overview-specs-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-#home-page .overview-spec-box {
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #1e3a8a;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 18px 16px;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-#home-page .overview-spec-box:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-  border-top-color: #1d4ed8;
-}
-
-#home-page .spec-tag {
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  color: #1e3a8a;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  padding: 2px 8px;
-  border-radius: 999px;
-  display: inline-block;
-  margin-bottom: 8px;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .overview-spec-box h3 {
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .overview-spec-box p {
-  font-size: 13px;
-  color: #475569;
-  line-height: 1.5;
-  margin: 0;
-  font-family: 'Roboto Serif', serif;
-  text-align: center;
-}
-
-/* ============================================================
-   3. EXPERT PREPARATION TIPS
-   ============================================================ */
-#home-page .expert-tips-section {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 22px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-#home-page .tips-steps-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 992px) {
-  #home-page .tips-steps-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 576px) {
-  #home-page .tips-steps-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-#home-page .tip-step-card {
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #1e3a8a;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 18px 16px;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-#home-page .tip-step-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 22px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-  border-top-color: #1e3a8a;
-}
-
-#home-page .tip-step-num {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: #eff6ff;
-  color: #1e3a8a;
-  border: 1px solid #bfdbfe;
-  font-size: 15px;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 10px;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .tip-step-card h3 {
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .tip-step-card p {
-  font-size: 13px;
-  color: #475569;
-  line-height: 1.5;
-  margin: 0;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* ============================================================
-   4. LATEST EXAM UPDATES
-   ============================================================ */
-#home-page .exam-updates-section {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 22px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-#home-page .updates-board-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 992px) {
-  #home-page .updates-board-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 576px) {
-  #home-page .updates-board-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-#home-page .update-item-card {
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #2563eb;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 18px 16px;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-#home-page .update-item-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-  border-top-color: #2563eb;
-}
-
-#home-page .update-year-badge {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  color: #2563eb;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  padding: 2px 8px;
-  border-radius: 999px;
-  display: inline-block;
-  margin-bottom: 8px;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .update-item-card h3 {
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .update-item-card p {
-  font-size: 13px;
-  color: #475569;
-  line-height: 1.5;
-  margin: 0;
-  font-family: 'Roboto Serif', serif;
-  text-align: center;
-}
-
-/* ============================================================
-   5. SUCCESS STORIES & TESTIMONIALS
-   ============================================================ */
-#home-page .testimonials-section {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 22px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-#home-page .testimonials-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 768px) {
-  #home-page .testimonials-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-#home-page .testimonial-card {
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 18px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-}
-
-#home-page .testimonial-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-#home-page .testimonial-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-  width: 100%;
-}
-
-#home-page .avatar-circle {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: #1e3a8a;
-  color: #ffffff;
-  font-weight: 800;
-  font-size: 15px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-#home-page .testimonial-header h3 {
-  margin: 0 0 2px 0;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: #0f172a;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .testimonial-tag {
-  font-size: 12px;
-  color: #64748b;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .wpm-badge {
-  margin-left: auto;
-  font-size: 11px;
-  font-weight: 800;
-  color: #166534;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-family: 'Roboto Serif', serif;
-}
-
-#home-page .testimonial-quote {
-  font-size: 13.5px;
-  color: #334155;
-  line-height: 1.55;
-  margin: 0;
-  font-style: italic;
-  font-family: 'Roboto Serif', serif;
-  text-align: left;
-}
-
-/* Force hero trust chips into a single horizontal row on mobile */
-@media (max-width: 576px) {
-  #home-page .home-hero-trust-row {
-    flex-wrap: nowrap !important;
-    gap: 4px !important;
-    justify-content: center !important;
-    width: 100% !important;
-    padding: 0 !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    box-sizing: border-box !important;
-  }
-  
-  #home-page .trust-chip {
-    font-size: clamp(7.5px, 2.2vw, 10.5px) !important;
-    padding: 3px 5px !important;
-    gap: 3px !important;
-    border-radius: 4px !important;
-    white-space: nowrap !important;
-    flex: 1 1 0% !important;
-    justify-content: center !important;
-    box-sizing: border-box !important;
-    letter-spacing: -0.1px !important;
-  }
-
-  #home-page .trust-chip svg {
-    font-size: clamp(7.5px, 2vw, 9.5px) !important;
-    margin-right: 0 !important;
-  }
-}
-
-/* ============================================================
-   HOME HERO-SPECIFIC TICKER BAR STYLES
-   ============================================================ */
-.home-hero-ticker-bar {
-  background: rgba(37, 99, 235, 0.06); /* Soft translucent brand blue */
-  border-top: 1px solid rgba(37, 99, 235, 0.15);
-  border-bottom: 1px solid rgba(37, 99, 235, 0.15);
-  color: #1e3a8a;
-  font-size: 13px;
-  height: 38px;
-  width: calc(100% + (2 * var(--home-page-pad)));
-  margin-inline: calc(-1 * var(--home-page-pad));
-  margin-top: 24px;
-  margin-bottom: calc(-1 * clamp(16px, 3.2vw, 30px));
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-.home-hero-ticker-track-wrapper {
-  flex: 1;
-  overflow: hidden;
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 100%;
-}
-
-.home-hero-ticker-track {
+#home-page .home-hero-ticker-track {
   display: flex;
   align-items: center;
   white-space: nowrap;
   animation: home-ticker-scroll 25s linear infinite;
-  will-change: transform;
 }
 
-.home-hero-ticker-track-wrapper:hover .home-hero-ticker-track {
+#home-page .home-hero-ticker-track-wrapper:hover .home-hero-ticker-track,
+#home-page .home-hero-ticker-track-wrapper:focus-within .home-hero-ticker-track {
   animation-play-state: paused;
 }
 
-.home-hero-ticker-item {
+/* Pause / resume control — required for moving content (WCAG 2.2.2).
+   Sits inside the existing 38px bar, so the hero height is unaffected. */
+#home-page .home-hero-ticker-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit; /* buttons do not inherit it by default */
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  padding: 0;
+  font-size: 10px;
+  color: #1e3a8a;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+#home-page .home-hero-ticker-toggle:hover {
+  color: #ffffff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+#home-page .home-hero-ticker-item {
   display: inline-flex;
   align-items: center;
   padding: 0 20px;
-  font-weight: 500;
+  font-weight: 600;
   box-sizing: border-box;
 }
 
-.home-hero-ticker-text {
-  color: #1e3a8a; /* Vibrant brand dark blue for text */
-  font-size: 12.5px;
+#home-page .home-hero-ticker-text {
+  color: #1e3a8a;
+  font-size: 13.5px;
   line-height: 1;
 }
 
-.home-hero-ticker-link {
-  color: #dc2626 !important; /* Vibrant Red for key action links */
-  text-decoration: underline !important;
-  font-size: 11px;
+#home-page .home-hero-ticker-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 12px;
+  padding: 3px 12px;
+  font-family: inherit;
+  font-size: 11.5px;
   font-weight: 700;
-  margin-left: 8px;
-  transition: color 0.15s ease;
+  letter-spacing: 0.3px;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+  border: 1px solid #c2410c;
+  border-radius: var(--r-pill);
+  text-decoration: none;
   cursor: pointer;
+  box-shadow: 0 2px 5px rgba(234, 88, 12, 0.3);
+  transition: all 0.18s var(--ease);
 }
 
-.home-hero-ticker-link:hover {
-  color: #b91c1c !important; /* Darker Red on hover */
+#home-page .home-hero-ticker-link::after {
+  content: '\203A'; /* single right angle quote — a light "go" cue */
+  font-size: 13px;
+  line-height: 1;
+  transform: translateY(-0.5px);
+  color: #ffffff;
 }
 
-.home-hero-ticker-dot {
-  color: #fca5a5; /* Soft red separator dot */
-  margin-left: 20px;
-  font-size: 10px;
+#home-page .home-hero-ticker-link:hover {
+  color: #ffffff;
+  background: linear-gradient(135deg, #c2410c 0%, #ea580c 100%);
+  border-color: #9a3412;
+  box-shadow: 0 4px 10px rgba(234, 88, 12, 0.45);
+  transform: translateY(-1px);
+}
+
+#home-page .home-hero-ticker-dot {
+  margin: 0 4px 0 18px;
+  font-size: 7px;
+  color: #93b4ea;
 }
 
 @keyframes home-ticker-scroll {
@@ -2739,3 +733,700 @@
   100% { transform: translateX(-50%); }
 }
 
+/* ============================================================================
+   6. SECTION-SPECIFIC STYLING
+   ========================================================================== */
+
+/* --- 6.1 Practice tools (services) --------------------------------------- */
+#home-page .modern-panel-card {
+  min-height: 218px;
+  padding: 18px 16px;
+}
+
+#home-page .modern-panel-card::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: var(--r-md) var(--r-md) 0 0;
+}
+
+#home-page .modern-panel-icon-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 10px;
+  background: var(--accent);
+  border-radius: var(--r-md);
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px -8px var(--accent);
+}
+
+#home-page .modern-panel-icon {
+  font-size: 20px;
+  color: #ffffff;
+}
+
+#home-page .modern-panel-title {
+  margin: 0 0 4px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+#home-page .modern-panel-desc {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-card);
+  color: var(--gov-subtext);
+  text-align: center;
+}
+
+#home-page .modern-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap; /* safety valve: tag + CTA drop to two lines before overflowing */
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--gov-border);
+}
+
+#home-page .modern-panel-tag {
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--gov-primary);
+  background: #eef4ff;
+  border: 1px solid #d5e2fb;
+  border-radius: var(--r-pill);
+}
+
+#home-page .modern-panel-btn {
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18);
+}
+
+#home-page .modern-panel-btn:hover {
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 16px -8px var(--accent);
+}
+
+/* --- 6.2 Why TypingHub / specs / updates / tips (uniform text cards) ------ */
+#home-page .why-feature-pill-card p,
+#home-page .overview-spec-box p,
+#home-page .update-item-card p,
+#home-page .tip-step-card p,
+#home-page .cert-step-desc {
+  font-size: var(--fs-card);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+  text-align: center;
+}
+
+/* --- 6.3 Exam categories -------------------------------------------------- */
+#home-page .category-card-clean {
+  padding: 22px 16px;
+}
+
+#home-page .category-title-clean {
+  margin: 0 0 6px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+#home-page .category-desc-clean {
+  margin: 0 0 16px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--gov-subtext);
+  text-align: center;
+}
+
+#home-page .category-card-clean .th-btn {
+  margin-top: auto;
+}
+
+/* --- 6.4 Expert tips ------------------------------------------------------ */
+#home-page .tip-step-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gov-primary);
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* --- 6.5 Certificate ------------------------------------------------------ */
+#home-page .cert-step-title {
+  margin: 0 0 6px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+#home-page .cert-step-desc {
+  margin: 0;
+}
+
+#home-page .cert-actions-clean {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* --- 6.6 Testimonials ------------------------------------------------------
+   Pull-quote first, attribution underneath: reads as testimony rather than as
+   another stat card. */
+#home-page .testimonial-card {
+  align-items: flex-start;
+  padding: 22px 22px 18px;
+  text-align: left;
+}
+
+#home-page .testimonial-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+#home-page .testimonial-head .th-pill {
+  margin-bottom: 0;
+}
+
+#home-page .testimonial-quote {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.65;
+  font-weight: 600;
+  color: #1e293b;
+  text-align: left;
+}
+
+#home-page .testimonial-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--gov-border);
+}
+
+#home-page .avatar-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(140deg, #1e3a8a 0%, #2563eb 100%);
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px -4px rgba(30, 58, 138, 0.65);
+}
+
+#home-page .testimonial-meta {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 110px;
+  min-width: 0;
+}
+
+#home-page .testimonial-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+#home-page .testimonial-tag {
+  font-size: 12.5px;
+  color: var(--gov-muted);
+}
+
+#home-page .wpm-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 11px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  color: #166534;
+  background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+  border: 1px solid #86d3a4;
+  border-radius: var(--r-pill);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff;
+}
+
+#home-page .wpm-badge .eval-num {
+  font-size: 14px;
+  color: #14532d;
+}
+
+/* --- 6.7 Achievements ------------------------------------------------------ */
+#home-page .achievement-card-clean {
+  padding: 24px 16px 18px;
+}
+
+#home-page .achievement-number-clean {
+  margin-bottom: 4px;
+  font-size: 30px;
+  line-height: 1.15;
+  color: var(--gov-primary);
+}
+
+#home-page .achievement-text-clean {
+  font-size: var(--fs-card);
+  font-weight: 600;
+  color: var(--gov-text);
+}
+
+#home-page .achievement-foot {
+  width: 100%;
+  margin-top: 12px;
+  padding-top: 10px;
+  font-size: 12px;
+  color: var(--gov-muted);
+  border-top: 1px solid var(--gov-border);
+}
+
+#home-page .home-rating-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 10px 16px;
+  font-size: var(--fs-sm);
+  color: var(--gov-muted);
+  background: #f8fafc;
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-sm);
+  text-align: center;
+}
+
+#home-page .home-rating-line strong {
+  color: var(--gov-text);
+}
+
+/* Independence / affiliation notice in the certificate section */
+#home-page .home-disclaimer-note {
+  width: 100%;
+  margin: 22px 0 0;
+  padding: 14px 18px;
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  color: var(--gov-subtext);
+  text-align: left;
+  background: linear-gradient(180deg, #fffdf5 0%, #fffbeb 100%);
+  border: 1px solid #fadf8f;
+  border-left: 3px solid #d97706;
+  border-radius: var(--r-sm);
+}
+
+#home-page .home-disclaimer-note strong {
+  color: #92400e;
+}
+
+/* --- 6.8 FAQ ---------------------------------------------------------------
+   Clean FAQ cards with topic pill, question and concise answer. */
+/* --- FAQ — Home is the reference; the typing pages copy this block ------- */
+#home-page .faq-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  text-align: left;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+#home-page .faq-item:hover {
+  border-color: #2563eb;
+  box-shadow: var(--e-card-hover);
+}
+
+#home-page .faq-item-body {
+  min-width: 0;
+}
+
+#home-page .faq-item-topic {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+#home-page .faq-item-body h3 {
+  margin: 0 0 5px;
+  font-size: var(--fs-h3);
+  line-height: 1.4;
+  text-align: left;
+}
+
+#home-page .faq-item-answer {
+  margin: 0;
+  font-size: var(--fs-card);
+  line-height: 1.6;
+  text-align: left;
+  color: var(--gov-subtext);
+}
+
+/* 9 items in 2 columns leaves a trailing half-width card - let it fill the row */
+#home-page .faq-grid-clean > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+#home-page .faq-more-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* --- 6.9 Support strip ---------------------------------------------------- */
+#home-page .home-support-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 26px;
+  overflow: hidden;
+  background:
+    radial-gradient(520px 120px at 8% 0%, rgba(37, 99, 235, 0.1) 0%, rgba(37, 99, 235, 0) 70%),
+    linear-gradient(135deg, #f4f8ff 0%, #ffffff 65%);
+  border-color: #cfdcf3;
+}
+
+#home-page .home-support-strip::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 45%, #60a5fa 100%);
+}
+
+#home-page .home-support-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  font-size: 21px;
+  color: #ffffff;
+  background: linear-gradient(140deg, #2a4ba8 0%, #1e3a8a 100%);
+  border-radius: var(--r-md);
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px -8px rgba(30, 58, 138, 0.75);
+}
+
+#home-page .home-support-eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+#home-page .home-support-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+#home-page .home-support-copy h2 {
+  margin: 0 0 2px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+#home-page .home-support-copy p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--gov-subtext);
+}
+
+#home-page .home-support-copy .home-section-subtext-hi {
+  margin-top: 2px;
+}
+
+#home-page .home-support-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* --- 6.10 Reserved ad slots ----------------------------------------------
+   Geometry only — no ad markup ships until the AdSense account is approved.
+   On approval day: put the <ins class="adsbygoogle"> inside these divs and
+   flip `display` to `block`. `min-height` then holds the unit's box open from
+   first paint, so the ad itself loads without shifting anything below it.
+   (While `display: none` the slot occupies nothing at all.) Three in-content
+   defensible ceiling for this page's word count; never place one in the hero,
+   directly under the sticky header, or beside a card's CTA button. */
+#home-page .home-ad-slot {
+  display: none;
+  width: 100%;
+  max-width: min(var(--home-container), 100%);
+  min-height: 280px;
+  margin: var(--section-gap) auto 0;
+}
+
+/* ============================================================================
+   7. RESPONSIVE
+   Only `--cols` and a few paddings change — the design system stays intact.
+   ========================================================================== */
+
+/* Extra-wide desktops: use the space instead of stretching two columns.
+   Column counts are chosen so no grid ever leaves an orphan row:
+   4-item grids use 4 or 2, the 6-item grids use 3 or 2, the 8-item grids
+   use 4 or 2, and the 9-item FAQ uses 3. */
+/* 2K / ultra-wide: widen the column rather than leaving 1,000px of gutter */
+@media (min-width: 2000px) {
+  #home-page {
+    --home-container: 2000px;
+    --grid-gap: 20px;
+    --section-pad: 30px 28px;
+  }
+}
+
+/* Small desktop / large tablet */
+@media (max-width: 1180px) {
+
+
+  #home-page .services-grid,
+  #home-page .overview-specs-grid,
+  #home-page .updates-board-grid,
+  #home-page .achievements-grid-clean,
+  #home-page .category-grid-clean {
+    --cols: 2;
+  }
+
+  #home-page .eval-rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  #home-page .why-grid-container,
+  #home-page .tips-steps-grid {
+    --cols: 2;
+  }
+
+  #home-page .testimonials-grid {
+    --cols: 1;
+  }
+
+
+  /* The hero keeps the 0.9 factor it used to inherit from #home-page, so its
+     rendered height on phones is byte-identical to before this breakpoint
+     existed. Everything else on the page scales up to match the shell. */
+  #home-page .hero-section {
+    zoom: 0.9;
+  }
+
+  #home-page {
+    /* Match Header.css:292, which drops its own zoom at this same breakpoint.
+       Every declared px below now renders 1:1, so the sizes here are tuned
+       ~10% smaller than their desktop counterparts. */
+    zoom: 1;
+    --section-pad: 18px 14px;
+    --grid-gap: 12px;
+    --section-gap: 12px;
+    --fs-h2: 19px;
+    --fs-h3: 15.5px;
+    --fs-body: 14.5px;
+    --fs-card: 13.5px;
+    --fs-sm: 12.5px;
+    --fs-pill: 11px;
+  }
+
+  #home-page .home-support-strip {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+
+  #home-page .home-support-copy p {
+    text-align: center;
+  }
+}
+
+@media (max-width: 768px) {
+  #home-page .cert-steps-grid-clean {
+    --cols: 1;
+  }
+
+
+  /* Hero becomes an inset card so it never causes horizontal scroll */
+  #home-page .hero-section {
+    width: 100%;
+    margin-inline: 0;
+    border-radius: var(--r-md);
+    border-bottom: 1px solid #dbe4f3;
+  }
+
+  #home-page .home-hero-ticker-bar {
+    width: 100%;
+    margin-inline: 0;
+    margin-bottom: 0;
+    border-radius: var(--r-sm);
+  }
+
+  #home-page .hero-content h1 {
+    font-size: 24px;
+  }
+
+  /* The icon is decorative and eats ~30px of the heading's first line, which
+     is what pushes the longer titles to a third line. The accent rule below
+     carries the visual weight instead. */
+  #home-page .home-section-icon {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  #home-page .services-grid,
+  #home-page .overview-specs-grid,
+  #home-page .updates-board-grid,
+  #home-page .achievements-grid-clean,
+  #home-page .why-grid-container,
+  #home-page .tips-steps-grid,
+  #home-page .category-grid-clean,
+  #home-page .testimonials-grid,
+  #home-page .faq-grid-clean {
+    --cols: 1;
+  }
+
+  #home-page .eval-rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #home-page .testimonial-card {
+    text-align: center;
+    align-items: center;
+  }
+
+  #home-page .testimonial-quote {
+    text-align: center;
+  }
+
+  #home-page .home-support-actions,
+  #home-page .cert-actions-clean,
+  #home-page .faq-more-row {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  #home-page .home-support-actions .th-btn,
+  #home-page .cert-actions-clean .th-btn,
+  #home-page .faq-more-row .th-btn {
+    width: 100%;
+  }
+}
+
+/* Keep the three hero trust chips on one line on phones */
+@media (max-width: 576px) {
+  #home-page .home-hero-trust-row {
+    flex-wrap: nowrap;
+    gap: 4px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Pull only the chip row out to the hero's padding edge and spend the extra
+     width on a legible font size. Doing this on .hero-content instead would
+     re-wrap the h1 and change the hero's height. */
+  #home-page .home-hero-trust-row {
+    margin-left: -18px;
+    margin-right: -18px;
+  }
+
+  #home-page .trust-chip {
+    flex: 1 1 0%;
+    min-width: 0; /* without this the chips overflow the row and get clipped */
+    overflow: hidden;
+    justify-content: center;
+    gap: 3px;
+    padding: 3px 4px;
+    font-size: clamp(7.5px, 2.4vw, 10px);
+    /* Pinned so the larger font does not grow the chip box — the hero's
+       height depends on this row. */
+    line-height: 1.2;
+    letter-spacing: -0.1px;
+    white-space: nowrap;
+    border-radius: 6px;
+    box-sizing: border-box;
+  }
+
+  /* At this size the icons are barely legible and cost ~13px of chip width
+     each — dropping them lets all three labels fit at a readable size. */
+  #home-page .trust-chip svg {
+    display: none;
+  }
+}
+
+/* ============================================================================
+   8. MOTION / ACCESSIBILITY PREFERENCES
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  #home-page .th-card,
+  #home-page .th-btn {
+    transition: none;
+  }
+
+  #home-page .th-card:hover,
+  #home-page .th-btn:hover {
+    transform: none;
+  }
+
+  #home-page .home-hero-ticker-track {
+    animation: none;
+  }
+}

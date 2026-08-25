@@ -37,6 +37,7 @@ const INITIAL_STATS: SscTypingStats = {
   fullMistakes: 0,
   halfMistakes: 0,
   timeTaken: 0,
+  minDurationSeconds: 0,
   backspaces: 0,
   totalWords: 0,
   correctWords: 0,
@@ -245,7 +246,8 @@ export const useTypingTest = (config: TestConfig) => {
         backspaceCount,
         idleTime,
         config.qualificationCriteria.minWpm,
-        config.qualificationCriteria.minAccuracy
+        config.qualificationCriteria.minAccuracy,
+        config.timeLimit
       );
 
       return { alignment, stats };
@@ -381,7 +383,8 @@ export const useTypingTest = (config: TestConfig) => {
           secs,
           backspaceCount,
           config.qualificationCriteria.minWpm,
-          config.qualificationCriteria.minAccuracy
+          config.qualificationCriteria.minAccuracy,
+          config.timeLimit
         )
       );
       setTypingStats(
@@ -391,7 +394,8 @@ export const useTypingTest = (config: TestConfig) => {
           backspaceCount,
           idleTime,
           config.qualificationCriteria.minWpm,
-          config.qualificationCriteria.minAccuracy
+          config.qualificationCriteria.minAccuracy,
+          config.timeLimit
         )
       );
     }

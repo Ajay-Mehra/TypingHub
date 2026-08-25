@@ -1,0 +1,447 @@
+/* ============================================================================
+   TYPINGHUB.IN — SHARED PAGE DESIGN SYSTEM
+   ----------------------------------------------------------------------------
+   GENERATED FROM Home.css (sections 1-4) — Home is the reference implementation.
+   Any page that adds the `th-scope` class to its root element inherits the same
+   tokens, section shell, headings, cards, pills, icons, buttons and grid.
+
+   Import this BEFORE the page's own stylesheet so page rules can still override:
+
+       import '../styles/th-system.css';
+       import './YourPage.css';
+
+   Scoped to .th-scope (specificity 0,2,0) so a page rule written as
+   `.your-page .th-card` wins on a tie by source order.
+
+   NOTE: this file deliberately does NOT set page-shell properties (width,
+   background, padding, zoom). Those stay on each page's own root rule.
+   ========================================================================== */
+
+.th-scope {
+  /* --- Layout ------------------------------------------------------------ */
+  /* Single source of truth for the content column width.
+     Header nav is full-bleed and .footer-container is capped at 1480px;
+     raise/lower this one value to re-align the whole page. */
+  --home-container: 1840px;
+  --home-page-pad: clamp(12px, 3vw, 28px);
+  --section-gap: 16px;
+  --section-pad: 26px 28px;
+  --grid-gap: 16px;
+
+  /* --- Colour ------------------------------------------------------------ */
+  --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
+  --gov-surface: #ffffff;
+  --gov-surface-soft: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
+  --gov-border: #e3e9f2;
+  --gov-border-strong: #cfdcf3;
+  --gov-text: #0f172a;
+  --gov-subtext: #4a5568;
+  --gov-muted: #576578;
+  --gov-primary: #1e3a8a;
+  --gov-primary-hover: #1d4ed8;
+
+  /* Accent set — overridden per card via the .blue/.green/.orange/.purple
+     modifiers so pills, icons, bars and buttons all stay in one colour family */
+  --accent: #1e3a8a;
+  --accent-soft: #eff6ff;
+  --accent-line: #bfdbfe;
+  --accent-ink: #1e3a8a;
+
+  /* --- Radius / elevation ------------------------------------------------ */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  --e-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 22px -18px rgba(15, 23, 42, 0.32);
+  --e-card-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 22px 34px -22px rgba(15, 23, 42, 0.4);
+  --e-section: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 28px -24px rgba(15, 23, 42, 0.4);
+
+  /* --- Standardized Type Scale (Consistent Hierarchy) ----------------- */
+  --fs-h2: 23px;       /* All Section Headings (Weight: 700) */
+  --fs-h3: 16.5px;     /* All Card Titles (Weight: 700) */
+  --fs-body: 15px;     /* Section Subtitles / Intro text (Weight: 400) */
+  --fs-card: 14px;     /* Card Body Copy / Descriptions (Weight: 400) */
+  --fs-sm: 13px;       /* Secondary notes / Footnotes */
+  --fs-pill: 11.5px;   /* All Badges, Chips & Pills (Weight: 700 Uppercase) */
+
+  /* --- Buttons ----------------------------------------------------------- */
+  --btn-radius: 8px;
+  --btn-h: 38px;
+  --btn-h-sm: 32px;
+  --btn-h-lg: 46px; /* reserved: hero / page-level CTAs on the other pages */
+  --btn-pad: 0 20px;
+  --btn-pad-sm: 0 14px;
+  --btn-pad-lg: 0 28px;
+  --btn-fs: 13.5px;
+  --btn-fs-sm: 12.5px;
+  --btn-fs-lg: 15px;
+
+  /* --- Single Typography Standard across entire page ----------------- */
+  --font-numeric: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Ensure all elements & numbers inside Home page inherit Montserrat */
+.th-scope,
+.th-scope *,
+.th-scope button,
+.th-scope input,
+.th-scope select,
+.th-scope textarea {
+  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Preserve Devanagari font for Hindi lines */
+.th-scope .gov-subline,
+.th-scope .home-section-subtext-hi,
+.th-scope .gov-help-bar-desc-hi {
+  font-family: 'Noto Sans Devanagari', 'Mangal', 'Montserrat', sans-serif !important;
+}
+
+/* Accent families ---------------------------------------------------------- */
+.th-scope .blue {
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-line: #bfdbfe;
+  --accent-ink: #1d4ed8;
+}
+.th-scope .green {
+  --accent: #16a34a;
+  --accent-soft: #f0fdf4;
+  --accent-line: #bbf7d0;
+  --accent-ink: #166534;
+}
+.th-scope .orange {
+  --accent: #ea580c;
+  --accent-soft: #fff7ed;
+  --accent-line: #fed7aa;
+  --accent-ink: #c2410c;
+}
+.th-scope .purple {
+  --accent: #9333ea;
+  --accent-soft: #faf5ff;
+  --accent-line: #e9d5ff;
+  --accent-ink: #7e22ce;
+}
+
+/* ============================================================================
+   2. SECTION SHELL + HEADINGS
+   ========================================================================== */
+.th-scope section {
+  width: 100%;
+  max-width: min(var(--home-container), 100%);
+  margin: var(--section-gap) auto 0;
+  padding: var(--section-pad);
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-section);
+  box-sizing: border-box;
+}
+
+.th-scope section:first-child {
+  margin-top: 0;
+}
+
+.th-scope .home-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.2px;
+  text-align: center;
+  color: var(--gov-text);
+}
+
+.th-scope .home-section-icon {
+  color: #2563eb;
+  font-size: 18px;
+}
+
+.th-scope .home-section-heading {
+  flex-wrap: wrap;
+}
+
+
+.th-scope .home-section-subtext {
+  max-width: 780px;
+  margin: 8px auto 22px;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+  text-align: center;
+}
+
+.th-scope .home-section-reviewed {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--gov-muted);
+}
+
+.th-scope h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gov-text);
+}
+
+.th-scope p {
+  margin: 0;
+  font-size: var(--fs-card);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+}
+
+.th-scope a {
+  color: var(--gov-primary-hover);
+}
+
+/* A card heading that links to its own page: reads as a heading, behaves as a
+   link. Gives every card real anchor text for internal linking. */
+.th-scope h3 > a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.18s var(--ease);
+}
+
+.th-scope h3 > a:hover {
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+/* Shared focus ring — keyboard users get the same affordance everywhere */
+.th-scope a:focus-visible,
+.th-scope button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   3. PRIMITIVES
+   ========================================================================== */
+
+/* --- Card ----------------------------------------------------------------- */
+.th-scope .th-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 18px 20px;
+  text-align: center;
+  background:
+    radial-gradient(120% 70px at 50% 0%, rgba(37, 99, 235, 0.045) 0%, rgba(37, 99, 235, 0) 100%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease),
+    border-color 0.22s var(--ease);
+}
+
+/* Hairline highlight along the top edge — the detail that reads "crafted"
+   rather than "bordered box". */
+.th-scope .th-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+
+.th-scope .th-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--e-card-hover);
+}
+
+/* Thin accent bar across the top — replaces the old 4px border-top so the
+   card outline stays even on all four sides */
+.th-scope .th-card--accent::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 62%, rgba(148, 163, 184, 0.35) 100%);
+  z-index: 1;
+}
+
+/* Every standalone figure on the page — indices, counters, table values —
+   renders in the wordmark face with tabular digits so columns line up. */
+.th-scope .eval-num,
+.th-scope .faq-item-num,
+.th-scope .eval-rule-num,
+.th-scope .tip-step-num,
+.th-scope .achievement-number-clean {
+  font-family: var(--font-numeric);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* --- Pill / badge --------------------------------------------------------- */
+.th-scope .th-pill {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 10px;
+  font-size: var(--fs-pill);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-pill);
+}
+
+/* --- Icon tile ------------------------------------------------------------ */
+.th-scope .th-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 12px;
+  font-size: 20px;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
+  flex-shrink: 0;
+}
+
+/* --- Button system -------------------------------------------------------- */
+/* One scale for the whole page: sm (32) / default (38) / lg (46).
+   Every call-to-action on this page uses it, so nothing drifts. */
+.th-scope .th-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--btn-h);
+  padding: var(--btn-pad);
+  font-family: inherit;
+  font-size: var(--btn-fs);
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: var(--btn-radius);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease),
+    color 0.18s var(--ease), box-shadow 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.th-scope .th-btn--sm {
+  height: var(--btn-h-sm);
+  padding: var(--btn-pad-sm);
+  font-size: var(--btn-fs-sm);
+}
+
+.th-scope .th-btn--lg {
+  height: var(--btn-h-lg);
+  padding: var(--btn-pad-lg);
+  font-size: var(--btn-fs-lg);
+}
+
+.th-scope .th-btn--block {
+  width: 100%;
+}
+
+/* Primary — solid brand blue */
+.th-scope .th-btn--primary {
+  color: #ffffff;
+  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
+  border-color: #1a327a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18), 0 6px 14px -8px rgba(30, 58, 138, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.th-scope .th-btn--primary:hover {
+  color: #ffffff;
+  background: linear-gradient(180deg, #2f5fd0 0%, #1d4ed8 100%);
+  border-color: #1d4ed8;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.16), 0 12px 22px -10px rgba(29, 78, 216, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+/* Secondary — outlined */
+.th-scope .th-btn--secondary {
+  color: var(--gov-primary);
+  background: linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%);
+  border-color: #93a3b8; /* 3:1 against white — the button edge must be visible */
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff;
+}
+
+.th-scope .th-btn--secondary:hover {
+  color: var(--gov-primary-hover);
+  background: linear-gradient(180deg, #f4f8ff 0%, #e8f0ff 100%);
+  border-color: #5b86d6;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.07), 0 10px 20px -12px rgba(30, 58, 138, 0.55),
+    inset 0 1px 0 #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Soft — tinted, takes the card's accent family */
+.th-scope .th-btn--soft {
+  color: var(--accent-ink);
+  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
+  border-color: var(--accent); /* full accent, not the pale tint — see above */
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
+}
+
+.th-scope .th-btn--soft:hover {
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* Press state — declared after the variants so it wins over their :hover lift */
+.th-scope .th-btn:active,
+.th-scope .th-btn:hover:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* ============================================================================
+   4. GRID SYSTEM
+   Column counts live in `--cols` so breakpoints only override one value.
+   ========================================================================== */
+.th-scope .th-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+.th-scope .services-grid { --cols: 4; }
+.th-scope .why-grid-container { --cols: 3; }
+.th-scope .overview-specs-grid { --cols: 4; }
+.th-scope .category-grid-clean { --cols: 4; }
+.th-scope .tips-steps-grid { --cols: 3; }
+.th-scope .cert-steps-grid-clean { --cols: 3; }
+.th-scope .updates-board-grid { --cols: 4; }
+.th-scope .testimonials-grid { --cols: 3; }
+.th-scope .achievements-grid-clean { --cols: 4; }
+.th-scope .faq-grid-clean { --cols: 2; }

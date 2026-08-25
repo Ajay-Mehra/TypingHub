@@ -6,11 +6,47 @@ import {
   faSearch, faCheckCircle, faGraduationCap, faTrain, faUserTie, faBriefcase,
   faBalanceScale, faHospital, faShieldAlt, faGavel, faFileAlt, faClock,
   faChartLine, faBullseye, faCertificate, faMobileAlt, faBook, faKeyboard,
-  faLaptopCode, faExclamationTriangle, faLightbulb, faQuestionCircle, faUsers
+  faLaptopCode, faExclamationTriangle, faLightbulb, faQuestionCircle, faUsers,
+  faClipboardCheck
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp, faTelegramPlane } from '@fortawesome/free-brands-svg-icons';
 
+import '../styles/th-system.css';
 import './ExamWiseTest.css';
+
+// FAQ content — one source for the visible cards and the FAQPage schema.
+const examFaqs = [
+  {
+    topic: 'Choosing',
+    q: 'Which exam module should I practise?',
+    a: 'Practise the module named in your own notification. Speed, duration and error rules differ between exams, so a score on one does not predict a pass on another.'
+  },
+  {
+    topic: 'Bilingual',
+    q: 'Should I practise Hindi or English?',
+    a: 'Follow your notification. If it allows either, pick one and stay with it. If your exam tests both, such as several police and court posts, split practice time evenly.'
+  },
+  {
+    topic: 'Speed gain',
+    q: 'How long does 10 WPM take to gain?',
+    a: 'With focused daily practice of 30 to 45 minutes, most candidates see a 5 to 10 WPM gain in three to four weeks. Accuracy usually improves first, speed follows.'
+  },
+  {
+    topic: 'Realism',
+    q: 'Are these mocks the same as the real exam?',
+    a: 'They mirror the NIC and TCS interfaces on word count, font options, duration and backspace behaviour. The official test is still conducted by the exam authority.'
+  },
+  {
+    topic: 'Errors',
+    q: 'What should I do about mistakes in practice?',
+    a: 'Read the post-test breakdown. It separates full mistakes from half mistakes, so you can see whether you are losing marks on whole words or only on spacing and capitals.'
+  },
+  {
+    topic: 'Hardware',
+    q: 'Can I practise on a phone or tablet?',
+    a: 'Yes, with a physical keyboard connected over USB or OTG. The real test is always on a full-size keyboard, so practise on one whenever you can.'
+  }
+];
 
 const ExamWiseTest: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -21,200 +57,200 @@ const ExamWiseTest: React.FC = () => {
     {
       id: 'ssc-cgl',
       icon: faGraduationCap,
-      title: 'SSC CGL',
-      description: 'Official DEST module typing test with real exam passages.',
+      title: 'SSC CGL DEST Test',
+      description: 'Computer-based Data Entry Speed Test for Tax Assistant and Executive posts.',
       link: '/ssc-cgl-test',
       category: 'SSC',
     },
     {
       id: 'ssc-chsl',
       icon: faGraduationCap,
-      title: 'SSC CHSL',
-      description: 'Skill test for LDC, JSA and Data Entry Operator posts.',
+      title: 'SSC CHSL Typing Test',
+      description: '2,000 key depressions in 15 minutes, based on the official SSC NIC software pattern.',
       link: '/ssc-chsl-test',
       category: 'SSC',
     },
     {
       id: 'rrb-ntpc',
       icon: faTrain,
-      title: 'RRB NTPC',
-      description: 'Official Railway skill test for Sr. Clerk & Jr. Accounts Assistant.',
+      title: 'RRB NTPC Typing Test',
+      description: 'TCS exam environment with Krutidev 010 and Mangal font support for Hindi and English.',
       link: '/rrb-ntpc-test',
       category: 'Railway',
     },
     {
       id: 'junior-assistant',
       icon: faBriefcase,
-      title: 'Junior Assistant',
-      description: 'Standard typing practice for state & central Junior Assistant exams.',
+      title: 'Junior Assistant Typing Test',
+      description: 'Clerical grade typing practice for state and central Junior Assistant recruitment.',
       link: '/junior-assistant-test',
       category: 'Government',
     },
     {
       id: 'superintendent',
       icon: faUserTie,
-      title: 'Superintendent',
-      description: 'High-precision clerical typing test for Superintendent exams.',
+      title: 'Superintendent Typing Test',
+      description: 'High-precision clerical typing test matching Superintendent exam standards.',
       link: '/superintendent-test',
       category: 'Government',
     },
     {
       id: 'junior-court-assistant',
       icon: faGavel,
-      title: 'Jr. Court Assistant',
-      description: 'Court typing practice with legal terminology & judicial text.',
+      title: 'Junior Court Assistant DEST',
+      description: 'Legal passage typing practice with judicial terminology for court assistant posts.',
       link: '/junior-court-assistant-test',
       category: 'Court',
     },
     {
       id: 'up-police',
       icon: faShieldAlt,
-      title: 'UP Police',
-      description: 'Official UP Police typing test for Computer Operator posts.',
+      title: 'UP Police Typing Test',
+      description: 'Computer operator and clerk grade typing practice as per UP Police recruitment norms.',
       link: '/up-police-test',
       category: 'Police',
     },
     {
       id: 'bihar-police',
       icon: faShieldAlt,
-      title: 'Bihar Police',
-      description: 'Typing skill test for Bihar Police Steno & Data Entry Operator.',
+      title: 'Bihar Police Typing Test',
+      description: 'Steno and clerk grade typing practice following Bihar Police exam specifications.',
       link: '/bihar-police-test',
       category: 'Police',
     },
     {
       id: 'aiims-crc',
       icon: faHospital,
-      title: 'AIIMS CRC',
-      description: 'Medical & administrative typing test for AIIMS staff recruitment.',
+      title: 'AIIMS CRC Typing Test',
+      description: 'Computer Reservation Clerk typing practice with medical record terminology.',
       link: '/aiims-crc-test',
       category: 'Medical',
     },
     {
       id: 'allahabad-high-court',
       icon: faBalanceScale,
-      title: 'Allahabad High Court',
-      description: 'Official AHC legal typing simulation with real court judgment text.',
+      title: 'Allahabad High Court Typing Test',
+      description: 'High-accuracy legal passage practice for Allahabad High Court clerical posts.',
       link: '/allahabad-high-court-test',
       category: 'Court',
     },
     {
       id: 'kvs-nvs',
       icon: faGraduationCap,
-      title: 'KVS / NVS',
-      description: 'Typing test practice for Kendriya & Navodaya Vidyalaya JSA posts.',
+      title: 'KVS / NVS Typing Test',
+      description: 'Junior Secretariat Assistant typing practice for KVS and NVS recruitment.',
       link: '/kvs-nvs-test',
       category: 'Central',
     },
     {
       id: 'delhi-police-hcm',
       icon: faShieldAlt,
-      title: 'Delhi Police HCM',
-      description: 'Official Delhi Police HCM 25-mark typing skill test.',
+      title: 'Delhi Police HCM Typing Test',
+      description: 'Head Constable Ministerial typing practice as per Delhi Police exam pattern.',
       link: '/delhi-police-hcm-test',
       category: 'Police',
     },
     {
       id: 'epfo-ssa',
       icon: faBriefcase,
-      title: 'EPFO SSA',
-      description: 'Official NTA skill test practice for EPFO Social Security Assistant.',
+      title: 'EPFO SSA Typing Test',
+      description: 'Social Security Assistant computer skill test practice with real passage length.',
       link: '/epfo-ssa-test',
       category: 'Central',
     },
     {
       id: 'rsmssb-ldc',
       icon: faFileAlt,
-      title: 'RSMSSB LDC',
-      description: 'Phase-II typing test for Rajasthan RSSB LDC & Junior Assistant.',
+      title: 'RSMSSB LDC Typing Test',
+      description: 'Rajasthan Lower Division Clerk typing practice in both Hindi and English.',
       link: '/rsmssb-ldc-test',
       category: 'State',
     },
     {
       id: 'upsssc-ja',
       icon: faFileAlt,
-      title: 'UPSSSC Junior Assistant',
-      description: 'Official UPSSSC typing test in Krutidev & Mangal font options.',
+      title: 'UPSSSC Junior Assistant Typing Test',
+      description: 'UPSSSC clerical typing practice with Hindi Krutidev and Mangal layouts.',
       link: '/upsssc-junior-assistant-test',
       category: 'State',
     },
     {
       id: 'mp-cpct',
       icon: faLaptopCode,
-      title: 'MP CPCT',
-      description: 'Mandatory MP government typing scorecard certification test.',
+      title: 'MP CPCT Typing Test',
+      description: 'Centralised proficiency test practice in both Hindi and English CPCT patterns.',
       link: '/mp-cpct-test',
       category: 'State',
     },
     {
       id: 'psssb-clerk',
       icon: faFileAlt,
-      title: 'PSSSB Clerk',
-      description: 'Punjab SSSC clerk typing test in Raavi font & English.',
+      title: 'PSSSB Clerk Typing Test',
+      description: 'Punjab clerk grade typing practice following PSSSB skill test standards.',
       link: '/psssb-clerk-test',
       category: 'State',
     },
     {
       id: 'district-court',
       icon: faGavel,
-      title: 'District Court',
-      description: 'Legal typing practice with court judgments for Reader & Typist posts.',
+      title: 'District Court Typing Test',
+      description: 'District judiciary clerical typing practice with legal passage vocabulary.',
       link: '/district-court-test',
       category: 'Court',
     },
     {
       id: 'supreme-court-jca',
       icon: faGavel,
-      title: 'Supreme Court JCA',
-      description: 'Official Supreme Court of India legal typing test with court judgments.',
+      title: 'Supreme Court JCA Typing Test',
+      description: 'Junior Court Assistant typing practice at Supreme Court accuracy standards.',
       link: '/supreme-court-jca-test',
       category: 'Court',
     },
     {
       id: 'delhi-high-court',
       icon: faBalanceScale,
-      title: 'Delhi High Court',
-      description: 'Delhi High Court Junior Judicial Assistant legal typing test.',
+      title: 'Delhi High Court Typing Test',
+      description: 'Judicial passage typing practice for Delhi High Court clerical recruitment.',
       link: '/delhi-high-court-test',
       category: 'Court',
     },
     {
       id: 'patna-high-court',
       icon: faGavel,
-      title: 'Patna High Court',
-      description: 'Patna High Court skill test for Assistant & Typist recruitment.',
+      title: 'Patna High Court Typing Test',
+      description: 'Legal terminology typing practice for Patna High Court assistant posts.',
       link: '/patna-high-court-test',
       category: 'Court',
     },
     {
       id: 'rajasthan-high-court',
       icon: faBalanceScale,
-      title: 'Rajasthan High Court',
-      description: 'Speed and efficiency typing test for Rajasthan High Court LDC.',
+      title: 'Rajasthan High Court Typing Test',
+      description: 'Court clerical typing practice matching Rajasthan High Court requirements.',
       link: '/rajasthan-high-court-test',
       category: 'Court',
     },
     {
       id: 'punjab-haryana-high-court',
       icon: faGavel,
-      title: 'Punjab & Haryana HC',
-      description: 'Official PHHC Subordinate Court Clerk legal typing practice test.',
+      title: 'Punjab & Haryana High Court Typing Test',
+      description: 'Judicial typing practice for Punjab and Haryana High Court clerk posts.',
       link: '/punjab-haryana-high-court-test',
       category: 'Court',
     },
     {
       id: 'mp-high-court',
       icon: faBalanceScale,
-      title: 'MP High Court',
-      description: 'MP High Court AG-3 typing test with Remington Gail font layout.',
+      title: 'MP High Court Typing Test',
+      description: 'Madhya Pradesh High Court clerical typing practice with legal passages.',
       link: '/mp-high-court-test',
       category: 'Court',
     },
     {
       id: 'bombay-high-court',
       icon: faGavel,
-      title: 'Bombay High Court',
-      description: 'Legal typing test for Bombay High Court & District Court clerks.',
+      title: 'Bombay High Court Typing Test',
+      description: 'High-accuracy legal passage typing practice for Bombay High Court posts.',
       link: '/bombay-high-court-test',
       category: 'Court',
     },
@@ -260,265 +296,181 @@ const ExamWiseTest: React.FC = () => {
 
   // Key Features Section Component
   const KeyFeaturesSection = () => (
-    <section className="exam-categories-clean">
-      <h2 className="home-section-heading">
-        <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" style={{ color: '#2563eb' }} />
-        Key Features for Government Exam Preparation
+    <section className="ewt-section" aria-labelledby="ewt-features-heading">
+      <h2 className="home-section-heading" id="ewt-features-heading">
+        <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" aria-hidden="true" />
+        What Every Mock Includes
       </h2>
-      <p className="home-section-subtext">Everything you need to master typing for SSC, RRB, Police, and Court DEST exams</p>
-      
-      <div className="category-grid-clean">
-        <div className="category-card-clean blue">
-          <div className="category-icon-clean blue">
-            <FontAwesomeIcon icon={faFileAlt} />
-          </div>
-          <h3 className="category-title-clean">Exam-Specific Passages</h3>
-          <p className="category-desc-clean">Content matching real exam patterns with government-style vocabulary, numbers, and formatting.</p>
-        </div>
+      <p className="home-section-subtext">
+        Each exam module is built to that exam&rsquo;s own pattern, not a generic typing drill.
+      </p>
 
-        <div className="category-card-clean green">
-          <div className="category-icon-clean green">
-            <FontAwesomeIcon icon={faClock} />
-          </div>
-          <h3 className="category-title-clean">Timed Practice Mode</h3>
-          <p className="category-desc-clean">Simulate actual exam conditions with precise 10 &amp; 15-minute timers for SSC, RRB, and Court DEST tests.</p>
+      <div className="th-grid ewt-features-grid">
+        <div className="th-card blue">
+          <div className="th-icon blue"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
+          <h3>Exam-Specific Passages</h3>
+          <p>Content matching real exam patterns, with government vocabulary, numerals and formatting.</p>
         </div>
-
-        <div className="category-card-clean orange">
-          <div className="category-icon-clean orange">
-            <FontAwesomeIcon icon={faChartLine} />
-          </div>
-          <h3 className="category-title-clean">Detailed Performance Analytics</h3>
-          <p className="category-desc-clean">Track speed (Gross/Net WPM), accuracy %, key depressions, and error breakdowns after every attempt.</p>
+        <div className="th-card green">
+          <div className="th-icon green"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
+          <h3>Timed Practice Mode</h3>
+          <p>Exact 10 and 15-minute clocks matching SSC, RRB and Court DEST test durations.</p>
         </div>
-
-        <div className="category-card-clean purple">
-          <div className="category-icon-clean purple">
-            <FontAwesomeIcon icon={faBullseye} />
-          </div>
-          <h3 className="category-title-clean">Official Qualifying Criteria</h3>
-          <p className="category-desc-clean">Know exact passing standards for each exam — speed requirements (30/35 WPM), error cutoff limits, and penalties.</p>
+        <div className="th-card orange">
+          <div className="th-icon orange"><FontAwesomeIcon icon={faChartLine} aria-hidden="true" /></div>
+          <h3>Performance Analytics</h3>
+          <p>Gross and Net WPM, accuracy %, key depressions and a full error breakdown after every attempt.</p>
         </div>
-
-        <div className="category-card-clean teal">
-          <div className="category-icon-clean teal">
-            <FontAwesomeIcon icon={faCertificate} />
-          </div>
-          <h3 className="category-title-clean">Verified Skill Certificate</h3>
-          <p className="category-desc-clean">Qualify 3 exam stages to earn an official verified PDF typing certificate with online QR verification.</p>
+        <div className="th-card purple">
+          <div className="th-icon purple"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
+          <h3>Official Qualifying Criteria</h3>
+          <p>The exact passing standard for each exam &mdash; speed, error cutoff and penalty rules.</p>
         </div>
-
-        <div className="category-card-clean indigo">
-          <div className="category-icon-clean indigo">
-            <FontAwesomeIcon icon={faMobileAlt} />
-          </div>
-          <h3 className="category-title-clean">Full Mobile &amp; OTG Compatibility</h3>
-          <p className="category-desc-clean">Connect physical keyboards via USB/OTG cable and practice seamlessly on mobile, tablet, or desktop.</p>
+        <div className="th-card blue">
+          <div className="th-icon blue"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></div>
+          <h3>Verified Certificate</h3>
+          <p>Clear three qualifying stages to earn a verified PDF certificate with QR verification.</p>
+        </div>
+        <div className="th-card green">
+          <div className="th-icon green"><FontAwesomeIcon icon={faMobileAlt} aria-hidden="true" /></div>
+          <h3>Mobile &amp; OTG Support</h3>
+          <p>Connect a physical keyboard over USB or OTG and practise on mobile, tablet or desktop.</p>
         </div>
       </div>
     </section>
   );
 
-  // Why Exam-Specific Practice Matters Section Component
   const WhyExamSpecificSection = () => (
-    <section className="certificate-info-section-clean">
-      <h2 className="home-section-heading">
-        <FontAwesomeIcon icon={faLightbulb} className="home-section-icon" style={{ color: '#ea580c' }} />
+    <section className="ewt-section" aria-labelledby="ewt-why-heading">
+      <h2 className="home-section-heading" id="ewt-why-heading">
+        <FontAwesomeIcon icon={faLightbulb} className="home-section-icon" aria-hidden="true" />
         Why Exam-Specific Practice Matters
       </h2>
-      <p className="home-section-subtext">Each government exam has unique requirements — generic typing practice won't prepare you for real exam day conditions.</p>
+      <p className="home-section-subtext">
+        Generic typing practice does not prepare you for the rules your own exam applies.
+      </p>
 
-      <div className="cert-steps-grid-clean">
-        <div className="cert-step-card-clean">
-          <span className="cert-step-number">REQUIREMENT 01</span>
-          <h3 className="cert-step-title">Speed &amp; Key Depressions</h3>
-          <p className="cert-step-desc">
-            SSC CGL needs 2000 KDPH in 15 mins, CHSL requires 35 WPM (English) / 30 WPM (Hindi), and RRB NTPC expects 30 WPM in 10 mins.
+      <div className="th-grid ewt-why-grid">
+        <div className="th-card th-card--accent">
+          <span className="th-pill">Requirement 01</span>
+          <h3>Speed &amp; key depressions</h3>
+          <p>
+            SSC states 2,000 key depressions in 15 minutes; RRB states 30&ndash;35 WPM over 10.
+            The same typing speed passes one and fails the other.
           </p>
         </div>
-
-        <div className="cert-step-card-clean">
-          <span className="cert-step-number">REQUIREMENT 02</span>
-          <h3 className="cert-step-title">Passage Display Formats</h3>
-          <p className="cert-step-desc">
-            SSC CGL DEST uses printed paper passages to type from, while CHSL and RRB display passages on-screen with automatic auto-scroll.
+        <div className="th-card th-card--accent">
+          <span className="th-pill">Requirement 02</span>
+          <h3>Passage display format</h3>
+          <p>
+            Font, line spacing and how the passage scrolls differ between the NIC and TCS
+            interfaces. Reading rhythm is built on the layout you practise in.
           </p>
         </div>
-
-        <div className="cert-step-card-clean">
-          <span className="cert-step-number">REQUIREMENT 03</span>
-          <h3 className="cert-step-title">Backspace &amp; Error Handling</h3>
-          <p className="cert-step-desc">
-            RRB NTPC completely disables the Backspace key for forward-only typing, whereas SSC exams allow backspace for corrections.
+        <div className="th-card th-card--accent">
+          <span className="th-pill">Requirement 03</span>
+          <h3>Backspace &amp; error handling</h3>
+          <p>
+            Some exams lock correction mid-passage and weight full and half mistakes differently.
+            Practising under the wrong rule builds the wrong habit.
           </p>
         </div>
       </div>
     </section>
   );
 
-  // Preparation Tips Section Component
   const PreparationTipsSection = () => (
-    <section className="certificate-info-section-clean">
-      <h2 className="home-section-heading">
-        <FontAwesomeIcon icon={faGraduationCap} className="home-section-icon" style={{ color: '#16a34a' }} />
-        Expert Preparation Tips for Skill Tests
+    <section className="ewt-section" aria-labelledby="ewt-tips-heading">
+      <h2 className="home-section-heading" id="ewt-tips-heading">
+        <FontAwesomeIcon icon={faGraduationCap} className="home-section-icon" aria-hidden="true" />
+        Preparation Guidelines
       </h2>
-      <p className="home-section-subtext">Proven guidelines to improve WPM speed, maintain steady accuracy, and build confidence under pressure.</p>
+      <p className="home-section-subtext">
+        Four habits that move Net WPM faster than raw speed drills.
+      </p>
 
-      <div className="cert-steps-grid-clean">
-        <div className="cert-step-card-clean">
-          <span className="cert-step-number">STEP 01</span>
-          <h3 className="cert-step-title">Prioritize Accuracy First</h3>
-          <p className="cert-step-desc">Focus on typing accurately without looking at the keyboard. Speed naturally improves as muscle memory forms.</p>
+      <div className="th-grid ewt-tips-grid">
+        <div className="th-card th-card--accent">
+          <span className="th-pill">Step 01</span>
+          <h3>Accuracy before speed</h3>
+          <p>Type without looking at the keyboard. Speed follows once finger positioning is automatic.</p>
         </div>
-
-        <div className="cert-step-card-clean">
-          <span className="cert-step-number">STEP 02</span>
-          <h3 className="cert-step-title">Daily 30-45 Min Practice</h3>
-          <p className="cert-step-desc">Consistent daily practice of 30-45 minutes is far more effective than occasional long weekend practice sessions.</p>
+        <div className="th-card th-card--accent">
+          <span className="th-pill">Step 02</span>
+          <h3>Practise daily, not in bursts</h3>
+          <p>30&ndash;45 minutes every day beats a long weekend session for building muscle memory.</p>
         </div>
-
-        <div className="cert-step-card-clean">
-          <span className="cert-step-number">STEP 03</span>
-          <h3 className="cert-step-title">Proper Posture &amp; Wrist Position</h3>
-          <p className="cert-step-desc">Sit with your back straight, feet flat on the floor, and wrists slightly elevated above the desk to prevent strain.</p>
+        <div className="th-card th-card--accent">
+          <span className="th-pill">Step 03</span>
+          <h3>Sit the full duration</h3>
+          <p>Practise the complete 10 or 15 minutes. Stamina, not peak speed, is what fades on exam day.</p>
         </div>
-
-        <div className="cert-step-card-clean">
-          <span className="cert-step-number">STEP 04</span>
-          <h3 className="cert-step-title">Master Touch Typing Layout</h3>
-          <p className="cert-step-desc">Keep your fingers anchored on the home row keys (ASDF JKL;) and practice without looking down at the physical keys.</p>
-        </div>
-
-        <div className="cert-step-card-clean">
-          <span className="cert-step-number">STEP 05</span>
-          <h3 className="cert-step-title">Take Full-Length Mock Tests</h3>
-          <p className="cert-step-desc">Regularly take 10-minute and 15-minute mock tests under timed exam conditions to build focus and stamina.</p>
-        </div>
-
-        <div className="cert-step-card-clean">
-          <span className="cert-step-number">STEP 06</span>
-          <h3 className="cert-step-title">Analyze Diagnostic Reports</h3>
-          <p className="cert-step-desc">Review your error breakdown after every test and practice weak keys/words to eliminate recurring mistakes.</p>
+        <div className="th-card th-card--accent">
+          <span className="th-pill">Step 04</span>
+          <h3>Re-drill your own errors</h3>
+          <p>Read the error breakdown after each attempt and repeat the specific keys and words in it.</p>
         </div>
       </div>
     </section>
   );
 
-  // FAQ Section Component
   const FAQSection = () => (
-    <section className="faq-section-clean">
-      <h2 className="home-section-heading">
-        <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" style={{ color: '#2563eb' }} />
-        Frequently Asked Questions
+    <section className="ewt-section" aria-labelledby="ewt-faq-heading">
+      <h2 className="home-section-heading" id="ewt-faq-heading">
+        <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" aria-hidden="true" />
+        Exam Practice Questions
       </h2>
-      <p className="home-section-subtext">Find quick answers to common queries regarding exam mock tests, language options, and software rules.</p>
+      <p className="home-section-subtext">
+        What aspirants ask most when choosing which module to practise.
+      </p>
 
-      <div className="faq-grid-clean">
-        <div className="faq-card-clean">
-          <div className="faq-card-header">
-            <span className="faq-pill">PRACTICE COUNT</span>
-            <h3>How many typing tests should I practice daily?</h3>
+      <div className="th-grid ewt-faq-grid">
+        {examFaqs.map((faq) => (
+          <div className="faq-item" key={faq.q}>
+            <div className="faq-item-body">
+              <span className="faq-item-topic">{faq.topic}</span>
+              <h3>{faq.q}</h3>
+              <p className="faq-item-answer">{faq.a}</p>
+            </div>
           </div>
-          <p className="faq-answer-clean">
-            We recommend 2-3 full 10 to 15-minute mock tests daily. Quality practice with careful error review is far more effective than high volume practice without focus.
-          </p>
-        </div>
-
-        <div className="faq-card-clean">
-          <div className="faq-card-header">
-            <span className="faq-pill">BILINGUAL</span>
-            <h3>Which language should I practice more — Hindi or English?</h3>
-          </div>
-          <p className="faq-answer-clean">
-            Practice as per your targeted exam notification. If your exam requires both (e.g. UP Police or Court exams), dedicate equal time to both languages.
-          </p>
-        </div>
-
-        <div className="faq-card-clean">
-          <div className="faq-card-header">
-            <span className="faq-pill">SPEED IMPROVEMENT</span>
-            <h3>How long does it take to increase speed by 10 WPM?</h3>
-          </div>
-          <p className="faq-answer-clean">
-            With focused daily practice of 30-45 minutes, candidates typically observe a 5 to 10 WPM speed increase within 3 to 4 weeks.
-          </p>
-        </div>
-
-        <div className="faq-card-clean">
-          <div className="faq-card-header">
-            <span className="faq-pill">SIMULATION</span>
-            <h3>Are these mock tests identical to real government exams?</h3>
-          </div>
-          <p className="faq-answer-clean">
-            Yes, our mock tests simulate actual NIC (SSC) and TCS (RRB) software interfaces, word counts, font options, and time constraints.
-          </p>
-        </div>
-
-        <div className="faq-card-clean">
-          <div className="faq-card-header">
-            <span className="faq-pill">ERRORS</span>
-            <h3>What if I make mistakes during practice tests?</h3>
-          </div>
-          <p className="faq-answer-clean">
-            Mistakes help pinpoint weak finger movements. Use our post-test diagnostic summary to see whether errors were full mistakes or half mistakes.
-          </p>
-        </div>
-
-        <div className="faq-card-clean">
-          <div className="faq-card-header">
-            <span className="faq-pill">HARDWARE</span>
-            <h3>Can I practice on mobile or tablet devices?</h3>
-          </div>
-          <p className="faq-answer-clean">
-            Yes! Connect an external physical keyboard via USB/OTG cable to your mobile device for authentic physical keyboard practice.
-          </p>
-        </div>
+        ))}
       </div>
     </section>
   );
 
-  // Study Groups Section Component
   const StudyGroupsSection = () => (
-    <section className="achievements-section-clean" style={{ marginTop: '16px' }}>
-      <h2 className="home-section-heading">
-        <FontAwesomeIcon icon={faUsers} className="home-section-icon" style={{ color: '#2563eb' }} />
-        Join Official Aspirant Community
-      </h2>
-      <p className="home-section-subtext">Connect with fellow aspirants, receive passage schedule PDFs, and get instant exam updates.</p>
-
-      <div className="lt-groups-grid-clean">
-        <div className="lt-group-card-clean telegram">
-          <div className="lt-group-icon-clean telegram">
-            <FontAwesomeIcon icon={faTelegramPlane} />
-          </div>
-          <div className="lt-group-text-clean">
-            <h3>Telegram Study Channel</h3>
-            <p>Get instant exam updates, daily passage schedule PDFs &amp; candidate doubt resolution.</p>
-          </div>
-          <a href="https://t.me/TypingHubOfficial" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn telegram">
-            <FontAwesomeIcon icon={faTelegramPlane} /> Join Telegram
-          </a>
-        </div>
-
-        <div className="lt-group-card-clean whatsapp">
-          <div className="lt-group-icon-clean whatsapp">
-            <FontAwesomeIcon icon={faWhatsapp} />
-          </div>
-          <div className="lt-group-text-clean">
-            <h3>WhatsApp Aspirants Group</h3>
-            <p>Daily practice reminders, result notifications, roll number alerts &amp; helpdesk support.</p>
-          </div>
-          <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en" target="_blank" rel="noopener noreferrer" className="lt-clean-join-btn whatsapp">
-            <FontAwesomeIcon icon={faWhatsapp} /> Join WhatsApp
-          </a>
-        </div>
+    <section className="ewt-section ewt-support-strip" aria-labelledby="ewt-community-heading">
+      <div className="ewt-support-icon" aria-hidden="true">
+        <FontAwesomeIcon icon={faUsers} />
+      </div>
+      <div className="ewt-support-copy">
+        <span className="ewt-support-eyebrow">Community</span>
+        <h2 id="ewt-community-heading">Exam alerts and daily passages</h2>
+        <p>Notification updates, passage schedule PDFs and result announcements on the channel you already use.</p>
+      </div>
+      <div className="ewt-support-actions">
+        <a
+          href="https://t.me/TypingHubOfficial"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="th-btn th-btn--sm th-btn--secondary"
+        >
+          <FontAwesomeIcon icon={faTelegramPlane} aria-hidden="true" /> Telegram
+        </a>
+        <a
+          href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="th-btn th-btn--sm th-btn--secondary"
+        >
+          <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" /> WhatsApp
+        </a>
       </div>
     </section>
   );
 
   return (
-    <div id="exam-wise-test-page" className="exam-wise-test-page">
+    <div id="exam-wise-test-page" className="exam-wise-test-page th-scope">
       <Helmet>
         <title>Government Exam Typing Tests - SSC, RRB, NTPC | TypingHub</title>
         <meta name="description" content="Practice typing tests for SSC-CGL, SSC-CHSL, RRB-NTPC and other government exams. Free mock tests with real exam patterns in Hindi and English." />
@@ -536,33 +488,44 @@ const ExamWiseTest: React.FC = () => {
         <meta name="robots" content="index, follow" />
         <meta name="author" content="TypingHub" />
         <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: examFaqs.map(f => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: { '@type': 'Answer', text: f.a }
+            }))
+          })}
+        </script>
       </Helmet>
 
       <section className="panel">
         {/* Page heading + logos */}
         <div className="page-heading">
           <div className="page-heading-text">
-            <h2>Government Exam Typing Tests</h2>
-            <p>Select a category and pick your exam to start practicing</p>
+            <h1>Government Exam Typing Tests</h1>
+            <p>Pick your exam and practise on a mock built to that exam&rsquo;s own pattern, timing and error rules.</p>
           </div>
-          <div className="page-heading-logos">
+          <div className="page-heading-logos" aria-label="Exam boards covered">
             <div className="org-logo-item">
-              <img src="/images/SSC.webp" alt="SSC" width={44} height={44}
+              <img src="/images/SSC.webp" alt="" aria-hidden="true" width={44} height={44}
                 onError={(e) => { (e.target as HTMLImageElement).src = '/images/SSC.png'; }} />
               <span>SSC</span>
             </div>
             <div className="org-logo-item">
-              <img src="/images/RAILWAY.webp" alt="Railway" width={44} height={44}
+              <img src="/images/RAILWAY.webp" alt="" aria-hidden="true" width={44} height={44}
                 onError={(e) => { (e.target as HTMLImageElement).src = '/images/RAILWAY.png'; }} />
               <span>Railway</span>
             </div>
             <div className="org-logo-item">
-              <img src="/images/court.webp" alt="Court" width={44} height={44}
+              <img src="/images/court.webp" alt="" aria-hidden="true" width={44} height={44}
                 onError={(e) => { (e.target as HTMLImageElement).src = '/images/court.png'; }} />
               <span>Court</span>
             </div>
             <div className="org-logo-item">
-              <img src="/images/Cbse.webp" alt="CBSE" width={44} height={44}
+              <img src="/images/Cbse.webp" alt="" aria-hidden="true" width={44} height={44}
                 onError={(e) => { (e.target as HTMLImageElement).src = '/images/Cbse.png'; }} />
               <span>CBSE</span>
             </div>
@@ -618,23 +581,15 @@ const ExamWiseTest: React.FC = () => {
                 <Link
                   key={exam.id}
                   to={exam.link}
-                  className="exam-card"
+                  className="th-card exam-card"
                   data-exam={exam.id}
                 >
                   <div className="exam-icon">
-                    <FontAwesomeIcon icon={exam.icon} />
+                    <FontAwesomeIcon icon={exam.icon} className="exam-icon-glyph" />
                   </div>
-                  <div className="exam-content">
-                    <h5>{exam.title}</h5>
-                    <p>{exam.description}</p>
-                    <span className="exam-category">{exam.category}</span>
-                  </div>
-                  <div className="exam-footer">
-                    <span className="exam-price">FREE</span>
-                    <span className="btn btn-primary">
-                      Start Test
-                    </span>
-                  </div>
+                  <h3 className="exam-title">{exam.title}</h3>
+                  <p className="exam-desc">{exam.description}</p>
+                  <span className="exam-start">Start Mock Test</span>
                 </Link>
               ))
             ) : (
@@ -645,6 +600,61 @@ const ExamWiseTest: React.FC = () => {
               </div>
             )}
           </section>
+        </div>
+      </section>
+
+      {/* Internal links out to the rest of the site — the exam grid above only
+          links to the 25 exam pages. */}
+      <section className="ewt-section ewt-links" aria-labelledby="ewt-links-heading">
+        <h2 className="home-section-heading" id="ewt-links-heading">
+          <FontAwesomeIcon icon={faBook} className="home-section-icon" aria-hidden="true" />
+          Where to Go Next
+        </h2>
+        <p className="home-section-subtext">
+          Build speed first, then come back and sit the mock for your exam.
+        </p>
+
+        <div className="th-grid ewt-links-grid">
+          <Link to="/typing-test" className="ewt-link-card">
+            <FontAwesomeIcon icon={faKeyboard} aria-hidden="true" />
+            <span className="ewt-link-title">Free Typing Test</span>
+            <span className="ewt-link-note">Unlimited practice on the same engine</span>
+          </Link>
+          <Link to="/create-test" className="ewt-link-card">
+            <FontAwesomeIcon icon={faFileAlt} aria-hidden="true" />
+            <span className="ewt-link-title">Custom Test Creator</span>
+            <span className="ewt-link-note">Your own passage, timer and rules</span>
+          </Link>
+          <Link to="/typing-certificate-test" className="ewt-link-card">
+            <FontAwesomeIcon icon={faCertificate} aria-hidden="true" />
+            <span className="ewt-link-title">Typing Certificate</span>
+            <span className="ewt-link-note">Clear 3 stages for a verified PDF</span>
+          </Link>
+          <Link to="/live-typing-test" className="ewt-link-card">
+            <FontAwesomeIcon icon={faClock} aria-hidden="true" />
+            <span className="ewt-link-title">Live Typing Test</span>
+            <span className="ewt-link-note">Scheduled, same passage for all</span>
+          </Link>
+          <Link to="/typing-course" className="ewt-link-card">
+            <FontAwesomeIcon icon={faGraduationCap} aria-hidden="true" />
+            <span className="ewt-link-title">Typing Course</span>
+            <span className="ewt-link-note">Structured lessons to exam speed</span>
+          </Link>
+          <Link to="/blog" className="ewt-link-card">
+            <FontAwesomeIcon icon={faBook} aria-hidden="true" />
+            <span className="ewt-link-title">Typing Guides</span>
+            <span className="ewt-link-note">Exam patterns explained in detail</span>
+          </Link>
+          <Link to="/faq" className="ewt-link-card">
+            <FontAwesomeIcon icon={faQuestionCircle} aria-hidden="true" />
+            <span className="ewt-link-title">All FAQs</span>
+            <span className="ewt-link-note">Speed, accuracy and certificates</span>
+          </Link>
+          <Link to="/certificate" className="ewt-link-card">
+            <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
+            <span className="ewt-link-title">Verify a Certificate</span>
+            <span className="ewt-link-note">Check any TypingHub QR code</span>
+          </Link>
         </div>
       </section>
 

@@ -5,14 +5,11 @@
    Mirrors Home.css design tokens exactly
    ============================================================ */
 .typing-test-page {
+  /* Colour, radius, elevation, type scale and the button system all come from
+     styles/th-system.css (.th-scope), which is generated from Home.css.
+     Only the tokens th-system does not define are declared here — the older
+     engine rules above still reference them. */
   --gov-bg: #ffffff;
-  --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
-  --gov-surface: #f8fafc;
-  --gov-border: #cbd5e1;
-  --gov-text: #0f172a;
-  --gov-subtext: #475569;
-  --gov-primary: #1e3a8a;
-  --gov-primary-hover: #1e40af;
   --gov-radius: 8px;
   --gov-section-gap: 12px;
   --gov-grid-gap: 12px;
@@ -22,7 +19,7 @@
   --gov-body-size: 14px;
   --page-pad: clamp(12px, 3vw, 28px);
 
-  /* Icon palette */
+  /* Icon palette used by the engine chrome */
   --icon-blue: #1976d2;
   --icon-green: #2e7d32;
   --icon-orange: #e65100;
@@ -36,8 +33,8 @@
   overflow-x: hidden;
   background: var(--gov-page-bg);
   color: var(--gov-text);
-  font-family: 'Roboto Serif', serif;
-  zoom: 0.9;
+  zoom: 0.9; /* matches header, footer and the home page — the engine is laid
+                out inside this scale, so do not change it */
 }
 
 /* ============================================================
@@ -153,65 +150,8 @@
   animation: pulse 1s infinite;
 }
 
-/* Sample text */
-.sample-text-container {
-  font-size: 14px;
-  line-height: 1.2;
-  font-family: 'Times New Roman', Times, serif;
-  height: 206.5px;
-  min-height: 206.5px;
-  max-height: 206.5px;
-  overflow-y: auto;
-  padding: 15px;
-  border: 2px solid #e0e0e0;
-  border-radius: 0;
-  background: #fff;
-  margin: 0;
-  margin-bottom: 15px;
-}
-
-.sample-text {
-  font-size: 14px;
-  line-height: 1.2;
-  white-space: pre-wrap;
-  user-select: none;
-  word-spacing: 0.1em;
-  color: #333;
-  font-family: 'Times New Roman', Times, serif;
-}
-
-.sample-text span span {
-  display: inline-block;
-  position: relative;
-}
-
-.correct-char { color: #4caf50; }
-.incorrect-char {
-  color: #f44336;
-  text-decoration: underline;
-  text-decoration-color: #f44336;
-}
-
-/* Typing area */
-.typing-test-page .typing-area {
-  font-size: 17px !important;
-  line-height: 1.2;
-  font-family: 'Times New Roman', Times, serif;
-  height: 206.5px;
-  min-height: 206.5px;
-  max-height: 206.5px;
-  resize: none;
-  padding: 15px;
-  border: 2px solid #e0e0e0;
-  border-radius: 0;
-  background: #fff;
-  margin: 0;
-  transition: border-color 0.3s ease;
-  white-space: pre-wrap !important;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-}
-
+/* Typing area — size, font and colour are owned by TypingEngine.css; only the
+   page-specific focus treatment lives here. */
 .typing-test-page .typing-area:focus {
   border-color: var(--gov-primary);
   outline: none;
@@ -238,44 +178,6 @@
   padding: 0;
   flex-wrap: wrap;
 }
-
-.typing-test-page .btn {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  background: linear-gradient(135deg, #42a5f5, #2196f3);
-  color: #fff;
-}
-
-.typing-test-page .btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #2196f3, #1e88e5);
-  transform: translateY(-1px);
-}
-
-.typing-test-page .btn:disabled {
-  background: #e0e0e0;
-  cursor: not-allowed;
-  opacity: 0.7;
-}
-
-.typing-test-page .btn-primary { 
-  background: linear-gradient(135deg, #42a5f5, #2196f3); 
-  color: #fff; 
-}
-
-.typing-test-page .btn-primary:hover:not(:disabled) { 
-  background: linear-gradient(135deg, #2196f3, #1e88e5); 
-}
-
-.typing-test-page .btn-danger { background: #ef5350; color: #fff; }
-.typing-test-page .btn-danger:hover:not(:disabled) { background: #d32f2f; }
-
-.typing-test-page .btn-success { background: #2e7d32; color: #fff; }
-.typing-test-page .btn-success:hover:not(:disabled) { background: #1b5e20; }
 
 /* Result section */
 .result-section {
@@ -322,7 +224,7 @@
   border: 1px solid rgba(203, 213, 225, 0.8);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
   transition: border-color 0.2s ease;
-  font-family: 'Roboto Serif', serif;
+  font-family: inherit; /* shared face from .th-scope */
 }
 
 .metric-block:hover {
@@ -382,7 +284,7 @@
   text-align: center;
   padding: 4px 0;
   border-bottom: 1px solid #eee;
-  font-family: 'Roboto Serif', serif;
+  font-family: inherit; /* shared face from .th-scope */
 }
 
 .feedback-detail {
@@ -392,7 +294,7 @@
   text-align: center;
   line-height: 1.4;
   padding: 0 15px;
-  font-family: 'Roboto Serif', serif;
+  font-family: inherit; /* shared face from .th-scope */
 }
 
 .feedback-stats {
@@ -417,7 +319,7 @@
   font-size: 12px;
   color: #666;
   margin-bottom: 4px;
-  font-family: 'Roboto Serif', serif;
+  font-family: inherit; /* shared face from .th-scope */
   font-weight: 500;
 }
 
@@ -425,7 +327,7 @@
   font-size: 16px;
   font-weight: 600;
   color: var(--gov-text);
-  font-family: 'Roboto Serif', serif;
+  font-family: inherit; /* shared face from .th-scope */
 }
 
 .feedback-actions {
@@ -445,7 +347,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  font-family: 'Roboto Serif', serif;
+  font-family: inherit; /* shared face from .th-scope */
 }
 
 .feedback-button:hover { background: var(--gov-primary-hover); }
@@ -466,1377 +368,314 @@
 
 .feedback-container { display: none; }
 
-/* ============================================================
-   SEO INFO SECTION — Government style
-   ============================================================ */
+
+/* ============================================================================
+   CONTENT SECTIONS BELOW THE ENGINE
+   ----------------------------------------------------------------------------
+   Everything above this line styles the typing engine
+   (components/common/TypingEngine.tsx + TypingEngine.css) and must not be
+   changed — the caret maths, character measurement and scrollIntoView logic in
+   hooks/useTypingTest.ts depend on .sample-text / .typing-area keeping their
+   font, line-height and white-space values.
+
+   Everything below is ordinary page content. Tokens, cards, pills, icons,
+   buttons and grids all come from styles/th-system.css, which is generated
+   from Home.css — so this page stays in step with the home page by
+   construction rather than by hand-copied values.
+   ========================================================================== */
+
 .typing-test-info-section {
-  padding: 20px var(--page-pad) 36px;
+  padding: 20px var(--page-pad) 40px;
   background: var(--gov-page-bg);
 }
 
-.typing-test-page .container {
+.typing-test-page .tt-inner {
   width: 100%;
-  max-width: min(1400px, 100%);
+  max-width: min(var(--home-container), 100%);
   margin: 0 auto;
-  padding: 0;
   box-sizing: border-box;
 }
 
-/* Each content block = Home page section panel */
-.typing-test-page .hero-info-section,
-.typing-test-page .features-section,
-.typing-test-page .success-stats-section,
-.typing-test-page .tips-section,
-.typing-test-page .faq-section,
-.typing-test-page .cta-section,
-.typing-test-page .exam-categories-clean,
-.typing-test-page .achievements-section-clean,
-.typing-test-page .certificate-info-section-clean,
-.typing-test-page .faq-section-clean,
-.typing-test-page .resources-section-clean {
+/* Section shell — same recipe as the home page */
+.typing-test-page .tt-section {
   width: 100%;
-  max-width: min(1400px, 100%);
-  margin: 16px auto 0;
-  padding: 22px 20px;
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  margin: var(--section-gap) 0 0;
+  padding: var(--section-pad);
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-section);
   box-sizing: border-box;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
 }
 
-/* Section title & subtext — Matching Home Page */
-.typing-test-page .home-section-heading {
-  font-size: 20px;
+.typing-test-page .tt-section:first-child {
+  margin-top: 0;
+}
+
+/* --- Page lead ------------------------------------------------------------ */
+.typing-test-page .tt-intro {
+  text-align: center;
+}
+
+.typing-test-page .tt-page-title {
+  margin: 0 0 10px;
+  font-size: 26px;
   font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 8px;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-  line-height: 1.3;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+  color: var(--gov-text);
 }
 
-.typing-test-page .home-section-icon {
-  margin-right: 10px;
+.typing-test-page .tt-lead {
+  max-width: 780px;
+  margin: 0 auto;
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--gov-subtext);
 }
 
-.typing-test-page .home-section-subtext {
-  font-size: 14px;
-  color: #475569;
-  text-align: center;
-  margin-bottom: 20px;
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* ============================================================
-   EXAM CATEGORIES CLEAN GRID
-   ============================================================ */
-.typing-test-page .category-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
-}
-
-@media (max-width: 992px) {
-  .typing-test-page .category-grid-clean {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 576px) {
-  .typing-test-page .category-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-.typing-test-page .category-card-clean {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 20px 16px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  position: relative;
-}
-
-.typing-test-page .category-card-clean.blue { border-top: 4px solid #2563eb; }
-.typing-test-page .category-card-clean.green { border-top: 4px solid #16a34a; }
-.typing-test-page .category-card-clean.orange { border-top: 4px solid #ea580c; }
-.typing-test-page .category-card-clean.purple { border-top: 4px solid #9333ea; }
-.typing-test-page .category-card-clean.teal { border-top: 4px solid #0d9488; }
-.typing-test-page .category-card-clean.indigo { border-top: 4px solid #4f46e5; }
-
-.typing-test-page .category-card-clean:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-.typing-test-page .category-icon-clean {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+.typing-test-page .tt-lead-chips {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
-  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
 }
 
-.typing-test-page .category-icon-clean.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-.typing-test-page .category-icon-clean.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-.typing-test-page .category-icon-clean.orange { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
-.typing-test-page .category-icon-clean.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
-.typing-test-page .category-icon-clean.teal { background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4; }
-.typing-test-page .category-icon-clean.indigo { background: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe; }
-
-.typing-test-page .category-title-clean {
-  font-size: 16.5px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-  font-family: 'Roboto Serif', serif;
-}
-
-.typing-test-page .category-desc-clean {
-  font-size: 13px;
-  color: #475569;
-  margin: 0;
-  line-height: 1.45;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* ============================================================
-   ACHIEVEMENTS CLEAN GRID
-   ============================================================ */
-.typing-test-page .achievements-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
-}
-
-@media (max-width: 992px) {
-  .typing-test-page .achievements-grid-clean {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 576px) {
-  .typing-test-page .achievements-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-.typing-test-page .achievement-card-clean {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 18px 14px;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
-  flex-direction: column;
+.typing-test-page .tt-chip {
+  display: inline-flex;
   align-items: center;
-  position: relative;
+  gap: 7px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--gov-primary);
+  background: linear-gradient(180deg, #ffffff 0%, #f3f7ff 100%);
+  border: 1px solid #c9d9f5;
+  border-radius: var(--r-pill);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07), inset 0 1px 0 #ffffff;
 }
 
-.typing-test-page .achievement-card-clean.blue { border-top: 4px solid #2563eb; }
-.typing-test-page .achievement-card-clean.green { border-top: 4px solid #16a34a; }
-.typing-test-page .achievement-card-clean.orange { border-top: 4px solid #ea580c; }
-.typing-test-page .achievement-card-clean.purple { border-top: 4px solid #9333ea; }
-
-.typing-test-page .achievement-card-clean:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 22px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
+.typing-test-page .tt-chip svg {
+  color: #2563eb;
 }
 
-.typing-test-page .achievement-pill {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  margin-bottom: 12px;
-  font-family: 'Roboto Serif', serif;
-}
-
-.typing-test-page .achievement-pill.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-.typing-test-page .achievement-pill.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-.typing-test-page .achievement-pill.orange { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
-.typing-test-page .achievement-pill.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
-
-.typing-test-page .achievement-number-clean {
-  font-size: 26px;
+/* --- Card internals ------------------------------------------------------- */
+.typing-test-page .th-card h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-h3);
   font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 4px;
-  font-family: 'Montserrat', sans-serif;
+  line-height: 1.35;
+  color: var(--gov-text);
 }
 
-.typing-test-page .achievement-text-clean {
-  font-size: 13px;
-  color: #475569;
-  font-family: 'Roboto Serif', serif;
+.typing-test-page .th-card h3 > a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.18s var(--ease);
 }
 
-/* ============================================================
-   TIPS / CERT STEPS GRID
-   ============================================================ */
-.typing-test-page .cert-steps-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
+.typing-test-page .th-card h3 > a:hover {
+  color: var(--accent-ink);
 }
 
-@media (max-width: 992px) {
-  .typing-test-page .cert-steps-grid-clean {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 576px) {
-  .typing-test-page .cert-steps-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-.typing-test-page .cert-step-card-clean {
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #1e3a8a;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 18px 16px;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.typing-test-page .cert-step-card-clean:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-  border-top-color: #1e3a8a;
-}
-
-.typing-test-page .cert-step-number {
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.5px;
-  color: #1e3a8a;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  padding: 3px 10px;
-  border-radius: 999px;
-  margin-bottom: 10px;
-  font-family: 'Roboto Serif', serif;
-}
-
-.typing-test-page .cert-step-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-  font-family: 'Roboto Serif', serif;
-}
-
-.typing-test-page .cert-step-desc {
-  font-size: 13px;
-  color: #475569;
+.typing-test-page .th-card p {
   margin: 0;
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
+  font-size: var(--fs-card);
+  line-height: 1.55;
+  color: var(--gov-subtext);
 }
 
-/* ============================================================
-   FAQ CLEAN GRID
-   ============================================================ */
-.typing-test-page .faq-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
+.typing-test-page .th-card .th-btn {
+  margin-top: 16px;
+}
+
+/* --- FAQ ------------------------------------------------------------------ */
+/* --- FAQ — Home is the reference; the typing pages copy this block ------- */
+.typing-test-page .faq-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  text-align: left;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.typing-test-page .faq-item:hover {
+  border-color: #2563eb;
+  box-shadow: var(--e-card-hover);
+}
+
+.typing-test-page .faq-item-body {
+  min-width: 0;
+}
+
+.typing-test-page .faq-item-topic {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.typing-test-page .faq-item-body h3 {
+  margin: 0 0 5px;
+  font-size: var(--fs-h3);
+  line-height: 1.4;
+  text-align: left;
+}
+
+.typing-test-page .faq-item-answer {
+  margin: 0;
+  font-size: var(--fs-card);
+  line-height: 1.6;
+  text-align: left;
+  color: var(--gov-subtext);
+}
+
+/* 6 FAQs in 2 columns is even; the rule below covers an odd count if one is
+   added later */
+.typing-test-page .faq-grid-clean > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* --- Community strip ------------------------------------------------------ */
+.typing-test-page .tt-support-strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 24px;
+  background: linear-gradient(135deg, #f2f7ff 0%, #ffffff 60%);
+  border-color: #d9e4f8;
+}
+
+.typing-test-page .tt-support-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  font-size: 20px;
+  color: #ffffff;
+  background: linear-gradient(140deg, #1e3a8a 0%, #2563eb 100%);
+  border-radius: var(--r-md);
+  flex-shrink: 0;
+}
+
+.typing-test-page .tt-support-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.typing-test-page .tt-support-eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #2563eb;
+}
+
+.typing-test-page .tt-support-copy h2 {
+  margin: 0 0 2px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.typing-test-page .tt-support-copy p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--gov-subtext);
+}
+
+.typing-test-page .tt-support-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Grid column counts for the new sections */
+.typing-test-page .tt-tools-grid { --cols: 4; }
+.typing-test-page .tt-mistakes-grid { --cols: 4; }
+
+/* ============================================================================
+   RESPONSIVE — only --cols and a few paddings move
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .typing-test-page .category-grid-clean,
+  .typing-test-page .cert-steps-grid-clean,
+  .typing-test-page .tt-tools-grid,
+  .typing-test-page .tt-mistakes-grid {
+    --cols: 2;
+  }
+}
+
+@media (max-width: 900px) {
+  .typing-test-page {
+    /* Matches Header.css:307, Footer.css:420 and Home.css:1277, which all drop
+       their zoom at this breakpoint. The engine is unaffected: TypingEngine.css
+       already resets .typing-test-container to zoom:1 inside this root, so the
+       engine simply follows the shell instead of being scaled twice. */
+    zoom: 1;
+    --section-pad: 18px 14px;
+    --grid-gap: 12px;
+    --section-gap: 12px;
+    --fs-h2: 19px;
+    --fs-h3: 15.5px;
+    --fs-body: 14.5px;
+    --fs-card: 13.5px;
+    --fs-sm: 12.5px;
+    --fs-pill: 11px;
+  }
+
+  .typing-test-page .tt-page-title {
+    font-size: 22px;
+  }
+
+  .typing-test-page .tt-support-strip {
+    flex-direction: column;
+    text-align: center;
+  }
 }
 
 @media (max-width: 768px) {
   .typing-test-page .faq-grid-clean {
-    grid-template-columns: 1fr;
+    --cols: 1;
   }
 }
 
-.typing-test-page .faq-card-clean {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-left: 4px solid #2563eb;
-  border-radius: 10px;
-  padding: 18px 20px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.typing-test-page .faq-card-clean:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  border-left-color: #1d4ed8;
-}
-
-.typing-test-page .faq-card-header {
-  margin-bottom: 8px;
-  text-align: left;
-  width: 100%;
-}
-
-.typing-test-page .faq-pill {
-  display: inline-block;
-  font-size: 10.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-  margin-bottom: 6px;
-  text-align: left;
-  font-family: 'Roboto Serif', serif;
-}
-
-.typing-test-page .faq-card-header h3 {
-  margin: 0;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: #0f172a;
-  line-height: 1.45;
-  text-align: left;
-  font-family: 'Roboto Serif', serif;
-}
-
-.typing-test-page .faq-answer-clean {
-  margin: 0;
-  font-size: 13.5px;
-  color: #475569;
-  line-height: 1.55;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* ============================================================
-   RESOURCES CLEAN GRID
-   ============================================================ */
-.typing-test-page .resources-grid-clean.cols-3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
-}
-
-@media (max-width: 992px) {
-  .typing-test-page .resources-grid-clean.cols-3 {
-    grid-template-columns: 1fr;
-  }
-}
-
-.typing-test-page .resource-card-clean {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 22px 18px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-}
-
-.typing-test-page .resource-card-clean:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-.typing-test-page .resource-badge-pill {
-  font-size: 10.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  margin-bottom: 12px;
-  font-family: 'Roboto Serif', serif;
-}
-
-.typing-test-page .resource-badge-pill.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-.typing-test-page .resource-badge-pill.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-.typing-test-page .resource-badge-pill.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
-
-.typing-test-page .resource-title-clean {
-  font-size: 16.5px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-}
-
-.typing-test-page .resource-desc-clean {
-  font-size: 13px;
-  color: #64748b;
-  margin: 0 0 14px 0;
-  text-align: center;
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
-}
-
-.typing-test-page .resource-action-btn {
-  margin-top: auto;
-  font-size: 12.5px;
-  font-weight: 700;
-  text-decoration: none;
-  padding: 8px 16px;
-  border-radius: 8px;
-  transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif;
-}
-
-.typing-test-page .resource-action-btn.blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-.typing-test-page .resource-action-btn.blue:hover { background: #2563eb; color: #ffffff; }
-
-.typing-test-page .resource-action-btn.green { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-.typing-test-page .resource-action-btn.green:hover { background: #16a34a; color: #ffffff; }
-
-.typing-test-page .resource-action-btn.purple { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
-.typing-test-page .resource-action-btn.purple:hover { background: #9333ea; color: #ffffff; }
-
-/* ============================================================
-   COMMUNITY & ASPIRANTS SUPPORT (Exact LiveTypingTest.css UI)
-   ============================================================ */
-.typing-test-page .lt-groups-grid-clean {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
-}
-
-@media (max-width: 768px) {
-  .typing-test-page .lt-groups-grid-clean {
-    grid-template-columns: 1fr;
-  }
-}
-
-.typing-test-page .lt-group-card-clean {
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 18px 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-  transition: all 0.25s ease;
-}
-
-.typing-test-page .lt-group-card-clean:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-}
-
-.typing-test-page .lt-group-card-clean.whatsapp { border-left: 4px solid #25D366; }
-.typing-test-page .lt-group-card-clean.telegram { border-left: 4px solid #229ED9; }
-
-.typing-test-page .lt-group-icon-clean {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  color: #ffffff;
-  flex-shrink: 0;
-}
-
-.typing-test-page .lt-group-icon-clean.whatsapp {
-  background: #25D366;
-  box-shadow: 0 4px 10px rgba(37, 211, 102, 0.25);
-}
-
-.typing-test-page .lt-group-icon-clean.telegram {
-  background: #229ED9;
-  box-shadow: 0 4px 10px rgba(34, 158, 217, 0.25);
-}
-
-.typing-test-page .lt-group-text-clean {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-}
-
-.typing-test-page .lt-group-text-clean h3 {
-  margin: 0 0 4px 0;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: #0f172a;
-  font-family: 'Roboto Serif', serif;
-}
-
-.typing-test-page .lt-group-text-clean p {
-  margin: 0;
-  font-size: 13px;
-  color: #64748b;
-  line-height: 1.45;
-  font-family: 'Roboto Serif', serif;
-}
-
-.typing-test-page .lt-clean-join-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 16px;
-  border-radius: 8px;
-  font-size: 12.5px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: all 0.2s ease;
-  font-family: 'Roboto Serif', serif;
-}
-
-.typing-test-page .lt-clean-join-btn.whatsapp {
-  background: #25D366;
-  color: #ffffff;
-}
-
-.typing-test-page .lt-clean-join-btn.whatsapp:hover {
-  background: #1eb857;
-  transform: translateY(-1px);
-}
-
-.typing-test-page .lt-clean-join-btn.telegram {
-  background: #229ED9;
-  color: #ffffff;
-}
-
-.typing-test-page .lt-clean-join-btn.telegram:hover {
-  background: #1c88bd;
-  transform: translateY(-1px);
-}
-
-.whatsapp-group .group-icon { background: #25D366; }
-.telegram-group .group-icon { background: #229ED9; }
-
-.group-content h4 {
-  margin: 0 0 6px;
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  font-family: 'Roboto Serif', serif;
-  text-align: center;
-}
-
-.group-content p {
-  margin: 0 0 12px;
-  font-size: 13.5px;
-  color: #475569;
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
-  text-align: center;
-}
-
-.group-features {
-  list-style: none;
-  padding: 0;
-  margin: auto 0 14px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  width: 100%;
-}
-
-.group-features li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #1e293b;
-  font-family: 'Roboto Serif', serif;
-  padding: 6px 8px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-}
-
-.group-features svg {
-  color: #16a34a;
-  font-size: 12px;
-  flex-shrink: 0;
-}
-
-.join-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 38px;
-  padding: 0 20px;
-  border-radius: 8px;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 13px;
-  font-family: 'Roboto Serif', serif;
-  border: none;
-  cursor: pointer;
-  width: 100%;
-  max-width: 240px;
-  transition: all 0.2s ease;
-}
-
-.whatsapp-btn { background: #25D366; color: #fff; }
-.whatsapp-btn:hover { background: #1eb857; transform: translateY(-1px); }
-
-.telegram-btn { background: #229ED9; color: #fff; }
-.telegram-btn:hover { background: #1c88bd; transform: translateY(-1px); }
-
-.groups-info {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
-}
-
-@media (max-width: 768px) {
-  .groups-info {
-    grid-template-columns: 1fr;
-  }
-}
-
-.info-card {
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #2563eb;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 18px 16px;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-}
-
-.info-card.blue { border-top-color: #2563eb; }
-.info-card.green { border-top-color: #16a34a; }
-.info-card.orange { border-top-color: #ea580c; }
-
-.info-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-.info-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: #eff6ff;
-  color: #1e3a8a;
-  border: 1px solid #bfdbfe;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  margin: 0 auto 8px;
-}
-
-.info-card h4 {
-  margin: 0 0 4px;
-  font-size: 15px;
-  font-weight: 700;
-  color: #0f172a;
-  font-family: 'Roboto Serif', serif;
-}
-
-.info-card p {
-  margin: 0;
-  font-size: 13px;
-  color: #475569;
-  line-height: 1.5;
-  font-family: 'Roboto Serif', serif;
-}
-
-/* CTA Highlights */
-.cta-highlights {
-  margin: 16px 0 0;
-}
-
-.cta-highlights-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
-}
-
-@media (max-width: 992px) {
-  .cta-highlights-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 576px) {
-  .cta-highlights-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.cta-highlight {
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #2563eb;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 18px 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-}
-
-.cta-highlight.blue { border-top-color: #2563eb; }
-.cta-highlight.green { border-top-color: #16a34a; }
-.cta-highlight.orange { border-top-color: #ea580c; }
-.cta-highlight.purple { border-top-color: #9333ea; }
-
-.cta-highlight:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-.cta-highlight-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: #eff6ff;
-  color: #1e3a8a;
-  border: 1px solid #bfdbfe;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  margin: 0 auto 8px;
-}
-
-.cta-highlight span {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #0f172a;
-  font-family: 'Roboto Serif', serif;
-  line-height: 1.4;
-}
-
-/* CTA Buttons */
-.cta-buttons {
-  margin: 16px 0 0;
-}
-
-.cta-buttons-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
-}
-
-@media (max-width: 992px) {
-  .cta-buttons-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 576px) {
-  .cta-buttons-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.cta-btn {
-  border: 1px solid #cbd5e1;
-  border-top: 4px solid #2563eb;
-  border-radius: 12px;
-  background: #ffffff;
-  padding: 18px 14px;
-  text-decoration: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-  transition: all 0.25s ease;
-}
-
-.cta-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  border-color: #93c5fd;
-}
-
-.cta-btn-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: #eff6ff;
-  color: #1e3a8a;
-  border: 1px solid #bfdbfe;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  margin: 0 auto 8px;
-}
-
-.cta-btn-text {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #0f172a;
-  font-family: 'Roboto Serif', serif;
-  line-height: 1.4;
-}
-.cta-buttons-grid .cta-btn:nth-child(4n + 4) .cta-btn-icon {
-  color: #fff; background: var(--icon-purple); border-color: var(--icon-purple);
-}
-
-.cta-btn-text {
-  font-size: var(--gov-body-size);
-  font-weight: 600;
-  color: var(--gov-text);
-  font-family: 'Roboto Serif', serif;
-  line-height: 1.4;
-}
-
-/* ============================================================
-   LIVE LEADERBOARD / ACTIVITY FEED
-   ============================================================ */
-.live-leaderboard-feed {
-  width: 100%;
-  margin-top: 20px;
-  margin-bottom: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.live-activity {
-  background: var(--gov-surface);
-  border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
-  padding: 12px 24px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--gov-text);
-  min-width: 280px;
-  max-width: 700px;
-}
-
-.live-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #43e97b;
-  display: inline-block;
-  animation: liveDotPulse 1.2s infinite;
-}
-
-@keyframes liveDotPulse {
-  0%   { box-shadow: 0 0 0 0 rgba(67, 233, 123, 0.5); }
-  70%  { box-shadow: 0 0 0 8px rgba(67, 233, 123, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(67, 233, 123, 0); }
-}
-
-.live-users b, .top-scorer b { color: var(--gov-primary); font-weight: 700; }
-.divider { color: #94a3b8; font-size: 16px; font-weight: 700; margin: 0 8px; }
-.top-scorer { color: #388e3c; }
-
-/* ============================================================
-   PATH RECOMMENDATION QUIZ
-   ============================================================ */
-.path-recommendation-quiz {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 20px;
-}
-
-.rec-card,
-.rec-quiz-card,
-.rec-result-card {
-  border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
-  background: rgba(255, 255, 255, 0.98);
-  padding: 20px;
-  min-width: 280px;
-  max-width: 420px;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.rec-title {
-  font-size: var(--gov-heading-size);
-  font-weight: 700;
-  color: var(--gov-primary);
-  margin: 0 0 8px;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-}
-
-.rec-desc {
-  font-size: var(--gov-body-size);
-  color: var(--gov-subtext);
-  margin: 0 0 14px;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-}
-
-.rec-btn, .rec-cta-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 9px 20px;
-  border: none;
-  border-radius: 6px;
-  background: var(--gov-primary);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: 'Roboto Serif', serif;
-  transition: background 0.2s ease;
-}
-
-.rec-btn:hover, .rec-cta-btn:hover { background: var(--gov-primary-hover); }
-
-.rec-q {
-  font-size: var(--gov-subheading-size);
-  font-weight: 600;
-  color: var(--gov-text);
-  margin: 0 0 14px;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-}
-
-.rec-options {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  margin-bottom: 10px;
-}
-
-.rec-option-btn {
-  border: 1px solid var(--gov-border);
-  border-radius: 6px;
-  background: var(--gov-surface);
-  padding: 9px 12px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  color: var(--gov-primary);
-  width: 100%;
-  transition: border-color 0.2s ease, background 0.2s ease;
-}
-
-.rec-option-btn:hover {
-  background: #fff;
-  border-color: var(--gov-primary);
-}
-
-.rec-progress { font-size: 12px; color: var(--gov-subtext); margin-top: 6px; text-align: center; }
-.rec-result-title { font-size: 14px; color: #388e3c; font-weight: 600; margin: 0 0 8px; text-align: center; }
-.rec-result-test { font-size: 18px; color: var(--gov-primary); font-weight: 700; margin: 0 0 14px; text-align: center; }
-.rec-result-card .rec-cta-btn { display: none; }
-
-/* ============================================================
-   SUPPORT WIDGET
-   ============================================================ */
-.typing-test-page .support-widget-btn {
-  position: fixed;
-  bottom: 32px; right: 32px;
-  z-index: 2000;
-  width: 52px; height: 52px;
-  border-radius: 50%;
-  background: #25D366;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.typing-test-page .support-widget-btn:hover { background: #22c35a; }
-
-.typing-test-page .support-widget-popup {
-  position: fixed;
-  bottom: 92px; right: 32px;
-  z-index: 2100;
-  background: #fff;
-  border: 1px solid var(--gov-border);
-  border-radius: var(--gov-radius);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.1);
-  padding: 16px;
-  min-width: 240px;
-  max-width: 90vw;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.typing-test-page .support-title {
-  font-size: var(--gov-subheading-size);
-  font-weight: 700;
-  color: var(--gov-text);
-  margin: 0 0 12px;
-  text-align: center;
-}
-
-.typing-test-page .support-links {
-  display: flex;
-  flex-direction: row;
-  gap: 10px;
-  width: 100%;
-  justify-content: center;
-}
-
-.typing-test-page .support-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: 6px;
-  padding: 8px 14px;
-  text-decoration: none;
-  transition: filter 0.2s ease;
-}
-
-.typing-test-page .support-link.whatsapp { background: #25D366; color: #fff; }
-.typing-test-page .support-link.whatsapp:hover { filter: brightness(0.92); }
-.typing-test-page .support-link.telegram { background: #229ED9; color: #fff; }
-.typing-test-page .support-link.telegram:hover { filter: brightness(0.92); }
-
-/* ============================================================
-   EXAM INFO POPUP
-   ============================================================ */
-.exam-info-popup-overlay {
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(30, 42, 80, 0.32);
-  z-index: 3000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.exam-info-popup-card {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid rgba(203, 213, 225, 0.95);
-  border-radius: var(--gov-radius);
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.12);
-  padding: 28px 28px 20px;
-  min-width: 300px;
-  max-width: 98vw;
-  width: 380px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-}
-
-.exam-info-popup-close {
-  position: absolute;
-  top: 10px; right: 14px;
-  background: none;
-  border: none;
-  font-size: 22px;
-  color: var(--gov-primary);
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.exam-info-popup-close:hover { color: #dc2626; }
-
-.exam-info-title {
-  font-size: var(--gov-heading-size);
-  font-weight: 700;
-  color: var(--gov-primary);
-  margin: 0 0 8px;
-  text-align: center;
-  font-family: 'Roboto Serif', serif;
-}
-
-.exam-info-date,
-.exam-info-live {
-  font-size: var(--gov-body-size);
-  color: var(--gov-subtext);
-  margin: 0 0 6px;
-  text-align: center;
-}
-
-.exam-info-live { color: #388e3c; font-weight: 600; }
-
-.exam-info-join {
-  font-size: 13px;
-  color: var(--gov-text);
-  margin: 14px 0 8px;
-  text-align: center;
-  font-weight: 600;
-}
-
-.exam-info-links {
-  display: flex;
-  flex-direction: row;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.exam-info-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: 6px;
-  padding: 8px 14px;
-  text-decoration: none;
-}
-
-.exam-info-link.whatsapp { background: #25D366; color: #fff; }
-.exam-info-link.whatsapp:hover { filter: brightness(0.92); }
-.exam-info-link.telegram { background: #229ED9; color: #fff; }
-.exam-info-link.telegram:hover { filter: brightness(0.92); }
-
-.exam-info-popup-gotit {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 9px 24px;
-  border: none;
-  border-radius: 6px;
-  background: var(--gov-primary);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: 'Roboto Serif', serif;
-  transition: background 0.2s ease;
-}
-
-.exam-info-popup-gotit:hover { background: var(--gov-primary-hover); }
-
-/* ============================================================
-   LIVE TYPING TEST NOTIFICATION BAR
-   ============================================================ */
-.live-typing-test-notification {
-  width: 100vw;
-  background: var(--gov-surface);
-  color: var(--gov-text);
-  font-size: var(--gov-body-size);
-  font-weight: 600;
-  padding: 12px 0;
-  text-align: center;
-  border-bottom: 1px solid var(--gov-border);
-  font-family: 'Roboto Serif', serif;
-}
-
-.feature-soon {
-  color: #dc2626;
-  font-weight: 700;
-  margin-left: 8px;
-  background: #fef2f2;
-  border: 1px solid #fca5a5;
-  border-radius: 4px;
-  padding: 2px 8px;
-  font-size: 13px;
-}
-
-/* ============================================================
-   SCROLLBAR
-   ============================================================ */
-.sample-text-container::-webkit-scrollbar,
-.typing-area::-webkit-scrollbar {
-  width: 6px;
-}
-
-.sample-text-container::-webkit-scrollbar-track,
-.typing-area::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
-}
-
-.sample-text-container::-webkit-scrollbar-thumb,
-.typing-area::-webkit-scrollbar-thumb {
-  background: #94a3b8;
-  border-radius: 3px;
-}
-
-.sample-text-container::-webkit-scrollbar-thumb:hover,
-.typing-area::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
-}
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-@media (max-width: 1200px) {
-  .typing-test-page .features-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .typing-test-page .stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .typing-test-page .cta-highlights-grid,
-  .typing-test-page .cta-buttons-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 992px) {
-  .test-container {
-    flex-direction: column;
+@media (max-width: 620px) {
+  .typing-test-page .category-grid-clean,
+  .typing-test-page .cert-steps-grid-clean,
+  .typing-test-page .tt-tools-grid,
+  .typing-test-page .tt-mistakes-grid {
+    --cols: 1;
   }
 
-  .test-main { padding-right: 0; }
-
-  .result-section {
-    max-width: 100%;
-    height: auto;
-    margin-top: 16px;
+  .typing-test-page .tt-support-actions {
+    width: 100%;
   }
 
-  .typing-test-page .tips-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .typing-test-page .faq-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .feedback-stats {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .typing-test-info-section {
-    padding: 14px 12px 24px;
-  }
-
-  .test-header {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .selector-group {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .control-buttons {
-    flex-direction: row;
-    justify-content: flex-start;
-  }
-
-  .typing-test-page .btn {
+  .typing-test-page .tt-support-actions .th-btn {
     flex: 1;
-    min-width: 0;
-  }
-
-  .typing-test-page .features-grid,
-  .typing-test-page .stats-grid,
-  .typing-test-page .tips-grid,
-  .typing-test-page .faq-grid,
-  .social-groups-grid,
-  .typing-test-page .cta-highlights-grid,
-  .typing-test-page .cta-buttons-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .feedback-stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .sample-text-container,
-  .typing-area {
-    height: 200px;
-    min-height: 200px;
-    max-height: 200px;
-  }
-
-  .typing-test-page .support-widget-btn {
-    bottom: 16px; right: 12px;
-    width: 46px; height: 46px;
-  }
-
-  .typing-test-page .support-widget-popup {
-    bottom: 66px; right: 8px;
-    min-width: 180px;
   }
 }
 
-@media (max-width: 480px) {
-  .test-header {
-    grid-template-columns: 1fr;
-  }
-
-  .typing-test-page .section-title {
-    font-size: 18px;
-  }
-
-  .sample-text-container,
-  .typing-area {
-    height: 180px;
-    min-height: 180px;
-    max-height: 180px;
-  }
-
-  .typing-test-page .btn {
-    padding: 8px 12px;
-    font-size: 13px;
-  }
-
-  .feedback-stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .live-typing-test-notification {
-    font-size: 13px;
-  }
-
-  .exam-info-popup-card {
-    width: 98vw;
-    padding: 16px 12px;
+@media (prefers-reduced-motion: reduce) {
+  .typing-test-page .th-card,
+  .typing-test-page .th-btn,
+    .typing-test-page .th-card:hover,
+  .typing-test-page .th-btn:hover {
+    transform: none;
   }
 }

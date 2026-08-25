@@ -6,6 +6,7 @@ import {
   computeNetWpm,
   computeWordAccuracy,
   elapsedToMinutes,
+  getMinRequiredSeconds,
 } from './sscFormulas';
 
 const ERROR_LABELS: Record<string, string> = {
@@ -50,7 +51,8 @@ export function buildForensicReport(
   timeSeconds: number,
   backspaces: number,
   minWpm: number,
-  minAccuracy: number
+  minAccuracy: number,
+  testTimeLimitSeconds?: number
 ): ForensicReport {
   const timeMinutes = elapsedToMinutes(timeSeconds);
   const { breakdown, correctChars, totalTypedChars, correctWords, incorrectWords, totalTypedWords } =
@@ -73,7 +75,15 @@ export function buildForensicReport(
       halfMistakes: breakdown.halfMistakes,
       backspaces,
       durationSeconds: timeSeconds,
-      isQualified: checkQualification(netWpm, characterAccuracy, timeSeconds, minWpm, minAccuracy),
+      isQualified: checkQualification(
+        netWpm,
+        characterAccuracy,
+        timeSeconds,
+        minWpm,
+        minAccuracy,
+        testTimeLimitSeconds
+      ),
+      minDurationSeconds: getMinRequiredSeconds(testTimeLimitSeconds),
       totalTypedChars,
       correctChars,
       totalTypedWords,
@@ -91,9 +101,17 @@ export function alignmentToTypingStats(
   backspaces: number,
   idleTime: number,
   minWpm: number,
-  minAccuracy: number
+  minAccuracy: number,
+  testTimeLimitSeconds?: number
 ) {
-  const report = buildForensicReport(alignment, timeSeconds, backspaces, minWpm, minAccuracy);
+  const report = buildForensicReport(
+    alignment,
+    timeSeconds,
+    backspaces,
+    minWpm,
+    minAccuracy,
+    testTimeLimitSeconds
+  );
   const { summary, errorBreakdown } = report;
 
   return {
@@ -105,6 +123,7 @@ export function alignmentToTypingStats(
     fullMistakes: summary.fullMistakes,
     halfMistakes: summary.halfMistakes,
     timeTaken: summary.durationSeconds,
+    minDurationSeconds: summary.minDurationSeconds,
     backspaces,
     totalWords: summary.totalTypedWords,
     correctWords: summary.correctWords,

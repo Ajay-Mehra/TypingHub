@@ -20,7 +20,8 @@ import {
   faHourglassHalf,
   faBookOpen,
   faCertificate,
-  faGraduationCap
+  faGraduationCap,
+  faClipboardCheck
 } from '@fortawesome/free-solid-svg-icons';
 import { 
   faWhatsapp, 
@@ -30,6 +31,7 @@ import {
   faYoutube 
 } from '@fortawesome/free-brands-svg-icons';
 import TypingEngine from '../components/common/TypingEngine';
+import '../styles/th-system.css';
 import './LiveTypingTest.css';
 
 interface LiveExam {
@@ -53,6 +55,45 @@ const formatTime = (time?: string) => {
   const hour12 = hour % 12 === 0 ? 12 : hour % 12;
   return `${hour12}:${minute.toString().padStart(2, '0')} ${ampm}`;
 };
+
+// Live-exam FAQ — one source for the visible list and the FAQPage schema.
+const liveFaqs = [
+  {
+    topic: 'Joining',
+    q: 'How do I join a live typing exam?',
+    a: 'Every scheduled exam appears in the table below with its date, start time and duration. The Start button becomes active once the exam window opens — no registration form and no fee.'
+  },
+  {
+    topic: 'Timing',
+    q: 'What happens if I join late?',
+    a: 'You can enter any time while the exam window is open, but the clock runs for the full declared duration from the moment you start. Joining late leaves you less time, so open the page a few minutes early.'
+  },
+  {
+    topic: 'Scoring',
+    q: 'How is a live exam scored?',
+    a: 'Exactly like the practice test: Gross WPM, Net WPM after uncorrected mistakes, character and word accuracy, and a full and half mistake breakdown. Results are shown as soon as you submit.'
+  },
+  {
+    topic: 'Passages',
+    q: 'Is the passage the same for everyone?',
+    a: 'Yes. Every candidate in a given live exam receives the identical passage, which is what makes the ranking comparable across participants.'
+  },
+  {
+    topic: 'Attempts',
+    q: 'Can I retake a live exam?',
+    a: 'A live exam is a single scored attempt, the same as the real thing. If you want unlimited retries, use the free practice test — it runs on the same engine with the same scoring.'
+  },
+  {
+    topic: 'Interruptions',
+    q: 'What if my connection drops mid-exam?',
+    a: 'The test runs in your browser, so a brief network drop does not stop the clock or lose your typing. Avoid refreshing or closing the tab — that ends the attempt.'
+  },
+  {
+    topic: 'Cost',
+    q: 'Is there a fee to take a live exam?',
+    a: 'No. Live typing exams are free, with no registration form. You only need to open the page while an exam window is active.'
+  }
+];
 
 const LiveTypingTest: React.FC = () => {
   const [exams, setExams] = useState<LiveExam[]>([]);
@@ -156,312 +197,374 @@ const LiveTypingTest: React.FC = () => {
     <>
       <Helmet>
         <title>Live Typing Test — Real-Time Typing Competition | TypingHub</title>
-        <meta name="description" content="Join real-time live typing tests and online typing competitions with a professional exam interface. Compete with others and track your live ranking." />
+        <meta name="description" content="Join scheduled live typing tests on a real exam interface. Same passage for every candidate, live Net WPM and accuracy scoring, and instant results." />
         <meta name="keywords" content="live typing test, typing competition, real-time typing, typing practice, typinghub, live typing ranking" />
         <link rel="canonical" href="https://typinghub.in/live-typing-test" />
+        <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="TypingHub" />
         <meta property="og:title" content="Live Typing Test — Real-Time Typing Competition | TypingHub" />
-        <meta property="og:description" content="Join real-time live typing tests and online typing competitions with a professional exam interface." />
+        <meta property="og:description" content="Join scheduled live typing tests on a real exam interface, with the same passage for every candidate." />
         <meta property="og:url" content="https://typinghub.in/live-typing-test" />
-        <meta name="twitter:card" content="summary" />
+        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Live Typing Test — Real-Time Typing Competition" />
+        <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: liveFaqs.map(f => ({
+              '@type': 'Question',
+              name: f.q,
+              acceptedAnswer: { '@type': 'Answer', text: f.a }
+            }))
+          })}
+        </script>
       </Helmet>
 
-      <div className="live-typing-test-page">
-        <div className="lt-container lt-gov-portal-wrapper">
-          {/* Unified Government-Style Live Exam Portal Card */}
-          <div className="gov-exam-portal-card">
-            {/* Header Bar */}
-            <div className="gov-exam-portal-header">
-              <FontAwesomeIcon icon={faAward} className="gov-header-icon" />
-              <h2>TYPINGHUB LIVE EXAMINATIONS — NATIONAL SPEED ASSESSMENT PORTAL</h2>
-            </div>
+      <div className="live-typing-test-page th-scope">
+        <div className="lt-inner">
 
-            {/* Portal Body */}
-            <div className="gov-exam-portal-body">
-              <div className="portal-subheading-section">
-                <h3>📢 Active Live Typing Speed Exams</h3>
-                <p>
-                  Real-time government exam typing speed test simulations with instant WPM evaluation and nationwide rankings.
-                </p>
+          {/* 1. Scheduled exams — data driven, do not change the table wiring.
+             Carries the page's only h1. */}
+          <section className="lt-section" aria-labelledby="lt-exams-heading">
+            <h1 className="home-section-heading" id="lt-exams-heading">
+              <FontAwesomeIcon icon={faAward} className="home-section-icon" aria-hidden="true" />
+              Live Typing Test
+            </h1>
+            <p className="home-section-subtext">
+              Scheduled sessions on the real exam interface. Every candidate types the same
+              passage, and open exams accept entries until the window closes. Times are IST.
+            </p>
+
+            {loading ? (
+              <div className="lt-skeleton-list" aria-busy="true" aria-live="polite">
+                <div className="lt-skeleton-row" />
+                <div className="lt-skeleton-row" />
+                <div className="lt-skeleton-row" />
               </div>
-
-              {loading ? (
-                <div className="lt-skeleton-list" aria-busy="true" aria-live="polite">
-                  <div className="lt-skeleton-row" />
-                  <div className="lt-skeleton-row" />
-                  <div className="lt-skeleton-row" />
+            ) : exams.length === 0 ? (
+              <div className="lt-empty">
+                <div className="lt-empty-icon">
+                  <FontAwesomeIcon icon={faClock} aria-hidden="true" />
                 </div>
-              ) : exams.length === 0 ? (
-                <div className="lt-empty">
-                  <div className="lt-empty-icon">
-                    <FontAwesomeIcon icon={faExclamationTriangle} />
-                  </div>
-                  <div className="lt-empty-title">No Live Exams Active Right Now</div>
-                  <p className="lt-empty-desc">
-                    Exams are automatically enabled during their scheduled active window. Check back soon for upcoming competitions!
-                  </p>
-                </div>
-              ) : (
-                <div className="gov-table-responsive">
-                  <table className="gov-exam-details-table">
-                    <thead>
-                      <tr>
-                        <th>Exam Name</th>
-                        <th>Official Exam Date</th>
-                        <th>Active Time Window</th>
-                        <th>Duration</th>
-                        <th>Action &amp; Share</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {exams.map((exam) => {
-                        const now = new Date();
-                        const currentMinutes = now.getHours() * 60 + now.getMinutes();
-                        let showJoin = true;
-                        let liveTiming = 'N/A';
-                        
-                        if (exam.startTime && exam.endTime) {
-                          liveTiming = `${formatTime(exam.startTime)} – ${formatTime(exam.endTime)}`;
-                          const [sh, sm] = exam.startTime.split(':').map(Number);
-                          const [eh, em] = exam.endTime.split(':').map(Number);
-                          const startMinutes = sh * 60 + sm;
-                          const endMinutes = eh * 60 + em;
-                          showJoin = currentMinutes >= startMinutes && currentMinutes <= endMinutes;
-                        }
+                <div className="lt-empty-title">No live exams are running right now</div>
+                <p className="lt-empty-desc">
+                  New sessions are announced on the Telegram and WhatsApp channels below. In the
+                  meantime, the free practice test runs on the same engine.
+                </p>
+                <Link to="/typing-test" className="th-btn th-btn--sm th-btn--primary">
+                  Take the practice test
+                </Link>
+              </div>
+            ) : (
+              <div className="gov-table-responsive">
+                <table className="gov-exam-details-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Examination</th>
+                      <th scope="col">Official Exam Date</th>
+                      <th scope="col">Active window</th>
+                      <th scope="col">Duration</th>
+                      <th scope="col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {exams.map((exam, index) => {
+                      // Window logic unchanged from the original implementation.
+                      const now = new Date();
+                      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+                      let showJoin = true;
+                      let liveTiming = 'N/A';
 
-                        return (
-                          <tr key={exam._id} className={showJoin ? 'live-row' : 'closed-row'}>
-                            <td data-label="Exam Name" className="exam-name-td">
+                      if (exam.startTime && exam.endTime) {
+                        liveTiming = `${formatTime(exam.startTime)} – ${formatTime(exam.endTime)}`;
+                        const [sh, sm] = exam.startTime.split(':').map(Number);
+                        const [eh, em] = exam.endTime.split(':').map(Number);
+                        const startMinutes = sh * 60 + sm;
+                        const endMinutes = eh * 60 + em;
+                        showJoin = currentMinutes >= startMinutes && currentMinutes <= endMinutes;
+                      }
+
+                      return (
+                        <tr key={exam._id} className={showJoin ? 'live-row' : 'closed-row'}>
+                          <td data-label="Examination" className="exam-name-td">
+                            {showJoin ? (
+                              <button
+                                type="button"
+                                className="gov-table-link-btn"
+                                onClick={() => { setSelectedExam(exam); setShowTypingTest(true); }}
+                                aria-label={`Start ${exam.name} live typing test`}
+                              >
+                                <span className="gov-table-row-num">{index + 1}. </span>
+                                {exam.name}
+                              </button>
+                            ) : (
+                              <span className="gov-table-text-disabled">
+                                <span className="gov-table-row-num">{index + 1}. </span>
+                                {exam.name}
+                              </span>
+                            )}
+                          </td>
+                          <td data-label="Official Exam Date">
+                            <span className="gov-table-date">
+                              {new Date(exam.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                            </span>
+                          </td>
+                          <td data-label="Active window">
+                            <span className="gov-table-time">{liveTiming}</span>
+                          </td>
+                          <td data-label="Duration">
+                            <span className="gov-table-duration">{exam.timeLimit} min</span>
+                          </td>
+                          <td data-label="Action">
+                            <div className="gov-table-actions-row">
                               {showJoin ? (
                                 <button
                                   type="button"
-                                  className="gov-table-link-btn"
+                                  className="gov-table-btn-start"
                                   onClick={() => { setSelectedExam(exam); setShowTypingTest(true); }}
                                   aria-label={`Start ${exam.name} live typing test`}
                                 >
-                                  {exam.name}
+                                  <FontAwesomeIcon icon={faPlay} aria-hidden="true" /> Start Exam
                                 </button>
                               ) : (
-                                <span className="gov-table-text-disabled">
-                                  {exam.name}
+                                <span className="gov-table-btn-closed" aria-disabled="true">
+                                  <FontAwesomeIcon icon={faClock} aria-hidden="true" /> Closed
                                 </span>
                               )}
-                            </td>
-                            <td data-label="Official Exam Date">
-                              <span className="gov-table-date">
-                                {new Date(exam.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                              </span>
-                            </td>
-                            <td data-label="Active Time Window">
-                              <span className="gov-table-time">{liveTiming}</span>
-                            </td>
-                            <td data-label="Duration">
-                              <span className="gov-table-duration">{exam.timeLimit} Min</span>
-                            </td>
-                            <td data-label="Actions">
-                              <div className="gov-table-actions-row">
-                                {showJoin ? (
-                                  <button
-                                    type="button"
-                                    className="gov-table-btn-start"
-                                    onClick={() => { setSelectedExam(exam); setShowTypingTest(true); }}
-                                    aria-label={`Start ${exam.name} live typing test`}
-                                  >
-                                    <FontAwesomeIcon icon={faKeyboard} /> Start Exam
-                                  </button>
-                                ) : (
-                                  <span className="gov-table-btn-closed" aria-disabled="true">
-                                    <FontAwesomeIcon icon={faClock} /> Closed
-                                  </span>
-                                )}
-                                <button
-                                  type="button"
-                                  className="gov-table-btn-share"
-                                  onClick={() => handleShareExam(exam)}
-                                  title="Share Exam with Friends"
-                                  aria-label={`Share ${exam.name} with friends`}
-                                >
-                                  <FontAwesomeIcon icon={faShareFromSquare} /> Share
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </div>
+                              <button
+                                type="button"
+                                className="gov-table-btn-share"
+                                onClick={() => handleShareExam(exam)}
+                                title="Share exam with friends"
+                                aria-label={`Share ${exam.name} with friends`}
+                              >
+                                <FontAwesomeIcon icon={faShareFromSquare} aria-hidden="true" /> Share
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
 
-          <hr className="lt-gov-divider" />
-
-          {/* 2. Related Resources & Internal Linking Section */}
-          <div className="lt-gov-section related-resources-section">
-            <h2 className="home-section-heading">
-              <FontAwesomeIcon icon={faFileAlt} className="home-section-icon" style={{ color: '#2563eb' }} />
-              Practice &amp; Learning Modules
+          {/* 3. How it works */}
+          <section className="lt-section" aria-labelledby="lt-how-heading">
+            <h2 className="home-section-heading" id="lt-how-heading">
+              <FontAwesomeIcon icon={faClock} className="home-section-icon" aria-hidden="true" />
+              How a Live Exam Works
             </h2>
             <p className="home-section-subtext">
-              Access structured typing course levels, recommended hardware gear, and verify credentials.
+              Three steps from the table above to your scored result.
             </p>
-            
-            <div className="resources-link-grid">
-              <Link to="/typing-course" className="resource-link-card blue">
-                <div className="card-icon blue"><FontAwesomeIcon icon={faGraduationCap} /></div>
-                <h4>Typing Courses</h4>
-                <p>Comprehensive preparation packages tailored for SSC CGL/CHSL, Railway, and State Exam formats.</p>
-                <span className="card-action-btn blue">Explore Courses →</span>
-              </Link>
-              
-              <Link to="/typegear" className="resource-link-card orange">
-                <div className="card-icon orange"><FontAwesomeIcon icon={faKeyboard} /></div>
-                <h4>TypeGear Shop</h4>
-                <p>Find TCS iON exam-compatible physical mechanical keyboards and typing essential hardware accessories.</p>
-                <span className="card-action-btn orange">Browse Store →</span>
-              </Link>
-              
-              <Link to="/certificate" className="resource-link-card green">
-                <div className="card-icon green"><FontAwesomeIcon icon={faCertificate} /></div>
-                <h4>Typing Certificate</h4>
-                <p>Unlock official speed certification assessments to verify typing performance records.</p>
-                <span className="card-action-btn green">Get Certified →</span>
-              </Link>
-              
-              <Link to="/exam-wise-test" className="resource-link-card purple">
-                <div className="card-icon purple"><FontAwesomeIcon icon={faFileAlt} /></div>
-                <h4>Exam Wise Tests</h4>
-                <p>Simulate standard exam test modules for Junior Court Assistant, Clerk, and Stenographer mocks.</p>
-                <span className="card-action-btn purple">Take Mock Tests →</span>
-              </Link>
-            </div>
-          </div>
 
-          <hr className="lt-gov-divider" />
-
-          {/* 3. How It Works Section */}
-          <div className="lt-gov-section how-it-works-section">
-            <h2 className="home-section-heading">
-              <FontAwesomeIcon icon={faClock} className="home-section-icon" style={{ color: '#16a34a' }} />
-              How Live Exam Works
-            </h2>
-            <p className="home-section-subtext">Three simple steps to join and complete your live government typing speed evaluation.</p>
-
-            <div className="gov-steps-cards-grid">
-              <div className="gov-step-card blue">
-                <span className="step-num blue">01</span>
-                <h4>Select Active Exam</h4>
-                <p>Select any scheduled live exam during its active window by clicking on the exam title link or the "Start Exam" button.</p>
+            <div className="th-grid lt-steps-grid">
+              <div className="th-card th-card--accent">
+                <span className="lt-step-num">01</span>
+                <h3>Open the exam</h3>
+                <p>Press Start on any exam whose window is open. The interface loads with the passage already assigned.</p>
               </div>
-
-              <div className="gov-step-card green">
-                <span className="step-num green">02</span>
-                <h4>Type &amp; Qualify</h4>
-                <p>Type the official exam passage accurately within the allotted duration limit. The timer starts on your first keystroke.</p>
+              <div className="th-card th-card--accent">
+                <span className="lt-step-num">02</span>
+                <h3>Type the full duration</h3>
+                <p>The clock runs for the declared time. Backspace behaviour and passage length follow the exam pattern.</p>
               </div>
-
-              <div className="gov-step-card orange">
-                <span className="step-num orange">03</span>
-                <h4>View Speed Report</h4>
-                <p>Analyze your Gross WPM, Net WPM, accuracy percentage, and key depression count instantly calculated by SSC formula rules.</p>
+              <div className="th-card th-card--accent">
+                <span className="lt-step-num">03</span>
+                <h3>Submit and review</h3>
+                <p>Submit to see Net WPM, accuracy and a full versus half mistake breakdown straight away.</p>
               </div>
             </div>
-          </div>
+          </section>
 
-          <hr className="lt-gov-divider" />
-
-          {/* 4. Video Tutorial Section */}
-          <div className="lt-gov-section video-tutorial-section">
-            <h2 className="home-section-heading">
-              <FontAwesomeIcon icon={faPlay} className="home-section-icon" style={{ color: '#dc2626' }} />
-              Live Exam Video Guide
-            </h2>
-            <p className="home-section-subtext">Learn how to join live typing tests, receive notifications, and master exam interface controls.</p>
-            
-            <div className="youtube-container-clean">
-              <div className="video-wrapper-clean">
-                <button
-                  type="button"
-                  className="youtube-video"
-                  onClick={(e) => {
-                    const container = (e.currentTarget.parentElement as HTMLElement);
-                    const iframe = document.createElement('iframe');
-                    iframe.src = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1';
-                    iframe.title = 'Live Exam Tutorial';
-                    iframe.frameBorder = '0';
-                    iframe.setAttribute('loading', 'lazy');
-                    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-                    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-                    iframe.allowFullscreen = true as any;
-                    iframe.className = 'youtube-video';
-                    container.innerHTML = '';
-                    container.appendChild(iframe);
-                  }}
-                  style={{
-                    backgroundImage: 'url(https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg)',
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                    border: 'none',
-                    cursor: 'pointer',
-                    width: '100%',
-                    height: '100%'
-                  }}
-                  aria-label="Play video: Live Exam Tutorial"
-                />
-              </div>
-            </div>
-          </div>
-
-          <hr className="lt-gov-divider" />
-
-          {/* 5. Join Aspirant Community Section */}
-          <div className="lt-gov-section achievements-section-clean">
-            <h2 className="home-section-heading">
-              <FontAwesomeIcon icon={faUsers} className="home-section-icon" style={{ color: '#2563eb' }} />
-              Join Our Aspirant Community
+          {/* 3. Pre-exam checklist */}
+          <section className="lt-section" aria-labelledby="lt-check-heading">
+            <h2 className="home-section-heading" id="lt-check-heading">
+              <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" aria-hidden="true" />
+              Check Before You Start
             </h2>
             <p className="home-section-subtext">
-              Get instant live exam alerts, daily passage PDFs, and notification updates directly on WhatsApp &amp; Telegram.
+              Five minutes of setup is the difference between a real score and a wasted attempt.
             </p>
 
-            <div className="lt-groups-grid-clean">
-              <div className="lt-group-card-clean whatsapp">
-                <div className="lt-group-icon-clean whatsapp">
-                  <FontAwesomeIcon icon={faWhatsapp} />
-                </div>
-                <div className="lt-group-text-clean">
-                  <h3>WhatsApp Official Channel</h3>
-                  <p>Daily typing test updates, instant exam notifications &amp; community support.</p>
-                </div>
-                <a 
-                  href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="lt-clean-join-btn whatsapp"
-                >
-                  <FontAwesomeIcon icon={faWhatsapp} /> Join WhatsApp
-                </a>
+            <div className="th-grid lt-check-grid">
+              <div className="th-card th-card--accent">
+                <span className="th-pill">Keyboard</span>
+                <h3>Use a full-size keyboard</h3>
+                <p>The real skill test is always taken on a physical keyboard. A laptop or desktop keyboard gives you a score that actually predicts exam day.</p>
               </div>
-              
-              <div className="lt-group-card-clean telegram">
-                <div className="lt-group-icon-clean telegram">
-                  <FontAwesomeIcon icon={faTelegram} />
-                </div>
-                <div className="lt-group-text-clean">
-                  <h3>Telegram Official Channel</h3>
-                  <p>Exam passage PDFs, live competition schedules &amp; result announcements.</p>
-                </div>
-                <a 
-                  href="https://t.me/TypingHubOfficial"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="lt-clean-join-btn telegram"
-                >
-                  <FontAwesomeIcon icon={faTelegram} /> Join Telegram
-                </a>
+              <div className="th-card th-card--accent">
+                <span className="th-pill">Layout</span>
+                <h3>Confirm your language layout</h3>
+                <p>For Hindi exams, have Krutidev 010 or Mangal ready and know the mapping before the clock starts. There is no time to work it out mid-passage.</p>
+              </div>
+              <div className="th-card th-card--accent">
+                <span className="th-pill">Environment</span>
+                <h3>Close everything else</h3>
+                <p>Notifications and background tabs break concentration at exactly the wrong moment. Full screen, no other windows, phone face down.</p>
+              </div>
+              <div className="th-card th-card--accent">
+                <span className="th-pill">Timing</span>
+                <h3>Open the page early</h3>
+                <p>The clock runs for the full declared duration from the moment you press Start, so arriving late costs you time you cannot get back.</p>
               </div>
             </div>
-          </div>
+          </section>
+
+          {/* 4. How live differs from practice */}
+          <section className="lt-section" aria-labelledby="lt-diff-heading">
+            <h2 className="home-section-heading" id="lt-diff-heading">
+              <FontAwesomeIcon icon={faClipboardCheck} className="home-section-icon" aria-hidden="true" />
+              Live Exam vs Practice Test
+            </h2>
+            <p className="home-section-subtext">
+              Same engine and same scoring. What changes is the pressure and the comparability.
+            </p>
+
+            <div className="lt-compare-wrap">
+              <div className="lt-compare-scroll">
+                <table className="lt-compare-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">&nbsp;</th>
+                      <th scope="col">Live exam</th>
+                      <th scope="col">Practice test</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td className="lt-compare-label">Passage</td>
+                      <td>Fixed &mdash; identical for every candidate</td>
+                      <td>You choose from the passage list</td>
+                    </tr>
+                    <tr>
+                      <td className="lt-compare-label">Duration</td>
+                      <td>Set by the exam, cannot be changed</td>
+                      <td>You set 10 or 15 minutes</td>
+                    </tr>
+                    <tr>
+                      <td className="lt-compare-label">Availability</td>
+                      <td>Only while the window is open</td>
+                      <td>Any time, unlimited attempts</td>
+                    </tr>
+                    <tr>
+                      <td className="lt-compare-label">Attempts</td>
+                      <td>One scored run</td>
+                      <td>As many as you want</td>
+                    </tr>
+                    <tr>
+                      <td className="lt-compare-label">Scoring</td>
+                      <td>Gross and Net WPM, accuracy, mistake breakdown</td>
+                      <td>Identical</td>
+                    </tr>
+                    <tr>
+                      <td className="lt-compare-label">Best used for</td>
+                      <td>Testing yourself under real pressure</td>
+                      <td>Building speed and fixing habits</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          {/* 5. FAQ */}
+          <section className="lt-section" aria-labelledby="lt-faq-heading">
+            <h2 className="home-section-heading" id="lt-faq-heading">
+              <FontAwesomeIcon icon={faFileAlt} className="home-section-icon" aria-hidden="true" />
+              Live Exam Questions
+            </h2>
+            <p className="home-section-subtext">
+              What candidates ask before their first live session.
+            </p>
+
+            <div className="th-grid lt-faq-grid">
+              {liveFaqs.map((faq) => (
+                <div className="faq-item" key={faq.q}>
+                  <div className="faq-item-body">
+                    <span className="faq-item-topic">{faq.topic}</span>
+                    <h3>{faq.q}</h3>
+                    <p className="faq-item-answer">{faq.a}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 5. Onward links */}
+          <section className="lt-section" aria-labelledby="lt-more-heading">
+            <h2 className="home-section-heading" id="lt-more-heading">
+              <FontAwesomeIcon icon={faFileAlt} className="home-section-icon" aria-hidden="true" />
+              Prepare Before the Next Session
+            </h2>
+            <p className="home-section-subtext">
+              Build speed on the practice engine, then come back for a scored run.
+            </p>
+
+            <div className="th-grid lt-resources-grid">
+              <div className="th-card blue">
+                <div className="th-icon blue"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
+                <h3><Link to="/typing-test">Free Practice Test</Link></h3>
+                <p>The same engine, unlimited attempts, with passage and duration under your control.</p>
+                <Link to="/typing-test" className="th-btn th-btn--sm th-btn--soft th-btn--block blue">Start Practising</Link>
+              </div>
+              <div className="th-card green">
+                <div className="th-icon green"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
+                <h3><Link to="/exam-wise-test">Exam-Wise Mocks</Link></h3>
+                <p>Mocks matched to SSC CGL, CHSL, RRB NTPC and court DEST patterns and timings.</p>
+                <Link to="/exam-wise-test" className="th-btn th-btn--sm th-btn--soft th-btn--block green">Take Mock Tests</Link>
+              </div>
+              <div className="th-card purple">
+                <div className="th-icon purple"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></div>
+                <h3><Link to="/certificate">Typing Certificate</Link></h3>
+                <p>Clear three qualifying sessions to earn a verified PDF certificate with QR verification.</p>
+                <Link to="/certificate" className="th-btn th-btn--sm th-btn--soft th-btn--block purple">Get Certified</Link>
+              </div>
+              <div className="th-card orange">
+                <div className="th-icon orange"><FontAwesomeIcon icon={faGraduationCap} aria-hidden="true" /></div>
+                <h3><Link to="/typing-course">Typing Course</Link></h3>
+                <p>Structured paid lessons that take you from home row to exam speed step by step.</p>
+                <Link to="/typing-course" className="th-btn th-btn--sm th-btn--soft th-btn--block orange">View Course</Link>
+              </div>
+            </div>
+          </section>
+
+          {/* 6. Announcement channels */}
+          <section className="lt-section lt-support-strip" aria-labelledby="lt-community-heading">
+            <div className="lt-support-icon" aria-hidden="true">
+              <FontAwesomeIcon icon={faUsers} />
+            </div>
+            <div className="lt-support-copy">
+              <span className="lt-support-eyebrow">Announcements</span>
+              <h2 id="lt-community-heading">Know when the next live exam opens</h2>
+              <p>Session schedules, passage PDFs and result announcements go out on both channels.</p>
+            </div>
+            <div className="lt-support-actions">
+              <a
+                href="https://t.me/TypingHubOfficial"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="th-btn th-btn--sm th-btn--secondary"
+              >
+                <FontAwesomeIcon icon={faTelegram} aria-hidden="true" /> Telegram
+              </a>
+              <a
+                href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="th-btn th-btn--sm th-btn--secondary"
+              >
+                <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" /> WhatsApp
+              </a>
+            </div>
+          </section>
+
         </div>
       </div>
     </>
