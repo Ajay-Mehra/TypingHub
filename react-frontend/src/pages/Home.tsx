@@ -33,6 +33,7 @@ import { useCompetition } from '../contexts/CompetitionContext';
 import CompetitionRegistrationModal from '../components/Competition/CompetitionRegistrationModal';
 import CompetitionJoinModal from '../components/Competition/CompetitionJoinModal';
 import { API_CONFIG } from '../config/api';
+import HeroKeycapRain from '../components/Hero/HeroKeycapPhysics';
 import './Home.css';
 
 
@@ -187,8 +188,23 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
 
   return (
     <section className="hero-section">
+      {/* Gentle 3D Keycap Rain — Ambient Typing Atmosphere */}
+      <HeroKeycapRain />
+
       <div className="hero-content">
-        <h1>Free Typing Test Practice for Government Exams</h1>
+        <div className="hero-top-badge">
+          <span className="hero-badge-indicator">
+            <span className="hero-badge-dot"></span>
+            <span className="hero-badge-ring"></span>
+          </span>
+          <span className="hero-badge-text">
+            <span className="hero-badge-accent">India's Leading</span> Typing Exam Simulator &amp; Speed Test
+          </span>
+        </div>
+
+        <h1>
+          Free Typing Test Practice for <span className="hero-title-highlight">Government Exams</span>
+        </h1>
         <p>
           Practice for SSC-CGL, SSC-CHSL, RRB-NTPC, Police, and other govt exams.
           <span className="gov-subline">सरकारी परीक्षाओं हेतु टाइपिंग अभ्यास</span>
@@ -201,7 +217,8 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
           <span className="trust-chip">
             <FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /> Hindi &amp; English
           </span>
-          <span className="trust-chip">
+          <span className="trust-chip trust-chip--live">
+            <span className="live-pulse-dot" aria-hidden="true"></span>
             <FontAwesomeIcon icon={faAward} aria-hidden="true" /> Live Evaluation
           </span>
         </div>

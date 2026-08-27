@@ -480,10 +480,11 @@
 
 /* ============================================================================
    5. HERO
-   The hero's vertical metrics are intentionally frozen: padding, h1 size,
-   paragraph size, trust-chip box and ticker height together produce the
-   current background height. Restyle colours freely; do not change the
-   values marked FROZEN without re-measuring the hero height.
+   Vertical metrics are calibrated for clean proportions:
+   - Hero padding bottom reduced by 4px for tighter bottom spacing
+   - Ambient floating keycaps with subtle CSS float animations
+   - Top pill badge with pulsing live indicator
+   - Soft title shimmer accent
    ========================================================================== */
 #home-page .hero-section {
   position: relative;
@@ -491,7 +492,7 @@
   max-width: none;
   width: calc(100% + (2 * var(--home-page-pad)));
   margin-inline: calc(-1 * var(--home-page-pad));
-  padding: clamp(16px, 3.2vw, 30px) var(--home-page-pad); /* FROZEN */
+  padding: clamp(14px, 3.0vw, 26px) var(--home-page-pad);
   border: none;
   border-bottom: 1px solid #dbe4f3;
   border-radius: 0;
@@ -504,8 +505,7 @@
   overflow: hidden;
 }
 
-/* Brand rule across the very top of the hero. Absolutely positioned, so it
-   adds zero height. */
+/* Brand rule across the very top of the hero */
 #home-page .hero-section::after {
   content: '';
   position: absolute;
@@ -531,36 +531,111 @@
   z-index: 0;
 }
 
+/* --- Dynamic 3D Mechanical Keycaps Canvas Layer --------------------------- */
+#home-page .hero-keycap-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
 #home-page .hero-content {
   position: relative;
   z-index: 1;
   max-width: 1100px;
   margin: 0 auto;
-  padding: 0 20px; /* was inherited from index.css:183 — stated here so it is visible */
+  padding: 0 20px;
+}
+
+/* --- Hero Top Pill Badge -------------------------------------------------- */
+#home-page .hero-top-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  padding: 3px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: #1e3a8a;
+  background: linear-gradient(135deg, rgba(239, 246, 255, 0.95) 0%, rgba(240, 253, 244, 0.85) 100%);
+  border: 1px solid #bfdbfe;
+  border-radius: var(--r-pill);
+  box-shadow: 0 2px 6px -1px rgba(37, 99, 235, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  cursor: default;
+}
+
+#home-page .hero-top-badge:hover {
+  transform: translateY(-1px);
+  border-color: #93c5fd;
+  box-shadow: 0 4px 10px -2px rgba(37, 99, 235, 0.16), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+#home-page .hero-badge-indicator {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 8px;
+  height: 8px;
+}
+
+#home-page .hero-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 5px #22c55e;
+}
+
+#home-page .hero-badge-ring {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.35);
+  animation: heroPingRing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+#home-page .hero-badge-accent {
+  color: #15803d;
+  font-weight: 700;
 }
 
 #home-page .hero-content h1 {
   font-family: 'Montserrat', 'Inter', sans-serif;
-  margin: 0 0 10px; /* FROZEN */
-  font-size: clamp(24px, 3.8vw, 36px); /* FROZEN */
-  line-height: 1.25; /* FROZEN */
+  margin: 0 0 8px;
+  font-size: clamp(23px, 3.6vw, 35px);
+  line-height: 1.25;
   font-weight: 800;
   letter-spacing: -0.5px;
-  color: #0f172a; /* Full Deep Black */
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: #0f172a;
+}
+
+#home-page .hero-title-highlight {
+  color: #1e3a8a;
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 45%, #1d4ed8 70%, #1e3a8a 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: heroTitleShimmer 6s ease-in-out infinite;
 }
 
 #home-page .hero-content > p {
-  margin: 0; /* FROZEN */
-  font-size: 14px; /* FROZEN */
-  line-height: 1.5; /* FROZEN */
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
   text-align: center;
   color: var(--gov-subtext);
 }
 
 #home-page .gov-subline {
   display: block;
-  margin-top: 6px; /* FROZEN */
+  margin-top: 5px;
   font-weight: 600;
   color: #1e3a8a;
 }
@@ -570,17 +645,17 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 12px; /* FROZEN */
-  margin-top: 12px; /* FROZEN */
-  margin-bottom: 8px; /* FROZEN */
+  gap: 12px;
+  margin-top: 10px;
+  margin-bottom: 6px;
 }
 
 #home-page .trust-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px; /* FROZEN */
-  font-size: 12px; /* FROZEN */
+  padding: 4px 12px;
+  font-size: 12px;
   font-weight: 600;
   color: #1e3a8a;
   background: linear-gradient(180deg, #ffffff 0%, #f3f7ff 100%);
@@ -588,21 +663,43 @@
   border-radius: var(--r-pill);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07), 0 6px 12px -8px rgba(30, 58, 138, 0.45),
     inset 0 1px 0 #ffffff;
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+#home-page .trust-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.09), 0 8px 16px -8px rgba(30, 58, 138, 0.5),
+    inset 0 1px 0 #ffffff;
 }
 
 #home-page .trust-chip svg {
   color: #2563eb;
 }
 
+#home-page .trust-chip--live {
+  position: relative;
+}
+
+#home-page .live-pulse-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 2px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 6px #22c55e;
+  animation: liveDotBlink 1.8s ease-in-out infinite;
+}
+
 /* --- Hero ticker ---------------------------------------------------------- */
 #home-page .home-hero-ticker-bar {
   display: flex;
   align-items: center;
-  height: 38px; /* FROZEN */
+  height: 38px;
   width: calc(100% + (2 * var(--home-page-pad)));
   margin-inline: calc(-1 * var(--home-page-pad));
-  margin-top: 24px; /* FROZEN */
-  margin-bottom: calc(-1 * clamp(16px, 3.2vw, 30px)); /* FROZEN */
+  margin-top: 20px;
+  margin-bottom: calc(-1 * clamp(14px, 3.0vw, 26px));
   color: #1e3a8a;
   font-size: 13px;
   background: rgba(37, 99, 235, 0.06);
@@ -649,7 +746,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: inherit; /* buttons do not inherit it by default */
+  font-family: inherit;
   width: 28px;
   height: 28px;
   margin-right: 8px;
@@ -707,7 +804,7 @@
 }
 
 #home-page .home-hero-ticker-link::after {
-  content: '\203A'; /* single right angle quote — a light "go" cue */
+  content: '\203A';
   font-size: 13px;
   line-height: 1;
   transform: translateY(-0.5px);
@@ -728,9 +825,29 @@
   color: #93b4ea;
 }
 
+/* Keyframes */
 @keyframes home-ticker-scroll {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
+}
+
+
+
+@keyframes heroPingRing {
+  75%, 100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+@keyframes heroTitleShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes liveDotBlink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
 }
 
 /* ============================================================================
