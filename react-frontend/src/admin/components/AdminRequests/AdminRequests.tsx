@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCheck, faTimes, faTrash, faSpinner,
   faExclamationTriangle, faUserCheck, faUserClock, faEye, faLock,
-  faDownload
+  faDownload, faSearch, faSyncAlt, faShieldAlt, faIdCard, faEnvelope, faPhone, faMapMarkerAlt
 } from '@fortawesome/free-solid-svg-icons';
 import './AdminRequests.css';
 import { API_CONFIG } from '../../../config/api';
@@ -33,6 +33,7 @@ const AdminRequests: React.FC = () => {
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showApproved, setShowApproved] = useState(false);
+  const [searchText, setSearchText] = useState('');
   
   // Modal for Viewing Secure Aadhar Card
   const [viewingAadhar, setViewingAadhar] = useState<{ name: string; url: string } | null>(null);
@@ -70,7 +71,7 @@ const AdminRequests: React.FC = () => {
   };
 
   const handleApprove = async (id: string) => {
-    if (!window.confirm('Approve this admin request?')) return;
+    if (!window.confirm('Approve this sub-admin application? They will be granted backoffice permissions.')) return;
     setActionLoadingId(id);
     try {
       const token = getAccessToken();
@@ -82,7 +83,6 @@ const AdminRequests: React.FC = () => {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to approve admin');
       }
-      // Optimistically update list
       const approvedAdmin = pendingAdmins.find(a => a._id === id);
       if (approvedAdmin) {
         setPendingAdmins(prev => prev.filter(a => a._id !== id));
@@ -97,7 +97,7 @@ const AdminRequests: React.FC = () => {
   };
 
   const handleReject = async (id: string) => {
-    if (!window.confirm('Reject and delete this admin request?')) return;
+    if (!window.confirm('Reject and delete this admin application?')) return;
     setActionLoadingId(id);
     try {
       const token = getAccessToken();
@@ -109,7 +109,6 @@ const AdminRequests: React.FC = () => {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to reject admin');
       }
-      // Optimistically remove from pending
       setPendingAdmins(prev => prev.filter(a => a._id !== id));
       fetchAdminRequests();
     } catch (err: any) {
@@ -120,7 +119,7 @@ const AdminRequests: React.FC = () => {
   };
 
   const handleRemove = async (id: string) => {
-    if (!window.confirm('Permanently remove this approved administrator?')) return;
+    if (!window.confirm('Permanently revoke access and remove this sub-administrator?')) return;
     setActionLoadingId(id);
     try {
       const token = getAccessToken();
@@ -132,7 +131,6 @@ const AdminRequests: React.FC = () => {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to remove admin');
       }
-      // Optimistically remove from approved list
       setApprovedAdmins(prev => prev.filter(a => a._id !== id));
       fetchAdminRequests();
     } catch (err: any) {
@@ -175,164 +173,227 @@ const AdminRequests: React.FC = () => {
 
   if (user && user.role !== 'super_admin') {
     return (
-      <div className="access-denied">
-        <FontAwesomeIcon icon={faLock} size="3x" />
-        <h2>Access Denied</h2>
-        <p>Only super administrators can access admin requests.</p>
-        <button onClick={() => navigate('/admin/dashboard')} className="back-btn">Back to Dashboard</button>
+      <div style={{ textAlign: 'center', padding: '40px 20px', background: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+        <FontAwesomeIcon icon={faLock} size="3x" style={{ color: '#dc2626', marginBottom: '14px' }} />
+        <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', margin: '0 0 6px 0' }}>Access Denied</h2>
+        <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 16px 0' }}>Only Super Administrators have clearance to review admin authorizations.</p>
+        <button onClick={() => navigate('/admin/dashboard')} className="cc-primary-btn">Back to Dashboard</button>
       </div>
     );
   }
 
-  if (loading && !actionLoadingId) {
-    return (
-      <div className="admin-requests-loading">
-        <FontAwesomeIcon icon={faSpinner} spin size="2x" />
-        <p>Loading admin requests...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="admin-requests-error">
-        <FontAwesomeIcon icon={faExclamationTriangle} size="2x" />
-        <p>{error}</p>
-        <button onClick={fetchAdminRequests} className="retry-btn">Retry</button>
-      </div>
-    );
-  }
-
-  const currentList = showApproved ? approvedAdmins : pendingAdmins;
+  const rawList = showApproved ? approvedAdmins : pendingAdmins;
+  const currentList = rawList.filter(a => 
+    !searchText ||
+    a.name.toLowerCase().includes(searchText.toLowerCase()) ||
+    a.email.toLowerCase().includes(searchText.toLowerCase()) ||
+    (a.phone && a.phone.includes(searchText)) ||
+    (a.aadharNumber && a.aadharNumber.includes(searchText))
+  );
 
   return (
     <div className="admin-requests-container">
-
-      {/* Fixed header */}
-      <div className="admin-requests-fixed-header">
-        <div className="ar-page-header">
-          <h2>Admin Requests Management</h2>
-          <p>Approve, reject or remove sub-administrator accounts</p>
-        </div>
-
-        <div className="ar-tabs">
+      {/* Top Filter Bar with Sub-Tabs */}
+      <div className="ar-fixed-topbar">
+        <div className="ar-subtabs-group">
           <button
-            className={`ar-tab-btn ${!showApproved ? 'active' : ''}`}
+            type="button"
+            className={`ar-tab-pill ${!showApproved ? 'active' : ''}`}
             onClick={() => setShowApproved(false)}
           >
             <FontAwesomeIcon icon={faUserClock} />
-            Pending ({pendingAdmins.length})
+            <span>Pending Authorizations</span>
+            <span className="ar-count-badge">{pendingAdmins.length}</span>
           </button>
+
           <button
-            className={`ar-tab-btn ${showApproved ? 'active' : ''}`}
+            type="button"
+            className={`ar-tab-pill ${showApproved ? 'active' : ''}`}
             onClick={() => setShowApproved(true)}
           >
             <FontAwesomeIcon icon={faUserCheck} />
-            Approved ({approvedAdmins.length})
+            <span>Approved Administrators</span>
+            <span className="ar-count-badge">{approvedAdmins.length}</span>
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div className="cc-search-wrap">
+            <FontAwesomeIcon icon={faSearch} className="cc-search-icon" />
+            <input 
+              type="text" 
+              placeholder="Search by name, email, or phone..." 
+              className="cc-search-input"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              style={{ minWidth: '240px' }}
+            />
+          </div>
+
+          <button 
+            type="button" 
+            className="cc-secondary-btn"
+            title="Refresh List"
+            onClick={fetchAdminRequests}
+            disabled={loading}
+          >
+            <FontAwesomeIcon icon={loading ? faSpinner : faSyncAlt} spin={loading} />
+            <span>Refresh</span>
           </button>
         </div>
       </div>
 
-      {/* Scrollable content */}
-      <div className="ar-scrollable">
-        {currentList.length === 0 ? (
-          <div className="ar-empty">
-            <FontAwesomeIcon icon={showApproved ? faUserCheck : faUserClock} size="2x" />
-            <p>{showApproved ? 'No approved admins found' : 'No pending admin requests'}</p>
-          </div>
-        ) : (
-          <div className="ar-table-card">
-            <div className="ar-table-card-header">
-              <h3>{showApproved ? 'Approved Admins' : 'Pending Requests'}</h3>
-            </div>
-            <div className="ar-table-wrap">
-              <table className="ar-table">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Address</th>
-                    <th>Aadhar No.</th>
-                    <th>Aadhar Document</th>
-                    <th>Registered</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {currentList.map(admin => {
-                    const isProcessing = actionLoadingId === admin._id;
-                    return (
-                      <tr key={admin._id} className={showApproved ? 'approved-row' : 'pending-row'}>
-                        <td><strong>{admin.name}</strong></td>
-                        <td>{admin.email}</td>
-                        <td>{admin.phone}</td>
-                        <td>{admin.address}</td>
-                        <td>{admin.aadharNumber}</td>
-                        <td>
-                          {admin.aadharImage ? (
-                            <button
+      {error && (
+        <div className="admin-alert alert-error" style={{ marginBottom: '14px' }}>
+          <FontAwesomeIcon icon={faExclamationTriangle} style={{ marginRight: '6px' }} />
+          {error}
+        </div>
+      )}
+
+      {/* Main Table Card */}
+      <div className="ar-table-card">
+        <div className="ar-table-header-title">
+          <h3>
+            <FontAwesomeIcon icon={showApproved ? faUserCheck : faUserClock} style={{ color: showApproved ? '#16a34a' : '#1e3a8a' }} />
+            <span>{showApproved ? `Active Sub-Administrators (${currentList.length})` : `Pending Sub-Admin Applications (${currentList.length})`}</span>
+          </h3>
+          <span style={{ fontSize: '11.5px', color: '#64748b' }}>
+            Encrypted Aadhaar identity verification required
+          </span>
+        </div>
+
+        <div className="ar-table-wrap">
+          <table className="ar-table">
+            <thead>
+              <tr>
+                <th>Administrator</th>
+                <th>Contact Info</th>
+                <th>Address</th>
+                <th>Aadhaar Number</th>
+                <th>Identity Document</th>
+                <th>Registration Date</th>
+                <th style={{ textAlign: 'right' }}>Authorization Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {currentList.map(admin => {
+                const isProcessing = actionLoadingId === admin._id;
+                const initials = admin.name ? admin.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() : 'AD';
+                return (
+                  <tr key={admin._id}>
+                    <td>
+                      <div className="ar-user-cell">
+                        <div className="ar-user-avatar">{initials}</div>
+                        <div className="ar-user-info">
+                          <span className="ar-user-name">{admin.name}</span>
+                          <span className="ar-user-email">
+                            <FontAwesomeIcon icon={faEnvelope} style={{ marginRight: '4px', fontSize: '10px' }} />
+                            {admin.email}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span style={{ fontSize: '12px', color: '#334155', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <FontAwesomeIcon icon={faPhone} style={{ fontSize: '10px', color: '#94a3b8' }} />
+                        {admin.phone || 'N/A'}
+                      </span>
+                    </td>
+                    <td>
+                      <span style={{ fontSize: '11.5px', color: '#475569', maxWidth: '180px', display: 'inline-block' }}>
+                        <FontAwesomeIcon icon={faMapMarkerAlt} style={{ fontSize: '10px', color: '#94a3b8', marginRight: '4px' }} />
+                        {admin.address || 'Not Provided'}
+                      </span>
+                    </td>
+                    <td>
+                      <span style={{ fontFamily: 'monospace', fontSize: '12px', fontWeight: 700, color: '#1e3a8a', background: '#eff6ff', padding: '2px 6px', borderRadius: '4px' }}>
+                        <FontAwesomeIcon icon={faIdCard} style={{ marginRight: '4px' }} />
+                        {admin.aadharNumber ? `${admin.aadharNumber.slice(0, 4)} XXXX ${admin.aadharNumber.slice(-4)}` : 'N/A'}
+                      </span>
+                    </td>
+                    <td>
+                      {admin.aadharImage ? (
+                        <button
+                          type="button"
+                          onClick={() => handleViewAadhar(admin)}
+                          className="ar-aadhar-btn"
+                          disabled={aadharLoading}
+                        >
+                          <FontAwesomeIcon icon={faEye} />
+                          <span>View Aadhaar</span>
+                        </button>
+                      ) : (
+                        <span style={{ color: '#94a3b8', fontSize: '11.5px' }}>Not Uploaded</span>
+                      )}
+                    </td>
+                    <td>
+                      <span style={{ fontSize: '11.5px', color: '#64748b' }}>
+                        {admin.registrationDate || 'Recent'}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="ar-actions">
+                        {isProcessing ? (
+                          <FontAwesomeIcon icon={faSpinner} spin style={{ color: '#1e3a8a' }} />
+                        ) : showApproved ? (
+                          <button 
+                            type="button"
+                            className="ar-btn remove" 
+                            onClick={() => handleRemove(admin._id)} 
+                            title="Revoke Admin Access"
+                          >
+                            <FontAwesomeIcon icon={faTrash} />
+                            <span>Revoke Access</span>
+                          </button>
+                        ) : (
+                          <>
+                            <button 
                               type="button"
-                              onClick={() => handleViewAadhar(admin)}
-                              className="ar-aadhar-btn"
-                              disabled={aadharLoading}
+                              className="ar-btn approve" 
+                              onClick={() => handleApprove(admin._id)} 
+                              title="Approve Administrator"
                             >
-                              <FontAwesomeIcon icon={faEye} /> View Document
+                              <FontAwesomeIcon icon={faCheck} />
+                              <span>Approve</span>
                             </button>
-                          ) : (
-                            <span style={{ color: '#94a3b8' }}>N/A</span>
-                          )}
-                        </td>
-                        <td>{admin.registrationDate}</td>
-                        <td>
-                          <div className="ar-actions">
-                            {isProcessing ? (
-                              <FontAwesomeIcon icon={faSpinner} spin style={{ color: '#1e3a8a' }} />
-                            ) : showApproved ? (
-                              <button 
-                                className="ar-btn remove" 
-                                onClick={() => handleRemove(admin._id)} 
-                                title="Remove Administrator"
-                              >
-                                <FontAwesomeIcon icon={faTrash} /> Remove
-                              </button>
-                            ) : (
-                              <>
-                                <button 
-                                  className="ar-btn approve" 
-                                  onClick={() => handleApprove(admin._id)} 
-                                  title="Approve Admin"
-                                >
-                                  <FontAwesomeIcon icon={faCheck} /> Approve
-                                </button>
-                                <button 
-                                  className="ar-btn reject" 
-                                  onClick={() => handleReject(admin._id)} 
-                                  title="Reject Admin"
-                                >
-                                  <FontAwesomeIcon icon={faTimes} /> Reject
-                                </button>
-                              </>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+                            <button 
+                              type="button"
+                              className="ar-btn reject" 
+                              onClick={() => handleReject(admin._id)} 
+                              title="Reject Application"
+                            >
+                              <FontAwesomeIcon icon={faTimes} />
+                              <span>Reject</span>
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+              {currentList.length === 0 && (
+                <tr>
+                  <td colSpan={7} style={{ textAlign: 'center', padding: '36px', color: '#64748b' }}>
+                    {loading ? 'Fetching authorization records...' : showApproved ? 'No approved sub-administrators found.' : 'No pending admin authorization requests.'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      {/* Secure Aadhar Viewer Modal */}
+      {/* Secure Aadhaar Viewer Modal */}
       {viewingAadhar && (
         <div className="ar-modal-overlay" onClick={closeAadharModal}>
           <div className="ar-modal-content" onClick={e => e.stopPropagation()}>
             <div className="ar-modal-header">
-              <h3>Aadhaar Document — {viewingAadhar.name}</h3>
-              <button className="ar-modal-close" onClick={closeAadharModal}>
+              <h3>
+                <FontAwesomeIcon icon={faShieldAlt} style={{ marginRight: '8px' }} />
+                Encrypted Aadhaar Identity — {viewingAadhar.name}
+              </h3>
+              <button type="button" className="ar-modal-close" onClick={closeAadharModal}>
                 <FontAwesomeIcon icon={faTimes} />
               </button>
             </div>
@@ -341,9 +402,9 @@ const AdminRequests: React.FC = () => {
             </div>
             <div className="ar-modal-footer">
               <a href={viewingAadhar.url} download={`aadhar-${viewingAadhar.name}.jpg`} className="ar-modal-download">
-                <FontAwesomeIcon icon={faDownload} /> Download Copy
+                <FontAwesomeIcon icon={faDownload} /> Download Verified Copy
               </a>
-              <button className="ar-modal-close-btn" onClick={closeAadharModal}>Close</button>
+              <button type="button" className="ar-modal-close-btn" onClick={closeAadharModal}>Close Viewer</button>
             </div>
           </div>
         </div>

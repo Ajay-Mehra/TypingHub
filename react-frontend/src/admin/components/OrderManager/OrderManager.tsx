@@ -219,19 +219,19 @@ export const OrderManager: React.FC = () => {
         <head>
           <title>Shipping Slip - ${esc(order.orderId)} - TypingHub.in</title>
           <style>
-            @import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:wght@400;600;700;800&display=swap');
+            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
             
             * { box-sizing: border-box; margin: 0; padding: 0; }
             body { 
-              font-family: 'Roboto Serif', serif, sans-serif; 
+              font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
               color: #0f172a; 
               background: #ffffff; 
               padding: 24px;
             }
             .slip-card { 
-              border: 2px dashed #1e293b; 
+              border: 2px dashed #0f172a; 
               border-radius: 12px; 
-              padding: 28px; 
+              padding: 24px 28px; 
               max-width: 680px; 
               margin: 0 auto;
               background: #ffffff;
@@ -243,24 +243,23 @@ export const OrderManager: React.FC = () => {
               justify-content: space-between; 
               align-items: flex-start;
               border-bottom: 2px solid #0f172a; 
-              padding-bottom: 16px; 
+              padding-bottom: 14px; 
             }
             .brand-logo-title {
-              font-family: 'Roboto Serif', serif;
               font-size: 22px;
               font-weight: 800;
-              color: #2563eb;
+              color: #1e3a8a;
               letter-spacing: -0.5px;
             }
             .brand-sub {
-              font-size: 12.5px;
-              font-weight: 700;
+              font-size: 12px;
+              font-weight: 600;
               color: #475569;
               margin-top: 2px;
             }
             .order-meta-box {
               text-align: right;
-              font-size: 13px;
+              font-size: 12.5px;
               line-height: 1.5;
             }
             .order-meta-box strong {
@@ -268,14 +267,14 @@ export const OrderManager: React.FC = () => {
             }
             .order-id-highlight {
               font-family: monospace;
-              font-size: 15px;
+              font-size: 14.5px;
               font-weight: 800;
               color: #2563eb;
             }
 
             /* Address Box */
             .addr-container {
-              margin-top: 20px;
+              margin-top: 18px;
               background: #f8fafc;
               border: 1px solid #cbd5e1;
               border-radius: 10px;
@@ -284,19 +283,19 @@ export const OrderManager: React.FC = () => {
             .addr-label {
               font-size: 11px;
               font-weight: 800;
-              color: #2563eb;
+              color: #1e40af;
               text-transform: uppercase;
               letter-spacing: 0.8px;
-              margin-bottom: 8px;
+              margin-bottom: 6px;
             }
             .customer-name {
               font-size: 16px;
               font-weight: 800;
               color: #0f172a;
-              margin-bottom: 6px;
+              margin-bottom: 4px;
             }
             .full-address {
-              font-size: 13.5px;
+              font-size: 13px;
               line-height: 1.5;
               color: #334155;
             }
@@ -304,7 +303,7 @@ export const OrderManager: React.FC = () => {
               margin-top: 10px;
               padding-top: 8px;
               border-top: 1px dashed #cbd5e1;
-              font-size: 13px;
+              font-size: 12.5px;
               font-weight: 700;
               color: #0f172a;
             }
@@ -313,18 +312,19 @@ export const OrderManager: React.FC = () => {
             .item-table { 
               width: 100%; 
               border-collapse: collapse; 
-              margin-top: 20px; 
+              margin-top: 18px; 
               border-radius: 8px;
               overflow: hidden;
               border: 1px solid #e2e8f0;
             }
             .item-table th { 
               background: #f1f5f9; 
-              color: #334155;
+              color: #334155; 
               padding: 10px 12px; 
-              font-size: 12px; 
-              font-weight: 800;
-              text-transform: uppercase;
+              font-size: 11.5px; 
+              font-weight: 750; 
+              text-transform: uppercase; 
+              letter-spacing: 0.3px;
               text-align: left;
             }
             .item-table td { 
@@ -336,7 +336,7 @@ export const OrderManager: React.FC = () => {
 
             /* Footer Recap */
             .footer-recap {
-              margin-top: 20px;
+              margin-top: 18px;
               display: flex;
               justify-content: space-between;
               align-items: center;
@@ -348,7 +348,7 @@ export const OrderManager: React.FC = () => {
               padding: 4px 12px;
               border-radius: 6px;
               font-size: 12px;
-              font-weight: 800;
+              font-weight: 750;
               background: #eff6ff;
               color: #1d4ed8;
               border: 1px solid #bfdbfe;
@@ -368,7 +368,7 @@ export const OrderManager: React.FC = () => {
             
             .watermark {
               text-align: center;
-              margin-top: 20px;
+              margin-top: 18px;
               font-size: 11px;
               color: #94a3b8;
               font-weight: 600;
@@ -647,17 +647,29 @@ export const OrderManager: React.FC = () => {
         <div className="om-modal-overlay" onClick={() => setSelectedOrder(null)}>
           <div className="om-modal-container" onClick={e => e.stopPropagation()}>
             <div className="om-modal-head">
-              <h3>Manage Order: {selectedOrder.orderId}</h3>
-              <button onClick={() => setSelectedOrder(null)}>✕</button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <FontAwesomeIcon icon={faTruck} style={{ color: '#2563eb', fontSize: '15px' }} />
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 750, color: '#0f172a' }}>
+                  Manage Order Logistics: <span style={{ color: '#2563eb', fontFamily: 'monospace' }}>{selectedOrder.orderId}</span>
+                </h3>
+              </div>
+              <button 
+                onClick={() => setSelectedOrder(null)}
+                style={{ background: 'transparent', border: 'none', fontSize: '18px', color: '#64748b', cursor: 'pointer', padding: '2px 6px' }}
+                title="Close"
+              >
+                ✕
+              </button>
             </div>
 
             <form onSubmit={handleUpdateOrderTracking} className="om-modal-body">
               <div className="om-modal-grid">
                 <div className="form-group">
-                  <label>Order Status</label>
+                  <label style={{ fontSize: '12px', fontWeight: 650, color: '#334155', marginBottom: '4px' }}>Order Status</label>
                   <select
                     value={courierForm.orderStatus}
                     onChange={e => setCourierForm({ ...courierForm, orderStatus: e.target.value })}
+                    style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '13px', outline: 'none' }}
                   >
                     <option value="Pending">Pending</option>
                     <option value="Processing">Processing</option>
@@ -669,10 +681,11 @@ export const OrderManager: React.FC = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>Payment Status</label>
+                  <label style={{ fontSize: '12px', fontWeight: 650, color: '#334155', marginBottom: '4px' }}>Payment Status</label>
                   <select
                     value={courierForm.paymentStatus}
                     onChange={e => setCourierForm({ ...courierForm, paymentStatus: e.target.value })}
+                    style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '13px', outline: 'none' }}
                   >
                     <option value="Pending">Pending</option>
                     <option value="Paid">Paid</option>
@@ -683,10 +696,11 @@ export const OrderManager: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label>Courier Partner Name</label>
+                <label style={{ fontSize: '12px', fontWeight: 650, color: '#334155', marginBottom: '4px' }}>Courier Partner Name</label>
                 <select
                   value={courierForm.courierPartner}
                   onChange={e => setCourierForm({ ...courierForm, courierPartner: e.target.value })}
+                  style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '13px', outline: 'none' }}
                 >
                   <option value="Delhivery">Delhivery</option>
                   <option value="Shiprocket">Shiprocket</option>
@@ -698,22 +712,24 @@ export const OrderManager: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label>AWB Tracking Number</label>
+                <label style={{ fontSize: '12px', fontWeight: 650, color: '#334155', marginBottom: '4px' }}>AWB Tracking Number</label>
                 <input
                   type="text"
                   placeholder="e.g. DELHIVERY-98240192"
                   value={courierForm.trackingNumber}
                   onChange={e => setCourierForm({ ...courierForm, trackingNumber: e.target.value })}
+                  style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px', outline: 'none' }}
                 />
               </div>
 
               <div className="form-group">
-                <label>Live Tracking URL (Optional)</label>
+                <label style={{ fontSize: '12px', fontWeight: 650, color: '#334155', marginBottom: '4px' }}>Live Tracking URL (Optional)</label>
                 <input
                   type="url"
                   placeholder="https://delhivery.com/track/package/..."
                   value={courierForm.trackingUrl}
                   onChange={e => setCourierForm({ ...courierForm, trackingUrl: e.target.value })}
+                  style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px', outline: 'none' }}
                 />
               </div>
 
@@ -733,46 +749,45 @@ export const OrderManager: React.FC = () => {
       {/* FULL CUSTOMER & ORDER DETAILS VIEW MODAL */}
       {viewOrderDetails && (
         <div className="om-modal-overlay" onClick={() => setViewOrderDetails(null)}>
-          <div className="om-modal-container" onClick={e => e.stopPropagation()} style={{ width: 640, maxWidth: '92vw', borderRadius: 16, padding: 24, fontFamily: "'Roboto Serif', serif !important" }}>
+          <div className="om-modal-container" onClick={e => e.stopPropagation()} style={{ width: 660, maxWidth: '94vw', borderRadius: 14, padding: 22 }}>
             
-            {/* Header: Icon + Title + Close Button */}
-            <div className="om-modal-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: 14 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <FontAwesomeIcon icon={faBox} style={{ color: '#2563eb', fontSize: 18 }} />
-                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#0f172a', fontFamily: "'Roboto Serif', serif !important" }}>
-                  Full Order Details ({viewOrderDetails.orderId})
+            {/* Header */}
+            <div className="om-modal-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0', padding: '4px 0 12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <FontAwesomeIcon icon={faBox} style={{ color: '#2563eb', fontSize: '16px' }} />
+                <h3 style={{ margin: 0, fontSize: '15.5px', fontWeight: 750, color: '#0f172a' }}>
+                  Full Order Details: <span style={{ color: '#2563eb', fontFamily: 'monospace' }}>{viewOrderDetails.orderId}</span>
                 </h3>
               </div>
               <button 
                 onClick={() => setViewOrderDetails(null)}
                 style={{ 
-                  background: '#ffffff', 
+                  background: '#f1f5f9', 
                   border: '1px solid #cbd5e1', 
                   borderRadius: 6, 
-                  padding: '6px 14px', 
-                  fontSize: 12.5, 
-                  fontWeight: 800, 
+                  padding: '4px 12px', 
+                  fontSize: '12px', 
+                  fontWeight: 700, 
                   cursor: 'pointer', 
-                  color: '#334155',
-                  fontFamily: "'Roboto Serif', serif !important"
+                  color: '#334155' 
                 }}
               >
                 Close
               </button>
             </div>
 
-            <div className="om-modal-body" style={{ padding: '18px 0 0 0', display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div className="om-modal-body" style={{ padding: '16px 0 0 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
               
               {/* Customer Delivery Info Box */}
-              <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, color: '#2563eb', background: '#eff6ff', border: '1px solid #bfdbfe', padding: '3px 10px', borderRadius: 6, width: 'fit-content', display: 'inline-flex', alignItems: 'center', gap: 6, letterSpacing: '0.5px' }}>
+              <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 10, padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ fontSize: '10.5px', fontWeight: 800, color: '#1e40af', background: '#eff6ff', border: '1px solid #bfdbfe', padding: '2px 8px', borderRadius: 4, width: 'fit-content', display: 'inline-flex', alignItems: 'center', gap: 5, letterSpacing: '0.4px' }}>
                   <FontAwesomeIcon icon={faMapMarkerAlt} />
                   <span>FULL DELIVERY ADDRESS &amp; CONTACT</span>
                 </div>
 
-                <div style={{ fontSize: 15, color: '#0f172a', fontWeight: 800, marginTop: 2 }}>{viewOrderDetails.shippingAddress.fullName}</div>
+                <div style={{ fontSize: '14.5px', color: '#0f172a', fontWeight: 750, marginTop: 2 }}>{viewOrderDetails.shippingAddress.fullName}</div>
                 
-                <div style={{ fontSize: 13, color: '#334155', lineHeight: 1.55 }}>
+                <div style={{ fontSize: '13px', color: '#334155', lineHeight: 1.5 }}>
                   <strong>Street Address:</strong> {viewOrderDetails.shippingAddress.addressLine}<br />
                   {viewOrderDetails.shippingAddress.landmark && (
                     <><strong>Landmark:</strong> {viewOrderDetails.shippingAddress.landmark}<br /></>
@@ -780,7 +795,7 @@ export const OrderManager: React.FC = () => {
                   <strong>City &amp; State:</strong> {viewOrderDetails.shippingAddress.city}, {viewOrderDetails.shippingAddress.state} — <strong>{viewOrderDetails.shippingAddress.pincode}</strong>
                 </div>
 
-                <div style={{ borderTop: '1px dashed #cbd5e1', paddingTop: 10, marginTop: 2, fontSize: 13, display: 'flex', justifyContent: 'space-between', color: '#0f172a', flexWrap: 'wrap', gap: 8 }}>
+                <div style={{ borderTop: '1px dashed #cbd5e1', paddingTop: 8, marginTop: 2, fontSize: '12.5px', display: 'flex', justifyContent: 'space-between', color: '#0f172a', flexWrap: 'wrap', gap: 8 }}>
                   <span>📞 <strong>Mobile:</strong> +91 {viewOrderDetails.shippingAddress.mobile}</span>
                   {viewOrderDetails.shippingAddress.alternateMobile && (
                     <span><strong>Alt Mobile:</strong> +91 {viewOrderDetails.shippingAddress.alternateMobile}</span>
@@ -789,23 +804,23 @@ export const OrderManager: React.FC = () => {
               </div>
 
               {/* Order Products List Box */}
-              <div style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: 12, padding: 16 }}>
-                <h4 style={{ margin: '0 0 12px 0', fontSize: 13.5, fontWeight: 800, color: '#0f172a', borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>
+              <div style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: 10, padding: 14 }}>
+                <h4 style={{ margin: '0 0 10px 0', fontSize: '13px', fontWeight: 750, color: '#0f172a', borderBottom: '1px solid #f1f5f9', paddingBottom: 6 }}>
                   Order Products ({viewOrderDetails.items.length}):
                 </h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {viewOrderDetails.items.map((it, idx) => (
-                    <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, borderBottom: idx !== viewOrderDetails.items.length - 1 ? '1px dashed #e2e8f0' : 'none', paddingBottom: 8 }}>
+                    <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, borderBottom: idx !== viewOrderDetails.items.length - 1 ? '1px dashed #e2e8f0' : 'none', paddingBottom: 6 }}>
                       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, flex: 1 }}>
                         <span style={{ color: '#2563eb', fontWeight: 800 }}>•</span>
                         <div>
-                          <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', lineHeight: 1.35 }}>
+                          <div style={{ fontSize: '13px', fontWeight: 650, color: '#0f172a', lineHeight: 1.35 }}>
                             {it.product?.title || 'TypeGear Item'}
                           </div>
-                          <span style={{ fontSize: 11.5, color: '#64748b', fontWeight: 600 }}>Quantity: {it.quantity}</span>
+                          <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 500 }}>Quantity: {it.quantity}</span>
                         </div>
                       </div>
-                      <strong style={{ fontSize: 14, color: '#0f172a', whiteSpace: 'nowrap' }}>
+                      <strong style={{ fontSize: '13.5px', color: '#0f172a', whiteSpace: 'nowrap' }}>
                         ₹{(it.price * it.quantity).toLocaleString('en-IN')}
                       </strong>
                     </div>
@@ -814,15 +829,15 @@ export const OrderManager: React.FC = () => {
               </div>
 
               {/* Courier & Logistics Status Footer */}
-              <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: '12px 16px', fontSize: 13, color: '#15803d', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+              <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 8, padding: '10px 14px', fontSize: '12.5px', color: '#15803d', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                 <div>
                   <strong>Courier:</strong> {viewOrderDetails.courierPartner || 'Not Assigned'} {viewOrderDetails.trackingNumber ? `(AWB: ${viewOrderDetails.trackingNumber})` : ''}
                 </div>
                 <button 
                   onClick={() => { setViewOrderDetails(null); handlePrintSlip(viewOrderDetails); }}
-                  style={{ background: '#16a34a', color: '#ffffff', border: 'none', borderRadius: 6, padding: '7px 16px', fontSize: 12.5, fontWeight: 800, cursor: 'pointer', fontFamily: "'Roboto Serif', serif !important" }}
+                  style={{ background: '#16a34a', color: '#ffffff', border: 'none', borderRadius: 6, padding: '6px 14px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
                 >
-                  Print Label
+                  Print Shipping Label
                 </button>
               </div>
 

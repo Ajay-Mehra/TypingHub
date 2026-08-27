@@ -8,7 +8,9 @@ import {
   faStopCircle, 
   faNewspaper,
   faLink,
-  faTag
+  faSearch,
+  faSave,
+  faArrowLeft
 } from '@fortawesome/free-solid-svg-icons';
 import { API_CONFIG } from '../../../config/api';
 import { getAccessToken } from '../../../utils/authToken';
@@ -52,13 +54,9 @@ const HeroSlideManager: React.FC = () => {
     if (isInitial) setInitialLoading(true);
     try {
       const token = getAccessToken();
-      
-      if (!token) {
-        throw new Error('Authentication required');
-      }
+      if (!token) throw new Error('Authentication required');
 
       const url = `${API_CONFIG.BASE_URL}/hero-slides`;
-      
       const response = await fetch(url, {
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -95,23 +93,15 @@ const HeroSlideManager: React.FC = () => {
     e.preventDefault();
     setSubmitting(true);
     
-    // Required fields check
     if (!form.tag || !form.text) {
-      const missingFields = [];
-      if (!form.tag) missingFields.push('Tag');
-      if (!form.text) missingFields.push('Text');
-      
-      setError(`Please fill all required fields: ${missingFields.join(', ')}`);
+      triggerAlert('error', 'Tag label and slide text are required');
       setSubmitting(false);
       return;
     }
     
     try {
       const token = getAccessToken();
-      
-      if (!token) {
-        throw new Error('Authentication required');
-      }
+      if (!token) throw new Error('Authentication required');
       
       const payload = {
         tag: form.tag,
@@ -136,16 +126,16 @@ const HeroSlideManager: React.FC = () => {
       
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `Failed to ${editingId ? 'update' : 'create'} slide (${response.status})`);
+        throw new Error(errorData.message || `Failed to save slide (${response.status})`);
       }
       
       setForm({});
       setEditingId(null);
       setShowForm(false);
       fetchSlides();
-      setError(null);
+      triggerAlert('success', editingId ? 'News slide updated successfully' : 'New news slide created successfully');
     } catch (err: any) {
-      setError(err.message || 'Failed to save slide');
+      triggerAlert('error', err.message || 'Failed to save slide');
     } finally {
       setSubmitting(false);
     }
@@ -165,12 +155,10 @@ const HeroSlideManager: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Delete this slide?')) return;
+    if (!window.confirm('Delete this slide ticker?')) return;
     try {
       const token = getAccessToken();
-      if (!token) {
-        throw new Error('Authentication required');
-      }
+      if (!token) throw new Error('Authentication required');
 
       const response = await fetch(`${API_CONFIG.BASE_URL}/hero-slides/${id}`, {
         method: 'DELETE',
@@ -186,41 +174,34 @@ const HeroSlideManager: React.FC = () => {
       }
 
       fetchSlides();
-      setError(null);
+      triggerAlert('success', 'Slide deleted successfully');
     } catch (err: any) {
-      setError(err.message || 'Failed to delete slide');
+      triggerAlert('error', err.message || 'Failed to delete slide');
     }
   };
 
   const handleToggleActive = async (slide: HeroSlide) => {
     const previousIsActive = slide.isActive;
-    // Optimistic update
     setSlides(prev => prev.map(s => s._id === slide._id ? { ...s, isActive: !s.isActive } : s));
     try {
       const token = getAccessToken();
-      if (!token) {
-        throw new Error('Authentication required');
-      }
-      const response = await fetch(`${API_CONFIG.BASE_URL}/hero-slides/${slide._id}`,
-        {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ ...slide, isActive: !slide.isActive })
-        }
-      );
+      if (!token) throw new Error('Authentication required');
+
+      const response = await fetch(`${API_CONFIG.BASE_URL}/hero-slides/${slide._id}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ ...slide, isActive: !slide.isActive })
+      });
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Failed to update active status');
+        throw new Error('Failed to update active status');
       }
-      fetchSlides();
-      setError(null);
+      triggerAlert('success', `Slide ${!slide.isActive ? 'activated' : 'deactivated'} successfully`);
     } catch (err: any) {
-      // Revert on error
       setSlides(prev => prev.map(s => s._id === slide._id ? { ...s, isActive: previousIsActive } : s));
-      setError(err.message || 'Failed to update active status');
+      triggerAlert('error', err.message || 'Failed to update active status');
     }
   };
 
@@ -240,190 +221,215 @@ const HeroSlideManager: React.FC = () => {
     { value: 'warning', label: 'Warning' }
   ];
 
+  const filteredSlides = slides.filter(s => 
+    !searchText || 
+    s.text.toLowerCase().includes(searchText.toLowerCase()) ||
+    s.tag.toLowerCase().includes(searchText.toLowerCase())
+  );
+
+  const activeSlidesCount = slides.filter(s => s.isActive).length;
+
   return (
-    <div className="live-exams-page">
-      <div className="live-exams-fixed-header">
-        {/* Header removed as per LiveExams design */}
+    <div className="hero-slide-mgr-container">
+      {/* Alert Boxes */}
+      {success && <div className="admin-alert alert-success">{success}</div>}
+      {error && <div className="admin-alert alert-error">{error}</div>}
+
+      {/* Top Filter Bar */}
+      <div className="hero-slide-filter-bar">
+        <div className="cc-filter-bar-left">
+          <div className="cc-search-wrap">
+            <FontAwesomeIcon icon={faSearch} className="cc-search-icon" />
+            <input 
+              type="text" 
+              placeholder="Search ticker slides by text or tag..." 
+              className="cc-search-input"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+            />
+          </div>
+          <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 600 }}>
+            {activeSlidesCount} of {slides.length} Broadcasts Active
+          </span>
+        </div>
+
+        <div className="cc-filter-bar-right">
+          <button 
+            type="button" 
+            className="cc-primary-btn"
+            onClick={() => {
+              if (showForm) {
+                setShowForm(false);
+                setEditingId(null);
+                setForm({});
+              } else {
+                setForm({});
+                setEditingId(null);
+                setShowForm(true);
+              }
+            }}
+          >
+            <FontAwesomeIcon icon={showForm ? faArrowLeft : faPlus} />
+            <span>{showForm ? 'Close Form' : 'Add News Slide'}</span>
+          </button>
+        </div>
       </div>
-      
-      <div className="live-exams-scrollable-content">
-        {error && <div className="error-message">{error}</div>}
-        
-        {/* Unified Single Container Card */}
-        <div style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '20px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-          
-          {/* Header row of the container card */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid #e2e8f0', paddingBottom: '12px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div className="section-title-icon" style={{ width: '28px', height: '28px', borderRadius: '5px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '12px', flexShrink: 0, background: '#1e3a8a' }}>
-                <FontAwesomeIcon icon={faNewspaper} />
+
+      {/* Add / Edit Slide Form */}
+      {showForm && (
+        <div className="hero-slide-form-card">
+          <div className="cc-form-header">
+            <div className="cc-form-title">
+              <FontAwesomeIcon icon={editingId ? faEdit : faPlus} />
+              <span>{editingId ? 'Edit Hero News Slide' : 'Create New Hero News Slide'}</span>
+            </div>
+            <button type="button" className="cc-secondary-btn" onClick={() => { setShowForm(false); setEditingId(null); }}>
+              Cancel
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            <div className="cc-form-grid">
+              <div className="cc-form-group">
+                <label>Tag Label *</label>
+                <input 
+                  type="text" 
+                  name="tag" 
+                  placeholder="e.g. NEWS, LIVE, EXAM RESULT" 
+                  value={form.tag || ''} 
+                  onChange={handleChange} 
+                  required 
+                />
               </div>
-              <div>
-                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#1e3a8a' }}>News Slides ({slides.length})</h3>
-                <p style={{ margin: '1px 0 0 0', fontSize: '11px', color: '#64748b' }}>Manage global sliding announcements & ads</p>
+
+              <div className="cc-form-group">
+                <label>Tag Badge Theme Color</label>
+                <select name="tagClass" value={form.tagClass || ''} onChange={handleChange}>
+                  {tagClassOptions.map(opt => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="cc-form-group" style={{ gridColumn: 'span 2' }}>
+                <label>Destination Hyperlink (Optional)</label>
+                <input 
+                  type="text" 
+                  name="link" 
+                  placeholder="/blog/ssc-cgl-typing, /store, or full URL" 
+                  value={form.link || ''} 
+                  onChange={handleChange} 
+                />
               </div>
             </div>
-            
-            {/* Toggle Add Slide Button */}
-            {!showForm && (
-              <button
-                className="add-btn-primary"
-                onClick={() => { setForm({}); setEditingId(null); setShowForm(true); setError(null); }}
-                style={{ height: '32px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-              >
-                <FontAwesomeIcon icon={faPlus} /> Add News Slide
+
+            <div className="cc-form-group" style={{ marginBottom: '14px' }}>
+              <label>Slide Announcement Text *</label>
+              <textarea 
+                name="text" 
+                placeholder="Enter the headline that will rotate on the website hero ticker..." 
+                value={form.text || ''} 
+                onChange={handleChange} 
+                required 
+              />
+            </div>
+
+            <div className="cc-form-actions">
+              <button type="submit" className="cc-primary-btn" disabled={submitting}>
+                <FontAwesomeIcon icon={faSave} />
+                <span>{submitting ? 'Saving...' : editingId ? 'Update Slide' : 'Save Slide'}</span>
               </button>
-            )}
-          </div>
-
-          {/* Section 1: Add / Edit Form (rendered conditionally right above the table list) */}
-          {showForm && (
-            <div style={{ marginBottom: '24px', animation: 'slideDown 0.2s ease-out' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px', borderBottom: '1px dashed #cbd5e1', paddingBottom: '8px' }}>
-                <div className="section-title-icon" style={{ width: '20px', height: '20px', borderRadius: '4px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '10px', background: '#0d9488', flexShrink: 0 }}>
-                  <FontAwesomeIcon icon={editingId ? faEdit : faPlus} />
-                </div>
-                <h4 style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: '#0d9488' }}>
-                  {editingId ? 'Edit News Slide' : 'Add New News Slide'}
-                </h4>
-              </div>
-
-              <form onSubmit={handleSubmit} id="news-slide-form" className="admin-form-box" style={{ background: '#f8fafc', padding: '16px', borderRadius: '6px', border: '1px solid #cbd5e1' }}>
-                <div className="form-row" style={{ display: 'flex', gap: '16px', marginBottom: '12px' }}>
-                  <div className="form-group" style={{ flex: 1 }}>
-                    <label style={{ fontSize: '11.5px', fontWeight: 600, color: '#0f172a', marginBottom: '4px', display: 'block' }}>Tag Label</label>
-                    <input 
-                      name="tag" 
-                      placeholder="e.g., NEWS, UPDATE" 
-                      value={form.tag || ''} 
-                      onChange={handleChange} 
-                      required 
-                      style={{ width: '100%', height: '32px', padding: '0 10px', fontSize: '12px', border: '1px solid #cbd5e1', borderRadius: '6px', outline: 'none' }}
-                    />
-                  </div>
-                  
-                  <div className="form-group" style={{ flex: 1 }}>
-                    <label style={{ fontSize: '11.5px', fontWeight: 600, color: '#0f172a', marginBottom: '4px', display: 'block' }}>Tag Style</label>
-                    <select
-                      name="tagClass"
-                      value={form.tagClass || ''}
-                      onChange={handleChange}
-                      style={{ width: '100%', height: '32px', padding: '0 10px', fontSize: '12px', border: '1px solid #cbd5e1', borderRadius: '6px', outline: 'none', background: '#ffffff' }}
-                    >
-                      {tagClassOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-                
-                <div className="form-group" style={{ marginBottom: '12px' }}>
-                  <label style={{ fontSize: '11.5px', fontWeight: 600, color: '#0f172a', marginBottom: '4px', display: 'block' }}>Slide Text</label>
-                  <textarea 
-                    name="text" 
-                    placeholder="Enter the slide text that will appear in the ticker..." 
-                    value={form.text || ''} 
-                    onChange={handleChange} 
-                    required 
-                    style={{ width: '100%', minHeight: '60px', padding: '8px 10px', fontSize: '12px', border: '1px solid #cbd5e1', borderRadius: '6px', outline: 'none', resize: 'vertical' }} 
-                  />
-                </div>
-                
-                <div className="form-row" style={{ display: 'flex', gap: '16px', alignItems: 'flex-end' }}>
-                  <div className="form-group" style={{ flex: 1 }}>
-                    <label style={{ fontSize: '11.5px', fontWeight: 600, color: '#0f172a', marginBottom: '4px', display: 'block' }}>Link (Optional)</label>
-                    <input 
-                      name="link" 
-                      placeholder="/blog, /competition-results" 
-                      value={form.link || ''} 
-                      onChange={handleChange} 
-                      style={{ width: '100%', height: '32px', padding: '0 10px', fontSize: '12px', border: '1px solid #cbd5e1', borderRadius: '6px', outline: 'none' }}
-                    />
-                  </div>
-                  
-                  <div style={{ display: 'flex', gap: '8px' }}>
-                    <button type="submit" className="add-btn-primary" disabled={submitting} style={{ height: '32px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                      <FontAwesomeIcon icon={faPlus} />
-                      <span>{submitting ? 'Saving...' : editingId ? 'Update Slide' : 'Save Slide'}</span>
-                    </button>
-                    <button 
-                      type="button" 
-                      onClick={() => { setForm({}); setEditingId(null); setShowForm(false); setError(null); }} 
-                      className="add-btn-primary"
-                      style={{ height: '32px', background: '#ffffff', color: '#475569', borderColor: '#cbd5e1' }}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              </form>
-              <hr style={{ border: 'none', borderBottom: '1px dashed #cbd5e1', margin: '20px 0 10px 0' }} />
+              <button type="button" className="cc-secondary-btn" onClick={() => { setShowForm(false); setEditingId(null); }}>
+                Cancel
+              </button>
             </div>
-          )}
+          </form>
+        </div>
+      )}
 
-          {/* Section 2: All Slides List Table */}
-          <div>
-            <div className="admin-table-wrap">
-              {initialLoading ? (
-                <div className="loading-text">Loading...</div>
-              ) : slides.length === 0 ? (
-                <div className="no-exams-text">No slides created yet. Add your first slide above.</div>
-              ) : (
-                <table className="admin-data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead>
-                    <tr>
-                      <th style={{ width: '140px', padding: '10px 12px' }}>Tag & Color</th>
-                      <th style={{ padding: '10px 12px' }}>Text</th>
-                      <th style={{ width: '300px', textAlign: 'center', padding: '10px 12px' }}>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {slides.map((slide) => {
-                      const colorName = tagClassOptions.find(opt => opt.value === slide.tagClass)?.label || 'Default';
-                      return (
-                        <tr key={slide._id}>
-                          <td style={{ padding: '10px 12px', verticalAlign: 'middle' }}>
-                            <span className={`slide-tag-badge ${slide.tagClass}`}>
-                              {colorName}
-                            </span>
-                          </td>
-                          <td style={{ padding: '10px 12px', verticalAlign: 'middle' }} className="text-cell">
-                            <span className="slide-text-truncated" title={slide.text}>{slide.text}</span>
-                          </td>
-                          <td style={{ padding: '10px 12px', textAlign: 'center', verticalAlign: 'middle' }}>
-                            <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
-                              <button 
-                                onClick={() => handleToggleActive(slide)} 
-                                className={`table-action-btn toggle-btn ${slide.isActive ? 'stop' : ''}`}
-                              >
-                                <FontAwesomeIcon icon={slide.isActive ? faStopCircle : faBroadcastTower} />
-                                <span>{slide.isActive ? 'Active' : 'Activate'}</span>
-                              </button>
-                              <button 
-                                onClick={() => handleEdit(slide)} 
-                                className="table-action-btn edit-btn"
-                              >
-                                <FontAwesomeIcon icon={faEdit} />
-                                <span>Edit</span>
-                              </button>
-                              <button 
-                                onClick={() => handleDelete(slide._id)} 
-                                className="table-action-btn delete-btn"
-                              >
-                                <FontAwesomeIcon icon={faTrash} />
-                                <span>Delete</span>
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+      {/* Slides Table */}
+      <div className="hero-slide-table-card">
+        <div className="cc-table-wrap">
+          <table className="cc-data-table">
+            <thead>
+              <tr>
+                <th style={{ width: '160px', whiteSpace: 'nowrap' }}>Tag Style</th>
+                <th>Announcement Headline</th>
+                <th>Link Target</th>
+                <th>Status</th>
+                <th style={{ textAlign: 'right' }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredSlides.map((slide) => {
+                const colorName = tagClassOptions.find(opt => opt.value === slide.tagClass)?.label || 'Default';
+                return (
+                  <tr key={slide._id}>
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      <span className={`slide-tag-badge ${slide.tagClass}`}>
+                        {slide.tag || colorName}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="slide-text-cell">
+                        <strong>{slide.text}</strong>
+                      </div>
+                    </td>
+                    <td>
+                      {slide.link ? (
+                        <span className="slide-link-tag">
+                          <FontAwesomeIcon icon={faLink} />
+                          <span>{slide.link}</span>
+                        </span>
+                      ) : (
+                        <span style={{ fontSize: '11px', color: '#94a3b8' }}>None</span>
+                      )}
+                    </td>
+                    <td>
+                      <span className={`cc-status-pill ${slide.isActive ? 'active' : 'inactive'}`}>
+                        {slide.isActive ? 'Broadcasting' : 'Paused'}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="cc-action-group" style={{ justifyContent: 'flex-end' }}>
+                        <button 
+                          type="button" 
+                          className="cc-action-btn"
+                          title={slide.isActive ? 'Pause broadcast' : 'Activate broadcast'}
+                          onClick={() => handleToggleActive(slide)}
+                        >
+                          <FontAwesomeIcon icon={slide.isActive ? faStopCircle : faBroadcastTower} style={{ color: slide.isActive ? '#ea580c' : '#16a34a' }} />
+                        </button>
+                        <button 
+                          type="button" 
+                          className="cc-action-btn"
+                          title="Edit Slide"
+                          onClick={() => handleEdit(slide)}
+                        >
+                          <FontAwesomeIcon icon={faEdit} />
+                        </button>
+                        <button 
+                          type="button" 
+                          className="cc-action-btn del"
+                          title="Delete Slide"
+                          onClick={() => handleDelete(slide._id)}
+                        >
+                          <FontAwesomeIcon icon={faTrash} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+              {filteredSlides.length === 0 && (
+                <tr>
+                  <td colSpan={5} style={{ textAlign: 'center', padding: '32px', color: '#64748b' }}>
+                    {initialLoading ? 'Loading news slides...' : 'No news ticker slides found.'}
+                  </td>
+                </tr>
               )}
-            </div>
-          </div>
-
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

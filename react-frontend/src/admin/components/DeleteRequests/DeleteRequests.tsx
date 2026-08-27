@@ -5,7 +5,8 @@ import { API_CONFIG } from '../../../config/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCheck, faTimes, faSpinner, faTrash,
-  faExclamationTriangle, faLock
+  faExclamationTriangle, faLock, faSearch, faSyncAlt,
+  faFileAlt, faKeyboard, faQuestionCircle, faCalendarAlt, faUserTie
 } from '@fortawesome/free-solid-svg-icons';
 import './DeleteRequests.css';
 import { getAccessToken } from '../../../utils/authToken';
@@ -28,6 +29,7 @@ const DeleteRequests: React.FC = () => {
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
+  const [searchText, setSearchText] = useState('');
 
   const fetchRequests = async () => {
     setLoading(true);
@@ -50,10 +52,12 @@ const DeleteRequests: React.FC = () => {
     }
   };
 
-  useEffect(() => { fetchRequests(); }, []);
+  useEffect(() => { 
+    fetchRequests(); 
+  }, []);
 
   const handleApprove = async (id: string) => {
-    if (!window.confirm('Approve this deletion? The item will be permanently removed.')) return;
+    if (!window.confirm('Approve this deletion request? The item and associated records will be permanently removed.')) return;
     setActionLoadingId(id);
     try {
       const token = getAccessToken();
@@ -65,7 +69,6 @@ const DeleteRequests: React.FC = () => {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to approve delete request');
       }
-      // Optimistic update
       setRequests(prev => prev.map(r => r._id === id ? { ...r, status: 'approved' } : r));
       fetchRequests();
     } catch (err: any) {
@@ -76,7 +79,7 @@ const DeleteRequests: React.FC = () => {
   };
 
   const handleReject = async (id: string) => {
-    if (!window.confirm('Reject this delete request?')) return;
+    if (!window.confirm('Reject this item deletion request?')) return;
     setActionLoadingId(id);
     try {
       const token = getAccessToken();
@@ -88,7 +91,6 @@ const DeleteRequests: React.FC = () => {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to reject delete request');
       }
-      // Optimistic update
       setRequests(prev => prev.map(r => r._id === id ? { ...r, status: 'rejected' } : r));
       fetchRequests();
     } catch (err: any) {
@@ -100,35 +102,25 @@ const DeleteRequests: React.FC = () => {
 
   if (user && user.role !== 'super_admin') {
     return (
-      <div className="access-denied">
-        <FontAwesomeIcon icon={faLock} size="3x" />
-        <h2>Access Denied</h2>
-        <p>Only super administrators can access delete requests.</p>
-        <button onClick={() => navigate('/admin/dashboard')} className="back-btn">Back to Dashboard</button>
+      <div style={{ textAlign: 'center', padding: '40px 20px', background: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+        <FontAwesomeIcon icon={faLock} size="3x" style={{ color: '#dc2626', marginBottom: '14px' }} />
+        <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', margin: '0 0 6px 0' }}>Access Denied</h2>
+        <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 16px 0' }}>Only Super Administrators have clearance to approve item deletion requests.</p>
+        <button onClick={() => navigate('/admin/dashboard')} className="cc-primary-btn">Back to Dashboard</button>
       </div>
     );
   }
 
-  if (loading && !actionLoadingId) {
-    return (
-      <div className="delete-requests-loading">
-        <FontAwesomeIcon icon={faSpinner} spin size="2x" />
-        <p>Loading delete requests...</p>
-      </div>
+  const filtered = requests
+    .filter(r => filter === 'all' || r.status === filter)
+    .filter(r => 
+      !searchText ||
+      r.itemName.toLowerCase().includes(searchText.toLowerCase()) ||
+      r.type.toLowerCase().includes(searchText.toLowerCase()) ||
+      (r.requestedBy?.email && r.requestedBy.email.toLowerCase().includes(searchText.toLowerCase())) ||
+      r.itemId.toLowerCase().includes(searchText.toLowerCase())
     );
-  }
 
-  if (error) {
-    return (
-      <div className="delete-requests-error">
-        <FontAwesomeIcon icon={faExclamationTriangle} size="2x" />
-        <p>{error}</p>
-        <button onClick={fetchRequests} className="retry-btn">Retry</button>
-      </div>
-    );
-  }
-
-  const filtered = requests.filter(r => filter === 'all' || r.status === filter);
   const counts = {
     all: requests.length,
     pending: requests.filter(r => r.status === 'pending').length,
@@ -136,90 +128,169 @@ const DeleteRequests: React.FC = () => {
     rejected: requests.filter(r => r.status === 'rejected').length,
   };
 
+  const getTypeIcon = (type: string) => {
+    switch (type) {
+      case 'passage': return faFileAlt;
+      case 'test': return faKeyboard;
+      case 'question': return faQuestionCircle;
+      default: return faTrash;
+    }
+  };
+
   return (
     <div className="delete-requests-container">
-
-      {/* Fixed header */}
-      <div className="delete-requests-fixed-header">
-        <div className="dr-page-header">
-          <h2>Delete Requests Management</h2>
-          <p>Review and approve or reject deletion requests from sub-administrators</p>
-        </div>
-
-        <div className="dr-filter-bar">
+      {/* Top Filter Bar */}
+      <div className="dr-fixed-topbar">
+        <div className="dr-filter-pills-group">
           {(['all', 'pending', 'approved', 'rejected'] as const).map(f => (
             <button
               key={f}
-              className={`dr-filter-btn ${filter === f ? 'active' : ''}`}
+              type="button"
+              className={`dr-filter-pill ${filter === f ? 'active' : ''}`}
               onClick={() => setFilter(f)}
             >
-              {f.charAt(0).toUpperCase() + f.slice(1)} ({counts[f]})
+              <span>{f.charAt(0).toUpperCase() + f.slice(1)}</span>
+              <span className="dr-count-badge">{counts[f]}</span>
             </button>
           ))}
         </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div className="cc-search-wrap">
+            <FontAwesomeIcon icon={faSearch} className="cc-search-icon" />
+            <input 
+              type="text" 
+              placeholder="Search by title, type, or requester..." 
+              className="cc-search-input"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              style={{ minWidth: '240px' }}
+            />
+          </div>
+
+          <button 
+            type="button" 
+            className="cc-secondary-btn"
+            title="Refresh List"
+            onClick={fetchRequests}
+            disabled={loading}
+          >
+            <FontAwesomeIcon icon={loading ? faSpinner : faSyncAlt} spin={loading} />
+            <span>Refresh</span>
+          </button>
+        </div>
       </div>
 
-      {/* Scrollable content */}
-      <div className="dr-scrollable">
-        {filtered.length === 0 ? (
-          <div className="dr-empty">
-            <FontAwesomeIcon icon={faTrash} size="2x" />
-            <p>No {filter === 'all' ? '' : filter} delete requests found</p>
-          </div>
-        ) : (
-          <div className="dr-table-card">
-            <div className="dr-table-wrap">
-              <table className="dr-table">
-                <thead>
-                  <tr>
-                    <th>Type</th>
-                    <th>Item Name</th>
-                    <th>Requested By</th>
-                    <th>Request Date</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map(req => {
-                    const isProcessing = actionLoadingId === req._id;
-                    return (
-                      <tr key={req._id}>
-                        <td>
-                          <span className="dr-type-badge">{req.type}</span>
-                        </td>
-                        <td><strong>{req.itemName}</strong></td>
-                        <td>{req.requestedBy?.email || 'N/A'}</td>
-                        <td>{new Date(req.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}</td>
-                        <td>
-                          <span className={`dr-status-badge ${req.status}`}>
-                            {req.status.toUpperCase()}
+      {error && (
+        <div className="admin-alert alert-error" style={{ marginBottom: '14px' }}>
+          <FontAwesomeIcon icon={faExclamationTriangle} style={{ marginRight: '6px' }} />
+          {error}
+        </div>
+      )}
+
+      {/* Main Table Card */}
+      <div className="dr-table-card">
+        <div className="ar-table-header-title">
+          <h3>
+            <FontAwesomeIcon icon={faTrash} style={{ color: '#ea580c' }} />
+            <span>Content Deletion Approval Queue ({filtered.length})</span>
+          </h3>
+          <span style={{ fontSize: '11.5px', color: '#64748b' }}>
+            Permanent database deletion authorization
+          </span>
+        </div>
+
+        <div className="dr-table-wrap">
+          <table className="dr-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Target Item Details</th>
+                <th>Requested By</th>
+                <th>Request Date</th>
+                <th>Status</th>
+                <th style={{ textAlign: 'right' }}>Authorization Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map(req => {
+                const isProcessing = actionLoadingId === req._id;
+                return (
+                  <tr key={req._id}>
+                    <td>
+                      <span className={`dr-type-badge ${req.type}`}>
+                        <FontAwesomeIcon icon={getTypeIcon(req.type)} />
+                        {req.type}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="dr-item-cell">
+                        <span className="dr-item-title">{req.itemName}</span>
+                        <span className="dr-item-id">ID: {req.itemId}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span style={{ fontSize: '12px', color: '#334155', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <FontAwesomeIcon icon={faUserTie} style={{ color: '#94a3b8', fontSize: '10px' }} />
+                        {req.requestedBy?.email || 'Sub-Admin'}
+                      </span>
+                    </td>
+                    <td>
+                      <span style={{ fontSize: '11.5px', color: '#64748b', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <FontAwesomeIcon icon={faCalendarAlt} style={{ color: '#94a3b8', fontSize: '10px' }} />
+                        {new Date(req.createdAt).toLocaleDateString()}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`dr-status-badge ${req.status}`}>
+                        {req.status.toUpperCase()}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="dr-actions">
+                        {isProcessing ? (
+                          <FontAwesomeIcon icon={faSpinner} spin style={{ color: '#1e3a8a' }} />
+                        ) : req.status === 'pending' ? (
+                          <>
+                            <button
+                              type="button"
+                              className="ar-btn approve"
+                              onClick={() => handleApprove(req._id)}
+                              title="Approve Permanent Deletion"
+                            >
+                              <FontAwesomeIcon icon={faCheck} />
+                              <span>Approve Deletion</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="ar-btn reject"
+                              onClick={() => handleReject(req._id)}
+                              title="Reject Deletion Request"
+                            >
+                              <FontAwesomeIcon icon={faTimes} />
+                              <span>Reject</span>
+                            </button>
+                          </>
+                        ) : (
+                          <span style={{ fontSize: '11.5px', color: '#94a3b8' }}>
+                            {req.status === 'approved' ? 'Deleted' : 'Rejected'}
                           </span>
-                        </td>
-                        <td>
-                          {isProcessing ? (
-                            <FontAwesomeIcon icon={faSpinner} spin style={{ color: '#1e3a8a' }} />
-                          ) : req.status === 'pending' ? (
-                            <div className="dr-actions">
-                              <button className="dr-btn approve" onClick={() => handleApprove(req._id)} title="Approve and Delete Item">
-                                <FontAwesomeIcon icon={faCheck} /> Approve
-                              </button>
-                              <button className="dr-btn reject" onClick={() => handleReject(req._id)} title="Reject Request">
-                                <FontAwesomeIcon icon={faTimes} /> Reject
-                              </button>
-                            </div>
-                          ) : (
-                            <span style={{ color: '#94a3b8', fontSize: '12px' }}>Processed</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '36px', color: '#64748b' }}>
+                    {loading ? 'Fetching deletion requests...' : 'No deletion requests found matching your filter.'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

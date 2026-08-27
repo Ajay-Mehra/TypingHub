@@ -20,26 +20,25 @@ import { getAccessToken } from '../../../utils/authToken';
 
 /* ── Fonts — style attributor (inline font-family with the whitelist key).
       Keys map to real stacks via CSS in BlogManager.css (editor) and
-      IndividualBlog.css (public reader). Legacy 11 + Word-core 4. */
-const FontStyle = Quill.import('attributors/style/font') as any;
+      IndividualBlog.css (public reader). */
+export const FontStyle = Quill.import('attributors/style/font') as any;
 FontStyle.whitelist = [
-  'arial', 'calibri', 'cambria', 'consolas',
-  'roboto', 'roboto-serif', 'open-sans', 'lato', 'montserrat', 'poppins',
-  'georgia', 'times-new-roman', 'courier-new', 'verdana', 'trebuchet-ms',
+  'arial', 'calibri', 'cambria', 'consolas', 'roboto', 'roboto-serif',
+  'open-sans', 'lato', 'montserrat', 'poppins', 'inter', 'georgia',
+  'times-new-roman', 'courier-new', 'verdana', 'trebuchet-ms',
+  'playfair-display', 'merriweather', 'nunito', 'raleway', 'ubuntu'
 ];
 
-/* ── Sizes — style attributor (inline font-size). Word's ladder, superset of
-      the legacy 11 values. */
-const SizeStyle = Quill.import('attributors/style/size') as any;
+/* ── Sizes — style attributor (inline font-size). Word's ladder. */
+export const SizeStyle = Quill.import('attributors/style/size') as any;
 SizeStyle.whitelist = [
   '8px', '9px', '10px', '11px', '12px', '13px', '14px', '15px', '16px',
   '18px', '20px', '24px', '28px', '32px', '36px', '48px', '72px',
 ];
 
-/* ── Line spacing — Word's paragraph spacing control. Quill has no native
-      format, so a block-scope StyleAttributor emits inline line-height. */
+/* ── Line spacing — Word's paragraph spacing control. */
 const Parchment = Quill.import('parchment') as any;
-const LineHeight = new Parchment.StyleAttributor('lineheight', 'line-height', {
+export const LineHeight = new Parchment.StyleAttributor('lineheight', 'line-height', {
   scope: Parchment.Scope.BLOCK,
   whitelist: ['1', '1.15', '1.5', '2', '2.5', '3'],
 });
@@ -60,16 +59,21 @@ icons.growfont =
 icons.shrinkfont =
   '<svg viewBox="0 0 18 18"><text x="2" y="13" font-size="9" font-weight="bold" class="ql-fill" style="stroke:none">A</text><path class="ql-stroke" fill="none" d="M13 4v5M10.5 6.5 13 9l2.5-2.5"></path></svg>';
 
-/* ── Word's highlighter + a Word-like text palette ── */
-const HIGHLIGHT_PALETTE = [
+/* ── Word's highlighter + Microsoft Word standard theme palette ── */
+export const HIGHLIGHT_PALETTE = [
   '#ffff00', '#00ff00', '#00ffff', '#ff00ff', '#0000ff', '#ff0000',
   '#000080', '#008080', '#008000', '#800080', '#800000', '#808000',
-  '#808080', '#c0c0c0', false,
+  '#808080', '#c0c0c0', '#fce5cd', '#fff2cc', '#d9ead3', '#cfe2f3',
+  false,
 ];
-const TEXT_PALETTE = [
-  '#000000', '#262626', '#404040', '#595959', '#7f7f7f', '#a6a6a6', '#d9d9d9', '#ffffff',
-  '#c00000', '#ff0000', '#ffc000', '#ffff00', '#92d050', '#00b050', '#00b0f0', '#0070c0',
-  '#1e3a8a', '#002060', '#7030a0', '#e60000', '#ff9900', '#008a00', '#0066cc', '#9933ff',
+export const TEXT_PALETTE = [
+  '#000000', '#ffffff', '#434343', '#666666', '#999999', '#b7b7b7', '#cccccc', '#d9d9d9', '#efefef', '#f3f3f3',
+  '#980000', '#ff0000', '#ff9900', '#ffff00', '#00ff00', '#00ffff', '#4a86e8', '#0000ff', '#9900ff', '#ff00ff',
+  '#e6b8af', '#f4cccc', '#fce5cd', '#fff2cc', '#d9ead3', '#d0e0e3', '#c9daf8', '#cfe2f3', '#d9d2e9', '#ead1dc',
+  '#dd7e6b', '#ea9999', '#f9cb9c', '#ffe599', '#b6d7a8', '#a2c4c9', '#a4c2f4', '#9fc5e8', '#b4a7d6', '#d5a6bd',
+  '#cc4125', '#e06666', '#f6b26b', '#ffd966', '#93c47d', '#76a5af', '#6d9eeb', '#6fa8dc', '#8e7cc3', '#c27ba0',
+  '#a61c1c', '#cc0000', '#e69138', '#f1c232', '#6aa84f', '#45818e', '#3c78d8', '#3d85c6', '#674ea7', '#a64d79',
+  '#5b0f00', '#660000', '#783f04', '#7f6000', '#274e13', '#0c343d', '#1155cc', '#0b5394', '#351c75', '#741b47',
   false,
 ];
 
@@ -81,17 +85,48 @@ export const SPECIAL_CHARS = [
   'α', 'β', 'γ', 'π', 'Ω', '→', '←', '↑', '↓', '⇒',
 ];
 
+/* ── Direct Table Insertion Helper ── */
+export function insertTableGrid(quill: any, rows = 3, cols = 3) {
+  if (!quill) return;
+  const tableModule = quill.getModule('table-better');
+  if (tableModule && typeof tableModule.insertTable === 'function') {
+    try {
+      tableModule.insertTable(rows, cols);
+      return;
+    } catch (e) {
+      console.warn('table-better error, fallback to HTML table:', e);
+    }
+  }
+  const range = quill.getSelection(true) || { index: 0 };
+  let headerCells = '';
+  for (let c = 1; c <= cols; c++) {
+    headerCells += `<th style="border:1px solid #cbd5e1; padding:8px 12px; background:#f8fafc; font-weight:700; text-align:left;">Header ${c}</th>`;
+  }
+  let bodyRows = '';
+  for (let r = 1; r < rows; r++) {
+    let cells = '';
+    for (let c = 1; c <= cols; c++) {
+      cells += `<td style="border:1px solid #cbd5e1; padding:8px 12px;">Row ${r}, Col ${c}</td>`;
+    }
+    bodyRows += `<tr>${cells}</tr>`;
+  }
+  const tableHTML = `<table style="width:100%; border-collapse:collapse; margin:14px 0; border:1px solid #cbd5e1;">
+    <thead><tr>${headerCells}</tr></thead>
+    <tbody>${bodyRows}</tbody>
+  </table><p><br></p>`;
+  quill.clipboard.dangerouslyPasteHTML(range.index, tableHTML);
+  quill.setSelection(range.index + 1);
+}
+
 /* ── Helpers ── */
 function normalizeVideoUrl(raw: string): string | null {
   const url = raw.trim();
   if (!url) return null;
-  // youtube.com/watch?v=ID | youtu.be/ID | youtube.com/shorts/ID | already /embed/
   const yt =
     url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,20})/);
   if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
   const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
   if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
-  // anything else: trust the author (Quill embeds it as an iframe src)
   return url;
 }
 
@@ -106,27 +141,7 @@ export const wordModules = {
   },
   keyboard: { bindings: (QuillTableBetter as any).keyboardBindings },
   toolbar: {
-    container: [
-      // ── Home: clipboard-ish + font group ──
-      ['undo', 'redo'],
-      [{ font: FontStyle.whitelist }, { size: SizeStyle.whitelist }],
-      ['growfont', 'shrinkfont'],
-      ['bold', 'italic', 'underline', 'strike'],
-      [{ script: 'sub' }, { script: 'super' }],
-      [{ color: TEXT_PALETTE }, { background: HIGHLIGHT_PALETTE }],
-      ['clean'],
-      // ── Paragraph group ──
-      [{ header: [1, 2, 3, 4, 5, 6, false] }],
-      [{ list: 'ordered' }, { list: 'bullet' }, { list: 'check' }],
-      [{ indent: '-1' }, { indent: '+1' }],
-      [{ lineheight: ['1', '1.15', '1.5', '2', '2.5', '3'] }],
-      [{ align: [] }],
-      // ── Insert group ──
-      ['blockquote', 'code-block', 'code'],
-      ['link', 'image', 'video'],
-      ['table-better'],
-      [{ insertChar: SPECIAL_CHARS }],
-    ],
+    container: '#word-ribbon-toolbar',
     handlers: {
       undo(this: any) {
         this.quill.history.undo();
@@ -139,6 +154,12 @@ export const wordModules = {
       },
       shrinkfont(this: any) {
         stepFontSize(this.quill, -1);
+      },
+      'table-better'(this: any) {
+        insertTableGrid(this.quill);
+      },
+      table(this: any) {
+        insertTableGrid(this.quill);
       },
       insertChar(this: any, value: string) {
         if (!value) return;

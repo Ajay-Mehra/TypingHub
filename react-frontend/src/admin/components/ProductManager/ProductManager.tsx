@@ -436,8 +436,7 @@ const ProductManager: React.FC = () => {
                                 background: '#eff6ff',
                                 padding: '3px 8px',
                                 borderRadius: '4px',
-                                border: '1px solid #bfdbfe',
-                                fontFamily: "'Roboto Serif', serif"
+                                border: '1px solid #bfdbfe'
                               }}
                             >
                               {allCurrentSelected ? 'Deselect All' : 'Select All'}

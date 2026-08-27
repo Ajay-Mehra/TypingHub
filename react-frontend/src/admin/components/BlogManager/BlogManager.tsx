@@ -25,7 +25,16 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
-import { wordModules } from './quillWordSetup';
+import { 
+  wordModules, 
+  FontStyle, 
+  SizeStyle, 
+  LineHeight, 
+  TEXT_PALETTE, 
+  HIGHLIGHT_PALETTE, 
+  SPECIAL_CHARS,
+  insertTableGrid
+} from './quillWordSetup';
 import Toast, { ToastType } from '../../../components/Toast/Toast';
 import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
 import './BlogManager.css';
@@ -126,12 +135,20 @@ const BlogManager: React.FC = () => {
   const [showCommentsCenter, setShowCommentsCenter] = useState(false);
   const [commentsCenterSearch, setCommentsCenterSearch] = useState('');
   const [commentsCenterPage, setCommentsCenterPage] = useState(1);
+  const [editorRibbonTab, setEditorRibbonTab] = useState<'home' | 'insert' | 'layout' | 'view'>('home');
 
   // Dynamic categories
   const [blogCategories, setBlogCategories] = useState<BlogCategory[]>([]);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [showCategoryManager, setShowCategoryManager] = useState(false);
   const quillRef = useRef<ReactQuill>(null);
+  const editorContainerRef = useRef<HTMLDivElement>(null);
+  const [floatingMenu, setFloatingMenu] = useState<{
+    visible: boolean;
+    top: number;
+    left: number;
+    isContextMenu?: boolean;
+  } | null>(null);
 
   const defaultCategories = [
     { id: 'typing-tips', name: 'Typing Tips & Tricks' },
@@ -335,6 +352,77 @@ const BlogManager: React.FC = () => {
   const hideToast = () => {
     setToast(prev => ({ ...prev, show: false }));
   };
+
+  const handleCleanSpaces = () => {
+    if (!form.content) return;
+    const cleaned = form.content
+      .replace(/(&nbsp;){2,}/g, '&nbsp; ')
+      .replace(/[ \t]{2,}/g, ' ');
+    setForm(prev => ({ ...prev, content: cleaned }));
+    showToast('success', 'Extra double spaces cleaned successfully!');
+  };
+
+  useEffect(() => {
+    const container = editorContainerRef.current;
+    if (!container) return;
+
+    const handleSelection = () => {
+      const quill = quillRef.current?.getEditor();
+      if (!quill) return;
+      const range = quill.getSelection();
+      if (range && range.length > 0) {
+        const bounds = quill.getBounds(range.index, range.length);
+        if (bounds) {
+          const top = Math.max(10, bounds.top - 48);
+          const left = Math.max(10, Math.min(bounds.left, container.clientWidth - 390));
+          setFloatingMenu({
+            visible: true,
+            top,
+            left,
+            isContextMenu: false
+          });
+          return;
+        }
+      }
+      setFloatingMenu((prev) => (prev?.isContextMenu ? prev : null));
+    };
+
+    const handleContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+      const rect = container.getBoundingClientRect();
+      const top = Math.max(10, e.clientY - rect.top);
+      const left = Math.max(10, Math.min(e.clientX - rect.left, container.clientWidth - 260));
+      setFloatingMenu({
+        visible: true,
+        top,
+        left,
+        isContextMenu: true
+      });
+    };
+
+    const handleDocumentClick = (e: MouseEvent) => {
+      if (container && !container.contains(e.target as Node)) {
+        setFloatingMenu(null);
+      }
+    };
+
+    const editorElem = container.querySelector('.ql-editor');
+    if (editorElem) {
+      editorElem.addEventListener('mouseup', handleSelection);
+      editorElem.addEventListener('keyup', handleSelection);
+      editorElem.addEventListener('contextmenu', handleContextMenu as any);
+    }
+    document.addEventListener('mousedown', handleDocumentClick);
+
+    return () => {
+      if (editorElem) {
+        editorElem.removeEventListener('mouseup', handleSelection);
+        editorElem.removeEventListener('keyup', handleSelection);
+        editorElem.removeEventListener('contextmenu', handleContextMenu as any);
+      }
+      document.removeEventListener('mousedown', handleDocumentClick);
+    };
+  }, [form.content]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -949,9 +1037,9 @@ const BlogManager: React.FC = () => {
 
         {/* Blog Form Page */}
         {showForm && (
-          <div className="pm-form-page-container" style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '14px', marginBottom: '14px' }}>
+          <div className="pm-form-page-container" style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '16px', marginBottom: '16px' }}>
             {/* Integrated Tabs Bar */}
-            <div className="pm-integrated-tabs" style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #cbd5e1', paddingBottom: '10px', marginBottom: '14px' }}>
+            <div className="pm-integrated-tabs" style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #cbd5e1', paddingBottom: '10px', marginBottom: '16px' }}>
               <button
                 type="button"
                 className={`pm-page-tab ${formTab === 'basic' ? 'active' : ''}`}
@@ -959,14 +1047,13 @@ const BlogManager: React.FC = () => {
                 style={{
                   padding: '6px 14px',
                   fontSize: '12.5px',
-                  fontWeight: 600,
+                  fontWeight: 650,
                   borderRadius: '6px',
                   border: '1px solid',
                   borderColor: formTab === 'basic' ? '#1e3a8a' : '#cbd5e1',
                   background: formTab === 'basic' ? '#1e3a8a' : '#f8fafc',
                   color: formTab === 'basic' ? '#ffffff' : '#475569',
-                  cursor: 'pointer',
-                  fontFamily: "'Roboto Serif', serif"
+                  cursor: 'pointer'
                 }}
               >
                 <FontAwesomeIcon icon={faEdit} /> 1. Content &amp; Basic Info
@@ -979,14 +1066,13 @@ const BlogManager: React.FC = () => {
                 style={{
                   padding: '6px 14px',
                   fontSize: '12.5px',
-                  fontWeight: 600,
+                  fontWeight: 650,
                   borderRadius: '6px',
                   border: '1px solid',
                   borderColor: formTab === 'media' ? '#1e3a8a' : '#cbd5e1',
                   background: formTab === 'media' ? '#1e3a8a' : '#f8fafc',
                   color: formTab === 'media' ? '#ffffff' : '#475569',
-                  cursor: 'pointer',
-                  fontFamily: "'Roboto Serif', serif"
+                  cursor: 'pointer'
                 }}
               >
                 <FontAwesomeIcon icon={faImage} /> 2. Media &amp; Cover Photo
@@ -999,14 +1085,13 @@ const BlogManager: React.FC = () => {
                 style={{
                   padding: '6px 14px',
                   fontSize: '12.5px',
-                  fontWeight: 600,
+                  fontWeight: 650,
                   borderRadius: '6px',
                   border: '1px solid',
                   borderColor: formTab === 'seo' ? '#1e3a8a' : '#cbd5e1',
                   background: formTab === 'seo' ? '#1e3a8a' : '#f8fafc',
                   color: formTab === 'seo' ? '#ffffff' : '#475569',
-                  cursor: 'pointer',
-                  fontFamily: "'Roboto Serif', serif"
+                  cursor: 'pointer'
                 }}
               >
                 <FontAwesomeIcon icon={faSearch} /> 3. SEO, Schedule &amp; Status
@@ -1017,9 +1102,9 @@ const BlogManager: React.FC = () => {
               {/* ── TAB 1: CONTENT & BASIC INFO ── */}
               {formTab === 'basic' && (
                 <div className="form-tab-pane">
-                  <div className="form-grid-2col">
+                  <div className="form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '14px' }}>
                     <div className="form-group">
-                      <label>Blog Title *</label>
+                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Blog Title *</label>
                       <input
                         name="title"
                         placeholder="Enter catchy blog title..."
@@ -1027,16 +1112,18 @@ const BlogManager: React.FC = () => {
                         onChange={handleChange}
                         required
                         disabled={submitting}
+                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
                       />
                     </div>
                     <div className="form-group">
-                      <label>Category *</label>
+                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Category *</label>
                       <select
                         name="category"
                         value={form.category || 'typing-tips'}
                         onChange={handleChange}
                         required
                         disabled={submitting}
+                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '13px' }}
                       >
                         {(blogCategories.length > 0 ? blogCategories.map((cat: BlogCategory) => ({ id: cat.id, name: cat.name })) : defaultCategories).map((cat: { id: string; name: string }) => (
                           <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -1045,40 +1132,630 @@ const BlogManager: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Rich Text Editor */}
-                  <div className="form-group">
-                    <label>Content * (Rich Text Editor)</label>
-                    <ReactQuill
-                      ref={quillRef}
-                      value={form.content || ''}
-                      onChange={handleContentChange}
-                      modules={wordModules}
-                      placeholder="Write your blog article content here..."
-                      theme="snow"
-                      className="blog-quill-editor"
-                    />
+                  {/* Rich Text Editor with Microsoft Word-Style Desktop Ribbon Toolbar */}
+                  <div className="form-group" style={{ marginBottom: '14px' }}>
+                    {/* Word Desktop-Style Ribbon Container */}
+                    <div className="word-ribbon-container">
+                      
+                      {/* Top Ribbon Tabs: HOME | INSERT | PAGE LAYOUT | VIEW */}
+                      <div className="word-ribbon-tabs-bar">
+                        <button 
+                          type="button" 
+                          className={`ribbon-tab-btn ${editorRibbonTab === 'home' ? 'active' : ''}`}
+                          onClick={() => setEditorRibbonTab('home')}
+                        >
+                          HOME
+                        </button>
+                        <button 
+                          type="button" 
+                          className={`ribbon-tab-btn ${editorRibbonTab === 'insert' ? 'active' : ''}`}
+                          onClick={() => setEditorRibbonTab('insert')}
+                        >
+                          INSERT
+                        </button>
+                        <button 
+                          type="button" 
+                          className={`ribbon-tab-btn ${editorRibbonTab === 'layout' ? 'active' : ''}`}
+                          onClick={() => setEditorRibbonTab('layout')}
+                        >
+                          PAGE LAYOUT
+                        </button>
+                        <button 
+                          type="button" 
+                          className={`ribbon-tab-btn ${editorRibbonTab === 'view' ? 'active' : ''}`}
+                          onClick={() => setEditorRibbonTab('view')}
+                        >
+                          VIEW &amp; TOOLS
+                        </button>
+                      </div>
+
+                      {/* Ribbon Tools Body (ID: word-ribbon-toolbar for Quill Module binding) */}
+                      <div id="word-ribbon-toolbar" className="word-ribbon-toolbar-body">
+                        
+                        {/* ── 1. HOME TAB PANEL ── */}
+                        <div className={`ribbon-tab-pane ${editorRibbonTab === 'home' ? 'is-visible' : 'is-hidden'}`}>
+                          
+                          {/* Group: Clipboard */}
+                          <div className="ribbon-group">
+                            <div className="ribbon-group-tools">
+                              <button className="ql-undo" title="Undo (Ctrl+Z)"></button>
+                              <button className="ql-redo" title="Redo (Ctrl+Y)"></button>
+                              <button className="ql-clean" title="Clear Formatting"></button>
+                            </div>
+                            <span className="ribbon-group-label">Clipboard</span>
+                          </div>
+
+                          <div className="ribbon-divider" />
+
+                          {/* Group: Font */}
+                          <div className="ribbon-group">
+                            <div className="ribbon-group-tools ribbon-font-tools">
+                              <div className="ribbon-row-top">
+                                <select className="ql-font" defaultValue="arial">
+                                  {FontStyle.whitelist.map((f: string) => (
+                                    <option key={f} value={f}>{f}</option>
+                                  ))}
+                                </select>
+                                <select className="ql-size" defaultValue="16px">
+                                  {SizeStyle.whitelist.map((s: string) => (
+                                    <option key={s} value={s}>{s}</option>
+                                  ))}
+                                </select>
+                                <button className="ql-growfont" title="Increase Font Size (A▲)"></button>
+                                <button className="ql-shrinkfont" title="Decrease Font Size (A▼)"></button>
+                              </div>
+                              <div className="ribbon-row-bottom">
+                                <button className="ql-bold" title="Bold (Ctrl+B)"></button>
+                                <button className="ql-italic" title="Italic (Ctrl+I)"></button>
+                                <button className="ql-underline" title="Underline (Ctrl+U)"></button>
+                                <button className="ql-strike" title="Strikethrough"></button>
+                                <button className="ql-script" value="sub" title="Subscript (X₂)"></button>
+                                <button className="ql-script" value="super" title="Superscript (X²)"></button>
+                                <select className="ql-color" title="Font Color">
+                                  {TEXT_PALETTE.map((c, i) => (
+                                    <option key={i} value={typeof c === 'string' ? c : ''}>{typeof c === 'string' ? c : 'Default'}</option>
+                                  ))}
+                                </select>
+                                <select className="ql-background" title="Highlight Color">
+                                  {HIGHLIGHT_PALETTE.map((c, i) => (
+                                    <option key={i} value={typeof c === 'string' ? c : ''}>{typeof c === 'string' ? c : 'None'}</option>
+                                  ))}
+                                </select>
+                              </div>
+                            </div>
+                            <span className="ribbon-group-label">Font</span>
+                          </div>
+
+                          <div className="ribbon-divider" />
+
+                          {/* Group: Paragraph */}
+                          <div className="ribbon-group">
+                            <div className="ribbon-group-tools ribbon-para-tools">
+                              <div className="ribbon-row-top">
+                                <button className="ql-list" value="bullet" title="Bullets List"></button>
+                                <button className="ql-list" value="ordered" title="Numbered List"></button>
+                                <button className="ql-list" value="check" title="Task List"></button>
+                                <button className="ql-align" value="" title="Align Left"></button>
+                                <button className="ql-align" value="center" title="Align Center"></button>
+                                <button className="ql-align" value="right" title="Align Right"></button>
+                                <button className="ql-align" value="justify" title="Justify"></button>
+                              </div>
+                              <div className="ribbon-row-bottom">
+                                <button className="ql-indent" value="-1" title="Decrease Indent"></button>
+                                <button className="ql-indent" value="+1" title="Increase Indent"></button>
+                                <select className="ql-lineheight" title="Line Spacing">
+                                  {LineHeight.whitelist.map((lh: string) => (
+                                    <option key={lh} value={lh}>{lh}</option>
+                                  ))}
+                                </select>
+                                <button className="ql-blockquote" title="Insert Blockquote (Quote)"></button>
+                              </div>
+                            </div>
+                            <span className="ribbon-group-label">Paragraph</span>
+                          </div>
+
+                          <div className="ribbon-divider" />
+
+                          {/* Group: Styles Gallery (Word Quick Styles) */}
+                          <div className="ribbon-group">
+                            <div className="ribbon-group-tools ribbon-styles-gallery">
+                              <button className="ql-header ribbon-style-card" value="" title="Normal Body Text">
+                                <span className="style-card-preview">Aa</span>
+                                <span className="style-card-name">Normal</span>
+                              </button>
+                              <button className="ql-header ribbon-style-card" value="1" title="Main Article Heading (H1)">
+                                <span className="style-card-preview h1-p">Aa</span>
+                                <span className="style-card-name">Heading 1</span>
+                              </button>
+                              <button className="ql-header ribbon-style-card" value="2" title="Section Heading (H2)">
+                                <span className="style-card-preview h2-p">Aa</span>
+                                <span className="style-card-name">Heading 2</span>
+                              </button>
+                              <button className="ql-header ribbon-style-card" value="3" title="Sub-section (H3)">
+                                <span className="style-card-preview h3-p">Aa</span>
+                                <span className="style-card-name">Heading 3</span>
+                              </button>
+                              <select className="ql-header" title="More Heading Levels" defaultValue="">
+                                <option value="1">H1</option>
+                                <option value="2">H2</option>
+                                <option value="3">H3</option>
+                                <option value="4">H4</option>
+                                <option value="5">H5</option>
+                                <option value="6">H6</option>
+                                <option value="">Normal</option>
+                              </select>
+                            </div>
+                            <span className="ribbon-group-label">Styles</span>
+                          </div>
+
+                          <div className="ribbon-divider" />
+
+                          {/* Group: Quick Insert (Inside Home tab for fast authoring) */}
+                          <div className="ribbon-group">
+                            <div className="ribbon-group-tools">
+                              <button className="ql-image" title="Upload / Insert Image"></button>
+                              <button 
+                                type="button" 
+                                className="ql-table-better" 
+                                title="Insert Table Grid"
+                                onClick={() => insertTableGrid(quillRef.current?.getEditor())}
+                              ></button>
+                              <button className="ql-link" title="Insert Hyperlink (Ctrl+K)"></button>
+                              <button className="ql-video" title="Embed YouTube Video"></button>
+                              <button className="ql-code-block" title="Insert Code Block"></button>
+                            </div>
+                            <span className="ribbon-group-label">Quick Insert</span>
+                          </div>
+
+                        </div>
+
+                        {/* ── 2. INSERT TAB PANEL ── */}
+                        <div className={`ribbon-tab-pane ${editorRibbonTab === 'insert' ? 'is-visible' : 'is-hidden'}`}>
+                          
+                          {/* Group: Tables */}
+                          <div className="ribbon-group">
+                            <div className="ribbon-group-tools">
+                              <button 
+                                type="button" 
+                                className="ql-table-better" 
+                                title="Insert Table Grid" 
+                                onClick={() => insertTableGrid(quillRef.current?.getEditor())}
+                                style={{ padding: '0 8px', width: 'auto', gap: '5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}
+                              >
+                                <FontAwesomeIcon icon={faNewspaper} />
+                                <span>Table</span>
+                              </button>
+                            </div>
+                            <span className="ribbon-group-label">Tables</span>
+                          </div>
+
+                          <div className="ribbon-divider" />
+
+                          {/* Group: Media */}
+                          <div className="ribbon-group">
+                            <div className="ribbon-group-tools">
+                              <button className="ql-image" title="Upload or Insert Image File" style={{ padding: '0 8px', width: 'auto', gap: '5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                                <FontAwesomeIcon icon={faImage} />
+                                <span>Picture</span>
+                              </button>
+                              <button className="ql-video" title="Embed Online Video" style={{ padding: '0 8px', width: 'auto', gap: '5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                                <FontAwesomeIcon icon={faClock} />
+                                <span>Video</span>
+                              </button>
+                            </div>
+                            <span className="ribbon-group-label">Media</span>
+                          </div>
+
+                          <div className="ribbon-divider" />
+
+                          {/* Group: Links & Blocks */}
+                          <div className="ribbon-group">
+                            <div className="ribbon-group-tools">
+                              <button className="ql-link" title="Insert Hyperlink (Ctrl+K)" style={{ padding: '0 8px', width: 'auto', gap: '4px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                                <span>Link</span>
+                              </button>
+                              <button className="ql-blockquote" title="Blockquote" style={{ padding: '0 8px', width: 'auto', gap: '4px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                                <span>Quote</span>
+                              </button>
+                              <button className="ql-code-block" title="Code Block" style={{ padding: '0 8px', width: 'auto', gap: '4px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                                <span>Code Block</span>
+                              </button>
+                              <button className="ql-code" title="Inline Code" style={{ padding: '0 8px', width: 'auto', gap: '4px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                                <span>Code</span>
+                              </button>
+                            </div>
+                            <span className="ribbon-group-label">Links &amp; Quotes</span>
+                          </div>
+
+                          <div className="ribbon-divider" />
+
+                          {/* Group: Symbols */}
+                          <div className="ribbon-group">
+                            <div className="ribbon-group-tools">
+                              <select className="ql-insertChar" title="Special Symbols &amp; Characters">
+                                <option value="">Symbol Ω</option>
+                                {SPECIAL_CHARS.map((ch: string) => (
+                                  <option key={ch} value={ch}>{ch}</option>
+                                ))}
+                              </select>
+                            </div>
+                            <span className="ribbon-group-label">Symbols</span>
+                          </div>
+
+                        </div>
+
+                        {/* ── 3. PAGE LAYOUT TAB PANEL ── */}
+                        <div className={`ribbon-tab-pane ${editorRibbonTab === 'layout' ? 'is-visible' : 'is-hidden'}`}>
+                          
+                          {/* Group: Spacing & Cleanup */}
+                          <div className="ribbon-group">
+                            <div className="ribbon-group-tools" style={{ gap: '8px' }}>
+                              <button 
+                                type="button" 
+                                onClick={handleCleanSpaces} 
+                                className="ribbon-custom-action-btn" 
+                                title="Clean Extra Double Spaces"
+                                style={{ whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}
+                              >
+                                <FontAwesomeIcon icon={faBroom} /> Clean Extra Spaces
+                              </button>
+                              <button className="ql-clean" title="Clear Formatting" style={{ minWidth: '28px', height: '28px' }}></button>
+                            </div>
+                            <span className="ribbon-group-label">Spacing &amp; Cleanup</span>
+                          </div>
+
+                          <div className="ribbon-divider" />
+
+                          {/* Group: Paragraph Layout */}
+                          <div className="ribbon-group">
+                            <div className="ribbon-group-tools">
+                              <select className="ql-lineheight" title="Line Spacing">
+                                {LineHeight.whitelist.map((lh: string) => (
+                                  <option key={lh} value={lh}>{lh}</option>
+                                ))}
+                              </select>
+                              <button className="ql-align" value="" title="Align Left"></button>
+                              <button className="ql-align" value="center" title="Align Center"></button>
+                              <button className="ql-align" value="justify" title="Justify"></button>
+                              <button className="ql-indent" value="-1" title="Decrease Indent"></button>
+                              <button className="ql-indent" value="+1" title="Increase Indent"></button>
+                            </div>
+                            <span className="ribbon-group-label">Paragraph Layout</span>
+                          </div>
+
+                          <div className="ribbon-divider" />
+
+                          {/* Group: Heading Hierarchy */}
+                          <div className="ribbon-group">
+                            <div className="ribbon-group-tools">
+                              <button className="ql-header" value="1" title="Heading 1" style={{ padding: '0 6px', width: 'auto' }}>H1</button>
+                              <button className="ql-header" value="2" title="Heading 2" style={{ padding: '0 6px', width: 'auto' }}>H2</button>
+                              <button className="ql-header" value="3" title="Heading 3" style={{ padding: '0 6px', width: 'auto' }}>H3</button>
+                              <button className="ql-header" value="" title="Normal Paragraph" style={{ padding: '0 6px', width: 'auto' }}>Normal</button>
+                            </div>
+                            <span className="ribbon-group-label">Heading Hierarchy</span>
+                          </div>
+
+                        </div>
+
+                        {/* ── 4. VIEW & TOOLS TAB PANEL ── */}
+                        <div className={`ribbon-tab-pane ${editorRibbonTab === 'view' ? 'is-visible' : 'is-hidden'}`}>
+                          <div className="ribbon-group">
+                            <div className="ribbon-metrics-strip">
+                              <div className="ribbon-metric-pill">
+                                <span className="m-label">Word Count:</span>
+                                <strong className="m-val">{form.content ? form.content.replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length : 0} words</strong>
+                              </div>
+                              <div className="ribbon-metric-pill">
+                                <span className="m-label">Est. Read Time:</span>
+                                <strong className="m-val">{Math.max(1, Math.ceil((form.content ? form.content.replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length : 0) / 200))} min</strong>
+                              </div>
+                              <div className="ribbon-metric-pill">
+                                <span className="m-label">Total Characters:</span>
+                                <strong className="m-val">{form.content ? form.content.replace(/<[^>]+>/g, '').length : 0} chars</strong>
+                              </div>
+                            </div>
+                            <span className="ribbon-group-label">Article Diagnostics</span>
+                          </div>
+
+                          <div className="ribbon-divider" />
+
+                          <div className="ribbon-group">
+                            <div className="ribbon-group-tools">
+                              <button 
+                                type="button" 
+                                onClick={handlePreviewDraft} 
+                                className="ribbon-custom-action-btn"
+                                style={{ whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                              >
+                                <FontAwesomeIcon icon={faEye} style={{ fontSize: '11px' }} /> Preview Article
+                              </button>
+                            </div>
+                            <span className="ribbon-group-label">Quick Actions</span>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+
+                    {/* Editor Canvas Wrapper with Word Floating Mini-Toolbar & Right-Click Context Menu */}
+                    <div className="word-editor-wrapper" ref={editorContainerRef}>
+                      <ReactQuill
+                        ref={quillRef}
+                        value={form.content || ''}
+                        onChange={handleContentChange}
+                        modules={wordModules}
+                        placeholder="Write your blog article content here..."
+                        theme="snow"
+                        className="blog-quill-editor"
+                      />
+
+                      {/* Microsoft Word Floating Mini-Toolbar & Right-Click Context Menu */}
+                      {floatingMenu?.visible && (
+                        <div 
+                          className="word-floating-mini-toolbar"
+                          style={{
+                            top: `${floatingMenu.top}px`,
+                            left: `${floatingMenu.left}px`,
+                          }}
+                          onMouseDown={(e) => e.stopPropagation()}
+                        >
+                          <div className="mini-toolbar-row">
+                            {/* Font select */}
+                            <select 
+                              className="mini-select mini-font-select"
+                              onChange={(e) => {
+                                const quill = quillRef.current?.getEditor();
+                                if (quill) quill.format('font', e.target.value, 'user');
+                              }}
+                              defaultValue="arial"
+                            >
+                              {FontStyle.whitelist.map((f: string) => (
+                                <option key={f} value={f}>{f}</option>
+                              ))}
+                            </select>
+
+                            {/* Size select */}
+                            <select 
+                              className="mini-select mini-size-select"
+                              onChange={(e) => {
+                                const quill = quillRef.current?.getEditor();
+                                if (quill) quill.format('size', e.target.value, 'user');
+                              }}
+                              defaultValue="16px"
+                            >
+                              {SizeStyle.whitelist.map((s: string) => (
+                                <option key={s} value={s}>{s}</option>
+                              ))}
+                            </select>
+
+                            {/* Formatting Buttons */}
+                            <button 
+                              type="button" 
+                              className="mini-btn" 
+                              title="Bold (Ctrl+B)"
+                              onClick={() => {
+                                const quill = quillRef.current?.getEditor();
+                                if (quill) {
+                                  const fmt = quill.getFormat();
+                                  quill.format('bold', !fmt.bold, 'user');
+                                }
+                              }}
+                            >
+                              <strong>B</strong>
+                            </button>
+
+                            <button 
+                              type="button" 
+                              className="mini-btn" 
+                              title="Italic (Ctrl+I)"
+                              onClick={() => {
+                                const quill = quillRef.current?.getEditor();
+                                if (quill) {
+                                  const fmt = quill.getFormat();
+                                  quill.format('italic', !fmt.italic, 'user');
+                                }
+                              }}
+                            >
+                              <em>I</em>
+                            </button>
+
+                            <button 
+                              type="button" 
+                              className="mini-btn" 
+                              title="Underline (Ctrl+U)"
+                              onClick={() => {
+                                const quill = quillRef.current?.getEditor();
+                                if (quill) {
+                                  const fmt = quill.getFormat();
+                                  quill.format('underline', !fmt.underline, 'user');
+                                }
+                              }}
+                            >
+                              <u>U</u>
+                            </button>
+
+                            <button 
+                              type="button" 
+                              className="mini-btn" 
+                              title="Highlight Marker"
+                              onClick={() => {
+                                const quill = quillRef.current?.getEditor();
+                                if (quill) {
+                                  const fmt = quill.getFormat();
+                                  quill.format('background', fmt.background ? false : '#ffff00', 'user');
+                                }
+                              }}
+                            >
+                              🖍️
+                            </button>
+
+                            <button 
+                              type="button" 
+                              className="mini-btn" 
+                              title="Text Color (Red)"
+                              onClick={() => {
+                                const quill = quillRef.current?.getEditor();
+                                if (quill) {
+                                  const fmt = quill.getFormat();
+                                  quill.format('color', fmt.color === '#c00000' ? false : '#c00000', 'user');
+                                }
+                              }}
+                            >
+                              <span style={{ color: '#c00000', fontWeight: 800 }}>A</span>
+                            </button>
+
+                            <button 
+                              type="button" 
+                              className="mini-btn" 
+                              title="Insert Link (Ctrl+K)"
+                              onClick={() => {
+                                const quill = quillRef.current?.getEditor();
+                                if (quill) {
+                                  const url = prompt('Enter Hyperlink URL:');
+                                  if (url) quill.format('link', url, 'user');
+                                }
+                              }}
+                            >
+                              🔗
+                            </button>
+
+                            <button 
+                              type="button" 
+                              className="mini-btn" 
+                              title="Clear Format"
+                              onClick={() => {
+                                const quill = quillRef.current?.getEditor();
+                                if (quill) {
+                                  const range = quill.getSelection();
+                                  if (range) quill.removeFormat(range.index, range.length, 'user');
+                                }
+                              }}
+                            >
+                              Tx
+                            </button>
+                          </div>
+
+                          {floatingMenu.isContextMenu && (
+                            <div className="word-context-menu-box">
+                              <button 
+                                type="button" 
+                                className="context-menu-item"
+                                onClick={() => {
+                                  document.execCommand('copy');
+                                  setFloatingMenu(null);
+                                }}
+                              >
+                                📋 Copy
+                              </button>
+                              <button 
+                                type="button" 
+                                className="context-menu-item"
+                                onClick={() => {
+                                  document.execCommand('cut');
+                                  setFloatingMenu(null);
+                                }}
+                              >
+                                ✂️ Cut
+                              </button>
+                              <div className="context-menu-divider" />
+                              <button 
+                                type="button" 
+                                className="context-menu-item"
+                                onClick={() => {
+                                  insertTableGrid(quillRef.current?.getEditor());
+                                  setFloatingMenu(null);
+                                }}
+                              >
+                                📊 Insert Table Grid
+                              </button>
+                              <button 
+                                type="button" 
+                                className="context-menu-item"
+                                onClick={() => {
+                                  const quill = quillRef.current?.getEditor();
+                                  if (quill) {
+                                    const url = prompt('Enter Hyperlink URL:');
+                                    if (url) quill.format('link', url, 'user');
+                                  }
+                                  setFloatingMenu(null);
+                                }}
+                              >
+                                🔗 Hyperlink (Ctrl+K)
+                              </button>
+                              <button 
+                                type="button" 
+                                className="context-menu-item"
+                                onClick={() => {
+                                  handleCleanSpaces();
+                                  setFloatingMenu(null);
+                                }}
+                              >
+                                🧹 Clean Extra Spaces
+                              </button>
+                              <button 
+                                type="button" 
+                                className="context-menu-item"
+                                onClick={() => {
+                                  const quill = quillRef.current?.getEditor();
+                                  if (quill) {
+                                    const range = quill.getSelection();
+                                    if (range) quill.removeFormat(range.index, range.length, 'user');
+                                  }
+                                  setFloatingMenu(null);
+                                }}
+                              >
+                                🗑️ Clear All Formatting
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Word Desktop-Style Status Bar at the bottom of the editor */}
+                    <div className="word-editor-status-bar">
+                      <div className="status-bar-left">
+                        <span>Page 1 of 1</span>
+                        <span className="status-sep">|</span>
+                        <span><strong>{form.content ? form.content.replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length : 0}</strong> words</span>
+                        <span className="status-sep">|</span>
+                        <span><strong>{form.content ? form.content.replace(/<[^>]+>/g, '').length : 0}</strong> characters</span>
+                      </div>
+                      <div className="status-bar-right">
+                        <span>Read Time: ~{Math.max(1, Math.ceil((form.content ? form.content.replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length : 0) / 200))} min</span>
+                        <span className="status-sep">|</span>
+                        <span>100%</span>
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="form-grid-2col" style={{ marginTop: '12px' }}>
+                  <div className="form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                     <div className="form-group">
-                      <label><FontAwesomeIcon icon={faTags} /> Tags (comma separated)</label>
+                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>
+                        <FontAwesomeIcon icon={faTags} /> Tags (comma separated)
+                      </label>
                       <input
                         name="tags"
                         placeholder="typing, practice, tips, ssc"
                         value={form.tags?.join(', ') || ''}
                         onChange={handleTagsChange}
                         disabled={submitting}
+                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
                       />
                     </div>
 
                     <div className="form-group">
-                      <label><FontAwesomeIcon icon={faUser} /> Author</label>
+                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>
+                        <FontAwesomeIcon icon={faUser} /> Author
+                      </label>
                       <input
                         name="author"
                         placeholder="TypingHub"
                         value={form.author || 'TypingHub'}
                         onChange={handleChange}
                         disabled={submitting}
+                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
                       />
                     </div>
                   </div>
@@ -1114,7 +1791,7 @@ const BlogManager: React.FC = () => {
                             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddCategory())}
                           />
                           <button type="button" className="cat-mgr-add-btn" onClick={handleAddCategory}>
-                            <FontAwesomeIcon icon={faPlus} /> Add
+                            <FontAwesomeIcon icon={faPlus} /> Add Category
                           </button>
                         </div>
                       </div>
@@ -1127,7 +1804,9 @@ const BlogManager: React.FC = () => {
               {formTab === 'media' && (
                 <div className="form-tab-pane">
                   <div className="form-group">
-                    <label><FontAwesomeIcon icon={faImage} /> Cover Photo Image URL</label>
+                    <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>
+                      <FontAwesomeIcon icon={faImage} /> Cover Photo Image URL
+                    </label>
                     <input
                       name="image"
                       type="text"
@@ -1135,23 +1814,27 @@ const BlogManager: React.FC = () => {
                       value={form.image || ''}
                       onChange={handleChange}
                       disabled={submitting}
+                      style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
                     />
                   </div>
 
                   <div className="form-group">
-                    <label>Or Upload Direct Cover Image File</label>
+                    <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>
+                      Or Upload Direct Cover Image File
+                    </label>
                     <input
                       type="file"
                       accept="image/*"
                       onChange={handleImageUpload}
                       disabled={submitting || imageUploading}
+                      style={{ height: '36px', padding: '4px 10px', fontSize: '12px' }}
                     />
                     {imageUploading && <div className="uploading-text" style={{ fontSize: '12px', color: '#2563eb', marginTop: '4px' }}><FontAwesomeIcon icon={faSpinner} spin /> Uploading file...</div>}
                   </div>
 
                   {/* Image Live Preview Box */}
                   <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '12px', marginTop: '10px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: 600, color: '#1e3a8a', display: 'block', marginBottom: '8px' }}>
+                    <label style={{ fontSize: '12px', fontWeight: 700, color: '#1e3a8a', display: 'block', marginBottom: '8px' }}>
                       Cover Photo Live Preview (Click image to enlarge)
                     </label>
                     {form.image ? (
@@ -1174,9 +1857,9 @@ const BlogManager: React.FC = () => {
               {/* ── TAB 3: SEO, SCHEDULE & STATUS ── */}
               {formTab === 'seo' && (
                 <div className="form-tab-pane">
-                  <div className="form-grid-2col">
+                  <div className="form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                     <div className="form-group">
-                      <label>Meta Title (SEO Google Search)</label>
+                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Meta Title (SEO Google Search)</label>
                       <input
                         name="metaTitle"
                         placeholder="Leave empty to use blog title"
@@ -1184,17 +1867,19 @@ const BlogManager: React.FC = () => {
                         onChange={handleChange}
                         disabled={submitting}
                         maxLength={70}
+                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
                       />
                       <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>{(form.metaTitle || '').length}/70 chars</span>
                     </div>
 
                     <div className="form-group">
-                      <label>Publish Status</label>
+                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Publish Status</label>
                       <select
                         name="status"
                         value={form.status || 'published'}
                         onChange={handleChange}
                         disabled={submitting}
+                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '13px' }}
                       >
                         {statusOptions.map(status => (
                           <option key={status.id} value={status.id}>{status.name}</option>
@@ -1203,8 +1888,8 @@ const BlogManager: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="form-group">
-                    <label>Meta Description (SEO Snippet)</label>
+                  <div className="form-group" style={{ marginBottom: '12px' }}>
+                    <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Meta Description (SEO Snippet)</label>
                     <textarea
                       name="metaDescription"
                       placeholder="Brief description for search engines (max 160 chars)"
@@ -1213,24 +1898,28 @@ const BlogManager: React.FC = () => {
                       rows={3}
                       disabled={submitting}
                       maxLength={160}
+                      style={{ padding: '8px 12px', fontSize: '13px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
                     />
                     <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>{(form.metaDescription || '').length}/160 chars</span>
                   </div>
 
-                  <div className="form-grid-2col">
+                  <div className="form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                     <div className="form-group">
-                      <label>Scheduled Publish Date &amp; Time</label>
+                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Scheduled Publish Date &amp; Time</label>
                       <input
                         name="publishedAt"
                         type="datetime-local"
                         value={form.publishedAt || ''}
                         onChange={handleChange}
                         disabled={submitting}
+                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
                       />
                     </div>
 
                     <div className="form-group">
-                      <label><FontAwesomeIcon icon={faClock} /> Estimated Read Time (min)</label>
+                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>
+                        <FontAwesomeIcon icon={faClock} /> Estimated Read Time (min)
+                      </label>
                       <input
                         name="readTime"
                         type="number"
@@ -1239,6 +1928,7 @@ const BlogManager: React.FC = () => {
                         onChange={handleChange}
                         min="1"
                         disabled={submitting}
+                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
                       />
                     </div>
                   </div>
@@ -1253,14 +1943,13 @@ const BlogManager: React.FC = () => {
                         gap: '6px',
                         cursor: 'pointer',
                         fontSize: '12px',
-                        fontWeight: 600,
+                        fontWeight: 650,
                         padding: '4px 10px',
                         borderRadius: '6px',
                         background: form.featured ? '#fef9c3' : '#ffffff',
                         color: form.featured ? '#854d0e' : '#475569',
                         border: form.featured ? '1px solid #fef08a' : '1px solid #cbd5e1',
-                        userSelect: 'none',
-                        fontFamily: "'Roboto Serif', serif"
+                        userSelect: 'none'
                       }}
                       title="Click to toggle Featured Blog status"
                     >
@@ -1286,18 +1975,18 @@ const BlogManager: React.FC = () => {
                   borderRadius: '6px'
                 }}
               >
-                <span style={{ fontSize: '12px', color: '#64748b', fontFamily: "'Roboto Serif', serif" }}>
-                  Word Count: <strong>{form.content ? form.content.replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length : 0} words</strong>
+                <span style={{ fontSize: '12.5px', color: '#475569', fontWeight: 600 }}>
+                  Word Count: <strong style={{ color: '#1e3a8a' }}>{form.content ? form.content.replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length : 0} words</strong>
                 </span>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <button
                     type="submit"
                     style={{
-                      height: '34px',
+                      height: '36px',
                       padding: '0 20px',
                       fontSize: '12.5px',
-                      fontWeight: 500,
+                      fontWeight: 650,
                       background: '#1e3a8a',
                       color: '#ffffff',
                       border: '1px solid #1e3a8a',
@@ -1305,8 +1994,7 @@ const BlogManager: React.FC = () => {
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '6px',
-                      fontFamily: "'Roboto Serif', serif"
+                      gap: '6px'
                     }}
                     disabled={submitting}
                   >
@@ -1318,10 +2006,10 @@ const BlogManager: React.FC = () => {
                     type="button"
                     onClick={handlePreviewDraft}
                     style={{
-                      height: '34px',
+                      height: '36px',
                       padding: '0 14px',
                       fontSize: '12.5px',
-                      fontWeight: 500,
+                      fontWeight: 650,
                       background: '#eff6ff',
                       color: '#1e3a8a',
                       border: '1px solid #bfdbfe',
@@ -1329,8 +2017,7 @@ const BlogManager: React.FC = () => {
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '6px',
-                      fontFamily: "'Roboto Serif', serif"
+                      gap: '6px'
                     }}
                     disabled={submitting}
                   >
@@ -1341,7 +2028,7 @@ const BlogManager: React.FC = () => {
                     type="button"
                     onClick={resetForm}
                     className="back-button"
-                    style={{ height: '34px', padding: '0 14px', fontSize: '12px' }}
+                    style={{ height: '36px', padding: '0 14px', fontSize: '12px', fontWeight: 600 }}
                     disabled={submitting}
                   >
                     Cancel
@@ -1508,26 +2195,65 @@ const BlogManager: React.FC = () => {
           </div>
         )}
 
-        {/* Pagination */}
+        {/* Modern Pagination Bar */}
         {totalPages > 1 && !initialLoading && (
-          <div className="pagination-container-gov">
-            <button
-              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
-              className="pagination-btn-gov"
-            >
-              <FontAwesomeIcon icon={faChevronLeft} /> Previous
-            </button>
-            <span className="pagination-info-gov">
-              Page {currentPage} of {totalPages}
-            </span>
-            <button
-              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-              disabled={currentPage === totalPages}
-              className="pagination-btn-gov"
-            >
-              Next <FontAwesomeIcon icon={faChevronRight} />
-            </button>
+          <div className="bm-pagination-bar">
+            <div className="bm-pagination-info">
+              Showing <strong>{(currentPage - 1) * blogsPerPage + 1}–{Math.min(currentPage * blogsPerPage, filteredBlogs.length)}</strong> of <strong>{filteredBlogs.length}</strong> posts (Page {currentPage} of {totalPages})
+            </div>
+            <div className="bm-pagination-controls">
+              <button
+                type="button"
+                onClick={() => setCurrentPage(1)}
+                disabled={currentPage === 1}
+                className="bm-page-nav-btn"
+                title="First Page"
+              >
+                « First
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="bm-page-nav-btn"
+                title="Previous Page"
+              >
+                <FontAwesomeIcon icon={faChevronLeft} /> Previous
+              </button>
+
+              {/* Page Numbers */}
+              <div className="bm-page-numbers-row">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => setCurrentPage(pageNum)}
+                    className={`bm-page-num-btn ${currentPage === pageNum ? 'is-active' : ''}`}
+                  >
+                    {pageNum}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="bm-page-nav-btn"
+                title="Next Page"
+              >
+                Next <FontAwesomeIcon icon={faChevronRight} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrentPage(totalPages)}
+                disabled={currentPage === totalPages}
+                className="bm-page-nav-btn"
+                title="Last Page"
+              >
+                Last »
+              </button>
+            </div>
           </div>
         )}
       </div>

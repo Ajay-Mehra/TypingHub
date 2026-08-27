@@ -5,71 +5,59 @@
    ============================================================ */
 
 /* ─── Google Fonts Imports ─────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lato:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@400;600;700;800&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:ital,wght@0,400;0,600;0,700;1,400&family=Raleway:wght@400;600;700;800&family=Roboto+Serif:ital,opsz,wght@0,8..144,400;0,8..144,600;0,8..144,700;1,8..144,400&family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Ubuntu:wght@400;500;700&display=swap');
 
 /* ─── Quill Toolbar: Font Family Picker ────────────────────── */
 /* Default label */
 .ql-snow .ql-picker.ql-font .ql-picker-label::before,
 .ql-snow .ql-picker.ql-font .ql-picker-item::before {
-  content: 'Roboto Serif' !important;
-  font-family: 'Roboto Serif', serif !important;
+  content: 'Arial' !important;
+  font-family: Arial, sans-serif !important;
 }
 
 /* Named font entries */
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='arial']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='arial']::before { content: 'Arial'; font-family: Arial, sans-serif !important; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='calibri']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='calibri']::before { content: 'Calibri'; font-family: Calibri, Candara, sans-serif !important; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='cambria']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='cambria']::before { content: 'Cambria'; font-family: Cambria, Georgia, serif !important; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='consolas']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='consolas']::before { content: 'Consolas'; font-family: Consolas, monospace !important; }
 .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='roboto']::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='roboto']::before {
-  content: 'Roboto';
-  font-family: 'Roboto', sans-serif !important;
-}
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='roboto']::before { content: 'Roboto'; font-family: 'Roboto', sans-serif !important; }
 .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='roboto-serif']::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='roboto-serif']::before {
-  content: 'Roboto Serif';
-  font-family: 'Roboto Serif', serif !important;
-}
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='roboto-serif']::before { content: 'Roboto Serif'; font-family: 'Roboto Serif', serif !important; }
 .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='open-sans']::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='open-sans']::before {
-  content: 'Open Sans';
-  font-family: 'Open Sans', sans-serif !important;
-}
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='open-sans']::before { content: 'Open Sans'; font-family: 'Open Sans', sans-serif !important; }
 .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='lato']::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='lato']::before {
-  content: 'Lato';
-  font-family: 'Lato', sans-serif !important;
-}
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='lato']::before { content: 'Lato'; font-family: 'Lato', sans-serif !important; }
 .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='montserrat']::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='montserrat']::before {
-  content: 'Montserrat';
-  font-family: 'Montserrat', sans-serif !important;
-}
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='montserrat']::before { content: 'Montserrat'; font-family: 'Montserrat', sans-serif !important; }
 .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='poppins']::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='poppins']::before {
-  content: 'Poppins';
-  font-family: 'Poppins', sans-serif !important;
-}
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='poppins']::before { content: 'Poppins'; font-family: 'Poppins', sans-serif !important; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='inter']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='inter']::before { content: 'Inter'; font-family: 'Inter', sans-serif !important; }
 .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='georgia']::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='georgia']::before {
-  content: 'Georgia';
-  font-family: 'Georgia', serif !important;
-}
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='georgia']::before { content: 'Georgia'; font-family: 'Georgia', serif !important; }
 .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='times-new-roman']::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='times-new-roman']::before {
-  content: 'Times New Roman';
-  font-family: 'Times New Roman', serif !important;
-}
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='times-new-roman']::before { content: 'Times New Roman'; font-family: 'Times New Roman', serif !important; }
 .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='courier-new']::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='courier-new']::before {
-  content: 'Courier New';
-  font-family: 'Courier New', monospace !important;
-}
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='courier-new']::before { content: 'Courier New'; font-family: 'Courier New', monospace !important; }
 .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='verdana']::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='verdana']::before {
-  content: 'Verdana';
-  font-family: 'Verdana', sans-serif !important;
-}
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='verdana']::before { content: 'Verdana'; font-family: 'Verdana', sans-serif !important; }
 .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='trebuchet-ms']::before,
-.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='trebuchet-ms']::before {
-  content: 'Trebuchet MS';
-  font-family: 'Trebuchet MS', sans-serif !important;
-}
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='trebuchet-ms']::before { content: 'Trebuchet MS'; font-family: 'Trebuchet MS', sans-serif !important; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='playfair-display']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='playfair-display']::before { content: 'Playfair Display'; font-family: 'Playfair Display', serif !important; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='merriweather']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='merriweather']::before { content: 'Merriweather'; font-family: 'Merriweather', serif !important; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='nunito']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='nunito']::before { content: 'Nunito'; font-family: 'Nunito', sans-serif !important; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='raleway']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='raleway']::before { content: 'Raleway'; font-family: 'Raleway', sans-serif !important; }
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value='ubuntu']::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value='ubuntu']::before { content: 'Ubuntu'; font-family: 'Ubuntu', sans-serif !important; }
 
 /* Font picker width */
 .ql-snow .ql-picker.ql-font {
@@ -82,12 +70,22 @@
 .ql-snow .ql-picker.ql-size .ql-picker-item::before {
   content: 'Normal' !important;
 }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='8px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='8px']::before { content: '8px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='9px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='9px']::before { content: '9px' !important; }
 .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='10px']::before,
 .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='10px']::before { content: '10px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='11px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='11px']::before { content: '11px' !important; }
 .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='12px']::before,
 .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='12px']::before { content: '12px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='13px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='13px']::before { content: '13px' !important; }
 .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='14px']::before,
 .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='14px']::before { content: '14px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='15px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='15px']::before { content: '15px' !important; }
 .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='16px']::before,
 .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='16px']::before { content: '16px' !important; }
 .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='18px']::before,
@@ -104,6 +102,8 @@
 .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='36px']::before { content: '36px' !important; }
 .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='48px']::before,
 .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='48px']::before { content: '48px' !important; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value='72px']::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value='72px']::before { content: '72px' !important; }
 
 /* Size picker width */
 .ql-snow .ql-picker.ql-size {
@@ -119,35 +119,29 @@
   display: block !important;
 }
 
-/* (Old Revert text chip removed — undo/redo are SVG icon buttons now,
-   registered in quillWordSetup.ts.) */
-
-
-
 /* ─── Quill: apply font-family from style attribute ────────── */
 /* These ensure Quill-emitted style="font-family:..." is picked up */
-.ql-editor [style*="font-family: roboto"],
-.ql-editor [style*="font-family:roboto"] { font-family: 'Roboto', sans-serif !important; }
-.ql-editor [style*="font-family: roboto-serif"],
-.ql-editor [style*="font-family:roboto-serif"] { font-family: 'Roboto Serif', serif !important; }
-.ql-editor [style*="font-family: open-sans"],
-.ql-editor [style*="font-family:open-sans"] { font-family: 'Open Sans', sans-serif !important; }
-.ql-editor [style*="font-family: lato"],
-.ql-editor [style*="font-family:lato"] { font-family: 'Lato', sans-serif !important; }
-.ql-editor [style*="font-family: montserrat"],
-.ql-editor [style*="font-family:montserrat"] { font-family: 'Montserrat', sans-serif !important; }
-.ql-editor [style*="font-family: poppins"],
-.ql-editor [style*="font-family:poppins"] { font-family: 'Poppins', sans-serif !important; }
-.ql-editor [style*="font-family: georgia"],
-.ql-editor [style*="font-family:georgia"] { font-family: 'Georgia', serif !important; }
-.ql-editor [style*="font-family: times-new-roman"],
-.ql-editor [style*="font-family:times-new-roman"] { font-family: 'Times New Roman', serif !important; }
-.ql-editor [style*="font-family: courier-new"],
-.ql-editor [style*="font-family:courier-new"] { font-family: 'Courier New', monospace !important; }
-.ql-editor [style*="font-family: verdana"],
-.ql-editor [style*="font-family:verdana"] { font-family: 'Verdana', sans-serif !important; }
-.ql-editor [style*="font-family: trebuchet-ms"],
-.ql-editor [style*="font-family:trebuchet-ms"] { font-family: 'Trebuchet MS', sans-serif !important; }
+.ql-editor [style*="font-family: arial"], .ql-editor [style*="font-family:arial"] { font-family: Arial, sans-serif !important; }
+.ql-editor [style*="font-family: calibri"], .ql-editor [style*="font-family:calibri"] { font-family: Calibri, Candara, sans-serif !important; }
+.ql-editor [style*="font-family: cambria"], .ql-editor [style*="font-family:cambria"] { font-family: Cambria, Georgia, serif !important; }
+.ql-editor [style*="font-family: consolas"], .ql-editor [style*="font-family:consolas"] { font-family: Consolas, monospace !important; }
+.ql-editor [style*="font-family: roboto"], .ql-editor [style*="font-family:roboto"] { font-family: 'Roboto', sans-serif !important; }
+.ql-editor [style*="font-family: roboto-serif"], .ql-editor [style*="font-family:roboto-serif"] { font-family: 'Roboto Serif', serif !important; }
+.ql-editor [style*="font-family: open-sans"], .ql-editor [style*="font-family:open-sans"] { font-family: 'Open Sans', sans-serif !important; }
+.ql-editor [style*="font-family: lato"], .ql-editor [style*="font-family:lato"] { font-family: 'Lato', sans-serif !important; }
+.ql-editor [style*="font-family: montserrat"], .ql-editor [style*="font-family:montserrat"] { font-family: 'Montserrat', sans-serif !important; }
+.ql-editor [style*="font-family: poppins"], .ql-editor [style*="font-family:poppins"] { font-family: 'Poppins', sans-serif !important; }
+.ql-editor [style*="font-family: inter"], .ql-editor [style*="font-family:inter"] { font-family: 'Inter', sans-serif !important; }
+.ql-editor [style*="font-family: georgia"], .ql-editor [style*="font-family:georgia"] { font-family: 'Georgia', serif !important; }
+.ql-editor [style*="font-family: times-new-roman"], .ql-editor [style*="font-family:times-new-roman"] { font-family: 'Times New Roman', serif !important; }
+.ql-editor [style*="font-family: courier-new"], .ql-editor [style*="font-family:courier-new"] { font-family: 'Courier New', monospace !important; }
+.ql-editor [style*="font-family: verdana"], .ql-editor [style*="font-family:verdana"] { font-family: 'Verdana', sans-serif !important; }
+.ql-editor [style*="font-family: trebuchet-ms"], .ql-editor [style*="font-family:trebuchet-ms"] { font-family: 'Trebuchet MS', sans-serif !important; }
+.ql-editor [style*="font-family: playfair-display"], .ql-editor [style*="font-family:playfair-display"] { font-family: 'Playfair Display', serif !important; }
+.ql-editor [style*="font-family: merriweather"], .ql-editor [style*="font-family:merriweather"] { font-family: 'Merriweather', serif !important; }
+.ql-editor [style*="font-family: nunito"], .ql-editor [style*="font-family:nunito"] { font-family: 'Nunito', sans-serif !important; }
+.ql-editor [style*="font-family: raleway"], .ql-editor [style*="font-family:raleway"] { font-family: 'Raleway', sans-serif !important; }
+.ql-editor [style*="font-family: ubuntu"], .ql-editor [style*="font-family:ubuntu"] { font-family: 'Ubuntu', sans-serif !important; }
 
 /* ─── Layout and Unified Styling (Removing forced !important font override from editor content) ─── */
 .blog-mgr-page,
@@ -1446,3 +1440,649 @@
   content: attr(data-value);
   font-size: 14px;
 }
+
+/* ============================================================
+   MICROSOFT WORD DESKTOP-STYLE RIBBON TOOLBAR
+   ============================================================ */
+.word-ribbon-container {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: #ffffff;
+  overflow: visible !important;
+  position: relative;
+  z-index: 50;
+  margin-bottom: 0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.word-ribbon-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: #1e3a8a;
+  padding: 3px 8px 0;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.ribbon-tab-btn {
+  padding: 5px 16px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border: none;
+  background: transparent;
+  color: #bfdbfe;
+  cursor: pointer;
+  border-radius: 4px 4px 0 0;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.ribbon-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.ribbon-tab-btn.active {
+  background: #f8fafc;
+  color: #1e3a8a;
+  font-weight: 800;
+  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.word-ribbon-toolbar-body {
+  background: #f8fafc;
+  border-bottom: 1px solid #cbd5e1;
+  padding: 4px 8px;
+  overflow: visible !important;
+  position: relative;
+}
+
+.ribbon-tab-pane {
+  display: none;
+}
+
+.ribbon-tab-pane.is-visible {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  overflow: visible !important;
+  min-height: 64px;
+}
+
+.ribbon-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1px 4px;
+  flex-shrink: 0;
+  overflow: visible !important;
+  position: relative;
+}
+
+.ribbon-group-tools {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+  overflow: visible !important;
+  position: relative;
+}
+
+.ribbon-font-tools,
+.ribbon-para-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: visible !important;
+}
+
+.ribbon-row-top,
+.ribbon-row-bottom {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow: visible !important;
+}
+
+.ribbon-group-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-top: 3px;
+  user-select: none;
+}
+
+.ribbon-divider {
+  width: 1px;
+  background: #e2e8f0;
+  align-self: stretch;
+  margin: 3px 2px;
+  flex-shrink: 0;
+}
+
+/* Styles Gallery (Word-like Heading Tiles) */
+.ribbon-styles-gallery {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ribbon-style-card {
+  height: 44px !important;
+  width: 50px !important;
+  padding: 2px 3px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 4px !important;
+  background: #ffffff !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+
+.ribbon-style-card:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+}
+
+.ribbon-style-card.ql-active {
+  background: #eff6ff !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 1px #2563eb !important;
+}
+
+.style-card-preview {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: #1e293b;
+}
+
+.style-card-preview.h1-p {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+.style-card-preview.h2-p {
+  font-size: 13px;
+  font-weight: 750;
+  color: #2563eb;
+}
+
+.style-card-preview.h3-p {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.style-card-name {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #64748b;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ribbon-custom-action-btn {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 11.5px;
+  font-weight: 650;
+  background: #eff6ff;
+  color: #1e3a8a;
+  border: 1px solid #bfdbfe;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  gap: 5px;
+  transition: all 0.18s ease;
+}
+
+.ribbon-custom-action-btn:hover {
+  background: #dbeafe;
+}
+
+.ribbon-metrics-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ribbon-metric-pill {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 4px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ribbon-metric-pill .m-label {
+  font-size: 9.5px;
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.ribbon-metric-pill .m-val {
+  font-size: 12.5px;
+  color: #1e3a8a;
+  font-weight: 750;
+}
+
+/* Toolbar Buttons & Inputs in Ribbon */
+#word-ribbon-toolbar button {
+  height: 25px;
+  min-width: 25px;
+  padding: 0 3px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #334155;
+  transition: all 0.12s ease;
+}
+
+#word-ribbon-toolbar button:hover {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+#word-ribbon-toolbar button.ql-active {
+  background: #dbeafe !important;
+  border-color: #93c5fd !important;
+  color: #1e3a8a !important;
+}
+
+#word-ribbon-toolbar .ql-picker {
+  height: 24px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #ffffff;
+  position: relative;
+}
+
+#word-ribbon-toolbar .ql-picker.ql-font {
+  width: 110px !important;
+}
+
+#word-ribbon-toolbar .ql-picker.ql-size {
+  width: 75px !important;
+}
+
+#word-ribbon-toolbar .ql-picker.ql-header {
+  width: 75px !important;
+}
+
+/* Quill Dropdowns — Open fully without clipping, Strictly hidden when not expanded */
+.ql-snow .ql-picker:not(.ql-expanded) .ql-picker-options {
+  display: none !important;
+}
+
+.ql-snow .ql-picker.ql-expanded .ql-picker-options {
+  position: absolute !important;
+  top: calc(100% + 2px) !important;
+  left: 0 !important;
+  display: block !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+  z-index: 99999 !important;
+  padding: 4px 0 !important;
+}
+
+.ql-snow .ql-picker.ql-font.ql-expanded .ql-picker-options {
+  width: 155px !important;
+  max-height: 260px !important;
+  overflow-y: auto !important;
+}
+
+.ql-snow .ql-picker.ql-size.ql-expanded .ql-picker-options {
+  width: 85px !important;
+  max-height: 220px !important;
+  overflow-y: auto !important;
+}
+
+.ql-snow .ql-picker.ql-header.ql-expanded .ql-picker-options {
+  width: 110px !important;
+  max-height: 220px !important;
+  overflow-y: auto !important;
+}
+
+.ql-snow .ql-picker.ql-lineheight.ql-expanded .ql-picker-options {
+  width: 90px !important;
+  max-height: 200px !important;
+  overflow-y: auto !important;
+}
+
+/* Microsoft Word-Style 10-Column Theme Color Palette Grid */
+.ql-snow .ql-picker.ql-color.ql-expanded .ql-picker-options,
+.ql-snow .ql-picker.ql-background.ql-expanded .ql-picker-options {
+  width: 225px !important;
+  padding: 8px !important;
+  z-index: 99999 !important;
+  display: grid !important;
+  grid-template-columns: repeat(10, 18px) !important;
+  gap: 3px !important;
+  background: #ffffff !important;
+  box-sizing: border-box !important;
+}
+
+.ql-snow .ql-picker.ql-color .ql-picker-item,
+.ql-snow .ql-picker.ql-background .ql-picker-item {
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 2px !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  transition: transform 0.1s ease, border-color 0.1s ease !important;
+}
+
+.ql-snow .ql-picker.ql-color .ql-picker-item:hover,
+.ql-snow .ql-picker.ql-background .ql-picker-item:hover {
+  transform: scale(1.2) !important;
+  border-color: #0f172a !important;
+  z-index: 10 !important;
+}
+
+.ql-snow .ql-picker.ql-insertChar.ql-expanded .ql-picker-options {
+  width: 245px !important;
+  max-height: 210px !important;
+  overflow-y: auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(7, 30px) !important;
+  gap: 3px !important;
+  padding: 6px !important;
+  z-index: 99999 !important;
+}
+
+/* Connect Quill container seamlessly to Word ribbon */
+.blog-quill-editor {
+  border-radius: 0 !important;
+}
+
+.blog-quill-editor .ql-container.ql-snow {
+  border: 1px solid #cbd5e1 !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-radius: 0 !important;
+  min-height: 400px !important;
+  background: #ffffff !important;
+}
+
+.blog-quill-editor .ql-editor {
+  min-height: 380px !important;
+  font-size: 15px !important;
+  line-height: 1.7 !important;
+  padding: 16px 22px !important;
+  color: #0f172a !important;
+}
+
+/* ============================================================
+   MICROSOFT WORD FLOATING MINI-TOOLBAR & CONTEXT MENU
+   ============================================================ */
+.word-editor-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.word-floating-mini-toolbar {
+  position: absolute;
+  z-index: 100000;
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  box-shadow: 0 10px 25px -3px rgba(15, 23, 42, 0.25), 0 4px 6px -2px rgba(15, 23, 42, 0.1);
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: floatIn 0.15s ease-out;
+  user-select: none;
+}
+
+@keyframes floatIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.mini-toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: #f8fafc;
+  padding: 3px 4px;
+  border-radius: 4px;
+  border: 1px solid #e2e8f0;
+}
+
+.mini-select {
+  height: 24px;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  background: #ffffff;
+  font-size: 11px;
+  color: #1e293b;
+  padding: 0 4px;
+  outline: none;
+  cursor: pointer;
+}
+
+.mini-font-select {
+  width: 105px;
+}
+
+.mini-size-select {
+  width: 55px;
+}
+
+.mini-btn {
+  height: 24px;
+  min-width: 24px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #334155;
+  font-size: 12px;
+  transition: all 0.12s ease;
+}
+
+.mini-btn:hover {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.mini-btn:active {
+  background: #dbeafe;
+}
+
+.word-context-menu-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #1e293b;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease;
+  width: 100%;
+}
+
+.context-menu-item:hover {
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+.context-menu-divider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 3px 0;
+}
+
+/* Word Desktop-Style Status Bar at the bottom of the editor */
+.word-editor-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-top: 1px solid #e2e8f0;
+  border-radius: 0 0 8px 8px;
+  font-size: 11.5px;
+  color: #475569;
+  font-family: inherit;
+  user-select: none;
+}
+
+.status-bar-left,
+.status-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-sep {
+  color: #cbd5e1;
+}
+
+.word-editor-status-bar strong {
+  color: #1e3a8a;
+}
+
+/* ============================================================
+   MODERN PAGINATION BAR (Blog Manager)
+   ============================================================ */
+.bm-pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.bm-pagination-info {
+  font-size: 12.5px;
+  color: #475569;
+  font-weight: 500;
+}
+
+.bm-pagination-info strong {
+  color: #0f172a;
+}
+
+.bm-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bm-page-nav-btn {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 650;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: #334155;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+}
+
+.bm-page-nav-btn:hover:not(:disabled) {
+  background: #eff6ff;
+  color: #1e3a8a;
+  border-color: #bfdbfe;
+}
+
+.bm-page-nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bm-page-numbers-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bm-page-num-btn {
+  height: 32px;
+  min-width: 32px;
+  padding: 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: #334155;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.18s ease;
+}
+
+.bm-page-num-btn:hover:not(.is-active) {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.bm-page-num-btn.is-active {
+  background: #1e3a8a;
+  color: #ffffff;
+  border-color: #1e3a8a;
+  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.25);
+}
+
+

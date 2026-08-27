@@ -1,12 +1,18 @@
 /* ============================================================
-   ProductManager.css — Ultra Compact Design System (Matching AddPassage)
-   Font Family: 'Roboto Serif', serif | Minimal Gaps
+   ProductManager.css — Modern Unified Admin Design System
+   Matching AddPassage, ViewPassages & DepartmentPages standard
    ============================================================ */
 
 .product-manager,
 .product-manager * {
-  font-family: 'Roboto Serif', serif !important;
   box-sizing: border-box;
+}
+
+.product-manager button,
+.product-manager input,
+.product-manager select,
+.product-manager textarea {
+  font-family: inherit;
 }
 
 .product-manager {
@@ -31,7 +37,7 @@
 .product-manager-scrollable-content {
   background: #ffffff;
   border-radius: var(--gov-radius);
-  padding: 10px 14px;
+  padding: 12px 16px;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
   border: 1px solid var(--gov-border);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -41,7 +47,7 @@
 .product-manager-fixed-header {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
-  padding-bottom: 8px;
+  padding-bottom: 10px;
   margin-bottom: 0;
 }
 
@@ -49,7 +55,7 @@
   border-top-left-radius: 0;
   border-top-right-radius: 0;
   border-top: none;
-  padding-top: 8px;
+  padding-top: 10px;
 }
 
 /* Header Row */
@@ -58,27 +64,21 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .product-manager-header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex: 1;
-  max-width: 55%;
+  gap: 8px;
+  min-width: 0;
 }
 
-.pm-form-title-lockup {
-  flex: 1;
-  min-width: 250px;
-}
-
-.section-title-icon-blue,
-.section-title-icon {
+.section-title-icon-blue {
   width: 28px;
   height: 28px;
-  border-radius: 5px;
-  display: inline-flex;
+  border-radius: 6px;
+  display: flex;
   align-items: center;
   justify-content: center;
   color: white;
@@ -90,20 +90,18 @@
 .pm-form-title-lockup h2,
 .pm-form-title-lockup h3 {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   color: #0f172a;
   margin: 0;
   line-height: 1.1;
-  font-family: 'Roboto Serif', serif !important;
   white-space: nowrap;
 }
 
 .pm-form-title-lockup span,
 .pm-form-title-lockup p {
-  font-size: 11px;
+  font-size: 11.5px;
   color: #64748b;
-  margin: 1px 0 0 0;
-  font-family: 'Roboto Serif', serif !important;
+  margin: 2px 0 0 0;
   white-space: nowrap;
 }
 
@@ -118,12 +116,10 @@
 .add-product-btn-header,
 .delete-btn-header,
 .page-size-select-btn {
-  height: 32px !important;
-  min-height: 32px !important;
-  max-height: 32px !important;
+  height: 34px !important;
   padding: 0 16px !important;
-  font-size: 12px !important;
-  font-weight: 500 !important;
+  font-size: 12.5px !important;
+  font-weight: 650 !important;
   border-radius: 6px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -131,12 +127,9 @@
   gap: 6px !important;
   cursor: pointer !important;
   box-sizing: border-box !important;
-  font-family: 'Roboto Serif', serif !important;
   margin: 0 !important;
   white-space: nowrap !important;
-  width: auto !important;
-  min-width: max-content !important;
-  flex-shrink: 0 !important;
+  transition: all 0.18s ease !important;
 }
 
 .add-product-btn-header {
@@ -199,7 +192,7 @@
 
 .pm-table th {
   background: #f8fafc !important;
-  font-weight: 600 !important;
+  font-weight: 700 !important;
 }
 
 /* Inline Edit / Add Product Form Page */
@@ -209,27 +202,26 @@
 
 .pm-integrated-tabs {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   border-bottom: 1px solid #e2e8f0;
-  margin-bottom: 10px;
-  padding-bottom: 2px;
+  margin-bottom: 14px;
+  padding-bottom: 4px;
   overflow-x: auto;
 }
 
 .pm-page-tab {
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 500;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
   border: none;
   background: transparent;
   cursor: pointer;
   color: #64748b;
   border-bottom: 2px solid transparent;
-  font-family: 'Roboto Serif', serif !important;
   display: flex;
   align-items: center;
-  gap: 5px;
-  border-radius: 4px 4px 0 0;
+  gap: 6px;
+  border-radius: 6px 6px 0 0;
   transition: all 0.2s ease;
 }
 
@@ -242,33 +234,32 @@
   color: #1e3a8a;
   border-bottom: 2px solid #1e3a8a;
   background: #eff6ff;
-  font-weight: 600;
+  font-weight: 750;
 }
 
-/* Compact Form Group & Labels — Vertical Layout matching AddPassage */
+/* Compact Form Group & Labels — Vertical Layout */
 .form-group {
   display: flex !important;
   flex-direction: column !important;
-  margin-bottom: 8px !important;
+  margin-bottom: 10px !important;
   gap: 0 !important;
 }
 
 .form-group label {
   width: 100% !important;
   max-width: 100% !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
-  color: #0f172a !important;
-  margin: 0 0 3px 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 650 !important;
+  color: #1e293b !important;
+  margin: 0 0 4px 0 !important;
   text-align: left !important;
-  font-family: 'Roboto Serif', serif !important;
 }
 
 .form-grid-2col {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 
 .pm-integrated-form-body input[type="text"],
@@ -279,16 +270,15 @@
 .form-group input,
 .form-group select {
   width: 100% !important;
-  height: 34px !important;
-  padding: 6px 10px !important;
+  height: 36px !important;
+  padding: 6px 12px !important;
   font-size: 13px !important;
   border: 1px solid var(--gov-border) !important;
   border-radius: 6px !important;
   background: #ffffff !important;
   color: #0f172a !important;
-  font-family: 'Roboto Serif', serif !important;
   outline: none !important;
-  transition: all 0.2s ease !important;
+  transition: all 0.18s ease !important;
   box-sizing: border-box !important;
 }
 
@@ -305,37 +295,35 @@
 .pm-integrated-form-body textarea,
 .form-group textarea {
   width: 100% !important;
-  padding: 8px 10px !important;
+  padding: 10px 12px !important;
   font-size: 13px !important;
   border: 1px solid var(--gov-border) !important;
   border-radius: 6px !important;
   background: #ffffff !important;
   color: #0f172a !important;
-  font-family: 'Roboto Serif', serif !important;
   outline: none !important;
-  transition: all 0.2s ease !important;
+  transition: all 0.18s ease !important;
   resize: vertical !important;
-  line-height: 1.4 !important;
+  line-height: 1.5 !important;
   min-height: 100px !important;
   box-sizing: border-box !important;
 }
 
 /* Styled Action Buttons */
 .pm-upload-btn-label {
-  height: 32px !important;
-  padding: 0 12px !important;
+  height: 34px !important;
+  padding: 0 14px !important;
   background: #eff6ff !important;
   color: #2563eb !important;
   border: 1px solid #bfdbfe !important;
   border-radius: 6px !important;
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: 650 !important;
   cursor: pointer !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
-  font-family: 'Roboto Serif', serif !important;
-  transition: all 0.2s ease !important;
+  transition: all 0.18s ease !important;
 }
 
 .pm-upload-btn-label:hover {
@@ -343,20 +331,19 @@
 }
 
 .pm-add-row-btn {
-  height: 30px !important;
-  padding: 0 12px !important;
+  height: 32px !important;
+  padding: 0 14px !important;
   background: #eff6ff !important;
   color: #2563eb !important;
   border: 1px solid #bfdbfe !important;
   border-radius: 6px !important;
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: 650 !important;
   cursor: pointer !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
-  font-family: 'Roboto Serif', serif !important;
-  transition: all 0.2s ease !important;
+  transition: all 0.18s ease !important;
   margin-top: 6px !important;
 }
 
@@ -366,8 +353,8 @@
 
 .pm-remove-img-btn,
 .pm-remove-row-btn {
-  height: 32px !important;
-  width: 32px !important;
+  height: 34px !important;
+  width: 34px !important;
   background: #fef2f2 !important;
   color: #dc2626 !important;
   border: 1px solid #fecaca !important;
@@ -376,7 +363,7 @@
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  transition: all 0.2s ease !important;
+  transition: all 0.18s ease !important;
   flex-shrink: 0 !important;
 }
 
@@ -388,16 +375,14 @@
 .pm-media-section-head h4 {
   margin: 0 0 2px 0;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   color: #0f172a;
-  font-family: 'Roboto Serif', serif !important;
 }
 
 .pm-media-section-head p {
   margin: 0 0 8px 0;
-  font-size: 11px;
+  font-size: 11.5px;
   color: #64748b;
-  font-family: 'Roboto Serif', serif !important;
 }
 
 .pm-image-item-box {
@@ -438,7 +423,7 @@
   font-size: 11px;
   color: #1e293b;
   margin-bottom: 3px;
-  font-family: 'Roboto Serif', serif !important;
+  font-weight: 600;
 }
 
 .pm-img-field-row {
@@ -449,7 +434,7 @@
 
 .pm-img-field-row .pm-url-input {
   flex: 1;
-  height: 32px !important;
+  height: 34px !important;
 }
 
 .pm-dynamic-section {
@@ -462,11 +447,10 @@
 
 .pm-section-label {
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: #1e3a8a;
   margin-bottom: 6px;
   display: block;
-  font-family: 'Roboto Serif', serif !important;
 }
 
 .pm-dynamic-row {
@@ -477,7 +461,7 @@
 }
 
 .pm-dynamic-row input {
-  height: 32px !important;
+  height: 34px !important;
 }
 
 .pm-savings-summary-card {
@@ -487,27 +471,27 @@
   padding: 8px 12px;
   display: flex;
   gap: 16px;
-  font-size: 12px;
+  font-size: 12.5px;
   color: #166534;
-  font-family: 'Roboto Serif', serif !important;
+  font-weight: 600;
 }
 
-/* Bottom Status & Center Save Product Submit Bar — Ultra Compact matching AddPassage character count bar */
+/* Bottom Status & Center Save Product Submit Bar */
 .character-count-bar {
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
   font-size: 12px !important;
   color: #475569 !important;
-  margin-top: 8px !important;
-  padding: 6px 12px !important;
+  margin-top: 10px !important;
+  padding: 8px 14px !important;
   background: #f8fafc !important;
   border: 1px solid #cbd5e1 !important;
   border-radius: 6px !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
 }
 
-/* Table Action Edit Button — Matching ViewPassages 1-to-1 */
+/* Table Action Edit Button */
 .edit-btn {
   display: inline-flex !important;
   align-items: center !important;
@@ -515,13 +499,12 @@
   gap: 6px !important;
   padding: 4px 12px !important;
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   border-radius: 6px !important;
   border: 1px solid #cbd5e1 !important;
   cursor: pointer !important;
   background: #ffffff !important;
   color: #1e3a8a !important;
-  font-family: 'Roboto Serif', serif !important;
   transition: all 0.2s ease !important;
   white-space: nowrap !important;
 }
