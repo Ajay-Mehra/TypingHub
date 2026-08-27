@@ -262,6 +262,12 @@ app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
 
+// AdSense ads.txt endpoint fallback
+app.get('/ads.txt', (req, res) => {
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.status(200).send('google.com, pub-9840881106215536, DIRECT, f08c47fec0942fa0\n');
+});
+
 // Error handling middleware
 app.use(notFoundHandler);
 app.use(errorHandler);

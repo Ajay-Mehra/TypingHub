@@ -31,14 +31,21 @@ Disallow: /profile/
 Disallow: /settings/
 Disallow: /login?*
 
-# --- Build assets -----------------------------------------------------------
+# --- Build assets & Ads Verification -----------------------------------------
 # /static/ must stay crawlable: this is a React SPA, and Googlebot has to fetch
-# the JS and CSS bundles to render the page at all. Blocking it made every page
-# render as an empty shell for the crawler.
+# the JS and CSS bundles to render the page at all.
 Allow: /static/
-Disallow: /ads.txt
+Allow: /ads.txt
+Allow: /robots.txt
 Disallow: /sw.js
 Disallow: /asset-manifest.json
+
+# --- Dedicated AdSense Crawler Rule -----------------------------------------
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Google-Adwords-DisplayAds
+Allow: /
 
 # --- Private product areas --------------------------------------------------
 Disallow: /courses/
