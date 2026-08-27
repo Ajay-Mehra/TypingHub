@@ -1,134 +1,113 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faArrowLeft,
   faPlus,
   faList,
+  faLink,
+  faKeyboard,
+  faLanguage,
+  faFileAlt,
+  faCheckCircle,
+  faEdit,
+  faChartPie,
+  faInfoCircle,
+  faGraduationCap,
+  faBullseye,
   faInbox,
-  faBook
+  faArrowRight
 } from '@fortawesome/free-solid-svg-icons';
 import AddPassage from './AddPassage';
 import ViewPassages from './ViewPassages';
 import UnassignedPassages from './UnassignedPassages';
-import AllPassages from './AllPassages';
 import { useAdmin } from '../../../contexts/AdminContext';
 import { getAccessToken } from '../../../utils/authToken';
 import { API_CONFIG } from '../../../config/api';
 import './DepartmentPages.css';
+import '../../styles/admin-theme.css';
 
-interface Section {
-  id: string;
-  title: string;
-  description: string;
-  icon: any;
-  color: string;
-}
+type TabKey = 'overview' | 'add-passage' | 'view-passages' | 'assign-passages';
 
 const PassageManagement: React.FC = () => {
   const navigate = useNavigate();
   const { passages, setPassages } = useAdmin();
-  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const [currentEditPassage, setCurrentEditPassage] = useState<any>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   // Fetch passages on component mount
-  useEffect(() => {
-    const fetchPassages = async () => {
-      try {
-        const token = getAccessToken();
-        if (!token) {
-          console.error('No authentication token found');
-          return;
-        }
-
-        const response = await fetch(`${API_CONFIG.BASE_URL}/passages`, {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          }
-        });
-        
-        if (!response.ok) {
-          throw new Error('Failed to fetch passages');
-        }
-        
-        const data = await response.json();
-        console.log('Fetched passages in PassageManagement:', data);
-        setPassages(data || []);
-      } catch (error) {
-        console.error('Error fetching passages:', error);
+  const fetchPassages = async () => {
+    try {
+      setLoading(true);
+      const token = getAccessToken();
+      if (!token) {
+        console.error('No authentication token found');
+        return;
       }
-    };
 
-    fetchPassages();
-  }, [setPassages]);
-
-  const sections: Section[] = [
-    {
-      id: 'add-passage',
-      title: 'Add Passage',
-      description: 'Create new typing passages and assign to tests/courses',
-      icon: faPlus,
-      color: 'blue'
-    },
-    {
-      id: 'view-passages',
-      title: 'View Passages',
-      description: 'Browse, edit, filter, and import/export passages',
-      icon: faList,
-      color: 'green'
-    },
-    {
-      id: 'unassigned-passages',
-      title: 'Unassigned Passages',
-      description: 'View and assign passages that are not linked to any test or course',
-      icon: faInbox,
-      color: 'orange'
-    },
-    {
-      id: 'all-passages',
-      title: 'All Passages',
-      description: 'View complete list of all passages added to the system',
-      icon: faBook,
-      color: 'purple'
-    }
-  ];
-
-  const handleBack = () => {
-    if (activeSection) {
-      setActiveSection(null);
-    } else {
-      navigate('/admin/dashboard');
+      const response = await fetch(`${API_CONFIG.BASE_URL}/passages`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch passages');
+      }
+      
+      const data = await response.json();
+      setPassages(data || []);
+    } catch (error) {
+      console.error('Error fetching passages:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleSectionClick = (sectionId: string) => {
-    setActiveSection(sectionId);
+  useEffect(() => {
+    fetchPassages();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Metrics computation
+  const totalCount = passages.length;
+  const hindiCount = passages.filter((p: any) => p.language === 'hindi' || /[\u0900-\u097F]/.test(p.content || '')).length;
+  const englishCount = totalCount - hindiCount;
+  
+  // Mapped counts
+  const unassignedCount = passages.filter((p: any) => !p.testTypes || p.testTypes.length === 0 || p.isUnassigned).length;
+  const courseCount = passages.filter((p: any) => p.testTypes && p.testTypes.some((t: string) => t.includes('course') || t.includes('lesson'))).length;
+  const examMockCount = totalCount - unassignedCount;
+
+  const handleBackToDashboard = () => {
+    navigate('/admin/dashboard');
   };
 
   const handleEditPassage = (passageId: string) => {
-    console.log('PassageManagement handleEditPassage called with ID:', passageId);
     const passage = passages.find(p => p._id === passageId);
     if (!passage) {
       alert('Passage not found');
       return;
     }
-    console.log('Opening edit modal for passage:', passage);
     setCurrentEditPassage(passage);
     setIsEditModalOpen(true);
   };
 
   const handleDeletePassage = async (passageId: string) => {
-    console.log('PassageManagement handleDeletePassage called with ID:', passageId);
     const passage = passages.find(p => p._id === passageId);
     if (!passage) {
       alert('Passage not found');
       return;
     }
 
+    if (!window.confirm(`Are you sure you want to delete "${passage.title}"?`)) {
+      return;
+    }
+
     try {
-      console.log('Deleting passage:', passageId);
       const response = await fetch(`/api/passages/${passageId}`, {
         method: 'DELETE',
         headers: {
@@ -141,7 +120,6 @@ const PassageManagement: React.FC = () => {
         throw new Error('Failed to delete passage');
       }
 
-      console.log('Delete successful, updating state');
       setPassages(passages.filter(p => p._id !== passageId));
       alert('Passage deleted successfully!');
     } catch (error) {
@@ -154,7 +132,6 @@ const PassageManagement: React.FC = () => {
     if (!currentEditPassage) return;
 
     try {
-      console.log('Saving passage:', currentEditPassage);
       const response = await fetch(`/api/passages/${currentEditPassage._id}`, {
         method: 'PUT',
         headers: {
@@ -164,7 +141,7 @@ const PassageManagement: React.FC = () => {
         body: JSON.stringify({
           title: currentEditPassage.title,
           content: currentEditPassage.content,
-          testTypes: currentEditPassage.testTypes // Preserve or update testTypes if needed
+          testTypes: currentEditPassage.testTypes
         })
       });
 
@@ -173,7 +150,6 @@ const PassageManagement: React.FC = () => {
       }
 
       const updatedPassage = await response.json();
-      console.log('Update successful:', updatedPassage);
       setPassages(passages.map(p => p._id === updatedPassage._id ? updatedPassage : p));
       setIsEditModalOpen(false);
       setCurrentEditPassage(null);
@@ -184,115 +160,371 @@ const PassageManagement: React.FC = () => {
     }
   };
 
-  const renderSectionContent = () => {
-    switch (activeSection) {
-      case 'add-passage':
-        return <AddPassage onPassageAdded={async () => {}} />;
-      case 'view-passages':
-        return <ViewPassages passages={passages} onEdit={handleEditPassage} onDelete={handleDeletePassage} />;
-      case 'unassigned-passages':
-        return <UnassignedPassages onEdit={handleEditPassage} />;
-      case 'all-passages':
-        return <AllPassages onEdit={handleEditPassage} />;
-      default:
-        return null;
-    }
-  };
-
-  if (activeSection) {
-    return (
-      <div className="department-page">
-        <div className="department-page-header">
-          <button onClick={handleBack} className="back-button">
-            <FontAwesomeIcon icon={faArrowLeft} />
-            <span>Back</span>
-          </button>
-          <h2 className="section-title">
-            {sections.find(s => s.id === activeSection)?.title}
-          </h2>
-        </div>
-        <div className="section-content">
-          {renderSectionContent()}
-        </div>
-
-        {/* Edit Passage Modal */}
-        {isEditModalOpen && currentEditPassage && (
-          <div className="modal-overlay" onClick={() => setIsEditModalOpen(false)}>
-            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-              <h2>Edit Passage</h2>
-              <form onSubmit={(e) => {
-                e.preventDefault();
-                handleSaveEdit();
-              }}>
-                <div className="form-group">
-                  <label htmlFor="edit-title">Passage Title:</label>
-                  <input
-                    type="text"
-                    id="edit-title"
-                    value={currentEditPassage.title}
-                    onChange={(e) => setCurrentEditPassage({
-                      ...currentEditPassage,
-                      title: e.target.value
-                    })}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="edit-content">Passage Content:</label>
-                  <textarea
-                    id="edit-content"
-                    value={currentEditPassage.content}
-                    onChange={(e) => setCurrentEditPassage({
-                      ...currentEditPassage,
-                      content: e.target.value
-                    })}
-                    required
-                    rows={10}
-                  />
-                </div>
-                <div className="button-group">
-                  <button type="submit" className="save-btn">Save Changes</button>
-                  <button type="button" className="cancel-btn" onClick={() => setIsEditModalOpen(false)}>
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
-
   return (
-    <div className="department-page">
-      <div className="department-page-header">
-        <div className="header-info">
-          <h1 className="department-page-title">Passage Management</h1>
-          <p className="department-page-subtitle">Manage typing passages, assignments and content</p>
-        </div>
-        <button onClick={handleBack} className="back-button">
-          <FontAwesomeIcon icon={faArrowLeft} />
-          <span>Back</span>
-        </button>
-      </div>
+    <>
+      <Helmet>
+        <title>Passage Management — TypingHub Admin</title>
+        <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+      </Helmet>
 
-      <div className="sections-grid">
-        {sections.map((section) => (
-          <div
-            key={section.id}
-            className={`section-card ${section.color}`}
-            onClick={() => handleSectionClick(section.id)}
-          >
-            <div className={`section-icon-circle ${section.color}-icon`}>
-              <FontAwesomeIcon icon={section.icon} className="section-icon" />
+      <div className="department-page">
+        <div className="dept-page-master-shell">
+          
+          {/* Top Header */}
+          <header className="dept-subpage-header">
+            <div className="dept-subpage-info">
+              <div className="dept-breadcrumb-row">
+                <span className="breadcrumb-link" onClick={handleBackToDashboard}>Operations Console</span>
+                <span className="breadcrumb-sep">/</span>
+                <span className="breadcrumb-current">Passage Management Department</span>
+              </div>
+              <h1 className="dept-subpage-title">Passage Management &amp; Content Operations</h1>
+              <p className="dept-subpage-desc">
+                Central repository for typing tests, examination passages, language classification, and syllabus routing.
+              </p>
             </div>
-            <h3 className="section-card-title">{section.title}</h3>
-            <p className="section-card-description">{section.description}</p>
+
+            <div className="dept-subpage-actions">
+              <button onClick={handleBackToDashboard} className="th-back-btn">
+                <FontAwesomeIcon icon={faArrowLeft} />
+                <span>Back to Dashboard</span>
+              </button>
+            </div>
+          </header>
+
+          {/* Department Navigation Tab Bar */}
+          <nav className="dept-navigation-tabbar" aria-label="Passage management navigation">
+            
+            <button 
+              type="button" 
+              className={`dept-tab-btn ${activeTab === 'overview' ? 'is-active' : ''}`}
+              onClick={() => setActiveTab('overview')}
+            >
+              <FontAwesomeIcon icon={faChartPie} />
+              <span>1. Overview &amp; Stats</span>
+            </button>
+
+            <button 
+              type="button" 
+              className={`dept-tab-btn ${activeTab === 'add-passage' ? 'is-active' : ''}`}
+              onClick={() => setActiveTab('add-passage')}
+            >
+              <FontAwesomeIcon icon={faPlus} />
+              <span>2. Add New Passage</span>
+            </button>
+
+            <button 
+              type="button" 
+              className={`dept-tab-btn ${activeTab === 'view-passages' ? 'is-active' : ''}`}
+              onClick={() => setActiveTab('view-passages')}
+            >
+              <FontAwesomeIcon icon={faList} />
+              <span>3. All Passages Directory</span>
+              <span className="tab-pill-count">{totalCount}</span>
+            </button>
+
+            <button 
+              type="button" 
+              className={`dept-tab-btn ${activeTab === 'assign-passages' ? 'is-active' : ''}`}
+              onClick={() => setActiveTab('assign-passages')}
+            >
+              <FontAwesomeIcon icon={faLink} />
+              <span>4. Unassigned Passages</span>
+              {unassignedCount > 0 && <span className="tab-pill-alert">{unassignedCount}</span>}
+            </button>
+
+          </nav>
+
+          {/* Tab Content Display Area */}
+          <div className="dept-tab-body">
+            
+            {/* OVERVIEW DASHBOARD TAB */}
+            {activeTab === 'overview' && (
+              <div className="passage-overview-view">
+                
+                {/* 1. Interconnected 4-Stage Content Pipeline */}
+                <div className="passage-pipeline-section">
+                  <div className="pipeline-head">
+                    <h3 className="section-subtitle">Passage Repository &amp; Distribution Architecture</h3>
+                    <span className="pipeline-badge">4 Operational Modules</span>
+                  </div>
+
+                  <div className="pipeline-cards-container">
+                    {/* Horizontal connecting gradient bus */}
+                    <div className="pipeline-track-line" aria-hidden="true"></div>
+
+                    <div className="pipeline-grid">
+                      
+                      {/* Card 1: Master Repository */}
+                      <div className="pipeline-card stage-blue" onClick={() => setActiveTab('view-passages')} title="Open All Passages Directory">
+                        <div className="pipeline-step-pill">DATABASE TOTAL</div>
+                        <div className="pipeline-card-body">
+                          <div className="pipeline-icon-box">
+                            <FontAwesomeIcon icon={faKeyboard} />
+                          </div>
+                          <div className="pipeline-meta">
+                            <span className="pipeline-card-title">Master Repository</span>
+                            <div className="pipeline-card-value">{loading ? '—' : totalCount} <span className="val-sub">Passages</span></div>
+                          </div>
+                        </div>
+                        <p className="pipeline-card-desc">Total verified typing passages in active database archive</p>
+                        <div className="pipeline-card-footer">
+                          <span className="pipeline-flow-hint">View All Passages <FontAwesomeIcon icon={faArrowRight} /></span>
+                        </div>
+                      </div>
+
+                      {/* Card 2: Exam Tests */}
+                      <div className="pipeline-card stage-orange" onClick={() => setActiveTab('view-passages')} title="Browse Passages Mapped to Exam Tests">
+                        <div className="pipeline-step-pill">EXAM SYLLABUS</div>
+                        <div className="pipeline-card-body">
+                          <div className="pipeline-icon-box">
+                            <FontAwesomeIcon icon={faBullseye} />
+                          </div>
+                          <div className="pipeline-meta">
+                            <span className="pipeline-card-title">Exam Mock Tests</span>
+                            <div className="pipeline-card-value">{loading ? '—' : examMockCount} <span className="val-sub">Assigned</span></div>
+                          </div>
+                        </div>
+                        <p className="pipeline-card-desc">Passages mapped to SSC, Railway, High Courts &amp; Police tests</p>
+                        <div className="pipeline-card-footer">
+                          <span className="pipeline-flow-hint">Filter by Exam <FontAwesomeIcon icon={faArrowRight} /></span>
+                        </div>
+                      </div>
+
+                      {/* Card 3: Courses */}
+                      <div className="pipeline-card stage-teal" onClick={() => setActiveTab('view-passages')} title="Browse Passages Mapped to Courses">
+                        <div className="pipeline-step-pill">COURSE MODULES</div>
+                        <div className="pipeline-card-body">
+                          <div className="pipeline-icon-box">
+                            <FontAwesomeIcon icon={faGraduationCap} />
+                          </div>
+                          <div className="pipeline-meta">
+                            <span className="pipeline-card-title">Course Curriculum</span>
+                            <div className="pipeline-card-value">{loading ? '—' : courseCount} <span className="val-sub">In Courses</span></div>
+                          </div>
+                        </div>
+                        <p className="pipeline-card-desc">Passages mapped to typing course modules and practice sets</p>
+                        <div className="pipeline-card-footer">
+                          <span className="pipeline-flow-hint">Filter by Course <FontAwesomeIcon icon={faArrowRight} /></span>
+                        </div>
+                      </div>
+
+                      {/* Card 4: Unassigned Routing Queue */}
+                      <div className="pipeline-card stage-rose" onClick={() => setActiveTab('assign-passages')} title="Open Unassigned Queue to Route Passages">
+                        <div className="pipeline-step-pill">ACTION NEEDED</div>
+                        <div className="pipeline-card-body">
+                          <div className="pipeline-icon-box">
+                            <FontAwesomeIcon icon={faInbox} />
+                          </div>
+                          <div className="pipeline-meta">
+                            <span className="pipeline-card-title">Unassigned Passages</span>
+                            <div className="pipeline-card-value">{loading ? '—' : unassignedCount} <span className="val-sub">Pending</span></div>
+                          </div>
+                        </div>
+                        <p className="pipeline-card-desc">Raw passages not yet mapped to any exam test or course</p>
+                        <div className="pipeline-card-footer">
+                          <span className="pipeline-flow-hint">Open Assign Queue <FontAwesomeIcon icon={faArrowRight} /></span>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. Split Section: Language Breakdown & Category Distribution */}
+                <div className="passage-stats-split-grid">
+                  
+                  {/* Language Status */}
+                  <div className="passage-stat-block">
+                    <div className="stat-block-head">
+                      <h4>Language Inventory Status</h4>
+                      <span className="badge-tag">Bi-Lingual Engine</span>
+                    </div>
+                    <div className="lang-stat-bars">
+                      <div className="lang-row">
+                        <div className="lang-info">
+                          <span className="lang-name"><FontAwesomeIcon icon={faLanguage} /> English Passages</span>
+                          <span className="lang-count">{englishCount} Passages ({totalCount > 0 ? Math.round((englishCount / totalCount) * 100) : 0}%)</span>
+                        </div>
+                        <div className="lang-bar-track">
+                          <div className="lang-bar-fill blue-fill" style={{ width: `${totalCount > 0 ? (englishCount / totalCount) * 100 : 0}%` }}></div>
+                        </div>
+                      </div>
+
+                      <div className="lang-row">
+                        <div className="lang-info">
+                          <span className="lang-name"><FontAwesomeIcon icon={faFileAlt} /> Hindi Passages (Mangal / Krutidev)</span>
+                          <span className="lang-count">{hindiCount} Passages ({totalCount > 0 ? Math.round((hindiCount / totalCount) * 100) : 0}%)</span>
+                        </div>
+                        <div className="lang-bar-track">
+                          <div className="lang-bar-fill orange-fill" style={{ width: `${totalCount > 0 ? (hindiCount / totalCount) * 100 : 0}%` }}></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Operational Quality Standards Advisory */}
+                  <div className="passage-stat-block advisory-block">
+                    <div className="stat-block-head">
+                      <h4>Passage Quality Compliance</h4>
+                      <span className="badge-tag green-tag"><FontAwesomeIcon icon={faCheckCircle} /> Standardized</span>
+                    </div>
+                    <p className="advisory-desc">
+                      All government exam typing passages must contain <strong>150–500 words</strong>, standard punctuation, and formal vocabulary without non-standard abbreviations to ensure accurate candidate WPM grading.
+                    </p>
+                    <div className="advisory-chips">
+                      <span className="advisory-chip">✓ Strict Punctuation</span>
+                      <span className="advisory-chip">✓ 150-500 Words</span>
+                      <span className="advisory-chip">✓ No Typos / Artifacts</span>
+                    </div>
+                  </div>
+
+                </div>
+
+                {/* 3. Recent Passages Real-time Feed Table */}
+                <div className="recent-passages-card">
+                  <div className="recent-passages-head">
+                    <div className="head-title-group">
+                      <h4>Recently Added Passages</h4>
+                      <span className="head-sub">Latest 6 typing passages added to the system repository</span>
+                    </div>
+                    <button type="button" className="view-all-link-btn" onClick={() => setActiveTab('view-passages')}>
+                      Open Full Directory ({totalCount}) →
+                    </button>
+                  </div>
+
+                  <div className="passages-table-wrapper">
+                    <table className="passages-table">
+                      <thead>
+                        <tr>
+                          <th style={{ width: '30%' }}>Passage Title &amp; Language</th>
+                          <th style={{ width: '58%' }}>Content Preview</th>
+                          <th style={{ width: '12%', textAlign: 'center' }}>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {passages.slice(0, 6).map((p: any) => {
+                          const isHindi = p.language === 'hindi' || /[\u0900-\u097F]/.test(p.content || '');
+                          const wordCount = (p.content || '').trim().split(/\s+/).filter(Boolean).length;
+                          return (
+                            <tr key={p._id}>
+                              <td className="title-td">
+                                <div className="passage-title-group">
+                                  <strong className="p-title">{p.title || 'Untitled Passage'}</strong>
+                                  <div className="p-meta-tags">
+                                    <span className={`p-lang-badge ${isHindi ? 'is-hindi' : 'is-english'}`}>
+                                      {isHindi ? 'Hindi' : 'English'}
+                                    </span>
+                                    <span className="p-word-count">{wordCount} words</span>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="content-preview-td">
+                                <p className="p-content-snippet" title={p.content}>
+                                  {p.content}
+                                </p>
+                              </td>
+                              <td className="passage-actions">
+                                <button 
+                                  type="button" 
+                                  className="directory-edit-btn" 
+                                  onClick={() => handleEditPassage(p._id)}
+                                  title="Edit Passage"
+                                >
+                                  <FontAwesomeIcon icon={faEdit} />
+                                  <span>Edit</span>
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* ADD PASSAGE TAB */}
+            {activeTab === 'add-passage' && (
+              <div className="tab-pane-content">
+                <AddPassage onPassageAdded={async () => {
+                  await fetchPassages();
+                  setActiveTab('view-passages');
+                }} />
+              </div>
+            )}
+
+            {/* VIEW PASSAGES DIRECTORY TAB */}
+            {activeTab === 'view-passages' && (
+              <div className="tab-pane-content">
+                <ViewPassages 
+                  passages={passages} 
+                  onEdit={handleEditPassage} 
+                  onDelete={handleDeletePassage} 
+                />
+              </div>
+            )}
+
+            {/* ASSIGN PASSAGES QUEUE TAB */}
+            {activeTab === 'assign-passages' && (
+              <div className="tab-pane-content">
+                <UnassignedPassages onEdit={handleEditPassage} />
+              </div>
+            )}
+
           </div>
-        ))}
+
+          {/* Edit Passage Modal */}
+          {isEditModalOpen && currentEditPassage && (
+            <div className="modal-overlay" onClick={() => setIsEditModalOpen(false)}>
+              <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                <h2>Edit Passage Content</h2>
+                <form onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSaveEdit();
+                }}>
+                  <div className="form-group">
+                    <label htmlFor="edit-title">Passage Title:</label>
+                    <input
+                      type="text"
+                      id="edit-title"
+                      value={currentEditPassage.title}
+                      onChange={(e) => setCurrentEditPassage({
+                        ...currentEditPassage,
+                        title: e.target.value
+                      })}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="edit-content">Passage Content:</label>
+                    <textarea
+                      id="edit-content"
+                      value={currentEditPassage.content}
+                      onChange={(e) => setCurrentEditPassage({
+                        ...currentEditPassage,
+                        content: e.target.value
+                      })}
+                      required
+                      rows={10}
+                    />
+                  </div>
+                  <div className="button-group">
+                    <button type="submit" className="save-btn">Save Changes</button>
+                    <button type="button" className="cancel-btn" onClick={() => setIsEditModalOpen(false)}>
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

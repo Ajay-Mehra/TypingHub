@@ -27,7 +27,10 @@ import {
   faSortAmountUp,
   faList,
   faChevronDown,
-  faLink
+  faLink,
+  faPlus,
+  faBullseye,
+  faGraduationCap
 } from '@fortawesome/free-solid-svg-icons';
 import { getAccessToken } from '../../../utils/authToken';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -39,6 +42,14 @@ import './ViewPassages.css';
 import './AssignPassage.css'; // Import assign styles for import category dropdown
 import { Passage } from '../../../types/Passage';
 import { API_CONFIG } from '../../../config/api';
+import {
+  TEST_CATEGORIES,
+  COURSE_CATEGORIES,
+  CATEGORY_DISPLAY_NAMES,
+  COURSE_MAPPING,
+  getUniqueDisplayCategories,
+  getKeysForDisplayName
+} from '../../constants/passageCategories';
 
 interface ViewPassagesProps {
   passages: Passage[];
@@ -77,124 +88,6 @@ interface SortOptions {
   field: 'title' | 'content' | 'createdAt' | 'wordCount';
   direction: 'asc' | 'desc';
 }
-
-const CATEGORY_DISPLAY_NAMES: { [key: string]: string } = {
-  'create-test': 'Create Test',
-  'typing-test': 'Typing Test',
-  'ssc-cgl': 'SSC CGL',
-  'ssc-chsl': 'SSC CHSL',
-  'rrb-ntpc': 'RRB NTPC',
-  'junior-assistant': 'Junior Assistant',
-  'superintendent': 'Superintendent',
-  'junior-court-assistant': 'Junior Court Assistant',
-  'certificate-test': 'Certificate Test',
-  'up-police': 'UP Police',
-  'bihar-police': 'Bihar Police',
-  'aiims-crc': 'AIIMS CRC',
-  'allahabad-high-court': 'Allahabad High Court',
-  'kvs-nvs': 'KVS / NVS (LDC / JSA)',
-  'delhi-police-hcm': 'Delhi Police HCM',
-  'epfo-ssa': 'EPFO SSA',
-  'rsmssb-ldc': 'RSSB / RSMSSB LDC (Rajasthan)',
-  'upsssc-ja': 'UPSSSC Junior Assistant (UP)',
-  'mp-cpct': 'MP PEB / CPCT (MP)',
-  'psssb-clerk': 'Punjab SSSC / PSSSB Clerk',
-  'district-court': 'District Court Legal Typing',
-  'supreme-court-jca': 'Supreme Court JCA',
-  'delhi-high-court': 'Delhi High Court (DHC)',
-  'patna-high-court': 'Patna High Court',
-  'rajasthan-high-court': 'Rajasthan High Court (RHC)',
-  'punjab-haryana-high-court': 'Punjab & Haryana High Court (PHHC)',
-  'mp-high-court': 'MP High Court (MPH)',
-  'bombay-high-court': 'Bombay High Court (BHC)',
-  'ssc-cgl-course': 'SSC CGL Course',
-  'ssc-chsl-course': 'SSC CHSL Course',
-  'rrb-ntpc-course': 'RRB NTPC Course',
-  'junior-assistant-course': 'Junior Assistant Course',
-  'superintendent-course': 'Superintendent Course',
-  'junior-court-assistant-course': 'Junior Court Assistant Course',
-  'up-police-course': 'UP Police Course',
-  'bihar-police-course': 'Bihar Police Course',
-  'aiims-crc-course': 'AIIMS CRC Course',
-  'allahabad-high-court-course': 'Allahabad High Court Course',
-  'complete-typing-course': 'Complete Typing Course',
-  'complete-typing': 'Complete Typing Course'
-};
-
-// Mirrors backend courseMapping — course id -> kebab-case equivalent stored alongside
-const COURSE_MAPPING: { [courseId: string]: string } = {
-  'ssc-cgl-course': 'ssc-cgl',
-  'ssc-chsl-course': 'ssc-chsl',
-  'rrb-ntpc-course': 'rrb-ntpc',
-  'junior-assistant-course': 'junior-assistant',
-  'superintendent-course': 'superintendent',
-  'junior-court-assistant-course': 'junior-court-assistant',
-  'up-police-course': 'up-police',
-  'bihar-police-course': 'bihar-police',
-  'aiims-crc-course': 'aiims-crc',
-  'allahabad-high-court-course': 'allahabad-high-court',
-  'complete-typing-course': 'complete-typing'
-};
-
-const TEST_CATEGORIES = [
-  { id: 'create-test', name: 'Create Test' },
-  { id: 'typing-test', name: 'Typing Test' },
-  { id: 'ssc-cgl', name: 'SSC CGL' },
-  { id: 'ssc-chsl', name: 'SSC CHSL' },
-  { id: 'rrb-ntpc', name: 'RRB NTPC' },
-  { id: 'junior-assistant', name: 'Junior Assistant' },
-  { id: 'superintendent', name: 'Superintendent' },
-  { id: 'junior-court-assistant', name: 'Junior Court Assistant' },
-  { id: 'certificate-test', name: 'Certificate Test' },
-  { id: 'up-police', name: 'UP Police' },
-  { id: 'bihar-police', name: 'Bihar Police' },
-  { id: 'aiims-crc', name: 'AIIMS CRC' },
-  { id: 'allahabad-high-court', name: 'Allahabad High Court' },
-  { id: 'kvs-nvs', name: 'KVS / NVS (LDC / JSA)' },
-  { id: 'delhi-police-hcm', name: 'Delhi Police HCM' },
-  { id: 'epfo-ssa', name: 'EPFO SSA' },
-  { id: 'rsmssb-ldc', name: 'RSSB / RSMSSB LDC (Rajasthan)' },
-  { id: 'upsssc-ja', name: 'UPSSSC Junior Assistant (UP)' },
-  { id: 'mp-cpct', name: 'MP PEB / CPCT (MP)' },
-  { id: 'psssb-clerk', name: 'Punjab SSSC / PSSSB Clerk' },
-  { id: 'district-court', name: 'District Court Legal Typing' },
-  { id: 'supreme-court-jca', name: 'Supreme Court JCA' },
-  { id: 'delhi-high-court', name: 'Delhi High Court (DHC)' },
-  { id: 'patna-high-court', name: 'Patna High Court' },
-  { id: 'rajasthan-high-court', name: 'Rajasthan High Court (RHC)' },
-  { id: 'punjab-haryana-high-court', name: 'Punjab & Haryana High Court (PHHC)' },
-  { id: 'mp-high-court', name: 'MP High Court (MPH)' },
-  { id: 'bombay-high-court', name: 'Bombay High Court (BHC)' }
-];
-
-const COURSE_CATEGORIES = [
-  { id: 'ssc-cgl-course', name: 'SSC CGL Course' },
-  { id: 'ssc-chsl-course', name: 'SSC CHSL Course' },
-  { id: 'rrb-ntpc-course', name: 'RRB NTPC Course' },
-  { id: 'junior-assistant-course', name: 'Junior Assistant Course' },
-  { id: 'superintendent-course', name: 'Superintendent Course' },
-  { id: 'junior-court-assistant-course', name: 'Junior Court Assistant Course' },
-  { id: 'up-police-course', name: 'UP Police Course' },
-  { id: 'bihar-police-course', name: 'Bihar Police Course' },
-  { id: 'aiims-crc-course', name: 'AIIMS CRC Course' },
-  { id: 'allahabad-high-court-course', name: 'Allahabad High Court Course' },
-  { id: 'complete-typing-course', name: 'Complete Typing Course' },
-  { id: 'delhi-police-hcm-course', name: 'Delhi Police HCM Course' },
-  { id: 'epfo-ssa-course', name: 'EPFO SSA Course' },
-  { id: 'kvs-nvs-course', name: 'KVS / NVS Course' },
-  { id: 'mp-cpct-course', name: 'MP CPCT Course' }
-];
-
-const getUniqueDisplayCategories = (testTypes: string[] | undefined) => {
-  if (!testTypes || !Array.isArray(testTypes)) return [];
-  const displayNames = testTypes.map(cat => CATEGORY_DISPLAY_NAMES[cat] || cat);
-  return Array.from(new Set(displayNames));
-};
-
-const getKeysForDisplayName = (displayName: string) => {
-  const keys = Object.keys(CATEGORY_DISPLAY_NAMES).filter(k => CATEGORY_DISPLAY_NAMES[k] === displayName);
-  return Array.from(new Set([...keys, displayName]));
-};
 
 const ViewPassages: React.FC<ViewPassagesProps> = ({
   passages: propPassages,
@@ -954,6 +847,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
 
   return (
     <div className="view-passages">
+      {/* 1. Header Toolbar Card */}
       <div className="view-passages-fixed-header">
         <div className="view-passages-header">
           <div className="view-passages-header-left">
@@ -961,315 +855,314 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
               <FontAwesomeIcon icon={faList} />
             </div>
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 600, margin: 0 }}>View Passages ({filteredPassages.length})</h2>
-              <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>Browse, edit, and manage all assigned passages</p>
+              <h2 className="directory-header-title">Passage Directory ({filteredPassages.length})</h2>
+              <p className="directory-header-subtitle">Search, filter, and manage all assigned typing passages in repository</p>
             </div>
           </div>
           
-          <div className="view-passages-header-right" style={{ display: 'flex', alignItems: 'flex-end', gap: '8px', flexWrap: 'nowrap' }}>
-            {/* 1. Page Size Selector (Leftmost) */}
+          <div className="view-passages-header-right">
+            {/* Page Size Selector */}
             <div className="header-control-item">
-              <label style={{ fontSize: '11px', fontWeight: 400, color: '#64748b', marginBottom: '2px', display: 'block' }}>
-                Show Passages
-              </label>
+              <label>Per Page</label>
               <select
                 value={pageSize}
                 onChange={(e) => setPageSize(Number(e.target.value))}
                 className="page-size-select-btn"
-                style={{ height: '32px', padding: '0 8px', fontSize: '12px', fontWeight: 400, cursor: 'pointer', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#0f172a' }}
                 title="Passages per page"
               >
                 {pageSizeOptions.map(size => (
                   <option key={size} value={size}>
-                    {size} per page
+                    {size} / page
                   </option>
                 ))}
               </select>
             </div>
 
-            {/* 2. Header Course Category Dropdown */}
-            <div className="header-category-dropdown">
-              <label style={{ fontSize: '11px', fontWeight: 400, color: '#64748b', marginBottom: '2px', display: 'block' }}>
-                Select Mock Course
+            {/* 1. Exam Test Category Custom Dropdown */}
+            <div className="header-control-item dropdown-control-item">
+              <label>
+                <FontAwesomeIcon icon={faBullseye} className="filter-icon orange-icon" />
+                <span>Filter Exam Test</span>
               </label>
               <div className="dropdown-container">
-                <div 
-                  className={`dropdown-header ${isCourseDropdownOpen ? 'open' : ''}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsCourseDropdownOpen(!isCourseDropdownOpen);
-                    setIsTestDropdownOpen(false);
-                  }}
-                  style={{ cursor: 'pointer', height: '32px', padding: '0 10px', fontSize: '12px', fontWeight: 400 }}
-                >
-                  <div className="dropdown-header-text" style={{ fontWeight: 400 }}>
-                    {filters.category && COURSE_CATEGORIES.some(c => c.id === filters.category)
-                      ? COURSE_CATEGORIES.find(c => c.id === filters.category)?.name
-                      : 'Select courses'}
-                  </div>
-                  <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
-                </div>
-                
-                {isCourseDropdownOpen && (
-                  <div className="dropdown-content category-dropdown-content" style={{ display: 'block', zIndex: 100 }}>
-                    <div className="search-wrapper">
-                      <input
-                        type="text"
-                        placeholder="Search courses..."
-                        value={courseSearchText}
-                        onChange={(e) => setCourseSearchText(e.target.value)}
-                        onClick={(e) => e.stopPropagation()}
-                        className="search-input"
-                      />
-                    </div>
-                    <div className="options-list" style={{ maxHeight: '200px', overflowY: 'auto' }}>
-                      <div 
-                        className={`option-item ${!filters.category ? 'selected' : ''}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleFilterChange('category', '');
-                          setIsCourseDropdownOpen(false);
-                        }}
-                      >
-                        <span className="option-name" style={{ fontWeight: 400 }}>All Courses</span>
-                      </div>
-                      {COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(courseSearchText.toLowerCase())).map((category) => (
-                        <div 
-                          key={category.id} 
-                          className={`option-item ${filters.category === category.id ? 'selected' : ''}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleFilterChange('category', filters.category === category.id ? '' : category.id);
-                            setIsCourseDropdownOpen(false);
-                          }}
-                        >
-                          <span className="option-name" style={{ fontWeight: 400 }}>{category.name}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* 3. Header Test Category Dropdown */}
-            <div className="header-category-dropdown">
-              <label style={{ fontSize: '11px', fontWeight: 400, color: '#64748b', marginBottom: '2px', display: 'block' }}>
-                Select Test Categories
-              </label>
-              <div className="dropdown-container">
-                <div 
-                  className={`dropdown-header ${isTestDropdownOpen ? 'open' : ''}`}
+                <button
+                  type="button"
+                  className={`custom-filter-dropdown-btn ${filters.category && TEST_CATEGORIES.some(c => c.id === filters.category) ? 'has-active-val' : ''}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     setIsTestDropdownOpen(!isTestDropdownOpen);
                     setIsCourseDropdownOpen(false);
                   }}
-                  style={{ cursor: 'pointer', height: '32px', padding: '0 10px', fontSize: '12px', fontWeight: 400 }}
                 >
-                  <div className="dropdown-header-text" style={{ fontWeight: 400 }}>
+                  <span className="dropdown-btn-label">
                     {filters.category && TEST_CATEGORIES.some(c => c.id === filters.category)
                       ? TEST_CATEGORIES.find(c => c.id === filters.category)?.name
-                      : 'Select tests'}
-                  </div>
-                  <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
-                </div>
-                
+                      : `All Exam Tests (${passages.length})`}
+                  </span>
+                  {filters.category && TEST_CATEGORIES.some(c => c.id === filters.category) ? (
+                    <span
+                      className="clear-dropdown-item-x"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleFilterChange('category', '');
+                        setIsTestDropdownOpen(false);
+                      }}
+                      title="Clear filter"
+                    >
+                      <FontAwesomeIcon icon={faTimes} />
+                    </span>
+                  ) : (
+                    <FontAwesomeIcon icon={faChevronDown} className={`dropdown-chevron ${isTestDropdownOpen ? 'is-open' : ''}`} />
+                  )}
+                </button>
+
                 {isTestDropdownOpen && (
-                  <div className="dropdown-content category-dropdown-content" style={{ display: 'block', zIndex: 100 }}>
-                    <div className="search-wrapper">
+                  <div className="filter-dropdown-menu" onClick={(e) => e.stopPropagation()}>
+                    <div className="dropdown-search-header">
+                      <FontAwesomeIcon icon={faSearch} className="inner-search-icon" />
                       <input
                         type="text"
-                        placeholder="Search tests..."
+                        placeholder="Search exams..."
                         value={testSearchText}
                         onChange={(e) => setTestSearchText(e.target.value)}
-                        onClick={(e) => e.stopPropagation()}
-                        className="search-input"
+                        autoFocus
+                        className="dropdown-search-input"
                       />
+                      {testSearchText && (
+                        <button type="button" className="inner-clear-btn" onClick={() => setTestSearchText('')}>
+                          <FontAwesomeIcon icon={faTimes} />
+                        </button>
+                      )}
                     </div>
-                    <div className="options-list" style={{ maxHeight: '200px', overflowY: 'auto' }}>
-                      <div 
-                        className={`option-item ${!filters.category ? 'selected' : ''}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
+                    <div className="dropdown-options-scroll">
+                      <div
+                        className={`dropdown-option-row ${!filters.category ? 'is-selected' : ''}`}
+                        onClick={() => {
                           handleFilterChange('category', '');
                           setIsTestDropdownOpen(false);
                         }}
                       >
-                        <span className="option-name" style={{ fontWeight: 400 }}>All Tests</span>
+                        <span className="option-title">All Exam Tests ({passages.length})</span>
+                        {!filters.category && <FontAwesomeIcon icon={faCheck} className="opt-check-icon" />}
                       </div>
-                      {TEST_CATEGORIES.filter(c => c.name.toLowerCase().includes(testSearchText.toLowerCase())).map((category) => (
-                        <div 
-                          key={category.id} 
-                          className={`option-item ${filters.category === category.id ? 'selected' : ''}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleFilterChange('category', filters.category === category.id ? '' : category.id);
-                            setIsTestDropdownOpen(false);
-                          }}
-                        >
-                          <span className="option-name" style={{ fontWeight: 400 }}>{category.name}</span>
-                        </div>
-                      ))}
+                      {TEST_CATEGORIES.filter(c => c.name.toLowerCase().includes(testSearchText.toLowerCase())).map((test) => {
+                        const isSelected = filters.category === test.id;
+                        return (
+                          <div
+                            key={test.id}
+                            className={`dropdown-option-row ${isSelected ? 'is-selected' : ''}`}
+                            onClick={() => {
+                              handleFilterChange('category', isSelected ? '' : test.id);
+                              setIsTestDropdownOpen(false);
+                            }}
+                          >
+                            <span className="option-title">{test.name}</span>
+                            {isSelected && <FontAwesomeIcon icon={faCheck} className="opt-check-icon" />}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* 4. Import Button */}
-            <div className="header-control-item">
-              <label style={{ fontSize: '11px', fontWeight: 400, color: 'transparent', marginBottom: '2px', display: 'block', userSelect: 'none' }}>
-                Action
+            {/* 2. Course Category Custom Dropdown */}
+            <div className="header-control-item dropdown-control-item">
+              <label>
+                <FontAwesomeIcon icon={faGraduationCap} className="filter-icon teal-icon" />
+                <span>Filter Course</span>
               </label>
-              <button
-                onClick={() => setShowImportModal(true)}
-                className="import-btn header-btn-same-height"
-                title="Import Passages"
-                style={{ height: '32px', fontSize: '12px', fontWeight: 400 }}
-              >
-                <FontAwesomeIcon icon={faUpload} />
-                Import
-              </button>
+              <div className="dropdown-container">
+                <button
+                  type="button"
+                  className={`custom-filter-dropdown-btn ${filters.category && COURSE_CATEGORIES.some(c => c.id === filters.category) ? 'has-active-val' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsCourseDropdownOpen(!isCourseDropdownOpen);
+                    setIsTestDropdownOpen(false);
+                  }}
+                >
+                  <span className="dropdown-btn-label">
+                    {filters.category && COURSE_CATEGORIES.some(c => c.id === filters.category)
+                      ? COURSE_CATEGORIES.find(c => c.id === filters.category)?.name
+                      : 'All Typing Courses'}
+                  </span>
+                  {filters.category && COURSE_CATEGORIES.some(c => c.id === filters.category) ? (
+                    <span
+                      className="clear-dropdown-item-x"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleFilterChange('category', '');
+                        setIsCourseDropdownOpen(false);
+                      }}
+                      title="Clear filter"
+                    >
+                      <FontAwesomeIcon icon={faTimes} />
+                    </span>
+                  ) : (
+                    <FontAwesomeIcon icon={faChevronDown} className={`dropdown-chevron ${isCourseDropdownOpen ? 'is-open' : ''}`} />
+                  )}
+                </button>
+
+                {isCourseDropdownOpen && (
+                  <div className="filter-dropdown-menu" onClick={(e) => e.stopPropagation()}>
+                    <div className="dropdown-search-header">
+                      <FontAwesomeIcon icon={faSearch} className="inner-search-icon" />
+                      <input
+                        type="text"
+                        placeholder="Search courses..."
+                        value={courseSearchText}
+                        onChange={(e) => setCourseSearchText(e.target.value)}
+                        autoFocus
+                        className="dropdown-search-input"
+                      />
+                      {courseSearchText && (
+                        <button type="button" className="inner-clear-btn" onClick={() => setCourseSearchText('')}>
+                          <FontAwesomeIcon icon={faTimes} />
+                        </button>
+                      )}
+                    </div>
+                    <div className="dropdown-options-scroll">
+                      <div
+                        className={`dropdown-option-row ${!filters.category ? 'is-selected' : ''}`}
+                        onClick={() => {
+                          handleFilterChange('category', '');
+                          setIsCourseDropdownOpen(false);
+                        }}
+                      >
+                        <span className="option-title">All Typing Courses</span>
+                        {!filters.category && <FontAwesomeIcon icon={faCheck} className="opt-check-icon" />}
+                      </div>
+                      {COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(courseSearchText.toLowerCase())).map((course) => {
+                        const isSelected = filters.category === course.id;
+                        return (
+                          <div
+                            key={course.id}
+                            className={`dropdown-option-row ${isSelected ? 'is-selected' : ''}`}
+                            onClick={() => {
+                              handleFilterChange('category', isSelected ? '' : course.id);
+                              setIsCourseDropdownOpen(false);
+                            }}
+                          >
+                            <span className="option-title">{course.name}</span>
+                            {isSelected && <FontAwesomeIcon icon={faCheck} className="opt-check-icon" />}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* 5. Export Button */}
+            {/* Bulk Delete Button */}
             <div className="header-control-item">
-              <label style={{ fontSize: '11px', fontWeight: 400, color: 'transparent', marginBottom: '2px', display: 'block', userSelect: 'none' }}>
-                Action
-              </label>
-              <button
-                onClick={() => setShowExportOptions(true)}
-                className="export-btn header-btn-same-height"
-                title="Export Passages"
-                style={{ height: '32px', fontSize: '12px', fontWeight: 400 }}
-              >
-                <FontAwesomeIcon icon={faDownload} />
-                Export
-              </button>
-            </div>
-
-            {/* 6. Delete Selected Button (ALWAYS SHOWN) */}
-            <div className="header-control-item">
-              <label style={{ fontSize: '11px', fontWeight: 400, color: 'transparent', marginBottom: '2px', display: 'block', userSelect: 'none' }}>
-                Action
-              </label>
+              <label style={{ visibility: 'hidden' }}>Action</label>
               <button
                 onClick={handleBulkDeletePassages}
                 disabled={selectedPassageIds.length === 0 || isBulkDeleting}
-                className="delete-btn-header header-btn-same-height"
-                style={{
-                  height: '32px',
-                  fontSize: '12px',
-                  background: selectedPassageIds.length > 0 ? '#ef4444' : '#f1f5f9',
-                  color: selectedPassageIds.length > 0 ? '#ffffff' : '#94a3b8',
-                  border: selectedPassageIds.length > 0 ? '1px solid #ef4444' : '1px solid #cbd5e1',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontWeight: 400,
-                  cursor: selectedPassageIds.length > 0 ? 'pointer' : 'not-allowed'
-                }}
+                className={`directory-bulk-delete-btn ${selectedPassageIds.length > 0 ? 'is-active' : ''}`}
                 title="Delete Selected Passages"
               >
                 <FontAwesomeIcon icon={faTrash} />
-                {isBulkDeleting ? 'Deleting...' : `Delete Selected ${selectedPassageIds.length > 0 ? `(${selectedPassageIds.length})` : ''}`}
+                <span>{isBulkDeleting ? 'Deleting...' : `Delete ${selectedPassageIds.length > 0 ? `(${selectedPassageIds.length})` : ''}`}</span>
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Scrollable Content */}
+      {/* 2. Scrollable Content Area */}
       <div className="view-passages-scrollable-content">
 
       {/* Passages Table */}
       {currentPassages.length === 0 ? (
-        <div className="no-passages">
-          <p>No passages available</p>
+        <div className="no-passages-empty-state">
+          <FontAwesomeIcon icon={faSearch} className="empty-icon" />
+          <h4>No Passages Found</h4>
+          <p>No passages match your current filter and search criteria.</p>
+          {(searchTerm || filters.category) && (
+            <button 
+              type="button" 
+              className="clear-filters-btn"
+              onClick={() => {
+                setSearchTerm('');
+                handleFilterChange('category', '');
+              }}
+            >
+              Reset Filters
+            </button>
+          )}
         </div>
       ) : (
         <>
-          <div className="passages-table-wrapper" style={{ border: '1px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden', background: '#ffffff' }}>
-            <table className="passages-table" style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+          <div className="passages-table-wrapper">
+            <table className="passages-table">
               <thead>
-                <tr style={{ background: '#f8fafc', borderBottom: '1px solid #cbd5e1' }}>
-                  <th style={{ textAlign: 'left', padding: '12px 16px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '22px' }}>
-                      <button
-                        type="button"
-                        onClick={handleSelectAllPassages}
-                        style={{ 
-                          cursor: 'pointer', 
-                          fontSize: '11px', 
-                          fontWeight: 500, 
-                          color: '#1e3a8a', 
-                          background: '#eff6ff',
-                          padding: '3px 8px',
-                          borderRadius: '4px',
-                          border: '1px solid #bfdbfe',
-                          fontFamily: "'Roboto Serif', serif"
-                        }}
-                      >
-                        {isAllCurrentSelected ? 'Deselect All' : 'Select All'}
-                      </button>
-                      <span style={{ fontWeight: 600, fontSize: '13px', color: '#0f172a' }}>Title & Content Preview</span>
-                    </div>
+                <tr>
+                  <th className="select-all-th" style={{ width: '92px' }}>
+                    <button
+                      type="button"
+                      onClick={handleSelectAllPassages}
+                      className="select-all-pill-btn"
+                    >
+                      {isAllCurrentSelected ? 'Deselect' : 'Select All'}
+                    </button>
                   </th>
-                  <th style={{ width: '90px', textAlign: 'center', padding: '12px 16px' }}>Action</th>
+                  <th style={{ width: '28%' }}>Passage Title &amp; Language</th>
+                  <th>Content Preview</th>
+                  <th className="action-th" style={{ width: '92px', textAlign: 'center' }}>Action</th>
                 </tr>
               </thead>
               <tbody>
-                {currentPassages.map((passage) => (
-                  <tr
-                    key={passage._id}
-                    style={{ background: selectedPassageIds.includes(passage._id) ? '#eff6ff' : undefined }}
-                  >
-                    <td style={{ textAlign: 'left', padding: '10px 16px', overflow: 'hidden' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '22px', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                {currentPassages.map((passage) => {
+                  const isHindi = passage.language === 'hindi' || /[\u0900-\u097F]/.test(passage.content || '');
+                  const wordCount = (passage.content || '').trim().split(/\s+/).filter(Boolean).length;
+                  const isSelected = selectedPassageIds.includes(passage._id);
+
+                  return (
+                    <tr
+                      key={passage._id}
+                      className={isSelected ? 'row-selected' : ''}
+                    >
+                      <td className="checkbox-td">
                         <input
                           type="checkbox"
-                          checked={selectedPassageIds.includes(passage._id)}
+                          checked={isSelected}
                           onChange={() => handleToggleSelectPassage(passage._id)}
-                          style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#2563eb', flexShrink: 0 }}
+                          className="row-checkbox"
                         />
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>
-                          <span style={{ fontWeight: 600, fontSize: '13.5px', color: '#0f172a', flexShrink: 0 }}>
-                            {passage.title}
-                          </span>
-                          <span style={{ color: '#94a3b8', fontSize: '13px', flexShrink: 0 }}>—</span>
-                          <span style={{ color: '#64748b', fontSize: '12.5px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>
-                            {passage.content}
-                          </span>
+                      </td>
+                      <td className="title-td">
+                        <div className="passage-title-group">
+                          <strong className="p-title">{passage.title || 'Untitled Passage'}</strong>
+                          <div className="p-meta-tags">
+                            <span className={`p-lang-badge ${isHindi ? 'is-hindi' : 'is-english'}`}>
+                              {isHindi ? 'Hindi' : 'English'}
+                            </span>
+                            <span className="p-word-count">{wordCount} words</span>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="passage-actions" style={{ textAlign: 'center', padding: '10px 16px', width: '90px' }}>
-                      <button
-                        onClick={() => handleEditClick(passage)}
-                        className="edit-btn"
-                        title="Edit Passage"
-                        style={{
-                          background: '#eff6ff',
-                          color: '#2563eb',
-                          border: '1px solid #bfdbfe',
-                          padding: '4px 12px',
-                          borderRadius: '4px',
-                          fontSize: '12px',
-                          fontWeight: 500,
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          fontFamily: "'Roboto Serif', serif"
-                        }}
-                      >
-                        <FontAwesomeIcon icon={faEdit} />
-                        Edit
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="content-preview-td">
+                        <p className="p-content-snippet" title={passage.content}>
+                          {passage.content}
+                        </p>
+                      </td>
+                      <td className="passage-actions">
+                        <button
+                          onClick={() => handleEditClick(passage)}
+                          className="directory-edit-btn"
+                          title="Edit Passage Content"
+                        >
+                          <FontAwesomeIcon icon={faEdit} />
+                          <span>Edit</span>
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

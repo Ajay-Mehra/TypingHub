@@ -6,16 +6,31 @@ import {
   faCheckCircle, 
   faChevronDown, 
   faCheck,
-  faSearch
+  faSearch,
+  faLanguage,
+  faClock,
+  faMagic,
+  faTimes,
+  faLayerGroup,
+  faGraduationCap,
+  faBullseye,
+  faInfoCircle,
+  faKeyboard,
+  faTrash
 } from '@fortawesome/free-solid-svg-icons';
 import { api } from '../../../utils/api';
 import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
 import Toast, { ToastType } from '../../../components/Toast/Toast';
 import './AddPassage.css';
-import './AssignPassage.css'; // Reuse assign passage styles for dropdowns
 import { useAdmin } from '../../../contexts/AdminContext';
 import { Passage } from '../../../types/Passage';
 import { getAccessToken } from '../../../utils/authToken';
+import { 
+  TEST_CATEGORIES, 
+  COURSE_CATEGORIES,
+  TestCategory,
+  CourseCategory
+} from '../../constants/passageCategories';
 
 interface AddPassageProps {
   onPassageAdded: () => Promise<void>;
@@ -26,157 +41,44 @@ interface ValidationErrors {
   content?: string;
 }
 
-interface TestCategory {
-  id: string;
-  name: string;
-}
-
-interface CourseCategory {
-  id: string;
-  name: string;
-}
-
-const TEST_CATEGORIES: TestCategory[] = [
-  { id: 'create-test', name: 'Create Test' },
-  { id: 'typing-test', name: 'Typing Test' },
-  { id: 'ssc-cgl', name: 'SSC CGL' },
-  { id: 'ssc-chsl', name: 'SSC CHSL' },
-  { id: 'rrb-ntpc', name: 'RRB NTPC' },
-  { id: 'junior-assistant', name: 'Junior Assistant' },
-  { id: 'superintendent', name: 'Superintendent' },
-  { id: 'junior-court-assistant', name: 'Junior Court Assistant' },
-  { id: 'certificate-test', name: 'Certificate Test' },
-  { id: 'up-police', name: 'UP Police' },
-  { id: 'bihar-police', name: 'Bihar Police' },
-  { id: 'aiims-crc', name: 'AIIMS CRC' },
-  { id: 'allahabad-high-court', name: 'Allahabad High Court' },
-  { id: 'kvs-nvs', name: 'KVS / NVS (LDC / JSA)' },
-  { id: 'delhi-police-hcm', name: 'Delhi Police HCM' },
-  { id: 'epfo-ssa', name: 'EPFO SSA' },
-  { id: 'rsmssb-ldc', name: 'RSSB / RSMSSB LDC (Rajasthan)' },
-  { id: 'upsssc-ja', name: 'UPSSSC Junior Assistant (UP)' },
-  { id: 'mp-cpct', name: 'MP PEB / CPCT (MP)' },
-  { id: 'psssb-clerk', name: 'Punjab SSSC / PSSSB Clerk' },
-  { id: 'district-court', name: 'District Court Legal Typing' },
-  { id: 'supreme-court-jca', name: 'Supreme Court JCA' },
-  { id: 'delhi-high-court', name: 'Delhi High Court (DHC)' },
-  { id: 'patna-high-court', name: 'Patna High Court' },
-  { id: 'rajasthan-high-court', name: 'Rajasthan High Court (RHC)' },
-  { id: 'punjab-haryana-high-court', name: 'Punjab & Haryana High Court (PHHC)' },
-  { id: 'mp-high-court', name: 'MP High Court (MPH)' },
-  { id: 'bombay-high-court', name: 'Bombay High Court (BHC)' }
-];
-
-const COURSE_CATEGORIES: CourseCategory[] = [
-  { id: 'ssc-cgl-course', name: 'SSC CGL Course' },
-  { id: 'ssc-chsl-course', name: 'SSC CHSL Course' },
-  { id: 'rrb-ntpc-course', name: 'RRB NTPC Course' },
-  { id: 'junior-assistant-course', name: 'Junior Assistant Course' },
-  { id: 'superintendent-course', name: 'Superintendent Course' },
-  { id: 'junior-court-assistant-course', name: 'Junior Court Assistant Course' },
-  { id: 'up-police-course', name: 'UP Police Course' },
-  { id: 'bihar-police-course', name: 'Bihar Police Course' },
-  { id: 'aiims-crc-course', name: 'AIIMS CRC Course' },
-  { id: 'allahabad-high-court-course', name: 'Allahabad High Court Course' },
-  { id: 'complete-typing-course', name: 'Complete Typing Course' },
-  { id: 'delhi-police-hcm-course', name: 'Delhi Police HCM Course' },
-  { id: 'epfo-ssa-course', name: 'EPFO SSA Course' },
-  { id: 'kvs-nvs-course', name: 'KVS / NVS Course' },
-  { id: 'mp-cpct-course', name: 'MP CPCT Course' }
-];
-
 const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
   const { setPassages } = useAdmin();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedTests, setSelectedTests] = useState<string[]>([]);
+  const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
+  const [isTestDropOpen, setIsTestDropOpen] = useState(false);
+  const [isCourseDropOpen, setIsCourseDropOpen] = useState(false);
+  const [testSearchText, setTestSearchText] = useState('');
+  const [courseSearchText, setCourseSearchText] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<ValidationErrors>({});
-  const [touched, setTouched] = useState<{ title: boolean; content: boolean }>({
-    title: false,
-    content: false
-  });
-  const [toast, setToast] = useState<{
-    show: boolean;
-    type: ToastType;
-    message: string;
-  }>({
+  const [toast, setToast] = useState<{ show: boolean; type: ToastType; message: string }>({
     show: false,
     type: 'info',
     message: ''
   });
 
-  // Selected Categories States
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [selectedCourseCategories, setSelectedCourseCategories] = useState<string[]>([]);
-
-  // Dropdown States
-  const [isCourseDropdownOpen, setIsCourseDropdownOpen] = useState(false);
-  const [isTestDropdownOpen, setIsTestDropdownOpen] = useState(false);
-
-  // Search States
-  const [courseSearch, setCourseSearch] = useState('');
-  const [testSearch, setTestSearch] = useState('');
-
-  // Close dropdowns on outside click
+  // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
       if (!target.closest('.dropdown-container')) {
-        setIsCourseDropdownOpen(false);
-        setIsTestDropdownOpen(false);
+        setIsTestDropOpen(false);
+        setIsCourseDropOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Validation rules
-  const validateTitle = (value: string): string | undefined => {
-    if (!value.trim()) return 'Title is required';
-    if (value.trim().length < 3) return 'Title must be at least 3 characters';
-    if (value.trim().length > 200) return 'Title must be less than 200 characters';
-    if (!/^[a-zA-Z0-9\s\-_.,!?()]+$/.test(value.trim())) {
-      return 'Title contains invalid characters';
-    }
-    return undefined;
-  };
-
-  const validateContent = (value: string): string | undefined => {
-    if (!value.trim()) return 'Content is required';
-    if (value.trim().length < 10) return 'Content must be at least 10 characters';
-    if (value.trim().length > 5000) return 'Content must be less than 5000 characters';
-    return undefined;
-  };
-
-  // Real-time validation
-  useEffect(() => {
-    if (touched.title) {
-      const titleError = validateTitle(title);
-      setErrors(prev => ({ ...prev, title: titleError }));
-    }
-  }, [title, touched.title]);
-
-  useEffect(() => {
-    if (touched.content) {
-      const contentError = validateContent(content);
-      setErrors(prev => ({ ...prev, content: contentError }));
-    }
-  }, [content, touched.content]);
-
-  const handleBlur = (field: 'title' | 'content') => {
-    setTouched(prev => ({ ...prev, [field]: true }));
-  };
-
-  const handleInputChange = (field: 'title' | 'content', value: string) => {
-    setTouched(prev => ({ ...prev, [field]: true }));
-    if (field === 'title') {
-      setTitle(value);
-      setErrors(prev => ({ ...prev, title: validateTitle(value) }));
-    } else {
-      setContent(value);
-      setErrors(prev => ({ ...prev, content: validateContent(value) }));
-    }
-  };
+  // Text Analytics & Language Detection
+  const isHindi = /[\u0900-\u097F]/.test(content);
+  const rawWords = content.trim() ? content.trim().split(/\s+/).filter(Boolean).length : 0;
+  const charsWithSpaces = content.length;
+  const charsNoSpaces = content.replace(/\s/g, '').length;
+  const standardWords = Math.round(charsWithSpaces / 5);
+  const estMinutes = rawWords > 0 ? (rawWords / 35).toFixed(1) : '0';
 
   const showToast = (type: ToastType, message: string) => {
     setToast({ show: true, type, message });
@@ -186,416 +88,430 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
     setToast(prev => ({ ...prev, show: false }));
   };
 
-  const handleCategoryToggle = (categoryId: string) => {
-    setSelectedCategories(prev => {
-      if (prev.includes(categoryId)) {
-        return prev.filter(id => id !== categoryId);
-      } else {
-        return [...prev, categoryId];
-      }
-    });
+  const handleTestToggle = (testId: string) => {
+    setSelectedTests(prev => 
+      prev.includes(testId) ? prev.filter(id => id !== testId) : [...prev, testId]
+    );
   };
 
-  const handleCourseCategoryToggle = (categoryId: string) => {
-    setSelectedCourseCategories(prev => {
-      if (prev.includes(categoryId)) {
-        return prev.filter(id => id !== categoryId);
-      } else {
-        return [...prev, categoryId];
-      }
-    });
+  const handleCourseToggle = (courseId: string) => {
+    setSelectedCourses(prev => 
+      prev.includes(courseId) ? prev.filter(id => id !== courseId) : [...prev, courseId]
+    );
+  };
+
+  const removeCategoryTag = (catId: string) => {
+    setSelectedTests(prev => prev.filter(id => id !== catId));
+    setSelectedCourses(prev => prev.filter(id => id !== catId));
+  };
+
+  const clearAllCategories = () => {
+    setSelectedTests([]);
+    setSelectedCourses([]);
+  };
+
+  const cleanWhitespace = () => {
+    const cleaned = content.replace(/[ \t]+/g, ' ').replace(/\n\s*\n\s*\n+/g, '\n\n').trim();
+    setContent(cleaned);
+    showToast('info', 'Extra whitespaces and line breaks normalized.');
+  };
+
+  const validateForm = (): boolean => {
+    const newErrors: ValidationErrors = {};
+    if (!title.trim()) {
+      newErrors.title = 'Passage title is required.';
+    } else if (title.trim().length < 3) {
+      newErrors.title = 'Title must be at least 3 characters.';
+    }
+
+    if (!content.trim()) {
+      newErrors.content = 'Passage text content is required.';
+    } else if (content.trim().length < 20) {
+      newErrors.content = 'Passage content must be at least 20 characters.';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Validate form before submission
-    const titleError = validateTitle(title);
-    const contentError = validateContent(content);
-    
-    if (titleError || contentError) {
-      setErrors({
-        title: titleError,
-        content: contentError
-      });
-      setTouched({
-        title: true,
-        content: true
-      });
-      showToast('error', 'Please fix the validation errors before submitting.');
+    if (!validateForm()) {
+      showToast('error', 'Please resolve the validation errors.');
       return;
     }
 
-    setIsSubmitting(true);
-
+    setIsLoading(true);
     try {
-      const token = getAccessToken();
-      if (!token) {
-        showToast('error', 'Authentication required. Please log in again.');
-        return;
-      }
+      const allSelectedCategories = Array.from(new Set([...selectedTests, ...selectedCourses]));
 
-      const allCategories = [...selectedCategories, ...selectedCourseCategories];
-      console.log('Submitting new passage with categories:', { title: title.trim(), testTypes: allCategories });
-      
-      const response = await api.post(
-        '/api/passages',
-        {
-          title: title.trim(),
-          content: content.trim(),
-          testTypes: allCategories
-        },
-        {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          }
-        }
-      );
-
-      console.log('Successfully added passage:', response._id);
-      
-      // Let's resolve the expanded categories list returned by backend to sync state
-      const finalTestTypes = response.testTypes || allCategories;
-
-      const newPassage: Passage = {
-        _id: response._id,
+      const payload = {
         title: title.trim(),
         content: content.trim(),
-        testTypes: finalTestTypes,
-        createdAt: new Date(response.createdAt || Date.now())
+        testTypes: allSelectedCategories,
+        language: isHindi ? 'hindi' : 'english'
       };
 
-      setPassages((prev: Passage[]) => [...prev, newPassage]);
-      setTitle('');
-      setContent('');
-      setSelectedCategories([]);
-      setSelectedCourseCategories([]);
-      setErrors({});
-      setTouched({ title: false, content: false });
-      setCourseSearch('');
-      setTestSearch('');
-      await onPassageAdded();
-      showToast('success', 'Passage added and assigned successfully!');
+      const response = await api.post('/passages', payload);
+
+      if (response.data && response.data.success) {
+        showToast('success', 'Passage successfully created and routed to selected categories!');
+        setTitle('');
+        setContent('');
+        setSelectedTests([]);
+        setSelectedCourses([]);
+        setErrors({});
+
+        if (response.data.data) {
+          setPassages((prev: Passage[]) => [response.data.data, ...(prev || [])]);
+        }
+
+        if (onPassageAdded) {
+          await onPassageAdded();
+        }
+      } else {
+        throw new Error(response.data?.message || 'Failed to create passage');
+      }
     } catch (err: any) {
-      console.error('Error adding passage:', err);
-      const errorMessage = err.message || 'Failed to add passage. Please try again.';
-      showToast('error', errorMessage);
+      const errorMsg = err.response?.data?.message || err.message || 'Failed to save passage.';
+      showToast('error', errorMsg);
     } finally {
-      setIsSubmitting(false);
+      setIsLoading(false);
     }
   };
 
-  const isFormValid = !errors.title && !errors.content && title.trim() && content.trim();
+  const handleClear = () => {
+    if (title || content || selectedTests.length > 0 || selectedCourses.length > 0) {
+      if (window.confirm('Are you sure you want to clear the editor and all selections?')) {
+        setTitle('');
+        setContent('');
+        setSelectedTests([]);
+        setSelectedCourses([]);
+        setErrors({});
+      }
+    }
+  };
 
-  // Search filter lists
-  const filteredCourseCategories = COURSE_CATEGORIES.filter(cat => 
-    cat.name.toLowerCase().includes(courseSearch.toLowerCase())
-  );
-  
-  const filteredTestCategories = TEST_CATEGORIES.filter(cat => 
-    cat.name.toLowerCase().includes(testSearch.toLowerCase())
-  );
+  const allSelectedCatIds = Array.from(new Set([...selectedTests, ...selectedCourses]));
+  const getCatName = (id: string) => {
+    const t = TEST_CATEGORIES.find(x => x.id === id);
+    if (t) return t.name;
+    const c = COURSE_CATEGORIES.find(x => x.id === id);
+    if (c) return c.name;
+    return id;
+  };
 
-  const charCountWithSpace = content.length;
-  const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
-  const stdWordCount = Math.round(content.length / 5);
+  const filteredTests = TEST_CATEGORIES.filter(t => t.name.toLowerCase().includes(testSearchText.toLowerCase()));
+  const filteredCourses = COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(courseSearchText.toLowerCase()));
 
   return (
-    <div className="add-passage">
-      <div className="add-passage-content">
-        <div className="form-section">
-          <div className="section-title">
-            <div className="section-title-left">
-              <div className="section-title-icon">
-                <FontAwesomeIcon icon={faPlus} />
-              </div>
-              <div className="section-title-text">
-                <h3>Create New Passage</h3>
-                <p>Add practice passages for tests and courses with real-time text analysis & category linking</p>
-              </div>
+    <div className="add-passage-container">
+      {/* 1. Header Toolbar with Integrated Dropdown Filters */}
+      <div className="creator-header-card">
+        <div className="creator-header-row">
+          <div className="creator-header-left">
+            <div className="creator-icon-box">
+              <FontAwesomeIcon icon={faKeyboard} />
             </div>
-
-            {/* Right Side Inline Category Dropdowns */}
-            <div className="section-title-right">
-              {/* Course Category Dropdown */}
-              <div className="header-category-dropdown">
-                <label>Select Mock Course</label>
-                <div className="dropdown-container">
-                  <div 
-                    className={`dropdown-header ${isCourseDropdownOpen ? 'open' : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setIsCourseDropdownOpen(!isCourseDropdownOpen);
-                      setIsTestDropdownOpen(false);
-                    }}
-                    style={{ cursor: 'pointer', padding: '6px 12px', fontSize: '13px' }}
-                  >
-                    <div className="dropdown-header-text">
-                      {selectedCourseCategories.length > 0 
-                        ? `${selectedCourseCategories.length} selected` 
-                        : 'Select courses'}
-                    </div>
-                    <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
-                  </div>
-                  
-                  {isCourseDropdownOpen && (
-                    <div className="dropdown-content category-dropdown-content" style={{ display: 'block', zIndex: 100 }}>
-                      <div className="search-wrapper">
-                        <input
-                          type="text"
-                          placeholder="Search courses..."
-                          value={courseSearch}
-                          onChange={(e) => setCourseSearch(e.target.value)}
-                          onClick={(e) => e.stopPropagation()}
-                          className="search-input"
-                        />
-                      </div>
-                      <div className="options-list" style={{ maxHeight: '200px', overflowY: 'auto' }}>
-                        {filteredCourseCategories.map((category) => (
-                          <div 
-                            key={category.id} 
-                            className="option-item"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleCourseCategoryToggle(category.id);
-                            }}
-                          >
-                            <div className={`checkbox ${selectedCourseCategories.includes(category.id) ? 'checked' : ''}`}>
-                              {selectedCourseCategories.includes(category.id) && (
-                                <FontAwesomeIcon icon={faCheck} />
-                              )}
-                            </div>
-                            <span className="option-name">{category.name}</span>
-                          </div>
-                        ))}
-                        {filteredCourseCategories.length === 0 && (
-                          <div className="no-results">No courses found</div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
+            <div className="creator-header-text">
+              <div className="title-badge-flex">
+                <h3>Passage Ingestion Studio</h3>
+                <span className={`creator-lang-badge ${isHindi ? 'is-hindi' : 'is-english'}`}>
+                  <FontAwesomeIcon icon={faLanguage} />
+                  {isHindi ? 'Hindi Script' : 'English Text'}
+                </span>
               </div>
-
-              {/* Test Category Dropdown */}
-              <div className="header-category-dropdown">
-                <label>Select Test Categories</label>
-                <div className="dropdown-container">
-                  <div 
-                    className={`dropdown-header ${isTestDropdownOpen ? 'open' : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setIsTestDropdownOpen(!isTestDropdownOpen);
-                      setIsCourseDropdownOpen(false);
-                    }}
-                    style={{ cursor: 'pointer', padding: '6px 12px', fontSize: '13px' }}
-                  >
-                    <div className="dropdown-header-text">
-                      {selectedCategories.length > 0 
-                        ? `${selectedCategories.length} selected` 
-                        : 'Select tests'}
-                    </div>
-                    <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
-                  </div>
-                  
-                  {isTestDropdownOpen && (
-                    <div className="dropdown-content category-dropdown-content" style={{ display: 'block', zIndex: 100 }}>
-                      <div className="search-wrapper">
-                        <input
-                          type="text"
-                          placeholder="Search tests..."
-                          value={testSearch}
-                          onChange={(e) => setTestSearch(e.target.value)}
-                          onClick={(e) => e.stopPropagation()}
-                          className="search-input"
-                        />
-                      </div>
-                      <div className="options-list" style={{ maxHeight: '200px', overflowY: 'auto' }}>
-                        {filteredTestCategories.map((category) => (
-                          <div 
-                            key={category.id} 
-                            className="option-item"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleCategoryToggle(category.id);
-                            }}
-                          >
-                            <div className={`checkbox ${selectedCategories.includes(category.id) ? 'checked' : ''}`}>
-                              {selectedCategories.includes(category.id) && (
-                                <FontAwesomeIcon icon={faCheck} />
-                              )}
-                            </div>
-                            <span className="option-name">{category.name}</span>
-                          </div>
-                        ))}
-                        {filteredTestCategories.length === 0 && (
-                          <div className="no-results">No tests found</div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
+              <p>Create and route high-quality typing tests directly to exam and course categories</p>
             </div>
           </div>
 
-          <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label htmlFor="title">
-                Title <span className="required">*</span>
+          <div className="creator-header-right">
+            {/* 1. Assign Exam Test Dropdown */}
+            <div className="header-control-item dropdown-control-item">
+              <label>
+                <FontAwesomeIcon icon={faBullseye} className="filter-icon orange-icon" />
+                <span>Assign Exam Test</span>
               </label>
-              <div className="input-wrapper">
-                <input
-                  type="text"
-                  id="title"
-                  value={title}
-                  onChange={(e) => handleInputChange('title', e.target.value)}
-                  onBlur={() => handleBlur('title')}
-                  placeholder="Enter passage title (e.g., Digital India & E-Governance)"
-                  required
-                  disabled={isSubmitting}
-                  className={`${errors.title ? 'error' : ''} ${touched.title && !errors.title && title.trim() ? 'valid' : ''}`}
-                  maxLength={200}
-                />
-                {touched.title && errors.title && (
-                  <div className="error-icon">
-                    <FontAwesomeIcon icon={faExclamationTriangle} />
-                  </div>
-                )}
-                {touched.title && !errors.title && title.trim() && (
-                  <div className="valid-icon">
-                    <FontAwesomeIcon icon={faCheckCircle} />
-                  </div>
-                )}
-              </div>
-              {errors.title && (
-                <div className="error-message">
-                  <FontAwesomeIcon icon={faExclamationTriangle} />
-                  {errors.title}
-                </div>
-              )}
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="content">
-                Passage Content <span className="required">*</span>
-              </label>
-              <div className="input-wrapper">
-                <textarea
-                  id="content"
-                  value={content}
-                  onChange={(e) => handleInputChange('content', e.target.value)}
-                  onBlur={() => handleBlur('content')}
-                  placeholder="Paste or type official exam passage text here..."
-                  required
-                  disabled={isSubmitting}
-                  className={`${errors.content ? 'error' : ''} ${touched.content && !errors.content && content.trim() ? 'valid' : ''}`}
-                  maxLength={5000}
-                  rows={10}
-                />
-                {touched.content && errors.content && (
-                  <div className="error-icon">
-                    <FontAwesomeIcon icon={faExclamationTriangle} />
-                  </div>
-                )}
-                {touched.content && !errors.content && content.trim() && (
-                  <div className="valid-icon">
-                    <FontAwesomeIcon icon={faCheckCircle} />
-                  </div>
-                )}
-              </div>
-              {errors.content && (
-                <div className="error-message">
-                  <FontAwesomeIcon icon={faExclamationTriangle} />
-                  {errors.content}
-                </div>
-              )}
-
-              {/* Character Count Bar with Center Add Passage Button */}
-              <div className="character-count-bar">
-                <span>Words: <strong>{wordCount}</strong></span>
-
-                <button 
-                  type="submit" 
-                  disabled={isSubmitting}
-                  className="add-passage-btn"
+              <div className="dropdown-container">
+                <button
+                  type="button"
+                  className={`custom-filter-dropdown-btn ${selectedTests.length > 0 ? 'has-active-val' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsTestDropOpen(!isTestDropOpen);
+                    setIsCourseDropOpen(false);
+                  }}
                 >
-                  {isSubmitting ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <LoadingSpinner size="small" type="dots" text="" />
-                      Adding Passage...
-                    </div>
-                  ) : (
-                    <>
-                      <FontAwesomeIcon icon={faPlus} /> Add Passage
-                    </>
-                  )}
+                  <span className="dropdown-btn-label">
+                    {selectedTests.length > 0 ? `${selectedTests.length} tests selected` : 'Select Exam Tests'}
+                  </span>
+                  <FontAwesomeIcon icon={faChevronDown} className={`dropdown-chevron ${isTestDropOpen ? 'is-open' : ''}`} />
                 </button>
 
-                <span><strong>{charCountWithSpace}</strong>/5000 characters</span>
+                {isTestDropOpen && (
+                  <div className="filter-dropdown-menu" onClick={(e) => e.stopPropagation()}>
+                    <div className="dropdown-search-header">
+                      <FontAwesomeIcon icon={faSearch} className="inner-search-icon" />
+                      <input
+                        type="text"
+                        placeholder="Search exam tests..."
+                        value={testSearchText}
+                        onChange={(e) => setTestSearchText(e.target.value)}
+                        autoFocus
+                        className="dropdown-search-input"
+                      />
+                      {testSearchText && (
+                        <button type="button" className="inner-clear-btn" onClick={() => setTestSearchText('')}>
+                          <FontAwesomeIcon icon={faTimes} />
+                        </button>
+                      )}
+                    </div>
+                    <div className="dropdown-options-scroll">
+                      {filteredTests.map((test) => {
+                        const isChecked = selectedTests.includes(test.id);
+                        return (
+                          <div
+                            key={test.id}
+                            className={`dropdown-option-row ${isChecked ? 'is-selected' : ''}`}
+                            onClick={() => handleTestToggle(test.id)}
+                          >
+                            <div className="checkbox-row-wrap">
+                              <span className={`custom-check-box ${isChecked ? 'is-checked' : ''}`}>
+                                {isChecked && <FontAwesomeIcon icon={faCheck} />}
+                              </span>
+                              <span className="option-title">{test.name}</span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Selected Pills Display */}
-            {(selectedCategories.length > 0 || selectedCourseCategories.length > 0) && (
-              <div className="selected-categories-pills" style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {[...selectedCategories, ...selectedCourseCategories].map(catName => (
-                  <span 
-                    key={catName} 
-                    className="category-pill" 
-                    style={{
-                      background: '#eff6ff',
-                      color: '#1e3a8a',
-                      border: '1px solid #bfdbfe',
-                      padding: '4px 10px',
-                      borderRadius: '16px',
-                      fontSize: '12px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontWeight: 600
-                    }}
-                  >
-                    {catName}
-                    <button 
-                      type="button"
-                      onClick={() => {
-                        if (selectedCategories.includes(catName)) {
-                          handleCategoryToggle(catName);
-                        } else {
-                          handleCourseCategoryToggle(catName);
-                        }
-                      }}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: '#dc2626',
-                        cursor: 'pointer',
-                        fontWeight: 'bold',
-                        padding: 0,
-                        fontSize: '11px',
-                        lineHeight: 1
-                      }}
-                    >
-                      ×
-                    </button>
+            {/* 2. Assign Course Dropdown */}
+            <div className="header-control-item dropdown-control-item">
+              <label>
+                <FontAwesomeIcon icon={faGraduationCap} className="filter-icon teal-icon" />
+                <span>Assign Course</span>
+              </label>
+              <div className="dropdown-container">
+                <button
+                  type="button"
+                  className={`custom-filter-dropdown-btn ${selectedCourses.length > 0 ? 'has-active-val' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsCourseDropOpen(!isCourseDropOpen);
+                    setIsTestDropOpen(false);
+                  }}
+                >
+                  <span className="dropdown-btn-label">
+                    {selectedCourses.length > 0 ? `${selectedCourses.length} courses selected` : 'Select Courses'}
                   </span>
-                ))}
+                  <FontAwesomeIcon icon={faChevronDown} className={`dropdown-chevron ${isCourseDropOpen ? 'is-open' : ''}`} />
+                </button>
+
+                {isCourseDropOpen && (
+                  <div className="filter-dropdown-menu" onClick={(e) => e.stopPropagation()}>
+                    <div className="dropdown-search-header">
+                      <FontAwesomeIcon icon={faSearch} className="inner-search-icon" />
+                      <input
+                        type="text"
+                        placeholder="Search courses..."
+                        value={courseSearchText}
+                        onChange={(e) => setCourseSearchText(e.target.value)}
+                        autoFocus
+                        className="dropdown-search-input"
+                      />
+                      {courseSearchText && (
+                        <button type="button" className="inner-clear-btn" onClick={() => setCourseSearchText('')}>
+                          <FontAwesomeIcon icon={faTimes} />
+                        </button>
+                      )}
+                    </div>
+                    <div className="dropdown-options-scroll">
+                      {filteredCourses.map((course) => {
+                        const isChecked = selectedCourses.includes(course.id);
+                        return (
+                          <div
+                            key={course.id}
+                            className={`dropdown-option-row ${isChecked ? 'is-selected' : ''}`}
+                            onClick={() => handleCourseToggle(course.id)}
+                          >
+                            <div className="checkbox-row-wrap">
+                              <span className={`custom-check-box ${isChecked ? 'is-checked' : ''}`}>
+                                {isChecked && <FontAwesomeIcon icon={faCheck} />}
+                              </span>
+                              <span className="option-title">{course.name}</span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
-          </form>
+            </div>
+
+            {/* Clear Form Button */}
+            <div className="header-control-item">
+              <label style={{ visibility: 'hidden' }}>Action</label>
+              <button
+                type="button"
+                onClick={handleClear}
+                disabled={isLoading || (!title && !content && allSelectedCatIds.length === 0)}
+                className="creator-clear-btn"
+              >
+                <FontAwesomeIcon icon={faTrash} />
+                <span>Clear Form</span>
+              </button>
+            </div>
+
+            {/* Primary Submit Button */}
+            <div className="header-control-item">
+              <label style={{ visibility: 'hidden' }}>Action</label>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={isLoading}
+                className="creator-submit-btn"
+              >
+                {isLoading ? (
+                  <span className="btn-loading">
+                    <LoadingSpinner size="small" type="dots" text="" />
+                    Ingesting...
+                  </span>
+                ) : (
+                  <>
+                    <FontAwesomeIcon icon={faPlus} />
+                    <span>Publish &amp; Ingest</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
+
+        {/* Selected Target Category Pills Strip */}
+        {allSelectedCatIds.length > 0 && (
+          <div className="creator-selected-tags-strip">
+            <span className="tags-strip-label">
+              <FontAwesomeIcon icon={faLayerGroup} />
+              Routing Target Categories ({allSelectedCatIds.length}):
+            </span>
+            <div className="tags-chips-container">
+              {allSelectedCatIds.map((id) => (
+                <span key={id} className="target-cat-tag-pill">
+                  {getCatName(id)}
+                  <button
+                    type="button"
+                    onClick={() => removeCategoryTag(id)}
+                    className="tag-remove-x"
+                    title={`Remove ${getCatName(id)}`}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+              <button
+                type="button"
+                onClick={clearAllCategories}
+                className="clear-all-target-tags-btn"
+              >
+                Clear All
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Toast Notification */}
-      <Toast
-        type={toast.type}
-        message={toast.message}
-        show={toast.show}
-        onClose={hideToast}
-        duration={4000}
-      />
+      {/* 2. Full-Width Passage Content Editor */}
+      <form onSubmit={handleSubmit} className="creator-full-editor-card">
+        {/* Title Input */}
+        <div className="creator-field-group">
+          <div className="creator-field-label-row">
+            <label className="creator-field-label">
+              Passage Title <span className="req-star">*</span>
+            </label>
+            <span className="char-limit-indicator">{title.length} / 200</span>
+          </div>
+          <div className="creator-input-wrap">
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g., SSC CGL Tier-II Legal Judgment & Governance Passage #12"
+              maxLength={200}
+              className={`creator-text-input ${errors.title ? 'has-error' : ''}`}
+            />
+          </div>
+          {errors.title && (
+            <span className="creator-error-msg">
+              <FontAwesomeIcon icon={faExclamationTriangle} /> {errors.title}
+            </span>
+          )}
+        </div>
+
+        {/* Content Textarea */}
+        <div className="creator-field-group">
+          <div className="creator-field-label-row">
+            <label className="creator-field-label">
+              Passage Text Content <span className="req-star">*</span>
+            </label>
+            <div className="editor-quick-tools">
+              <button
+                type="button"
+                onClick={cleanWhitespace}
+                className="quick-tool-btn"
+                title="Remove double spaces and excessive line breaks"
+              >
+                <FontAwesomeIcon icon={faMagic} /> Clean Spaces
+              </button>
+            </div>
+          </div>
+          <div className="creator-textarea-wrap">
+            <textarea
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Paste or write the full typing test content here. Words, characters, and standard 5-char words will be calculated automatically in real time..."
+              className={`creator-textarea ${errors.content ? 'has-error' : ''}`}
+              rows={12}
+            />
+          </div>
+          {errors.content && (
+            <span className="creator-error-msg">
+              <FontAwesomeIcon icon={faExclamationTriangle} /> {errors.content}
+            </span>
+          )}
+        </div>
+
+        {/* Live Diagnostics Strip */}
+        <div className="creator-diagnostics-strip">
+          <div className="diag-item">
+            <span className="diag-label">Raw Words:</span>
+            <strong className="diag-val blue-val">{rawWords}</strong>
+          </div>
+          <div className="diag-item">
+            <span className="diag-label">Chars (with space):</span>
+            <strong className="diag-val">{charsWithSpaces.toLocaleString()}</strong>
+          </div>
+          <div className="diag-item">
+            <span className="diag-label">Chars (no space):</span>
+            <strong className="diag-val">{charsNoSpaces.toLocaleString()}</strong>
+          </div>
+          <div className="diag-item">
+            <span className="diag-label">Std Words (5-char):</span>
+            <strong className="diag-val">{standardWords}</strong>
+          </div>
+          <div className="diag-item">
+            <span className="diag-label">Est. Time @ 35 WPM:</span>
+            <strong className="diag-val teal-val">{estMinutes} min</strong>
+          </div>
+        </div>
+      </form>
+
+      <Toast type={toast.type} message={toast.message} show={toast.show} onClose={hideToast} duration={4000} />
     </div>
   );
 };

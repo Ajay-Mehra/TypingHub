@@ -8,7 +8,11 @@ import {
   faSearch,
   faExclamationTriangle,
   faInbox,
-  faTrash
+  faTrash,
+  faTimes,
+  faBullseye,
+  faGraduationCap,
+  faLayerGroup
 } from '@fortawesome/free-solid-svg-icons';
 import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
 import Toast, { ToastType } from '../../../components/Toast/Toast';
@@ -17,54 +21,10 @@ import { useAdmin } from '../../../contexts/AdminContext';
 import { getAccessToken } from '../../../utils/authToken';
 import { API_CONFIG } from '../../../config/api';
 
-const TEST_CATEGORIES = [
-  { id: 'create-test', name: 'Create Test' },
-  { id: 'typing-test', name: 'Typing Test' },
-  { id: 'ssc-cgl', name: 'SSC CGL' },
-  { id: 'ssc-chsl', name: 'SSC CHSL' },
-  { id: 'rrb-ntpc', name: 'RRB NTPC' },
-  { id: 'junior-assistant', name: 'Junior Assistant' },
-  { id: 'superintendent', name: 'Superintendent' },
-  { id: 'junior-court-assistant', name: 'Junior Court Assistant' },
-  { id: 'certificate-test', name: 'Certificate Test' },
-  { id: 'up-police', name: 'UP Police' },
-  { id: 'bihar-police', name: 'Bihar Police' },
-  { id: 'aiims-crc', name: 'AIIMS CRC' },
-  { id: 'allahabad-high-court', name: 'Allahabad High Court' },
-  { id: 'kvs-nvs', name: 'KVS / NVS (LDC / JSA)' },
-  { id: 'delhi-police-hcm', name: 'Delhi Police HCM' },
-  { id: 'epfo-ssa', name: 'EPFO SSA' },
-  { id: 'rsmssb-ldc', name: 'RSSB / RSMSSB LDC (Rajasthan)' },
-  { id: 'upsssc-ja', name: 'UPSSSC Junior Assistant (UP)' },
-  { id: 'mp-cpct', name: 'MP PEB / CPCT (MP)' },
-  { id: 'psssb-clerk', name: 'Punjab SSSC / PSSSB Clerk' },
-  { id: 'district-court', name: 'District Court Legal Typing' },
-  { id: 'supreme-court-jca', name: 'Supreme Court JCA' },
-  { id: 'delhi-high-court', name: 'Delhi High Court (DHC)' },
-  { id: 'patna-high-court', name: 'Patna High Court' },
-  { id: 'rajasthan-high-court', name: 'Rajasthan High Court (RHC)' },
-  { id: 'punjab-haryana-high-court', name: 'Punjab & Haryana High Court (PHHC)' },
-  { id: 'mp-high-court', name: 'MP High Court (MPH)' },
-  { id: 'bombay-high-court', name: 'Bombay High Court (BHC)' }
-];
-
-const COURSE_CATEGORIES = [
-  { id: 'ssc-cgl-course', name: 'SSC CGL Course' },
-  { id: 'ssc-chsl-course', name: 'SSC CHSL Course' },
-  { id: 'rrb-ntpc-course', name: 'RRB NTPC Course' },
-  { id: 'junior-assistant-course', name: 'Junior Assistant Course' },
-  { id: 'superintendent-course', name: 'Superintendent Course' },
-  { id: 'junior-court-assistant-course', name: 'Junior Court Assistant Course' },
-  { id: 'up-police-course', name: 'UP Police Course' },
-  { id: 'bihar-police-course', name: 'Bihar Police Course' },
-  { id: 'aiims-crc-course', name: 'AIIMS CRC Course' },
-  { id: 'allahabad-high-court-course', name: 'Allahabad High Court Course' },
-  { id: 'complete-typing-course', name: 'Complete Typing Course' },
-  { id: 'delhi-police-hcm-course', name: 'Delhi Police HCM Course' },
-  { id: 'epfo-ssa-course', name: 'EPFO SSA Course' },
-  { id: 'kvs-nvs-course', name: 'KVS / NVS Course' },
-  { id: 'mp-cpct-course', name: 'MP CPCT Course' }
-];
+import {
+  TEST_CATEGORIES,
+  COURSE_CATEGORIES
+} from '../../constants/passageCategories';
 
 interface UnassignedPassagesProps {
   onEdit?: (passageId: string) => void;
@@ -100,13 +60,13 @@ const UnassignedPassages: React.FC<UnassignedPassagesProps> = ({ onEdit }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const unassignedPassages = allPassages.filter(
+  const unassignedPassages = (allPassages || []).filter(
     (p: any) => !p.testTypes || p.testTypes.length === 0
   );
 
   const filteredPassages = unassignedPassages.filter((p: any) =>
-    p.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.content.toLowerCase().includes(searchTerm.toLowerCase())
+    (p.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (p.content || '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const allFilteredUnassignedSelected = filteredPassages.length > 0 && filteredPassages.every((p: any) => selectedUnassignedIds.includes(p._id));
@@ -140,9 +100,14 @@ const UnassignedPassages: React.FC<UnassignedPassagesProps> = ({ onEdit }) => {
     setSelectedCourseCats(prev => prev.filter(c => c !== catName));
   };
 
+  const clearAllSelectedCats = () => {
+    setSelectedTestCats([]);
+    setSelectedCourseCats([]);
+  };
+
   const handleAssign = async () => {
     if (!selectedPassageId) {
-      showToast('error', 'Please select a passage first.');
+      showToast('error', 'Please select an unassigned passage from the table first.');
       return;
     }
     const allCats = [...selectedTestCats, ...selectedCourseCats];
@@ -218,377 +183,358 @@ const UnassignedPassages: React.FC<UnassignedPassagesProps> = ({ onEdit }) => {
 
   return (
     <div className="unassigned-passages">
-      {/* Unified Fixed Header Card */}
+      {/* 1. Top Routing Console Card */}
       <div className="unassigned-fixed-header">
         <div className="unassigned-header-row">
           <div className="unassigned-header-left">
-            <div className="section-title-icon">
+            <div className="section-title-icon unassigned-icon">
               <FontAwesomeIcon icon={faInbox} />
             </div>
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 600, margin: 0, color: '#0f172a' }}>
-                Unassigned Passages ({unassignedPassages.length})
+              <h2 className="unassigned-header-title">
+                Unassigned Passages Queue ({unassignedPassages.length})
               </h2>
-              <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>
+              <p className="unassigned-header-subtitle">
                 {unassignedPassages.length === 0
-                  ? 'All passages are assigned to tests or courses!'
-                  : 'Select a passage below and assign it to test or course categories'}
+                  ? 'All database passages are assigned to exam tests and courses.'
+                  : 'Select a passage below, pick target categories, and click Assign.'}
               </p>
             </div>
           </div>
 
-          <div className="unassigned-header-right" style={{ display: 'flex', alignItems: 'flex-end', gap: '8px', flexWrap: 'nowrap' }}>
-            {/* Course Category Dropdown */}
-            <div className="header-category-dropdown">
-              <label style={{ fontSize: '11px', fontWeight: 400, color: '#64748b', marginBottom: '2px', display: 'block' }}>
-                Select Mock Course
+          <div className="unassigned-header-right">
+            {/* 1. Exam Test Category Dropdown */}
+            <div className="header-control-item dropdown-control-item">
+              <label>
+                <FontAwesomeIcon icon={faBullseye} className="filter-icon orange-icon" />
+                <span>Assign Exam Test</span>
               </label>
               <div className="dropdown-container">
-                <div 
-                  className={`dropdown-header ${isCourseDropOpen ? 'open' : ''}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsCourseDropOpen(!isCourseDropOpen);
-                    setIsTestDropOpen(false);
-                  }}
-                  style={{ cursor: 'pointer', height: '32px', padding: '0 10px', fontSize: '12px', fontWeight: 400 }}
-                >
-                  <div className="dropdown-header-text" style={{ fontWeight: 400 }}>
-                    {selectedCourseCats.length > 0 ? `${selectedCourseCats.length} courses selected` : 'Select courses'}
-                  </div>
-                  <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
-                </div>
-                
-                {isCourseDropOpen && (
-                  <div className="dropdown-content category-dropdown-content" style={{ display: 'block', zIndex: 100 }}>
-                    <div className="search-wrapper">
-                      <input
-                        type="text"
-                        placeholder="Search courses..."
-                        value={courseSearch}
-                        onChange={(e) => setCourseSearch(e.target.value)}
-                        onClick={(e) => e.stopPropagation()}
-                        className="search-input"
-                      />
-                    </div>
-                    <div className="options-list" style={{ maxHeight: '200px', overflowY: 'auto' }}>
-                      {filteredCourseCats.map(cat => (
-                        <div key={cat.id} className="option-item" onClick={e => { e.stopPropagation(); handleCourseToggle(cat.name); }}>
-                          <div className={`checkbox ${selectedCourseCats.includes(cat.name) ? 'checked' : ''}`}>
-                            {selectedCourseCats.includes(cat.name) && <FontAwesomeIcon icon={faCheck} />}
-                          </div>
-                          <span className="option-name" style={{ fontWeight: 400 }}>{cat.name}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Test Category Dropdown */}
-            <div className="header-category-dropdown">
-              <label style={{ fontSize: '11px', fontWeight: 400, color: '#64748b', marginBottom: '2px', display: 'block' }}>
-                Select Test Categories
-              </label>
-              <div className="dropdown-container">
-                <div 
-                  className={`dropdown-header ${isTestDropOpen ? 'open' : ''}`}
+                <button
+                  type="button"
+                  className={`custom-filter-dropdown-btn ${selectedTestCats.length > 0 ? 'has-active-val' : ''}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     setIsTestDropOpen(!isTestDropOpen);
                     setIsCourseDropOpen(false);
                   }}
-                  style={{ cursor: 'pointer', height: '32px', padding: '0 10px', fontSize: '12px', fontWeight: 400 }}
                 >
-                  <div className="dropdown-header-text" style={{ fontWeight: 400 }}>
-                    {selectedTestCats.length > 0 ? `${selectedTestCats.length} tests selected` : 'Select tests'}
-                  </div>
-                  <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
-                </div>
-                
+                  <span className="dropdown-btn-label">
+                    {selectedTestCats.length > 0 ? `${selectedTestCats.length} tests selected` : 'Select Exam Tests'}
+                  </span>
+                  <FontAwesomeIcon icon={faChevronDown} className={`dropdown-chevron ${isTestDropOpen ? 'is-open' : ''}`} />
+                </button>
+
                 {isTestDropOpen && (
-                  <div className="dropdown-content category-dropdown-content" style={{ display: 'block', zIndex: 100 }}>
-                    <div className="search-wrapper">
+                  <div className="filter-dropdown-menu" onClick={(e) => e.stopPropagation()}>
+                    <div className="dropdown-search-header">
+                      <FontAwesomeIcon icon={faSearch} className="inner-search-icon" />
                       <input
                         type="text"
                         placeholder="Search tests..."
                         value={testSearch}
                         onChange={(e) => setTestSearch(e.target.value)}
-                        onClick={(e) => e.stopPropagation()}
-                        className="search-input"
+                        autoFocus
+                        className="dropdown-search-input"
                       />
+                      {testSearch && (
+                        <button type="button" className="inner-clear-btn" onClick={() => setTestSearch('')}>
+                          <FontAwesomeIcon icon={faTimes} />
+                        </button>
+                      )}
                     </div>
-                    <div className="options-list" style={{ maxHeight: '200px', overflowY: 'auto' }}>
-                      {filteredTestCats.map(cat => (
-                        <div key={cat.id} className="option-item" onClick={e => { e.stopPropagation(); handleTestToggle(cat.name); }}>
-                          <div className={`checkbox ${selectedTestCats.includes(cat.name) ? 'checked' : ''}`}>
-                            {selectedTestCats.includes(cat.name) && <FontAwesomeIcon icon={faCheck} />}
+                    <div className="dropdown-options-scroll">
+                      {filteredTestCats.map((cat) => {
+                        const isChecked = selectedTestCats.includes(cat.name);
+                        return (
+                          <div
+                            key={cat.id}
+                            className={`dropdown-option-row ${isChecked ? 'is-selected' : ''}`}
+                            onClick={() => handleTestToggle(cat.name)}
+                          >
+                            <div className="checkbox-row-wrap">
+                              <span className={`custom-check-box ${isChecked ? 'is-checked' : ''}`}>
+                                {isChecked && <FontAwesomeIcon icon={faCheck} />}
+                              </span>
+                              <span className="option-title">{cat.name}</span>
+                            </div>
                           </div>
-                          <span className="option-name" style={{ fontWeight: 400 }}>{cat.name}</span>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Assign Passage Button */}
-            <div className="header-control-item">
-              <label style={{ fontSize: '11px', fontWeight: 400, color: 'transparent', marginBottom: '2px', display: 'block', userSelect: 'none' }}>
-                Action
+            {/* 2. Course Category Dropdown */}
+            <div className="header-control-item dropdown-control-item">
+              <label>
+                <FontAwesomeIcon icon={faGraduationCap} className="filter-icon teal-icon" />
+                <span>Assign Course</span>
               </label>
+              <div className="dropdown-container">
+                <button
+                  type="button"
+                  className={`custom-filter-dropdown-btn ${selectedCourseCats.length > 0 ? 'has-active-val' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsCourseDropOpen(!isCourseDropOpen);
+                    setIsTestDropOpen(false);
+                  }}
+                >
+                  <span className="dropdown-btn-label">
+                    {selectedCourseCats.length > 0 ? `${selectedCourseCats.length} courses selected` : 'Select Courses'}
+                  </span>
+                  <FontAwesomeIcon icon={faChevronDown} className={`dropdown-chevron ${isCourseDropOpen ? 'is-open' : ''}`} />
+                </button>
+
+                {isCourseDropOpen && (
+                  <div className="filter-dropdown-menu" onClick={(e) => e.stopPropagation()}>
+                    <div className="dropdown-search-header">
+                      <FontAwesomeIcon icon={faSearch} className="inner-search-icon" />
+                      <input
+                        type="text"
+                        placeholder="Search courses..."
+                        value={courseSearch}
+                        onChange={(e) => setCourseSearch(e.target.value)}
+                        autoFocus
+                        className="dropdown-search-input"
+                      />
+                      {courseSearch && (
+                        <button type="button" className="inner-clear-btn" onClick={() => setCourseSearch('')}>
+                          <FontAwesomeIcon icon={faTimes} />
+                        </button>
+                      )}
+                    </div>
+                    <div className="dropdown-options-scroll">
+                      {filteredCourseCats.map((cat) => {
+                        const isChecked = selectedCourseCats.includes(cat.name);
+                        return (
+                          <div
+                            key={cat.id}
+                            className={`dropdown-option-row ${isChecked ? 'is-selected' : ''}`}
+                            onClick={() => handleCourseToggle(cat.name)}
+                          >
+                            <div className="checkbox-row-wrap">
+                              <span className={`custom-check-box ${isChecked ? 'is-checked' : ''}`}>
+                                {isChecked && <FontAwesomeIcon icon={faCheck} />}
+                              </span>
+                              <span className="option-title">{cat.name}</span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* 3. Assign Passage Primary Button */}
+            <div className="header-control-item">
+              <label style={{ visibility: 'hidden' }}>Action</label>
               <button
+                type="button"
                 onClick={handleAssign}
                 disabled={isSubmitting || !isFormValid}
-                className="assign-action-btn"
-                style={{
-                  height: '32px',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  padding: '0 14px',
-                  borderRadius: '6px',
-                  background: isFormValid ? '#1e3a8a' : '#f1f5f9',
-                  color: isFormValid ? '#ffffff' : '#94a3b8',
-                  border: isFormValid ? '1px solid #1e3a8a' : '1px solid #cbd5e1',
-                  cursor: isFormValid ? 'pointer' : 'not-allowed',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontFamily: "'Roboto Serif', serif"
-                }}
+                className={`unassigned-assign-btn ${isFormValid ? 'is-ready' : ''}`}
+                title={!selectedPassageId ? 'Select a passage below first' : allSelectedCats.length === 0 ? 'Select categories to assign' : 'Route passage to selected categories'}
               >
                 {isSubmitting ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span className="btn-loading">
                     <LoadingSpinner size="small" type="dots" text="" />
                     Assigning...
-                  </div>
+                  </span>
                 ) : (
                   <>
                     <FontAwesomeIcon icon={faLink} />
-                    Assign Passage
+                    <span>Assign Passage</span>
                   </>
                 )}
               </button>
             </div>
 
-            {/* Delete Selected Button */}
+            {/* 4. Bulk Delete Button */}
             <div className="header-control-item">
-              <label style={{ fontSize: '11px', fontWeight: 400, color: 'transparent', marginBottom: '2px', display: 'block', userSelect: 'none' }}>
-                Action
-              </label>
+              <label style={{ visibility: 'hidden' }}>Action</label>
               <button
+                type="button"
                 onClick={handleBulkDeleteUnassigned}
                 disabled={selectedUnassignedIds.length === 0 || isBulkDeleting}
-                className="delete-btn-header"
-                style={{
-                  height: '32px',
-                  fontSize: '12px',
-                  background: selectedUnassignedIds.length > 0 ? '#ef4444' : '#f1f5f9',
-                  color: selectedUnassignedIds.length > 0 ? '#ffffff' : '#94a3b8',
-                  border: selectedUnassignedIds.length > 0 ? '1px solid #ef4444' : '1px solid #cbd5e1',
-                  borderRadius: '6px',
-                  padding: '0 12px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontWeight: 400,
-                  cursor: selectedUnassignedIds.length > 0 ? 'pointer' : 'not-allowed'
-                }}
-                title="Delete Selected Passages"
+                className={`unassigned-delete-btn ${selectedUnassignedIds.length > 0 ? 'is-active' : ''}`}
+                title="Delete Selected Unassigned Passages"
               >
                 <FontAwesomeIcon icon={faTrash} />
-                {isBulkDeleting ? 'Deleting...' : `Delete Selected ${selectedUnassignedIds.length > 0 ? `(${selectedUnassignedIds.length})` : ''}`}
+                <span>{isBulkDeleting ? 'Deleting...' : `Delete ${selectedUnassignedIds.length > 0 ? `(${selectedUnassignedIds.length})` : ''}`}</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Selected Category Pills Display */}
+        {/* Selected Target Category Pills Strip */}
         {allSelectedCats.length > 0 && (
-          <div className="selected-categories-pills" style={{ marginTop: '10px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-            {allSelectedCats.map(catName => (
-              <span 
-                key={catName} 
-                className="category-pill" 
-                style={{
-                  background: '#eff6ff',
-                  color: '#1e3a8a',
-                  border: '1px solid #bfdbfe',
-                  padding: '3px 10px',
-                  borderRadius: '16px',
-                  fontSize: '12px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontWeight: 500
-                }}
+          <div className="unassigned-selected-tags-strip">
+            <span className="tags-strip-label">
+              <FontAwesomeIcon icon={faLayerGroup} />
+              Target Categories ({allSelectedCats.length}):
+            </span>
+            <div className="tags-chips-container">
+              {allSelectedCats.map((catName) => (
+                <span key={catName} className="target-cat-tag-pill">
+                  {catName}
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveCat(catName)}
+                    className="tag-remove-x"
+                    title={`Remove ${catName}`}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+              <button
+                type="button"
+                onClick={clearAllSelectedCats}
+                className="clear-all-target-tags-btn"
               >
-                {catName}
-                <button 
-                  type="button"
-                  onClick={() => handleRemoveCat(catName)}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    color: '#dc2626',
-                    cursor: 'pointer',
-                    fontWeight: 'bold',
-                    padding: 0,
-                    fontSize: '11px',
-                    lineHeight: 1
-                  }}
-                >
-                  ×
-                </button>
-              </span>
-            ))}
+                Clear All
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Selected Passage Hint Bar */}
+        {selectedPassage && (
+          <div className="active-passage-hint-bar">
+            <span className="hint-indicator">📌 Selected for Assignment:</span>
+            <strong className="hint-title">{selectedPassage.title}</strong>
+            <button
+              type="button"
+              className="deselect-passage-btn"
+              onClick={() => setSelectedPassageId('')}
+            >
+              Deselect
+            </button>
           </div>
         )}
       </div>
 
-      {/* Unified Scrollable Body Card */}
+      {/* 2. Scrollable Body Table Card */}
       <div className="unassigned-scrollable-content">
         {unassignedPassages.length === 0 ? (
-          <div className="unassigned-empty" style={{ textAlign: 'center', padding: '40px 20px' }}>
-            <FontAwesomeIcon icon={faCheck} className="empty-check-icon" style={{ fontSize: '40px', color: '#16a34a', marginBottom: '12px' }} />
-            <h4 style={{ fontSize: '18px', fontWeight: 600, color: '#0f172a', margin: '0 0 4px 0' }}>All passages are assigned!</h4>
-            <p style={{ fontSize: '13px', color: '#64748b', margin: 0 }}>Every passage has been assigned to at least one test or course.</p>
+          <div className="unassigned-empty-celebration">
+            <div className="celebration-icon-box">
+              <FontAwesomeIcon icon={faCheck} />
+            </div>
+            <h4>All database passages are assigned!</h4>
+            <p>Great job! Every raw passage in the database has been routed to specific test or course syllabuses.</p>
           </div>
         ) : (
-          <div>
-            {/* Search Bar */}
-            <div className="unassigned-search-wrapper" style={{ marginBottom: '16px', position: 'relative' }}>
-              <FontAwesomeIcon icon={faSearch} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', fontSize: '14px' }} />
+          <div className="unassigned-body-wrap">
+            {/* Search Filter Box */}
+            <div className="unassigned-table-search-bar">
+              <FontAwesomeIcon icon={faSearch} className="search-icon" />
               <input
                 type="text"
-                placeholder="Search passages by title or content..."
+                placeholder="Filter unassigned queue by title or text..."
                 value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '9px 12px 9px 36px',
-                  borderRadius: '6px',
-                  border: '1px solid #cbd5e1',
-                  fontSize: '13px',
-                  fontFamily: "'Roboto Serif', serif",
-                  outline: 'none',
-                  boxSizing: 'border-box'
-                }}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="unassigned-search-input"
               />
+              {searchTerm && (
+                <button type="button" className="clear-search-btn" onClick={() => setSearchTerm('')}>
+                  <FontAwesomeIcon icon={faTimes} />
+                </button>
+              )}
             </div>
 
-            {/* Passage Selection List */}
-            <div className="unassigned-passage-table-wrapper" style={{ border: '1px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', background: '#ffffff', tableLayout: 'fixed' }}>
+            {/* Unassigned Passages Table */}
+            <div className="unassigned-table-wrapper">
+              <table className="unassigned-table">
                 <thead>
-                  <tr style={{ background: '#f8fafc', borderBottom: '1px solid #cbd5e1' }}>
-                    <th style={{ textAlign: 'left', padding: '12px 16px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '22px' }}>
-                        <button
-                          type="button"
-                          onClick={handleSelectAllUnassigned}
-                          style={{
-                            cursor: 'pointer',
-                            fontSize: '11px',
-                            fontWeight: 500,
-                            color: '#1e3a8a',
-                            background: '#eff6ff',
-                            padding: '3px 8px',
-                            borderRadius: '4px',
-                            border: '1px solid #bfdbfe'
-                          }}
-                        >
-                          {allFilteredUnassignedSelected ? 'Deselect All' : 'Select All'}
-                        </button>
-                        <span style={{ fontWeight: 600, fontSize: '13px', color: '#0f172a' }}>Unassigned Passages ({filteredPassages.length})</span>
-                      </div>
+                  <tr>
+                    <th className="select-all-th" style={{ width: '92px' }}>
+                      <button
+                        type="button"
+                        onClick={handleSelectAllUnassigned}
+                        className="select-all-pill-btn"
+                      >
+                        {allFilteredUnassignedSelected ? 'Deselect' : 'Select All'}
+                      </button>
                     </th>
-                    <th style={{ width: '90px', textAlign: 'center', padding: '12px 16px' }}>Action</th>
+                    <th style={{ width: '28%' }}>Passage Title &amp; Language</th>
+                    <th>Content Preview</th>
+                    <th className="action-th" style={{ width: '92px', textAlign: 'center' }}>Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredPassages.length === 0 ? (
                     <tr>
-                      <td colSpan={2} style={{ padding: '24px', textAlign: 'center', color: '#64748b', fontSize: '13px' }}>
-                        <FontAwesomeIcon icon={faExclamationTriangle} style={{ marginRight: '8px', color: '#f59e0b' }} />
-                        No unassigned passages match your search.
+                      <td colSpan={4} className="no-matches-td">
+                        <FontAwesomeIcon icon={faExclamationTriangle} className="warning-icon" />
+                        <span>No unassigned passages match your search criteria.</span>
                       </td>
                     </tr>
                   ) : (
                     filteredPassages.map((passage: any) => {
+                      const isHindi = passage.language === 'hindi' || /[\u0900-\u097F]/.test(passage.content || '');
+                      const wordCount = (passage.content || '').trim().split(/\s+/).filter(Boolean).length;
                       const isSelectedForAssign = selectedPassageId === passage._id;
                       const isCheckedForBulk = selectedUnassignedIds.includes(passage._id);
 
                       return (
                         <tr
                           key={passage._id}
-                          style={{
-                            background: isSelectedForAssign ? '#eff6ff' : isCheckedForBulk ? '#f8fafc' : undefined,
-                            borderBottom: '1px solid #e2e8f0',
-                            cursor: 'pointer'
-                          }}
+                          className={`${isSelectedForAssign ? 'row-selected-for-assign' : ''} ${isCheckedForBulk ? 'row-checked-for-bulk' : ''}`}
                           onClick={() => setSelectedPassageId(isSelectedForAssign ? '' : passage._id)}
                         >
-                          <td style={{ textAlign: 'left', padding: '10px 16px', overflow: 'hidden' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '22px', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-                              <input
-                                type="checkbox"
-                                checked={isCheckedForBulk || isSelectedForAssign}
-                                onChange={(e) => {
-                                  e.stopPropagation();
-                                  if (selectedUnassignedIds.includes(passage._id)) {
-                                    setSelectedUnassignedIds(prev => prev.filter(id => id !== passage._id));
-                                  } else {
-                                    setSelectedUnassignedIds(prev => [...prev, passage._id]);
-                                  }
-                                }}
-                                style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#2563eb', flexShrink: 0 }}
-                              />
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>
-                                <span style={{ fontWeight: 600, fontSize: '13.5px', color: '#0f172a', flexShrink: 0 }}>
-                                  {passage.title}
-                                </span>
-                                <span style={{ color: '#94a3b8', fontSize: '13px', flexShrink: 0 }}>—</span>
-                                <span style={{ color: '#64748b', fontSize: '12.5px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>
-                                  {passage.content}
-                                </span>
+                          <td className="checkbox-td" onClick={(e) => e.stopPropagation()}>
+                            <input
+                              type="checkbox"
+                              checked={isCheckedForBulk || isSelectedForAssign}
+                              onChange={() => {
+                                if (selectedUnassignedIds.includes(passage._id)) {
+                                  setSelectedUnassignedIds(prev => prev.filter(id => id !== passage._id));
+                                } else {
+                                  setSelectedUnassignedIds(prev => [...prev, passage._id]);
+                                }
+                              }}
+                              className="row-checkbox"
+                            />
+                          </td>
+                          <td className="title-td">
+                            <div className="passage-title-group">
+                              <div className="title-row-flex">
+                                <strong className="p-title">{passage.title || 'Untitled Passage'}</strong>
                                 {isSelectedForAssign && (
-                                  <span style={{ background: '#2563eb', color: '#ffffff', fontSize: '11px', padding: '2px 8px', borderRadius: '12px', fontWeight: 500, flexShrink: 0, marginLeft: '8px' }}>
-                                    Selected to Assign
-                                  </span>
+                                  <span className="ready-to-assign-badge">Selected for Assign</span>
                                 )}
+                              </div>
+                              <div className="p-meta-tags">
+                                <span className={`p-lang-badge ${isHindi ? 'is-hindi' : 'is-english'}`}>
+                                  {isHindi ? 'Hindi' : 'English'}
+                                </span>
+                                <span className="p-word-count">{wordCount} words</span>
+                                <span className="unassigned-status-tag">Unassigned</span>
                               </div>
                             </div>
                           </td>
-                          <td className="passage-actions" style={{ textAlign: 'center', padding: '10px 16px', width: '90px' }}>
+                          <td className="content-preview-td">
+                            <p className="p-content-snippet" title={passage.content}>
+                              {passage.content}
+                            </p>
+                          </td>
+                          <td className="passage-actions" onClick={(e) => e.stopPropagation()}>
                             {onEdit && (
                               <button
                                 type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onEdit(passage._id);
-                                }}
-                                className="edit-btn"
+                                onClick={() => onEdit(passage._id)}
+                                className="unassigned-edit-btn"
                                 title="Edit Passage"
-                                style={{
-                                  background: '#eff6ff',
-                                  color: '#2563eb',
-                                  border: '1px solid #bfdbfe',
-                                  padding: '4px 12px',
-                                  borderRadius: '4px',
-                                  fontSize: '12px',
-                                  fontWeight: 500,
-                                  cursor: 'pointer',
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '6px',
-                                  fontFamily: "'Roboto Serif', serif"
-                                }}
                               >
                                 <FontAwesomeIcon icon={faEdit} />
-                                Edit
+                                <span>Edit</span>
                               </button>
                             )}
                           </td>

@@ -181,3 +181,6 @@ strix-report.json
 strix-*.json
 strix.log
 strix-cli-config.json
+
+# Internal UI Audit & Reference
+design.md

@@ -1,34 +1,36 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
-  faFileAlt, 
+  faKeyboard, 
   faTrophy, 
-  faShoppingCart, 
-  faUserShield,
-  faSignOutAlt,
-  faBullhorn,
-  faGraduationCap,
-  faUsers,
-  faList,
-  faGlobe,
-  faBoxes,
-  faHistory,
-  faUserCircle,
-  faInfoCircle
+  faNewspaper, 
+  faGraduationCap, 
+  faBoxes, 
+  faUserShield, 
+  faBullhorn, 
+  faUsers, 
+  faHistory, 
+  faInfoCircle, 
+  faSignOutAlt, 
+  faServer,
+  faFileAlt
 } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../../contexts/AuthContext';
 import { API_CONFIG } from '../../../config/api';
 import './DepartmentHome.css';
+import '../../styles/admin-theme.css';
 
 interface Department {
   id: string;
   title: string;
   description: string;
   icon: any;
-  color: string;
+  btnIcon: any;
+  accentColor: string;
+  tag: string;
   route: string;
-  itemCount: number;
 }
 
 const DepartmentHome: React.FC = () => {
@@ -51,7 +53,12 @@ const DepartmentHome: React.FC = () => {
         const response = await fetch(`${API_CONFIG.BASE_URL}/admin/auth/dashboard-stats`);
         const data = await response.json();
         if (data.success) {
-          setStats(data.stats);
+          setStats(data.stats || {
+            totalUsers: 0,
+            activePassages: 0,
+            liveCompetitions: 0,
+            productsListed: 0
+          });
           setAdmins(data.admins || []);
           setActivities(data.activities || []);
         }
@@ -68,56 +75,62 @@ const DepartmentHome: React.FC = () => {
     {
       id: 'passage-management',
       title: 'Passage Management',
-      description: 'Manage typing passages, assignments and content',
-      icon: faFileAlt,
-      color: 'blue',
-      route: '/admin/department/passage-management',
-      itemCount: 4
+      description: 'Add new typing tests, browse directories, and manage unassigned content.',
+      icon: faKeyboard,
+      btnIcon: faFileAlt,
+      accentColor: '#1976d2',
+      tag: 'CONTENT',
+      route: '/admin/department/passage-management'
     },
     {
       id: 'exam-competition',
       title: 'Exam & Competition',
-      description: 'Handle live exams and competition events',
+      description: 'Schedule live exam slots, conduct tournaments, and monitor leaderboards.',
       icon: faTrophy,
-      color: 'orange',
-      route: '/admin/department/exam-competition',
-      itemCount: 2
+      btnIcon: faTrophy,
+      accentColor: '#c2410c',
+      tag: 'EXAMS',
+      route: '/admin/department/exam-competition'
     },
     {
       id: 'content-products',
       title: 'Content & Products',
-      description: 'Manage blogs, cards, coupons and products',
-      icon: faShoppingCart,
-      color: 'green',
-      route: '/admin/department/content-products',
-      itemCount: 4
-    },
-    {
-      id: 'admin-control',
-      title: 'Admin & User Control',
-      description: 'Handle admin and user deletion requests',
-      icon: faUserShield,
-      color: 'purple',
-      route: '/admin/department/admin-control',
-      itemCount: 2
-    },
-    {
-      id: 'ads-news',
-      title: 'Ads and News',
-      description: 'Manage custom news and slides for hero section',
-      icon: faBullhorn,
-      color: 'red',
-      route: '/admin/department/ads-news',
-      itemCount: 1
+      description: 'Publish blog articles, manage store merchandise, cards, and courier orders.',
+      icon: faNewspaper,
+      btnIcon: faBoxes,
+      accentColor: '#2e7d32',
+      tag: 'STORE & MEDIA',
+      route: '/admin/department/content-products'
     },
     {
       id: 'courses-coupons',
-      title: 'Course & Coupon Manager',
-      description: 'Manage typing courses, validity, prices, and coupons discount codes',
+      title: 'Courses & Coupons',
+      description: 'Configure structured typing courses, validity packages, and promo vouchers.',
       icon: faGraduationCap,
-      color: 'teal',
-      route: '/admin/department/courses-coupons',
-      itemCount: 2
+      btnIcon: faGraduationCap,
+      accentColor: '#0d9488',
+      tag: 'COURSES',
+      route: '/admin/department/courses-coupons'
+    },
+    {
+      id: 'ads-news',
+      title: 'News & Announcements',
+      description: 'Manage homepage hero promotional sliders, tickers, and candidate advisories.',
+      icon: faBullhorn,
+      btnIcon: faBullhorn,
+      accentColor: '#e11d48',
+      tag: 'MARKETING',
+      route: '/admin/department/ads-news'
+    },
+    {
+      id: 'admin-control',
+      title: 'Admin & Security',
+      description: 'Review admin authorizations, access control permissions, and user delete requests.',
+      icon: faUserShield,
+      btnIcon: faUserShield,
+      accentColor: '#8e24aa',
+      tag: 'SECURITY',
+      route: '/admin/department/admin-control'
     }
   ];
 
@@ -134,164 +147,255 @@ const DepartmentHome: React.FC = () => {
     }
   };
 
-  const quotes = [
-    "Great admins don't just manage systems — they empower communities.",
-    "Every passage you add helps someone crack their dream exam.",
-    "Consistency in operations leads to excellence in students' results.",
-    "Security and speed are the pillars of a successful exam platform.",
-    "Accuracy in admin operations is the foundation of student success.",
-    "Your dedication behind the scenes drives the typing speeds of tomorrow."
-  ];
-  const dailyQuote = quotes[new Date().getDate() % quotes.length];
-
   return (
-    <div className="department-home">
-      <div className="admin-master-container">
-        {/* Header */}
-        <div className="department-header">
-          <div className="header-content">
-            <h1 className="department-main-title">Admin Dashboard</h1>
-            <p className="department-subtitle">Select a department to manage platform operations</p>
-          </div>
-          <button onClick={handleLogout} className="logout-button">
-            <FontAwesomeIcon icon={faSignOutAlt} />
-            <span>Logout</span>
-          </button>
-        </div>
+    <>
+      <Helmet>
+        <title>Admin Dashboard — TypingHub</title>
+        <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+      </Helmet>
+      
+      <div className="department-home">
+        {/* Single Unified Master Container */}
+        <div className="admin-master-shell">
+          
+          {/* 1. Master Header Row */}
+          <header className="master-header-row">
+            <div className="master-header-left">
+              <h1 className="master-page-title">Admin Dashboard</h1>
+              <p className="master-page-subtitle">Select a department to manage platform operations</p>
+            </div>
 
-        {/* Department Cards Grid */}
-        <div className="departments-container">
-          {departments.map((dept) => (
-            <div key={dept.id} className={`department-card ${dept.color}`} onClick={() => handleDepartmentClick(dept.route)}>
-              <span className="department-label">{dept.title} Department</span>
-              <div className="department-icon-circle">
-                <FontAwesomeIcon icon={dept.icon} className="department-icon" />
+            <div className="master-header-right">
+              <button onClick={handleLogout} className="th-admin-logout-btn" title="Logout from Admin Dashboard">
+                <FontAwesomeIcon icon={faSignOutAlt} />
+                <span>Logout</span>
+              </button>
+            </div>
+          </header>
+
+          {/* 2. KPI Metrics Strip */}
+          <section className="master-kpi-grid">
+            <div className="kpi-card kpi-blue">
+              <div className="kpi-icon-tile">
+                <FontAwesomeIcon icon={faUsers} />
               </div>
-              <h3 className="department-title">{dept.title}</h3>
-              <p className="department-description">{dept.description}</p>
+              <div className="kpi-body">
+                <span className="kpi-label">Registered Candidates</span>
+                <div className="kpi-value">{loadingStats ? '—' : Number(stats.totalUsers || 0).toLocaleString()}</div>
+              </div>
             </div>
-          ))}
-        </div>
 
-        {/* Quick Stats Grid */}
-        <div className="admin-stats-grid">
-          <div className="stat-card">
-            <div className="stat-icon-wrapper blue-stat">
-              <FontAwesomeIcon icon={faUsers} />
+            <div className="kpi-card kpi-green">
+              <div className="kpi-icon-tile">
+                <FontAwesomeIcon icon={faKeyboard} />
+              </div>
+              <div className="kpi-body">
+                <span className="kpi-label">Exam &amp; Practice Passages</span>
+                <div className="kpi-value">{loadingStats ? '—' : Number(stats.activePassages || 0).toLocaleString()}</div>
+              </div>
             </div>
-            <div className="stat-details">
-              <span className="stat-label">Total Users</span>
-              <h3 className="stat-value">{loadingStats ? '...' : stats.totalUsers}</h3>
-            </div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-icon-wrapper teal-stat">
-              <FontAwesomeIcon icon={faList} />
-            </div>
-            <div className="stat-details">
-              <span className="stat-label">Active Passages</span>
-              <h3 className="stat-value">{loadingStats ? '...' : stats.activePassages}</h3>
-            </div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-icon-wrapper orange-stat">
-              <FontAwesomeIcon icon={faGlobe} />
-            </div>
-            <div className="stat-details">
-              <span className="stat-label">Live Exams</span>
-              <h3 className="stat-value">{loadingStats ? '...' : stats.liveCompetitions}</h3>
-            </div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-icon-wrapper green-stat">
-              <FontAwesomeIcon icon={faBoxes} />
-            </div>
-            <div className="stat-details">
-              <span className="stat-label">Products Listed</span>
-              <h3 className="stat-value">{loadingStats ? '...' : stats.productsListed}</h3>
-            </div>
-          </div>
-        </div>
 
-        {/* Dashboard Secondary Grid */}
-        <div className="dashboard-secondary-grid">
-          {/* Recent Activity Timeline */}
-          <div className="dashboard-section-block">
-            <div className="section-block-header">
-              <FontAwesomeIcon icon={faHistory} className="section-block-icon" />
-              <h4>Recent Platform Activity</h4>
+            <div className="kpi-card kpi-orange">
+              <div className="kpi-icon-tile">
+                <FontAwesomeIcon icon={faTrophy} />
+              </div>
+              <div className="kpi-body">
+                <span className="kpi-label">Live Exams &amp; Tournaments</span>
+                <div className="kpi-value">{loadingStats ? '—' : Number(stats.liveCompetitions || 0).toLocaleString()}</div>
+              </div>
             </div>
-            <div className="activity-timeline">
-              {loadingStats ? (
-                <div className="loading-placeholder">Loading activities...</div>
-              ) : activities.length > 0 ? (
-                activities.map((act, i) => (
-                  <div key={act.id || i} className="timeline-item">
-                    <div className="timeline-dot"></div>
-                    <div className="timeline-content">
-                      <p className="activity-text">{act.text}</p>
-                      <span className="activity-time">
-                        {new Date(act.timestamp).toLocaleDateString(undefined, { 
-                          month: 'short', 
-                          day: 'numeric', 
-                          hour: '2-digit', 
-                          minute: '2-digit' 
-                        })}
+
+            <div className="kpi-card kpi-purple">
+              <div className="kpi-icon-tile">
+                <FontAwesomeIcon icon={faBoxes} />
+              </div>
+              <div className="kpi-body">
+                <span className="kpi-label">Store Inventory &amp; Items</span>
+                <div className="kpi-value">{loadingStats ? '—' : Number(stats.productsListed || 0).toLocaleString()}</div>
+              </div>
+            </div>
+          </section>
+
+          {/* 3. Department Cards Section with Interconnected Lines */}
+          <section className="master-dept-section">
+            <div className="master-section-head">
+              <h2>Operational Departments</h2>
+              <span className="master-count-badge">6 Interconnected Divisions</span>
+            </div>
+
+            <div className="departments-network-container">
+              {/* Interconnected Horizontal & Vertical Colored Circuit Lines */}
+              <div className="network-rail-h rail-row-1" aria-hidden="true"></div>
+              <div className="network-rail-h rail-row-2" aria-hidden="true"></div>
+              <div className="network-rail-v rail-col-1" aria-hidden="true"></div>
+              <div className="network-rail-v rail-col-2" aria-hidden="true"></div>
+              <div className="network-junction junction-1" aria-hidden="true"></div>
+              <div className="network-junction junction-2" aria-hidden="true"></div>
+
+              <div className="master-departments-grid">
+                {departments.map((dept, idx) => (
+                  <div key={dept.id} className={`dept-wrapper-column dept-item-${idx + 1}`}>
+                    <div 
+                      className="th-card dept-panel-card" 
+                      style={{ '--accent': dept.accentColor } as React.CSSProperties}
+                      onClick={() => handleDepartmentClick(dept.route)}
+                    >
+                      <div className="dept-panel-icon-wrapper">
+                        <FontAwesomeIcon icon={dept.icon} className="dept-panel-icon" aria-hidden="true" />
+                      </div>
+                      
+                      <h3 className="dept-panel-title">
+                        <Link to={dept.route}>{dept.title}</Link>
+                      </h3>
+                      
+                      <p className="dept-panel-desc">{dept.description}</p>
+                      
+                      <div className="dept-panel-footer">
+                        <span className="dept-panel-tag">{dept.tag}</span>
+                        <button 
+                          type="button" 
+                          onClick={(e) => { e.stopPropagation(); handleDepartmentClick(dept.route); }}
+                          className="th-btn th-btn--sm dept-panel-btn"
+                        >
+                          <FontAwesomeIcon icon={dept.btnIcon} aria-hidden="true" />
+                          Open
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+
+
+          {/* 4. Secondary Split Section: Audit Feed & Staff Directory */}
+          <section className="master-split-grid">
+            
+            {/* Realtime Activity Feed */}
+            <div className="master-panel-block">
+              <div className="panel-block-header">
+                <div className="panel-header-left">
+                  <div className="panel-header-icon blue-icon">
+                    <FontAwesomeIcon icon={faHistory} />
+                  </div>
+                  <div>
+                    <h4>Recent Platform Activity</h4>
+                    <span className="panel-subtext">Latest operational actions logged across departments</span>
+                  </div>
+                </div>
+                <span className="panel-status-tag">Live Log</span>
+              </div>
+
+              <div className="exec-timeline-feed">
+                {loadingStats ? (
+                  <div className="panel-loading-state">
+                    <span className="loading-spinner-dot"></span> Loading audit feed...
+                  </div>
+                ) : activities.length > 0 ? (
+                  activities.map((act, i) => (
+                    <div key={act.id || i} className="exec-timeline-row">
+                      <div className="exec-timeline-indicator">
+                        <span className="exec-timeline-dot"></span>
+                        {i !== activities.length - 1 && <span className="exec-timeline-line"></span>}
+                      </div>
+                      <div className="exec-timeline-info">
+                        <p className="exec-activity-msg">{act.text}</p>
+                        <span className="exec-activity-time">
+                          <FontAwesomeIcon icon={faServer} />{' '}
+                          {new Date(act.timestamp).toLocaleDateString(undefined, { 
+                            month: 'short', 
+                            day: 'numeric', 
+                            hour: '2-digit', 
+                            minute: '2-digit' 
+                          })}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="panel-empty-state">
+                    <FontAwesomeIcon icon={faInfoCircle} /> No recent operational logs found.
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Admin Staff Directory */}
+            <div className="master-panel-block">
+              <div className="panel-block-header">
+                <div className="panel-header-left">
+                  <div className="panel-header-icon green-icon">
+                    <FontAwesomeIcon icon={faUserShield} />
+                  </div>
+                  <div>
+                    <h4>Admin Team Directory</h4>
+                    <span className="panel-subtext">Verified personnel with operational permissions</span>
+                  </div>
+                </div>
+                <span className="panel-status-tag green-tag">Verified</span>
+              </div>
+
+              <div className="exec-staff-list">
+                {loadingStats ? (
+                  <div className="panel-loading-state">
+                    <span className="loading-spinner-dot"></span> Loading officer list...
+                  </div>
+                ) : admins.length > 0 ? (
+                  admins.map((adm) => (
+                    <div key={adm._id || adm.email} className="exec-staff-row">
+                      <div className="staff-avatar-circle">
+                        {(adm.name || 'A').charAt(0).toUpperCase()}
+                      </div>
+                      <div className="staff-identity">
+                        <strong className="staff-name">{adm.name}</strong>
+                        <span className="staff-email">{adm.email}</span>
+                      </div>
+                      <span className={`staff-role-badge role-${(adm.role || 'sub_admin').toLowerCase()}`}>
+                        {(adm.role || 'sub_admin').replace('_', ' ').toUpperCase()}
                       </span>
                     </div>
+                  ))
+                ) : (
+                  <div className="panel-empty-state">
+                    <FontAwesomeIcon icon={faInfoCircle} /> No admin personnel found.
                   </div>
-                ))
-              ) : (
-                <div className="empty-placeholder">No recent activity logged.</div>
-              )}
+                )}
+              </div>
             </div>
-          </div>
 
-          {/* Authorized Team Directory */}
-          <div className="dashboard-section-block">
-            <div className="section-block-header">
-              <FontAwesomeIcon icon={faUserCircle} className="section-block-icon" />
-              <h4>Admin Team Directory</h4>
+          </section>
+
+          {/* 5. Security & Governance Notice Card */}
+          <section className="admin-security-banner-card">
+            <div className="security-banner-left">
+              <div className="security-icon-badge">
+                <FontAwesomeIcon icon={faUserShield} />
+              </div>
+              <div className="security-banner-content">
+                <div className="security-banner-headline">
+                  <span className="security-tag-pill">CONFIDENTIAL &amp; PROTECTED</span>
+                  <h3 className="security-banner-title">
+                    🛡️ TypingHub Admin Portal — Authorized Access Only
+                  </h3>
+                </div>
+                <p className="security-banner-desc">
+                  This management portal provides administrative control over exam passages, candidate records, competitions, and platform configuration. All actions, logins, and modifications are continuously logged for security and compliance audits.
+                </p>
+              </div>
             </div>
-            <div className="team-directory-list">
-              {loadingStats ? (
-                <div className="loading-placeholder">Loading team...</div>
-              ) : admins.length > 0 ? (
-                admins.map((adm) => (
-                  <div key={adm._id || adm.email} className="team-member-item">
-                    <div className="member-info">
-                      <strong className="member-name">{adm.name}</strong>
-                      <span className="member-email">{adm.email}</span>
-                    </div>
-                    <span className={`member-role-badge badge-${adm.role || 'sub_admin'}`}>
-                      {(adm.role || 'sub_admin').replace('_', ' ').toUpperCase()}
-                    </span>
-                  </div>
-                ))
-              ) : (
-                <div className="empty-placeholder">No admin team data available.</div>
-              )}
+
+            <div className="security-banner-badges">
+              <span className="sec-pill"><span className="sec-check">✓</span> TLS 256-Bit Encrypted</span>
+              <span className="sec-pill"><span className="sec-check">✓</span> Live Audit Logging</span>
+              <span className="sec-pill"><span className="sec-check">✓</span> Role-Based Authorization</span>
             </div>
-          </div>
-        </div>
+          </section>
 
-        {/* Motivation Card */}
-        <div className="daily-motivation-card">
-          <div className="motivation-icon">
-            <FontAwesomeIcon icon={faInfoCircle} />
-          </div>
-          <div className="motivation-content">
-            <strong>Daily Admin Motivation:</strong>
-            <p>"{dailyQuote}"</p>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="department-footer">
-          <p>🛡️ <strong>Secure Admin Portal</strong> — Authorized access only</p>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
