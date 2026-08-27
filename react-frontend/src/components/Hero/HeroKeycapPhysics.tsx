@@ -86,7 +86,7 @@ const HeroKeycapRain: React.FC = () => {
     if (W <= 820) return;
 
     // Number of concurrent drops — enough to look alive, not crowded
-    const COUNT = W > 1400 ? 16 : W > 1100 ? 12 : 8;
+    const COUNT = W > 1400 ? 10 : W > 1100 ? 7 : 5;
 
     // Safe zone: keycaps only spawn in left 25% or right 25%
     const safeLeft = () => Math.random() * (W * 0.24) + 8;
