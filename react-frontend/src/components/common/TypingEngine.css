@@ -14,7 +14,7 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.5px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   width: 100%;
   justify-content: space-between;
 }
@@ -56,7 +56,7 @@
   padding: 0;
   font-family: 'Roboto Serif', serif;
   background: white;
-  min-height: 100vh;
+  min-height: auto;
   display: block !important;
   position: relative;
   z-index: 1;
@@ -80,11 +80,11 @@
   flex-wrap: nowrap;
   width: 100%;
   margin: 0;
-  min-height: calc(100vh - 40px);
+  min-height: auto;
   padding: 0;
   gap: 0;
   background: #fff;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   position: relative;
   z-index: 2;
   overflow: hidden;
@@ -108,7 +108,8 @@
 .test-header {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between; /* Push left and right groups apart */
+  justify-content: space-between;
+  /* Push left and right groups apart */
   gap: 8px;
   margin: 0;
   background: #e3f2fd;
@@ -116,7 +117,7 @@
   border-radius: 0;
   width: 100%;
   font-size: 13px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   border: 1px solid #bbdefb;
   align-items: center;
   position: relative;
@@ -126,14 +127,17 @@
 .test-header-left,
 .test-header-right {
   display: flex;
-  gap: 12px; /* Normal gap for left side */
+  gap: 12px;
+  /* Normal gap for left side */
   align-items: center;
   flex-wrap: wrap;
 }
 
 .test-header-right {
-  gap: 6px; /* Reduced gap for right side items */
-  margin-left: auto; /* Push right group all the way to the right */
+  gap: 6px;
+  /* Reduced gap for right side items */
+  margin-left: auto;
+  /* Push right group all the way to the right */
 }
 
 /* Selector group with improved styling */
@@ -154,13 +158,16 @@
 }
 
 select {
-  padding: 4px 24px 4px 6px; /* Reduced padding, keep space for arrow (we'll hide it) */
+  padding: 4px 24px 4px 6px;
+  /* Reduced padding, keep space for arrow (we'll hide it) */
   font-size: 12px;
   border: 1px solid #90caf9;
   border-radius: 4px;
   background: #fff;
-  width: auto; /* Fit content */
-  min-width: 0; /* Prevent default min-width */
+  width: auto;
+  /* Fit content */
+  min-width: 0;
+  /* Prevent default min-width */
   transition: all 0.3s ease;
   cursor: pointer;
   color: #1a2a44;
@@ -242,13 +249,15 @@ select:focus {
   font-weight: 600;
   color: #fff;
   background: #ef5350;
-  padding: 4px 8px; /* Tighter padding */
+  padding: 4px 8px;
+  /* Tighter padding */
   border-radius: 4px;
-  min-width: auto; /* Fit content */
+  min-width: auto;
+  /* Fit content */
   width: fit-content;
   text-align: center;
   transition: all 0.3s ease;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   font-family: 'Montserrat', sans-serif !important;
 }
 
@@ -262,17 +271,17 @@ select:focus {
   font-size: 18px !important;
   line-height: 1.2;
   font-family: 'Times New Roman', Times, serif;
-  height: 206.5px;
-  min-height: 206.5px;
-  max-height: 206.5px;
+  height: 225px;
+  min-height: 225px;
+  max-height: 225px;
   overflow-y: auto;
-  padding: 15px;
+  padding: 14px 15px;
   border: 2px solid #e0e0e0;
   border-radius: 0;
   background: #fff;
   box-shadow: none;
   margin: 0;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
 }
 
 .typing-test-container .sample-text {
@@ -348,11 +357,11 @@ select:focus {
   color: #333333 !important;
   line-height: 1.2;
   font-family: 'Times New Roman', Times, serif !important;
-  height: 206.5px;
-  min-height: 206.5px;
-  max-height: 206.5px;
+  height: 225px;
+  min-height: 225px;
+  max-height: 225px;
   resize: none;
-  padding: 15px;
+  padding: 14px 15px;
   border: 2px solid #e0e0e0;
   border-radius: 0;
   background: #fff;
@@ -433,7 +442,7 @@ select:focus {
   gap: 8px;
   min-width: 120px;
   justify-content: center;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   background: linear-gradient(135deg, #42a5f5, #2196f3);
   color: #fff;
   font-family: 'Roboto Serif', serif;
@@ -442,7 +451,7 @@ select:focus {
 .btn:hover:not(:disabled) {
   background: linear-gradient(135deg, #2196f3, #1e88e5);
   transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
 }
 
 .btn:disabled {
@@ -510,12 +519,12 @@ select:focus {
   max-width: 400px !important;
   display: flex !important;
   flex-direction: column !important;
-  padding: 16px !important;
+  padding: 12px !important;
   background: #f8fafc !important;
   box-shadow: inset 0 0 0 1px #e3f2fd !important;
   border-radius: 12px !important;
   height: auto !important;
-  min-height: calc(100vh - 200px) !important;
+  min-height: auto !important;
   position: relative !important;
   top: 0 !important;
   margin-top: 0 !important;
@@ -523,7 +532,7 @@ select:focus {
   overflow: visible !important;
   border: 1px solid #e3f2fd !important;
   justify-content: flex-start !important;
-  gap: 8px !important;
+  gap: 6px !important;
 }
 
 /* Result section header */
@@ -553,7 +562,7 @@ select:focus {
   align-items: center !important;
   font-size: 12px !important;
   background: #ffffff !important;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.08) !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08) !important;
   transition: all 0.3s ease !important;
   font-family: 'Roboto Serif', serif !important;
   flex-shrink: 0 !important;
@@ -565,7 +574,7 @@ select:focus {
 .metric-block:hover {
   transform: translateY(-1px) !important;
   background: #fafafa !important;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
 }
 
 .metric-block.primary-stat {
@@ -700,13 +709,13 @@ select:focus {
   border-radius: 8px;
   text-align: center;
   border: 1px solid #e0e0e0;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   transition: all 0.2s ease;
 }
 
 .typing-test-container .stat-item:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 .typing-test-container .stat-label {
@@ -792,20 +801,20 @@ body.feedback-open {
     padding: 15px;
     width: 100%;
   }
-  
+
   .test-main {
     padding-right: 15px;
   }
-  
+
   .result-section {
     max-width: 350px;
     min-width: 320px;
   }
-  
+
   .test-header {
     grid-template-columns: repeat(3, 1fr);
   }
-  
+
   .feedback-stats {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -816,11 +825,11 @@ body.feedback-open {
     flex-direction: column !important;
     width: 100% !important;
   }
-  
+
   .test-main {
     padding-right: 0 !important;
   }
-  
+
   .result-section {
     max-width: 100% !important;
     min-width: 100% !important;
@@ -829,14 +838,14 @@ body.feedback-open {
     margin-left: 0 !important;
     height: auto !important;
   }
-  
+
   .test-header {
     grid-template-columns: repeat(2, 1fr) !important;
   }
-  
+
   .sample-text-container,
   .typing-area {
-    height: 200px !important;
+    height: 175px !important;
   }
 }
 
@@ -845,12 +854,12 @@ body.feedback-open {
     padding: 0;
     width: 100%;
   }
-  
+
   .test-container {
     padding: 10px;
     width: 100%;
   }
-  
+
   /* Mobile responsive header - CSS Grid with 2 rows */
   .test-header {
     display: grid !important;
@@ -861,13 +870,13 @@ body.feedback-open {
     align-items: center !important;
     justify-items: stretch !important;
   }
-  
+
   /* Remove flex from parent groups - use display: contents */
   .test-header-left,
   .test-header-right {
     display: contents !important;
   }
-  
+
   /* All selector groups in first row - equal width */
   .selector-group {
     display: flex !important;
@@ -876,20 +885,20 @@ body.feedback-open {
     gap: 3px !important;
     min-width: 0 !important;
   }
-  
+
   .selector-group select {
     width: 100% !important;
     min-width: 0 !important;
     font-size: 10px !important;
     padding: 3px 4px !important;
   }
-  
+
   .selector-label {
     white-space: nowrap !important;
     font-size: 9px !important;
     text-align: center !important;
   }
-  
+
   /* Timer takes full width on second row */
   .timer {
     grid-column: 1 / -1 !important;
@@ -898,7 +907,7 @@ body.feedback-open {
     font-size: 16px !important;
     padding: 6px 10px !important;
   }
-  
+
   .control-buttons {
     flex-direction: row;
     justify-content: flex-start;
@@ -911,43 +920,43 @@ body.feedback-open {
     margin-left: 0;
     order: 99;
   }
-  
+
   .btn {
     flex: 1;
     min-width: 0;
   }
-  
+
   .feedback-content {
     width: 95%;
     padding: 15px;
   }
-  
+
   .feedback-stats {
     grid-template-columns: repeat(2, 1fr);
   }
-  
+
   .stat-item {
     padding: 10px;
   }
-  
+
   .stat-value {
     font-size: 18px;
   }
-  
+
   .feedback-message {
     font-size: 20px;
   }
-  
+
   .result-section {
     margin: 10px !important;
     padding: 15px !important;
   }
-  
+
   .metric-block {
     padding: 12px 10px !important;
     font-size: 12px !important;
   }
-  
+
   .metric-block span:last-child {
     min-width: 50px !important;
     font-size: 14px !important;
@@ -959,41 +968,41 @@ body.feedback-open {
     padding: 0;
     width: 100%;
   }
-  
+
   .test-container {
     padding: 5px;
     width: 100%;
   }
-  
+
   .sample-text-container,
   .typing-area {
     height: 180px;
   }
-  
+
   .metric-block {
     font-size: 12px;
     padding: 10px 8px;
     margin: 4px 0;
   }
-  
+
   .result-header h3 {
     font-size: 16px;
   }
-  
+
   .control-buttons {
     gap: 8px;
   }
-  
+
   .btn {
     padding: 8px 12px;
     font-size: 13px;
   }
-  
+
   .result-section {
     margin: 5px;
     padding: 10px;
   }
-  
+
   .metric-block span:last-child {
     min-width: 45px;
     font-size: 13px;
@@ -1034,7 +1043,7 @@ body.feedback-open {
 .test-footer {
   background: #f5f5f5;
   border-top: 1px solid #e0e0e0;
-  box-shadow: 0 -2px 4px rgba(0,0,0,0.05);
+  box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.05);
 }
 
 /* Ensure feedback modal doesn't affect header/footer visibility */
@@ -1049,16 +1058,17 @@ body.feedback-open {
 
 /* Add styles for idle time metric */
 #live-idle-time {
-  color: #ff9800; /* Orange color to indicate idle state */
+  color: #ff9800;
+  /* Orange color to indicate idle state */
   font-weight: 600;
-} 
+}
 
 .centered-typing-test .typing-test-container,
 .centered-typing-test .test-container {
   max-width: 800px !important;
   margin: 0 auto !important;
   width: 100% !important;
-} 
+}
 
 /* Enhanced feedback modal styling */
 .feedback-stats {
@@ -1117,7 +1127,7 @@ body.feedback-open {
 
 .typing-test-container .stat-item.secondary-stat .stat-value {
   color: #f57c00;
-} 
+}
 
 /* ==========================================================
    Compact Exam-Like Override (single final layer)
@@ -1155,10 +1165,11 @@ body.feedback-open {
 .typing-test-container .sample-text-container,
 .typing-test-container .typing-area {
   flex: 1 1 auto !important;
-  height: 240px !important;
-  min-height: 210px !important;
-  max-height: 270px !important;
+  height: 227px !important;
+  min-height: 200px !important;
+  max-height: 250px !important;
   margin-bottom: 0 !important;
+  padding: 14px 15px !important;
   border-radius: 6px !important;
 }
 
@@ -1317,9 +1328,9 @@ body.feedback-open {
 
 .typing-test-container .metric-block {
   margin: 0 !important;
-  margin-bottom: 6px !important;
-  min-height: 40px !important;
-  padding: 10px 12px !important;
+  margin-bottom: 5px !important;
+  min-height: 38px !important;
+  padding: 8px 12px !important;
   font-size: 12px !important;
   box-shadow: none !important;
   border: 1px solid #e2e8f0 !important;
