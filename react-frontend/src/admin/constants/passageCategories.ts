@@ -73,50 +73,116 @@ export const COURSE_CATEGORIES: CourseCategory[] = [
 ];
 
 export const CATEGORY_DISPLAY_NAMES: { [key: string]: string } = {
+  // Test categories (both kebab and legacy/alternate title keys)
   'create-test': 'Create Test',
+  'Create Test': 'Create Test',
   'typing-test': 'General Typing Test',
+  'Typing Test': 'General Typing Test',
+  'General Typing Test': 'General Typing Test',
   'ssc-cgl': 'SSC CGL Tier-II',
+  'SSC CGL': 'SSC CGL Tier-II',
+  'SSC CGL Tier-II': 'SSC CGL Tier-II',
   'ssc-chsl': 'SSC CHSL Tier-II',
+  'SSC CHSL': 'SSC CHSL Tier-II',
+  'SSC CHSL Tier-II': 'SSC CHSL Tier-II',
   'rrb-ntpc': 'RRB NTPC',
+  'RRB NTPC': 'RRB NTPC',
   'junior-assistant': 'Junior Assistant',
+  'Junior Assistant': 'Junior Assistant',
   'superintendent': 'Superintendent',
+  'Superintendent': 'Superintendent',
   'junior-court-assistant': 'Junior Court Assistant',
+  'Junior Court Assistant': 'Junior Court Assistant',
   'certificate-test': 'Certificate Test',
+  'Certificate Test': 'Certificate Test',
   'up-police': 'UP Police ASI / Clerk',
+  'UP Police': 'UP Police ASI / Clerk',
+  'UP Police ASI / Clerk': 'UP Police ASI / Clerk',
   'bihar-police': 'Bihar Police Typist',
+  'Bihar Police': 'Bihar Police Typist',
+  'Bihar Police Typist': 'Bihar Police Typist',
   'aiims-crc': 'AIIMS CRC Typist',
+  'AIIMS CRC': 'AIIMS CRC Typist',
+  'AIIMS CRC Typist': 'AIIMS CRC Typist',
   'allahabad-high-court': 'Allahabad High Court (AHC)',
+  'Allahabad High Court': 'Allahabad High Court (AHC)',
+  'Allahabad High Court (AHC)': 'Allahabad High Court (AHC)',
   'kvs-nvs': 'KVS / NVS (LDC / JSA)',
+  'KVS / NVS': 'KVS / NVS (LDC / JSA)',
+  'KVS': 'KVS / NVS (LDC / JSA)',
+  'KVS / NVS (LDC / JSA)': 'KVS / NVS (LDC / JSA)',
   'delhi-police-hcm': 'Delhi Police HCM',
+  'Delhi Police HCM': 'Delhi Police HCM',
   'epfo-ssa': 'EPFO SSA',
+  'EPFO SSA': 'EPFO SSA',
   'rsmssb-ldc': 'RSSB / RSMSSB LDC (Rajasthan)',
+  'RSMSSB LDC': 'RSSB / RSMSSB LDC (Rajasthan)',
+  'RSSB / RSMSSB LDC': 'RSSB / RSMSSB LDC (Rajasthan)',
   'upsssc-ja': 'UPSSSC Junior Assistant (UP)',
+  'UPSSSC Junior Assistant': 'UPSSSC Junior Assistant (UP)',
+  'UPSSSC Junior Assistant (UP)': 'UPSSSC Junior Assistant (UP)',
   'mp-cpct': 'MP PEB / CPCT (MP)',
+  'MP CPCT': 'MP PEB / CPCT (MP)',
+  'MP PEB / CPCT': 'MP PEB / CPCT (MP)',
+  'MP PEB / CPCT (MP)': 'MP PEB / CPCT (MP)',
   'psssb-clerk': 'Punjab SSSC / PSSSB Clerk',
+  'PSSSB Clerk': 'Punjab SSSC / PSSSB Clerk',
+  'Punjab SSSC / PSSSB Clerk': 'Punjab SSSC / PSSSB Clerk',
   'district-court': 'District Court Legal Typing',
+  'District Court': 'District Court Legal Typing',
+  'District Court Legal Typing': 'District Court Legal Typing',
   'supreme-court-jca': 'Supreme Court JCA',
+  'Supreme Court JCA': 'Supreme Court JCA',
   'delhi-high-court': 'Delhi High Court (DHC)',
+  'Delhi High Court': 'Delhi High Court (DHC)',
+  'Delhi High Court (DHC)': 'Delhi High Court (DHC)',
   'patna-high-court': 'Patna High Court',
+  'Patna High Court': 'Patna High Court',
   'rajasthan-high-court': 'Rajasthan High Court (RHC)',
+  'Rajasthan High Court': 'Rajasthan High Court (RHC)',
+  'Rajasthan High Court (RHC)': 'Rajasthan High Court (RHC)',
   'punjab-haryana-high-court': 'Punjab & Haryana High Court (PHHC)',
+  'Punjab & Haryana High Court': 'Punjab & Haryana High Court (PHHC)',
+  'Punjab & Haryana High Court (PHHC)': 'Punjab & Haryana High Court (PHHC)',
   'mp-high-court': 'MP High Court (MPH)',
+  'MP High Court': 'MP High Court (MPH)',
+  'MP High Court (MPH)': 'MP High Court (MPH)',
   'bombay-high-court': 'Bombay High Court (BHC)',
+  'Bombay High Court': 'Bombay High Court (BHC)',
+  'Bombay High Court (BHC)': 'Bombay High Court (BHC)',
+
+  // Course categories
   'ssc-cgl-course': 'SSC CGL Course',
+  'SSC CGL Course': 'SSC CGL Course',
   'ssc-chsl-course': 'SSC CHSL Course',
+  'SSC CHSL Course': 'SSC CHSL Course',
   'rrb-ntpc-course': 'RRB NTPC Course',
+  'RRB NTPC Course': 'RRB NTPC Course',
   'junior-assistant-course': 'Junior Assistant Course',
+  'Junior Assistant Course': 'Junior Assistant Course',
   'superintendent-course': 'Superintendent Course',
+  'Superintendent Course': 'Superintendent Course',
   'junior-court-assistant-course': 'Junior Court Assistant Course',
+  'Junior Court Assistant Course': 'Junior Court Assistant Course',
   'up-police-course': 'UP Police Course',
+  'UP Police Course': 'UP Police Course',
   'bihar-police-course': 'Bihar Police Course',
+  'Bihar Police Course': 'Bihar Police Course',
   'aiims-crc-course': 'AIIMS CRC Course',
+  'AIIMS CRC Course': 'AIIMS CRC Course',
   'allahabad-high-court-course': 'Allahabad High Court Course',
+  'Allahabad High Court Course': 'Allahabad High Court Course',
   'complete-typing-course': 'Complete Typing Course',
+  'Complete Typing Course': 'Complete Typing Course',
   'complete-typing': 'Complete Typing Course',
   'delhi-police-hcm-course': 'Delhi Police HCM Course',
+  'Delhi Police HCM Course': 'Delhi Police HCM Course',
   'epfo-ssa-course': 'EPFO SSA Course',
+  'EPFO SSA Course': 'EPFO SSA Course',
   'kvs-nvs-course': 'KVS / NVS Course',
-  'mp-cpct-course': 'MP CPCT Course'
+  'KVS / NVS Course': 'KVS / NVS Course',
+  'mp-cpct-course': 'MP CPCT Course',
+  'MP CPCT Course': 'MP CPCT Course'
 };
 
 export const COURSE_MAPPING: { [courseId: string]: string } = {
@@ -130,7 +196,11 @@ export const COURSE_MAPPING: { [courseId: string]: string } = {
   'bihar-police-course': 'bihar-police',
   'aiims-crc-course': 'aiims-crc',
   'allahabad-high-court-course': 'allahabad-high-court',
-  'complete-typing-course': 'complete-typing'
+  'complete-typing-course': 'complete-typing',
+  'delhi-police-hcm-course': 'delhi-police-hcm',
+  'epfo-ssa-course': 'epfo-ssa',
+  'kvs-nvs-course': 'kvs-nvs',
+  'mp-cpct-course': 'mp-cpct'
 };
 
 export const getUniqueDisplayCategories = (testTypes: string[] | undefined): string[] => {
@@ -142,4 +212,24 @@ export const getUniqueDisplayCategories = (testTypes: string[] | undefined): str
 export const getKeysForDisplayName = (displayName: string): string[] => {
   const keys = Object.keys(CATEGORY_DISPLAY_NAMES).filter(k => CATEGORY_DISPLAY_NAMES[k] === displayName);
   return Array.from(new Set([...keys, displayName]));
+};
+
+export const passageMatchesCategory = (testTypes: string[] | undefined, filterCatId: string): boolean => {
+  if (!testTypes || !Array.isArray(testTypes) || !filterCatId) return false;
+  
+  const normalize = (s: string) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  
+  const targetNorm = normalize(filterCatId);
+  const targetDisplayNorm = normalize(CATEGORY_DISPLAY_NAMES[filterCatId] || '');
+  
+  return testTypes.some(t => {
+    const tNorm = normalize(t);
+    const tDisplayNorm = normalize(CATEGORY_DISPLAY_NAMES[t] || '');
+    return (
+      tNorm === targetNorm ||
+      (targetDisplayNorm && tNorm === targetDisplayNorm) ||
+      (tDisplayNorm && tDisplayNorm === targetDisplayNorm) ||
+      (tDisplayNorm && tDisplayNorm === targetNorm)
+    );
+  });
 };

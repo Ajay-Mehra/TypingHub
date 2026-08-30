@@ -23,7 +23,8 @@ import { API_CONFIG } from '../../../config/api';
 
 import {
   TEST_CATEGORIES,
-  COURSE_CATEGORIES
+  COURSE_CATEGORIES,
+  CATEGORY_DISPLAY_NAMES
 } from '../../constants/passageCategories';
 
 interface UnassignedPassagesProps {
@@ -83,21 +84,21 @@ const UnassignedPassages: React.FC<UnassignedPassagesProps> = ({ onEdit }) => {
   const showToast = (type: ToastType, message: string) => setToast({ show: true, type, message });
   const hideToast = () => setToast(prev => ({ ...prev, show: false }));
 
-  const handleTestToggle = (catName: string) => {
+  const handleTestToggle = (catId: string) => {
     setSelectedTestCats(prev =>
-      prev.includes(catName) ? prev.filter(c => c !== catName) : [...prev, catName]
+      prev.includes(catId) ? prev.filter(c => c !== catId) : [...prev, catId]
     );
   };
 
-  const handleCourseToggle = (catName: string) => {
+  const handleCourseToggle = (catId: string) => {
     setSelectedCourseCats(prev =>
-      prev.includes(catName) ? prev.filter(c => c !== catName) : [...prev, catName]
+      prev.includes(catId) ? prev.filter(c => c !== catId) : [...prev, catId]
     );
   };
 
-  const handleRemoveCat = (catName: string) => {
-    setSelectedTestCats(prev => prev.filter(c => c !== catName));
-    setSelectedCourseCats(prev => prev.filter(c => c !== catName));
+  const handleRemoveCat = (catId: string) => {
+    setSelectedTestCats(prev => prev.filter(c => c !== catId));
+    setSelectedCourseCats(prev => prev.filter(c => c !== catId));
   };
 
   const clearAllSelectedCats = () => {
@@ -245,12 +246,12 @@ const UnassignedPassages: React.FC<UnassignedPassagesProps> = ({ onEdit }) => {
                     </div>
                     <div className="dropdown-options-scroll">
                       {filteredTestCats.map((cat) => {
-                        const isChecked = selectedTestCats.includes(cat.name);
+                        const isChecked = selectedTestCats.includes(cat.id);
                         return (
                           <div
                             key={cat.id}
                             className={`dropdown-option-row ${isChecked ? 'is-selected' : ''}`}
-                            onClick={() => handleTestToggle(cat.name)}
+                            onClick={() => handleTestToggle(cat.id)}
                           >
                             <div className="checkbox-row-wrap">
                               <span className={`custom-check-box ${isChecked ? 'is-checked' : ''}`}>
@@ -309,12 +310,12 @@ const UnassignedPassages: React.FC<UnassignedPassagesProps> = ({ onEdit }) => {
                     </div>
                     <div className="dropdown-options-scroll">
                       {filteredCourseCats.map((cat) => {
-                        const isChecked = selectedCourseCats.includes(cat.name);
+                        const isChecked = selectedCourseCats.includes(cat.id);
                         return (
                           <div
                             key={cat.id}
                             className={`dropdown-option-row ${isChecked ? 'is-selected' : ''}`}
-                            onClick={() => handleCourseToggle(cat.name)}
+                            onClick={() => handleCourseToggle(cat.id)}
                           >
                             <div className="checkbox-row-wrap">
                               <span className={`custom-check-box ${isChecked ? 'is-checked' : ''}`}>
@@ -380,14 +381,14 @@ const UnassignedPassages: React.FC<UnassignedPassagesProps> = ({ onEdit }) => {
               Target Categories ({allSelectedCats.length}):
             </span>
             <div className="tags-chips-container">
-              {allSelectedCats.map((catName) => (
-                <span key={catName} className="target-cat-tag-pill">
-                  {catName}
+              {allSelectedCats.map((catId) => (
+                <span key={catId} className="target-cat-tag-pill">
+                  {CATEGORY_DISPLAY_NAMES[catId] || catId}
                   <button
                     type="button"
-                    onClick={() => handleRemoveCat(catName)}
+                    onClick={() => handleRemoveCat(catId)}
                     className="tag-remove-x"
-                    title={`Remove ${catName}`}
+                    title={`Remove ${CATEGORY_DISPLAY_NAMES[catId] || catId}`}
                   >
                     ×
                   </button>

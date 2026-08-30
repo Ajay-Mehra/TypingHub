@@ -21,19 +21,21 @@ import { useTypingTest } from '../../hooks/useTypingTest';
 import TypingReportModal from './TypingReportModal';
 import './TypingEngine.css';
 
-interface TypingEngineProps {
-  config: {
-    testName: string;
-    timeLimit: number;
-    passageCategory: string;
-    qualificationCriteria: {
-      minWpm: number;
-      minAccuracy: number;
-    };
-    customPassage?: string;
-    initialPassageIndex?: number;
-    onTestComplete?: (results: Record<string, unknown>) => void;
+export interface TypingEngineConfig {
+  testName: string;
+  timeLimit: number;
+  passageCategory: string;
+  qualificationCriteria: {
+    minWpm: number;
+    minAccuracy: number;
   };
+  customPassage?: string;
+  initialPassageIndex?: number;
+  onTestComplete?: (results: Record<string, unknown>) => void;
+}
+
+export interface TypingEngineProps {
+  config: TypingEngineConfig;
   backButton?: React.ReactNode;
   hideDurationSelector?: boolean;
   hidePassageSelector?: boolean;

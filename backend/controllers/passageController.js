@@ -155,22 +155,23 @@ const getCategoryAliases = (testType) => {
   const norm = raw.toLowerCase().replace(/\s+/g, '-');
   
   const aliasMap = {
-    'ssc-cgl': ['SSC CGL', 'ssc-cgl'],
-    'ssc-chsl': ['SSC CHSL', 'ssc-chsl'],
+    // Tests
+    'ssc-cgl': ['SSC CGL', 'ssc-cgl', 'SSC CGL Tier-II'],
+    'ssc-chsl': ['SSC CHSL', 'ssc-chsl', 'SSC CHSL Tier-II'],
     'rrb-ntpc': ['RRB NTPC', 'rrb-ntpc'],
     'junior-assistant': ['Junior Assistant', 'junior-assistant'],
     'superintendent': ['Superintendent', 'superintendent'],
     'junior-court-assistant': ['Junior Court Assistant', 'junior-court-assistant', 'Supreme Court JCA', 'supreme-court-jca'],
     'supreme-court-jca': ['Supreme Court JCA', 'supreme-court-jca', 'Junior Court Assistant', 'junior-court-assistant'],
-    'up-police': ['UP Police', 'up-police'],
-    'bihar-police': ['Bihar Police', 'bihar-police'],
-    'aiims-crc': ['AIIMS CRC', 'aiims-crc'],
-    'allahabad-high-court': ['Allahabad High Court', 'allahabad-high-court'],
-    'kvs-nvs': ['KVS / NVS', 'kvs-nvs', 'KVS', 'KVS JSA'],
+    'up-police': ['UP Police', 'up-police', 'UP Police ASI / Clerk'],
+    'bihar-police': ['Bihar Police', 'bihar-police', 'Bihar Police Typist'],
+    'aiims-crc': ['AIIMS CRC', 'aiims-crc', 'AIIMS CRC Typist'],
+    'allahabad-high-court': ['Allahabad High Court', 'allahabad-high-court', 'Allahabad High Court (AHC)'],
+    'kvs-nvs': ['KVS / NVS', 'kvs-nvs', 'KVS', 'KVS JSA', 'KVS / NVS (LDC / JSA)'],
     'delhi-police-hcm': ['Delhi Police HCM', 'delhi-police-hcm', 'Delhi Police'],
     'epfo-ssa': ['EPFO SSA', 'epfo-ssa', 'EPFO'],
     'rsmssb-ldc': ['RSMSSB LDC', 'rsmssb-ldc'],
-    'upsssc-ja': ['UPSSSC Junior Assistant', 'upsssc-ja', 'Junior Assistant', 'junior-assistant'],
+    'upsssc-ja': ['UPSSSC Junior Assistant', 'upsssc-ja'],
     'mp-cpct': ['MP CPCT', 'mp-cpct'],
     'psssb-clerk': ['PSSSB Clerk', 'psssb-clerk'],
     'district-court': ['District Court', 'district-court'],
@@ -181,7 +182,24 @@ const getCategoryAliases = (testType) => {
     'mp-high-court': ['MP High Court', 'mp-high-court'],
     'bombay-high-court': ['Bombay High Court', 'bombay-high-court'],
     'typing-test': ['Typing Test', 'typing-test', 'general', 'General'],
-    'certificate-test': ['Certificate Test', 'certificate-test']
+    'certificate-test': ['Certificate Test', 'certificate-test'],
+
+    // Courses (Strictly separate from Tests)
+    'ssc-cgl-course': ['SSC CGL Course', 'ssc-cgl-course'],
+    'ssc-chsl-course': ['SSC CHSL Course', 'ssc-chsl-course'],
+    'rrb-ntpc-course': ['RRB NTPC Course', 'rrb-ntpc-course'],
+    'junior-assistant-course': ['Junior Assistant Course', 'junior-assistant-course'],
+    'superintendent-course': ['Superintendent Course', 'superintendent-course'],
+    'junior-court-assistant-course': ['Junior Court Assistant Course', 'junior-court-assistant-course'],
+    'up-police-course': ['UP Police Course', 'up-police-course'],
+    'bihar-police-course': ['Bihar Police Course', 'bihar-police-course'],
+    'aiims-crc-course': ['AIIMS CRC Course', 'aiims-crc-course'],
+    'allahabad-high-court-course': ['Allahabad High Court Course', 'allahabad-high-court-course'],
+    'delhi-police-hcm-course': ['Delhi Police HCM Course', 'delhi-police-hcm-course'],
+    'epfo-ssa-course': ['EPFO SSA Course', 'epfo-ssa-course'],
+    'kvs-nvs-course': ['KVS / NVS Course', 'kvs-nvs-course'],
+    'mp-cpct-course': ['MP CPCT Course', 'mp-cpct-course'],
+    'complete-typing-course': ['Complete Typing Course', 'complete-typing-course', 'complete-typing']
   };
 
   const matched = aliasMap[norm] || [];
@@ -261,16 +279,7 @@ const createPassage = async (req, res) => {
         }
       }
 
-      // Expand categories using courseMapping
-      const expandedCategories = [];
-      for (const category of sanitizedCategories) {
-        expandedCategories.push(category);
-        if (courseMapping[category]) {
-          expandedCategories.push(courseMapping[category]);
-        }
-      }
-      // Remove duplicates
-      finalTestTypes = [...new Set(expandedCategories)];
+      finalTestTypes = Array.from(new Set(sanitizedCategories));
     }
 
     const existingPassage = await Passage.findOne({
@@ -435,31 +444,7 @@ const assignPassage = async (req, res) => {
       return res.status(404).json({ message: 'Passage not found' });
     }
 
-    // Map course display names to their kebab-case equivalents for compatibility
-    const courseMapping = {
-      'SSC CGL Course': 'ssc-cgl',
-      'SSC CHSL Course': 'ssc-chsl',
-      'RRB NTPC Course': 'rrb-ntpc',
-      'Junior Assistant Course': 'junior-assistant',
-      'Superintendent Course': 'superintendent',
-      'Junior Court Assistant Course': 'junior-court-assistant',
-      'UP Police Course': 'up-police',
-      'Bihar Police Course': 'bihar-police',
-      'AIIMS CRC Course': 'aiims-crc',
-      'Allahabad High Court Course': 'allahabad-high-court',
-      'Complete Typing Course': 'complete-typing'
-    };
-
-    // Expand categories: if admin assigns "SSC CGL Course", also add "ssc-cgl"
-    const expandedCategories = [];
-    for (const category of sanitizedCategories) {
-      expandedCategories.push(category);
-      if (courseMapping[category]) {
-        expandedCategories.push(courseMapping[category]);
-      }
-    }
-
-    const newCategories = expandedCategories.filter(cat => !passage.testTypes.includes(cat));
+    const newCategories = sanitizedCategories.filter(cat => !passage.testTypes.includes(cat));
     if (newCategories.length > 0) {
       passage.testTypes.push(...newCategories);
       await passage.save();
@@ -591,17 +576,19 @@ const bulkImportPassages = async (req, res) => {
           continue;
         }
 
-        // Combine individual categories with default categories
+        // If admin selected categories in the import modal, prioritize them!
         let passageCategories = [];
-        if (defaultCategories && Array.isArray(defaultCategories)) {
-          passageCategories.push(...defaultCategories);
-        }
-        if (passageData.testTypes && Array.isArray(passageData.testTypes)) {
-          passageCategories.push(...passageData.testTypes);
-        } else if (passageData.categories && Array.isArray(passageData.categories)) {
-          passageCategories.push(...passageData.categories);
-        } else if (passageData.testType) {
-          passageCategories.push(passageData.testType);
+        if (defaultCategories && Array.isArray(defaultCategories) && defaultCategories.length > 0) {
+          passageCategories = [...defaultCategories];
+        } else {
+          // Otherwise, read categories from the file payload
+          if (passageData.testTypes && Array.isArray(passageData.testTypes)) {
+            passageCategories.push(...passageData.testTypes);
+          } else if (passageData.categories && Array.isArray(passageData.categories)) {
+            passageCategories.push(...passageData.categories);
+          } else if (passageData.testType) {
+            passageCategories.push(passageData.testType);
+          }
         }
 
         // Sanitize and validate categories
@@ -613,15 +600,7 @@ const bulkImportPassages = async (req, res) => {
 
           const validSanitized = sanitizedCategories.filter(cat => validCategories.includes(cat));
 
-          // Expand categories
-          const expandedCategories = [];
-          for (const category of validSanitized) {
-            expandedCategories.push(category);
-            if (courseMapping[category]) {
-              expandedCategories.push(courseMapping[category]);
-            }
-          }
-          finalTestTypes = [...new Set(expandedCategories)];
+          finalTestTypes = Array.from(new Set(validSanitized));
         }
 
         // Create new passage

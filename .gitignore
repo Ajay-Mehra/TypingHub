@@ -180,4 +180,13 @@ docs/
 strix-report.json
 strix-*.json
 strix.log
-strix-cli-config.json
+strix-cli-config.json
+
+# Passage JSON files & Generator Scripts (Never commit to Git)
+*_passages.json
+*passages*.json
+*.passage.json
+/scripts/
+backend/inspect_passages.js
+backend/*inspect*.js
+

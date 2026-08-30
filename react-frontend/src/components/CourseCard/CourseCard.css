@@ -129,11 +129,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px;
   width: 100%;
   margin-top: auto;
-  padding-top: 7px;
+  padding-top: 8px;
   border-top: 1px solid var(--gov-border, #e3e9f2);
+  box-sizing: border-box;
 }
 
 .course-card__price {
@@ -151,13 +152,13 @@
   align-items: center;
   justify-content: center;
   /* sized to its own label, not stretched across the footer */
-  flex: 0 0 auto;
+  flex-shrink: 0;
   width: auto;
-  height: var(--btn-h-sm, 32px);
-  padding: 0 14px;
-  font-size: 12.5px;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.1px;
   line-height: 1;
   white-space: nowrap;
   color: var(--accent-ink);
@@ -198,13 +199,14 @@
   gap: var(--space-2);  /* 8px */
   width: 100%;
   margin-top: var(--space-2);  /* 8px - close to 6px */
+  margin-bottom: 2px;
 }
 
 .course-card__progress-track {
   flex: 1;
-  height: 6px;
-  background: #eef1f6;
+  height: 5px;
   border-radius: var(--r-pill, 999px);
+  background: var(--gov-border, #e3e9f2);
   overflow: hidden;
 }
 
@@ -230,16 +232,21 @@
 }
 
 .course-card__validity {
-  font-size: var(--fs-pill, 11.5px);
+  font-size: 10.5px;
   color: #15803d;
   font-weight: 700;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.1px;
   text-transform: uppercase;
   white-space: nowrap;
   background: #f0fdf4;
-  padding: 4px 11px;
+  padding: 3px 8px;
   border-radius: var(--r-pill, 999px);
   border: 1px solid #86d3a4;
+  max-width: 135px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+  flex-shrink: 1;
 }
 
 .course-card__validity--expired {

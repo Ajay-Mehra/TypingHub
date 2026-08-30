@@ -41,18 +41,24 @@ const CourseCard: React.FC<CourseCardProps> = ({
   // Calculate remaining validity text
   const getValidityText = () => {
     if (!expiryDate || !enrolledDate) {
-      return validityMonths ? `${validityMonths} months validity` : '';
+      return validityMonths ? `${validityMonths}m validity` : 'Unlocked';
     }
     
     const startDate = new Date(enrolledDate);
     const endDate = new Date(expiryDate);
     
-    // Format: "1 Jul 2025 - 1 Jul 2026"
+    // If validity is more than 5 years (like Super Admin 100 years), show "Lifetime Access"
+    const diffYears = endDate.getFullYear() - startDate.getFullYear();
+    if (diffYears >= 5) {
+      return 'Lifetime Access';
+    }
+
+    // Format: "1 Jul 25 - 1 Jul 26"
     const formatDate = (date: Date) => {
       return date.toLocaleDateString('en-GB', {
         day: 'numeric',
         month: 'short',
-        year: 'numeric'
+        year: '2-digit'
       });
     };
     
@@ -102,9 +108,9 @@ const CourseCard: React.FC<CourseCardProps> = ({
       {/* Footer */}
       <div className="course-card__footer">
         {/* Validity OR price */}
-        {isPurchased && (expiryDate || validityMonths) ? (
-          <span className={`course-card__validity${expired ? ' course-card__validity--expired' : ''}`}>
-            {expired ? 'Expired' : getValidityText()}
+        {isPurchased ? (
+          <span className={`course-card__validity${expired ? ' course-card__validity--expired' : ''}`} style={!expired ? { color: '#16a34a', fontWeight: 700 } : undefined}>
+            {expired ? 'Expired' : (expiryDate || validityMonths ? getValidityText() : '✓ Unlocked')}
           </span>
         ) : (
           <span className="course-card__price">{course.price}</span>
@@ -118,7 +124,7 @@ const CourseCard: React.FC<CourseCardProps> = ({
             onAction(course);
           }}
         >
-          {expired ? '🔄 Renew' : isPurchased ? '▶ Continue' : 'Enroll Now'}
+          {expired ? '🔄 Renew' : isPurchased ? '▶ Go to Course' : 'Enroll Now'}
         </button>
       </div>
     </div>

@@ -51,9 +51,37 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // Load purchased courses from database on mount or user change
   useEffect(() => {
     const fetchUserPurchased = async () => {
+      const isSuperAdmin = user?.role === 'super_admin';
+      
+      // If user is super_admin, grant full access to ALL courses for free
+      if (isSuperAdmin) {
+        try {
+          const allDbCourses = await courseService.getAllCourses();
+          const allFreeCourses: PurchasedCourse[] = allDbCourses.map((refCourse: any) => ({
+            id: refCourse.courseId,
+            title: refCourse.title || refCourse.courseId,
+            description: refCourse.description || '',
+            price: 'Free (Super Admin)',
+            category: refCourse.category || 'Complete',
+            color: refCourse.color || '#1976d2',
+            icon: refCourse.icon || null,
+            purchaseDate: new Date().toISOString(),
+            enrolledDate: new Date().toISOString(),
+            transactionId: `SUPER-ADMIN-PASS-${refCourse.courseId}`,
+            progress: 0,
+            validityMonths: 1200,
+            expiryDate: new Date(Date.now() + 100 * 365 * 24 * 60 * 60 * 1000).toISOString()
+          }));
+          setPurchasedCourses(allFreeCourses);
+        } catch (e) {
+          console.error('Error granting super admin courses:', e);
+        }
+        return;
+      }
+
       const userId = user?.id || user?._id;
-      const isAdmin = user?.role === 'super_admin' || user?.role === 'sub_admin';
-      if (!userId || isAdmin) {
+      const isSubAdmin = user?.role === 'sub_admin';
+      if (!userId || isSubAdmin) {
         setPurchasedCourses([]);
         return;
       }
@@ -100,10 +128,12 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [user]);
 
   const isCoursePurchased = (courseId: string): boolean => {
+    if (user?.role === 'super_admin') return true;
     return purchasedCourses.some(course => course.id === courseId);
   };
 
   const isCourseExpired = (courseId: string): boolean => {
+    if (user?.role === 'super_admin') return false;
     const course = purchasedCourses.find(c => c.id === courseId);
     if (!course || !course.expiryDate) return false;
     

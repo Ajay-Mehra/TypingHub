@@ -18,6 +18,7 @@ import CourseCard from '../components/CourseCard/CourseCard';
 import { CourseCheckoutModal } from '../components/Checkout/CourseCheckoutModal';
 import { courseService } from '../services/courseService';
 import { useAuth } from '../contexts/AuthContext';
+import { useCourse } from '../contexts/CourseContext';
 import './TypingCourseLanding.css';
 import { Helmet } from 'react-helmet-async';
 
@@ -64,6 +65,7 @@ const TypingCourseLanding: React.FC = () => {
   const [loadingCourses, setLoadingCourses] = useState(true);
   
   const { user, logout } = useAuth();
+  const { isCoursePurchased } = useCourse();
   const navigate = useNavigate();
 
   // Structured data for SEO
@@ -73,8 +75,18 @@ const TypingCourseLanding: React.FC = () => {
     "name": "Government Exam Typing Course",
     "description": "Comprehensive typing course for SSC, RRB, Police and other government exam preparation.",
     "provider": { "@type": "Organization", "name": "TypingHub", "url": "https://typinghub.in" },
-    "offers": { "@type": "Offer", "price": "149", "priceCurrency": "INR", "availability": "https://schema.org/InStock" },
-    "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.8", "ratingCount": "850", "bestRating": "5" }
+    "offers": {
+      "@type": "Offer",
+      "price": "79",
+      "priceCurrency": "INR",
+      "availability": "https://schema.org/InStock",
+      "validFrom": "2026-01-01"
+    },
+    "hasCourseInstance": {
+      "@type": "CourseInstance",
+      "courseMode": "Online",
+      "courseWorkload": "PT30M"
+    }
   };
 
   const handleAuthClose = useCallback(() => setIsAuthModalOpen(false), []);
@@ -83,10 +95,10 @@ const TypingCourseLanding: React.FC = () => {
 
   // Course categories mapping matching data/coursesData.ts
   const courseCategories = [
-    { id: 'all', name: 'All Courses', icon: faSearch },
+    { id: 'all', name: 'All Courses', icon: faGlobe },
     { id: 'Complete', name: 'Complete Course', icon: faKeyboard },
-    { id: 'SSC', name: 'SSC Exams', icon: faRocket },
-    { id: 'Railway', name: 'Railway NTPC', icon: faAward },
+    { id: 'SSC', name: 'SSC Exams', icon: faFileAlt },
+    { id: 'Railway', name: 'Railway NTPC', icon: faTrain },
     { id: 'Court', name: 'High Court', icon: faAward },
     { id: 'Police', name: 'Police Exams', icon: faShieldAlt }
   ];
@@ -201,6 +213,29 @@ const TypingCourseLanding: React.FC = () => {
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
 
   const handleCourseAction = (course: any) => {
+    if (isCoursePurchased(course.id)) {
+      const routeMap: Record<string, string> = {
+        'complete-typing-course': '/courses/complete-typing-course',
+        'ssc-cgl': '/courses/ssc-cgl',
+        'ssc-chsl': '/courses/ssc-chsl',
+        'rrb-ntpc': '/courses/rrb-ntpc',
+        'junior-court-assistant': '/courses/junior-court-assistant',
+        'junior-assistant': '/courses/junior-assistant',
+        'superintendent': '/courses/superintendent',
+        'up-police': '/courses/up-police',
+        'bihar-police': '/courses/bihar-police',
+        'aiims-crc': '/courses/aiims-crc',
+        'allahabad-high-court': '/courses/allahabad-high-court',
+        'delhi-police-hcm': '/courses/delhi-police-hcm',
+        'epfo-ssa': '/courses/epfo-ssa',
+        'kvs-nvs': '/courses/kvs-nvs',
+        'mp-cpct': '/courses/mp-cpct'
+      };
+      const path = routeMap[course.id] || `/courses/${course.id}`;
+      navigate(path);
+      return;
+    }
+
     if (!user) {
       setAuthMode('login');
       setIsAuthModalOpen(true);
@@ -212,6 +247,16 @@ const TypingCourseLanding: React.FC = () => {
   };
 
   const handlePricingPlanPurchase = (planId: string) => {
+    if (user?.role === 'super_admin') {
+      navigate('/user/dashboard');
+      return;
+    }
+
+    if (planId === 'complete-typing' && isCoursePurchased('complete-typing-course')) {
+      navigate('/courses/complete-typing-course');
+      return;
+    }
+
     if (!user) {
       setAuthMode('login');
       setIsAuthModalOpen(true);
@@ -450,6 +495,7 @@ const TypingCourseLanding: React.FC = () => {
               <div key={course.id} className="tcl-slider-card-item">
                 <CourseCard
                   course={course}
+                  isPurchased={isCoursePurchased(course.id)}
                   onAction={handleCourseAction}
                 />
               </div>

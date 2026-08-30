@@ -80,7 +80,7 @@ const AllPassages: React.FC<AllPassagesProps> = ({ onEdit }) => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isDeleting, setIsDeleting] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(40);
   
   const [isCourseDropdownOpen, setIsCourseDropdownOpen] = useState(false);
   const [isTestDropdownOpen, setIsTestDropdownOpen] = useState(false);

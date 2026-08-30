@@ -27,6 +27,10 @@ const resolveCourse = async (rawCourseId) => {
  *    revoking access somebody paid for.
  */
 const resolveEntitlement = (user, course) => {
+  if (user && (user.role === 'super_admin' || user.isDefaultAdmin)) {
+    return { hasAccess: true, expired: false, expiresAt: null };
+  }
+
   const courseKey = String(course._id);
 
   const entitlement = (user.courseEntitlements || [])
@@ -80,7 +84,7 @@ const verifyCourseAccess = (courseIdParam = 'courseId') => {
         return res.status(404).json({ success: false, message: 'Course not found' });
       }
 
-      const user = await User.findById(userId).select('purchasedCourses courseEntitlements');
+      const user = await User.findById(userId).select('purchasedCourses courseEntitlements role isDefaultAdmin');
       if (!user) {
         return res.status(401).json({ success: false, message: 'Authentication required' });
       }
@@ -133,7 +137,7 @@ const checkCourseAccessOptional = async (req, res, next) => {
     const course = await resolveCourse(courseId);
     if (!course) return next();
 
-    const user = await User.findById(userId).select('purchasedCourses courseEntitlements');
+    const user = await User.findById(userId).select('purchasedCourses courseEntitlements role isDefaultAdmin');
     if (!user) return next();
 
     const entitlement = resolveEntitlement(user, course);

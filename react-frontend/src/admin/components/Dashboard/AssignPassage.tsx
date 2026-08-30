@@ -14,75 +14,24 @@ import './AssignPassage.css';
 import { API_CONFIG } from '../../../config/api';
 import { getAccessToken } from '../../../utils/authToken';
 
+import { 
+  TEST_CATEGORIES, 
+  COURSE_CATEGORIES, 
+  CATEGORY_DISPLAY_NAMES,
+  TestCategory,
+  CourseCategory
+} from '../../constants/passageCategories';
+
 interface Passage {
   _id: string;
   title: string;
   content: string;
 }
 
-interface TestCategory {
-  id: string;
-  name: string;
-}
-
-interface CourseCategory {
-  id: string;
-  name: string;
-}
-
 interface AssignPassageProps {
   passages?: Passage[];
   onPassageAssigned?: () => void;
 }
-
-const TEST_CATEGORIES: TestCategory[] = [
-  { id: 'create-test', name: 'Create Test' },
-  { id: 'typing-test', name: 'Typing Test' },
-  { id: 'ssc-cgl', name: 'SSC CGL' },
-  { id: 'ssc-chsl', name: 'SSC CHSL' },
-  { id: 'rrb-ntpc', name: 'RRB NTPC' },
-  { id: 'junior-assistant', name: 'Junior Assistant' },
-  { id: 'superintendent', name: 'Superintendent' },
-  { id: 'junior-court-assistant', name: 'Junior Court Assistant' },
-  { id: 'certificate-test', name: 'Certificate Test' },
-  { id: 'up-police', name: 'UP Police' },
-  { id: 'bihar-police', name: 'Bihar Police' },
-  { id: 'aiims-crc', name: 'AIIMS CRC' },
-  { id: 'allahabad-high-court', name: 'Allahabad High Court' },
-  { id: 'kvs-nvs', name: 'KVS / NVS (LDC / JSA)' },
-  { id: 'delhi-police-hcm', name: 'Delhi Police HCM' },
-  { id: 'epfo-ssa', name: 'EPFO SSA' },
-  { id: 'rsmssb-ldc', name: 'RSSB / RSMSSB LDC (Rajasthan)' },
-  { id: 'upsssc-ja', name: 'UPSSSC Junior Assistant (UP)' },
-  { id: 'mp-cpct', name: 'MP PEB / CPCT (MP)' },
-  { id: 'psssb-clerk', name: 'Punjab SSSC / PSSSB Clerk' },
-  { id: 'district-court', name: 'District Court Legal Typing' },
-  { id: 'supreme-court-jca', name: 'Supreme Court JCA' },
-  { id: 'delhi-high-court', name: 'Delhi High Court (DHC)' },
-  { id: 'patna-high-court', name: 'Patna High Court' },
-  { id: 'rajasthan-high-court', name: 'Rajasthan High Court (RHC)' },
-  { id: 'punjab-haryana-high-court', name: 'Punjab & Haryana High Court (PHHC)' },
-  { id: 'mp-high-court', name: 'MP High Court (MPH)' },
-  { id: 'bombay-high-court', name: 'Bombay High Court (BHC)' }
-];
-
-const COURSE_CATEGORIES: CourseCategory[] = [
-  { id: 'ssc-cgl-course', name: 'SSC CGL Course' },
-  { id: 'ssc-chsl-course', name: 'SSC CHSL Course' },
-  { id: 'rrb-ntpc-course', name: 'RRB NTPC Course' },
-  { id: 'junior-assistant-course', name: 'Junior Assistant Course' },
-  { id: 'superintendent-course', name: 'Superintendent Course' },
-  { id: 'junior-court-assistant-course', name: 'Junior Court Assistant Course' },
-  { id: 'up-police-course', name: 'UP Police Course' },
-  { id: 'bihar-police-course', name: 'Bihar Police Course' },
-  { id: 'aiims-crc-course', name: 'AIIMS CRC Course' },
-  { id: 'allahabad-high-court-course', name: 'Allahabad High Court Course' },
-  { id: 'complete-typing-course', name: 'Complete Typing Course' },
-  { id: 'delhi-police-hcm-course', name: 'Delhi Police HCM Course' },
-  { id: 'epfo-ssa-course', name: 'EPFO SSA Course' },
-  { id: 'kvs-nvs-course', name: 'KVS / NVS Course' },
-  { id: 'mp-cpct-course', name: 'MP CPCT Course' }
-];
 
 const API_BASE_URL = API_CONFIG.BASE_URL;
 

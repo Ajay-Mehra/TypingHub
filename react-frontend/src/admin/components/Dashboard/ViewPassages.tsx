@@ -48,7 +48,8 @@ import {
   CATEGORY_DISPLAY_NAMES,
   COURSE_MAPPING,
   getUniqueDisplayCategories,
-  getKeysForDisplayName
+  getKeysForDisplayName,
+  passageMatchesCategory
 } from '../../constants/passageCategories';
 
 interface ViewPassagesProps {
@@ -101,7 +102,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
   const [selectedPassageIds, setSelectedPassageIds] = useState<string[]>([]);
   const [isBulkDeleting, setIsBulkDeleting] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(40);
   const [isCourseDropdownOpen, setIsCourseDropdownOpen] = useState(false);
   const [isTestDropdownOpen, setIsTestDropdownOpen] = useState(false);
   const [courseSearchText, setCourseSearchText] = useState('');
@@ -148,11 +149,13 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
   const [importFile, setImportFile] = useState<File | null>(null);
   const [importProgress, setImportProgress] = useState<ImportResult | null>(null);
   const [isImporting, setIsImporting] = useState(false);
-  
-  // Import Category Selection States
-  const [importCategories, setImportCategories] = useState<string[]>([]);
-  const [isImportDropdownOpen, setIsImportDropdownOpen] = useState(false);
-  const [importCategorySearch, setImportCategorySearch] = useState('');
+  // Import Category Selection States (Separated Exam Tests & Courses like AddPassage)
+  const [importSelectedTests, setImportSelectedTests] = useState<string[]>([]);
+  const [importSelectedCourses, setImportSelectedCourses] = useState<string[]>([]);
+  const [isImportTestDropOpen, setIsImportTestDropOpen] = useState(false);
+  const [isImportCourseDropOpen, setIsImportCourseDropOpen] = useState(false);
+  const [importTestSearch, setImportTestSearch] = useState('');
+  const [importCourseSearch, setImportCourseSearch] = useState('');
 
   // Quick Assign Modal States
   const [showQuickAssignModal, setShowQuickAssignModal] = useState(false);
@@ -249,15 +252,10 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
           );
         }
 
-        // Apply Category filter — direct ID + kebab equivalent + display name matching
+        // Apply Category filter — robust match across IDs, slugs, and display names
         if (filters.category) {
-          const catId = filters.category;
-          const kebabEquivalent = COURSE_MAPPING[catId]; // e.g., 'ssc-cgl-course' -> 'ssc-cgl'
-          const displayName = CATEGORY_DISPLAY_NAMES[catId]; // e.g., 'SSC CGL Course'
           filtered = filtered.filter(passage =>
-            passage.testTypes && passage.testTypes.some((t: string) =>
-              t === catId || t === kebabEquivalent || t === displayName
-            )
+            passageMatchesCategory(passage.testTypes, filters.category)
           );
         }
 
@@ -370,7 +368,8 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
       if (!target.closest('.dropdown-container')) {
-        setIsImportDropdownOpen(false);
+        setIsImportTestDropOpen(false);
+        setIsImportCourseDropOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -733,8 +732,10 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
         }
       }
 
-      // Call backend API to import passages with importCategories
-      const response = await fetch('/api/passages/bulk-import', {
+      const allSelectedCategories = [...importSelectedTests, ...importSelectedCourses];
+
+      // Call backend API to import passages with allSelectedCategories
+      const response = await fetch(`${API_CONFIG.BASE_URL}/passages/bulk-import`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -742,7 +743,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
         },
         body: JSON.stringify({ 
           passages: importData,
-          categories: importCategories
+          categories: allSelectedCategories
         })
       });
 
@@ -782,8 +783,12 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
   const resetImport = () => {
     setImportFile(null);
     setImportProgress(null);
-    setImportCategories([]);
-    setImportCategorySearch('');
+    setImportSelectedTests([]);
+    setImportSelectedCourses([]);
+    setIsImportTestDropOpen(false);
+    setIsImportCourseDropOpen(false);
+    setImportTestSearch('');
+    setImportCourseSearch('');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -802,16 +807,6 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
     setToast(prev => ({ ...prev, show: false }));
   };
 
-  const handleImportCategoryToggle = (categoryName: string) => {
-    setImportCategories(prev => {
-      if (prev.includes(categoryName)) {
-        return prev.filter(name => name !== categoryName);
-      } else {
-        return [...prev, categoryName];
-      }
-    });
-  };
-
   const getConfirmationIcon = () => {
     switch (confirmationDialog.type) {
       case 'danger':
@@ -824,14 +819,6 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
         return <FontAwesomeIcon icon={faQuestionCircle} className="info-icon" />;
     }
   };
-
-  const filteredImportCourseCategories = COURSE_CATEGORIES.filter(cat => 
-    cat.name.toLowerCase().includes(importCategorySearch.toLowerCase())
-  );
-  
-  const filteredImportTestCategories = TEST_CATEGORIES.filter(cat => 
-    cat.name.toLowerCase().includes(importCategorySearch.toLowerCase())
-  );
 
   if (isLoading) {
     return (
@@ -849,7 +836,8 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
     <div className="view-passages">
       {/* 1. Header Toolbar Card */}
       <div className="view-passages-fixed-header">
-        <div className="view-passages-header">
+        {/* Top Row: Title & Action Buttons */}
+        <div className="view-passages-header-top">
           <div className="view-passages-header-left">
             <div className="section-title-icon">
               <FontAwesomeIcon icon={faList} />
@@ -859,216 +847,249 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
               <p className="directory-header-subtitle">Search, filter, and manage all assigned typing passages in repository</p>
             </div>
           </div>
-          
-          <div className="view-passages-header-right">
-            {/* Page Size Selector */}
-            <div className="header-control-item">
-              <label>Per Page</label>
-              <select
-                value={pageSize}
-                onChange={(e) => setPageSize(Number(e.target.value))}
-                className="page-size-select-btn"
-                title="Passages per page"
-              >
-                {pageSizeOptions.map(size => (
-                  <option key={size} value={size}>
-                    {size} / page
-                  </option>
-                ))}
-              </select>
-            </div>
 
-            {/* 1. Exam Test Category Custom Dropdown */}
-            <div className="header-control-item dropdown-control-item">
-              <label>
-                <FontAwesomeIcon icon={faBullseye} className="filter-icon orange-icon" />
-                <span>Filter Exam Test</span>
-              </label>
-              <div className="dropdown-container">
+          <div className="view-passages-top-actions">
+            <button
+              type="button"
+              onClick={() => setShowImportModal(true)}
+              className="directory-top-btn directory-import-btn"
+              title="Import Passages from CSV or JSON"
+            >
+              <FontAwesomeIcon icon={faUpload} />
+              <span>Import Passages</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowExportOptions(true)}
+              className="directory-top-btn directory-export-btn"
+              title="Export Passages to CSV or JSON"
+            >
+              <FontAwesomeIcon icon={faDownload} />
+              <span>Export Passages</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Bottom Row: Search & Filters Toolbar — Aligned with AddPassage.tsx */}
+        <div className="view-passages-filter-toolbar">
+          {/* Search Box */}
+          <div className="header-control-item search-control-item">
+            <label>
+              <FontAwesomeIcon icon={faSearch} />
+              <span>Search Passage</span>
+            </label>
+            <div className="search-box-wrap">
+              <FontAwesomeIcon icon={faSearch} className="search-box-icon" />
+              <input
+                type="text"
+                placeholder="Search title or content..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="directory-search-input"
+              />
+              {searchTerm && (
                 <button
                   type="button"
-                  className={`custom-filter-dropdown-btn ${filters.category && TEST_CATEGORIES.some(c => c.id === filters.category) ? 'has-active-val' : ''}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsTestDropdownOpen(!isTestDropdownOpen);
-                    setIsCourseDropdownOpen(false);
-                  }}
+                  className="clear-search-x"
+                  onClick={() => setSearchTerm('')}
+                  title="Clear search"
                 >
-                  <span className="dropdown-btn-label">
-                    {filters.category && TEST_CATEGORIES.some(c => c.id === filters.category)
-                      ? TEST_CATEGORIES.find(c => c.id === filters.category)?.name
-                      : `All Exam Tests (${passages.length})`}
+                  <FontAwesomeIcon icon={faTimes} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* 1. Exam Test Category Custom Dropdown */}
+          <div className="header-control-item dropdown-control-item">
+            <label>
+              <FontAwesomeIcon icon={faBullseye} className="filter-icon orange-icon" />
+              <span>Filter Exam Test</span>
+            </label>
+            <div className="dropdown-container">
+              <button
+                type="button"
+                className={`custom-filter-dropdown-btn ${filters.category && TEST_CATEGORIES.some(c => c.id === filters.category) ? 'has-active-val' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsTestDropdownOpen(!isTestDropdownOpen);
+                  setIsCourseDropdownOpen(false);
+                }}
+              >
+                <span className="dropdown-btn-label">
+                  {filters.category && TEST_CATEGORIES.some(c => c.id === filters.category)
+                    ? TEST_CATEGORIES.find(c => c.id === filters.category)?.name
+                    : 'Select Exam Tests'}
+                </span>
+                {filters.category && TEST_CATEGORIES.some(c => c.id === filters.category) ? (
+                  <span
+                    className="clear-dropdown-item-x"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleFilterChange('category', '');
+                      setIsTestDropdownOpen(false);
+                    }}
+                    title="Clear filter"
+                  >
+                    <FontAwesomeIcon icon={faTimes} />
                   </span>
-                  {filters.category && TEST_CATEGORIES.some(c => c.id === filters.category) ? (
-                    <span
-                      className="clear-dropdown-item-x"
-                      onClick={(e) => {
-                        e.stopPropagation();
+                ) : (
+                  <FontAwesomeIcon icon={faChevronDown} className={`dropdown-chevron ${isTestDropdownOpen ? 'is-open' : ''}`} />
+                )}
+              </button>
+
+              {isTestDropdownOpen && (
+                <div className="filter-dropdown-menu" onClick={(e) => e.stopPropagation()}>
+                  <div className="dropdown-search-header">
+                    <FontAwesomeIcon icon={faSearch} className="inner-search-icon" />
+                    <input
+                      type="text"
+                      placeholder="Search exam tests..."
+                      value={testSearchText}
+                      onChange={(e) => setTestSearchText(e.target.value)}
+                      autoFocus
+                      className="dropdown-search-input"
+                    />
+                    {testSearchText && (
+                      <button type="button" className="inner-clear-btn" onClick={() => setTestSearchText('')}>
+                        <FontAwesomeIcon icon={faTimes} />
+                      </button>
+                    )}
+                  </div>
+                  <div className="dropdown-options-scroll">
+                    <div
+                      className={`dropdown-option-row ${!filters.category ? 'is-selected' : ''}`}
+                      onClick={() => {
                         handleFilterChange('category', '');
                         setIsTestDropdownOpen(false);
                       }}
-                      title="Clear filter"
                     >
-                      <FontAwesomeIcon icon={faTimes} />
-                    </span>
-                  ) : (
-                    <FontAwesomeIcon icon={faChevronDown} className={`dropdown-chevron ${isTestDropdownOpen ? 'is-open' : ''}`} />
-                  )}
-                </button>
-
-                {isTestDropdownOpen && (
-                  <div className="filter-dropdown-menu" onClick={(e) => e.stopPropagation()}>
-                    <div className="dropdown-search-header">
-                      <FontAwesomeIcon icon={faSearch} className="inner-search-icon" />
-                      <input
-                        type="text"
-                        placeholder="Search exams..."
-                        value={testSearchText}
-                        onChange={(e) => setTestSearchText(e.target.value)}
-                        autoFocus
-                        className="dropdown-search-input"
-                      />
-                      {testSearchText && (
-                        <button type="button" className="inner-clear-btn" onClick={() => setTestSearchText('')}>
-                          <FontAwesomeIcon icon={faTimes} />
-                        </button>
-                      )}
+                      <span className="option-title">All Exam Tests ({passages.length})</span>
+                      {!filters.category && <FontAwesomeIcon icon={faCheck} className="opt-check-icon" />}
                     </div>
-                    <div className="dropdown-options-scroll">
-                      <div
-                        className={`dropdown-option-row ${!filters.category ? 'is-selected' : ''}`}
-                        onClick={() => {
-                          handleFilterChange('category', '');
-                          setIsTestDropdownOpen(false);
-                        }}
-                      >
-                        <span className="option-title">All Exam Tests ({passages.length})</span>
-                        {!filters.category && <FontAwesomeIcon icon={faCheck} className="opt-check-icon" />}
-                      </div>
-                      {TEST_CATEGORIES.filter(c => c.name.toLowerCase().includes(testSearchText.toLowerCase())).map((test) => {
-                        const isSelected = filters.category === test.id;
-                        return (
-                          <div
-                            key={test.id}
-                            className={`dropdown-option-row ${isSelected ? 'is-selected' : ''}`}
-                            onClick={() => {
-                              handleFilterChange('category', isSelected ? '' : test.id);
-                              setIsTestDropdownOpen(false);
-                            }}
-                          >
-                            <span className="option-title">{test.name}</span>
-                            {isSelected && <FontAwesomeIcon icon={faCheck} className="opt-check-icon" />}
-                          </div>
-                        );
-                      })}
-                    </div>
+                    {TEST_CATEGORIES.filter(c => c.name.toLowerCase().includes(testSearchText.toLowerCase())).map((test) => {
+                      const isSelected = filters.category === test.id;
+                      return (
+                        <div
+                          key={test.id}
+                          className={`dropdown-option-row ${isSelected ? 'is-selected' : ''}`}
+                          onClick={() => {
+                            handleFilterChange('category', isSelected ? '' : test.id);
+                            setIsTestDropdownOpen(false);
+                          }}
+                        >
+                          <span className="option-title">{test.name}</span>
+                          {isSelected && <FontAwesomeIcon icon={faCheck} className="opt-check-icon" />}
+                        </div>
+                      );
+                    })}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
+          </div>
 
-            {/* 2. Course Category Custom Dropdown */}
-            <div className="header-control-item dropdown-control-item">
-              <label>
-                <FontAwesomeIcon icon={faGraduationCap} className="filter-icon teal-icon" />
-                <span>Filter Course</span>
-              </label>
-              <div className="dropdown-container">
-                <button
-                  type="button"
-                  className={`custom-filter-dropdown-btn ${filters.category && COURSE_CATEGORIES.some(c => c.id === filters.category) ? 'has-active-val' : ''}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsCourseDropdownOpen(!isCourseDropdownOpen);
-                    setIsTestDropdownOpen(false);
-                  }}
-                >
-                  <span className="dropdown-btn-label">
-                    {filters.category && COURSE_CATEGORIES.some(c => c.id === filters.category)
-                      ? COURSE_CATEGORIES.find(c => c.id === filters.category)?.name
-                      : 'All Typing Courses'}
+          {/* 2. Course Category Custom Dropdown */}
+          <div className="header-control-item dropdown-control-item">
+            <label>
+              <FontAwesomeIcon icon={faGraduationCap} className="filter-icon teal-icon" />
+              <span>Filter Course</span>
+            </label>
+            <div className="dropdown-container">
+              <button
+                type="button"
+                className={`custom-filter-dropdown-btn ${filters.category && COURSE_CATEGORIES.some(c => c.id === filters.category) ? 'has-active-val' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsCourseDropdownOpen(!isCourseDropdownOpen);
+                  setIsTestDropdownOpen(false);
+                }}
+              >
+                <span className="dropdown-btn-label">
+                  {filters.category && COURSE_CATEGORIES.some(c => c.id === filters.category)
+                    ? COURSE_CATEGORIES.find(c => c.id === filters.category)?.name
+                    : 'Select Courses'}
+                </span>
+                {filters.category && COURSE_CATEGORIES.some(c => c.id === filters.category) ? (
+                  <span
+                    className="clear-dropdown-item-x"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleFilterChange('category', '');
+                      setIsCourseDropdownOpen(false);
+                    }}
+                    title="Clear filter"
+                  >
+                    <FontAwesomeIcon icon={faTimes} />
                   </span>
-                  {filters.category && COURSE_CATEGORIES.some(c => c.id === filters.category) ? (
-                    <span
-                      className="clear-dropdown-item-x"
-                      onClick={(e) => {
-                        e.stopPropagation();
+                ) : (
+                  <FontAwesomeIcon icon={faChevronDown} className={`dropdown-chevron ${isCourseDropdownOpen ? 'is-open' : ''}`} />
+                )}
+              </button>
+
+              {isCourseDropdownOpen && (
+                <div className="filter-dropdown-menu" onClick={(e) => e.stopPropagation()}>
+                  <div className="dropdown-search-header">
+                    <FontAwesomeIcon icon={faSearch} className="inner-search-icon" />
+                    <input
+                      type="text"
+                      placeholder="Search courses..."
+                      value={courseSearchText}
+                      onChange={(e) => setCourseSearchText(e.target.value)}
+                      autoFocus
+                      className="dropdown-search-input"
+                    />
+                    {courseSearchText && (
+                      <button type="button" className="inner-clear-btn" onClick={() => setCourseSearchText('')}>
+                        <FontAwesomeIcon icon={faTimes} />
+                      </button>
+                    )}
+                  </div>
+                  <div className="dropdown-options-scroll">
+                    <div
+                      className={`dropdown-option-row ${!filters.category ? 'is-selected' : ''}`}
+                      onClick={() => {
                         handleFilterChange('category', '');
                         setIsCourseDropdownOpen(false);
                       }}
-                      title="Clear filter"
                     >
-                      <FontAwesomeIcon icon={faTimes} />
-                    </span>
-                  ) : (
-                    <FontAwesomeIcon icon={faChevronDown} className={`dropdown-chevron ${isCourseDropdownOpen ? 'is-open' : ''}`} />
-                  )}
-                </button>
-
-                {isCourseDropdownOpen && (
-                  <div className="filter-dropdown-menu" onClick={(e) => e.stopPropagation()}>
-                    <div className="dropdown-search-header">
-                      <FontAwesomeIcon icon={faSearch} className="inner-search-icon" />
-                      <input
-                        type="text"
-                        placeholder="Search courses..."
-                        value={courseSearchText}
-                        onChange={(e) => setCourseSearchText(e.target.value)}
-                        autoFocus
-                        className="dropdown-search-input"
-                      />
-                      {courseSearchText && (
-                        <button type="button" className="inner-clear-btn" onClick={() => setCourseSearchText('')}>
-                          <FontAwesomeIcon icon={faTimes} />
-                        </button>
-                      )}
+                      <span className="option-title">All Typing Courses</span>
+                      {!filters.category && <FontAwesomeIcon icon={faCheck} className="opt-check-icon" />}
                     </div>
-                    <div className="dropdown-options-scroll">
-                      <div
-                        className={`dropdown-option-row ${!filters.category ? 'is-selected' : ''}`}
-                        onClick={() => {
-                          handleFilterChange('category', '');
-                          setIsCourseDropdownOpen(false);
-                        }}
-                      >
-                        <span className="option-title">All Typing Courses</span>
-                        {!filters.category && <FontAwesomeIcon icon={faCheck} className="opt-check-icon" />}
-                      </div>
-                      {COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(courseSearchText.toLowerCase())).map((course) => {
-                        const isSelected = filters.category === course.id;
-                        return (
-                          <div
-                            key={course.id}
-                            className={`dropdown-option-row ${isSelected ? 'is-selected' : ''}`}
-                            onClick={() => {
-                              handleFilterChange('category', isSelected ? '' : course.id);
-                              setIsCourseDropdownOpen(false);
-                            }}
-                          >
-                            <span className="option-title">{course.name}</span>
-                            {isSelected && <FontAwesomeIcon icon={faCheck} className="opt-check-icon" />}
-                          </div>
-                        );
-                      })}
-                    </div>
+                    {COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(courseSearchText.toLowerCase())).map((course) => {
+                      const isSelected = filters.category === course.id;
+                      return (
+                        <div
+                          key={course.id}
+                          className={`dropdown-option-row ${isSelected ? 'is-selected' : ''}`}
+                          onClick={() => {
+                            handleFilterChange('category', isSelected ? '' : course.id);
+                            setIsCourseDropdownOpen(false);
+                          }}
+                        >
+                          <span className="option-title">{course.name}</span>
+                          {isSelected && <FontAwesomeIcon icon={faCheck} className="opt-check-icon" />}
+                        </div>
+                      );
+                    })}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
+          </div>
 
-            {/* Bulk Delete Button */}
-            <div className="header-control-item">
-              <label style={{ visibility: 'hidden' }}>Action</label>
-              <button
-                onClick={handleBulkDeletePassages}
-                disabled={selectedPassageIds.length === 0 || isBulkDeleting}
-                className={`directory-bulk-delete-btn ${selectedPassageIds.length > 0 ? 'is-active' : ''}`}
-                title="Delete Selected Passages"
-              >
-                <FontAwesomeIcon icon={faTrash} />
-                <span>{isBulkDeleting ? 'Deleting...' : `Delete ${selectedPassageIds.length > 0 ? `(${selectedPassageIds.length})` : ''}`}</span>
-              </button>
-            </div>
+          {/* Bulk Delete Button */}
+          <div className="header-control-item delete-control-item">
+            <label style={{ visibility: 'hidden' }}>Action</label>
+            <button
+              onClick={handleBulkDeletePassages}
+              disabled={selectedPassageIds.length === 0 || isBulkDeleting}
+              className={`directory-bulk-delete-btn ${selectedPassageIds.length > 0 ? 'is-active' : ''}`}
+              title="Delete Selected Passages"
+            >
+              <FontAwesomeIcon icon={faTrash} />
+              <span>{isBulkDeleting ? 'Deleting...' : `Delete ${selectedPassageIds.length > 0 ? `(${selectedPassageIds.length})` : ''}`}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -1258,203 +1279,342 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
           )}
         </>
       )}
-      </div>
-
-      {/* Export Options Modal */}
+      </div>      {/* Export Options Modal */}
       {showExportOptions && (
-        <div className="modal-overlay">
-          <div className="modal-content export-modal">
-            <div className="modal-header">
-              <h3>Export Passages</h3>
+        <div className="modal-overlay" onClick={() => setShowExportOptions(false)}>
+          <div className="modal-content export-modal-modern" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header-modern">
+              <div className="modal-title-wrap">
+                <div className="modal-icon-badge export-badge">
+                  <FontAwesomeIcon icon={faDownload} />
+                </div>
+                <div>
+                  <h3>Export Passages</h3>
+                  <p>Download repository data in your preferred format</p>
+                </div>
+              </div>
+              <button 
+                type="button" 
+                onClick={() => setShowExportOptions(false)}
+                className="modal-close-icon-btn"
+                title="Close"
+              >
+                <FontAwesomeIcon icon={faTimes} />
+              </button>
             </div>
-            <div className="modal-body">
-              <p>Choose export format for {filteredPassages.length} passages:</p>
-              <div className="export-options">
-                <button onClick={exportToCSV} className="export-option">
-                  <FontAwesomeIcon icon={faFileCsv} />
-                  <span>Export as CSV</span>
-                  <small>Compatible with Excel and other spreadsheet applications</small>
-                </button>
-                <button onClick={exportToJSON} className="export-option">
-                  <FontAwesomeIcon icon={faFileCode} />
-                  <span>Export as JSON</span>
-                  <small>Structured data format for developers</small>
-                </button>
+
+            <div className="modal-body-modern">
+              <div className="export-status-banner">
+                <FontAwesomeIcon icon={faCheck} />
+                <span>Ready to export <strong>{filteredPassages.length} passages</strong> based on active filter criteria.</span>
+              </div>
+              
+              <div className="export-cards-grid">
+                <div className="export-format-card" onClick={exportToCSV}>
+                  <div className="format-card-icon csv-icon">
+                    <FontAwesomeIcon icon={faFileCsv} />
+                  </div>
+                  <div className="format-card-info">
+                    <h4>Export as CSV (.csv)</h4>
+                    <p>Best for Microsoft Excel, Google Sheets, and spreadsheet calculations.</p>
+                  </div>
+                  <span className="format-card-action">Download CSV →</span>
+                </div>
+
+                <div className="export-format-card" onClick={exportToJSON}>
+                  <div className="format-card-icon json-icon">
+                    <FontAwesomeIcon icon={faFileCode} />
+                  </div>
+                  <div className="format-card-info">
+                    <h4>Export as JSON (.json)</h4>
+                    <p>Structured backup containing full content, difficulty, language, and category mappings.</p>
+                  </div>
+                  <span className="format-card-action">Download JSON →</span>
+                </div>
               </div>
             </div>
-            <div className="modal-actions">
+
+            <div className="modal-actions-modern">
               <button 
+                type="button" 
                 onClick={() => setShowExportOptions(false)}
-                className="cancel-btn"
+                className="modal-secondary-btn"
               >
-                Close
+                Cancel
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Import Modal */}
+      {/* Import Modal - Compact, No Vertical Scroll, Separated Test & Course selectors */}
       {showImportModal && (
-        <div className="modal-overlay">
-          <div className="modal-content import-modal" style={{ maxWidth: '650px' }}>
-            <div className="modal-header">
-              <h3>Import Passages</h3>
+        <div className="modal-overlay" onClick={() => setShowImportModal(false)}>
+          <div className="modal-content import-modal-modern" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header-modern">
+              <div className="modal-title-wrap">
+                <div className="modal-icon-badge import-badge">
+                  <FontAwesomeIcon icon={faUpload} />
+                </div>
+                <div>
+                  <h3>Import Passages</h3>
+                  <p>Bulk upload CSV or JSON passages into repository</p>
+                </div>
+              </div>
+              <button 
+                type="button" 
+                onClick={() => setShowImportModal(false)}
+                className="modal-close-icon-btn"
+                title="Close"
+              >
+                <FontAwesomeIcon icon={faTimes} />
+              </button>
             </div>
-            <div className="modal-body">
-              <div className="import-section">
-                <h4>Select File</h4>
-                <p>Supported formats: CSV, JSON</p>
+
+            <div className="modal-body-modern">
+              {/* File Dropzone - Compact */}
+              <div 
+                className={`import-dropzone ${importFile ? 'has-file' : ''}`}
+                onClick={() => fileInputRef.current?.click()}
+              >
                 <input
                   ref={fileInputRef}
                   type="file"
                   accept=".csv,.json"
                   onChange={handleFileSelect}
-                  className="file-input"
+                  style={{ display: 'none' }}
                 />
-                {importFile && (
-                  <div className="file-info">
-                    <FontAwesomeIcon icon={faCheck} />
-                    <span>{importFile.name} ({(importFile.size / 1024).toFixed(1)} KB)</span>
+
+                {importFile ? (
+                  <div className="dropzone-file-selected">
+                    <div className="selected-file-icon">
+                      <FontAwesomeIcon icon={importFile.name.endsWith('.json') ? faFileCode : faFileCsv} />
+                    </div>
+                    <div className="selected-file-details">
+                      <span className="selected-file-name">{importFile.name}</span>
+                      <span className="selected-file-size">{(importFile.size / 1024).toFixed(1)} KB • Ready to import</span>
+                    </div>
+                    <button 
+                      type="button" 
+                      className="remove-file-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        resetImport();
+                      }}
+                      title="Remove file"
+                    >
+                      <FontAwesomeIcon icon={faTimes} />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="dropzone-empty-prompt">
+                    <div className="dropzone-upload-icon">
+                      <FontAwesomeIcon icon={faUpload} />
+                    </div>
+                    <div className="dropzone-text-group">
+                      <h4>Choose a file or click to browse</h4>
+                      <p>Supports <strong>.CSV</strong> and <strong>.JSON</strong> format passages files</p>
+                    </div>
                   </div>
                 )}
               </div>
 
-              {/* Category selector for auto-assignments during import */}
-              <div className="assign-passage" style={{ padding: 0, minHeight: 'auto', marginTop: '16px', marginBottom: '16px' }}>
-                <label style={{ fontWeight: 600, display: 'block', marginBottom: '8px', fontSize: '13px' }}>
-                  Auto-Assign Categories to Imported Passages (Optional)
-                </label>
-                <div className="dropdown-container">
-                  <div 
-                    className={`dropdown-header ${isImportDropdownOpen ? 'open' : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setIsImportDropdownOpen(!isImportDropdownOpen);
-                    }}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <div className="dropdown-header-text">
-                      {importCategories.length > 0 
-                        ? `${importCategories.length} categories selected` 
-                        : 'Select categories'}
-                    </div>
-                    <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
-                  </div>
-                  
-                  {isImportDropdownOpen && (
-                    <div className="dropdown-content category-dropdown-content" style={{ display: 'block', zIndex: 1000 }}>
-                      <div className="search-wrapper">
-                        <input
-                          type="text"
-                          placeholder="Search categories..."
-                          value={importCategorySearch}
-                          onChange={(e) => setImportCategorySearch(e.target.value)}
-                          onClick={(e) => e.stopPropagation()}
-                          className="search-input"
-                        />
-                      </div>
-                      <div className="options-list" style={{ maxHeight: '180px', overflowY: 'auto' }}>
-                        <div className="optgroup-label" style={{ padding: '6px 8px', fontWeight: 'bold', fontSize: '11px', background: '#f8fafc', color: '#64748b' }}>Test Categories</div>
-                        {filteredImportTestCategories.map((category) => (
-                          <div 
-                            key={category.id} 
-                            className="option-item"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleImportCategoryToggle(category.name);
-                            }}
-                          >
-                            <div className={`checkbox ${importCategories.includes(category.name) ? 'checked' : ''}`}>
-                              {importCategories.includes(category.name) && (
-                                <FontAwesomeIcon icon={faCheck} />
-                              )}
-                            </div>
-                            <span className="option-name">{category.name}</span>
-                          </div>
-                        ))}
+              {/* 2-Column Category Selector (Identical to AddPassage.tsx) */}
+              <div className="import-categories-2col">
+                {/* 1. Assign Exam Test Dropdown */}
+                <div className="header-control-item dropdown-control-item">
+                  <label>
+                    <FontAwesomeIcon icon={faBullseye} className="filter-icon orange-icon" />
+                    <span>Assign Exam Test (Optional)</span>
+                  </label>
+                  <div className="dropdown-container">
+                    <button
+                      type="button"
+                      className={`custom-filter-dropdown-btn ${importSelectedTests.length > 0 ? 'has-active-val' : ''}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsImportTestDropOpen(!isImportTestDropOpen);
+                        setIsImportCourseDropOpen(false);
+                      }}
+                    >
+                      <span className="dropdown-btn-label">
+                        {importSelectedTests.length > 0 
+                          ? `${importSelectedTests.length} tests selected` 
+                          : 'Select Exam Tests'}
+                      </span>
+                      <FontAwesomeIcon icon={faChevronDown} className={`dropdown-chevron ${isImportTestDropOpen ? 'is-open' : ''}`} />
+                    </button>
 
-                        <div className="optgroup-label" style={{ padding: '6px 8px', fontWeight: 'bold', fontSize: '11px', background: '#f8fafc', color: '#64748b' }}>Course Categories</div>
-                        {filteredImportCourseCategories.map((category) => (
-                          <div 
-                            key={category.id} 
-                            className="option-item"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleImportCategoryToggle(category.name);
-                            }}
-                          >
-                            <div className={`checkbox ${importCategories.includes(category.name) ? 'checked' : ''}`}>
-                              {importCategories.includes(category.name) && (
-                                <FontAwesomeIcon icon={faCheck} />
-                              )}
-                            </div>
-                            <span className="option-name">{category.name}</span>
-                          </div>
-                        ))}
+                    {isImportTestDropOpen && (
+                      <div className="filter-dropdown-menu" onClick={(e) => e.stopPropagation()}>
+                        <div className="dropdown-search-header">
+                          <FontAwesomeIcon icon={faSearch} className="inner-search-icon" />
+                          <input
+                            type="text"
+                            placeholder="Search exam tests..."
+                            value={importTestSearch}
+                            onChange={(e) => setImportTestSearch(e.target.value)}
+                            autoFocus
+                            className="dropdown-search-input"
+                          />
+                          {importTestSearch && (
+                            <button type="button" className="inner-clear-btn" onClick={() => setImportTestSearch('')}>
+                              <FontAwesomeIcon icon={faTimes} />
+                            </button>
+                          )}
+                        </div>
+                        <div className="dropdown-options-scroll">
+                          {TEST_CATEGORIES.filter(c => c.name.toLowerCase().includes(importTestSearch.toLowerCase())).map((test) => {
+                            const isChecked = importSelectedTests.includes(test.id);
+                            return (
+                              <div
+                                key={test.id}
+                                className={`dropdown-option-row ${isChecked ? 'is-selected' : ''}`}
+                                onClick={() => {
+                                  setImportSelectedTests(prev =>
+                                    prev.includes(test.id) ? prev.filter(id => id !== test.id) : [...prev, test.id]
+                                  );
+                                }}
+                              >
+                                <div className="checkbox-row-wrap">
+                                  <span className={`custom-check-box ${isChecked ? 'is-checked' : ''}`}>
+                                    {isChecked && <FontAwesomeIcon icon={faCheck} />}
+                                  </span>
+                                  <span className="option-title">{test.name}</span>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
 
-                {importCategories.length > 0 && (
-                  <div className="selected-categories-pills" style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                    {importCategories.map(catName => (
-                      <span 
-                        key={catName} 
-                        className="category-pill" 
-                        style={{
-                          background: '#eff6ff',
-                          color: '#1e3a8a',
-                          border: '1px solid #bfdbfe',
-                          padding: '2px 8px',
-                          borderRadius: '12px',
-                          fontSize: '11px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          fontWeight: 600
-                        }}
-                      >
-                        {catName}
+                {/* 2. Assign Course Dropdown */}
+                <div className="header-control-item dropdown-control-item">
+                  <label>
+                    <FontAwesomeIcon icon={faGraduationCap} className="filter-icon teal-icon" />
+                    <span>Assign Course (Optional)</span>
+                  </label>
+                  <div className="dropdown-container">
+                    <button
+                      type="button"
+                      className={`custom-filter-dropdown-btn ${importSelectedCourses.length > 0 ? 'has-active-val' : ''}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsImportCourseDropOpen(!isImportCourseDropOpen);
+                        setIsImportTestDropOpen(false);
+                      }}
+                    >
+                      <span className="dropdown-btn-label">
+                        {importSelectedCourses.length > 0 
+                          ? `${importSelectedCourses.length} courses selected` 
+                          : 'Select Courses'}
+                      </span>
+                      <FontAwesomeIcon icon={faChevronDown} className={`dropdown-chevron ${isImportCourseDropOpen ? 'is-open' : ''}`} />
+                    </button>
+
+                    {isImportCourseDropOpen && (
+                      <div className="filter-dropdown-menu" onClick={(e) => e.stopPropagation()}>
+                        <div className="dropdown-search-header">
+                          <FontAwesomeIcon icon={faSearch} className="inner-search-icon" />
+                          <input
+                            type="text"
+                            placeholder="Search courses..."
+                            value={importCourseSearch}
+                            onChange={(e) => setImportCourseSearch(e.target.value)}
+                            autoFocus
+                            className="dropdown-search-input"
+                          />
+                          {importCourseSearch && (
+                            <button type="button" className="inner-clear-btn" onClick={() => setImportCourseSearch('')}>
+                              <FontAwesomeIcon icon={faTimes} />
+                            </button>
+                          )}
+                        </div>
+                        <div className="dropdown-options-scroll">
+                          {COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(importCourseSearch.toLowerCase())).map((course) => {
+                            const isChecked = importSelectedCourses.includes(course.id);
+                            return (
+                              <div
+                                key={course.id}
+                                className={`dropdown-option-row ${isChecked ? 'is-selected' : ''}`}
+                                onClick={() => {
+                                  setImportSelectedCourses(prev =>
+                                    prev.includes(course.id) ? prev.filter(id => id !== course.id) : [...prev, course.id]
+                                  );
+                                }}
+                              >
+                                <div className="checkbox-row-wrap">
+                                  <span className={`custom-check-box ${isChecked ? 'is-checked' : ''}`}>
+                                    {isChecked && <FontAwesomeIcon icon={faCheck} />}
+                                  </span>
+                                  <span className="option-title">{course.name}</span>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Selected Categories Tag Pills */}
+              {(importSelectedTests.length > 0 || importSelectedCourses.length > 0) && (
+                <div className="selected-categories-pills">
+                  {importSelectedTests.map(testId => {
+                    const testName = TEST_CATEGORIES.find(t => t.id === testId)?.name || testId;
+                    return (
+                      <span key={testId} className="category-pill-modern is-test-pill">
+                        🎯 {testName}
                         <button 
-                          type="button"
-                          onClick={() => handleImportCategoryToggle(catName)}
-                          style={{
-                            background: 'transparent',
-                            border: 'none',
-                            color: '#dc2626',
-                            cursor: 'pointer',
-                            padding: 0,
-                            fontSize: '10px',
-                            fontWeight: 'bold',
-                            lineHeight: 1
-                          }}
+                          type="button" 
+                          onClick={() => setImportSelectedTests(prev => prev.filter(id => id !== testId))}
+                          className="remove-pill-btn"
                         >
                           ×
                         </button>
                       </span>
-                    ))}
-                  </div>
-                )}
-              </div>
+                    );
+                  })}
+                  {importSelectedCourses.map(courseId => {
+                    const courseName = COURSE_CATEGORIES.find(c => c.id === courseId)?.name || courseId;
+                    return (
+                      <span key={courseId} className="category-pill-modern is-course-pill">
+                        🎓 {courseName}
+                        <button 
+                          type="button" 
+                          onClick={() => setImportSelectedCourses(prev => prev.filter(id => id !== courseId))}
+                          className="remove-pill-btn"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
 
+              {/* Import Progress / Results */}
               {importProgress && (
-                <div className="import-results">
-                  <h4>Import Results</h4>
-                  <div className="results-summary">
-                    <div className="result-item success">
+                <div className="import-results-card">
+                  <h4>Import Summary</h4>
+                  <div className="results-summary-row">
+                    <div className="result-badge success-badge">
                       <FontAwesomeIcon icon={faCheck} />
-                      <span>{importProgress.success} successful</span>
+                      <span>{importProgress.success} Successful</span>
                     </div>
-                    <div className="result-item failed">
+                    <div className="result-badge failed-badge">
                       <FontAwesomeIcon icon={faTimes} />
-                      <span>{importProgress.failed} failed</span>
+                      <span>{importProgress.failed} Failed</span>
                     </div>
                   </div>
                   {importProgress.errors.length > 0 && (
-                    <div className="error-list">
-                      <h5>Errors:</h5>
+                    <div className="error-list-wrap">
+                      <h5>Errors encountered:</h5>
                       <ul>
                         {importProgress.errors.map((error, index) => (
                           <li key={index}>{error}</li>
@@ -1464,28 +1624,33 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
                   )}
                 </div>
               )}
+            </div>
 
-            <div className="modal-actions">
+            <div className="modal-actions-modern">
+              <button 
+                type="button" 
+                onClick={() => setShowImportModal(false)}
+                className="modal-secondary-btn"
+              >
+                Close
+              </button>
+              {importFile && (
                 <button 
-                  onClick={() => setShowImportModal(false)}
-                  className="cancel-btn"
-                >
-                  Close
-                </button>
-                <button 
+                  type="button" 
                   onClick={resetImport}
-                  className="reset-btn"
+                  className="modal-secondary-btn"
                 >
                   Reset
                 </button>
-                <button 
-                  onClick={handleImport}
-                  disabled={!importFile || isImporting}
-                  className="import-action-btn"
-                >
-                  {isImporting ? 'Importing...' : 'Import Passages'}
-                </button>
-              </div>
+              )}
+              <button 
+                type="button" 
+                onClick={handleImport}
+                disabled={!importFile || isImporting}
+                className="modal-primary-btn"
+              >
+                {isImporting ? 'Importing...' : 'Start Import'}
+              </button>
             </div>
           </div>
         </div>
