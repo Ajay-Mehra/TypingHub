@@ -65,11 +65,23 @@ const CompleteTypingCourseLevel: React.FC = () => {
       const token = getAccessToken() || localStorage.getItem('accessToken');
       if (!token && !user) {
         navigate('/typing-course', { replace: true });
-      } else if (!isPurchased) {
+        return;
+      }
+      if (!isPurchased) {
         navigate('/user/dashboard', { replace: true });
+        return;
+      }
+
+      // Enforce sequential level progression for non-superadmin users
+      const isSuperAdmin = user?.role === 'superadmin' || user?.role === 'admin';
+      const progressData = readJSON<any>('completeTypingCourseProgress', null) ?? { completedLevels: [] };
+      const isUnlocked = levelNumber === 1 || (progressData.completedLevels && progressData.completedLevels.includes(levelNumber - 1)) || isSuperAdmin;
+      
+      if (!isUnlocked) {
+        navigate('/courses/complete-typing-course', { replace: true });
       }
     }
-  }, [user, isLoading, isPurchased, navigate]);
+  }, [user, isLoading, isPurchased, levelNumber, navigate]);
 
   const [levelData, setLevelData] = useState<LevelData | null>(null);
   const [typedText, setTypedText] = useState('');
@@ -709,7 +721,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
       <div className="practice-progress-dashboard level-card" style={{ marginTop: '24px', padding: '20px', background: '#ffffff', borderRadius: '12px', border: '1px solid #cbd5e1', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', width: '100%', boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid #e2e8f0', paddingBottom: '12px', marginBottom: '16px' }}>
           <FontAwesomeIcon icon={faTrophy} style={{ color: '#2563eb', fontSize: '18px' }} />
-          <h2 style={{ fontSize: '16px', fontWeight: 755, color: '#0f172a', margin: 0, fontFamily: 'Roboto Serif, serif' }}>
+          <h2 style={{ fontSize: '16px', fontWeight: 755, color: '#0f172a', margin: 0 }}>
             Level {levelNumber} Practice Analytics & Performance History
           </h2>
         </div>
@@ -718,11 +730,11 @@ const CompleteTypingCourseLevel: React.FC = () => {
           {/* Consistency Meter */}
           <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #cbd5e1', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>
-              <h3 style={{ fontSize: '14.5px', fontWeight: 700, color: '#1e293b', margin: '0 0 4px 0', display: 'flex', alignItems: 'center', gap: '6px', fontFamily: 'Roboto Serif, serif' }}>
+              <h3 style={{ fontSize: '14.5px', fontWeight: 700, color: '#1e293b', margin: '0 0 4px 0', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <FontAwesomeIcon icon={faLightbulb} style={{ color: '#eab308' }} />
                 Typing Rhythm & Consistency
               </h3>
-              <p style={{ fontSize: '12.5px', color: '#64748b', margin: '0 0 16px 0', lineHeight: 1.4, fontFamily: 'Roboto Serif, serif' }}>
+              <p style={{ fontSize: '12.5px', color: '#64748b', margin: '0 0 16px 0', lineHeight: 1.4 }}>
                 Maintains a steady interval between keystrokes. Uniform typing speed reduces mistakes and improves long-term muscle memory.
               </p>
             </div>
@@ -747,16 +759,16 @@ const CompleteTypingCourseLevel: React.FC = () => {
                     style={{ transition: 'stroke-dashoffset 0.3s ease' }}
                   />
                 </svg>
-                <div style={{ position: 'absolute', fontSize: '15px', fontWeight: 800, color: '#1e293b', fontFamily: 'Roboto Serif, serif' }}>
+                <div style={{ position: 'absolute', fontSize: '15px', fontWeight: 800, color: '#1e293b' }}>
                   {consistencyScore}%
                 </div>
               </div>
 
               <div>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: '#334155', marginBottom: '2px', fontFamily: 'Roboto Serif, serif' }}>
+                <div style={{ fontSize: '13px', fontWeight: 700, color: '#334155', marginBottom: '2px' }}>
                   {consistencyScore >= 90 ? '🟢 Steady Rhythm' : consistencyScore >= 75 ? '🟡 Average Consistency' : '🔴 Inconsistent Rhythm'}
                 </div>
-                <div style={{ fontSize: '12px', color: '#64748b', fontFamily: 'Roboto Serif, serif' }}>
+                <div style={{ fontSize: '12px', color: '#64748b' }}>
                   {levelNumber <= 13 
                     ? 'Type continuously to update your rhythm score live!'
                     : 'Consistency calculated at the end of long passages.'}
@@ -767,7 +779,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
           {/* Attempt History Chart */}
           <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #cbd5e1', display: 'flex', flexDirection: 'column' }}>
-            <h3 style={{ fontSize: '14.5px', fontWeight: 700, color: '#1e293b', margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: '6px', fontFamily: 'Roboto Serif, serif' }}>
+            <h3 style={{ fontSize: '14.5px', fontWeight: 700, color: '#1e293b', margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <FontAwesomeIcon icon={faKeyboard} style={{ color: '#2563eb' }} />
               Attempt History (Latest 10 Tryouts)
             </h3>
@@ -775,7 +787,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
             {attemptHistory.length === 0 ? (
               <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', padding: '12px', textAlign: 'center' }}>
                 <span style={{ fontSize: '24px', marginBottom: '6px' }}>📊</span>
-                <span style={{ fontSize: '12.5px', color: '#94a3b8', fontWeight: 600, fontFamily: 'Roboto Serif, serif' }}>No practice attempts logged yet. Complete the level to start tracking!</span>
+                <span style={{ fontSize: '12.5px', color: '#94a3b8', fontWeight: 600 }}>No practice attempts logged yet. Complete the level to start tracking!</span>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, justifyContent: 'center' }}>
@@ -820,7 +832,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
                   })}
                 </div>
                 {/* Labels */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '9.5px', color: '#64748b', fontWeight: 600, fontFamily: 'Roboto Serif, serif' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '9.5px', color: '#64748b', fontWeight: 600 }}>
                   <span>Older attempts ➔</span>
                   <span>Latest Attempt ({attemptHistory[attemptHistory.length - 1].wpm} WPM)</span>
                 </div>
@@ -834,7 +846,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
   if (isLoading || (!user && !(getAccessToken() || localStorage.getItem('accessToken'))) || !isPurchased) {
     return (
-      <div style={{ padding: 40, textAlign: 'center', fontFamily: 'Roboto Serif, serif', color: '#0f2552', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ padding: 40, textAlign: 'center', color: '#0f2552', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ fontSize: '18px', fontWeight: 600 }}>Authenticating course access...</div>
       </div>
     );
@@ -842,7 +854,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
   if (!levelData) {
     return (
-      <div style={{ padding: 40, textAlign: 'center', fontFamily: 'Roboto Serif, serif', color: '#475569', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ padding: 40, textAlign: 'center', color: '#475569', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div>Loading level {levelNumber}...</div>
       </div>
     );
@@ -1538,7 +1550,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
           <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '1px', textTransform: 'uppercase', background: '#eff6ff', color: '#2563eb', padding: '4px 8px', borderRadius: '4px', marginBottom: '8px', display: 'inline-block' }}>
             Lesson Guide & Reference
           </span>
-          <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--gov-text)', fontFamily: 'Roboto Serif, serif', margin: '0 0 4px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+          <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--gov-text)', margin: '0 0 4px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
             <FontAwesomeIcon icon={faKeyboard} style={{ color: 'var(--gov-accent)', fontSize: '20px' }} />
             Level {levelNumber}: {levelData.title}
           </h2>
@@ -1751,7 +1763,6 @@ const CompleteTypingCourseLevel: React.FC = () => {
                           borderRadius: '6px',
                           border: '1px solid #fee2e2',
                           zIndex: 10,
-                          fontFamily: 'Roboto Serif, serif',
                           textAlign: 'center',
                           padding: '10px'
                         }}>
