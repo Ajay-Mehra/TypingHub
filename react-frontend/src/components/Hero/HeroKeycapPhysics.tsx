@@ -56,6 +56,10 @@ const HeroKeycapRain: React.FC = () => {
   const ref = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 820) {
+      return; // Skip completely on mobile/tablet to avoid forced reflows and preserve battery/CPU
+    }
+
     const canvas = ref.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -79,11 +83,11 @@ const HeroKeycapRain: React.FC = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    resize();
-    window.addEventListener('resize', resize);
-
-    // Skip rendering on narrow screens
-    if (W <= 820) return;
+    // Defer initial layout measurement to avoid forced reflow during critical render
+    const frameId = requestAnimationFrame(() => {
+      resize();
+    });
+    window.addEventListener('resize', resize, { passive: true });
 
     // Number of concurrent drops — enough to look alive, not crowded
     const COUNT = W > 1400 ? 10 : W > 1100 ? 7 : 5;
@@ -217,6 +221,7 @@ const HeroKeycapRain: React.FC = () => {
     raf = requestAnimationFrame(loop);
 
     return () => {
+      cancelAnimationFrame(frameId);
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
     };
