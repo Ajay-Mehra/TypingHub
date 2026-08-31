@@ -21,10 +21,12 @@ const Footer: React.FC = () => {
               aria-label="TypingHub homepage"
             >
               <img 
-                src="/images/Main_LOGO.webp?v=2" 
+                src="/images/Main_LOGO.webp" 
                 alt="TypingHub"
-                width={70}
-                height={70}
+                width={60}
+                height={60}
+                loading="lazy"
+                decoding="async"
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
                   target.src = target.src.replace('.webp', '.png');

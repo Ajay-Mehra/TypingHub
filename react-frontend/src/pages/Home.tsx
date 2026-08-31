@@ -93,35 +93,46 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
 
   // Fetch custom slides and coupons from API on mount
   useEffect(() => {
+    let isMounted = true;
     const fetchTickerData = async () => {
       try {
         // 1. Fetch Custom Hero Slides
         const slidesResponse = await axios.get(`${API_CONFIG.BASE_URL}/hero-slides/active`);
-        const activeSlides = slidesResponse.data
-          .sort((a: any, b: any) => a.order - b.order)
-          .map((slide: any) => ({
-            tag: slide.tagClass ? getTagLabel(slide.tagClass) : slide.tag,
-            tagClass: slide.tagClass,
-            text: slide.text,
-            link: slide.link
-          }));
-        setCustomSlides(activeSlides);
+        if (isMounted && Array.isArray(slidesResponse.data)) {
+          const activeSlides = slidesResponse.data
+            .sort((a: any, b: any) => a.order - b.order)
+            .map((slide: any) => ({
+              tag: slide.tagClass ? getTagLabel(slide.tagClass) : slide.tag,
+              tagClass: slide.tagClass,
+              text: slide.text,
+              link: slide.link
+            }));
+          setCustomSlides(activeSlides);
+        }
       } catch (error) {
-        console.error('Error fetching custom slides in Home:', error);
+        // silent fallback
       }
 
       try {
         // 2. Fetch Active Coupons
         const couponsResponse = await axios.get(`${API_CONFIG.BASE_URL}/courses/coupons/active`);
-        if (Array.isArray(couponsResponse.data)) {
+        if (isMounted && Array.isArray(couponsResponse.data)) {
           setActiveCoupons(couponsResponse.data);
         }
       } catch (error) {
-        console.error('Error fetching active coupons in Home:', error);
+        // silent fallback
       }
     };
 
-    fetchTickerData();
+    if ('requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(fetchTickerData, { timeout: 2000 });
+    } else {
+      setTimeout(fetchTickerData, 150);
+    }
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Build ticker items from custom slides, active coupons, and competition status

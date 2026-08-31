@@ -12,9 +12,9 @@ import { TypingProvider } from './contexts/TypingContext';
 import { CompetitionProvider } from './contexts/CompetitionContext';
 import ScrollToTop from './components/ScrollToTop';
 import ScrollToTopButton from './components/ScrollToTopButton';
+import Home from './pages/Home';
 
-// Lazy load all pages
-const Home = lazy(() => import('./pages/Home'));
+// Lazy load subpages
 const TypingTest = lazy(() => import('./pages/TypingTest'));
 const SSCCGLTest = lazy(() => import('./pages/SSCCGLTest'));
 const SSCCHSLTest = lazy(() => import('./pages/SSCCHSLTest'));
