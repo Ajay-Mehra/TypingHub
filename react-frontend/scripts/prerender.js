@@ -1,5 +1,7 @@
 const fs = require('fs');
+const http = require('http');
 const path = require('path');
+const puppeteer = require('puppeteer');
 
 const BUILD_DIR = path.join(__dirname, '..', 'build');
 const TEMPLATE_PATH = path.join(BUILD_DIR, 'index.html');
@@ -69,33 +71,191 @@ const pages = {
   }
 };
 
-console.log('=== Starting SEO Pre-rendering ===');
+const MIME_TYPES = {
+  '.css': 'text/css; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.ico': 'image/x-icon',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2'
+};
 
-for (const [route, meta] of Object.entries(pages)) {
-  const dirPath = path.join(BUILD_DIR, route);
-  if (!fs.existsSync(dirPath)) {
-    fs.mkdirSync(dirPath, { recursive: true });
+const createStaticServer = () => http.createServer((request, response) => {
+  const requestUrl = new URL(request.url || '/', 'http://127.0.0.1');
+  let relativePath = decodeURIComponent(requestUrl.pathname).replace(/^\/+/, '');
+  if (!relativePath || relativePath.endsWith('/')) relativePath += 'index.html';
+
+  let filePath = path.resolve(BUILD_DIR, relativePath);
+  if (!filePath.startsWith(path.resolve(BUILD_DIR))) {
+    response.writeHead(403);
+    response.end('Forbidden');
+    return;
   }
 
-  let html = template;
+  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+    filePath = TEMPLATE_PATH;
+  }
 
-  // Replace Title
-  html = html.replace(/<title>.*?<\/title>/i, `<title>${meta.title}</title>`);
-  
-  // Replace Open Graph Title
-  html = html.replace(/<meta property="og:title" content=".*?"/gi, `<meta property="og:title" content="${meta.title}"`);
-  html = html.replace(/<meta property="twitter:title" content=".*?"/gi, `<meta property="twitter:title" content="${meta.title}"`);
+  response.writeHead(200, {
+    'Content-Type': MIME_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
+    'Cache-Control': 'no-store'
+  });
+  fs.createReadStream(filePath).pipe(response);
+});
 
-  // Replace Meta Description
-  html = html.replace(/<meta\s+name="description"\s+content=".*?"/i, `<meta name="description" content="${meta.description}"`);
-  html = html.replace(/<meta property="og:description" content=".*?"/gi, `<meta property="og:description" content="${meta.description}"`);
-  html = html.replace(/<meta property="twitter:description" content=".*?"/gi, `<meta property="twitter:description" content="${meta.description}"`);
+const listen = (server) => new Promise((resolve, reject) => {
+  server.once('error', reject);
+  server.listen(0, '127.0.0.1', () => resolve(server.address()));
+});
 
-  // Replace Canonical Link
-  html = html.replace(/<link rel="canonical" href=".*?"/i, `<link rel="canonical" href="${meta.canonical}"`);
+const closeServer = (server) => new Promise((resolve) => server.close(resolve));
 
-  fs.writeFileSync(path.join(dirPath, 'index.html'), html, 'utf8');
-  console.log(`Generated pre-rendered index.html for: /${route}`);
-}
+const generateRouteMetadata = () => {
+  for (const [route, meta] of Object.entries(pages)) {
+    const dirPath = path.join(BUILD_DIR, route);
+    fs.mkdirSync(dirPath, { recursive: true });
 
-console.log('=== Pre-rendering Completed Successfully ===');
+    let html = template;
+    html = html.replace(/<title>.*?<\/title>/i, `<title>${meta.title}</title>`);
+    html = html.replace(/<meta property="og:title" content=".*?"/gi, `<meta property="og:title" content="${meta.title}"`);
+    html = html.replace(/<meta property="twitter:title" content=".*?"/gi, `<meta property="twitter:title" content="${meta.title}"`);
+    html = html.replace(/<meta\s+name="description"\s+content=".*?"/i, `<meta name="description" content="${meta.description}"`);
+    html = html.replace(/<meta property="og:description" content=".*?"/gi, `<meta property="og:description" content="${meta.description}"`);
+    html = html.replace(/<meta property="twitter:description" content=".*?"/gi, `<meta property="twitter:description" content="${meta.description}"`);
+    html = html.replace(/<link rel="canonical" href=".*?"/i, `<link rel="canonical" href="${meta.canonical}"`);
+
+    fs.writeFileSync(path.join(dirPath, 'index.html'), html, 'utf8');
+    console.log(`Generated metadata shell for: /${route}`);
+  }
+};
+
+const prerenderHomepage = async () => {
+  const server = createStaticServer();
+  let browser;
+
+  try {
+    const address = await listen(server);
+    const origin = `http://127.0.0.1:${address.port}`;
+    browser = await puppeteer.launch({
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox']
+    });
+
+    const page = await browser.newPage();
+    await page.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 });
+    await page.setRequestInterception(true);
+    page.on('request', (request) => {
+      const url = request.url();
+      if (url.startsWith(origin) || url.startsWith('data:')) request.continue();
+      else request.abort();
+    });
+
+    await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForFunction(() => {
+      const root = document.getElementById('root');
+      const home = document.getElementById('home-page');
+      return Boolean(root && home && home.querySelector('h1') && home.querySelectorAll(':scope > section').length === 2);
+    }, { timeout: 30000 });
+
+    const snapshot = await page.$eval('#root', (root) => {
+      const home = root.querySelector('#home-page');
+      if (!home) return { markup: '', heading: '' };
+
+      // A browser-created React tree does not contain the comment markers
+      // emitted by ReactDOMServer for successful Suspense boundaries. Restore
+      // those standard markers for the outer App boundary and Home's empty
+      // lazy-modal boundary so hydrateRoot can attach without replacing DOM.
+      root.prepend(document.createComment('$'));
+      root.append(document.createComment('/$'));
+      home.append(document.createComment('$'), document.createComment('/$'));
+
+      return {
+        markup: root.innerHTML,
+        heading: root.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || ''
+      };
+    });
+    const rootMarkup = snapshot.markup;
+    if (!snapshot.heading.includes('Free Typing Test Practice for Government Exams')) {
+      throw new Error('Homepage LCP heading was not found in the prerendered markup.');
+    }
+
+    const rootPattern = /<div id="root"><\/div>/;
+    if (!rootPattern.test(template)) {
+      throw new Error('Could not find the empty #root container in build/index.html.');
+    }
+
+    const homepage = template.replace(
+      rootPattern,
+      `<div id="root" data-prerendered="home">${rootMarkup}</div>`
+    );
+    fs.writeFileSync(TEMPLATE_PATH, homepage, 'utf8');
+    console.log(`Generated mobile-critical homepage HTML (${Buffer.byteLength(rootMarkup)} bytes).`);
+
+    // Load the generated file once more to prove that React can attach to the
+    // snapshot without discarding it. Also verify both responsive render paths
+    // so a future markup change cannot silently break production hydration.
+    const verificationPage = await browser.newPage();
+    const runtimeErrors = [];
+    verificationPage.on('pageerror', (error) => runtimeErrors.push(error.message));
+    await verificationPage.setRequestInterception(true);
+    verificationPage.on('request', (request) => {
+      const url = request.url();
+      if (url.startsWith(origin) || url.startsWith('data:')) request.continue();
+      else request.abort();
+    });
+
+    await verificationPage.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 });
+    await verificationPage.goto(`${origin}/?prerender-check=mobile`, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000
+    });
+    await verificationPage.waitForFunction(() => (
+      document.querySelectorAll('#home-page > section').length === 2
+      && document.querySelectorAll('.home-deferred-content-marker').length === 1
+    ), { timeout: 30000 });
+    await new Promise((resolve) => setTimeout(resolve, 250));
+
+    const mobileHydration = await verificationPage.evaluate(() => ({
+      hydrationError: document.getElementById('root')?.dataset.hydrationError || '',
+      heading: document.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || ''
+    }));
+    if (mobileHydration.hydrationError || !mobileHydration.heading.includes('Free Typing Test Practice')) {
+      throw new Error(`Mobile homepage hydration verification failed: ${mobileHydration.hydrationError || 'missing heading'}`);
+    }
+
+    await verificationPage.setViewport({ width: 1365, height: 768, deviceScaleFactor: 1 });
+    await verificationPage.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+    await verificationPage.waitForFunction(() => (
+      document.querySelectorAll('#home-page > section').length === 12
+      && document.querySelectorAll('.home-deferred-content-marker').length === 0
+    ), { timeout: 30000 });
+
+    const desktopHydrationError = await verificationPage.evaluate(() => (
+      document.getElementById('root')?.dataset.hydrationError || ''
+    ));
+    if (desktopHydrationError || runtimeErrors.length > 0) {
+      throw new Error(`Homepage runtime verification failed: ${runtimeErrors.join('; ') || desktopHydrationError}`);
+    }
+    console.log('Verified exact mobile hydration and full desktop rendering.');
+  } finally {
+    if (browser) await browser.close();
+    if (server.listening) await closeServer(server);
+  }
+};
+
+const main = async () => {
+  console.log('=== Starting SEO pre-rendering ===');
+  // Route-specific files intentionally keep an empty root because each route
+  // has a different React tree. Generate them before inserting homepage HTML.
+  generateRouteMetadata();
+  await prerenderHomepage();
+  console.log('=== Pre-rendering completed successfully ===');
+};
+
+main().catch((error) => {
+  console.error('[Prerender Error]', error);
+  process.exit(1);
+});

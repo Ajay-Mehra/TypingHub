@@ -1,7 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { icons } from '../../utils/fontAwesomeIcons';
+import {
+  faBars,
+  faCog,
+  faFileAlt,
+  faGraduationCap,
+  faHome,
+  faKeyboard,
+  faShoppingBag,
+  faTimes
+} from '@fortawesome/free-solid-svg-icons';
 
 import './Header.css';
 
@@ -54,6 +63,8 @@ const Header: React.FC = () => {
                 alt="TypingHub" 
                 width={60}
                 height={60}
+                fetchPriority="high"
+                decoding="async"
                 className="header-logo-img"
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
@@ -76,14 +87,14 @@ const Header: React.FC = () => {
             type="button"
           >
             <FontAwesomeIcon 
-              icon={isMenuOpen ? icons.faTimes : icons.faBars} 
+              icon={isMenuOpen ? faTimes : faBars}
               className="hamburger-icon"
             />
           </button>
 
           <div className={`nav-links ${isMenuOpen ? 'active' : ''}`}> 
             <Link to="/" title="Home" className={isActive('/') ? 'active' : ''} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={icons.faHome} className="nav-icon" />
+              <FontAwesomeIcon icon={faHome} className="nav-icon" />
               <span>Home</span>
             </Link>
 
@@ -96,27 +107,27 @@ const Header: React.FC = () => {
             </Link>
 
             <Link to="/typing-test" title="Take a Typing Test" className={isActive('/typing-test') ? 'active' : ''} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={icons.faKeyboard} className="nav-icon" />
+              <FontAwesomeIcon icon={faKeyboard} className="nav-icon" />
               <span>Typing Test</span>
             </Link>
           
             <Link to="/exam-wise-test" title="Exam Specific Tests" className={isActive('/exam-wise-test') ? 'active' : ''} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={icons.faFileAlt} className="nav-icon" />
+              <FontAwesomeIcon icon={faFileAlt} className="nav-icon" />
               <span>Exam Wise Test</span>
             </Link>
           
             <Link to="/create-test" title="Advanced Mode" className={isActive('/create-test') ? 'active' : ''} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={icons.faCog} className="nav-icon" />
+              <FontAwesomeIcon icon={faCog} className="nav-icon" />
               <span>Advanced Mode</span>
             </Link>
           
             <Link to="/typing-course" title="Learn Typing" className={isActive('/typing-course') ? 'active' : ''} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={icons.faGraduationCap} className="nav-icon" />
+              <FontAwesomeIcon icon={faGraduationCap} className="nav-icon" />
               <span>Typing Course</span>
             </Link>
 
             <Link to="/typegear" title="TypeGear Store" className={isActive('/typegear') ? 'active' : ''} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={icons.faShoppingBag} className="nav-icon" />
+              <FontAwesomeIcon icon={faShoppingBag} className="nav-icon" />
               <span>TypeGear</span>
             </Link>
           </div>

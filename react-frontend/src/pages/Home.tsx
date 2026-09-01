@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useState } from 'react';
+import React, { lazy, memo, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -30,11 +30,15 @@ import {
   faPlay
 } from '@fortawesome/free-solid-svg-icons';
 import { useCompetition } from '../contexts/CompetitionContext';
-import CompetitionRegistrationModal from '../components/Competition/CompetitionRegistrationModal';
-import CompetitionJoinModal from '../components/Competition/CompetitionJoinModal';
 import { API_CONFIG } from '../config/api';
 import HeroKeycapRain from '../components/Hero/HeroKeycapPhysics';
 import './Home.css';
+
+// These dialogs are sizeable and are never visible during the initial page
+// render. Keep them out of the mobile critical path and fetch them only when a
+// visitor actually opens a competition action.
+const CompetitionRegistrationModal = lazy(() => import('../components/Competition/CompetitionRegistrationModal'));
+const CompetitionJoinModal = lazy(() => import('../components/Competition/CompetitionJoinModal'));
 
 
 // Memoized components for better performance
@@ -124,14 +128,24 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
       }
     };
 
-    if ('requestIdleCallback' in window) {
-      (window as any).requestIdleCallback(fetchTickerData, { timeout: 2000 });
-    } else {
-      setTimeout(fetchTickerData, 150);
-    }
+    // The ticker has reserved geometry, so its data can safely arrive after the
+    // above-the-fold content has painted. Starting these two requests during
+    // the mobile LCP window caused an avoidable full Home re-render on slow 4G.
+    let idleId: number | undefined;
+    const timerId = window.setTimeout(() => {
+      if ('requestIdleCallback' in window) {
+        idleId = (window as any).requestIdleCallback(fetchTickerData, { timeout: 2000 });
+      } else {
+        fetchTickerData();
+      }
+    }, 4500);
 
     return () => {
       isMounted = false;
+      window.clearTimeout(timerId);
+      if (idleId !== undefined && 'cancelIdleCallback' in window) {
+        (window as any).cancelIdleCallback(idleId);
+      }
     };
   }, []);
 
@@ -340,14 +354,59 @@ const PanelItem = memo(({ icon, title, description, link, linkText, accentColor,
 });
 
 const Home: React.FC = () => {
-  const { competitionStatus, fetchCompetitionStatus } = useCompetition();
+  const { competitionStatus } = useCompetition();
   const [isRegistrationModalOpen, setIsRegistrationModalOpen] = useState(false);
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
+  const [renderDeferredContent, setRenderDeferredContent] = useState(() => {
+    // The production homepage ships with its mobile-critical HTML already in
+    // #root. Match that compact snapshot for the first hydration render on
+    // every viewport, then reveal desktop's below-fold sections immediately
+    // after hydration. This keeps hydration exact and the mobile LCP path small.
+    const isPrerenderedHome = typeof document !== 'undefined'
+      && document.getElementById('root')?.dataset.prerendered === 'home';
 
-  // Refresh competition status when component mounts
+    return !isPrerenderedHome
+      && (typeof window === 'undefined' || !window.matchMedia('(max-width: 900px)').matches);
+  });
+  const deferredContentMarkerRef = useRef<HTMLDivElement | null>(null);
+
+  // Mobile only needs the hero and primary practice tools for its first paint.
+  // Mount the remaining sections shortly before they enter the viewport (or
+  // after a quiet fallback delay) instead of constructing 500+ off-screen DOM
+  // nodes during the LCP task. Desktop keeps the existing eager render.
   useEffect(() => {
-    fetchCompetitionStatus();
-  }, [fetchCompetitionStatus]);
+    if (renderDeferredContent) return;
+
+    let observer: IntersectionObserver | undefined;
+    let desktopFrameId: number | undefined;
+    const reveal = () => setRenderDeferredContent(true);
+    const marker = deferredContentMarkerRef.current;
+
+    const media = window.matchMedia('(max-width: 900px)');
+    if (!media.matches) {
+      desktopFrameId = window.requestAnimationFrame(reveal);
+      return () => window.cancelAnimationFrame(desktopFrameId!);
+    }
+
+    if ('IntersectionObserver' in window && marker) {
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some(entry => entry.isIntersecting)) reveal();
+      }, { rootMargin: '200px 0px' });
+      observer.observe(marker);
+    }
+
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      if (!event.matches) reveal();
+    };
+    media.addEventListener('change', handleViewportChange);
+
+    const timerId = window.setTimeout(reveal, 8000);
+    return () => {
+      observer?.disconnect();
+      media.removeEventListener('change', handleViewportChange);
+      window.clearTimeout(timerId);
+    };
+  }, [renderDeferredContent]);
 
   // Stable identities so memo(HeroSection) can genuinely skip re-renders
   const handleRegisterClick = useCallback(() => {
@@ -703,8 +762,14 @@ const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. Popular exam categories — internal links to every exam page */}
-      <section className="home-section exam-categories-clean" aria-labelledby="home-exams-heading">
+      {!renderDeferredContent && (
+        <div ref={deferredContentMarkerRef} className="home-deferred-content-marker" aria-hidden="true" />
+      )}
+
+      {renderDeferredContent && (
+        <>
+          {/* 5. Popular exam categories — internal links to every exam page */}
+          <section className="home-section exam-categories-clean" aria-labelledby="home-exams-heading">
         <h2 className="home-section-heading" id="home-exams-heading">
           <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" aria-hidden="true" />
           Government Exam Typing Tests
@@ -727,7 +792,7 @@ const Home: React.FC = () => {
             </div>
           ))}
         </div>
-      </section>
+          </section>
 
       {/* Reserved ad slot 1 — hidden until AdSense approval; see Home.css §6.10 */}
       <div className="home-ad-slot" aria-hidden="true" />
@@ -1063,7 +1128,7 @@ const Home: React.FC = () => {
       <div className="home-ad-slot" aria-hidden="true" />
 
       {/* 12. Support strip */}
-      <section className="home-section home-support-strip" aria-labelledby="home-support-heading">
+          <section className="home-section home-support-strip" aria-labelledby="home-support-heading">
         <div className="home-support-icon" aria-hidden="true">
           <FontAwesomeIcon icon={faHeadset} />
         </div>
@@ -1076,19 +1141,27 @@ const Home: React.FC = () => {
           <Link to="/contact-us" className="th-btn th-btn--primary th-btn--sm">Contact Us</Link>
           <Link to="/about-us" className="th-btn th-btn--secondary th-btn--sm">About TypingHub</Link>
         </div>
-      </section>
+          </section>
+        </>
+      )}
 
-      {/* Competition Modals */}
-      <CompetitionRegistrationModal
-        isOpen={isRegistrationModalOpen}
-        onClose={() => setIsRegistrationModalOpen(false)}
-      />
+      {/* Competition modals load on demand; the visible UI and behaviour stay unchanged. */}
+      <Suspense fallback={null}>
+        {isRegistrationModalOpen && (
+          <CompetitionRegistrationModal
+            isOpen
+            onClose={() => setIsRegistrationModalOpen(false)}
+          />
+        )}
 
-      <CompetitionJoinModal
-        isOpen={isJoinModalOpen}
-        onClose={() => setIsJoinModalOpen(false)}
-        onJoinSuccess={handleJoinSuccess}
-      />
+        {isJoinModalOpen && (
+          <CompetitionJoinModal
+            isOpen
+            onClose={() => setIsJoinModalOpen(false)}
+            onJoinSuccess={handleJoinSuccess}
+          />
+        )}
+      </Suspense>
     </div>
   );
 };

@@ -171,6 +171,22 @@
   margin-top: 0;
 }
 
+/* Skip style/layout/paint work for below-the-fold homepage sections until they
+   approach the viewport. Chrome remembers the real size after the first visit,
+   so this reduces mobile startup work without removing or restyling content. */
+#home-page > .home-section:not(.services-section) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
+#home-page .home-deferred-content-marker {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
 #home-page .home-section-heading {
   display: flex;
   align-items: center;

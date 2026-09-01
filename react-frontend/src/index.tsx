@@ -109,9 +109,6 @@ const rootElement = document.getElementById('root');
 if (!rootElement) {
   throw new Error('Failed to find the root element');
 }
-
-const root = ReactDOM.createRoot(rootElement);
-
 // Custom error handler component
 const ErrorFallback = ({ error }: { error: Error }) => (
   <div className="error-container">
@@ -128,25 +125,56 @@ const ErrorFallback = ({ error }: { error: Error }) => (
   </div>
 );
 
-try {
-  root.render(
-    <React.StrictMode>
-      <BrowserRouter future={router.future}>
-        <App />
-      </BrowserRouter>
-    </React.StrictMode>
-  );
+const app = (
+  <React.StrictMode>
+    <BrowserRouter future={router.future}>
+      <App />
+    </BrowserRouter>
+  </React.StrictMode>
+);
 
-  // Monitor performance metrics
-  reportWebVitals(console.log);
+try {
+  if (rootElement.dataset.prerendered === 'home' && rootElement.hasChildNodes()) {
+    ReactDOM.hydrateRoot(rootElement, app, {
+      onRecoverableError: (error, errorInfo) => {
+        const message = error instanceof Error
+          ? error.message
+          : String(error);
+        const component = errorInfo.componentStack
+          ?.trim()
+          .split('\n')[0]
+          .trim();
+        const diagnostic = component ? `${message} (${component})` : message;
+        rootElement.dataset.hydrationError = rootElement.dataset.hydrationError
+          ? `${rootElement.dataset.hydrationError} | ${diagnostic}`
+          : diagnostic;
+        if (process.env.NODE_ENV === 'development') {
+          console.error('Recoverable hydration error:', error);
+        }
+      }
+    });
+  } else {
+    ReactDOM.createRoot(rootElement).render(app);
+  }
+
+  // Console-only vitals reporting is useful while developing, but loading the
+  // web-vitals chunk and its observers in production adds work to the same
+  // mobile startup window that Lighthouse measures.
+  if (process.env.NODE_ENV === 'development') {
+    reportWebVitals(console.log);
+  }
 } catch (error) {
   console.error('Error rendering app:', error);
-  root.render(<ErrorFallback error={error as Error} />);
+  rootElement.replaceChildren();
+  ReactDOM.createRoot(rootElement).render(
+    <React.StrictMode>
+      <ErrorFallback error={error as Error} />
+    </React.StrictMode>
+  );
 }
 
 // Enable hot module replacement in development
 declare const module: any;
 if (process.env.NODE_ENV === 'development' && module.hot) {
   module.hot.accept();
-} 
- 
+}
