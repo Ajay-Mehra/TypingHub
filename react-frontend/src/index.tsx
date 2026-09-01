@@ -1,9 +1,16 @@
 import './utils/fetchInterceptor';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { config as fontAwesomeConfig } from '@fortawesome/fontawesome-svg-core';
+import '@fortawesome/fontawesome-svg-core/styles.css';
 import './index.css';
 import App from './App';
 import { BrowserRouter } from 'react-router-dom';
+
+// Prerendered SVG icons need their sizing rules before the first paint.
+// Shipping Font Awesome's own core stylesheet with the render-blocking app CSS
+// prevents oversized default SVG boxes and avoids runtime style injection.
+fontAwesomeConfig.autoAddCss = false;
 
 // Performance monitoring
 const reportWebVitals = (onPerfEntry?: (metric: any) => void) => {

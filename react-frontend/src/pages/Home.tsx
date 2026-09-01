@@ -357,17 +357,12 @@ const Home: React.FC = () => {
   const { competitionStatus } = useCompetition();
   const [isRegistrationModalOpen, setIsRegistrationModalOpen] = useState(false);
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
-  const [renderDeferredContent, setRenderDeferredContent] = useState(() => {
-    // The production homepage ships with its mobile-critical HTML already in
-    // #root. Match that compact snapshot for the first hydration render on
-    // every viewport, then reveal desktop's below-fold sections immediately
-    // after hydration. This keeps hydration exact and the mobile LCP path small.
-    const isPrerenderedHome = typeof document !== 'undefined'
-      && document.getElementById('root')?.dataset.prerendered === 'home';
-
-    return !isPrerenderedHome
-      && (typeof window === 'undefined' || !window.matchMedia('(max-width: 900px)').matches);
-  });
+  const [renderDeferredContent, setRenderDeferredContent] = useState(() => (
+    // Production HTML contains the full desktop page. A tiny parser-time
+    // script in index.html compacts the deferred block on mobile before first
+    // paint, so this viewport check exactly matches the DOM on both paths.
+    typeof window === 'undefined' || !window.matchMedia('(max-width: 900px)').matches
+  ));
   const deferredContentMarkerRef = useRef<HTMLDivElement | null>(null);
 
   // Mobile only needs the hero and primary practice tools for its first paint.
@@ -378,16 +373,10 @@ const Home: React.FC = () => {
     if (renderDeferredContent) return;
 
     let observer: IntersectionObserver | undefined;
-    let desktopFrameId: number | undefined;
     const reveal = () => setRenderDeferredContent(true);
     const marker = deferredContentMarkerRef.current;
 
     const media = window.matchMedia('(max-width: 900px)');
-    if (!media.matches) {
-      desktopFrameId = window.requestAnimationFrame(reveal);
-      return () => window.cancelAnimationFrame(desktopFrameId!);
-    }
-
     if ('IntersectionObserver' in window && marker) {
       observer = new IntersectionObserver((entries) => {
         if (entries.some(entry => entry.isIntersecting)) reveal();
@@ -767,7 +756,7 @@ const Home: React.FC = () => {
       )}
 
       {renderDeferredContent && (
-        <>
+        <div className="home-deferred-sections">
           {/* 5. Popular exam categories — internal links to every exam page */}
           <section className="home-section exam-categories-clean" aria-labelledby="home-exams-heading">
         <h2 className="home-section-heading" id="home-exams-heading">
@@ -965,7 +954,7 @@ const Home: React.FC = () => {
         </h2>
         <p className="home-section-subtext">
           Recent notifications and pattern changes.
-          <span className="home-section-reviewed">Last reviewed: {contentReviewedLabel}</span>
+          <span className="home-section-reviewed">{`Last reviewed: ${contentReviewedLabel}`}</span>
         </p>
 
         <div className="updates-board-grid">
@@ -1091,7 +1080,7 @@ const Home: React.FC = () => {
         </div>
 
         <p className="home-rating-line">
-          Figures reflect TypingHub platform usage data for 2024-25. Last reviewed: {contentReviewedLabel}.
+          {`Figures reflect TypingHub platform usage data for 2024-25. Last reviewed: ${contentReviewedLabel}.`}
         </p>
       </section>
 
@@ -1142,7 +1131,7 @@ const Home: React.FC = () => {
           <Link to="/about-us" className="th-btn th-btn--secondary th-btn--sm">About TypingHub</Link>
         </div>
           </section>
-        </>
+        </div>
       )}
 
       {/* Competition modals load on demand; the visible UI and behaviour stay unchanged. */}

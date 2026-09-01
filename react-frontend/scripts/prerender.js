@@ -113,6 +113,21 @@ const listen = (server) => new Promise((resolve, reject) => {
 
 const closeServer = (server) => new Promise((resolve) => server.close(resolve));
 
+const inlineHomepageStyles = (html) => {
+  const mainStylesheetPattern = /<link href="(\/static\/css\/main\.[^"]+\.css)" rel="stylesheet">/;
+  const match = html.match(mainStylesheetPattern);
+  if (!match) {
+    throw new Error('Could not find the compiled main stylesheet in the homepage template.');
+  }
+
+  const stylesheetPath = path.join(BUILD_DIR, match[1].replace(/^\//, ''));
+  const stylesheet = fs.readFileSync(stylesheetPath, 'utf8').replace(/<\/style/gi, '<\\/style');
+  return {
+    html: html.replace(match[0], `<style data-homepage-styles>${stylesheet}</style>`),
+    bytes: Buffer.byteLength(stylesheet)
+  };
+};
+
 const generateRouteMetadata = () => {
   for (const [route, meta] of Object.entries(pages)) {
     const dirPath = path.join(BUILD_DIR, route);
@@ -145,7 +160,10 @@ const prerenderHomepage = async () => {
     });
 
     const page = await browser.newPage();
-    await page.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 });
+    // Capture the complete desktop tree. The parser-time script in index.html
+    // removes the wrapped below-fold block on mobile before first paint, while
+    // desktop can hydrate without inserting content and causing a large CLS.
+    await page.setViewport({ width: 1365, height: 768, deviceScaleFactor: 1 });
     await page.setRequestInterception(true);
     page.on('request', (request) => {
       const url = request.url();
@@ -157,7 +175,7 @@ const prerenderHomepage = async () => {
     await page.waitForFunction(() => {
       const root = document.getElementById('root');
       const home = document.getElementById('home-page');
-      return Boolean(root && home && home.querySelector('h1') && home.querySelectorAll(':scope > section').length === 2);
+      return Boolean(root && home && home.querySelector('h1') && home.querySelectorAll('section').length === 12);
     }, { timeout: 30000 });
 
     const snapshot = await page.$eval('#root', (root) => {
@@ -187,59 +205,115 @@ const prerenderHomepage = async () => {
       throw new Error('Could not find the empty #root container in build/index.html.');
     }
 
-    const homepage = template.replace(
+    const homepageWithMarkup = template.replace(
       rootPattern,
       `<div id="root" data-prerendered="home">${rootMarkup}</div>`
     );
-    fs.writeFileSync(TEMPLATE_PATH, homepage, 'utf8');
-    console.log(`Generated mobile-critical homepage HTML (${Buffer.byteLength(rootMarkup)} bytes).`);
+    const homepage = inlineHomepageStyles(homepageWithMarkup);
+    fs.writeFileSync(TEMPLATE_PATH, homepage.html, 'utf8');
+    console.log(`Generated responsive homepage HTML (${Buffer.byteLength(rootMarkup)} bytes) with ${homepage.bytes} bytes of inline first-paint CSS.`);
 
     // Load the generated file once more to prove that React can attach to the
     // snapshot without discarding it. Also verify both responsive render paths
     // so a future markup change cannot silently break production hydration.
-    const verificationPage = await browser.newPage();
-    const runtimeErrors = [];
-    verificationPage.on('pageerror', (error) => runtimeErrors.push(error.message));
-    await verificationPage.setRequestInterception(true);
-    verificationPage.on('request', (request) => {
-      const url = request.url();
-      if (url.startsWith(origin) || url.startsWith('data:')) request.continue();
-      else request.abort();
-    });
+    const createVerificationPage = async (viewport) => {
+      const targetPage = await browser.newPage();
+      const errors = [];
+      targetPage.on('pageerror', (error) => errors.push(error.message));
+      await targetPage.setRequestInterception(true);
+      targetPage.on('request', (request) => {
+        const url = request.url();
+        if (url.startsWith(origin) || url.startsWith('data:')) request.continue();
+        else request.abort();
+      });
+      await targetPage.evaluateOnNewDocument(() => {
+        window.__typingHubCls = 0;
+        window.__typingHubLayoutShifts = [];
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            if (!entry.hadRecentInput) {
+              window.__typingHubCls += entry.value;
+              window.__typingHubLayoutShifts.push({
+                value: entry.value,
+                startTime: entry.startTime,
+                sources: (entry.sources || []).map((source) => ({
+                  element: source.node
+                    ? `${source.node.tagName || ''}#${source.node.id || ''}.${source.node.className || ''}`
+                    : 'unknown',
+                  previousRect: {
+                    x: source.previousRect.x,
+                    y: source.previousRect.y,
+                    width: source.previousRect.width,
+                    height: source.previousRect.height
+                  },
+                  currentRect: {
+                    x: source.currentRect.x,
+                    y: source.currentRect.y,
+                    width: source.currentRect.width,
+                    height: source.currentRect.height
+                  }
+                }))
+              });
+            }
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+      });
+      await targetPage.setViewport(viewport);
+      return { targetPage, errors };
+    };
 
-    await verificationPage.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 });
+    // Use independent pages just like Lighthouse's independent mobile and
+    // desktop sessions. Resizing one hydrated page intentionally reveals the
+    // deferred mobile block and must not contaminate desktop CLS telemetry.
+    const mobileVerification = await createVerificationPage({ width: 412, height: 915, deviceScaleFactor: 1 });
+    const verificationPage = mobileVerification.targetPage;
+
     await verificationPage.goto(`${origin}/?prerender-check=mobile`, {
       waitUntil: 'domcontentloaded',
       timeout: 60000
     });
     await verificationPage.waitForFunction(() => (
-      document.querySelectorAll('#home-page > section').length === 2
+      document.querySelectorAll('#home-page section').length === 2
       && document.querySelectorAll('.home-deferred-content-marker').length === 1
     ), { timeout: 30000 });
     await new Promise((resolve) => setTimeout(resolve, 250));
 
     const mobileHydration = await verificationPage.evaluate(() => ({
       hydrationError: document.getElementById('root')?.dataset.hydrationError || '',
-      heading: document.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || ''
+      heading: document.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+      cls: window.__typingHubCls || 0
     }));
-    if (mobileHydration.hydrationError || !mobileHydration.heading.includes('Free Typing Test Practice')) {
-      throw new Error(`Mobile homepage hydration verification failed: ${mobileHydration.hydrationError || 'missing heading'}`);
+    if (mobileHydration.hydrationError || !mobileHydration.heading.includes('Free Typing Test Practice') || mobileHydration.cls > 0.05 || mobileVerification.errors.length > 0) {
+      const details = mobileVerification.errors.join('; ')
+        || mobileHydration.hydrationError
+        || (!mobileHydration.heading.includes('Free Typing Test Practice') ? 'missing heading' : `CLS ${mobileHydration.cls}`);
+      throw new Error(`Mobile homepage hydration verification failed: ${details}`);
     }
 
-    await verificationPage.setViewport({ width: 1365, height: 768, deviceScaleFactor: 1 });
-    await verificationPage.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
-    await verificationPage.waitForFunction(() => (
-      document.querySelectorAll('#home-page > section').length === 12
+    const desktopVerification = await createVerificationPage({ width: 1365, height: 768, deviceScaleFactor: 1 });
+    const desktopPage = desktopVerification.targetPage;
+    await desktopPage.goto(`${origin}/?prerender-check=desktop`, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000
+    });
+    await desktopPage.waitForFunction(() => (
+      document.querySelectorAll('#home-page section').length === 12
       && document.querySelectorAll('.home-deferred-content-marker').length === 0
     ), { timeout: 30000 });
 
-    const desktopHydrationError = await verificationPage.evaluate(() => (
-      document.getElementById('root')?.dataset.hydrationError || ''
-    ));
-    if (desktopHydrationError || runtimeErrors.length > 0) {
-      throw new Error(`Homepage runtime verification failed: ${runtimeErrors.join('; ') || desktopHydrationError}`);
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    const desktopHydration = await desktopPage.evaluate(() => ({
+      hydrationError: document.getElementById('root')?.dataset.hydrationError || '',
+      cls: window.__typingHubCls || 0,
+      shifts: window.__typingHubLayoutShifts || []
+    }));
+    if (desktopHydration.hydrationError || desktopHydration.cls > 0.05 || desktopVerification.errors.length > 0) {
+      const details = desktopVerification.errors.join('; ')
+        || desktopHydration.hydrationError
+        || `desktop CLS ${desktopHydration.cls}: ${JSON.stringify(desktopHydration.shifts.slice(0, 5))}`;
+      throw new Error(`Homepage runtime verification failed: ${details}`);
     }
-    console.log('Verified exact mobile hydration and full desktop rendering.');
+    console.log(`Verified exact mobile hydration and stable full desktop rendering (CLS ${desktopHydration.cls}).`);
   } finally {
     if (browser) await browser.close();
     if (server.listening) await closeServer(server);
