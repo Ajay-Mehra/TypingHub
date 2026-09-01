@@ -78,8 +78,6 @@ const HeroKeycapRain: React.FC = () => {
       H = parent.clientHeight;
       canvas.width = W * dpr;
       canvas.height = H * dpr;
-      canvas.style.width = W + 'px';
-      canvas.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 

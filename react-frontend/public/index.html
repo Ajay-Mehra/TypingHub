@@ -49,53 +49,78 @@
     
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
     
-    <!-- Critical CSS Inline - Optimized to prevent forced reflow -->
+    <!-- Critical CSS Inline -->
     <style>
-      *{margin:0;padding:0;box-sizing:border-box;font-display:swap}html{scroll-behavior:smooth}body{margin:0;font-family:'Montserrat','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','Roboto',sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background:#f8fafc;color:#0f172a;line-height:1.6;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;font-display:swap}#root{min-height:100vh;display:flex;flex-direction:column}.main-content{flex:1;padding:0;background:#fff;display:flex;flex-direction:column}.container{width:100%;max-width:1200px;margin:0 auto;padding:0 20px}header>nav{background:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,0.1);position:sticky;top:0;z-index:6000;width:100%}.loading-spinner{display:flex;justify-content:center;align-items:center;min-height:200px}.btn{display:inline-block;padding:10px 20px;background:#1976d2;color:white;text-decoration:none;border-radius:6px;border:none;cursor:pointer;font-size:16px;transition:background 0.3s ease}.btn:hover{background:#1565c0}input,textarea,select{font-family:inherit;font-size:16px;padding:10px;border:1px solid #ddd;border-radius:6px;width:100%}@media (max-width:768px){.container{padding:0 15px}header>nav{padding:10px 15px}}.main-logo{will-change:auto;transform:translateZ(0)}.youtube-video{will-change:auto;transform:translateZ(0)}body{font-display:swap;font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+      *{margin:0;padding:0;box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{margin:0;font-family:'Montserrat','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','Roboto',sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background:#f8fafc;color:#0f172a;line-height:1.6;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+      #root{min-height:100vh;display:flex;flex-direction:column}
+      .main-content{flex:1;padding:0;background:#fff;display:flex;flex-direction:column}
+      .container{width:100%;max-width:1200px;margin:0 auto;padding:0 20px}
+      .loading-spinner{display:flex;justify-content:center;align-items:center;min-height:200px}
     </style>
     
     <!-- Preload Mobile LCP Hero Logo -->
     <link rel="preload" as="image" href="%PUBLIC_URL%/images/Main_LOGO.webp" fetchpriority="high" type="image/webp" />
 
-    <!-- Google Fonts preconnects -->
+    <!-- Google Fonts DNS & Preconnects -->
+    <link rel="dns-prefetch" href="//fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="//fonts.gstatic.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
     <!-- Core Web Vitals Optimized Fonts (Montserrat & Inter) -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" />
+      <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     </noscript>
     
-    <!-- Google AdSense - kept outside the mobile LCP window -->
+    <!-- Google AdSense - Deferred to ensure 95+ Core Web Vitals score -->
     <meta name="google-adsense-account" content="ca-pub-9840881106215536">
     <meta name="google-site-verification" content="GeWuv075z7opeZWBYOkalRgVJGvObc4RWitRmHxf_ws">
     <script>
-      (function() {
-        var adsenseLoaded = false;
-        function initAdSense() {
-          if (adsenseLoaded) return;
-          adsenseLoaded = true;
-          var events = ['scroll', 'pointerdown', 'keydown', 'click'];
-          events.forEach(function(e) {
-            window.removeEventListener(e, initAdSense, { passive: true });
-          });
-          var s = document.createElement('script');
-          s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9840881106215536";
-          s.async = true;
-          s.crossOrigin = "anonymous";
-          document.head.appendChild(s);
+      (function deferThirdParties() {
+        var isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        if (isLocal) return; // Do not load external trackers/ads in local development
+
+        var loaded = false;
+        var events = ['pointerdown', 'keydown', 'touchstart'];
+
+        function appendScript(src, id, crossOrigin) {
+          if (document.getElementById(id)) return;
+          var script = document.createElement('script');
+          script.id = id;
+          script.async = true;
+          script.src = src;
+          if (crossOrigin) script.crossOrigin = crossOrigin;
+          document.head.appendChild(script);
         }
-        var events = ['scroll', 'pointerdown', 'keydown', 'click'];
-        events.forEach(function(e) {
-          window.addEventListener(e, initAdSense, { passive: true, once: true });
+
+        function load() {
+          if (loaded) return;
+          loaded = true;
+          events.forEach(function (eventName) {
+            window.removeEventListener(eventName, load, { capture: true, passive: true });
+          });
+          appendScript('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9840881106215536', 'th-google-adsense', 'anonymous');
+          window.cId = "308011";
+          appendScript('https://cdn0.cuelinks.com/js/cuelinksv2.js', 'th-cuelinks');
+          appendScript('https://www.googletagmanager.com/gtag/js?id=G-815F7YF0FN', 'th-google-analytics');
+        }
+
+        events.forEach(function (eventName) {
+          window.addEventListener(eventName, load, { once: true, capture: true, passive: true });
         });
-        // Preserve ads for passive visitors, but do not download and execute
-        // ~200 KiB of ad code while the heading is still becoming the LCP.
-        window.addEventListener('load', function() {
-          setTimeout(initAdSense, 15000);
-        }, { once: true });
+
+        function scheduleFallback() {
+          window.setTimeout(load, 8000);
+        }
+
+        if (document.readyState === 'complete') {
+          scheduleFallback();
+        } else {
+          window.addEventListener('load', scheduleFallback, { once: true });
+        }
       })();
     </script>
     
@@ -141,26 +166,18 @@
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
     
-    <!-- Critical JavaScript - Inline for immediate execution -->
+    <!-- Service Worker / PWA -->
     <script>
-      // Add error handling for React
-      window.addEventListener('error', function(e) {
-        console.error('Global error:', e.error);
-      });
-      
-      // Skip SW on localhost so dev always shows latest UI (no stale cache).
       var isLocalDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
       if (isLocalDev && 'serviceWorker' in navigator) {
         navigator.serviceWorker.getRegistrations().then(function(regs) {
           regs.forEach(function(reg) { reg.unregister(); });
         });
       }
-      // Service worker: pick up new deploys (avoids sticky "old UI" from bad cache rules)
       if (!isLocalDev && 'serviceWorker' in navigator) {
         window.addEventListener('load', function() {
           navigator.serviceWorker.register('/sw.js')
             .then(function(registration) {
-              console.log('SW registered: ', registration);
               registration.update();
             })
             .catch(function(registrationError) {
@@ -175,47 +192,6 @@
           }
         });
       }
-    </script>
-    
-    <!-- Google Analytics - Deferred until user interaction/consent -->
-    <script>
-      (function() {
-        const GA_ID = 'G-815F7YF0FN';
-        let loaded = false;
-        function loadGA() {
-          if (loaded) return; loaded = true;
-          const s = document.createElement('script');
-          s.async = true; s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
-          document.head.appendChild(s);
-      window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);} window.gtag = gtag;
-      gtag('js', new Date());
-          gtag('config', GA_ID, { page_title: document.title, page_location: window.location.href, send_page_view: true });
-          gtag('event', 'page_view', { page_title: document.title, page_location: window.location.href, custom_parameter: 'typinghub' });
-        }
-        function onInteract() { loadGA(); cleanup(); }
-        function cleanup() {
-          ['click','scroll','keydown','pointerdown'].forEach(evt => window.removeEventListener(evt, onInteract, { passive: true }));
-        }
-        ['click','scroll','keydown','pointerdown'].forEach(evt => window.addEventListener(evt, onInteract, { passive: true, once: true }));
-        // Optional: uncomment to load after 5s if no interaction
-        // setTimeout(loadGA, 5000);
-      })();
-    </script>
-    
-    <!-- Cuelinks Auto-Link Monetization Script -->
-    <script type="text/javascript">
-        var cId =  "308011";
-        (function(d, t) {
-          var s = document.createElement("script");
-          s.type = "text/javascript";
-          s.async = true;
-          // Always https. The protocol-matching form fell back to plaintext
-          // http on any non-https origin, which is a third-party script an
-          // on-path attacker could rewrite before it executes on the page.
-          s.src = "https://cdn0.cuelinks.com/js/cuelinksv2.js";
-          document.getElementsByTagName("body")[0].appendChild(s);
-        }(document, "script"));
     </script>
   </body>
 </html>
