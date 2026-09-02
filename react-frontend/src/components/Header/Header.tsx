@@ -19,8 +19,29 @@ const Header: React.FC = () => {
   const location = useLocation();
 
   const isActive = (path: string) => {
-    if (path === '/') return location.pathname === '/';
-    return location.pathname.startsWith(path);
+    const current = location.pathname;
+    if (path === '/') {
+      return current === '/';
+    }
+    if (path === '/typing-course') {
+      return current.startsWith('/typing-course') || current.startsWith('/courses');
+    }
+    if (path === '/exam-wise-test') {
+      return current.startsWith('/exam-wise-test') || current.startsWith('/exams');
+    }
+    if (path === '/live-typing-test') {
+      return current.startsWith('/live-typing-test');
+    }
+    if (path === '/typing-test') {
+      return current === '/typing-test' || (current.startsWith('/typing-test/') && !current.startsWith('/live-typing-test'));
+    }
+    if (path === '/create-test') {
+      return current.startsWith('/create-test') || current.startsWith('/advanced');
+    }
+    if (path === '/typegear') {
+      return current.startsWith('/typegear') || current.startsWith('/store');
+    }
+    return current.startsWith(path);
   };
 
   // Close menu when clicking outside

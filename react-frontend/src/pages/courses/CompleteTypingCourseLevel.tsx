@@ -68,7 +68,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
         return;
       }
       if (!isPurchased) {
-        navigate('/user/dashboard', { replace: true });
+        navigate('/courses/complete-typing-course', { replace: true });
         return;
       }
 

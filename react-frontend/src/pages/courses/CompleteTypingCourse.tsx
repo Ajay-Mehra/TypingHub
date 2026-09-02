@@ -274,11 +274,7 @@ const CompleteTypingCourse: React.FC = () => {
   // Handle level click with locking feedback
   const handleLevelClick = (level: Level) => {
     if (!isPurchased && !isSuperAdmin) {
-      const msg = `🔒 Course is locked. Please enroll in Complete Typing Course to access Level ${level.id}!`;
-      setToastMessage(msg);
-      setTimeout(() => {
-        navigate('/typing-course');
-      }, 1500);
+      handleEnrollClick();
       return;
     }
     if (level.isUnlocked) {
