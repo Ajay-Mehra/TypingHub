@@ -242,55 +242,56 @@ export const getKeysForDisplayName = (displayName: string): string[] => {
   return Array.from(new Set([...keys, displayName]));
 };
 
-export const COURSE_EXAM_SYNONYMS: Record<string, string[]> = {
-  'ssc-cgl-course': ['ssc-cgl', 'ssccgl', 'ssccgltierii', 'ssccglcourse', 'ssccgltypingcourse'],
-  'ssc-cgl': ['ssc-cgl', 'ssccgl', 'ssccgltierii', 'ssccglcourse', 'ssccgltypingcourse'],
-  
-  'ssc-chsl-course': ['ssc-chsl', 'sscchsl', 'sscchsltierii', 'sscchslcourse', 'sscchsltypingcourse'],
-  'ssc-chsl': ['ssc-chsl', 'sscchsl', 'sscchsltierii', 'sscchslcourse', 'sscchsltypingcourse'],
-  
-  'rrb-ntpc-course': ['rrb-ntpc', 'rrbntpc', 'rrbntpccourse', 'rrbntpctypingcourse'],
-  'rrb-ntpc': ['rrb-ntpc', 'rrbntpc', 'rrbntpccourse', 'rrbntpctypingcourse'],
-  
-  'junior-court-assistant-course': ['juniorcourtassistant', 'junior-court-assistant', 'supremecourtjca', 'supreme-court-jca', 'supremecourt', 'juniorcourtassistantcourse', 'supremecourtjcatypingcourse', 'supremecourtcourse'],
-  'junior-court-assistant': ['juniorcourtassistant', 'junior-court-assistant', 'supremecourtjca', 'supreme-court-jca', 'supremecourt', 'juniorcourtassistantcourse', 'supremecourtjcatypingcourse', 'supremecourtcourse'],
-  'supreme-court-jca': ['juniorcourtassistant', 'junior-court-assistant', 'supremecourtjca', 'supreme-court-jca', 'supremecourt', 'juniorcourtassistantcourse', 'supremecourtjcatypingcourse', 'supremecourtcourse'],
-  'supreme-court': ['juniorcourtassistant', 'junior-court-assistant', 'supremecourtjca', 'supreme-court-jca', 'supremecourt', 'juniorcourtassistantcourse', 'supremecourtjcatypingcourse', 'supremecourtcourse'],
-  
-  'allahabad-high-court-course': ['allahabadhighcourt', 'allahabad-high-court', 'allahabadhighcourtahc', 'allahabadhighcourtcourse', 'allahabadhighcourttypingcourse'],
-  'allahabad-high-court': ['allahabadhighcourt', 'allahabad-high-court', 'allahabadhighcourtahc', 'allahabadhighcourtcourse', 'allahabadhighcourttypingcourse'],
-  
-  'delhi-police-hcm-course': ['delhipolicehcm', 'delhi-police-hcm', 'delhipolice', 'delhipolicehcmcourse', 'delhipolicehcmtypingcourse'],
-  'delhi-police-hcm': ['delhipolicehcm', 'delhi-police-hcm', 'delhipolice', 'delhipolicehcmcourse', 'delhipolicehcmtypingcourse'],
-  
-  'up-police-course': ['uppolice', 'up-police', 'uppoliceasiclerk', 'uppolicecourse', 'uppolicetypingcourse'],
-  'up-police': ['uppolice', 'up-police', 'uppoliceasiclerk', 'uppolicecourse', 'uppolicetypingcourse'],
-  
-  'bihar-police-course': ['biharpolice', 'bihar-police', 'biharpolicetypist', 'biharpolicecourse', 'biharpolicetypingcourse'],
-  'bihar-police': ['biharpolice', 'bihar-police', 'biharpolicetypist', 'biharpolicecourse', 'biharpolicetypingcourse'],
-  
-  'epfo-ssa-course': ['epfossa', 'epfo-ssa', 'epfo', 'epfossacourse', 'epfossatypingcourse'],
-  'epfo-ssa': ['epfossa', 'epfo-ssa', 'epfo', 'epfossacourse', 'epfossatypingcourse'],
-  
-  'kvs-nvs-course': ['kvsnvs', 'kvs-nvs', 'kvs', 'kvsnvsldcjsa', 'kvsnvscourse', 'kvsnvstypingcourse'],
-  'kvs-nvs': ['kvsnvs', 'kvs-nvs', 'kvs', 'kvsnvsldcjsa', 'kvsnvscourse', 'kvsnvstypingcourse'],
-  
-  'mp-cpct-course': ['mpcpct', 'mp-cpct', 'mppebcpctmp', 'mpcpctcourse', 'mpcpcttypingcourse'],
-  'mp-cpct': ['mpcpct', 'mp-cpct', 'mppebcpctmp', 'mpcpctcourse', 'mpcpcttypingcourse'],
-  
-  'aiims-crc-course': ['aiimscrc', 'aiims-crc', 'aiimscrctypist', 'aiimscrccourse', 'aiimscrctypingcourse'],
-  'aiims-crc': ['aiimscrc', 'aiims-crc', 'aiimscrctypist', 'aiimscrccourse', 'aiimscrctypingcourse'],
-  
-  'banking-exam-course': ['bankingexam', 'banking-exam', 'bankingexams', 'bankingexamsibpssbirbi', 'bankingexamcourse', 'bankingexamstypingcourse'],
-  'banking-exam': ['bankingexam', 'banking-exam', 'bankingexams', 'bankingexamsibpssbirbi', 'bankingexamcourse', 'bankingexamstypingcourse'],
-  
-  'junior-assistant-course': ['juniorassistant', 'junior-assistant', 'juniorassistantcourse', 'juniorassistanttypingcourse'],
-  'junior-assistant': ['juniorassistant', 'junior-assistant', 'juniorassistantcourse', 'juniorassistanttypingcourse'],
-  
-  'superintendent-course': ['superintendent', 'superintendentcourse', 'superintendenttypingcourse'],
-  'superintendent': ['superintendent', 'superintendentcourse', 'superintendenttypingcourse'],
-  
-  'complete-typing-course': ['completetypingcourse', 'complete-typing-course', 'completetyping']
+export const CATEGORY_ALIASES: Record<string, string[]> = {
+  // Tests (Strictly separate from Courses)
+  'ssc-cgl': ['ssc-cgl', 'SSC CGL', 'SSC CGL Tier-II'],
+  'ssc-chsl': ['ssc-chsl', 'SSC CHSL', 'SSC CHSL Tier-II'],
+  'rrb-ntpc': ['rrb-ntpc', 'RRB NTPC'],
+  'junior-court-assistant': ['junior-court-assistant', 'Junior Court Assistant', 'supreme-court-jca', 'Supreme Court JCA', 'supreme-court', 'Supreme Court'],
+  'supreme-court-jca': ['supreme-court-jca', 'Supreme Court JCA', 'junior-court-assistant', 'Junior Court Assistant', 'supreme-court', 'Supreme Court'],
+  'supreme-court': ['supreme-court', 'Supreme Court', 'supreme-court-jca', 'Supreme Court JCA', 'junior-court-assistant', 'Junior Court Assistant'],
+  'allahabad-high-court': ['allahabad-high-court', 'Allahabad High Court', 'Allahabad High Court (AHC)'],
+  'delhi-police-hcm': ['delhi-police-hcm', 'Delhi Police HCM', 'Delhi Police'],
+  'up-police': ['up-police', 'UP Police', 'UP Police ASI / Clerk'],
+  'bihar-police': ['bihar-police', 'Bihar Police', 'Bihar Police Typist'],
+  'epfo-ssa': ['epfo-ssa', 'EPFO SSA', 'EPFO'],
+  'kvs-nvs': ['kvs-nvs', 'KVS / NVS', 'KVS', 'KVS / NVS (LDC / JSA)'],
+  'mp-cpct': ['mp-cpct', 'MP CPCT', 'MP PEB / CPCT (MP)'],
+  'aiims-crc': ['aiims-crc', 'AIIMS CRC', 'AIIMS CRC Typist'],
+  'banking-exam': ['banking-exam', 'Banking Exam', 'Banking Exams', 'Banking Exams (IBPS / SBI / RBI)'],
+  'junior-assistant': ['junior-assistant', 'Junior Assistant'],
+  'superintendent': ['superintendent', 'Superintendent'],
+  'typing-test': ['typing-test', 'Typing Test', 'General Typing Test'],
+  'certificate-test': ['certificate-test', 'Certificate Test'],
+  'create-test': ['create-test', 'Create Test'],
+  'bombay-high-court': ['bombay-high-court', 'Bombay High Court'],
+  'delhi-high-court': ['delhi-high-court', 'Delhi High Court'],
+  'district-court': ['district-court', 'District Court'],
+  'patna-high-court': ['patna-high-court', 'Patna High Court'],
+  'punjab-haryana-high-court': ['punjab-haryana-high-court', 'Punjab & Haryana High Court', 'Punjab & Haryana HC'],
+  'rajasthan-high-court': ['rajasthan-high-court', 'Rajasthan High Court'],
+  'mp-high-court': ['mp-high-court', 'MP High Court'],
+  'psssb-clerk': ['psssb-clerk', 'PSSSB Clerk'],
+  'rsmssb-ldc': ['rsmssb-ldc', 'RSMSSB LDC'],
+  'upsssc-ja': ['upsssc-ja', 'UPSSSC Junior Assistant'],
+
+  // Courses (Strictly separate from Tests - only match course tags)
+  'ssc-cgl-course': ['ssc-cgl-course', 'SSC CGL Course', 'SSC CGL Typing Course'],
+  'ssc-chsl-course': ['ssc-chsl-course', 'SSC CHSL Course', 'SSC CHSL Typing Course'],
+  'rrb-ntpc-course': ['rrb-ntpc-course', 'RRB NTPC Course', 'RRB NTPC Typing Course'],
+  'junior-court-assistant-course': ['junior-court-assistant-course', 'Junior Court Assistant Course', 'Supreme Court JCA Course', 'Supreme Court JCA Typing Course', 'supreme-court-course'],
+  'allahabad-high-court-course': ['allahabad-high-court-course', 'Allahabad High Court Course', 'Allahabad High Court Typing Course'],
+  'delhi-police-hcm-course': ['delhi-police-hcm-course', 'Delhi Police HCM Course', 'Delhi Police HCM Typing Course'],
+  'up-police-course': ['up-police-course', 'UP Police Course', 'UP Police Typing Course'],
+  'bihar-police-course': ['bihar-police-course', 'Bihar Police Course', 'Bihar Police Typing Course'],
+  'epfo-ssa-course': ['epfo-ssa-course', 'EPFO SSA Course', 'EPFO SSA Typing Course'],
+  'kvs-nvs-course': ['kvs-nvs-course', 'KVS / NVS Course', 'KVS / NVS Typing Course'],
+  'mp-cpct-course': ['mp-cpct-course', 'MP CPCT Course', 'MP CPCT Typing Course'],
+  'aiims-crc-course': ['aiims-crc-course', 'AIIMS CRC Course', 'AIIMS CRC Typing Course'],
+  'banking-exam-course': ['banking-exam-course', 'Banking Exams Course', 'Banking Exams Typing Course', 'Banking Exam Course'],
+  'junior-assistant-course': ['junior-assistant-course', 'Junior Assistant Course', 'Junior Assistant Typing Course'],
+  'superintendent-course': ['superintendent-course', 'Superintendent Course', 'Superintendent Typing Course'],
+  'complete-typing-course': ['complete-typing-course', 'Complete Typing Course', 'complete-typing']
 };
 
 export const passageMatchesCategory = (testTypes: string[] | undefined, filterCatId: string): boolean => {
@@ -301,38 +302,18 @@ export const passageMatchesCategory = (testTypes: string[] | undefined, filterCa
   const targetNorm = normalize(filterCatId);
   const targetDisplayNorm = normalize(CATEGORY_DISPLAY_NAMES[filterCatId] || '');
   
-  const synonyms = new Set<string>();
-  if (targetNorm) synonyms.add(targetNorm);
-  if (targetDisplayNorm) synonyms.add(targetDisplayNorm);
+  const allowed = new Set<string>();
+  if (targetNorm) allowed.add(targetNorm);
+  if (targetDisplayNorm) allowed.add(targetDisplayNorm);
   
-  // Add mapped course/test IDs
-  if (COURSE_MAPPING[filterCatId]) {
-    synonyms.add(normalize(COURSE_MAPPING[filterCatId]));
+  // Add strict category aliases (strictly partitioned, no cross-matching)
+  if (CATEGORY_ALIASES[filterCatId]) {
+    CATEGORY_ALIASES[filterCatId].forEach(a => allowed.add(normalize(a)));
   }
-  Object.keys(COURSE_MAPPING).forEach(cId => {
-    if (COURSE_MAPPING[cId] === filterCatId) {
-      synonyms.add(normalize(cId));
-    }
-  });
-
-  // Add all predefined synonyms
-  if (COURSE_EXAM_SYNONYMS[filterCatId]) {
-    COURSE_EXAM_SYNONYMS[filterCatId].forEach(s => synonyms.add(normalize(s)));
-  }
-
-  // Base key without 'course' or 'typingcourse'
-  const baseTarget = targetNorm.replace(/(typing)?course$/, '');
-  if (baseTarget) synonyms.add(baseTarget);
 
   return testTypes.some(t => {
     const tNorm = normalize(t);
     const tDisplayNorm = normalize(CATEGORY_DISPLAY_NAMES[t] || '');
-    const baseT = tNorm.replace(/(typing)?course$/, '');
-
-    return (
-      synonyms.has(tNorm) ||
-      (tDisplayNorm && synonyms.has(tDisplayNorm)) ||
-      (baseTarget && baseT && baseTarget === baseT)
-    );
+    return allowed.has(tNorm) || (tDisplayNorm && allowed.has(tDisplayNorm));
   });
 };

@@ -79,8 +79,8 @@ const PassageManagement: React.FC = () => {
   
   // Mapped counts
   const unassignedCount = passages.filter((p: any) => !p.testTypes || p.testTypes.length === 0 || p.isUnassigned).length;
-  const courseCount = passages.filter((p: any) => p.testTypes && p.testTypes.length > 0 && !p.isUnassigned).length;
-  const examMockCount = totalCount - unassignedCount;
+  const courseCount = passages.filter((p: any) => p.testTypes && p.testTypes.some((t: string) => t.toLowerCase().includes('course') || t.toLowerCase().includes('lesson'))).length;
+  const examMockCount = passages.filter((p: any) => p.testTypes && p.testTypes.some((t: string) => !t.toLowerCase().includes('course') && !t.toLowerCase().includes('lesson'))).length;
 
   const handleBackToDashboard = () => {
     navigate('/admin/dashboard');

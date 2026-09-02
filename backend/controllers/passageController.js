@@ -234,12 +234,6 @@ const getCategoryAliases = (testType) => {
     }
   }
 
-  // If searching a course, also merge the corresponding base test aliases
-  const baseKey = norm.replace(/-course$/, '').replace(/-typing-course$/, '');
-  if (baseKey !== norm && aliasMap[baseKey]) {
-    matched = Array.from(new Set([...matched, ...aliasMap[baseKey]]));
-  }
-
   const set = new Set([raw, norm, ...matched]);
   
   // Title Case variant
