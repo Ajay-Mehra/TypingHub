@@ -230,7 +230,9 @@ const TypingCourseLanding: React.FC = () => {
         'delhi-police-hcm': '/courses/delhi-police-hcm',
         'epfo-ssa': '/courses/epfo-ssa',
         'kvs-nvs': '/courses/kvs-nvs',
-        'mp-cpct': '/courses/mp-cpct'
+        'mp-cpct': '/courses/mp-cpct',
+        'banking-exam': '/courses/banking-exam',
+        'banking-exams': '/courses/banking-exam'
       };
       const path = routeMap[course.id] || `/courses/${course.id}`;
       navigate(path);

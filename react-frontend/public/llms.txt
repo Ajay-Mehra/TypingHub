@@ -56,6 +56,7 @@
 - [Bihar Police Course](https://typinghub.in/courses/bihar-police): speed-booster lessons for Bihar Police candidates.
 - [AIIMS CRC Course](https://typinghub.in/courses/aiims-crc): Administrative medical staff speed guides.
 - [Allahabad High Court Course](https://typinghub.in/courses/allahabad-high-court): High-speed legal text lessons for AHC clerk aspirants.
+- [Banking Exams Course](https://typinghub.in/courses/banking-exam): Clerk and assistant typing practice for State Cooperative Banks, RRB, and IBPS clerical tests.
 
 ## TypeGear Store (Hardware catalog)
 - [TypeGear Store](https://typinghub.in/typegear): Hardware and e-commerce catalog featuring mechanical typing keyboards, keycaps, switches, wrist rests, and tools optimized for government typing aspirants.
