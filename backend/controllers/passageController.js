@@ -224,7 +224,22 @@ const getCategoryAliases = (testType) => {
     'complete-typing-course': ['Complete Typing Course', 'complete-typing-course', 'complete-typing']
   };
 
-  const matched = aliasMap[norm] || [];
+  let matched = aliasMap[norm] || [];
+  if (matched.length === 0) {
+    for (const [key, aliases] of Object.entries(aliasMap)) {
+      if (aliases.some(a => a.toLowerCase().replace(/\s+/g, '-') === norm || a.toLowerCase() === raw.toLowerCase())) {
+        matched = aliases;
+        break;
+      }
+    }
+  }
+
+  // If searching a course, also merge the corresponding base test aliases
+  const baseKey = norm.replace(/-course$/, '').replace(/-typing-course$/, '');
+  if (baseKey !== norm && aliasMap[baseKey]) {
+    matched = Array.from(new Set([...matched, ...aliasMap[baseKey]]));
+  }
+
   const set = new Set([raw, norm, ...matched]);
   
   // Title Case variant

@@ -242,6 +242,57 @@ export const getKeysForDisplayName = (displayName: string): string[] => {
   return Array.from(new Set([...keys, displayName]));
 };
 
+export const COURSE_EXAM_SYNONYMS: Record<string, string[]> = {
+  'ssc-cgl-course': ['ssc-cgl', 'ssccgl', 'ssccgltierii', 'ssccglcourse', 'ssccgltypingcourse'],
+  'ssc-cgl': ['ssc-cgl', 'ssccgl', 'ssccgltierii', 'ssccglcourse', 'ssccgltypingcourse'],
+  
+  'ssc-chsl-course': ['ssc-chsl', 'sscchsl', 'sscchsltierii', 'sscchslcourse', 'sscchsltypingcourse'],
+  'ssc-chsl': ['ssc-chsl', 'sscchsl', 'sscchsltierii', 'sscchslcourse', 'sscchsltypingcourse'],
+  
+  'rrb-ntpc-course': ['rrb-ntpc', 'rrbntpc', 'rrbntpccourse', 'rrbntpctypingcourse'],
+  'rrb-ntpc': ['rrb-ntpc', 'rrbntpc', 'rrbntpccourse', 'rrbntpctypingcourse'],
+  
+  'junior-court-assistant-course': ['juniorcourtassistant', 'junior-court-assistant', 'supremecourtjca', 'supreme-court-jca', 'supremecourt', 'juniorcourtassistantcourse', 'supremecourtjcatypingcourse', 'supremecourtcourse'],
+  'junior-court-assistant': ['juniorcourtassistant', 'junior-court-assistant', 'supremecourtjca', 'supreme-court-jca', 'supremecourt', 'juniorcourtassistantcourse', 'supremecourtjcatypingcourse', 'supremecourtcourse'],
+  'supreme-court-jca': ['juniorcourtassistant', 'junior-court-assistant', 'supremecourtjca', 'supreme-court-jca', 'supremecourt', 'juniorcourtassistantcourse', 'supremecourtjcatypingcourse', 'supremecourtcourse'],
+  'supreme-court': ['juniorcourtassistant', 'junior-court-assistant', 'supremecourtjca', 'supreme-court-jca', 'supremecourt', 'juniorcourtassistantcourse', 'supremecourtjcatypingcourse', 'supremecourtcourse'],
+  
+  'allahabad-high-court-course': ['allahabadhighcourt', 'allahabad-high-court', 'allahabadhighcourtahc', 'allahabadhighcourtcourse', 'allahabadhighcourttypingcourse'],
+  'allahabad-high-court': ['allahabadhighcourt', 'allahabad-high-court', 'allahabadhighcourtahc', 'allahabadhighcourtcourse', 'allahabadhighcourttypingcourse'],
+  
+  'delhi-police-hcm-course': ['delhipolicehcm', 'delhi-police-hcm', 'delhipolice', 'delhipolicehcmcourse', 'delhipolicehcmtypingcourse'],
+  'delhi-police-hcm': ['delhipolicehcm', 'delhi-police-hcm', 'delhipolice', 'delhipolicehcmcourse', 'delhipolicehcmtypingcourse'],
+  
+  'up-police-course': ['uppolice', 'up-police', 'uppoliceasiclerk', 'uppolicecourse', 'uppolicetypingcourse'],
+  'up-police': ['uppolice', 'up-police', 'uppoliceasiclerk', 'uppolicecourse', 'uppolicetypingcourse'],
+  
+  'bihar-police-course': ['biharpolice', 'bihar-police', 'biharpolicetypist', 'biharpolicecourse', 'biharpolicetypingcourse'],
+  'bihar-police': ['biharpolice', 'bihar-police', 'biharpolicetypist', 'biharpolicecourse', 'biharpolicetypingcourse'],
+  
+  'epfo-ssa-course': ['epfossa', 'epfo-ssa', 'epfo', 'epfossacourse', 'epfossatypingcourse'],
+  'epfo-ssa': ['epfossa', 'epfo-ssa', 'epfo', 'epfossacourse', 'epfossatypingcourse'],
+  
+  'kvs-nvs-course': ['kvsnvs', 'kvs-nvs', 'kvs', 'kvsnvsldcjsa', 'kvsnvscourse', 'kvsnvstypingcourse'],
+  'kvs-nvs': ['kvsnvs', 'kvs-nvs', 'kvs', 'kvsnvsldcjsa', 'kvsnvscourse', 'kvsnvstypingcourse'],
+  
+  'mp-cpct-course': ['mpcpct', 'mp-cpct', 'mppebcpctmp', 'mpcpctcourse', 'mpcpcttypingcourse'],
+  'mp-cpct': ['mpcpct', 'mp-cpct', 'mppebcpctmp', 'mpcpctcourse', 'mpcpcttypingcourse'],
+  
+  'aiims-crc-course': ['aiimscrc', 'aiims-crc', 'aiimscrctypist', 'aiimscrccourse', 'aiimscrctypingcourse'],
+  'aiims-crc': ['aiimscrc', 'aiims-crc', 'aiimscrctypist', 'aiimscrccourse', 'aiimscrctypingcourse'],
+  
+  'banking-exam-course': ['bankingexam', 'banking-exam', 'bankingexams', 'bankingexamsibpssbirbi', 'bankingexamcourse', 'bankingexamstypingcourse'],
+  'banking-exam': ['bankingexam', 'banking-exam', 'bankingexams', 'bankingexamsibpssbirbi', 'bankingexamcourse', 'bankingexamstypingcourse'],
+  
+  'junior-assistant-course': ['juniorassistant', 'junior-assistant', 'juniorassistantcourse', 'juniorassistanttypingcourse'],
+  'junior-assistant': ['juniorassistant', 'junior-assistant', 'juniorassistantcourse', 'juniorassistanttypingcourse'],
+  
+  'superintendent-course': ['superintendent', 'superintendentcourse', 'superintendenttypingcourse'],
+  'superintendent': ['superintendent', 'superintendentcourse', 'superintendenttypingcourse'],
+  
+  'complete-typing-course': ['completetypingcourse', 'complete-typing-course', 'completetyping']
+};
+
 export const passageMatchesCategory = (testTypes: string[] | undefined, filterCatId: string): boolean => {
   if (!testTypes || !Array.isArray(testTypes) || !filterCatId) return false;
   
@@ -250,14 +301,38 @@ export const passageMatchesCategory = (testTypes: string[] | undefined, filterCa
   const targetNorm = normalize(filterCatId);
   const targetDisplayNorm = normalize(CATEGORY_DISPLAY_NAMES[filterCatId] || '');
   
+  const synonyms = new Set<string>();
+  if (targetNorm) synonyms.add(targetNorm);
+  if (targetDisplayNorm) synonyms.add(targetDisplayNorm);
+  
+  // Add mapped course/test IDs
+  if (COURSE_MAPPING[filterCatId]) {
+    synonyms.add(normalize(COURSE_MAPPING[filterCatId]));
+  }
+  Object.keys(COURSE_MAPPING).forEach(cId => {
+    if (COURSE_MAPPING[cId] === filterCatId) {
+      synonyms.add(normalize(cId));
+    }
+  });
+
+  // Add all predefined synonyms
+  if (COURSE_EXAM_SYNONYMS[filterCatId]) {
+    COURSE_EXAM_SYNONYMS[filterCatId].forEach(s => synonyms.add(normalize(s)));
+  }
+
+  // Base key without 'course' or 'typingcourse'
+  const baseTarget = targetNorm.replace(/(typing)?course$/, '');
+  if (baseTarget) synonyms.add(baseTarget);
+
   return testTypes.some(t => {
     const tNorm = normalize(t);
     const tDisplayNorm = normalize(CATEGORY_DISPLAY_NAMES[t] || '');
+    const baseT = tNorm.replace(/(typing)?course$/, '');
+
     return (
-      tNorm === targetNorm ||
-      (targetDisplayNorm && tNorm === targetDisplayNorm) ||
-      (tDisplayNorm && tDisplayNorm === targetDisplayNorm) ||
-      (tDisplayNorm && tDisplayNorm === targetNorm)
+      synonyms.has(tNorm) ||
+      (tDisplayNorm && synonyms.has(tDisplayNorm)) ||
+      (baseTarget && baseT && baseTarget === baseT)
     );
   });
 };
