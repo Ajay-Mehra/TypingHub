@@ -208,7 +208,7 @@ app.use((req, res, next) => {
 // The body limit was 50mb, which let a handful of concurrent requests exhaust
 // heap on a 1GB PM2 worker. Nothing in this API legitimately posts more than a
 // blog document; image uploads go through multer, not the JSON parser.
-const jsonBodyLimit = process.env.JSON_BODY_LIMIT || '2mb';
+const jsonBodyLimit = process.env.JSON_BODY_LIMIT || '10mb';
 app.use(express.json({ limit: jsonBodyLimit }));
 app.use(express.urlencoded({ extended: true, limit: jsonBodyLimit }));
 app.use(cookieParser());

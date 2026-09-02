@@ -519,10 +519,10 @@ const bulkImportPassages = async (req, res) => {
       });
     }
 
-    if (passages.length > 100) {
+    if (passages.length > 1000) {
       return res.status(400).json({
         success: false,
-        message: 'Cannot import more than 100 passages at once.'
+        message: 'Cannot import more than 1000 passages at once.'
       });
     }
 
