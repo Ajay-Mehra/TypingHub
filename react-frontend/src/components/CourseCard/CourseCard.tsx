@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import './CourseCard.css';
 
@@ -38,6 +39,36 @@ const CourseCard: React.FC<CourseCardProps> = ({
   expiryDate,
   onAction,
 }) => {
+  const navigate = useNavigate();
+
+  const getCoursePath = (courseId: string) => {
+    const routeMap: Record<string, string> = {
+      'complete-typing-course': '/courses/complete-typing-course',
+      'ssc-cgl': '/courses/ssc-cgl',
+      'ssc-chsl': '/courses/ssc-chsl',
+      'rrb-ntpc': '/courses/rrb-ntpc',
+      'supreme-court': '/courses/junior-court-assistant',
+      'junior-court-assistant': '/courses/junior-court-assistant',
+      'junior-assistant': '/courses/junior-assistant',
+      'superintendent': '/courses/superintendent',
+      'up-police': '/courses/up-police',
+      'bihar-police': '/courses/bihar-police',
+      'aiims-crc': '/courses/aiims-crc',
+      'allahabad-high-court': '/courses/allahabad-high-court',
+      'delhi-police-hcm': '/courses/delhi-police-hcm',
+      'epfo-ssa': '/courses/epfo-ssa',
+      'kvs-nvs': '/courses/kvs-nvs',
+      'mp-cpct': '/courses/mp-cpct',
+      'banking-exam': '/courses/banking-exam',
+      'banking-exams': '/courses/banking-exam'
+    };
+    return routeMap[courseId] || `/courses/${courseId}`;
+  };
+
+  const handleCardClick = () => {
+    const path = getCoursePath(course.id);
+    navigate(path);
+  };
   // Calculate remaining validity text
   const getValidityText = () => {
     if (!expiryDate || !enrolledDate) {
@@ -79,7 +110,7 @@ const CourseCard: React.FC<CourseCardProps> = ({
     <div
       className={`course-card${expired ? ' course-card--expired' : ''}`}
       style={{ '--card-color': course.color } as React.CSSProperties}
-      onClick={() => onAction(course)}
+      onClick={handleCardClick}
     >
       {/* Icon */}
       <div className="course-card__icon">

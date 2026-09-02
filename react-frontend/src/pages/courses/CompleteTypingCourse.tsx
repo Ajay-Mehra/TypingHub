@@ -34,6 +34,8 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useCourse } from '../../contexts/CourseContext';
 import TouchTypingSimulator from '../../components/typing/TouchTypingSimulator';
+import UserAuthModal from '../../components/Auth/UserAuthModal';
+import { CourseCheckoutModal } from '../../components/Checkout/CourseCheckoutModal';
 import typingPostureImg from '../../assets/typing-posture-guide.png';
 import fingerStretchesImg from '../../assets/finger-stretches-guide.png';
 import wristPostureImg from '../../assets/wrist-posture-guide.png';
@@ -69,6 +71,44 @@ const CompleteTypingCourse: React.FC = () => {
   const { user } = useAuth();
   const { isCoursePurchased } = useCourse();
   const isSuperAdmin = user?.role === 'superadmin' || user?.role === 'admin';
+  const isPurchased = isCoursePurchased('complete-typing-course');
+
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
+
+  // If user just logged in and intended this course, open checkout immediately
+  useEffect(() => {
+    if (user && sessionStorage.getItem('intendedCourseId') === 'complete-typing-course' && !isPurchased) {
+      sessionStorage.removeItem('intendedCourseId');
+      setIsCheckoutModalOpen(true);
+    }
+  }, [user, isPurchased]);
+
+  const completeCourseCheckoutData = {
+    id: 'complete-typing-course',
+    title: 'Complete Touch Typing Course',
+    description: 'Master touch typing with our 30-level interactive curriculum from scratch to 40+ WPM.',
+    price: '₹199',
+    priceNumeric: 199,
+    originalPrice: 499,
+    validityMonths: 12,
+    category: 'Complete',
+    features: [
+      '30 Structured Progressive Lessons',
+      'Home Row to Real Exam Speed Training',
+      'Muscle Memory & Finger Placement Drills',
+      'Official Verified Graduation Certificate'
+    ]
+  };
+
+  const handleEnrollClick = () => {
+    if (!user) {
+      sessionStorage.setItem('intendedCourseId', 'complete-typing-course');
+      setIsAuthModalOpen(true);
+      return;
+    }
+    setIsCheckoutModalOpen(true);
+  };
 
   const [levels, setLevels] = useState<Level[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -88,8 +128,7 @@ const CompleteTypingCourse: React.FC = () => {
     dailyStreak: 0
   });
 
-  // Check if user has purchased this course
-  const isPurchased = isCoursePurchased('complete-typing-course');
+
 
   // Define phases
   const phases: Phase[] = [
@@ -421,53 +460,224 @@ const CompleteTypingCourse: React.FC = () => {
         {/* ── 2. Levels Curriculum Section ── */}
         <section className="course-section levels-clean-section" id="curriculum">
           {!isPurchased && (
-            <div style={{
-              background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
-              border: '1px solid #334155',
+            <div className="course-locked-banner" style={{
+              position: 'relative',
+              background: 'radial-gradient(900px 240px at 50% -10%, rgba(37, 99, 235, 0.12) 0%, rgba(37, 99, 235, 0) 70%), linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)',
+              border: '1px solid #cfdcf3',
+              borderTop: 'none',
               borderRadius: '16px',
-              padding: '32px 24px',
+              padding: '40px 28px 36px 28px',
               textAlign: 'center',
               marginBottom: '32px',
-              boxShadow: '0 10px 30px rgba(0,0,0,0.25)'
+              boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04), 0 16px 32px -20px rgba(15, 23, 42, 0.25)',
+              overflow: 'hidden'
             }}>
-              <div style={{ fontSize: '38px', marginBottom: '12px' }}>🔒</div>
-              <h2 style={{ fontSize: '24px', fontWeight: 700, color: '#ffffff', marginBottom: '10px' }}>
-                Complete Touch Typing Course is Locked
+              {/* Top brand accent bar matching Home page */}
+              <div style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                height: '4px',
+                background: 'linear-gradient(90deg, #1e3a8a 0%, #2563eb 35%, #60a5fa 55%, #2563eb 75%, #1e3a8a 100%)'
+              }} />
+
+              {/* Top Pill Badge with Live Indicator Dot */}
+              <div style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '7px',
+                marginBottom: '14px',
+                padding: '4px 14px',
+                fontSize: '11.5px',
+                fontWeight: 700,
+                letterSpacing: '0.4px',
+                textTransform: 'uppercase',
+                color: '#1e3a8a',
+                background: 'linear-gradient(135deg, rgba(239, 246, 255, 0.95) 0%, rgba(240, 253, 244, 0.85) 100%)',
+                border: '1px solid #bfdbfe',
+                borderRadius: '999px',
+                boxShadow: '0 2px 6px -1px rgba(37, 99, 235, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9)'
+              }}>
+                <span style={{
+                  width: '7px',
+                  height: '7px',
+                  borderRadius: '50%',
+                  background: '#16a34a',
+                  boxShadow: '0 0 6px #22c55e'
+                }} />
+                <span>30-LEVEL INTERACTIVE TOUCH TYPING CURRICULUM</span>
+              </div>
+
+              {/* Main Course Heading */}
+              <h2 style={{
+                fontFamily: "'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+                fontSize: 'clamp(23px, 3.2vw, 32px)',
+                fontWeight: 800,
+                lineHeight: 1.25,
+                color: '#0f172a',
+                letterSpacing: '-0.5px',
+                margin: '0 0 10px 0'
+              }}>
+                Complete Touch Typing{' '}
+                <span style={{
+                  background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #1d4ed8 100%)',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent'
+                }}>
+                  Online Course
+                </span>
               </h2>
-              <p style={{ color: '#94a3b8', fontSize: '15px', maxWidth: '650px', margin: '0 auto 24px auto', lineHeight: '1.6' }}>
+
+              {/* Subtitle Description */}
+              <p style={{
+                fontSize: '15px',
+                lineHeight: 1.6,
+                color: '#475569',
+                maxWidth: '680px',
+                margin: '0 auto 20px auto'
+              }}>
                 Enroll now to unlock all 30 structured lessons, tactile muscle memory guides, real-time error analysis, and earn your verified Graduation Certificate with lifetime access.
               </p>
-              <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
+
+              {/* Trust Chips Row matching Home Page */}
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexWrap: 'wrap',
+                gap: '10px',
+                marginBottom: '28px'
+              }}>
+                <div style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '4px 12px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  color: '#1e3a8a',
+                  background: '#f0fdf4',
+                  border: '1px solid #bbf7d0',
+                  borderRadius: '999px'
+                }}>
+                  <span>🏆 30 Progressive Levels</span>
+                </div>
+                <div style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '4px 12px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  color: '#1e3a8a',
+                  background: '#eff6ff',
+                  border: '1px solid #bfdbfe',
+                  borderRadius: '999px'
+                }}>
+                  <span>⌨️ Muscle Memory Drills</span>
+                </div>
+                <div style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '4px 12px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  color: '#1e3a8a',
+                  background: '#fef3c7',
+                  border: '1px solid #fde68a',
+                  borderRadius: '999px'
+                }}>
+                  <span>🎯 95%+ Accuracy Standard</span>
+                </div>
+                <div style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '4px 12px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  color: '#1e3a8a',
+                  background: '#faf5ff',
+                  border: '1px solid #e9d5ff',
+                  borderRadius: '999px'
+                }}>
+                  <span>📜 Verified Certificate</span>
+                </div>
+              </div>
+
+              {/* CTA Buttons styled with Home page button system */}
+              <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
                 <button 
-                  onClick={() => navigate('/typing-course')}
+                  onClick={handleEnrollClick}
                   style={{
-                    background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
-                    color: '#ffffff',
-                    fontWeight: 700,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    height: '46px',
+                    padding: '0 32px',
                     fontSize: '15px',
-                    padding: '12px 32px',
-                    borderRadius: '10px',
-                    border: 'none',
+                    fontWeight: 700,
+                    color: '#ffffff',
+                    background: 'linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%)',
+                    border: '1px solid #1a327a',
+                    borderRadius: '8px',
                     cursor: 'pointer',
-                    boxShadow: '0 4px 14px rgba(37,99,235,0.4)'
+                    boxShadow: '0 2px 4px rgba(15, 23, 42, 0.16), 0 10px 22px -8px rgba(30, 58, 138, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+                    transition: 'all 0.2s ease'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.background = 'linear-gradient(180deg, #2f5fd0 0%, #1d4ed8 100%)';
+                    e.currentTarget.style.borderColor = '#1d4ed8';
+                    e.currentTarget.style.boxShadow = '0 4px 8px rgba(15, 23, 42, 0.18), 0 16px 28px -8px rgba(29, 78, 216, 0.85)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.background = 'linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%)';
+                    e.currentTarget.style.borderColor = '#1a327a';
+                    e.currentTarget.style.boxShadow = '0 2px 4px rgba(15, 23, 42, 0.16), 0 10px 22px -8px rgba(30, 58, 138, 0.75)';
                   }}
                 >
-                  Enroll Now • ₹199 Lifetime Access
+                  <span>⚡ Enroll Now • ₹199 Lifetime Access</span>
                 </button>
+                
                 <button 
                   onClick={() => navigate('/typing-test')}
                   style={{
-                    background: 'rgba(255,255,255,0.05)',
-                    color: '#e2e8f0',
-                    fontWeight: 600,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    height: '46px',
+                    padding: '0 26px',
                     fontSize: '15px',
-                    padding: '12px 24px',
-                    borderRadius: '10px',
-                    border: '1px solid #475569',
-                    cursor: 'pointer'
+                    fontWeight: 700,
+                    color: '#1e3a8a',
+                    background: 'linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%)',
+                    border: '1px solid #93a3b8',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    boxShadow: '0 1px 2px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff',
+                    transition: 'all 0.2s ease'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.borderColor = '#5b86d6';
+                    e.currentTarget.style.color = '#1d4ed8';
+                    e.currentTarget.style.background = 'linear-gradient(180deg, #f4f8ff 0%, #e8f0ff 100%)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.borderColor = '#93a3b8';
+                    e.currentTarget.style.color = '#1e3a8a';
+                    e.currentTarget.style.background = 'linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%)';
                   }}
                 >
-                  Try Free Speed Test
+                  <span>Try Free Speed Test</span>
                 </button>
               </div>
             </div>
@@ -792,6 +1002,22 @@ const CompleteTypingCourse: React.FC = () => {
         </section>
 
       </div>
+
+      <UserAuthModal 
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        modalType="login"
+        redirectOnSuccess={false}
+      />
+
+      <CourseCheckoutModal
+        isOpen={isCheckoutModalOpen}
+        onClose={() => setIsCheckoutModalOpen(false)}
+        course={completeCourseCheckoutData}
+        onSuccess={() => {
+          setIsCheckoutModalOpen(false);
+        }}
+      />
     </>
   );
 };
