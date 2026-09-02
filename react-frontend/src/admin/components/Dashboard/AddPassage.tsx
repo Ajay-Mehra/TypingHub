@@ -28,6 +28,7 @@ import { getAccessToken } from '../../../utils/authToken';
 import { 
   TEST_CATEGORIES, 
   COURSE_CATEGORIES,
+  CATEGORY_DISPLAY_NAMES,
   TestCategory,
   CourseCategory
 } from '../../constants/passageCategories';
@@ -194,6 +195,7 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
 
   const allSelectedCatIds = Array.from(new Set([...selectedTests, ...selectedCourses]));
   const getCatName = (id: string) => {
+    if (CATEGORY_DISPLAY_NAMES[id]) return CATEGORY_DISPLAY_NAMES[id];
     const t = TEST_CATEGORIES.find(x => x.id === id);
     if (t) return t.name;
     const c = COURSE_CATEGORIES.find(x => x.id === id);
@@ -201,8 +203,15 @@ const AddPassage: React.FC<AddPassageProps> = ({ onPassageAdded }) => {
     return id;
   };
 
-  const filteredTests = TEST_CATEGORIES.filter(t => t.name.toLowerCase().includes(testSearchText.toLowerCase()));
-  const filteredCourses = COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(courseSearchText.toLowerCase()));
+  const filteredTests = TEST_CATEGORIES.filter(t => 
+    t.name.toLowerCase().includes(testSearchText.toLowerCase()) ||
+    t.id.toLowerCase().includes(testSearchText.toLowerCase()) ||
+    t.group.toLowerCase().includes(testSearchText.toLowerCase())
+  );
+  const filteredCourses = COURSE_CATEGORIES.filter(c => 
+    c.name.toLowerCase().includes(courseSearchText.toLowerCase()) ||
+    c.id.toLowerCase().includes(courseSearchText.toLowerCase())
+  );
 
   return (
     <div className="add-passage-container">

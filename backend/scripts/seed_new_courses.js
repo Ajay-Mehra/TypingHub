@@ -14,8 +14,8 @@ const seedNewCourses = async () => {
     const newCourses = [
       {
         courseId: 'delhi-police-hcm',
-        title: 'Delhi Police HCM Mocks',
-        description: 'Official Delhi Police HCM 25-mark typing skill test simulation.',
+        title: 'Delhi Police HCM Typing Course',
+        description: 'Official Delhi Police HCM 25-mark typing skill test simulation (30 WPM Eng / 25 WPM Hindi).',
         originalPrice: 249,
         discountedPrice: 79,
         validityMonths: 6,
@@ -35,8 +35,8 @@ const seedNewCourses = async () => {
       },
       {
         courseId: 'epfo-ssa',
-        title: 'EPFO SSA Mocks',
-        description: 'Official NTA skill test practice for EPFO Social Security Assistant.',
+        title: 'EPFO SSA Typing Course',
+        description: 'Official NTA skill test practice for EPFO Social Security Assistant (35 WPM Eng / 30 WPM Hindi).',
         originalPrice: 249,
         discountedPrice: 79,
         validityMonths: 6,
@@ -56,8 +56,8 @@ const seedNewCourses = async () => {
       },
       {
         courseId: 'kvs-nvs',
-        title: 'KVS / NVS Mocks',
-        description: 'Typing test practice for Kendriya & Navodaya Vidyalaya JSA posts.',
+        title: 'KVS / NVS Typing Course',
+        description: 'Typing test practice for Kendriya & Navodaya Vidyalaya JSA / LDC posts.',
         originalPrice: 249,
         discountedPrice: 79,
         validityMonths: 6,
@@ -77,8 +77,8 @@ const seedNewCourses = async () => {
       },
       {
         courseId: 'mp-cpct',
-        title: 'MP CPCT Mocks',
-        description: 'Mandatory MP government typing scorecard certification test simulation.',
+        title: 'MP CPCT Typing Course',
+        description: 'Mandatory MP government scorecard test simulation (Hindi Remington GAIL & English).',
         originalPrice: 249,
         discountedPrice: 79,
         validityMonths: 6,

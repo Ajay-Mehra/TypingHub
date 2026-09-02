@@ -179,8 +179,15 @@ const UnassignedPassages: React.FC<UnassignedPassagesProps> = ({ onEdit }) => {
   const selectedPassage = unassignedPassages.find((p: any) => p._id === selectedPassageId);
   const allSelectedCats = [...selectedTestCats, ...selectedCourseCats];
   const isFormValid = !!(selectedPassageId && allSelectedCats.length > 0);
-  const filteredTestCats = TEST_CATEGORIES.filter(c => c.name.toLowerCase().includes(testSearch.toLowerCase()));
-  const filteredCourseCats = COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(courseSearch.toLowerCase()));
+  const filteredTestCats = TEST_CATEGORIES.filter(c => 
+    c.name.toLowerCase().includes(testSearch.toLowerCase()) ||
+    c.id.toLowerCase().includes(testSearch.toLowerCase()) ||
+    c.group.toLowerCase().includes(testSearch.toLowerCase())
+  );
+  const filteredCourseCats = COURSE_CATEGORIES.filter(c => 
+    c.name.toLowerCase().includes(courseSearch.toLowerCase()) ||
+    c.id.toLowerCase().includes(courseSearch.toLowerCase())
+  );
 
   return (
     <div className="unassigned-passages">

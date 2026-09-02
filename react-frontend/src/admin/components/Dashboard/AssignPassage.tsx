@@ -221,11 +221,13 @@ const AssignPassage: React.FC<AssignPassageProps> = ({ passages: propPassages, o
 
   // Filter categories based on search
   const filteredCourseCategories = COURSE_CATEGORIES.filter(cat => 
-    cat.name.toLowerCase().includes(courseSearch.toLowerCase())
+    cat.name.toLowerCase().includes(courseSearch.toLowerCase()) ||
+    cat.id.toLowerCase().includes(courseSearch.toLowerCase())
   );
   
   const filteredTestCategories = TEST_CATEGORIES.filter(cat => 
-    cat.name.toLowerCase().includes(testSearch.toLowerCase())
+    cat.name.toLowerCase().includes(testSearch.toLowerCase()) ||
+    cat.id.toLowerCase().includes(testSearch.toLowerCase())
   );
 
   const isFormValid = selectedPassage && (selectedCategories.length > 0 || selectedCourseCategories.length > 0);

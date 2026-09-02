@@ -967,7 +967,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
                       <span className="option-title">All Exam Tests ({passages.length})</span>
                       {!filters.category && <FontAwesomeIcon icon={faCheck} className="opt-check-icon" />}
                     </div>
-                    {TEST_CATEGORIES.filter(c => c.name.toLowerCase().includes(testSearchText.toLowerCase())).map((test) => {
+                    {TEST_CATEGORIES.filter(c => c.name.toLowerCase().includes(testSearchText.toLowerCase()) || c.id.toLowerCase().includes(testSearchText.toLowerCase()) || c.group.toLowerCase().includes(testSearchText.toLowerCase())).map((test) => {
                       const isSelected = filters.category === test.id;
                       return (
                         <div
@@ -1056,7 +1056,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
                       <span className="option-title">All Typing Courses</span>
                       {!filters.category && <FontAwesomeIcon icon={faCheck} className="opt-check-icon" />}
                     </div>
-                    {COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(courseSearchText.toLowerCase())).map((course) => {
+                    {COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(courseSearchText.toLowerCase()) || c.id.toLowerCase().includes(courseSearchText.toLowerCase())).map((course) => {
                       const isSelected = filters.category === course.id;
                       return (
                         <div
@@ -1464,7 +1464,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
                           )}
                         </div>
                         <div className="dropdown-options-scroll">
-                          {TEST_CATEGORIES.filter(c => c.name.toLowerCase().includes(importTestSearch.toLowerCase())).map((test) => {
+                          {TEST_CATEGORIES.filter(c => c.name.toLowerCase().includes(importTestSearch.toLowerCase()) || c.id.toLowerCase().includes(importTestSearch.toLowerCase()) || c.group.toLowerCase().includes(importTestSearch.toLowerCase())).map((test) => {
                             const isChecked = importSelectedTests.includes(test.id);
                             return (
                               <div
@@ -1534,7 +1534,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
                           )}
                         </div>
                         <div className="dropdown-options-scroll">
-                          {COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(importCourseSearch.toLowerCase())).map((course) => {
+                          {COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(importCourseSearch.toLowerCase()) || c.id.toLowerCase().includes(importCourseSearch.toLowerCase())).map((course) => {
                             const isChecked = importSelectedCourses.includes(course.id);
                             return (
                               <div
@@ -1720,7 +1720,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
                             onClick={(e) => e.stopPropagation()} className="search-input" />
                         </div>
                         <div className="options-list" style={{ maxHeight: '160px', overflowY: 'auto' }}>
-                          {TEST_CATEGORIES.filter(c => c.name.toLowerCase().includes(quickAssignTestSearch.toLowerCase())).map(cat => (
+                          {TEST_CATEGORIES.filter(c => c.name.toLowerCase().includes(quickAssignTestSearch.toLowerCase()) || c.id.toLowerCase().includes(quickAssignTestSearch.toLowerCase()) || c.group.toLowerCase().includes(quickAssignTestSearch.toLowerCase())).map(cat => (
                             <div key={cat.id} className="option-item"
                               onClick={(e) => { e.stopPropagation(); setQuickAssignTestCats(prev => prev.includes(cat.name) ? prev.filter(n => n !== cat.name) : [...prev, cat.name]); }}>
                               <div className={`checkbox ${quickAssignTestCats.includes(cat.name) ? 'checked' : ''}`}>
@@ -1757,7 +1757,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
                             onClick={(e) => e.stopPropagation()} className="search-input" />
                         </div>
                         <div className="options-list" style={{ maxHeight: '160px', overflowY: 'auto' }}>
-                          {COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(quickAssignCourseSearch.toLowerCase())).map(cat => (
+                          {COURSE_CATEGORIES.filter(c => c.name.toLowerCase().includes(quickAssignCourseSearch.toLowerCase()) || c.id.toLowerCase().includes(quickAssignCourseSearch.toLowerCase())).map(cat => (
                             <div key={cat.id} className="option-item"
                               onClick={(e) => { e.stopPropagation(); setQuickAssignCourseCats(prev => prev.includes(cat.name) ? prev.filter(n => n !== cat.name) : [...prev, cat.name]); }}>
                               <div className={`checkbox ${quickAssignCourseCats.includes(cat.name) ? 'checked' : ''}`}>

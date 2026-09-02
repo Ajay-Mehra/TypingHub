@@ -219,6 +219,7 @@ const TypingCourseLanding: React.FC = () => {
         'ssc-cgl': '/courses/ssc-cgl',
         'ssc-chsl': '/courses/ssc-chsl',
         'rrb-ntpc': '/courses/rrb-ntpc',
+        'supreme-court': '/courses/junior-court-assistant',
         'junior-court-assistant': '/courses/junior-court-assistant',
         'junior-assistant': '/courses/junior-assistant',
         'superintendent': '/courses/superintendent',
