@@ -37,36 +37,7 @@ interface ConfirmationDialog {
   action: (() => void) | null;
 }
 
-const TEST_CATEGORIES = [
-  { id: 'ssc-cgl', name: 'SSC CGL' },
-  { id: 'ssc-chsl', name: 'SSC CHSL' },
-  { id: 'rrb-ntpc', name: 'RRB NTPC' },
-  { id: 'junior-assistant', name: 'Junior Assistant' },
-  { id: 'superintendent', name: 'Superintendent' },
-  { id: 'junior-court-assistant', name: 'Junior Court Assistant' },
-  { id: 'certificate-test', name: 'Certificate Test' },
-  { id: 'create-test', name: 'Create Test' },
-  { id: 'typing-test', name: 'Typing Test' },
-  { id: 'up-police', name: 'UP Police' },
-  { id: 'bihar-police', name: 'Bihar Police' },
-  { id: 'aiims-crc', name: 'AIIMS CRC' },
-  { id: 'allahabad-high-court', name: 'Allahabad High Court' },
-  { id: 'kvs-nvs', name: 'KVS / NVS (LDC / JSA)' },
-  { id: 'delhi-police-hcm', name: 'Delhi Police HCM' },
-  { id: 'epfo-ssa', name: 'EPFO SSA' },
-  { id: 'rsmssb-ldc', name: 'RSSB / RSMSSB LDC (Rajasthan)' },
-  { id: 'upsssc-ja', name: 'UPSSSC Junior Assistant (UP)' },
-  { id: 'mp-cpct', name: 'MP PEB / CPCT (MP)' },
-  { id: 'psssb-clerk', name: 'Punjab SSSC / PSSSB Clerk' },
-  { id: 'district-court', name: 'District Court Legal Typing' },
-  { id: 'supreme-court-jca', name: 'Supreme Court JCA' },
-  { id: 'delhi-high-court', name: 'Delhi High Court (DHC)' },
-  { id: 'patna-high-court', name: 'Patna High Court' },
-  { id: 'rajasthan-high-court', name: 'Rajasthan High Court (RHC)' },
-  { id: 'punjab-haryana-high-court', name: 'Punjab & Haryana High Court (PHHC)' },
-  { id: 'mp-high-court', name: 'MP High Court (MPH)' },
-  { id: 'bombay-high-court', name: 'Bombay High Court (BHC)' }
-];
+import { TEST_CATEGORIES } from '../../constants/passageCategories';
 
 const API_BASE_URL = API_CONFIG.BASE_URL;
 

@@ -57,8 +57,8 @@ const ExamWiseTest: React.FC = () => {
     {
       id: 'ssc-cgl',
       icon: faGraduationCap,
-      title: 'SSC CGL DEST Test',
-      description: 'Computer-based Data Entry Speed Test for Tax Assistant and Executive posts.',
+      title: 'SSC CGL DEST Typing Test',
+      description: '2,000 key depressions in 15 minutes computer Data Entry Speed Test for Tax Assistant & Executive posts.',
       link: '/ssc-cgl-test',
       category: 'SSC',
     },
@@ -66,15 +66,15 @@ const ExamWiseTest: React.FC = () => {
       id: 'ssc-chsl',
       icon: faGraduationCap,
       title: 'SSC CHSL Typing Test',
-      description: '2,000 key depressions in 15 minutes, based on the official SSC NIC software pattern.',
+      description: '1,750 key depressions in 10 minutes (35 WPM English / 30 WPM Hindi) on official TCS / NIC software pattern.',
       link: '/ssc-chsl-test',
       category: 'SSC',
     },
     {
       id: 'rrb-ntpc',
       icon: faTrain,
-      title: 'RRB NTPC Typing Test',
-      description: 'TCS exam environment with Krutidev 010 and Mangal font support for Hindi and English.',
+      title: 'RRB NTPC Typing Skill Test',
+      description: 'Railway Senior Clerk & Typist test — 30 WPM English / 25 WPM Hindi (Krutidev / Mangal) with 5% error margin.',
       link: '/rrb-ntpc-test',
       category: 'Railway',
     },
@@ -82,7 +82,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'junior-assistant',
       icon: faBriefcase,
       title: 'Junior Assistant Typing Test',
-      description: 'Clerical grade typing practice for state and central Junior Assistant recruitment.',
+      description: 'Clerical grade typing skill test for State & Central Government Junior Assistant recruitment.',
       link: '/junior-assistant-test',
       category: 'Government',
     },
@@ -90,7 +90,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'superintendent',
       icon: faUserTie,
       title: 'Superintendent Typing Test',
-      description: 'High-precision clerical typing test matching Superintendent exam standards.',
+      description: 'High-precision departmental clerical examination matching administrative Superintendent standards.',
       link: '/superintendent-test',
       category: 'Government',
     },
@@ -98,31 +98,31 @@ const ExamWiseTest: React.FC = () => {
       id: 'junior-court-assistant',
       icon: faGavel,
       title: 'Junior Court Assistant DEST',
-      description: 'Legal passage typing practice with judicial terminology for court assistant posts.',
+      description: 'Legal passage typing practice with judicial terminology matching High Court & Subordinate Court standards.',
       link: '/junior-court-assistant-test',
       category: 'Court',
     },
     {
       id: 'up-police',
       icon: faShieldAlt,
-      title: 'UP Police Typing Test',
-      description: 'Computer operator and clerk grade typing practice as per UP Police recruitment norms.',
+      title: 'UP Police Computer Operator / Clerk Test',
+      description: 'UP Police Computer Operator & ASI Clerk exam — 25 WPM Hindi (Unicode / Krutidev) & 30 WPM English.',
       link: '/up-police-test',
       category: 'Police',
     },
     {
       id: 'bihar-police',
       icon: faShieldAlt,
-      title: 'Bihar Police Typing Test',
-      description: 'Steno and clerk grade typing practice following Bihar Police exam specifications.',
+      title: 'Bihar Police Typist & Clerk Test',
+      description: 'Steno typist and clerk grade typing practice following Bihar Police exam specifications (Mangal layout).',
       link: '/bihar-police-test',
       category: 'Police',
     },
     {
       id: 'aiims-crc',
       icon: faHospital,
-      title: 'AIIMS CRC Typing Test',
-      description: 'Computer Reservation Clerk typing practice with medical record terminology.',
+      title: 'AIIMS CRC & DEO Typing Test',
+      description: 'Computer Reservation Clerk, DEO & Cashier typing skill test with medical record terminology.',
       link: '/aiims-crc-test',
       category: 'Medical',
     },
@@ -130,15 +130,15 @@ const ExamWiseTest: React.FC = () => {
       id: 'allahabad-high-court',
       icon: faBalanceScale,
       title: 'Allahabad High Court Typing Test',
-      description: 'High-accuracy legal passage practice for Allahabad High Court clerical posts.',
+      description: 'AHC RO, ARO & Group C / D clerk typing test — 25 WPM Hindi (Mangal / Inscript) & 30 WPM English.',
       link: '/allahabad-high-court-test',
       category: 'Court',
     },
     {
       id: 'kvs-nvs',
       icon: faGraduationCap,
-      title: 'KVS / NVS Typing Test',
-      description: 'Junior Secretariat Assistant typing practice for KVS and NVS recruitment.',
+      title: 'KVS / NVS JSA Typing Test',
+      description: 'Kendriya & Navodaya Vidyalaya Junior Secretariat Assistant test — 35 WPM English or 30 WPM Hindi.',
       link: '/kvs-nvs-test',
       category: 'Central',
     },
@@ -146,23 +146,23 @@ const ExamWiseTest: React.FC = () => {
       id: 'delhi-police-hcm',
       icon: faShieldAlt,
       title: 'Delhi Police HCM Typing Test',
-      description: 'Head Constable Ministerial typing practice as per Delhi Police exam pattern.',
+      description: 'Head Constable Ministerial 25-mark speed test — 30 WPM English or 25 WPM Hindi in 10 minutes.',
       link: '/delhi-police-hcm-test',
       category: 'Police',
     },
     {
       id: 'epfo-ssa',
       icon: faBriefcase,
-      title: 'EPFO SSA Typing Test',
-      description: 'Social Security Assistant computer skill test practice with real passage length.',
+      title: 'EPFO SSA Skill Test',
+      description: 'Social Security Assistant phase-II typing test — 35 WPM English or 30 WPM Hindi (10,500 KDPH) in 10 minutes.',
       link: '/epfo-ssa-test',
       category: 'Central',
     },
     {
       id: 'rsmssb-ldc',
       icon: faFileAlt,
-      title: 'RSMSSB LDC Typing Test',
-      description: 'Rajasthan Lower Division Clerk typing practice in both Hindi and English.',
+      title: 'RSMSSB / RSSB LDC Typing Test',
+      description: 'Rajasthan Lower Division Clerk & Junior Assistant typing test — Hindi & English speed and efficiency tests.',
       link: '/rsmssb-ldc-test',
       category: 'State',
     },
@@ -170,7 +170,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'upsssc-ja',
       icon: faFileAlt,
       title: 'UPSSSC Junior Assistant Typing Test',
-      description: 'UPSSSC clerical typing practice with Hindi Krutidev and Mangal layouts.',
+      description: 'UPSSSC Clerk & JA qualifying skill test — 25 WPM Hindi (Mangal / Krutidev 010) & 30 WPM English.',
       link: '/upsssc-junior-assistant-test',
       category: 'State',
     },
@@ -178,7 +178,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'mp-cpct',
       icon: faLaptopCode,
       title: 'MP CPCT Typing Test',
-      description: 'Centralised proficiency test practice in both Hindi and English CPCT patterns.',
+      description: 'Madhya Pradesh Computer Proficiency Certification Test — Hindi Remington Gail & English speed examination.',
       link: '/mp-cpct-test',
       category: 'State',
     },
@@ -186,15 +186,15 @@ const ExamWiseTest: React.FC = () => {
       id: 'psssb-clerk',
       icon: faFileAlt,
       title: 'PSSSB Clerk Typing Test',
-      description: 'Punjab clerk grade typing practice following PSSSB skill test standards.',
+      description: 'Punjab Subordinate Services clerk typing test — 30 WPM Punjabi (Raavi font) & English skill test standards.',
       link: '/psssb-clerk-test',
       category: 'State',
     },
     {
       id: 'district-court',
       icon: faGavel,
-      title: 'District Court Typing Test',
-      description: 'District judiciary clerical typing practice with legal passage vocabulary.',
+      title: 'District & Sessions Court Typing Test',
+      description: 'Subordinate judiciary clerk and copyist recruitment typing practice with legal passage vocabulary.',
       link: '/district-court-test',
       category: 'Court',
     },
@@ -202,55 +202,55 @@ const ExamWiseTest: React.FC = () => {
       id: 'supreme-court-jca',
       icon: faGavel,
       title: 'Supreme Court JCA Typing Test',
-      description: 'Junior Court Assistant typing practice at Supreme Court accuracy standards.',
+      description: 'Supreme Court Junior Court Assistant test — 35 WPM on computer with legal and judicial passage simulation.',
       link: '/supreme-court-jca-test',
       category: 'Court',
     },
     {
       id: 'delhi-high-court',
       icon: faBalanceScale,
-      title: 'Delhi High Court Typing Test',
-      description: 'Judicial passage typing practice for Delhi High Court clerical recruitment.',
+      title: 'Delhi High Court SPA & JJA Typing Test',
+      description: 'Judicial assistant & personal assistant legal typing test — 35 to 40 WPM on Delhi High Court examination pattern.',
       link: '/delhi-high-court-test',
       category: 'Court',
     },
     {
       id: 'patna-high-court',
       icon: faGavel,
-      title: 'Patna High Court Typing Test',
-      description: 'Legal terminology typing practice for Patna High Court assistant posts.',
+      title: 'Patna High Court Assistant Typing Test',
+      description: 'Legal passage and judgment typing practice for Patna High Court Assistant & Computer Operator posts.',
       link: '/patna-high-court-test',
       category: 'Court',
     },
     {
       id: 'rajasthan-high-court',
       icon: faBalanceScale,
-      title: 'Rajasthan High Court Typing Test',
-      description: 'Court clerical typing practice matching Rajasthan High Court requirements.',
+      title: 'Rajasthan High Court Clerk & JJA Test',
+      description: 'RHC Lower Division Clerk & Junior Judicial Assistant test — Hindi & English speed and formatting efficiency.',
       link: '/rajasthan-high-court-test',
       category: 'Court',
     },
     {
       id: 'punjab-haryana-high-court',
       icon: faGavel,
-      title: 'Punjab & Haryana High Court Typing Test',
-      description: 'Judicial typing practice for Punjab and Haryana High Court clerk posts.',
+      title: 'Punjab & Haryana High Court Clerk Test',
+      description: 'SSSBSC High Court Clerk typing test — 30 WPM on computer with legal terminology and judgment text.',
       link: '/punjab-haryana-high-court-test',
       category: 'Court',
     },
     {
       id: 'mp-high-court',
       icon: faBalanceScale,
-      title: 'MP High Court Typing Test',
-      description: 'Madhya Pradesh High Court clerical typing practice with legal passages.',
+      title: 'MP High Court AG-III & Steno Typist Test',
+      description: 'Assistant Grade-3 & Court Typist legal typing test — 30 WPM Hindi Remington Gail & English patterns.',
       link: '/mp-high-court-test',
       category: 'Court',
     },
     {
       id: 'bombay-high-court',
       icon: faGavel,
-      title: 'Bombay High Court Typing Test',
-      description: 'High-accuracy legal passage typing practice for Bombay High Court posts.',
+      title: 'Bombay High Court Clerk Typing Test',
+      description: 'High-accuracy legal passage typing test for Bombay High Court Clerk and Stenographer recruitment.',
       link: '/bombay-high-court-test',
       category: 'Court',
     },
@@ -263,8 +263,8 @@ const ExamWiseTest: React.FC = () => {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Government Exam Typing Tests - SSC, RRB, NTPC",
-    "description": "Free typing practice tests for SSC-CGL, SSC-CHSL, RRB-NTPC and other government exams.",
+    "name": "Government Exam Typing Tests — SSC, RRB NTPC, High Court & Police",
+    "description": "Free online typing tests for SSC CGL, SSC CHSL, RRB NTPC, Supreme Court JCA, High Court and Police exams with real exam interfaces.",
     "provider": { "@type": "Organization", "name": "TypingHub", "url": "https://typinghub.in" },
     "offers": examCards.map(exam => ({
       "@type": "Offer",
@@ -472,18 +472,18 @@ const ExamWiseTest: React.FC = () => {
   return (
     <div id="exam-wise-test-page" className="exam-wise-test-page th-scope">
       <Helmet>
-        <title>Government Exam Typing Tests - SSC, RRB, NTPC | TypingHub</title>
-        <meta name="description" content="Practice typing tests for SSC-CGL, SSC-CHSL, RRB-NTPC and other government exams. Free mock tests with real exam patterns in Hindi and English." />
-        <meta name="keywords" content="SSC typing test, RRB typing test, NTPC typing test, government exam typing, Hindi typing practice, English typing practice, SSC-CGL typing, SSC-CHSL typing" />
+        <title>Government Exam Typing Tests — SSC, RRB NTPC, High Court & Police | TypingHub</title>
+        <meta name="description" content="Free online typing tests for SSC CGL DEST, SSC CHSL, RRB NTPC, Supreme Court JCA, High Court, and Police exams. Real TCS & NIC pattern mock tests with Hindi & English fonts." />
+        <meta name="keywords" content="SSC CGL typing test, SSC CHSL typing test, RRB NTPC typing skill test, Supreme Court JCA typing test, Allahabad High Court typing test, UP Police typing test, government exam typing practice, Hindi Mangal Krutidev typing test, English typing speed test" />
         <link rel="canonical" href="https://typinghub.in/exam-wise-test" />
-        <meta property="og:title" content="Government Exam Typing Tests - SSC, RRB, NTPC" />
-        <meta property="og:description" content="Free typing practice tests for SSC-CGL, SSC-CHSL, RRB-NTPC and other government exams." />
+        <meta property="og:title" content="Government Exam Typing Tests — SSC, RRB NTPC, High Court & Police" />
+        <meta property="og:description" content="Practice official typing tests for SSC CGL, SSC CHSL, RRB NTPC, Supreme Court JCA, High Courts and Police exams with real exam interfaces." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://typinghub.in/exam-wise-test" />
         <meta property="og:image" content="https://typinghub.in/images/exam-wise-test-og.webp" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Government Exam Typing Tests - SSC, RRB, NTPC" />
-        <meta name="twitter:description" content="Free typing practice tests for SSC-CGL, SSC-CHSL, RRB-NTPC and other government exams." />
+        <meta name="twitter:title" content="Government Exam Typing Tests — SSC, RRB NTPC, High Court & Police" />
+        <meta name="twitter:description" content="Practice official typing tests for SSC CGL, SSC CHSL, RRB NTPC, Supreme Court JCA, High Courts and Police exams with real exam interfaces." />
         <meta name="twitter:image" content="https://typinghub.in/images/exam-wise-test-og.webp" />
         <meta name="robots" content="index, follow" />
         <meta name="author" content="TypingHub" />
