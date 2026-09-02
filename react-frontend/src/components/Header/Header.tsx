@@ -20,27 +20,79 @@ const Header: React.FC = () => {
 
   const isActive = (path: string) => {
     const current = location.pathname;
+
+    // 1. Home
     if (path === '/') {
       return current === '/';
     }
-    if (path === '/typing-course') {
-      return current.startsWith('/typing-course') || current.startsWith('/courses');
-    }
-    if (path === '/exam-wise-test') {
-      return current.startsWith('/exam-wise-test') || current.startsWith('/exams');
-    }
+
+    // 2. LIVE Typing Test & Competitions
     if (path === '/live-typing-test') {
-      return current.startsWith('/live-typing-test');
+      return (
+        current === '/live-typing-test' ||
+        current.startsWith('/live-exam') ||
+        current.startsWith('/competition')
+      );
     }
+
+    // 3. Exam Wise Test (matches /exam-wise-test and all 26+ specific exam tests like /ssc-cgl-test, /delhi-police-hcm-test, etc.)
+    if (path === '/exam-wise-test') {
+      if (current === '/exam-wise-test' || current.startsWith('/exam-wise-test/') || current.startsWith('/exams')) {
+        return true;
+      }
+      // Any specific government exam test ending with -test, except /create-test, /typing-test, and /live-typing-test
+      if (
+        current.endsWith('-test') &&
+        current !== '/typing-test' &&
+        current !== '/live-typing-test' &&
+        !current.startsWith('/create-test')
+      ) {
+        return true;
+      }
+      return false;
+    }
+
+    // 4. Typing Test (General Typing Practice)
     if (path === '/typing-test') {
-      return current === '/typing-test' || (current.startsWith('/typing-test/') && !current.startsWith('/live-typing-test'));
+      return (
+        current === '/typing-test' ||
+        current.startsWith('/typing-test/') ||
+        current === '/typing-engine-practice' ||
+        current === '/typing-level-practice'
+      );
     }
+
+    // 5. Advanced Mode (Create Custom Test)
     if (path === '/create-test') {
-      return current.startsWith('/create-test') || current.startsWith('/advanced');
+      return (
+        current === '/create-test' ||
+        current.startsWith('/create-test/') ||
+        current.startsWith('/advanced')
+      );
     }
+
+    // 6. Typing Course (Catalog, Courses, Level runner, and User Dashboard)
+    if (path === '/typing-course') {
+      return (
+        current === '/typing-course' ||
+        current.startsWith('/typing-course/') ||
+        current.startsWith('/courses') ||
+        current.startsWith('/user')
+      );
+    }
+
+    // 7. TypeGear (Store & Products)
     if (path === '/typegear') {
-      return current.startsWith('/typegear') || current.startsWith('/store');
+      return (
+        current === '/typegear' ||
+        current.startsWith('/typegear/') ||
+        current.startsWith('/products') ||
+        current.startsWith('/product') ||
+        current.startsWith('/typing-essential') ||
+        current.startsWith('/store')
+      );
     }
+
     return current.startsWith(path);
   };
 

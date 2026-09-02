@@ -28,6 +28,22 @@
   zoom: 0.9; /* matches header, footer and every other page */
 }
 
+/* Full-width test runner container matching /typing-test and /ssc-cgl-test */
+.create-test-runner-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+}
+
+.create-test-runner-wrap > .typing-test-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
 .create-test-page .lt-container {
   width: 100%;
   max-width: min(var(--home-container), 100%);

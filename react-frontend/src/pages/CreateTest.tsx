@@ -464,33 +464,35 @@ const CreateTest = () => {
           <title>Custom Typing Test In Progress | TypingHub</title>
           <meta name="robots" content="noindex, follow" />
         </Helmet>
-        <div className="create-test-page th-scope">
-          <div className="lt-container">
-            <TypingEngine
-              config={{
-                testName: 'Custom Typing Test',
-                timeLimit: durationSeconds,
-                passageCategory: 'Create Test',
-                qualificationCriteria: { minWpm: 25, minAccuracy: 85 },
-                customPassage: text,
-              }}
-              hideDurationSelector={true}
-              hidePassageSelector={true}
-              backButton={
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setShowSetup(true)}
-                >
-                  Exit Test
-                </button>
-              }
-            />
-            <InfoSections
-              durationSeconds={durationSeconds}
-              activeWords={activeWords}
-              useAiText={useAiText}
-            />
+        <div className="create-test-runner-wrap">
+          <TypingEngine
+            config={{
+              testName: 'Custom Typing Test',
+              timeLimit: durationSeconds,
+              passageCategory: 'Create Test',
+              qualificationCriteria: { minWpm: 25, minAccuracy: 85 },
+              customPassage: text,
+            }}
+            hideDurationSelector={true}
+            hidePassageSelector={true}
+            backButton={
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setShowSetup(true)}
+              >
+                Exit Test
+              </button>
+            }
+          />
+          <div className="create-test-page th-scope" style={{ minHeight: 'auto', paddingTop: '28px' }}>
+            <div className="lt-container">
+              <InfoSections
+                durationSeconds={durationSeconds}
+                activeWords={activeWords}
+                useAiText={useAiText}
+              />
+            </div>
           </div>
         </div>
       </>
