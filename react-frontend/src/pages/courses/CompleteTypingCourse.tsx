@@ -234,6 +234,14 @@ const CompleteTypingCourse: React.FC = () => {
 
   // Handle level click with locking feedback
   const handleLevelClick = (level: Level) => {
+    if (!isPurchased && !isSuperAdmin) {
+      const msg = `🔒 Course is locked. Please enroll in Complete Typing Course to access Level ${level.id}!`;
+      setToastMessage(msg);
+      setTimeout(() => {
+        navigate('/typing-course');
+      }, 1500);
+      return;
+    }
     if (level.isUnlocked) {
       navigate(`/courses/complete-typing-course/level/${level.id}`);
     } else {
@@ -318,16 +326,7 @@ const CompleteTypingCourse: React.FC = () => {
     }
   ];
 
-  // Redirect if course not purchased
-  useEffect(() => {
-    if (!isPurchased) {
-      navigate('/user/dashboard');
-    }
-  }, [isPurchased, navigate]);
 
-  if (!isPurchased) {
-    return null;
-  }
 
   return (
     <>
@@ -421,6 +420,59 @@ const CompleteTypingCourse: React.FC = () => {
 
         {/* ── 2. Levels Curriculum Section ── */}
         <section className="course-section levels-clean-section" id="curriculum">
+          {!isPurchased && (
+            <div style={{
+              background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
+              border: '1px solid #334155',
+              borderRadius: '16px',
+              padding: '32px 24px',
+              textAlign: 'center',
+              marginBottom: '32px',
+              boxShadow: '0 10px 30px rgba(0,0,0,0.25)'
+            }}>
+              <div style={{ fontSize: '38px', marginBottom: '12px' }}>🔒</div>
+              <h2 style={{ fontSize: '24px', fontWeight: 700, color: '#ffffff', marginBottom: '10px' }}>
+                Complete Touch Typing Course is Locked
+              </h2>
+              <p style={{ color: '#94a3b8', fontSize: '15px', maxWidth: '650px', margin: '0 auto 24px auto', lineHeight: '1.6' }}>
+                Enroll now to unlock all 30 structured lessons, tactile muscle memory guides, real-time error analysis, and earn your verified Graduation Certificate with lifetime access.
+              </p>
+              <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                <button 
+                  onClick={() => navigate('/typing-course')}
+                  style={{
+                    background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
+                    color: '#ffffff',
+                    fontWeight: 700,
+                    fontSize: '15px',
+                    padding: '12px 32px',
+                    borderRadius: '10px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 14px rgba(37,99,235,0.4)'
+                  }}
+                >
+                  Enroll Now • ₹199 Lifetime Access
+                </button>
+                <button 
+                  onClick={() => navigate('/typing-test')}
+                  style={{
+                    background: 'rgba(255,255,255,0.05)',
+                    color: '#e2e8f0',
+                    fontWeight: 600,
+                    fontSize: '15px',
+                    padding: '12px 24px',
+                    borderRadius: '10px',
+                    border: '1px solid #475569',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Try Free Speed Test
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Search & Filter Toolbar */}
           <div className="course-toolbar-clean">
             {/* Search Input */}

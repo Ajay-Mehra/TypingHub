@@ -65,23 +65,48 @@ export const bankingExamData: ExamInfoData = {
     card2: {
       title: 'Important Exam Instructions',
       items: [
-        { badge: '⚠️', badgeType: 'warning', text: 'Avoid looking down at the keyboard; practice touch-typing on financial numbers and terms' },
-        { badge: '⚠️', badgeType: 'warning', text: 'Pay special attention to punctuation (commas, periods, parentheses, percentages)' },
-        { badge: '⚠️', badgeType: 'warning', text: 'Do not rush early in the test; focus on rhythm and rhythm consistency' },
-        { badge: '⚠️', badgeType: 'warning', text: 'Ensure every paragraph is typed in sequence without skipping entire sentences' }
+        { badge: '⚠️', badgeType: 'warn', text: 'Avoid looking down at the keyboard; practice touch-typing on financial numbers and terms' },
+        { badge: '⚠️', badgeType: 'warn', text: 'Pay special attention to punctuation (commas, periods, parentheses, percentages)' },
+        { badge: '⚠️', badgeType: 'warn', text: 'Do not rush early in the test; focus on rhythm and rhythm consistency' },
+        { badge: '⚠️', badgeType: 'warn', text: 'Ensure every paragraph is typed in sequence without skipping entire sentences' }
       ]
     }
   },
-  preparationTips: [
-    { title: 'Practice Financial Vocabulary', desc: 'Banking passages frequently contain terms like Repo Rate, Inflation, Fiscal Deficit, Debentures, and Liquidity. Practice typing financial terminology without hesitations.' },
-    { title: 'Tackle the Backspace Habit', desc: 'Because several banking exams restrict backspace, train yourself on TypingHub with Backspace Disabled to build rock-solid accuracy on the first keystroke.' },
-    { title: 'Maintain Consistent Pace', desc: 'Target 35 WPM in daily practice so that exam-day anxiety and new keyboard hardware do not pull you below the 30 WPM passing mark.' },
-    { title: 'Simulate 10-Minute Timers', desc: 'Always practice with full 10-minute countdown timers to develop finger endurance and avoid mental fatigue towards the final minutes.' }
-  ],
+  preparationTips: {
+    title: 'Preparation Tips & Strategy',
+    col1Title: 'Speed & Accuracy Strategy',
+    col1Tips: [
+      { num: 1, title: 'Practice Financial Vocabulary', text: 'Banking passages frequently contain terms like Repo Rate, Inflation, Fiscal Deficit, Debentures, and Liquidity. Practice typing financial terminology without hesitations.' },
+      { num: 2, title: 'Tackle the Backspace Habit', text: 'Because several banking exams restrict backspace, train yourself on TypingHub with Backspace Disabled to build rock-solid accuracy on the first keystroke.' },
+      { num: 3, title: 'Maintain Consistent Pace', text: 'Target 35 WPM in daily practice so that exam-day anxiety and new keyboard hardware do not pull you below the 30 WPM passing mark.' }
+    ],
+    col2Title: 'Content & Keyboard Tips',
+    col2Tips: [
+      { num: 1, title: 'Simulate 10-Minute Timers', text: 'Always practice with full 10-minute countdown timers to develop finger endurance and avoid mental fatigue towards the final minutes.' },
+      { num: 2, title: 'Read 2 Words Ahead', text: 'Train your eyes to scan ahead of what your fingers are striking to prevent sudden pauses on unfamiliar financial terms.' },
+      { num: 3, title: 'Punctuation & Capitalization', text: 'Maintain strict accuracy on banking abbreviations (RBI, SBI, CRR, GDP) and decimal points in interest rate figures.' }
+    ]
+  },
   faqs: [
-    { question: 'Is typing test required for all banking exams?', answer: 'Central national IBPS PO and SBI Clerk do not have a separate typing test, but State Cooperative Apex Banks, Regional Rural Banks (RRB), Central Bank DEO, NABARD/SIDBI, and specialized banking clerical recruitments mandate a 30 WPM English typing test.' },
-    { question: 'What is the required speed for banking typing test?', answer: 'The standard requirement is 30 words per minute (WPM) in English, which translates to 1,500 key depressions in 10 minutes.' },
-    { question: 'Is backspace allowed in banking typing tests?', answer: 'In many banking exam interfaces, backspace is either restricted to the current word or completely disabled. It is highly recommended to practice with backspace disabled.' },
-    { question: 'What type of passages are given in banking typing tests?', answer: 'Passages typically cover banking reforms, monetary policies, economic development, digital payment architectures, and financial inclusion.' }
+    {
+      tag: 'REQUIREMENT',
+      q: 'Is typing test required for all banking exams?',
+      a: 'Central national IBPS PO and SBI Clerk do not have a separate typing test, but State Cooperative Apex Banks, Regional Rural Banks (RRB), Central Bank DEO, NABARD/SIDBI, and specialized banking clerical recruitments mandate a 30 WPM English typing test.'
+    },
+    {
+      tag: 'SPEED BENCHMARK',
+      q: 'What is the required speed for banking typing test?',
+      a: 'The standard requirement is 30 words per minute (WPM) in English, which translates to 1,500 key depressions in 10 minutes.'
+    },
+    {
+      tag: 'BACKSPACE RULE',
+      q: 'Is backspace allowed in banking typing tests?',
+      a: 'In many banking exam interfaces, backspace is either restricted to the current word or completely disabled. It is highly recommended to practice with backspace disabled.'
+    },
+    {
+      tag: 'PASSAGE CONTENT',
+      q: 'What type of passages are given in banking typing tests?',
+      a: 'Passages typically cover banking reforms, monetary policies, economic development, digital payment architectures, and financial inclusion.'
+    }
   ]
 };

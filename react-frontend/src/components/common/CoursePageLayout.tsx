@@ -44,17 +44,6 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
 
   const isPurchased = isCoursePurchased(courseId);
 
-  // Redirect if course not purchased
-  React.useEffect(() => {
-    if (!isPurchased) {
-      navigate('/user/dashboard');
-    }
-  }, [isPurchased, navigate]);
-
-  if (!isPurchased) {
-    return null;
-  }
-
   const handleTestComplete = (results: any) => {
     const key = storageKey || `${courseId.replace(/-/g, '')}TestResults`;
     const testResults = readJSONArray<any>(key, []);
@@ -102,12 +91,65 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
       </Helmet>
 
       <div className="typing-test-container">
-        <TypingEngine 
-          config={config}
-          onTestComplete={handleTestComplete}
-          hideDurationSelector={hideDurationSelector}
-          hidePassageSelector={hidePassageSelector}
-        />
+        {!isPurchased ? (
+          <div className="course-locked-banner" style={{
+            background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
+            border: '1px solid #334155',
+            borderRadius: '16px',
+            padding: '36px 24px',
+            textAlign: 'center',
+            marginBottom: '32px',
+            boxShadow: '0 10px 30px rgba(0,0,0,0.2)'
+          }}>
+            <div style={{ fontSize: '44px', marginBottom: '14px' }}>🔒</div>
+            <h2 style={{ fontSize: '24px', fontWeight: 700, color: '#ffffff', marginBottom: '10px' }}>
+              {testName} is Locked
+            </h2>
+            <p style={{ color: '#94a3b8', fontSize: '15px', maxWidth: '600px', margin: '0 auto 24px auto', lineHeight: '1.6' }}>
+              Enroll in the official {testName} course to unlock all practice mock tests, authentic previous year passages, 30+ WPM speed diagnostics, and official evaluation simulations.
+            </p>
+            <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <button 
+                onClick={() => navigate('/typing-course')}
+                style={{
+                  background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  fontSize: '15px',
+                  padding: '12px 32px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 14px rgba(37,99,235,0.4)'
+                }}
+              >
+                Enroll Now • ₹79 Only
+              </button>
+              <button 
+                onClick={() => navigate('/typing-test')}
+                style={{
+                  background: 'rgba(255,255,255,0.05)',
+                  color: '#e2e8f0',
+                  fontWeight: 600,
+                  fontSize: '15px',
+                  padding: '12px 24px',
+                  borderRadius: '10px',
+                  border: '1px solid #475569',
+                  cursor: 'pointer'
+                }}
+              >
+                Try Free General Test
+              </button>
+            </div>
+          </div>
+        ) : (
+          <TypingEngine 
+            config={config}
+            onTestComplete={handleTestComplete}
+            hideDurationSelector={hideDurationSelector}
+            hidePassageSelector={hidePassageSelector}
+          />
+        )}
         <ExamInfoContent data={examData} />
       </div>
     </div>

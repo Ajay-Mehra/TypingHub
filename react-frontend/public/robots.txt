@@ -48,7 +48,8 @@ User-agent: Google-Adwords-DisplayAds
 Allow: /
 
 # --- Private product areas --------------------------------------------------
-Disallow: /courses/
+Allow: /courses/
+Disallow: /courses/*/level/
 Disallow: /typing-level-practice
 Disallow: /typing-engine-practice
 
