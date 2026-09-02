@@ -273,7 +273,32 @@ const Dashboard: React.FC = () => {
     c.category.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const getCourseRoute = (courseId: string) => {
+    const routeMap: Record<string, string> = {
+      'complete-typing-course': '/courses/complete-typing-course',
+      'ssc-cgl': '/courses/ssc-cgl',
+      'ssc-chsl': '/courses/ssc-chsl',
+      'rrb-ntpc': '/courses/rrb-ntpc',
+      'supreme-court': '/courses/junior-court-assistant',
+      'junior-court-assistant': '/courses/junior-court-assistant',
+      'junior-assistant': '/courses/junior-assistant',
+      'superintendent': '/courses/superintendent',
+      'up-police': '/courses/up-police',
+      'bihar-police': '/courses/bihar-police',
+      'aiims-crc': '/courses/aiims-crc',
+      'allahabad-high-court': '/courses/allahabad-high-court',
+      'delhi-police-hcm': '/courses/delhi-police-hcm',
+      'epfo-ssa': '/courses/epfo-ssa',
+      'kvs-nvs': '/courses/kvs-nvs',
+      'mp-cpct': '/courses/mp-cpct',
+      'banking-exam': '/courses/banking-exam',
+      'banking-exams': '/courses/banking-exam'
+    };
+    return routeMap[courseId] || `/courses/${courseId}`;
+  };
+
   const handleCourseAction = (course: any) => {
+    // If course was purchased but has expired, open renewal checkout
     if (isCoursePurchased(course.id)) {
       const purchasedCourse = purchasedCourses.find(c => c.id === course.id);
       if (purchasedCourse && purchasedCourse.expiryDate) {
@@ -284,10 +309,9 @@ const Dashboard: React.FC = () => {
           return;
         }
       }
-      navigate(`/courses/${course.id}`);
-    } else {
-      handleEnrollNow(course);
     }
+    // Navigate to Course Details & Syllabus Page (User can inspect syllabus and click Enroll Now to checkout)
+    navigate(getCourseRoute(course.id));
   };
 
   const handleEnrollNow = (course: any) => {
