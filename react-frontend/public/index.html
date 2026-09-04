@@ -76,6 +76,19 @@
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     </noscript>
     
+    <!-- Google Tag (gtag.js) - Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-815F7YF0FN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      // Prevent local development testing from polluting production analytics
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        window['ga-disable-G-815F7YF0FN'] = true;
+      }
+      gtag('config', 'G-815F7YF0FN');
+    </script>
+    
     <!-- Google AdSense - Deferred to ensure 95+ Core Web Vitals score -->
     <meta name="google-adsense-account" content="ca-pub-9840881106215536">
     <meta name="google-site-verification" content="GeWuv075z7opeZWBYOkalRgVJGvObc4RWitRmHxf_ws">
@@ -106,7 +119,6 @@
           appendScript('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9840881106215536', 'th-google-adsense', 'anonymous');
           window.cId = "308011";
           appendScript('https://cdn0.cuelinks.com/js/cuelinksv2.js', 'th-cuelinks');
-          appendScript('https://www.googletagmanager.com/gtag/js?id=G-815F7YF0FN', 'th-google-analytics');
         }
 
         events.forEach(function (eventName) {

@@ -6,6 +6,7 @@ declare global {
       config?: {
         page_title?: string;
         page_location?: string;
+        page_path?: string;
         send_page_view?: boolean;
         value?: number;
         event_category?: string;

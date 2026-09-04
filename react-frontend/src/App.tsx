@@ -12,6 +12,7 @@ import { TypingProvider } from './contexts/TypingContext';
 import { CompetitionProvider } from './contexts/CompetitionContext';
 import ScrollToTop from './components/ScrollToTop';
 import ScrollToTopButton from './components/ScrollToTopButton';
+import RouteAnalyticsTracker from './components/common/RouteAnalyticsTracker';
 import Home from './pages/Home';
 
 // Lazy load subpages
@@ -224,6 +225,7 @@ const App = () => {
                       <Header />
                       <main>
                         <ScrollToTop />
+                        <RouteAnalyticsTracker />
                         <Routes>
                           <Route path="/" element={<Home />} />
                           <Route path="/typing-test" element={<TypingTest />} />

@@ -556,14 +556,19 @@
   z-index: 0;
 }
 
-/* --- Dynamic 3D Mechanical Keycaps Canvas Layer --------------------------- */
-#home-page .hero-keycap-canvas {
+/* --- Interactive Speed Tachometer (Idea 4) ------------------------------- */
+#home-page .hero-tachometer-wrapper {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
+  right: clamp(16px, 2.8vw, 48px);
+  top: calc(50% - 17px);
+  transform: translateY(-50%);
+  z-index: 3;
+}
+
+@media (max-width: 1200px) {
+  #home-page .hero-tachometer-wrapper {
+    display: none;
+  }
 }
 
 #home-page .hero-content {

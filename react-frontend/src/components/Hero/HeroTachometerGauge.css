@@ -1,0 +1,167 @@
+/* ============================================================================
+   HERO TACHOMETER GAUGE — Sports Car Style Typing Speedometer
+   ========================================================================== */
+
+.hero-tachometer-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 175px;
+  height: 148px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.92) 100%);
+  border: 1.5px solid rgba(191, 219, 254, 0.9);
+  border-radius: 16px;
+  box-shadow: 
+    0 4px 18px -4px rgba(37, 99, 235, 0.14),
+    0 1px 3px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  cursor: default;
+  user-select: none;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.hero-tachometer-card:hover {
+  transform: translateY(-2px) scale(1.02);
+  border-color: #93c5fd;
+  box-shadow: 
+    0 8px 24px -4px rgba(37, 99, 235, 0.22),
+    0 2px 6px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.hero-tachometer-card.is-revving {
+  border-color: #60a5fa;
+  box-shadow: 
+    0 10px 28px -4px rgba(37, 99, 235, 0.3),
+    0 0 16px -2px rgba(59, 130, 246, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Subtle background telemetry grid pattern */
+.hero-tachometer-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(37, 99, 235, 0.07) 1px, transparent 1px);
+  background-size: 8px 8px;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+/* --- Card Header ---------------------------------------------------------- */
+.tachometer-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+.tachometer-label {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #475569;
+  text-transform: uppercase;
+}
+
+.tachometer-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  box-shadow: 0 0 6px currentColor;
+  animation: tachoPulse 1.5s ease-in-out infinite;
+  transition: background-color 0.2s ease;
+}
+
+@keyframes tachoPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+/* --- Dial SVG Container -------------------------------------------------- */
+.tachometer-dial-container {
+  position: relative;
+  width: 100%;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tachometer-svg {
+  width: 135px;
+  height: 98px;
+  overflow: visible;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.06));
+}
+
+.tachometer-progress-arc {
+  transition: stroke-dashoffset 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+.tachometer-mark-text {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 7.5px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+/* --- Digital Hub (Speed number in center) --------------------------------- */
+.tachometer-digital-hub {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  z-index: 2;
+}
+
+.tachometer-wpm-num {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  transition: color 0.2s ease;
+}
+
+.tachometer-wpm-unit {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #64748b;
+  letter-spacing: 0.4px;
+}
+
+/* --- Status / Exam Rating Pill ------------------------------------------- */
+.tachometer-status-pill {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 2.5px 6px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid;
+  border-radius: 999px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}

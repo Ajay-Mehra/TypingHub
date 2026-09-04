@@ -31,7 +31,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useCompetition } from '../contexts/CompetitionContext';
 import { API_CONFIG } from '../config/api';
-import HeroKeycapRain from '../components/Hero/HeroKeycapPhysics';
+import HeroTachometerGauge from '../components/Hero/HeroTachometerGauge';
 import './Home.css';
 
 // These dialogs are sizeable and are never visible during the initial page
@@ -95,14 +95,17 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
     return 'View Update Details';
   };
 
-  // Fetch custom slides and coupons from API on mount
+  // Fetch custom slides and coupons from API on mount immediately so links appear without delay
   useEffect(() => {
     let isMounted = true;
     const fetchTickerData = async () => {
       try {
-        // 1. Fetch Custom Hero Slides
-        const slidesResponse = await axios.get(`${API_CONFIG.BASE_URL}/hero-slides/active`);
-        if (isMounted && Array.isArray(slidesResponse.data)) {
+        const [slidesResponse, couponsResponse] = await Promise.all([
+          axios.get(`${API_CONFIG.BASE_URL}/hero-slides/active`).catch(() => null),
+          axios.get(`${API_CONFIG.BASE_URL}/courses/coupons/active`).catch(() => null)
+        ]);
+
+        if (isMounted && slidesResponse && Array.isArray(slidesResponse.data)) {
           const activeSlides = slidesResponse.data
             .sort((a: any, b: any) => a.order - b.order)
             .map((slide: any) => ({
@@ -113,14 +116,8 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
             }));
           setCustomSlides(activeSlides);
         }
-      } catch (error) {
-        // silent fallback
-      }
 
-      try {
-        // 2. Fetch Active Coupons
-        const couponsResponse = await axios.get(`${API_CONFIG.BASE_URL}/courses/coupons/active`);
-        if (isMounted && Array.isArray(couponsResponse.data)) {
+        if (isMounted && couponsResponse && Array.isArray(couponsResponse.data)) {
           setActiveCoupons(couponsResponse.data);
         }
       } catch (error) {
@@ -128,24 +125,10 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
       }
     };
 
-    // The ticker has reserved geometry, so its data can safely arrive after the
-    // above-the-fold content has painted. Starting these two requests during
-    // the mobile LCP window caused an avoidable full Home re-render on slow 4G.
-    let idleId: number | undefined;
-    const timerId = window.setTimeout(() => {
-      if ('requestIdleCallback' in window) {
-        idleId = (window as any).requestIdleCallback(fetchTickerData, { timeout: 2000 });
-      } else {
-        fetchTickerData();
-      }
-    }, 4500);
+    fetchTickerData();
 
     return () => {
       isMounted = false;
-      window.clearTimeout(timerId);
-      if (idleId !== undefined && 'cancelIdleCallback' in window) {
-        (window as any).cancelIdleCallback(idleId);
-      }
     };
   }, []);
 
@@ -213,8 +196,10 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
 
   return (
     <section className="hero-section">
-      {/* Gentle 3D Keycap Rain — Ambient Typing Atmosphere */}
-      <HeroKeycapRain />
+      {/* Live WPM Speed Tachometer — Idea 4: Interactive Speedometer Gauge */}
+      <div className="hero-tachometer-wrapper">
+        <HeroTachometerGauge />
+      </div>
 
       <div className="hero-content">
         <div className="hero-top-badge">
