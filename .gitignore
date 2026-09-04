@@ -189,4 +189,7 @@ strix-cli-config.json
 /scripts/
 backend/inspect_passages.js
 backend/*inspect*.js
+
+# Zip archives / exports
+*.zip
 

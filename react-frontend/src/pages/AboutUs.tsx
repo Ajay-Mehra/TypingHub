@@ -145,7 +145,7 @@ const AboutUs: React.FC = () => {
         <title>About Us — TypingHub | India&apos;s #1 Typing Test Platform for Govt Exams</title>
         <meta name="description" content="Discover TypingHub — India's premier typing learning and exam practice portal. Trusted by 50,000+ aspirants for SSC CGL, CHSL, RRB NTPC, State Police and High Court typing tests." />
         <meta name="keywords" content="TypingHub about us, government typing exam platform, SSC DEST practice, RRB NTPC typing, Hindi Krutidev Mangal typing" />
-        <link rel="canonical" href="https://typinghub.in/about-us/" />
+        <link rel="canonical" href="https://typinghub.in/about-us" />
       </Helmet>
 
       {/* 1. Page header */}

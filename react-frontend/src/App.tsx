@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
@@ -203,6 +203,17 @@ const RedirectToProducts = () => {
   return <Navigate to={`/products/${slug}`} replace />;
 };
 
+// Automatically strips trailing slashes from subpaths (e.g. /ssc-chsl-test/ -> /ssc-chsl-test)
+// to prevent duplicate URL crawling, redirect errors, and canonical conflicts in GSC.
+const TrailingSlashNormalizer: React.FC = () => {
+  const location = useLocation();
+  if (location.pathname.length > 1 && location.pathname.endsWith('/')) {
+    const cleanPath = location.pathname.replace(/\/+$/, '');
+    return <Navigate to={`${cleanPath}${location.search}`} replace />;
+  }
+  return null;
+};
+
 const App = () => {
   React.useEffect(() => {
     if (typeof window !== 'undefined' && window.location.hostname.startsWith('www.')) {
@@ -224,6 +235,7 @@ const App = () => {
                     <div className="app">
                       <Header />
                       <main>
+                        <TrailingSlashNormalizer />
                         <ScrollToTop />
                         <RouteAnalyticsTracker />
                         <Routes>
@@ -339,6 +351,11 @@ const App = () => {
                               </Suspense>
                             }
                           />
+                          {/* Legacy & Canonical Normalization Redirects */}
+                          <Route path="/index.html" element={<Navigate to="/" replace />} />
+                          <Route path="/admin.html" element={<Navigate to="/admin-secret-9382xj" replace />} />
+                          <Route path="/home" element={<Navigate to="/" replace />} />
+
                           <Route path="*" element={<Navigate to="/" replace />} />
                         </Routes>
                       </main>

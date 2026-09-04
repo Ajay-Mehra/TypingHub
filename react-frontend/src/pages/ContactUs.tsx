@@ -111,10 +111,10 @@ const ContactUs: React.FC = () => {
         <title>Contact Us — TypingHub | Support &amp; Feedback</title>
         <meta name="description" content="Get in touch with the TypingHub team. Contact us on Telegram, WhatsApp, or through our form for technical support, partnerships, or general queries." />
         <meta name="keywords" content="contact TypingHub, typing test support, typing course help, TypingHub customer service" />
-        <link rel="canonical" href="https://typinghub.in/contact-us/" />
+        <link rel="canonical" href="https://typinghub.in/contact-us" />
         <meta property="og:title" content="Contact Us — TypingHub | Support & Feedback" />
         <meta property="og:description" content="Get in touch with the TypingHub team via Telegram, WhatsApp, or email." />
-        <meta property="og:url" content="https://typinghub.in/contact-us/" />
+        <meta property="og:url" content="https://typinghub.in/contact-us" />
         <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="TypingHub" />
