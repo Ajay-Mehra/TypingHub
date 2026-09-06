@@ -30,6 +30,8 @@ echo "Installing frontend dependencies & building React app..."
 cd ../react-frontend
 sudo -u sarkari npm install --no-audit --no-fund
 sudo -u sarkari npm run build
+# Ensure agent files and robots.txt are present in build output
+sudo -u sarkari cp public/llms.txt public/llms-full.txt public/robots.txt build/ 2>/dev/null || true
 
 echo "Reloading backend server..."
 cd ../backend
@@ -69,5 +71,15 @@ fi
 
 # Confirm the process actually came up in production mode.
 sudo -u sarkari pm2 env typinghub-backend 2>/dev/null | grep -E '^NODE_ENV' || true
+
+# Safely verify and reload Nginx if available
+if command -v nginx >/dev/null 2>&1; then
+  echo "Checking Nginx configuration..."
+  if sudo nginx -t >/dev/null 2>&1; then
+    sudo systemctl reload nginx 2>/dev/null && echo "Nginx reloaded successfully." || echo "Nginx reload skipped."
+  else
+    echo "Notice: Nginx syntax check reported an issue; skipping Nginx reload."
+  fi
+fi
 
 echo "=== Deployment Successfully Completed! ==="

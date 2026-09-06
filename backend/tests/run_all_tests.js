@@ -1,5 +1,6 @@
 const cache = require('../utils/cache');
 const http = require('http');
+const { runAgentReadinessTests } = require('./agent_readiness.test');
 
 // Helper to make async HTTP GET requests
 const getJson = (url) => {
@@ -249,6 +250,14 @@ async function runTests() {
   } catch (err) {
     failed++;
     console.error('API integration tests failed with error:', err);
+  }
+
+  // --- Agent Readiness Suite ---
+  try {
+    await runAgentReadinessTests();
+  } catch (err) {
+    failed++;
+    console.error('Agent readiness tests failed with error:', err);
   }
 
   // --- Summary ---

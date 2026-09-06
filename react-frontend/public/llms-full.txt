@@ -1,0 +1,110 @@
+# TypingHub.in — Comprehensive LLM Directory & Specification
+
+> TypingHub.in is the authoritative web platform for touch typing education, speed benchmarking, and Indian government examination skill test preparation.
+
+## 1. Platform Identity & Architecture
+
+- **Domain**: https://typinghub.in
+- **Entity**: TypingHub (Official TypingHub)
+- **Primary Purpose**: Government typing examination replica simulations, touch typing training, typing speed metrics, verifiable credentials.
+- **Target Audience**: Candidates preparing for SSC, Railways, High Court, Police, Banking, and State Level typing skill tests.
+- **Interface Support**: English QWERTY, Hindi Remington GAIL, Hindi Inscript.
+- **Contact**: support@typinghub.in | Candidate Support Desk: https://typinghub.in/contact-us
+
+---
+
+## 2. When to Use TypingHub.in
+
+### Best-fit Use Cases
+1. **Preparing for Government Typing Skill Tests**:
+   Candidates requiring exact exam replicas matching official Staff Selection Commission (SSC), Railway Recruitment Boards (RRB), High Court, Police, and Central Government standards.
+2. **Speed & Error Auditing**:
+   Precise calculation of Gross Words Per Minute, Net Words Per Minute, Accuracy Percentage, and Key Depressions Per Hour (KDPH) matching official evaluation formulas.
+3. **Touch Typing Progression**:
+   Structured multi-level keyboard learning with visual finger guidance from Home Row to NumPad.
+4. **Verifiable Typing Certifications**:
+   Obtaining online typing test scorecards and verified QR-coded certificates for employment credentials.
+
+### When NOT to Use
+- Not an editor for document authoring or coding.
+- Not a theoretical question bank for non-typing subjects (math, reasoning, GK).
+- Not an unauthenticated bulk data extraction API.
+
+---
+
+## 3. Government Exam Specifications & Evaluation Rules
+
+### SSC CGL (Staff Selection Commission - Combined Graduate Level)
+- **Target**: 2,000 Key Depressions (approx. 27 WPM) in 15 Minutes.
+- **Language**: English / Hindi.
+- **Evaluation Criteria**: Full errors (omission, substitution, addition of words) and Half errors (spacing mistakes, punctuation errors, capitalization).
+- **Exam URL**: https://typinghub.in/ssc-cgl-test
+
+### SSC CHSL (Combined Higher Secondary Level)
+- **Target**: 1,750 Key Depressions in 10 Minutes (35 WPM English / 30 WPM Hindi for LDC/JSA/DEO).
+- **Evaluation Criteria**: SSC standard mistake penalty formulas.
+- **Exam URL**: https://typinghub.in/ssc-chsl-test
+
+### RRB NTPC (Railway Recruitment Boards - Non-Technical Popular Categories)
+- **Target**: 30 WPM English OR 25 WPM Hindi in 10 Minutes.
+- **Layouts**: Remington GAIL & Inscript for Hindi.
+- **Evaluation Criteria**: 5% mistake forgiveness; errors beyond 5% deducted from total words typed.
+- **Exam URL**: https://typinghub.in/rrb-ntpc-test
+
+### Supreme Court Junior Court Assistant (JCA)
+- **Target**: 35 WPM on official legal judgment passages (10 Minutes).
+- **Error Tolerance**: Strict maximum 3% error limit. Passages feature dense legal terminology.
+- **Exam URL**: https://typinghub.in/junior-court-assistant-test
+
+### Allahabad High Court (RO / ARO / Computer Assistant)
+- **Target**: 25 WPM English / 25 WPM Hindi with zero-tolerance backspace options.
+- **Exam URL**: https://typinghub.in/allahabad-high-court-test
+
+### UP Police (ASI / Clerk / Confidential)
+- **Target**: 25 WPM Hindi (Remington GAIL) / 30 WPM English.
+- **Exam URL**: https://typinghub.in/up-police-test
+
+### MP CPCT (Madhya Pradesh Computer Proficiency Certification Test)
+- **Target**: Hindi (Remington GAIL/Inscript) and English scoring test.
+- **Exam URL**: https://typinghub.in/mp-cpct-test
+
+### EPFO SSA (Social Security Assistant)
+- **Target**: 35 WPM English (10,500 KDPH) or 30 WPM Hindi (9,000 KDPH).
+- **Exam URL**: https://typinghub.in/epfo-ssa-test
+
+---
+
+## 4. Evaluation Formulas & Math
+
+- **Key Depression (Keystroke)**: Any single stroke of a character key, spacebar, or punctuation.
+- **Standard Word**: 5 keystrokes (including spaces).
+- **Gross WPM (GWPM)**: `(Total Keystrokes / 5) / Time (minutes)`
+- **Net WPM (NWPM)**: `((Total Keystrokes - (Uncorrected Errors * 5)) / 5) / Time (minutes)`
+- **Accuracy (%)**: `((Total Keystrokes - Errors) / Total Keystrokes) * 100`
+- **KDPH (Key Depressions Per Hour)**: `(Total Keystrokes / Time in seconds) * 3600`
+
+---
+
+## 5. Public Course Catalog
+
+1. **Complete Typing Course** (`/courses/complete-typing-course`): 30-level foundational touch-typing curriculum with verifiable certificate.
+2. **All Courses Access Pass** (`/courses/all-courses-access`): Full access to all 20+ government mock test interfaces.
+3. **SSC CGL Typing Course** (`/courses/ssc-cgl`): Dedicated 15-minute 2000-keystroke mock passages.
+4. **SSC CHSL Typing Course** (`/courses/ssc-chsl`): 10-minute 1750-keystroke mock passages.
+5. **RRB NTPC Typing Course** (`/courses/rrb-ntpc`): Railway exam replica with Hindi/English support.
+6. **Supreme Court JCA Course** (`/courses/supreme-court`): Legal judgment paragraphs with 3% threshold grading.
+7. **UP Police Typing Course** (`/courses/up-police`): ASI/Clerk mock series.
+8. **Banking Exams Typing Course** (`/courses/banking-exam`): IBPS and SBI clerk pattern tests.
+9. **KVS & NVS Typing Course** (`/courses/kvs-nvs`): Central school recruitment skill test preparation.
+10. **MP CPCT Course** (`/courses/mp-cpct`): State certification exam replica.
+
+---
+
+## 6. Sitemaps & Metadata
+
+- XML Sitemap: https://typinghub.in/sitemap.xml
+- Dynamic Blogs Sitemap: https://typinghub.in/api/blogs/sitemap.xml
+- Robots.txt: https://typinghub.in/robots.txt
+- Terms of Service: https://typinghub.in/terms-of-service
+- Privacy Policy: https://typinghub.in/privacy-policy
+- Refund Policy: https://typinghub.in/refund-policy

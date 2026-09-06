@@ -10,6 +10,7 @@ const mongoSanitize = require('express-mongo-sanitize');
 const xss = require('xss-clean');
 const hpp = require('hpp');
 const compression = require('compression');
+const fs = require('fs');
 
 // Import configuration
 const config = require('./config');
@@ -38,6 +39,7 @@ const courseRoutes = require('./routes/courseRoutes');
 // Import middleware and utils
 const authMiddleware = require('./middleware/authMiddleware');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandlers');
+const { agentReadinessMiddleware } = require('./middleware/agentHandler');
 
 // Initialize express app
 const app = express();
@@ -267,6 +269,59 @@ app.get('/ads.txt', (req, res) => {
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.status(200).send('google.com, pub-9840881106215536, DIRECT, f08c47fec0942fa0\n');
 });
+
+// Public machine-readable specifications & Agent files
+const PUBLIC_FRONTEND_DIR = path.resolve(__dirname, '../react-frontend/public');
+const BUILD_FRONTEND_DIR = path.resolve(__dirname, '../react-frontend/build');
+
+const sendFrontendFile = (fileName, contentType, res) => {
+  const buildPath = path.join(BUILD_FRONTEND_DIR, fileName);
+  const publicPath = path.join(PUBLIC_FRONTEND_DIR, fileName);
+  const targetPath = fs.existsSync(buildPath) ? buildPath : (fs.existsSync(publicPath) ? publicPath : null);
+
+  if (targetPath) {
+    res.setHeader('Vary', 'Accept, Accept-Encoding');
+    res.setHeader('Content-Type', contentType);
+    res.sendFile(targetPath);
+    return true;
+  }
+  return false;
+};
+
+app.get('/llms.txt', (req, res, next) => {
+  if (sendFrontendFile('llms.txt', 'text/markdown; charset=utf-8', res)) return;
+  next();
+});
+
+app.get('/llms-full.txt', (req, res, next) => {
+  if (sendFrontendFile('llms-full.txt', 'text/markdown; charset=utf-8', res)) return;
+  next();
+});
+
+app.get('/robots.txt', (req, res, next) => {
+  if (sendFrontendFile('robots.txt', 'text/plain; charset=utf-8', res)) return;
+  next();
+});
+
+app.get('/sitemap.xml', (req, res, next) => {
+  if (sendFrontendFile('sitemap.xml', 'application/xml; charset=utf-8', res)) return;
+  next();
+});
+
+// Serve static frontend build assets if available
+if (fs.existsSync(BUILD_FRONTEND_DIR)) {
+  app.use('/static', express.static(path.join(BUILD_FRONTEND_DIR, 'static'), {
+    maxAge: '30d',
+    immutable: true
+  }));
+  app.use(express.static(BUILD_FRONTEND_DIR, {
+    maxAge: '1d',
+    index: false
+  }));
+}
+
+// Agent readiness & SPA page handler (acceptmarkdown content negotiation & true 404s)
+app.use(agentReadinessMiddleware);
 
 // Error handling middleware
 app.use(notFoundHandler);

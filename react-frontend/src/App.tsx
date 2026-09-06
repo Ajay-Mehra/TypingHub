@@ -58,6 +58,7 @@ const UserDashboard = lazy(() => import('./components/UserDashboard/UserDashboar
 const TypingLevelPractice = lazy(() => import('./pages/TypingLevelPractice'));
 const TypingEnginePractice = lazy(() => import('./pages/TypingEnginePractice'));
 const LiveTypingTest = lazy(() => import('./pages/LiveTypingTest'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 const UPPoliceTest = lazy(() => import('./pages/UPPoliceTest'));
 const BiharPoliceTest = lazy(() => import('./pages/BiharPoliceTest'));
 const AIIMSCRCTest = lazy(() => import('./pages/AIIMSCRCTest'));
@@ -356,7 +357,7 @@ const App = () => {
                           <Route path="/admin.html" element={<Navigate to="/admin-secret-9382xj" replace />} />
                           <Route path="/home" element={<Navigate to="/" replace />} />
 
-                          <Route path="*" element={<Navigate to="/" replace />} />
+                          <Route path="*" element={<NotFound />} />
                         </Routes>
                       </main>
                       <Footer />
