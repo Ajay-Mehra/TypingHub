@@ -78,8 +78,8 @@ sudo -u sarkari pm2 env typinghub-backend 2>/dev/null | grep -E '^NODE_ENV' || t
 if command -v nginx >/dev/null 2>&1; then
   echo "Checking Nginx configuration for Agent Readiness..."
   NGINX_CONF=""
-  for conf in /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*; do
-    if [ -f "$conf" ] && grep -qE "typinghub|react-frontend/build" "$conf" 2>/dev/null; then
+  for conf in /etc/nginx/sites-enabled/* /etc/nginx/conf.d/* /etc/nginx/sites-available/*; do
+    if [ -f "$conf" ] && grep -qiE "typinghub|react-frontend|9501" "$conf" 2>/dev/null; then
       NGINX_CONF="$conf"
       break
     fi
@@ -87,12 +87,12 @@ if command -v nginx >/dev/null 2>&1; then
 
   if [ -n "$NGINX_CONF" ]; then
     echo "Found active Nginx site configuration: $NGINX_CONF"
-    # If Nginx has try_files $uri $uri/ /index.html, it returns soft-200 on nonexistent paths.
+    # If Nginx has try_files ... index.html, it returns soft-200 on nonexistent paths.
     # Replace try_files with proxy_pass to Node.js backend so Express returns true 404s and Accept: text/markdown.
-    if grep -q "try_files.*index\.html" "$NGINX_CONF"; then
+    if grep -qE "try_files[[:space:]]+.*index\.html" "$NGINX_CONF"; then
       echo "Patching Nginx soft-404 directive to proxy to Node.js backend..."
       cp "$NGINX_CONF" "${NGINX_CONF}.bak"
-      sed -i 's|try_files \$uri \$uri/ /index.html;|proxy_pass http://127.0.0.1:9501;\n        proxy_http_version 1.1;\n        proxy_set_header Upgrade \$http_upgrade;\n        proxy_set_header Connection '\''upgrade'\'';\n        proxy_set_header Host \$host;\n        proxy_set_header X-Real-IP \$remote_addr;\n        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto \$scheme;|g' "$NGINX_CONF"
+      sed -i -E 's|try_files[[:space:]]+.*index\.html;|proxy_pass http://127.0.0.1:9501;\n        proxy_http_version 1.1;\n        proxy_set_header Upgrade \$http_upgrade;\n        proxy_set_header Connection '\''upgrade'\'';\n        proxy_set_header Host \$host;\n        proxy_set_header X-Real-IP \$remote_addr;\n        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto \$scheme;|g' "$NGINX_CONF"
       
       if nginx -t >/dev/null 2>&1; then
         echo "Nginx syntax test passed with proxy configuration."
@@ -103,7 +103,7 @@ if command -v nginx >/dev/null 2>&1; then
         nginx -t >/dev/null 2>&1 && systemctl reload nginx 2>/dev/null || true
       fi
     else
-      echo "Nginx is already configured with proxy."
+      echo "Nginx is already configured without try_files index.html."
       nginx -t >/dev/null 2>&1 && systemctl reload nginx 2>/dev/null || true
     fi
   else
