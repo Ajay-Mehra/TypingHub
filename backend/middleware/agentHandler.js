@@ -257,20 +257,37 @@ const agentReadinessMiddleware = async (req, res, next) => {
     return res.status(200).json({
       platform: 'Official TypingHub',
       domain: 'https://typinghub.in',
+      version: '1.0.0',
       status: 'ready',
       description: "India's premier touch typing assessment and government exam simulation platform.",
+      authentication: {
+        type: 'Bearer',
+        required_for_public_access: false,
+        description: 'Public assessments, courses, and typing tests require no authentication. Candidate account sync uses optional JWT Bearer tokens.'
+      },
       api: {
         openapi_json: 'https://typinghub.in/openapi.json',
         openapi_yaml: 'https://typinghub.in/api/openapi.yaml',
         documentation: 'https://typinghub.in/docs',
         catalog: 'https://typinghub.in/.well-known/api-catalog'
       },
+      endpoints: [
+        { path: '/api/courses', method: 'GET', description: 'List available government exam typing courses with pagination' },
+        { path: '/api/health', method: 'GET', description: 'System health check and operational status' },
+        { path: '/typing-test', method: 'GET', description: 'Interactive touch typing speed assessment' },
+        { path: '/ssc-cgl-test', method: 'GET', description: 'SSC CGL Tier-II DEST CBT practice test' },
+        { path: '/rrb-ntpc-test', method: 'GET', description: 'RRB NTPC Typing Skill Test (TST) simulation' }
+      ],
       llms: {
         guide: 'https://typinghub.in/llms.txt',
         full_directory: 'https://typinghub.in/llms-full.txt'
       },
       pricing: 'https://typinghub.in/pricing.md',
       sitemap: 'https://typinghub.in/sitemap.xml',
+      contact: {
+        email: 'support@typinghub.in',
+        url: 'https://typinghub.in/contact-us'
+      },
       capabilities: [
         'Government CBT exam simulations (SSC CGL, CHSL, RRB NTPC, Supreme Court JCA)',
         'Hindi Remington GAIL and Inscript keyboard layouts',

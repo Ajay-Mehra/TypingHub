@@ -3,6 +3,10 @@ info:
   title: Official TypingHub API
   description: Public machine-readable REST API for TypingHub.in — India's touch typing benchmark and government exam simulation platform.
   version: 1.0.0
+  x-api-versioning:
+    strategy: URI path versioning (/v1/) and versioned header parameters
+    sunset_notice_days: 180
+    deprecation_policy: TypingHub guarantees a minimum 180-day deprecation notice via RFC 8594 Sunset and Deprecation HTTP headers prior to breaking changes.
   contact:
     name: TypingHub Support
     email: support@typinghub.in
@@ -11,10 +15,32 @@ info:
     name: Proprietary
     url: https://typinghub.in/terms-of-service
 servers:
+  - url: https://typinghub.in/api/v1
+    description: Production Primary Server (v1 Versioned)
   - url: https://typinghub.in
     description: Production Primary Server
 
 paths:
+  /api/v1/health:
+    get:
+      summary: Check API System Health (v1)
+      description: Returns 200 OK status indicating backend availability.
+      operationId: checkSystemHealthV1
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  version:
+                    type: string
+                    example: 1.0.0
+
   /api/health:
     get:
       summary: Check API System Health
@@ -32,12 +58,32 @@ paths:
                     type: string
                     example: ok
 
-  /api/courses:
+  /api/v1/courses:
     get:
-      summary: List Available Typing Courses
-      description: Retrieve all public government exam typing courses.
-      operationId: listAvailableCourses
+      summary: List Available Typing Courses (v1)
+      description: Retrieve all public government exam typing courses with cursor and offset pagination.
+      operationId: listAvailableCoursesV1
       parameters:
+        - name: cursor
+          in: query
+          description: Cursor token for forward pagination
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          description: Maximum number of items to return
+          required: false
+          schema:
+            type: integer
+            default: 20
+        - name: page
+          in: query
+          description: Page number for offset pagination
+          required: false
+          schema:
+            type: integer
+            default: 1
         - name: category
           in: query
           required: false
@@ -57,6 +103,72 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/Course'
+                  pagination:
+                    type: object
+                    properties:
+                      next_cursor:
+                        type: string
+                        nullable: true
+                      has_more:
+                        type: boolean
+                      total:
+                        type: integer
+
+  /api/courses:
+    get:
+      summary: List Available Typing Courses
+      description: Retrieve all public government exam typing courses.
+      operationId: listAvailableCourses
+      parameters:
+        - name: cursor
+          in: query
+          description: Cursor token for forward pagination
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          description: Maximum number of items to return
+          required: false
+          schema:
+            type: integer
+            default: 20
+        - name: page
+          in: query
+          description: Page number for offset pagination
+          required: false
+          schema:
+            type: integer
+            default: 1
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  courses:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Course'
+                  pagination:
+                    type: object
+                    properties:
+                      next_cursor:
+                        type: string
+                        nullable: true
+                      has_more:
+                        type: boolean
+                      total:
+                        type: integer
 
   /api/courses/{courseId}:
     get:

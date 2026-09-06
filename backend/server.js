@@ -257,11 +257,11 @@ app.use('/api/admin-notices', adminNoticeRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
-app.use('/api/courses', courseRoutes);
+app.use(['/api/courses', '/api/v1/courses'], courseRoutes);
 
-// Health check endpoint
-app.get('/api/health', (req, res) => {
-  res.status(200).json({ status: 'ok' });
+// Health check endpoint (supports unversioned and v1 versioned paths)
+app.get(['/api/health', '/api/v1/health'], (req, res) => {
+  res.status(200).json({ status: 'ok', version: '1.0.0' });
 });
 
 // AdSense ads.txt endpoint fallback
