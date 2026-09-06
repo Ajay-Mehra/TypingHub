@@ -108,3 +108,14 @@
 - Terms of Service: https://typinghub.in/terms-of-service
 - Privacy Policy: https://typinghub.in/privacy-policy
 - Refund Policy: https://typinghub.in/refund-policy
+
+---
+
+## 7. Developer Resources & OpenAPI Specifications
+
+- Developer Documentation Portal: https://typinghub.in/docs
+- OpenAPI 3.0.3 Specification (JSON): https://typinghub.in/openapi.json
+- OpenAPI 3.0.3 Specification (YAML): https://typinghub.in/api/openapi.yaml
+- RFC 9727 API Catalog: https://typinghub.in/.well-known/api-catalog
+- Subscription & Course Pricing: https://typinghub.in/pricing.md
+- Agent Mode Endpoint: `GET https://typinghub.in/?mode=agent` (returns machine-readable system overview)

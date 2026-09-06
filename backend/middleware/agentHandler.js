@@ -78,6 +78,14 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/sitemap.xml',
   '/llms.txt',
   '/llms-full.txt',
+  '/openapi.json',
+  '/api/openapi.yaml',
+  '/openapi.yaml',
+  '/pricing.md',
+  '/.well-known/api-catalog',
+  '/docs',
+  '/developers',
+  '/api-docs',
   '/manifest.json'
 ]);
 
@@ -241,6 +249,37 @@ const agentReadinessMiddleware = async (req, res, next) => {
   const acceptsMarkdown = Boolean(
     req.headers.accept && req.headers.accept.includes('text/markdown')
   );
+
+  // Bonus: Agent mode view (?mode=agent)
+  if (req.query && req.query.mode === 'agent') {
+    res.setHeader('Vary', 'Accept, Accept-Encoding');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    return res.status(200).json({
+      platform: 'Official TypingHub',
+      domain: 'https://typinghub.in',
+      status: 'ready',
+      description: "India's premier touch typing assessment and government exam simulation platform.",
+      api: {
+        openapi_json: 'https://typinghub.in/openapi.json',
+        openapi_yaml: 'https://typinghub.in/api/openapi.yaml',
+        documentation: 'https://typinghub.in/docs',
+        catalog: 'https://typinghub.in/.well-known/api-catalog'
+      },
+      llms: {
+        guide: 'https://typinghub.in/llms.txt',
+        full_directory: 'https://typinghub.in/llms-full.txt'
+      },
+      pricing: 'https://typinghub.in/pricing.md',
+      sitemap: 'https://typinghub.in/sitemap.xml',
+      capabilities: [
+        'Government CBT exam simulations (SSC CGL, CHSL, RRB NTPC, Supreme Court JCA)',
+        'Hindi Remington GAIL and Inscript keyboard layouts',
+        'Official Gross WPM, Net WPM, and KDPH speed metrics',
+        'Verifiable digital certificates with tamper-proof QR code',
+        '30-level touch typing step-by-step curriculum'
+      ]
+    });
+  }
 
   const known = await isKnownRoute(pathname);
 

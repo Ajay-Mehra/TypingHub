@@ -30,8 +30,10 @@ echo "Installing frontend dependencies & building React app..."
 cd ../react-frontend
 sudo -u sarkari npm install --no-audit --no-fund
 sudo -u sarkari npm run build
-# Ensure agent files and robots.txt are present in build output
-sudo -u sarkari cp public/llms.txt public/llms-full.txt public/robots.txt build/ 2>/dev/null || true
+# Ensure agent files, sitemaps, openapi specs and pricing are present in build output
+sudo -u sarkari cp public/llms.txt public/llms-full.txt public/robots.txt public/openapi.json public/openapi.yaml public/pricing.md build/ 2>/dev/null || true
+sudo -u sarkari mkdir -p build/.well-known 2>/dev/null || true
+sudo -u sarkari cp public/.well-known/api-catalog build/.well-known/ 2>/dev/null || true
 
 echo "Reloading backend server..."
 cd ../backend
@@ -72,13 +74,41 @@ fi
 # Confirm the process actually came up in production mode.
 sudo -u sarkari pm2 env typinghub-backend 2>/dev/null | grep -E '^NODE_ENV' || true
 
-# Safely verify and reload Nginx if available
+# Safely verify, patch soft-404, and reload Nginx for Agent Readiness
 if command -v nginx >/dev/null 2>&1; then
-  echo "Checking Nginx configuration..."
-  if sudo nginx -t >/dev/null 2>&1; then
-    sudo systemctl reload nginx 2>/dev/null && echo "Nginx reloaded successfully." || echo "Nginx reload skipped."
+  echo "Checking Nginx configuration for Agent Readiness..."
+  NGINX_CONF=""
+  for conf in /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*; do
+    if [ -f "$conf" ] && grep -qE "typinghub|react-frontend/build" "$conf" 2>/dev/null; then
+      NGINX_CONF="$conf"
+      break
+    fi
+  done
+
+  if [ -n "$NGINX_CONF" ]; then
+    echo "Found active Nginx site configuration: $NGINX_CONF"
+    # If Nginx has try_files $uri $uri/ /index.html, it returns soft-200 on nonexistent paths.
+    # Replace try_files with proxy_pass to Node.js backend so Express returns true 404s and Accept: text/markdown.
+    if grep -q "try_files.*index\.html" "$NGINX_CONF"; then
+      echo "Patching Nginx soft-404 directive to proxy to Node.js backend..."
+      cp "$NGINX_CONF" "${NGINX_CONF}.bak"
+      sed -i 's|try_files \$uri \$uri/ /index.html;|proxy_pass http://127.0.0.1:9501;\n        proxy_http_version 1.1;\n        proxy_set_header Upgrade \$http_upgrade;\n        proxy_set_header Connection '\''upgrade'\'';\n        proxy_set_header Host \$host;\n        proxy_set_header X-Real-IP \$remote_addr;\n        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto \$scheme;|g' "$NGINX_CONF"
+      
+      if nginx -t >/dev/null 2>&1; then
+        echo "Nginx syntax test passed with proxy configuration."
+        systemctl reload nginx 2>/dev/null && echo "Nginx reloaded successfully!" || echo "Nginx reload skipped."
+      else
+        echo "Warning: Nginx test failed after patch; restoring original backup."
+        cp "${NGINX_CONF}.bak" "$NGINX_CONF"
+        nginx -t >/dev/null 2>&1 && systemctl reload nginx 2>/dev/null || true
+      fi
+    else
+      echo "Nginx is already configured with proxy."
+      nginx -t >/dev/null 2>&1 && systemctl reload nginx 2>/dev/null || true
+    fi
   else
-    echo "Notice: Nginx syntax check reported an issue; skipping Nginx reload."
+    echo "Nginx site config not found by pattern; verifying syntax and reloading."
+    nginx -t >/dev/null 2>&1 && systemctl reload nginx 2>/dev/null || true
   fi
 fi
 

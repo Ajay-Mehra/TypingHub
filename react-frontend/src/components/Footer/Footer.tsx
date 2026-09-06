@@ -102,6 +102,7 @@ const Footer: React.FC = () => {
             <Link to="/contact-us"><span className="link-arrow">›</span> Contact Us</Link>
             <Link to="/faq"><span className="link-arrow">›</span> FAQs</Link>
             <Link to="/blog"><span className="link-arrow">›</span> Blog</Link>
+            <Link to="/docs"><span className="link-arrow">›</span> API &amp; Developers</Link>
           </div>
         </div>
 

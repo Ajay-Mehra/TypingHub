@@ -308,6 +308,29 @@ app.get('/sitemap.xml', (req, res, next) => {
   next();
 });
 
+// OpenAPI Specifications (JSON and YAML formats)
+app.get(['/openapi.json', '/api/openapi.json'], (req, res, next) => {
+  if (sendFrontendFile('openapi.json', 'application/json; charset=utf-8', res)) return;
+  next();
+});
+
+app.get(['/openapi.yaml', '/api/openapi.yaml'], (req, res, next) => {
+  if (sendFrontendFile('openapi.yaml', 'application/yaml; charset=utf-8', res)) return;
+  next();
+});
+
+// RFC 9727 API Catalog
+app.get('/.well-known/api-catalog', (req, res, next) => {
+  if (sendFrontendFile('.well-known/api-catalog', 'application/linkset+json;profile="https://www.rfc-editor.org/info/rfc9727"', res)) return;
+  next();
+});
+
+// Plain markdown pricing specification
+app.get('/pricing.md', (req, res, next) => {
+  if (sendFrontendFile('pricing.md', 'text/markdown; charset=utf-8', res)) return;
+  next();
+});
+
 // Serve static frontend build assets if available
 if (fs.existsSync(BUILD_FRONTEND_DIR)) {
   app.use('/static', express.static(path.join(BUILD_FRONTEND_DIR, 'static'), {

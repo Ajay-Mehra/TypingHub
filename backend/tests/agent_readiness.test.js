@@ -113,6 +113,27 @@ async function runAgentReadinessTests() {
   testAssert(mdHeaders['Vary'] === 'Accept, Accept-Encoding', 'Vary must be Accept, Accept-Encoding');
   testAssert(mdBody.includes('# Official TypingHub'), 'Body must return Markdown representation of Home');
 
+  // Test middleware execution for ?mode=agent
+  let agentModeStatus = 0;
+  let agentModeHeaders = {};
+  let agentModeJson = null;
+
+  const mockAgentRes = {
+    setHeader: (key, val) => { agentModeHeaders[key] = val; },
+    status: (code) => { agentModeStatus = code; return mockAgentRes; },
+    json: (data) => { agentModeJson = data; return mockAgentRes; }
+  };
+
+  await agentReadinessMiddleware(
+    { path: '/', originalUrl: '/?mode=agent', query: { mode: 'agent' }, headers: {} },
+    mockAgentRes,
+    () => {}
+  );
+  testAssert(agentModeStatus === 200, '?mode=agent must return HTTP 200');
+  testAssert(agentModeHeaders['Content-Type'].includes('json'), '?mode=agent must return JSON content-type');
+  testAssert(agentModeJson && agentModeJson.api && Boolean(agentModeJson.api.openapi_json), '?mode=agent must provide openapi_json URL');
+  testAssert(agentModeJson && agentModeJson.llms && Boolean(agentModeJson.llms.guide), '?mode=agent must provide llms guide URL');
+
   // --- 4. File Existence & Content Tests ---
   console.log('\n\x1b[33m%s\x1b[0m', '--- 4. Machine-Readable Files Verification ---');
   const publicDir = path.resolve(__dirname, '../../react-frontend/public');
@@ -140,6 +161,45 @@ async function runAgentReadinessTests() {
     testAssert(robots.includes('User-agent: PerplexityBot'), 'robots.txt must explicitly allow PerplexityBot');
     testAssert(robots.includes('User-agent: Google-Extended'), 'robots.txt must explicitly allow Google-Extended');
     testAssert(robots.includes('Allow: /llms.txt'), 'robots.txt must allow /llms.txt');
+  }
+
+  // OpenAPI & API Catalog Verification
+  const openapiJsonPath = path.join(publicDir, 'openapi.json');
+  const openapiYamlPath = path.join(publicDir, 'openapi.yaml');
+  const apiCatalogPath = path.join(publicDir, '.well-known/api-catalog');
+  const pricingMdPath = path.join(publicDir, 'pricing.md');
+
+  testAssert(fs.existsSync(openapiJsonPath), 'openapi.json must exist in public directory');
+  if (fs.existsSync(openapiJsonPath)) {
+    try {
+      const openapi = JSON.parse(fs.readFileSync(openapiJsonPath, 'utf8'));
+      testAssert(openapi.openapi.startsWith('3.'), 'openapi.json must be OpenAPI 3.x');
+      testAssert(Boolean(openapi.paths['/api/courses']), 'openapi.json must define /api/courses path');
+      testAssert(Boolean(openapi.paths['/api/health']), 'openapi.json must define /api/health path');
+      testAssert(Boolean(openapi.paths['/api/courses'].get.operationId), 'openapi.json operations must contain operationId');
+    } catch (e) {
+      testAssert(false, 'openapi.json must be valid JSON');
+    }
+  }
+
+  testAssert(fs.existsSync(openapiYamlPath), 'openapi.yaml must exist in public directory');
+  testAssert(fs.existsSync(apiCatalogPath), '.well-known/api-catalog must exist');
+  if (fs.existsSync(apiCatalogPath)) {
+    try {
+      const catalog = JSON.parse(fs.readFileSync(apiCatalogPath, 'utf8'));
+      testAssert(Array.isArray(catalog.linkset), 'api-catalog must contain linkset array');
+      testAssert(catalog.linkset[0]['service-desc'], 'api-catalog linkset must contain service-desc');
+    } catch (e) {
+      testAssert(false, 'api-catalog must be valid JSON');
+    }
+  }
+
+  testAssert(fs.existsSync(pricingMdPath), 'pricing.md must exist in public directory');
+  if (fs.existsSync(pricingMdPath)) {
+    const pricing = fs.readFileSync(pricingMdPath, 'utf8');
+    testAssert(pricing.split('\n').length >= 80, 'pricing.md must be comprehensive (>= 80 lines)');
+    testAssert(pricing.includes('SSC CGL'), 'pricing.md must describe SSC CGL plan');
+    testAssert(pricing.includes('Complete Typing Course'), 'pricing.md must describe Complete Typing Course');
   }
 
   // --- 5. Homepage HTML Metadata & Organization Schema ---

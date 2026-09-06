@@ -59,6 +59,7 @@ const TypingLevelPractice = lazy(() => import('./pages/TypingLevelPractice'));
 const TypingEnginePractice = lazy(() => import('./pages/TypingEnginePractice'));
 const LiveTypingTest = lazy(() => import('./pages/LiveTypingTest'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const ApiDocs = lazy(() => import('./pages/ApiDocs'));
 const UPPoliceTest = lazy(() => import('./pages/UPPoliceTest'));
 const BiharPoliceTest = lazy(() => import('./pages/BiharPoliceTest'));
 const AIIMSCRCTest = lazy(() => import('./pages/AIIMSCRCTest'));
@@ -287,6 +288,9 @@ const App = () => {
                           <Route path="/contact-us" element={<ContactUs />} />
                           <Route path="/faq" element={<FAQ />} />
                           <Route path="/faqs" element={<Navigate to="/faq" replace />} />
+                          <Route path="/docs" element={<ApiDocs />} />
+                          <Route path="/developers" element={<ApiDocs />} />
+                          <Route path="/api-docs" element={<ApiDocs />} />
                           
                           {/* Legacy 2025 HTML redirect routes for GSC / SEO validation */}
                           <Route path="/create-test.html" element={<Navigate to="/create-test" replace />} />
