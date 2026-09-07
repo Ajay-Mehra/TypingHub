@@ -76,6 +76,7 @@ const securityConfig = {
           'https://www.googletagmanager.com',
           'https://static.cloudflareinsights.com'
         ],
+        scriptSrcAttr: ["'unsafe-inline'"],
         styleSrc: [
           "'self'",
           "'unsafe-inline'",
