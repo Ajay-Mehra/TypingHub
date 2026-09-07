@@ -74,7 +74,11 @@ const securityConfig = {
           "'unsafe-eval'",
           'https://checkout.razorpay.com',
           'https://www.googletagmanager.com',
-          'https://static.cloudflareinsights.com'
+          'https://static.cloudflareinsights.com',
+          'https://pagead2.googlesyndication.com',
+          'https://partner.googleadservices.com',
+          'https://adservice.google.com',
+          'https://tpc.googlesyndication.com'
         ],
         scriptSrcAttr: ["'unsafe-inline'"],
         styleSrc: [
@@ -86,8 +90,7 @@ const securityConfig = {
           "'self'",
           'data:',
           'blob:',
-          'https://*.razorpay.com',
-          'https://www.google-analytics.com'
+          'https:'
         ],
         connectSrc: [
           "'self'",
@@ -96,7 +99,9 @@ const securityConfig = {
           'https://checkout.razorpay.com',
           'https://www.google-analytics.com',
           'https://region1.google-analytics.com',
-          'https://cloudflareinsights.com'
+          'https://cloudflareinsights.com',
+          'https://pagead2.googlesyndication.com',
+          'https://googleads.g.doubleclick.net'
         ],
         fontSrc: [
           "'self'",
@@ -108,7 +113,10 @@ const securityConfig = {
         frameSrc: [
           "'self'",
           'https://*.razorpay.com',
-          'https://checkout.razorpay.com'
+          'https://checkout.razorpay.com',
+          'https://googleads.g.doubleclick.net',
+          'https://pagead2.googlesyndication.com',
+          'https://tpc.googlesyndication.com'
         ],
       },
     },

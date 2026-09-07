@@ -795,7 +795,15 @@ const TypeGear: React.FC = () => {
 													style={{ cursor: 'pointer' }}
 													title="Click to view product details"
 												>
-													<img src={item.images?.[0] || 'https://images.unsplash.com/photo-1587829741301-dc798b83add3'} alt={item.title} />
+													<img 
+														src={item.images?.[0] || '/images/Main_LOGO.webp'} 
+														alt={item.title} 
+														loading="lazy"
+														onError={(e) => {
+															e.currentTarget.onerror = null;
+															e.currentTarget.src = '/images/Main_LOGO.webp';
+														}}
+													/>
 												</div>
 												<div className="lightning-details">
 													<span className="hero-deal-category">{(item.category || 'gear').toUpperCase()} • EXAM VERIFIED</span>
