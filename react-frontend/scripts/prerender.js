@@ -123,7 +123,7 @@ const inlineHomepageStyles = (html) => {
   const stylesheetPath = path.join(BUILD_DIR, match[1].replace(/^\//, ''));
   const stylesheet = fs.readFileSync(stylesheetPath, 'utf8').replace(/<\/style/gi, '<\\/style');
   return {
-    html: html.replace(match[0], `<style data-homepage-styles>${stylesheet}</style>`),
+    html: html.replace(match[0], `${match[0]}<style data-homepage-styles>${stylesheet}</style>`),
     bytes: Buffer.byteLength(stylesheet)
   };
 };

@@ -70,26 +70,38 @@ const securityConfig = {
         defaultSrc: ["'self'"],
         scriptSrc: [
           "'self'",
-          (req, res) => `'nonce-${res.locals.cspNonce}'`,
-          'https://checkout.razorpay.com'
+          "'unsafe-inline'",
+          "'unsafe-eval'",
+          'https://checkout.razorpay.com',
+          'https://www.googletagmanager.com',
+          'https://static.cloudflareinsights.com'
         ],
         styleSrc: [
           "'self'",
-          (req, res) => `'nonce-${res.locals.cspNonce}'`,
+          "'unsafe-inline'",
+          'https://fonts.googleapis.com'
         ],
         imgSrc: [
           "'self'",
           'data:',
           'blob:',
-          'https://*.razorpay.com'
+          'https://*.razorpay.com',
+          'https://www.google-analytics.com'
         ],
         connectSrc: [
           "'self'",
           ...config.CORS_ORIGIN,
           'https://api.razorpay.com',
-          'https://checkout.razorpay.com'
+          'https://checkout.razorpay.com',
+          'https://www.google-analytics.com',
+          'https://region1.google-analytics.com',
+          'https://cloudflareinsights.com'
         ],
-        fontSrc: ["'self'"],
+        fontSrc: [
+          "'self'",
+          'https://fonts.gstatic.com',
+          'data:'
+        ],
         objectSrc: ["'none'"],
         mediaSrc: ["'self'"],
         frameSrc: [
