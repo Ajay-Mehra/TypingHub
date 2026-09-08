@@ -207,7 +207,7 @@ async function runAgentReadinessTests() {
   testAssert(fs.existsSync(indexPath), 'react-frontend/public/index.html must exist');
   if (fs.existsSync(indexPath)) {
     const html = fs.readFileSync(indexPath, 'utf8');
-    testAssert(/<link\s+rel="canonical"\s+href="https:\/\/typinghub\.in\/"/i.test(html), 'index.html must contain static <link rel="canonical" href="https://typinghub.in/" />');
+    testAssert(/<link\b(?=[^>]*\brel="canonical")(?=[^>]*\bhref="https:\/\/typinghub\.in\/")[^>]*>/i.test(html), 'index.html must contain a static homepage canonical (independent of attribute order)');
     testAssert(/<html[^>]*\blang="en"/i.test(html), 'index.html must contain <html lang="en">');
     testAssert(/<meta[^>]*\bproperty="og:image"/i.test(html), 'index.html must contain <meta property="og:image">');
     testAssert(/<meta[^>]*\bproperty="og:type"/i.test(html), 'index.html must contain <meta property="og:type">');

@@ -141,7 +141,7 @@ const app = (
 );
 
 try {
-  if (rootElement.dataset.prerendered === 'home' && rootElement.hasChildNodes()) {
+  if (window.location.pathname === '/' && rootElement.dataset.prerendered === 'home' && rootElement.hasChildNodes()) {
     ReactDOM.hydrateRoot(rootElement, app, {
       onRecoverableError: (error, errorInfo) => {
         const message = error instanceof Error

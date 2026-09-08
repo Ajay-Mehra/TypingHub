@@ -10,9 +10,26 @@
 const path = require('path');
 const fs = require('fs');
 const Blog = require('../models/Blog');
+const Product = require('../models/Card');
 
 const REACT_BUILD_DIR = path.resolve(__dirname, '../../react-frontend/build');
-const REACT_INDEX_FILE = path.join(REACT_BUILD_DIR, 'index.html');
+
+// The homepage contains a hydrated React tree. Other routes must receive an
+// empty root (or their own metadata shell), never a copy of the homepage tree.
+const getFrontendHtml = (pathname, buildDir = REACT_BUILD_DIR) => {
+  const cleanPath = pathname.replace(/\/+$/, '') || '/';
+  const routeFile = path.resolve(buildDir, `.${cleanPath}`, 'index.html');
+  const contained = routeFile.startsWith(`${buildDir}${path.sep}`);
+  const target = cleanPath === '/' ? path.join(buildDir, 'index.html')
+    : contained && fs.existsSync(routeFile) ? routeFile : path.join(buildDir, 'spa-shell.html');
+  if (!fs.existsSync(target)) return null;
+  let html = fs.readFileSync(target, 'utf8');
+  const canonical = `https://typinghub.in${cleanPath}`
+    .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  html = html.replace(/<link\b(?=[^>]*\brel="canonical")[^>]*>/gi,
+    () => `<link data-rh="true" rel="canonical" href="${canonical}">`);
+  return html;
+};
 
 // Set of exact known frontend routes
 const KNOWN_EXACT_ROUTES = new Set([
@@ -25,11 +42,11 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/junior-court-assistant-test',
   '/junior-assistant-test',
   '/superintendent-test',
-  '/kvs-test',
+  '/kvs-nvs-test',
   '/delhi-police-hcm-test',
   '/epfo-ssa-test',
   '/rsmssb-ldc-test',
-  '/upsssc-ja-test',
+  '/upsssc-junior-assistant-test',
   '/mp-cpct-test',
   '/psssb-clerk-test',
   '/district-court-test',
@@ -42,9 +59,10 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/bombay-high-court-test',
   '/exam-wise-test',
   '/create-test',
-  '/typing-course-landing',
+  '/typing-course',
   '/certificate',
-  '/type-gear',
+  '/certificate-verification',
+  '/typegear',
   '/about-us',
   '/declaration',
   '/terms-of-service',
@@ -53,7 +71,6 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/contact-us',
   '/faq',
   '/user/dashboard',
-  '/user/profile',
   '/typing-level-practice',
   '/typing-engine-practice',
   '/live-typing-test',
@@ -65,14 +82,9 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/competition-results',
   '/admin-secret-9382xj',
   '/courses',
-  '/my-courses',
-  '/cart',
-  '/checkout',
-  '/order-confirmation',
-  '/orders',
   '/products',
-  '/blogs',
-  '/login',
+  '/blog',
+  '/blog/preview',
   '/ads.txt',
   '/robots.txt',
   '/sitemap.xml',
@@ -89,17 +101,14 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/manifest.json'
 ]);
 
-// Route prefixes that are considered valid SPA patterns
-const KNOWN_PREFIX_ROUTES = [
-  '/courses/',
-  '/products/',
-  '/orders/',
-  '/certificate/',
-  '/live-exam/',
-  '/admin/',
-  '/static/',
-  '/images/'
-];
+// Match real course pages from App.tsx; a broad /courses/* allowlist turns
+// misspelled/deleted URLs into HTTP 200 responses containing React's NotFound.
+const COURSE_SLUGS = new Set([
+  'ssc-cgl', 'ssc-chsl', 'rrb-ntpc', 'complete-typing-course',
+  'junior-court-assistant', 'junior-assistant', 'superintendent',
+  'up-police', 'bihar-police', 'aiims-crc', 'allahabad-high-court',
+  'delhi-police-hcm', 'epfo-ssa', 'kvs-nvs', 'mp-cpct', 'banking-exam'
+]);
 
 // Helper to determine whether a requested pathname matches a known route
 const isKnownRoute = async (pathname) => {
@@ -109,23 +118,30 @@ const isKnownRoute = async (pathname) => {
     return true;
   }
 
-  for (const prefix of KNOWN_PREFIX_ROUTES) {
-    if (cleanPath.startsWith(prefix)) {
-      return true;
-    }
+  if (cleanPath.startsWith('/courses/')) {
+    return COURSE_SLUGS.has(cleanPath.slice('/courses/'.length))
+      || /^\/courses\/complete-typing-course\/level\/[^/]+$/.test(cleanPath);
+  }
+  if (/^\/live-exam\/[^/]+$/.test(cleanPath)) return true;
+  if (cleanPath.startsWith('/products/')) {
+    const slug = cleanPath.slice('/products/'.length);
+    if (!slug || slug.includes('/')) return false;
+    return Boolean(await Product.exists({ slug, isActive: true, status: { $ne: 'rejected' } }));
   }
 
-  // Handle dynamic blog routes: /blogs/:slug
-  if (cleanPath.startsWith('/blogs/')) {
-    const slug = cleanPath.slice('/blogs/'.length).trim();
-    if (!slug) return true; // /blogs/ itself
-    try {
-      const blogExists = await Blog.exists({ slug, status: 'published' });
-      return Boolean(blogExists);
-    } catch (err) {
-      // In case of DB lookup error, assume true to avoid false negative
-      return true;
-    }
+  // Handle the same /blog/:slug (or legacy Mongo ID) route as React Router.
+  if (cleanPath.startsWith('/blog/')) {
+    const slug = cleanPath.slice('/blog/'.length).trim();
+    if (slug.includes('/')) return false;
+    if (!slug) return true;
+    const identifier = /^[a-f0-9]{24}$/i.test(slug) ? { $or: [{ slug }, { _id: slug }] } : { slug };
+    const blogExists = await Blog.exists({
+        ...identifier,
+        status: 'published',
+        trashed: { $ne: true },
+        $and: [{ $or: [{ publishedAt: null }, { publishedAt: { $lte: new Date() } }] }]
+    });
+    return Boolean(blogExists);
   }
 
   return false;
@@ -176,8 +192,8 @@ Browse official courses with full 30-level touch typing and exam-specific mock s
 `;
   }
 
-  if (cleanPath.startsWith('/blogs/')) {
-    const slug = cleanPath.slice('/blogs/'.length).trim();
+  if (cleanPath.startsWith('/blog/')) {
+    const slug = cleanPath.slice('/blog/'.length).trim();
     if (slug) {
       try {
         const blog = await Blog.findOne({ slug, status: 'published' }).lean();
@@ -191,8 +207,8 @@ ${blog.summary ? `> ${blog.summary}\n\n` : ''}
 ${blog.content}
 
 ---
-- Read online: https://typinghub.in/blogs/${blog.slug}
-- All guides: https://typinghub.in/blogs
+- Read online: https://typinghub.in/blog/${blog.slug}
+- All guides: https://typinghub.in/blog
 `;
         }
       } catch (err) {
@@ -237,7 +253,7 @@ The requested path \`${originalUrl}\` does not exist on TypingHub.in.
 const agentReadinessMiddleware = async (req, res, next) => {
   // Let /api, /uploads, /static, and file assets with extensions pass through
   const pathname = req.path;
-  if (pathname.startsWith('/api') || pathname.startsWith('/uploads')) {
+  if (/^\/(api|uploads)(\/|$)/.test(pathname)) {
     return next();
   }
 
@@ -298,7 +314,16 @@ const agentReadinessMiddleware = async (req, res, next) => {
     });
   }
 
-  const known = await isKnownRoute(pathname);
+  let known;
+  try {
+    known = await isKnownRoute(pathname);
+  } catch (error) {
+    // A database outage is temporary, not evidence that an article was deleted.
+    res.setHeader('Retry-After', '60');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    return res.status(503).send('This page is temporarily unavailable. Please try again shortly.');
+  }
 
   if (!known) {
     // 1. Agent-friendly 404: Real HTTP 404 status (never soft-200)
@@ -311,10 +336,12 @@ const agentReadinessMiddleware = async (req, res, next) => {
     }
 
     // For browser requesting HTML for a 404 route:
-    // If React build exists, serve index.html with 404 status so React Router can render NotFound
-    if (fs.existsSync(REACT_INDEX_FILE)) {
+    // Serve an empty React root so NotFound never hydrates over the homepage.
+    const notFoundHtml = getFrontendHtml('/__not-found__');
+    if (notFoundHtml) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return res.status(404).sendFile(REACT_INDEX_FILE);
+      res.setHeader('X-Robots-Tag', 'noindex');
+      return res.status(404).send(notFoundHtml.replace(/<link\b(?=[^>]*\brel="canonical")[^>]*>/gi, ''));
     }
 
     res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
@@ -331,8 +358,14 @@ const agentReadinessMiddleware = async (req, res, next) => {
 
   // 3. Known routes for browsers (HTML)
   res.setHeader('Vary', 'Accept, Accept-Encoding');
-  if (fs.existsSync(REACT_INDEX_FILE)) {
-    return res.status(200).sendFile(REACT_INDEX_FILE);
+  if (/^\/(admin-secret-9382xj|user\/|blog\/preview$|typing-level-practice$|typing-engine-practice$)/.test(pathname)
+      || /^\/courses\/complete-typing-course\/level\//.test(pathname)) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
+  const html = getFrontendHtml(pathname);
+  if (html) {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.status(200).send(html);
   }
 
   next();
@@ -342,5 +375,6 @@ module.exports = {
   agentReadinessMiddleware,
   isKnownRoute,
   get404Markdown,
-  getMarkdownForPath
+  getMarkdownForPath,
+  getFrontendHtml
 };

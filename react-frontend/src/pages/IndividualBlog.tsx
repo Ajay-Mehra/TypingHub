@@ -76,6 +76,7 @@ const IndividualBlog: React.FC = () => {
   const [blog, setBlog] = useState<Blog | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [copied, setCopied] = useState(false);
   const [liked, setLiked] = useState(false);
   const [relatedBlogs, setRelatedBlogs] = useState<Blog[]>([]);
@@ -267,6 +268,7 @@ const IndividualBlog: React.FC = () => {
   const fetchBlog = async (blogIdentifier: string) => {
     setLoading(true);
     setError(null);
+    setNotFound(false);
     
     const cacheKey = `blog:${blogIdentifier}`;
     const cachedBlog = queryCache.get(cacheKey, 120000); // 2 mins staleTime
@@ -284,7 +286,10 @@ const IndividualBlog: React.FC = () => {
       let response;
       try {
         response = await axios.get(`${API_CONFIG.BASE_URL}/blogs/slug/${blogIdentifier}?_t=${Date.now()}`);
-      } catch {
+      } catch (lookupError) {
+        // Only try the legacy ID endpoint when the slug really is missing.
+        // Retrying a network/server failure can hide the original error.
+        if (!axios.isAxiosError(lookupError) || lookupError.response?.status !== 404) throw lookupError;
         response = await axios.get(`${API_CONFIG.BASE_URL}/blogs/${blogIdentifier}?_t=${Date.now()}`);
       }
 
@@ -311,6 +316,7 @@ const IndividualBlog: React.FC = () => {
     } catch (err: any) {
       console.error('Error fetching blog:', err);
       if (err.response?.status === 404) {
+        setNotFound(true);
         setError('Blog post not found');
       } else {
         setError('Failed to load blog post. Please try again.');
@@ -558,12 +564,15 @@ const IndividualBlog: React.FC = () => {
     return (
       <main id="blog-page" className="main-content individual-blog-page">
         <Helmet>
-          <title>Article Not Found - TypingHub Blog</title>
-          <meta name="robots" content="noindex, nofollow" />
+          <title>{notFound ? 'Article Not Found' : 'Article Temporarily Unavailable'} - TypingHub Blog</title>
+          {notFound && <meta name="robots" content="noindex, nofollow" />}
         </Helmet>
         <div className="ind-error-box">
-          <h2>Article Not Found</h2>
+          <h2>{notFound ? 'Article Not Found' : 'Article Temporarily Unavailable'}</h2>
           <p>{error || 'The blog article you are looking for does not exist.'}</p>
+          {!notFound && id && (
+            <button onClick={() => fetchBlog(id)} className="ind-back-btn">Try Again</button>
+          )}
           <button onClick={() => navigate('/blog')} className="ind-back-btn">
             <FontAwesomeIcon icon={faArrowLeft} /> Back to Articles
           </button>

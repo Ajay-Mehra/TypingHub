@@ -1,7 +1,8 @@
-import React, { lazy, memo, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import React, { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import axios from 'axios';
 
 import {
@@ -25,7 +26,6 @@ import {
   faUserGraduate,
   faStopwatch,
   faInfinity,
-  faQuoteLeft,
   faPause,
   faPlay
 } from '@fortawesome/free-solid-svg-icons';
@@ -40,60 +40,48 @@ import './Home.css';
 const CompetitionRegistrationModal = lazy(() => import('../components/Competition/CompetitionRegistrationModal'));
 const CompetitionJoinModal = lazy(() => import('../components/Competition/CompetitionJoinModal'));
 
+interface HeroSlide {
+  text: string;
+  link?: string;
+  order?: number;
+}
+
+interface ActiveCoupon {
+  code: string;
+  discountType: 'percentage' | 'flat';
+  discountValue: number;
+}
+
+interface TickerItem {
+  text: string;
+  link?: string;
+  linkText?: string;
+  onClick?: () => void;
+}
+
+// Existing link labels, shared by every news item.
+const getLinkText = (link: string): string => {
+  const cleanLink = link.toLowerCase().trim();
+  if (cleanLink.includes('/typegear')) return 'Shop Keyboards';
+  if (cleanLink.includes('/typing-course')) return 'Explore Courses';
+  if (cleanLink.includes('/competition-results')) return 'View Rankings';
+  if (cleanLink.includes('/blog')) return 'Read Full Article';
+  if (cleanLink.includes('/typing-test')) return 'Start Practice Test';
+  if (cleanLink.includes('/live-typing-test')) return 'Join Live Typing Test';
+  return 'View Update Details';
+};
 
 // Memoized components for better performance
 const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
   onRegisterClick: () => void;
   onJoinClick: () => void;
-  competitionStatus: any;
+  competitionStatus: ReturnType<typeof useCompetition>['competitionStatus'];
 }) => {
-  const [customSlides, setCustomSlides] = useState<{ tag: string; tagClass: string; text: string; link?: string }[]>([]);
-  const [activeCoupons, setActiveCoupons] = useState<any[]>([]);
-
-  // Helper function to get display label from tagClass
-  const getTagLabel = (tagClass: string): string => {
-    const tagLabels: { [key: string]: string } = {
-      '': 'Default',
-      'live': 'LIVE',
-      'results': 'RESULTS',
-      'news': 'NEWS',
-      'important': 'IMPORTANT',
-      'new': 'NEW',
-      'update': 'UPDATE',
-      'urgent': 'URGENT',
-      'announcement': 'ANNOUNCEMENT',
-      'alert': 'ALERT',
-      'info': 'INFO',
-      'success': 'SUCCESS',
-      'warning': 'WARNING'
-    };
-    return tagLabels[tagClass] || 'DEFAULT';
-  };
-
-  // Helper to generate descriptive SEO-friendly anchor text based on link destination
-  const getLinkText = (link: string): string => {
-    if (!link) return '';
-    const cleanLink = link.toLowerCase().trim();
-    if (cleanLink.includes('/typegear')) {
-      return 'Shop Keyboards';
-    }
-    if (cleanLink.includes('/typing-course')) {
-      return 'Explore Courses';
-    }
-    if (cleanLink.includes('/competition-results')) {
-      return 'View Rankings';
-    }
-    if (cleanLink.includes('/blog')) {
-      return 'Read Full Article';
-    }
-    if (cleanLink.includes('/typing-test')) {
-      return 'Start Practice Test';
-    }
-    if (cleanLink.includes('/live-typing-test')) {
-      return 'Join Live Typing Test';
-    }
-    return 'View Update Details';
-  };
+  const [customSlides, setCustomSlides] = useState<HeroSlide[]>([]);
+  const [activeCoupons, setActiveCoupons] = useState<ActiveCoupon[]>([]);
+  const [tickerPaused, setTickerPaused] = useState(false);
+  const tickerGroupRef = useRef<HTMLDivElement>(null);
+  const tickerTrackRef = useRef<HTMLDivElement>(null);
 
   // Fetch custom slides and coupons from API on mount immediately so links appear without delay
   useEffect(() => {
@@ -101,19 +89,13 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
     const fetchTickerData = async () => {
       try {
         const [slidesResponse, couponsResponse] = await Promise.all([
-          axios.get(`${API_CONFIG.BASE_URL}/hero-slides/active`).catch(() => null),
-          axios.get(`${API_CONFIG.BASE_URL}/courses/coupons/active`).catch(() => null)
+          axios.get<HeroSlide[]>(`${API_CONFIG.BASE_URL}/hero-slides/active`).catch(() => null),
+          axios.get<ActiveCoupon[]>(`${API_CONFIG.BASE_URL}/courses/coupons/active`).catch(() => null)
         ]);
 
         if (isMounted && slidesResponse && Array.isArray(slidesResponse.data)) {
-          const activeSlides = slidesResponse.data
-            .sort((a: any, b: any) => a.order - b.order)
-            .map((slide: any) => ({
-              tag: slide.tagClass ? getTagLabel(slide.tagClass) : slide.tag,
-              tagClass: slide.tagClass,
-              text: slide.text,
-              link: slide.link
-            }));
+          const activeSlides = [...slidesResponse.data]
+            .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
           setCustomSlides(activeSlides);
         }
 
@@ -133,66 +115,76 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
   }, []);
 
   // Build ticker items from custom slides, active coupons, and competition status
-  const tickerItems: { tag: string; tagClass: string; text: string; link?: string; linkText?: string; onClick?: () => void }[] = [];
+  const tickerItems = useMemo(() => {
+    const items: TickerItem[] = [];
 
-  // Add custom slides (News Manager)
-  customSlides.forEach(slide => {
-    tickerItems.push({
-      tag: slide.tag,
-      tagClass: slide.tagClass,
-      text: slide.text,
-      link: slide.link,
-      linkText: slide.link ? getLinkText(slide.link) : undefined
+    // Add custom slides (News Manager)
+    customSlides.forEach(slide => {
+      items.push({
+        text: slide.text,
+        link: slide.link,
+        linkText: slide.link ? getLinkText(slide.link) : undefined
+      });
     });
-  });
 
-  // Add active coupons (Coupon Manager)
-  activeCoupons.forEach(coupon => {
-    const discountText = coupon.discountType === 'percentage'
-      ? `${coupon.discountValue}%`
-      : `₹${coupon.discountValue}`;
-    tickerItems.push({
-      tag: 'OFFER',
-      tagClass: 'success',
-      text: `Special Offer: Get ${discountText} discount on Typing Courses! Use promo code ${coupon.code} at checkout.`,
-      link: '/typing-course',
-      linkText: 'Claim Coupon'
+    // Add active coupons (Coupon Manager)
+    activeCoupons.forEach(coupon => {
+      const discountText = coupon.discountType === 'percentage'
+        ? `${coupon.discountValue}%`
+        : `₹${coupon.discountValue}`;
+      items.push({
+        text: `Special Offer: Get ${discountText} discount on Typing Courses! Use promo code ${coupon.code} at checkout.`,
+        link: '/typing-course',
+        linkText: 'Claim Coupon'
+      });
     });
-  });
 
-  // Add competition items (Competition Manager)
-  if (competitionStatus?.isRegistrationActive) {
-    tickerItems.push({
-      tag: 'NEW',
-      tagClass: 'new',
-      text: `Weekly typing competition registration is open. Entry fee: ₹${competitionStatus?.entryFee || 0}. Maximum prize: ₹${competitionStatus?.prizes?.first || 0}. Min participants: ${competitionStatus?.minSlots || 0}.`,
-      linkText: 'Register Now',
-      onClick: onRegisterClick
-    });
-  }
+    // Add competition items (Competition Manager)
+    if (competitionStatus?.isRegistrationActive) {
+      items.push({
+        text: `Weekly typing competition registration is open. Entry fee: ₹${competitionStatus?.entryFee || 0}. Maximum prize: ₹${competitionStatus?.prizes?.first || 0}. Min participants: ${competitionStatus?.minSlots || 0}.`,
+        linkText: 'Register Now',
+        onClick: onRegisterClick
+      });
+    }
 
-  if (competitionStatus?.isCompetitionActive) {
-    tickerItems.push({
-      tag: 'LIVE',
-      tagClass: 'live',
-      text: `Live competition active with ${competitionStatus?.totalRegistrations || 0} participants. Prize pool: ₹${(competitionStatus?.prizes?.first || 0) + (competitionStatus?.prizes?.second || 0) + (competitionStatus?.prizes?.third || 0)}.`,
-      linkText: 'Join Test',
-      onClick: onJoinClick
-    });
-  }
+    if (competitionStatus?.isCompetitionActive) {
+      items.push({
+        text: `Live competition active with ${competitionStatus?.totalRegistrations || 0} participants. Prize pool: ₹${(competitionStatus?.prizes?.first || 0) + (competitionStatus?.prizes?.second || 0) + (competitionStatus?.prizes?.third || 0)}.`,
+        linkText: 'Join Test',
+        onClick: onJoinClick
+      });
+    }
 
-  if (competitionStatus?.resultsPublished) {
-    tickerItems.push({
-      tag: 'RESULT',
-      tagClass: 'results',
-      text: `Competition results published. Total participants: ${competitionStatus?.totalParticipants || 0}. View your rank now!`,
-      link: '/competition-results',
-      linkText: 'View Leaderboard'
-    });
-  }
+    if (competitionStatus?.resultsPublished) {
+      items.push({
+        text: `Competition results published. Total participants: ${competitionStatus?.totalParticipants || 0}. View your rank now!`,
+        link: '/competition-results',
+        linkText: 'View Leaderboard'
+      });
+    }
+
+    return items;
+  }, [customSlides, activeCoupons, competitionStatus, onRegisterClick, onJoinClick]);
 
   const hasTicker = tickerItems.length > 0;
-  const [tickerPaused, setTickerPaused] = useState(false);
+
+  useEffect(() => {
+    const group = tickerGroupRef.current;
+    if (!group || !hasTicker) return;
+
+    // Keep a readable, constant speed even as news/coupons or fonts change.
+    // Both equal-width groups form one loop; only the first is measured.
+    const updateDuration = () => {
+      const seconds = Math.max(25, group.scrollWidth / 48);
+      tickerTrackRef.current?.style.setProperty('--ticker-duration', `${seconds}s`);
+    };
+    updateDuration();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(updateDuration);
+    observer.observe(group);
+    return () => observer.disconnect();
+  }, [hasTicker, tickerItems]);
 
   return (
     <section className="hero-section">
@@ -234,7 +226,7 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
         </div>
       </div>
 
-      {/* Hero ticker. The bar is always rendered so its 38px band is reserved at
+      {/* Hero ticker. The bar is always rendered so its 34px band is reserved at
           first paint — the items arrive from the API afterwards and must not
           push the rest of the page down (cumulative layout shift). */}
       <div
@@ -244,41 +236,38 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
           : { 'aria-hidden': true })}
       >
         <div className="home-hero-ticker-track-wrapper">
-          <div className="home-hero-ticker-track">
-            {/* The list is rendered twice for a seamless loop; the second copy
-                is decorative, so it is hidden from screen readers and tab order. */}
-            {[...tickerItems, ...tickerItems].map((item, idx) => {
-              const isClone = idx >= tickerItems.length;
-              return (
-                <div
-                  key={`${isClone ? 'clone' : 'item'}-${idx}-${item.text}`}
-                  className="home-hero-ticker-item"
-                  aria-hidden={isClone || undefined}
-                >
-                  <span className="home-hero-ticker-text">{item.text}</span>
-                  {isClone ? (
-                    (item.link || item.onClick) && (
-                      <span className="home-hero-ticker-link">
+          <div className="home-hero-ticker-track" ref={tickerTrackRef}>
+            {/* Equal groups make the loop seamless. Duplicate links remain
+                clickable, but do not repeat in screen-reader or keyboard order. */}
+            {[false, true].map(isClone => (
+              <div
+                key={String(isClone)}
+                className="home-hero-ticker-group"
+                ref={isClone ? undefined : tickerGroupRef}
+                aria-hidden={isClone || undefined}
+              >
+                {tickerItems.map((item, idx) => (
+                  <div key={`${idx}-${item.text}`} className="home-hero-ticker-item">
+                    <span className="home-hero-ticker-text">{item.text}</span>
+                    {item.link ? (
+                      <Link to={item.link} className="home-hero-ticker-link" tabIndex={isClone ? -1 : undefined}>
                         {item.linkText || 'Click Here'}
-                      </span>
-                    )
-                  ) : item.link ? (
-                    <Link to={item.link} className="home-hero-ticker-link">
-                      {item.linkText || 'Click Here'}
-                    </Link>
-                  ) : item.onClick ? (
-                    <button
-                      type="button"
-                      onClick={item.onClick}
-                      className="home-hero-ticker-link home-hero-ticker-btn"
-                    >
-                      {item.linkText}
-                    </button>
-                  ) : null}
-                  <span className="home-hero-ticker-dot" aria-hidden="true">●</span>
-                </div>
-              );
-            })}
+                      </Link>
+                    ) : item.onClick ? (
+                      <button
+                        type="button"
+                        onClick={item.onClick}
+                        className="home-hero-ticker-link home-hero-ticker-btn"
+                        tabIndex={isClone ? -1 : undefined}
+                      >
+                        {item.linkText}
+                      </button>
+                    ) : null}
+                    <span className="home-hero-ticker-dot" aria-hidden="true" />
+                  </div>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
         {hasTicker && (
@@ -287,6 +276,7 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
             className="home-hero-ticker-toggle"
             onClick={() => setTickerPaused(prev => !prev)}
             aria-label={tickerPaused ? 'Resume scrolling updates' : 'Pause scrolling updates'}
+            aria-pressed={tickerPaused}
             title={tickerPaused ? 'Resume updates' : 'Pause updates'}
           >
             <FontAwesomeIcon icon={tickerPaused ? faPlay : faPause} aria-hidden="true" />
@@ -306,7 +296,7 @@ const cardAccents = [
 ];
 
 const PanelItem = memo(({ icon, title, description, link, linkText, accentColor, tag }: {
-  icon: any;
+  icon: IconDefinition;
   title: string;
   description: string;
   link: string;
@@ -319,7 +309,12 @@ const PanelItem = memo(({ icon, title, description, link, linkText, accentColor,
   else if (title === 'Advance Mode') btnIcon = faPenToSquare;
   else if (title === 'Typing Course') btnIcon = faChalkboardTeacher;
   return (
-    <div className="th-card modern-panel-card" style={{ '--accent': accentColor } as React.CSSProperties}>
+    <div className="th-card modern-panel-card" style={{
+      '--accent': accentColor,
+      '--accent-soft': `${accentColor}0a`,
+      '--accent-line': `${accentColor}45`,
+      '--accent-ink': accentColor
+    } as React.CSSProperties}>
       <div className="modern-panel-icon-wrapper">
         <FontAwesomeIcon icon={icon} className="modern-panel-icon" aria-hidden="true" />
       </div>

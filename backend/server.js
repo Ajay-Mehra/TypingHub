@@ -40,6 +40,7 @@ const courseRoutes = require('./routes/courseRoutes');
 const authMiddleware = require('./middleware/authMiddleware');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandlers');
 const { agentReadinessMiddleware } = require('./middleware/agentHandler');
+const { frontendRedirects, createFrontendAssets } = require('./middleware/frontendRedirects');
 
 // Initialize express app
 const app = express();
@@ -352,16 +353,16 @@ app.get('/pricing.md', (req, res, next) => {
   next();
 });
 
+// Normalize document URLs before express.static can redirect a build directory.
+app.use(frontendRedirects);
+
 // Serve static frontend build assets if available
 if (fs.existsSync(BUILD_FRONTEND_DIR)) {
   app.use('/static', express.static(path.join(BUILD_FRONTEND_DIR, 'static'), {
     maxAge: '30d',
     immutable: true
   }));
-  app.use(express.static(BUILD_FRONTEND_DIR, {
-    maxAge: '1d',
-    index: false
-  }));
+  app.use(createFrontendAssets(BUILD_FRONTEND_DIR));
 }
 
 // Agent readiness & SPA page handler (acceptmarkdown content negotiation & true 404s)

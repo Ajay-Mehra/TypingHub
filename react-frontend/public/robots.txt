@@ -21,6 +21,16 @@ Allow: /llms.txt
 Allow: /llms-full.txt
 Allow: /sitemap.xml
 Allow: /api/blogs/sitemap.xml
+# Public article data is required to render the blog in search engines.
+Allow: /api/blogs/slug/
+Allow: /api/blogs$
+Allow: /api/blogs?
+# Public shop data is needed for product page rendering.
+Allow: /api/products$
+Allow: /api/products?
+Allow: /api/products/slug/
+Allow: /api/products/category/
+Allow: /api/products/categories$
 Allow: /robots.txt
 Disallow: /admin/
 Disallow: /admin.html
@@ -48,6 +58,16 @@ Disallow: /admin/
 Disallow: /admin.html
 Disallow: /api/
 Allow: /api/blogs/sitemap.xml
+# Public article data is required to render the blog in search engines.
+Allow: /api/blogs/slug/
+Allow: /api/blogs$
+Allow: /api/blogs?
+# Public shop data is needed for product page rendering.
+Allow: /api/products$
+Allow: /api/products?
+Allow: /api/products/slug/
+Allow: /api/products/category/
+Allow: /api/products/categories$
 Disallow: /backend/
 Disallow: /private/
 Disallow: /temp/
