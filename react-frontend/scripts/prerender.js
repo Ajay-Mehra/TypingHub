@@ -289,6 +289,7 @@ const prerenderHomepage = async () => {
     const mobileHydration = await verificationPage.evaluate(() => ({
       hydrationError: document.getElementById('root')?.dataset.hydrationError || '',
       heading: document.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+      footerVisibility: getComputedStyle(document.querySelector('footer')).contentVisibility,
       cls: window.__typingHubCls || 0
     }));
     if (mobileHydration.hydrationError || !mobileHydration.heading.includes('Free Typing Test Practice') || mobileHydration.cls > 0.05 || mobileVerification.errors.length > 0) {
@@ -296,6 +297,26 @@ const prerenderHomepage = async () => {
         || mobileHydration.hydrationError
         || (!mobileHydration.heading.includes('Free Typing Test Practice') ? 'missing heading' : `CLS ${mobileHydration.cls}`);
       throw new Error(`Mobile homepage hydration verification failed: ${details}`);
+    }
+    if (mobileHydration.footerVisibility !== 'auto') {
+      throw new Error(`Mobile homepage footer containment missing: ${mobileHydration.footerVisibility}`);
+    }
+
+    // Scrolling must reveal every section and the real footer, not leave a
+    // permanently hidden placeholder after the first-paint optimization.
+    await verificationPage.$eval('.home-deferred-content-marker', (marker) => marker.scrollIntoView());
+    await verificationPage.waitForFunction(() => (
+      document.querySelectorAll('#home-page section').length === 12
+      && !document.querySelector('.home-deferred-content-marker')
+      && getComputedStyle(document.querySelector('footer')).contentVisibility !== 'hidden'
+    ), { timeout: 10000 });
+    await verificationPage.$eval('footer', (footer) => footer.scrollIntoView());
+    await verificationPage.waitForFunction(() => {
+      const link = document.querySelector('footer a[href="/privacy-policy"]');
+      return link && link.getBoundingClientRect().height > 0;
+    }, { timeout: 10000 });
+    if (await verificationPage.$eval('#root', root => Boolean(root.dataset.hydrationError))) {
+      throw new Error('Mobile homepage failed hydration after revealing deferred content.');
     }
 
     const desktopVerification = await createVerificationPage({ width: 1365, height: 768, deviceScaleFactor: 1 });
@@ -321,7 +342,7 @@ const prerenderHomepage = async () => {
         || `desktop CLS ${desktopHydration.cls}: ${JSON.stringify(desktopHydration.shifts.slice(0, 5))}`;
       throw new Error(`Homepage runtime verification failed: ${details}`);
     }
-    console.log(`Verified exact mobile hydration and stable full desktop rendering (CLS ${desktopHydration.cls}).`);
+    console.log(`Verified mobile hydration, footer reveal and stable full desktop rendering (CLS ${desktopHydration.cls}).`);
   } finally {
     if (browser) await browser.close();
     if (server.listening) await closeServer(server);

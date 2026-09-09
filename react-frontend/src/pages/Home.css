@@ -180,6 +180,14 @@
     content-visibility: auto;
     contain-intrinsic-size: auto 560px;
   }
+
+  /* Keep off-screen footer text and icons out of the first layout. Native
+     containment preserves its links and renders them as the footer approaches
+     the viewport, including keyboard navigation and scrolling. */
+  .app:has(#home-page) > footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1200px;
+  }
 }
 
 #home-page .home-deferred-content-marker {
