@@ -29,11 +29,12 @@ sudo -u sarkari npm install --omit=dev --no-audit --no-fund
 echo "Installing frontend dependencies & building React app..."
 cd ../react-frontend
 sudo -u sarkari npm install --no-audit --no-fund
-sudo -u sarkari npm run build
+sudo -u sarkari env BUILD_PATH=build-next npm run build
 # Ensure agent files, sitemaps, openapi specs and pricing are present in build output
-sudo -u sarkari cp public/llms.txt public/llms-full.txt public/robots.txt public/openapi.json public/openapi.yaml public/pricing.md build/ 2>/dev/null || true
-sudo -u sarkari mkdir -p build/.well-known 2>/dev/null || true
-sudo -u sarkari cp public/.well-known/api-catalog build/.well-known/ 2>/dev/null || true
+sudo -u sarkari cp public/llms.txt public/llms-full.txt public/robots.txt public/openapi.json public/openapi.yaml public/pricing.md build-next/ 2>/dev/null || true
+sudo -u sarkari mkdir -p build-next/.well-known 2>/dev/null || true
+sudo -u sarkari cp public/.well-known/api-catalog build-next/.well-known/ 2>/dev/null || true
+sudo -u sarkari node scripts/publish-build.js build-next build
 
 echo "Reloading backend server..."
 cd ../backend

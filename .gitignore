@@ -19,6 +19,7 @@ dist/
 .nuxt/
 .vuepress/dist/
 react-frontend/build/
+react-frontend/build-next/
 react-frontend/dist/
 
 # Secure uploads (never commit sensitive documents)

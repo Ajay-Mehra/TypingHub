@@ -34,10 +34,15 @@ jobs:
         run: node backend/tests/frontend_routing.test.js
       - name: Run backend regression checks
         run: node backend/tests/run_all_tests.js
+      - name: Check staged build publication
+        run: node react-frontend/scripts/publish-build.test.js
 
   deploy:
     needs: verify
     runs-on: ubuntu-latest
+    concurrency:
+      group: typinghub-production
+      cancel-in-progress: false
     steps:
       - name: Deploying via SSH
         uses: appleboy/ssh-action@v0.1.10

@@ -2,8 +2,12 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const puppeteer = require('puppeteer');
+const { execFileSync } = require('child_process');
 
-const BUILD_DIR = path.join(__dirname, '..', 'build');
+// CRA supports BUILD_PATH. Prerender the same staging directory so a deploy
+// never has to clear the directory currently being served to visitors.
+const FRONTEND_DIR = path.join(__dirname, '..');
+const BUILD_DIR = path.resolve(FRONTEND_DIR, process.env.BUILD_PATH || 'build');
 const TEMPLATE_PATH = path.join(BUILD_DIR, 'index.html');
 
 if (!fs.existsSync(TEMPLATE_PATH)) {
@@ -11,7 +15,15 @@ if (!fs.existsSync(TEMPLATE_PATH)) {
   process.exit(1);
 }
 
-const template = fs.readFileSync(TEMPLATE_PATH, 'utf8');
+let template = fs.readFileSync(TEMPLATE_PATH, 'utf8');
+try {
+  const revision = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
+    cwd: FRONTEND_DIR, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']
+  }).trim();
+  if (/^[a-f0-9]{12}$/.test(revision)) {
+    template = template.replace('</head>', `<meta name="build-revision" content="${revision}"></head>`);
+  }
+} catch (_) { /* Source archives without .git can still be built. */ }
 
 const pages = {
   'typing-course': {
