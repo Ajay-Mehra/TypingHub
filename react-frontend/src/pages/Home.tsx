@@ -235,6 +235,18 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
           ? { role: 'region', 'aria-label': 'Latest updates' }
           : { 'aria-hidden': true })}
       >
+        {hasTicker && (
+          <button
+            type="button"
+            className="home-hero-ticker-toggle"
+            onClick={() => setTickerPaused(prev => !prev)}
+            aria-label={tickerPaused ? 'Resume scrolling updates' : 'Pause scrolling updates'}
+            aria-pressed={tickerPaused}
+            title={tickerPaused ? 'Resume updates' : 'Pause updates'}
+          >
+            <FontAwesomeIcon icon={tickerPaused ? faPlay : faPause} aria-hidden="true" />
+          </button>
+        )}
         <div className="home-hero-ticker-track-wrapper">
           <div className="home-hero-ticker-track" ref={tickerTrackRef}>
             {/* Equal groups make the loop seamless. Duplicate links remain
@@ -270,38 +282,21 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
             ))}
           </div>
         </div>
-        {hasTicker && (
-          <button
-            type="button"
-            className="home-hero-ticker-toggle"
-            onClick={() => setTickerPaused(prev => !prev)}
-            aria-label={tickerPaused ? 'Resume scrolling updates' : 'Pause scrolling updates'}
-            aria-pressed={tickerPaused}
-            title={tickerPaused ? 'Resume updates' : 'Pause updates'}
-          >
-            <FontAwesomeIcon icon={tickerPaused ? faPlay : faPause} aria-hidden="true" />
-          </button>
-        )}
       </div>
     </section>
   );
 });
 
 // Services / quick-access cards
-const cardAccents = [
-  '#1976d2', // Typing Test
-  '#2e7d32', // Exam Wise Test - darker green for better contrast
-  '#c2410c', // Advance Mode - darker orange for better contrast
-  '#8e24aa'  // Typing Course
-];
+const panelAccents = ['blue', 'green', 'orange', 'purple'] as const;
 
-const PanelItem = memo(({ icon, title, description, link, linkText, accentColor, tag }: {
+const PanelItem = memo(({ icon, title, description, link, linkText, accent, tag }: {
   icon: IconDefinition;
   title: string;
   description: string;
   link: string;
   linkText: string;
-  accentColor: string;
+  accent: (typeof panelAccents)[number];
   tag: string;
 }) => {
   let btnIcon = faKeyboard;
@@ -309,27 +304,20 @@ const PanelItem = memo(({ icon, title, description, link, linkText, accentColor,
   else if (title === 'Advance Mode') btnIcon = faPenToSquare;
   else if (title === 'Typing Course') btnIcon = faChalkboardTeacher;
   return (
-    <div className="th-card modern-panel-card" style={{
-      '--accent': accentColor,
-      '--accent-soft': `${accentColor}0a`,
-      '--accent-line': `${accentColor}45`,
-      '--accent-ink': accentColor
-    } as React.CSSProperties}>
+    <Link to={link} className={`th-card modern-panel-card ${accent}`}>
       <div className="modern-panel-icon-wrapper">
         <FontAwesomeIcon icon={icon} className="modern-panel-icon" aria-hidden="true" />
       </div>
-      <h3 className="modern-panel-title">
-        <Link to={link}>{title}</Link>
-      </h3>
+      <h3 className="modern-panel-title">{title}</h3>
       <p className="modern-panel-desc">{description}</p>
       <div className="modern-panel-footer">
         <span className="modern-panel-tag">{tag}</span>
-        <Link to={link} className="th-btn th-btn--sm modern-panel-btn">
+        <span className="th-btn th-btn--sm modern-panel-btn">
           <FontAwesomeIcon icon={btnIcon} aria-hidden="true" />
           {linkText}
-        </Link>
+        </span>
       </div>
-    </div>
+    </Link>
   );
 });
 
@@ -726,7 +714,7 @@ const Home: React.FC = () => {
 
         <div className="services-grid">
           {panelItems.map((item, idx) => (
-            <PanelItem key={item.title} {...item} accentColor={cardAccents[idx % cardAccents.length]} />
+            <PanelItem key={item.title} {...item} accent={panelAccents[idx % panelAccents.length]} />
           ))}
         </div>
       </section>
@@ -747,18 +735,16 @@ const Home: React.FC = () => {
 
         <div className="category-grid-clean">
           {examCategories.map(cat => (
-            <div key={cat.link} className={`th-card category-card-clean ${cat.accent}`}>
+            <Link key={cat.link} to={cat.link} className={`th-card category-card-clean ${cat.accent}`}>
               <div className={`th-icon ${cat.accent}`}>
                 <FontAwesomeIcon icon={cat.icon} aria-hidden="true" />
               </div>
-              <h3 className="category-title-clean">
-                <Link to={cat.link}>{cat.title}</Link>
-              </h3>
+              <h3 className="category-title-clean">{cat.title}</h3>
               <p className="category-desc-clean">{cat.desc}</p>
-              <Link to={cat.link} className={`th-btn th-btn--sm th-btn--soft th-btn--block ${cat.accent}`}>
+              <span className={`th-btn th-btn--sm th-btn--soft th-btn--block ${cat.accent}`}>
                 {cat.cta}
-              </Link>
-            </div>
+              </span>
+            </Link>
           ))}
         </div>
           </section>
@@ -893,20 +879,20 @@ const Home: React.FC = () => {
         <p className="home-section-subtext">Clear three 10-minute sessions to unlock your verified speed certificate.</p>
 
         <div className="cert-steps-grid-clean">
-          <div className="th-card th-card--accent cert-step-card-clean">
-            <span className="th-pill">STEP 01</span>
+          <div className="th-card cert-step-card-clean">
+            <div className="cert-step-num">01</div>
             <h3 className="cert-step-title">3 Exam Sessions</h3>
             <p className="cert-step-desc">Complete 3 separate 10-minute exam sessions to verify consistent typing speed and accuracy across different passages.</p>
           </div>
 
-          <div className="th-card th-card--accent cert-step-card-clean">
-            <span className="th-pill">STEP 02</span>
+          <div className="th-card cert-step-card-clean">
+            <div className="cert-step-num">02</div>
             <h3 className="cert-step-title">Qualification Criteria</h3>
             <p className="cert-step-desc">Achieve a minimum speed of <strong>20 WPM</strong>, <strong>75% accuracy</strong> and <strong>150 typed words</strong> per stage.</p>
           </div>
 
-          <div className="th-card th-card--accent cert-step-card-clean">
-            <span className="th-pill">STEP 03</span>
+          <div className="th-card cert-step-card-clean">
+            <div className="cert-step-num">03</div>
             <h3 className="cert-step-title">Instant Verified Certificate</h3>
             <p className="cert-step-desc">After passing all 3 sessions, enter your candidate details to download a verified PDF certificate with a QR verification code.</p>
           </div>

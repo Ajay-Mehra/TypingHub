@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -16,6 +16,7 @@ import './Header.css';
 
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
 
   const isActive = (path: string) => {
@@ -121,6 +122,21 @@ const Header: React.FC = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Keyboard users need a way out that does not require finding the toggle again.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isMenuOpen]);
+
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
@@ -157,6 +173,8 @@ const Header: React.FC = () => {
             onClick={toggleMenu}
             aria-label="Toggle menu"
             aria-expanded={isMenuOpen}
+            aria-controls="primary-navigation"
+            ref={menuButtonRef}
             type="button"
           >
             <FontAwesomeIcon 
@@ -165,13 +183,13 @@ const Header: React.FC = () => {
             />
           </button>
 
-          <div className={`nav-links ${isMenuOpen ? 'active' : ''}`}> 
-            <Link to="/" title="Home" className={isActive('/') ? 'active' : ''} onClick={() => setIsMenuOpen(false)}>
+          <div id="primary-navigation" className={`nav-links ${isMenuOpen ? 'active' : ''}`}> 
+            <Link to="/" title="Home" className={isActive('/') ? 'active' : ''} aria-current={isActive('/') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               <FontAwesomeIcon icon={faHome} className="nav-icon" />
               <span>Home</span>
             </Link>
 
-            <Link to="/live-typing-test" className={`live-typing-test-btn ${isActive('/live-typing-test') ? 'active' : ''}`} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/live-typing-test" className={`live-typing-test-btn ${isActive('/live-typing-test') ? 'active' : ''}`} aria-current={isActive('/live-typing-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               <span className="live-badge" aria-label="Live">
                 <span className="live-dot" aria-hidden="true"></span>
                 LIVE
@@ -179,27 +197,27 @@ const Header: React.FC = () => {
               <span>Typing Test</span>
             </Link>
 
-            <Link to="/typing-test" title="Take a Typing Test" className={isActive('/typing-test') ? 'active' : ''} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/typing-test" title="Take a Typing Test" className={isActive('/typing-test') ? 'active' : ''} aria-current={isActive('/typing-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               <FontAwesomeIcon icon={faKeyboard} className="nav-icon" />
               <span>Typing Test</span>
             </Link>
           
-            <Link to="/exam-wise-test" title="Exam Specific Tests" className={isActive('/exam-wise-test') ? 'active' : ''} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/exam-wise-test" title="Exam Specific Tests" className={isActive('/exam-wise-test') ? 'active' : ''} aria-current={isActive('/exam-wise-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               <FontAwesomeIcon icon={faFileAlt} className="nav-icon" />
               <span>Exam Wise Test</span>
             </Link>
           
-            <Link to="/create-test" title="Advanced Mode" className={isActive('/create-test') ? 'active' : ''} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/create-test" title="Advanced Mode" className={isActive('/create-test') ? 'active' : ''} aria-current={isActive('/create-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               <FontAwesomeIcon icon={faCog} className="nav-icon" />
               <span>Advanced Mode</span>
             </Link>
           
-            <Link to="/typing-course" title="Learn Typing" className={isActive('/typing-course') ? 'active' : ''} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/typing-course" title="Learn Typing" className={isActive('/typing-course') ? 'active' : ''} aria-current={isActive('/typing-course') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               <FontAwesomeIcon icon={faGraduationCap} className="nav-icon" />
               <span>Typing Course</span>
             </Link>
 
-            <Link to="/typegear" title="TypeGear Store" className={isActive('/typegear') ? 'active' : ''} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/typegear" title="TypeGear Store" className={isActive('/typegear') ? 'active' : ''} aria-current={isActive('/typegear') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               <FontAwesomeIcon icon={faShoppingBag} className="nav-icon" />
               <span>TypeGear</span>
             </Link>

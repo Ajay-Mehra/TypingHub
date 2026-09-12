@@ -3,6 +3,7 @@ import { useAuth } from './AuthContext';
 import { getAccessToken } from '../utils/authToken';
 import { API_CONFIG } from '../config/api';
 import { courseService } from '../services/courseService';
+import { ALL_ACCESS_COURSE_ID } from '../utils/coursePlans';
 
 interface Course {
   id: string;
@@ -21,7 +22,7 @@ interface PurchasedCourse extends Course {
   transactionId: string;
   progress: number;
   validityMonths: number;
-  expiryDate: string;
+  expiryDate: string | null;
 }
 
 interface CourseContextType {
@@ -101,7 +102,9 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             const refCourse = allDbCourses.find(c => c.courseId === courseId);
             const title = refCourse ? refCourse.title : courseId;
             const validityMonths = refCourse ? refCourse.validityMonths : 6;
-            
+            const purchasedAt = typeof item === 'object' && item?.purchasedAt ? item.purchasedAt : null;
+            const storedExpiry = typeof item === 'object' && item?.expiresAt ? item.expiresAt : null;
+
             return {
               id: courseId,
               title: title,
@@ -110,12 +113,12 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               category: refCourse?.category || 'Complete',
               color: refCourse?.color || '#1976d2',
               icon: refCourse?.icon || null,
-              purchaseDate: new Date().toISOString(),
-              enrolledDate: new Date().toISOString(),
+              purchaseDate: purchasedAt || '',
+              enrolledDate: purchasedAt || '',
               transactionId: `DB-${courseId}`,
               progress: 0,
               validityMonths: validityMonths,
-              expiryDate: new Date(Date.now() + validityMonths * 30 * 24 * 60 * 60 * 1000).toISOString()
+              expiryDate: storedExpiry
             };
           });
           setPurchasedCourses(mapped);
@@ -127,19 +130,27 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     fetchUserPurchased();
   }, [user]);
 
+  const isEntitlementLive = (course: PurchasedCourse | undefined): boolean => {
+    if (!course) return false;
+    if (!course.expiryDate) return true;
+    return new Date(course.expiryDate).getTime() >= Date.now();
+  };
+
   const isCoursePurchased = (courseId: string): boolean => {
     if (user?.role === 'super_admin') return true;
-    return purchasedCourses.some(course => course.id === courseId);
+    const direct = purchasedCourses.find(course => course.id === courseId);
+    if (isEntitlementLive(direct)) return true;
+    if (courseId === ALL_ACCESS_COURSE_ID) return false;
+    const bundle = purchasedCourses.find(course => course.id === ALL_ACCESS_COURSE_ID);
+    return isEntitlementLive(bundle);
   };
 
   const isCourseExpired = (courseId: string): boolean => {
     if (user?.role === 'super_admin') return false;
+    if (isCoursePurchased(courseId)) return false;
     const course = purchasedCourses.find(c => c.id === courseId);
     if (!course || !course.expiryDate) return false;
-    
-    const expiryDate = new Date(course.expiryDate);
-    const today = new Date();
-    return expiryDate < today;
+    return new Date(course.expiryDate).getTime() < Date.now();
   };
 
   const purchaseCourse = async (
@@ -167,11 +178,13 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         })
       });
       if (response.ok) {
+        const body = await response.json().catch(() => ({}));
         const currentDate = new Date();
         const validityMonths = course.validityMonths || 6;
-        const expiryDate = new Date(currentDate);
-        expiryDate.setMonth(expiryDate.getMonth() + validityMonths);
-        
+        const fallbackExpiry = new Date(currentDate);
+        fallbackExpiry.setMonth(fallbackExpiry.getMonth() + validityMonths);
+        const expiryDate = body.expiresAt || fallbackExpiry.toISOString();
+
         const purchased: PurchasedCourse = {
           ...course,
           purchaseDate: currentDate.toISOString(),
@@ -179,7 +192,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           transactionId: `TXN${Date.now()}`,
           progress: 0,
           validityMonths: validityMonths,
-          expiryDate: expiryDate.toISOString()
+          expiryDate
         };
         setPurchasedCourses(prev => [...prev.filter(c => c.id !== course.id), purchased]);
         return true;

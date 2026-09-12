@@ -199,30 +199,27 @@
       if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
         window['ga-disable-G-815F7YF0FN'] = true;
       }
-      gtag('config', 'G-815F7YF0FN');
-      // Queue analytics immediately, but let the page paint before downloading
-      // and evaluating the tracking library on slower mobile devices.
-      (function loadAnalyticsAfterPaint() {
+      // The router reports every view, including the first one, so the config
+      // command must not also send its own. Requires "Page changes based on
+      // browser history events" to stay off in the GA4 stream's Enhanced
+      // Measurement settings, which fires independently of this parameter.
+      gtag('config', 'G-815F7YF0FN', { send_page_view: false });
+      // Start the non-blocking download immediately: waiting for window.load
+      // can miss short visits when an image or another resource is slow.
+      // Low fetch priority gives critical fonts/styles network preference.
+      (function loadAnalytics() {
         if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return;
-        function loadAnalytics() {
-          var script = document.createElement('script');
-          script.async = true;
-          script.src = 'https://www.googletagmanager.com/gtag/js?id=G-815F7YF0FN';
-          document.head.appendChild(script);
-        }
-        function scheduleAnalytics() {
-          if ('requestIdleCallback' in window) {
-            window.requestIdleCallback(loadAnalytics, { timeout: 1500 });
-          } else {
-            window.setTimeout(loadAnalytics, 0);
-          }
-        }
-        if (document.readyState === 'complete') scheduleAnalytics();
-        else window.addEventListener('load', scheduleAnalytics, { once: true });
+        if (document.getElementById('th-google-analytics')) return;
+        var script = document.createElement('script');
+        script.id = 'th-google-analytics';
+        script.async = true;
+        script.fetchPriority = 'low';
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=G-815F7YF0FN';
+        document.head.appendChild(script);
       })();
     </script>
     
-    <!-- Google AdSense - Deferred to ensure 95+ Core Web Vitals score -->
+    <!-- Google AdSense - Deferred off the critical path, bounded so crawlers still see it -->
     <meta name="google-adsense-account" content="ca-pub-9840881106215536">
     <meta name="google-site-verification" content="GeWuv075z7opeZWBYOkalRgVJGvObc4RWitRmHxf_ws">
     <script>
@@ -259,13 +256,16 @@
         });
 
         function scheduleFallback() {
-          window.setTimeout(load, 8000);
+          // Review crawlers never fire the interaction events above, and waiting
+          // for `load` put this behind slow images. Keep the delay short enough
+          // that a crawler still sees the ad code.
+          window.setTimeout(load, 2500);
         }
 
-        if (document.readyState === 'complete') {
-          scheduleFallback();
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', scheduleFallback, { once: true });
         } else {
-          window.addEventListener('load', scheduleFallback, { once: true });
+          scheduleFallback();
         }
       })();
     </script>

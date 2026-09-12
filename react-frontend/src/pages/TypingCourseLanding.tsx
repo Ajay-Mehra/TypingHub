@@ -21,6 +21,18 @@ import { useAuth } from '../contexts/AuthContext';
 import { useCourse } from '../contexts/CourseContext';
 import './TypingCourseLanding.css';
 import { Helmet } from 'react-helmet-async';
+import {
+  ALL_ACCESS_COURSE_ID,
+  COMPLETE_COURSE_ID,
+  discountPercent,
+  formatAccessPeriod,
+  formatPeriodRangeSuffix,
+  formatPeriodSuffix,
+  getCatalogPrice,
+  getCourseRoute,
+  summarizeExamPlans,
+  validityFaqCopy
+} from '../utils/coursePlans';
 
 const iconMap: Record<string, any> = {
   faKeyboard,
@@ -65,29 +77,8 @@ const TypingCourseLanding: React.FC = () => {
   const [loadingCourses, setLoadingCourses] = useState(true);
   
   const { user, logout } = useAuth();
-  const { isCoursePurchased } = useCourse();
+  const { isCoursePurchased, isCourseExpired, getPurchasedCourse } = useCourse();
   const navigate = useNavigate();
-
-  // Structured data for SEO
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "Course",
-    "name": "Government Exam Typing Course",
-    "description": "Comprehensive typing course for SSC, RRB, Police and other government exam preparation.",
-    "provider": { "@type": "Organization", "name": "TypingHub", "url": "https://typinghub.in" },
-    "offers": {
-      "@type": "Offer",
-      "price": "79",
-      "priceCurrency": "INR",
-      "availability": "https://schema.org/InStock",
-      "validFrom": "2026-01-01"
-    },
-    "hasCourseInstance": {
-      "@type": "CourseInstance",
-      "courseMode": "Online",
-      "courseWorkload": "PT30M"
-    }
-  };
 
   const handleAuthClose = useCallback(() => setIsAuthModalOpen(false), []);
   const handleSignUpClick = useCallback(() => { setAuthMode('register'); setIsAuthModalOpen(true); }, []);
@@ -212,30 +203,39 @@ const TypingCourseLanding: React.FC = () => {
   const [selectedCheckoutCourse, setSelectedCheckoutCourse] = useState<any>(null);
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
 
+  const examPlan = summarizeExamPlans(courses);
+  const completePlan = courses.find((course) => course.id === COMPLETE_COURSE_ID);
+  const allAccessPlan = courses.find((course) => course.id === ALL_ACCESS_COURSE_ID);
+  const completePrice = completePlan ? getCatalogPrice(completePlan) : 199;
+  const completeOriginal = Number(completePlan?.originalPrice || 599);
+  const completeMonths = Number(completePlan?.validityMonths || 12);
+  const allAccessPrice = allAccessPlan ? getCatalogPrice(allAccessPlan) : 299;
+  const allAccessOriginal = Number(allAccessPlan?.originalPrice || 899);
+  const allAccessMonths = Number(allAccessPlan?.validityMonths || 12);
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    "name": "Government Exam Typing Course",
+    "description": "Comprehensive typing course for SSC, RRB, Police and other government exam preparation.",
+    "provider": { "@type": "Organization", "name": "TypingHub", "url": "https://typinghub.in" },
+    "offers": {
+      "@type": "Offer",
+      "price": String(examPlan.minPrice),
+      "priceCurrency": "INR",
+      "availability": "https://schema.org/InStock",
+      "validFrom": "2026-01-01"
+    },
+    "hasCourseInstance": {
+      "@type": "CourseInstance",
+      "courseMode": "Online",
+      "courseWorkload": "PT30M"
+    }
+  };
+
   const handleCourseAction = (course: any) => {
     if (isCoursePurchased(course.id)) {
-      const routeMap: Record<string, string> = {
-        'complete-typing-course': '/courses/complete-typing-course',
-        'ssc-cgl': '/courses/ssc-cgl',
-        'ssc-chsl': '/courses/ssc-chsl',
-        'rrb-ntpc': '/courses/rrb-ntpc',
-        'supreme-court': '/courses/junior-court-assistant',
-        'junior-court-assistant': '/courses/junior-court-assistant',
-        'junior-assistant': '/courses/junior-assistant',
-        'superintendent': '/courses/superintendent',
-        'up-police': '/courses/up-police',
-        'bihar-police': '/courses/bihar-police',
-        'aiims-crc': '/courses/aiims-crc',
-        'allahabad-high-court': '/courses/allahabad-high-court',
-        'delhi-police-hcm': '/courses/delhi-police-hcm',
-        'epfo-ssa': '/courses/epfo-ssa',
-        'kvs-nvs': '/courses/kvs-nvs',
-        'mp-cpct': '/courses/mp-cpct',
-        'banking-exam': '/courses/banking-exam',
-        'banking-exams': '/courses/banking-exam'
-      };
-      const path = routeMap[course.id] || `/courses/${course.id}`;
-      navigate(path);
+      navigate(getCourseRoute(course.id));
       return;
     }
 
@@ -255,18 +255,6 @@ const TypingCourseLanding: React.FC = () => {
       return;
     }
 
-    if (planId === 'complete-typing' && isCoursePurchased('complete-typing-course')) {
-      navigate('/courses/complete-typing-course');
-      return;
-    }
-
-    if (!user) {
-      setAuthMode('login');
-      setIsAuthModalOpen(true);
-      sessionStorage.setItem('intendedCourseId', planId);
-      return;
-    }
-
     if (planId === 'individual-exam') {
       const element = document.getElementById('courses-list-section');
       if (element) {
@@ -275,21 +263,51 @@ const TypingCourseLanding: React.FC = () => {
       return;
     }
 
-    const completeCourse = courses.find(c => c.id === 'complete-typing-course');
-    if (completeCourse) {
-      setSelectedCheckoutCourse(completeCourse);
+    const targetId = planId === 'complete-typing' ? COMPLETE_COURSE_ID : planId;
+
+    if (isCoursePurchased(targetId)) {
+      navigate(getCourseRoute(targetId));
+      return;
+    }
+
+    if (!user) {
+      setAuthMode('login');
+      setIsAuthModalOpen(true);
+      sessionStorage.setItem('intendedCourseId', targetId);
+      return;
+    }
+
+    const selected = courses.find((course) => course.id === targetId);
+    if (selected) {
+      setSelectedCheckoutCourse(selected);
       setIsCheckoutModalOpen(true);
     }
   };
 
-  // FAQ data
-  const faqData = [
-    { question: "Course validity kitni hai?",   answer: "Single exam courses ki validity 6 months hai, Complete Typing course ki validity 1 year hai." },
-    { question: "Mock tests kitne hain?",        answer: "Har course mein 50+ mock tests hote hain jo real exam pattern ke according design kiye gaye hain." },
-    { question: "Mobile app available hai?",     answer: "Haan, aap mobile app bhi use kar sakte hain. Android aur iOS dono platforms available hain." },
-    { question: "Payment options kya hain?",     answer: "Aap UPI, Credit Card, Debit Card ya Net Banking se payment kar sakte hain. Safe aur secure payment gateway hai." },
-    { question: "Speed target kitna hai?",       answer: "30-40 WPM target with 95%+ accuracy guarantee." },
-  ];
+  useEffect(() => {
+    if (!user || courses.length === 0) return;
+    const intended = sessionStorage.getItem('intendedCourseId');
+    if (!intended) return;
+
+    if (intended === 'individual-exam') {
+      sessionStorage.removeItem('intendedCourseId');
+      document.getElementById('courses-list-section')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
+    const targetId = intended === 'complete-typing' ? COMPLETE_COURSE_ID : intended;
+    if (isCoursePurchased(targetId)) {
+      sessionStorage.removeItem('intendedCourseId');
+      return;
+    }
+
+    const selected = courses.find((course) => course.id === targetId);
+    if (selected) {
+      sessionStorage.removeItem('intendedCourseId');
+      setSelectedCheckoutCourse(selected);
+      setIsCheckoutModalOpen(true);
+    }
+  }, [user, courses, isCoursePurchased]);
 
   return (
     <>
@@ -498,7 +516,9 @@ const TypingCourseLanding: React.FC = () => {
               <div key={course.id} className="tcl-slider-card-item">
                 <CourseCard
                   course={course}
-                  isPurchased={isCoursePurchased(course.id)}
+                  isPurchased={isCoursePurchased(course.id) || isCourseExpired(course.id)}
+                  expiryDate={getPurchasedCourse(course.id)?.expiryDate}
+                  enrolledDate={getPurchasedCourse(course.id)?.enrolledDate}
                   onAction={handleCourseAction}
                 />
               </div>
@@ -614,26 +634,37 @@ const TypingCourseLanding: React.FC = () => {
           <div className="tcl-pricing-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', width: '100%' }}>
             {/* Plan 1: Individual Exam Mock Course */}
             <div className="tcl-pricing-card">
-              <span className="tcl-pricing-discount-badge">Save 68%</span>
+              {examPlan.samePrice && examPlan.minOriginal > examPlan.minPrice && (
+                <span className="tcl-pricing-discount-badge">Save {discountPercent(examPlan.minOriginal, examPlan.minPrice)}%</span>
+              )}
               <div className="tcl-plan-header">
                 <span className="faq-pill" style={{ marginBottom: '6px' }}>SINGLE EXAM</span>
                 <h3>Individual Exam Plan</h3>
                 <p className="tcl-plan-desc">Targeted practice for one selected government exam course</p>
               </div>
               <div className="tcl-price-display">
-                <span className="tcl-mrp">M.R.P. <span>₹249</span></span>
+                {examPlan.sameOriginal && (
+                  <span className="tcl-mrp">M.R.P. <span>₹{examPlan.minOriginal}</span></span>
+                )}
                 <div className="tcl-price-row">
+                  {!examPlan.samePrice && <span className="tcl-period" style={{ marginRight: '6px' }}>from</span>}
                   <span className="tcl-currency">₹</span>
-                  <span className="tcl-amount">79</span>
-                  <span className="tcl-period">/ 6 months</span>
+                  <span className="tcl-amount">{examPlan.minPrice}</span>
+                  <span className="tcl-period">{formatPeriodRangeSuffix(examPlan.minMonths, examPlan.maxMonths)}</span>
                 </div>
-                <span className="tcl-savings">You Save ₹170!</span>
+                <span className="tcl-savings">
+                  {examPlan.samePrice
+                    ? `You Save ₹${examPlan.minOriginal - examPlan.minPrice}!`
+                    : 'Prices vary by exam'}
+                </span>
               </div>
               <ul className="tcl-plan-features">
                 <li><FontAwesomeIcon icon={faCheck} /> 1 Specific Exam Course (SSC / RRB / Court / Police)</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Exam-specific Mock Practice Tests</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Detailed Speed &amp; Accuracy Diagnostic Reports</li>
-                <li><FontAwesomeIcon icon={faCheck} /> 6 Months Access to Chosen Course</li>
+                <li><FontAwesomeIcon icon={faCheck} /> {examPlan.sameMonths
+                  ? `${formatAccessPeriod(examPlan.minMonths)} access to chosen course`
+                  : `${examPlan.minMonths}–${examPlan.maxMonths} months access, depending on exam`}</li>
               </ul>
               <button type="button" className="tcl-btn btn-outline" onClick={() => handlePricingPlanPurchase('individual-exam')}>
                 Enroll Now
@@ -643,59 +674,67 @@ const TypingCourseLanding: React.FC = () => {
             {/* Plan 2: Complete 30-Level Typing Course - Popular */}
             <div className="tcl-pricing-card tcl-popular">
               <div className="tcl-popular-badge">⭐ BEST VALUE</div>
-              <span className="tcl-pricing-discount-badge bg-orange">Save 66%</span>
+              {completeOriginal > completePrice && (
+                <span className="tcl-pricing-discount-badge bg-orange">Save {discountPercent(completeOriginal, completePrice)}%</span>
+              )}
               <div className="tcl-plan-header">
                 <span className="faq-pill" style={{ marginBottom: '6px' }}>TYPING COURSE</span>
                 <h3>Complete Typing Course</h3>
                 <p className="tcl-plan-desc">Full access to the 30-level interactive typing lessons</p>
               </div>
               <div className="tcl-price-display">
-                <span className="tcl-mrp">M.R.P. <span>₹599</span></span>
+                <span className="tcl-mrp">M.R.P. <span>₹{completeOriginal}</span></span>
                 <div className="tcl-price-row">
                   <span className="tcl-currency">₹</span>
-                  <span className="tcl-amount">199</span>
-                  <span className="tcl-period">/ 1 year</span>
+                  <span className="tcl-amount">{completePrice}</span>
+                  <span className="tcl-period">{formatPeriodSuffix(completeMonths)}</span>
                 </div>
-                <span className="tcl-savings">You Save ₹400!</span>
+                {completeOriginal > completePrice && (
+                  <span className="tcl-savings">You Save ₹{completeOriginal - completePrice}!</span>
+                )}
               </div>
               <ul className="tcl-plan-features">
                 <li><FontAwesomeIcon icon={faCheck} /> Full Access to all 30 Interactive Practice Levels</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Interactive Hands Guide overlays</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Programmatic click sounds feedback</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Official verified QR certificate included</li>
-                <li><FontAwesomeIcon icon={faCheck} /> 1 Year Unlimited Access to course</li>
+                <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(completeMonths)} unlimited access to course</li>
               </ul>
-              <button type="button" className="tcl-btn btn-primary" onClick={() => handlePricingPlanPurchase('complete-typing')}>
-                Start Learning Now
+              <button type="button" className="tcl-btn btn-primary" onClick={() => handlePricingPlanPurchase(COMPLETE_COURSE_ID)}>
+                {isCoursePurchased(COMPLETE_COURSE_ID) ? 'Go to Course' : 'Start Learning Now'}
               </button>
             </div>
 
             {/* Plan 3: All Courses Access Pass */}
             <div className="tcl-pricing-card" style={{ border: '2px solid #8e24aa' }}>
-              <span className="tcl-pricing-discount-badge" style={{ backgroundColor: '#8e24aa' }}>Save 67%</span>
+              {allAccessOriginal > allAccessPrice && (
+                <span className="tcl-pricing-discount-badge" style={{ backgroundColor: '#8e24aa' }}>Save {discountPercent(allAccessOriginal, allAccessPrice)}%</span>
+              )}
               <div className="tcl-plan-header">
                 <span className="faq-pill" style={{ marginBottom: '6px', backgroundColor: '#faf5ff', color: '#8e24aa', border: '1px solid #e9d5ff' }}>ULTIMATE PASS</span>
                 <h3>All Courses Access Pass</h3>
                 <p className="tcl-plan-desc">Ultimate premium pass to access everything on TypingHub</p>
               </div>
               <div className="tcl-price-display">
-                <span className="tcl-mrp">M.R.P. <span>₹899</span></span>
+                <span className="tcl-mrp">M.R.P. <span>₹{allAccessOriginal}</span></span>
                 <div className="tcl-price-row">
                   <span className="tcl-currency">₹</span>
-                  <span className="tcl-amount">299</span>
-                  <span className="tcl-period">/ 1 year</span>
+                  <span className="tcl-amount">{allAccessPrice}</span>
+                  <span className="tcl-period">{formatPeriodSuffix(allAccessMonths)}</span>
                 </div>
-                <span className="tcl-savings" style={{ color: '#8e24aa' }}>You Save ₹600!</span>
+                {allAccessOriginal > allAccessPrice && (
+                  <span className="tcl-savings" style={{ color: '#8e24aa' }}>You Save ₹{allAccessOriginal - allAccessPrice}!</span>
+                )}
               </div>
               <ul className="tcl-plan-features">
                 <li><FontAwesomeIcon icon={faCheck} /> Access to ALL 20+ Govt Exam Mock Test Courses</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Complete 30-Level Touch Typing Course Pass</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Advanced Speed &amp; Error Diagnostic Engine</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Official Verified Certificate Included</li>
-                <li><FontAwesomeIcon icon={faCheck} /> 1 Year Full Unlimited Access &amp; Support</li>
+                <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(allAccessMonths)} full unlimited access &amp; support</li>
               </ul>
-              <button type="button" className="tcl-btn btn-outline" style={{ borderColor: '#8e24aa', color: '#8e24aa' }} onClick={() => handlePricingPlanPurchase('all-courses-access')}>
-                Get All Access
+              <button type="button" className="tcl-btn btn-outline" style={{ borderColor: '#8e24aa', color: '#8e24aa' }} onClick={() => handlePricingPlanPurchase(ALL_ACCESS_COURSE_ID)}>
+                {isCoursePurchased(ALL_ACCESS_COURSE_ID) ? 'Go to Courses' : 'Get All Access'}
               </button>
             </div>
           </div>
@@ -713,18 +752,18 @@ const TypingCourseLanding: React.FC = () => {
             <table className="tcl-pricing-comparison-table">
               <thead>
                 <tr>
-                  <th>Feature Details</th>
-                  <th>Single Exam Plan (₹79)</th>
-                  <th>Complete Course (₹199)</th>
-                  <th>All Access Pass (₹299)</th>
+                    <th>Feature Details</th>
+                    <th>Single Exam Plan (₹{examPlan.samePrice ? examPlan.minPrice : `${examPlan.minPrice}+`})</th>
+                    <th>Complete Course (₹{completePrice})</th>
+                    <th>All Access Pass (₹{allAccessPrice})</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>Validity Period</td>
-                  <td><span className="tcl-cell-yes">6 Months Access</span></td>
-                  <td><span className="tcl-cell-yes">12 Months Access</span></td>
-                  <td><span className="tcl-cell-yes-premium">12 Months Access</span></td>
+                    <td>Validity Period</td>
+                    <td><span className="tcl-cell-yes">{examPlan.sameMonths ? `${formatAccessPeriod(examPlan.minMonths)} access` : `${examPlan.minMonths}–${examPlan.maxMonths} months`}</span></td>
+                    <td><span className="tcl-cell-yes">{formatAccessPeriod(completeMonths)} access</span></td>
+                    <td><span className="tcl-cell-yes-premium">{formatAccessPeriod(allAccessMonths)} access</span></td>
                 </tr>
                 <tr>
                   <td>Targeted Exam Mock Tests</td>
@@ -814,7 +853,7 @@ const TypingCourseLanding: React.FC = () => {
                 <h3>Course validity kitni hai?</h3>
               </div>
               <p className="faq-answer-clean">
-                Single exam courses ki validity 6 months hai, Complete Typing course ki validity 1 year hai full access ke sath.
+                {validityFaqCopy(examPlan, completePlan, allAccessPlan)}
               </p>
             </div>
 

@@ -25,6 +25,18 @@ import CourseCard, { Course } from '../CourseCard/CourseCard';
 import { courseService } from '../../services/courseService';
 import { safeExternalUrl, isSafeExternalUrl } from '../../utils/safeUrl';
 import { API_CONFIG } from '../../config/api';
+import {
+  ALL_ACCESS_COURSE_ID,
+  COMPLETE_COURSE_ID,
+  discountPercent,
+  formatAccessPeriod,
+  formatPeriodRangeSuffix,
+  formatPeriodSuffix,
+  getCatalogPrice,
+  getCourseRoute,
+  summarizeExamPlans,
+  validityFaqCopy
+} from '../../utils/coursePlans';
 
 const iconMap: Record<string, any> = {
   faKeyboard,
@@ -58,7 +70,7 @@ const iconMap: Record<string, any> = {
 const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout, isLoading } = useAuth();
-  const { purchasedCourses, isCoursePurchased, purchaseCourse } = useCourse();
+  const { purchasedCourses, isCoursePurchased, isCourseExpired, getPurchasedCourse } = useCourse();
 
   const [courses, setCourses] = useState<any[]>([]);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
@@ -273,44 +285,25 @@ const Dashboard: React.FC = () => {
     c.category.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const getCourseRoute = (courseId: string) => {
-    const routeMap: Record<string, string> = {
-      'complete-typing-course': '/courses/complete-typing-course',
-      'ssc-cgl': '/courses/ssc-cgl',
-      'ssc-chsl': '/courses/ssc-chsl',
-      'rrb-ntpc': '/courses/rrb-ntpc',
-      'supreme-court': '/courses/junior-court-assistant',
-      'junior-court-assistant': '/courses/junior-court-assistant',
-      'junior-assistant': '/courses/junior-assistant',
-      'superintendent': '/courses/superintendent',
-      'up-police': '/courses/up-police',
-      'bihar-police': '/courses/bihar-police',
-      'aiims-crc': '/courses/aiims-crc',
-      'allahabad-high-court': '/courses/allahabad-high-court',
-      'delhi-police-hcm': '/courses/delhi-police-hcm',
-      'epfo-ssa': '/courses/epfo-ssa',
-      'kvs-nvs': '/courses/kvs-nvs',
-      'mp-cpct': '/courses/mp-cpct',
-      'banking-exam': '/courses/banking-exam',
-      'banking-exams': '/courses/banking-exam'
-    };
-    return routeMap[courseId] || `/courses/${courseId}`;
-  };
+  const examPlan = summarizeExamPlans(courses);
+  const completePlan = courses.find((course) => course.id === COMPLETE_COURSE_ID);
+  const allAccessPlan = courses.find((course) => course.id === ALL_ACCESS_COURSE_ID);
+  const completePrice = completePlan ? getCatalogPrice(completePlan) : 199;
+  const completeOriginal = Number(completePlan?.originalPrice || 599);
+  const completeMonths = Number(completePlan?.validityMonths || 12);
+  const allAccessPrice = allAccessPlan ? getCatalogPrice(allAccessPlan) : 299;
+  const allAccessOriginal = Number(allAccessPlan?.originalPrice || 899);
+  const allAccessMonths = Number(allAccessPlan?.validityMonths || 12);
 
   const handleCourseAction = (course: any) => {
-    // If course was purchased but has expired, open renewal checkout
     if (isCoursePurchased(course.id)) {
-      const purchasedCourse = purchasedCourses.find(c => c.id === course.id);
-      if (purchasedCourse && purchasedCourse.expiryDate) {
-        const expiryDate = new Date(purchasedCourse.expiryDate);
-        const today = new Date();
-        if (expiryDate < today) {
-          handleEnrollNow(course);
-          return;
-        }
-      }
+      navigate(getCourseRoute(course.id));
+      return;
     }
-    // Navigate to Course Details & Syllabus Page (User can inspect syllabus and click Enroll Now to checkout)
+    if (isCourseExpired(course.id)) {
+      handleEnrollNow(course);
+      return;
+    }
     navigate(getCourseRoute(course.id));
   };
 
@@ -602,7 +595,9 @@ const Dashboard: React.FC = () => {
                     <CourseCard
                       key={course.id}
                       course={course}
-                      isPurchased={isCoursePurchased(course.id)}
+                      isPurchased={isCoursePurchased(course.id) || isCourseExpired(course.id)}
+                      expiryDate={getPurchasedCourse(course.id)?.expiryDate}
+                      enrolledDate={getPurchasedCourse(course.id)?.enrolledDate}
                       onAction={handleCourseAction}
                     />
                   ))}
@@ -662,26 +657,37 @@ const Dashboard: React.FC = () => {
                 <div className="udb-pricing-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', width: '100%', boxSizing: 'border-box' }}>
                    {/* Plan 1 */}
                    <div className="udb-pricing-card">
-                     <span className="udb-pricing-discount-badge">Save 68%</span>
+                     {examPlan.samePrice && examPlan.minOriginal > examPlan.minPrice && (
+                       <span className="udb-pricing-discount-badge">Save {discountPercent(examPlan.minOriginal, examPlan.minPrice)}%</span>
+                     )}
                      <div className="udb-plan-header">
                        <span className="faq-pill" style={{ marginBottom: '6px' }}>SINGLE EXAM</span>
                        <h3>Individual Exam Plan</h3>
                        <p className="udb-plan-desc">Targeted practice for one selected government exam course</p>
                      </div>
                      <div className="udb-price-display">
-                       <span className="udb-mrp">M.R.P. <span>₹249</span></span>
+                       {examPlan.sameOriginal && (
+                         <span className="udb-mrp">M.R.P. <span>₹{examPlan.minOriginal}</span></span>
+                       )}
                        <div className="udb-price-row">
+                         {!examPlan.samePrice && <span className="udb-period" style={{ marginRight: '6px' }}>from</span>}
                          <span className="udb-currency">₹</span>
-                         <span className="udb-amount">79</span>
-                         <span className="udb-period">/ 6 months</span>
+                         <span className="udb-amount">{examPlan.minPrice}</span>
+                         <span className="udb-period">{formatPeriodRangeSuffix(examPlan.minMonths, examPlan.maxMonths)}</span>
                        </div>
-                       <span className="udb-savings">You Save ₹170!</span>
+                       <span className="udb-savings">
+                         {examPlan.samePrice
+                           ? `You Save ₹${examPlan.minOriginal - examPlan.minPrice}!`
+                           : 'Prices vary by exam'}
+                       </span>
                      </div>
                      <ul className="udb-plan-features">
                        <li><FontAwesomeIcon icon={faCheck} /> 1 Specific Exam Course (SSC / RRB / Court / Police)</li>
                        <li><FontAwesomeIcon icon={faCheck} /> Exam-specific Mock Practice Tests</li>
                        <li><FontAwesomeIcon icon={faCheck} /> Detailed Speed &amp; Accuracy Diagnostic Reports</li>
-                       <li><FontAwesomeIcon icon={faCheck} /> 6 Months Access to Chosen Course</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> {examPlan.sameMonths
+                         ? `${formatAccessPeriod(examPlan.minMonths)} access to chosen course`
+                         : `${examPlan.minMonths}–${examPlan.maxMonths} months access, depending on exam`}</li>
                      </ul>
                      <button type="button" className="udb-btn btn-outline" onClick={() => {
                        const el = document.getElementById('dashboard-courses-section') || document.querySelector('.udb-cards-grid');
@@ -694,83 +700,71 @@ const Dashboard: React.FC = () => {
                    {/* Plan 2 */}
                    <div className="udb-pricing-card udb-popular" style={{ border: '2px solid #2563eb' }}>
                      <div className="udb-popular-badge">⭐ BEST VALUE</div>
-                     <span className="udb-pricing-discount-badge bg-orange">Save 66%</span>
+                     {completeOriginal > completePrice && (
+                       <span className="udb-pricing-discount-badge bg-orange">Save {discountPercent(completeOriginal, completePrice)}%</span>
+                     )}
                      <div className="udb-plan-header">
                        <span className="faq-pill" style={{ marginBottom: '6px', backgroundColor: '#eff6ff', color: '#2563eb' }}>FULL COURSE</span>
                        <h3>Complete Typing Course</h3>
                        <p className="udb-plan-desc">Full access to the 30-level interactive typing lessons</p>
                      </div>
                      <div className="udb-price-display">
-                       <span className="udb-mrp">M.R.P. <span>₹599</span></span>
+                       <span className="udb-mrp">M.R.P. <span>₹{completeOriginal}</span></span>
                        <div className="udb-price-row">
                          <span className="udb-currency">₹</span>
-                         <span className="udb-amount">199</span>
-                         <span className="udb-period">/ 1 year</span>
+                         <span className="udb-amount">{completePrice}</span>
+                         <span className="udb-period">{formatPeriodSuffix(completeMonths)}</span>
                        </div>
-                       <span className="udb-savings" style={{ color: '#2563eb' }}>You Save ₹400!</span>
+                       {completeOriginal > completePrice && (
+                         <span className="udb-savings" style={{ color: '#2563eb' }}>You Save ₹{completeOriginal - completePrice}!</span>
+                       )}
                      </div>
                      <ul className="udb-plan-features">
                        <li><FontAwesomeIcon icon={faCheck} /> Full Access to all 30 Interactive Practice Levels</li>
                        <li><FontAwesomeIcon icon={faCheck} /> Interactive Hands Guide overlays</li>
                        <li><FontAwesomeIcon icon={faCheck} /> Programmatic click sounds feedback</li>
                        <li><FontAwesomeIcon icon={faCheck} /> Official verified QR certificate included</li>
-                       <li><FontAwesomeIcon icon={faCheck} /> 1 Year Unlimited Access to course</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(completeMonths)} unlimited access to course</li>
                      </ul>
-                     <button type="button" className="udb-btn btn-primary" onClick={() => handleCourseAction({
-                       id: 'complete-typing-course',
-                       title: 'Complete Typing Course',
-                       description: 'Full access to the 30-level interactive typing lessons',
-                       priceNumeric: 199,
-                       price: '₹199',
-                       originalPrice: 599,
-                       validityMonths: 12,
-                       category: 'Course',
-                       color: '#2563eb',
-                       icon: faKeyboard,
-                       features: []
-                     })}>
-                       {isCoursePurchased('complete-typing-course') ? 'Go to Course' : 'Start Learning Now'}
+                     <button type="button" className="udb-btn btn-primary" onClick={() => completePlan && handleCourseAction(completePlan)}>
+                       {isCoursePurchased(COMPLETE_COURSE_ID) ? 'Go to Course' : 'Start Learning Now'}
                      </button>
                    </div>
 
                    {/* Plan 3 */}
                    <div className="udb-pricing-card" style={{ border: '2px solid #8e24aa' }}>
-                     <span className="udb-pricing-discount-badge" style={{ backgroundColor: '#8e24aa' }}>Save 67%</span>
+                     {allAccessOriginal > allAccessPrice && (
+                       <span className="udb-pricing-discount-badge" style={{ backgroundColor: '#8e24aa' }}>Save {discountPercent(allAccessOriginal, allAccessPrice)}%</span>
+                     )}
                      <div className="udb-plan-header">
                        <span className="faq-pill" style={{ marginBottom: '6px', backgroundColor: '#faf5ff', color: '#8e24aa', border: '1px solid #e9d5ff' }}>ULTIMATE PASS</span>
                        <h3>All Courses Access Pass</h3>
                        <p className="udb-plan-desc">Ultimate premium pass to access everything on TypingHub</p>
                      </div>
                      <div className="udb-price-display">
-                       <span className="udb-mrp">M.R.P. <span>₹899</span></span>
+                       <span className="udb-mrp">M.R.P. <span>₹{allAccessOriginal}</span></span>
                        <div className="udb-price-row">
                          <span className="udb-currency">₹</span>
-                         <span className="udb-amount">299</span>
-                         <span className="udb-period">/ 1 year</span>
+                         <span className="udb-amount">{allAccessPrice}</span>
+                         <span className="udb-period">{formatPeriodSuffix(allAccessMonths)}</span>
                        </div>
-                       <span className="udb-savings" style={{ color: '#8e24aa' }}>You Save ₹600!</span>
+                       {allAccessOriginal > allAccessPrice && (
+                         <span className="udb-savings" style={{ color: '#8e24aa' }}>You Save ₹{allAccessOriginal - allAccessPrice}!</span>
+                       )}
                      </div>
                      <ul className="udb-plan-features">
                        <li><FontAwesomeIcon icon={faCheck} /> Access to ALL 20+ Govt Exam Mock Test Courses</li>
                        <li><FontAwesomeIcon icon={faCheck} /> Complete 30-Level Touch Typing Course Pass</li>
                        <li><FontAwesomeIcon icon={faCheck} /> Advanced Speed &amp; Error Diagnostic Engine</li>
                        <li><FontAwesomeIcon icon={faCheck} /> Official Verified Certificate Included</li>
-                       <li><FontAwesomeIcon icon={faCheck} /> 1 Year Full Unlimited Access &amp; Support</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(allAccessMonths)} full unlimited access &amp; support</li>
                      </ul>
-                     <button type="button" className="udb-btn btn-outline" style={{ borderColor: '#8e24aa', color: '#8e24aa' }} onClick={() => handleCourseAction({
-                       id: 'all-courses-access',
-                       title: 'All Courses Access Pass',
-                       description: 'Ultimate premium pass to access everything on TypingHub',
-                       priceNumeric: 299,
-                       price: '₹299',
-                       originalPrice: 899,
-                       validityMonths: 12,
-                       category: 'Pass',
-                       color: '#8e24aa',
-                       icon: faBox,
-                       features: []
-                     })}>
-                       {isCoursePurchased('all-courses-access') ? 'Go to Course' : 'Get All Access'}
+                     <button type="button" className="udb-btn btn-outline" style={{ borderColor: '#8e24aa', color: '#8e24aa' }} onClick={() => {
+                       if (!allAccessPlan) return;
+                       if (isCoursePurchased(ALL_ACCESS_COURSE_ID)) navigate(getCourseRoute(ALL_ACCESS_COURSE_ID));
+                       else handleEnrollNow(allAccessPlan);
+                     }}>
+                       {isCoursePurchased(ALL_ACCESS_COURSE_ID) ? 'Go to Courses' : 'Get All Access'}
                      </button>
                    </div>
                  </div>
@@ -789,17 +783,17 @@ const Dashboard: React.FC = () => {
                     <thead>
                       <tr>
                         <th>Feature Details</th>
-                        <th>Single Exam Plan (₹79)</th>
-                        <th>Complete Course (₹199)</th>
-                        <th>All Access Pass (₹299)</th>
+                        <th>Single Exam Plan (₹{examPlan.samePrice ? examPlan.minPrice : `${examPlan.minPrice}+`})</th>
+                        <th>Complete Course (₹{completePrice})</th>
+                        <th>All Access Pass (₹{allAccessPrice})</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr>
                         <td>Validity Period</td>
-                        <td><span className="tcl-cell-yes">6 Months Access</span></td>
-                        <td><span className="tcl-cell-yes">12 Months Access</span></td>
-                        <td><span className="tcl-cell-yes-premium">12 Months Access</span></td>
+                        <td><span className="tcl-cell-yes">{examPlan.sameMonths ? `${formatAccessPeriod(examPlan.minMonths)} access` : `${examPlan.minMonths}–${examPlan.maxMonths} months`}</span></td>
+                        <td><span className="tcl-cell-yes">{formatAccessPeriod(completeMonths)} access</span></td>
+                        <td><span className="tcl-cell-yes-premium">{formatAccessPeriod(allAccessMonths)} access</span></td>
                       </tr>
                       <tr>
                         <td>Targeted Exam Mock Tests</td>
@@ -851,7 +845,7 @@ const Dashboard: React.FC = () => {
                       <h3>Course validity kitni hai?</h3>
                     </div>
                     <p className="faq-answer-clean">
-                      Single exam courses ki validity 6 months hai, Complete Typing course ki validity 1 year hai full access ke sath.
+                      {validityFaqCopy(examPlan, completePlan, allAccessPlan)}
                     </p>
                   </div>
 
@@ -990,7 +984,10 @@ const Dashboard: React.FC = () => {
                     enrolledDate={course.enrolledDate}
                     validityMonths={course.validityMonths}
                     expiryDate={course.expiryDate}
-                    onAction={() => navigate(`/courses/${course.id}`)}
+                    onAction={(selected) => {
+                      if (isCourseExpired(selected.id)) handleEnrollNow(selected);
+                      else navigate(getCourseRoute(selected.id));
+                    }}
                   />
                 ))}
               </div>

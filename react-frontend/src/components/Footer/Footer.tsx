@@ -13,10 +13,8 @@ const Footer: React.FC = () => {
         {/* Column 1: Brand Info & Badges */}
         <div className="footer-section logo-section">
           <div className="logo-brand-header">
-            <a
-              href="https://typinghub.in"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/"
               className="logo-link"
               aria-label="TypingHub homepage"
             >
@@ -32,18 +30,13 @@ const Footer: React.FC = () => {
                   target.src = target.src.replace('.webp', '.png');
                 }}
               />
-            </a>
+            </Link>
             <div className="brand-text">
-              <a 
-                href="https://typinghub.in" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="domain-link"
-              >
+              <Link to="/" className="domain-link">
                 <span className="f-typing">Typing</span>
                 <span className="f-hub">Hub</span>
                 <span className="f-in">.in</span>
-              </a>
+              </Link>
               <div className="brand-subtitle">
                 Typing Practice Portal
                 <span className="brand-subtitle-sep" aria-hidden="true"> • </span>

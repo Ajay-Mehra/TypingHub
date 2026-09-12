@@ -225,7 +225,7 @@ const generateCourseCertificate = async (req, res) => {
       return res.status(401).json({ success: false, message: 'Sign in to claim your course certificate.' });
     }
 
-    const entitlement = resolveEntitlement(owner, course);
+    const entitlement = await resolveEntitlement(owner, course);
     if (!entitlement.hasAccess) {
       return res.status(403).json({
         success: false,

@@ -244,7 +244,14 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                   </div>
                 )}
 
-                <div className={`timer ${timeLeft <= 30 ? 'low-time' : ''}`}>
+                {/* role="timer" keeps aria-live off, so the countdown is
+                    identifiable on demand without talking over the candidate
+                    once every second. */}
+                <div
+                  className={`timer ${timeLeft <= 30 ? 'low-time' : ''}`}
+                  role="timer"
+                  aria-label={`Time remaining: ${formatTime(timeLeft)}`}
+                >
                   <FontAwesomeIcon icon={faClock} className="icon" /> {formatTime(timeLeft)}
                 </div>
               </div>
@@ -287,6 +294,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
               }}
               readOnly={!isRunning || isPaused}
               className="typing-area"
+              aria-label="Typing area: retype the passage shown above"
               placeholder={
                 isRunning
                   ? isPaused

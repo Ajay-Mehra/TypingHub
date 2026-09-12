@@ -79,7 +79,10 @@ const securityConfig = {
           'https://pagead2.googlesyndication.com',
           'https://partner.googleadservices.com',
           'https://adservice.google.com',
-          'https://tpc.googlesyndication.com'
+          'https://tpc.googlesyndication.com',
+          // AdSense loads sodar2.js from ep2 to verify traffic quality.
+          'https://*.adtrafficquality.google',
+          'https://cdn0.cuelinks.com'
         ],
         scriptSrcAttr: ["'unsafe-inline'"],
         styleSrc: [
@@ -98,11 +101,20 @@ const securityConfig = {
           ...config.CORS_ORIGIN,
           'https://api.razorpay.com',
           'https://checkout.razorpay.com',
-          'https://www.google-analytics.com',
-          'https://region1.google-analytics.com',
+          // GA4 can collect through analytics.google.com as well as regional
+          // google-analytics hosts. Missing these blocks hits even when the
+          // tag itself loaded successfully. Keep destinations Google-specific.
+          'https://*.google-analytics.com',
+          'https://analytics.google.com',
+          'https://*.analytics.google.com',
+          'https://www.googletagmanager.com',
+          'https://www.google.com',
           'https://cloudflareinsights.com',
           'https://pagead2.googlesyndication.com',
-          'https://googleads.g.doubleclick.net'
+          'https://googleads.g.doubleclick.net',
+          // Sodar fetches its config from ep1 on every AdSense page view.
+          'https://*.adtrafficquality.google',
+          'https://stats.g.doubleclick.net'
         ],
         fontSrc: [
           "'self'",
@@ -117,7 +129,10 @@ const securityConfig = {
           'https://checkout.razorpay.com',
           'https://googleads.g.doubleclick.net',
           'https://pagead2.googlesyndication.com',
-          'https://tpc.googlesyndication.com'
+          'https://tpc.googlesyndication.com',
+          // Sodar renders hidden fraud-detection frames from ep1/ep2 and google.com.
+          'https://*.adtrafficquality.google',
+          'https://www.google.com'
         ],
       },
     },

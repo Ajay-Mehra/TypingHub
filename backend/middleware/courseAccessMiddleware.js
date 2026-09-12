@@ -16,31 +16,24 @@ const resolveCourse = async (rawCourseId) => {
   return Course.findOne({ courseId: value });
 };
 
-/**
- * Decides whether a user currently holds a valid entitlement to a course.
- *
- * Two sources are consulted:
- *  - `courseEntitlements`, which records an expiry derived from the course's
- *    validityMonths at purchase time.
- *  - `purchasedCourses`, the legacy id-only array. Entries there predate expiry
- *    tracking, so they are treated as non-expiring rather than retroactively
- *    revoking access somebody paid for.
- */
-const resolveEntitlement = (user, course) => {
-  if (user && (user.role === 'super_admin' || user.isDefaultAdmin)) {
-    return { hasAccess: true, expired: false, expiresAt: null };
-  }
+const ALL_ACCESS_COURSE_ID = 'all-courses-access';
 
-  const courseKey = String(course._id);
+const isLiveEntitlement = (entitlement) => {
+  if (!entitlement) return false;
+  if (!entitlement.expiresAt) return true;
+  return new Date(entitlement.expiresAt).getTime() >= Date.now();
+};
 
+const accessForCourseId = (user, courseMongoId) => {
+  const courseKey = String(courseMongoId);
   const entitlement = (user.courseEntitlements || [])
     .find((e) => e && e.course && String(e.course) === courseKey);
 
   if (entitlement) {
-    const expired = entitlement.expiresAt && new Date(entitlement.expiresAt).getTime() < Date.now();
+    const live = isLiveEntitlement(entitlement);
     return {
-      hasAccess: !expired,
-      expired: Boolean(expired),
+      hasAccess: live,
+      expired: Boolean(entitlement.expiresAt) && !live,
       expiresAt: entitlement.expiresAt || null
     };
   }
@@ -49,6 +42,52 @@ const resolveEntitlement = (user, course) => {
     .some((id) => id && String(id) === courseKey);
 
   return { hasAccess: legacy, expired: false, expiresAt: null };
+};
+
+/**
+ * Decides whether a user currently holds a valid entitlement to a course.
+ *
+ * Two sources are consulted:
+ *  - `courseEntitlements`, which records an expiry derived from the course's
+ *    validityMonths at purchase time. Changing the catalog later does not
+ *    rewrite this date.
+ *  - `purchasedCourses`, the legacy id-only array. Entries there predate expiry
+ *    tracking, so they are treated as non-expiring rather than retroactively
+ *    revoking access somebody paid for.
+ *
+ * A live All Courses Access Pass also unlocks every other course until that
+ * pass itself expires.
+ */
+const evaluateEntitlement = (user, course, allAccessCourse) => {
+  if (user && (user.role === 'super_admin' || user.isDefaultAdmin)) {
+    return { hasAccess: true, expired: false, expiresAt: null };
+  }
+
+  const direct = accessForCourseId(user, course._id);
+  if (direct.hasAccess) return direct;
+
+  if (!allAccessCourse || String(course._id) === String(allAccessCourse._id)) {
+    return direct;
+  }
+
+  const bundle = accessForCourseId(user, allAccessCourse._id);
+  if (bundle.hasAccess) return bundle;
+  if (direct.expired || bundle.expired) {
+    return {
+      hasAccess: false,
+      expired: true,
+      expiresAt: direct.expiresAt || bundle.expiresAt
+    };
+  }
+  return direct;
+};
+
+const resolveEntitlement = async (user, course) => {
+  let bundle = null;
+  if (course.courseId !== ALL_ACCESS_COURSE_ID) {
+    bundle = await Course.findOne({ courseId: ALL_ACCESS_COURSE_ID }).select('_id').lean();
+  }
+  return evaluateEntitlement(user, course, bundle);
 };
 
 /**
@@ -89,7 +128,7 @@ const verifyCourseAccess = (courseIdParam = 'courseId') => {
         return res.status(401).json({ success: false, message: 'Authentication required' });
       }
 
-      const entitlement = resolveEntitlement(user, course);
+      const entitlement = await resolveEntitlement(user, course);
 
       if (!entitlement.hasAccess) {
         return res.status(403).json({
@@ -140,7 +179,7 @@ const checkCourseAccessOptional = async (req, res, next) => {
     const user = await User.findById(userId).select('purchasedCourses courseEntitlements role isDefaultAdmin');
     if (!user) return next();
 
-    const entitlement = resolveEntitlement(user, course);
+    const entitlement = await resolveEntitlement(user, course);
     req.hasAccess = entitlement.hasAccess;
     req.purchaseInfo = {
       courseId: String(course._id),
@@ -158,7 +197,9 @@ const checkCourseAccessOptional = async (req, res, next) => {
 };
 
 module.exports = {
+  ALL_ACCESS_COURSE_ID,
   verifyCourseAccess,
   checkCourseAccessOptional,
-  resolveEntitlement
+  resolveEntitlement,
+  evaluateEntitlement
 };

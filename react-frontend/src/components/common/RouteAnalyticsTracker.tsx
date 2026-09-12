@@ -4,18 +4,19 @@ import { useLocation } from 'react-router-dom';
 const GA_MEASUREMENT_ID = 'G-815F7YF0FN';
 
 /**
- * RouteAnalyticsTracker — Automatically captures page views for SPA navigation.
- * Whenever the user navigates between routes in TypingHub, it reports
- * page_path, page_location, and page_title to Google Analytics 4.
+ * RouteAnalyticsTracker — Reports every view to Google Analytics 4, including
+ * the first one, because index.html configures the tag with
+ * send_page_view: false. Sending an explicit page_view event rather than
+ * repeating the config command keeps one view per navigation; repeating config
+ * re-initialised the tag and produced a second view on every page load.
  */
 const RouteAnalyticsTracker: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
     if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
-      const pagePath = location.pathname + location.search;
-      (window as any).gtag('config', GA_MEASUREMENT_ID, {
-        page_path: pagePath,
+      (window as any).gtag('event', 'page_view', {
+        send_to: GA_MEASUREMENT_ID,
         page_location: window.location.href,
         page_title: document.title
       });

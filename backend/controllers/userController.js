@@ -6,6 +6,7 @@ const Course = require('../models/Course');
 const CourseCoupon = require('../models/CourseCoupon');
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
+const { timingSafeCompare } = require('../utils/secureCompare');
 
 // POST /api/users/:userId/purchase
 exports.purchaseCourse = async (req, res) => {
@@ -89,7 +90,7 @@ exports.purchaseCourse = async (req, res) => {
         .update(body.toString())
         .digest('hex');
 
-      if (expectedSignature !== razorpaySignature) {
+      if (!timingSafeCompare(expectedSignature, razorpaySignature)) {
         return res.status(400).json({ error: 'Invalid payment signature verification failed.' });
       }
 
@@ -208,12 +209,30 @@ exports.getPurchasedCourses = async (req, res) => {
   }
 
   try {
-    const user = await User.findById(userId).populate({
-      path: 'purchasedCourses',
-      model: 'Course' // Explicitly enforce querying Course collection
-    });
+    const user = await User.findById(userId)
+      .populate({
+        path: 'purchasedCourses',
+        model: 'Course'
+      })
+      .select('purchasedCourses courseEntitlements');
     if (!user) return res.status(404).json({ error: 'User not found' });
-    res.json(user.purchasedCourses || []);
+
+    const entitlementById = new Map(
+      (user.courseEntitlements || []).map((entitlement) => [String(entitlement.course), entitlement])
+    );
+
+    const list = (user.purchasedCourses || []).filter(Boolean).map((course) => {
+      const plain = typeof course.toObject === 'function' ? course.toObject() : course;
+      const entitlement = entitlementById.get(String(plain._id));
+      return {
+        ...plain,
+        purchasedAt: entitlement?.purchasedAt || null,
+        expiresAt: entitlement ? (entitlement.expiresAt || null) : null,
+        amountPaid: entitlement?.amountPaid
+      };
+    });
+
+    res.json(list);
   } catch (err) {
     console.error('getPurchasedCourses error:', err);
     res.status(500).json({ error: 'Server error' });

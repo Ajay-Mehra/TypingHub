@@ -7,6 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useCourse } from '../../contexts/CourseContext';
 import { getAccessToken } from '../../utils/authToken';
 import { API_CONFIG } from '../../config/api';
+import { formatMonthsLabel } from '../../utils/coursePlans';
 import './CourseCheckoutModal.css';
 
 interface CourseCheckoutModalProps {
@@ -244,7 +245,7 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
               
               <div className="summary-row">
                 <span>Validity Duration</span>
-                <span style={{ fontWeight: 700, color: '#2563eb' }}>{course.validityMonths} Months</span>
+                <span style={{ fontWeight: 700, color: '#2563eb' }}>{formatMonthsLabel(course.validityMonths)}</span>
               </div>
               
               <div className="summary-row total">

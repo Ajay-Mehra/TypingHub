@@ -358,7 +358,6 @@ const App = () => {
                           />
                           {/* Legacy & Canonical Normalization Redirects */}
                           <Route path="/index.html" element={<Navigate to="/" replace />} />
-                          <Route path="/admin.html" element={<Navigate to="/admin-secret-9382xj" replace />} />
                           <Route path="/home" element={<Navigate to="/" replace />} />
 
                           <Route path="*" element={<NotFound />} />

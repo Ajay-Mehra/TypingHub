@@ -133,9 +133,9 @@ const coursesData = [
     featured: false,
   },
   {
-    id: 'all-access-pass',
-    title: 'All Access Pass',
-    description: 'Unlimited access to all courses for 1 year.',
+    id: 'all-courses-access',
+    title: 'All Courses Access Pass',
+    description: 'Unlimited access to all exam courses and the Complete Typing Course.',
     price: '₹299',
     category: 'Bundle',
     featured: true,

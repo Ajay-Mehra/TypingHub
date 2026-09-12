@@ -1,6 +1,7 @@
 const cache = require('../utils/cache');
 const http = require('http');
 const { runAgentReadinessTests } = require('./agent_readiness.test');
+const { runCourseEntitlementTests } = require('./course_entitlement.test');
 
 // Helper to make async HTTP GET requests
 const getJson = (url) => {
@@ -78,6 +79,13 @@ async function runTests() {
   } catch (err) {
     failed++;
     console.error('Cache Unit tests failed with error:', err);
+  }
+
+  try {
+    runCourseEntitlementTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Course entitlement tests failed with error:', err);
   }
 
   // --- 1b. Server-side typing score ---

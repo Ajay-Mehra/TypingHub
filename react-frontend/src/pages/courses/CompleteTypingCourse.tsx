@@ -42,6 +42,8 @@ import wristPostureImg from '../../assets/wrist-posture-guide.png';
 import homeRowHandImg from '../../assets/home-row-hand-guide.png';
 import './CompleteTypingCourse.css';
 import { readJSON } from '../../utils/safeStorage';
+import { courseService } from '../../services/courseService';
+import { COMPLETE_COURSE_ID, formatAccessPeriod, toCheckoutCourse } from '../../utils/coursePlans';
 
 interface Level {
   id: number;
@@ -69,41 +71,61 @@ interface Phase {
 const CompleteTypingCourse: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { isCoursePurchased } = useCourse();
+  const { isCoursePurchased, isCourseExpired } = useCourse();
   const isSuperAdmin = user?.role === 'superadmin' || user?.role === 'admin';
-  const isPurchased = isCoursePurchased('complete-typing-course');
+  const isPurchased = isCoursePurchased(COMPLETE_COURSE_ID);
+  const isExpired = isCourseExpired(COMPLETE_COURSE_ID);
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
+  const [catalogCourse, setCatalogCourse] = useState<any>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    courseService.getAllCourses()
+      .then((list) => {
+        if (cancelled) return;
+        const found = list.find((item) => item.courseId === COMPLETE_COURSE_ID);
+        if (found) setCatalogCourse(found);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   // If user just logged in and intended this course, open checkout immediately
   useEffect(() => {
-    if (user && sessionStorage.getItem('intendedCourseId') === 'complete-typing-course' && !isPurchased) {
+    const intended = sessionStorage.getItem('intendedCourseId');
+    if (user && (intended === COMPLETE_COURSE_ID || intended === 'complete-typing') && !isPurchased) {
       sessionStorage.removeItem('intendedCourseId');
       setIsCheckoutModalOpen(true);
     }
   }, [user, isPurchased]);
 
-  const completeCourseCheckoutData = {
-    id: 'complete-typing-course',
-    title: 'Complete Touch Typing Course',
-    description: 'Master touch typing with our 30-level interactive curriculum from scratch to 40+ WPM.',
-    price: '₹199',
-    priceNumeric: 199,
-    originalPrice: 499,
-    validityMonths: 12,
-    category: 'Complete',
-    features: [
-      '30 Structured Progressive Lessons',
-      'Home Row to Real Exam Speed Training',
-      'Muscle Memory & Finger Placement Drills',
-      'Official Verified Graduation Certificate'
-    ]
-  };
+  const validityMonths = Number(catalogCourse?.validityMonths || 12);
+  const priceNumeric = Number(catalogCourse?.discountedPrice || 199);
+
+  const completeCourseCheckoutData = toCheckoutCourse({
+    ...(catalogCourse || {}),
+    id: COMPLETE_COURSE_ID,
+    title: catalogCourse?.title || 'Complete Touch Typing Course',
+    description: catalogCourse?.description || 'Master touch typing with our 30-level interactive curriculum from scratch to 40+ WPM.',
+    discountedPrice: priceNumeric,
+    originalPrice: catalogCourse?.originalPrice || 499,
+    validityMonths,
+    category: catalogCourse?.category || 'Complete',
+    features: catalogCourse?.features?.length
+      ? catalogCourse.features
+      : [
+          '30 Structured Progressive Lessons',
+          'Home Row to Real Exam Speed Training',
+          'Muscle Memory & Finger Placement Drills',
+          'Official Verified Graduation Certificate'
+        ]
+  });
 
   const handleEnrollClick = () => {
     if (!user) {
-      sessionStorage.setItem('intendedCourseId', 'complete-typing-course');
+      sessionStorage.setItem('intendedCourseId', COMPLETE_COURSE_ID);
       setIsAuthModalOpen(true);
       return;
     }
@@ -638,7 +660,7 @@ const CompleteTypingCourse: React.FC = () => {
                     e.currentTarget.style.boxShadow = '0 2px 4px rgba(15, 23, 42, 0.16), 0 10px 22px -8px rgba(30, 58, 138, 0.75)';
                   }}
                 >
-                  <span>⚡ Enroll Now • ₹199 Lifetime Access</span>
+                  <span>{isExpired ? `🔄 Renew • ₹${priceNumeric}` : `⚡ Enroll Now • ₹${priceNumeric} for ${formatAccessPeriod(validityMonths)}`}</span>
                 </button>
                 
                 <button 

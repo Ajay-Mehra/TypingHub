@@ -9,6 +9,8 @@ import UserAuthModal from '../Auth/UserAuthModal';
 import { CourseCheckoutModal } from '../Checkout/CourseCheckoutModal';
 import { ExamInfoData } from '../../types/examInfo';
 import { readJSONArray } from '../../utils/safeStorage';
+import { courseService } from '../../services/courseService';
+import { formatAccessPeriod, toCheckoutCourse } from '../../utils/coursePlans';
 
 export interface CoursePageLayoutProps {
   courseId: string;
@@ -44,11 +46,29 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
 }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { isCoursePurchased } = useCourse();
+  const { isCoursePurchased, isCourseExpired } = useCourse();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
+  const [catalogCourse, setCatalogCourse] = useState<any>(null);
 
   const isPurchased = isCoursePurchased(courseId);
+  const isExpired = isCourseExpired(courseId);
+  const validityMonths = Number(catalogCourse?.validityMonths || 6);
+  const priceNumeric = Number(catalogCourse?.discountedPrice || 79);
+
+  useEffect(() => {
+    let cancelled = false;
+    courseService.getAllCourses()
+      .then((list) => {
+        if (cancelled) return;
+        const found = list.find((item) => item.courseId === courseId);
+        if (found) setCatalogCourse(found);
+      })
+      .catch(() => {
+        /* Checkout still opens with the catalog fallback below. */
+      });
+    return () => { cancelled = true; };
+  }, [courseId]);
 
   // If user just logged in and intended this course, open checkout immediately
   useEffect(() => {
@@ -58,22 +78,24 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
     }
   }, [user, courseId, isPurchased]);
 
-  const courseCheckoutData = {
+  const courseCheckoutData = toCheckoutCourse({
+    ...(catalogCourse || {}),
     id: courseId,
-    title: testName,
-    description: `Official ${testName} course with 100+ authentic exam passages and speed analytics.`,
-    price: '₹79',
-    priceNumeric: 79,
-    originalPrice: 199,
-    validityMonths: 6,
-    category: 'Govt',
-    features: [
-      '100+ Authentic Previous Year Passages',
-      'Real Exam Timer (10 Min) & Evaluation Rules',
-      'Speed Analytics & Net WPM Calculation',
-      'Lifetime Access to All Mock Tests'
-    ]
-  };
+    title: catalogCourse?.title || testName,
+    description: catalogCourse?.description || `Official ${testName} course with 100+ authentic exam passages and speed analytics.`,
+    discountedPrice: priceNumeric,
+    originalPrice: catalogCourse?.originalPrice || 199,
+    validityMonths,
+    category: catalogCourse?.category || 'Govt',
+    features: catalogCourse?.features?.length
+      ? catalogCourse.features
+      : [
+          '100+ Authentic Previous Year Passages',
+          'Real Exam Timer (10 Min) & Evaluation Rules',
+          'Speed Analytics & Net WPM Calculation',
+          `All Mock Tests for ${formatAccessPeriod(validityMonths)}`
+        ]
+  });
 
   const handleEnrollClick = () => {
     if (!user) {
@@ -314,7 +336,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
                   e.currentTarget.style.boxShadow = '0 2px 4px rgba(15, 23, 42, 0.16), 0 10px 22px -8px rgba(30, 58, 138, 0.75)';
                 }}
               >
-                <span>⚡ Enroll Now • ₹79 Only</span>
+                <span>{isExpired ? `🔄 Renew • ₹${priceNumeric}` : `⚡ Enroll Now • ₹${priceNumeric}`}</span>
               </button>
               
               <button 
