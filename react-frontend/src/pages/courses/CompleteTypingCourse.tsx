@@ -110,7 +110,7 @@ const CompleteTypingCourse: React.FC = () => {
     title: catalogCourse?.title || 'Complete Touch Typing Course',
     description: catalogCourse?.description || 'Master touch typing with our 30-level interactive curriculum from scratch to 40+ WPM.',
     discountedPrice: priceNumeric,
-    originalPrice: catalogCourse?.originalPrice || 499,
+    originalPrice: catalogCourse?.originalPrice || 599,
     validityMonths,
     category: catalogCourse?.category || 'Complete',
     features: catalogCourse?.features?.length

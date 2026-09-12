@@ -84,7 +84,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
     title: catalogCourse?.title || testName,
     description: catalogCourse?.description || `Official ${testName} course with 100+ authentic exam passages and speed analytics.`,
     discountedPrice: priceNumeric,
-    originalPrice: catalogCourse?.originalPrice || 199,
+    originalPrice: catalogCourse?.originalPrice || 249,
     validityMonths,
     category: catalogCourse?.category || 'Govt',
     features: catalogCourse?.features?.length

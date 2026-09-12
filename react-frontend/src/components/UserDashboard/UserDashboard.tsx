@@ -1105,8 +1105,8 @@ const Dashboard: React.FC = () => {
               </div>
               <div className="udb-modal-body">
                 <div className="udb-info-row"><label>Email</label><span>support@typinghub.in</span></div>
-                <div className="udb-info-row" style={{ marginTop: 8 }}><label>Phone</label><span>1800-123-4567</span></div>
-                <p style={{ marginTop: 16, fontSize: 13, color: '#475569' }}>We respond within 24 hours on all working days.</p>
+                <div className="udb-info-row" style={{ marginTop: 8 }}><label>Telegram</label><span>@TypingHubOfficial</span></div>
+                <p style={{ marginTop: 16, fontSize: 13, color: '#475569' }}>We respond within 24 hours on working days via email or Telegram.</p>
               </div>
             </div>
           </div>
@@ -1126,7 +1126,7 @@ const Dashboard: React.FC = () => {
                 <h4>1. Account Terms</h4>
                 <p>By creating an account, you agree to our terms of service and privacy policy.</p>
                 <h4>2. Course Access</h4>
-                <p>Courses are valid for the duration specified at the time of purchase (typically 6-12 months).</p>
+                <p>Course access lasts for the validity shown at checkout and stored on that purchase. Later catalog price or validity changes do not shorten an existing entitlement.</p>
                 <h4>3. Payment Terms</h4>
                 <p>All payments are secure and processed through our payment gateway.</p>
                 <h4>4. Refund Policy</h4>

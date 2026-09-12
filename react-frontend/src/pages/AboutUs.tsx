@@ -41,24 +41,24 @@ const AboutUs: React.FC = () => {
 
   // Short enough to sit on one line; each carries its own colour.
   const topAnnouncements = [
-    { icon: faGlobe, text: 'All 28 States & UTs', tone: 'is-blue' },
-    { icon: faDisplay, text: 'Real TCS iON & NTA Layouts', tone: 'is-green' },
-    { icon: faCertificate, text: 'QR Verified Certificates', tone: 'is-orange' },
-    { icon: faHeadset, text: '24/7 Mentorship & Support', tone: 'is-purple' }
+    { icon: faGlobe, text: 'SSC, Railway, Police & Courts', tone: 'is-blue' },
+    { icon: faDisplay, text: 'Exam-pattern mock layouts', tone: 'is-green' },
+    { icon: faCertificate, text: 'QR verified certificates', tone: 'is-orange' },
+    { icon: faHeadset, text: 'Practice any time', tone: 'is-purple' }
   ];
 
   const stats = [
-    { icon: faUserGraduate, number: '50,000+', label: 'Active Aspirants', family: 'blue' },
-    { icon: faAward, number: '95%', label: 'Qualification Rate', family: 'green' },
-    { icon: faBook, number: '1,000+', label: 'Practice Passages', family: 'orange' },
-    { icon: faChalkboardTeacher, number: '100+', label: 'Exam Layout Formats', family: 'purple' },
+    { icon: faUserGraduate, number: '20+', label: 'Exam patterns covered', family: 'blue' },
+    { icon: faAward, number: '95%+', label: 'Exam accuracy target', family: 'green' },
+    { icon: faBook, number: '30', label: 'Typing course levels', family: 'orange' },
+    { icon: faChalkboardTeacher, number: 'Free', label: 'Unlimited mock practice', family: 'purple' },
   ];
 
   const features = [
     { icon: faGraduationCap, title: 'Expert-Led Learning', desc: 'Courses designed by typing experts with years of government exam preparation experience.', family: 'blue' },
     { icon: faLaptopCode, title: 'Comprehensive Practice', desc: 'Vast library of typing tests, practice materials, and exam-specific resources.', family: 'green' },
     { icon: faChartLine, title: 'Track Your Progress', desc: 'Monitor improvement with detailed analytics and real-time performance tracking.', family: 'orange' },
-    { icon: faUsers, title: 'Community Support', desc: 'Join thousands of learners and get guidance from experienced mentors.', family: 'purple' },
+    { icon: faUsers, title: 'Candidate Support', desc: 'Email, Telegram and WhatsApp support for test, course and certificate questions.', family: 'purple' },
     { icon: faCertificate, title: 'Earn Certificates', desc: 'Get recognized certificates to showcase your typing proficiency to employers.', family: 'blue' },
     { icon: faClock, title: '24/7 Access', desc: 'Practice anytime, anywhere on our fast, mobile-friendly platform.', family: 'green' },
   ];
@@ -128,22 +128,22 @@ const AboutUs: React.FC = () => {
   const timeline = [
     { year: '2023', title: 'Founded', desc: 'TypingHub was launched with a vision to make government exam typing preparation accessible to all.', family: 'blue' },
     { year: '2024', title: 'Grew Fast', desc: 'Launched comprehensive exam-specific typing courses covering SSC, RRB and state exams.', family: 'green' },
-    { year: '2025', title: '50K Milestone', desc: 'Crossed 50,000 active students and introduced real-time exam layout simulators.', family: 'orange' },
+    { year: '2025', title: 'Exam layout simulators', desc: 'Added exam-pattern timers, fonts and scoring so mocks follow SSC, RRB and court rules.', family: 'orange' },
     { year: '2026', title: 'Pan-India Platform', desc: 'Expanded to cover all major government exams and introduced weekly typing competitions.', family: 'purple' },
   ];
 
   const recognitions = [
-    { icon: faAward, title: 'Best Ed-Tech Platform', desc: 'Awarded for excellence in online typing education — 2023.', family: 'blue' },
-    { icon: faHandshake, title: 'Government Partner', desc: 'Official partner for state-level typing certification programs.', family: 'green' },
-    { icon: faGlobe, title: 'Pan-India Presence', desc: 'Trusted by institutes and coaching centres across 20+ states.', family: 'orange' },
-    { icon: faStar, title: '4.8★ Rated', desc: 'Rated 4.8 out of 5 by over 10,000 students on various platforms.', family: 'purple' },
+    { icon: faAward, title: 'Exam-pattern scoring', desc: 'Mocks follow published speed, duration and error rules for each exam we cover.', family: 'blue' },
+    { icon: faHandshake, title: 'Independent practice site', desc: 'TypingHub is not affiliated with SSC, RRB or any government body. We only provide practice.', family: 'green' },
+    { icon: faGlobe, title: 'Hindi and English', desc: 'English QWERTY plus Hindi Krutidev 010 and Mangal Inscript / Remington layouts.', family: 'orange' },
+    { icon: faStar, title: 'QR certificates', desc: 'Speed certificates include a unique ID that anyone can verify on this website.', family: 'purple' },
   ];
 
   return (
     <div id="about-us-page" className="th-scope th-doc">
       <Helmet>
-        <title>About Us — TypingHub | India&apos;s #1 Typing Test Platform for Govt Exams</title>
-        <meta name="description" content="Discover TypingHub — India's premier typing learning and exam practice portal. Trusted by 50,000+ aspirants for SSC CGL, CHSL, RRB NTPC, State Police and High Court typing tests." />
+        <title>About Us — TypingHub | Govt exam typing practice</title>
+        <meta name="description" content="TypingHub is an independent typing practice site for SSC CGL, CHSL, RRB NTPC, police and court exams, with exam-pattern mocks and QR-verified certificates." />
         <meta name="keywords" content="TypingHub about us, government typing exam platform, SSC DEST practice, RRB NTPC typing, Hindi Krutidev Mangal typing" />
         <link rel="canonical" href="https://typinghub.in/about-us" />
       </Helmet>
@@ -152,8 +152,8 @@ const AboutUs: React.FC = () => {
       <section className="doc-section doc-head is-centered">
         <h1>Empowering India&apos;s Government Exam Aspirants</h1>
         <p className="doc-head-lead">
-          India&apos;s most trusted typing practice &amp; learning ecosystem designed specifically for
-          SSC CGL, CHSL, RRB NTPC, State Police, and High Court typing tests.
+          Typing practice built for SSC CGL, CHSL, RRB NTPC, police and court exams —
+          exam-pattern mocks, Hindi and English layouts, and QR-verified certificates.
         </p>
         <div className="doc-meta is-compact">
           {topAnnouncements.map((ann, i) => (
@@ -427,8 +427,8 @@ const AboutUs: React.FC = () => {
           <span className="doc-strip-eyebrow">Get started</span>
           <h2 id="au-cta-heading">Ready to start your govt exam preparation?</h2>
           <p>
-            Join over 50,000 students achieving high speed, zero errors, and verified typing
-            certificates on TypingHub.
+            Practice exam-pattern mocks, build speed and accuracy, and download a QR-verified
+            typing certificate when you qualify the free certificate test.
           </p>
         </div>
         <div className="doc-strip-actions">

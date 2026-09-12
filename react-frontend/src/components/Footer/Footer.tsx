@@ -45,7 +45,7 @@ const Footer: React.FC = () => {
             </div>
           </div>
           <p className="brand-desc">
-            India&apos;s most trusted typing practice portal for government exams. Practice SSC CGL, CHSL, RRB NTPC, Police, and Court typing tests with real exam interfaces and instant speed evaluation.
+            Independent typing practice for government exams. Practice SSC CGL, CHSL, RRB NTPC, Police, and Court typing tests with exam-pattern interfaces and instant speed evaluation.
           </p>
           <div className="feature-badges">
             <span className="badge-pill"><span className="badge-check">✓</span> Free Practice</span>

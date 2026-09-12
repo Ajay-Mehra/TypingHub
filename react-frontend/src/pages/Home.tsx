@@ -392,7 +392,7 @@ const Home: React.FC = () => {
   // SEO data
   const seoData = {
     title: 'Official TypingHub - Typing Tests for Government Exams',
-    description: 'Official TypingHub - Master typing for government exams. Free SSC-CGL, SSC-CHSL, RRB-NTPC typing tests. Practice Hindi & English typing with real exam patterns. Get typing certificates and improve speed & accuracy. 50,000+ students trust us for government exam preparation.',
+    description: 'Official TypingHub - Master typing for government exams. Free SSC-CGL, SSC-CHSL, RRB-NTPC typing tests. Practice Hindi & English typing with real exam patterns. Get typing certificates and improve speed & accuracy.',
     canonicalUrl: 'https://typinghub.in/',
     ogImage: 'https://typinghub.in/images/Main_LOGO.webp',
     language: 'en',
@@ -1021,9 +1021,9 @@ const Home: React.FC = () => {
         <div className="achievements-grid-clean">
           <div className="th-card th-card--accent achievement-card-clean blue">
             <div className="th-icon blue"><FontAwesomeIcon icon={faUserGraduate} aria-hidden="true" /></div>
-            <div className="achievement-number-clean">50,000+</div>
-            <div className="achievement-text-clean">Active Exam Aspirants</div>
-            <span className="achievement-foot">Pan-India reach</span>
+            <div className="achievement-number-clean">30</div>
+            <div className="achievement-text-clean">Interactive Course Levels</div>
+            <span className="achievement-foot">Home row to exam speed</span>
           </div>
           <div className="th-card th-card--accent achievement-card-clean green">
             <div className="th-icon green"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
@@ -1046,7 +1046,7 @@ const Home: React.FC = () => {
         </div>
 
         <p className="home-rating-line">
-          {`Figures reflect TypingHub platform usage data for 2024-25. Last reviewed: ${contentReviewedLabel}.`}
+          {`Counts on this page are what the platform actually offers today, not unverified user totals. Last reviewed: ${contentReviewedLabel}.`}
         </p>
       </section>
 

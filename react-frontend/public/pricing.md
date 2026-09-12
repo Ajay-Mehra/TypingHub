@@ -1,6 +1,8 @@
 # TypingHub.in Pricing & Subscription Plans
 
-> Authoritative machine-readable pricing tiers, feature breakdowns, and access limits for TypingHub.in.
+> Snapshot of seeded catalog defaults. Live selling prices, MRP, and validity
+> come from `/api/courses` (admin Course documents). Checkout charges
+> `discountedPrice`; new purchases store `expiresAt` from `validityMonths` at buy time.
 > All pricing is listed in Indian Rupees (INR, ₹) inclusive of all applicable taxes.
 > Official Website: https://typinghub.in | Support: payments@typinghub.in
 
