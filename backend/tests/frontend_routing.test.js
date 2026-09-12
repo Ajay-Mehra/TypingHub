@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { canonicalPath, frontendRedirects, createFrontendAssets } = require('../middleware/frontendRedirects');
 const { isKnownRoute, getFrontendHtml, agentReadinessMiddleware } = require('../middleware/agentHandler');
+const { applyBlogArticleSnapshot } = require('../utils/blogCrawlerHtml');
 const Blog = require('../models/Blog');
 const Product = require('../models/Card');
 
@@ -82,6 +83,86 @@ async function main() {
     assert.equal(headers['X-Robots-Tag'], undefined, 'Temporary errors must not mark a valid article noindex');
   } finally { Blog.exists = originalExists; }
 
+  const articleShell = [
+    '<html><head><title>Home</title>',
+    '<meta name="description" content="x">',
+    '<meta property="og:title" content="x">',
+    '<meta property="og:description" content="x">',
+    '<meta property="og:url" content="x">',
+    '<meta name="twitter:title" content="x">',
+    '<meta name="twitter:description" content="x">',
+    '</head><body><div id="root"></div></body></html>'
+  ].join('');
+  const articleHtml = applyBlogArticleSnapshot(articleShell, {
+    slug: 'routing-test-article',
+    title: 'Routing <Test> Article',
+    content: '<p>Visible article body.</p><script>alert(1)</script><p onclick="evil()">More</p>',
+    summary: 'Routing test summary'
+  });
+  assert.match(articleHtml, /data-prerendered="blog\/routing-test-article"/);
+  assert.match(articleHtml, /id="individual-blog-page"/);
+  assert.match(articleHtml, /Routing &lt;Test&gt; Article/);
+  assert.match(articleHtml, /Visible article body/);
+  assert.ok(!articleHtml.includes('<script>'));
+  assert.ok(!articleHtml.includes('onclick='));
+  assert.equal(
+    applyBlogArticleSnapshot(articleHtml, { slug: 'other', title: 'x', content: 'y' }),
+    articleHtml,
+    'Existing article snapshots must not be rewritten'
+  );
+
+  const originalFindOne = Blog.findOne;
+  try {
+    Blog.exists = async query => query.slug === 'routing-test-article';
+    Blog.findOne = query => ({
+      lean: async () => (query.slug === 'routing-test-article' ? {
+        slug: 'routing-test-article',
+        title: 'Routing Test Article',
+        content: '<p>Crawler-visible article body for routing tests.</p>',
+        metaTitle: 'Routing Test Article',
+        metaDescription: 'Routing test description'
+      } : null)
+    });
+    const injectedHeaders = {};
+    let injectedStatus;
+    let injectedBody = '';
+    const injected = {
+      setHeader: (name, value) => { injectedHeaders[name] = value; },
+      status: code => { injectedStatus = code; return injected; },
+      send: value => { injectedBody = value; return injected; }
+    };
+    await agentReadinessMiddleware(
+      { path: '/blog/routing-test-article', headers: { accept: 'text/html' } },
+      injected,
+      () => assert.fail('Published article must be served')
+    );
+    assert.equal(injectedStatus, 200);
+    assert.match(injectedBody, /data-prerendered="blog\/routing-test-article"/);
+    assert.match(injectedBody, /Crawler-visible article body for routing tests/);
+    assert.ok(!injectedBody.includes('data-prerendered="home"'));
+    assert.match(injectedBody, /href="https:\/\/typinghub.in\/blog\/routing-test-article"/);
+
+    Blog.findOne = () => ({ lean: async () => { throw new Error('Temporary database outage'); } });
+    const lookupHeaders = {};
+    let lookupStatus;
+    const lookup = {
+      setHeader: (name, value) => { lookupHeaders[name] = value; },
+      status: code => { lookupStatus = code; return lookup; },
+      send: () => lookup
+    };
+    await agentReadinessMiddleware(
+      { path: '/blog/routing-test-article', headers: { accept: 'text/html' } },
+      lookup,
+      () => assert.fail('Lookup outage after exists must return 503')
+    );
+    assert.equal(lookupStatus, 503);
+    assert.equal(lookupHeaders['Retry-After'], '60');
+    assert.equal(lookupHeaders['X-Robots-Tag'], undefined, 'Temporary errors must not mark a valid article noindex');
+  } finally {
+    Blog.exists = originalExists;
+    Blog.findOne = originalFindOne;
+  }
+
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'typinghub-routing-'));
   try {
     const shell = '<html><head><link rel="canonical" href="https://typinghub.in/"></head><body><div id="root"></div></body></html>';
@@ -94,6 +175,11 @@ async function main() {
       path.join(fixture, 'about-us/index.html'),
       shell.replace('<div id="root"></div>', '<div id="root" data-prerendered="about-us">About copy</div>')
     );
+    fs.mkdirSync(path.join(fixture, 'blog', 'already-prerendered-article'), { recursive: true });
+    fs.writeFileSync(
+      path.join(fixture, 'blog/already-prerendered-article/index.html'),
+      shell.replace('<div id="root"></div>', '<div id="root" data-prerendered="blog/already-prerendered-article"><h1>Saved article</h1></div>')
+    );
     assert.match(getFrontendHtml('/', fixture), /data-prerendered="home"/);
     assert.match(getFrontendHtml('/about-us', fixture), /data-prerendered="about-us"/);
     assert.ok(!getFrontendHtml('/about-us', fixture).includes('data-prerendered="home"'));
@@ -104,6 +190,8 @@ async function main() {
       assert.equal((html.match(/rel="canonical"/g) || []).length, 1);
     }
     assert.match(getFrontendHtml('/typegear', fixture), /<title>TypeGear<\/title>/);
+    assert.match(getFrontendHtml('/blog/already-prerendered-article', fixture), /data-prerendered="blog\/already-prerendered-article"/);
+    assert.ok(!getFrontendHtml('/blog/already-prerendered-article', fixture).includes('data-prerendered="home"'));
   } finally {
     // Only remove the unique fixture directory this test just created.
     assert.equal(path.dirname(path.resolve(fixture)), path.resolve(os.tmpdir()));
@@ -162,6 +250,62 @@ async function main() {
         assert.ok(html.includes(needle), `${route} must include crawler text: ${needle}`);
       }
       assert.ok(!html.includes('50,000'), `${route} must not revive unverifiable user counts`);
+    }
+    const liveExists = Blog.exists;
+    const liveFindOne = Blog.findOne;
+    try {
+      Blog.exists = async query => query.slug === 'routing-test-article' || liveExists.call(Blog, query);
+      Blog.findOne = query => {
+        if (query.slug === 'routing-test-article') {
+          return {
+            lean: async () => ({
+              slug: 'routing-test-article',
+              title: 'Routing Test Article',
+              content: '<p>Crawler-visible article body for routing tests.</p>',
+              metaTitle: 'Routing Test Article',
+              metaDescription: 'Routing test description'
+            })
+          };
+        }
+        return liveFindOne.call(Blog, query);
+      };
+      const article = await fetch(`${origin}/blog/routing-test-article`, {
+        redirect: 'manual',
+        headers: { Accept: 'text/html' }
+      });
+      assert.equal(article.status, 200, '/blog/routing-test-article must return 200 without a directory redirect');
+      const articleHtml = await article.text();
+      assert.ok(articleHtml.includes('data-prerendered="blog/routing-test-article"'));
+      assert.ok(articleHtml.includes('Crawler-visible article body for routing tests'));
+      assert.ok(!articleHtml.includes('data-prerendered="home"'));
+      assert.ok(articleHtml.includes('href="https://typinghub.in/blog/routing-test-article"'));
+    } finally {
+      Blog.exists = liveExists;
+      Blog.findOne = liveFindOne;
+    }
+    const preview = await fetch(`${origin}/blog/preview`, { headers: { Accept: 'text/html' } });
+    assert.equal(preview.status, 200);
+    assert.match(preview.headers.get('x-robots-tag') || '', /noindex/);
+    assert.ok(!(await preview.text()).includes('data-prerendered="blog/'));
+    const blogDir = path.join(buildDir, 'blog');
+    if (fs.existsSync(blogDir)) {
+      const prerenderedArticles = fs.readdirSync(blogDir, { withFileTypes: true })
+        .filter(entry => entry.isDirectory())
+        .map(entry => entry.name)
+        .filter(name => {
+          const file = path.join(blogDir, name, 'index.html');
+          return fs.existsSync(file)
+            && fs.readFileSync(file, 'utf8').includes(`data-prerendered="blog/${name}"`);
+        });
+      if (prerenderedArticles.length) {
+        const route = `/blog/${prerenderedArticles[0]}`;
+        const snapshot = await fetch(`${origin}${route}`, { headers: { Accept: 'text/html' } });
+        assert.equal(snapshot.status, 200);
+        const snapshotHtml = await snapshot.text();
+        assert.ok(snapshotHtml.includes(`data-prerendered="blog/${prerenderedArticles[0]}"`));
+        assert.ok(snapshotHtml.includes('id="individual-blog-page"'));
+        assert.ok(!snapshotHtml.includes('data-prerendered="home"'));
+      }
     }
     for (const route of ['/missing-page', '/spa-shell.html']) {
       const response = await fetch(`${origin}${route}`, { headers: { Accept: 'text/html' } });

@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Lato:ital,wght@0,300;0,400;0,700;1,400&family=Montserrat:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Roboto+Serif:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+/* Fonts are self-hosted. Do not @import Google Fonts here: a blocked
+   stylesheet @import fails the whole CSS chunk and the lazy page. */
 
 /* NOTE: CRA bundles every page stylesheet together, so a bare `#blog-page .x`
    rule here also lands on the Blog list page. The two selectors this file
@@ -877,68 +878,150 @@
   font-size: var(--blog-fs-meta);
 }
 
-/* Comments Card */
-#blog-page .ind-comments-card {
-  background: var(--gov-surface, #ffffff);
-  border: 1px solid var(--gov-border, #e3e9f2);
-  border-radius: var(--r-lg, 14px);
-  padding: 22px 24px !important;
-  margin-top: var(--section-gap, 16px) !important;
-  box-shadow: var(--e-section);
+#blog-page .ind-article-column > .th-scope {
+  margin-top: var(--section-gap, 16px);
 }
 
-#blog-page .ind-card-heading {
-  font-size: var(--blog-fs-title) !important;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 12px !important;
+#blog-page .ind-comments-card {
+  margin-top: 0 !important;
+  padding: 18px 22px !important;
+  background: var(--gov-surface, #ffffff);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+#blog-page .ind-comments-header {
+  margin-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 10px;
+}
+
+#blog-page .ind-comments-heading {
+  margin: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--gov-text, #0f172a);
+  letter-spacing: -0.2px;
+  text-align: left;
+}
+
+#blog-page .ind-comments-icon {
+  color: #2563eb;
+  font-size: 15px;
+}
+
+#blog-page .ind-comment-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: var(--r-pill, 999px);
+  border: 1px solid #dbeafe;
+}
+
+#blog-page .ind-comments-subtext {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--gov-muted, #64748b);
+  line-height: 1.4;
+  text-align: left;
 }
 
 #blog-page .ind-comment-form {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  padding: 12px;
-  margin-bottom: 14px;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
 #blog-page .ind-form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 10px;
 }
 
 #blog-page .ind-comment-form input,
 #blog-page .ind-comment-form textarea {
   width: 100%;
-  padding: 6px 10px;
+  padding: 0 12px;
   border: 1px solid #cbd5e1;
-  border-radius: 4px;
-  font-size: var(--blog-fs-small);
-  background: #ffffff;
+  border-radius: 6px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--gov-text, #0f172a);
+  background: #f8fafc;
   box-sizing: border-box;
+  outline: none;
+  transition: all 0.18s ease;
 }
 
-#blog-page .ind-submit-comment-btn {
-  align-self: flex-start;
-  height: 30px;
-  padding: 0 14px;
-  background: #1e3a8a;
-  color: #ffffff;
-  border: none;
-  border-radius: 4px;
-  font-size: var(--blog-fs-small);
+#blog-page .ind-comment-form input {
+  height: 35px;
+}
+
+#blog-page .ind-comment-form textarea {
+  padding: 8px 12px;
+  line-height: 1.5;
+  min-height: 54px;
+  height: 58px;
+  resize: vertical;
+  background: #f8fafc;
+}
+
+#blog-page .ind-comment-form input::placeholder,
+#blog-page .ind-comment-form textarea::placeholder {
+  font-weight: 400;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+#blog-page .ind-comment-form input:focus,
+#blog-page .ind-comment-form textarea:focus {
+  background: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+#blog-page .ind-comment-submit-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#blog-page .ind-comment-submit-btn {
+  height: 33px;
+  padding: 0 16px;
+  font-size: 13px;
   font-weight: 600;
-  cursor: pointer;
+  border-radius: 6px;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  cursor: pointer;
+  border: none;
+  background: #1e3a8a;
+  color: #ffffff;
+  transition: all 0.18s ease;
+}
+
+#blog-page .ind-comment-submit-btn:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+#blog-page .ind-comment-msg {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #16a34a;
 }
 
 #blog-page .ind-comments-list {
@@ -948,23 +1031,28 @@
 }
 
 #blog-page .ind-no-comments {
-  font-size: var(--blog-fs-small);
-  color: #64748b;
-  font-style: italic;
+  margin: 4px 0 0;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border: 1px dashed #e2e8f0;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--gov-muted, #64748b);
+  text-align: center;
 }
 
 #blog-page .ind-comment-item {
   display: flex;
   gap: 10px;
-  padding: 10px;
+  padding: 10px 14px;
   background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: 8px;
 }
 
 #blog-page .ind-avatar-circle {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: #2563eb;
   color: #ffffff;
@@ -972,8 +1060,33 @@
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 12px;
+  font-size: 11px;
   flex-shrink: 0;
+}
+
+#blog-page .ind-comment-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+#blog-page .ind-comment-user {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+#blog-page .ind-comment-time {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+#blog-page .ind-comment-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #334155;
 }
 
 #blog-page .ind-comment-content {
@@ -1227,196 +1340,154 @@
   }
 }
 
-/* ─── TYPINGHUB ECOSYSTEM MULTI-CARD FOOTER BANNER ─── */
-/* ============================================================================
-   ECOSYSTEM FOOTER — same section shell as every other page, and the same card
-   anatomy as Home's category cards / the sidebar promos.
-   ========================================================================== */
+#blog-page .blog-main-content + .th-scope {
+  max-width: min(var(--home-container), 100%);
+  margin: var(--section-gap, 16px) auto 0;
+}
+
+#blog-page .th-scope a.th-card {
+  color: inherit;
+  text-decoration: none;
+  height: 100%;
+}
+
+#blog-page .th-scope .th-card .th-btn {
+  margin-top: auto;
+}
+
+/* ─── ECOSYSTEM BANNER: 4-COLUMN BALANCED ROW ─── */
 #blog-page .ind-ecosystem-banner {
-  width: 100%;
-  margin-top: var(--section-gap, 16px);
-  padding: var(--section-pad, 26px 28px);
+  margin-top: 26px !important;
+  padding: 22px 24px !important;
   background: var(--gov-surface, #ffffff);
   border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: var(--r-lg, 14px);
-  box-shadow: var(--e-section);
-  box-sizing: border-box;
+  box-shadow: var(--e-section, 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 28px -24px rgba(15, 23, 42, 0.4));
 }
 
-/* Section heading — the pattern used by .home-section-heading */
-#blog-page .ind-ecosystem-title {
+#blog-page .ind-eco-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+#blog-page .ind-eco-heading {
+  margin: 0 0 5px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--gov-text, #0f172a);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin: 0 0 6px;
-  font-size: var(--fs-h2, 23px);
-  font-weight: 700;
-  letter-spacing: -0.3px;
-  line-height: 1.25;
-  text-align: center;
-  color: var(--gov-text, #0f172a);
+  gap: 9px;
+  letter-spacing: -0.2px;
 }
 
-#blog-page .eco-title-icon {
-  font-size: 20px;
+#blog-page .ind-eco-icon {
   color: #2563eb;
+  font-size: 17px;
 }
 
-#blog-page .ind-ecosystem-grid {
+#blog-page .ind-eco-subtext {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--gov-subtext, #4a5568);
+}
+
+#blog-page .ind-eco-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--grid-gap, 16px);
-  margin-top: 18px;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 16px;
+  width: 100%;
 }
 
-@media (max-width: 1200px) {
-  #blog-page .ind-ecosystem-grid {
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  }
-}
-
-/* ── Accent families, matching the sidebar promo cards ── */
-#blog-page .eco-card:nth-child(1),
-#blog-page .eco-card:nth-child(5) {
-  --accent: #2563eb;
-  --accent-soft: #eff6ff;
-  --accent-line: #bfdbfe;
-  --accent-ink: #1d4ed8;
-}
-
-#blog-page .eco-card:nth-child(2) {
-  --accent: #16a34a;
-  --accent-soft: #f0fdf4;
-  --accent-line: #bbf7d0;
-  --accent-ink: #166534;
-}
-
-#blog-page .eco-card:nth-child(3) {
-  --accent: #ea580c;
-  --accent-soft: #fff7ed;
-  --accent-line: #fed7aa;
-  --accent-ink: #c2410c;
-}
-
-#blog-page .eco-card:nth-child(4) {
-  --accent: #9333ea;
-  --accent-soft: #faf5ff;
-  --accent-line: #e9d5ff;
-  --accent-ink: #7e22ce;
-}
-
-/* ── Card shell — Home's .th-card ── */
-#blog-page .eco-card {
-  position: relative;
+#blog-page .ind-eco-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 10px;
-  padding: 20px 16px 18px;
-  cursor: pointer;
-  overflow: hidden;
-  background:
-    radial-gradient(120% 70px at 50% 0%, rgba(37, 99, 235, 0.045) 0%, rgba(37, 99, 235, 0) 100%),
-    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  padding: 18px 16px;
+  background: #ffffff;
   border: 1px solid var(--gov-border, #e3e9f2);
   border-radius: var(--r-md, 12px);
-  box-shadow: var(--e-card);
-  transition: transform 0.22s var(--ease, ease), box-shadow 0.22s var(--ease, ease),
-    border-color 0.22s var(--ease, ease);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
+  position: relative;
+  overflow: hidden;
 }
 
-#blog-page .eco-card::before {
-  content: '';
+#blog-page .ind-eco-card-accent-bar {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 62%, rgba(148, 163, 184, 0.35) 100%);
 }
 
-#blog-page .eco-card::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.9);
-  pointer-events: none;
+#blog-page .ind-eco-card.blue .ind-eco-card-accent-bar { background: #2563eb; }
+#blog-page .ind-eco-card.green .ind-eco-card-accent-bar { background: #16a34a; }
+#blog-page .ind-eco-card.orange .ind-eco-card-accent-bar { background: #ea580c; }
+#blog-page .ind-eco-card.purple .ind-eco-card-accent-bar { background: #7c3aed; }
+
+#blog-page .ind-eco-card:hover {
+  transform: translateY(-3px);
+  border-color: #2563eb;
+  box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.12);
 }
 
-#blog-page .eco-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent);
-  box-shadow: var(--e-card-hover);
-}
-
-/* Icon tile — Home's .th-icon */
-#blog-page .eco-card-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: var(--r-md, 12px);
+#blog-page .ind-eco-card .th-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 19px;
-  flex-shrink: 0;
-  color: var(--accent-ink);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
+  font-size: 15px;
+  margin-bottom: 10px;
 }
 
-#blog-page .eco-card-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-}
+#blog-page .ind-eco-card.blue .th-icon { background: #eff6ff; color: #2563eb; }
+#blog-page .ind-eco-card.green .th-icon { background: #f0fdf4; color: #16a34a; }
+#blog-page .ind-eco-card.orange .th-icon { background: #fff7ed; color: #ea580c; }
+#blog-page .ind-eco-card.purple .th-icon { background: #faf5ff; color: #7c3aed; }
 
-#blog-page .eco-card-content h4 {
-  margin: 0 0 5px;
-  font-size: var(--blog-fs-title);
+#blog-page .ind-eco-card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
   font-weight: 700;
-  line-height: 1.35;
-  color: var(--gov-text, #0f172a);
+  color: #0f172a;
 }
 
-#blog-page .eco-card-content p {
-  margin: 0;
-  font-size: var(--blog-fs-meta);
-  line-height: 1.5;
-  color: var(--gov-subtext, #4a5568);
-}
-
-/* Call to action — Home's .th-btn--sm .th-btn--soft .th-btn--block */
-#blog-page .eco-link {
-  width: 100%;
-  height: 32px;
-  margin-top: 14px;
-  padding: 0 14px;
-  border-radius: var(--btn-radius, 8px);
+#blog-page .ind-eco-card p {
+  margin: 0 0 14px;
   font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  color: var(--accent-ink);
-  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
-  border: 1px solid var(--accent);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  transition: color 0.18s var(--ease, ease), background-color 0.18s var(--ease, ease),
-    transform 0.18s var(--ease, ease);
+  line-height: 1.5;
+  color: #475569;
+  flex: 1;
 }
 
-#blog-page .eco-card:hover .eco-link {
-  color: #ffffff;
-  background: var(--accent);
-  transform: translateY(-1px);
+#blog-page .ind-eco-card .th-btn {
+  margin-top: auto;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 6px;
+  text-align: center;
+  text-decoration: none;
+}
+
+@media (max-width: 1024px) {
+  #blog-page .ind-eco-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  #blog-page .ind-eco-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  #blog-page .ind-form-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ─── STICKY PROMOTIONAL SIDEBAR WIDGETS ─── */

@@ -40,6 +40,7 @@ import {
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
 import { queryCache } from '../utils/queryCache';
+import '../styles/th-system.css';
 import './Blog.css';
 import './IndividualBlog.css';
 
@@ -705,7 +706,7 @@ const IndividualBlog: React.FC = () => {
           
           {/* LEFT / MAIN COLUMN (Article Content) */}
           <div className="ind-article-column">
-            <article className="ind-article-card">
+            <article id="individual-blog-page" className="ind-article-card">
               <div className="ind-header-meta">
                 <span className="ind-cat-pill">{blog.category?.replace('-', ' ').toUpperCase()}</span>
                 <span className="ind-meta-item"><FontAwesomeIcon icon={faClock} /> {blog.readTime || 4} min read</span>
@@ -826,11 +827,18 @@ const IndividualBlog: React.FC = () => {
 
             </article>
 
-            {/* Comments Section Card */}
+            <div className="th-scope">
             <section className="ind-comments-card">
-              <h3 className="ind-card-heading">
-                <FontAwesomeIcon icon={faComments} /> Community Discussion ({comments.length})
-              </h3>
+              <div className="ind-comments-header">
+                <h3 className="ind-comments-heading">
+                  <FontAwesomeIcon icon={faComments} className="ind-comments-icon" aria-hidden="true" />
+                  <span>Community Discussion</span>
+                  <span className="ind-comment-count-badge">{comments.length}</span>
+                </h3>
+                <p className="ind-comments-subtext">
+                  Ask a doubt or share how this guide helped your exam prep.
+                </p>
+              </div>
 
               <form onSubmit={handleCommentSubmit} className="ind-comment-form">
                 <div className="ind-form-row">
@@ -853,13 +861,15 @@ const IndividualBlog: React.FC = () => {
                   value={commentForm.text}
                   onChange={(e) => setCommentForm({ ...commentForm, text: e.target.value })}
                   required
-                  rows={3}
+                  rows={2}
                 />
-                <button type="submit" disabled={commentSubmitting} className="ind-submit-comment-btn">
-                  <FontAwesomeIcon icon={commentSubmitting ? faSpinner : faPaperPlane} spin={commentSubmitting} />
-                  {commentSubmitting ? 'Posting...' : 'Post Comment'}
-                </button>
-                {commentMessage && <p className="ind-comment-msg">{commentMessage}</p>}
+                <div className="ind-comment-submit-row">
+                  <button type="submit" disabled={commentSubmitting} className="th-btn th-btn--primary ind-comment-submit-btn">
+                    <FontAwesomeIcon icon={commentSubmitting ? faSpinner : faPaperPlane} spin={commentSubmitting} />
+                    <span>{commentSubmitting ? 'Posting...' : 'Post Comment'}</span>
+                  </button>
+                  {commentMessage && <p className="ind-comment-msg">{commentMessage}</p>}
+                </div>
               </form>
 
               <div className="ind-comments-list">
@@ -881,6 +891,7 @@ const IndividualBlog: React.FC = () => {
                 )}
               </div>
             </section>
+            </div>
 
           </div>
 
@@ -1007,57 +1018,48 @@ const IndividualBlog: React.FC = () => {
 
         </div>
 
-        {/* ── FULL-WIDTH TYPINGHUB ECOSYSTEM MULTI-CARD FOOTER BANNER AT VERY BOTTOM ── */}
-        <div className="ind-ecosystem-banner">
-          <h3 className="ind-ecosystem-title">
-            <FontAwesomeIcon icon={faRocket} className="eco-title-icon" /> Explore TypingHub Learning &amp; Exam Ecosystem
-          </h3>
-          <div className="ind-ecosystem-grid">
-            <div className="eco-card" onClick={() => navigate('/exam-wise-test')}>
-              <div className="eco-card-icon exam"><FontAwesomeIcon icon={faBuilding} /></div>
-              <div className="eco-card-content">
-                <h4>Govt Exam Simulators</h4>
-                <p>Practice SSC CGL DEST, RRB NTPC, &amp; High Court test interface with official timer.</p>
-                <span className="eco-link">Practice Exams <FontAwesomeIcon icon={faChevronRight} /></span>
-              </div>
-            </div>
-
-            <div className="eco-card" onClick={() => navigate('/typing-course')}>
-              <div className="eco-card-icon course"><FontAwesomeIcon icon={faGraduationCap} /></div>
-              <div className="eco-card-content">
-                <h4>Typing Masterclass</h4>
-                <p>Guided 10-finger touch typing course from 0 to 70+ WPM with finger placement drills.</p>
-                <span className="eco-link">Start Course <FontAwesomeIcon icon={faChevronRight} /></span>
-              </div>
-            </div>
-
-            <div className="eco-card" onClick={() => navigate('/typing-certificate-test')}>
-              <div className="eco-card-icon cert"><FontAwesomeIcon icon={faAward} /></div>
-              <div className="eco-card-content">
-                <h4>WPM Speed Certificate</h4>
-                <p>Claim your official ISO-standard TypingHub speed &amp; accuracy certificate.</p>
-                <span className="eco-link">Get Certificate <FontAwesomeIcon icon={faChevronRight} /></span>
-              </div>
-            </div>
-
-            <div className="eco-card" onClick={() => navigate('/create-test')}>
-              <div className="eco-card-icon custom"><FontAwesomeIcon icon={faSlidersH} /></div>
-              <div className="eco-card-content">
-                <h4>Custom Test Creator</h4>
-                <p>Paste any custom passage or govt PDF text to build personalized timed tests.</p>
-                <span className="eco-link">Create Test <FontAwesomeIcon icon={faChevronRight} /></span>
-              </div>
-            </div>
-
-            <div className="eco-card" onClick={() => navigate('/typegear')}>
-              <div className="eco-card-icon store"><FontAwesomeIcon icon={faShoppingBag} /></div>
-              <div className="eco-card-content">
-                <h4>TypeGear Store</h4>
-                <p>Shop mechanical keyboards, custom switches &amp; wrist rests curated for speed.</p>
-                <span className="eco-link">Visit Shop <FontAwesomeIcon icon={faChevronRight} /></span>
-              </div>
-            </div>
+        <div className="th-scope">
+        <section className="ind-ecosystem-banner" aria-labelledby="blog-eco-heading">
+          <div className="ind-eco-header">
+            <h2 className="ind-eco-heading" id="blog-eco-heading">
+              <FontAwesomeIcon icon={faRocket} className="ind-eco-icon" aria-hidden="true" />
+              <span>Explore TypingHub Learning &amp; Exam Ecosystem</span>
+            </h2>
+            <p className="ind-eco-subtext">
+              The same practice tools as Home, Typing Test and Exam Wise Test.
+            </p>
           </div>
+          <div className="ind-eco-grid">
+            <Link to="/exam-wise-test" className="ind-eco-card blue">
+              <div className="ind-eco-card-accent-bar"></div>
+              <div className="th-icon blue"><FontAwesomeIcon icon={faBuilding} aria-hidden="true" /></div>
+              <h3>Govt Exam Simulators</h3>
+              <p>Practice SSC CGL DEST, RRB NTPC, &amp; High Court test interface with official timer.</p>
+              <span className="th-btn th-btn--sm th-btn--soft th-btn--block">Practice Exams</span>
+            </Link>
+            <Link to="/typing-course" className="ind-eco-card green">
+              <div className="ind-eco-card-accent-bar"></div>
+              <div className="th-icon green"><FontAwesomeIcon icon={faGraduationCap} aria-hidden="true" /></div>
+              <h3>Typing Masterclass</h3>
+              <p>Guided 10-finger touch typing course from 0 to 70+ WPM with finger placement drills.</p>
+              <span className="th-btn th-btn--sm th-btn--soft th-btn--block">Start Course</span>
+            </Link>
+            <Link to="/typing-certificate-test" className="ind-eco-card orange">
+              <div className="ind-eco-card-accent-bar"></div>
+              <div className="th-icon orange"><FontAwesomeIcon icon={faAward} aria-hidden="true" /></div>
+              <h3>WPM Speed Certificate</h3>
+              <p>Claim your official ISO-standard TypingHub speed &amp; accuracy certificate.</p>
+              <span className="th-btn th-btn--sm th-btn--soft th-btn--block">Get Certificate</span>
+            </Link>
+            <Link to="/create-test" className="ind-eco-card purple">
+              <div className="ind-eco-card-accent-bar"></div>
+              <div className="th-icon purple"><FontAwesomeIcon icon={faSlidersH} aria-hidden="true" /></div>
+              <h3>Custom Test Creator</h3>
+              <p>Paste any custom passage or govt PDF text to build personalized timed tests.</p>
+              <span className="th-btn th-btn--sm th-btn--soft th-btn--block">Create Test</span>
+            </Link>
+          </div>
+        </section>
         </div>
       </div>
     </main>

@@ -30,6 +30,7 @@ import {
   faFire
 } from '@fortawesome/free-solid-svg-icons';
 import { faBookmark as faBookmarkRegular } from '@fortawesome/free-regular-svg-icons';
+import '../styles/th-system.css';
 import './Blog.css';
 import { API_CONFIG } from '../config/api';
 
@@ -387,7 +388,7 @@ const Blog: React.FC = () => {
               <FontAwesomeIcon icon={faGraduationCap} className="blog-location-icon" />
               <div className="blog-location-text">
                 <span className="blog-subtext">TypingHub Knowledge Hub</span>
-                <strong className="blog-maintext">Exam Guides &amp; Speed Hacks</strong>
+                <h1 className="blog-maintext">Exam Guides &amp; Speed Hacks</h1>
               </div>
             </div>
 
@@ -443,19 +444,6 @@ const Blog: React.FC = () => {
         </div>
       </div>
 
-      <section className="blog-index-intro" aria-labelledby="blog-page-heading">
-        <h1 id="blog-page-heading">Typing Tips, Exam Guides &amp; Speed Hacks</h1>
-        <p>
-          Written guides for SSC CGL DEST, SSC CHSL, RRB NTPC and Hindi Krutidev / Mangal
-          layouts, plus Net WPM rules and exam-day accuracy tips. Published articles load
-          below; use the exam mocks if you want to practise now.
-        </p>
-        <ul className="blog-index-guides">
-          <li><Link to="/ssc-cgl-test">SSC CGL DEST mock</Link></li>
-          <li><Link to="/ssc-chsl-test">SSC CHSL skill test</Link></li>
-          <li><Link to="/rrb-ntpc-test">RRB NTPC CBTST</Link></li>
-        </ul>
-      </section>
 
       {/* Main Content Area */}
       <div className="blog-main-content">

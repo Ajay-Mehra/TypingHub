@@ -3,6 +3,12 @@ const http = require('http');
 const path = require('path');
 const puppeteer = require('puppeteer');
 const { execFileSync } = require('child_process');
+const {
+  applyBlogArticleSnapshot,
+  articleSeo,
+  blogArticleRoute,
+  isSafeBlogSlug
+} = require(path.join(__dirname, '../../backend/utils/blogCrawlerHtml'));
 
 // CRA supports BUILD_PATH. Prerender the same staging directory so a deploy
 // never has to clear the directory currently being served to visitors.
@@ -204,6 +210,86 @@ const inlineHomepageStyles = (html) => {
     html: html.replace(match[0], `${match[0]}<style data-homepage-styles>${stylesheet}</style>`),
     bytes: Buffer.byteLength(stylesheet)
   };
+};
+
+const fetchWithTimeout = async (url, ms = 8000) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+const loadPublishedArticles = async () => {
+  const candidates = [
+    process.env.BLOG_PRERENDER_API,
+    'http://127.0.0.1:9501/api/blogs?limit=100',
+    'https://typinghub.in/api/blogs?limit=100'
+  ].filter(Boolean);
+
+  for (const url of candidates) {
+    try {
+      const response = await fetchWithTimeout(url);
+      if (!response.ok) {
+        console.warn(`[Prerender] ${url} returned ${response.status}; trying the next article source.`);
+        continue;
+      }
+      const data = await response.json();
+      const blogs = Array.isArray(data.blogs) ? data.blogs : [];
+      const articles = blogs.filter((blog) => (
+        blog
+        && isSafeBlogSlug(blog.slug)
+        && blog.title
+        && blog.content
+      ));
+      if (articles.length) {
+        console.log(`Loaded ${articles.length} published articles from ${url}`);
+        return articles;
+      }
+      console.warn(`[Prerender] ${url} returned no published articles; trying the next source.`);
+    } catch (error) {
+      console.warn(`[Prerender] Could not load articles from ${url}: ${error.message}`);
+    }
+  }
+  console.warn('[Prerender] No published articles loaded; request-time HTML injection still covers /blog/:slug.');
+  return [];
+};
+
+const registerArticlePages = (articles) => {
+  for (const blog of articles) {
+    const route = blogArticleRoute(blog.slug);
+    const seo = articleSeo(blog);
+    pages[route] = {
+      title: `${seo.title} - TypingHub Blog`,
+      description: seo.description,
+      canonical: `https://typinghub.in/${route}`
+    };
+  }
+};
+
+const writeBlogArticleSnapshots = (articles) => {
+  for (const blog of articles) {
+    const route = blogArticleRoute(blog.slug);
+    const routeFile = path.join(BUILD_DIR, route, 'index.html');
+    const contained = routeFile.startsWith(`${path.resolve(BUILD_DIR)}${path.sep}`);
+    if (!contained || !fs.existsSync(routeFile)) {
+      console.warn(`[Prerender] Missing metadata shell for /${route}`);
+      continue;
+    }
+    const html = fs.readFileSync(routeFile, 'utf8');
+    const next = applyBlogArticleSnapshot(html, blog);
+    if (next === html) {
+      console.warn(`[Prerender] Skipped article snapshot for /${route}`);
+      continue;
+    }
+    fs.writeFileSync(routeFile, next, 'utf8');
+    console.log(`Generated crawler HTML for /${route} (${Buffer.byteLength(blog.content || '')} bytes of source).`);
+  }
 };
 
 const generateRouteMetadata = () => {
@@ -657,9 +743,14 @@ const main = async () => {
   console.log('=== Starting SEO pre-rendering ===');
   // Keep spa-shell and remaining route files on an empty root. Trust and
   // main content pages receive their own React snapshot after the homepage
-  // is captured. Those snapshots are for crawlers; the client does not hydrate them.
+  // is captured. Article bodies are written from the published catalog so
+  // crawlers see them without JavaScript. Those snapshots are for crawlers;
+  // the client does not hydrate them.
+  const articles = await loadPublishedArticles();
+  registerArticlePages(articles);
   fs.writeFileSync(path.join(BUILD_DIR, 'spa-shell.html'), template, 'utf8');
   generateRouteMetadata();
+  writeBlogArticleSnapshots(articles);
   await prerenderHomepage();
   await prerenderCrawlerPages(TRUST_PAGES);
   await prerenderCrawlerPages(CONTENT_PAGES);

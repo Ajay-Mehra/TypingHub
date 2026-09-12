@@ -11,6 +11,7 @@
      page's card typography. Keep these in step with th-system.css. */
   --home-container: 1840px;
   --section-gap: 16px;
+  --section-pad: 26px 28px;
   --grid-gap: 16px;
 
   --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
@@ -99,42 +100,7 @@
   box-shadow: 0 4px 15px rgba(15, 23, 42, 0.12);
 }
 
-#blog-page .blog-index-intro {
-  max-width: min(var(--home-container), 100%);
-  margin: 0 auto var(--gov-section-gap, 16px);
-  padding: 22px 24px;
-  background: #ffffff;
-  border: 1px solid #e3e9f2;
-  border-radius: 14px;
-}
 
-#blog-page .blog-index-intro h1 {
-  margin: 0 0 8px;
-  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
-  font-weight: 800;
-  color: #0f172a;
-  line-height: 1.25;
-}
-
-#blog-page .blog-index-intro p {
-  margin: 0 0 12px;
-  color: #4a5568;
-  font-size: 15px;
-}
-
-#blog-page .blog-index-guides {
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  list-style: none;
-}
-
-#blog-page .blog-index-guides a {
-  color: #1d4ed8;
-  font-weight: 600;
-}
 
 /* Top Navigation & Search Strip */
 #blog-page .blog-top-bar {
@@ -185,6 +151,9 @@
   font-weight: 700;
   color: #ffffff;
   white-space: nowrap !important;
+  margin: 0;
+  padding: 0;
+  line-height: 1.25;
 }
 
 #blog-page .blog-top-bar-spacer {
@@ -408,12 +377,13 @@
 
 .blog-featured-title {
   margin: 0;
-  font-size: var(--blog-fs-title);
+  font-size: var(--fs-h2);
   font-weight: 700;
-  color: #0f172a;
+  letter-spacing: -0.2px;
+  color: var(--gov-text);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .featured-star {

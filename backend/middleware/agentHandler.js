@@ -11,12 +11,14 @@ const path = require('path');
 const fs = require('fs');
 const Blog = require('../models/Blog');
 const Product = require('../models/Card');
+const { applyBlogArticleSnapshot, isSafeBlogSlug, publishedBlogFilter } = require('../utils/blogCrawlerHtml');
 
 const REACT_BUILD_DIR = path.resolve(__dirname, '../../react-frontend/build');
 
 // Home, trust, and main exam/course/blog-index pages contain prerendered
-// React trees. Other routes must receive an empty root or their own
-// metadata shell, never the homepage tree.
+// React trees. Published articles may have a static snapshot or receive
+// their body at request time. Other routes must receive an empty root or
+// their own metadata shell, never the homepage tree.
 const getFrontendHtml = (pathname, buildDir = REACT_BUILD_DIR) => {
   const cleanPath = pathname.replace(/\/+$/, '') || '/';
   const routeFile = path.resolve(buildDir, `.${cleanPath}`, 'index.html');
@@ -133,19 +135,32 @@ const isKnownRoute = async (pathname) => {
   // Handle the same /blog/:slug (or legacy Mongo ID) route as React Router.
   if (cleanPath.startsWith('/blog/')) {
     const slug = cleanPath.slice('/blog/'.length).trim();
-    if (slug.includes('/')) return false;
-    if (!slug) return true;
-    const identifier = /^[a-f0-9]{24}$/i.test(slug) ? { $or: [{ slug }, { _id: slug }] } : { slug };
-    const blogExists = await Blog.exists({
-        ...identifier,
-        status: 'published',
-        trashed: { $ne: true },
-        $and: [{ $or: [{ publishedAt: null }, { publishedAt: { $lte: new Date() } }] }]
-    });
-    return Boolean(blogExists);
+    if (!isSafeBlogSlug(slug)) return false;
+    return Boolean(await Blog.exists(publishedBlogFilter(slug)));
   }
 
   return false;
+};
+
+const blogArticleSlug = (pathname) => {
+  const cleanPath = pathname.replace(/\/+$/, '') || '/';
+  if (!cleanPath.startsWith('/blog/')) return '';
+  const slug = cleanPath.slice('/blog/'.length).trim();
+  return isSafeBlogSlug(slug) ? slug : '';
+};
+
+const sendLookupUnavailable = (res) => {
+  res.setHeader('Retry-After', '60');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  return res.status(503).send('This page is temporarily unavailable. Please try again shortly.');
+};
+
+const withBlogArticleHtml = async (pathname, html) => {
+  const slug = blogArticleSlug(pathname);
+  if (!slug || !html || !/<div id="root"><\/div>/.test(html)) return html;
+  const blog = await Blog.findOne(publishedBlogFilter(slug)).lean();
+  return blog ? applyBlogArticleSnapshot(html, blog) : html;
 };
 
 // Generates Markdown for homepage and core sections
@@ -195,9 +210,9 @@ Browse official courses with full 30-level touch typing and exam-specific mock s
 
   if (cleanPath.startsWith('/blog/')) {
     const slug = cleanPath.slice('/blog/'.length).trim();
-    if (slug) {
+    if (isSafeBlogSlug(slug)) {
       try {
-        const blog = await Blog.findOne({ slug, status: 'published' }).lean();
+        const blog = await Blog.findOne(publishedBlogFilter(slug)).lean();
         if (blog) {
           return `# ${blog.title}
 
@@ -320,10 +335,7 @@ const agentReadinessMiddleware = async (req, res, next) => {
     known = await isKnownRoute(pathname);
   } catch (error) {
     // A database outage is temporary, not evidence that an article was deleted.
-    res.setHeader('Retry-After', '60');
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    return res.status(503).send('This page is temporarily unavailable. Please try again shortly.');
+    return sendLookupUnavailable(res);
   }
 
   if (!known) {
@@ -363,8 +375,13 @@ const agentReadinessMiddleware = async (req, res, next) => {
       || /^\/courses\/complete-typing-course\/level\//.test(pathname)) {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   }
-  const html = getFrontendHtml(pathname);
+  let html = getFrontendHtml(pathname);
   if (html) {
+    try {
+      html = await withBlogArticleHtml(pathname, html);
+    } catch (error) {
+      return sendLookupUnavailable(res);
+    }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     return res.status(200).send(html);
   }
