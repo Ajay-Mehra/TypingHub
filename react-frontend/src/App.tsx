@@ -14,8 +14,14 @@ import ScrollToTop from './components/ScrollToTop';
 import ScrollToTopButton from './components/ScrollToTopButton';
 import RouteAnalyticsTracker from './components/common/RouteAnalyticsTracker';
 import Home from './pages/Home';
+import AboutUs from './pages/AboutUs';
+import ContactUs from './pages/ContactUs';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsOfService from './pages/TermsOfService';
+import FAQ from './pages/FAQ';
 
-// Lazy load subpages
+// Lazy load subpages. Trust pages above stay eager so the first client render
+// is the real page, not a spinner, after the crawler HTML is replaced.
 const TypingTest = lazy(() => import('./pages/TypingTest'));
 const SSCCGLTest = lazy(() => import('./pages/SSCCGLTest'));
 const SSCCHSLTest = lazy(() => import('./pages/SSCCHSLTest'));
@@ -47,13 +53,8 @@ const Blog = lazy(() => import('./pages/Blog'));
 const TypeGear = lazy(() => import('./pages/TypeGear'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail'));
 const IndividualBlog = lazy(() => import('./pages/IndividualBlog'));
-const AboutUs = lazy(() => import('./pages/AboutUs'));
 const Declaration = lazy(() => import('./pages/Declaration'));
-const TermsOfService = lazy(() => import('./pages/TermsOfService'));
-const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
-const ContactUs = lazy(() => import('./pages/ContactUs'));
-const FAQ = lazy(() => import('./pages/FAQ'));
 const UserDashboard = lazy(() => import('./components/UserDashboard/UserDashboard'));
 const TypingLevelPractice = lazy(() => import('./pages/TypingLevelPractice'));
 const TypingEnginePractice = lazy(() => import('./pages/TypingEnginePractice'));
@@ -136,8 +137,12 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
       error,
       errorInfo
     });
-    
-    // Log error to console in development
+
+    const root = document.getElementById('root');
+    if (root) {
+      root.dataset.appError = error.message || error.toString();
+    }
+
     if (process.env.NODE_ENV === 'development') {
       console.error('Error caught by boundary:', error);
       console.error('Component stack:', errorInfo.componentStack);

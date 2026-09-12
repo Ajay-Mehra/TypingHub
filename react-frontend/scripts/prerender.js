@@ -16,11 +16,23 @@ if (!fs.existsSync(TEMPLATE_PATH)) {
 }
 
 let template = fs.readFileSync(TEMPLATE_PATH, 'utf8');
+const EMPTY_ROOT = /<div id="root"><\/div>/;
+if (!EMPTY_ROOT.test(template)) {
+  const shellPath = path.join(BUILD_DIR, 'spa-shell.html');
+  if (fs.existsSync(shellPath)) {
+    const recovered = fs.readFileSync(shellPath, 'utf8');
+    if (EMPTY_ROOT.test(recovered)) template = recovered;
+  }
+}
+if (!EMPTY_ROOT.test(template)) {
+  console.error('[Prerender Error] Need an empty #root. Run a fresh production build.');
+  process.exit(1);
+}
 try {
   const revision = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
     cwd: FRONTEND_DIR, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']
   }).trim();
-  if (/^[a-f0-9]{12}$/.test(revision)) {
+  if (/^[a-f0-9]{12}$/.test(revision) && !template.includes('name="build-revision"')) {
     template = template.replace('</head>', `<meta name="build-revision" content="${revision}"></head>`);
   }
 } catch (_) { /* Source archives without .git can still be built. */ }
@@ -32,13 +44,13 @@ const pages = {
     canonical: 'https://typinghub.in/typing-course'
   },
   'about-us': {
-    title: 'About Us — TypingHub.in',
-    description: 'Learn about TypingHub.in, the leading platform providing state-of-the-art touch typing resources, expert guides, and mock tests for government exam preparation.',
+    title: 'About Us — TypingHub | Govt exam typing practice',
+    description: 'TypingHub is an independent typing practice site for SSC CGL, CHSL, RRB NTPC, police and court exams, with exam-pattern mocks and QR-verified certificates.',
     canonical: 'https://typinghub.in/about-us'
   },
   'contact-us': {
     title: 'Contact Us — TypingHub.in',
-    description: 'Have questions or need assistance? Get in touch with the TypingHub.in support team. We are here to help you solve typing exam queries and technical issues.',
+    description: 'Contact TypingHub on Telegram, WhatsApp, or email for typing exam, course, and certificate questions. Support replies within one working day.',
     canonical: 'https://typinghub.in/contact-us'
   },
   'faq': {
@@ -80,8 +92,50 @@ const pages = {
     title: 'RRB NTPC TST Mock Test Practice — TypingHub.in',
     description: 'Prepare for RRB NTPC typing skill test with simulated exam keyboard engine and high-standard practice passages.',
     canonical: 'https://typinghub.in/rrb-ntpc-test'
+  },
+  'typing-test': {
+    title: 'Free Typing Test for Government Exams | Practice SSC, RRB Typing',
+    description: 'Practice typing test with real exam patterns for SSC, RRB, and other government exams. Get instant speed calculation, accuracy tracking, and detailed analysis.',
+    canonical: 'https://typinghub.in/typing-test'
+  },
+  'exam-wise-test': {
+    title: 'Government Exam Typing Tests — SSC, RRB NTPC, High Court & Police | TypingHub',
+    description: 'Free online typing tests for SSC CGL DEST, SSC CHSL, RRB NTPC, Supreme Court JCA, High Court, and Police exams.',
+    canonical: 'https://typinghub.in/exam-wise-test'
+  },
+  'blog': {
+    title: 'Typing Tips, SSC/RRB Exam Guides & Speed Hacks — TypingHub Blog',
+    description: 'Explore expert typing speed guides, SSC CGL DEST rules, RRB NTPC formulas, Hindi Krutidev/Mangal tutorials, and aspirant success stories on TypingHub Blog.',
+    canonical: 'https://typinghub.in/blog'
+  },
+  'courses/complete-typing-course': {
+    title: 'Complete Touch Typing Course | TypingHub.in',
+    description: 'Master touch typing in 30 days. Level-by-level typing course with real-time accuracy and speed tracking.',
+    canonical: 'https://typinghub.in/courses/complete-typing-course'
+  },
+  'courses/ssc-cgl': {
+    title: 'SSC-CGL Typing Course & DEST Mock Tests — TypingHub',
+    description: 'Master SSC-CGL DEST typing test with official syllabus passages, 15-minute exam simulation, and accuracy analytics.',
+    canonical: 'https://typinghub.in/courses/ssc-cgl'
+  },
+  'courses/ssc-chsl': {
+    title: 'SSC CHSL LDC/DEO Typing Course & Mock Tests — TypingHub',
+    description: 'Official SSC CHSL typing course for LDC, JSA and DEO posts with 35 WPM English / 30 WPM Hindi speed criteria.',
+    canonical: 'https://typinghub.in/courses/ssc-chsl'
+  },
+  'courses/rrb-ntpc': {
+    title: 'RRB NTPC Typing Course & CBTST Mock Tests — TypingHub',
+    description: 'Railway RRB NTPC CBTST typing skill course with 30 WPM English / 25 WPM Hindi exam simulation.',
+    canonical: 'https://typinghub.in/courses/rrb-ntpc'
   }
 };
+
+const isAllowedPrerenderRequest = (url, origin) => (
+  url.startsWith(origin)
+  || url.startsWith('data:')
+  || url.startsWith('https://fonts.googleapis.com/')
+  || url.startsWith('https://fonts.gstatic.com/')
+);
 
 const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
@@ -107,7 +161,19 @@ const createStaticServer = () => http.createServer((request, response) => {
     return;
   }
 
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  if (relativePath === 'api' || relativePath.startsWith('api/')) {
+    response.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store'
+    });
+    response.end('{"blogs":[],"success":true,"data":[]}');
+    return;
+  }
+
+  if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+    const nestedIndex = path.join(filePath, 'index.html');
+    filePath = fs.existsSync(nestedIndex) ? nestedIndex : TEMPLATE_PATH;
+  } else if (!fs.existsSync(filePath)) {
     filePath = TEMPLATE_PATH;
   }
 
@@ -187,7 +253,7 @@ const prerenderHomepage = async () => {
     await page.setRequestInterception(true);
     page.on('request', (request) => {
       const url = request.url();
-      if (url.startsWith(origin) || url.startsWith('data:')) request.continue();
+      if (isAllowedPrerenderRequest(url, origin)) request.continue();
       else request.abort();
     });
 
@@ -361,14 +427,242 @@ const prerenderHomepage = async () => {
   }
 };
 
+const TRUST_PAGES = [
+  {
+    route: 'about-us',
+    pageId: 'about-us-page',
+    heading: 'Empowering India',
+    snippet: 'exam-pattern mocks'
+  },
+  {
+    route: 'contact-us',
+    pageId: 'cu-page',
+    heading: 'Contact Us',
+    snippet: 'support@typinghub.in'
+  },
+  {
+    route: 'privacy-policy',
+    pageId: 'pp-page',
+    heading: 'Privacy Policy',
+    snippet: 'Google AdSense'
+  },
+  {
+    route: 'terms-of-service',
+    pageId: 'tos-page',
+    heading: 'Terms of Service',
+    snippet: 'practice engines'
+  },
+  {
+    route: 'faq',
+    pageId: 'faq-page',
+    heading: 'Frequently Asked Questions',
+    snippet: 'What is TypingHub.in'
+  }
+];
+
+const CONTENT_PAGES = [
+  {
+    route: 'ssc-cgl-test',
+    pageId: 'ssc-cgl-test-page',
+    heading: 'SSC CGL DEST',
+    snippet: '2000 key depressions'
+  },
+  {
+    route: 'ssc-chsl-test',
+    pageId: 'ssc-chsl-test-page',
+    heading: 'SSC CHSL Typing Test',
+    snippet: '10,500 KDPH'
+  },
+  {
+    route: 'rrb-ntpc-test',
+    pageId: 'rrb-ntpc-test-page',
+    heading: 'RRB NTPC Typing Test',
+    snippet: 'CBTST'
+  },
+  {
+    route: 'typing-test',
+    pageId: 'typing-test-page',
+    heading: 'Free Typing Test for Government Exams',
+    snippet: 'Net WPM subtracts'
+  },
+  {
+    route: 'exam-wise-test',
+    pageId: 'exam-wise-test-page',
+    heading: 'Government Exam Typing Tests',
+    snippet: 'SSC CGL DEST'
+  },
+  {
+    route: 'typing-course',
+    pageId: 'typing-course-page',
+    heading: 'Government Exam Typing Course',
+    snippet: '30-level complete course'
+  },
+  {
+    route: 'courses/complete-typing-course',
+    pageId: 'complete-typing-course-page',
+    heading: 'Master Touch Typing',
+    snippet: '30-level touch typing'
+  },
+  {
+    route: 'courses/ssc-cgl',
+    pageId: 'course-ssc-cgl-page',
+    heading: 'SSC CGL DEST',
+    snippet: '2000 key depressions'
+  },
+  {
+    route: 'courses/ssc-chsl',
+    pageId: 'course-ssc-chsl-page',
+    heading: 'SSC CHSL Typing Test',
+    snippet: '10,500 KDPH'
+  },
+  {
+    route: 'courses/rrb-ntpc',
+    pageId: 'course-rrb-ntpc-page',
+    heading: 'RRB NTPC Typing Test',
+    snippet: 'CBTST'
+  },
+  {
+    route: 'blog',
+    pageId: 'blog-page',
+    heading: 'Typing Tips, Exam Guides',
+    snippet: 'SSC CGL DEST'
+  }
+];
+
+const attachPageHooks = async (browser, origin, viewport) => {
+  const targetPage = await browser.newPage();
+  const errors = [];
+  targetPage.on('pageerror', (error) => errors.push(error.message));
+  await targetPage.setRequestInterception(true);
+  targetPage.on('request', (request) => {
+    const url = request.url();
+    if (isAllowedPrerenderRequest(url, origin)) request.continue();
+    else request.abort();
+  });
+  await targetPage.setViewport(viewport);
+  return { targetPage, errors };
+};
+
+const prerenderCrawlerPages = async (pageDefs) => {
+  const server = createStaticServer();
+  let browser;
+
+  try {
+    const address = await listen(server);
+    const origin = `http://127.0.0.1:${address.port}`;
+    browser = await puppeteer.launch({
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox']
+    });
+
+    for (const pageDef of pageDefs) {
+      const capture = await attachPageHooks(browser, origin, {
+        width: 1365,
+        height: 768,
+        deviceScaleFactor: 1
+      });
+      const page = capture.targetPage;
+      await page.goto(`${origin}/${pageDef.route}`, {
+        waitUntil: 'domcontentloaded',
+        timeout: 60000
+      });
+      try {
+        await page.waitForFunction((pageId) => {
+          const root = document.getElementById('root');
+          const target = document.getElementById(pageId);
+          return Boolean(root && target && target.querySelector('h1'));
+        }, { timeout: 60000 }, pageDef.pageId);
+      } catch (error) {
+        const debug = await page.evaluate((pageId) => ({
+          pageId,
+          hasRoot: Boolean(document.getElementById('root')),
+          hasPage: Boolean(document.getElementById(pageId)),
+          appError: document.getElementById('root')?.dataset.appError || '',
+          heading: document.querySelector('h1')?.textContent?.slice(0, 120) || '',
+          body: (document.body?.innerText || '').replace(/\s+/g, ' ').slice(0, 240)
+        }), pageDef.pageId);
+        throw new Error(
+          `/${pageDef.route} did not render: ${error.message}; ${JSON.stringify(debug)}; ${capture.errors.join('; ')}`
+        );
+      }
+
+      const snapshot = await page.$eval('#root', (root) => ({
+        markup: root.innerHTML,
+        heading: root.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+        text: (root.textContent || '').replace(/\s+/g, ' ')
+      }));
+      if (!snapshot.heading.includes(pageDef.heading)) {
+        throw new Error(`/${pageDef.route} heading mismatch: ${snapshot.heading}`);
+      }
+      if (!snapshot.text.includes(pageDef.snippet)) {
+        throw new Error(`/${pageDef.route} is missing crawler text: ${pageDef.snippet}`);
+      }
+      if (snapshot.text.includes('50,000')) {
+        throw new Error(`/${pageDef.route} still contains unverifiable 50,000 copy.`);
+      }
+
+      const routeFile = path.join(BUILD_DIR, pageDef.route, 'index.html');
+      let html = fs.readFileSync(routeFile, 'utf8');
+      const rootPattern = /<div id="root"><\/div>/;
+      if (!rootPattern.test(html)) {
+        throw new Error(`/${pageDef.route} metadata shell no longer has an empty #root.`);
+      }
+      html = html.replace(
+        rootPattern,
+        `<div id="root" data-prerendered="${pageDef.route}">${snapshot.markup}</div>`
+      );
+      fs.writeFileSync(routeFile, html, 'utf8');
+      await page.close();
+
+      const verification = await attachPageHooks(browser, origin, {
+        width: 1365,
+        height: 768,
+        deviceScaleFactor: 1
+      });
+      await verification.targetPage.goto(`${origin}/${pageDef.route}?prerender-check=1`, {
+        waitUntil: 'domcontentloaded',
+        timeout: 60000
+      });
+      await verification.targetPage.waitForFunction((pageId) => (
+        document.getElementById(pageId)?.querySelector('h1')
+      ), { timeout: 60000 }, pageDef.pageId);
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      const rendered = await verification.targetPage.evaluate((pageId, snippet) => ({
+        prerendered: document.getElementById('root')?.dataset.prerendered || '',
+        heading: document.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+        hasSnippet: (document.getElementById(pageId)?.textContent || '').includes(snippet)
+      }), pageDef.pageId, pageDef.snippet);
+      if (
+        rendered.prerendered !== pageDef.route
+        || !rendered.heading.includes(pageDef.heading)
+        || !rendered.hasSnippet
+        || verification.errors.length > 0
+      ) {
+        throw new Error(
+          `/${pageDef.route} failed after JavaScript load: ${
+            verification.errors.join('; ') || JSON.stringify(rendered)
+          }`
+        );
+      }
+      await verification.targetPage.close();
+      console.log(`Generated crawler HTML for /${pageDef.route} (${Buffer.byteLength(snapshot.markup)} bytes).`);
+    }
+  } finally {
+    if (browser) await browser.close();
+    if (server.listening) await closeServer(server);
+  }
+};
+
 const main = async () => {
   console.log('=== Starting SEO pre-rendering ===');
-  // Route-specific files intentionally keep an empty root because each route
-  // has a different React tree. Generate them before inserting homepage HTML.
-  // Preserve the empty React root for every non-homepage route.
+  // Keep spa-shell and remaining route files on an empty root. Trust and
+  // main content pages receive their own React snapshot after the homepage
+  // is captured. Those snapshots are for crawlers; the client does not hydrate them.
   fs.writeFileSync(path.join(BUILD_DIR, 'spa-shell.html'), template, 'utf8');
   generateRouteMetadata();
   await prerenderHomepage();
+  await prerenderCrawlerPages(TRUST_PAGES);
+  await prerenderCrawlerPages(CONTENT_PAGES);
   console.log('=== Pre-rendering completed successfully ===');
 };
 

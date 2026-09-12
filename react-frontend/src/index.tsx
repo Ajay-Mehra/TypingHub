@@ -140,8 +140,17 @@ const app = (
   </React.StrictMode>
 );
 
+const prerenderedRoute = (window.location.pathname.replace(/\/+$/, '') || '/');
+// Only Home has a matching hydrate snapshot. Trust pages keep crawler HTML in
+// the file, then client-render so a span-level mismatch cannot wipe the tree
+// with recoverable #418/#425 errors.
+const prerenderedPages: Record<string, string> = {
+  '/': 'home'
+};
+const expectedPrerender = prerenderedPages[prerenderedRoute];
+
 try {
-  if (window.location.pathname === '/' && rootElement.dataset.prerendered === 'home' && rootElement.hasChildNodes()) {
+  if (expectedPrerender && rootElement.dataset.prerendered === expectedPrerender && rootElement.hasChildNodes()) {
     ReactDOM.hydrateRoot(rootElement, app, {
       onRecoverableError: (error, errorInfo) => {
         const message = error instanceof Error

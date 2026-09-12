@@ -16,7 +16,7 @@ const config = {
 
 const SSCCHSLTest: React.FC = () => {
   return (
-    <div>
+    <div id="ssc-chsl-test-page">
       <Helmet>
         <title>SSC CHSL Typing Test — Free Skill Test Practice | TypingHub</title>
         <meta name="description" content="Practice SSC CHSL typing test online for free. Real computer-based test pattern for LDC (35 WPM), JSA, and DEO posts. Speed, accuracy, and error tracking." />

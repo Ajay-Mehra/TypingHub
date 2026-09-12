@@ -16,7 +16,7 @@ const config = {
 
 const SSCCGLTest: React.FC = () => {
   return (
-    <div>
+    <div id="ssc-cgl-test-page">
       <Helmet>
         <title>SSC CGL Typing Test — Free DEST Practice | TypingHub</title>
         <meta name="description" content="Practice SSC CGL DEST typing test online for free. Real exam pattern, 15-minute timed test, English typing with speed and accuracy tracking. Prepare for Tax Assistant and other SSC CGL posts." />

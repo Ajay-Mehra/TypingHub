@@ -121,7 +121,7 @@ const TypingTest = () => {
   // ]; // Remove visual breadcrumb
 
   return (
-    <div className="typing-test-page th-scope">
+    <div id="typing-test-page" className="typing-test-page th-scope">
       <Helmet>
         <title>Free Typing Test for Government Exams | Practice SSC, RRB Typing</title>
         <meta name="description" content="Practice typing test with real exam patterns for SSC, RRB, and other government exams. Get instant speed calculation, accuracy tracking, and detailed analysis." />

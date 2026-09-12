@@ -15,7 +15,7 @@ const config = {
 };
 
 const RRBNTPCTest: React.FC = () => (
-  <div>
+  <div id="rrb-ntpc-test-page">
     <Helmet>
       <title>RRB NTPC Typing Test — Free Railway Skill Test Practice | TypingHub</title>
       <meta name="description" content="Practice official RRB NTPC CBTST (Computer Based Typing Skill Test) online for free. Real Railway exam pattern, 30 WPM English / 25 WPM Hindi criteria with no backspace practice mode." />

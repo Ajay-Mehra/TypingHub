@@ -38,7 +38,10 @@ const getAuthHeader = () => {
 export const courseService = {
   // Public APIs
   getAllCourses: async (): Promise<Course[]> => {
-    return api.get(`/api/courses?t=${Date.now()}`);
+    const data = await api.get(`/api/courses?t=${Date.now()}`);
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data?.data)) return data.data;
+    return [];
   },
 
   getActiveCoupons: async (courseId?: string): Promise<Coupon[]> => {

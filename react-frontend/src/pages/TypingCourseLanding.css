@@ -1,8 +1,9 @@
 /* ============================================================
    TypingCourseLanding — Government style
    Mirrors Home.css / ExamWiseTest.css / SSCCGLTest.css exactly
+   Fonts are self-hosted. Do not @import Google Fonts here: a blocked
+   stylesheet @import fails the whole CSS chunk and the lazy page.
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:ital,wght@0,100..900;1,100..900&display=swap');
 
 .typing-course-landing {
   /* --- Design system, mirrored from styles/th-system.css / Home.css --------
@@ -90,6 +91,32 @@
   border-radius: var(--r-lg, 14px);
   box-shadow: var(--e-section);
   box-sizing: border-box;
+}
+
+.typing-course-landing .tcl-index-intro {
+  width: 100%;
+  max-width: min(var(--home-container), 100%);
+  margin: var(--section-gap, 16px) auto 0;
+  padding: 22px 28px;
+  background: var(--gov-surface, #ffffff);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-lg, 14px);
+  box-shadow: var(--e-section);
+  box-sizing: border-box;
+}
+
+.typing-course-landing .tcl-index-intro h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+  font-weight: 800;
+  color: var(--gov-text, #0f172a);
+  line-height: 1.25;
+}
+
+.typing-course-landing .tcl-index-intro p {
+  margin: 0;
+  color: var(--gov-subtext, #4a5568);
+  font-size: 15px;
 }
 
 /* ============================================================

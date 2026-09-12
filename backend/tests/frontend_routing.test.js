@@ -89,7 +89,14 @@ async function main() {
     fs.writeFileSync(path.join(fixture, 'spa-shell.html'), shell);
     fs.mkdirSync(path.join(fixture, 'typegear'));
     fs.writeFileSync(path.join(fixture, 'typegear/index.html'), shell.replace('<head>', '<head><title>TypeGear</title>'));
+    fs.mkdirSync(path.join(fixture, 'about-us'));
+    fs.writeFileSync(
+      path.join(fixture, 'about-us/index.html'),
+      shell.replace('<div id="root"></div>', '<div id="root" data-prerendered="about-us">About copy</div>')
+    );
     assert.match(getFrontendHtml('/', fixture), /data-prerendered="home"/);
+    assert.match(getFrontendHtml('/about-us', fixture), /data-prerendered="about-us"/);
+    assert.ok(!getFrontendHtml('/about-us', fixture).includes('data-prerendered="home"'));
     for (const route of ['/typegear', '/typing-test', '/blog/published-article']) {
       const html = getFrontendHtml(route, fixture);
       assert.ok(!html.includes('data-prerendered="home"'), `${route} must not hydrate homepage HTML`);
@@ -127,6 +134,34 @@ async function main() {
       assert.equal(slash.status, 301);
       assert.equal(slash.headers.get('location'), `${route}?ref=test`);
       await slash.text();
+    }
+    const crawlerPages = {
+      '/about-us': ['data-prerendered="about-us"', 'Empowering India', 'exam-pattern mocks'],
+      '/contact-us': ['data-prerendered="contact-us"', 'Contact Us', 'support@typinghub.in'],
+      '/privacy-policy': ['data-prerendered="privacy-policy"', 'Privacy Policy', 'Google AdSense'],
+      '/terms-of-service': ['data-prerendered="terms-of-service"', 'Terms of Service', 'practice engines'],
+      '/faq': ['data-prerendered="faq"', 'Frequently Asked Questions', 'What is TypingHub.in'],
+      '/ssc-cgl-test': ['data-prerendered="ssc-cgl-test"', 'SSC CGL DEST', '2000 key depressions'],
+      '/ssc-chsl-test': ['data-prerendered="ssc-chsl-test"', 'SSC CHSL Typing Test', '10,500 KDPH'],
+      '/rrb-ntpc-test': ['data-prerendered="rrb-ntpc-test"', 'RRB NTPC Typing Test', 'CBTST'],
+      '/typing-test': ['data-prerendered="typing-test"', 'Free Typing Test for Government Exams', 'Net WPM subtracts'],
+      '/exam-wise-test': ['data-prerendered="exam-wise-test"', 'Government Exam Typing Tests', 'SSC CGL DEST'],
+      '/typing-course': ['data-prerendered="typing-course"', 'Government Exam Typing Course', '30-level complete course'],
+      '/courses/complete-typing-course': ['data-prerendered="courses/complete-typing-course"', 'Master Touch Typing', '30-level touch typing'],
+      '/courses/ssc-cgl': ['data-prerendered="courses/ssc-cgl"', 'SSC CGL DEST', '2000 key depressions'],
+      '/courses/ssc-chsl': ['data-prerendered="courses/ssc-chsl"', 'SSC CHSL Typing Test', '10,500 KDPH'],
+      '/courses/rrb-ntpc': ['data-prerendered="courses/rrb-ntpc"', 'RRB NTPC Typing Test', 'CBTST'],
+      '/blog': ['data-prerendered="blog"', 'Typing Tips, Exam Guides', 'SSC CGL DEST']
+    };
+    for (const [route, needles] of Object.entries(crawlerPages)) {
+      const response = await fetch(`${origin}${route}`, { redirect: 'manual', headers: { Accept: 'text/html' } });
+      assert.equal(response.status, 200, `${route} must return 200 without a directory redirect`);
+      const html = await response.text();
+      assert.ok(!html.includes('data-prerendered="home"'), `${route} must not contain the homepage snapshot`);
+      for (const needle of needles) {
+        assert.ok(html.includes(needle), `${route} must include crawler text: ${needle}`);
+      }
+      assert.ok(!html.includes('50,000'), `${route} must not revive unverifiable user counts`);
     }
     for (const route of ['/missing-page', '/spa-shell.html']) {
       const response = await fetch(`${origin}${route}`, { headers: { Accept: 'text/html' } });

@@ -14,8 +14,9 @@ const Product = require('../models/Card');
 
 const REACT_BUILD_DIR = path.resolve(__dirname, '../../react-frontend/build');
 
-// The homepage contains a hydrated React tree. Other routes must receive an
-// empty root (or their own metadata shell), never a copy of the homepage tree.
+// Home, trust, and main exam/course/blog-index pages contain prerendered
+// React trees. Other routes must receive an empty root or their own
+// metadata shell, never the homepage tree.
 const getFrontendHtml = (pathname, buildDir = REACT_BUILD_DIR) => {
   const cleanPath = pathname.replace(/\/+$/, '') || '/';
   const routeFile = path.resolve(buildDir, `.${cleanPath}`, 'index.html');

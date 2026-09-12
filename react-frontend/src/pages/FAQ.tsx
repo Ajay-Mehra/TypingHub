@@ -245,12 +245,12 @@ const FAQ: React.FC = () => {
                   </button>
                 </h3>
 
-                {isOpen && (
-                  <div
+                <div
                     className="doc-acc-body"
                     id={`faq-panel-${item.id}`}
                     role="region"
                     aria-labelledby={`faq-btn-${item.id}`}
+                    hidden={!isOpen}
                   >
                     <div className="doc-acc-answer">{item.answer}</div>
 
@@ -293,7 +293,6 @@ const FAQ: React.FC = () => {
                       )}
                     </div>
                   </div>
-                )}
               </div>
             );
           })}

@@ -399,10 +399,10 @@ const AboutUs: React.FC = () => {
       <section className="doc-section" aria-labelledby="au-reco-heading">
         <h2 className="home-section-heading" id="au-reco-heading">
           <FontAwesomeIcon icon={faAward} className="home-section-icon" aria-hidden="true" />
-          Recognition &amp; Partnerships
+          What you can trust
         </h2>
         <p className="home-section-subtext">
-          Where the platform has been recognised.
+          Plain facts about how the practice site works.
         </p>
 
         <div className="th-grid doc-grid-4">

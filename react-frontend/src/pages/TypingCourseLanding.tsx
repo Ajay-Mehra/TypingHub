@@ -355,7 +355,7 @@ const TypingCourseLanding: React.FC = () => {
         }}
       />
 
-      <div className="typing-course-landing">
+      <div id="typing-course-page" className="typing-course-landing">
         
         {/* Amazon-Style Top Bar & Categories Navigation */}
         <div className="tcl-store-header-wrap">
@@ -479,6 +479,14 @@ const TypingCourseLanding: React.FC = () => {
             </div>
           </div>
         </div>
+
+        <section className="tcl-index-intro" aria-labelledby="tcl-page-heading">
+          <h1 id="tcl-page-heading">Government Exam Typing Course</h1>
+          <p>
+            Structured SSC CGL, CHSL and RRB NTPC typing courses with exam-pattern mocks,
+            Hindi and English layouts, and a 30-level complete course.
+          </p>
+        </section>
 
         {/* Courses Section - Redesigned as Horizontal Sliding Carousel */}
         <section className="tcl-section tcl-courses-section" id="courses-list-section">

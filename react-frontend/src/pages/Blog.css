@@ -1,7 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif:wght@300;400;500;600;700;800&display=swap');
-
 /* ============================================================
    Blog.css — TypingHub Knowledge Hub & Articles Page
+   Fonts are self-hosted. Do not @import Google Fonts here: a blocked
+   stylesheet @import fails the whole CSS chunk and the lazy page.
    ============================================================ */
 
 #blog-page {
@@ -97,6 +97,43 @@
   color: #ffffff;
   margin-bottom: var(--gov-section-gap);
   box-shadow: 0 4px 15px rgba(15, 23, 42, 0.12);
+}
+
+#blog-page .blog-index-intro {
+  max-width: min(var(--home-container), 100%);
+  margin: 0 auto var(--gov-section-gap, 16px);
+  padding: 22px 24px;
+  background: #ffffff;
+  border: 1px solid #e3e9f2;
+  border-radius: 14px;
+}
+
+#blog-page .blog-index-intro h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+#blog-page .blog-index-intro p {
+  margin: 0 0 12px;
+  color: #4a5568;
+  font-size: 15px;
+}
+
+#blog-page .blog-index-guides {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  list-style: none;
+}
+
+#blog-page .blog-index-guides a {
+  color: #1d4ed8;
+  font-weight: 600;
 }
 
 /* Top Navigation & Search Strip */

@@ -134,7 +134,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   const finalCanonical = canonicalPath ? `https://typinghub.in${canonicalPath}` : `https://typinghub.in/courses/${courseId}`;
 
   return (
-    <div className="course-test-wrapper">
+    <div id={`course-${courseId}-page`} className="course-test-wrapper">
       <Helmet>
         <title>{finalTitle}</title>
         <meta name="description" content={finalDescription} />
