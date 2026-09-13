@@ -191,7 +191,7 @@ const LoginPage: React.FC = () => {
           name="description"
           content="TypingHub administrator portal and open roles. TypingHub makes government exam typing practice affordable for students who cannot pay premium coaching fees. View current openings and team announcements."
         />
-        <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+        <meta name="robots" content="noindex, nofollow" />
         <link rel="canonical" href={`${SITE_URL}${ADMIN_PATH}`} />
         <meta property="og:title" content="Admin Portal & Careers — TypingHub" />
         <meta property="og:description" content="Open roles at TypingHub and secure access for platform administrators." />

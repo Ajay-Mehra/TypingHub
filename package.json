@@ -1,4 +1,6 @@
 {
+  "private": true,
+  "license": "UNLICENSED",
   "dependencies": {
     "react": "^18.2.0"
   }
