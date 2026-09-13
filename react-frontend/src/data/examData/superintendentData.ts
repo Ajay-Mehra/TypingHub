@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const superintendentData: ExamInfoData = {
   examName: 'Superintendent Typing Test',
+  ...examUniqueCopy['superintendent-test'],
   overview: [
     'The <strong>Superintendent Typing & Skill Test</strong> is a high-precision clerical evaluation phase conducted for Superintendent, Office Superintendent, and Assistant Superintendent posts in state & central government departments.',
     'Candidates must achieve a minimum typing speed of <strong>35 WPM in English</strong> or <strong>30 WPM in Hindi</strong> over a <strong>10-minute</strong> test session with minimum 95% accuracy.'

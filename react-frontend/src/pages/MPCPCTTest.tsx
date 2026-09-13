@@ -15,7 +15,7 @@ const config = {
 };
 
 const MPCPCTTest: React.FC = () => (
-  <div>
+  <div id="mp-cpct-test-page">
     <Helmet>
       <title>MP CPCT Typing Test — Free MP PEB Practice | TypingHub</title>
       <meta name="description" content="Practice MP CPCT (Computer Proficiency Certification Test) online for free. Real Madhya Pradesh exam pattern, 30 WPM English / 20 WPM Hindi speed criteria with score card rules." />

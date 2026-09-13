@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const psssbClerkData: ExamInfoData = {
   examName: 'PSSSB Clerk Test',
+  ...examUniqueCopy['psssb-clerk-test'],
   overview: [
     'The <strong>PSSSB Clerk Typing Test</strong> is a mandatory qualifying evaluation conducted by Subordinate Services Selection Board, Punjab (PSSSB) for Clerk, Clerk IT, and Clerk Accounts posts.',
     'Candidates must qualify BOTH <strong>English typing at 30 WPM</strong> (10 minutes) and <strong>Punjabi typing at 30 WPM</strong> (10 minutes) on <strong>Raavi Unicode Font</strong> (Inscript layout) with minimum <strong>92% Accuracy</strong> (max 8% errors allowed).'

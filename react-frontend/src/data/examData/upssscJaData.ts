@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const upssscJaData: ExamInfoData = {
   examName: 'UPSSSC Junior Assistant Test',
+  ...examUniqueCopy['upsssc-junior-assistant-test'],
   overview: [
     'The <strong>UPSSSC Junior Assistant Typing Test</strong> is a mandatory qualifying examination conducted by UPSSSC for Junior Assistant and Clerk posts in Uttar Pradesh state government departments.',
     'Candidates must qualify BOTH <strong>Hindi typing at 25 WPM</strong> (5 minutes) and <strong>English typing at 30 WPM</strong> (5 minutes) in the same exam session. Hindi typing allows choice between <strong>Kruti Dev 010</strong> (Remington) and <strong>Mangal</strong> (Inscript) fonts.'

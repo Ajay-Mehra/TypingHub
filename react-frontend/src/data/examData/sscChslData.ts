@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const sscChslData: ExamInfoData = {
   examName: 'SSC CHSL Typing Test',
+  ...examUniqueCopy['ssc-chsl-test'],
   overview: [
     'The <strong>SSC CHSL Typing & Skill Test</strong> is a mandatory qualifying stage conducted in SSC CHSL Tier-2 (Module-II of Section-III). It carries no marks toward final merit, but qualifying it at the prescribed speed and accuracy level is mandatory for final selection to LDC, JSA, DEO, and DEO Grade-A posts.',
     'The typing test is fully <strong>computer-based</strong> where an English or Hindi passage is displayed on-screen, and candidates must type it in the text area below within the allotted time limit using SSC-provided computer terminals.'

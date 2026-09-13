@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const bombayHighCourtData: ExamInfoData = {
   examName: 'Bombay High Court Test',
+  ...examUniqueCopy['bombay-high-court-test'],
   overview: [
     'The <strong>Bombay High Court Typing Skill Test</strong> is a mandatory evaluation for posts such as Stenographer (Higher Grade & Lower Grade), Junior Clerk, and Peon/Hamal in Bombay High Court and District Courts across Maharashtra.',
     'Candidates must achieve a minimum typing speed of <strong>30 WPM in English</strong> and/or <strong>30 WPM in Marathi</strong> over a <strong>10-minute</strong> duration on computer terminals carrying a maximum of <strong>20 Marks</strong>.'

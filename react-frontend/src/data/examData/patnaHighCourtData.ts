@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const patnaHighCourtData: ExamInfoData = {
   examName: 'Patna High Court Test',
+  ...examUniqueCopy['patna-high-court-test'],
   overview: [
     'The <strong>Patna High Court Computer Typing Test</strong> is a mandatory, qualifying/marks-bearing evaluation phase for Computer Operator-cum-Typist, Assistant, Stenographer, and Court Reporter posts.',
     'Candidates must achieve a minimum speed of <strong>30 WPM (English)</strong> and <strong>25 WPM (Hindi)</strong> over a <strong>10-minute</strong> test session with a minimum net accuracy of <strong>95%</strong>.'

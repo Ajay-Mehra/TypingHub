@@ -15,7 +15,7 @@ const config = {
 };
 
 const PSSSBClerkTest: React.FC = () => (
-  <div>
+  <div id="psssb-clerk-test-page">
     <Helmet>
       <title>PSSSB Clerk Typing Test — Free Punjab Practice | TypingHub</title>
       <meta name="description" content="Practice PSSSB Clerk (Punjab) typing test online for free. Real exam pattern, 30 WPM Eng / Punjabi Raavi font." />

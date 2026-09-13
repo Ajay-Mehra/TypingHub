@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const rsmssbLdcData: ExamInfoData = {
   examName: 'RSMSSB LDC Test',
+  ...examUniqueCopy['rsmssb-ldc-test'],
   overview: [
     'The <strong>RSMSSB LDC (Grade II / Junior Assistant) Phase-II Examination</strong> is a comprehensive, marks-bearing evaluation carrying a massive <strong>100 Marks</strong> (50 Marks Typing Speed + 50 Marks Efficiency Test) which directly determines final recruitment merit in Rajasthan state government.',
     'The test is divided into four 10-minute sessions on the same day: Hindi Typing Speed (10 min / 25 Marks), English Typing Speed (10 min / 25 Marks), and Efficiency Test (20 min / 50 Marks) covering MS Word and MS Excel formatting.'

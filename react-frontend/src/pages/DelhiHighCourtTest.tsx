@@ -12,7 +12,7 @@ const config = {
 };
 
 const DelhiHighCourtTest: React.FC = () => (
-  <div>
+  <div id="delhi-high-court-test-page">
     <Helmet>
       <title>Delhi High Court Typing Test — Free JJA Practice | TypingHub</title>
       <meta name="description" content="Practice Delhi High Court JJA / SPA typing test online for free. Real DHC court judgment passages." />

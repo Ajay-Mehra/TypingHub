@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const rajasthanHighCourtData: ExamInfoData = {
   examName: 'Rajasthan High Court Test',
+  ...examUniqueCopy['rajasthan-high-court-test'],
   overview: [
     'The <strong>Rajasthan High Court LDC / Junior Judicial Assistant (JJA) Typing Test</strong> is a mandatory, marks-bearing evaluation phase carrying a total of <strong>50 Marks</strong> (25 Marks Speed Test + 25 Marks Efficiency Test).',
     'The speed test is conducted for <strong>5 minutes in Hindi</strong> (25 Marks) and <strong>5 minutes in English</strong> (25 Marks) on DevLys 010 / Kruti Dev 010 font (Remington) and Calibri font, followed by an Efficiency Test evaluating formatting skills.'

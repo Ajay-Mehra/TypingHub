@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const delhiPoliceHcmData: ExamInfoData = {
   examName: 'Delhi Police HCM Test',
+  ...examUniqueCopy['delhi-police-hcm-test'],
   overview: [
     'The <strong>Delhi Police Head Constable (Ministerial) Typing Test</strong> is a crucial, marks-bearing evaluation phase carrying a maximum of <strong>25 Marks</strong> toward final recruitment merit. Higher typing speed directly translates to more marks out of 25.',
     'The test is conducted for a duration of <strong>10 minutes</strong> on computer terminals using printed passages. Minimum qualifying speed is <strong>30 WPM</strong> for English typing or <strong>25 WPM</strong> for Hindi typing with a minimum 90% accuracy requirement.'

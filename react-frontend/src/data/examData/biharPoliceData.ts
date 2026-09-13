@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const biharPoliceData: ExamInfoData = {
   examName: 'Bihar Police Typing Test',
+  ...examUniqueCopy['bihar-police-test'],
   overview: [
     'The <strong>Bihar Police (BPSSC / CSBC) Typing & Skill Test</strong> is a mandatory evaluation phase for posts such as Stenographer Assistant Sub-Inspector (ASI), Data Entry Operator (DEO), and Police Clerks.',
     'Candidates must achieve a minimum speed of <strong>30 WPM in English</strong> and <strong>30 WPM in Hindi</strong> over a <strong>10-minute</strong> test session. Hindi typing allows choice between <strong>Mangal (Inscript)</strong> and <strong>Kruti Dev 010</strong> fonts.'

@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const allahabadHighCourtData: ExamInfoData = {
   examName: 'Allahabad High Court Test',
+  ...examUniqueCopy['allahabad-high-court-test'],
   overview: [
     'The <strong>Allahabad High Court Computer Knowledge & Typing Test</strong> is a mandatory, marks-bearing evaluation phase carrying <strong>50 Marks</strong> for Review Officer (RO), Assistant Review Officer (ARO), Computer Assistant, and Additional Private Secretary (APS) posts.',
     'Candidates are required to type an English legal passage of approximately <strong>500 words</strong> at a minimum speed of <strong>25 WPM</strong> within <strong>20 minutes</strong> on computer terminals. A minimum score of <strong>25 out of 50 Marks</strong> is strictly required to qualify.'

@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const mpCpctData: ExamInfoData = {
   examName: 'MP CPCT Test',
+  ...examUniqueCopy['mp-cpct-test'],
   overview: [
     'The <strong>MP CPCT (Computer Proficiency Certification Test)</strong> is mandatory for government jobs in Madhya Pradesh, including Assistant Grade-3, Steno-Typist, Data Entry Operator, and Clerical cadres in state departments.',
     'The score card is officially valid for <strong>7 Years</strong> from the exam date. The test evaluates computer proficiency alongside English typing (min <strong>30 WPM</strong>) and Hindi typing (min <strong>20 WPM</strong> on Mangal font with Inscript / Remington layouts) over <strong>15 minutes</strong> each.'

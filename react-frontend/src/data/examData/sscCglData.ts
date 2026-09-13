@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const sscCglData: ExamInfoData = {
   examName: 'SSC CGL DEST',
+  ...examUniqueCopy['ssc-cgl-test'],
   overview: [
     'The <strong>Data Entry Speed Test (DEST)</strong> is a mandatory skill-based qualifying round conducted in SSC CGL Tier-2 (Paper-I, Module-II, Section-III). It carries no marks toward final merit, but qualifying it is mandatory for posts such as Tax Assistant (CBDT & CBIC), Central Bureau of Narcotics Sub-Inspector, and other clerical cadres.',
     'Candidates are required to type an official English passage of approximately <strong>2,000 key depressions</strong> within <strong>15 minutes</strong> on SSC-provided computers using official examination software.'

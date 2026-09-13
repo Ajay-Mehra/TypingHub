@@ -15,7 +15,7 @@ const config = {
 };
 
 const UPPoliceTest: React.FC = () => (
-  <div>
+  <div id="up-police-test-page">
     <Helmet>
       <title>UP Police Typing Test — Free Computer Operator Practice | TypingHub</title>
       <meta name="description" content="Practice UP Police Computer Operator typing test online for free. Official UPPRPB exam pattern, 30 WPM English / 25 WPM Hindi (Mangal Inscript font) criteria with speed analytics." />

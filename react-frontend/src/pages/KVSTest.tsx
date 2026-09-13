@@ -15,7 +15,7 @@ const config = {
 };
 
 const KVSTest: React.FC = () => (
-  <div>
+  <div id="kvs-nvs-test-page">
     <Helmet>
       <title>KVS &amp; NVS Typing Test — Free LDC Practice | TypingHub</title>
       <meta name="description" content="Practice KVS / NVS (Kendriya &amp; Navodaya Vidyalaya) LDC / JSA typing test online for free. Real 10-minute exam pattern, 35 WPM English criteria." />

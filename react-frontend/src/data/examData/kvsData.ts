@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const kvsData: ExamInfoData = {
   examName: 'KVS Typing Test',
+  ...examUniqueCopy['kvs-nvs-test'],
   overview: [
     'The <strong>Kendriya Vidyalaya Sangathan (KVS) Typing Skill Test</strong> is a mandatory qualifying stage for posts such as Junior Secretariat Assistant (JSA), LDC, and Stenographer Grade-II.',
     'Candidates must achieve a minimum typing speed of <strong>35 WPM in English</strong> (10,500 KDPH) or <strong>30 WPM in Hindi</strong> (9,000 KDPH) within a duration of <strong>10 minutes</strong> (with a 2-minute mock practice trial) on computer terminals.'

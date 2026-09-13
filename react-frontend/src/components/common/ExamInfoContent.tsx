@@ -125,6 +125,7 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
     </ul>
   );
 
+  const faqs = [...(data.uniqueFaqs || []), ...(data.faqs || [])];
   let sectionCounter = 0;
 
   return (
@@ -138,6 +139,15 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
             <SectionHeading title={`${data.examName} — Exam Overview`} sectionIdx={sectionCounter++} />
             {data.overview.map((para, idx) => (
               <p key={idx} className="intro-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(para) }} />
+            ))}
+          </div>
+        )}
+
+        {data.whatDiffers && data.whatDiffers.length > 0 && (
+          <div className="info-subsection">
+            <SectionHeading title="How this exam differs" sectionIdx={sectionCounter++} />
+            {data.whatDiffers.map((para, idx) => (
+              <p key={idx} className="intro-text">{para}</p>
             ))}
           </div>
         )}
@@ -333,11 +343,11 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
         )}
 
         {/* 13. FAQs — Matches Home Page .faq-grid-clean & .faq-card-clean */}
-        {data.faqs && data.faqs.length > 0 && (
+        {faqs.length > 0 && (
           <div className="info-subsection">
             <SectionHeading title={`Frequently Asked Questions (${data.examName})`} sectionIdx={sectionCounter++} />
             <div className="faq-grid-clean">
-              {data.faqs.map((faq, idx) => (
+              {faqs.map((faq, idx) => (
                 <div key={idx} className="faq-card-clean">
                   <div className="faq-card-header">
                     <span className="faq-pill">{faq.tag || `FAQ ${idx + 1}`}</span>

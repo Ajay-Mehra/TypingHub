@@ -15,7 +15,7 @@ const config = {
 };
 
 const DelhiPoliceHCMTest: React.FC = () => (
-  <div>
+  <div id="delhi-police-hcm-test-page">
     <Helmet>
       <title>Delhi Police Head Constable Typing Test — Free Practice | TypingHub</title>
       <meta name="description" content="Practice Delhi Police Head Constable (Ministerial) typing test online for free. Real 10-minute exam pattern, 30 WPM English / 25 WPM Hindi speed criteria with 25 marks scoring rules." />

@@ -15,7 +15,7 @@ const config = {
 };
 
 const BiharPoliceTest: React.FC = () => (
-  <div>
+  <div id="bihar-police-test-page">
     <Helmet>
       <title>Bihar Police Typing Test — Free Steno & DEO Practice | TypingHub</title>
       <meta name="description" content="Practice Bihar Police ASI Steno & DEO typing test online for free. Official BPSSC exam pattern, 30 WPM English / 30 WPM Hindi (Mangal/Kruti Dev) criteria with speed analytics." />

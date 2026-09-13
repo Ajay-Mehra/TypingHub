@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faBox, faTruck, faCheckCircle, faTimesCircle, faClock,
-  faSearch, faPrint, faSlidersH, faLock, faLockOpen,
-  faExternalLinkAlt, faPhone, faMapMarkerAlt, faSync, faEye, faTrash
+  faBox, faTruck,
+  faSearch, faPrint, faLock, faLockOpen,
+  faMapMarkerAlt, faSync, faEye, faTrash
 } from '@fortawesome/free-solid-svg-icons';
 import { orderAPI } from '../../../services/api';
 import { getAccessToken } from '../../../utils/authToken';
@@ -73,7 +73,7 @@ export const OrderManager: React.FC = () => {
   const getToken = () => getAccessToken() || '';
 
   // Fetch Store Config & Orders
-  const fetchData = async (isSilent = false) => {
+  const fetchData = useCallback(async (isSilent = false) => {
     if (!isSilent) setLoading(true);
     setError(null);
     try {
@@ -100,7 +100,7 @@ export const OrderManager: React.FC = () => {
     } finally {
       if (!isSilent) setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchData(false);
@@ -108,7 +108,7 @@ export const OrderManager: React.FC = () => {
       fetchData(true);
     }, 8000);
     return () => clearInterval(timer);
-  }, []);
+  }, [fetchData]);
 
   // Handle COD Control Toggle
   const handleToggleCOD = async () => {
@@ -499,6 +499,7 @@ export const OrderManager: React.FC = () => {
         </div>
 
         {updateMsg && <div className="om-toast-msg">{updateMsg}</div>}
+        {error && <div className="om-toast-msg" style={{ background: '#ef4444' }}>⚠️ {error}</div>}
 
         {/* Divider 1 */}
         <div className="om-unified-divider" />

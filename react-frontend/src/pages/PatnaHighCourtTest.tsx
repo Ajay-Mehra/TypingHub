@@ -12,7 +12,7 @@ const config = {
 };
 
 const PatnaHighCourtTest: React.FC = () => (
-  <div>
+  <div id="patna-high-court-test-page">
     <Helmet>
       <title>Patna High Court Computer Operator Typing — Free Practice | TypingHub</title>
       <meta name="description" content="Practice Patna High Court Computer Operator / Assistant typing test online for free." />

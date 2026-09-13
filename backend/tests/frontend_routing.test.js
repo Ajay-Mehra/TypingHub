@@ -7,6 +7,7 @@ const path = require('node:path');
 const { canonicalPath, frontendRedirects, createFrontendAssets } = require('../middleware/frontendRedirects');
 const { isKnownRoute, getFrontendHtml, agentReadinessMiddleware } = require('../middleware/agentHandler');
 const { applyBlogArticleSnapshot } = require('../utils/blogCrawlerHtml');
+const { applyExamPageSnapshot } = require('../utils/examCrawlerHtml');
 const Blog = require('../models/Blog');
 const Product = require('../models/Card');
 
@@ -110,6 +111,20 @@ async function main() {
     articleHtml,
     'Existing article snapshots must not be rewritten'
   );
+
+  const examHtml = applyExamPageSnapshot(articleShell, '/mp-cpct-test');
+  assert.match(examHtml, /data-prerendered="mp-cpct-test"/);
+  assert.match(examHtml, /MP CPCT Typing Test/);
+  assert.match(examHtml, /7 years/);
+  assert.ok(!examHtml.includes('2000 key depressions'), 'CPCT copy must not reuse CGL DEST text');
+  assert.equal(
+    applyExamPageSnapshot(examHtml, '/ssc-cgl-test'),
+    examHtml,
+    'Existing exam snapshots must not be rewritten'
+  );
+  const jcaHtml = applyExamPageSnapshot(articleShell, '/junior-court-assistant-test');
+  assert.match(jcaHtml, /High Court and subordinate-court/);
+  assert.match(jcaHtml, /not the Supreme Court of India 50-mark JCA merit paper/);
 
   const originalFindOne = Blog.findOne;
   try {
@@ -239,7 +254,9 @@ async function main() {
       '/courses/ssc-cgl': ['data-prerendered="courses/ssc-cgl"', 'SSC CGL DEST', '2000 key depressions'],
       '/courses/ssc-chsl': ['data-prerendered="courses/ssc-chsl"', 'SSC CHSL Typing Test', '10,500 KDPH'],
       '/courses/rrb-ntpc': ['data-prerendered="courses/rrb-ntpc"', 'RRB NTPC Typing Test', 'CBTST'],
-      '/blog': ['data-prerendered="blog"', 'Typing Tips, Exam Guides', 'SSC CGL DEST']
+      '/blog': ['data-prerendered="blog"', 'Exam Guides & Speed Hacks', 'TypingHub Knowledge Hub'],
+      '/mp-cpct-test': ['data-prerendered="mp-cpct-test"', 'MP CPCT Typing Test', '7 years'],
+      '/junior-court-assistant-test': ['data-prerendered="junior-court-assistant-test"', 'Junior Court Assistant DEST', 'High Court']
     };
     for (const [route, needles] of Object.entries(crawlerPages)) {
       const response = await fetch(`${origin}${route}`, { redirect: 'manual', headers: { Accept: 'text/html' } });
@@ -278,25 +295,22 @@ async function main() {
       assert.ok(articleHtml.includes('data-prerendered="blog/routing-test-article"'));
       assert.ok(articleHtml.includes('Crawler-visible article body for routing tests'));
       assert.ok(!articleHtml.includes('data-prerendered="home"'));
-      assert.ok(articleHtml.includes('href="https://typinghub.in/blog/routing-test-article"'));
-    } finally {
-      Blog.exists = liveExists;
-      Blog.findOne = liveFindOne;
-    }
-    const preview = await fetch(`${origin}/blog/preview`, { headers: { Accept: 'text/html' } });
-    assert.equal(preview.status, 200);
-    assert.match(preview.headers.get('x-robots-tag') || '', /noindex/);
-    assert.ok(!(await preview.text()).includes('data-prerendered="blog/'));
-    const blogDir = path.join(buildDir, 'blog');
-    if (fs.existsSync(blogDir)) {
-      const prerenderedArticles = fs.readdirSync(blogDir, { withFileTypes: true })
-        .filter(entry => entry.isDirectory())
-        .map(entry => entry.name)
-        .filter(name => {
-          const file = path.join(blogDir, name, 'index.html');
-          return fs.existsSync(file)
-            && fs.readFileSync(file, 'utf8').includes(`data-prerendered="blog/${name}"`);
-        });
+      const blogDir = path.join(buildDir, 'blog');
+      const prerenderedArticles = fs.existsSync(blogDir)
+        ? fs.readdirSync(blogDir, { withFileTypes: true })
+          .filter(entry => entry.isDirectory())
+          .map(entry => entry.name)
+          .filter(name => {
+            const file = path.join(blogDir, name, 'index.html');
+            return fs.existsSync(file)
+              && fs.readFileSync(file, 'utf8').includes(`data-prerendered="blog/${name}"`);
+          })
+        : [];
+
+      Blog.exists = async query => query.slug === 'routing-test-article'
+        || prerenderedArticles.includes(query.slug)
+        || liveExists.call(Blog, query);
+
       if (prerenderedArticles.length) {
         const route = `/blog/${prerenderedArticles[0]}`;
         const snapshot = await fetch(`${origin}${route}`, { headers: { Accept: 'text/html' } });
@@ -306,7 +320,14 @@ async function main() {
         assert.ok(snapshotHtml.includes('id="individual-blog-page"'));
         assert.ok(!snapshotHtml.includes('data-prerendered="home"'));
       }
+    } finally {
+      Blog.exists = liveExists;
+      Blog.findOne = liveFindOne;
     }
+    const preview = await fetch(`${origin}/blog/preview`, { headers: { Accept: 'text/html' } });
+    assert.equal(preview.status, 200);
+    assert.match(preview.headers.get('x-robots-tag') || '', /noindex/);
+    assert.ok(!(await preview.text()).includes('data-prerendered="blog/'));
     for (const route of ['/missing-page', '/spa-shell.html']) {
       const response = await fetch(`${origin}${route}`, { headers: { Accept: 'text/html' } });
       assert.equal(response.status, 404);

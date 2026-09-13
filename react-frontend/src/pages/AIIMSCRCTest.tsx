@@ -15,7 +15,7 @@ const config = {
 };
 
 const AIIMSCRCTest: React.FC = () => (
-  <div>
+  <div id="aiims-crc-test-page">
     <Helmet>
       <title>AIIMS CRC Typing Test — Free Medical Staff Practice | TypingHub</title>
       <meta name="description" content="Practice AIIMS CRE (Common Recruitment Examination) typing test online for free. Real AIIMS exam pattern, 35 WPM English / 30 WPM Hindi criteria with medical administrative passages and speed analytics." />

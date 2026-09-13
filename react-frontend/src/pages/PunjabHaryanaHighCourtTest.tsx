@@ -12,7 +12,7 @@ const config = {
 };
 
 const PunjabHaryanaHighCourtTest: React.FC = () => (
-  <div>
+  <div id="punjab-haryana-high-court-test-page">
     <Helmet>
       <title>Punjab &amp; Haryana High Court Clerk Typing Test — Free Practice | TypingHub</title>
       <meta name="description" content="Practice Punjab &amp; Haryana High Court Clerk typing test online for free." />

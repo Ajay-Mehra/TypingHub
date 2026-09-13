@@ -2,7 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
-import { supremeCourtJcaData } from '../data/examData/supremeCourtJcaData';
+import { juniorCourtAssistantData } from '../data/examData/juniorCourtAssistantData';
 
 const config = {
   testName: 'Jr. Court Assistant',
@@ -15,10 +15,10 @@ const config = {
 };
 
 const JuniorCourtAssistantTest: React.FC = () => (
-  <div>
+  <div id="junior-court-assistant-test-page">
     <Helmet>
       <title>Junior Court Assistant Typing Test — Free Legal Practice | TypingHub</title>
-      <meta name="description" content="Practice Junior Court Assistant typing test online for free. Real SCI exam pattern, 35 WPM English criteria with legal judgment passages and speed analytics." />
+      <meta name="description" content="Practice High Court and district Junior Court Assistant DEST online. Legal passages at about 35 WPM English — not the Supreme Court 50-mark JCA paper." />
       <meta name="keywords" content="Junior Court Assistant Typing Test, JCA Typing Practice, Court Assistant typing online free" />
       <link rel="canonical" href="https://typinghub.in/junior-court-assistant-test" />
       <meta property="og:title" content="Junior Court Assistant Typing Test — Free Legal Practice | TypingHub" />
@@ -35,7 +35,7 @@ const JuniorCourtAssistantTest: React.FC = () => (
       })}</script>
     </Helmet>
     <TypingEngine config={config} hideDurationSelector={true} />
-    <ExamInfoContent data={supremeCourtJcaData} />
+    <ExamInfoContent data={juniorCourtAssistantData} />
   </div>
 );
 

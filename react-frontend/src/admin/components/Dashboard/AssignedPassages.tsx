@@ -6,7 +6,6 @@ import {
   faExternalLinkAlt,
   faExclamationTriangle,
   faInfoCircle,
-  faUnlink,
   faTrash,
   faQuestionCircle,
   faCheckCircle
@@ -14,6 +13,7 @@ import {
 import './AssignedPassages.css';
 import { API_CONFIG } from '../../../config/api';
 import { getAccessToken } from '../../../utils/authToken';
+import { TEST_CATEGORIES } from '../../constants/passageCategories';
 
 interface AssignedPassagesProps {
   onClose: () => void;
@@ -36,8 +36,6 @@ interface ConfirmationDialog {
   type: 'danger' | 'warning' | 'info';
   action: (() => void) | null;
 }
-
-import { TEST_CATEGORIES } from '../../constants/passageCategories';
 
 const API_BASE_URL = API_CONFIG.BASE_URL;
 

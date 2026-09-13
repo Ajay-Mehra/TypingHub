@@ -12,7 +12,7 @@ const config = {
 };
 
 const BombayHighCourtTest: React.FC = () => (
-  <div>
+  <div id="bombay-high-court-test-page">
     <Helmet>
       <title>Bombay High Court Clerk Typing Test — Free Legal Practice | TypingHub</title>
       <meta name="description" content="Practice Bombay High Court Clerk / Typist typing test online for free." />

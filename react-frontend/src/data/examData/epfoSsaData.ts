@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const epfoSsaData: ExamInfoData = {
   examName: 'EPFO SSA Test',
+  ...examUniqueCopy['epfo-ssa-test'],
   overview: [
     'The <strong>EPFO Social Security Assistant (SSA) Skill Test</strong> is a mandatory qualifying computer-based evaluation stage conducted by NTA (National Testing Agency) for EPFO recruitment.',
     'Candidates must achieve a minimum typing speed of <strong>35 WPM in English</strong> (equivalent to 10,500 KDPH) or <strong>30 WPM in Hindi</strong> (equivalent to 9,000 KDPH) within a duration of <strong>10 minutes</strong>.'

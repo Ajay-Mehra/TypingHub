@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const punjabHaryanaHighCourtData: ExamInfoData = {
   examName: 'Punjab & Haryana High Court Test',
+  ...examUniqueCopy['punjab-haryana-high-court-test'],
   overview: [
     'The <strong>Punjab & Haryana High Court Clerk Typing Test</strong> is a mandatory qualifying evaluation stage conducted by SSSC (Society for Centralized Recruitment of Staff in Subordinate Courts) for Clerk posts in Subordinate Courts of Punjab and Haryana.',
     'Candidates must achieve a minimum typing speed of <strong>30 WPM in English</strong> over a <strong>10-minute</strong> duration on computer terminals with a maximum permissible error limit of <strong>8%</strong>.'

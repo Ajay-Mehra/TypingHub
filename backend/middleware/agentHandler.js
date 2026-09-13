@@ -12,13 +12,14 @@ const fs = require('fs');
 const Blog = require('../models/Blog');
 const Product = require('../models/Card');
 const { applyBlogArticleSnapshot, isSafeBlogSlug, publishedBlogFilter } = require('../utils/blogCrawlerHtml');
+const { applyExamPageSnapshot } = require('../utils/examCrawlerHtml');
 
 const REACT_BUILD_DIR = path.resolve(__dirname, '../../react-frontend/build');
 
 // Home, trust, and main exam/course/blog-index pages contain prerendered
-// React trees. Published articles may have a static snapshot or receive
-// their body at request time. Other routes must receive an empty root or
-// their own metadata shell, never the homepage tree.
+// React trees. Published articles and remaining exam pages may have a
+// static snapshot or receive unique copy at request time. Other routes
+// must receive an empty root or their own metadata shell, never Home.
 const getFrontendHtml = (pathname, buildDir = REACT_BUILD_DIR) => {
   const cleanPath = pathname.replace(/\/+$/, '') || '/';
   const routeFile = path.resolve(buildDir, `.${cleanPath}`, 'index.html');
@@ -379,6 +380,7 @@ const agentReadinessMiddleware = async (req, res, next) => {
   if (html) {
     try {
       html = await withBlogArticleHtml(pathname, html);
+      html = applyExamPageSnapshot(html, pathname);
     } catch (error) {
       return sendLookupUnavailable(res);
     }

@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const juniorAssistantData: ExamInfoData = {
   examName: 'Junior Assistant Typing Test',
+  ...examUniqueCopy['junior-assistant-test'],
   overview: [
     'The <strong>Junior Assistant Typing Test</strong> is a mandatory skill evaluation phase for Junior Assistant, Junior Clerk, and Clerical Assistant posts across state government departments and central bodies.',
     'Candidates must achieve a minimum typing speed of <strong>30 WPM in English</strong> or <strong>25 WPM in Hindi</strong> over a duration of <strong>10 minutes</strong> on computer terminals with minimum 90% accuracy.'

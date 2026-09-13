@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const supremeCourtJcaData: ExamInfoData = {
   examName: 'Supreme Court JCA Test',
+  ...examUniqueCopy['supreme-court-jca-test'],
   overview: [
     'The <strong>Supreme Court Junior Court Assistant (JCA) Typing Test</strong> is a critical, marks-bearing evaluation conducted as part of the recruitment process. Unlike qualifying-only exams, your performance in the JCA typing test directly contributes to your score out of <strong>50 Marks</strong> and final merit ranking.',
     'Candidates are required to type an official English legal passage of approximately 350 words at a minimum speed of <strong>35 WPM</strong> within <strong>10 minutes</strong> on computer terminals with a maximum permissible error limit of <strong>3%</strong>.'

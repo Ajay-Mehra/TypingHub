@@ -9,6 +9,7 @@ const {
   blogArticleRoute,
   isSafeBlogSlug
 } = require(path.join(__dirname, '../../backend/utils/blogCrawlerHtml'));
+const { applyExamPageSnapshot, examUniqueCopy } = require(path.join(__dirname, '../../backend/utils/examCrawlerHtml'));
 
 // CRA supports BUILD_PATH. Prerender the same staging directory so a deploy
 // never has to clear the directory currently being served to visitors.
@@ -269,6 +270,33 @@ const registerArticlePages = (articles) => {
       description: seo.description,
       canonical: `https://typinghub.in/${route}`
     };
+  }
+};
+
+const registerExamPages = () => {
+  for (const [route, copy] of Object.entries(examUniqueCopy)) {
+    if (pages[route]) continue;
+    pages[route] = {
+      title: `${copy.heading} — Free Practice | TypingHub`,
+      description: copy.description,
+      canonical: `https://typinghub.in/${route}`
+    };
+  }
+};
+
+const writeExamPageSnapshots = () => {
+  for (const route of Object.keys(examUniqueCopy)) {
+    const routeFile = path.join(BUILD_DIR, route, 'index.html');
+    const contained = routeFile.startsWith(`${path.resolve(BUILD_DIR)}${path.sep}`);
+    if (!contained || !fs.existsSync(routeFile)) {
+      console.warn(`[Prerender] Missing metadata shell for /${route}`);
+      continue;
+    }
+    const html = fs.readFileSync(routeFile, 'utf8');
+    const next = applyExamPageSnapshot(html, `/${route}`);
+    if (next === html) continue;
+    fs.writeFileSync(routeFile, next, 'utf8');
+    console.log(`Generated unique-copy crawler HTML for /${route}.`);
   }
 };
 
@@ -610,8 +638,8 @@ const CONTENT_PAGES = [
   {
     route: 'blog',
     pageId: 'blog-page',
-    heading: 'Typing Tips, Exam Guides',
-    snippet: 'SSC CGL DEST'
+    heading: 'Exam Guides & Speed Hacks',
+    snippet: 'TypingHub Knowledge Hub'
   }
 ];
 
@@ -741,19 +769,21 @@ const prerenderCrawlerPages = async (pageDefs) => {
 
 const main = async () => {
   console.log('=== Starting SEO pre-rendering ===');
-  // Keep spa-shell and remaining route files on an empty root. Trust and
-  // main content pages receive their own React snapshot after the homepage
-  // is captured. Article bodies are written from the published catalog so
-  // crawlers see them without JavaScript. Those snapshots are for crawlers;
-  // the client does not hydrate them.
+  // Keep spa-shell on an empty root. Trust and main content pages receive
+  // their own React snapshot after the homepage is captured. Article bodies
+  // come from the published catalog. Remaining exam URLs receive unique
+  // copy after those snapshots so puppeteer pages are not overwritten.
+  // Those snapshots are for crawlers; the client does not hydrate them.
   const articles = await loadPublishedArticles();
   registerArticlePages(articles);
+  registerExamPages();
   fs.writeFileSync(path.join(BUILD_DIR, 'spa-shell.html'), template, 'utf8');
   generateRouteMetadata();
   writeBlogArticleSnapshots(articles);
   await prerenderHomepage();
   await prerenderCrawlerPages(TRUST_PAGES);
   await prerenderCrawlerPages(CONTENT_PAGES);
+  writeExamPageSnapshots();
   console.log('=== Pre-rendering completed successfully ===');
 };
 

@@ -15,7 +15,7 @@ const config = {
 };
 
 const SupremeCourtJCATest: React.FC = () => (
-  <div>
+  <div id="supreme-court-jca-test-page">
     <Helmet>
       <title>Supreme Court JCA Typing Test — Free SCI Practice | TypingHub</title>
       <meta name="description" content="Practice Supreme Court JCA (Junior Court Assistant) typing test online for free. Real SCI exam pattern, 35 WPM English criteria with legal judgment passages and speed analytics." />

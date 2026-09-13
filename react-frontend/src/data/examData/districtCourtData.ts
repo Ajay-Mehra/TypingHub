@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const districtCourtData: ExamInfoData = {
   examName: 'District Court Typing Test',
+  ...examUniqueCopy['district-court-test'],
   overview: [
     'The <strong>District Court Typing Test</strong> is a mandatory skill-based evaluation conducted for recruitment of Clerks, Stenographers, and Typists in District & Sessions Courts nationwide.',
     'Candidates are required to type an official court passage of approximately 300 to 400 words at a minimum speed of <strong>30 WPM (English)</strong> or <strong>25 WPM (Hindi)</strong> within <strong>10 minutes</strong> on computer terminals with minimum 90% accuracy.'

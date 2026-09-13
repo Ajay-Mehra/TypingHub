@@ -15,7 +15,7 @@ const config = {
 };
 
 const EPFOSSATest: React.FC = () => (
-  <div>
+  <div id="epfo-ssa-test-page">
     <Helmet>
       <title>EPFO SSA Typing Test — Free Practice | TypingHub</title>
       <meta name="description" content="Practice EPFO SSA (Social Security Assistant) typing test online for free. Real NTA exam pattern, 10,500 KDPH criteria." />

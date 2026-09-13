@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const rrbNtpcData: ExamInfoData = {
   examName: 'RRB NTPC Typing Test',
+  ...examUniqueCopy['rrb-ntpc-test'],
   overview: [
     'The <strong>RRB NTPC Computer Based Typing Skill Test (CBTST)</strong> is a mandatory qualifying evaluation phase for posts such as Senior Clerk-cum-Typist, Junior Accounts Assistant-cum-Typist, Senior Time Keeper, Accounts Clerk-cum-Typist, and Junior Clerk-cum-Typist in Indian Railways.',
     'Candidates must achieve a minimum typing speed of <strong>30 WPM in English</strong> or <strong>25 WPM in Hindi</strong> (on Kruti Dev 010 or Mangal fonts with Remington Gail layout) over a duration of <strong>10 minutes</strong>. Crucially, <strong>Backspace key is DISABLED</strong> during the actual exam.'

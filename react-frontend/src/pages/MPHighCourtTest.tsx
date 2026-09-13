@@ -12,7 +12,7 @@ const config = {
 };
 
 const MPHighCourtTest: React.FC = () => (
-  <div>
+  <div id="mp-high-court-test-page">
     <Helmet>
       <title>MP High Court AG3 Typing Test — Free Practice | TypingHub</title>
       <meta name="description" content="Practice MP High Court Assistant Grade-3 / Steno typing test online for free." />

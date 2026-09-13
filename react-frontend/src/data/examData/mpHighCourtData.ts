@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const mpHighCourtData: ExamInfoData = {
   examName: 'MP High Court Test',
+  ...examUniqueCopy['mp-high-court-test'],
   overview: [
     'The <strong>MP High Court Typing & Skill Test</strong> is a mandatory evaluation stage for posts such as Assistant Grade-3, Steno-Typist, and Stenographer Grade-2/3 in District Courts of Madhya Pradesh.',
     'Candidates are required to type a Hindi legal passage of approximately 300 to 350 words at a minimum speed of <strong>30 WPM</strong> within <strong>10 minutes</strong> on computer terminals using Kruti Dev 010 or Mangal fonts.'

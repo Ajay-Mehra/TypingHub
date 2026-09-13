@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const aiimsCrcData: ExamInfoData = {
   examName: 'AIIMS CRC Test',
+  ...examUniqueCopy['aiims-crc-test'],
   overview: [
     'The <strong>AIIMS CRC (Common Recruitment Examination) Typing Skill Test</strong> is a mandatory qualifying stage for posts such as Junior Administrative Assistant (JAA), Lower Division Clerk (LDC), Data Entry Operator (DEO), and Stenographer in AIIMS institutes across India.',
     'Candidates must achieve a minimum typing speed of <strong>35 WPM in English</strong> (10,500 KDPH) or <strong>30 WPM in Hindi</strong> (9,000 KDPH) over a duration of <strong>10 minutes</strong> on computer terminals with minimum 95% accuracy.'

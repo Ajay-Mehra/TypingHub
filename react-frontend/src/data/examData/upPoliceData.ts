@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const upPoliceData: ExamInfoData = {
   examName: 'UP Police Typing Test',
+  ...examUniqueCopy['up-police-test'],
   overview: [
     'The <strong>UP Police Computer Operator / Assistant Sub-Inspector (Clerk & Accounts) Typing Test</strong> is a mandatory qualifying examination conducted by UPPRPB (Uttar Pradesh Police Recruitment and Promotion Board).',
     'Candidates must achieve a minimum speed of <strong>30 WPM in English</strong> (15 minutes) and <strong>25 WPM in Hindi</strong> (15 minutes) on <strong>Mangal Font (Inscript layout)</strong> with a mandatory minimum accuracy of <strong>85%</strong>.'

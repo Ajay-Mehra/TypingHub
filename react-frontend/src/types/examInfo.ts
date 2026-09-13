@@ -119,6 +119,8 @@ export interface ExamInfoData {
   proTips?: NumberedTipsSectionData;
   errorEvaluationRules?: DualColSectionData;
   
+  whatDiffers?: string[];
+  uniqueFaqs?: FaqItem[];
   faqs?: FaqItem[];
   relatedTests?: RelatedTestChip[];
   disclaimer?: DisclaimerData;

@@ -12,7 +12,7 @@ const config = {
 };
 
 const RajasthanHighCourtTest: React.FC = () => (
-  <div>
+  <div id="rajasthan-high-court-test-page">
     <Helmet>
       <title>Rajasthan High Court LDC Typing Test — Free RHC Practice | TypingHub</title>
       <meta name="description" content="Practice Rajasthan High Court LDC / Clerk Grade II typing test online for free." />

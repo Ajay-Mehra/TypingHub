@@ -15,7 +15,7 @@ const config = {
 };
 
 const DistrictCourtTest: React.FC = () => (
-  <div>
+  <div id="district-court-test-page">
     <Helmet>
       <title>District Court Legal Typing Test — Free Practice | TypingHub</title>
       <meta name="description" content="Practice District Court Legal Typing test online for free. Real court judgment passages, 30-35 WPM speed criteria." />

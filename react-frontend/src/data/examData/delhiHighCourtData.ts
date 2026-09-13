@@ -1,7 +1,9 @@
 import { ExamInfoData } from '../../types/examInfo';
+import { examUniqueCopy } from '../examUniqueCopy';
 
 export const delhiHighCourtData: ExamInfoData = {
   examName: 'Delhi High Court Test',
+  ...examUniqueCopy['delhi-high-court-test'],
   overview: [
     'The <strong>Delhi High Court Typing Skill Test</strong> is a mandatory, highly competitive evaluation for posts such as Senior Personal Assistant (SPA), Personal Assistant (PA), Judicial Assistant (JA), and Restorer.',
     'Candidates must achieve a minimum typing speed of <strong>40 WPM (English)</strong> for Senior Personal Assistant / SPA posts or <strong>35 WPM (English)</strong> for Judicial Assistant / Restorer posts within <strong>10 minutes</strong> with a maximum permissible error limit of <strong>3%</strong>.'
