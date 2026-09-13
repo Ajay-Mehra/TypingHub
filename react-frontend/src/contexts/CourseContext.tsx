@@ -14,6 +14,9 @@ interface Course {
   color: string;
   icon: any;
   validityMonths?: number;
+  originalPrice?: number;
+  priceNumeric?: number;
+  discountedPrice?: number;
 }
 
 interface PurchasedCourse extends Course {
@@ -110,6 +113,8 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               title: title,
               description: refCourse?.description || '',
               price: `₹${refCourse?.discountedPrice || 79}`,
+              priceNumeric: refCourse?.discountedPrice,
+              originalPrice: refCourse?.originalPrice,
               category: refCourse?.category || 'Complete',
               color: refCourse?.color || '#1976d2',
               icon: refCourse?.icon || null,

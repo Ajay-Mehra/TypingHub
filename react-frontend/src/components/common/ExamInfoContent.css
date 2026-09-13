@@ -73,7 +73,8 @@
    is never double-scaled. */
 .typing-test-container .exam-info-container,
 #exam-wise-test-page .exam-info-container,
-.exam-wise-test-page .exam-info-container {
+.exam-wise-test-page .exam-info-container,
+.course-test-wrapper .exam-info-container {
   zoom: 1;
 }
 
@@ -93,15 +94,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--section-gap);
-}
-
-.exam-info-container .exam-info-page-title {
-  margin: 8px 0 0;
-  font-size: clamp(1.5rem, 2.4vw, 2rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--gov-text);
-  line-height: 1.2;
 }
 
 /* ============================================================================

@@ -1032,6 +1032,30 @@
   margin-top: 20px;
 }
 
+#complete-typing-course-page .course-enroll-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
+#complete-typing-course-page .course-enroll-row .th-btn {
+  height: var(--btn-h);
+  padding: var(--btn-pad);
+  font-size: var(--btn-fs);
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  #complete-typing-course-page .course-enroll-row {
+    flex-direction: column;
+  }
+
+  #complete-typing-course-page .course-enroll-row .th-btn {
+    width: 100%;
+  }
+}
+
 #complete-typing-course-page .th-btn {
   display: inline-flex;
   align-items: center;

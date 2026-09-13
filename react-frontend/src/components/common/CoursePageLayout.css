@@ -1,0 +1,99 @@
+/* Course exam pages — same page shell as Exam Wise / Home, without wrapping
+   ExamInfoContent in .th-scope (bare p/h3/a rules would restyle the syllabus). */
+
+.course-test-wrapper {
+  --home-container: 1840px;
+  --course-page-pad: clamp(12px, 3vw, 28px);
+  --gov-page-bg: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
+
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  margin: 0 auto;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  background: var(--gov-page-bg);
+  zoom: 0.9;
+}
+
+.course-test-wrapper.is-locked {
+  padding: 16px var(--course-page-pad) 0;
+}
+
+.course-test-wrapper .typing-test-container {
+  zoom: 1;
+  background: transparent;
+}
+
+.course-test-wrapper.is-locked .exam-info-container {
+  padding-left: 0;
+  padding-right: 0;
+  background: transparent;
+}
+
+.course-enroll-scope {
+  width: 100%;
+  max-width: min(var(--home-container), 100%);
+  margin: 0 auto;
+}
+
+.course-enroll-scope .course-enroll-panel {
+  position: relative;
+  padding: 16px 22px 18px;
+  text-align: center;
+  overflow: hidden;
+  background:
+    radial-gradient(80% 80px at 50% 0%, rgba(37, 99, 235, 0.07) 0%, rgba(37, 99, 235, 0) 100%),
+    linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  border-color: var(--gov-border-strong);
+}
+
+.course-enroll-scope .course-enroll-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 55%, #60a5fa 100%);
+}
+
+.course-enroll-scope .course-enroll-lead {
+  max-width: 640px;
+  margin: 0 auto 10px;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--gov-subtext);
+  text-align: center;
+}
+
+.course-enroll-scope .course-enroll-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.course-enroll-scope .course-enroll-chips .th-pill {
+  margin-bottom: 0;
+}
+
+.course-enroll-scope .course-enroll-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .course-test-wrapper {
+    zoom: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .course-enroll-scope .course-enroll-panel {
+    padding: 14px 14px 16px;
+  }
+}

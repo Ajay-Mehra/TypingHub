@@ -131,8 +131,6 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
   return (
     <div className="exam-info-container">
       <div className="exam-info-panel">
-        <h1 className="exam-info-page-title">{data.examName}</h1>
-
         {/* 1. Exam Overview */}
         {data.overview && data.overview.length > 0 && (
           <div className="info-subsection">

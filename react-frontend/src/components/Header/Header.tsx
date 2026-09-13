@@ -137,6 +137,18 @@ const Header: React.FC = () => {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isMenuOpen]);
 
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.body.classList.add('nav-open');
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.classList.remove('nav-open');
+    };
+  }, [isMenuOpen]);
+
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
@@ -171,7 +183,7 @@ const Header: React.FC = () => {
           <button 
             className="mobile-menu-btn"
             onClick={toggleMenu}
-            aria-label="Toggle menu"
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isMenuOpen}
             aria-controls="primary-navigation"
             ref={menuButtonRef}
@@ -224,6 +236,14 @@ const Header: React.FC = () => {
           </div>
         </nav>
       </header>
+      {isMenuOpen && (
+        <button
+          type="button"
+          className="nav-backdrop"
+          aria-label="Close menu"
+          onClick={() => setIsMenuOpen(false)}
+        />
+      )}
     </>
   );
 };

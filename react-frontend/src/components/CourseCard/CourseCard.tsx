@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { getCourseRoute } from '../../utils/coursePlans';
+import { discountPercent, getCatalogPrice, getCourseRoute } from '../../utils/coursePlans';
 import './CourseCard.css';
 
 export interface Course {
@@ -13,6 +13,9 @@ export interface Course {
   color: string;
   icon?: any;
   validityMonths?: number;
+  originalPrice?: number;
+  priceNumeric?: number;
+  discountedPrice?: number;
 }
 
 interface CourseCardProps {
@@ -87,6 +90,13 @@ const CourseCard: React.FC<CourseCardProps> = ({
   };
 
   const expired = isExpired();
+  const catalogSell = getCatalogPrice(course);
+  const parsedSell = Number(String(course.price || '').replace(/[^\d.]/g, ''));
+  const sellPrice = catalogSell > 0 ? catalogSell : parsedSell;
+  const mrp = Number(course.originalPrice ?? sellPrice);
+  const off = discountPercent(mrp, sellPrice);
+  const saved = mrp > sellPrice ? mrp - sellPrice : 0;
+  const showPrice = !isPurchased || expired;
 
   return (
     <div
@@ -121,12 +131,23 @@ const CourseCard: React.FC<CourseCardProps> = ({
       {/* Footer */}
       <div className="course-card__footer">
         {/* Validity OR price */}
-        {isPurchased ? (
-          <span className={`course-card__validity${expired ? ' course-card__validity--expired' : ''}`} style={!expired ? { color: '#16a34a', fontWeight: 700 } : undefined}>
-            {expired ? 'Expired' : getValidityText()}
-          </span>
+        {showPrice ? (
+          <div className="course-card__price-block">
+            <div className="course-card__price-row">
+              <span className="course-card__price">₹{sellPrice.toLocaleString('en-IN')}</span>
+              {off > 0 && <span className="course-card__mrp">₹{mrp.toLocaleString('en-IN')}</span>}
+              {saved > 0 && (
+                <span className="course-card__save">Save ₹{saved.toLocaleString('en-IN')}</span>
+              )}
+            </div>
+            {expired && (
+              <span className="course-card__validity course-card__validity--expired">Expired</span>
+            )}
+          </div>
         ) : (
-          <span className="course-card__price">{course.price}</span>
+          <span className="course-card__validity" style={{ color: '#16a34a', fontWeight: 700 }}>
+            {getValidityText()}
+          </span>
         )}
 
         {/* Action button */}

@@ -127,14 +127,31 @@
    leaves, so the card height still matches the exam cards exactly. */
 .course-card__footer {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
   margin-top: auto;
   padding-top: 8px;
   border-top: 1px solid var(--gov-border, #e3e9f2);
   box-sizing: border-box;
+}
+
+.course-card__price-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
+.course-card__price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .course-card__price {
@@ -144,6 +161,21 @@
   white-space: nowrap;
   flex-shrink: 0;
   font-family: 'Montserrat', sans-serif;
+}
+
+.course-card__mrp {
+  font-size: 12px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-decoration: line-through;
+  white-space: nowrap;
+}
+
+.course-card__save {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #15803d;
+  white-space: nowrap;
 }
 
 /* ── CTA — .exam-start: soft accent, fills the remaining width ── */

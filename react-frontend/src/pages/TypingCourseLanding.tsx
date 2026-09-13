@@ -480,23 +480,15 @@ const TypingCourseLanding: React.FC = () => {
           </div>
         </div>
 
-        <section className="tcl-index-intro" aria-labelledby="tcl-page-heading">
-          <h1 id="tcl-page-heading">Government Exam Typing Course</h1>
-          <p>
-            Structured SSC CGL, CHSL and RRB NTPC typing courses with exam-pattern mocks,
-            Hindi and English layouts, and a 30-level complete course.
-          </p>
-        </section>
-
         {/* Courses Section - Redesigned as Horizontal Sliding Carousel */}
         <section className="tcl-section tcl-courses-section" id="courses-list-section">
           <div className="tcl-gov-section-header">
             <div className="tcl-courses-header-row">
               <div className="tcl-courses-header-text">
-                <h2 className="tcl-gov-section-title" style={{ textAlign: 'left', margin: 0 }}>
+                <h1 className="tcl-gov-section-title" style={{ textAlign: 'left', margin: 0 }}>
                   <FontAwesomeIcon icon={faKeyboard} style={{ color: '#2563eb', marginRight: '8px' }} />
                   Our Premium Courses
-                </h2>
+                </h1>
                 <p className="tcl-gov-section-subtitle" style={{ textAlign: 'left' }}>
                   Paid exam-pattern courses. Core mocks on the site stay free.
                 </p>
