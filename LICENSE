@@ -1,32 +1,178 @@
-Copyright © 2025 TypingHub.in. All Rights Reserved.
+TYPINGHUB PROPRIETARY SOFTWARE LICENSE
+Version 2.0 — 13 September 2026
 
-PROPRIETARY AND CONFIDENTIAL SOFTWARE LICENSE
+Copyright © 2025–2026 TypingHub.in. All rights reserved.
 
-1. Ownership
-   This software and all associated materials, including but not limited to code, documentation, graphics, and other content (collectively, the "Software"), are the exclusive property of TypingHub.in. All intellectual property rights are reserved.
+NOTICE
+This Software is proprietary, confidential, and commercially valuable.
+It is NOT open source. It is NOT licensed under MIT, Apache, GPL, AGPL,
+BSD, or any OSI-approved or Creative Commons licence.
 
-2. License Grant
-   The Software is licensed, not sold. You are granted no rights to use, copy, modify, distribute, or create derivative works from the Software except as expressly authorized in writing by the copyright holder.
+Access to a repository, a zip archive, a clone, a fork, a screenshot, or
+a build artefact does NOT grant any licence. Viewing is not permission.
+If you do not have a separate written licence signed by TypingHub.in, you
+have no right to use, copy, run, modify, or distribute this Software.
 
-3. Restrictions
-   You may not, without prior written consent from the copyright holder:
-   - Copy, reproduce, or distribute the Software in whole or in part.
-   - Modify, adapt, translate, or create derivative works based on the Software.
-   - Sell, sublicense, lease, or rent the Software.
-   - Reverse engineer, decompile, or disassemble the Software.
-   - Use the Software for commercial purposes or public deployment.
+================================================================================
+1. DEFINITIONS
+================================================================================
 
-4. Confidentiality
-   The Software contains proprietary and confidential information. You must not disclose, share, or provide access to the Software to any third party without prior written permission.
+“Licensor” means TypingHub.in and the owner/operator of the typinghub.in
+service.
 
-5. Termination
-   Any unauthorized use of the Software automatically terminates the license granted herein. Upon termination, you must destroy all copies of the Software in your possession.
+“Software” means all source code, object code, scripts, schemas, passages,
+course content, certificates, designs, documentation, configuration,
+build output, and any copy or extract of the foregoing, including the
+typing alignment engine, SSC scoring formulas, forensic report builder,
+admin interface, prerender/agent handlers, and deployment tooling.
 
-6. Disclaimer
-   The Software is provided "AS IS" without warranties of any kind. The copyright holder shall not be liable for any damages arising from use or inability to use the Software.
+“Competing Service” means any website, app, course, API, or product that
+offers typing practice, DEST/CHSL/NTPC or other skill-test mocks,
+typing certificates, or exam-pattern evaluation, whether free or paid.
 
-7. Governing Law
-   This License shall be governed by and construed in accordance with the laws of India. Any disputes shall be subject to the exclusive jurisdiction of courts in India.
+“You” means any person or entity that obtains, views, or possesses the
+Software without a written licence from the Licensor.
 
-Contact:
-For permissions, inquiries, or licensing requests, contact: contact@typinghub.in
+================================================================================
+2. RESERVATION OF RIGHTS
+================================================================================
+
+The Software is licensed, never sold. All rights not expressly granted
+in a signed written instrument are reserved exclusively by the Licensor.
+
+No licence is implied by estoppel, exhaustion, custom, or the fact that
+the repository is visible, forked, starred, or mirrored.
+
+================================================================================
+3. NO GRANT
+================================================================================
+
+Except as stated in a written licence signed by the Licensor, You may
+NOT, and may not permit anyone else to:
+
+  (a) copy, clone, fork, mirror, download, or reproduce the Software,
+      in whole or in part;
+  (b) run, host, deploy, or operate the Software, including on localhost,
+      a VPS, a container, or a cloud account;
+  (c) modify, translate, adapt, or create derivative works;
+  (d) extract, reuse, or reimplement the typing engine, scoring formulas,
+      alignment logic, passage banks, course modules, or certificate
+      system in any other product;
+  (e) operate or assist a Competing Service using the Software or any
+      extract of it;
+  (f) sell, rent, lease, sublicense, publish, or otherwise distribute
+      the Software;
+  (g) remove, obscure, or alter copyright, trademark, or licence notices;
+  (h) reverse engineer, decompile, or disassemble any compiled portion,
+      except to the limited extent that applicable law forbids this
+      restriction, and then only after written notice to the Licensor;
+  (i) use the Software to train, fine-tune, evaluate, or improve any
+      machine-learning or AI system;
+  (j) scrape, bulk-copy, or republish passages, exam copy, blog content,
+      or certificates;
+  (k) circumvent payment, entitlement, rate-limit, or admin-access
+      controls;
+  (l) represent the Software or a clone as official SSC, RRB, TCS iON,
+      NIC, High Court, or other government examination software;
+  (m) combine the Software with open-source code in a way that would
+      require the Software to be disclosed or relicensed.
+
+================================================================================
+4. LIMITED INTERNAL RIGHTS (LICENSOR ONLY)
+================================================================================
+
+The Licensor and persons it authorises in writing may use the Software
+solely to operate https://typinghub.in and authorised staging copies.
+That internal right is personal, non-transferable, and revocable.
+
+A contractor, employee, or reviewer who receives a copy must:
+
+  • use it only for the assigned task;
+  • keep it confidential;
+  • not retain copies after the task ends;
+  • not reuse any part in another project.
+
+================================================================================
+5. THIRD-PARTY COMPONENTS
+================================================================================
+
+Bundled third-party libraries remain under their own licences (for
+example npm packages, and SIL Open Font License files under
+react-frontend/public/fonts/ui/). Those licences do not extend to the
+Licensor’s original code, content, or marks.
+
+================================================================================
+6. TRADE MARKS
+================================================================================
+
+“TypingHub”, “TypingHub.in”, logos, and related marks are trade marks of
+the Licensor. This file grants no trade-mark licence. You may not use
+the marks to identify a Competing Service or a clone.
+
+================================================================================
+7. CONFIDENTIALITY AND TRADE SECRETS
+================================================================================
+
+The Software includes trade secrets, including scoring and alignment
+methods. You must hold any copy in strict confidence and not disclose it
+to any third party. Unauthorised disclosure is a breach of this licence
+and of applicable trade-secret law.
+
+================================================================================
+8. TERMINATION
+================================================================================
+
+Any unauthorised act terminates every right immediately, without notice.
+On termination You must permanently delete all copies, including clones,
+forks, backups, and build artefacts, and certify deletion in writing if
+the Licensor so requests.
+
+Sections 2, 3, 5–12 survive termination.
+
+================================================================================
+9. ENFORCEMENT
+================================================================================
+
+Unauthorised use is copyright infringement and may also violate the
+Copyright Act, 1957, the Information Technology Act, 2000, and
+applicable criminal provisions.
+
+The Licensor may seek immediate injunctive relief, delivery-up or
+destruction of copies, damages (including statutory damages where
+available), account of profits, and legal costs, without proving special
+damage or posting a bond where law allows.
+
+================================================================================
+10. NO WARRANTY
+================================================================================
+
+THE SOFTWARE IS PROVIDED “AS IS” AND “AS AVAILABLE”, WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. THE LICENSOR DOES NOT
+WARRANT THAT RESULTS MATCH ANY OFFICIAL EXAMINATION SOFTWARE.
+
+================================================================================
+11. LIMITATION OF LIABILITY
+================================================================================
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE LICENSOR IS NOT LIABLE FOR
+ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE
+DAMAGES, OR FOR LOST PROFITS, LOST DATA, OR EXAMINATION OUTCOMES, EVEN
+IF ADVISED OF THE POSSIBILITY. THE LICENSOR’S TOTAL LIABILITY FOR ANY
+CLAIM RELATING TO THE SOFTWARE SHALL NOT EXCEED INR ZERO (₹0) WHERE YOU
+HAVE PAID NO LICENCE FEE, OR THE LICENCE FEE ACTUALLY PAID FOR THE
+NINETY (90) DAYS BEFORE THE CLAIM, WHICHEVER IS GREATER.
+
+================================================================================
+12. GENERAL
+================================================================================
+
+This licence is governed by the laws of India. Courts in India have
+exclusive jurisdiction. If a provision is held unenforceable, the rest
+remains in force. This document and any signed written licence are the
+entire agreement on the Software. A waiver must be in writing. You may
+not assign any right without the Licensor’s prior written consent.
+
+Licensing requests: contact@typinghub.in
+Support:            support@typinghub.in
+Website:            https://typinghub.in
