@@ -173,7 +173,7 @@ const getMarkdownForPath = async (pathname) => {
 
 > https://typinghub.in
 
-TypingHub.in is India's leading touch typing practice and examination CBT simulation platform tailored for government recruitment tests.
+TypingHub.in is an independent touch typing practice and examination CBT simulation platform tailored for government recruitment tests.
 
 ## Key Features & Exam Simulators
 - **SSC CGL**: 2,000 key depressions in 15 minutes (~27 WPM equivalent, full/half error calculations).

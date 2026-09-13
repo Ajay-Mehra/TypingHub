@@ -1009,7 +1009,7 @@ const CompleteTypingCourse: React.FC = () => {
             <FontAwesomeIcon icon={faHeadset} />
           </div>
           <div className="home-support-copy">
-            <span className="home-support-eyebrow">24/7 HELPDESK</span>
+            <span className="home-support-eyebrow">SUPPORT</span>
             <h2 id="course-support-heading">Need help with a typing drill or certificate?</h2>
             <p>Write to us any time — our expert instructors and support team respond within one business day.</p>
           </div>

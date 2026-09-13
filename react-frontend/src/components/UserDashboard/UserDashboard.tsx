@@ -823,7 +823,7 @@ const Dashboard: React.FC = () => {
                         <td>Priority Mentor Support</td>
                         <td><span className="tcl-cell-yes">Standard Support</span></td>
                         <td><span className="tcl-cell-yes">Standard Support</span></td>
-                        <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> 24/7 Priority Support</span></td>
+                        <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> Priority support (1 working day)</span></td>
                       </tr>
                     </tbody>
                   </table>

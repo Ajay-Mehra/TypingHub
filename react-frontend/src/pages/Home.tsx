@@ -200,7 +200,7 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
             <span className="hero-badge-ring"></span>
           </span>
           <span className="hero-badge-text">
-            <span className="hero-badge-accent">India's Leading</span> Typing Exam Simulator &amp; Speed Test
+            <span className="hero-badge-accent">Independent</span> Typing Exam Simulator &amp; Speed Test
           </span>
         </div>
 
@@ -381,7 +381,7 @@ const Home: React.FC = () => {
   // Date this page's content was last reviewed. Bump it when the copy,
   // exam specifications or FAQ answers below actually change — do NOT wire it
   // to new Date(), which tells Google the page changes every single day.
-  const contentReviewedOn = '2026-08-25';
+  const contentReviewedOn = '2026-09-13';
   const contentReviewedLabel = new Date(`${contentReviewedOn}T00:00:00Z`).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'long',
@@ -404,7 +404,7 @@ const Home: React.FC = () => {
     {
       pill: 'WPM Speed',
       q: 'What is the minimum typing speed required for government exams?',
-      a: 'For most government exams like SSC CGL and SSC CHSL, the minimum requirement is 35 WPM for English and 30 WPM for Hindi typing. Aiming for 40+ WPM ensures a comfortable margin during live exams.'
+      a: 'SSC CHSL LDC/JSA is typically 35 WPM English or 30 WPM Hindi in 10 minutes. SSC CGL DEST is about 2000 key depressions in 15 minutes (closer to 27 WPM), not a 35 WPM clerk paper. Always read the notice you applied under.'
     },
     {
       pill: 'Accuracy',
@@ -454,7 +454,7 @@ const Home: React.FC = () => {
       accent: 'blue',
       icon: faKeyboard,
       title: 'SSC CHSL Typing Test',
-      desc: '2,000 key depressions in 15 minutes, based on the official SSC NIC software pattern.',
+      desc: '10 minutes at 35 WPM English or 30 WPM Hindi for LDC/JSA. DEO posts use a longer 15-minute slot.',
       link: '/ssc-chsl-test',
       cta: 'Start SSC CHSL Mock'
     },
@@ -806,14 +806,14 @@ const Home: React.FC = () => {
 
         <div className="overview-specs-grid">
           <div className="th-card th-card--accent overview-spec-box">
-            <span className="th-pill">SSC CGL / CHSL</span>
+            <span className="th-pill">SSC CGL DEST</span>
             <h3>2,000 Key Depressions</h3>
-            <p>15-minute session (35 WPM English / 30 WPM Hindi) on the official NIC software interface.</p>
+            <p>15-minute qualifying DEST. CHSL LDC/JSA is a different 10-minute 35/30 WPM paper.</p>
           </div>
           <div className="th-card th-card--accent overview-spec-box">
             <span className="th-pill">RRB NTPC</span>
-            <h3>30–35 WPM Requirement</h3>
-            <p>10-minute session in the TCS software environment supporting Devlys 010 and Mangal fonts.</p>
+            <h3>30 / 25 WPM Requirement</h3>
+            <p>10-minute CBTST. English 30 WPM or Hindi 25 WPM; Backspace is typically locked in the live railway test.</p>
           </div>
           <div className="th-card th-card--accent overview-spec-box">
             <span className="th-pill">ACCURACY MARGIN</span>
@@ -823,7 +823,7 @@ const Home: React.FC = () => {
           <div className="th-card th-card--accent overview-spec-box">
             <span className="th-pill">EXAM SOFTWARE</span>
             <h3>NIC &amp; TCS Simulation</h3>
-            <p>Identical layout, font sizing, line spacing and backspace behaviour as the actual exams.</p>
+            <p>Practice timers, fonts, and Backspace-on/off modes that follow those exam families. This is not official NIC or TCS software.</p>
           </div>
         </div>
       </section>
@@ -947,62 +947,62 @@ const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* 9. Success stories */}
+      {/* 9. What you practise — factual cards, not named quotes */}
       <section className="home-section testimonials-section" aria-labelledby="home-stories-heading">
         <h2 className="home-section-heading" id="home-stories-heading">
           <FontAwesomeIcon icon={faStar} className="home-section-icon" aria-hidden="true" />
-          Success Stories
+          What You Practise Here
         </h2>
-        <p className="home-section-subtext">Aspirants who cleared their government typing test after practising here.</p>
+        <p className="home-section-subtext">Exam rules this site actually trains, not quotes from unnamed candidates.</p>
 
         <div className="testimonials-grid">
           <figure className="th-card th-card--accent testimonial-card">
             <div className="testimonial-head">
-              <span className="th-pill">SSC CGL QUALIFIED</span>
-              <span className="wpm-badge"><span className="eval-num">42</span> WPM</span>
+              <span className="th-pill">SSC CGL DEST</span>
+              <span className="wpm-badge"><span className="eval-num">15</span> min</span>
             </div>
             <blockquote className="testimonial-quote">
-              TypingHub&rsquo;s NIC software simulation helped me clear the SSC CGL DEST on my first attempt.
+              About 2000 key depressions in 15 minutes. DEST is qualifying only — it does not add CGL merit marks.
+            </blockquote>
+            <figcaption className="testimonial-footer">
+              <span className="avatar-circle">C</span>
+              <span className="testimonial-meta">
+                <span className="testimonial-name">SSC CGL</span>
+                <span className="testimonial-tag">Tax Assistant DEST pattern</span>
+              </span>
+            </figcaption>
+          </figure>
+
+          <figure className="th-card th-card--accent testimonial-card">
+            <div className="testimonial-head">
+              <span className="th-pill">RRB NTPC CBTST</span>
+              <span className="wpm-badge"><span className="eval-num">10</span> min</span>
+            </div>
+            <blockquote className="testimonial-quote">
+              30 WPM English or 25 WPM Hindi. Live railway CBTST disables Backspace — practise without editing keys.
             </blockquote>
             <figcaption className="testimonial-footer">
               <span className="avatar-circle">R</span>
               <span className="testimonial-meta">
-                <span className="testimonial-name">Rahul Sharma</span>
-                <span className="testimonial-tag">SSC CGL Qualified</span>
+                <span className="testimonial-name">RRB NTPC</span>
+                <span className="testimonial-tag">Kruti Dev / Mangal, Remington Gail</span>
               </span>
             </figcaption>
           </figure>
 
           <figure className="th-card th-card--accent testimonial-card">
             <div className="testimonial-head">
-              <span className="th-pill">RRB NTPC QUALIFIED</span>
-              <span className="wpm-badge"><span className="eval-num">38</span> WPM</span>
+              <span className="th-pill">COURT DEST</span>
+              <span className="wpm-badge"><span className="eval-num">10</span> min</span>
             </div>
             <blockquote className="testimonial-quote">
-              Practising Mangal font Hindi passages here gave me real confidence for the RRB NTPC typing test.
+              Legal English at about 35 WPM on the SCI JCA page, or 30/25 WPM on district clerk pages. Read that court&rsquo;s notice.
             </blockquote>
             <figcaption className="testimonial-footer">
-              <span className="avatar-circle">P</span>
+              <span className="avatar-circle">J</span>
               <span className="testimonial-meta">
-                <span className="testimonial-name">Priya Verma</span>
-                <span className="testimonial-tag">RRB NTPC Qualified</span>
-              </span>
-            </figcaption>
-          </figure>
-
-          <figure className="th-card th-card--accent testimonial-card">
-            <div className="testimonial-head">
-              <span className="th-pill">COURT DEST QUALIFIED</span>
-              <span className="wpm-badge"><span className="eval-num">+10</span> WPM</span>
-            </div>
-            <blockquote className="testimonial-quote">
-              My speed jumped from 25 to 35 WPM within just 2 weeks of consistent daily mock tests.
-            </blockquote>
-            <figcaption className="testimonial-footer">
-              <span className="avatar-circle">A</span>
-              <span className="testimonial-meta">
-                <span className="testimonial-name">Amit Kumar</span>
-                <span className="testimonial-tag">Court DEST Qualified</span>
+                <span className="testimonial-name">Courts</span>
+                <span className="testimonial-tag">JCA, High Court, district clerk</span>
               </span>
             </figcaption>
           </figure>
@@ -1039,9 +1039,9 @@ const Home: React.FC = () => {
           </div>
           <div className="th-card th-card--accent achievement-card-clean purple">
             <div className="th-icon purple"><FontAwesomeIcon icon={faInfinity} aria-hidden="true" /></div>
-            <div className="achievement-number-clean">24/7</div>
-            <div className="achievement-text-clean">Free Unlimited Practice</div>
-            <span className="achievement-foot">No attempt limit</span>
+            <div className="achievement-number-clean">Free</div>
+            <div className="achievement-text-clean">Unlimited Core Practice</div>
+            <span className="achievement-foot">No attempt cap on mocks</span>
           </div>
         </div>
 

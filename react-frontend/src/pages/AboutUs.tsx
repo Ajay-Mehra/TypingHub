@@ -55,12 +55,12 @@ const AboutUs: React.FC = () => {
   ];
 
   const features = [
-    { icon: faGraduationCap, title: 'Expert-Led Learning', desc: 'Courses designed by typing experts with years of government exam preparation experience.', family: 'blue' },
+    { icon: faGraduationCap, title: 'Structured Courses', desc: 'Optional paid paths with timed drills and exam-pattern mocks. Core typing tests stay free.', family: 'blue' },
     { icon: faLaptopCode, title: 'Comprehensive Practice', desc: 'Vast library of typing tests, practice materials, and exam-specific resources.', family: 'green' },
     { icon: faChartLine, title: 'Track Your Progress', desc: 'Monitor improvement with detailed analytics and real-time performance tracking.', family: 'orange' },
     { icon: faUsers, title: 'Candidate Support', desc: 'Email, Telegram and WhatsApp support for test, course and certificate questions.', family: 'purple' },
     { icon: faCertificate, title: 'Earn Certificates', desc: 'Get recognized certificates to showcase your typing proficiency to employers.', family: 'blue' },
-    { icon: faClock, title: '24/7 Access', desc: 'Practice anytime, anywhere on our fast, mobile-friendly platform.', family: 'green' },
+    { icon: faClock, title: 'Practice Any Time', desc: 'Mocks stay open whenever you are online. Support replies within one working day.', family: 'green' },
   ];
 
   const learningPillars = [
@@ -212,12 +212,12 @@ const AboutUs: React.FC = () => {
               </span>
               <div>
                 <span className="doc-statement-eyebrow">Vision</span>
-                <h3>Become the benchmark for typing preparation in India</h3>
+                <h3>Stay a useful, honest practice site for Indian typing exams</h3>
               </div>
             </div>
             <p className="doc-statement-lead">
-              To become India&apos;s leading platform for typing education and exam preparation —
-              known for our commitment to student success and comprehensive resources.
+              Keep exam-pattern mocks, Hindi and English layouts, and QR-verified certificates
+              accurate and free of unverifiable claims.
             </p>
             <ul className="doc-statement-points">
               <li>
@@ -268,8 +268,8 @@ const AboutUs: React.FC = () => {
 
         <div className="th-grid doc-grid-3">
           <div className="th-card th-card--accent blue">
-            <h3>Exact Exam Simulators</h3>
-            <p>100% replica of TCS iON &amp; NTA exam screens with actual timer rules.</p>
+            <h3>Exam-pattern simulators</h3>
+            <p>Timed DEST and skill-test layouts for SSC, Railways, police, and court papers.</p>
           </div>
           <div className="th-card th-card--accent green">
             <h3>Precision Metrics Engine</h3>

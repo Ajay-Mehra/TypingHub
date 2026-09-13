@@ -498,7 +498,7 @@ const TypingCourseLanding: React.FC = () => {
                   Our Premium Courses
                 </h2>
                 <p className="tcl-gov-section-subtitle" style={{ textAlign: 'left' }}>
-                  Expert-crafted courses for every government exam
+                  Paid exam-pattern courses. Core mocks on the site stay free.
                 </p>
               </div>
 
@@ -801,7 +801,7 @@ const TypingCourseLanding: React.FC = () => {
                   <td>Priority Mentor Support</td>
                   <td><span className="tcl-cell-yes">Standard Support</span></td>
                   <td><span className="tcl-cell-yes">Standard Support</span></td>
-                  <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> 24/7 Priority Support</span></td>
+                  <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> Priority support (1 working day)</span></td>
                 </tr>
               </tbody>
             </table>
@@ -812,36 +812,33 @@ const TypingCourseLanding: React.FC = () => {
         <section className="tcl-section tcl-testimonials-section" style={{ marginTop: '16px' }}>
           <h2 className="home-section-heading">
             <FontAwesomeIcon icon={faAward} className="home-section-icon" style={{ color: '#16a34a' }} />
-            Aspirant Success Stories
+            What the Course Includes
           </h2>
-          <p className="home-section-subtext">Real experiences from students who qualified their exam skill tests using TypingHub</p>
+          <p className="home-section-subtext">What you actually get in the paid course — not unnamed candidate quotes.</p>
 
           <div className="tcl-testimonials-grid">
             <div className="tcl-testimonial-card">
               <div className="tcl-testi-header">
-                <strong>Amit Sharma</strong>
-                <span className="tcl-testi-badge ssc">Qualified SSC CHSL</span>
+                <strong>30-level English path</strong>
+                <span className="tcl-testi-badge ssc">Complete Typing Course</span>
               </div>
-              <div className="tcl-testi-rating">⭐⭐⭐⭐⭐</div>
-              <p>"I was stuck at 28 WPM and used to look at the keys constantly. The 30-day roadmap helped me build blind typing, and the TCS iON replica interface prepared me for the actual exam room. Qualified my skill test with 37 WPM!"</p>
+              <p>Home row through exam-speed drills with timed mocks. Core exam tests on the site stay free; this path is the structured syllabus.</p>
             </div>
 
             <div className="tcl-testimonial-card">
               <div className="tcl-testi-header">
-                <strong>Priyanka Verma</strong>
-                <span className="tcl-testi-badge court">Qualified High Court LDC</span>
+                <strong>Hindi exam layouts</strong>
+                <span className="tcl-testi-badge court">Kruti Dev / Mangal</span>
               </div>
-              <div className="tcl-testi-rating">⭐⭐⭐⭐⭐</div>
-              <p>"Hindi typing (Mangal Remington Gail) was very difficult for me. This course is the only one that covers Remington layouts step-by-step. The backspace lock logic is exact. Thank you Team TypingHub!"</p>
+              <p>Practice Inscript and Remington Gail fingering used in RRB, police, and several court notices. Confirm the font printed on your advertisement.</p>
             </div>
 
             <div className="tcl-testimonial-card">
               <div className="tcl-testi-header">
-                <strong>Rohan Gupta</strong>
-                <span className="tcl-testi-badge rrb">Qualified RRB NTPC</span>
+                <strong>Error and Backspace rules</strong>
+                <span className="tcl-testi-badge rrb">Exam engines</span>
               </div>
-              <div className="tcl-testi-rating">⭐⭐⭐⭐⭐</div>
-              <p>"Railway NTPC rules are very strict about mistakes. The detailed error breakdown in the diagnostic engine helped me understand where my shift key reaches were failing. Highly recommended for NTPC aspirants."</p>
+              <p>Full/half-mistake breakdowns and a Backspace-off mode for railway-style CBTST. SSC DEST still allows correction — train the rule that matches your paper.</p>
             </div>
           </div>
         </section>
@@ -871,7 +868,7 @@ const TypingCourseLanding: React.FC = () => {
                 <h3>Mock tests kitne hain?</h3>
               </div>
               <p className="faq-answer-clean">
-                Har course mein 50+ real exam pattern mock tests hain (SSC, RRB, Court, Police) regular updates ke sath.
+                Har course exam-pattern timed mocks deta hai. Exact mock count course ke hisaab se alag ho sakta hai — dashboard pe jo list hai wahi live set hai.
               </p>
             </div>
 
@@ -901,7 +898,7 @@ const TypingCourseLanding: React.FC = () => {
                 <h3>Speed target kitna hai?</h3>
               </div>
               <p className="faq-answer-clean">
-                30–40 WPM speed target with 95%+ accuracy guarantee for all major government typing examination standards.
+                Speed target aapke notice pe depend karta hai (jaise CHSL 35/30 WPM, CGL DEST ~2000 keys / 15 min). Hum guarantee nahi dete — practice aur us exam ke rules matter karte hain.
               </p>
             </div>
 
@@ -923,7 +920,7 @@ const TypingCourseLanding: React.FC = () => {
             <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" style={{ color: '#2563eb' }} />
             Join Government Exam Typing Aspirants
           </h2>
-          <p className="home-section-subtext">Connect with thousands of candidates preparing for SSC, RRB, and State Typing exams.</p>
+          <p className="home-section-subtext">Telegram and WhatsApp channels for passages and exam-pattern practice notes. Counts are not published here.</p>
 
           <div className="lt-groups-grid-clean" style={{ marginTop: '16px' }}>
             <div className="lt-group-card-clean telegram">

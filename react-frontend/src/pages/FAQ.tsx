@@ -49,9 +49,9 @@ const faqList: FaqData[] = [
     question: 'What is TypingHub.in and how does it help government exam candidates?',
     answer: (
       <>
-        <p>TypingHub.in is India's leading online typing test platform specifically engineered to help candidates prepare for government typing examinations. We provide:</p>
+        <p>TypingHub.in is an independent typing practice site for government examinations. We provide:</p>
         <ul className="faq-answer-list">
-          <li><strong>Exam Layout Simulators:</strong> Exact interface replicas of SSC CGL/CHSL, RRB NTPC, High Court, and State Police typing tests.</li>
+          <li><strong>Exam Layout Simulators:</strong> Timed practice layouts for SSC CGL/CHSL DEST, RRB NTPC, High Court, and State Police typing tests.</li>
           <li><strong>Standardized Formulas:</strong> Keystroke evaluation matching official TCS iON and NIC testing software standards.</li>
           <li><strong>Hindi &amp; English Support:</strong> Full practice support for Krutidev 010, Mangal Inscript, and Remington Hindi layouts alongside QWERTY English.</li>
           <li><strong>Verifiable Certification:</strong> QR-enabled typing skill certificates for job applications and resume validation.</li>
