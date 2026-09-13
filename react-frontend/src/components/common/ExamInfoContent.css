@@ -163,6 +163,7 @@
   color: #7e22ce;
 }
 
+.exam-info-container .section-heading h1,
 .exam-info-container .section-heading h2 {
   margin: 0;
   font-size: var(--fs-h2);
@@ -859,6 +860,7 @@
     zoom: 1;
   }
 
+  .exam-info-container .section-heading h1,
   .exam-info-container .section-heading h2 {
     font-size: 19px;
   }
@@ -904,6 +906,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .exam-info-container .section-heading h1,
   .exam-info-container .section-heading h2 {
     font-size: 17.5px;
   }

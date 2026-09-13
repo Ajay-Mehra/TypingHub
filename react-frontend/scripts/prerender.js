@@ -608,8 +608,8 @@ const CONTENT_PAGES = [
   {
     route: 'typing-course',
     pageId: 'typing-course-page',
-    heading: 'Government Exam Typing Course',
-    snippet: '30-level complete course'
+    heading: 'Our Premium Courses',
+    snippet: '30-level interactive typing lessons'
   },
   {
     route: 'courses/complete-typing-course',

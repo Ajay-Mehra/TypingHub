@@ -49,13 +49,17 @@ const sectionIcons = [
   faExclamationTriangle, // 14 Disclaimer
 ];
 
-/* Reusable Section Heading with icon badge */
-const SectionHeading: React.FC<{ title: string; sectionIdx: number }> = ({ title, sectionIdx }) => (
+/* Reusable Section Heading with icon badge. First overview title is the page h1. */
+const SectionHeading: React.FC<{ title: string; sectionIdx: number; as?: 'h1' | 'h2' }> = ({
+  title,
+  sectionIdx,
+  as: Tag = 'h2'
+}) => (
   <div className="section-heading">
     <div className={`heading-icon-badge ${getAccent(sectionIdx)}`}>
       <FontAwesomeIcon icon={sectionIcons[sectionIdx] || faInfoCircle} />
     </div>
-    <h2>{title}</h2>
+    <Tag>{title}</Tag>
   </div>
 );
 
@@ -134,7 +138,7 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
         {/* 1. Exam Overview */}
         {data.overview && data.overview.length > 0 && (
           <div className="info-subsection">
-            <SectionHeading title={`${data.examName} — Exam Overview`} sectionIdx={sectionCounter++} />
+            <SectionHeading as="h1" title={`${data.examName} — Exam Overview`} sectionIdx={sectionCounter++} />
             {data.overview.map((para, idx) => (
               <p key={idx} className="intro-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(para) }} />
             ))}

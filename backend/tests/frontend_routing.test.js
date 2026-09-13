@@ -249,7 +249,7 @@ async function main() {
       '/rrb-ntpc-test': ['data-prerendered="rrb-ntpc-test"', 'RRB NTPC Typing Test', 'CBTST'],
       '/typing-test': ['data-prerendered="typing-test"', 'Free Typing Test for Government Exams', 'Net WPM subtracts'],
       '/exam-wise-test': ['data-prerendered="exam-wise-test"', 'Government Exam Typing Tests', 'SSC CGL DEST'],
-      '/typing-course': ['data-prerendered="typing-course"', 'Government Exam Typing Course', '30-level complete course'],
+      '/typing-course': ['data-prerendered="typing-course"', 'Our Premium Courses', '30-level interactive typing lessons'],
       '/courses/complete-typing-course': ['data-prerendered="courses/complete-typing-course"', 'Master Touch Typing', '30-level touch typing'],
       '/courses/ssc-cgl': ['data-prerendered="courses/ssc-cgl"', 'SSC CGL DEST', '2000 key depressions'],
       '/courses/ssc-chsl': ['data-prerendered="courses/ssc-chsl"', 'SSC CHSL Typing Test', '10,500 KDPH'],
