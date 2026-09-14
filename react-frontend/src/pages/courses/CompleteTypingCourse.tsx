@@ -43,7 +43,7 @@ import homeRowHandImg from '../../assets/home-row-hand-guide.png';
 import './CompleteTypingCourse.css';
 import { readJSON } from '../../utils/safeStorage';
 import { courseService } from '../../services/courseService';
-import { COMPLETE_COURSE_ID, formatAccessPeriod, toCheckoutCourse } from '../../utils/coursePlans';
+import { COMPLETE_COURSE_ID, formatAccessPeriod, isSuperAdminRole, toCheckoutCourse } from '../../utils/coursePlans';
 
 interface Level {
   id: number;
@@ -72,7 +72,7 @@ const CompleteTypingCourse: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { isCoursePurchased, isCourseExpired } = useCourse();
-  const isSuperAdmin = user?.role === 'superadmin' || user?.role === 'admin';
+  const isSuperAdmin = isSuperAdminRole(user?.role);
   const isPurchased = isCoursePurchased(COMPLETE_COURSE_ID);
   const isExpired = isCourseExpired(COMPLETE_COURSE_ID);
 

@@ -1,6 +1,10 @@
 export const COMPLETE_COURSE_ID = 'complete-typing-course';
 export const ALL_ACCESS_COURSE_ID = 'all-courses-access';
 
+/** Public course pages: only the admin-panel Super Admin may skip sequential locks. */
+export const isSuperAdminRole = (role?: string | null): boolean =>
+  role === 'super_admin';
+
 export const COURSE_ROUTE_MAP: Record<string, string> = {
   'complete-typing-course': '/courses/complete-typing-course',
   'all-courses-access': '/typing-course',

@@ -17,6 +17,7 @@ import { useCourse } from '../../contexts/CourseContext';
 import { getAccessToken } from '../../utils/authToken';
 import './CompleteTypingCourseLevel.css';
 import { readJSON, readJSONArray, writeJSON } from '../../utils/safeStorage';
+import { isSuperAdminRole } from '../../utils/coursePlans';
 
 interface LevelData {
   id: number;
@@ -72,8 +73,8 @@ const CompleteTypingCourseLevel: React.FC = () => {
         return;
       }
 
-      // Enforce sequential level progression for non-superadmin users
-      const isSuperAdmin = user?.role === 'superadmin' || user?.role === 'admin';
+      // Enforce sequential level progression for non-super_admin users
+      const isSuperAdmin = isSuperAdminRole(user?.role);
       const progressData = readJSON<any>('completeTypingCourseProgress', null) ?? { completedLevels: [] };
       const isUnlocked = levelNumber === 1 || (progressData.completedLevels && progressData.completedLevels.includes(levelNumber - 1)) || isSuperAdmin;
       

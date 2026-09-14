@@ -56,7 +56,7 @@ export const TEST_CATEGORIES: TestCategory[] = [
 ];
 
 export const COURSE_CATEGORIES: CourseCategory[] = [
-  { id: 'complete-typing-course', name: 'Complete Typing Course' },
+  { id: 'complete-typing-course', name: 'Complete Typing Course — Level 30' },
   { id: 'ssc-cgl-course', name: 'SSC CGL Typing Course' },
   { id: 'ssc-chsl-course', name: 'SSC CHSL Typing Course' },
   { id: 'rrb-ntpc-course', name: 'RRB NTPC Typing Course' },
@@ -218,9 +218,12 @@ export const CATEGORY_DISPLAY_NAMES: { [key: string]: string } = {
   'allahabad-high-court-course': 'Allahabad High Court Typing Course',
   'Allahabad High Court Course': 'Allahabad High Court Typing Course',
   'Allahabad High Court Typing Course': 'Allahabad High Court Typing Course',
-  'complete-typing-course': 'Complete Typing Course',
-  'Complete Typing Course': 'Complete Typing Course',
-  'complete-typing': 'Complete Typing Course',
+  'complete-typing-course': 'Complete Typing Course — Level 30',
+  'Complete Typing Course': 'Complete Typing Course — Level 30',
+  'Complete Typing Course — Level 30': 'Complete Typing Course — Level 30',
+  'complete-typing': 'Complete Typing Course — Level 30',
+  'level-30': 'Complete Typing Course — Level 30',
+  'Level 30': 'Complete Typing Course — Level 30',
   'delhi-police-hcm-course': 'Delhi Police HCM Typing Course',
   'Delhi Police HCM Course': 'Delhi Police HCM Typing Course',
   'Delhi Police HCM Typing Course': 'Delhi Police HCM Typing Course',
@@ -319,7 +322,14 @@ export const CATEGORY_ALIASES: Record<string, string[]> = {
   'banking-exam-course': ['banking-exam-course', 'Banking Exams Course', 'Banking Exams Typing Course', 'Banking Exam Course'],
   'junior-assistant-course': ['junior-assistant-course', 'Junior Assistant Course', 'Junior Assistant Typing Course'],
   'superintendent-course': ['superintendent-course', 'Superintendent Course', 'Superintendent Typing Course'],
-  'complete-typing-course': ['complete-typing-course', 'Complete Typing Course', 'complete-typing']
+  'complete-typing-course': [
+    'complete-typing-course',
+    'Complete Typing Course',
+    'Complete Typing Course — Level 30',
+    'complete-typing',
+    'level-30',
+    'Level 30'
+  ]
 };
 
 export const passageMatchesCategory = (testTypes: string[] | undefined, filterCatId: string): boolean => {

@@ -126,6 +126,7 @@ const getValidCategories = () => [
   'AIIMS CRC Course', 'aiims-crc-course', 'AIIMS CRC Typing Course',
   'Allahabad High Court Course', 'allahabad-high-court-course', 'Allahabad High Court Typing Course',
   'Complete Typing Course', 'complete-typing-course', 'complete-typing',
+  'Complete Typing Course — Level 30', 'level-30', 'Level 30',
   'Delhi Police HCM Course', 'delhi-police-hcm-course', 'Delhi Police HCM Typing Course',
   'EPFO SSA Course', 'epfo-ssa-course', 'EPFO SSA Typing Course',
   'KVS / NVS Course', 'kvs-nvs-course', 'KVS / NVS Typing Course',
@@ -187,7 +188,14 @@ const getCategoryAliases = (testType) => {
     'kvs-nvs-course': ['KVS / NVS Course', 'kvs-nvs-course', 'KVS / NVS Typing Course'],
     'mp-cpct-course': ['MP CPCT Course', 'mp-cpct-course', 'MP CPCT Typing Course'],
     'banking-exam-course': ['Banking Exams Course', 'banking-exam-course', 'Banking Exams Typing Course', 'Banking Exam Course'],
-    'complete-typing-course': ['Complete Typing Course', 'complete-typing-course', 'complete-typing']
+    'complete-typing-course': [
+      'Complete Typing Course',
+      'complete-typing-course',
+      'complete-typing',
+      'Complete Typing Course — Level 30',
+      'level-30',
+      'Level 30'
+    ]
   };
 
   let matched = aliasMap[norm] || [];
