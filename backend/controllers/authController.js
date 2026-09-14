@@ -4,6 +4,7 @@ const Admin = require('../models/Admin');
 const User = require('../models/User');
 const crypto = require('crypto');
 const { publicError } = require('../utils/safeError');
+const { publicAdminIdentity } = require('../constants/adminDepartments');
 const {
   hashPassword,
   comparePassword,
@@ -135,7 +136,7 @@ const login = async (req, res) => {
     }
 
     if (!admin.isApproved) {
-      return res.status(403).json(formatErrorResponse('Your account is pending approval', 403));
+      return res.status(403).json(formatErrorResponse('This administrator account is not active. Ask the Super Admin to restore access.', 403));
     }
 
     // Determine role based on isDefaultAdmin field
@@ -145,6 +146,7 @@ const login = async (req, res) => {
     const { accessToken, refreshToken } = generateTokens(admin._id, role, admin.tokenVersion);
     admin.refreshTokenHash = hashRefreshToken(refreshToken);
     admin.lastLogin = new Date();
+    admin.lastSeenAt = new Date();
     await admin.save();
 
     // Set refresh token cookie
@@ -229,10 +231,10 @@ const checkAuth = async (req, res) => {
       if (!admin) {
         return res.status(404).json({ message: 'Admin not found' });
       }
-      res.status(200).json({ 
+      res.status(200).json({
         success: true,
-        message: 'Authenticated', 
-        user: admin 
+        message: 'Authenticated',
+        user: publicAdminIdentity(admin)
       });
     } else {
       // It's a user route

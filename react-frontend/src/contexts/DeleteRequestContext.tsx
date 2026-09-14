@@ -4,7 +4,7 @@ import { getAccessToken } from '../utils/authToken';
 
 interface DeleteRequest {
   _id: string;
-  type: 'passage' | 'test' | 'question';
+  type: 'passage' | 'test' | 'question' | 'live_exam' | 'blog' | 'product' | 'order' | 'course' | 'coupon' | 'hero_slide' | 'notice';
   itemId: string;
   itemName: string;
   requestedBy: {

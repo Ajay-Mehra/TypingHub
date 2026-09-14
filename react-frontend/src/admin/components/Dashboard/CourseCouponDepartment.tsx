@@ -42,6 +42,9 @@ import {
   faCheckDouble
 } from '@fortawesome/free-solid-svg-icons';
 import { courseService, Course, Coupon } from '../../../services/courseService';
+import { useAuth } from '../../../contexts/AuthContext';
+import { isSuperAdminUser } from '../../constants/departments';
+import { deleteDirectlyOrRequest } from '../../utils/contentDeletion';
 import './DepartmentPages.css';
 import './CourseCouponDepartment.css';
 
@@ -76,6 +79,8 @@ const iconMap: Record<string, any> = {
 
 const CourseCouponDepartment: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const superAdmin = isSuperAdminUser(user);
   const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'coupons'>('overview');
   
   // Courses states
@@ -221,16 +226,23 @@ const CourseCouponDepartment: React.FC = () => {
   };
 
   const handleDeleteCourse = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this course package?')) return;
+    const course = courses.find(c => c._id === id);
     try {
-      setLoading(true);
-      await courseService.deleteCourse(id);
-      setCourses(courses.filter(c => c._id !== id));
-      triggerAlert('success', 'Course package deleted successfully');
+      const result = await deleteDirectlyOrRequest({
+        isSuperAdmin: superAdmin,
+        type: 'course',
+        itemId: id,
+        itemName: course?.title || 'Course',
+        confirmMessage: 'Are you sure you want to delete this course package?',
+        executeDelete: async () => {
+          await courseService.deleteCourse(id);
+          setCourses(courses.filter(c => c._id !== id));
+        }
+      });
+      if (result === 'deleted') triggerAlert('success', 'Course package deleted successfully');
+      if (result === 'requested') triggerAlert('success', 'Deletion request sent to Super Admin');
     } catch (err: any) {
-      triggerAlert('error', err?.response?.data?.error || 'Failed to delete course');
-    } finally {
-      setLoading(false);
+      triggerAlert('error', err?.response?.data?.error || err.message || 'Failed to delete course');
     }
   };
 
@@ -302,16 +314,23 @@ const CourseCouponDepartment: React.FC = () => {
   };
 
   const handleDeleteCoupon = async (id: string) => {
-    if (!window.confirm('Are you sure you want to revoke this coupon code?')) return;
+    const coupon = coupons.find(c => c._id === id);
     try {
-      setLoading(true);
-      await courseService.deleteCoupon(id);
-      setCoupons(coupons.filter(c => c._id !== id));
-      triggerAlert('success', 'Coupon deleted successfully');
+      const result = await deleteDirectlyOrRequest({
+        isSuperAdmin: superAdmin,
+        type: 'coupon',
+        itemId: id,
+        itemName: coupon?.code || 'Coupon',
+        confirmMessage: 'Are you sure you want to revoke this coupon code?',
+        executeDelete: async () => {
+          await courseService.deleteCoupon(id);
+          setCoupons(coupons.filter(c => c._id !== id));
+        }
+      });
+      if (result === 'deleted') triggerAlert('success', 'Coupon deleted successfully');
+      if (result === 'requested') triggerAlert('success', 'Deletion request sent to Super Admin');
     } catch (err: any) {
-      triggerAlert('error', err?.response?.data?.error || 'Failed to delete coupon');
-    } finally {
-      setLoading(false);
+      triggerAlert('error', err?.response?.data?.error || err.message || 'Failed to delete coupon');
     }
   };
 
@@ -354,6 +373,10 @@ const CourseCouponDepartment: React.FC = () => {
 
   const handleBulkDeleteCourses = async () => {
     if (selectedCourseIds.length === 0) return;
+    if (!superAdmin) {
+      triggerAlert('error', 'Bulk delete is Super Admin only. Request deletion on a single course.');
+      return;
+    }
     if (!window.confirm(`Are you sure you want to delete ${selectedCourseIds.length} selected course(s)?`)) return;
     try {
       setLoading(true);
@@ -393,6 +416,10 @@ const CourseCouponDepartment: React.FC = () => {
 
   const handleBulkDeleteCoupons = async () => {
     if (selectedCouponIds.length === 0) return;
+    if (!superAdmin) {
+      triggerAlert('error', 'Bulk delete is Super Admin only. Request deletion on a single coupon.');
+      return;
+    }
     if (!window.confirm(`Are you sure you want to delete ${selectedCouponIds.length} selected coupon(s)?`)) return;
     try {
       setLoading(true);

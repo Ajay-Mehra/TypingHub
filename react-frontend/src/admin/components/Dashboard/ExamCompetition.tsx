@@ -33,6 +33,9 @@ import {
 import { useCompetition } from '../../../contexts/CompetitionContext';
 import { API_CONFIG } from '../../../config/api';
 import { getAccessToken } from '../../../utils/authToken';
+import { useAuth } from '../../../contexts/AuthContext';
+import { isSuperAdminUser } from '../../constants/departments';
+import { deleteDirectlyOrRequest } from '../../utils/contentDeletion';
 import Toast, { ToastType } from '../../../components/Toast/Toast';
 import './DepartmentPages.css';
 
@@ -68,6 +71,8 @@ interface CompetitionSettings {
 
 const ExamCompetition: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const superAdmin = isSuperAdminUser(user);
   const [activeTab, setActiveTab] = useState<'overview' | 'live-exams' | 'tournament-config' | 'registrations' | 'leaderboard'>('overview');
 
   // Competition Context hooks
@@ -221,22 +226,29 @@ const ExamCompetition: React.FC = () => {
   };
 
   const handleDeleteExam = async (id: string) => {
-    if (!window.confirm('Are you sure you want to permanently delete this Live Exam?')) return;
+    const exam = exams.find(e => e._id === id);
     try {
-      const token = getAccessToken();
-      const response = await fetch(`${API_CONFIG.BASE_URL}/live-exams/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+      const result = await deleteDirectlyOrRequest({
+        isSuperAdmin: superAdmin,
+        type: 'live_exam',
+        itemId: id,
+        itemName: exam?.name || 'Live exam',
+        confirmMessage: 'Are you sure you want to permanently delete this Live Exam?',
+        executeDelete: async () => {
+          const token = getAccessToken();
+          const response = await fetch(`${API_CONFIG.BASE_URL}/live-exams/${id}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          });
+          if (!response.ok) throw new Error('Failed to delete exam');
+          fetchExams();
         }
       });
-      if (response.ok) {
-        showToast('success', 'Live Exam deleted successfully');
-        fetchExams();
-      } else {
-        showToast('error', 'Failed to delete exam');
-      }
+      if (result === 'deleted') showToast('success', 'Live Exam deleted successfully');
+      if (result === 'requested') showToast('success', 'Deletion request sent to Super Admin');
     } catch (err: any) {
       showToast('error', err.message || 'Failed to delete exam');
     }
@@ -417,6 +429,10 @@ const ExamCompetition: React.FC = () => {
 
   // Bulk actions
   const handleDeleteAllRegistrations = async () => {
+    if (!superAdmin) {
+      showToast('error', 'Wiping all registrations is Super Admin only.');
+      return;
+    }
     if (window.confirm('⚠️ DANGER: Delete ALL registered candidates? This action CANNOT be undone!')) {
       const res = await deleteAllRegistrations();
       if (res.success) {
@@ -431,6 +447,10 @@ const ExamCompetition: React.FC = () => {
   };
 
   const handleDeleteAllResults = async () => {
+    if (!superAdmin) {
+      showToast('error', 'Wiping all results is Super Admin only.');
+      return;
+    }
     if (window.confirm('⚠️ DANGER: Delete ALL tournament results and scores? This action CANNOT be undone!')) {
       const res = await deleteAllResults();
       if (res.success) {

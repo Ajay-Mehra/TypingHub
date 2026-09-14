@@ -3,7 +3,6 @@ import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faKey,
-  faUserPlus,
   faGlobe,
   faKeyboard,
   faTrophy,
@@ -90,7 +89,7 @@ const FAQS = [
   {
     tag: 'Access',
     q: 'How do I get an admin account?',
-    a: 'Use Request Access above and submit your details for verification. A super admin reviews every application — the account cannot sign in until it is approved.'
+    a: 'The Super Admin creates an email and password and assigns one department. You can sign in only after that account is issued, and only into the assigned department.'
   },
   {
     tag: 'Dashboard',
@@ -121,12 +120,10 @@ const FAQS = [
 
 const LoginPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalType, setModalType] = useState<'login' | 'register'>('login');
   const [notices, setNotices] = useState<AdminNotice[]>([]);
   const [noticesLoaded, setNoticesLoaded] = useState(false);
 
-  const handleOpenModal = (type: 'login' | 'register') => {
-    setModalType(type);
+  const handleOpenModal = () => {
     setIsModalOpen(true);
   };
 
@@ -225,27 +222,18 @@ const LoginPage: React.FC = () => {
             </div>
 
             <div className="admin-access-row">
-              <button type="button" className="admin-access-card is-primary" onClick={() => handleOpenModal('login')}>
+              <button type="button" className="admin-access-card is-primary" onClick={handleOpenModal}>
                 <span className="admin-access-icon"><FontAwesomeIcon icon={faKey} /></span>
                 <span className="admin-access-body">
                   <span className="admin-access-title">Administrator Login</span>
-                  <span className="admin-access-desc">Access the dashboard, passages, orders and blog manager</span>
+                  <span className="admin-access-desc">Use the email and password issued by the Super Admin</span>
                 </span>
                 <span className="admin-access-cta">Enter <FontAwesomeIcon icon={faArrowRight} /></span>
-              </button>
-
-              <button type="button" className="admin-access-card" onClick={() => handleOpenModal('register')}>
-                <span className="admin-access-icon"><FontAwesomeIcon icon={faUserPlus} /></span>
-                <span className="admin-access-body">
-                  <span className="admin-access-title">Request Access</span>
-                  <span className="admin-access-desc">Apply for an admin account — reviewed before activation</span>
-                </span>
-                <span className="admin-access-cta">Apply <FontAwesomeIcon icon={faArrowRight} /></span>
               </button>
             </div>
 
             <p className="admin-hero-note">
-              Administrator accounts are approved manually. New requests are reviewed by a super admin.
+              Operator accounts are created inside Admin &amp; Security. Public applications are closed.
             </p>
           </section>
 
@@ -454,7 +442,7 @@ const LoginPage: React.FC = () => {
           </footer>
         </div>
 
-        <Login isOpen={isModalOpen} onClose={handleClose} modalType={modalType} />
+        <Login isOpen={isModalOpen} onClose={handleClose} />
       </div>
     </>
   );

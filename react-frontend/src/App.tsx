@@ -13,6 +13,8 @@ import { CompetitionProvider } from './contexts/CompetitionContext';
 import ScrollToTop from './components/ScrollToTop';
 import ScrollToTopButton from './components/ScrollToTopButton';
 import RouteAnalyticsTracker from './components/common/RouteAnalyticsTracker';
+import DepartmentGate from './admin/components/Dashboard/DepartmentGate';
+import { ADMIN_DEPARTMENTS } from './admin/constants/departments';
 import Home from './pages/Home';
 import AboutUs from './pages/AboutUs';
 import ContactUs from './pages/ContactUs';
@@ -346,15 +348,15 @@ const App = () => {
                                 <ProtectedRoute>
                                   <Routes>
                                     <Route path="dashboard" element={<DepartmentHome />} />
-                                    <Route path="department/passage-management" element={<PassageManagement />} />
-                                    <Route path="department/exam-competition" element={<ExamCompetition />} />
-                                    <Route path="department/content-products" element={<ContentProducts />} />
-                                    <Route path="department/courses-coupons" element={<CourseCouponDepartment />} />
-                                    <Route path="department/admin-control" element={<AdminControl />} />
-                                    <Route path="department/ads-news" element={<AdsAndNews />} />
-                                    <Route path="admin-requests" element={<AdminRequests />} />
-                                    <Route path="delete-requests" element={<DeleteRequests />} />
-                                    <Route path="assigned-passages" element={<AssignedPassagesPage />} />
+                                    <Route path="department/passage-management" element={<DepartmentGate department={ADMIN_DEPARTMENTS.PASSAGE_MANAGEMENT}><PassageManagement /></DepartmentGate>} />
+                                    <Route path="department/exam-competition" element={<DepartmentGate department={ADMIN_DEPARTMENTS.EXAM_COMPETITION}><ExamCompetition /></DepartmentGate>} />
+                                    <Route path="department/content-products" element={<DepartmentGate department={ADMIN_DEPARTMENTS.CONTENT_PRODUCTS}><ContentProducts /></DepartmentGate>} />
+                                    <Route path="department/courses-coupons" element={<DepartmentGate department={ADMIN_DEPARTMENTS.COURSES_COUPONS}><CourseCouponDepartment /></DepartmentGate>} />
+                                    <Route path="department/admin-control" element={<DepartmentGate department={ADMIN_DEPARTMENTS.ADMIN_CONTROL}><AdminControl /></DepartmentGate>} />
+                                    <Route path="department/ads-news" element={<DepartmentGate department={ADMIN_DEPARTMENTS.ADS_NEWS}><AdsAndNews /></DepartmentGate>} />
+                                    <Route path="admin-requests" element={<DepartmentGate department={ADMIN_DEPARTMENTS.ADMIN_CONTROL}><AdminRequests /></DepartmentGate>} />
+                                    <Route path="delete-requests" element={<DepartmentGate department={ADMIN_DEPARTMENTS.ADMIN_CONTROL}><DeleteRequests /></DepartmentGate>} />
+                                    <Route path="assigned-passages" element={<DepartmentGate department={ADMIN_DEPARTMENTS.PASSAGE_MANAGEMENT}><AssignedPassagesPage /></DepartmentGate>} />
                                     <Route path="*" element={<Navigate to="dashboard" replace />} />
                                   </Routes>
                                 </ProtectedRoute>

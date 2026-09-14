@@ -3,6 +3,9 @@ const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const adminNoticeController = require('../controllers/adminNoticeController');
 const authMiddleware = require('../middleware/authMiddleware');
+const { DEPARTMENTS } = require('../constants/adminDepartments');
+
+const adsDept = DEPARTMENTS.ADS_NEWS;
 
 /**
  * The public board sits on the admin login page, which is a public URL, so it
@@ -21,9 +24,9 @@ const publicBoardLimiter = rateLimit({
 router.get('/public', publicBoardLimiter, adminNoticeController.getPublicNotices);
 
 // ADMIN — full CRUD, including drafts.
-router.get('/', authMiddleware.requireAuth, authMiddleware.requireAdmin, adminNoticeController.getAllNotices);
-router.post('/', authMiddleware.requireAuth, authMiddleware.requireAdmin, adminNoticeController.createNotice);
-router.put('/:id', authMiddleware.requireAuth, authMiddleware.requireAdmin, adminNoticeController.updateNotice);
-router.delete('/:id', authMiddleware.requireAuth, authMiddleware.requireAdmin, adminNoticeController.deleteNotice);
+router.get('/', authMiddleware.requireDepartment(adsDept), adminNoticeController.getAllNotices);
+router.post('/', authMiddleware.requireDepartment(adsDept), adminNoticeController.createNotice);
+router.put('/:id', authMiddleware.requireDepartment(adsDept), adminNoticeController.updateNotice);
+router.delete('/:id', authMiddleware.verifySuperAdmin, adminNoticeController.deleteNotice);
 
 module.exports = router;

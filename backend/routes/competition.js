@@ -15,7 +15,8 @@ const {
   unpublishResults,
   downloadResultsPDF
 } = require('../controllers/competitionController');
-const { verifyAdmin, verifySuperAdmin } = require('../middleware/authMiddleware');
+const { verifySuperAdmin, requireDepartment } = require('../middleware/authMiddleware');
+const { DEPARTMENTS, hasDepartmentAccess } = require('../constants/adminDepartments');
 const jwt = require('jsonwebtoken');
 const config = require('../config');
 const Admin = require('../models/Admin');
@@ -33,7 +34,8 @@ const detectAdmin = async (req, res, next) => {
     const decoded = jwt.verify(header.slice('Bearer '.length).trim(), config.ACCESS_TOKEN_SECRET);
     if (decoded.role !== 'super_admin' && decoded.role !== 'sub_admin') return next();
     const admin = await Admin.findById(decoded.id);
-    if (admin && admin.isApproved && (admin.tokenVersion || 0) === (decoded.tokenVersion || 0)) {
+    if (admin && admin.isApproved && (admin.tokenVersion || 0) === (decoded.tokenVersion || 0)
+      && hasDepartmentAccess(admin, [DEPARTMENTS.EXAM_COMPETITION])) {
       req.admin = admin;
     }
   } catch {
@@ -50,14 +52,14 @@ router.post('/join', joinCompetition);
 router.post('/submit-result', submitCompetitionResult);
 
 // Admin routes (protected)
-router.get('/admin/registrations', verifyAdmin, getAllRegistrations);
-router.get('/admin/results', verifyAdmin, getCompetitionResults);
-router.put('/admin/settings', verifyAdmin, updateCompetitionSettings);
+router.get('/admin/registrations', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), getAllRegistrations);
+router.get('/admin/results', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), getCompetitionResults);
+router.put('/admin/settings', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), updateCompetitionSettings);
 router.delete('/admin/registrations', verifySuperAdmin, deleteAllRegistrations);
 router.delete('/admin/results', verifySuperAdmin, deleteAllResults);
-router.post('/admin/publish-results', verifyAdmin, publishResults);
-router.post('/admin/unpublish-results', verifyAdmin, unpublishResults);
-router.get('/admin/download-results', verifyAdmin, downloadResultsPDF);
+router.post('/admin/publish-results', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), publishResults);
+router.post('/admin/unpublish-results', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), unpublishResults);
+router.get('/admin/download-results', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), downloadResultsPDF);
 
 module.exports = router;
 

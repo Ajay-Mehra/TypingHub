@@ -3,14 +3,18 @@ const mongoose = require('mongoose');
 const deleteRequestSchema = new mongoose.Schema({
   type: {
     type: String,
-    enum: ['passage', 'test', 'question'],
+    enum: [
+      'passage', 'test', 'question', 'live_exam',
+      'blog', 'product', 'order',
+      'course', 'coupon',
+      'hero_slide', 'notice'
+    ],
     required: true,
     index: true
   },
   itemId: {
-    type: mongoose.Schema.Types.ObjectId,
-    required: true,
-    refPath: 'type'
+    type: mongoose.Schema.Types.Mixed,
+    required: true
   },
   itemName: {
     type: String,

@@ -40,6 +40,9 @@ import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
 import './BlogManager.css';
 import { API_CONFIG } from '../../../config/api';
 import { getAccessToken } from '../../../utils/authToken';
+import { useAuth } from '../../../contexts/AuthContext';
+import { isSuperAdminUser } from '../../constants/departments';
+import { deleteDirectlyOrRequest } from '../../utils/contentDeletion';
 
 // Quill registration, table module, toolbar and handlers all live in
 // quillWordSetup.ts — imported above for its side effects and wordModules.
@@ -97,6 +100,8 @@ interface AnalyticsSummary {
 }
 
 const BlogManager: React.FC = () => {
+  const { user } = useAuth();
+  const superAdmin = isSuperAdminUser(user);
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [initialLoading, setInitialLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -563,18 +568,28 @@ const BlogManager: React.FC = () => {
   };
 
   const handlePermanentDelete = async (id: string) => {
-    if (!window.confirm('Permanently delete this blog? This cannot be undone!')) return;
+    const blog = blogs.find(b => b._id === id);
     try {
-      const token = getAccessToken();
-      if (!token) throw new Error('Authentication required');
-      const response = await fetch(`${API_CONFIG.BASE_URL}/blogs/${id}/permanent`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
+      const result = await deleteDirectlyOrRequest({
+        isSuperAdmin: superAdmin,
+        type: 'blog',
+        itemId: id,
+        itemName: blog?.title || 'Blog',
+        confirmMessage: 'Permanently delete this blog? This cannot be undone!',
+        executeDelete: async () => {
+          const token = getAccessToken();
+          if (!token) throw new Error('Authentication required');
+          const response = await fetch(`${API_CONFIG.BASE_URL}/blogs/${id}/permanent`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (!response.ok) throw new Error('Failed to permanently delete');
+          fetchBlogs();
+          fetchAnalytics();
+        }
       });
-      if (!response.ok) throw new Error('Failed to permanently delete');
-      showToast('success', 'Blog permanently deleted');
-      fetchBlogs();
-      fetchAnalytics();
+      if (result === 'deleted') showToast('success', 'Blog permanently deleted');
+      if (result === 'requested') showToast('success', 'Deletion request sent to Super Admin');
     } catch (err: any) {
       showToast('error', err.message || 'Failed to delete');
     }
@@ -600,6 +615,10 @@ const BlogManager: React.FC = () => {
 
   const handleBulkAction = async (action: 'trash' | 'restore' | 'delete') => {
     if (selectedBlogs.size === 0) return;
+    if (action === 'delete' && !superAdmin) {
+      showToast('error', 'Permanent bulk delete is Super Admin only. Request deletion on a single post.');
+      return;
+    }
     const labels = { trash: 'trash', restore: 'restore', delete: 'permanently delete' };
     if (!window.confirm(`${labels[action]} ${selectedBlogs.size} selected blog(s)?`)) return;
 

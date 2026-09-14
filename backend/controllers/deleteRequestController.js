@@ -2,41 +2,119 @@ const DeleteRequest = require('../models/DeleteRequest');
 const Passage = require('../models/Passage');
 const Test = require('../models/Test');
 const Question = require('../models/Question');
+const LiveExam = require('../models/LiveExam');
+const Blog = require('../models/Blog');
+const BlogView = require('../models/BlogView');
+const BlogLike = require('../models/BlogLike');
+const Product = require('../models/Card');
+const Order = require('../models/Order');
+const Course = require('../models/Course');
+const CourseCoupon = require('../models/CourseCoupon');
+const HeroSlide = require('../models/HeroSlide');
+const AdminNotice = require('../models/AdminNotice');
 const Admin = require('../models/Admin');
+const {
+  DELETE_TYPE_DEPARTMENT,
+  DELETE_REQUEST_TYPES,
+  hasDepartmentAccess
+} = require('../constants/adminDepartments');
 
-// Create a new delete request
+const findItem = async (type, itemId) => {
+  switch (type) {
+    case 'passage':
+      return Passage.findById(itemId);
+    case 'test':
+      return Test.findById(itemId);
+    case 'question':
+      return Question.findById(itemId);
+    case 'live_exam':
+      return LiveExam.findById(itemId);
+    case 'blog':
+      return Blog.findById(itemId);
+    case 'product':
+      return Product.findById(itemId);
+    case 'order': {
+      const byId = await Order.findById(itemId);
+      if (byId) return byId;
+      return Order.findOne({ orderId: itemId });
+    }
+    case 'course':
+      return Course.findById(itemId);
+    case 'coupon':
+      return CourseCoupon.findById(itemId);
+    case 'hero_slide':
+      return HeroSlide.findById(itemId);
+    case 'notice':
+      return AdminNotice.findById(itemId);
+    default:
+      return null;
+  }
+};
+
+const deleteItem = async (type, itemId) => {
+  switch (type) {
+    case 'passage':
+      return Passage.findByIdAndDelete(itemId);
+    case 'test':
+      return Test.findByIdAndDelete(itemId);
+    case 'question':
+      return Question.findByIdAndDelete(itemId);
+    case 'live_exam':
+      return LiveExam.findByIdAndDelete(itemId);
+    case 'blog': {
+      const blog = await Blog.findByIdAndDelete(itemId);
+      if (blog) {
+        await BlogView.deleteMany({ blogId: itemId });
+        await BlogLike.deleteMany({ blogId: itemId });
+      }
+      return blog;
+    }
+    case 'product':
+      return Product.findByIdAndDelete(itemId);
+    case 'order': {
+      const byId = await Order.findByIdAndDelete(itemId);
+      if (byId) return byId;
+      return Order.findOneAndDelete({ orderId: itemId });
+    }
+    case 'course':
+      return Course.findByIdAndDelete(itemId);
+    case 'coupon':
+      return CourseCoupon.findByIdAndDelete(itemId);
+    case 'hero_slide':
+      return HeroSlide.findByIdAndDelete(itemId);
+    case 'notice':
+      return AdminNotice.findByIdAndDelete(itemId);
+    default:
+      return null;
+  }
+};
+
 exports.createDeleteRequest = async (req, res) => {
   try {
     const { type, itemId, itemName } = req.body;
     const id = req.admin.id;
 
-    // Verify that the item exists
-    let item;
-    switch (type) {
-      case 'passage':
-        item = await Passage.findById(itemId);
-        break;
-      case 'test':
-        item = await Test.findById(itemId);
-        break;
-      case 'question':
-        item = await Question.findById(itemId);
-        break;
-      default:
-        return res.status(400).json({ message: 'Invalid item type' });
+    if (!DELETE_REQUEST_TYPES.includes(type)) {
+      return res.status(400).json({ message: 'Invalid item type' });
     }
 
+    const department = DELETE_TYPE_DEPARTMENT[type];
+    if (!hasDepartmentAccess(req.admin, [department])) {
+      return res.status(403).json({
+        message: 'Access denied. This department is not assigned to your account.'
+      });
+    }
+
+    const item = await findItem(type, itemId);
     if (!item) {
       return res.status(404).json({ message: 'Item not found' });
     }
 
-    // Get admin email
     const admin = await Admin.findById(id);
     if (!admin) {
       return res.status(404).json({ message: 'Admin not found' });
     }
 
-    // Create the delete request
     const deleteRequest = new DeleteRequest({
       type,
       itemId,
@@ -48,15 +126,16 @@ exports.createDeleteRequest = async (req, res) => {
     });
 
     await deleteRequest.save();
-
     res.status(201).json(deleteRequest);
   } catch (error) {
+    if (error && error.code === 11000) {
+      return res.status(409).json({ message: 'A pending deletion request already exists for this item' });
+    }
     console.error('Error creating delete request:', error);
     res.status(500).json({ message: 'Error creating delete request' });
   }
 };
 
-// Get all delete requests
 exports.getDeleteRequests = async (req, res) => {
   try {
     const deleteRequests = await DeleteRequest.find()
@@ -68,7 +147,6 @@ exports.getDeleteRequests = async (req, res) => {
   }
 };
 
-// Approve a delete request
 exports.approveDeleteRequest = async (req, res) => {
   try {
     const { requestId } = req.params;
@@ -82,23 +160,18 @@ exports.approveDeleteRequest = async (req, res) => {
       return res.status(400).json({ message: 'Request is not pending' });
     }
 
-    // Delete the item based on its type
-    switch (deleteRequest.type) {
-      case 'passage':
-        await Passage.findByIdAndDelete(deleteRequest.itemId);
-        break;
-      case 'test':
-        await Test.findByIdAndDelete(deleteRequest.itemId);
-        break;
-      case 'question':
-        await Question.findByIdAndDelete(deleteRequest.itemId);
-        break;
-      default:
-        return res.status(400).json({ message: 'Invalid item type' });
+    if (!DELETE_REQUEST_TYPES.includes(deleteRequest.type)) {
+      return res.status(400).json({ message: 'Invalid item type' });
     }
 
-    // Update the request status
+    await deleteItem(deleteRequest.type, deleteRequest.itemId);
+
     deleteRequest.status = 'approved';
+    deleteRequest.reviewedBy = {
+      id: req.admin._id,
+      email: req.admin.email
+    };
+    deleteRequest.reviewedAt = new Date();
     await deleteRequest.save();
 
     res.json(deleteRequest);
@@ -108,7 +181,6 @@ exports.approveDeleteRequest = async (req, res) => {
   }
 };
 
-// Reject a delete request
 exports.rejectDeleteRequest = async (req, res) => {
   try {
     const { requestId } = req.params;
@@ -123,6 +195,11 @@ exports.rejectDeleteRequest = async (req, res) => {
     }
 
     deleteRequest.status = 'rejected';
+    deleteRequest.reviewedBy = {
+      id: req.admin._id,
+      email: req.admin.email
+    };
+    deleteRequest.reviewedAt = new Date();
     await deleteRequest.save();
 
     res.json(deleteRequest);
@@ -130,4 +207,4 @@ exports.rejectDeleteRequest = async (req, res) => {
     console.error('Error rejecting delete request:', error);
     res.status(500).json({ message: 'Error rejecting delete request' });
   }
-}; 
+};

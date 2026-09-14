@@ -8,7 +8,6 @@ const {
   identifierFromBodyEmail,
 } = require('../middleware/authBruteForce');
 const { 
-  register, 
   login, 
   refreshToken, 
   logout, 
@@ -21,7 +20,8 @@ const {
   githubAuth,
   githubCallback
 } = require('../controllers/authController');
-const { verifyAdmin } = require('../middleware/authMiddleware');
+const { verifyAdmin, verifySuperAdmin } = require('../middleware/authMiddleware');
+const { isSuperAdminDoc } = require('../constants/adminDepartments');
 const { csrfDoubleSubmit } = require('../middleware/csrfDoubleSubmit');
 const {
   SECURE_AADHAR_DIR,
@@ -91,8 +91,13 @@ const encryptUploadedAadhar = (req, res, next) => {
   }
 };
 
-// Public routes
-router.post('/register', upload.single('aadharImage'), encryptUploadedAadhar, register);
+// Public self-register is closed. Super Admin creates operator accounts.
+router.post('/register', (req, res) => {
+  res.status(403).json({
+    success: false,
+    message: 'Administrator accounts are created by a Super Admin.'
+  });
+});
 router.post('/login', adminAuthProtection.limiter, adminAuthProtection.shield, login);
 router.post('/refresh-token', adminCsrf, refreshToken);
 router.post('/forgot-password', adminAuthProtection.limiter, adminAuthProtection.shield, forgotPassword);
@@ -120,7 +125,9 @@ router.get('/dashboard-stats', verifyAdmin, async (req, res) => {
     const liveCompetitions = await LiveExam.countDocuments();
     const productsListed = await Card.countDocuments();
 
-    const adminsList = await Admin.find({}, 'name email role isApproved isDefaultAdmin').lean();
+    const adminsList = isSuperAdminDoc(req.admin)
+      ? await Admin.find({}, 'name email role isApproved isDefaultAdmin departments lastLogin lastSeenAt').lean()
+      : [];
 
     const recentPassages = await Passage.find({}, 'title createdAt').sort({ createdAt: -1 }).limit(3).lean();
     const recentBlogs = await Blog.find({}, 'title createdAt').sort({ createdAt: -1 }).limit(3).lean();
@@ -173,7 +180,7 @@ router.get('/dashboard-stats', verifyAdmin, async (req, res) => {
 router.post('/verify-reset-token/:token', verifyResetToken);
 
 // Admin-only access to Aadhar images (never publicly served)
-router.get('/aadhar/:filename', verifyAdmin, (req, res) => {
+router.get('/aadhar/:filename', verifySuperAdmin, (req, res) => {
   const safeName = path.basename(req.params.filename || '');
   const filePath = path.join(SECURE_AADHAR_DIR, safeName);
   const adminId = req.admin?._id?.toString();

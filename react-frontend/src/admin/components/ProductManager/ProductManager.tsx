@@ -23,9 +23,14 @@ import {
 import { Product } from '../../../types/Product';
 import { productAPI } from '../../../services/api';
 import { getAccessToken } from '../../../utils/authToken';
+import { useAuth } from '../../../contexts/AuthContext';
+import { isSuperAdminUser } from '../../constants/departments';
+import { submitDeleteRequest } from '../../utils/contentDeletion';
 import './ProductManager.css';
 
 const ProductManager: React.FC = () => {
+  const { user } = useAuth();
+  const superAdmin = isSuperAdminUser(user);
   const [products, setProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -131,10 +136,21 @@ const ProductManager: React.FC = () => {
     if (!productToDelete) return;
     try {
       const token = getAccessToken() || '';
-      await productAPI.deleteProduct(productToDelete._id, token);
-      setProducts(products.filter(p => p._id !== productToDelete._id));
-      setFilteredProducts(filteredProducts.filter(p => p._id !== productToDelete._id));
+      if (superAdmin) {
+        await productAPI.deleteProduct(productToDelete._id, token);
+        setProducts(products.filter(p => p._id !== productToDelete._id));
+        setFilteredProducts(filteredProducts.filter(p => p._id !== productToDelete._id));
+      } else {
+        await submitDeleteRequest({
+          type: 'product',
+          itemId: productToDelete._id,
+          itemName: productToDelete.title || 'Product'
+        });
+        alert('Deletion request sent to Super Admin');
+      }
       setError(null);
+    } catch (err: any) {
+      setError(err.message || 'Failed to delete product');
     } finally {
       setIsDeleteModalOpen(false);
       setProductToDelete(null);
@@ -162,6 +178,10 @@ const ProductManager: React.FC = () => {
 
   const handleBulkDeleteProducts = async () => {
     if (selectedProductIds.length === 0) return;
+    if (!superAdmin) {
+      setError('Bulk delete is Super Admin only. Request deletion on a single product.');
+      return;
+    }
     if (!window.confirm(`Are you sure you want to delete ${selectedProductIds.length} selected product(s)?`)) return;
 
     setIsDeletingBulk(true);

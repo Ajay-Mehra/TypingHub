@@ -6,7 +6,8 @@ const Blog = require('../models/Blog');
 const BlogView = require('../models/BlogView');
 const BlogLike = require('../models/BlogLike');
 const BlogCategory = require('../models/BlogCategory');
-const { verifyAdmin } = require('../middleware/authMiddleware');
+const { verifySuperAdmin, requireDepartment } = require('../middleware/authMiddleware');
+const { DEPARTMENTS, hasDepartmentAccess, isSuperAdminDoc } = require('../constants/adminDepartments');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
@@ -37,7 +38,8 @@ const detectAdmin = async (req, res, next) => {
     const decoded = jwt.verify(header.slice('Bearer '.length).trim(), config.ACCESS_TOKEN_SECRET);
     if (decoded.role !== 'super_admin' && decoded.role !== 'sub_admin') return next();
     const admin = await Admin.findById(decoded.id);
-    if (admin && admin.isApproved && (admin.tokenVersion || 0) === (decoded.tokenVersion || 0)) {
+    if (admin && admin.isApproved && (admin.tokenVersion || 0) === (decoded.tokenVersion || 0)
+      && hasDepartmentAccess(admin, [DEPARTMENTS.CONTENT_PRODUCTS])) {
       req.admin = admin;
     }
   } catch {
@@ -76,6 +78,7 @@ const blogImageFilter = (req, file, cb) => {
   cb(extOk && mimeOk ? null : new Error('Only image files (jpg, png, gif, webp) are allowed'), extOk && mimeOk);
 };
 
+const contentDept = DEPARTMENTS.CONTENT_PRODUCTS;
 const uploadBlogImage = multer({
   storage: blogImageStorage,
   fileFilter: blogImageFilter,
@@ -83,7 +86,7 @@ const uploadBlogImage = multer({
 });
 
 // ─── IMAGE UPLOAD (Admin only) ────────────────────────────────────────────────
-router.post('/upload-image', verifyAdmin, uploadBlogImage.single('image'), async (req, res) => {
+router.post('/upload-image', requireDepartment(contentDept), uploadBlogImage.single('image'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ message: 'No image file uploaded' });
@@ -141,7 +144,7 @@ router.get('/categories', async (req, res) => {
 });
 
 // Create custom category (Admin only)
-router.post('/categories', verifyAdmin, invalidateBlogsCache, async (req, res) => {
+router.post('/categories', requireDepartment(contentDept), invalidateBlogsCache, async (req, res) => {
   try {
     const { name } = req.body;
     if (!name) return res.status(400).json({ message: 'Category name is required' });
@@ -160,7 +163,7 @@ router.post('/categories', verifyAdmin, invalidateBlogsCache, async (req, res) =
 });
 
 // Delete custom category (Admin only)
-router.delete('/categories/:id', verifyAdmin, invalidateBlogsCache, async (req, res) => {
+router.delete('/categories/:id', requireDepartment(contentDept), invalidateBlogsCache, async (req, res) => {
   try {
     const category = await BlogCategory.findById(req.params.id);
     if (!category) return res.status(404).json({ message: 'Category not found' });
@@ -313,7 +316,7 @@ router.get('/sitemap.xml', async (req, res) => {
 });
 
 // Blog analytics summary (Admin only) — BEFORE /:id
-router.get('/analytics/summary', verifyAdmin, async (req, res) => {
+router.get('/analytics/summary', requireDepartment(contentDept), async (req, res) => {
   try {
     const [totalBlogs, publishedBlogs, draftBlogs, trashedBlogs, featuredBlogs] = await Promise.all([
       Blog.countDocuments({}),
@@ -347,7 +350,7 @@ router.get('/analytics/summary', verifyAdmin, async (req, res) => {
 });
 
 // Bulk actions: trash, restore, delete permanently (Admin only) — BEFORE /:id
-router.post('/bulk-actions', verifyAdmin, invalidateBlogsCache, async (req, res) => {
+router.post('/bulk-actions', requireDepartment(contentDept), invalidateBlogsCache, async (req, res) => {
   try {
     const { blogIds, action } = req.body;
     if (!blogIds || !Array.isArray(blogIds) || blogIds.length === 0) {
@@ -369,6 +372,9 @@ router.post('/bulk-actions', verifyAdmin, invalidateBlogsCache, async (req, res)
         );
         break;
       case 'delete':
+        if (!isSuperAdminDoc(req.admin)) {
+          return res.status(403).json({ message: 'Permanent bulk delete requires Super Admin. Submit a deletion request instead.' });
+        }
         result = await Blog.deleteMany({ _id: { $in: blogIds } });
         await BlogView.deleteMany({ blogId: { $in: blogIds } });
         await BlogLike.deleteMany({ blogId: { $in: blogIds } });
@@ -384,7 +390,7 @@ router.post('/bulk-actions', verifyAdmin, invalidateBlogsCache, async (req, res)
 });
 
 // Create new blog (Admin only) — BEFORE /:id
-router.post('/', verifyAdmin, invalidateBlogsCache, async (req, res) => {
+router.post('/', requireDepartment(contentDept), invalidateBlogsCache, async (req, res) => {
   try {
     const {
       title, content, image, category, tags, readTime, author, status,
@@ -480,7 +486,7 @@ router.get('/:id', detectAdmin, async (req, res) => {
 });
 
 // Update blog (Admin only)
-router.put('/:id', verifyAdmin, invalidateBlogsCache, async (req, res) => {
+router.put('/:id', requireDepartment(contentDept), invalidateBlogsCache, async (req, res) => {
   try {
     const {
       title, content, image, category, tags, readTime, author, status,
@@ -521,7 +527,7 @@ router.put('/:id', verifyAdmin, invalidateBlogsCache, async (req, res) => {
 });
 
 // Soft-delete blog (trash) (Admin only)
-router.delete('/:id', verifyAdmin, invalidateBlogsCache, async (req, res) => {
+router.delete('/:id', requireDepartment(contentDept), invalidateBlogsCache, async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).json({ message: 'Invalid blog ID' });
@@ -712,7 +718,7 @@ router.get('/:id/comments', async (req, res) => {
 // ─── ADMIN: Blog-specific actions ─────────────────────────────────────────────
 
 // Restore blog from trash (Admin only)
-router.post('/:id/restore', verifyAdmin, invalidateBlogsCache, async (req, res) => {
+router.post('/:id/restore', requireDepartment(contentDept), invalidateBlogsCache, async (req, res) => {
   try {
     const blog = await Blog.findByIdAndUpdate(
       req.params.id,
@@ -727,7 +733,7 @@ router.post('/:id/restore', verifyAdmin, invalidateBlogsCache, async (req, res) 
 });
 
 // Permanent delete blog (Admin only)
-router.delete('/:id/permanent', verifyAdmin, invalidateBlogsCache, async (req, res) => {
+router.delete('/:id/permanent', verifySuperAdmin, invalidateBlogsCache, async (req, res) => {
   try {
     const deletedBlog = await Blog.findByIdAndDelete(req.params.id);
     if (!deletedBlog) return res.status(404).json({ message: 'Blog not found' });
@@ -740,7 +746,7 @@ router.delete('/:id/permanent', verifyAdmin, invalidateBlogsCache, async (req, r
 });
 
 // Toggle featured status (Admin only)
-router.post('/:id/featured', verifyAdmin, invalidateBlogsCache, async (req, res) => {
+router.post('/:id/featured', requireDepartment(contentDept), invalidateBlogsCache, async (req, res) => {
   try {
     const blog = await Blog.findById(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
@@ -753,7 +759,7 @@ router.post('/:id/featured', verifyAdmin, invalidateBlogsCache, async (req, res)
 });
 
 // Comment moderation: approve (Admin only)
-router.put('/:id/comments/:commentId/approve', verifyAdmin, invalidateBlogsCache, async (req, res) => {
+router.put('/:id/comments/:commentId/approve', requireDepartment(contentDept), invalidateBlogsCache, async (req, res) => {
   try {
     const blog = await Blog.findById(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
@@ -772,7 +778,7 @@ router.put('/:id/comments/:commentId/approve', verifyAdmin, invalidateBlogsCache
 });
 
 // Comment moderation: delete (Admin only)
-router.delete('/:id/comments/:commentId', verifyAdmin, invalidateBlogsCache, async (req, res) => {
+router.delete('/:id/comments/:commentId', requireDepartment(contentDept), invalidateBlogsCache, async (req, res) => {
   try {
     const blog = await Blog.findById(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });

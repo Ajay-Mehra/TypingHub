@@ -65,7 +65,7 @@ interface ConfirmationDialog {
   confirmText: string;
   cancelText: string;
   type: 'danger' | 'warning' | 'info';
-  action: (() => void) | null;
+  action: (() => void | Promise<void>) | null;
 }
 
 interface ImportResult {
@@ -452,9 +452,9 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
     setConfirmationDialog(prev => ({ ...prev, show: false }));
   };
 
-  const executeConfirmationAction = () => {
+  const executeConfirmationAction = async () => {
     if (confirmationDialog.action) {
-      confirmationDialog.action();
+      await confirmationDialog.action();
     }
     hideConfirmationDialog();
   };
@@ -476,13 +476,17 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
         confirmText: 'Request Deletion',
         cancelText: 'Cancel',
         type: 'warning',
-        action: () => {
-          addDeleteRequest({
-            itemId: passage._id,
-            type: 'passage',
-            itemName: passage.title
-          });
-          showToast('success', 'Deletion request submitted successfully!');
+        action: async () => {
+          try {
+            await addDeleteRequest({
+              itemId: passage._id,
+              type: 'passage',
+              itemName: passage.title
+            });
+            showToast('success', 'Deletion request submitted. Super Admin will review it.');
+          } catch (err: any) {
+            showToast('error', err?.message || 'Failed to submit deletion request');
+          }
         }
       });
     }
@@ -513,6 +517,10 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
 
   const handleBulkDeletePassages = async () => {
     if (selectedPassageIds.length === 0) return;
+    if (user?.role !== 'super_admin') {
+      showToast('error', 'Bulk delete is Super Admin only. Request deletion on a single passage.');
+      return;
+    }
     if (!window.confirm(`Are you sure you want to delete ${selectedPassageIds.length} selected passage(s)?`)) return;
 
     setIsBulkDeleting(true);

@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const LiveExam = require('../models/LiveExam');
-const { verifyAdmin, verifySuperAdmin } = require('../middleware/authMiddleware');
+const { verifySuperAdmin, requireDepartment } = require('../middleware/authMiddleware');
+const { DEPARTMENTS } = require('../constants/adminDepartments');
 const { publicError } = require('../utils/safeError');
 
 // Get all live exams (public)
@@ -29,7 +30,7 @@ router.get('/', async (req, res) => {
 });
 
 // Get all exams for admin (both live and stopped)
-router.get('/admin', verifyAdmin, async (req, res) => {
+router.get('/admin', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), async (req, res) => {
   try {
     const exams = await LiveExam.find().sort({ date: -1, createdAt: -1 });
     res.json(exams);
@@ -50,7 +51,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // Add a new live exam (admin only)
-router.post('/', verifyAdmin, async (req, res) => {
+router.post('/', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), async (req, res) => {
   try {
     const { name, date, isLive, examLink, passage, timeLimit, startTime, endTime } = req.body;
     const missing = [];
@@ -70,7 +71,7 @@ router.post('/', verifyAdmin, async (req, res) => {
 });
 
 // Update a live exam (admin only)
-router.put('/:id', verifyAdmin, async (req, res) => {
+router.put('/:id', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), async (req, res) => {
   try {
     const { name, date, isLive, examLink, passage, timeLimit, startTime, endTime } = req.body;
     const missing = [];
@@ -94,7 +95,7 @@ router.put('/:id', verifyAdmin, async (req, res) => {
 });
 
 // Toggle live status (admin only) — dedicated endpoint
-router.patch('/:id/toggle-live', verifyAdmin, async (req, res) => {
+router.patch('/:id/toggle-live', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), async (req, res) => {
   try {
     const exam = await LiveExam.findById(req.params.id);
     if (!exam) return res.status(404).json({ message: 'Exam not found' });

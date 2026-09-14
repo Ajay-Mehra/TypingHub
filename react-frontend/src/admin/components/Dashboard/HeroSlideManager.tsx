@@ -14,6 +14,9 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { API_CONFIG } from '../../../config/api';
 import { getAccessToken } from '../../../utils/authToken';
+import { useAuth } from '../../../contexts/AuthContext';
+import { isSuperAdminUser } from '../../constants/departments';
+import { deleteDirectlyOrRequest } from '../../utils/contentDeletion';
 import './HeroSlideManager.css';
 import './CourseCouponDepartment.css';
 
@@ -28,6 +31,8 @@ interface HeroSlide {
 }
 
 const HeroSlideManager: React.FC = () => {
+  const { user } = useAuth();
+  const superAdmin = isSuperAdminUser(user);
   const [slides, setSlides] = useState<HeroSlide[]>([]);
   const [initialLoading, setInitialLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -155,26 +160,33 @@ const HeroSlideManager: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Delete this slide ticker?')) return;
+    const slide = slides.find(s => s._id === id);
     try {
-      const token = getAccessToken();
-      if (!token) throw new Error('Authentication required');
-
-      const response = await fetch(`${API_CONFIG.BASE_URL}/hero-slides/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+      const result = await deleteDirectlyOrRequest({
+        isSuperAdmin: superAdmin,
+        type: 'hero_slide',
+        itemId: id,
+        itemName: slide?.text || slide?.tag || 'Hero slide',
+        confirmMessage: 'Delete this slide ticker?',
+        executeDelete: async () => {
+          const token = getAccessToken();
+          if (!token) throw new Error('Authentication required');
+          const response = await fetch(`${API_CONFIG.BASE_URL}/hero-slides/${id}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          });
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.message || 'Failed to delete slide');
+          }
+          fetchSlides();
         }
       });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Failed to delete slide');
-      }
-
-      fetchSlides();
-      triggerAlert('success', 'Slide deleted successfully');
+      if (result === 'deleted') triggerAlert('success', 'Slide deleted successfully');
+      if (result === 'requested') triggerAlert('success', 'Deletion request sent to Super Admin');
     } catch (err: any) {
       triggerAlert('error', err.message || 'Failed to delete slide');
     }

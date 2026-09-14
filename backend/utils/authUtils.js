@@ -125,6 +125,7 @@ const clearAuthCookies = (res, options = {}) => {
 
 // Response formatters
 const formatAuthResponse = (user, accessToken, role) => {
+  const isAdminRole = role === 'super_admin' || role === 'sub_admin';
   return {
     success: true,
     accessToken,
@@ -132,7 +133,10 @@ const formatAuthResponse = (user, accessToken, role) => {
       id: user._id,
       name: user.name,
       email: user.email,
-      role
+      role,
+      ...(isAdminRole ? {
+        departments: role === 'super_admin' ? [] : (user.departments || [])
+      } : {})
     }
   };
 };

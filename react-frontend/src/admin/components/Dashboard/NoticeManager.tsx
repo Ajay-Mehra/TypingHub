@@ -12,6 +12,9 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { API_CONFIG } from '../../../config/api';
 import { getAccessToken } from '../../../utils/authToken';
+import { useAuth } from '../../../contexts/AuthContext';
+import { isSuperAdminUser } from '../../constants/departments';
+import { deleteDirectlyOrRequest } from '../../utils/contentDeletion';
 import './NoticeManager.css';
 
 interface AdminNotice {
@@ -57,6 +60,8 @@ const toDateInput = (value?: string | null): string => {
 };
 
 const NoticeManager: React.FC = () => {
+  const { user } = useAuth();
+  const superAdmin = isSuperAdminUser(user);
   const [notices, setNotices] = useState<AdminNotice[]>([]);
   const [initialLoading, setInitialLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -150,19 +155,26 @@ const NoticeManager: React.FC = () => {
   };
 
   const handleDelete = async (id: string, title: string) => {
-    if (!window.confirm(`Delete "${title}"? This cannot be undone.`)) return;
     try {
-      const token = getAccessToken();
-      if (!token) throw new Error('Authentication required');
-
-      const res = await fetch(`${API_CONFIG.BASE_URL}/admin-notices/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
+      const result = await deleteDirectlyOrRequest({
+        isSuperAdmin: superAdmin,
+        type: 'notice',
+        itemId: id,
+        itemName: title,
+        confirmMessage: `Delete "${title}"? This cannot be undone.`,
+        executeDelete: async () => {
+          const token = getAccessToken();
+          if (!token) throw new Error('Authentication required');
+          const res = await fetch(`${API_CONFIG.BASE_URL}/admin-notices/${id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
+          });
+          if (!res.ok) throw new Error(`Delete failed (${res.status})`);
+          fetchNotices();
+        }
       });
-      if (!res.ok) throw new Error(`Delete failed (${res.status})`);
-
-      triggerAlert('success', 'Notice deleted');
-      fetchNotices();
+      if (result === 'deleted') triggerAlert('success', 'Notice deleted');
+      if (result === 'requested') triggerAlert('success', 'Deletion request sent to Super Admin');
     } catch (err: any) {
       triggerAlert('error', err.message || 'Could not delete notice');
     }

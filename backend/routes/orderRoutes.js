@@ -16,6 +16,11 @@ const {
   createRazorpayOrder,
   verifyRazorpayPayment
 } = require('../controllers/orderController');
+const { DEPARTMENTS } = require('../constants/adminDepartments');
+const {
+  requireAssignedDepartment,
+  requireSuperAdminAssigned
+} = require('../middleware/authMiddleware');
 
 /**
  * Attaches req.user / req.admin when a valid Bearer token is present, and does
@@ -41,7 +46,7 @@ const attachIdentityIfPresent = async (req, res, next) => {
     // the other if the ids ever collided.
     if (decoded.role === 'super_admin' || decoded.role === 'sub_admin') {
       const admin = await Admin.findById(targetId).select('-password');
-      if (admin && (admin.tokenVersion || 0) === (decoded.tokenVersion || 0)) {
+      if (admin && admin.isApproved && (admin.tokenVersion || 0) === (decoded.tokenVersion || 0)) {
         req.admin = admin;
         req.user = admin;
       }
@@ -85,7 +90,7 @@ const requireUser = (req, res, next) => {
 // Store Config — reading is public (the storefront needs COD/shipping rules),
 // writing is administrator-only.
 router.get('/config', getStoreConfig);
-router.put('/config', attachIdentityIfPresent, requireAdmin, updateStoreConfig);
+router.put('/config', attachIdentityIfPresent, requireAdmin, requireAssignedDepartment(DEPARTMENTS.CONTENT_PRODUCTS), updateStoreConfig);
 
 // Order Placement & Customer Endpoints
 router.post('/', attachIdentityIfPresent, createOrder);
@@ -96,9 +101,9 @@ router.get('/my-orders', attachIdentityIfPresent, requireUser, getMyOrders);
 // Admin Order Management Endpoints.
 // Registered BEFORE '/:orderId' so that '/admin/all' is never captured by the
 // single-segment parameter route.
-router.get('/admin/all', attachIdentityIfPresent, requireAdmin, getAllOrdersAdmin);
-router.put('/admin/:orderId/status', attachIdentityIfPresent, requireAdmin, updateOrderStatusAdmin);
-router.delete('/admin/:orderId', attachIdentityIfPresent, requireAdmin, deleteOrderAdmin);
+router.get('/admin/all', attachIdentityIfPresent, requireAdmin, requireAssignedDepartment(DEPARTMENTS.CONTENT_PRODUCTS), getAllOrdersAdmin);
+router.put('/admin/:orderId/status', attachIdentityIfPresent, requireAdmin, requireAssignedDepartment(DEPARTMENTS.CONTENT_PRODUCTS), updateOrderStatusAdmin);
+router.delete('/admin/:orderId', attachIdentityIfPresent, requireAdmin, requireSuperAdminAssigned, deleteOrderAdmin);
 
 // Single order lookup. Ownership is enforced inside the controller: a signed-in
 // user may read their own orders, an admin may read any, and a guest must prove

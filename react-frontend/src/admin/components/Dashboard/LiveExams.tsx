@@ -13,6 +13,9 @@ import {
 import axios from 'axios';
 import { API_CONFIG } from '../../../config/api';
 import { getAccessToken } from '../../../utils/authToken';
+import { useAuth } from '../../../contexts/AuthContext';
+import { isSuperAdminUser } from '../../constants/departments';
+import { deleteDirectlyOrRequest } from '../../utils/contentDeletion';
 import './LiveExams.css';
 
 interface LiveExam {
@@ -28,10 +31,13 @@ interface LiveExam {
 }
 
 const LiveExams: React.FC = () => {
+  const { user } = useAuth();
+  const superAdmin = isSuperAdminUser(user);
   const [exams, setExams] = useState<LiveExam[]>([]);
   const [initialLoading, setInitialLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   // Update form state to not include timeLimit
   const [form, setForm] = useState<Partial<LiveExam>>({});
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -158,28 +164,36 @@ const LiveExams: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Delete this exam?')) return;
+    const exam = exams.find(e => e._id === id);
     try {
-      const token = getAccessToken();
-      if (!token) {
-        throw new Error('Authentication required');
-      }
-
-      const response = await fetch(`${API_CONFIG.BASE_URL}/live-exams/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+      const result = await deleteDirectlyOrRequest({
+        isSuperAdmin: superAdmin,
+        type: 'live_exam',
+        itemId: id,
+        itemName: exam?.name || 'Live exam',
+        confirmMessage: 'Delete this exam?',
+        executeDelete: async () => {
+          const token = getAccessToken();
+          if (!token) throw new Error('Authentication required');
+          const response = await fetch(`${API_CONFIG.BASE_URL}/live-exams/${id}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          });
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.message || 'Failed to delete exam');
+          }
+          fetchExams();
+          setError(null);
         }
       });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Failed to delete exam');
+      if (result === 'requested') {
+        setError(null);
+        setSuccess('Deletion request sent to Super Admin');
       }
-
-      fetchExams();
-      setError(null);
     } catch (err: any) {
       setError(err.message || 'Failed to delete exam');
     }
@@ -231,6 +245,7 @@ const LiveExams: React.FC = () => {
       
       <div className="live-exams-scrollable-content">
         {error && <div className="error-message">{error}</div>}
+        {success && <div className="success-message">{success}</div>}
         
         <div className="form-section">
           <div className="section-title">

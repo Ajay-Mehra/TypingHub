@@ -6,10 +6,27 @@ const adminSchema = new mongoose.Schema({
   // verifyAdmin, dashboard listings, or any findById that forgets to exclude it.
   password: { type: String, required: true, select: false },
   name: { type: String, required: true },
-  phone: { type: String, required: true },
-  address: { type: String, required: true },
-  aadharNumber: { type: String, required: true, unique: true, select: false },
-  aadharImage: { type: String, required: true }, // This will store the image URL/path
+  phone: { type: String, default: '' },
+  address: { type: String, default: '' },
+  // Optional leftover from the old self-register flow. New operators are
+  // created by Super Admin with email + password only, so this must not be
+  // required. sparse unique: missing values do not collide.
+  aadharNumber: { type: String, unique: true, sparse: true, select: false },
+  aadharImage: { type: String, default: '' },
+  departments: {
+    type: [{
+      type: String,
+      enum: [
+        'passage-management',
+        'exam-competition',
+        'content-products',
+        'courses-coupons',
+        'ads-news'
+      ]
+    }],
+    default: []
+  },
+  lastSeenAt: { type: Date },
 
   // Password-reset material. These were previously assigned in
   // authController.forgotPassword but were NOT declared on the schema, so

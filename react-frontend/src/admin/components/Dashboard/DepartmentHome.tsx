@@ -15,10 +15,12 @@ import {
   faInfoCircle, 
   faSignOutAlt, 
   faServer,
-  faFileAlt
+  faFileAlt,
+  faLock
 } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../../contexts/AuthContext';
 import { API_CONFIG } from '../../../config/api';
+import { canAccessDepartment } from '../../constants/departments';
 import './DepartmentHome.css';
 import '../../styles/admin-theme.css';
 
@@ -35,7 +37,7 @@ interface Department {
 
 const DepartmentHome: React.FC = () => {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
 
   const [stats, setStats] = useState({
     totalUsers: 0,
@@ -125,7 +127,7 @@ const DepartmentHome: React.FC = () => {
     {
       id: 'admin-control',
       title: 'Admin & Security',
-      description: 'Review admin authorizations, access control permissions, and user delete requests.',
+                  description: 'Create operator logins, assign one department, see who is online, and restore or remove access.',
       icon: faUserShield,
       btnIcon: faUserShield,
       accentColor: '#8e24aa',
@@ -134,7 +136,8 @@ const DepartmentHome: React.FC = () => {
     }
   ];
 
-  const handleDepartmentClick = (route: string) => {
+  const handleDepartmentClick = (route: string, locked: boolean) => {
+    if (locked) return;
     navigate(route);
   };
 
@@ -233,37 +236,49 @@ const DepartmentHome: React.FC = () => {
               <div className="network-junction junction-2" aria-hidden="true"></div>
 
               <div className="master-departments-grid">
-                {departments.map((dept, idx) => (
+                {departments.map((dept, idx) => {
+                  const locked = !canAccessDepartment(user, dept.id);
+                  return (
                   <div key={dept.id} className={`dept-wrapper-column dept-item-${idx + 1}`}>
                     <div 
-                      className="th-card dept-panel-card" 
+                      className={`th-card dept-panel-card${locked ? ' is-locked' : ''}`}
                       style={{ '--accent': dept.accentColor } as React.CSSProperties}
-                      onClick={() => handleDepartmentClick(dept.route)}
+                      onClick={() => handleDepartmentClick(dept.route, locked)}
+                      title={locked ? 'Locked — Super Admin has not assigned this department' : undefined}
+                      aria-disabled={locked}
                     >
+                      {locked && (
+                        <span className="dept-lock-overlay" aria-hidden="true">
+                          <FontAwesomeIcon icon={faLock} />
+                        </span>
+                      )}
                       <div className="dept-panel-icon-wrapper">
                         <FontAwesomeIcon icon={dept.icon} className="dept-panel-icon" aria-hidden="true" />
                       </div>
                       
                       <h3 className="dept-panel-title">
-                        <Link to={dept.route}>{dept.title}</Link>
+                        {locked ? dept.title : <Link to={dept.route}>{dept.title}</Link>}
                       </h3>
                       
                       <p className="dept-panel-desc">{dept.description}</p>
                       
                       <div className="dept-panel-footer">
                         <span className="dept-panel-tag">{dept.tag}</span>
-                        <button 
-                          type="button" 
-                          onClick={(e) => { e.stopPropagation(); handleDepartmentClick(dept.route); }}
-                          className="th-btn th-btn--sm dept-panel-btn"
-                        >
-                          <FontAwesomeIcon icon={dept.btnIcon} aria-hidden="true" />
-                          Open
-                        </button>
+                        {!locked && (
+                          <button 
+                            type="button" 
+                            onClick={(e) => { e.stopPropagation(); handleDepartmentClick(dept.route, false); }}
+                            className="th-btn th-btn--sm dept-panel-btn"
+                          >
+                            <FontAwesomeIcon icon={dept.btnIcon} aria-hidden="true" />
+                            Open
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </section>

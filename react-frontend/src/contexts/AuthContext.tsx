@@ -14,6 +14,8 @@ interface User {
   createdAt?: string;
   role: string;
   hasPaid?: boolean;
+  departments?: string[];
+  isDefaultAdmin?: boolean;
 }
 
 interface AuthContextType {

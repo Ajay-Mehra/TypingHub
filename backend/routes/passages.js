@@ -12,23 +12,22 @@ const {
   bulkImportPassages,
   bulkDeletePassages
 } = require('../controllers/passageController');
-const { verifyAdmin, verifySuperAdmin } = require('../middleware/authMiddleware');
+const { verifySuperAdmin, requireDepartment } = require('../middleware/authMiddleware');
+const { DEPARTMENTS } = require('../constants/adminDepartments');
+
+const passagesDept = DEPARTMENTS.PASSAGE_MANAGEMENT;
 
 // Public routes
 router.get('/', getAllPassages);
 router.get('/test/:testType', getPassagesByTestType);
 
-// Protected routes (admin only)
-router.post('/assign', verifyAdmin, assignPassage);
-router.post('/unassign', verifyAdmin, unassignPassage);
-router.post('/bulk-import', verifyAdmin, bulkImportPassages);
-// Super-admin only, matching DELETE /:id below. Guarding the single delete with
-// verifySuperAdmin while leaving the bulk delete on verifyAdmin let any
-// sub-admin remove every passage in the database by listing their ids here.
+router.post('/assign', requireDepartment(passagesDept), assignPassage);
+router.post('/unassign', requireDepartment(passagesDept), unassignPassage);
+router.post('/bulk-import', requireDepartment(passagesDept), bulkImportPassages);
 router.post('/bulk-delete', verifySuperAdmin, bulkDeletePassages);
-router.post('/', verifyAdmin, createPassage);
-router.get('/:id', verifyAdmin, getPassageById);
-router.put('/:id', verifyAdmin, updatePassage);
+router.post('/', requireDepartment(passagesDept), createPassage);
+router.get('/:id', requireDepartment(passagesDept), getPassageById);
+router.put('/:id', requireDepartment(passagesDept), updatePassage);
 router.delete('/:id', verifySuperAdmin, deletePassage);
 
 module.exports = router;

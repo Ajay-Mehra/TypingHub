@@ -2,6 +2,9 @@ const express = require('express');
 const router = express.Router();
 const courseController = require('../controllers/courseController');
 const authMiddleware = require('../middleware/authMiddleware');
+const { DEPARTMENTS } = require('../constants/adminDepartments');
+
+const coursesDept = DEPARTMENTS.COURSES_COUPONS;
 
 // Public routes
 // GET all active courses
@@ -23,25 +26,25 @@ router.post('/create-order', authMiddleware.verifyUser, courseController.createC
 // Admin-only routes (protected).
 // requireAuth and requireAdmin are both aliases of verifyAdmin, so chaining
 // them ran the same check twice. verifyAdmin is stated once, explicitly.
-router.get('/admin/all', authMiddleware.verifyAdmin, courseController.getAdminCourses);
+router.get('/admin/all', authMiddleware.requireDepartment(coursesDept), courseController.getAdminCourses);
 
 // POST create course
-router.post('/', authMiddleware.verifyAdmin, courseController.createCourse);
+router.post('/', authMiddleware.requireDepartment(coursesDept), courseController.createCourse);
 
 // GET all coupons — registered before '/:id' so 'coupons' is never captured
 // as a course id.
-router.get('/coupons', authMiddleware.verifyAdmin, courseController.getAllCoupons);
+router.get('/coupons', authMiddleware.requireDepartment(coursesDept), courseController.getAllCoupons);
 
 // POST create coupon
-router.post('/coupons', authMiddleware.verifyAdmin, courseController.createCoupon);
+router.post('/coupons', authMiddleware.requireDepartment(coursesDept), courseController.createCoupon);
 
 // DELETE coupon
-router.delete('/coupons/:id', authMiddleware.verifyAdmin, courseController.deleteCoupon);
+router.delete('/coupons/:id', authMiddleware.verifySuperAdmin, courseController.deleteCoupon);
 
 // PUT update course
-router.put('/:id', authMiddleware.verifyAdmin, courseController.updateCourse);
+router.put('/:id', authMiddleware.requireDepartment(coursesDept), courseController.updateCourse);
 
 // DELETE course
-router.delete('/:id', authMiddleware.verifyAdmin, courseController.deleteCourse);
+router.delete('/:id', authMiddleware.verifySuperAdmin, courseController.deleteCourse);
 
 module.exports = router;

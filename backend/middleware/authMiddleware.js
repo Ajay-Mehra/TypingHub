@@ -2,8 +2,19 @@ const jwt = require('jsonwebtoken');
 const Admin = require('../models/Admin');
 const User = require('../models/User');
 const config = require('../config');
+const {
+  isSuperAdminDoc,
+  hasDepartmentAccess,
+  LAST_SEEN_TOUCH_MS
+} = require('../constants/adminDepartments');
 
 const ADMIN_ROLES = ['super_admin', 'sub_admin'];
+
+const touchLastSeen = (admin) => {
+  const last = admin.lastSeenAt ? new Date(admin.lastSeenAt).getTime() : 0;
+  if (Date.now() - last < LAST_SEEN_TOUCH_MS) return;
+  Admin.updateOne({ _id: admin._id }, { $set: { lastSeenAt: new Date() } }).catch(() => {});
+};
 
 const verifyAdmin = async (req, res, next) => {
   try {
@@ -41,6 +52,7 @@ const verifyAdmin = async (req, res, next) => {
     }
 
     req.admin = admin;
+    touchLastSeen(admin);
     next();
   } catch (error) {
     console.error('Auth middleware error:', error);
@@ -101,10 +113,47 @@ const verifyUser = async (req, res, next) => {
 
 const verifySuperAdmin = async (req, res, next) => {
   verifyAdmin(req, res, () => {
-    if (req.admin && req.admin.role === 'super_admin') {
+    if (isSuperAdminDoc(req.admin)) {
       return next();
     }
     return res.status(403).json({ message: 'Access denied. Super Administrator privileges required.' });
+  });
+};
+
+const departmentDenied = (res) => res.status(403).json({
+  success: false,
+  message: 'Access denied. This department is not assigned to your account.'
+});
+
+const requireDepartment = (...departmentIds) => (req, res, next) => {
+  verifyAdmin(req, res, () => {
+    if (hasDepartmentAccess(req.admin, departmentIds)) return next();
+    return departmentDenied(res);
+  });
+};
+
+const requireAssignedDepartment = (...departmentIds) => (req, res, next) => {
+  if (!req.admin) {
+    return res.status(403).json({
+      success: false,
+      message: 'Access denied. Administrator privileges required.'
+    });
+  }
+  if (hasDepartmentAccess(req.admin, departmentIds)) return next();
+  return departmentDenied(res);
+};
+
+const requireSuperAdminAssigned = (req, res, next) => {
+  if (!req.admin) {
+    return res.status(403).json({
+      success: false,
+      message: 'Access denied. Administrator privileges required.'
+    });
+  }
+  if (isSuperAdminDoc(req.admin)) return next();
+  return res.status(403).json({
+    success: false,
+    message: 'Access denied. Super Administrator privileges required.'
   });
 };
 
@@ -112,6 +161,9 @@ module.exports = {
   verifyAdmin,
   verifyUser,
   verifySuperAdmin,
+  requireDepartment,
+  requireAssignedDepartment,
+  requireSuperAdminAssigned,
   requireAuth: verifyAdmin,
   requireAdmin: verifyAdmin
-}; 
+};

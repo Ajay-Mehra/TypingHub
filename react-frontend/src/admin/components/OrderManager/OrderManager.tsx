@@ -7,6 +7,9 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { orderAPI } from '../../../services/api';
 import { getAccessToken } from '../../../utils/authToken';
+import { useAuth } from '../../../contexts/AuthContext';
+import { isSuperAdminUser } from '../../constants/departments';
+import { deleteDirectlyOrRequest } from '../../utils/contentDeletion';
 import './OrderManager.css';
 
 interface OrderItem {
@@ -44,6 +47,8 @@ interface Order {
 }
 
 export const OrderManager: React.FC = () => {
+  const { user } = useAuth();
+  const superAdmin = isSuperAdminUser(user);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -161,29 +166,35 @@ export const OrderManager: React.FC = () => {
 
   // Delete Order permanently
   const handleDeleteOrder = async (orderId: string) => {
-    if (!window.confirm(`Are you sure you want to permanently delete Order ${orderId}? This action cannot be undone.`)) {
-      return;
-    }
+    const order = orders.find(o => o.orderId === orderId);
     try {
-      const token = getAccessToken();
-      let resp: any;
-      if (orderAPI && typeof orderAPI.deleteOrderAdmin === 'function') {
-        resp = await orderAPI.deleteOrderAdmin(orderId, token || '');
-      } else {
-        const headers: Record<string, string> = {};
-        if (token) headers['Authorization'] = `Bearer ${token}`;
-        const response = await fetch(`/api/orders/admin/${orderId}`, {
-          method: 'DELETE',
-          headers
-        });
-        resp = await response.json();
-      }
-
-      if (resp.success) {
-        setOrders(prev => prev.filter(o => o.orderId !== orderId));
-      } else {
-        alert(resp.message || 'Failed to delete order.');
-      }
+      const result = await deleteDirectlyOrRequest({
+        isSuperAdmin: superAdmin,
+        type: 'order',
+        itemId: order?._id || orderId,
+        itemName: `Order ${orderId}`,
+        confirmMessage: `Are you sure you want to permanently delete Order ${orderId}? This action cannot be undone.`,
+        executeDelete: async () => {
+          const token = getAccessToken();
+          let resp: any;
+          if (orderAPI && typeof orderAPI.deleteOrderAdmin === 'function') {
+            resp = await orderAPI.deleteOrderAdmin(orderId, token || '');
+          } else {
+            const headers: Record<string, string> = {};
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            const response = await fetch(`/api/orders/admin/${orderId}`, {
+              method: 'DELETE',
+              headers
+            });
+            resp = await response.json();
+          }
+          if (!resp.success) {
+            throw new Error(resp.message || 'Failed to delete order.');
+          }
+          setOrders(prev => prev.filter(o => o.orderId !== orderId));
+        }
+      });
+      if (result === 'requested') alert('Deletion request sent to Super Admin');
     } catch (err: any) {
       alert(err.message || 'Error deleting order.');
     }

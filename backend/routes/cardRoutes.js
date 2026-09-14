@@ -2,6 +2,9 @@ const express = require('express');
 const router = express.Router();
 const productController = require('../controllers/cardController');
 const authMiddleware = require('../middleware/authMiddleware');
+const { DEPARTMENTS } = require('../constants/adminDepartments');
+
+const contentDept = DEPARTMENTS.CONTENT_PRODUCTS;
 
 // Public routes
 // GET all products with search, filter, and sort
@@ -18,18 +21,18 @@ router.get('/categories', productController.getCategories);
 
 // Admin routes (protected)
 // POST create product
-router.post('/', authMiddleware.requireAuth, authMiddleware.requireAdmin, productController.createProduct);
+router.post('/', authMiddleware.requireDepartment(contentDept), productController.createProduct);
 
 // PUT update product
-router.put('/:id', authMiddleware.requireAuth, authMiddleware.requireAdmin, productController.updateProduct);
+router.put('/:id', authMiddleware.requireDepartment(contentDept), productController.updateProduct);
 
 // DELETE product
-router.delete('/:id', authMiddleware.requireAuth, authMiddleware.requireAdmin, productController.deleteProduct);
+router.delete('/:id', authMiddleware.verifySuperAdmin, productController.deleteProduct);
 
 // POST bulk create products
-router.post('/bulk', authMiddleware.requireAuth, authMiddleware.requireAdmin, productController.bulkCreateProducts);
+router.post('/bulk', authMiddleware.requireDepartment(contentDept), productController.bulkCreateProducts);
 
 // PATCH update product status (approve/reject vendor submission)
-router.patch('/:id/status', authMiddleware.requireAuth, authMiddleware.requireAdmin, productController.updateProductStatus);
+router.patch('/:id/status', authMiddleware.requireDepartment(contentDept), productController.updateProductStatus);
 
 module.exports = router; 
