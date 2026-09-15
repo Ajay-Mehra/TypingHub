@@ -2,10 +2,15 @@
   "level": 22,
   "title": "Medium Passage",
   "duration": "9-10 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 92,
   "targetWPM": 27,
   "practice": [
     "Science and technology have revolutionized every aspect of human life in the modern era. Scientific discoveries and technological innovations have improved our quality of life tremendously. Medical science has found cures for many diseases that were once considered fatal. Vaccines protect millions of children from deadly infections every year. Advanced diagnostic tools help doctors detect diseases at early stages. Computers and artificial intelligence are transforming industries and creating new opportunities. Space exploration has expanded our understanding of the universe and our place in it. Satellites enable global communication, weather forecasting, and navigation systems. Robotics and automation have increased efficiency in manufacturing and reduced human effort. Renewable energy technologies offer sustainable solutions to growing energy demands. Biotechnology and genetic engineering hold promise for solving food security and health challenges. However, technology also brings challenges like cybersecurity threats, privacy concerns, and job displacement. We must use science and technology responsibly to create a better and more equitable world. Education in science and mathematics is crucial for preparing the next generation of innovators and problem solvers who will shape our future."
-  ]
+  ],
+  "phase": 5,
+  "subtitle": "One medium exam-style passage",
+  "description": "Type one medium passage with mixed vocabulary."
 }

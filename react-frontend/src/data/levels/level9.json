@@ -1,23 +1,79 @@
 {
   "level": 9,
-  "phase": 1,
+  "phase": 2,
   "title": "Full Bottom Row",
   "subtitle": "Z X C V B N M together",
   "duration": "7-9 min",
-  "targetKeys": ["z","x","c","v","b","n","m","comma","period"],
-  "allowedKeys": ["Z","X","C","V","B","N","M",",","."],
+  "targetKeys": [
+    "z",
+    "x",
+    "c",
+    "v",
+    "b",
+    "n",
+    "m",
+    "comma",
+    "period"
+  ],
+  "allowedKeys": [
+    "Z",
+    "X",
+    "C",
+    "V",
+    "B",
+    "N",
+    "M",
+    ",",
+    "."
+  ],
   "targetAccuracy": 74,
   "targetWPM": 14,
   "fingerHints": {
-    "z": { "finger": "left-pinky",   "color": "#8e24aa", "label": "Left Pinky" },
-    "x": { "finger": "left-ring",    "color": "#1976d2", "label": "Left Ring" },
-    "c": { "finger": "left-middle",  "color": "#2e7d32", "label": "Left Middle" },
-    "v": { "finger": "left-index",   "color": "#e65100", "label": "Left Index" },
-    "b": { "finger": "left-index",   "color": "#e65100", "label": "Left Index" },
-    "n": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
-    "m": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
-    ",": { "finger": "right-middle", "color": "#2e7d32", "label": "Right Middle" },
-    ".": { "finger": "right-ring",   "color": "#1976d2", "label": "Right Ring" }
+    "z": {
+      "finger": "left-pinky",
+      "color": "#8e24aa",
+      "label": "Left Pinky"
+    },
+    "x": {
+      "finger": "left-ring",
+      "color": "#1976d2",
+      "label": "Left Ring"
+    },
+    "c": {
+      "finger": "left-middle",
+      "color": "#2e7d32",
+      "label": "Left Middle"
+    },
+    "v": {
+      "finger": "left-index",
+      "color": "#e65100",
+      "label": "Left Index"
+    },
+    "b": {
+      "finger": "left-index",
+      "color": "#e65100",
+      "label": "Left Index"
+    },
+    "n": {
+      "finger": "right-index",
+      "color": "#e65100",
+      "label": "Right Index"
+    },
+    "m": {
+      "finger": "right-index",
+      "color": "#e65100",
+      "label": "Right Index"
+    },
+    ",": {
+      "finger": "right-middle",
+      "color": "#2e7d32",
+      "label": "Right Middle"
+    },
+    ".": {
+      "finger": "right-ring",
+      "color": "#1976d2",
+      "label": "Right Ring"
+    }
   },
   "practice": [
     "zxcv bnm,. zxcv bnm,.",
@@ -50,35 +106,7 @@
     "zone cabin beacon",
     "canvas bamboo camel",
     "balance volcano nomadic",
-    "maximum vaccine move",
-    "zinc combine bench",
-    "calm zone cabin",
-    "beacon canvas bamboo",
-    "camel balance volcano",
-    "nomadic maximum vaccine",
-    "move zinc bench",
-    "combine calm beacon",
-    "zone cabin canvas",
-    "bamboo camel volcano",
-    "balance nomadic move",
-    "maximum vaccine zinc",
-    "combine bench zone",
-    "calm cabin bamboo",
-    "beacon canvas camel",
-    "volcano balance maximum",
-    "nomadic vaccine move",
-    "zinc bench calm",
-    "combine zone canvas",
-    "cabin beacon bamboo",
-    "camel volcano nomadic",
-    "balance maximum vaccine",
-    "move combine zinc",
-    "bench calm cabin",
-    "zone beacon canvas",
-    "bamboo camel balance",
-    "volcano nomadic maximum",
-    "vaccine move bench",
-    "zinc combine calm",
-    "zone cabin canvas"
-  ]
+    "maximum vaccine move"
+  ],
+  "description": "Both hands on bottom row — Z X C V B N M , . /."
 }

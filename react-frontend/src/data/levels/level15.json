@@ -2,7 +2,9 @@
   "level": 15,
   "title": "Top Row Words",
   "duration": "6-8 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 90,
   "targetWPM": 17,
   "practice": [
@@ -22,5 +24,8 @@
     "power tower quite quote wrote type write",
     "poet your pour tour trout ripe tire wire",
     "reply tried power tower type write poet quite"
-  ]
+  ],
+  "phase": 4,
+  "subtitle": "Words using the top row — Q to P",
+  "description": "Type words that use the top row keys."
 }

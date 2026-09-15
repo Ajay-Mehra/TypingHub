@@ -2,11 +2,16 @@
   "level": 20,
   "title": "Speed Warmup",
   "duration": "10-12 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 90,
   "targetWPM": 25,
   "practice": [
     "Health is wealth, and maintaining good health should be everyone's priority. Regular exercise keeps our body fit and mind sharp. A balanced diet provides essential nutrients for proper growth and development. Drinking adequate water keeps us hydrated and energetic throughout the day. Adequate sleep is crucial for physical and mental recovery. Yoga and meditation help reduce stress and improve concentration. Avoiding junk food and harmful habits like smoking protects us from various diseases. Regular health checkups help detect problems early. We should practice good hygiene to prevent infections. Mental health is equally important as physical health. Spending time with family and friends improves emotional well-being. A positive attitude and healthy lifestyle lead to a happy and fulfilling life always.",
     "Sports teach us valuable lessons about teamwork, discipline, and perseverance. Playing outdoor games keeps children physically active and healthy. Cricket and football are extremely popular in India. Sports help develop leadership qualities and build character. Regular physical activity reduces the risk of obesity and lifestyle diseases. Team sports teach cooperation and improve social skills. Individual sports like badminton and tennis develop focus and determination. Athletes inspire millions with their dedication and hard work. Schools should encourage students to participate in sports activities regularly. Balancing academics and sports creates well-rounded individuals. Success in sports requires consistent practice, proper training, and mental toughness. Sports bring people together and promote unity and national pride during international competitions."
-  ]
+  ],
+  "phase": 4,
+  "subtitle": "Two warmup passages for rhythm",
+  "description": "Warm up on two longer passages before speed work."
 }

@@ -1,19 +1,51 @@
 {
   "level": 8,
-  "phase": 1,
+  "phase": 2,
   "title": "Bottom Row Right",
   "subtitle": "Learn N M , . / keys",
   "duration": "8-10 min",
-  "targetKeys": ["n","m","comma","period","slash"],
-  "allowedKeys": ["N","M",",",".","/"],
+  "targetKeys": [
+    "n",
+    "m",
+    "comma",
+    "period",
+    "slash"
+  ],
+  "allowedKeys": [
+    "N",
+    "M",
+    ",",
+    ".",
+    "/"
+  ],
   "targetAccuracy": 72,
   "targetWPM": 12,
   "fingerHints": {
-    "n": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
-    "m": { "finger": "right-index",  "color": "#e65100", "label": "Right Index (stretch)" },
-    ",": { "finger": "right-middle", "color": "#2e7d32", "label": "Right Middle" },
-    ".": { "finger": "right-ring",   "color": "#1976d2", "label": "Right Ring" },
-    "/": { "finger": "right-pinky",  "color": "#8e24aa", "label": "Right Pinky" }
+    "n": {
+      "finger": "right-index",
+      "color": "#e65100",
+      "label": "Right Index"
+    },
+    "m": {
+      "finger": "right-index",
+      "color": "#e65100",
+      "label": "Right Index (stretch)"
+    },
+    ",": {
+      "finger": "right-middle",
+      "color": "#2e7d32",
+      "label": "Right Middle"
+    },
+    ".": {
+      "finger": "right-ring",
+      "color": "#1976d2",
+      "label": "Right Ring"
+    },
+    "/": {
+      "finger": "right-pinky",
+      "color": "#8e24aa",
+      "label": "Right Pinky"
+    }
   },
   "practice": [
     "nn nn nn nn nn",
@@ -48,34 +80,7 @@
     "minimum minimum",
     "common common common",
     "name moon many",
-    "norm noon moan",
-    "menu mean mane",
-    "nine mine main",
-    "manner nation minimum",
-    "common name moon",
-    "many norm noon",
-    "moan menu mean",
-    "mane nine mine",
-    "main manner nation",
-    "minimum common name",
-    "moon many norm",
-    "noon moan menu",
-    "mean mane nine",
-    "mine main manner",
-    "nation minimum common",
-    "name moon norm",
-    "many noon menu",
-    "moan mean nine",
-    "mane mine nation",
-    "main common minimum",
-    "manner name moon",
-    "norm many noon",
-    "menu moan mean",
-    "nine mane mine",
-    "nation main manner",
-    "minimum common name",
-    "moon norm many",
-    "noon menu moan",
-    "mean nine mane"
-  ]
+    "norm noon moan"
+  ],
+  "description": "Right hand bottom row — N M , . /."
 }

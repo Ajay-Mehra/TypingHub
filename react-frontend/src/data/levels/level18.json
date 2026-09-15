@@ -2,7 +2,9 @@
   "level": 18,
   "title": "Numbers Integrated",
   "duration": "8-10 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 90,
   "targetWPM": 22,
   "practice": [
@@ -21,5 +23,8 @@
     "The project deadline is 30 December 2025 without any extension possible.",
     "My address is House Number 123, Sector 45, Noida, UP 201301 India.",
     "The train departs at 7:30 AM and reaches destination at 5:00 PM evening."
-  ]
+  ],
+  "phase": 4,
+  "subtitle": "Sentences with mixed numbers and dates",
+  "description": "Type sentences that mix normal words with numbers."
 }

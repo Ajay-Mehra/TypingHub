@@ -1,19 +1,51 @@
 {
   "level": 11,
-  "phase": 2,
-  "title": "Number Row - Left Side",
+  "phase": 3,
+  "title": "Number Row - Left",
   "subtitle": "Learn 1 2 3 4 5 keys",
   "duration": "11-13 min",
-  "targetKeys": ["1", "2", "3", "4", "5"],
-  "allowedKeys": ["1","2","3","4","5"],
+  "targetKeys": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "allowedKeys": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
   "targetAccuracy": 75,
   "targetWPM": 15,
   "fingerHints": {
-    "1": { "finger": "left-pinky",  "color": "#8e24aa", "label": "Left Pinky" },
-    "2": { "finger": "left-ring",   "color": "#1976d2", "label": "Left Ring" },
-    "3": { "finger": "left-middle", "color": "#2e7d32", "label": "Left Middle" },
-    "4": { "finger": "left-index",  "color": "#e65100", "label": "Left Index" },
-    "5": { "finger": "left-index",  "color": "#e65100", "label": "Left Index (stretch)" }
+    "1": {
+      "finger": "left-pinky",
+      "color": "#8e24aa",
+      "label": "Left Pinky"
+    },
+    "2": {
+      "finger": "left-ring",
+      "color": "#1976d2",
+      "label": "Left Ring"
+    },
+    "3": {
+      "finger": "left-middle",
+      "color": "#2e7d32",
+      "label": "Left Middle"
+    },
+    "4": {
+      "finger": "left-index",
+      "color": "#e65100",
+      "label": "Left Index"
+    },
+    "5": {
+      "finger": "left-index",
+      "color": "#e65100",
+      "label": "Left Index (stretch)"
+    }
   },
   "practice": [
     "11 11 11 11 11",
@@ -68,12 +100,7 @@
     "1 2 3 4 5 6 sad lad",
     "12 23 34 45 fall flask",
     "123 234 345 all ask sad",
-    "1234 2345 lad fall flask",
-    "12345 54321 sad lad all",
-    "1 fall 2 flask 3 all",
-    "4 ask 5 sad 12 lad",
-    "123 fall 234 flask 345 all",
-    "1234 ask 2345 sad 12345 lad",
-    "1 2 3 sad 4 5 lad"
-  ]
+    "1234 2345 lad fall flask"
+  ],
+  "description": "Left-hand reaches to the number keys 1, 2, 3, 4, 5."
 }

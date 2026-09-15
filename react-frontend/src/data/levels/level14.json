@@ -2,13 +2,15 @@
   "level": 14,
   "title": "Home Row Words",
   "duration": "9-10 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 90,
   "targetWPM": 15,
   "practice": [
-    "sad lad had dad glad flaskask",
-    "add all fall hall shalllass glass",
-    "jak jak salad salsa slash dash",
+    "sad lad had dad glad flask ask",
+    "add all fall hall shall lass glass",
+    "jak salad salsa slash dash flask",
     "glad flask ask add fall hall",
     "sad lad had dad jak salad dash",
     "shall lass glass salsa slash flask",
@@ -21,5 +23,8 @@
     "lad dad jak all fall hall shall glass",
     "lass salsa salad flask dash slash ask add",
     "glad sad had lad dad jak all fall hall"
-  ]
+  ],
+  "phase": 3,
+  "subtitle": "Home-row words using A S D F J K L ;",
+  "description": "Type real words using home row keys."
 }

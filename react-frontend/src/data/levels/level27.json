@@ -2,10 +2,15 @@
   "level": 27,
   "title": "Government Terminology",
   "duration": "9-10 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 95,
   "targetWPM": 32,
   "practice": [
     "The Union Public Service Commission conducts various examinations for recruitment to All India Services and Central Services under the Government of India. The Staff Selection Commission is responsible for recruiting staff for various posts in ministries, departments, and organizations of the Government of India. The Railway Recruitment Board conducts examinations for recruitment of technical and non-technical staff in Indian Railways across the country. The State Public Service Commissions conduct examinations for recruitment to state civil services and other subordinate services under state governments. The Central Government employees are entitled to various allowances including Dearness Allowance, House Rent Allowance, and Transport Allowance as per rules. The Seventh Pay Commission recommendations were implemented to revise the pay scales and allowances for central government employees effectively. The Fundamental Rights guaranteed by the Constitution of India include Right to Equality, Right to Freedom, Right against Exploitation, and others. The Directive Principles of State Policy guide the government in policy formulation and governance for welfare of citizens. The Comptroller and Auditor General of India audits all receipts and expenditure of the Government of India and state governments. The Election Commission of India is responsible for conducting free and fair elections to Parliament and state legislatures throughout the nation. Administrative reforms and e-governance initiatives aim to improve efficiency, transparency, and accountability in government functioning and public service delivery systems."
-  ]
+  ],
+  "phase": 6,
+  "subtitle": "SSC / RRB style government vocabulary",
+  "description": "Type SSC and RRB style official terminology."
 }

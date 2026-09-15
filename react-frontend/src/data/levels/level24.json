@@ -2,10 +2,15 @@
   "level": 24,
   "title": "Numbers and Symbols",
   "duration": "8-10 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 93,
   "targetWPM": 28,
   "practice": [
     "The financial year 2023-2024 showed remarkable growth in various economic indicators across multiple sectors. The GDP growth rate was recorded at 7.2 percent, exceeding the projected target of 6.5 percent. The stock market indices Sensex and Nifty reached all-time highs of 75,000 and 22,500 respectively. Foreign Direct Investment increased by 15 percent to reach 85 billion dollars during this period. The inflation rate was controlled at 4.8 percent, well within the acceptable range of 2 to 6 percent. Tax collections improved significantly with GST revenue crossing 1.8 lakh crore rupees per month. Exports grew by 12.3 percent while imports increased by 9.7 percent, improving the trade balance. The unemployment rate declined to 6.5 percent from the previous 7.8 percent. Agricultural production increased by 8 percent with good monsoon and better irrigation facilities. Manufacturing sector contributed 17 percent to GDP and services sector contributed 55 percent. The per capita income rose to 1,85,000 rupees annually. Government expenditure on infrastructure development increased to 10 lakh crore rupees. These positive trends indicate strong economic recovery and sustainable growth trajectory for the coming years ahead."
-  ]
+  ],
+  "phase": 5,
+  "subtitle": "Paragraph with numbers and symbols",
+  "description": "Type a paragraph that includes numbers and symbols."
 }

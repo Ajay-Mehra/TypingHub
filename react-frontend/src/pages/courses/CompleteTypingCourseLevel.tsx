@@ -18,6 +18,7 @@ import { getAccessToken } from '../../utils/authToken';
 import './CompleteTypingCourseLevel.css';
 import { readJSON, readJSONArray, writeJSON } from '../../utils/safeStorage';
 import { isSuperAdminRole } from '../../utils/coursePlans';
+import { coursePhaseForLevel } from '../../data/levels/courseLevels';
 
 interface LevelData {
   id: number;
@@ -245,13 +246,14 @@ const CompleteTypingCourseLevel: React.FC = () => {
         await fetchDynamicPassages(data);
       } else {
         // Transform the JSON data to match our interface
+        const { phase, phaseName } = coursePhaseForLevel(id);
         const transformedData = {
           ...data,
           id: data.level || id,
-          subtitle: `Practice ${data.title}`,
+          subtitle: data.subtitle || `Practice ${data.title}`,
           description: data.description || `Master ${data.title} with ${data.duration} of focused practice`,
-          phase: Math.ceil(id / 5),
-          phaseName: `Phase ${Math.ceil(id / 5)}`,
+          phase,
+          phaseName,
           practice: data.practice || []
         };
         
@@ -267,6 +269,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
     } catch (error) {
       console.error('Failed to load level data:', error);
       // Fallback to old method
+      const { phase, phaseName } = coursePhaseForLevel(id);
       const fallbackData = {
         id,
         title: `Level ${id} Title`,
@@ -274,8 +277,8 @@ const CompleteTypingCourseLevel: React.FC = () => {
         description: `This is a description for Level ${id}`,
         duration: `${10 + Math.floor(Math.random() * 10)}–${20 + Math.floor(Math.random() * 10)} min`,
         difficulty: id <= 10 ? 'Beginner' as const : id <= 20 ? 'Intermediate' as const : 'Advanced' as const,
-        phase: Math.ceil(id / 5),
-        phaseName: `Phase ${Math.ceil(id / 5)}`,
+        phase,
+        phaseName,
         targetWPM: 15 + (id * 2),
         targetAccuracy: 90,
         practice: [
@@ -307,7 +310,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
           subtitle: `Practice ${baseData.title}`,
           description: 'No passages assigned yet. Please contact administrator.',
           phase: 6,
-          phaseName: 'Phase 6',
+          phaseName: 'Real Exam Training',
           practice: ['No passages have been assigned to Level 30 yet. Please contact your administrator to assign passages for practice.']
         };
         setLevelData(transformedData);
@@ -324,7 +327,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
         subtitle: `Practice ${randomPassage.title}`,
         description: baseData.description || `Dynamic typing practice with admin-assigned content`,
         phase: 6,
-        phaseName: 'Phase 6',
+          phaseName: 'Real Exam Training',
         practice: [randomPassage.content]
       };
       
@@ -343,7 +346,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
         subtitle: `Practice ${baseData.title}`,
         description: 'Error loading passages. Please try again.',
         phase: 6,
-        phaseName: 'Phase 6',
+          phaseName: 'Real Exam Training',
         practice: ['Unable to load passages at this time. Please refresh the page or contact administrator.']
       };
       setLevelData(transformedData);
@@ -1681,7 +1684,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
               </div>
             </div>
             <div className="level-nav-right">
-              <span className="level-phase-badge">⌨️ Phase 1 — Virtual Keyboard</span>
+              <span className="level-phase-badge">⌨️ Phase {levelData.phase} — {levelData.phaseName}</span>
               <span className="level-counter-pill">Level {levelData.id} / 30</span>
             </div>
           </nav>

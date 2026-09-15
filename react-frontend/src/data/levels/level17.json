@@ -2,24 +2,24 @@
   "level": 17,
   "title": "Short Sentences",
   "duration": "7-9 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 90,
   "targetWPM": 20,
   "practice": [
-    "We learn typing daily with practice and focus.",
-    "The sun rises in the east every morning bright.",
-    "She reads books to gain knowledge and wisdom always.",
-    "Practice makes perfect skills over time with dedication.",
-    "My friend lives in the city near the big river.",
-    "He writes letters quickly and clearly with good handwriting.",
-    "The cat sits on the mat quietly without making noise.",
-    "We need to work hard to achieve our goals successfully.",
-    "Learning new skills requires patience and consistent effort always.",
-    "The quick brown fox jumps over the lazy dog happily.",
-    "Education is the key to success in modern world today.",
-    "We must respect our teachers who guide us properly always.",
-    "Good habits lead to great success in life eventually.",
-    "Reading books daily improves our knowledge and vocabulary significantly.",
-    "Teamwork helps us achieve better results together in projects."
-  ]
+    "We learn typing every day with calm focus, patience, care, and a very steady rhythm.",
+    "The sun rises in the east and fills each quiet morning with warm bright light.",
+    "She reads good books to gain knowledge, wisdom, and a much wider view of life.",
+    "Practice makes typing skills stronger over time when we sit and work with real dedication.",
+    "My friend lives in the city near the big river and walks to school daily.",
+    "He writes letters quickly and clearly with good handwriting and simple English words every day.",
+    "The cat sits on the mat quietly without making any noise in the quiet room.",
+    "We need to work hard every day if we want to achieve our goals with success.",
+    "Learning new skills requires patience, a calm mind, and consistent effort from every serious student.",
+    "The quick brown fox jumps over the lazy dog on the green grass this morning."
+  ],
+  "phase": 4,
+  "subtitle": "Short sentences of 15–20 words",
+  "description": "Type short complete sentences of 15 to 20 words."
 }

@@ -2,10 +2,15 @@
   "level": 26,
   "title": "Accuracy Target 95%",
   "duration": "10-11 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 95,
   "targetWPM": 30,
   "practice": [
     "Accuracy in typing is crucial for professional communication and documentation in various fields of work. Even small errors can change the meaning of important messages and cause serious misunderstandings in business correspondence. Proofreading carefully before sending emails or documents prevents embarrassing mistakes and maintains professional credibility. Slowing down slightly to focus on accuracy yields better results than rushing through work and making numerous errors. Common typing errors include transposed letters, missing words, incorrect punctuation marks, and spelling mistakes that spell-checkers might miss. Spell-check tools help catch obvious mistakes but cannot detect all contextual errors and homophone confusions effectively. Developing good habits like double-checking numbers, names, dates, and addresses ensures accuracy in critical information and documents. Typing tests often prioritize accuracy over speed, with penalties for errors significantly affecting overall scores and performance ratings. In professional settings, accuracy reflects attention to detail and commitment to quality work that employers highly value. Legal documents, medical records, and financial reports require extremely high accuracy standards to avoid costly mistakes and legal issues. Learning commonly misspelled words and practicing challenging key combinations improves overall accuracy and typing confidence significantly. Regular practice with focus on precision trains the brain and fingers to work together efficiently and reduces error rates. Maintaining high accuracy while gradually increasing speed is the hallmark of an excellent typist and professional."
-  ]
+  ],
+  "phase": 6,
+  "subtitle": "Longer passage — 95% accuracy target",
+  "description": "Keep 95% accuracy on a longer practice passage."
 }

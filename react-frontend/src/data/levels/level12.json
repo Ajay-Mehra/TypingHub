@@ -1,19 +1,51 @@
 {
   "level": 12,
-  "phase": 2,
-  "title": "Number Row - Right Side",
+  "phase": 3,
+  "title": "Number Row - Right",
   "subtitle": "Learn 6 7 8 9 0 keys",
   "duration": "11-13 min",
-  "targetKeys": ["6", "7", "8", "9", "0"],
-  "allowedKeys": ["6","7","8","9","0"],
+  "targetKeys": [
+    "6",
+    "7",
+    "8",
+    "9",
+    "0"
+  ],
+  "allowedKeys": [
+    "6",
+    "7",
+    "8",
+    "9",
+    "0"
+  ],
   "targetAccuracy": 75,
   "targetWPM": 15,
   "fingerHints": {
-    "6": { "finger": "right-index",  "color": "#e65100", "label": "Right Index (stretch)" },
-    "7": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
-    "8": { "finger": "right-middle", "color": "#2e7d32", "label": "Right Middle" },
-    "9": { "finger": "right-ring",   "color": "#1976d2", "label": "Right Ring" },
-    "0": { "finger": "right-pinky",  "color": "#8e24aa", "label": "Right Pinky" }
+    "0": {
+      "finger": "right-pinky",
+      "color": "#8e24aa",
+      "label": "Right Pinky"
+    },
+    "6": {
+      "finger": "right-index",
+      "color": "#e65100",
+      "label": "Right Index (stretch)"
+    },
+    "7": {
+      "finger": "right-index",
+      "color": "#e65100",
+      "label": "Right Index"
+    },
+    "8": {
+      "finger": "right-middle",
+      "color": "#2e7d32",
+      "label": "Right Middle"
+    },
+    "9": {
+      "finger": "right-ring",
+      "color": "#1976d2",
+      "label": "Right Ring"
+    }
   },
   "practice": [
     "66 66 66 66 66",
@@ -68,12 +100,7 @@
     "6 7 8 9 0 you your",
     "67 78 89 90 loop pour",
     "678 789 890 you your loop",
-    "6789 7890 your loop pour",
-    "67890 09876 you your loop",
-    "6 loop 7 pour 8 you",
-    "9 your 0 loop 67 pour",
-    "678 loop 789 pour 890 you",
-    "6789 your 7890 you 67890 loop",
-    "6 7 8 you 9 0 your"
-  ]
+    "6789 7890 your loop pour"
+  ],
+  "description": "Right-hand reaches to the number keys 6, 7, 8, 9, 0."
 }

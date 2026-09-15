@@ -2,10 +2,15 @@
   "level": 29,
   "title": "Full Mock Test",
   "duration": "11-12 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 95,
   "targetWPM": 35,
   "practice": [
     "The Government of India implements various welfare schemes and programs for the upliftment of economically weaker sections and marginalized communities in society. The Mahatma Gandhi National Rural Employment Guarantee Act provides at least 100 days of guaranteed wage employment to rural households whose adult members volunteer to do unskilled manual work. The Pradhan Mantri Awas Yojana aims to provide affordable housing to all citizens, especially those belonging to economically weaker sections and lower income groups. The Ayushman Bharat scheme provides health insurance coverage of up to five lakh rupees per family per year for secondary and tertiary care hospitalization to over 10 crore poor and vulnerable families. The National Education Policy 2020 aims to transform the education system by making it more holistic, flexible, multidisciplinary, and aligned with the needs of the 21st century. The Digital India initiative focuses on transforming India into a digitally empowered society and knowledge economy by improving digital infrastructure and increasing internet connectivity. The Make in India program encourages multinational and domestic companies to manufacture their products within the country, creating employment opportunities and boosting economic growth. The Skill India mission aims to train over 40 crore people in different skills by 2022 to make them employable and increase productivity. The Swachh Bharat Abhiyan is a nationwide cleanliness campaign that aims to eliminate open defecation and improve solid waste management across urban and rural areas. The Beti Bachao Beti Padhao scheme addresses the declining Child Sex Ratio and promotes education and welfare of girl children in the country. These government initiatives reflect commitment to inclusive development, social justice, and improving the quality of life for all citizens regardless of their socioeconomic background or geographical location in the nation."
-  ]
+  ],
+  "phase": 6,
+  "subtitle": "Full timed mock passage",
+  "description": "Sit a timed mock on a full exam-style passage."
 }

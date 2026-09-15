@@ -4,16 +4,48 @@
   "title": "Top Row Left",
   "subtitle": "Learn Q W E R T keys",
   "duration": "8-10 min",
-  "targetKeys": ["q","w","e","r","t"],
-  "allowedKeys": ["Q","W","E","R","T"],
+  "targetKeys": [
+    "q",
+    "w",
+    "e",
+    "r",
+    "t"
+  ],
+  "allowedKeys": [
+    "Q",
+    "W",
+    "E",
+    "R",
+    "T"
+  ],
   "targetAccuracy": 72,
   "targetWPM": 12,
   "fingerHints": {
-    "q": { "finger": "left-pinky",  "color": "#8e24aa", "label": "Left Pinky" },
-    "w": { "finger": "left-ring",   "color": "#1976d2", "label": "Left Ring" },
-    "e": { "finger": "left-middle", "color": "#2e7d32", "label": "Left Middle" },
-    "r": { "finger": "left-index",  "color": "#e65100", "label": "Left Index" },
-    "t": { "finger": "left-index",  "color": "#e65100", "label": "Left Index (stretch)" }
+    "q": {
+      "finger": "left-pinky",
+      "color": "#8e24aa",
+      "label": "Left Pinky"
+    },
+    "w": {
+      "finger": "left-ring",
+      "color": "#1976d2",
+      "label": "Left Ring"
+    },
+    "e": {
+      "finger": "left-middle",
+      "color": "#2e7d32",
+      "label": "Left Middle"
+    },
+    "r": {
+      "finger": "left-index",
+      "color": "#e65100",
+      "label": "Left Index"
+    },
+    "t": {
+      "finger": "left-index",
+      "color": "#e65100",
+      "label": "Left Index (stretch)"
+    }
   },
   "practice": [
     "qq qq qq qq qq",
@@ -49,32 +81,7 @@
     "we see trees",
     "three sweet trees",
     "reset water test",
-    "wrote tweet tree",
-    "were three setter",
-    "sweet water tree",
-    "we wrote tweet",
-    "three trees were",
-    "reset tweet steer",
-    "setter wrote tree",
-    "we were three",
-    "sweet trees reset",
-    "tweet water steer",
-    "three setter wrote",
-    "we reset tweet",
-    "trees were sweet",
-    "steer water three",
-    "wrote setter tree",
-    "tweet three reset",
-    "we steer trees",
-    "sweet water wrote",
-    "three tweet setter",
-    "reset trees steer",
-    "setter three sweet",
-    "we wrote water",
-    "trees tweet reset",
-    "steer sweet three",
-    "water setter wrote",
-    "three reset tweet",
-    "we sweet steer"
-  ]
+    "wrote tweet tree"
+  ],
+  "description": "Left hand top row — Q W E R T."
 }

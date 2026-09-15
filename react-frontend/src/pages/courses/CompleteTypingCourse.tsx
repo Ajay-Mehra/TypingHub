@@ -44,6 +44,12 @@ import './CompleteTypingCourse.css';
 import { readJSON } from '../../utils/safeStorage';
 import { courseService } from '../../services/courseService';
 import { COMPLETE_COURSE_ID, formatAccessPeriod, isSuperAdminRole, toCheckoutCourse } from '../../utils/coursePlans';
+import {
+  COMPLETE_COURSE_LEVELS,
+  courseDifficultyForLevel,
+  coursePhaseForLevel,
+  toCourseDurationDisplay
+} from '../../data/levels/courseLevels';
 
 interface Level {
   id: number;
@@ -156,51 +162,51 @@ const CompleteTypingCourse: React.FC = () => {
   const phases: Phase[] = [
     {
       id: 1,
-      name: 'Home Row Foundation',
-      description: 'Master the home row keys and build fundamental muscle memory',
+      name: 'Home Row & Top Row',
+      description: 'Master home row (A S D F J K L ;) then the top row keys.',
       levelRange: 'Levels 1–6',
       color: '#2563eb',
-      targetWPM: '15–20 WPM'
+      targetWPM: '10–14 WPM'
     },
     {
       id: 2,
-      name: 'Top Row Training',
-      description: 'Master upper row reaches and increase typing precision',
+      name: 'Bottom Row & Keyboard Mix',
+      description: 'Learn the bottom row, then mix home, top, and bottom together.',
       levelRange: 'Levels 7–10',
       color: '#4f46e5',
-      targetWPM: '20–25 WPM'
+      targetWPM: '12–15 WPM'
     },
     {
       id: 3,
-      name: 'Bottom Row Training',
-      description: 'Complete full keyboard coverage with bottom and number rows',
+      name: 'Number Row & First Words',
+      description: 'Number keys 0–9, then first real home-row words.',
       levelRange: 'Levels 11–14',
       color: '#7c3aed',
-      targetWPM: '25–30 WPM'
+      targetWPM: '15–18 WPM'
     },
     {
       id: 4,
       name: 'Full Keyboard Flow',
-      description: 'Combine all rows to type complete words and sentences fluently',
+      description: 'Combine all rows to type words, sentences, and short paragraphs.',
       levelRange: 'Levels 15–20',
       color: '#0891b2',
-      targetWPM: '30–35 WPM'
+      targetWPM: '17–25 WPM'
     },
     {
       id: 5,
       name: 'Paragraph & Speed Training',
-      description: 'Build typing endurance and stamina with longer passages',
+      description: 'Build endurance on longer passages up to a 30 WPM target.',
       levelRange: 'Levels 21–25',
       color: '#059669',
-      targetWPM: '35–40 WPM'
+      targetWPM: '25–30 WPM'
     },
     {
       id: 6,
       name: 'Real Exam Training',
-      description: 'Simulate official government typing exam conditions and high speeds',
+      description: 'Exam-style passages at 30–35 WPM with 95% accuracy.',
       levelRange: 'Levels 26–30',
       color: '#d97706',
-      targetWPM: '40–50+ WPM'
+      targetWPM: '30–35 WPM'
     }
   ];
 
@@ -224,50 +230,25 @@ const CompleteTypingCourse: React.FC = () => {
 
     const completedSet = new Set<number>(progressData.completedLevels || []);
 
-    // 30 Levels Definitions
-    const rawLevels = [
-      // Phase 1 — Home Row Foundation (1-6)
-      { title: 'Left Hand Home Row',   subtitle: 'A S D F keys',              description: 'Left hand fingers on home row — A S D F.',          duration: '6–7 min',   difficulty: 'Beginner' as const,     phase: 1, phaseName: 'Home Row Foundation' },
-      { title: 'Right Hand Home Row',  subtitle: 'J K L ; keys',              description: 'Right hand fingers on home row — J K L ;.',         duration: '6–7 min',   difficulty: 'Beginner' as const,     phase: 1, phaseName: 'Home Row Foundation' },
-      { title: 'Full Home Row',        subtitle: 'Both hands — ASDF JKL;',    description: 'Combine both hands on the home row.',                duration: '8–9 min',   difficulty: 'Beginner' as const,     phase: 1, phaseName: 'Home Row Foundation' },
-      { title: 'Top Row Left',         subtitle: 'Q W E R T keys',            description: 'Left hand top row — Q W E R T.',                    duration: '8–10 min',  difficulty: 'Beginner' as const,     phase: 1, phaseName: 'Home Row Foundation' },
-      { title: 'Top Row Right',        subtitle: 'Y U I O P keys',            description: 'Right hand top row — Y U I O P.',                   duration: '8–10 min',  difficulty: 'Beginner' as const,     phase: 1, phaseName: 'Home Row Foundation' },
-      { title: 'Full Top Row',         subtitle: 'Q to P — complete top row', description: 'Both hands on top row — Q W E R T Y U I O P.',      duration: '7–9 min',   difficulty: 'Beginner' as const,     phase: 1, phaseName: 'Home Row Foundation' },
-      
-      // Phase 2 — Top Row Training (7-10)
-      { title: 'Bottom Row Left',      subtitle: 'Z X C V B keys',            description: 'Left hand bottom row — Z X C V B.',                 duration: '8–10 min',  difficulty: 'Beginner' as const,     phase: 2, phaseName: 'Top Row Training' },
-      { title: 'Bottom Row Right',     subtitle: 'N M , . / keys',            description: 'Right hand bottom row — N M , . /.',                duration: '8–10 min',  difficulty: 'Beginner' as const,     phase: 2, phaseName: 'Top Row Training' },
-      { title: 'Full Bottom Row',      subtitle: 'Z to / — complete bottom',  description: 'Both hands on bottom row — Z X C V B N M , . /.',   duration: '7–9 min',   difficulty: 'Beginner' as const,     phase: 2, phaseName: 'Top Row Training' },
-      { title: 'All Rows Revision',    subtitle: 'Complete keyboard practice', description: 'Mix all rows — home, top and bottom together.',      duration: '14–16 min', difficulty: 'Beginner' as const,     phase: 2, phaseName: 'Top Row Training' },
-
-      // Phase 3 — Bottom Row Training (11-14)
-      { title: 'Number Row - Left',    subtitle: 'Learn 1 2 3 4 5 keys',      description: 'Master left-hand reaches to the number keys 1, 2, 3, 4, 5.', duration: '11–13 min', difficulty: 'Beginner' as const,     phase: 3, phaseName: 'Bottom Row Training' },
-      { title: 'Number Row - Right',   subtitle: 'Learn 6 7 8 9 0 keys',      description: 'Master right-hand reaches to the number keys 6, 7, 8, 9, 0.', duration: '11–13 min', difficulty: 'Beginner' as const,     phase: 3, phaseName: 'Bottom Row Training' },
-      { title: 'Number Row Mastery',   subtitle: 'Complete 0-9 practice',     description: 'Synthesize all numeric keys with both hands simultaneously.', duration: '12–14 min', difficulty: 'Beginner' as const,     phase: 3, phaseName: 'Bottom Row Training' },
-      { title: 'Home Row Words',       subtitle: 'Meaningful word practice',  description: 'Type real words using home row keys.',                duration: '9–10 min',  difficulty: 'Intermediate' as const, phase: 3, phaseName: 'Bottom Row Training' },
-
-      // Phase 4 — Full Keyboard Flow (15-20)
-      { title: 'Top Row Words',        subtitle: 'wrote, quite, power...',     description: 'Words using top row keys — type, write, power.',      duration: '6–8 min',   difficulty: 'Intermediate' as const, phase: 4, phaseName: 'Full Keyboard Flow' },
-      { title: 'Bottom Row Words',     subtitle: 'move, name, combine...',    description: 'Words using bottom row keys — move, name, combine.',  duration: '9–11 min',  difficulty: 'Intermediate' as const, phase: 4, phaseName: 'Full Keyboard Flow' },
-      { title: 'Short Sentences',      subtitle: 'All rows — 15–20 words',    description: 'Short sentences using all keyboard rows.',            duration: '7–9 min',   difficulty: 'Intermediate' as const, phase: 4, phaseName: 'Full Keyboard Flow' },
-      { title: 'Numbers Integrated',   subtitle: 'Mixed text and numbers',    description: 'Practice typing sentences that include integrated numbers.', duration: '8–10 min',  difficulty: 'Intermediate' as const, phase: 4, phaseName: 'Full Keyboard Flow' },
-      { title: 'Medium Paragraphs',    subtitle: '30–40 words passages',      description: 'Longer paragraphs — 30 to 40 words.',                duration: '15–17 min', difficulty: 'Intermediate' as const, phase: 4, phaseName: 'Full Keyboard Flow' },
-      { title: 'Speed Warmup',         subtitle: '50 words — accuracy focus', description: 'A 50-word warm up passage focusing on rhythm and timing.', duration: '10–12 min', difficulty: 'Intermediate' as const, phase: 4, phaseName: 'Full Keyboard Flow' },
-
-      // Phase 5 — Paragraph & Speed Training (21-25)
-      { title: 'Easy Passage',         subtitle: '50 words — no pressure',    description: 'Easy 50-word passage — get comfortable with engine.', duration: '8–10 min',  difficulty: 'Intermediate' as const, phase: 5, phaseName: 'Paragraph & Speed Training' },
-      { title: 'Medium Passage',       subtitle: '75 words',                  description: 'Medium 75-word passage with varied vocabulary.',      duration: '9–10 min',  difficulty: 'Intermediate' as const, phase: 5, phaseName: 'Paragraph & Speed Training' },
-      { title: 'Government Style',     subtitle: 'Official language text',    description: 'Govt-style formal passages — SSC/RRB vocabulary.',    duration: '9–10 min',  difficulty: 'Intermediate' as const, phase: 5, phaseName: 'Paragraph & Speed Training' },
-      { title: 'Numbers and Symbols',  subtitle: 'Mixed symbols in paragraphs', description: 'Practice sentences with combined numbers and special punctuation.', duration: '8–10 min',  difficulty: 'Advanced' as const,     phase: 5, phaseName: 'Paragraph & Speed Training' },
-      { title: 'Speed Target 30 WPM',  subtitle: '100 words speed milestone', description: 'Aim for 30 WPM speed mark while typing longer paragraphs.', duration: '8–10 min',  difficulty: 'Advanced' as const,     phase: 5, phaseName: 'Paragraph & Speed Training' },
-
-      // Phase 6 — Real Exam Training (26-30)
-      { title: 'Accuracy Target 95%',  subtitle: 'Error reduction focus',     description: '100 words — maintain 95%+ accuracy.',                 duration: '10–11 min', difficulty: 'Advanced' as const,     phase: 6, phaseName: 'Real Exam Training' },
-      { title: 'Govt Terminology',     subtitle: 'SSC/RRB vocabulary',        description: 'SSC and RRB style passages with official terminology.', duration: '9–10 min', difficulty: 'Advanced' as const,     phase: 6, phaseName: 'Real Exam Training' },
-      { title: 'Long Endurance',       subtitle: '150 words passage',         description: 'A 150-word long passage practice to build muscle endurance.', duration: '11–12 min', difficulty: 'Advanced' as const,     phase: 6, phaseName: 'Real Exam Training' },
-      { title: 'Full Mock Test',       subtitle: '200 words — timed',         description: '200-word timed mock test — exam simulation.',         duration: '11–12 min', difficulty: 'Advanced' as const,     phase: 6, phaseName: 'Real Exam Training' },
-      { title: 'Dynamic Practice Test', subtitle: 'Admin-assigned passages', description: 'Practice with real passages assigned by administrators — new content added regularly.', duration: '15 min',    difficulty: 'Advanced' as const,     phase: 6, phaseName: 'Real Exam Training' }
-    ];
+    const rawLevels = COMPLETE_COURSE_LEVELS.map((data, idx) => {
+      const levelNum = idx + 1;
+      const { phase, phaseName } = coursePhaseForLevel(levelNum);
+      const json = data as {
+        title: string;
+        subtitle?: string;
+        description?: string;
+        duration: string;
+      };
+      return {
+        title: json.title,
+        subtitle: json.subtitle || json.title,
+        description: json.description || json.subtitle || json.title,
+        duration: toCourseDurationDisplay(json.duration),
+        difficulty: courseDifficultyForLevel(levelNum),
+        phase,
+        phaseName
+      };
+    });
 
     const allLevels: Level[] = rawLevels.map((cfg, idx) => {
       const levelNum = idx + 1;

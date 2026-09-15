@@ -1,24 +1,86 @@
 {
   "level": 13,
-  "phase": 2,
-  "title": "Full Number Row Mastery",
+  "phase": 3,
+  "title": "Number Row Mastery",
   "subtitle": "Complete 0-9 number practice",
   "duration": "12-14 min",
-  "targetKeys": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
-  "allowedKeys": ["0","1","2","3","4","5","6","7","8","9"],
+  "targetKeys": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "allowedKeys": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
   "targetAccuracy": 78,
   "targetWPM": 18,
   "fingerHints": {
-    "1": { "finger": "left-pinky",   "color": "#8e24aa", "label": "Left Pinky" },
-    "2": { "finger": "left-ring",    "color": "#1976d2", "label": "Left Ring" },
-    "3": { "finger": "left-middle",  "color": "#2e7d32", "label": "Left Middle" },
-    "4": { "finger": "left-index",   "color": "#e65100", "label": "Left Index" },
-    "5": { "finger": "left-index",   "color": "#e65100", "label": "Left Index" },
-    "6": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
-    "7": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
-    "8": { "finger": "right-middle", "color": "#2e7d32", "label": "Right Middle" },
-    "9": { "finger": "right-ring",   "color": "#1976d2", "label": "Right Ring" },
-    "0": { "finger": "right-pinky",  "color": "#8e24aa", "label": "Right Pinky" }
+    "0": {
+      "finger": "right-pinky",
+      "color": "#8e24aa",
+      "label": "Right Pinky"
+    },
+    "1": {
+      "finger": "left-pinky",
+      "color": "#8e24aa",
+      "label": "Left Pinky"
+    },
+    "2": {
+      "finger": "left-ring",
+      "color": "#1976d2",
+      "label": "Left Ring"
+    },
+    "3": {
+      "finger": "left-middle",
+      "color": "#2e7d32",
+      "label": "Left Middle"
+    },
+    "4": {
+      "finger": "left-index",
+      "color": "#e65100",
+      "label": "Left Index"
+    },
+    "5": {
+      "finger": "left-index",
+      "color": "#e65100",
+      "label": "Left Index"
+    },
+    "6": {
+      "finger": "right-index",
+      "color": "#e65100",
+      "label": "Right Index"
+    },
+    "7": {
+      "finger": "right-index",
+      "color": "#e65100",
+      "label": "Right Index"
+    },
+    "8": {
+      "finger": "right-middle",
+      "color": "#2e7d32",
+      "label": "Right Middle"
+    },
+    "9": {
+      "finger": "right-ring",
+      "color": "#1976d2",
+      "label": "Right Ring"
+    }
   },
   "practice": [
     "1234567890 1234567890",
@@ -84,25 +146,7 @@
     "dial 987 654 321",
     "enter 1357 2468 code",
     "verify 9876 5432 pin",
-    "confirm 1234 5678 id",
-    "password 2468 1357 safe",
-    "secure 13579 24680 lock",
-    "unlock 86420 97531 key",
-    "the year 1999 ended",
-    "year 2000 bug fixed",
-    "january 1 2024 today",
-    "december 31 2023 yesterday",
-    "flight 747 at gate 12",
-    "train 123 platform 5 ready",
-    "bus 456 route 78 coming",
-    "taxi 789 number 012 waiting",
-    "room 301 floor 3 vacant",
-    "suite 205 building 8 ready",
-    "apartment 1507 tower 2 sold",
-    "office 890 level 12 open",
-    "call me at 9876543210",
-    "text on 1234567890 later",
-    "dial 5556667778 emergency",
-    "contact 4445556667 urgently"
-  ]
+    "confirm 1234 5678 id"
+  ],
+  "description": "All number keys 0-9 with both hands."
 }

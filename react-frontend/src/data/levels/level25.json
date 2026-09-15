@@ -2,10 +2,15 @@
   "level": 25,
   "title": "Speed Target 30 WPM",
   "duration": "8-10 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 93,
   "targetWPM": 30,
   "practice": [
     "Communication skills are essential for success in both personal and professional life in today's interconnected world. Effective communication involves clear expression of ideas, active listening, and understanding the perspectives of others. Verbal communication includes speaking confidently, using appropriate tone and language, and articulating thoughts coherently. Non-verbal communication through body language, facial expressions, and gestures conveys emotions and attitudes effectively. Written communication requires proper grammar, punctuation, and organization of ideas in a logical sequence. Good communication builds strong relationships, resolves conflicts, and fosters collaboration among team members. Public speaking skills help individuals present ideas persuasively to large audiences with confidence and clarity. Listening actively to others shows respect and helps understand their needs and concerns better. Feedback is an important part of communication that helps improve performance and strengthen relationships. Cultural sensitivity and awareness of diverse perspectives enhance communication in multicultural environments. Technology has transformed communication through email, video conferencing, and social media platforms that connect people globally. However, over-reliance on digital communication can reduce face-to-face interactions and personal connections. Developing strong communication skills requires continuous practice, self-awareness, and willingness to learn from experiences and mistakes made along the way."
-  ]
+  ],
+  "phase": 5,
+  "subtitle": "Longer passage — 30 WPM target",
+  "description": "Aim for 30 WPM on a longer practice passage."
 }

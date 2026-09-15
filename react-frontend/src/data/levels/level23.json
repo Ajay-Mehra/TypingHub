@@ -2,10 +2,15 @@
   "level": 23,
   "title": "Government Style",
   "duration": "9-10 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 93,
   "targetWPM": 28,
   "practice": [
     "The Government of India has undertaken various initiatives to promote digital literacy and inclusive growth across all sectors of the economy. The Digital India campaign aims to transform the country into a digitally empowered society and knowledge economy. E-governance services enable citizens to access government services online, reducing paperwork and improving transparency. The Aadhaar system provides a unique identification number to every resident, facilitating better delivery of subsidies and benefits. Online portals for income tax filing, passport applications, and railway reservations have simplified administrative procedures significantly. The Pradhan Mantri Jan Dhan Yojana has ensured financial inclusion by providing bank accounts to millions of unbanked citizens. Direct Benefit Transfer ensures that government subsidies reach beneficiaries directly without intermediaries. The Right to Information Act empowers citizens to seek information from public authorities and promotes accountability. The government is committed to ensuring transparency, efficiency, and citizen-centric governance. Various skill development programs train youth for employment opportunities in emerging sectors. Public-private partnerships are encouraged to accelerate infrastructure development and economic growth. The Constitution of India guarantees fundamental rights and directive principles that guide policy formulation and implementation for the welfare of all citizens."
-  ]
+  ],
+  "phase": 5,
+  "subtitle": "Official / government-style passage",
+  "description": "Type a formal government-style passage."
 }

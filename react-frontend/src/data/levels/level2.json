@@ -3,16 +3,42 @@
   "phase": 1,
   "title": "Right Hand Home Row",
   "subtitle": "Learn J K L ; keys",
-  "duration": "6-7 min",
-  "targetKeys": ["j", "k", "l", "semicolon"],
-  "allowedKeys": ["J","K","L",";"],
+  "duration": "8-9 min",
+  "targetKeys": [
+    "j",
+    "k",
+    "l",
+    "semicolon"
+  ],
+  "allowedKeys": [
+    "J",
+    "K",
+    "L",
+    ";"
+  ],
   "targetAccuracy": 70,
   "targetWPM": 10,
   "fingerHints": {
-    "j": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
-    "k": { "finger": "right-middle", "color": "#2e7d32", "label": "Right Middle" },
-    "l": { "finger": "right-ring",   "color": "#1976d2", "label": "Right Ring" },
-    ";": { "finger": "right-pinky",  "color": "#8e24aa", "label": "Right Pinky" }
+    "j": {
+      "finger": "right-index",
+      "color": "#e65100",
+      "label": "Right Index"
+    },
+    "k": {
+      "finger": "right-middle",
+      "color": "#2e7d32",
+      "label": "Right Middle"
+    },
+    "l": {
+      "finger": "right-ring",
+      "color": "#1976d2",
+      "label": "Right Ring"
+    },
+    ";": {
+      "finger": "right-pinky",
+      "color": "#8e24aa",
+      "label": "Right Pinky"
+    }
   },
   "practice": [
     "jj jj jj jj jj",
@@ -42,28 +68,7 @@
     "jkl ;lk jkl",
     "lkj jkl ;lk",
     "jkl; lkj; jkl",
-    ";lkj jkl; lkj",
-    "jk kl jl lk",
-    "lj ;k k; l;",
-    "jkl jkl lkj",
-    "jkl; ;lkj jkl",
-    "lkj jkl; ;lkj",
-    "jk jk kl kl",
-    "lj lj j; j;",
-    "jkl lkj jkl",
-    ";lkj jkl; lkj",
-    "jkl jkl jkl",
-    "lkj lkj lkj",
-    ";lkj ;lkj ;lkj",
-    "jkl; jkl; jkl;",
-    "jk kl lj ;k",
-    "kl lk j; l;",
-    "jkl lkj ;lkj",
-    "jkl; lkj; jkl",
-    ";lkj jkl lkj",
-    "jk jl kl lk",
-    "lj k; j; l;",
-    "jkl jkl; lkj",
-    ";lkj jkl lkj;"
-  ]
+    ";lkj jkl; lkj"
+  ],
+  "description": "Right hand fingers on home row — J K L ;."
 }

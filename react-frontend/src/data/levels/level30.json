@@ -2,10 +2,14 @@
   "level": 30,
   "title": "Dynamic Practice Test",
   "duration": "15 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 95,
   "targetWPM": 35,
   "isDynamic": true,
-  "description": "Practice with admin-assigned passages. New passages are added regularly by administrators.",
-  "practice": []
+  "description": "Practice with real passages assigned in Passage Department.",
+  "practice": [],
+  "phase": 6,
+  "subtitle": "Admin-assigned exam passages"
 }

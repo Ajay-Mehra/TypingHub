@@ -2,7 +2,9 @@
   "level": 16,
   "title": "Bottom Row Words",
   "duration": "9-11 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 90,
   "targetWPM": 17,
   "practice": [
@@ -22,5 +24,8 @@
     "same game fame claim blame move prove remove",
     "improve groove mix fix box taxi next text zone",
     "calm bomb comb come name same game fame claim"
-  ]
+  ],
+  "phase": 4,
+  "subtitle": "Words using the bottom row — Z to /",
+  "description": "Type words that use the bottom row keys."
 }

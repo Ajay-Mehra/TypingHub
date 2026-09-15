@@ -4,16 +4,48 @@
   "title": "Top Row Right",
   "subtitle": "Learn Y U I O P keys",
   "duration": "8-10 min",
-  "targetKeys": ["y","u","i","o","p"],
-  "allowedKeys": ["Y","U","I","O","P"],
+  "targetKeys": [
+    "y",
+    "u",
+    "i",
+    "o",
+    "p"
+  ],
+  "allowedKeys": [
+    "Y",
+    "U",
+    "I",
+    "O",
+    "P"
+  ],
   "targetAccuracy": 72,
   "targetWPM": 12,
   "fingerHints": {
-    "y": { "finger": "right-index",  "color": "#e65100", "label": "Right Index (stretch)" },
-    "u": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
-    "i": { "finger": "right-middle", "color": "#2e7d32", "label": "Right Middle" },
-    "o": { "finger": "right-ring",   "color": "#1976d2", "label": "Right Ring" },
-    "p": { "finger": "right-pinky",  "color": "#8e24aa", "label": "Right Pinky" }
+    "y": {
+      "finger": "right-index",
+      "color": "#e65100",
+      "label": "Right Index (stretch)"
+    },
+    "u": {
+      "finger": "right-index",
+      "color": "#e65100",
+      "label": "Right Index"
+    },
+    "i": {
+      "finger": "right-middle",
+      "color": "#2e7d32",
+      "label": "Right Middle"
+    },
+    "o": {
+      "finger": "right-ring",
+      "color": "#1976d2",
+      "label": "Right Ring"
+    },
+    "p": {
+      "finger": "right-pinky",
+      "color": "#8e24aa",
+      "label": "Right Pinky"
+    }
   },
   "practice": [
     "yy yy yy yy yy",
@@ -49,32 +81,7 @@
     "your pity oily",
     "pour youth loop",
     "output puppy you",
-    "happy your pity",
-    "loop oily youth",
-    "you pour output",
-    "your puppy happy",
-    "pity loop pour",
-    "youth oily you",
-    "output your happy",
-    "puppy pity loop",
-    "you youth pour",
-    "happy oily output",
-    "your loop puppy",
-    "pity pour youth",
-    "loop happy you",
-    "output your pity",
-    "puppy oily pour",
-    "you happy youth",
-    "pour loop output",
-    "your pity puppy",
-    "oily you happy",
-    "youth pour loop",
-    "output puppy your",
-    "happy pity oily",
-    "you loop youth",
-    "pour output happy",
-    "your oily puppy",
-    "pity you pour",
-    "loop happy youth"
-  ]
+    "happy your pity"
+  ],
+  "description": "Right hand top row — Y U I O P."
 }

@@ -4,21 +4,83 @@
   "title": "Full Top Row",
   "subtitle": "Q W E R T Y U I O P together",
   "duration": "7-9 min",
-  "targetKeys": ["q","w","e","r","t","y","u","i","o","p"],
-  "allowedKeys": ["Q","W","E","R","T","Y","U","I","O","P"],
+  "targetKeys": [
+    "q",
+    "w",
+    "e",
+    "r",
+    "t",
+    "y",
+    "u",
+    "i",
+    "o",
+    "p"
+  ],
+  "allowedKeys": [
+    "Q",
+    "W",
+    "E",
+    "R",
+    "T",
+    "Y",
+    "U",
+    "I",
+    "O",
+    "P"
+  ],
   "targetAccuracy": 74,
   "targetWPM": 14,
   "fingerHints": {
-    "q": { "finger": "left-pinky",   "color": "#8e24aa", "label": "Left Pinky" },
-    "w": { "finger": "left-ring",    "color": "#1976d2", "label": "Left Ring" },
-    "e": { "finger": "left-middle",  "color": "#2e7d32", "label": "Left Middle" },
-    "r": { "finger": "left-index",   "color": "#e65100", "label": "Left Index" },
-    "t": { "finger": "left-index",   "color": "#e65100", "label": "Left Index" },
-    "y": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
-    "u": { "finger": "right-index",  "color": "#e65100", "label": "Right Index" },
-    "i": { "finger": "right-middle", "color": "#2e7d32", "label": "Right Middle" },
-    "o": { "finger": "right-ring",   "color": "#1976d2", "label": "Right Ring" },
-    "p": { "finger": "right-pinky",  "color": "#8e24aa", "label": "Right Pinky" }
+    "q": {
+      "finger": "left-pinky",
+      "color": "#8e24aa",
+      "label": "Left Pinky"
+    },
+    "w": {
+      "finger": "left-ring",
+      "color": "#1976d2",
+      "label": "Left Ring"
+    },
+    "e": {
+      "finger": "left-middle",
+      "color": "#2e7d32",
+      "label": "Left Middle"
+    },
+    "r": {
+      "finger": "left-index",
+      "color": "#e65100",
+      "label": "Left Index"
+    },
+    "t": {
+      "finger": "left-index",
+      "color": "#e65100",
+      "label": "Left Index"
+    },
+    "y": {
+      "finger": "right-index",
+      "color": "#e65100",
+      "label": "Right Index"
+    },
+    "u": {
+      "finger": "right-index",
+      "color": "#e65100",
+      "label": "Right Index"
+    },
+    "i": {
+      "finger": "right-middle",
+      "color": "#2e7d32",
+      "label": "Right Middle"
+    },
+    "o": {
+      "finger": "right-ring",
+      "color": "#1976d2",
+      "label": "Right Ring"
+    },
+    "p": {
+      "finger": "right-pinky",
+      "color": "#8e24aa",
+      "label": "Right Pinky"
+    }
   },
   "practice": [
     "qwerty qwerty qwerty",
@@ -51,36 +113,7 @@
     "type it properly",
     "pretty quiet work",
     "your territory power",
-    "we write report",
-    "proper pottery quote",
-    "type twitter poetry",
-    "quiet upper report",
-    "pretty outer power",
-    "we quote property",
-    "your poetry type",
-    "write proper report",
-    "quiet pottery power",
-    "type pretty poetry",
-    "outer territory quote",
-    "we write properly",
-    "your quiet power",
-    "proper type report",
-    "poetry pretty write",
-    "type outer pottery",
-    "quiet property power",
-    "we report poetry",
-    "your proper quote",
-    "write pretty type",
-    "territory quiet power",
-    "type poetry report",
-    "proper outer write",
-    "pretty pottery quote",
-    "we power territory",
-    "your type poetry",
-    "quiet write report",
-    "outer proper power",
-    "pottery type quote",
-    "pretty poetry write",
-    "we territory report"
-  ]
+    "we write report"
+  ],
+  "description": "Both hands on top row — Q W E R T Y U I O P."
 }

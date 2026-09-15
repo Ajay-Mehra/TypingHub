@@ -2,10 +2,15 @@
   "level": 21,
   "title": "Easy Passage",
   "duration": "8-10 min",
-  "allowedKeys": ["all"],
+  "allowedKeys": [
+    "all"
+  ],
   "targetAccuracy": 90,
   "targetWPM": 25,
   "practice": [
     "Agriculture is the backbone of the Indian economy and provides livelihood to millions of farmers across the country. India is one of the largest producers of rice, wheat, sugarcane, cotton, and various other crops. Farmers work hard throughout the year to grow crops that feed the entire nation. Modern farming techniques and technology have improved agricultural productivity significantly. Irrigation systems ensure adequate water supply to crops during dry seasons. Fertilizers and pesticides help protect crops from diseases and pests. The government provides various schemes and subsidies to support farmers and improve their living conditions. Organic farming is gaining popularity as people become more health conscious. Agricultural research institutes develop better crop varieties that give higher yields. Food processing industries add value to agricultural products and reduce wastage. Despite progress, farmers still face challenges like unpredictable weather, price fluctuations, and lack of proper storage facilities. We must recognize the importance of agriculture and work towards making farming more profitable and sustainable for future generations."
-  ]
+  ],
+  "phase": 5,
+  "subtitle": "One easy exam-style passage",
+  "description": "Type one easy passage without rushing."
 }
