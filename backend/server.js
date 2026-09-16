@@ -82,13 +82,17 @@ const securityConfig = {
           'https://tpc.googlesyndication.com',
           // AdSense loads sodar2.js from ep2 to verify traffic quality.
           'https://*.adtrafficquality.google',
-          'https://cdn0.cuelinks.com'
+          'https://cdn0.cuelinks.com',
+          // Sign in with Google (GSI). Without this the login modal injects
+          // accounts.google.com/gsi/client and CSP strips the button.
+          'https://accounts.google.com'
         ],
         scriptSrcAttr: ["'unsafe-inline'"],
         styleSrc: [
           "'self'",
           "'unsafe-inline'",
-          'https://fonts.googleapis.com'
+          'https://fonts.googleapis.com',
+          'https://accounts.google.com'
         ],
         imgSrc: [
           "'self'",
@@ -114,7 +118,8 @@ const securityConfig = {
           'https://googleads.g.doubleclick.net',
           // Sodar fetches its config from ep1 on every AdSense page view.
           'https://*.adtrafficquality.google',
-          'https://stats.g.doubleclick.net'
+          'https://stats.g.doubleclick.net',
+          'https://accounts.google.com'
         ],
         fontSrc: [
           "'self'",
@@ -132,7 +137,8 @@ const securityConfig = {
           'https://tpc.googlesyndication.com',
           // Sodar renders hidden fraud-detection frames from ep1/ep2 and google.com.
           'https://*.adtrafficquality.google',
-          'https://www.google.com'
+          'https://www.google.com',
+          'https://accounts.google.com'
         ],
       },
     },

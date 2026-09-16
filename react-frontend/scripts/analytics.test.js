@@ -130,7 +130,8 @@ const permits = (page, tag, url) => page.evaluate((tag, url) => new Promise(reso
     for (const origin of ['https://analytics.google.com', 'https://region1.analytics.google.com',
       'https://www.google-analytics.com', 'https://region1.google-analytics.com',
       'https://www.googletagmanager.com', 'https://www.google.com',
-      'https://ep1.adtrafficquality.google', 'https://stats.g.doubleclick.net']) {
+      'https://ep1.adtrafficquality.google', 'https://stats.g.doubleclick.net',
+      'https://accounts.google.com']) {
       assert.equal(await page.evaluate(url => fetch(url + '/g/collect').then(r => r.status).catch(() => 0), origin), 204, `CSP blocked ${origin}`);
     }
     for (const origin of ['https://untrusted.invalid', 'https://analytics.google.com.untrusted.invalid',
@@ -144,7 +145,8 @@ const permits = (page, tag, url) => page.evaluate((tag, url) => new Promise(reso
     for (const url of ['https://ep2.adtrafficquality.google/sodar/sodar2.js',
       'https://cdn0.cuelinks.com/js/cuelinksv2.js',
       'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',
-      'https://www.googletagmanager.com/gtag/js?id=G-815F7YF0FN']) {
+      'https://www.googletagmanager.com/gtag/js?id=G-815F7YF0FN',
+      'https://accounts.google.com/gsi/client']) {
       assert.equal(await permits(page, 'script', url), true, `CSP blocked script ${url}`);
     }
     for (const url of ['https://untrusted.invalid/x.js', 'https://adtrafficquality.google.untrusted.invalid/x.js']) {
@@ -154,7 +156,8 @@ const permits = (page, tag, url) => page.evaluate((tag, url) => new Promise(reso
     const frameSrc = readDirective('frameSrc');
     await page.setContent(`<meta http-equiv="Content-Security-Policy" content="frame-src ${frameSrc.join(' ')}">`);
     for (const url of ['https://ep1.adtrafficquality.google/sodar/sodar2.html',
-      'https://www.google.com/', 'https://googleads.g.doubleclick.net/pagead/html/zrt_lookup.html']) {
+      'https://www.google.com/', 'https://googleads.g.doubleclick.net/pagead/html/zrt_lookup.html',
+      'https://accounts.google.com/gsi/iframe/select']) {
       assert.equal(await permits(page, 'iframe', url), true, `CSP blocked frame ${url}`);
     }
     assert.equal(await permits(page, 'iframe', 'https://untrusted.invalid/x.html'), false,

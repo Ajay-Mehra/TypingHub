@@ -133,24 +133,37 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         }
       };
 
+      const scheduleRender = () => setTimeout(renderGoogleBtn, 150);
       if ((window as any).google?.accounts?.id) {
-        setTimeout(renderGoogleBtn, 150);
-      } else {
-        // Load the GSI client once. Without the id check a fresh <script> was
-        // appended every time the modal opened before the previous one had
-        // finished loading.
-        const existing = document.getElementById('google-gsi-client') as HTMLScriptElement | null;
-        if (existing) {
-          existing.addEventListener('load', () => setTimeout(renderGoogleBtn, 150), { once: true });
-        } else {
-          const script = document.createElement('script');
-          script.id = 'google-gsi-client';
-          script.src = 'https://accounts.google.com/gsi/client';
-          script.async = true;
-          script.onload = () => setTimeout(renderGoogleBtn, 150);
-          document.body.appendChild(script);
-        }
+        scheduleRender();
+        return;
       }
+
+      // Load the GSI client once. Without the id check a fresh <script> was
+      // appended every time the modal opened before the previous one had
+      // finished loading. If a previous load was blocked by CSP, replace it.
+      const existing = document.getElementById('google-gsi-client') as HTMLScriptElement | null;
+      if (existing) {
+        if ((existing as any).dataset.loaded === '1') {
+          scheduleRender();
+        } else {
+          existing.addEventListener('load', scheduleRender, { once: true });
+        }
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.id = 'google-gsi-client';
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.onload = () => {
+        script.dataset.loaded = '1';
+        scheduleRender();
+      };
+      script.onerror = () => {
+        console.error('Google Sign-In script blocked or failed to load.');
+      };
+      document.body.appendChild(script);
     }
   }, [isOpen, step]);
 
