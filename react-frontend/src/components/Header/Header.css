@@ -145,6 +145,59 @@ header .mobile-menu-btn:focus-visible {
   outline-offset: 2px;
 }
 
+/* Mobile-only Telegram control, left of the hamburger. Hidden on desktop. */
+header .header-telegram-mobile {
+  display: none !important;
+}
+
+/* Compact Telegram chip — official blue so it is not another grey nav link */
+.nav-links a.header-telegram-chip {
+  margin-left: 4px;
+  padding: 5px 10px;
+  color: #ffffff;
+  background: #229ed9;
+  border: 1px solid #1e96ce;
+  font-weight: 700;
+}
+
+.nav-links a.header-telegram-chip .nav-icon {
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.nav-links a.header-telegram-chip:hover,
+.nav-links a.header-telegram-chip:focus-visible {
+  background: #1c8fc8;
+  border-color: #1879a8;
+  color: #ffffff;
+}
+
+.nav-links a.header-telegram-chip:hover .nav-icon,
+.nav-links a.header-telegram-chip:focus-visible .nav-icon {
+  color: #ffffff;
+}
+
+.header-telegram-chip-full {
+  display: none;
+}
+
+@media (max-width: 1280px) {
+  header nav {
+    padding: 0 16px;
+  }
+
+  .nav-links a {
+    padding: 5px 7px;
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .nav-links a.header-telegram-chip {
+    padding: 5px 8px;
+    margin-left: 2px;
+  }
+}
+
 /* Desktop Navigation Links Wrapper */
 header .nav-links {
   display: flex !important;
@@ -332,12 +385,37 @@ body.nav-open {
     flex: 0 0 auto !important;
     order: 1 !important;
   }
+
+  header .header-telegram-mobile {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    border-radius: 10px;
+    background: #229ed9;
+    color: #ffffff;
+    font-size: 18px;
+    text-decoration: none;
+    order: 2 !important;
+    flex: 0 0 auto !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  }
+
+  header .header-telegram-mobile:hover,
+  header .header-telegram-mobile:focus-visible {
+    background: #1c8fc8;
+    color: #ffffff;
+    outline: 2px solid #1879a8;
+    outline-offset: 2px;
+  }
   
   header .mobile-menu-btn {
     display: flex !important;
     flex: 0 0 auto !important;
-    order: 2 !important;
-    margin-left: auto !important;
+    order: 3 !important;
+    margin-left: 8px !important;
   }
 
   .nav-backdrop {
@@ -372,7 +450,7 @@ body.nav-open {
     border: 0;
     border-top: 1px solid #e3e9f2;
     border-radius: 0;
-    order: 3 !important;
+    order: 4 !important;
   }
 
   header .nav-links.active {
@@ -449,6 +527,34 @@ body.nav-open {
   header .live-typing-test-btn:hover {
     background: #f8fafc !important;
     color: #1d4ed8 !important;
+  }
+
+  .header-telegram-chip-short {
+    display: none;
+  }
+
+  .header-telegram-chip-full {
+    display: inline;
+  }
+
+  header .nav-links a.header-telegram-chip {
+    margin-left: 0;
+    margin-top: 4px;
+    justify-content: flex-start;
+    color: #ffffff !important;
+    background: #229ed9 !important;
+    border: 1px solid #1e96ce !important;
+    font-weight: 700 !important;
+  }
+
+  header .nav-links a.header-telegram-chip .nav-icon {
+    color: #ffffff !important;
+  }
+
+  header .nav-links a.header-telegram-chip:hover,
+  header .nav-links a.header-telegram-chip:focus-visible {
+    background: #1c8fc8 !important;
+    color: #ffffff !important;
   }
 }
 

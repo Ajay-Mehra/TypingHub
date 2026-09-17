@@ -11,6 +11,7 @@ import {
   faShoppingBag,
   faTimes
 } from '@fortawesome/free-solid-svg-icons';
+import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 
 import './Header.css';
 
@@ -180,6 +181,17 @@ const Header: React.FC = () => {
             </Link>
           </div>
 
+          <a
+            href="https://t.me/TypingHubOfficial"
+            className="header-telegram-mobile"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Daily passages on Telegram"
+            aria-label="Join Telegram for daily passages"
+          >
+            <FontAwesomeIcon icon={faTelegram} />
+          </a>
+
           <button 
             className="mobile-menu-btn"
             onClick={toggleMenu}
@@ -233,6 +245,20 @@ const Header: React.FC = () => {
               <FontAwesomeIcon icon={faShoppingBag} className="nav-icon" />
               <span>TypeGear</span>
             </Link>
+
+            <a
+              href="https://t.me/TypingHubOfficial"
+              className="header-telegram-chip"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Daily passages on Telegram"
+              aria-label="Join Telegram for daily passages"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <FontAwesomeIcon icon={faTelegram} className="nav-icon" />
+              <span className="header-telegram-chip-short">Telegram</span>
+              <span className="header-telegram-chip-full">Join Telegram</span>
+            </a>
           </div>
         </nav>
       </header>
