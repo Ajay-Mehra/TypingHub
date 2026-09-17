@@ -39,12 +39,14 @@ import {
   faHeart,
   faFlag,
   faChartPie,
-  faCheckDouble
+  faCheckDouble,
+  faReceipt
 } from '@fortawesome/free-solid-svg-icons';
 import { courseService, Course, Coupon } from '../../../services/courseService';
 import { useAuth } from '../../../contexts/AuthContext';
 import { isSuperAdminUser } from '../../constants/departments';
 import { deleteDirectlyOrRequest } from '../../utils/contentDeletion';
+import CoursePurchasesPanel from './CoursePurchasesPanel';
 import './DepartmentPages.css';
 import './CourseCouponDepartment.css';
 
@@ -81,7 +83,7 @@ const CourseCouponDepartment: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const superAdmin = isSuperAdminUser(user);
-  const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'coupons'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'coupons' | 'purchases'>('overview');
   
   // Courses states
   const [courses, setCourses] = useState<Course[]>([]);
@@ -501,6 +503,15 @@ const CourseCouponDepartment: React.FC = () => {
             <FontAwesomeIcon icon={faTag} />
             <span>3. Promo Coupons &amp; Offers</span>
             <span className="tab-pill-count">{coupons.length}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`dept-tab-btn ${activeTab === 'purchases' ? 'is-active' : ''}`}
+            onClick={() => setActiveTab('purchases')}
+          >
+            <FontAwesomeIcon icon={faReceipt} />
+            <span>4. Purchases</span>
           </button>
         </nav>
 
@@ -1294,6 +1305,10 @@ const CourseCouponDepartment: React.FC = () => {
               </div>
             </div>
           </div>
+        )}
+
+        {activeTab === 'purchases' && (
+          <CoursePurchasesPanel courses={courses} onAlert={triggerAlert} />
         )}
 
       </div>

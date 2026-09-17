@@ -117,7 +117,11 @@ const userSchema = new mongoose.Schema({
     purchasedAt: { type: Date, default: Date.now },
     expiresAt: { type: Date, default: null },
     razorpayPaymentId: { type: String, default: null },
-    amountPaid: { type: Number, default: 0 }
+    amountPaid: { type: Number, default: 0 },
+    grantedBy: { type: mongoose.Schema.Types.ObjectId, default: null },
+    grantedByEmail: { type: String, default: null },
+    grantNote: { type: String, default: null, maxlength: 200 },
+    grantedAt: { type: Date, default: null }
   }],
   lastLogin: {
     type: Date

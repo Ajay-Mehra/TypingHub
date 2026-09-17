@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const courseController = require('../controllers/courseController');
+const coursePurchaseAdminController = require('../controllers/coursePurchaseAdminController');
 const authMiddleware = require('../middleware/authMiddleware');
 const { DEPARTMENTS } = require('../constants/adminDepartments');
 
@@ -27,6 +28,10 @@ router.post('/create-order', authMiddleware.verifyUser, courseController.createC
 // requireAuth and requireAdmin are both aliases of verifyAdmin, so chaining
 // them ran the same check twice. verifyAdmin is stated once, explicitly.
 router.get('/admin/all', authMiddleware.requireDepartment(coursesDept), courseController.getAdminCourses);
+
+// Purchaser desk — registered before '/:id' so 'admin' is never captured.
+router.get('/admin/purchases', authMiddleware.requireDepartment(coursesDept), coursePurchaseAdminController.listCoursePurchases);
+router.post('/admin/grant', authMiddleware.requireDepartment(coursesDept), coursePurchaseAdminController.grantCourseAccess);
 
 // POST create course
 router.post('/', authMiddleware.requireDepartment(coursesDept), courseController.createCourse);

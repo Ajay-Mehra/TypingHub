@@ -30,6 +30,49 @@ export interface Coupon {
   usedCount: number;
 }
 
+export type CoursePurchaseStatus = 'live' | 'expired' | 'legacy';
+
+export interface CoursePurchaseRow {
+  userId: string;
+  name: string;
+  email: string;
+  mobile: string;
+  courseMongoId: string;
+  courseId: string;
+  courseTitle: string;
+  purchasedAt: string | null;
+  expiresAt: string | null;
+  amountPaid: number;
+  razorpayPaymentId: string;
+  status: CoursePurchaseStatus;
+  grantNote: string | null;
+  grantedByEmail: string | null;
+  grantedAt: string | null;
+}
+
+export interface CoursePurchaseList {
+  success: boolean;
+  purchases: CoursePurchaseRow[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface GrantCourseAccessPayload {
+  identifier: string;
+  courseId: string;
+  validityMonths?: number;
+  razorpayPaymentId?: string;
+  grantNote?: string;
+}
+
+export interface GrantCourseAccessResult {
+  success: boolean;
+  action: 'create' | 'extend' | 'already-live' | 'already-legacy' | 'already-lifetime';
+  expiresAt: string | null;
+  message: string;
+}
+
 const getAuthHeader = () => {
   const token = getAccessToken();
   return token ? { headers: { 'Authorization': `Bearer ${token}` } } : {};
@@ -80,5 +123,19 @@ export const courseService = {
 
   deleteCoupon: async (id: string): Promise<any> => {
     return api.delete(`/api/courses/coupons/${id}`, getAuthHeader());
+  },
+
+  getAdminPurchases: async (params: { q?: string; courseId?: string; page?: number; limit?: number } = {}): Promise<CoursePurchaseList> => {
+    const query = new URLSearchParams();
+    if (params.q) query.set('q', params.q);
+    if (params.courseId) query.set('courseId', params.courseId);
+    if (params.page) query.set('page', String(params.page));
+    if (params.limit) query.set('limit', String(params.limit));
+    const qs = query.toString();
+    return api.get(`/api/courses/admin/purchases${qs ? `?${qs}` : ''}`, getAuthHeader());
+  },
+
+  grantCourseAccess: async (payload: GrantCourseAccessPayload): Promise<GrantCourseAccessResult> => {
+    return api.post('/api/courses/admin/grant', payload, getAuthHeader());
   }
 };

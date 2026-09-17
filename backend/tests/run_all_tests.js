@@ -2,6 +2,7 @@ const cache = require('../utils/cache');
 const http = require('http');
 const { runAgentReadinessTests } = require('./agent_readiness.test');
 const { runCourseEntitlementTests } = require('./course_entitlement.test');
+const { runCoursePurchaseAdminTests } = require('./course_purchase_admin.test');
 const { runAdminDepartmentTests } = require('./admin_departments.test');
 
 // Helper to make async HTTP GET requests
@@ -94,6 +95,13 @@ async function runTests() {
   } catch (err) {
     failed++;
     console.error('Course entitlement tests failed with error:', err);
+  }
+
+  try {
+    runCoursePurchaseAdminTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Course purchase admin tests failed with error:', err);
   }
 
   // --- 1b. Server-side typing score ---
