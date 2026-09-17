@@ -13,6 +13,7 @@ import { CompetitionProvider } from './contexts/CompetitionContext';
 import ScrollToTop from './components/ScrollToTop';
 import ScrollToTopButton from './components/ScrollToTopButton';
 import RouteAnalyticsTracker from './components/common/RouteAnalyticsTracker';
+import { warmupGoogleGsi } from './utils/googleGsi';
 import DepartmentGate from './admin/components/Dashboard/DepartmentGate';
 import { ADMIN_DEPARTMENTS } from './admin/constants/departments';
 import Home from './pages/Home';
@@ -229,6 +230,10 @@ const App = () => {
       const cleanHost = window.location.hostname.replace(/^www\./, '');
       window.location.replace(`https://${cleanHost}${window.location.pathname}${window.location.search}`);
     }
+  }, []);
+
+  React.useEffect(() => {
+    warmupGoogleGsi();
   }, []);
 
   return (

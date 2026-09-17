@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FaEnvelope, FaLock, FaEye, FaEyeSlash, FaUser, FaGoogle, FaPhone, FaArrowLeft, FaCheck, FaTimes } from 'react-icons/fa';
 import './UserAuthModal.css';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/api';
+import { getGoogleGsi, loadGoogleGsi } from '../../utils/googleGsi';
 
 interface UserAuthModalProps {
   isOpen: boolean;
@@ -15,10 +16,20 @@ interface UserAuthModalProps {
 type AuthStep = 'login' | 'register' | 'forgot' | 'reset';
 
 const API_BASE = '/api/auth';
+const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID || '393005060441-3853o2gk2f1es03g1mjd0a1prej1inu4.apps.googleusercontent.com';
 
 const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalType = 'login', redirectOnSuccess = true }) => {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const googleBtnRef = useRef<HTMLDivElement>(null);
+  const loginRef = useRef(login);
+  const onCloseRef = useRef(onClose);
+  const navigateRef = useRef(navigate);
+  const redirectOnSuccessRef = useRef(redirectOnSuccess);
+  loginRef.current = login;
+  onCloseRef.current = onClose;
+  navigateRef.current = navigate;
+  redirectOnSuccessRef.current = redirectOnSuccess;
 
   // Step state
   const [step, setStep] = useState<AuthStep>('login');
@@ -85,86 +96,68 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
     }
   }, [isOpen, step]);
 
-  // Initialize and Render Official Google Button on Step Mount
+  // Official GSI button: Sign in on Login, Sign up on Register. Script is
+  // warmed on app idle so this should paint as soon as the modal lays out.
   useEffect(() => {
-    if (isOpen && (step === 'login' || step === 'register')) {
-      const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || '393005060441-3853o2gk2f1es03g1mjd0a1prej1inu4.apps.googleusercontent.com';
+    if (!isOpen || (step !== 'login' && step !== 'register')) return;
+    let cancelled = false;
 
-      const renderGoogleBtn = () => {
-        const google = (window as any).google;
-        if (google) {
-          google.accounts.id.initialize({
-            client_id: googleClientId,
-            callback: async (response: any) => {
-              setIsLoading(true);
-              setErrorMessage('');
-              try {
-                const jwtToken = response.credential;
-                if (jwtToken) {
-                  const res = await authService.googleLogin({ token: jwtToken });
-                  if (res.success) {
-                    // No success message: signing in is not an announcement,
-                    // the app switching to the signed-in state is the feedback.
-                    login(res.accessToken || res.token, res.user);
-                    onClose();
-                    if (redirectOnSuccess) navigate('/user/dashboard');
-                  } else {
-                    setErrorMessage(res.message || 'Google Sign-In failed');
-                  }
-                }
-              } catch (e) {
-                setErrorMessage('Google Sign-In verification failed.');
-              } finally {
-                setIsLoading(false);
+    const renderGoogleBtn = () => {
+      if (cancelled) return;
+      const gsi = getGoogleGsi();
+      const container = googleBtnRef.current;
+      if (!gsi || !container) return;
+
+      const width = Math.max(Math.floor(container.getBoundingClientRect().width), 240);
+      gsi.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: async (response: { credential?: string }) => {
+          setIsLoading(true);
+          setErrorMessage('');
+          try {
+            const jwtToken = response.credential;
+            if (jwtToken) {
+              const res = await authService.googleLogin({ token: jwtToken });
+              if (res.success) {
+                loginRef.current(res.accessToken || res.token, res.user);
+                onCloseRef.current();
+                if (redirectOnSuccessRef.current) navigateRef.current('/user/dashboard');
+              } else {
+                setErrorMessage(res.message || 'Google Sign-In failed');
               }
             }
-          });
-
-          const container = document.getElementById('google-btn-container');
-          if (container) {
-            google.accounts.id.renderButton(container, {
-              theme: 'outline',
-              size: 'large',
-              width: container.clientWidth || 320,
-              text: 'continue_with',
-              shape: 'rectangular'
-            });
+          } catch (e) {
+            setErrorMessage('Google Sign-In verification failed.');
+          } finally {
+            setIsLoading(false);
           }
         }
-      };
+      });
 
-      const scheduleRender = () => setTimeout(renderGoogleBtn, 150);
-      if ((window as any).google?.accounts?.id) {
-        scheduleRender();
-        return;
-      }
+      container.replaceChildren();
+      gsi.renderButton(container, {
+        theme: 'outline',
+        size: 'large',
+        width,
+        text: step === 'register' ? 'signup_with' : 'signin_with',
+        shape: 'rectangular'
+      });
+    };
 
-      // Load the GSI client once. Without the id check a fresh <script> was
-      // appended every time the modal opened before the previous one had
-      // finished loading. If a previous load was blocked by CSP, replace it.
-      const existing = document.getElementById('google-gsi-client') as HTMLScriptElement | null;
-      if (existing) {
-        if ((existing as any).dataset.loaded === '1') {
-          scheduleRender();
-        } else {
-          existing.addEventListener('load', scheduleRender, { once: true });
+    loadGoogleGsi({ urgent: true })
+      .then(() => {
+        if (cancelled) return;
+        requestAnimationFrame(() => requestAnimationFrame(renderGoogleBtn));
+      })
+      .catch(() => {
+        if (!cancelled) {
+          console.error('Google Sign-In script blocked or failed to load.');
         }
-        return;
-      }
+      });
 
-      const script = document.createElement('script');
-      script.id = 'google-gsi-client';
-      script.src = 'https://accounts.google.com/gsi/client';
-      script.async = true;
-      script.onload = () => {
-        script.dataset.loaded = '1';
-        scheduleRender();
-      };
-      script.onerror = () => {
-        console.error('Google Sign-In script blocked or failed to load.');
-      };
-      document.body.appendChild(script);
-    }
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen, step]);
 
   // Escape closes the modal, like every other dialog on the site
@@ -405,10 +398,24 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
     }
   };
 
+  const googleButtonLabel = step === 'register' ? 'Sign up with Google' : 'Sign in with Google';
+
+  const renderGoogleSlot = () => (
+    <div
+      className="google-btn-container"
+      ref={googleBtnRef}
+    >
+      <div className="google-auth-btn google-auth-btn--pending" aria-hidden="true">
+        <FaGoogle />
+        <span>{googleButtonLabel}</span>
+      </div>
+    </div>
+  );
+
   // --- Renders ---
   const renderLogin = () => (
     <form onSubmit={handleLoginSubmit} className="auth-form">
-      <div id="google-btn-container" style={{ width: '100%', minHeight: '40px', display: 'flex', justifyContent: 'center', marginBottom: '2px' }}></div>
+      {renderGoogleSlot()}
 
       <div className="auth-divider">
         <span>OR</span>
@@ -460,7 +467,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
 
   const renderRegister = () => (
     <form onSubmit={handleRegisterSubmit} className="auth-form">
-      <div id="google-btn-container" style={{ width: '100%', minHeight: '40px', display: 'flex', justifyContent: 'center', marginBottom: '2px' }}></div>
+      {renderGoogleSlot()}
 
       <div className="auth-divider">
         <span>OR</span>
