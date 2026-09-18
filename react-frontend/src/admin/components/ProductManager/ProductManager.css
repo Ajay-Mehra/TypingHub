@@ -262,6 +262,24 @@
   margin-bottom: 10px;
 }
 
+.form-grid-2col .affiliate-url-group {
+  grid-column: 1 / -1;
+}
+
+.form-hint {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #475569;
+}
+
+.form-hint code {
+  font-size: 11px;
+  background: #f1f5f9;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
 .pm-integrated-form-body input[type="text"],
 .pm-integrated-form-body input[type="number"],
 .pm-integrated-form-body input[type="url"],

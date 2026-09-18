@@ -12,7 +12,7 @@ exports.getAllProducts = async (req, res) => {
       minPrice,
       maxPrice,
       page = 1,
-      limit = 20
+      limit = 100
     } = req.query;
 
     // Build filter object.
@@ -63,10 +63,10 @@ exports.getAllProducts = async (req, res) => {
 
     // Pagination.
     // `limit` was passed through unclamped, so ?limit=100000 dumped the whole
-    // catalogue in one response, and ?page=0 produced a negative skip that
+    // catalogue in one response, and ?page=0 produces a negative skip that
     // Mongo rejects with a 500.
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 100));
     const skip = (pageNum - 1) * limitNum;
 
     const products = await Product.find(filter)

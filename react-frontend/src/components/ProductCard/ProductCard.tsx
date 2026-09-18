@@ -1,8 +1,8 @@
 import React from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faExternalLinkAlt, faShoppingCart, faStar, faEye } from '@fortawesome/free-solid-svg-icons';
-import { Product, calculateDiscountPercent, getAffiliateBuyLabel, getTrackedAffiliateUrl } from '../../types/Product';
+import { Product, calculateDiscountPercent, getAffiliateBuyLabel, getAffiliateHref } from '../../types/Product';
 import './ProductCard.css';
 
 interface ProductCardProps {
@@ -55,20 +55,17 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 		}
 	};
 
+	const trackedAffiliateHref = isAffiliate && targetBuyUrl !== '#'
+		? getAffiliateHref(product, 'store')
+		: '#';
+
 	const handleBuyAction = (e: React.MouseEvent) => {
 		e.preventDefault();
 		e.stopPropagation();
 		if (onBuyNow) return onBuyNow(product);
 
-		if (isAffiliate && targetBuyUrl !== '#') {
-			const trackedUrl = getTrackedAffiliateUrl(targetBuyUrl, slug || 'deal', 'store');
-			window.open(trackedUrl, '_blank', 'noopener,noreferrer');
-		} else {
-			if (onAddToCart) {
-				onAddToCart(product);
-			} else {
-				alert(`🛒 Product "${title}" added to your TypeGear Cart!`);
-			}
+		if (onAddToCart) {
+			onAddToCart(product);
 		}
 	};
 
@@ -91,7 +88,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 	};
 
 	return (
-		<Link to={`/products/${slug || _id}`} className="product-card" title={`View details for ${title}`}>
+		<article className="product-card" title={`View details for ${title}`} onClick={handleCardClick}>
 			{/* Product Image Wrapper */}
 			<div className="product-image-wrapper">
 				<img 
@@ -137,25 +134,29 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 						<span>Details</span>
 					</span>
 
-					<button 
-						className={`btn buy-btn ${isAffiliate ? 'affiliate-cta' : 'self-cta'}`} 
-						onClick={handleBuyAction}
-					>
-						{isAffiliate ? (
-							<>
-								<span>{getAffiliateBuyLabel(product)}</span>
-								<FontAwesomeIcon icon={faExternalLinkAlt} className="cta-icon" />
-							</>
-						) : (
-							<>
-								<span>{productType === 'vendor' ? 'Buy from Seller' : 'Add to Cart'}</span>
-								<FontAwesomeIcon icon={faShoppingCart} className="cta-icon" />
-							</>
-						)}
-					</button>
+					{isAffiliate && trackedAffiliateHref !== '#' ? (
+						<a
+							className="btn buy-btn affiliate-cta"
+							href={trackedAffiliateHref}
+							target="_blank"
+							rel="nofollow sponsored noopener noreferrer"
+							onClick={(e) => e.stopPropagation()}
+						>
+							<span>{getAffiliateBuyLabel(product)}</span>
+							<FontAwesomeIcon icon={faExternalLinkAlt} className="cta-icon" />
+						</a>
+					) : (
+						<button
+							className="btn buy-btn self-cta"
+							onClick={handleBuyAction}
+						>
+							<span>{productType === 'vendor' ? 'Buy from Seller' : 'Add to Cart'}</span>
+							<FontAwesomeIcon icon={faShoppingCart} className="cta-icon" />
+						</button>
+					)}
 				</div>
 			</div>
-		</Link>
+		</article>
 	);
 };
 

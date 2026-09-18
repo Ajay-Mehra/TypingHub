@@ -193,10 +193,45 @@ export const productAPI = {
 				}
 			});
 		}
-		
-		const response = await fetch(`${API_BASE_URL}/api/products?${queryParams}`);
-		if (!response.ok) throw new Error('Failed to fetch products');
-		return response.json();
+
+		// Store and admin list the full catalogue. The API defaults to 20 per
+		// page, so a call without page/limit used to hide everything after SKU 20.
+		const wantsSinglePage = params?.page !== undefined || params?.limit !== undefined;
+		if (!wantsSinglePage) {
+			queryParams.set('limit', '100');
+		}
+
+		const fetchPage = async (qs: URLSearchParams) => {
+			const response = await fetch(`${API_BASE_URL}/api/products?${qs.toString()}`);
+			if (!response.ok) throw new Error('Failed to fetch products');
+			return response.json();
+		};
+
+		const first = await fetchPage(queryParams);
+		if (wantsSinglePage || !first.pagination?.hasNext) {
+			return first;
+		}
+
+		const products = [...(first.products || [])];
+		const totalPages = Number(first.pagination.totalPages) || 1;
+		for (let page = 2; page <= totalPages; page++) {
+			queryParams.set('page', String(page));
+			const chunk = await fetchPage(queryParams);
+			products.push(...(chunk.products || []));
+		}
+
+		return {
+			...first,
+			products,
+			pagination: {
+				...first.pagination,
+				currentPage: 1,
+				totalPages: 1,
+				hasNext: false,
+				hasPrev: false,
+				totalProducts: first.pagination.totalProducts ?? products.length
+			}
+		};
 	},
 
 	// Get product by slug

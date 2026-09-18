@@ -20,7 +20,7 @@ import {
   faSave,
   faChevronDown
 } from '@fortawesome/free-solid-svg-icons';
-import { Product } from '../../../types/Product';
+import { Product, detectAffiliateVendor } from '../../../types/Product';
 import { productAPI } from '../../../services/api';
 import { getAccessToken } from '../../../utils/authToken';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -160,7 +160,7 @@ const ProductManager: React.FC = () => {
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
   const [isDeletingBulk, setIsDeletingBulk] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(50);
   const [isCategoryDropOpen, setIsCategoryDropOpen] = useState(false);
   const [catSearchText, setCatSearchText] = useState('');
 
@@ -204,6 +204,8 @@ const ProductManager: React.FC = () => {
     { id: 'all', name: 'All Categories' },
     { id: 'keyboard', name: 'Keyboards' },
     { id: 'mouse', name: 'Mouse & Mousepads' },
+    { id: 'laptop', name: 'Laptops' },
+    { id: 'wrist-rest', name: 'Wrist Rests' },
     { id: 'furniture', name: 'Furniture' },
     { id: 'electronics', name: 'Electronics' },
     { id: 'books', name: 'Books & Study' },
@@ -745,6 +747,8 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
   const categories = [
     { id: 'keyboard', name: 'Keyboards' },
     { id: 'mouse', name: 'Mouse & Mousepads' },
+    { id: 'laptop', name: 'Laptops' },
+    { id: 'wrist-rest', name: 'Wrist Rests' },
     { id: 'furniture', name: 'Furniture & Chairs' },
     { id: 'electronics', name: 'Electronics & Monitors' },
     { id: 'books', name: 'Books & Study Material' },
@@ -885,14 +889,28 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                   {/* Conditional Source Fields inside Grid */}
                   {form.productType === 'affiliate' && (
                     <>
-                      <div className="form-group">
+                      <div className="form-group affiliate-url-group">
                         <label>Affiliate Buy URL *</label>
                         <input
                           type="text"
                           value={form.affiliateUrl || form.buyUrl}
-                          onChange={(e) => setForm(p => ({ ...p, affiliateUrl: e.target.value, buyUrl: e.target.value }))}
-                          placeholder="https://amazon.in/dp/..."
+                          onChange={(e) => {
+                            const affiliateUrl = e.target.value.trim();
+                            const detected = detectAffiliateVendor(affiliateUrl);
+                            setForm(p => ({
+                              ...p,
+                              affiliateUrl,
+                              buyUrl: affiliateUrl,
+                              vendor: detected === 'other' ? p.vendor : detected
+                            }));
+                          }}
+                          placeholder="Amazon SiteStripe Full Link, or CueLinks Link Kit URL"
                         />
+                        <p className="form-hint">
+                          Amazon: paste SiteStripe <strong>Full Link</strong> from amazon.in (must include <code>/dp/ASIN</code> and <code>tag=typinghuboffi-21</code>).
+                          Flipkart and other sites: generate the URL in CueLinks Link Kit, then paste the <code>linksredirect.com</code> / <code>clnk.in</code> result here.
+                          Do not paste <code>amzn.to</code>, <code>link.amazon.in</code>, or a raw Flipkart URL.
+                        </p>
                       </div>
                       <div className="form-group">
                         <label>Vendor Platform *</label>

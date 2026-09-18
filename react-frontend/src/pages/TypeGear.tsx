@@ -11,7 +11,7 @@ import {
 	faChevronDown, faGraduationCap, faBoxOpen, faCreditCard, faExternalLinkAlt
 } from '@fortawesome/free-solid-svg-icons';
 import ProductCard from '../components/ProductCard/ProductCard';
-import { Product, getAffiliateBuyLabel, getTrackedAffiliateUrl } from '../types/Product';
+import { Product, getAffiliateBuyLabel, getAffiliateHref } from '../types/Product';
 import { productAPI, cartAPI, orderAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { getAccessToken } from '../utils/authToken';
@@ -25,9 +25,9 @@ interface CartItem {
 }
 
 const TRUST_PERKS = [
-	{ icon: faKeyboard, text: 'TCS iON Exam Standard' },
-	{ icon: faShieldAlt, text: '100% Genuine Direct Links' },
-	{ icon: faTruckFast, text: 'Fast Dispatch Across India' }
+	{ icon: faKeyboard, text: 'Full-size exam layouts' },
+	{ icon: faShieldAlt, text: 'Amazon & Flipkart partner links' },
+	{ icon: faTruckFast, text: 'Delivery shown on the seller site' }
 ];
 
 const HERO_SLIDES = [
@@ -35,7 +35,7 @@ const HERO_SLIDES = [
 		id: 1,
 		tag: 'VERIFIED PARTNERS',
 		title: 'Amazon & Flipkart Deals',
-		subtitle: '100% Genuine Direct Store Links',
+		subtitle: 'Direct product pages for typing gear',
 		type: 'logos',
 		logos: [
 			{ name: 'Amazon', img: '/images/amazon-logo.png' },
@@ -45,26 +45,26 @@ const HERO_SLIDES = [
 	{
 		id: 2,
 		tag: 'EXAM HIGHLIGHT',
-		title: 'TCS iON Standard Keyboards',
-		subtitle: 'SSC CGL, CHSL & RRB DEST Tested',
+		title: 'Full-size practice keyboards',
+		subtitle: 'Layouts used for SSC CGL, CHSL & RRB DEST practice',
 		type: 'badge',
-		badgeText: '⚡ Full 45g-60g Key Travel Simulation'
+		badgeText: 'Quiet membrane keys, 104-key numpad'
 	},
 	{
 		id: 3,
 		tag: 'LIMITED DEALS',
-		title: 'Up to 50% OFF Gear',
-		subtitle: 'Ergonomic Memory Foam Wrist Rests',
+		title: 'Budget student typing gear',
+		subtitle: 'Keyboards, mice, pads, and wrist rests',
 		type: 'badge',
-		badgeText: '🎁 Free Fast Delivery Included'
+		badgeText: 'Prices and delivery on Amazon & Flipkart'
 	},
 	{
 		id: 4,
 		tag: 'STUDY MANUALS',
 		title: 'Govt Exam Passage Guides',
-		subtitle: 'Krutidev & Mangal Hindi Manuals',
+		subtitle: 'Krutidev & Mangal Hindi manuals',
 		type: 'badge',
-		badgeText: '📚 100+ Actual Exam Passages'
+		badgeText: 'Practice passages for DEST-style tests'
 	}
 ];
 
@@ -443,18 +443,9 @@ const TypeGear: React.FC = () => {
 	const handleAddToCart = (product: Product) => {
 		const isAffiliate = product.productType === 'affiliate' || Boolean(product.affiliateUrl && product.productType !== 'self');
 		if (isAffiliate) {
-			const targetBuyUrl = product.buyUrl || product.affiliateUrl || '#';
-			if (targetBuyUrl !== '#') {
-				try {
-					const url = new URL(targetBuyUrl);
-					url.searchParams.set('utm_source', 'typegear');
-					url.searchParams.set('utm_medium', 'store');
-					url.searchParams.set('utm_campaign', 'products');
-					url.searchParams.set('utm_content', product.slug || 'deal');
-					window.open(url.toString(), '_blank', 'noopener,noreferrer');
-				} catch {
-					window.open(targetBuyUrl, '_blank', 'noopener,noreferrer');
-				}
+			const trackedUrl = getAffiliateHref(product, 'store');
+			if (trackedUrl && trackedUrl !== '#') {
+				window.open(trackedUrl, '_blank', 'noopener,noreferrer');
 			}
 			return;
 		}
@@ -595,6 +586,7 @@ const TypeGear: React.FC = () => {
 		{ id: 'all', name: 'All Products', icon: faSearch },
 		{ id: 'keyboard', name: 'Keyboards', icon: faKeyboard },
 		{ id: 'mouse', name: 'Mouse & Pads', icon: faLaptop },
+		{ id: 'laptop', name: 'Laptops', icon: faLaptop },
 		{ id: 'wrist-rest', name: 'Wrist Rests', icon: faChair },
 		{ id: 'lighting', name: 'Lighting', icon: faLightbulb },
 		{ id: 'furniture', name: 'Furniture', icon: faChair },
@@ -607,8 +599,8 @@ const TypeGear: React.FC = () => {
 		<>
 			<div id="typegear-store-page">
 			<Helmet>
-				<title>TypeGear Store — Performance Keyboards, Wrist Rests &amp; Accessories | TypingHub</title>
-				<meta name="description" content="TypeGear Store by TypingHub: Shop curated mechanical keyboards, ergonomic wrist rests, desk pads, and official government exam typing books." />
+				<title>TypeGear Store — Keyboards, Mice &amp; Typing Accessories | TypingHub</title>
+				<meta name="description" content="TypeGear Store by TypingHub: partner Amazon and Flipkart listings for full-size keyboards, mice, mouse pads, laptop stands, and exam typing accessories." />
 				<meta name="keywords" content="typegear, typing tools, keyboard, mechanical keyboard, ergonomic wrist rest, typing practice, Amazon, Flipkart, typing speed, typing test, government exam typing" />
 				<link rel="canonical" href="https://typinghub.in/typegear" />
 			</Helmet>
@@ -622,8 +614,8 @@ const TypeGear: React.FC = () => {
 						<div className="amazon-location-box" title="Delivering across India">
 							<FontAwesomeIcon icon={faMapMarkerAlt} className="amazon-location-icon" />
 							<div className="amazon-location-text">
-								<span className="amazon-subtext">Delivering across India</span>
-								<strong className="amazon-maintext">Fast Dispatch &amp; Free Delivery</strong>
+								<span className="amazon-subtext">Partner listings across India</span>
+								<strong className="amazon-maintext">Amazon &amp; Flipkart delivery</strong>
 							</div>
 						</div>
 
@@ -638,6 +630,7 @@ const TypeGear: React.FC = () => {
 								<option value="all">All Products</option>
 								<option value="keyboard">Keyboards</option>
 								<option value="mouse">Mouse &amp; Pads</option>
+								<option value="laptop">Laptops</option>
 								<option value="wrist-rest">Wrist Rests</option>
 								<option value="lighting">Lighting</option>
 								<option value="furniture">Furniture</option>
@@ -648,7 +641,7 @@ const TypeGear: React.FC = () => {
 
 							<input
 								type="text"
-								placeholder="Search TypeGear Store — Keyboards, Wrist Rests, Mouse, Books..."
+								placeholder="Search TypeGear — keyboards, mice, laptops, pads, books..."
 								value={searchTerm}
 								onChange={(e) => setSearchTerm(e.target.value)}
 								className="amazon-search-input"
@@ -806,7 +799,7 @@ const TypeGear: React.FC = () => {
 													/>
 												</div>
 												<div className="lightning-details">
-													<span className="hero-deal-category">{(item.category || 'gear').toUpperCase()} • EXAM VERIFIED</span>
+													<span className="hero-deal-category">{(item.category || 'gear').toUpperCase()} • PARTNER DEAL</span>
 													<h3
 														className="lightning-title"
 														onClick={() => navigate(targetUrl)}
@@ -828,19 +821,15 @@ const TypeGear: React.FC = () => {
 															View Details ➔
 														</button>
 														{item.productType === 'affiliate' || Boolean(item.affiliateUrl && item.productType !== 'self') ? (
-															<button 
-																className="hero-deal-buy-btn affiliate-cta" 
-																onClick={() => {
-																	const targetBuyUrl = item.buyUrl || item.affiliateUrl || '#';
-																	if (targetBuyUrl !== '#') {
-																		const trackedUrl = getTrackedAffiliateUrl(targetBuyUrl, item.slug || 'deal', 'store');
-																		window.open(trackedUrl, '_blank', 'noopener,noreferrer');
-																	}
-																}}
+															<a
+																className="hero-deal-buy-btn affiliate-cta"
+																href={getAffiliateHref(item, 'store')}
+																target="_blank"
+																rel="nofollow sponsored noopener noreferrer"
 															>
 																<span>{getAffiliateBuyLabel(item)}</span>
 																<FontAwesomeIcon icon={faExternalLinkAlt} style={{ marginLeft: '6px' }} />
-															</button>
+															</a>
 														) : (
 															<button className="hero-deal-buy-btn" onClick={() => handleAddToCart(item)}>
 																<FontAwesomeIcon icon={faShoppingCart} /> Add to Cart
@@ -893,7 +882,9 @@ const TypeGear: React.FC = () => {
 					<div className="horizontal-slider-header">
 						<div className="slider-header-title">
 							<h2>🛍️ Explore All Products</h2>
-							<span className="slider-subtitle">Browse curated keyboards, wrist rests, and study accessories</span>
+							<span className="slider-subtitle">
+								{filteredProducts.length} items — keyboards, mice, and study accessories
+							</span>
 						</div>
 					</div>
 
@@ -1172,14 +1163,14 @@ const TypeGear: React.FC = () => {
 									<div className="empty-icon-circle">
 										<FontAwesomeIcon icon={faShoppingCart} className="empty-cart-icon" />
 									</div>
-									<h4 className="empty-title">Your Cart is Currently Empty</h4>
+									<h4 className="empty-title">Cart is for TypeGear stock only</h4>
 									<p className="empty-sub">
-										Looking for DEST &amp; CGL typing keyboards, wrist rests, or desk mats? Explore our official store items!
+										Amazon and Flipkart items open on the seller site and are not added here. Use this cart when you sell a keyboard or accessory from TypeGear inventory.
 									</p>
 
 									<div className="empty-cart-perks">
-										<div className="empty-perk-item">⚡ Express 3-Day Dispatch Across India</div>
-										<div className="empty-perk-item">🛡️ 100% Genuine TypeGear Guarantee</div>
+										<div className="empty-perk-item">Partner listings open in a new tab</div>
+										<div className="empty-perk-item">Razorpay checkout is only for stock you ship</div>
 									</div>
 
 									<button className="empty-browse-btn" onClick={() => setIsCartModalOpen(false)}>
@@ -1282,8 +1273,8 @@ const TypeGear: React.FC = () => {
 										</div>
 									)}
 									<div className="cart-delivery-row">
-										<span>Express Shipping</span>
-										<span className="free-shipping-tag">FREE</span>
+										<span>Shipping (TypeGear stock)</span>
+										<span className="free-shipping-tag">As quoted at checkout</span>
 									</div>
 									<div className="cart-tax-row">
 										<span>Estimated GST / Taxes</span>
@@ -1297,9 +1288,9 @@ const TypeGear: React.FC = () => {
 
 								{/* Trust Badges */}
 								<div className="cart-trust-badges">
-									<span>🔒 256-Bit SSL</span>
-									<span>🚚 3-Day Express</span>
-									<span>🔄 7-Day Returns</span>
+									<span>Razorpay checkout</span>
+									<span>TypeGear stock only</span>
+									<span>Partner items buy on Amazon / Flipkart</span>
 								</div>
 
 								<button

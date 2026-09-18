@@ -79,6 +79,10 @@ export const getCategoryDisplayName = (category: string): string => {
       return 'Keyboards';
     case 'mouse':
       return 'Mouse & Mousepads';
+    case 'laptop':
+      return 'Laptops';
+    case 'wrist-rest':
+      return 'Wrist Rests';
     case 'furniture':
       return 'Furniture';
     case 'electronics':
@@ -159,22 +163,85 @@ export const getAffiliateBuyLabel = (product: Product): string => {
 
 export const AMAZON_ASSOCIATE_TAG = 'typinghuboffi-21';
 
-// Helper to centralize and generate tracked affiliate URLs with Amazon Associates tags
+const normalizeHost = (hostname: string): string => hostname.replace(/^www\./i, '').toLowerCase();
+
+const isCueLinksHost = (hostname: string): boolean => {
+  const host = normalizeHost(hostname);
+  return (
+    host === 'linksredirect.com' ||
+    host.endsWith('.linksredirect.com') ||
+    host === 'clnk.in' ||
+    host.endsWith('.clnk.in') ||
+    host === 'cuelinks.com' ||
+    host.endsWith('.cuelinks.com')
+  );
+};
+
+const isAmazonShortHost = (hostname: string): boolean => {
+  const host = normalizeHost(hostname);
+  return host === 'amzn.to' || host === 'amzn.in' || host.startsWith('link.amazon.');
+};
+
+const isAmazonStoreHost = (hostname: string): boolean => {
+  const host = normalizeHost(hostname);
+  if (isAmazonShortHost(host)) return false;
+  return host === 'amazon.in' || host === 'amazon.com' || host.endsWith('.amazon.in') || host.endsWith('.amazon.com');
+};
+
+const isFlipkartHost = (hostname: string): boolean => {
+  const host = normalizeHost(hostname);
+  return host === 'flipkart.com' || host.endsWith('.flipkart.com') || host === 'dl.flipkart.com' || host === 'fkrt.it';
+};
+
+/** Infer marketplace from a pasted Amazon, Flipkart, or CueLinks URL. */
+export const detectAffiliateVendor = (urlStr: string): 'amazon' | 'flipkart' | 'other' => {
+  if (!urlStr) return 'other';
+  try {
+    const url = new URL(urlStr);
+    const host = normalizeHost(url.hostname);
+    if (isCueLinksHost(host)) {
+      const inner = url.searchParams.get('url') || url.searchParams.get('dest') || '';
+      if (inner) return detectAffiliateVendor(inner);
+      return 'other';
+    }
+    if (isAmazonStoreHost(host) || isAmazonShortHost(host)) return 'amazon';
+    if (isFlipkartHost(host)) return 'flipkart';
+    return 'other';
+  } catch {
+    return 'other';
+  }
+};
+
+// Amazon Associates tag on amazon.in product URLs. CueLinks and Amazon short links stay unchanged.
 export const getTrackedAffiliateUrl = (urlStr: string, slug: string = 'deal', source: string = 'store'): string => {
   if (!urlStr || urlStr === '#') return '#';
   try {
     const url = new URL(urlStr);
-    // Amazon Affiliate tagging
-    if (url.hostname.includes('amazon.')) {
-      url.searchParams.set('tag', AMAZON_ASSOCIATE_TAG);
+    const host = normalizeHost(url.hostname);
+
+    if (isCueLinksHost(host) || isAmazonShortHost(host)) {
+      return urlStr;
     }
-    // Generic tracking tags
+
+    if (isAmazonStoreHost(host)) {
+      url.searchParams.set('tag', AMAZON_ASSOCIATE_TAG);
+      return url.toString();
+    }
+
     url.searchParams.set('utm_source', 'typegear');
     url.searchParams.set('utm_medium', source);
     url.searchParams.set('utm_campaign', 'products');
     url.searchParams.set('utm_content', slug);
     return url.toString();
-  } catch (e) {
+  } catch {
     return urlStr;
   }
+};
+
+export const getAffiliateHref = (
+  product: Pick<Product, 'buyUrl' | 'affiliateUrl' | 'slug'>,
+  source: string = 'store'
+): string => {
+  const raw = product.buyUrl || product.affiliateUrl || '';
+  return getTrackedAffiliateUrl(raw, product.slug || 'deal', source);
 };

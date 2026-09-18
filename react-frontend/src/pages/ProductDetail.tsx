@@ -80,7 +80,7 @@ const ProductDetail: React.FC = () => {
     // Scheme-checked: affiliateUrl is admin/vendor-supplied and lands in an
     // anchor href, where a `javascript:` value would execute on click.
     return safeExternalUrl(
-      getTrackedAffiliateUrl(product.affiliateUrl, product.slug, 'affiliate'),
+      getTrackedAffiliateUrl(product.buyUrl || product.affiliateUrl, product.slug, 'affiliate'),
       ''
     );
   }, [product]);
@@ -524,7 +524,7 @@ const ProductDetail: React.FC = () => {
                       <a 
                         href={affiliateUrl} 
                         target="_blank" 
-                        rel="noopener noreferrer"
+                        rel="nofollow sponsored noopener noreferrer"
                         className={`pd-btn-market-primary ${product.vendor === 'amazon' ? 'amazon-theme' : 'market-theme'}`}
                         onClick={handleBuyClick}
                       >
@@ -567,7 +567,10 @@ const ProductDetail: React.FC = () => {
                           const isAff = product.productType === 'affiliate' || Boolean(product.affiliateUrl && product.productType !== 'self');
                           if (isAff) {
                             // window.open() honours the javascript: scheme too.
-                            const targetBuyUrl = safeExternalUrl(product.buyUrl || product.affiliateUrl, '');
+                            const targetBuyUrl = safeExternalUrl(
+                              getTrackedAffiliateUrl(product.buyUrl || product.affiliateUrl || '', product.slug, 'affiliate'),
+                              ''
+                            );
                             if (targetBuyUrl) {
                               window.open(targetBuyUrl, '_blank', 'noopener,noreferrer');
                             }
