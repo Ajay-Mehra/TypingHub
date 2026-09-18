@@ -131,21 +131,22 @@ function generateSlug(title) {
 
 // Pre-save middleware: auto-generate slug, calculate read time, set publishedAt
 blogSchema.pre('save', async function(next) {
-  // Auto-generate slug if not provided or title changed
-  if ((!this.slug || this.isModified('title')) && this.title) {
-    const baseSlug = generateSlug(this.title);
+  if (this.isModified('slug') && this.slug) {
+    this.slug = generateSlug(this.slug);
+  }
+  // Keep an existing public URL when the title changes. Only mint a slug if
+  // the post still has none (create, or an admin-cleared slug).
+  if (!this.slug && this.title) {
+    this.slug = generateSlug(this.title);
+  }
+
+  if (this.slug) {
+    const baseSlug = this.slug;
     let slug = baseSlug;
     let counter = 1;
-
-    // Ensure uniqueness
-    const existing = await this.constructor.findOne({ slug, _id: { $ne: this._id } });
-    if (existing) {
-      while (true) {
-        slug = `${baseSlug}-${counter}`;
-        const dup = await this.constructor.findOne({ slug, _id: { $ne: this._id } });
-        if (!dup) break;
-        counter++;
-      }
+    while (await this.constructor.findOne({ slug, _id: { $ne: this._id } })) {
+      slug = `${baseSlug}-${counter}`;
+      counter += 1;
     }
     this.slug = slug;
   }

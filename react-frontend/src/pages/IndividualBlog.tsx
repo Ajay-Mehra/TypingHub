@@ -148,7 +148,7 @@ const IndividualBlog: React.FC = () => {
   // allowlist below (processBlogContent) restricts them to trusted players.
   const SANITIZE_CONFIG = {
     ADD_TAGS: ['iframe'],
-    ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling'],
+    ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'scrolling', 'style', 'class', 'data-list'],
   };
 
   const VIDEO_HOSTS = /^https:\/\/(www\.)?(youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/|player\.vimeo\.com\/video\/)/;
@@ -339,6 +339,8 @@ const IndividualBlog: React.FC = () => {
           _id: 'preview',
           title: parsed.title || 'Untitled Blog',
           content: parsed.content || '',
+          image: parsed.image || '',
+          ogImage: parsed.ogImage || parsed.image || '',
           category: parsed.category || 'typing-tips',
           tags: parsed.tags || [],
           readTime: parsed.readTime || Math.max(1, Math.ceil(plain.split(/\s+/).filter(Boolean).length / 200)),
@@ -417,10 +419,23 @@ const IndividualBlog: React.FC = () => {
 
   const fetchRelatedBlogs = async (currentBlog: Blog) => {
     try {
-      const response = await axios.get(`${API_CONFIG.BASE_URL}/blogs`);
-      const allBlogs = response.data.blogs || response.data;
+      const allBlogs: Blog[] = [];
+      let page = 1;
+      let hasMorePages = true;
+      while (hasMorePages && page <= 20) {
+        const response = await axios.get(`${API_CONFIG.BASE_URL}/blogs?limit=100&page=${page}`);
+        const batch = Array.isArray(response.data) ? response.data : (response.data?.blogs || []);
+        allBlogs.push(...batch);
+        hasMorePages = Boolean(response.data?.hasMore);
+        page += 1;
+      }
       const related = allBlogs
         .filter((b: Blog) => b._id !== currentBlog._id)
+        .sort((a: Blog, b: Blog) => {
+          const aMatch = a.category === currentBlog.category ? 0 : 1;
+          const bMatch = b.category === currentBlog.category ? 0 : 1;
+          return aMatch - bMatch;
+        })
         .slice(0, 4);
       setRelatedBlogs(related);
     } catch (err) {
@@ -585,6 +600,8 @@ const IndividualBlog: React.FC = () => {
   const seoTitle = blog.metaTitle || blog.title;
   const seoDescription = blog.metaDescription || stripHtml(blog.content).substring(0, 160);
   const seoImage = blog.ogImage || blog.image;
+  const isPreview = blog._id === 'preview';
+  const publicUrl = `${window.location.origin}/blog/${blog.slug || blog._id}`;
 
   return (
     <main id="blog-page" className="main-content individual-blog-page">
@@ -592,13 +609,13 @@ const IndividualBlog: React.FC = () => {
         <title>{seoTitle} - TypingHub Blog</title>
         <meta name="description" content={seoDescription} />
         <meta name="keywords" content={blog.tags?.join(', ') || 'typing practice, SSC CGL, RRB NTPC'} />
-        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <meta name="robots" content={isPreview ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
         <meta property="og:title" content={seoTitle} />
         <meta property="og:description" content={seoDescription} />
         {seoImage && <meta property="og:image" content={seoImage} />}
-        <meta property="og:url" content={`${window.location.origin}/blog/${blog.slug || blog._id}`} />
+        {!isPreview && <meta property="og:url" content={publicUrl} />}
         <meta property="og:type" content="article" />
-        <link rel="canonical" href={`${window.location.origin}/blog/${blog.slug || blog._id}`} />
+        {!isPreview && <link rel="canonical" href={publicUrl} />}
       </Helmet>
 
       {blog._id === 'preview' && (

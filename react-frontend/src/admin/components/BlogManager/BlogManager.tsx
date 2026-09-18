@@ -44,6 +44,45 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { isSuperAdminUser } from '../../constants/departments';
 import { deleteDirectlyOrRequest } from '../../utils/contentDeletion';
 
+const parseTagList = (raw: string): string[] =>
+  raw.split(',').map((tag) => tag.trim()).filter((tag) => tag.length > 0);
+
+const isEmptyHtml = (html?: string): boolean => {
+  const text = (html || '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return !text;
+};
+
+const toDatetimeLocal = (iso?: string): string => {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
+const mediaUrl = (src?: string): string => {
+  if (!src) return '';
+  if (/^(https?:|data:|blob:)/i.test(src)) return src;
+  const origin = API_CONFIG.STATIC_URL.replace(/\/uploads\/?$/, '');
+  return `${origin}${src.startsWith('/') ? src : `/${src}`}`;
+};
+
+const clickRibbonControl = (selector: string) => {
+  const el = document.querySelector(`#word-ribbon-toolbar ${selector}`) as HTMLElement | null;
+  el?.click();
+};
+
+const setRibbonSelect = (selector: string, value: string) => {
+  const el = document.querySelector(`#word-ribbon-toolbar ${selector}`) as HTMLSelectElement | null;
+  if (!el) return;
+  el.value = value;
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+};
+
 // Quill registration, table module, toolbar and handlers all live in
 // quillWordSetup.ts — imported above for its side effects and wordModules.
 
@@ -116,6 +155,7 @@ const BlogManager: React.FC = () => {
     metaDescription: '',
     ogImage: '',
     publishedAt: '',
+    slug: '',
   });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [imageUploading, setImageUploading] = useState(false);
@@ -124,6 +164,7 @@ const BlogManager: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const blogsPerPage = 10;
   const [toast, setToast] = useState<{ show: boolean; type: ToastType; message: string }>({ show: false, type: 'info', message: '' });
+  const [tagsInput, setTagsInput] = useState('');
 
   // New states
   const [adminSearch, setAdminSearch] = useState('');
@@ -131,7 +172,6 @@ const BlogManager: React.FC = () => {
   const [selectedBlogs, setSelectedBlogs] = useState<Set<string>>(new Set());
   const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
   const [showAnalytics, setShowAnalytics] = useState(false);
-  const [showSEO, setShowSEO] = useState(false);
   const [commentsModal, setCommentsModal] = useState<Blog | null>(null);
   const [showTrash, setShowTrash] = useState(false);
   const [formTab, setFormTab] = useState<'basic' | 'media' | 'seo'>('basic');
@@ -177,24 +217,29 @@ const BlogManager: React.FC = () => {
       const token = getAccessToken();
       if (!token) throw new Error('Authentication required');
 
-      let url = `${API_CONFIG.BASE_URL}/blogs?includeTrash=true`;
-      if (adminSearch) url += `&search=${encodeURIComponent(adminSearch)}`;
-      if (statusFilter !== 'all') url += `&status=${statusFilter}`;
-
-      const response = await fetch(url, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      };
+      const loadPage = async (page: number) => {
+        let url = `${API_CONFIG.BASE_URL}/blogs?includeTrash=true&limit=100&page=${page}&status=${encodeURIComponent(statusFilter)}`;
+        if (adminSearch) url += `&search=${encodeURIComponent(adminSearch)}`;
+        const response = await fetch(url, { headers });
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.message || `Failed to fetch blogs (${response.status})`);
         }
-      });
+        return response.json();
+      };
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `Failed to fetch blogs (${response.status})`);
+      const first = await loadPage(1);
+      const collected = [...(first.blogs || [])];
+      const totalPages = Math.max(1, Number(first.totalPages) || 1);
+      for (let page = 2; page <= Math.min(totalPages, 20); page++) {
+        const chunk = await loadPage(page);
+        collected.push(...(chunk.blogs || []));
       }
-
-      const data = await response.json();
-      setBlogs(data.blogs || data);
+      setBlogs(collected);
       setError(null);
     } catch (err: any) {
       console.error('Error fetching blogs:', err);
@@ -257,7 +302,7 @@ const BlogManager: React.FC = () => {
   };
 
   const handleDeleteCategory = async (id: string) => {
-    if (!window.confirm('Delete this category?')) return;
+    if (!window.confirm('Delete this category? Posts that still use it must be moved first.')) return;
     try {
       const token = getAccessToken();
       if (!token) return;
@@ -284,6 +329,7 @@ const BlogManager: React.FC = () => {
       category: form.category || 'typing-tips',
       tags: form.tags || [],
       image: form.image || '',
+      ogImage: form.ogImage || form.image || '',
       author: form.author || 'TypingHub Editorial',
       readTime: Number(form.readTime) || 0,
       createdAt: new Date().toISOString(),
@@ -295,13 +341,16 @@ const BlogManager: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchBlogs(true);
     fetchAnalytics();
     fetchCategories();
   }, []);
 
   useEffect(() => {
-    fetchBlogs();
+    const timer = window.setTimeout(() => {
+      fetchBlogs(blogs.length === 0 && !adminSearch);
+    }, adminSearch ? 280 : 0);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminSearch, statusFilter]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -310,8 +359,7 @@ const BlogManager: React.FC = () => {
   };
 
   const handleTagsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const tags = e.target.value.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0);
-    setForm({ ...form, tags });
+    setTagsInput(e.target.value);
   };
 
   const handleContentChange = (value: string) => {
@@ -437,12 +485,31 @@ const BlogManager: React.FC = () => {
       const token = getAccessToken();
       if (!token) throw new Error('Authentication required');
 
-      const submitData = { ...form };
+      const submitData: Record<string, unknown> = {
+        ...form,
+        tags: parseTagList(tagsInput),
+        ogImage: form.ogImage || form.image || ''
+      };
+      if (!form.title?.trim()) {
+        throw new Error('Title is required');
+      }
+      if (isEmptyHtml(form.content)) {
+        throw new Error('Write some article content before saving');
+      }
       if (!submitData.readTime && submitData.content) {
-        const plainText = submitData.content.replace(/<[^>]+>/g, '');
+        const plainText = String(submitData.content).replace(/<[^>]+>/g, '');
         submitData.readTime = Math.ceil(plainText.split(/\s+/).length / 200);
       }
-      if (!submitData.publishedAt) submitData.publishedAt = undefined as any;
+      if (form.publishedAt) {
+        const scheduled = new Date(form.publishedAt);
+        submitData.publishedAt = Number.isNaN(scheduled.getTime()) ? undefined : scheduled.toISOString();
+      } else {
+        delete submitData.publishedAt;
+      }
+      if (typeof submitData.slug === 'string') {
+        submitData.slug = submitData.slug.trim();
+        if (!submitData.slug) delete submitData.slug;
+      }
 
       const response = await fetch(
         editingId ? `${API_CONFIG.BASE_URL}/blogs/${editingId}` : `${API_CONFIG.BASE_URL}/blogs`,
@@ -477,12 +544,13 @@ const BlogManager: React.FC = () => {
   const resetForm = () => {
     setForm({
       category: 'typing-tips', tags: [], author: 'TypingHub', status: 'published',
-      featured: false, metaTitle: '', metaDescription: '', ogImage: '', publishedAt: ''
+      featured: false, metaTitle: '', metaDescription: '', ogImage: '', publishedAt: '', slug: ''
     });
+    setTagsInput('');
     setEditingId(null);
     setShowForm(false);
     setFormError(null);
-    setShowSEO(false);
+    setFormTab('basic');
   };
 
   const decodeHtml = (html: string): string => {
@@ -521,12 +589,14 @@ const BlogManager: React.FC = () => {
       metaTitle: blog.metaTitle || '',
       metaDescription: blog.metaDescription || '',
       ogImage: blog.ogImage || '',
-      publishedAt: blog.publishedAt ? new Date(blog.publishedAt).toISOString().slice(0, 16) : '',
+      publishedAt: toDatetimeLocal(blog.publishedAt),
+      slug: blog.slug || '',
     });
+    setTagsInput((blog.tags || []).join(', '));
     setEditingId(blog._id);
     setShowForm(true);
+    setFormTab('basic');
     setFormError(null);
-    setShowSEO(false);
   };
 
   const handleDelete = async (id: string) => {
@@ -827,7 +897,7 @@ const BlogManager: React.FC = () => {
               {!showTrash && (
                 <button
                   className="add-blog-btn-header"
-                  onClick={() => { setShowForm(true); setEditingId(null); setForm({ category: 'typing-tips', tags: [], author: 'TypingHub', status: 'published', featured: false, metaTitle: '', metaDescription: '', ogImage: '', publishedAt: '' }); }}
+                  onClick={() => { setShowForm(true); setEditingId(null); setFormTab('basic'); setTagsInput(''); setForm({ category: 'typing-tips', tags: [], author: 'TypingHub', status: 'published', featured: false, metaTitle: '', metaDescription: '', ogImage: '', publishedAt: '', slug: '' }); }}
                 >
                   <FontAwesomeIcon icon={faPlus} /> Add New Blog
                 </button>
@@ -1118,9 +1188,8 @@ const BlogManager: React.FC = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="blog-form">
-              {/* ── TAB 1: CONTENT & BASIC INFO ── */}
-              {formTab === 'basic' && (
-                <div className="form-tab-pane">
+              {/* Title + editor stay mounted so font/size survive tab switches. */}
+              <div className="form-tab-pane bm-editor-always">
                   <div className="form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '14px' }}>
                     <div className="form-group">
                       <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Blog Title *</label>
@@ -1353,11 +1422,21 @@ const BlogManager: React.FC = () => {
                           {/* Group: Media */}
                           <div className="ribbon-group">
                             <div className="ribbon-group-tools">
-                              <button className="ql-image" title="Upload or Insert Image File" style={{ padding: '0 8px', width: 'auto', gap: '5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                              <button
+                                type="button"
+                                title="Upload or Insert Image File"
+                                style={{ padding: '0 8px', width: 'auto', gap: '5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}
+                                onClick={() => clickRibbonControl('button.ql-image')}
+                              >
                                 <FontAwesomeIcon icon={faImage} />
                                 <span>Picture</span>
                               </button>
-                              <button className="ql-video" title="Embed Online Video" style={{ padding: '0 8px', width: 'auto', gap: '5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                              <button
+                                type="button"
+                                title="Embed Online Video"
+                                style={{ padding: '0 8px', width: 'auto', gap: '5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}
+                                onClick={() => clickRibbonControl('button.ql-video')}
+                              >
                                 <FontAwesomeIcon icon={faClock} />
                                 <span>Video</span>
                               </button>
@@ -1370,16 +1449,36 @@ const BlogManager: React.FC = () => {
                           {/* Group: Links & Blocks */}
                           <div className="ribbon-group">
                             <div className="ribbon-group-tools">
-                              <button className="ql-link" title="Insert Hyperlink (Ctrl+K)" style={{ padding: '0 8px', width: 'auto', gap: '4px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                              <button
+                                type="button"
+                                title="Insert Hyperlink (Ctrl+K)"
+                                style={{ padding: '0 8px', width: 'auto', gap: '4px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}
+                                onClick={() => clickRibbonControl('button.ql-link')}
+                              >
                                 <span>Link</span>
                               </button>
-                              <button className="ql-blockquote" title="Blockquote" style={{ padding: '0 8px', width: 'auto', gap: '4px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                              <button
+                                type="button"
+                                title="Blockquote"
+                                style={{ padding: '0 8px', width: 'auto', gap: '4px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}
+                                onClick={() => clickRibbonControl('button.ql-blockquote')}
+                              >
                                 <span>Quote</span>
                               </button>
-                              <button className="ql-code-block" title="Code Block" style={{ padding: '0 8px', width: 'auto', gap: '4px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                              <button
+                                type="button"
+                                title="Code Block"
+                                style={{ padding: '0 8px', width: 'auto', gap: '4px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}
+                                onClick={() => clickRibbonControl('button.ql-code-block')}
+                              >
                                 <span>Code Block</span>
                               </button>
-                              <button className="ql-code" title="Inline Code" style={{ padding: '0 8px', width: 'auto', gap: '4px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}>
+                              <button
+                                type="button"
+                                title="Inline Code"
+                                style={{ padding: '0 8px', width: 'auto', gap: '4px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}
+                                onClick={() => clickRibbonControl('button.ql-code')}
+                              >
                                 <span>Code</span>
                               </button>
                             </div>
@@ -1418,7 +1517,14 @@ const BlogManager: React.FC = () => {
                               >
                                 <FontAwesomeIcon icon={faBroom} /> Clean Extra Spaces
                               </button>
-                              <button className="ql-clean" title="Clear Formatting" style={{ minWidth: '28px', height: '28px' }}></button>
+                              <button
+                                type="button"
+                                title="Clear Formatting"
+                                style={{ padding: '0 8px', width: 'auto', whiteSpace: 'nowrap' }}
+                                onClick={() => clickRibbonControl('button.ql-clean')}
+                              >
+                                Clear Format
+                              </button>
                             </div>
                             <span className="ribbon-group-label">Spacing &amp; Cleanup</span>
                           </div>
@@ -1428,16 +1534,21 @@ const BlogManager: React.FC = () => {
                           {/* Group: Paragraph Layout */}
                           <div className="ribbon-group">
                             <div className="ribbon-group-tools">
-                              <select className="ql-lineheight" title="Line Spacing">
+                              <select
+                                title="Line Spacing"
+                                defaultValue=""
+                                onChange={(e) => setRibbonSelect('select.ql-lineheight', e.target.value)}
+                              >
+                                <option value="" disabled>Line spacing</option>
                                 {LineHeight.whitelist.map((lh: string) => (
                                   <option key={lh} value={lh}>{lh}</option>
                                 ))}
                               </select>
-                              <button className="ql-align" value="" title="Align Left"></button>
-                              <button className="ql-align" value="center" title="Align Center"></button>
-                              <button className="ql-align" value="justify" title="Justify"></button>
-                              <button className="ql-indent" value="-1" title="Decrease Indent"></button>
-                              <button className="ql-indent" value="+1" title="Increase Indent"></button>
+                              <button type="button" title="Align Left" style={{ padding: '0 8px', width: 'auto' }} onClick={() => clickRibbonControl('button.ql-align[value=""]')}>Left</button>
+                              <button type="button" title="Align Center" style={{ padding: '0 8px', width: 'auto' }} onClick={() => clickRibbonControl('button.ql-align[value="center"]')}>Center</button>
+                              <button type="button" title="Justify" style={{ padding: '0 8px', width: 'auto' }} onClick={() => clickRibbonControl('button.ql-align[value="justify"]')}>Justify</button>
+                              <button type="button" title="Decrease Indent" style={{ padding: '0 8px', width: 'auto' }} onClick={() => clickRibbonControl('button.ql-indent[value="-1"]')}>Outdent</button>
+                              <button type="button" title="Increase Indent" style={{ padding: '0 8px', width: 'auto' }} onClick={() => clickRibbonControl('button.ql-indent[value="+1"]')}>Indent</button>
                             </div>
                             <span className="ribbon-group-label">Paragraph Layout</span>
                           </div>
@@ -1447,10 +1558,10 @@ const BlogManager: React.FC = () => {
                           {/* Group: Heading Hierarchy */}
                           <div className="ribbon-group">
                             <div className="ribbon-group-tools">
-                              <button className="ql-header" value="1" title="Heading 1" style={{ padding: '0 6px', width: 'auto' }}>H1</button>
-                              <button className="ql-header" value="2" title="Heading 2" style={{ padding: '0 6px', width: 'auto' }}>H2</button>
-                              <button className="ql-header" value="3" title="Heading 3" style={{ padding: '0 6px', width: 'auto' }}>H3</button>
-                              <button className="ql-header" value="" title="Normal Paragraph" style={{ padding: '0 6px', width: 'auto' }}>Normal</button>
+                              <button type="button" title="Heading 1" style={{ padding: '0 6px', width: 'auto' }} onClick={() => clickRibbonControl('button.ql-header[value="1"]')}>H1</button>
+                              <button type="button" title="Heading 2" style={{ padding: '0 6px', width: 'auto' }} onClick={() => clickRibbonControl('button.ql-header[value="2"]')}>H2</button>
+                              <button type="button" title="Heading 3" style={{ padding: '0 6px', width: 'auto' }} onClick={() => clickRibbonControl('button.ql-header[value="3"]')}>H3</button>
+                              <button type="button" title="Normal Paragraph" style={{ padding: '0 6px', width: 'auto' }} onClick={() => clickRibbonControl('button.ql-header[value=""]')}>Normal</button>
                             </div>
                             <span className="ribbon-group-label">Heading Hierarchy</span>
                           </div>
@@ -1748,7 +1859,10 @@ const BlogManager: React.FC = () => {
                       </div>
                     </div>
                   </div>
+              </div>
 
+              {formTab === 'basic' && (
+                <div className="form-tab-pane">
                   <div className="form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                     <div className="form-group">
                       <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>
@@ -1757,7 +1871,7 @@ const BlogManager: React.FC = () => {
                       <input
                         name="tags"
                         placeholder="typing, practice, tips, ssc"
-                        value={form.tags?.join(', ') || ''}
+                        value={tagsInput}
                         onChange={handleTagsChange}
                         disabled={submitting}
                         style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
@@ -1843,7 +1957,7 @@ const BlogManager: React.FC = () => {
                     </label>
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
                       onChange={handleImageUpload}
                       disabled={submitting || imageUploading}
                       style={{ height: '36px', padding: '4px 10px', fontSize: '12px' }}
@@ -1859,10 +1973,10 @@ const BlogManager: React.FC = () => {
                     {form.image ? (
                       <div
                         style={{ width: '220px', height: '140px', borderRadius: '6px', overflow: 'hidden', border: '1px solid #cbd5e1', cursor: 'pointer', background: '#ffffff' }}
-                        onClick={() => form.image && setPreviewLightboxUrl(form.image)}
+                        onClick={() => form.image && setPreviewLightboxUrl(mediaUrl(form.image))}
                         title="Click to view enlarged image"
                       >
-                        <img src={form.image} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { (e.target as HTMLImageElement).src = '/images/Main_LOGO.webp'; }} />
+                        <img src={mediaUrl(form.image)} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { (e.target as HTMLImageElement).src = '/images/Main_LOGO.webp'; }} />
                       </div>
                     ) : (
                       <div style={{ width: '220px', height: '100px', borderRadius: '6px', border: '1px dashed #cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', fontSize: '12px' }}>
@@ -1922,6 +2036,21 @@ const BlogManager: React.FC = () => {
                     <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>{(form.metaDescription || '').length}/160 chars</span>
                   </div>
 
+                  <div className="form-group" style={{ marginBottom: '12px' }}>
+                    <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Social share image (OG)</label>
+                    <input
+                      name="ogImage"
+                      placeholder="Leave empty to use the cover image"
+                      value={form.ogImage || ''}
+                      onChange={handleChange}
+                      disabled={submitting}
+                      style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
+                    />
+                    <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                      WhatsApp / Facebook preview. Empty uses the cover image.
+                    </span>
+                  </div>
+
                   <div className="form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                     <div className="form-group">
                       <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Scheduled Publish Date &amp; Time</label>
@@ -1950,6 +2079,21 @@ const BlogManager: React.FC = () => {
                         style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
                       />
                     </div>
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: '12px' }}>
+                    <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Public URL slug</label>
+                    <input
+                      name="slug"
+                      placeholder="auto-from-title (edit only if you need a custom URL)"
+                      value={form.slug || ''}
+                      onChange={handleChange}
+                      disabled={submitting}
+                      style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
+                    />
+                    <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                      Live path: /blog/{form.slug || 'your-title'}
+                    </span>
                   </div>
 
                   {/* Featured Post Toggle Badge */}
@@ -2090,10 +2234,14 @@ const BlogManager: React.FC = () => {
 
 
         {/* Select All Checkbox and Results Subheader */}
-        {!initialLoading && paginatedBlogs.length > 0 && (
+        {!showForm && !showCommentsCenter && !initialLoading && paginatedBlogs.length > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '10px' }}>
             <span style={{ fontSize: '13px', fontWeight: 600, color: '#1e3a8a', fontFamily: "'Roboto Serif', serif" }}>
-              {showTrash ? `Trashed Posts (${filteredBlogs.length})` : `All Published Posts (${filteredBlogs.length})`}
+              {showTrash
+                ? `Trashed Posts (${filteredBlogs.length})`
+                : statusFilter === 'all'
+                  ? `All Posts (${filteredBlogs.length})`
+                  : `${statusFilter.charAt(0).toUpperCase()}${statusFilter.slice(1)} Posts (${filteredBlogs.length})`}
             </span>
             <label style={{ fontSize: '12px', color: '#64748b', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap', userSelect: 'none' }}>
               <input
@@ -2108,13 +2256,13 @@ const BlogManager: React.FC = () => {
         )}
 
         {/* Blog Cards */}
-        {!initialLoading && paginatedBlogs.length === 0 && (
+        {!showForm && !showCommentsCenter && !initialLoading && paginatedBlogs.length === 0 && (
           <div className="no-items-text">
             {showTrash ? 'Trash is empty.' : 'No blog posts found. Click "Add New Blog" to create your first post.'}
           </div>
         )}
 
-        {!initialLoading && (
+        {!showForm && !showCommentsCenter && !initialLoading && (
           <div className="bm-blog-cards-list">
             {paginatedBlogs.map(blog => (
               <div key={blog._id} className={`bm-blog-card ${blog.trashed ? 'trashed' : ''} ${blog.featured ? 'featured' : ''}`}>
@@ -2129,7 +2277,7 @@ const BlogManager: React.FC = () => {
                 {/* Cover Photo */}
                 <div className="bm-card-img-box">
                   {blog.image ? (
-                    <img src={blog.image} alt={blog.title} onError={(e) => { (e.target as HTMLImageElement).src = '/images/Main_LOGO.webp'; }} />
+                    <img src={mediaUrl(blog.image)} alt={blog.title} onError={(e) => { (e.target as HTMLImageElement).src = '/images/Main_LOGO.webp'; }} />
                   ) : (
                     <div className="bm-card-no-img">No Image</div>
                   )}
@@ -2182,6 +2330,17 @@ const BlogManager: React.FC = () => {
                         <button onClick={() => handleEdit(blog)} className="edit-btn" disabled={submitting}>
                           <FontAwesomeIcon icon={faEdit} /> Edit
                         </button>
+                        {blog.slug && blog.status === 'published' && (
+                          <a
+                            href={`/blog/${blog.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="edit-btn"
+                            style={{ textDecoration: 'none' }}
+                          >
+                            <FontAwesomeIcon icon={faEye} /> View
+                          </a>
+                        )}
                         <button
                           onClick={() => handleToggleFeatured(blog._id)}
                           className="edit-btn"
@@ -2215,7 +2374,7 @@ const BlogManager: React.FC = () => {
         )}
 
         {/* Modern Pagination Bar */}
-        {totalPages > 1 && !initialLoading && (
+        {!showForm && !showCommentsCenter && totalPages > 1 && !initialLoading && (
           <div className="bm-pagination-bar">
             <div className="bm-pagination-info">
               Showing <strong>{(currentPage - 1) * blogsPerPage + 1}–{Math.min(currentPage * blogsPerPage, filteredBlogs.length)}</strong> of <strong>{filteredBlogs.length}</strong> posts (Page {currentPage} of {totalPages})

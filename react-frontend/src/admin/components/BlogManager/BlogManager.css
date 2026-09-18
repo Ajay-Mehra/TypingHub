@@ -4,8 +4,7 @@
    Font: site Montserrat stack (admin-theme.css) | Minimal Gaps
    ============================================================ */
 
-/* ─── Google Fonts Imports ─────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lato:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@400;600;700;800&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:ital,wght@0,400;0,600;0,700;1,400&family=Raleway:wght@400;600;700;800&family=Roboto+Serif:ital,opsz,wght@0,8..144,400;0,8..144,600;0,8..144,700;1,8..144,400&family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Ubuntu:wght@400;500;700&display=swap');
+@import '../../../styles/blog-quill-typography.css';
 
 /* ─── Quill Toolbar: Font Family Picker ────────────────────── */
 /* Default label */
@@ -119,29 +118,7 @@
   display: block !important;
 }
 
-/* ─── Quill: apply font-family from style attribute ────────── */
-/* These ensure Quill-emitted style="font-family:..." is picked up */
-.ql-editor [style*="font-family: arial"], .ql-editor [style*="font-family:arial"] { font-family: Arial, sans-serif !important; }
-.ql-editor [style*="font-family: calibri"], .ql-editor [style*="font-family:calibri"] { font-family: Calibri, Candara, sans-serif !important; }
-.ql-editor [style*="font-family: cambria"], .ql-editor [style*="font-family:cambria"] { font-family: Cambria, Georgia, serif !important; }
-.ql-editor [style*="font-family: consolas"], .ql-editor [style*="font-family:consolas"] { font-family: Consolas, monospace !important; }
-.ql-editor [style*="font-family: roboto"], .ql-editor [style*="font-family:roboto"] { font-family: 'Roboto', sans-serif !important; }
-.ql-editor [style*="font-family: roboto-serif"], .ql-editor [style*="font-family:roboto-serif"] { font-family: 'Roboto Serif', serif !important; }
-.ql-editor [style*="font-family: open-sans"], .ql-editor [style*="font-family:open-sans"] { font-family: 'Open Sans', sans-serif !important; }
-.ql-editor [style*="font-family: lato"], .ql-editor [style*="font-family:lato"] { font-family: 'Lato', sans-serif !important; }
-.ql-editor [style*="font-family: montserrat"], .ql-editor [style*="font-family:montserrat"] { font-family: 'Montserrat', sans-serif !important; }
-.ql-editor [style*="font-family: poppins"], .ql-editor [style*="font-family:poppins"] { font-family: 'Poppins', sans-serif !important; }
-.ql-editor [style*="font-family: inter"], .ql-editor [style*="font-family:inter"] { font-family: 'Inter', sans-serif !important; }
-.ql-editor [style*="font-family: georgia"], .ql-editor [style*="font-family:georgia"] { font-family: 'Georgia', serif !important; }
-.ql-editor [style*="font-family: times-new-roman"], .ql-editor [style*="font-family:times-new-roman"] { font-family: 'Times New Roman', serif !important; }
-.ql-editor [style*="font-family: courier-new"], .ql-editor [style*="font-family:courier-new"] { font-family: 'Courier New', monospace !important; }
-.ql-editor [style*="font-family: verdana"], .ql-editor [style*="font-family:verdana"] { font-family: 'Verdana', sans-serif !important; }
-.ql-editor [style*="font-family: trebuchet-ms"], .ql-editor [style*="font-family:trebuchet-ms"] { font-family: 'Trebuchet MS', sans-serif !important; }
-.ql-editor [style*="font-family: playfair-display"], .ql-editor [style*="font-family:playfair-display"] { font-family: 'Playfair Display', serif !important; }
-.ql-editor [style*="font-family: merriweather"], .ql-editor [style*="font-family:merriweather"] { font-family: 'Merriweather', serif !important; }
-.ql-editor [style*="font-family: nunito"], .ql-editor [style*="font-family:nunito"] { font-family: 'Nunito', sans-serif !important; }
-.ql-editor [style*="font-family: raleway"], .ql-editor [style*="font-family:raleway"] { font-family: 'Raleway', sans-serif !important; }
-.ql-editor [style*="font-family: ubuntu"], .ql-editor [style*="font-family:ubuntu"] { font-family: 'Ubuntu', sans-serif !important; }
+/* Font keys → stacks live in styles/blog-quill-typography.css (shared with the public article). */
 
 /* ─── Layout and Unified Styling (Removing forced !important font override from editor content) ─── */
 .blog-mgr-page,
@@ -1354,17 +1331,7 @@
   font-family: Consolas, 'Courier New', monospace !important;
 }
 
-/* ── New Word-core fonts: editor rendering of stored inline styles ── */
-.ql-editor [style*="font-family: arial"],
-.ql-editor [style*="font-family:arial"] { font-family: Arial, sans-serif !important; }
-.ql-editor [style*="font-family: calibri"],
-.ql-editor [style*="font-family:calibri"] { font-family: Calibri, 'Segoe UI', sans-serif !important; }
-.ql-editor [style*="font-family: cambria"],
-.ql-editor [style*="font-family:cambria"] { font-family: Cambria, Georgia, serif !important; }
-.ql-editor [style*="font-family: consolas"],
-.ql-editor [style*="font-family:consolas"] { font-family: Consolas, 'Courier New', monospace !important; }
-
-/* ── New sizes on Word's ladder ── */
+/* ── New Word-core fonts: picker labels ── */
 .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='8px']::before,
 .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='8px']::before { content: '8px' !important; }
 .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='9px']::before,
@@ -2078,11 +2045,25 @@
   color: #0f172a;
 }
 
-.bm-page-num-btn.is-active {
-  background: #1e3a8a;
-  color: #ffffff;
-  border-color: #1e3a8a;
-  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.25);
+.blog-quill-editor .ql-editor {
+  font-size: 16px;
+  line-height: 1.75;
+  min-height: 280px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.form-tab-pane.bm-editor-always {
+  display: block;
+}
+
+.bm-title-lockup p {
+  white-space: normal;
+}
+
+a.edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 

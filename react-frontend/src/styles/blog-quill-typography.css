@@ -1,0 +1,203 @@
+/* Shared Quill whitelist → real font stacks.
+   Imported by the admin editor and the public article page so a size/font
+   picked in Blog Manager renders the same way on /blog/:slug.
+   Keys are stored as style="font-family: montserrat" (not a CSS font name).
+   Longer keys MUST come before shorter prefixes (roboto-serif before roboto). */
+
+.ql-editor,
+.department-page .ql-editor {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+
+.department-page .ql-editor *:not([style*='font-family']) {
+  font-family: inherit !important;
+}
+
+.ql-editor [style*='font-family: roboto-serif'],
+.ql-editor [style*='font-family:roboto-serif'],
+.department-page .ql-editor [style*='font-family: roboto-serif'],
+.department-page .ql-editor [style*='font-family:roboto-serif'],
+#blog-page .ind-article-body [style*='font-family: roboto-serif'],
+#blog-page .ind-article-body [style*='font-family:roboto-serif'] {
+  font-family: 'Roboto Serif', Georgia, serif !important;
+}
+
+.ql-editor [style*='font-family: playfair-display'],
+.ql-editor [style*='font-family:playfair-display'],
+.department-page .ql-editor [style*='font-family: playfair-display'],
+.department-page .ql-editor [style*='font-family:playfair-display'],
+#blog-page .ind-article-body [style*='font-family: playfair-display'],
+#blog-page .ind-article-body [style*='font-family:playfair-display'] {
+  font-family: 'Roboto Serif', Georgia, 'Times New Roman', serif !important;
+}
+
+.ql-editor [style*='font-family: times-new-roman'],
+.ql-editor [style*='font-family:times-new-roman'],
+.department-page .ql-editor [style*='font-family: times-new-roman'],
+.department-page .ql-editor [style*='font-family:times-new-roman'],
+#blog-page .ind-article-body [style*='font-family: times-new-roman'],
+#blog-page .ind-article-body [style*='font-family:times-new-roman'] {
+  font-family: 'Times New Roman', Times, serif !important;
+}
+
+.ql-editor [style*='font-family: courier-new'],
+.ql-editor [style*='font-family:courier-new'],
+.department-page .ql-editor [style*='font-family: courier-new'],
+.department-page .ql-editor [style*='font-family:courier-new'],
+#blog-page .ind-article-body [style*='font-family: courier-new'],
+#blog-page .ind-article-body [style*='font-family:courier-new'] {
+  font-family: 'Courier New', Courier, monospace !important;
+}
+
+.ql-editor [style*='font-family: trebuchet-ms'],
+.ql-editor [style*='font-family:trebuchet-ms'],
+.department-page .ql-editor [style*='font-family: trebuchet-ms'],
+.department-page .ql-editor [style*='font-family:trebuchet-ms'],
+#blog-page .ind-article-body [style*='font-family: trebuchet-ms'],
+#blog-page .ind-article-body [style*='font-family:trebuchet-ms'] {
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif !important;
+}
+
+.ql-editor [style*='font-family: open-sans'],
+.ql-editor [style*='font-family:open-sans'],
+.department-page .ql-editor [style*='font-family: open-sans'],
+.department-page .ql-editor [style*='font-family:open-sans'],
+#blog-page .ind-article-body [style*='font-family: open-sans'],
+#blog-page .ind-article-body [style*='font-family:open-sans'] {
+  font-family: 'Segoe UI', Arial, sans-serif !important;
+}
+
+.ql-editor [style*='font-family: merriweather'],
+.ql-editor [style*='font-family:merriweather'],
+.department-page .ql-editor [style*='font-family: merriweather'],
+.department-page .ql-editor [style*='font-family:merriweather'],
+#blog-page .ind-article-body [style*='font-family: merriweather'],
+#blog-page .ind-article-body [style*='font-family:merriweather'] {
+  font-family: 'Roboto Serif', Georgia, serif !important;
+}
+
+.ql-editor [style*='font-family: arial'],
+.ql-editor [style*='font-family:arial'],
+.department-page .ql-editor [style*='font-family: arial'],
+.department-page .ql-editor [style*='font-family:arial'],
+#blog-page .ind-article-body [style*='font-family: arial'],
+#blog-page .ind-article-body [style*='font-family:arial'] {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+
+.ql-editor [style*='font-family: calibri'],
+.ql-editor [style*='font-family:calibri'],
+.department-page .ql-editor [style*='font-family: calibri'],
+.department-page .ql-editor [style*='font-family:calibri'],
+#blog-page .ind-article-body [style*='font-family: calibri'],
+#blog-page .ind-article-body [style*='font-family:calibri'] {
+  font-family: Calibri, 'Segoe UI', sans-serif !important;
+}
+
+.ql-editor [style*='font-family: cambria'],
+.ql-editor [style*='font-family:cambria'],
+.department-page .ql-editor [style*='font-family: cambria'],
+.department-page .ql-editor [style*='font-family:cambria'],
+#blog-page .ind-article-body [style*='font-family: cambria'],
+#blog-page .ind-article-body [style*='font-family:cambria'] {
+  font-family: Cambria, Georgia, serif !important;
+}
+
+.ql-editor [style*='font-family: consolas'],
+.ql-editor [style*='font-family:consolas'],
+.department-page .ql-editor [style*='font-family: consolas'],
+.department-page .ql-editor [style*='font-family:consolas'],
+#blog-page .ind-article-body [style*='font-family: consolas'],
+#blog-page .ind-article-body [style*='font-family:consolas'] {
+  font-family: Consolas, 'Courier New', monospace !important;
+}
+
+.ql-editor [style*='font-family: roboto'],
+.ql-editor [style*='font-family:roboto'],
+.department-page .ql-editor [style*='font-family: roboto'],
+.department-page .ql-editor [style*='font-family:roboto'],
+#blog-page .ind-article-body [style*='font-family: roboto'],
+#blog-page .ind-article-body [style*='font-family:roboto'] {
+  font-family: 'Segoe UI', Arial, sans-serif !important;
+}
+
+.ql-editor [style*='font-family: lato'],
+.ql-editor [style*='font-family:lato'],
+.department-page .ql-editor [style*='font-family: lato'],
+.department-page .ql-editor [style*='font-family:lato'],
+#blog-page .ind-article-body [style*='font-family: lato'],
+#blog-page .ind-article-body [style*='font-family:lato'] {
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif !important;
+}
+
+.ql-editor [style*='font-family: montserrat'],
+.ql-editor [style*='font-family:montserrat'],
+.department-page .ql-editor [style*='font-family: montserrat'],
+.department-page .ql-editor [style*='font-family:montserrat'],
+#blog-page .ind-article-body [style*='font-family: montserrat'],
+#blog-page .ind-article-body [style*='font-family:montserrat'] {
+  font-family: 'Montserrat', 'Segoe UI', sans-serif !important;
+}
+
+.ql-editor [style*='font-family: poppins'],
+.ql-editor [style*='font-family:poppins'],
+.department-page .ql-editor [style*='font-family: poppins'],
+.department-page .ql-editor [style*='font-family:poppins'],
+#blog-page .ind-article-body [style*='font-family: poppins'],
+#blog-page .ind-article-body [style*='font-family:poppins'] {
+  font-family: 'Montserrat', 'Segoe UI', sans-serif !important;
+}
+
+.ql-editor [style*='font-family: inter'],
+.ql-editor [style*='font-family:inter'],
+.department-page .ql-editor [style*='font-family: inter'],
+.department-page .ql-editor [style*='font-family:inter'],
+#blog-page .ind-article-body [style*='font-family: inter'],
+#blog-page .ind-article-body [style*='font-family:inter'] {
+  font-family: 'Montserrat', 'Segoe UI', sans-serif !important;
+}
+
+.ql-editor [style*='font-family: georgia'],
+.ql-editor [style*='font-family:georgia'],
+.department-page .ql-editor [style*='font-family: georgia'],
+.department-page .ql-editor [style*='font-family:georgia'],
+#blog-page .ind-article-body [style*='font-family: georgia'],
+#blog-page .ind-article-body [style*='font-family:georgia'] {
+  font-family: Georgia, 'Times New Roman', serif !important;
+}
+
+.ql-editor [style*='font-family: verdana'],
+.ql-editor [style*='font-family:verdana'],
+.department-page .ql-editor [style*='font-family: verdana'],
+.department-page .ql-editor [style*='font-family:verdana'],
+#blog-page .ind-article-body [style*='font-family: verdana'],
+#blog-page .ind-article-body [style*='font-family:verdana'] {
+  font-family: Verdana, Geneva, sans-serif !important;
+}
+
+.ql-editor [style*='font-family: nunito'],
+.ql-editor [style*='font-family:nunito'],
+.department-page .ql-editor [style*='font-family: nunito'],
+.department-page .ql-editor [style*='font-family:nunito'],
+#blog-page .ind-article-body [style*='font-family: nunito'],
+#blog-page .ind-article-body [style*='font-family:nunito'] {
+  font-family: 'Montserrat', 'Segoe UI', sans-serif !important;
+}
+
+.ql-editor [style*='font-family: raleway'],
+.ql-editor [style*='font-family:raleway'],
+.department-page .ql-editor [style*='font-family: raleway'],
+.department-page .ql-editor [style*='font-family:raleway'],
+#blog-page .ind-article-body [style*='font-family: raleway'],
+#blog-page .ind-article-body [style*='font-family:raleway'] {
+  font-family: 'Montserrat', 'Segoe UI', sans-serif !important;
+}
+
+.ql-editor [style*='font-family: ubuntu'],
+.ql-editor [style*='font-family:ubuntu'],
+.department-page .ql-editor [style*='font-family: ubuntu'],
+.department-page .ql-editor [style*='font-family:ubuntu'],
+#blog-page .ind-article-body [style*='font-family: ubuntu'],
+#blog-page .ind-article-body [style*='font-family:ubuntu'] {
+  font-family: 'Segoe UI', Arial, sans-serif !important;
+}

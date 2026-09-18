@@ -168,6 +168,12 @@ router.delete('/categories/:id', requireDepartment(contentDept), invalidateBlogs
     const category = await BlogCategory.findById(req.params.id);
     if (!category) return res.status(404).json({ message: 'Category not found' });
     if (category.isDefault) return res.status(400).json({ message: 'Cannot delete default categories' });
+    const inUse = await Blog.countDocuments({ category: category.id });
+    if (inUse > 0) {
+      return res.status(400).json({
+        message: `Cannot delete: ${inUse} post(s) still use this category. Move those posts first.`
+      });
+    }
     await category.deleteOne();
     res.json({ message: 'Category deleted' });
   } catch (err) {
@@ -214,15 +220,15 @@ router.get('/', detectAdmin, async (req, res) => {
       filter.trashed = { $ne: true };
     }
 
-    if (isAdmin && status && status !== 'all' && status !== 'trashed') {
-      filter.status = status;
-    } else if (!isAdmin || !status) {
+    if (!isAdmin) {
       filter.status = 'published';
       // Don't show scheduled blogs publicly
       filter.$or = [
         { publishedAt: null },
         { publishedAt: { $lte: new Date() } }
       ];
+    } else if (status && status !== 'all' && status !== 'trashed') {
+      filter.status = status;
     }
 
     if (category && category !== 'all') filter.category = String(category).slice(0, 64);
@@ -315,6 +321,20 @@ router.get('/sitemap.xml', async (req, res) => {
   }
 });
 
+// Admin catalogue (count + recent rows). Must stay before /:id so "admin" is
+// not treated as a blog slug. Used by the Content & Products overview.
+router.get('/admin', requireDepartment(contentDept), async (req, res) => {
+  try {
+    const [blogs, total] = await Promise.all([
+      Blog.find({}).sort({ createdAt: -1 }).limit(100).select('title status trashed createdAt slug').lean(),
+      Blog.countDocuments({})
+    ]);
+    res.json({ blogs, total });
+  } catch (err) {
+    res.status(500).json({ message: publicError(err) });
+  }
+});
+
 // Blog analytics summary (Admin only) — BEFORE /:id
 router.get('/analytics/summary', requireDepartment(contentDept), async (req, res) => {
   try {
@@ -400,6 +420,10 @@ router.post('/', requireDepartment(contentDept), invalidateBlogsCache, async (re
     if (!title || !content) {
       return res.status(400).json({ message: 'Title and content are required' });
     }
+    const plainContent = String(content).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+    if (!plainContent) {
+      return res.status(400).json({ message: 'Write some article content before saving' });
+    }
 
     const blog = new Blog({
       title, content, image,
@@ -411,8 +435,9 @@ router.post('/', requireDepartment(contentDept), invalidateBlogsCache, async (re
       featured: featured || false,
       metaTitle: metaTitle || '',
       metaDescription: metaDescription || '',
-      ogImage: ogImage || null,
-      publishedAt: publishedAt || null
+      ogImage: ogImage || image || null,
+      publishedAt: publishedAt || null,
+      slug: req.body.slug || undefined
     });
 
     const savedBlog = await blog.save();
@@ -439,6 +464,15 @@ const publicBlogView = (blog) => {
   return plain;
 };
 
+const isPubliclyListed = (blog) => {
+  if (!blog || blog.trashed) return false;
+  if (blog.status !== 'published') return false;
+  if (blog.publishedAt && new Date(blog.publishedAt) > new Date()) return false;
+  return true;
+};
+
+const notFoundBlog = (res) => res.status(404).json({ message: 'Blog not found' });
+
 // Get blog by SLUG (public) — SEO-friendly route
 router.get('/slug/:slug', async (req, res) => {
   try {
@@ -449,7 +483,7 @@ router.get('/slug/:slug', async (req, res) => {
     if (!blog) {
       blog = await findBlogByIdOrSlug(req.params.slug);
     }
-    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+    if (!blog || !isPubliclyListed(blog)) return notFoundBlog(res);
     res.json(publicBlogView(blog));
   } catch (err) {
     res.status(500).json({ message: publicError(err) });
@@ -476,7 +510,8 @@ const findBlogByIdOrSlug = async (identifier) => {
 router.get('/:id', detectAdmin, async (req, res) => {
   try {
     const blog = await findBlogByIdOrSlug(req.params.id);
-    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+    if (!blog) return notFoundBlog(res);
+    if (!req.admin && !isPubliclyListed(blog)) return notFoundBlog(res);
     // Administrators need the full comment array for moderation; everyone else
     // gets approved comments with the email addresses removed.
     res.json(req.admin ? blog : publicBlogView(blog));
@@ -490,36 +525,44 @@ router.put('/:id', requireDepartment(contentDept), invalidateBlogsCache, async (
   try {
     const {
       title, content, image, category, tags, readTime, author, status,
-      featured, metaTitle, metaDescription, ogImage, publishedAt
+      featured, metaTitle, metaDescription, ogImage, publishedAt, slug
     } = req.body;
 
     if (!title || !content) {
       return res.status(400).json({ message: 'Title and content are required' });
+    }
+    const plainContent = String(content).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+    if (!plainContent) {
+      return res.status(400).json({ message: 'Write some article content before saving' });
     }
 
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).json({ message: 'Invalid blog ID' });
     }
 
-    const updatedBlog = await Blog.findByIdAndUpdate(
-      req.params.id,
-      {
-        title, content, image,
-        category: category || 'typing-tips',
-        tags: tags || [],
-        readTime: readTime || 0,
-        author: author || 'TypingHub',
-        status: status || 'published',
-        featured: featured || false,
-        metaTitle: metaTitle || '',
-        metaDescription: metaDescription || '',
-        ogImage: ogImage || null,
-        publishedAt: publishedAt || null
-      },
-      { new: true, runValidators: true }
-    );
+    const blog = await Blog.findById(req.params.id);
+    if (!blog) return res.status(404).json({ message: 'Blog not found' });
 
-    if (!updatedBlog) return res.status(404).json({ message: 'Blog not found' });
+    blog.title = title;
+    blog.content = content;
+    blog.image = image;
+    blog.category = category || 'typing-tips';
+    blog.tags = tags || [];
+    blog.readTime = readTime || 0;
+    blog.author = author || 'TypingHub';
+    blog.status = status || 'published';
+    blog.featured = featured || false;
+    blog.metaTitle = metaTitle || '';
+    blog.metaDescription = metaDescription || '';
+    blog.ogImage = ogImage || null;
+    if (typeof slug === 'string' && slug.trim()) {
+      blog.slug = slug.trim();
+    }
+    if (publishedAt !== undefined) {
+      blog.publishedAt = publishedAt || null;
+    }
+
+    const updatedBlog = await blog.save();
     res.json(updatedBlog);
   } catch (err) {
     res.status(500).json({ message: publicError(err) });
@@ -561,7 +604,7 @@ const engagementLimiter = rateLimit({
 router.post('/:id/view', engagementLimiter, invalidateBlogsCache, async (req, res) => {
   try {
     const blog = await findBlogByIdOrSlug(req.params.id);
-    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+    if (!blog || !isPubliclyListed(blog)) return notFoundBlog(res);
 
     const mongoObjectId = blog._id;
     const updatedBlog = await Blog.findByIdAndUpdate(mongoObjectId, { $inc: { views: 1 } }, { new: true });
@@ -598,7 +641,7 @@ router.post('/:id/like', engagementLimiter, invalidateBlogsCache, async (req, re
   try {
     const { action } = req.body;
     const blog = await findBlogByIdOrSlug(req.params.id);
-    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+    if (!blog || !isPubliclyListed(blog)) return notFoundBlog(res);
 
     const mongoObjectId = blog._id;
     let updatedBlog;
@@ -633,7 +676,7 @@ router.post('/:id/like', engagementLimiter, invalidateBlogsCache, async (req, re
 router.get('/:id/stats', async (req, res) => {
   try {
     const blog = await findBlogByIdOrSlug(req.params.id);
-    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+    if (!blog || !isPubliclyListed(blog)) return notFoundBlog(res);
     res.json({ blogId: blog._id, views: blog.views || 0, likes: blog.likes || 0 });
   } catch (err) {
     res.status(500).json({ message: 'Error fetching stats' });
@@ -676,7 +719,7 @@ router.post('/:id/comments', commentLimiter, invalidateBlogsCache, async (req, r
     }
 
     const blog = await findBlogByIdOrSlug(req.params.id);
-    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+    if (!blog || !isPubliclyListed(blog)) return notFoundBlog(res);
 
     if ((blog.comments || []).length >= MAX_COMMENTS_PER_BLOG) {
       return res.status(429).json({ message: 'This post is not accepting further comments.' });
@@ -695,7 +738,7 @@ router.post('/:id/comments', commentLimiter, invalidateBlogsCache, async (req, r
 router.get('/:id/comments', async (req, res) => {
   try {
     const blog = await findBlogByIdOrSlug(req.params.id);
-    if (!blog) return res.status(404).json({ message: 'Blog not found' });
+    if (!blog || !isPubliclyListed(blog)) return notFoundBlog(res);
 
     // Only approved comments, and never the commenter's email address — the
     // whole comment subdocument used to be returned, publishing every

@@ -1,3 +1,5 @@
+@import '../styles/blog-quill-typography.css';
+
 /* Fonts are self-hosted. Do not @import Google Fonts here: a blocked
    stylesheet @import fails the whole CSS chunk and the lazy page. */
 
@@ -357,8 +359,7 @@
 }
 
 /* ── Rich Article Body — Clean Whole-Word Wrapping & Multi-Line Flow ── */
-#blog-page .ind-article-body,
-#blog-page .ind-article-body * {
+#blog-page .ind-article-body *:not(pre):not(code):not(.ql-code-block):not(.ql-syntax) {
   white-space: normal !important;
   word-break: normal !important;
   overflow-wrap: break-word !important;
@@ -370,7 +371,21 @@
 #blog-page .ind-article-body {
   font-size: 16px !important;
   line-height: 1.75 !important;
+  font-family: Arial, Helvetica, sans-serif !important;
   color: var(--gov-subtext, #4a5568);
+}
+
+#blog-page .ind-article-body p:not([style*='font-family']),
+#blog-page .ind-article-body li:not([style*='font-family']),
+#blog-page .ind-article-body span:not([style*='font-family']),
+#blog-page .ind-article-body h1:not([style*='font-family']),
+#blog-page .ind-article-body h2:not([style*='font-family']),
+#blog-page .ind-article-body h3:not([style*='font-family']),
+#blog-page .ind-article-body h4:not([style*='font-family']),
+#blog-page .ind-article-body h5:not([style*='font-family']),
+#blog-page .ind-article-body h6:not([style*='font-family']),
+#blog-page .ind-article-body div:not([style*='font-family']):not(.ql-code-block):not(.ql-code-block-container) {
+  font-family: inherit !important;
 }
 
 #blog-page .ind-article-body.prevent-copy-select,
@@ -394,7 +409,6 @@
   border: 0 !important;
   border-bottom: 1px solid var(--gov-border, #e3e9f2) !important;
   border-radius: 0 !important;
-  line-height: 1.35 !important;
   scroll-margin-top: 20px;
   display: block !important;
 }
@@ -402,6 +416,11 @@
 #blog-page .ind-article-body > h1:first-child,
 #blog-page .ind-article-body > h2:first-child {
   margin-top: 4px !important;
+}
+
+#blog-page .ind-article-body h1:not([style*="line-height"]),
+#blog-page .ind-article-body h2:not([style*="line-height"]) {
+  line-height: 1.35 !important;
 }
 
 #blog-page .ind-article-body h1:not([style*="font-size"]),
@@ -415,12 +434,15 @@
 }
 
 #blog-page .ind-article-body h3 {
-  font-size: 17px !important;
   font-weight: 700 !important;
   margin: 22px 0 8px !important;
   padding-left: 11px !important;
   border-left: 3px solid var(--gov-primary, #1e3a8a) !important;
   display: block !important;
+}
+
+#blog-page .ind-article-body h3:not([style*="font-size"]) {
+  font-size: 17px !important;
 }
 
 #blog-page .ind-article-body h3:not([style*="color"]) {
@@ -534,10 +556,16 @@
   border-left: 3px solid #2563eb !important;
   border-radius: var(--r-md, 12px) !important;
   font-style: normal !important;
-  font-size: 15px !important;
-  line-height: 1.7 !important;
   color: var(--gov-subtext, #4a5568) !important;
   display: block !important;
+}
+
+#blog-page .ind-article-body blockquote:not([style*="font-size"]) {
+  font-size: 15px !important;
+}
+
+#blog-page .ind-article-body blockquote:not([style*="line-height"]) {
+  line-height: 1.7 !important;
 }
 
 /* Keycaps & Code Badges */
@@ -570,12 +598,15 @@
 
 /* H4, H5, H6 Headings */
 #blog-page .ind-article-body h4 {
-  font-size: 15.5px !important;
   font-weight: 700 !important;
   margin: 12px 0 5px !important;
   padding-left: 4px !important;
   border-left: 3px solid #94a3b8 !important;
   display: block !important;
+}
+
+#blog-page .ind-article-body h4:not([style*="font-size"]) {
+  font-size: 15.5px !important;
 }
 
 #blog-page .ind-article-body h4:not([style*="color"]) {
@@ -584,10 +615,14 @@
 
 #blog-page .ind-article-body h5,
 #blog-page .ind-article-body h6 {
-  font-size: 13px !important;
   font-weight: 700 !important;
   margin: 10px 0 4px !important;
   display: block !important;
+}
+
+#blog-page .ind-article-body h5:not([style*="font-size"]),
+#blog-page .ind-article-body h6:not([style*="font-size"]) {
+  font-size: 13px !important;
 }
 
 #blog-page .ind-article-body h5:not([style*="color"]),
@@ -638,12 +673,15 @@
   width: 100% !important;
   border-collapse: collapse !important;
   margin: 20px 0 !important;
-  font-size: 14px !important;
   overflow-x: auto !important;
   display: table !important;
   border: 1px solid var(--gov-border, #e3e9f2) !important;
   border-radius: var(--r-md, 12px) !important;
   overflow: hidden !important;
+}
+
+#blog-page .ind-article-body table:not([style*="font-size"]) {
+  font-size: 14px !important;
 }
 
 /* A wide table must stay reachable on a phone. Without this the article body
@@ -1814,41 +1852,8 @@
   display: none !important;
 }
 
-/* ── Font whitelist keys → real stacks. The editor stores
-      style="font-family: <key>", so each key needs a mapping. Substring
-      caveat: 'roboto-serif' must come AFTER 'roboto' so the longer key wins.
-      Poppins/Roboto/Open Sans/Lato are not loaded on the public bundle —
-      they fall back to close, always-available faces. ── */
-#blog-page .ind-article-body [style*='font-family: roboto'],
-#blog-page .ind-article-body [style*='font-family:roboto'] { font-family: 'Segoe UI', Arial, sans-serif !important; }
-#blog-page .ind-article-body [style*='font-family: roboto-serif'],
-#blog-page .ind-article-body [style*='font-family:roboto-serif'] { font-family: 'Roboto Serif', Georgia, serif !important; }
-#blog-page .ind-article-body [style*='font-family: open-sans'],
-#blog-page .ind-article-body [style*='font-family:open-sans'] { font-family: 'Segoe UI', Arial, sans-serif !important; }
-#blog-page .ind-article-body [style*='font-family: lato'],
-#blog-page .ind-article-body [style*='font-family:lato'] { font-family: 'Trebuchet MS', 'Segoe UI', sans-serif !important; }
-#blog-page .ind-article-body [style*='font-family: montserrat'],
-#blog-page .ind-article-body [style*='font-family:montserrat'] { font-family: 'Montserrat', 'Segoe UI', sans-serif !important; }
-#blog-page .ind-article-body [style*='font-family: poppins'],
-#blog-page .ind-article-body [style*='font-family:poppins'] { font-family: 'Montserrat', 'Segoe UI', sans-serif !important; }
-#blog-page .ind-article-body [style*='font-family: georgia'],
-#blog-page .ind-article-body [style*='font-family:georgia'] { font-family: Georgia, 'Times New Roman', serif !important; }
-#blog-page .ind-article-body [style*='font-family: times-new-roman'],
-#blog-page .ind-article-body [style*='font-family:times-new-roman'] { font-family: 'Times New Roman', Times, serif !important; }
-#blog-page .ind-article-body [style*='font-family: courier-new'],
-#blog-page .ind-article-body [style*='font-family:courier-new'] { font-family: 'Courier New', Courier, monospace !important; }
-#blog-page .ind-article-body [style*='font-family: verdana'],
-#blog-page .ind-article-body [style*='font-family:verdana'] { font-family: Verdana, Geneva, sans-serif !important; }
-#blog-page .ind-article-body [style*='font-family: trebuchet-ms'],
-#blog-page .ind-article-body [style*='font-family:trebuchet-ms'] { font-family: 'Trebuchet MS', 'Segoe UI', sans-serif !important; }
-#blog-page .ind-article-body [style*='font-family: arial'],
-#blog-page .ind-article-body [style*='font-family:arial'] { font-family: Arial, Helvetica, sans-serif !important; }
-#blog-page .ind-article-body [style*='font-family: calibri'],
-#blog-page .ind-article-body [style*='font-family:calibri'] { font-family: Calibri, 'Segoe UI', sans-serif !important; }
-#blog-page .ind-article-body [style*='font-family: cambria'],
-#blog-page .ind-article-body [style*='font-family:cambria'] { font-family: Cambria, Georgia, serif !important; }
-#blog-page .ind-article-body [style*='font-family: consolas'],
-#blog-page .ind-article-body [style*='font-family:consolas'] { font-family: Consolas, 'Courier New', monospace !important; }
+/* Font whitelist keys → real stacks live in styles/blog-quill-typography.css
+   so the admin editor and this reader stay in lockstep. */
 
 /* ── Quill 2 code blocks: div.ql-code-block-container, one div per line.
       Must keep pre-style whitespace, so this sits AFTER the global

@@ -182,8 +182,16 @@ const Blog: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await axios.get(`${API_CONFIG.BASE_URL}/blogs?_t=${Date.now()}`);
-      const blogList = Array.isArray(response.data) ? response.data : (response.data?.blogs || []);
+      const blogList: Blog[] = [];
+      let page = 1;
+      let hasMorePages = true;
+      while (hasMorePages && page <= 20) {
+        const response = await axios.get(`${API_CONFIG.BASE_URL}/blogs?limit=100&page=${page}&_t=${Date.now()}`);
+        const batch = Array.isArray(response.data) ? response.data : (response.data?.blogs || []);
+        blogList.push(...batch);
+        hasMorePages = Boolean(response.data?.hasMore);
+        page += 1;
+      }
       setBlogs(blogList);
       setFeaturedBlogs(blogList.filter((blog: Blog) => blog.featured));
     } catch (err: any) {

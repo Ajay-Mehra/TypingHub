@@ -172,7 +172,7 @@ export const wordModules = {
         input.setAttribute('type', 'file');
         input.setAttribute(
           'accept',
-          'image/png,image/jpeg,image/jpg,image/gif,image/webp,image/svg+xml'
+          'image/png,image/jpeg,image/jpg,image/gif,image/webp'
         );
         input.click();
         input.onchange = async () => {

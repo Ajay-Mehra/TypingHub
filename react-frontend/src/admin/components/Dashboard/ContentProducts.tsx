@@ -69,11 +69,13 @@ const ContentProducts: React.FC = () => {
           });
           if (blogResp.ok) {
             const blogData = await blogResp.json();
-            const count = Array.isArray(blogData) 
-              ? blogData.length 
-              : Array.isArray(blogData.blogs) 
-                ? blogData.blogs.length 
-                : 0;
+            const count = typeof blogData.total === 'number'
+              ? blogData.total
+              : Array.isArray(blogData)
+                ? blogData.length
+                : Array.isArray(blogData.blogs)
+                  ? blogData.blogs.length
+                  : 0;
             setBlogsCount(count);
           }
         } catch (e) {

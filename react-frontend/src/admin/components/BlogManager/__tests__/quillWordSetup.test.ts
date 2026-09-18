@@ -43,20 +43,10 @@ describe('quillWordSetup', () => {
     expect(wordModules.history).toEqual({ delay: 500, maxStack: 200, userOnly: true });
     expect((wordModules as any)['table-better'].toolbarTable).toBe(true);
     expect((wordModules as any).keyboard.bindings).toBeTruthy();
-
-    const container = (wordModules.toolbar as any).container as any[];
-    const flat = JSON.stringify(container);
-    // every Word ribbon feature present
-    ['undo', 'redo', 'growfont', 'shrinkfont', 'bold', 'italic', 'underline',
-      'strike', 'script', 'color', 'background', 'clean', 'header', 'list',
-      'indent', 'lineheight', 'align', 'blockquote', 'code-block', '"code"',
-      'link', 'image', 'video', 'table-better', 'insertChar']
-      .forEach(f => expect(flat).toContain(f));
-
+    expect((wordModules.toolbar as any).container).toBe('#word-ribbon-toolbar');
     const handlers = (wordModules.toolbar as any).handlers;
     ['undo', 'redo', 'growfont', 'shrinkfont', 'insertChar', 'image', 'video']
       .forEach(h => expect(typeof handlers[h]).toBe('function'));
-
     expect(SPECIAL_CHARS.length).toBeGreaterThan(30);
   });
 });
