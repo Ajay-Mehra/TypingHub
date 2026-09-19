@@ -194,7 +194,7 @@ const Header: React.FC = () => {
             rel="noopener noreferrer"
             aria-label="Join Telegram for daily passages"
           >
-            <FontAwesomeIcon icon={faTelegram} />
+            <FontAwesomeIcon icon={faTelegram} aria-hidden="true" />
           </a>
 
           <button 
@@ -209,12 +209,13 @@ const Header: React.FC = () => {
             <FontAwesomeIcon 
               icon={isMenuOpen ? faTimes : faBars}
               className="hamburger-icon"
+              aria-hidden="true"
             />
           </button>
 
           <div id="primary-navigation" className={`nav-links ${isMenuOpen ? 'active' : ''}`}> 
             <Link to="/" className={isActive('/') ? 'active' : ''} aria-current={isActive('/') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faHome} className="nav-icon" />
+              <FontAwesomeIcon icon={faHome} className="nav-icon" aria-hidden="true" />
               <span>Home</span>
             </Link>
 
@@ -227,32 +228,32 @@ const Header: React.FC = () => {
             </Link>
 
             <Link to="/typing-test" className={isActive('/typing-test') ? 'active' : ''} aria-current={isActive('/typing-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faKeyboard} className="nav-icon" />
+              <FontAwesomeIcon icon={faKeyboard} className="nav-icon" aria-hidden="true" />
               <span>Typing Test</span>
             </Link>
           
             <Link to="/exam-wise-test" className={isActive('/exam-wise-test') ? 'active' : ''} aria-current={isActive('/exam-wise-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faFileAlt} className="nav-icon" />
+              <FontAwesomeIcon icon={faFileAlt} className="nav-icon" aria-hidden="true" />
               <span>Exam Wise Test</span>
             </Link>
           
             <Link to="/create-test" className={isActive('/create-test') ? 'active' : ''} aria-current={isActive('/create-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faCog} className="nav-icon" />
+              <FontAwesomeIcon icon={faCog} className="nav-icon" aria-hidden="true" />
               <span>Advanced Mode</span>
             </Link>
           
             <Link to="/typing-course" className={isActive('/typing-course') ? 'active' : ''} aria-current={isActive('/typing-course') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faGraduationCap} className="nav-icon" />
+              <FontAwesomeIcon icon={faGraduationCap} className="nav-icon" aria-hidden="true" />
               <span>Typing Course</span>
             </Link>
 
             <Link to="/typegear" className={isActive('/typegear') ? 'active' : ''} aria-current={isActive('/typegear') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faShoppingBag} className="nav-icon" />
+              <FontAwesomeIcon icon={faShoppingBag} className="nav-icon" aria-hidden="true" />
               <span>TypeGear</span>
             </Link>
 
             <Link to="/blog" className={isActive('/blog') ? 'active' : ''} aria-current={isActive('/blog') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faBook} className="nav-icon" />
+              <FontAwesomeIcon icon={faBook} className="nav-icon" aria-hidden="true" />
               <span>Blog</span>
             </Link>
 
@@ -264,7 +265,7 @@ const Header: React.FC = () => {
               aria-label="Join Telegram for daily passages"
               onClick={() => setIsMenuOpen(false)}
             >
-              <FontAwesomeIcon icon={faTelegram} className="nav-icon" />
+              <FontAwesomeIcon icon={faTelegram} className="nav-icon" aria-hidden="true" />
               <span className="header-telegram-chip-short">Telegram</span>
               <span className="header-telegram-chip-full">Join Telegram</span>
             </a>

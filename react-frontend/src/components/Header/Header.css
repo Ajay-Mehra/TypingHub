@@ -152,7 +152,7 @@ header .header-telegram-mobile {
 
 /* Compact Telegram chip — official blue so it is not another grey nav link */
 .nav-links a.header-telegram-chip {
-  margin-left: 4px;
+  margin-left: 10px;
   padding: 5px 10px;
   color: #ffffff;
   background: #229ed9;
@@ -187,14 +187,14 @@ header .header-telegram-mobile {
   }
 
   .nav-links a {
-    padding: 5px 7px;
+    padding: 5px 5px;
     font-size: 12px;
     gap: 4px;
   }
 
   .nav-links a.header-telegram-chip {
     padding: 5px 8px;
-    margin-left: 2px;
+    margin-left: 10px;
   }
 }
 
@@ -203,7 +203,7 @@ header .nav-links {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
-  gap: 3px;
+  gap: 0;
   order: 3 !important;
 }
 
@@ -212,7 +212,7 @@ header .nav-links {
   color: #475569;
   text-decoration: none;
   font-size: 12.5px;
-  padding: 5px 10px;
+  padding: 5px 6px;
   border-radius: 6px;
   font-weight: 500;
   font-family: var(--font-family-primary);
@@ -234,25 +234,25 @@ header .nav-links {
   transition: color 0.2s ease;
 }
 
-/* Hover State */
-.nav-links a:hover {
-  background: #f1f5f9;
-  color: #1e293b;
+/* Hover / active: text colour only — no grey or blue pill boxes */
+header .nav-links a:not(.header-telegram-chip):hover {
+  background: transparent;
+  color: #1d4ed8;
+  border-color: transparent;
 }
 
-.nav-links a:hover .nav-icon {
+header .nav-links a:not(.header-telegram-chip):hover .nav-icon {
   color: #1d4ed8;
 }
 
-/* Route Active State (Subtle Accent Tint) */
-.nav-links a.active {
-  background: #eff6ff;
+header .nav-links a:not(.header-telegram-chip).active {
+  background: transparent !important;
   color: #1d4ed8 !important;
   font-weight: 600;
-  border: 1px solid #bfdbfe;
+  border-color: transparent !important;
 }
 
-.nav-links a.active .nav-icon {
+header .nav-links a:not(.header-telegram-chip).active .nav-icon {
   color: #1d4ed8 !important;
 }
 
@@ -266,7 +266,7 @@ header .nav-links {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px !important;
+  padding: 5px 6px !important;
   font-size: 12.5px !important;
   font-weight: 500 !important;
   color: #475569 !important;
@@ -277,7 +277,7 @@ header .nav-links {
   transition: all 0.2s ease !important;
   text-decoration: none;
   outline: none;
-  margin: 0 1px;
+  margin: 0;
 }
 
 .live-typing-test-btn .live-badge {
@@ -328,16 +328,16 @@ header .nav-links {
 }
 
 .live-typing-test-btn:hover {
-  background: #f1f5f9 !important;
-  color: #1e293b !important;
+  background: transparent !important;
+  color: #1d4ed8 !important;
   border-color: transparent !important;
 }
 
 .live-typing-test-btn.active {
-  background: #eff6ff !important;
+  background: transparent !important;
   color: #1d4ed8 !important;
   font-weight: 600 !important;
-  border: 1px solid #bfdbfe !important;
+  border: 1px solid transparent !important;
 }
 
 /* Responsive Styles */
@@ -349,7 +349,7 @@ header .nav-links {
 
   .nav-links a {
     font-size: 12px;
-    padding: 5px 8px;
+    padding: 5px 5px;
   }
 
   header .domain-link {

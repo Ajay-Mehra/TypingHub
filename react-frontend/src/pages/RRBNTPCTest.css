@@ -84,13 +84,13 @@ nav {
 }
 
 .nav-links a:hover {
-  background-color: #FFFF00;
-  color: #000;
+  background-color: transparent;
+  color: #1d4ed8;
 }
 
 .nav-links a.active {
-  background-color: #1976d2;
-  color: #fff;
+  background-color: transparent;
+  color: #1d4ed8;
 }
 
 h3 {
