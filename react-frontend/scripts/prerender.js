@@ -347,6 +347,51 @@ const generateRouteMetadata = () => {
   }
 };
 
+const EXPECTED_HOME_SECTIONS = 12;
+
+const waitForHomepageHeading = async (page, timeout) => {
+  try {
+    await page.waitForFunction(() => {
+      const root = document.getElementById('root');
+      const home = document.getElementById('home-page');
+      return Boolean(root && home && home.querySelector('h1'));
+    }, { timeout });
+  } catch (error) {
+    const debug = await page.evaluate(() => {
+      const root = document.getElementById('root');
+      const home = document.getElementById('home-page');
+      return {
+        readyState: document.readyState,
+        hasRoot: Boolean(root),
+        hasHome: Boolean(home),
+        heading: home?.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+        sectionCount: home ? home.querySelectorAll('section').length : 0,
+        appError: root?.dataset.appError || '',
+        hydrationError: root?.dataset.hydrationError || '',
+        body: (document.body?.innerText || '').replace(/\s+/g, ' ').slice(0, 500)
+      };
+    }).catch(() => ({}));
+    throw new Error(`Homepage did not render before prerendering: ${error.message}; ${JSON.stringify(debug)}`);
+  }
+};
+
+const assertHomepageSectionCount = async (page, expected = EXPECTED_HOME_SECTIONS) => {
+  const state = await page.evaluate((count) => {
+    const home = document.getElementById('home-page');
+    return {
+      sectionCount: home ? home.querySelectorAll('section').length : 0,
+      heading: home?.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+      appError: document.getElementById('root')?.dataset.appError || '',
+      expected: count
+    };
+  }, expected);
+  if (state.sectionCount !== expected) {
+    throw new Error(
+      `Homepage section count mismatch: expected ${expected}, got ${state.sectionCount}. Nested extra <section> tags count here; keep added Home blocks as divs. ${state.appError || ''}`.trim()
+    );
+  }
+};
+
 const prerenderHomepage = async () => {
   const server = createStaticServer();
   let browser;
@@ -372,11 +417,8 @@ const prerenderHomepage = async () => {
     });
 
     await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await page.waitForFunction(() => {
-      const root = document.getElementById('root');
-      const home = document.getElementById('home-page');
-      return Boolean(root && home && home.querySelector('h1') && home.querySelectorAll('section').length === 12);
-    }, { timeout: 30000 });
+    await waitForHomepageHeading(page, 30000);
+    await assertHomepageSectionCount(page);
 
     const snapshot = await page.$eval('#root', (root) => {
       const home = root.querySelector('#home-page');
@@ -498,10 +540,10 @@ const prerenderHomepage = async () => {
     // permanently hidden placeholder after the first-paint optimization.
     await verificationPage.$eval('.home-deferred-content-marker', (marker) => marker.scrollIntoView());
     await verificationPage.waitForFunction(() => (
-      document.querySelectorAll('#home-page section').length === 12
-      && !document.querySelector('.home-deferred-content-marker')
+      !document.querySelector('.home-deferred-content-marker')
       && getComputedStyle(document.querySelector('footer')).contentVisibility !== 'hidden'
     ), { timeout: 10000 });
+    await assertHomepageSectionCount(verificationPage);
     await verificationPage.$eval('footer', (footer) => footer.scrollIntoView());
     await verificationPage.waitForFunction(() => {
       const link = document.querySelector('footer a[href="/privacy-policy"]');
@@ -518,9 +560,10 @@ const prerenderHomepage = async () => {
       timeout: 60000
     });
     await desktopPage.waitForFunction(() => (
-      document.querySelectorAll('#home-page section').length === 12
+      Boolean(document.querySelector('#home-page h1'))
       && document.querySelectorAll('.home-deferred-content-marker').length === 0
     ), { timeout: 30000 });
+    await assertHomepageSectionCount(desktopPage);
 
     await new Promise((resolve) => setTimeout(resolve, 250));
     const desktopHydration = await desktopPage.evaluate(() => ({

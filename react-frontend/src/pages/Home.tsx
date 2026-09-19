@@ -1071,7 +1071,8 @@ const Home: React.FC = () => {
           ))}
         </div>
 
-        <section className="home-guides-block" aria-labelledby="home-guides-heading">
+        {/* Keep this a div: prerender counts every #home-page <section> and requires exactly 12. */}
+        <div className="home-guides-block" role="region" aria-labelledby="home-guides-heading">
           <h3 className="home-guides-heading" id="home-guides-heading">Exam guides for SSC, CHSL and RRB</h3>
           <p className="home-section-subtext">Read the scoring rules, then sit the matching mock. These are the same articles linked from each exam page.</p>
           <div className="home-guides-grid">
@@ -1092,7 +1093,7 @@ const Home: React.FC = () => {
               </Link>
             ))}
           </div>
-        </section>
+        </div>
 
         <div className="faq-more-row">
           <Link to="/faq" className="th-btn th-btn--secondary th-btn--sm">Read All FAQs</Link>
