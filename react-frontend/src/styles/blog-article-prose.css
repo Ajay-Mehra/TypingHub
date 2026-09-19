@@ -1,0 +1,169 @@
+/* Locked article type system — public /blog/:slug AND Blog Manager preview.
+   Authors pick structure (H2 / H3 / lists / links / tables). Visuals are fixed. */
+
+#blog-page .ind-article-body,
+.blog-quill-editor .ql-editor {
+  --article-font: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --article-ink: #0f172a;
+  --article-body: #4a5568;
+  --article-link: #1d4ed8;
+  --article-link-hover: #1e3a8a;
+  --article-accent: #1e3a8a;
+  font-family: var(--article-font) !important;
+  font-size: 16px !important;
+  line-height: 1.75 !important;
+  color: var(--article-body) !important;
+  width: 100%;
+  max-width: 100%;
+}
+
+#blog-page .ind-article-body *:not(code):not(kbd):not(pre):not(.ql-syntax):not(.ql-code-block),
+.blog-quill-editor .ql-editor *:not(code):not(kbd):not(pre):not(.ql-syntax):not(.ql-code-block) {
+  font-family: inherit !important;
+}
+
+#blog-page .ind-article-body [style*='font-family'],
+.blog-quill-editor .ql-editor [style*='font-family'] {
+  font-family: inherit !important;
+}
+
+#blog-page .ind-article-body h1,
+#blog-page .ind-article-body h2,
+.blog-quill-editor .ql-editor h1,
+.blog-quill-editor .ql-editor h2 {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.35px !important;
+  line-height: 1.35 !important;
+  color: var(--article-ink) !important;
+  margin: 1.7em 0 0.65em !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  display: block !important;
+  scroll-margin-top: 20px;
+}
+
+#blog-page .ind-article-body h1::after,
+#blog-page .ind-article-body h2::after,
+.blog-quill-editor .ql-editor h2::after {
+  content: '';
+  display: block;
+  width: 2.4rem;
+  height: 3px;
+  margin-top: 10px;
+  background: var(--article-accent);
+  border-radius: 999px;
+}
+
+#blog-page .ind-article-body > h1:first-child,
+#blog-page .ind-article-body > h2:first-child,
+#blog-page .ind-article-body .blog-container > h1:first-child,
+#blog-page .ind-article-body .blog-container > h2:first-child,
+.blog-quill-editor .ql-editor > h1:first-child,
+.blog-quill-editor .ql-editor > h2:first-child {
+  margin-top: 0.15em !important;
+}
+
+#blog-page .ind-article-body h3,
+.blog-quill-editor .ql-editor h3 {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  color: var(--article-ink) !important;
+  margin: 1.35em 0 0.45em !important;
+  padding-left: 12px !important;
+  border: 0 !important;
+  border-left: 3px solid var(--article-accent) !important;
+  background: none !important;
+  display: block !important;
+}
+
+#blog-page .ind-article-body h4,
+#blog-page .ind-article-body h5,
+#blog-page .ind-article-body h6,
+.blog-quill-editor .ql-editor h4,
+.blog-quill-editor .ql-editor h5,
+.blog-quill-editor .ql-editor h6 {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  color: var(--article-ink) !important;
+  margin: 1.15em 0 0.4em !important;
+  background: none !important;
+  display: block !important;
+}
+
+#blog-page .ind-article-body p,
+.blog-quill-editor .ql-editor p {
+  margin: 0 0 1em !important;
+  font-size: 16px !important;
+  line-height: 1.75 !important;
+  color: var(--article-body) !important;
+  display: block !important;
+}
+
+#blog-page .ind-article-body strong,
+#blog-page .ind-article-body b,
+.blog-quill-editor .ql-editor strong,
+.blog-quill-editor .ql-editor b {
+  font-weight: 700 !important;
+  color: var(--article-ink) !important;
+}
+
+#blog-page .ind-article-body a,
+.blog-quill-editor .ql-editor a {
+  color: var(--article-link) !important;
+  font-weight: 600 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px !important;
+}
+
+#blog-page .ind-article-body a:hover,
+.blog-quill-editor .ql-editor a:hover {
+  color: var(--article-link-hover) !important;
+}
+
+#blog-page .ind-article-body ul,
+#blog-page .ind-article-body ol,
+.blog-quill-editor .ql-editor ul,
+.blog-quill-editor .ql-editor ol {
+  margin: 0 0 1.1em !important;
+  padding: 0 0 0 1.3em !important;
+  display: block !important;
+}
+
+#blog-page .ind-article-body li,
+.blog-quill-editor .ql-editor li {
+  margin: 0 0 0.5em !important;
+  font-size: 16px !important;
+  line-height: 1.7 !important;
+  color: var(--article-body) !important;
+  display: list-item !important;
+}
+
+#blog-page .ind-article-body li::marker,
+.blog-quill-editor .ql-editor li::marker {
+  color: var(--article-accent);
+  font-weight: 700;
+}
+
+#blog-page .ind-article-body blockquote,
+.blog-quill-editor .ql-editor blockquote {
+  margin: 1.15em 0 !important;
+  padding: 14px 18px !important;
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  border-left: 3px solid #2563eb !important;
+  border-radius: 12px !important;
+  font-style: normal !important;
+  font-size: 16px !important;
+  line-height: 1.7 !important;
+  color: var(--article-body) !important;
+}
+
+#blog-page .ind-article-body blockquote p:last-child,
+.blog-quill-editor .ql-editor blockquote p:last-child {
+  margin-bottom: 0 !important;
+}

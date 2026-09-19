@@ -159,6 +159,9 @@ backend/seedBlogs.js
 backend/seedProducts.js
 backend/seedTenProducts.js
 backend/seed_topics_all.js
+backend/scripts/seedTypeGearRemaining.js
+backend/scripts/updateTypeGearProductUrls.js
+backend/scripts/_tmp_*.js
 security-report.json
 
 # AI & Workspace rules
@@ -193,4 +196,4 @@ backend/*inspect*.js
 
 # Zip archives / exports
 *.zip
-
+

@@ -48,4 +48,17 @@ export const API_CONFIG = {
       BASE: '/users'
     }
   }
+};
+
+export const publicMediaUrl = (src?: string): string => {
+  if (!src) return '';
+  if (/^(https?:|data:|blob:)/i.test(src)) return src;
+  if (src.startsWith('/uploads')) {
+    const origin = API_CONFIG.STATIC_URL.replace(/\/uploads\/?$/, '');
+    return `${origin}${src}`;
+  }
+  if (src.startsWith('/') && typeof window !== 'undefined') {
+    return `${window.location.origin}${src}`;
+  }
+  return src;
 }; 

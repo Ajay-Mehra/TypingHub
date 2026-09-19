@@ -5,6 +5,7 @@
    ============================================================ */
 
 @import '../../../styles/blog-quill-typography.css';
+@import '../../../styles/blog-article-prose.css';
 
 /* ─── Quill Toolbar: Font Family Picker ────────────────────── */
 /* Default label */
@@ -1801,10 +1802,7 @@
 
 .blog-quill-editor .ql-editor {
   min-height: 380px !important;
-  font-size: 15px !important;
-  line-height: 1.7 !important;
   padding: 16px 22px !important;
-  color: #0f172a !important;
 }
 
 /* ============================================================
@@ -2046,10 +2044,7 @@
 }
 
 .blog-quill-editor .ql-editor {
-  font-size: 16px;
-  line-height: 1.75;
   min-height: 280px;
-  font-family: Arial, Helvetica, sans-serif;
 }
 
 .form-tab-pane.bm-editor-always {

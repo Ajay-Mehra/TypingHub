@@ -25,13 +25,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
-import { 
-  wordModules, 
-  FontStyle, 
-  SizeStyle, 
-  LineHeight, 
-  TEXT_PALETTE, 
-  HIGHLIGHT_PALETTE, 
+import {
+  wordModules,
   SPECIAL_CHARS,
   insertTableGrid
 } from './quillWordSetup';
@@ -1275,43 +1270,18 @@ const BlogManager: React.FC = () => {
 
                           <div className="ribbon-divider" />
 
-                          {/* Group: Font */}
+                          {/* Group: Emphasis — typeface, size, and colour are locked
+                              by blog-article-prose.css so live UI stays consistent. */}
                           <div className="ribbon-group">
-                            <div className="ribbon-group-tools ribbon-font-tools">
-                              <div className="ribbon-row-top">
-                                <select className="ql-font" defaultValue="arial">
-                                  {FontStyle.whitelist.map((f: string) => (
-                                    <option key={f} value={f}>{f}</option>
-                                  ))}
-                                </select>
-                                <select className="ql-size" defaultValue="16px">
-                                  {SizeStyle.whitelist.map((s: string) => (
-                                    <option key={s} value={s}>{s}</option>
-                                  ))}
-                                </select>
-                                <button className="ql-growfont" title="Increase Font Size (A▲)"></button>
-                                <button className="ql-shrinkfont" title="Decrease Font Size (A▼)"></button>
-                              </div>
-                              <div className="ribbon-row-bottom">
-                                <button className="ql-bold" title="Bold (Ctrl+B)"></button>
-                                <button className="ql-italic" title="Italic (Ctrl+I)"></button>
-                                <button className="ql-underline" title="Underline (Ctrl+U)"></button>
-                                <button className="ql-strike" title="Strikethrough"></button>
-                                <button className="ql-script" value="sub" title="Subscript (X₂)"></button>
-                                <button className="ql-script" value="super" title="Superscript (X²)"></button>
-                                <select className="ql-color" title="Font Color">
-                                  {TEXT_PALETTE.map((c, i) => (
-                                    <option key={i} value={typeof c === 'string' ? c : ''}>{typeof c === 'string' ? c : 'Default'}</option>
-                                  ))}
-                                </select>
-                                <select className="ql-background" title="Highlight Color">
-                                  {HIGHLIGHT_PALETTE.map((c, i) => (
-                                    <option key={i} value={typeof c === 'string' ? c : ''}>{typeof c === 'string' ? c : 'None'}</option>
-                                  ))}
-                                </select>
-                              </div>
+                            <div className="ribbon-group-tools">
+                              <button className="ql-bold" title="Bold (Ctrl+B)"></button>
+                              <button className="ql-italic" title="Italic (Ctrl+I)"></button>
+                              <button className="ql-underline" title="Underline (Ctrl+U)"></button>
+                              <button className="ql-strike" title="Strikethrough"></button>
+                              <button className="ql-script" value="sub" title="Subscript (X₂)"></button>
+                              <button className="ql-script" value="super" title="Superscript (X²)"></button>
                             </div>
-                            <span className="ribbon-group-label">Font</span>
+                            <span className="ribbon-group-label">Emphasis</span>
                           </div>
 
                           <div className="ribbon-divider" />
@@ -1331,11 +1301,6 @@ const BlogManager: React.FC = () => {
                               <div className="ribbon-row-bottom">
                                 <button className="ql-indent" value="-1" title="Decrease Indent"></button>
                                 <button className="ql-indent" value="+1" title="Increase Indent"></button>
-                                <select className="ql-lineheight" title="Line Spacing">
-                                  {LineHeight.whitelist.map((lh: string) => (
-                                    <option key={lh} value={lh}>{lh}</option>
-                                  ))}
-                                </select>
                                 <button className="ql-blockquote" title="Insert Blockquote (Quote)"></button>
                               </div>
                             </div>
@@ -1534,16 +1499,6 @@ const BlogManager: React.FC = () => {
                           {/* Group: Paragraph Layout */}
                           <div className="ribbon-group">
                             <div className="ribbon-group-tools">
-                              <select
-                                title="Line Spacing"
-                                defaultValue=""
-                                onChange={(e) => setRibbonSelect('select.ql-lineheight', e.target.value)}
-                              >
-                                <option value="" disabled>Line spacing</option>
-                                {LineHeight.whitelist.map((lh: string) => (
-                                  <option key={lh} value={lh}>{lh}</option>
-                                ))}
-                              </select>
                               <button type="button" title="Align Left" style={{ padding: '0 8px', width: 'auto' }} onClick={() => clickRibbonControl('button.ql-align[value=""]')}>Left</button>
                               <button type="button" title="Align Center" style={{ padding: '0 8px', width: 'auto' }} onClick={() => clickRibbonControl('button.ql-align[value="center"]')}>Center</button>
                               <button type="button" title="Justify" style={{ padding: '0 8px', width: 'auto' }} onClick={() => clickRibbonControl('button.ql-align[value="justify"]')}>Justify</button>
@@ -1631,35 +1586,6 @@ const BlogManager: React.FC = () => {
                           onMouseDown={(e) => e.stopPropagation()}
                         >
                           <div className="mini-toolbar-row">
-                            {/* Font select */}
-                            <select 
-                              className="mini-select mini-font-select"
-                              onChange={(e) => {
-                                const quill = quillRef.current?.getEditor();
-                                if (quill) quill.format('font', e.target.value, 'user');
-                              }}
-                              defaultValue="arial"
-                            >
-                              {FontStyle.whitelist.map((f: string) => (
-                                <option key={f} value={f}>{f}</option>
-                              ))}
-                            </select>
-
-                            {/* Size select */}
-                            <select 
-                              className="mini-select mini-size-select"
-                              onChange={(e) => {
-                                const quill = quillRef.current?.getEditor();
-                                if (quill) quill.format('size', e.target.value, 'user');
-                              }}
-                              defaultValue="16px"
-                            >
-                              {SizeStyle.whitelist.map((s: string) => (
-                                <option key={s} value={s}>{s}</option>
-                              ))}
-                            </select>
-
-                            {/* Formatting Buttons */}
                             <button 
                               type="button" 
                               className="mini-btn" 
@@ -1703,36 +1629,6 @@ const BlogManager: React.FC = () => {
                               }}
                             >
                               <u>U</u>
-                            </button>
-
-                            <button 
-                              type="button" 
-                              className="mini-btn" 
-                              title="Highlight Marker"
-                              onClick={() => {
-                                const quill = quillRef.current?.getEditor();
-                                if (quill) {
-                                  const fmt = quill.getFormat();
-                                  quill.format('background', fmt.background ? false : '#ffff00', 'user');
-                                }
-                              }}
-                            >
-                              🖍️
-                            </button>
-
-                            <button 
-                              type="button" 
-                              className="mini-btn" 
-                              title="Text Color (Red)"
-                              onClick={() => {
-                                const quill = quillRef.current?.getEditor();
-                                if (quill) {
-                                  const fmt = quill.getFormat();
-                                  quill.format('color', fmt.color === '#c00000' ? false : '#c00000', 'user');
-                                }
-                              }}
-                            >
-                              <span style={{ color: '#c00000', fontWeight: 800 }}>A</span>
                             </button>
 
                             <button 

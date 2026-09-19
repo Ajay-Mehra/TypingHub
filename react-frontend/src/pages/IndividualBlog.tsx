@@ -38,7 +38,7 @@ import {
   faExternalLinkAlt
 } from '@fortawesome/free-solid-svg-icons';
 import axios from 'axios';
-import { API_CONFIG } from '../config/api';
+import { API_CONFIG, publicMediaUrl } from '../config/api';
 import { queryCache } from '../utils/queryCache';
 import '../styles/th-system.css';
 import './Blog.css';
@@ -178,18 +178,49 @@ const IndividualBlog: React.FC = () => {
       const parser = new DOMParser();
       const doc = parser.parseFromString(sanitized, 'text/html');
 
-      // Strip copy-pasted inline styles that break layout
+      // Public CSS owns type, colour, and measure. Strip author visual
+      // overrides so every post uses the locked article system.
+      const KEEP_WIDTH = new Set(['IMG', 'IFRAME', 'VIDEO', 'TABLE', 'COL', 'COLGROUP', 'SVG']);
+      const KEEP_BG = new Set(['DIV', 'BLOCKQUOTE', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'FIGURE']);
       const allElements = doc.querySelectorAll('*');
       allElements.forEach((el) => {
         const style = el.getAttribute('style');
         if (!style) return;
-        // Remove only white-space related rules that cause layout issues
-        let cleaned = style.replace(/white-space\s*:\s*[^;]+;?/gi, '');
-        // Keep font-size and font-family if present (do not strip them)
-        if (cleaned.trim()) {
-          el.setAttribute('style', cleaned.trim());
+        let cleaned = style
+          .replace(/white-space\s*:\s*[^;]+;?/gi, '')
+          .replace(/font-family\s*:\s*[^;]+;?/gi, '')
+          .replace(/font-size\s*:\s*[^;]+;?/gi, '')
+          .replace(/line-height\s*:\s*[^;]+;?/gi, '')
+          .replace(/(?:^|;)\s*color\s*:\s*[^;]+;?/gi, ';');
+        if (!KEEP_WIDTH.has(el.tagName)) {
+          cleaned = cleaned
+            .replace(/(?:max-|min-)?width\s*:\s*[^;]+;?/gi, '')
+            .replace(/float\s*:\s*[^;]+;?/gi, '');
+        }
+        if (!KEEP_BG.has(el.tagName)) {
+          cleaned = cleaned.replace(/background(?:-color)?\s*:\s*[^;]+;?/gi, '');
+        }
+        cleaned = cleaned.replace(/^;+|;+$/g, '').replace(/;;+/g, ';').trim();
+        if (cleaned) {
+          el.setAttribute('style', cleaned);
         } else {
           el.removeAttribute('style');
+        }
+      });
+
+      doc.querySelectorAll('span').forEach((span) => {
+        if (span.attributes.length === 0) {
+          const parent = span.parentNode;
+          if (!parent) return;
+          while (span.firstChild) parent.insertBefore(span.firstChild, span);
+          parent.removeChild(span);
+        }
+      });
+
+      doc.querySelectorAll('p').forEach((p) => {
+        const text = (p.textContent || '').replace(/\u00a0/g, ' ').trim();
+        if (!text && !p.querySelector('img, iframe, video, table')) {
+          p.remove();
         }
       });
 
@@ -612,7 +643,7 @@ const IndividualBlog: React.FC = () => {
         <meta name="robots" content={isPreview ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
         <meta property="og:title" content={seoTitle} />
         <meta property="og:description" content={seoDescription} />
-        {seoImage && <meta property="og:image" content={seoImage} />}
+        {seoImage && <meta property="og:image" content={publicMediaUrl(seoImage)} />}
         {!isPreview && <meta property="og:url" content={publicUrl} />}
         <meta property="og:type" content="article" />
         {!isPreview && <link rel="canonical" href={publicUrl} />}
@@ -643,60 +674,62 @@ const IndividualBlog: React.FC = () => {
       {/* Reading Progress Bar */}
       <div className="reading-progress-bar" style={{ width: `${readingProgress}%` }} />
 
-      {/* ── TOP NAVIGATION & SEARCH STRIP ── */}
-      <div className="blog-top-bar">
-        <div className="blog-top-bar-inner">
-          <div className="blog-location-box clickable" onClick={() => navigate('/blog')} title="Back to Blog Home">
-            <FontAwesomeIcon icon={faGraduationCap} className="blog-location-icon" />
-            <div className="blog-location-text">
-              <span className="blog-subtext">TypingHub Knowledge Hub</span>
-              <strong className="blog-maintext">Exam Guides &amp; Speed Hacks</strong>
+      <div className="blog-store-header-wrap">
+        {/* ── TOP NAVIGATION & SEARCH STRIP ── */}
+        <div className="blog-top-bar">
+          <div className="blog-top-bar-inner">
+            <div className="blog-location-box clickable" onClick={() => navigate('/blog')} title="Back to Blog Home">
+              <FontAwesomeIcon icon={faGraduationCap} className="blog-location-icon" />
+              <div className="blog-location-text">
+                <span className="blog-subtext">TypingHub Knowledge Hub</span>
+                <strong className="blog-maintext">Exam Guides &amp; Speed Hacks</strong>
+              </div>
             </div>
+
+            <form onSubmit={handleNavSearchSubmit} className="blog-search-container">
+              <select
+                className="blog-category-dropdown"
+                value={blog.category || 'all'}
+                onChange={(e) => navigate(`/blog?category=${e.target.value}`)}
+                aria-label="Select article category"
+              >
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>{cat.name}</option>
+                ))}
+              </select>
+
+              <input
+                type="text"
+                placeholder="Search articles — SSC CGL, RRB NTPC, Net WPM Formula, Krutidev, Accuracy Tips..."
+                value={navSearch}
+                onChange={(e) => setNavSearch(e.target.value)}
+                className="blog-search-input"
+              />
+
+              <button type="submit" className="blog-search-submit-btn" title="Search Articles">
+                <FontAwesomeIcon icon={faSearch} />
+              </button>
+            </form>
+
+            {/* Right: Spacer to center the search bar perfectly */}
+            <div className="blog-top-bar-spacer"></div>
           </div>
-
-          <form onSubmit={handleNavSearchSubmit} className="blog-search-container">
-            <select
-              className="blog-category-dropdown"
-              value={blog.category || 'all'}
-              onChange={(e) => navigate(`/blog?category=${e.target.value}`)}
-              aria-label="Select article category"
-            >
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>{cat.name}</option>
-              ))}
-            </select>
-
-            <input
-              type="text"
-              placeholder="Search articles — SSC CGL, RRB NTPC, Net WPM Formula, Krutidev, Accuracy Tips..."
-              value={navSearch}
-              onChange={(e) => setNavSearch(e.target.value)}
-              className="blog-search-input"
-            />
-
-            <button type="submit" className="blog-search-submit-btn" title="Search Articles">
-              <FontAwesomeIcon icon={faSearch} />
-            </button>
-          </form>
-
-          {/* Right: Spacer to center the search bar perfectly */}
-          <div className="blog-top-bar-spacer"></div>
         </div>
-      </div>
 
-      {/* ── CATEGORY NAVIGATION BAR ── */}
-      <div className="blog-category-bar">
-        <div className="blog-category-bar-inner">
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => navigate(`/blog?category=${cat.id}`)}
-              className={`blog-cat-tab ${blog.category === cat.id ? 'active' : ''}`}
-            >
-              <span className="blog-cat-emoji">{cat.icon}</span>
-              <span>{cat.name}</span>
-            </button>
-          ))}
+        {/* ── CATEGORY NAVIGATION BAR ── */}
+        <div className="blog-category-bar">
+          <div className="blog-category-bar-inner">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => navigate(`/blog?category=${cat.id}`)}
+                className={`blog-cat-tab ${blog.category === cat.id ? 'active' : ''}`}
+              >
+                <span className="blog-cat-emoji">{cat.icon}</span>
+                <span>{cat.name}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -704,7 +737,7 @@ const IndividualBlog: React.FC = () => {
       <div className="blog-main-content">
         
         {/* Breadcrumbs & Back Bar */}
-        <div className="blog-toolbar" style={{ margin: '4px 0 10px', padding: '6px 14px' }}>
+        <div className="blog-toolbar">
           <div className="blog-breadcrumb">
             <Link to="/"><FontAwesomeIcon icon={faHome} /> Home</Link>
             <FontAwesomeIcon icon={faChevronRight} className="breadcrumb-sep" />
@@ -757,7 +790,7 @@ const IndividualBlog: React.FC = () => {
               {/* Cover Image Box */}
               {blog.image && (
                 <div className="ind-cover-box">
-                  <img src={blog.image} alt={blog.title} className="ind-cover-img" />
+                  <img src={publicMediaUrl(blog.image)} alt={blog.title} className="ind-cover-img" />
                 </div>
               )}
 

@@ -11,6 +11,10 @@
    values already stored in published posts (the 11 legacy font keys, the 11
    legacy px sizes). Removing a value silently strips that format the next time
    an old post is opened for editing — never remove, only add.
+
+   Public UI is locked in styles/blog-article-prose.css. The Blog Manager
+   toolbar no longer exposes font/size/colour pickers; these attributors stay
+   registered so old HTML still opens without Quill dropping unknown formats.
    ========================================================================== */
 import { Quill } from 'react-quill-new';
 import QuillTableBetter from 'quill-table-better';

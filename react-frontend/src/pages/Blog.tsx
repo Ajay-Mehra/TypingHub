@@ -32,7 +32,7 @@ import {
 import { faBookmark as faBookmarkRegular } from '@fortawesome/free-regular-svg-icons';
 import '../styles/th-system.css';
 import './Blog.css';
-import { API_CONFIG } from '../config/api';
+import { API_CONFIG, publicMediaUrl } from '../config/api';
 
 interface Blog {
   _id: string;
@@ -494,7 +494,7 @@ const Blog: React.FC = () => {
                   to={getBlogUrl(blog)}
                 >
                   {blog.image && (
-                    <img src={blog.image} alt={blog.title} className="featured-blog-img" loading="lazy" />
+                    <img src={publicMediaUrl(blog.image)} alt={blog.title} className="featured-blog-img" loading="lazy" />
                   )}
                   <div className="featured-blog-info">
                     <span className="featured-cat-badge">{blog.category?.replace('-', ' ').toUpperCase()}</span>
@@ -551,7 +551,7 @@ const Blog: React.FC = () => {
               {blog.image && (
                 <div className="blog-image-container">
                   <img 
-                    src={blog.image} 
+                    src={publicMediaUrl(blog.image)} 
                     alt={blog.title} 
                     className="blog-image"
                     loading="lazy"
