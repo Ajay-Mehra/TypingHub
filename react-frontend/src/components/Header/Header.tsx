@@ -9,6 +9,7 @@ import {
   faHome,
   faKeyboard,
   faShoppingBag,
+  faBook,
   faTimes
 } from '@fortawesome/free-solid-svg-icons';
 import { faTelegram } from '@fortawesome/free-brands-svg-icons';
@@ -95,6 +96,11 @@ const Header: React.FC = () => {
       );
     }
 
+    // 8. Blog (index and articles)
+    if (path === '/blog') {
+      return current === '/blog' || current.startsWith('/blog/');
+    }
+
     return current.startsWith(path);
   };
 
@@ -159,7 +165,7 @@ const Header: React.FC = () => {
       <header>
         <nav>
           <div className="nav-brand">
-            <Link to="/" className="brand-logo-lockup" title="TypingHub">
+            <Link to="/" className="brand-logo-lockup">
               <img 
                 src="/images/Main_LOGO.webp" 
                 alt="TypingHub" 
@@ -186,7 +192,6 @@ const Header: React.FC = () => {
             className="header-telegram-mobile"
             target="_blank"
             rel="noopener noreferrer"
-            title="Daily passages on Telegram"
             aria-label="Join Telegram for daily passages"
           >
             <FontAwesomeIcon icon={faTelegram} />
@@ -208,7 +213,7 @@ const Header: React.FC = () => {
           </button>
 
           <div id="primary-navigation" className={`nav-links ${isMenuOpen ? 'active' : ''}`}> 
-            <Link to="/" title="Home" className={isActive('/') ? 'active' : ''} aria-current={isActive('/') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/" className={isActive('/') ? 'active' : ''} aria-current={isActive('/') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               <FontAwesomeIcon icon={faHome} className="nav-icon" />
               <span>Home</span>
             </Link>
@@ -221,29 +226,34 @@ const Header: React.FC = () => {
               <span>Typing Test</span>
             </Link>
 
-            <Link to="/typing-test" title="Take a Typing Test" className={isActive('/typing-test') ? 'active' : ''} aria-current={isActive('/typing-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/typing-test" className={isActive('/typing-test') ? 'active' : ''} aria-current={isActive('/typing-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               <FontAwesomeIcon icon={faKeyboard} className="nav-icon" />
               <span>Typing Test</span>
             </Link>
           
-            <Link to="/exam-wise-test" title="Exam Specific Tests" className={isActive('/exam-wise-test') ? 'active' : ''} aria-current={isActive('/exam-wise-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/exam-wise-test" className={isActive('/exam-wise-test') ? 'active' : ''} aria-current={isActive('/exam-wise-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               <FontAwesomeIcon icon={faFileAlt} className="nav-icon" />
               <span>Exam Wise Test</span>
             </Link>
           
-            <Link to="/create-test" title="Advanced Mode" className={isActive('/create-test') ? 'active' : ''} aria-current={isActive('/create-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/create-test" className={isActive('/create-test') ? 'active' : ''} aria-current={isActive('/create-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               <FontAwesomeIcon icon={faCog} className="nav-icon" />
               <span>Advanced Mode</span>
             </Link>
           
-            <Link to="/typing-course" title="Learn Typing" className={isActive('/typing-course') ? 'active' : ''} aria-current={isActive('/typing-course') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/typing-course" className={isActive('/typing-course') ? 'active' : ''} aria-current={isActive('/typing-course') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               <FontAwesomeIcon icon={faGraduationCap} className="nav-icon" />
               <span>Typing Course</span>
             </Link>
 
-            <Link to="/typegear" title="TypeGear Store" className={isActive('/typegear') ? 'active' : ''} aria-current={isActive('/typegear') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/typegear" className={isActive('/typegear') ? 'active' : ''} aria-current={isActive('/typegear') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               <FontAwesomeIcon icon={faShoppingBag} className="nav-icon" />
               <span>TypeGear</span>
+            </Link>
+
+            <Link to="/blog" className={isActive('/blog') ? 'active' : ''} aria-current={isActive('/blog') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+              <FontAwesomeIcon icon={faBook} className="nav-icon" />
+              <span>Blog</span>
             </Link>
 
             <a
@@ -251,7 +261,6 @@ const Header: React.FC = () => {
               className="header-telegram-chip"
               target="_blank"
               rel="noopener noreferrer"
-              title="Daily passages on Telegram"
               aria-label="Join Telegram for daily passages"
               onClick={() => setIsMenuOpen(false)}
             >

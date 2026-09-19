@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faPlay,
@@ -145,14 +144,6 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
 
   return (
     <>
-      <Helmet>
-        <title>{config.testName} - SSC Typing Practice</title>
-        <meta
-          name="description"
-          content={`${config.testName} typing practice with SSC-CGL net WPM formula and detailed error report.`}
-        />
-      </Helmet>
-
       <div className="typing-test-container">
         <div className="test-container">
           <div className="test-main">

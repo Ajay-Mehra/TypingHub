@@ -20,6 +20,7 @@ import {
   faBalanceScale
 } from '@fortawesome/free-solid-svg-icons';
 import { ExamInfoData, ListCardData, NumberedTipsSectionData } from '../../types/examInfo';
+import { relatedGuidesForExamName } from '../../data/examRelatedGuides';
 import './ExamInfoContent.css';
 
 interface ExamInfoContentProps {
@@ -64,6 +65,7 @@ const SectionHeading: React.FC<{ title: string; sectionIdx: number; as?: 'h1' | 
 );
 
 const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
+  const relatedGuides = relatedGuidesForExamName(data.examName);
   /* Render a list card with contextual theme class */
   const renderListCard = (card: ListCardData, themeClass?: string) => (
     <div className={`inner-card ${themeClass || 'card-neutral'}`}>
@@ -362,7 +364,28 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
           </div>
         )}
 
-        {/* 14. Related Tests */}
+        {/* 14. Related guides — send test traffic to unique articles */}
+        {relatedGuides.length > 0 && (
+          <div className="info-subsection">
+            <SectionHeading title={`Exam guides for ${data.examName}`} sectionIdx={sectionCounter++} />
+            <p className="intro-text">Read the scoring rules before the next attempt. These pages match this exam, not a generic typing blog.</p>
+            <div className="related-tests-grid">
+              {relatedGuides.map((guide) => (
+                <Link key={guide.path} to={guide.path} className="related-test-chip">
+                  <div className="chip-content">
+                    <span className="chip-title">{guide.title}</span>
+                    <span className="chip-sub">{guide.sub}</span>
+                  </div>
+                  <span className="chip-arrow">
+                    <FontAwesomeIcon icon={faChevronRight} />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 15. Related Tests */}
         {data.relatedTests && data.relatedTests.length > 0 && (
           <div className="info-subsection">
             <SectionHeading title="Practice Other Popular Government Typing Tests" sectionIdx={sectionCounter++} />
@@ -383,7 +406,7 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
           </div>
         )}
 
-        {/* 15. Disclaimer */}
+        {/* 16. Disclaimer */}
         {data.disclaimer && (
           <div className="info-subsection">
             <SectionHeading title="Disclaimer & Official Notification" sectionIdx={sectionCounter++} />

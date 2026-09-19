@@ -31,6 +31,12 @@ const buildExamPageMarkup = (route, copy) => {
       + `</article>`
     ))
     .join('');
+  const { relatedGuidesForRoute } = require('../../react-frontend/src/data/examRelatedGuides');
+  const guides = (relatedGuidesForRoute(route) || [])
+    .map((guide) => (
+      `<li><a href="${escapeHtml(guide.path)}">${escapeHtml(guide.title)}</a> — ${escapeHtml(guide.sub)}</li>`
+    ))
+    .join('');
   return (
     `<main class="main-content exam-crawler-page">`
     + `<div id="${escapeHtml(route)}-page" data-exam-route="${escapeHtml(route)}">`
@@ -38,6 +44,7 @@ const buildExamPageMarkup = (route, copy) => {
     + `<h1 class="exam-info-page-title">${heading}</h1>`
     + `<section><h2>How this exam differs</h2>${differs}</section>`
     + (faqs ? `<section><h2>Frequently asked questions</h2>${faqs}</section>` : '')
+    + (guides ? `<section><h2>Exam guides</h2><ul>${guides}</ul></section>` : '')
     + `</article></div></main>`
   );
 };

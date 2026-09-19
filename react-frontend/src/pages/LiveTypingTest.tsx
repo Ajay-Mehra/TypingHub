@@ -31,6 +31,7 @@ import {
   faYoutube 
 } from '@fortawesome/free-brands-svg-icons';
 import TypingEngine from '../components/common/TypingEngine';
+import { relatedGuidesForRoute } from '../data/examRelatedGuides';
 import '../styles/th-system.css';
 import './LiveTypingTest.css';
 
@@ -493,6 +494,25 @@ const LiveTypingTest: React.FC = () => {
                     <p className="faq-item-answer">{faq.a}</p>
                   </div>
                 </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="lt-section" aria-labelledby="lt-guides-heading">
+            <h2 className="home-section-heading" id="lt-guides-heading">
+              <FontAwesomeIcon icon={faBookOpen} className="home-section-icon" aria-hidden="true" />
+              Guides to read before you join
+            </h2>
+            <p className="home-section-subtext">
+              Live sessions use the same Net WPM rules as the practice engine. These articles explain the mistakes that cost a qualifying run.
+            </p>
+            <div className="th-grid lt-resources-grid">
+              {relatedGuidesForRoute('live-typing-test').map((guide) => (
+                <Link key={guide.path} to={guide.path} className="th-card th-card--accent">
+                  <span className="th-pill">Guide</span>
+                  <h3>{guide.title}</h3>
+                  <p>{guide.sub}</p>
+                </Link>
               ))}
             </div>
           </section>

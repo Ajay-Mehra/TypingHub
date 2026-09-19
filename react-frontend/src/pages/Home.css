@@ -483,7 +483,8 @@
 #home-page .updates-board-grid,
 #home-page .testimonials-grid,
 #home-page .achievements-grid-clean,
-#home-page .faq-grid-clean {
+#home-page .faq-grid-clean,
+#home-page .home-guides-grid {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   gap: var(--grid-gap);
@@ -499,6 +500,7 @@
 #home-page .testimonials-grid { --cols: 3; }
 #home-page .achievements-grid-clean { --cols: 4; }
 #home-page .faq-grid-clean { --cols: 2; }
+#home-page .home-guides-grid { --cols: 4; }
 
 /* ============================================================================
    5. HERO
@@ -1304,6 +1306,14 @@
   margin-top: 20px;
 }
 
+#home-page .home-guides-heading {
+  margin: 28px 0 6px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  text-align: center;
+  color: var(--gov-text);
+}
+
 /* --- 6.9 Support strip — same layout as Live / Exam Wise ---------------- */
 #home-page .home-support-strip {
   display: flex;
@@ -1404,7 +1414,8 @@
   #home-page .overview-specs-grid,
   #home-page .updates-board-grid,
   #home-page .achievements-grid-clean,
-  #home-page .category-grid-clean {
+  #home-page .category-grid-clean,
+  #home-page .home-guides-grid {
     --cols: 2;
   }
 
@@ -1496,6 +1507,7 @@
   #home-page .why-grid-container,
   #home-page .tips-steps-grid,
   #home-page .category-grid-clean,
+  #home-page .home-guides-grid,
   #home-page .testimonials-grid,
   #home-page .faq-grid-clean {
     --cols: 1;

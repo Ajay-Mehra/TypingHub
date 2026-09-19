@@ -31,6 +31,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useCompetition } from '../contexts/CompetitionContext';
 import { API_CONFIG } from '../config/api';
+import { HOME_FEATURED_GUIDES } from '../data/examRelatedGuides';
 import HeroTachometerGauge from '../components/Hero/HeroTachometerGauge';
 import './Home.css';
 
@@ -1069,6 +1070,29 @@ const Home: React.FC = () => {
             </div>
           ))}
         </div>
+
+        <section className="home-guides-block" aria-labelledby="home-guides-heading">
+          <h3 className="home-guides-heading" id="home-guides-heading">Exam guides for SSC, CHSL and RRB</h3>
+          <p className="home-section-subtext">Read the scoring rules, then sit the matching mock. These are the same articles linked from each exam page.</p>
+          <div className="home-guides-grid">
+            {HOME_FEATURED_GUIDES.map((guide, idx) => (
+              <Link
+                key={guide.path}
+                to={guide.path}
+                className={`th-card category-card-clean ${panelAccents[idx % panelAccents.length]}`}
+              >
+                <div className={`th-icon ${panelAccents[idx % panelAccents.length]}`}>
+                  <FontAwesomeIcon icon={faBook} aria-hidden="true" />
+                </div>
+                <h3 className="category-title-clean">{guide.title}</h3>
+                <p className="category-desc-clean">{guide.sub}</p>
+                <span className={`th-btn th-btn--sm th-btn--soft th-btn--block ${panelAccents[idx % panelAccents.length]}`}>
+                  Read guide
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <div className="faq-more-row">
           <Link to="/faq" className="th-btn th-btn--secondary th-btn--sm">Read All FAQs</Link>

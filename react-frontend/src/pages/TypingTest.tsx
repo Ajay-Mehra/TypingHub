@@ -1,5 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faKeyboard, 
@@ -43,6 +44,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp, faTelegramPlane } from '@fortawesome/free-brands-svg-icons';
 import TypingEngine from '../components/common/TypingEngine';
+import { relatedGuidesForRoute } from '../data/examRelatedGuides';
 import '../styles/th-system.css';
 import './TypingTest.css';
 
@@ -442,6 +444,25 @@ const TypingTest = () => {
                 <p>Scheduled sessions where every candidate types the same passage under the same clock.</p>
                 <a href="/live-typing-test" className="th-btn th-btn--sm th-btn--soft th-btn--block orange">See Schedule</a>
               </div>
+            </div>
+          </section>
+
+          <section className="tt-section" aria-labelledby="tt-guides-heading">
+            <h2 className="home-section-heading" id="tt-guides-heading">
+              <FontAwesomeIcon icon={faBook} className="home-section-icon" aria-hidden="true" />
+              Read the exam rules before the next attempt
+            </h2>
+            <p className="home-section-subtext">
+              The engine above measures speed. These guides explain how SSC, CHSL and daily practice actually count.
+            </p>
+            <div className="th-grid cert-steps-grid-clean">
+              {relatedGuidesForRoute('typing-test').map((guide) => (
+                <Link key={guide.path} to={guide.path} className="th-card th-card--accent">
+                  <span className="th-pill">Guide</span>
+                  <h3>{guide.title}</h3>
+                  <p>{guide.sub}</p>
+                </Link>
+              ))}
             </div>
           </section>
 

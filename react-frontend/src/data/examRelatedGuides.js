@@ -1,0 +1,152 @@
+/**
+ * Exam-page → published blog links. Used by ExamInfoContent, hub pages,
+ * and crawler HTML so Google and candidates see the same internal links.
+ * Only slugs that exist on the live blog sitemap.
+ */
+
+const G = {
+  cgl: {
+    title: 'SSC CGL DEST guide',
+    sub: 'Rules, mistakes, WPM',
+    path: '/blog/ssc-cgl-dest-typing-test-guide-rules-mistakes-and-wpm-requirements'
+  },
+  chsl: {
+    title: 'SSC CHSL typing prep',
+    sub: 'LDC, JSA and DEO',
+    path: '/blog/ssc-chsl-typing-test-prep-ldc-jsa-deo'
+  },
+  rrb: {
+    title: 'RRB NTPC CBTST rules',
+    sub: 'Backspace off, Hindi layout',
+    path: '/blog/rrb-ntpc-typing-skill-test-tst-formula-rules'
+  },
+  highcourt: {
+    title: 'High Court typing rules',
+    sub: 'Formatting and scoring',
+    path: '/blog/high-court-typing-exams-formatting-scoring-rules'
+  },
+  delhiPolice: {
+    title: 'Delhi Police HCM marks',
+    sub: 'Speed-to-marks chart',
+    path: '/blog/delhi-police-hcm-typing-test-marks-speed-chart'
+  },
+  epfo: {
+    title: 'EPFO SSA typing test',
+    sub: 'Speed and Backspace',
+    path: '/blog/epfo-ssa-typing-test-speed-requirements-backspace-evaluation'
+  },
+  mistakes: {
+    title: 'Common SSC typing mistakes',
+    sub: 'What to stop doing',
+    path: '/blog/common-typing-mistakes-ssc-aspirants-and-how-to-fix-them'
+  },
+  routine: {
+    title: '15-minute daily routine',
+    sub: 'CGL, CHSL and RRB',
+    path: '/blog/15-minute-daily-typing-routine-ssc-cgl-chsl-rrb'
+  },
+  hindi: {
+    title: 'English to Hindi typing',
+    sub: 'Mangal and Remington GAIL',
+    path: '/blog/english-to-hindi-typing-transition-mangal-remington-gail'
+  },
+  backspace: {
+    title: 'Train without Backspace',
+    sub: 'For railway and EPFO halls',
+    path: '/blog/how-to-stop-using-backspace-train-yourself-for-higher-typing-flow'
+  },
+  wpm: {
+    title: 'WPM vs CPM in exams',
+    sub: 'How boards count speed',
+    path: '/blog/wpm-vs-cpm-the-math-behind-typing-speed-calculations'
+  },
+  beginners: {
+    title: '30-day touch-typing roadmap',
+    sub: 'Home row to exam speed',
+    path: '/blog/touch-typing-for-beginners-30-day-step-by-step-learning-roadmap'
+  },
+  hands: {
+    title: 'Sit, hands, eyes off the keys',
+    sub: 'Beginner setup before mocks',
+    path: '/blog/how-to-sit-place-hands-start-touch-typing'
+  },
+  fourWeek: {
+    title: '4-week plan to 35 WPM',
+    sub: 'CHSL and court qualifying',
+    path: '/blog/four-week-plan-to-cross-35-wpm-chsl-court'
+  }
+};
+
+const pack = (...keys) => keys.map((key) => G[key]);
+
+const DEFAULT_RELATED_GUIDES = pack('mistakes', 'routine', 'wpm');
+const HUB_RELATED_GUIDES = pack('cgl', 'chsl', 'rrb', 'highcourt');
+
+const byRoute = {
+  'ssc-cgl-test': pack('cgl', 'mistakes', 'routine'),
+  'ssc-chsl-test': pack('chsl', 'fourWeek', 'routine'),
+  'rrb-ntpc-test': pack('rrb', 'backspace', 'hindi'),
+  'junior-assistant-test': pack('hands', 'mistakes', 'routine'),
+  'superintendent-test': pack('fourWeek', 'mistakes', 'wpm'),
+  'junior-court-assistant-test': pack('highcourt', 'mistakes', 'wpm'),
+  'up-police-test': pack('hindi', 'mistakes', 'routine'),
+  'bihar-police-test': pack('hindi', 'mistakes', 'routine'),
+  'aiims-crc-test': pack('mistakes', 'routine', 'wpm'),
+  'allahabad-high-court-test': pack('highcourt', 'mistakes', 'wpm'),
+  'kvs-nvs-test': pack('hands', 'beginners', 'routine'),
+  'delhi-police-hcm-test': pack('delhiPolice', 'mistakes', 'wpm'),
+  'epfo-ssa-test': pack('epfo', 'backspace', 'mistakes'),
+  'rsmssb-ldc-test': pack('mistakes', 'hindi', 'routine'),
+  'upsssc-junior-assistant-test': pack('hindi', 'mistakes', 'routine'),
+  'mp-cpct-test': pack('mistakes', 'routine', 'wpm'),
+  'psssb-clerk-test': pack('mistakes', 'hindi', 'routine'),
+  'district-court-test': pack('highcourt', 'mistakes', 'wpm'),
+  'supreme-court-jca-test': pack('highcourt', 'mistakes', 'wpm'),
+  'delhi-high-court-test': pack('highcourt', 'mistakes', 'wpm'),
+  'patna-high-court-test': pack('highcourt', 'mistakes', 'wpm'),
+  'rajasthan-high-court-test': pack('highcourt', 'mistakes', 'hindi'),
+  'punjab-haryana-high-court-test': pack('highcourt', 'mistakes', 'wpm'),
+  'bombay-high-court-test': pack('highcourt', 'mistakes', 'wpm'),
+  'typing-test': pack('cgl', 'chsl', 'mistakes', 'routine'),
+  'exam-wise-test': HUB_RELATED_GUIDES,
+  'live-typing-test': pack('mistakes', 'fourWeek', 'routine')
+};
+
+const byExamName = {
+  'SSC CGL DEST': byRoute['ssc-cgl-test'],
+  'SSC CHSL Typing Test': byRoute['ssc-chsl-test'],
+  'RRB NTPC Typing Test': byRoute['rrb-ntpc-test'],
+  'Junior Assistant Typing Test': byRoute['junior-assistant-test'],
+  'Superintendent Typing Test': byRoute['superintendent-test'],
+  'Junior Court Assistant DEST': byRoute['junior-court-assistant-test'],
+  'UP Police Typing Test': byRoute['up-police-test'],
+  'Bihar Police Typing Test': byRoute['bihar-police-test'],
+  'AIIMS CRC Test': byRoute['aiims-crc-test'],
+  'Allahabad High Court Test': byRoute['allahabad-high-court-test'],
+  'KVS Typing Test': byRoute['kvs-nvs-test'],
+  'Delhi Police HCM Test': byRoute['delhi-police-hcm-test'],
+  'EPFO SSA Test': byRoute['epfo-ssa-test'],
+  'RSMSSB LDC Test': byRoute['rsmssb-ldc-test'],
+  'UPSSSC Junior Assistant Test': byRoute['upsssc-junior-assistant-test'],
+  'MP CPCT Test': byRoute['mp-cpct-test'],
+  'PSSSB Clerk Test': byRoute['psssb-clerk-test'],
+  'District Court Typing Test': byRoute['district-court-test'],
+  'Supreme Court JCA Test': byRoute['supreme-court-jca-test'],
+  'Delhi High Court Test': byRoute['delhi-high-court-test'],
+  'Patna High Court Test': byRoute['patna-high-court-test'],
+  'Rajasthan High Court Test': byRoute['rajasthan-high-court-test'],
+  'Punjab & Haryana High Court Test': byRoute['punjab-haryana-high-court-test'],
+  'Bombay High Court Test': byRoute['bombay-high-court-test']
+};
+
+const relatedGuidesForExamName = (examName) => byExamName[examName] || DEFAULT_RELATED_GUIDES;
+const relatedGuidesForRoute = (route) => byRoute[route] || DEFAULT_RELATED_GUIDES;
+const HOME_FEATURED_GUIDES = pack('cgl', 'chsl', 'rrb', 'mistakes');
+
+module.exports = {
+  relatedGuidesForExamName,
+  relatedGuidesForRoute,
+  DEFAULT_RELATED_GUIDES,
+  HUB_RELATED_GUIDES,
+  HOME_FEATURED_GUIDES
+};

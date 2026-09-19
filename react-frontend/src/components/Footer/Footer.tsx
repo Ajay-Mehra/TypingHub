@@ -66,6 +66,7 @@ const Footer: React.FC = () => {
             <Link to="/typing-course"><span className="link-arrow">›</span> Typing Courses</Link>
             <Link to="/certificate-verification"><span className="link-arrow">›</span> Verify Certificate</Link>
             <Link to="/typegear"><span className="link-arrow">›</span> TypeGear Store</Link>
+            <Link to="/blog"><span className="link-arrow">›</span> Blog</Link>
           </div>
         </div>
 

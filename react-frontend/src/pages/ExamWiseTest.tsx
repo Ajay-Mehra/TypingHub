@@ -10,6 +10,7 @@ import {
   faClipboardCheck
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp, faTelegramPlane } from '@fortawesome/free-brands-svg-icons';
+import { relatedGuidesForRoute } from '../data/examRelatedGuides';
 
 import '../styles/th-system.css';
 import './ExamWiseTest.css';
@@ -645,6 +646,13 @@ const ExamWiseTest: React.FC = () => {
             <span className="ewt-link-title">Typing Guides</span>
             <span className="ewt-link-note">Exam patterns explained in detail</span>
           </Link>
+          {relatedGuidesForRoute('exam-wise-test').map((guide) => (
+            <Link key={guide.path} to={guide.path} className="ewt-link-card">
+              <FontAwesomeIcon icon={faFileAlt} aria-hidden="true" />
+              <span className="ewt-link-title">{guide.title}</span>
+              <span className="ewt-link-note">{guide.sub}</span>
+            </Link>
+          ))}
           <Link to="/faq" className="ewt-link-card">
             <FontAwesomeIcon icon={faQuestionCircle} aria-hidden="true" />
             <span className="ewt-link-title">All FAQs</span>
