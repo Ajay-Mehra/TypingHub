@@ -203,6 +203,10 @@ const ContactUs: React.FC = () => {
                 <Link to="/faq" className="doc-info-value doc-link">Common questions</Link>
               </div>
               <div className="doc-info-row">
+                <span className="doc-info-label">Support</span>
+                <Link to="/support" className="doc-info-value doc-link">Optional UPI contribution</Link>
+              </div>
+              <div className="doc-info-row">
                 <span className="doc-info-label">Response</span>
                 <span className="doc-info-value">Within 24 hours</span>
               </div>

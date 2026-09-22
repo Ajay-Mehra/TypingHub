@@ -60,6 +60,11 @@ const pages = {
     description: 'Contact TypingHub on Telegram, WhatsApp, or email for typing exam, course, and certificate questions. Support replies within one working day.',
     canonical: 'https://typinghub.in/contact-us'
   },
+  'support': {
+    title: 'Support TypingHub — Optional UPI contribution | TypingHub',
+    description: 'Optional UPI support for TypingHub. Free typing tests, reports and certificates stay free. This is not an exam fee and not a course payment.',
+    canonical: 'https://typinghub.in/support'
+  },
   'faq': {
     title: 'Frequently Asked Questions (FAQ) — TypingHub.in',
     description: 'Find answers to common questions about typing speeds, backspace rules, government exams, certificates, and mock tests on TypingHub.in.',
@@ -596,6 +601,12 @@ const TRUST_PAGES = [
     pageId: 'cu-page',
     heading: 'Contact Us',
     snippet: 'support@typinghub.in'
+  },
+  {
+    route: 'support',
+    pageId: 'support-page',
+    heading: 'Support TypingHub',
+    snippet: 'Tests stay free'
   },
   {
     route: 'privacy-policy',

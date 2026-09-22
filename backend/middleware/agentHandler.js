@@ -73,6 +73,7 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/privacy-policy',
   '/refund-policy',
   '/contact-us',
+  '/support',
   '/faq',
   '/user/dashboard',
   '/typing-level-practice',

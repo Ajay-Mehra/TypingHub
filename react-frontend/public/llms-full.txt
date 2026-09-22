@@ -9,7 +9,7 @@
 - **Primary Purpose**: Government typing examination replica simulations, touch typing training, typing speed metrics, verifiable credentials.
 - **Target Audience**: Candidates preparing for SSC, Railways, High Court, Police, Banking, and State Level typing skill tests.
 - **Interface Support**: English QWERTY, Hindi Remington GAIL, Hindi Inscript.
-- **Contact**: support@typinghub.in | Candidate Support Desk: https://typinghub.in/contact-us
+- **Contact**: support@typinghub.in | Candidate Support Desk: https://typinghub.in/contact-us | Optional UPI support: https://typinghub.in/support
 
 ---
 

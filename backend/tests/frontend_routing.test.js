@@ -241,6 +241,7 @@ async function main() {
     const crawlerPages = {
       '/about-us': ['data-prerendered="about-us"', 'Empowering India', 'exam-pattern mocks'],
       '/contact-us': ['data-prerendered="contact-us"', 'Contact Us', 'support@typinghub.in'],
+      '/support': ['data-prerendered="support"', 'Support TypingHub', 'Tests stay free'],
       '/privacy-policy': ['data-prerendered="privacy-policy"', 'Privacy Policy', 'Google AdSense'],
       '/terms-of-service': ['data-prerendered="terms-of-service"', 'Terms of Service', 'practice engines'],
       '/faq': ['data-prerendered="faq"', 'Frequently Asked Questions', 'What is TypingHub.in'],

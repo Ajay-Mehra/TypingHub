@@ -22,6 +22,7 @@ import ContactUs from './pages/ContactUs';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import FAQ from './pages/FAQ';
+import Support from './pages/Support';
 
 // Lazy load subpages. Trust pages above stay eager so the first client render
 // is the real page, not a spinner, after the crawler HTML is replaced.
@@ -298,6 +299,7 @@ const App = () => {
                           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                           <Route path="/refund-policy" element={<RefundPolicy />} />
                           <Route path="/contact-us" element={<ContactUs />} />
+                          <Route path="/support" element={<Support />} />
                           <Route path="/faq" element={<FAQ />} />
                           <Route path="/faqs" element={<Navigate to="/faq" replace />} />
                           <Route path="/docs" element={<ApiDocs />} />

@@ -1,0 +1,130 @@
+#support-page h1 {
+  margin: 0 0 14px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.2px;
+  color: var(--gov-text);
+}
+
+.support-pay {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px 36px;
+  align-items: start;
+}
+
+.support-qr-col {
+  text-align: center;
+}
+
+.support-qr-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.support-qr-head .th-icon {
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+  margin-bottom: 0;
+}
+
+.support-qr-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.support-qr-image {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--r-md);
+  border: 1px solid var(--gov-border);
+  background: #fff;
+  object-fit: contain;
+}
+
+.support-qr-caption {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--gov-subtext);
+}
+
+.support-pay-col h3 {
+  margin: 0 0 6px;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.support-pay-lead {
+  margin: 0 0 14px;
+  font-size: var(--fs-card);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+}
+
+.support-pay-col .doc-info-rows {
+  margin-bottom: 16px;
+  max-width: 460px;
+}
+
+.support-pay-col .doc-info-row {
+  justify-content: flex-start;
+  gap: 20px;
+}
+
+.support-pay-col .doc-info-label {
+  width: 118px;
+}
+
+.support-pay-col .doc-info-label,
+.support-pay-col .doc-info-value {
+  font-size: 14px;
+}
+
+.support-pay-col .doc-info-value {
+  text-align: left;
+  white-space: normal;
+  word-break: break-word;
+}
+
+#support-page .support-help {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  max-width: min(var(--home-container), 100%);
+  margin: 16px auto 0;
+  padding: 0 4px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--gov-subtext);
+}
+
+.support-help svg {
+  margin-top: 3px;
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .support-pay {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .support-qr-image {
+    max-width: 240px;
+  }
+}

@@ -397,6 +397,26 @@
   background: #eff6ff;
 }
 
+.typing-report-support {
+  margin: 8px 20px 0;
+  padding: 10px 0 2px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #576578;
+  border-top: 1px solid #e2e8f0;
+}
+
+.typing-report-support a {
+  color: #1d4ed8;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.typing-report-support a:hover {
+  text-decoration: underline;
+}
+
 /* ---- Footer & Home-Style Close Button ---- */
 .typing-report-footer {
   padding: 14px 20px;

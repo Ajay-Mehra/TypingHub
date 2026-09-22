@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTimes, faCheckCircle, faTimesCircle, faShieldAlt, faAward, faBuildingColumns } from '@fortawesome/free-solid-svg-icons';
 import { ForensicReport } from '../../typing/alignmentTypes';
@@ -166,6 +167,11 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({ report, isOpen, o
               </div>
             </section>
           )}
+
+          <p className="typing-report-support">
+            Tests stay free. Optional support — not required for this result.{' '}
+            <Link to="/support" onClick={onClose}>Support TypingHub</Link>
+          </p>
 
           <div className="typing-report-footer">
             <button type="button" className="typing-report-close-btn" onClick={onClose}>
