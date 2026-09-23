@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
+import { 
   faArrowLeft,
   faUserPlus,
   faTrash,
@@ -252,66 +252,66 @@ const AdminControl: React.FC = () => {
         <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
       </Helmet>
 
-      <div className="department-page">
-        <div className="dept-page-master-shell">
-          <header className="dept-subpage-header">
-            <div className="dept-subpage-info">
-              <div className="dept-breadcrumb-row">
-                <span className="breadcrumb-link" onClick={() => navigate('/admin/dashboard')}>Operations Console</span>
-                <span className="breadcrumb-sep">/</span>
-                <span className="breadcrumb-current">Admin &amp; Security Department</span>
-              </div>
+    <div className="department-page">
+      <div className="dept-page-master-shell">
+        <header className="dept-subpage-header">
+          <div className="dept-subpage-info">
+            <div className="dept-breadcrumb-row">
+              <span className="breadcrumb-link" onClick={() => navigate('/admin/dashboard')}>Operations Console</span>
+              <span className="breadcrumb-sep">/</span>
+              <span className="breadcrumb-current">Admin &amp; Security Department</span>
+            </div>
               <h1 className="dept-subpage-title">Staff Access &amp; Deletion Approvals</h1>
-              <p className="dept-subpage-desc">
+            <p className="dept-subpage-desc">
                 Create operator logins, assign one department, see who is currently signed in, remove someone from post (they cannot log in until you restore access), and approve deletion requests.
-              </p>
-            </div>
-            <div className="dept-subpage-actions">
+            </p>
+          </div>
+          <div className="dept-subpage-actions">
               <button type="button" onClick={() => navigate('/admin/dashboard')} className="th-back-btn">
-                <FontAwesomeIcon icon={faArrowLeft} />
-                <span>Back to Dashboard</span>
-              </button>
-            </div>
-          </header>
-
-          <nav className="dept-navigation-tabbar" aria-label="Admin security navigation">
-            <button
-              type="button"
-              className={`dept-tab-btn ${activeTab === 'overview' ? 'is-active' : ''}`}
-              onClick={() => { setActiveTab('overview'); fetchOverviewStats(); }}
-            >
-              <FontAwesomeIcon icon={faChartPie} />
-              <span>1. Overview &amp; Access Metrics</span>
+              <FontAwesomeIcon icon={faArrowLeft} />
+              <span>Back to Dashboard</span>
             </button>
-            <button
-              type="button"
+          </div>
+        </header>
+
+        <nav className="dept-navigation-tabbar" aria-label="Admin security navigation">
+          <button 
+            type="button" 
+            className={`dept-tab-btn ${activeTab === 'overview' ? 'is-active' : ''}`}
+            onClick={() => { setActiveTab('overview'); fetchOverviewStats(); }}
+          >
+            <FontAwesomeIcon icon={faChartPie} />
+              <span>1. Overview &amp; Access Metrics</span>
+          </button>
+          <button 
+            type="button" 
               className={`dept-tab-btn ${activeTab === 'staff' ? 'is-active' : ''}`}
               onClick={() => setActiveTab('staff')}
             >
               <FontAwesomeIcon icon={faUsers} />
               <span>2. Operators</span>
               {activeCount > 0 && <span className="tab-pill-count">{activeCount}</span>}
-            </button>
-            <button
-              type="button"
-              className={`dept-tab-btn ${activeTab === 'deletions' ? 'is-active' : ''}`}
-              onClick={() => setActiveTab('deletions')}
-            >
-              <FontAwesomeIcon icon={faTrash} />
+          </button>
+          <button 
+            type="button" 
+            className={`dept-tab-btn ${activeTab === 'deletions' ? 'is-active' : ''}`}
+            onClick={() => setActiveTab('deletions')}
+          >
+            <FontAwesomeIcon icon={faTrash} />
               <span>3. Deletion Approvals</span>
-              {pendingDeletionsCount > 0 && <span className="tab-pill-count">{pendingDeletionsCount}</span>}
-            </button>
-          </nav>
+            {pendingDeletionsCount > 0 && <span className="tab-pill-count">{pendingDeletionsCount}</span>}
+          </button>
+        </nav>
 
           <div className="dept-tab-body">
-            {activeTab === 'overview' && (
+        {activeTab === 'overview' && (
               <div className="course-coupon-dept-container ac-stack">
-                <div className="cc-metrics-grid">
-                  <div className="cc-metric-card">
-                    <div className="cc-metric-icon green">
-                      <FontAwesomeIcon icon={faUserCheck} />
-                    </div>
-                    <div className="cc-metric-data">
+            <div className="cc-metrics-grid">
+              <div className="cc-metric-card">
+                <div className="cc-metric-icon green">
+                  <FontAwesomeIcon icon={faUserCheck} />
+                </div>
+                <div className="cc-metric-data">
                       <span className="m-label">Active Operators</span>
                       <span className="m-value">{loading ? '—' : activeCount}</span>
                       <span className="m-sub">Can log in to one department</span>
@@ -325,47 +325,47 @@ const AdminControl: React.FC = () => {
                       <span className="m-label">Currently Signed In</span>
                       <span className="m-value">{loading ? '—' : onlineOperators.length}</span>
                       <span className="m-sub">Last seen within 10 minutes</span>
-                    </div>
-                  </div>
-                  <div className="cc-metric-card">
-                    <div className="cc-metric-icon orange">
-                      <FontAwesomeIcon icon={faTrash} />
-                    </div>
-                    <div className="cc-metric-data">
+                </div>
+              </div>
+              <div className="cc-metric-card">
+                <div className="cc-metric-icon orange">
+                  <FontAwesomeIcon icon={faTrash} />
+                </div>
+                <div className="cc-metric-data">
                       <span className="m-label">Pending Deletions</span>
                       <span className="m-value">{loading ? '—' : pendingDeletionsCount}</span>
                       <span className="m-sub">Operator requests waiting on you</span>
-                    </div>
-                  </div>
-                  <div className="cc-metric-card">
-                    <div className="cc-metric-icon purple">
-                      <FontAwesomeIcon icon={faShieldAlt} />
-                    </div>
-                    <div className="cc-metric-data">
+                </div>
+              </div>
+              <div className="cc-metric-card">
+                <div className="cc-metric-icon purple">
+                  <FontAwesomeIcon icon={faShieldAlt} />
+                </div>
+                <div className="cc-metric-data">
                       <span className="m-label">Your role</span>
                       <span className="m-value">Super Admin</span>
                       <span className="m-sub">Create, disable, restore, approve deletes</span>
-                    </div>
-                  </div>
                 </div>
+              </div>
+            </div>
 
                 <div className="cc-content-card">
                   <div className="ac-card-head">
                     <h3>
                       <FontAwesomeIcon icon={faCircle} className="ac-head-icon" />
                       Currently signed in
-                    </h3>
-                  </div>
-                  <div className="cc-table-wrap">
-                    <table className="cc-data-table">
-                      <thead>
-                        <tr>
+                </h3>
+              </div>
+              <div className="cc-table-wrap">
+                <table className="cc-data-table">
+                  <thead>
+                    <tr>
                           <th>Operator</th>
                           <th>Department</th>
                           <th>Last seen</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                    </tr>
+                  </thead>
+                  <tbody>
                         {onlineOperators.map((op) => (
                           <tr key={op._id}>
                             <td>
@@ -374,74 +374,74 @@ const AdminControl: React.FC = () => {
                                 <span className="ac-operator-text">
                                   <span className="ac-operator-name">{op.name}</span>
                                   <span className="ac-operator-email">{op.email}</span>
-                                </span>
+                          </span>
                               </div>
-                            </td>
+                        </td>
                             <td>{op.department ? DEPARTMENT_LABELS[op.department] : 'Unassigned'}</td>
                             <td className="ac-muted">{formatWhen(op.lastSeenAt)}</td>
-                          </tr>
-                        ))}
+                      </tr>
+                    ))}
                         {onlineOperators.length === 0 && (
-                          <tr>
+                      <tr>
                             <td colSpan={3} className="ac-empty">
                               No sub-admins are signed in right now.
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
 
-                <div className="cc-content-card">
+            <div className="cc-content-card">
                   <div className="ac-card-head">
                     <h3>
                       <FontAwesomeIcon icon={faTrash} className="ac-head-icon" />
                       Pending deletion requests ({pendingDeletionsCount})
-                    </h3>
+                </h3>
                     <button type="button" className="cc-primary-btn" onClick={() => setActiveTab('deletions')}>
-                      <FontAwesomeIcon icon={faTrash} />
+                  <FontAwesomeIcon icon={faTrash} />
                       <span>Review queue</span>
-                    </button>
-                  </div>
-                  <div className="cc-table-wrap">
-                    <table className="cc-data-table">
-                      <thead>
-                        <tr>
-                          <th>Item Type</th>
+                </button>
+              </div>
+              <div className="cc-table-wrap">
+                <table className="cc-data-table">
+                  <thead>
+                    <tr>
+                      <th>Item Type</th>
                           <th>Title</th>
-                          <th>Requested By</th>
+                      <th>Requested By</th>
                           <th>Date</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {recentDeletions.map((del: any) => (
-                          <tr key={del._id}>
-                            <td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentDeletions.map((del: any) => (
+                      <tr key={del._id}>
+                        <td>
                               <span className="cc-category-badge">
                                 <FontAwesomeIcon icon={faFileAlt} />
-                                {del.type}
-                              </span>
-                            </td>
-                            <td><strong>{del.itemName}</strong></td>
+                            {del.type}
+                          </span>
+                        </td>
+                        <td><strong>{del.itemName}</strong></td>
                             <td>{del.requestedBy?.email || 'Operator'}</td>
                             <td className="ac-muted">{del.createdAt ? new Date(del.createdAt).toLocaleDateString('en-IN') : '—'}</td>
-                          </tr>
-                        ))}
-                        {recentDeletions.length === 0 && (
-                          <tr>
+                      </tr>
+                    ))}
+                    {recentDeletions.length === 0 && (
+                      <tr>
                             <td colSpan={4} className="ac-empty">
-                              <FontAwesomeIcon icon={faCheckCircle} style={{ color: '#16a34a', marginRight: '6px' }} />
+                          <FontAwesomeIcon icon={faCheckCircle} style={{ color: '#16a34a', marginRight: '6px' }} />
                               No pending deletion requests.
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
-            )}
+            </div>
+          </div>
+        )}
 
             {activeTab === 'staff' && (
               <div className="course-coupon-dept-container ac-stack">
@@ -618,14 +618,14 @@ const AdminControl: React.FC = () => {
                     </table>
                   </div>
                 </div>
-              </div>
-            )}
+          </div>
+        )}
 
-            {activeTab === 'deletions' && (
-              <div className="course-coupon-dept-container">
-                <DeleteRequests />
-              </div>
-            )}
+        {activeTab === 'deletions' && (
+          <div className="course-coupon-dept-container">
+            <DeleteRequests />
+          </div>
+        )}
           </div>
         </div>
       </div>
