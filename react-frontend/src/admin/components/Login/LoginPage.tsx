@@ -230,11 +230,21 @@ const LoginPage: React.FC = () => {
                 </span>
                 <span className="admin-access-cta">Enter <FontAwesomeIcon icon={faArrowRight} /></span>
               </button>
-            </div>
 
-            <p className="admin-hero-note">
-              Operator accounts are created inside Admin &amp; Security. Public applications are closed.
-            </p>
+              <aside className="admin-access-card is-info" aria-label="Operator access rules">
+                <span className="admin-access-icon is-shield"><FontAwesomeIcon icon={faShieldHalved} /></span>
+                <span className="admin-access-body">
+                  <span className="admin-access-title">Authorised operators only</span>
+                  <span className="admin-access-desc">
+                    Accounts are created inside Admin &amp; Security. Public applications are closed.
+                  </span>
+                  <span className="admin-access-facts">
+                    <span>One department each</span>
+                    <span>15-minute lockout after 5 failed sign-ins</span>
+                  </span>
+                </span>
+              </aside>
+            </div>
           </section>
 
           {/* ── Recruitment ──────────────────────────────────────────── */}

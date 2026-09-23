@@ -345,6 +345,46 @@
 
 .admin-page .admin-access-cta svg { font-size: 11px; }
 
+.admin-page .admin-access-card.is-info {
+  cursor: default;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-color: var(--gov-border);
+}
+
+.admin-page .admin-access-card.is-info:hover {
+  transform: none;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-color: var(--gov-border);
+  box-shadow: var(--e-card);
+}
+
+.admin-page .admin-access-icon.is-shield {
+  color: #166534;
+  background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+  border-color: #bbf7d0;
+  box-shadow: none;
+}
+
+.admin-page .admin-access-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.admin-page .admin-access-facts span {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: #334155;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--r-pill);
+}
+
 /* ============================================================================
    RECRUITMENT
    ========================================================================== */
