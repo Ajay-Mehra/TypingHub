@@ -82,7 +82,7 @@ const AdsAndNews: React.FC = () => {
             </div>
             <h1 className="dept-subpage-title">Ads, Hero Slides &amp; Public Notices</h1>
             <p className="dept-subpage-desc">
-              Central broadcasting console for homepage marquee news slides, exam notifications, promotional ticker banners, and team recruitment notices.
+              Homepage hero ticker lives here: tab 2 (Hero News &amp; Slides) is the bar under the public homepage heading. Wrap words in double asterisks to color them. Recruitment notices are a separate tab and do not scroll on Home.
             </p>
           </div>
 

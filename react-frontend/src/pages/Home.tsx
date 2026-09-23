@@ -41,10 +41,27 @@ import './Home.css';
 const CompetitionRegistrationModal = lazy(() => import('../components/Competition/CompetitionRegistrationModal'));
 const CompetitionJoinModal = lazy(() => import('../components/Competition/CompetitionJoinModal'));
 
+type TickerTone =
+  | 'live'
+  | 'results'
+  | 'news'
+  | 'important'
+  | 'new'
+  | 'update'
+  | 'urgent'
+  | 'announcement'
+  | 'alert'
+  | 'info'
+  | 'success'
+  | 'warning'
+  | 'telegram';
+
 interface HeroSlide {
   text: string;
   link?: string;
   order?: number;
+  tag?: string;
+  tagClass?: TickerTone;
 }
 
 interface ActiveCoupon {
@@ -58,11 +75,79 @@ interface TickerItem {
   link?: string;
   linkText?: string;
   onClick?: () => void;
+  tag?: string;
+  tagClass?: TickerTone;
 }
+
+const isExternalHref = (href: string): boolean => /^https?:\/\//i.test(href);
+
+const inferTickerTone = (link?: string, tagClass?: string): TickerTone | undefined => {
+  if (tagClass) return tagClass as TickerTone;
+  const target = (link || '').toLowerCase();
+  if (target.includes('t.me/') || target.includes('telegram')) return 'telegram';
+  return undefined;
+};
+
+const renderTickerText = (text: string) => {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, index) => {
+    const marked = part.match(/^\*\*([^*]+)\*\*$/);
+    if (marked) {
+      return (
+        <mark key={index} className="home-hero-ticker-mark">
+          {marked[1]}
+        </mark>
+      );
+    }
+    return <React.Fragment key={index}>{part}</React.Fragment>;
+  });
+};
+
+const TickerCta = ({ item, tabIndex }: { item: TickerItem; tabIndex?: number }) => {
+  const tone = item.tagClass || 'info';
+  const className = `home-hero-ticker-link tone-${tone}`;
+  const label = item.linkText || 'Learn More';
+
+  if (item.onClick) {
+    return (
+      <button
+        type="button"
+        className={`${className} home-hero-ticker-btn`}
+        onClick={item.onClick}
+        tabIndex={tabIndex}
+      >
+        {label}
+      </button>
+    );
+  }
+
+  if (!item.link) return null;
+
+  if (isExternalHref(item.link)) {
+    return (
+      <a
+        href={item.link}
+        className={className}
+        target="_blank"
+        rel="noopener noreferrer"
+        tabIndex={tabIndex}
+      >
+        {label}
+      </a>
+    );
+  }
+
+  return (
+    <Link to={item.link} className={className} tabIndex={tabIndex}>
+      {label}
+    </Link>
+  );
+};
 
 // Existing link labels, shared by every news item.
 const getLinkText = (link: string): string => {
   const cleanLink = link.toLowerCase().trim();
+  if (cleanLink.includes('t.me') || cleanLink.includes('telegram')) return 'Join Telegram';
   if (cleanLink.includes('/typegear')) return 'Shop Keyboards';
   if (cleanLink.includes('/typing-course')) return 'Explore Courses';
   if (cleanLink.includes('/competition-results')) return 'View Rankings';
@@ -119,12 +204,14 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
   const tickerItems = useMemo(() => {
     const items: TickerItem[] = [];
 
-    // Add custom slides (News Manager)
+    // Add custom slides (News & Announcements → Hero News & Slides)
     customSlides.forEach(slide => {
       items.push({
         text: slide.text,
         link: slide.link,
-        linkText: slide.link ? getLinkText(slide.link) : undefined
+        linkText: slide.link ? getLinkText(slide.link) : undefined,
+        tag: slide.tag,
+        tagClass: inferTickerTone(slide.link, slide.tagClass)
       });
     });
 
@@ -134,9 +221,11 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
         ? `${coupon.discountValue}%`
         : `₹${coupon.discountValue}`;
       items.push({
-        text: `Special Offer: Get ${discountText} discount on Typing Courses! Use promo code ${coupon.code} at checkout.`,
+        text: `Special Offer: Get ${discountText} discount on Typing Courses! Use promo code **${coupon.code}** at checkout.`,
         link: '/typing-course',
-        linkText: 'Claim Coupon'
+        linkText: 'Claim Coupon',
+        tag: 'OFFER',
+        tagClass: 'success'
       });
     });
 
@@ -145,7 +234,9 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
       items.push({
         text: `Weekly typing competition registration is open. Entry fee: ₹${competitionStatus?.entryFee || 0}. Maximum prize: ₹${competitionStatus?.prizes?.first || 0}. Min participants: ${competitionStatus?.minSlots || 0}.`,
         linkText: 'Register Now',
-        onClick: onRegisterClick
+        onClick: onRegisterClick,
+        tag: 'OPEN',
+        tagClass: 'important'
       });
     }
 
@@ -153,7 +244,9 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
       items.push({
         text: `Live competition active with ${competitionStatus?.totalRegistrations || 0} participants. Prize pool: ₹${(competitionStatus?.prizes?.first || 0) + (competitionStatus?.prizes?.second || 0) + (competitionStatus?.prizes?.third || 0)}.`,
         linkText: 'Join Test',
-        onClick: onJoinClick
+        onClick: onJoinClick,
+        tag: 'LIVE',
+        tagClass: 'live'
       });
     }
 
@@ -161,7 +254,9 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
       items.push({
         text: `Competition results published. Total participants: ${competitionStatus?.totalParticipants || 0}. View your rank now!`,
         link: '/competition-results',
-        linkText: 'View Leaderboard'
+        linkText: 'View Leaderboard',
+        tag: 'RESULTS',
+        tagClass: 'results'
       });
     }
 
@@ -260,22 +355,17 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
                 aria-hidden={isClone || undefined}
               >
                 {tickerItems.map((item, idx) => (
-                  <div key={`${idx}-${item.text}`} className="home-hero-ticker-item">
-                    <span className="home-hero-ticker-text">{item.text}</span>
-                    {item.link ? (
-                      <Link to={item.link} className="home-hero-ticker-link" tabIndex={isClone ? -1 : undefined}>
-                        {item.linkText || 'Click Here'}
-                      </Link>
-                    ) : item.onClick ? (
-                      <button
-                        type="button"
-                        onClick={item.onClick}
-                        className="home-hero-ticker-link home-hero-ticker-btn"
-                        tabIndex={isClone ? -1 : undefined}
-                      >
-                        {item.linkText}
-                      </button>
+                  <div
+                    key={`${idx}-${item.text}`}
+                    className={`home-hero-ticker-item${item.tagClass ? ` tone-${item.tagClass}` : ''}`}
+                  >
+                    {item.tag ? (
+                      <span className={`home-hero-ticker-tag ${item.tagClass || 'info'}`}>
+                        {item.tag}
+                      </span>
                     ) : null}
+                    <span className="home-hero-ticker-text">{renderTickerText(item.text)}</span>
+                    <TickerCta item={item} tabIndex={isClone ? -1 : undefined} />
                     <span className="home-hero-ticker-dot" aria-hidden="true" />
                   </div>
                 ))}

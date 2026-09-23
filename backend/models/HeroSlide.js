@@ -10,7 +10,7 @@ const heroSlideSchema = new mongoose.Schema({
   tagClass: { 
     type: String, 
     default: '',
-    enum: ['', 'live', 'results', 'news', 'important', 'new', 'update', 'urgent', 'announcement', 'alert', 'info', 'success', 'warning']
+    enum: ['', 'live', 'results', 'news', 'important', 'new', 'update', 'urgent', 'announcement', 'alert', 'info', 'success', 'warning', 'telegram']
   },
   text: { 
     type: String, 

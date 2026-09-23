@@ -30,6 +30,28 @@ interface HeroSlide {
   order: number;
 }
 
+const renderHighlightedText = (text: string) => {
+  const parts = String(text || '').split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, index) => {
+    const marked = part.match(/^\*\*([^*]+)\*\*$/);
+    if (marked) {
+      return (
+        <mark key={index} className="slide-text-mark">
+          {marked[1]}
+        </mark>
+      );
+    }
+    return <React.Fragment key={index}>{part}</React.Fragment>;
+  });
+};
+
+const previewCtaLabel = (link?: string): string => {
+  const clean = (link || '').toLowerCase();
+  if (!clean) return '';
+  if (clean.includes('t.me') || clean.includes('telegram')) return 'Join Telegram';
+  return 'Open Link';
+};
+
 const HeroSlideManager: React.FC = () => {
   const { user } = useAuth();
   const superAdmin = isSuperAdminUser(user);
@@ -230,7 +252,8 @@ const HeroSlideManager: React.FC = () => {
     { value: 'alert', label: 'Alert' },
     { value: 'info', label: 'Info' },
     { value: 'success', label: 'Success' },
-    { value: 'warning', label: 'Warning' }
+    { value: 'warning', label: 'Warning' },
+    { value: 'telegram', label: 'Telegram' }
   ];
 
   const filteredSlides = slides.filter(s => 
@@ -248,6 +271,9 @@ const HeroSlideManager: React.FC = () => {
       {error && <div className="admin-alert alert-error">{error}</div>}
 
       {/* Top Filter Bar */}
+      <p className="hero-slide-where-hint">
+        Active slides scroll in the thin bar on the <strong>public homepage hero</strong> (under the main heading). They do not appear on exam pages. Coupons and live competition alerts are added to the same bar automatically.
+      </p>
       <div className="hero-slide-filter-bar">
         <div className="cc-filter-bar-left">
           <div className="cc-search-wrap">
@@ -300,6 +326,10 @@ const HeroSlideManager: React.FC = () => {
             </button>
           </div>
 
+          <p className="hero-slide-color-hint">
+            Wrap any words in double asterisks to color them on the homepage ticker, for example Join <code>**Telegram**</code> for daily exam updates. Pick a badge theme so the tag and the button stand out — Telegram theme turns the button blue.
+          </p>
+
           <form onSubmit={handleSubmit}>
             <div className="cc-form-grid">
               <div className="cc-form-group">
@@ -307,7 +337,7 @@ const HeroSlideManager: React.FC = () => {
                 <input 
                   type="text" 
                   name="tag" 
-                  placeholder="e.g. NEWS, LIVE, EXAM RESULT" 
+                  placeholder="e.g. TELEGRAM, NEWS, URGENT" 
                   value={form.tag || ''} 
                   onChange={handleChange} 
                   required 
@@ -328,7 +358,7 @@ const HeroSlideManager: React.FC = () => {
                 <input 
                   type="text" 
                   name="link" 
-                  placeholder="/blog/ssc-cgl-typing, /store, or full URL" 
+                  placeholder="https://t.me/TypingHubOfficial or /ssc-cgl" 
                   value={form.link || ''} 
                   onChange={handleChange} 
                 />
@@ -339,12 +369,33 @@ const HeroSlideManager: React.FC = () => {
               <label>Slide Announcement Text *</label>
               <textarea 
                 name="text" 
-                placeholder="Enter the headline that will rotate on the website hero ticker..." 
+                placeholder="Exam ki tyari jaldi karni hai? **Telegram join** kar lo daily updates ke liye." 
                 value={form.text || ''} 
                 onChange={handleChange} 
                 required 
               />
             </div>
+
+            {(form.tag || form.text) && (
+              <div>
+                <span className="hero-slide-ticker-preview-label">Homepage ticker preview</span>
+                <div className="hero-slide-ticker-preview" aria-hidden="true">
+                  {form.tag ? (
+                    <span className={`slide-tag-badge ${form.tagClass || ''}`}>
+                      {form.tag}
+                    </span>
+                  ) : null}
+                  <span className="hero-slide-preview-text">
+                    {renderHighlightedText(form.text || '')}
+                  </span>
+                  {form.link ? (
+                    <span className={`hero-slide-preview-cta tone-${form.tagClass || (String(form.link).toLowerCase().includes('t.me') || String(form.link).toLowerCase().includes('telegram') ? 'telegram' : 'info')}`}>
+                      {previewCtaLabel(form.link)}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            )}
 
             <div className="cc-form-actions">
               <button type="submit" className="cc-primary-btn" disabled={submitting}>
@@ -384,7 +435,7 @@ const HeroSlideManager: React.FC = () => {
                     </td>
                     <td>
                       <div className="slide-text-cell">
-                        <strong>{slide.text}</strong>
+                        <strong>{renderHighlightedText(slide.text)}</strong>
                       </div>
                     </td>
                     <td>
