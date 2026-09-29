@@ -3,6 +3,7 @@ const Razorpay = require('razorpay');
 const Course = require('../models/Course');
 const CourseCoupon = require('../models/CourseCoupon');
 const cache = require('../utils/cache');
+const { presentCourse } = require('../utils/coursePresentation');
 
 // Public: Get all active courses
 exports.getAllCourses = async (req, res) => {
@@ -13,7 +14,8 @@ exports.getAllCourses = async (req, res) => {
       return res.json(cachedCourses);
     }
 
-    const courses = await Course.find({ isActive: true }).sort({ featured: -1, title: 1 }).lean();
+    const records = await Course.find({ isActive: true }).sort({ featured: -1, title: 1 }).lean();
+    const courses = records.map(presentCourse);
     cache.set(cacheKey, courses, 1800); // 30 minutes cache
     res.json(courses);
   } catch (err) {

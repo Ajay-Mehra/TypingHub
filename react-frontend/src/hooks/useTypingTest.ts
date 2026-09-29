@@ -87,6 +87,8 @@ export const useTypingTest = (config: TestConfig) => {
   const sampleTextContainerRef = useRef<HTMLDivElement>(null);
   const sampleTextRef = useRef<HTMLParagraphElement>(null);
   const charElementsRef = useRef<HTMLSpanElement[]>([]);
+  const renderedPassageRef = useRef<string | null>(null);
+  const previousHighlightsRef = useRef<PassageHighlight[]>([]);
   const lastKeypressTimeRef = useRef(Date.now());
   const IDLE_THRESHOLD_SEC = 10;
 
@@ -145,7 +147,22 @@ export const useTypingTest = (config: TestConfig) => {
   const buildPassageDom = useCallback((text: string) => {
     if (!sampleTextRef.current) return;
 
+    // Starting/restarting normally uses the passage already on screen. Reuse
+    // its nodes: rebuilding thousands of spans during focus delayed the tap.
+    if (renderedPassageRef.current === text && sampleTextRef.current.hasChildNodes()) {
+      for (const el of charElementsRef.current) {
+        if (el.classList.contains('correct-char') || el.classList.contains('incorrect-char')) {
+          el.classList.remove('correct-char', 'incorrect-char');
+        }
+      }
+      previousHighlightsRef.current = [];
+      return;
+    }
+
     sampleTextRef.current.innerHTML = '';
+    renderedPassageRef.current = text;
+    previousHighlightsRef.current = [];
+    const fragment = document.createDocumentFragment();
     const elements: HTMLSpanElement[] = [];
     const words = text.trim().split(/\s+/);
 
@@ -161,12 +178,13 @@ export const useTypingTest = (config: TestConfig) => {
         elements.push(charSpan);
       }
 
-      sampleTextRef.current!.appendChild(wordSpan);
+      fragment.appendChild(wordSpan);
       if (wordIndex < words.length - 1) {
-        sampleTextRef.current!.appendChild(document.createTextNode(' '));
+        fragment.appendChild(document.createTextNode(' '));
       }
     });
 
+    sampleTextRef.current.appendChild(fragment);
     charElementsRef.current = elements;
   }, []);
 
@@ -184,6 +202,12 @@ export const useTypingTest = (config: TestConfig) => {
         if (passage[i] === ' ') continue;
 
         const el = chars[spanIdx];
+        // Most of a passage has not changed since the last key. Avoid touching
+        // thousands of future character nodes on every input event.
+        if ((previousHighlightsRef.current[i] || 'none') === (highlights[i] || 'none')) {
+          spanIdx++;
+          continue;
+        }
         if (el) {
           if (highlights[i] === 'correct') {
             if (!el.classList.contains('correct-char')) {
@@ -201,6 +225,7 @@ export const useTypingTest = (config: TestConfig) => {
         }
         spanIdx++;
       }
+      previousHighlightsRef.current = highlights;
     },
     [examMode, getPassageContent]
   );
@@ -224,7 +249,18 @@ export const useTypingTest = (config: TestConfig) => {
     for (let i = 0; i < passage.length && spanIdx < chars.length; i++) {
       if (passage[i] === ' ') continue;
       if (i >= lastActive) {
-        chars[spanIdx]?.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+        // scrollIntoView also scrolls the page, pulling a phone's focused
+        // keyboard/input away on every keystroke. Move only the passage pane.
+        const character = chars[spanIdx];
+        if (character) {
+          const pane = container.getBoundingClientRect();
+          const caret = character.getBoundingClientRect();
+          const scale = container.offsetHeight ? pane.height / container.offsetHeight : 1;
+          const top = pane.top + container.clientTop * scale;
+          const bottom = top + container.clientHeight * scale;
+          if (caret.top < top) container.scrollTop += (caret.top - top) / scale;
+          else if (caret.bottom > bottom) container.scrollTop += (caret.bottom - bottom) / scale;
+        }
         break;
       }
       spanIdx++;
@@ -320,9 +356,6 @@ export const useTypingTest = (config: TestConfig) => {
       typingAreaRef.current.focus();
     }
 
-    charElementsRef.current.forEach((el) =>
-      el.classList.remove('correct-char', 'incorrect-char')
-    );
   }, [isRunning, resetCounters, selectedDuration, buildPassageDom, getPassageContent]);
 
   const pauseTest = useCallback(() => {
@@ -441,6 +474,8 @@ export const useTypingTest = (config: TestConfig) => {
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       if (!isRunning || isPaused) return;
       const newText = normalizeQuotes(e.target.value);
+      // Software keyboards/IME can dispatch input without a physical keydown.
+      lastKeypressTimeRef.current = Date.now();
       setTypedText(newText);
       processTyping(newText, false);
     },
@@ -563,6 +598,7 @@ export const useTypingTest = (config: TestConfig) => {
 
   useEffect(() => {
     if (examMode === 'Paper Typing') {
+      previousHighlightsRef.current = [];
       charElementsRef.current.forEach((el) =>
         el.classList.remove('correct-char', 'incorrect-char')
       );

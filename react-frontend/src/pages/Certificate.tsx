@@ -86,7 +86,7 @@ const Certificate: React.FC = () => {
     {
       icon: faCertificate,
       color: '#1976d2',
-      title: "Official Skill Certificate",
+      title: "TypingHub Skill Certificate",
       description: "Professional PDF certificate featuring your name, Net WPM speed, and accuracy score."
     },
     {
@@ -99,7 +99,7 @@ const Certificate: React.FC = () => {
       icon: faQrcode,
       color: '#e65100',
       title: "QR & Unique VC Code",
-      description: "Each certificate includes a tamper-proof verification code for instant employer verification."
+      description: "Each certificate includes a unique code to check its recorded details on TypingHub."
     },
     {
       icon: faDownload,

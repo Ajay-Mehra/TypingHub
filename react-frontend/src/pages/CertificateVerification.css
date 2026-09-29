@@ -511,4 +511,9 @@
   .certificate-verification-page .cv-download-actions .th-btn {
     width: 100%;
   }
+
+  .certificate-verification-page .cv-support-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

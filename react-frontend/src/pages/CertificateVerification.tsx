@@ -164,7 +164,7 @@ const CertificateVerification: React.FC = () => {
     <div className="certificate-verification-page th-scope">
       <Helmet>
         <title>Verify Typing Certificate — Public Lookup | TypingHub</title>
-        <meta name="description" content="Verify the authenticity of any TypingHub typing certificate instantly using its unique verification code. Trusted by employers and government departments." />
+        <meta name="description" content="Verify the authenticity of any TypingHub typing certificate instantly using its unique verification code. Check the recorded test date, typing speed and accuracy. Issued by TypingHub, not a government authority." />
         <link rel="canonical" href="https://typinghub.in/certificate-verification" />
         <meta property="og:title" content="Verify Typing Certificate — Public Lookup | TypingHub" />
         <meta property="og:description" content="Verify the authenticity of any TypingHub typing certificate instantly using its unique verification code." />
@@ -190,7 +190,7 @@ const CertificateVerification: React.FC = () => {
             <FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" />
             Public Verification Portal
           </span>
-          <h1>Official Typing Certificate Verification</h1>
+          <h1>TypingHub Certificate Verification</h1>
           <p>
             Authenticate a digital typing skill certificate issued by TypingHub. Enter the
             verification code printed on the certificate along with the candidate name, or
@@ -337,7 +337,7 @@ const CertificateVerification: React.FC = () => {
                 }}
               >
                 <FontAwesomeIcon icon={faFilePdf} aria-hidden="true" />
-                {downloading ? (downloadStatus || 'Generating A4 PDF…') : 'Download Official PDF Copy'}
+                {downloading ? (downloadStatus || 'Generating A4 PDF…') : 'Download Certificate PDF'}
               </button>
 
               <button

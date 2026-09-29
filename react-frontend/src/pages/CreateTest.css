@@ -1014,9 +1014,47 @@
     border-right: none;
     border-bottom: 1px solid #cbd7e8;
   }
+
+  /* The desktop flex: 1 basis collapses height after the field stacks. */
+  .create-test-page .ct-control-field {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .create-test-page .ct-control-field--static {
+    min-height: 44px;
+  }
+
+  .create-test-page .ct-textarea {
+    font-size: 16px;
+  }
+
+  .create-test-page .ct-generate-btn,
+  .create-test-page .ct-start-btn,
+  .create-test-page .ct-action-btn {
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 620px) {
+  .create-test-page .ct-tool-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
+  }
+
+  .create-test-page .ct-tool-tab {
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    padding: 8px 6px;
+    justify-content: center;
+    white-space: normal;
+    line-height: 1.35;
+  }
+
   .create-test-page .ct-params-grid,
   .create-test-page .ct-steps-grid,
   .create-test-page .ct-tips-grid,

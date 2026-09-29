@@ -25,6 +25,7 @@ export const HeroTachometerGauge: React.FC = () => {
   
   const keyTimestamps = useRef<number[]>([]);
   const decayTimer = useRef<number | null>(null);
+  const decayInterval = useRef<number | null>(null);
 
   // Convert WPM (0 - 100) to needle rotation angle (degrees)
   const clampWpm = Math.min(Math.max(wpm, 0), MAX_WPM);
@@ -39,10 +40,10 @@ export const HeroTachometerGauge: React.FC = () => {
       setTierLabel(`${speed} WPM • WARMUP`);
       setTierColor('#0ea5e9');
     } else if (speed < 45) {
-      setTierLabel(`${speed} WPM • SSC / RRB PASS`);
+      setTierLabel(`${speed} WPM • BUILDING SPEED`);
       setTierColor('#16a34a');
     } else if (speed < 65) {
-      setTierLabel(`${speed} WPM • HIGH MERIT`);
+      setTierLabel(`${speed} WPM • STEADY PACE`);
       setTierColor('#d97706');
     } else {
       setTierLabel(`${speed} WPM • APEX TYPIST`);
@@ -52,6 +53,15 @@ export const HeroTachometerGauge: React.FC = () => {
 
   // Handle typing keystroke event
   useEffect(() => {
+    // The gauge is hidden below this breakpoint. Hidden SVGs should not
+    // subscribe to typing or keep React updates running on phones.
+    const visibleViewport = window.matchMedia('(min-width: 1201px)');
+    const clearDecay = () => {
+      if (decayTimer.current !== null) window.clearTimeout(decayTimer.current);
+      if (decayInterval.current !== null) window.clearInterval(decayInterval.current);
+      decayTimer.current = null;
+      decayInterval.current = null;
+    };
     const handleKeyDown = (e: KeyboardEvent) => {
       // Ignore modifier keys like Shift, Ctrl, Alt alone, and ignore if user is typing in form inputs
       if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab'].includes(e.key)) return;
@@ -85,16 +95,16 @@ export const HeroTachometerGauge: React.FC = () => {
       setIsTyping(true);
       updateTier(calculatedWpm);
 
-      // Clear previous decay timer
-      if (decayTimer.current) window.clearTimeout(decayTimer.current);
+      // Cancel an active decay too, so fresh keystrokes cannot race an old rev.
+      clearDecay();
 
       // Smooth RPM decay back to 0 when user stops typing
       decayTimer.current = window.setTimeout(() => {
         let current = calculatedWpm;
-        const interval = window.setInterval(() => {
+        decayInterval.current = window.setInterval(() => {
           current = Math.floor(current * 0.75);
           if (current <= 2) {
-            window.clearInterval(interval);
+            clearDecay();
             setWpm(0);
             setIsTyping(false);
             updateTier(0);
@@ -106,10 +116,25 @@ export const HeroTachometerGauge: React.FC = () => {
       }, 750);
     };
 
-    window.addEventListener('keydown', handleKeyDown, { passive: true });
+    const syncVisibility = () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      clearDecay();
+      keyTimestamps.current = [];
+      setWpm(0);
+      setIsTyping(false);
+      updateTier(0);
+      if (visibleViewport.matches && !document.hidden) {
+        window.addEventListener('keydown', handleKeyDown, { passive: true });
+      }
+    };
+    syncVisibility();
+    visibleViewport.addEventListener('change', syncVisibility);
+    document.addEventListener('visibilitychange', syncVisibility);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      if (decayTimer.current) window.clearTimeout(decayTimer.current);
+      visibleViewport.removeEventListener('change', syncVisibility);
+      document.removeEventListener('visibilitychange', syncVisibility);
+      clearDecay();
     };
   }, [updateTier]);
 

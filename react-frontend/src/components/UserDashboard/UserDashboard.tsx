@@ -624,7 +624,7 @@ const Dashboard: React.FC = () => {
                   <div className="why-feature-pill-card">
                     <span className="why-pill-badge">EXAM SOFTWARE</span>
                     <h4>Real Exam Interface</h4>
-                    <p>Practice on the exact software layout used in SSC, RRB, and state government typing exams.</p>
+                    <p>Practise timed typing with exam-specific settings for SSC, RRB, and state government recruitment.</p>
                   </div>
 
                   <div className="why-feature-pill-card">
@@ -636,13 +636,13 @@ const Dashboard: React.FC = () => {
                   <div className="why-feature-pill-card">
                     <span className="why-pill-badge">CERTIFICATION</span>
                     <h4>Verified Certificate</h4>
-                    <p>Earn official typing certificates with unique verification QR codes to enhance your candidate resume.</p>
+                    <p>Record your TypingHub typing results with a certificate and a verification QR code. This is not a government-issued credential.</p>
                   </div>
 
                   <div className="why-feature-pill-card">
-                    <span className="why-pill-badge">100% REFUND</span>
+                    <span className="why-pill-badge">7-DAY WINDOW</span>
                     <h4>7-Day Money Back</h4>
-                    <p>Not satisfied with your course? Get a 100% full refund within 7 days — no hassle, no questions asked.</p>
+                    <p>Eligible course purchases can receive a full refund within 7 days. Please read the refund policy for conditions and exclusions.</p>
                   </div>
                 </div>
               </section>
@@ -723,7 +723,7 @@ const Dashboard: React.FC = () => {
                        <li><FontAwesomeIcon icon={faCheck} /> Full Access to all 30 Interactive Practice Levels</li>
                        <li><FontAwesomeIcon icon={faCheck} /> Interactive Hands Guide overlays</li>
                        <li><FontAwesomeIcon icon={faCheck} /> Programmatic click sounds feedback</li>
-                       <li><FontAwesomeIcon icon={faCheck} /> Official verified QR certificate included</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> TypingHub certificate with QR verification</li>
                        <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(completeMonths)} unlimited access to course</li>
                      </ul>
                      <button type="button" className="udb-btn btn-primary" onClick={() => completePlan && handleCourseAction(completePlan)}>
@@ -756,7 +756,7 @@ const Dashboard: React.FC = () => {
                        <li><FontAwesomeIcon icon={faCheck} /> Access to ALL 20+ Govt Exam Mock Test Courses</li>
                        <li><FontAwesomeIcon icon={faCheck} /> Complete 30-Level Touch Typing Course Pass</li>
                        <li><FontAwesomeIcon icon={faCheck} /> Advanced Speed &amp; Error Diagnostic Engine</li>
-                       <li><FontAwesomeIcon icon={faCheck} /> Official Verified Certificate Included</li>
+                       <li><FontAwesomeIcon icon={faCheck} /> TypingHub Completion Certificate Included</li>
                        <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(allAccessMonths)} full unlimited access &amp; support</li>
                      </ul>
                      <button type="button" className="udb-btn btn-outline" style={{ borderColor: '#8e24aa', color: '#8e24aa' }} onClick={() => {
@@ -960,7 +960,7 @@ const Dashboard: React.FC = () => {
                     <div>
                       <span className="udb-cert-claim-eyebrow">Course completed</span>
                       <h3>Complete Touch Typing Course</h3>
-                      <p>Your official verified graduation certificate is ready. Download it as a PDF or PNG anytime.</p>
+                      <p>Your TypingHub course completion certificate is ready. Download it as a PDF or PNG anytime.</p>
                     </div>
                   </div>
                   <button
@@ -1130,7 +1130,7 @@ const Dashboard: React.FC = () => {
                 <h4>3. Payment Terms</h4>
                 <p>All payments are secure and processed through our payment gateway.</p>
                 <h4>4. Refund Policy</h4>
-                <p>Refunds are available within 7 days of purchase.</p>
+                <p>Eligible course purchases can be refunded within 7 days, subject to our refund policy.</p>
               </div>
             </div>
           </div>

@@ -4,6 +4,7 @@ const { runAgentReadinessTests } = require('./agent_readiness.test');
 const { runCourseEntitlementTests } = require('./course_entitlement.test');
 const { runCoursePurchaseAdminTests } = require('./course_purchase_admin.test');
 const { runAdminDepartmentTests } = require('./admin_departments.test');
+const { runCoursePresentationTests } = require('./course_presentation.test');
 
 // Helper to make async HTTP GET requests
 const getJson = (url) => {
@@ -92,6 +93,7 @@ async function runTests() {
 
   try {
     runCourseEntitlementTests(assert);
+    runCoursePresentationTests(assert);
   } catch (err) {
     failed++;
     console.error('Course entitlement tests failed with error:', err);

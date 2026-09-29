@@ -97,7 +97,7 @@ const TypingCourseLanding: React.FC = () => {
   const TRUST_PERKS = [
     { icon: faKeyboard, text: "TCS iON Standard Layouts" },
     { icon: faAward, text: "Instant Download Certificate" },
-    { icon: faShieldAlt, text: "7-Day 100% Refund Policy" }
+    { icon: faShieldAlt, text: "7-Day Refund Window — Eligibility Applies" }
   ];
 
   // Auto-switching trust index timer
@@ -367,7 +367,7 @@ const TypingCourseLanding: React.FC = () => {
                 <FontAwesomeIcon icon={faAward} className="tcl-location-icon" />
                 <div className="tcl-location-text">
                   <span className="tcl-subtext">Government Exam Standards</span>
-                  <strong className="tcl-maintext">Official Skills Preparation</strong>
+                  <strong className="tcl-maintext">Exam Skills Preparation</strong>
                 </div>
               </div>
 
@@ -545,7 +545,7 @@ const TypingCourseLanding: React.FC = () => {
             <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #2563eb' }}>
               <span className="why-pill-badge" style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' }}>EXAM SOFTWARE</span>
               <h4>Real Exam Interface</h4>
-              <p>Practice on the exact software layout used in SSC, RRB, and state government typing exams.</p>
+              <p>Practise timed typing with exam-specific settings for SSC, RRB, and state government recruitment.</p>
             </div>
 
             <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #16a34a' }}>
@@ -557,13 +557,13 @@ const TypingCourseLanding: React.FC = () => {
             <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #ea580c' }}>
               <span className="why-pill-badge" style={{ background: '#fff7ed', color: '#ea580c', border: '1px solid #ffedd5' }}>CERTIFICATION</span>
               <h4>Verified Certificate</h4>
-              <p>Earn official typing certificates with unique verification QR codes to enhance your candidate resume.</p>
+              <p>Record your TypingHub typing results with a certificate and a verification QR code. This is not a government-issued credential.</p>
             </div>
 
             <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #9333ea' }}>
-              <span className="why-pill-badge" style={{ background: '#faf5ff', color: '#9333ea', border: '1px solid #e9d5ff' }}>100% REFUND</span>
+              <span className="why-pill-badge" style={{ background: '#faf5ff', color: '#9333ea', border: '1px solid #e9d5ff' }}>7-DAY WINDOW</span>
               <h4>7-Day Money Back</h4>
-              <p>Not satisfied with your course? Get a 100% full refund within 7 days — no hassle, no questions asked.</p>
+              <p>Eligible course purchases can receive a full refund within 7 days. Please read the refund policy for conditions and exclusions.</p>
             </div>
           </div>
         </section>
@@ -697,7 +697,7 @@ const TypingCourseLanding: React.FC = () => {
                 <li><FontAwesomeIcon icon={faCheck} /> Full Access to all 30 Interactive Practice Levels</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Interactive Hands Guide overlays</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Programmatic click sounds feedback</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Official verified QR certificate included</li>
+                <li><FontAwesomeIcon icon={faCheck} /> TypingHub certificate with QR verification</li>
                 <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(completeMonths)} unlimited access to course</li>
               </ul>
               <button type="button" className="tcl-btn btn-primary" onClick={() => handlePricingPlanPurchase(COMPLETE_COURSE_ID)}>
@@ -730,7 +730,7 @@ const TypingCourseLanding: React.FC = () => {
                 <li><FontAwesomeIcon icon={faCheck} /> Access to ALL 20+ Govt Exam Mock Test Courses</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Complete 30-Level Touch Typing Course Pass</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Advanced Speed &amp; Error Diagnostic Engine</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Official Verified Certificate Included</li>
+                <li><FontAwesomeIcon icon={faCheck} /> TypingHub Completion Certificate Included</li>
                 <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(allAccessMonths)} full unlimited access &amp; support</li>
               </ul>
               <button type="button" className="tcl-btn btn-outline" style={{ borderColor: '#8e24aa', color: '#8e24aa' }} onClick={() => handlePricingPlanPurchase(ALL_ACCESS_COURSE_ID)}>

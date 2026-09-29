@@ -1412,3 +1412,74 @@ body.feedback-open {
     padding: 10px !important;
   }
 }
+
+/* Phone controls need readable labels and room for a software keyboard.
+   Keep the desktop control strip and result column unchanged. */
+@media (max-width: 600px) {
+  .typing-test-container {
+    zoom: 1;
+    min-width: 0;
+  }
+
+  .typing-test-container .test-main {
+    min-width: 0;
+  }
+
+  .typing-test-container .test-header {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .typing-test-container .selector-label {
+    font-size: 12px !important;
+    white-space: normal !important;
+    text-align: left !important;
+  }
+
+  .typing-test-container .selector-group select {
+    min-height: 44px;
+    padding: 8px !important;
+    font-size: 16px !important;
+  }
+
+  .typing-test-container .typing-area {
+    font-size: 16px !important;
+    scroll-margin-block: 80px 16px;
+  }
+
+  .typing-test-container .sample-text-container,
+  .typing-test-container .typing-area {
+    height: clamp(120px, 24dvh, 180px) !important;
+    min-height: 120px;
+    max-height: 180px;
+  }
+
+  .typing-test-container .control-buttons {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px !important;
+  }
+
+  .typing-test-container .control-buttons .btn {
+    min-width: 0 !important;
+    max-width: none;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px !important;
+    white-space: normal;
+  }
+
+  .typing-test-container .control-buttons .create-test-back-btn {
+    grid-column: 1 / -1;
+  }
+
+  .typing-test-container .result-section {
+    min-width: 0 !important;
+    margin: 8px 0 0 !important;
+  }
+
+  .typing-test-container .gov-control-badge {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

@@ -41,6 +41,9 @@ const TouchTypingSimulator: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [typedText, setTypedText] = useState('');
+  const [isVisible, setIsVisible] = useState(false);
+  const [isPageVisible, setIsPageVisible] = useState(!document.hidden);
+  const containerRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const nextChar = DEMO_TEXT[currentIndex] || '';
@@ -50,7 +53,18 @@ const TouchTypingSimulator: React.FC = () => {
   const activeFingerName = activeFingerKey === 'thumb' ? 'thumb' : activeFingerKey;
 
   useEffect(() => {
-    if (isPlaying) {
+    const onVisibilityChange = () => setIsPageVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    const observer = new IntersectionObserver(([entry]) => setIsVisible(entry.isIntersecting));
+    if (containerRef.current) observer.observe(containerRef.current);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isPlaying && isVisible && isPageVisible) {
       const delay = nextChar === ' ' || nextChar === '.' || nextChar === ',' ? 500 : 220;
       timerRef.current = setTimeout(() => {
         setTypedText(prev => prev + nextChar);
@@ -67,7 +81,7 @@ const TouchTypingSimulator: React.FC = () => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [currentIndex, isPlaying, nextChar]);
+  }, [currentIndex, isPlaying, nextChar, isVisible, isPageVisible]);
 
   const handleTogglePlay = () => {
     setIsPlaying(prev => !prev);
@@ -80,7 +94,7 @@ const TouchTypingSimulator: React.FC = () => {
   };
 
   return (
-    <div className="typing-simulator-container">
+    <div className="typing-simulator-container" ref={containerRef}>
       <div className="simulator-header">
         <div className="simulator-title-group">
           <FontAwesomeIcon icon={faKeyboard} className="simulator-icon" />
@@ -120,7 +134,7 @@ const TouchTypingSimulator: React.FC = () => {
         {/* Right Side: Hand Guide Visual */}
         <div className="simulator-hands-guide">
           <div className="hands-wrapper">
-            <img src={handsOverlayImg} className="sim-hands-img" alt="Hands Alignment Guide" />
+            <img src={handsOverlayImg} className="sim-hands-img" alt="Hands Alignment Guide" width={1224} height={588} loading="lazy" decoding="async" />
             
             {/* Pulsing Dot Indicators */}
             {Object.entries(FINGER_DETAILS).map(([key, details]) => {

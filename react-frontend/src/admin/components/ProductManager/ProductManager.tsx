@@ -620,7 +620,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
     sellerEmail: '', status: 'approved', brand: 'TypeGear',
     images: [''], originalPrice: 0, discountedPrice: 0,
     currency: 'INR', description: '', features: [''], specs: {}, category: 'keyboard',
-    isActive: true, rating: 4.5, reviewCount: 50,
+    isActive: true, rating: 0, reviewCount: 0,
     tags: [], metaTitle: '', metaDescription: '', keywords: [],
     priority: 100, isFeatured: false, stockStatus: 'in-stock'
   });

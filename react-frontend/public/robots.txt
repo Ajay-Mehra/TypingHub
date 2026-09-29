@@ -25,6 +25,14 @@ Allow: /api/blogs/sitemap.xml
 Allow: /api/blogs/slug/
 Allow: /api/blogs$
 Allow: /api/blogs?
+# Public catalog data is needed to render course pages and current offers.
+Allow: /api/courses$
+Allow: /api/courses/$
+Allow: /api/courses?
+Allow: /api/competition/status$
+Allow: /api/competition/public-results$
+Allow: /api/live-exams$
+Allow: /api/live-exams/$
 # Public shop data is needed for product page rendering.
 Allow: /api/products$
 Allow: /api/products?
@@ -63,6 +71,14 @@ Allow: /api/blogs/sitemap.xml
 Allow: /api/blogs/slug/
 Allow: /api/blogs$
 Allow: /api/blogs?
+# Public catalog only; checkout, coupons and admin endpoints stay excluded.
+Allow: /api/courses$
+Allow: /api/courses/$
+Allow: /api/courses?
+Allow: /api/competition/status$
+Allow: /api/competition/public-results$
+Allow: /api/live-exams$
+Allow: /api/live-exams/$
 # Public shop data is needed for product page rendering.
 Allow: /api/products$
 Allow: /api/products?

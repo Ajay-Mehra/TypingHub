@@ -877,6 +877,13 @@
     --fs-pill: 11px;
   }
 
+  /* Long exam guides remain in the document and accessibility tree; defer
+     off-screen layout until the candidate scrolls close to each section. */
+  .exam-info-container .info-subsection {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 650px;
+  }
+
   .exam-info-container .two-col,
   .exam-info-container .three-col,
   .exam-info-container .faq-grid-clean {

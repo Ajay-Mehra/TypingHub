@@ -24,7 +24,7 @@ const RefundPolicy: React.FC = () => {
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
   const highlights = [
-    { icon: faUndo, family: 'blue', title: '7-Day Refund Window', desc: 'No questions asked refund for eligible course purchases within 7 days.' },
+    { icon: faUndo, family: 'blue', title: '7-Day Refund Window', desc: 'Refunds for eligible course purchases within 7 days, subject to the exclusions below.' },
     { icon: faCreditCard, family: 'green', title: 'Original Payment Method', desc: 'Direct credit to your UPI, Debit Card, Credit Card, or NetBanking.' },
     { icon: faClock, family: 'orange', title: '3–5 Days Settlement', desc: 'Fast bank processing SLA upon request approval.' },
     { icon: faShieldAlt, family: 'purple', title: 'Transparent Guidelines', desc: 'Clear terms without hidden deductions or cancellation penalties.' },
@@ -41,7 +41,7 @@ const RefundPolicy: React.FC = () => {
     <div id="rp-page" className="th-scope th-doc th-doc--centered">
       <Helmet>
         <title>Refund &amp; Cancellation Policy — TypingHub</title>
-        <meta name="description" content="Read the official Refund &amp; Cancellation Policy for TypingHub courses and services. Information on 7-day money-back guarantee, eligibility, and processing timelines." />
+        <meta name="description" content="Read the official Refund &amp; Cancellation Policy for TypingHub courses and services. Information on 7-day refund window, eligibility, and processing timelines." />
         <meta name="keywords" content="TypingHub refund policy, course cancellation, money back guarantee, typing test refunds" />
         <link rel="canonical" href="https://typinghub.in/refund-policy" />
         <meta property="og:title" content="Refund &amp; Cancellation Policy — TypingHub" />
@@ -61,7 +61,7 @@ const RefundPolicy: React.FC = () => {
             <FontAwesomeIcon icon={faClock} aria-hidden="true" /> Last Updated: July 20, 2026
           </span>
           <span className="doc-meta-pill is-green">
-            <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /> 7-Day Refund Guarantee
+            <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /> 7-Day Refund Window
           </span>
         </div>
       </section>

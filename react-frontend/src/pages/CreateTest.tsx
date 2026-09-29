@@ -41,7 +41,7 @@ const customTestFaqs = [
   {
     topic: 'DEST Evaluation Formula',
     q: 'How are Gross WPM, Net WPM, and errors evaluated on custom tests?',
-    a: 'TypingHub uses the official DEST calculation rule: Gross WPM = (Total Typed Characters ÷ 5) ÷ Duration in Minutes. Net WPM = Gross WPM − (Total Mistakes Penalty ÷ Duration in Minutes). Full mistakes (omissions, wrong words, substitutions) carry a 1.0 penalty, while half mistakes (spacing, capitalization, minor punctuation) carry 0.5 penalty.'
+    a: 'This practice tool calculates Gross WPM as (typed characters ÷ 5) ÷ elapsed minutes. Net WPM subtracts weighted mistakes per minute. For example, 1,500 characters in 10 minutes is 30 gross WPM; 10 weighted mistakes reduce it to 29 net WPM. Use the detailed report to review mistakes. Recruitment authorities can use different evaluation rules; this result is a practice estimate, not an official exam score.'
   },
   {
     topic: 'Save & Load Passages',
@@ -56,17 +56,17 @@ const customTestFaqs = [
   {
     topic: 'Typing Certificate',
     q: 'Can I get a verified typing certificate from a custom test?',
-    a: 'Custom tests are designed for personalized practice, targeted error drilling, and stamina building. Official verified PDF speed certificates with QR verification are awarded on our Typing Certificate Test page after completing 3 standardized benchmark stages.'
+    a: 'Custom tests are for personalized practice, error drills and stamina building. To earn a TypingHub practice certificate with QR verification, complete the three stages on our Typing Certificate Test page. It is not a government-issued qualification.'
   },
   {
-    topic: 'Free & Unlimited Access',
+    topic: 'Free Practice',
     q: 'Is the Custom Typing Test generator completely free to use?',
-    a: 'Yes, 100% free with unlimited custom tests and AI passage generations. There are no paywalls, subscriptions, or daily limits on TypingHub.'
+    a: 'Creating and practising a custom typing test is free. AI passage generation has usage limits to keep the service available; if you reach a limit, wait and try again or paste your own passage. Paid structured courses are separate from this free tool.'
   }
 ];
 
 const examBenchmarks = [
-  { exam: 'SSC CGL DEST', speed: '27 WPM (2000 KDPH)', accuracy: '95% (UR) / 93% (Res)', duration: '15 min', lang: 'English' },
+  { exam: 'SSC CGL DEST', speed: '~27 WPM (2,000 key depressions in 15 min)', accuracy: 'Check the current SSC notice', duration: '15 min', lang: 'English' },
   { exam: 'SSC CHSL Skill Test', speed: '35 WPM / 30 WPM', accuracy: '93% – 95%', duration: '10 min', lang: 'English / Hindi' },
   { exam: 'RRB NTPC Typing Skill Test', speed: '30 WPM / 25 WPM', accuracy: '95% (Max 5% Error)', duration: '10 min', lang: 'English / Hindi' },
   { exam: 'High Court & District Court DEST', speed: '35 – 40 WPM', accuracy: '95%+', duration: '10 min', lang: 'English / Hindi' },
@@ -193,7 +193,7 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
         Government Exam Speed &amp; Accuracy Benchmarks
       </h2>
       <p className="home-section-subtext">
-        Benchmark standards for major government recruitment typing skill tests in India.
+        Practice reference only. Requirements differ by recruitment, post and year; confirm the current official notification before choosing a target.
       </p>
 
       <div className="gov-table-responsive ct-benchmarks-wrap">

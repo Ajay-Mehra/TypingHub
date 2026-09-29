@@ -8,6 +8,7 @@ const { canonicalPath, frontendRedirects, createFrontendAssets } = require('../m
 const { isKnownRoute, getFrontendHtml, agentReadinessMiddleware } = require('../middleware/agentHandler');
 const { applyBlogArticleSnapshot } = require('../utils/blogCrawlerHtml');
 const { applyExamPageSnapshot } = require('../utils/examCrawlerHtml');
+const { applyProductSnapshot } = require('../utils/productCrawlerHtml');
 const Blog = require('../models/Blog');
 const Product = require('../models/Card');
 
@@ -39,6 +40,7 @@ async function main() {
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
   assert.equal(new Set(urls).size, urls.length, 'Sitemap URLs must be unique');
   assert.ok(!urls.some(url => url.includes('/admin')), 'Private admin page is not an indexable sitemap entry');
+  assert.ok(!urls.includes('https://typinghub.in/competition-test'), 'The participant-only runner requires router state and must not be submitted for indexing');
   const originalProductExists = Product.exists;
   const listedProducts = new Set(urls.filter(url => url.includes('/products/')).map(url => new URL(url).pathname.split('/').pop()));
   try {
@@ -125,6 +127,57 @@ async function main() {
   const jcaHtml = applyExamPageSnapshot(articleShell, '/junior-court-assistant-test');
   assert.match(jcaHtml, /High Court and subordinate-court/);
   assert.match(jcaHtml, /not the Supreme Court of India 50-mark JCA merit paper/);
+
+  const productHtml = applyProductSnapshot(articleShell, {
+    slug: 'test-keyboard', title: 'Keyboard <Test> $&',
+    description: '<script>alert(1)</script> Actual product description.',
+    features: ['Quiet keys', '<img src=x onerror=alert(1)>'],
+    specs: { Layout: 'QWERTY', privateObject: { email: 'not-public' } },
+    discountedPrice: 499, currency: 'INR'
+  });
+  assert.match(productHtml, /data-prerendered="products\/test-keyboard"/);
+  assert.match(productHtml, /Keyboard &lt;Test&gt; \$&amp;/);
+  assert.match(productHtml, /Listed price: INR 499.00/);
+  assert.match(productHtml, /Quiet keys/);
+  assert.match(productHtml, /<dd>QWERTY<\/dd>/);
+  assert.ok(!productHtml.includes('<script>') && !productHtml.includes('<img src=x'));
+  assert.ok(!productHtml.includes('not-public'));
+  assert.equal(applyProductSnapshot(productHtml, { slug: 'other', title: 'Other' }), productHtml);
+  assert.ok(!applyProductSnapshot(articleShell, { slug: 'x', title: 'x' }).includes('Listed price:'), 'Missing prices must not become zero-price offers');
+
+  const originalProductFindOne = Product.findOne;
+  try {
+    Product.exists = async () => true;
+    Product.findOne = query => ({ lean: async () => {
+      assert.equal(query.isActive, true);
+      assert.deepEqual(query.status, { $ne: 'rejected' });
+      return { slug: query.slug, title: 'Live catalog keyboard', description: 'Current catalog details' };
+    }});
+    const headers = {};
+    let status, body;
+    const response = {
+      setHeader: (key, value) => { headers[key] = value; },
+      status: code => { status = code; return response; },
+      send: value => { body = value; return response; }
+    };
+    const request = { path: '/products/routing-test-keyboard', headers: { accept: 'text/html' } };
+    await agentReadinessMiddleware(request, response, () => assert.fail('Product must have HTML'));
+    assert.equal(status, 200);
+    assert.match(body, /Live catalog keyboard/);
+    assert.match(body, /Current catalog details/);
+    assert.match(body, /href="https:\/\/typinghub.in\/products\/routing-test-keyboard"/);
+    Product.findOne = () => ({ lean: async () => { throw new Error('Temporary lookup outage'); } });
+    await agentReadinessMiddleware(request, response, () => assert.fail('Outage must return 503'));
+    assert.equal(status, 503);
+    assert.equal(headers['Retry-After'], '60');
+    assert.equal(headers['X-Robots-Tag'], undefined);
+    Product.findOne = () => ({ lean: async () => null });
+    await agentReadinessMiddleware(request, response, () => assert.fail('Missing lookup must not create a soft 404'));
+    assert.equal(status, 503);
+  } finally {
+    Product.exists = originalProductExists;
+    Product.findOne = originalProductFindOne;
+  }
 
   const originalFindOne = Blog.findOne;
   try {
@@ -329,6 +382,10 @@ async function main() {
     assert.equal(preview.status, 200);
     assert.match(preview.headers.get('x-robots-tag') || '', /noindex/);
     assert.ok(!(await preview.text()).includes('data-prerendered="blog/'));
+    const runner = await fetch(`${origin}/competition-test`, { headers: { Accept: 'text/html' } });
+    assert.equal(runner.status, 200, 'Existing participants must retain their test route');
+    assert.match(runner.headers.get('x-robots-tag') || '', /noindex/);
+    await runner.text();
     for (const route of ['/missing-page', '/spa-shell.html']) {
       const response = await fetch(`${origin}${route}`, { headers: { Accept: 'text/html' } });
       assert.equal(response.status, 404);

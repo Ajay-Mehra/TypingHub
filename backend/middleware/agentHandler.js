@@ -13,6 +13,7 @@ const Blog = require('../models/Blog');
 const Product = require('../models/Card');
 const { applyBlogArticleSnapshot, isSafeBlogSlug, publishedBlogFilter } = require('../utils/blogCrawlerHtml');
 const { applyExamPageSnapshot } = require('../utils/examCrawlerHtml');
+const { applyProductSnapshot } = require('../utils/productCrawlerHtml');
 
 const REACT_BUILD_DIR = path.resolve(__dirname, '../../react-frontend/build');
 
@@ -163,6 +164,19 @@ const withBlogArticleHtml = async (pathname, html) => {
   if (!slug || !html || !/<div id="root"><\/div>/.test(html)) return html;
   const blog = await Blog.findOne(publishedBlogFilter(slug)).lean();
   return blog ? applyBlogArticleSnapshot(html, blog) : html;
+};
+
+const withProductHtml = async (pathname, html) => {
+  const match = pathname.replace(/\/+$/, '').match(/^\/products\/([^/]+)$/);
+  if (!match || !html || !/<div id="root"><\/div>/.test(html)) return html;
+  const product = await Product.findOne(
+    { slug: match[1], isActive: true, status: { $ne: 'rejected' } },
+    'slug title description features specs discountedPrice currency'
+  ).lean();
+  // A record can disappear between recognition and rendering; do not emit
+  // a successful empty product page or turn a temporary lookup into noindex.
+  if (!product) throw new Error('Product changed during lookup');
+  return applyProductSnapshot(html, product);
 };
 
 // Generates Markdown for homepage and core sections
@@ -373,7 +387,7 @@ const agentReadinessMiddleware = async (req, res, next) => {
 
   // 3. Known routes for browsers (HTML)
   res.setHeader('Vary', 'Accept, Accept-Encoding');
-  if (/^\/(admin-secret-9382xj|user\/|blog\/preview$|typing-level-practice$|typing-engine-practice$)/.test(pathname)
+  if (/^\/(admin-secret-9382xj|user\/|blog\/preview$|typing-level-practice$|typing-engine-practice$|competition-test$)/.test(pathname)
       || /^\/courses\/complete-typing-course\/level\//.test(pathname)) {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   }
@@ -381,6 +395,7 @@ const agentReadinessMiddleware = async (req, res, next) => {
   if (html) {
     try {
       html = await withBlogArticleHtml(pathname, html);
+      html = await withProductHtml(pathname, html);
       html = applyExamPageSnapshot(html, pathname);
     } catch (error) {
       return sendLookupUnavailable(res);

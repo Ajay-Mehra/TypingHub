@@ -241,7 +241,11 @@ export const productAPI = {
 		if (cached) return cached;
 
 		const response = await fetch(`${API_BASE_URL}/api/products/slug/${slug}`);
-		if (!response.ok) throw new Error('Product not found');
+		if (!response.ok) {
+			throw Object.assign(new Error(response.status === 404 ? 'Product not found' : 'Unable to load product'), {
+				status: response.status
+			});
+		}
 		const data = await response.json();
 		queryCache.set(cacheKey, data, 600000);
 		return data;
@@ -496,4 +500,4 @@ export const orderAPI = {
 	}
 };
 
-export default api; 
+export default api;

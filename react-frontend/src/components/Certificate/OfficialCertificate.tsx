@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import './OfficialCertificate.css';
+import { loadCertificateFonts } from '../../utils/certificateFonts';
 
 export interface OfficialCertificateProps {
   userName: string;
@@ -33,6 +34,8 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
   courseName = 'Complete Touch Typing Course',
   totalModules = 30
 }, ref) => {
+  React.useEffect(() => { void loadCertificateFonts(); }, []);
+
   // Format formatted date
   const formattedDate = React.useMemo(() => {
     try {

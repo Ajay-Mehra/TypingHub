@@ -285,6 +285,9 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
               }}
               readOnly={!isRunning || isPaused}
               className="typing-area"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
               aria-label="Typing area: retype the passage shown above"
               placeholder={
                 isRunning

@@ -51,6 +51,7 @@ const ProductDetail: React.FC = () => {
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [showImageZoom, setShowImageZoom] = useState(false);
   const [quantity, setQuantity] = useState(1);
@@ -85,48 +86,11 @@ const ProductDetail: React.FC = () => {
     );
   }, [product]);
 
-  // Sample fallback product
-  const sampleProducts: Product[] = [
-    {
-      _id: 'sample-1',
-      title: 'Redragon K552 Kumara Mechanical Gaming Keyboard (Tactile Blue Switches)',
-      slug: 'redragon-k552-kumara-keyboard',
-      description: 'Compact 87-key Tenkeyless mechanical keyboard with dust-proof blue switches. Designed specifically for government exam aspirants (SSC CGL DEST, RRB NTPC, CPCT) and enthusiasts seeking ultimate tactile feedback, rapid keystroke precision, and durable key travel.',
-      category: 'keyboard',
-      vendor: 'amazon',
-      originalPrice: 3499,
-      discountedPrice: 2299,
-      currency: 'INR',
-      rating: 4.6,
-      reviewCount: 3420,
-      images: ['/images/Main_LOGO.webp'],
-      features: [
-        '87 Key TKL Compact Layout — Maximizes desk space for ergonomic mouse travel.',
-        'Custom Dust-Proof Mechanical Blue Switches — Medium resistance & crisp tactile feedback.',
-        'RGB Rainbow Backlit LED Lighting — 19 lighting modes & user programmable presets.',
-        'Double-shot Injection Molded Keycaps — Crystal clear backlighting & non-fading key legends.',
-        'Heavy-Duty Aircraft-Grade Aluminum Construction — Non-flex rigid body build for exam speed.'
-      ],
-      specs: { 
-        'Brand': 'Redragon',
-        'Model': 'K552 Kumara',
-        'Connectivity': 'Wired USB 2.0 (Gold-Plated Connector)', 
-        'Key Layout': 'Tenkeyless 87 Keys',
-        'Switch Type': 'Tactile Blue Mechanical Switches',
-        'Warranty': '1 Year Official Redragon Brand Warranty' 
-      },
-      affiliateUrl: 'https://amazon.in',
-      productType: 'affiliate',
-      isActive: true,
-      tags: ['redragon', 'mechanical', 'keyboard', 'tkl', 'typegear'],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    }
-  ];
-
   const fetchProduct = useCallback(async (productSlug: string) => {
     setLoading(true);
     setError(null);
+    setNotFound(false);
+    setRelatedProducts([]);
     try {
       const data = await productAPI.getProductBySlug(productSlug);
       setProduct(data);
@@ -139,20 +103,17 @@ const ProductDetail: React.FC = () => {
             .slice(0, 4);
           setRelatedProducts(filteredRelated);
         } catch {
-          setRelatedProducts(sampleProducts);
+          setRelatedProducts([]);
         }
       } else {
-        setRelatedProducts(sampleProducts);
+        setRelatedProducts([]);
       }
-    } catch {
-      const foundSample = sampleProducts.find(p => p.slug === productSlug || p._id === productSlug);
-      if (foundSample) {
-        setProduct(foundSample);
-        setRelatedProducts(sampleProducts.filter(p => (p.slug || p._id) !== productSlug));
-        setError(null);
-      } else {
-        setError('Failed to load product details. Please check back later.');
-      }
+    } catch (err) {
+      const missing = (err as { status?: number })?.status === 404;
+      setNotFound(missing);
+      setProduct(null);
+      setRelatedProducts([]);
+      setError(missing ? 'This product is no longer available.' : 'Product details are temporarily unavailable. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -193,11 +154,11 @@ const ProductDetail: React.FC = () => {
     return (
       <div className="product-detail-page error">
         <Helmet>
-          <title>Product Not Found - TypeGear Store</title>
-          <meta name="robots" content="noindex, nofollow" />
+          <title>{notFound ? 'Product Not Found' : 'Product Temporarily Unavailable'} - TypeGear Store</title>
+          {notFound && <meta name="robots" content="noindex, follow" />}
         </Helmet>
         <div className="error-message">
-          <h2>Product Not Found</h2>
+          <h2>{notFound ? 'Product Not Found' : 'Unable to load product'}</h2>
           <p>{error || 'The product you are looking for does not exist.'}</p>
           <Link to="/typegear" className="back-button">
             <FontAwesomeIcon icon={faArrowLeft} /> Back to TypeGear Store
@@ -443,23 +404,27 @@ const ProductDetail: React.FC = () => {
 
               {/* Ratings & Exam Benchmark Row */}
               <div className="pd-ratings-wrapper">
-                <div className="pd-stars-wrap">
-                  {[...Array(5)].map((_, i) => (
-                    <FontAwesomeIcon
-                      key={i}
-                      icon={faStar}
-                      className={i < Math.floor(product.rating) ? 'star-gold' : 'star-muted'}
-                    />
-                  ))}
-                </div>
-                <span className="pd-rating-val">{product.rating}</span>
-                <span className="pd-reviews-count">({product.reviewCount.toLocaleString()} ratings)</span>
+                {product.rating > 0 && product.rating <= 5 && product.reviewCount > 0 && (
+                  <>
+                    <div className="pd-stars-wrap">
+                      {[...Array(5)].map((_, i) => (
+                        <FontAwesomeIcon
+                          key={i}
+                          icon={faStar}
+                          className={i < Math.floor(product.rating) ? 'star-gold' : 'star-muted'}
+                        />
+                      ))}
+                    </div>
+                    <span className="pd-rating-val">{product.rating}</span>
+                    <span className="pd-reviews-count">({product.reviewCount.toLocaleString()} ratings)</span>
+                  </>
+                )}
                 
                 <div className="pd-exam-badge-lockup">
                   <span className="pd-exam-badge">
-                    <FontAwesomeIcon icon={faCheck} style={{ color: '#10b981' }} /> Verified Exam Standard
+                    <FontAwesomeIcon icon={faCheck} style={{ color: '#10b981' }} /> Typing Practice Equipment
                   </span>
-                  <span className="pd-popular-choice-tag">Popular Choice</span>
+                  <span className="pd-popular-choice-tag">Check Compatibility</span>
                 </div>
               </div>
 

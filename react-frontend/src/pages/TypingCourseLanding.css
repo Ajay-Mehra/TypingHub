@@ -1690,3 +1690,59 @@
     --fs-pill: 11px;
   }
 }
+
+@media (max-width: 600px) {
+  /* The four-column inline value otherwise overrides the responsive grid. */
+  .typing-course-landing .why-grid-container,
+  .typing-course-landing .tcl-pricing-cards {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .typing-course-landing .tcl-top-bar-inner {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .typing-course-landing .tcl-search-container {
+    order: 3;
+    flex: 1 0 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    min-width: 0;
+  }
+
+  .typing-course-landing .tcl-right-actions {
+    margin-left: auto;
+  }
+
+  .typing-course-landing .tcl-category-dropdown {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--gov-border);
+  }
+
+  .typing-course-landing .tcl-search-input,
+  .typing-course-landing .tcl-course-search-input {
+    min-width: 0;
+    width: 100%;
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .typing-course-landing .tcl-category-dropdown {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .typing-course-landing .tcl-clear-search,
+  .typing-course-landing .tcl-search-submit-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .typing-course-landing .tcl-search-submit-btn {
+    grid-column: 3;
+  }
+}

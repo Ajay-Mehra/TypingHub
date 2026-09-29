@@ -7,7 +7,7 @@ const coursesData = [
   {
     id: 'complete-typing-course',
     title: 'Complete Typing Course',
-    description: 'Master typing from basics to advanced. Lifetime access with certificate.',
+    description: 'Master typing from basics to advanced with guided lessons and a TypingHub completion certificate.',
     price: '₹199',
     category: 'Complete',
     featured: true,

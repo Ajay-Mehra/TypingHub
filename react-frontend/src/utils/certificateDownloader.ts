@@ -1,6 +1,7 @@
 import * as htmlToImage from 'html-to-image';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import { loadCertificateFonts } from './certificateFonts';
 
 export interface DownloadCertificateOptions {
   element: HTMLElement;
@@ -26,7 +27,9 @@ export const downloadRenderedCertificate = async ({
   try {
     if (onProgress) onProgress('Preparing fonts and layout...');
 
-    // 1. Wait for custom web fonts (Alex Brush, Sacramento, Cinzel, Roboto Serif, Montserrat, etc.)
+    // 1. Wait for the optional stylesheet before waiting on its font faces.
+    await loadCertificateFonts();
+    // Custom web fonts (Alex Brush, Sacramento, Cinzel, Roboto Serif, Montserrat, etc.)
     if (document.fonts) {
       await document.fonts.ready;
       await Promise.allSettled([

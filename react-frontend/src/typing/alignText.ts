@@ -94,22 +94,14 @@ function classifyCharMismatch(expected: string, typed: string): { type: SscError
   return { type: 'wrong_char', weight: SSC_TYPING.FULL_MISTAKE_WEIGHT };
 }
 
-function passageWordStartIndex(passage: string, wordIndex: number, words: string[]): number {
+function wordStartIndices(text: string, words: string[]): number[] {
   let pos = 0;
-  for (let w = 0; w < wordIndex; w++) {
-    pos += words[w].length;
-    while (pos < passage.length && passage[pos] === ' ') pos++;
-  }
-  return pos;
-}
-
-function typedWordStartIndex(typed: string, wordIndex: number, words: string[]): number {
-  let pos = 0;
-  for (let w = 0; w < wordIndex; w++) {
-    pos += words[w].length;
-    while (pos < typed.length && typed[pos] === ' ') pos++;
-  }
-  return pos;
+  return words.map(word => {
+    const start = pos;
+    pos += word.length;
+    while (pos < text.length && text[pos] === ' ') pos++;
+    return start;
+  });
 }
 
 /** Score how well typed prefix matches expected word (for re-sync) using LCS with length penalty */
@@ -160,6 +152,15 @@ function alignWordChars(
   typedStartIndex: number,
   wordIncomplete: boolean
 ): AlignmentOp[] {
+  // Most completed words match exactly. Their alignment is already known;
+  // avoid allocating/backtracking a matrix for every previous word per key.
+  if (expectedWord === typedWord) {
+    return Array.from({ length: typedWord.length }, (_, index) => ({
+      type: 'correct', passageIndex: passageStartIndex + index,
+      typedIndex: typedStartIndex + index, expected: expectedWord[index],
+      typed: typedWord[index], weight: 0
+    }));
+  }
   const m = expectedWord.length;
   const n = typedWord.length;
   const dp: number[][] = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
@@ -319,6 +320,8 @@ export function alignTexts(
 ): AlignmentResult {
   const passageWords = passage.trim().split(/\s+/).filter(Boolean);
   const typedWords = typed.trim().split(/\s+/).filter(Boolean);
+  const passageStarts = wordStartIndices(passage, passageWords);
+  const typedStarts = wordStartIndices(typed, typedWords);
 
   const ops: AlignmentOp[] = [];
   const passageHighlights: PassageHighlight[] = Array(passage.length).fill('none');
@@ -361,7 +364,7 @@ export function alignTexts(
     const typedWord = typedWords[tIdx];
     const isLastTyped = tIdx === typedWords.length - 1;
     const wordIncomplete = lastWordIncomplete && isLastTyped;
-    const tStart = typedWordStartIndex(typed, tIdx, typedWords);
+    const tStart = typedStarts[tIdx];
 
     if (passageIdx >= passageWords.length) {
       ops.push({
@@ -407,14 +410,14 @@ export function alignTexts(
     // Missing words skipped during re-sync (only between current position and match)
     if (!wordIncomplete && bestPIdx > passageIdx) {
       for (let p = passageIdx; p < bestPIdx; p++) {
-        const start = passageWordStartIndex(passage, p, passageWords);
+        const start = passageStarts[p];
         markMissingWord(passageWords[p], start, passageHighlights, ops);
         incorrectWords++;
       }
     }
 
     const expectedWord = passageWords[bestPIdx];
-    const pStart = passageWordStartIndex(passage, bestPIdx, passageWords);
+    const pStart = passageStarts[bestPIdx];
     const charOps = alignWordChars(expectedWord, typedWord, pStart, tStart, wordIncomplete);
     applyCharOps(charOps, passageHighlights, ops);
 

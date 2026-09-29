@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faExternalLinkAlt, faShoppingCart, faStar, faEye } from '@fortawesome/free-solid-svg-icons';
+import { faExternalLinkAlt, faShoppingCart, faEye } from '@fortawesome/free-solid-svg-icons';
 import { Product, calculateDiscountPercent, getAffiliateBuyLabel, getAffiliateHref } from '../../types/Product';
 import './ProductCard.css';
 
@@ -32,8 +32,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 	const imageList = images && images.length > 0 ? images : ['/images/Main_LOGO.webp'];
 	const mainImage = imageList[0];
 
-	const rating = typeof product.rating === 'number' ? product.rating : 4.5;
-	const reviewCount = typeof product.reviewCount === 'number' ? product.reviewCount : 128;
 
 	const isAffiliate = productType === 'affiliate' || Boolean(affiliateUrl && !productType);
 	const targetBuyUrl = buyUrl || affiliateUrl || '#';
@@ -69,23 +67,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow, onAddToCar
 		}
 	};
 
-	const renderStars = (ratingVal: number) => {
-		const stars = [];
-		const fullStars = Math.floor(ratingVal);
-		const hasHalf = ratingVal % 1 !== 0;
-
-		for (let i = 0; i < fullStars; i++) {
-			stars.push(<FontAwesomeIcon key={`full-${i}`} icon={faStar} className="star full" />);
-		}
-		if (hasHalf) {
-			stars.push(<FontAwesomeIcon key="half" icon={faStar} className="star half" />);
-		}
-		const emptyStars = 5 - fullStars - (hasHalf ? 1 : 0);
-		for (let i = 0; i < emptyStars; i++) {
-			stars.push(<FontAwesomeIcon key={`empty-${i}`} icon={faStar} className="star empty" />);
-		}
-		return stars;
-	};
 
 	return (
 		<article className="product-card" title={`View details for ${title}`} onClick={handleCardClick}>

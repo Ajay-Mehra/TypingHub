@@ -125,7 +125,7 @@ const CompleteTypingCourse: React.FC = () => {
           '30 Structured Progressive Lessons',
           'Home Row to Real Exam Speed Training',
           'Muscle Memory & Finger Placement Drills',
-          'Official Verified Graduation Certificate'
+          'TypingHub Course Completion Certificate'
         ]
   });
 
@@ -138,23 +138,12 @@ const CompleteTypingCourse: React.FC = () => {
     setIsCheckoutModalOpen(true);
   };
 
-  const [levels, setLevels] = useState<Level[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
   // Open ALL 6 phases by default so all 30 levels are directly visible
   const [expandedPhases, setExpandedPhases] = useState<number[]>([1, 2, 3, 4, 5, 6]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const [stats, setStats] = useState({
-    totalLevels: 30,
-    completedLevels: 0,
-    currentLevel: 1,
-    overallProgress: 0,
-    totalPracticeTime: 0,
-    currentWPM: 0,
-    bestAccuracy: 0,
-    dailyStreak: 0
-  });
 
 
 
@@ -210,8 +199,10 @@ const CompleteTypingCourse: React.FC = () => {
     }
   ];
 
-  // Initialize levels from localStorage with strict sequential progression locking
-  useEffect(() => {
+  // Derive the full curriculum before the first render. Starting with [] and
+  // filling it in an effect pushed the visible guide down by an entire grid.
+  // Access checks still decide whether stored progress may be shown.
+  const { levels, stats } = useMemo(() => {
     const emptyProgress = {
       completedLevels: [] as number[],
       currentLevel: 1,
@@ -266,9 +257,7 @@ const CompleteTypingCourse: React.FC = () => {
       };
     });
 
-    setLevels(allLevels);
-
-    setStats({
+    return { levels: allLevels, stats: {
       totalLevels: 30,
       completedLevels: completedSet.size,
       currentLevel: progressData.currentLevel || (completedSet.size + 1),
@@ -277,7 +266,7 @@ const CompleteTypingCourse: React.FC = () => {
       currentWPM: progressData.currentWPM || 0,
       bestAccuracy: progressData.bestAccuracy || 0,
       dailyStreak: progressData.dailyStreak || 0
-    });
+    }};
   }, [isPurchased, isSuperAdmin]);
 
   // Handle level click with locking feedback
@@ -365,7 +354,7 @@ const CompleteTypingCourse: React.FC = () => {
     },
     {
       pill: 'Certification',
-      q: 'Where do I claim my official course completion certificate?',
+      q: 'Where do I claim my TypingHub course completion certificate?',
       a: 'Upon completing all 30 levels, your verified Graduation Certificate is automatically unlocked and available in your User Dashboard under Completed Courses. You can download it as high-resolution PDF or PNG anytime.'
     }
   ];
@@ -661,7 +650,7 @@ const CompleteTypingCourse: React.FC = () => {
                 <h3>Ideal Sitting Posture</h3>
               </div>
               <div className="ergo-img-box">
-                <img src={typingPostureImg} alt="Sitting Posture" />
+                <img src={typingPostureImg} alt="Sitting Posture" loading="lazy" decoding="async" />
               </div>
               <ul className="ergo-tips-list">
                 <li>Keep your back upright with feet flat on the floor.</li>
@@ -676,7 +665,7 @@ const CompleteTypingCourse: React.FC = () => {
                 <h3>Home Row Placement</h3>
               </div>
               <div className="ergo-img-box">
-                <img src={homeRowHandImg} alt="Home Row Hand Guide" />
+                <img src={homeRowHandImg} alt="Home Row Hand Guide" loading="lazy" decoding="async" />
               </div>
               <ul className="ergo-tips-list">
                 <li>Rest left fingers on <strong>A S D F</strong> and right on <strong>J K L ;</strong>.</li>
@@ -691,7 +680,7 @@ const CompleteTypingCourse: React.FC = () => {
                 <h3>Natural Wrist Elevation</h3>
               </div>
               <div className="ergo-img-box">
-                <img src={wristPostureImg} alt="Wrist Posture" />
+                <img src={wristPostureImg} alt="Wrist Posture" loading="lazy" decoding="async" />
               </div>
               <ul className="ergo-tips-list">
                 <li>Keep wrists suspended and floating, never resting on desk edge.</li>
@@ -706,7 +695,7 @@ const CompleteTypingCourse: React.FC = () => {
                 <h3>Finger Stretches &amp; Breaks</h3>
               </div>
               <div className="ergo-img-box">
-                <img src={fingerStretchesImg} alt="Finger Stretches" />
+                <img src={fingerStretchesImg} alt="Finger Stretches" loading="lazy" decoding="async" />
               </div>
               <ul className="ergo-tips-list">
                 <li>Perform gentle hand and finger stretches before practice.</li>

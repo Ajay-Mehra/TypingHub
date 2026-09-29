@@ -57,6 +57,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   const isExpired = isCourseExpired(courseId);
   const validityMonths = Number(catalogCourse?.validityMonths || 6);
   const priceNumeric = Number(catalogCourse?.discountedPrice || 79);
+  const timerMinutes = Math.max(1, Math.round(timeLimit / 60));
 
   useEffect(() => {
     let cancelled = false;
@@ -84,7 +85,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
     ...(catalogCourse || {}),
     id: courseId,
     title: catalogCourse?.title || testName,
-    description: catalogCourse?.description || `Official ${testName} course with 100+ authentic exam passages and speed analytics.`,
+    description: catalogCourse?.description || `${testName} typing practice with timed passages and speed analytics.`,
     discountedPrice: priceNumeric,
     originalPrice: catalogCourse?.originalPrice || 249,
     validityMonths,
@@ -92,8 +93,8 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
     features: catalogCourse?.features?.length
       ? catalogCourse.features
       : [
-          '100+ Authentic Previous Year Passages',
-          'Real Exam Timer (10 Min) & Evaluation Rules',
+          'Typing Practice Passages',
+          `Timed Practice (${timerMinutes} Min) & Result Analysis`,
           'Speed Analytics & Net WPM Calculation',
           `All Mock Tests for ${formatAccessPeriod(validityMonths)}`
         ]
@@ -134,7 +135,6 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   const finalTitle = seoTitle || `${testName} Course & Practice Tests — TypingHub`;
   const finalDescription = seoDescription || `Practice ${testName} with real exam interface, mock passages, speed analytics and comprehensive syllabus guidelines.`;
   const finalCanonical = canonicalPath ? `https://typinghub.in${canonicalPath}` : `https://typinghub.in/courses/${courseId}`;
-  const timerMinutes = Math.max(1, Math.round(timeLimit / 60));
 
   return (
     <div
@@ -162,7 +162,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
         <div className="th-scope course-enroll-scope">
           <section className="course-enroll-panel" aria-label={`${examData.examName || testName} enrollment`}>
             <p className="course-enroll-lead">
-              Enroll in the official {testName} course to unlock all practice mock tests, authentic previous year passages, 30+ WPM speed diagnostics, and official evaluation simulations.
+              Enroll in the TypingHub {testName} course to unlock practice mock tests, typing passages, and speed and accuracy reports. This independent preparation course does not replace the recruiting authority's skill test.
             </p>
             <div className="course-enroll-chips">
               <span className="th-pill green">100+ Exam Passages</span>

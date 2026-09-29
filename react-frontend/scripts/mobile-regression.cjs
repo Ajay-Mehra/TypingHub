@@ -1,0 +1,191 @@
+// Offline browser checks for mobile controls, typing interactions and honest
+// product error states. Run after build: BUILD_PATH=build-next node scripts/mobile-regression.cjs
+// Public API fixtures below are local test data; no backend/database is started.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+const puppeteer = require('puppeteer');
+const frontend = path.resolve(__dirname, '..');
+const build = path.resolve(frontend, process.env.BUILD_PATH || 'build');
+const passage = 'The quick brown fox jumps over the lazy dog. '.repeat(45).trim();
+const course = { _id: 'test-course', courseId: 'ssc-chsl', title: 'SSC CHSL', description: 'Test course', category: 'SSC', originalPrice: 199, discountedPrice: 79, validityMonths: 6, isActive: true, features: [], featured: true };
+const article = { _id: 'test-article', slug: 'test-article', title: 'Typing practice guide', content: '<p>A local article fixture for checking card controls.</p>', createdAt: '2026-09-29', updatedAt: '2026-09-29', category: 'typing-tips', views: 1234, likes: 123 };
+const product = { _id: 'test-product', slug: 'test-product', title: 'Test keyboard', description: 'Local test fixture', images: ['/images/Main_LOGO.webp'], features: [], specs: {}, originalPrice: 100, discountedPrice: 90, currency: 'INR', rating: 0, reviewCount: 0, isActive: true, productType: 'affiliate', affiliateUrl: 'https://example.com', category: 'keyboard' };
+const mime = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+
+async function main() {
+  assert.ok(fs.existsSync(path.join(build, 'spa-shell.html')), 'Build and prerender before running this test');
+  const server = http.createServer((req, res) => {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const file = path.resolve(build, `.${pathname}`);
+    if (!file.startsWith(`${build}${path.sep}`) && file !== build) { res.writeHead(400); return res.end(); }
+    if (fs.existsSync(file) && fs.statSync(file).isFile()) {
+      res.setHeader('Content-Type', mime[path.extname(file)] || 'text/plain');
+      return fs.createReadStream(file).pipe(res);
+    }
+    res.setHeader('Content-Type', 'text/html');
+    // Render only the route under test, never mount a Home snapshot elsewhere.
+    fs.createReadStream(path.join(build, pathname === '/' ? 'index.html' : 'spa-shell.html')).pipe(res);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = process.env.PREVIEW_ORIGIN || `http://127.0.0.1:${server.address().port}`;
+  const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'], ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}) });
+  const failures = [];
+  let productStatus = 200;
+  try {
+    const page = await browser.newPage();
+    page.on('pageerror', err => failures.push(err.message));
+    await page.setRequestInterception(true);
+    page.on('request', req => {
+      const url = new URL(req.url());
+      if (url.pathname.startsWith('/api/')) {
+        const headers = { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true', 'Access-Control-Allow-Headers': req.headers()['access-control-request-headers'] || 'content-type', 'Access-Control-Allow-Methods': 'GET, OPTIONS' };
+        if (req.method() === 'OPTIONS') return req.respond({ status: 204, headers });
+        let body = {}, status = 200;
+        if (url.pathname.includes('/passages/')) body = [{ id: 1, title: 'Practice passage', content: passage }];
+        else if (url.pathname === '/api/courses') body = [course];
+        else if (url.pathname.includes('/coupons/')) body = [];
+        else if (url.pathname.includes('/hero-slides/')) body = [];
+        else if (url.pathname.includes('/products/slug/')) { body = productStatus === 200 ? product : { message: 'Fixture error' }; status = productStatus; }
+        else if (url.pathname.includes('/products/')) { body = { message: 'Unavailable' }; status = 503; }
+        else if (url.pathname.includes('/blogs/categories')) body = [];
+        else if (url.pathname.includes('/blogs')) body = { blogs: [article], totalPages: 1, total: 1 };
+        else if (url.pathname.includes('/certificates/verify/')) body = { success: true, certificate: { userName: 'Local Test Candidate', fatherName: 'Local Test Parent', typingSpeed: 40, accuracy: 98, testDate: '2026-09-28', certificateId: 'LOCAL-TEST', verificationCode: 'VC-LOCAL' } };
+        return req.respond({ status, contentType: 'application/json', headers, body: JSON.stringify(body) });
+      }
+      return url.origin === origin || ['data:', 'blob:'].includes(url.protocol) ? req.continue() : req.abort();
+    });
+    const go = async route => {
+      await page.goto(origin + route, { waitUntil: 'networkidle0' });
+      await page.evaluate(async () => { document.documentElement.style.scrollBehavior = 'auto'; await document.fonts.ready; });
+    };
+    const fits = async selector => {
+      try { await page.waitForSelector(selector); }
+      catch (err) {
+        console.error('Missing UI diagnostic:', await page.evaluate(() => ({ url: location.href, title: document.title, appError: document.getElementById('root')?.dataset.appError, text: document.body.innerText.slice(0, 900) })), failures);
+        throw err;
+      }
+      await page.$eval(selector, el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const rects = await page.$$eval(selector, els => els.filter(e => e.getBoundingClientRect().width).map(e => {
+        const r = e.getBoundingClientRect();
+        return { text: e.getAttribute('aria-label') || e.className, left: r.left, right: r.right, width: innerWidth };
+      }));
+      assert.ok(rects.length, `Missing ${selector}`);
+      for (const r of rects) assert.ok(r.left >= -1 && r.right <= r.width + 1, `${selector} clipped: ${JSON.stringify(r)}`);
+    };
+    for (const width of (process.env.MOBILE_WIDTHS || '320,360,390,430').split(',').map(Number)) {
+      await page.setViewport({ width, height: 780, isMobile: true, hasTouch: true });
+      await go('/');
+      await fits('header .brand-logo-lockup,header .mobile-menu-btn,header .header-telegram-mobile');
+      await page.click('.mobile-menu-btn');
+      assert.equal(await page.$eval('.mobile-menu-btn', e => e.getAttribute('aria-expanded')), 'true');
+      await fits('#primary-navigation');
+      await page.click('.mobile-menu-btn');
+      assert.equal(await page.$eval('body', e => e.classList.contains('nav-open')), false);
+      await page.keyboard.press('a');
+      assert.equal(await page.$eval('.tachometer-wpm-num', e => e.textContent), '00', 'Hidden gauge must remain idle');
+      for (const [route, selector] of [
+        ['/typing-course', '.tcl-category-dropdown,.tcl-search-input,.tcl-search-submit-btn'],
+        ['/blog', '.blog-category-dropdown,.blog-search-input,.blog-search-submit-btn'],
+        ['/certificate-verification', '.cv-support-actions .th-btn']
+      ]) {
+        await go(route); await fits(selector);
+        if (route === '/typing-course') {
+          await page.waitForSelector('.course-card');
+          await fits('.course-card,.why-feature-pill-card,.tcl-pricing-card');
+          assert.equal(await page.$eval('.why-grid-container', e => getComputedStyle(e).gridTemplateColumns.split(' ').length), 1, 'Course benefits must stack on phones');
+        }
+        if (route === '/certificate-verification') {
+          await page.type('#verificationCode', 'VC-LOCAL');
+          await page.type('#candidateName', 'Local Test Candidate');
+          await page.click('.cv-form button[type="submit"]');
+          await page.waitForSelector('.official-certificate-root');
+          assert.ok(await page.$eval('.official-certificate-root', e => e.textContent.includes('Local Test Candidate')), 'Certificate must render even when remote fonts are blocked');
+        }
+      }
+      await go('/typing-test');
+      await fits('.typing-test-container .test-main,.typing-test-container .result-section');
+      const controls = await page.$$eval('.selector-group select', els => els.map(e => ({ h: e.getBoundingClientRect().height, size: parseFloat(getComputedStyle(e).fontSize) })));
+      assert.ok(controls.every(x => x.h >= 43 && x.size >= 16), 'Phone selectors must be legible and touch-sized');
+      console.log(`Mobile layout and menu passed: ${width}px`);
+    }
+    await page.setViewport({ width: 320, height: 780, isMobile: true, hasTouch: true });
+    await go('/blog');
+    await fits('.blog-actions .copy-link-btn,.blog-actions .share-btn,.blog-actions .like-btn');
+    await go('/create-test');
+    await fits('.ct-tool-tab');
+    const builderFields = await page.$$eval('input.ct-control-field,select.ct-control-field', els => els.map(e => ({ height: e.getBoundingClientRect().height, font: parseFloat(getComputedStyle(e).fontSize) })));
+    assert.ok(builderFields.length >= 2 && builderFields.every(e => e.height >= 43 && e.font >= 16), 'Stacked builder fields must keep their height and legible text');
+    const builderActions = await page.$$eval('.ct-generate-btn,.ct-action-btn', els => els.map(e => e.getBoundingClientRect().height));
+    assert.ok(builderActions.length && builderActions.every(height => height >= 43), 'Mobile builder actions must be touch-sized');
+    const customTab = await page.$$('.ct-tool-tab');
+    await customTab[1].click();
+    await fits('.ct-textarea');
+
+    // A below-fold demo must not continuously render while visitors read the
+    // course details; it resumes when they actually scroll to the simulator.
+    await go('/courses/complete-typing-course');
+    await page.waitForSelector('.text-typed');
+    const initialDemo = await page.$eval('.text-typed', e => e.textContent);
+    await new Promise(r => setTimeout(r, 800));
+    assert.equal(await page.$eval('.text-typed', e => e.textContent), initialDemo, 'Off-screen simulator stays idle');
+    await page.$eval('.typing-simulator-container', e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForFunction(value => document.querySelector('.text-typed').textContent !== value, {}, initialDemo);
+    await page.click('button[title="Pause Demo"]');
+    const pausedDemo = await page.$eval('.text-typed', e => e.textContent);
+    await new Promise(r => setTimeout(r, 800));
+    assert.equal(await page.$eval('.text-typed', e => e.textContent), pausedDemo, 'Explicit pause still works');
+    console.log('Blog sharing controls and visible-only simulator passed.');
+
+    // Simulate the shortened viewport while typing with a software keyboard.
+    await page.setViewport({ width: 390, height: 420, isMobile: true, hasTouch: true });
+    await go('/typing-test');
+    await page.evaluate(() => { window.__firstPassageChar = document.querySelector('.passage-char'); });
+    await page.click('.typing-area');
+    assert.ok(await page.evaluate(() => window.__firstPassageChar === document.querySelector('.passage-char')), 'Starting must reuse the existing passage instead of rebuilding it during focus');
+    await page.evaluate(() => {
+      window.__highlightMutations = 0;
+      new MutationObserver(records => { window.__highlightMutations += records.length; }).observe(document.querySelector('.sample-text'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+    });
+    const beforeY = await page.evaluate(() => scrollY);
+    await page.type('.typing-area', 'The ', { delay: 40 });
+    await new Promise(r => setTimeout(r, 100));
+    const state = await page.evaluate(() => ({ y: scrollY, correct: document.querySelectorAll('.correct-char').length, mutations: window.__highlightMutations, typed: document.querySelector('.typing-area').value }));
+    assert.ok(Math.abs(state.y - beforeY) <= 2, 'Passage highlighting must not scroll the page away from the input');
+    assert.ok(state.correct >= 3);
+    assert.ok(state.mutations < 40, `One word must not rewrite a whole passage: ${state.mutations} mutations`);
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Backspace');
+    await new Promise(r => setTimeout(r, 100));
+    assert.equal(await page.$eval('.typing-area', e => e.value), 'Th');
+    assert.equal(await page.$$eval('.correct-char', els => els.length), 2);
+    // Software keyboards can insert text without dispatching keydown.
+    await page.keyboard.sendCharacter(passage.slice(2, 450));
+    await new Promise(r => setTimeout(r, 150));
+    assert.ok(await page.$eval('.sample-text-container', e => e.scrollTop > 0), 'Passage pane must follow a longer attempt');
+    assert.ok(Math.abs(await page.evaluate(() => scrollY) - beforeY) <= 2, 'Longer input must not move the outer page');
+    const actions = await page.$$('.control-buttons .btn-danger');
+    let submit;
+    for (const action of actions) if (await action.evaluate(e => e.textContent.includes('Submit'))) submit = action;
+    assert.ok(submit, 'Submit action must be available during a test');
+    await submit.click();
+    await page.waitForSelector('.typing-report-modal');
+    assert.ok(await page.$eval('.typing-report-modal', e => e.textContent.includes('Gross')));
+    console.log(`Typing/keyboard viewport passed; ${state.mutations} highlight mutations for one word`);
+
+    for (const status of [404, 503, 200]) {
+      productStatus = status;
+      await go('/products/test-product');
+      const data = await page.evaluate(() => ({ text: document.body.innerText, noindex: [...document.querySelectorAll('meta[name="robots"]')].some(e => e.content.includes('noindex')) }));
+      assert.ok(!data.text.includes('3,420') && !data.text.includes('Redragon K552'), 'No fabricated product fallback');
+      if (status === 404) assert.ok(data.noindex && data.text.includes('Product Not Found'));
+      if (status === 503) assert.ok(!data.noindex && data.text.includes('temporarily unavailable'));
+      if (status === 200) assert.ok(data.text.includes('Test keyboard') && !data.text.includes('(0 ratings)'));
+    }
+    assert.deepEqual(failures, [], 'No uncaught browser errors');
+    console.log('Product 404/transient-error/valid-data checks passed.');
+  } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
+}
+main().catch(err => { console.error(err); process.exitCode = 1; });
