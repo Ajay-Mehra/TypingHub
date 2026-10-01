@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faTrophy,
@@ -90,33 +91,40 @@ const CompetitionResults: React.FC = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="cr-loading">
-        <div className="cr-spinner"></div>
-        <p>Loading competition results...</p>
-      </div>
-    );
-  }
+  const metadata = (
+    <Helmet>
+      <title>Typing Competition Results & Rankings — TypingHub</title>
+      <meta name="description" content="Check published TypingHub competition rankings, net speed, accuracy and prize details. Learn how to read the results and report a result query." />
+      <link rel="canonical" href="https://typinghub.in/competition-results" />
+      <meta property="og:title" content="Typing Competition Results & Rankings — TypingHub" />
+      <meta property="og:description" content="Published TypingHub competition results and help understanding your ranking." />
+      <meta property="og:url" content="https://typinghub.in/competition-results" />
+    </Helmet>
+  );
 
-  if (error) {
+  if (loading || error || !competitionStatus?.resultsPublished) {
     return (
-      <div className="cr-error">
-        <FontAwesomeIcon icon={faTrophy} className="cr-error-icon" />
-        <h2>Results Not Available</h2>
-        <p>{error}</p>
-        <p>Results will be available after the competition ends and admin publishes them.</p>
-      </div>
-    );
-  }
-
-  if (!competitionStatus?.resultsPublished) {
-    return (
-      <div className="cr-not-published">
-        <FontAwesomeIcon icon={faTrophy} className="cr-not-published-icon" />
-        <h2>Results Not Yet Published</h2>
-        <p>The competition results have not been published yet. Please check back later.</p>
-      </div>
+      <>
+        {metadata}
+        <div id="competition-results-page" className="cr-page">
+          <div className="cr-header"><div className="cr-header-text">
+            <h1>Competition Results</h1>
+            <p>Published rankings from TypingHub typing competitions</p>
+          </div></div>
+          <section className="cr-not-published" aria-live="polite">
+            <FontAwesomeIcon icon={faTrophy} className="cr-not-published-icon" />
+            <h2>{loading ? 'Checking results' : error ? 'Results currently unavailable' : 'Results not yet published'}</h2>
+            <p>{loading ? 'Loading the current publication status.' : error ? 'We could not load the results. Please try again later.' : 'Rankings appear after the competition ends and results are published.'}</p>
+          </section>
+          <section className="cr-table-section">
+            <h2>How to read your competition result</h2>
+            <p>The published table shows rank, net typing speed, accuracy, mistakes and the final competition score. Gross WPM measures typing pace; net WPM also reflects errors. Compare both speed and accuracy before deciding what to practise next.</p>
+            <p>A personal practice score is separate from a competition ranking. The ranking is available only when the competition results are published; this page does not predict winners or prize eligibility.</p>
+            <p>For a result query, use <Link to="/support">TypingHub support</Link> and provide the competition date and the result you want checked. Do not post private account or payment details publicly.</p>
+            <p>While waiting, try a <Link to="/typing-test">free typing test</Link> or review the <Link to="/live-typing-test">competition page</Link> for the current event information.</p>
+          </section>
+        </div>
+      </>
     );
   }
 
@@ -124,17 +132,9 @@ const CompetitionResults: React.FC = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Typing Competition Results & Rankings — TypingHub</title>
-        <meta name="description" content="View the latest weekly typing competition results, final rankings, winner list and prize details on TypingHub. Check your rank, speed score and accuracy in the competition." />
-        <meta name="keywords" content="typing competition results, TypingHub competition winners, typing speed competition ranking, weekly typing contest results" />
-        <link rel="canonical" href="https://typinghub.in/competition-results" />
-        <meta property="og:title" content="Typing Competition Results & Rankings — TypingHub" />
-        <meta property="og:description" content="Latest weekly typing competition results, rankings, and prize winners on TypingHub." />
-        <meta property="og:url" content="https://typinghub.in/competition-results" />
-      </Helmet>
+      {metadata}
 
-      <div className="cr-page">
+      <div id="competition-results-page" className="cr-page">
 
         {/* Header */}
         <div className="cr-header">

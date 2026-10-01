@@ -1,3 +1,4 @@
+import { practiceErrorEvaluation } from '../practiceErrorEvaluation';
 import { ExamInfoData } from '../../types/examInfo';
 import { examUniqueCopy } from '../examUniqueCopy';
 
@@ -198,29 +199,7 @@ export const bombayHighCourtData: ExamInfoData = {
       { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
     ]
   },
-  errorEvaluationRules: {
-    title: 'Official Bombay High Court Error Evaluation Rules (Full vs Half Mistakes)',
-    card1: {
-      title: '🔴 Full Mistakes (1.0 Error Penalty)',
-      items: [
-        { badge: '1.0', badgeType: 'warn', highlight: 'Omission of Word / Figure', text: 'Missing a complete word or number from printed passage.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Substitution of Word', text: 'Typing an incorrect word or wrong number instead of given text.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Addition of Word', text: 'Typing an extra word or figure not present in printed passage.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Repetition of Words', text: 'Typing the same word or group of words twice consecutively.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Incomplete Paragraph', text: 'Leaving out an entire line or major fragment of text.' }
-      ]
-    },
-    card2: {
-      title: '🟡 Half Mistakes (0.5 Error Penalty)',
-      items: [
-        { badge: '0.5', badgeType: 'info', highlight: 'Spacing Errors', text: 'Missing space between words or adding space inside a word.' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Capitalization Errors', text: 'Small letter instead of capital, or capital letter inside a word.' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Punctuation Errors', text: 'Missing, wrong, or extra punctuation marks (comma, period, quote).' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Spelling Errors', text: 'Typing a wrong letter, missing letter, or extra letter in a word.' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Transposition of Words', text: 'Swapping or reversing the sequence/order of two adjacent words.' }
-      ]
-    }
-  },
+  errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
       tag: 'MARKS & MERIT',

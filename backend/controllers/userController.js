@@ -7,197 +7,300 @@ const CourseCoupon = require('../models/CourseCoupon');
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const { timingSafeCompare } = require('../utils/secureCompare');
+const { priceCourseForPurchase } = require('./courseController');
+const courseAffiliate = require('../courseAffiliate/service');
+const { collectAttributionTokens } = require('../courseAffiliate/logic');
 
-// POST /api/users/:userId/purchase
-exports.purchaseCourse = async (req, res) => {
-  const { userId } = req.params;
-  const { courseId, razorpayPaymentId, razorpayOrderId, razorpaySignature, couponCode } = req.body;
+const PURCHASED = (courseId, extra = {}) => ({
+  status: 200,
+  body: { message: 'Course purchased successfully', courseId, ...extra }
+});
 
-  // IDOR Protection: Verify authenticated user matches target userId
-  if (!req.user || req.user._id.toString() !== userId) {
-    return res.status(403).json({ error: 'Access denied. You can only perform this action for your own account.' });
+/**
+ * A payment already unlocked a course: the browser callback, a retry, or the
+ * Razorpay webhook got there first. Answer success for the same buyer and
+ * course, and make sure the affiliate sale exists (recording is idempotent).
+ */
+async function settleRedeemedPayment({ userId, course, razorpayPaymentId, razorpayOrderId, couponCode, couponVerified, originalPaise, tokens }) {
+  const holder = await User.findOne({ 'courseEntitlements.razorpayPaymentId': razorpayPaymentId });
+  if (!holder) return null;
+  const entitlement = (holder.courseEntitlements || []).find((row) => row.razorpayPaymentId === razorpayPaymentId);
+  const samePurchase = entitlement
+    && String(holder._id) === String(userId)
+    && String(entitlement.course) === String(course._id);
+  if (!samePurchase) {
+    return { status: 409, body: { error: 'This payment has already been used to unlock a course.' } };
+  }
+  await courseAffiliate.recordVerifiedCourseSale({
+    user: holder,
+    course,
+    couponCode,
+    couponVerified,
+    razorpayPaymentId,
+    razorpayOrderId,
+    eligiblePaise: Math.round(Number(entitlement.amountPaid || 0) * 100),
+    originalPaise,
+    tokens
+  });
+  return PURCHASED(course.courseId, { duplicate: true });
+}
+
+async function finalizeCoursePurchase({
+  userId,
+  courseId,
+  razorpayPaymentId,
+  razorpayOrderId,
+  razorpaySignature,
+  couponCode,
+  trustedPayment,
+  trustedOrder,
+  req
+}) {
+  if (!userId) return { status: 400, body: { error: 'Authentication required' } };
+  if (!courseId) return { status: 400, body: { error: 'Course ID is required' } };
+
+  let course;
+  if (mongoose.Types.ObjectId.isValid(String(courseId))) {
+    course = await Course.findById(String(courseId));
+  }
+  if (!course) course = await Course.findOne({ courseId: String(courseId) });
+  if (!course) return { status: 404, body: { error: 'Course not found' } };
+
+  const tokens = collectAttributionTokens(req);
+  const originalPaise = Math.round(Number(course.discountedPrice) * 100);
+  const paidCheckout = Boolean(razorpayPaymentId || razorpayOrderId);
+  let order = null;
+  let effectiveCoupon = couponCode;
+
+  if (paidCheckout) {
+    if (!razorpayPaymentId || !razorpayOrderId || (!trustedPayment && !razorpaySignature)) {
+      return { status: 400, body: { error: 'Payment details are required to purchase this course' } };
+    }
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    if (!keySecret || !keyId) {
+      return { status: 500, body: { error: 'Payment gateway configuration missing' } };
+    }
+    if (!trustedPayment) {
+      const signed = `${razorpayOrderId}|${razorpayPaymentId}`;
+      const expectedSignature = crypto.createHmac('sha256', keySecret).update(signed).digest('hex');
+      if (!timingSafeCompare(expectedSignature, razorpaySignature)) {
+        return { status: 400, body: { error: 'Invalid payment signature verification failed.' } };
+      }
+    }
+
+    // The order this server created records the buyer, course, coupon and
+    // price. Orders from before those notes existed fall back to re-pricing.
+    order = trustedOrder || null;
+    if (!order) {
+      try {
+        order = await courseAffiliate.fetchCourseOrder(razorpayOrderId);
+      } catch (err) {
+        console.error('Razorpay order lookup failed; re-pricing instead:', err.message);
+        order = null;
+      }
+    }
+    const notes = (order && order.notes) || {};
+    if (notes.userId && notes.courseId
+      && (String(notes.userId) !== String(userId) || String(notes.courseId) !== String(course.courseId))) {
+      return { status: 400, body: { error: 'This payment was made for a different course or account.' } };
+    }
+    if (!(notes.purpose === 'typinghub_course' && Object.prototype.hasOwnProperty.call(notes, 'couponCode')
+      && Number(order.amount) > 0)) {
+      order = null;
+    } else {
+      effectiveCoupon = notes.couponCode || '';
+    }
+
+    const redeemed = await settleRedeemedPayment({
+      userId, course, razorpayPaymentId, razorpayOrderId, couponCode: effectiveCoupon,
+      couponVerified: Boolean(order), originalPaise, tokens
+    });
+    if (redeemed) return redeemed;
   }
 
-  try {
-    // Find course by _id (if valid ObjectId) or by courseId string identifier (e.g. 'rrb-ntpc')
-    let course;
-    if (mongoose.Types.ObjectId.isValid(courseId)) {
-      course = await Course.findById(courseId);
+  // An order-backed payment keeps the price the server quoted when the order
+  // was made; a coupon running out mid-payment must not strand a paid buyer.
+  let finalPrice;
+  let amountInPaise;
+  let coupon = null;
+  let affiliateCoupon = null;
+  if (order) {
+    amountInPaise = Number(order.amount);
+    finalPrice = amountInPaise / 100;
+  } else {
+    const priced = await priceCourseForPurchase(course, effectiveCoupon, userId);
+    if (priced.error) return { status: 400, body: { error: priced.error } };
+    finalPrice = priced.finalPrice;
+    amountInPaise = priced.amountInPaise;
+    coupon = priced.coupon;
+    affiliateCoupon = priced.affiliateCoupon;
+  }
+
+  if (finalPrice > 0) {
+    if (!paidCheckout) {
+      return { status: 400, body: { error: 'Payment details are required to purchase this course' } };
     }
-    if (!course) {
-      course = await Course.findOne({ courseId });
-    }
-
-    if (!course) {
-      return res.status(404).json({ error: 'Course not found' });
-    }
-
-    // 1. Calculate price after coupon validation (if any)
-    let finalPrice = course.discountedPrice;
-    let coupon = null;
-
-    if (couponCode) {
-      coupon = await CourseCoupon.findOne({ code: couponCode.toUpperCase(), isActive: true });
-      if (!coupon) {
-        return res.status(400).json({ error: 'Invalid or expired coupon' });
-      }
-      
-      // Date checks
-      const now = new Date();
-      if (now < new Date(coupon.validFrom) || now > new Date(coupon.validTo)) {
-        return res.status(400).json({ error: 'Coupon has expired or is not active yet' });
-      }
-      
-      // Usage checks
-      if (coupon.usedCount >= coupon.maxUses) {
-        return res.status(400).json({ error: 'Coupon usage limit reached' });
-      }
-      
-      // Applicability check
-      const isApplicable = coupon.appliesTo.includes('all') || coupon.appliesTo.includes(course.courseId);
-      if (!isApplicable) {
-        return res.status(400).json({ error: 'Coupon not applicable to this course' });
-      }
-
-      let discountAmount = 0;
-      if (coupon.discountType === 'percentage') {
-        discountAmount = Math.round((course.discountedPrice * coupon.discountValue) / 100);
-      } else if (coupon.discountType === 'flat') {
-        discountAmount = coupon.discountValue;
-      }
-      
-      if (discountAmount > course.discountedPrice) {
-        discountAmount = course.discountedPrice;
-      }
-      finalPrice = course.discountedPrice - discountAmount;
-    }
-
-    // 2. Perform Payment Verification if price > 0
-    if (finalPrice > 0) {
-      if (!razorpayPaymentId || !razorpayOrderId || !razorpaySignature) {
-        return res.status(400).json({ error: 'Payment details are required to purchase this course' });
-      }
-
-      // Verify Razorpay Payment Signature
-      const keySecret = process.env.RAZORPAY_KEY_SECRET;
-      if (!keySecret) {
-        return res.status(500).json({ error: 'Payment gateway configuration missing' });
-      }
-
-      const body = razorpayOrderId + "|" + razorpayPaymentId;
-      const expectedSignature = crypto
-        .createHmac('sha256', keySecret)
-        .update(body.toString())
-        .digest('hex');
-
-      if (!timingSafeCompare(expectedSignature, razorpaySignature)) {
-        return res.status(400).json({ error: 'Invalid payment signature verification failed.' });
-      }
-
-      // Fetch payment from Razorpay API to confirm captured state & exact paid amount
-      const keyId = process.env.RAZORPAY_KEY_ID;
-      if (!keyId) {
-        return res.status(500).json({ error: 'Payment gateway configuration key ID missing' });
-      }
-
-      const rzp = new Razorpay({
-        key_id: keyId,
-        key_secret: keySecret
-      });
-
-      // One captured payment unlocks exactly ONE course. Without this, a single
-      // ₹79 payment could be replayed to unlock every other ₹79 course, since
-      // the signature and amount both still validate.
-      const paymentAlreadyRedeemed = await User.exists({
-        'courseEntitlements.razorpayPaymentId': razorpayPaymentId
-      });
-      if (paymentAlreadyRedeemed) {
-        return res.status(409).json({ error: 'This payment has already been used to unlock a course.' });
-      }
-
+    let payment = trustedPayment;
+    if (!payment) {
       try {
-        const payment = await rzp.payments.fetch(razorpayPaymentId);
-        if (payment.status !== 'captured') {
-          return res.status(400).json({ error: 'Payment has not been captured successfully.' });
-        }
-        // Compare in paise with rounding: floating-point prices made the strict
-        // !== comparison reject otherwise-valid payments.
-        if (payment.amount !== Math.round(finalPrice * 100)) {
-          return res.status(400).json({ error: 'Paid amount does not match the course price.' });
-        }
+        const rzp = new Razorpay({ key_id: process.env.RAZORPAY_KEY_ID, key_secret: process.env.RAZORPAY_KEY_SECRET });
+        payment = await rzp.payments.fetch(razorpayPaymentId);
       } catch (err) {
         console.error('Razorpay payment confirmation error:', err);
-        return res.status(400).json({ error: 'Failed to verify payment with Razorpay. Invalid payment ID.' });
+        return { status: 400, body: { error: 'Failed to verify payment with Razorpay. Invalid payment ID.' } };
       }
     }
+    if (!payment || payment.status !== 'captured') {
+      return { status: 400, body: { error: 'Payment has not been captured successfully.' } };
+    }
+    if (payment.order_id && String(payment.order_id) !== String(razorpayOrderId)) {
+      return { status: 400, body: { error: 'Payment does not belong to this order.' } };
+    }
+    if (Number(payment.amount) !== amountInPaise) {
+      return { status: 400, body: { error: 'Paid amount does not match the course price.' } };
+    }
+  }
 
-    // 2b. Consume one coupon use ATOMICALLY, before granting anything.
-    // The old read-check-then-save sequence let concurrent requests all pass
-    // the `usedCount >= maxUses` check and blow past the redemption limit.
+  const validityMonths = Number(course.validityMonths) > 0 ? Number(course.validityMonths) : 12;
+  const expiresAt = new Date();
+  expiresAt.setMonth(expiresAt.getMonth() + validityMonths);
+  let consumedAffiliateId = null;
+  let consumedPlatform = false;
+
+  try {
+    // Without a server order the coupon still gates the sale, as before.
     if (coupon) {
       const consumed = await CourseCoupon.findOneAndUpdate(
         { _id: coupon._id, isActive: true, $expr: { $lt: ['$usedCount', '$maxUses'] } },
         { $inc: { usedCount: 1 } },
         { new: true }
       );
+      if (!consumed) return { status: 400, body: { error: 'Coupon usage limit reached' } };
+      consumedPlatform = true;
+    }
+    if (affiliateCoupon) {
+      const consumed = await courseAffiliate.consumeAffiliateCoupon(affiliateCoupon._id, userId);
       if (!consumed) {
-        return res.status(400).json({ error: 'Coupon usage limit reached' });
+        if (consumedPlatform) await CourseCoupon.updateOne({ _id: coupon._id }, { $inc: { usedCount: -1 } });
+        return { status: 400, body: { error: 'Coupon usage limit reached' } };
       }
+      consumedAffiliateId = affiliateCoupon._id;
     }
 
-    // 3. Save Enrollment
-    const validityMonths = Number(course.validityMonths) > 0 ? Number(course.validityMonths) : 12;
-    const expiresAt = new Date();
-    expiresAt.setMonth(expiresAt.getMonth() + validityMonths);
+    const enrolled = await User.findOneAndUpdate(
+      { _id: userId, 'courseEntitlements.course': { $ne: course._id } },
+      {
+        $addToSet: { purchasedCourses: course._id },
+        $push: {
+          courseEntitlements: {
+            course: course._id,
+            purchasedAt: new Date(),
+            expiresAt,
+            razorpayPaymentId: razorpayPaymentId || null,
+            amountPaid: finalPrice
+          }
+        }
+      },
+      { new: true }
+    );
 
-    try {
-      const enrolled = await User.findOneAndUpdate(
-        { _id: userId, 'courseEntitlements.course': { $ne: course._id } },
-        {
-          $addToSet: { purchasedCourses: course._id },
-          $push: {
-            courseEntitlements: {
-              course: course._id,
-              purchasedAt: new Date(),
-              expiresAt,
-              razorpayPaymentId: razorpayPaymentId || null,
-              amountPaid: finalPrice
+    let duplicate = false;
+    if (!enrolled) {
+      if (!(await User.exists({ _id: userId }))) {
+        if (consumedPlatform) await CourseCoupon.updateOne({ _id: coupon._id }, { $inc: { usedCount: -1 } });
+        if (consumedAffiliateId) await courseAffiliate.rollbackAffiliateCoupon(consumedAffiliateId);
+        return { status: 404, body: { error: 'User not found' } };
+      }
+      if (finalPrice > 0) {
+        // Renewal. The payment-id condition makes a second callback for the
+        // same payment a no-op instead of a second renewal.
+        const renewed = await User.updateOne(
+          {
+            _id: userId,
+            courseEntitlements: { $elemMatch: { course: course._id, razorpayPaymentId: { $ne: razorpayPaymentId } } }
+          },
+          {
+            $set: {
+              'courseEntitlements.$.expiresAt': expiresAt,
+              'courseEntitlements.$.razorpayPaymentId': razorpayPaymentId,
+              'courseEntitlements.$.amountPaid': finalPrice
             }
           }
-        },
-        { new: true }
-      );
-
-      if (!enrolled) {
-        // Already enrolled: refresh the expiry rather than stacking a duplicate.
-        const existing = await User.findById(userId);
-        if (!existing) return res.status(404).json({ error: 'User not found' });
-        const entitlement = existing.courseEntitlements
-          .find((e) => String(e.course) === String(course._id));
-        if (entitlement && finalPrice > 0) {
-          entitlement.expiresAt = expiresAt;
-          entitlement.razorpayPaymentId = razorpayPaymentId || entitlement.razorpayPaymentId;
-          await existing.save();
-        }
+        );
+        duplicate = renewed.modifiedCount === 0;
       }
-    } catch (err) {
-      // Roll the coupon back if enrolment failed after we consumed a use.
-      if (coupon) {
-        await CourseCoupon.updateOne({ _id: coupon._id }, { $inc: { usedCount: -1 } });
-      }
-      throw err;
     }
 
-    res.json({
-      message: 'Course purchased successfully',
-      courseId: course.courseId,
-      expiresAt
+    if (duplicate) {
+      if (consumedPlatform) await CourseCoupon.updateOne({ _id: coupon._id }, { $inc: { usedCount: -1 } });
+      if (consumedAffiliateId) await courseAffiliate.rollbackAffiliateCoupon(consumedAffiliateId);
+      const settled = await settleRedeemedPayment({
+        userId, course, razorpayPaymentId, razorpayOrderId, couponCode: effectiveCoupon,
+        couponVerified: Boolean(order), originalPaise, tokens
+      });
+      return settled || PURCHASED(course.courseId, { duplicate: true });
+    }
+
+    // Order-backed payments count the coupon use only after this call won the
+    // enrolment, so a racing duplicate never counts it twice.
+    if (order && effectiveCoupon) {
+      const code = String(effectiveCoupon).toUpperCase();
+      const platform = await CourseCoupon.findOneAndUpdate(
+        { code, isActive: true, $expr: { $lt: ['$usedCount', '$maxUses'] } },
+        { $inc: { usedCount: 1 } }
+      );
+      if (!platform) {
+        const partnerCoupon = await courseAffiliate.affiliateCouponByCode(effectiveCoupon);
+        if (partnerCoupon) await courseAffiliate.consumeAffiliateCoupon(partnerCoupon._id, userId);
+      }
+    }
+  } catch (err) {
+    if (consumedPlatform) await CourseCoupon.updateOne({ _id: coupon._id }, { $inc: { usedCount: -1 } });
+    if (consumedAffiliateId) await courseAffiliate.rollbackAffiliateCoupon(consumedAffiliateId);
+    throw err;
+  }
+
+  const buyer = await User.findById(userId);
+  await courseAffiliate.recordVerifiedCourseSale({
+    user: buyer,
+    course,
+    couponCode: effectiveCoupon,
+    couponVerified: Boolean(order || consumedAffiliateId),
+    razorpayPaymentId,
+    razorpayOrderId,
+    eligiblePaise: amountInPaise,
+    originalPaise,
+    tokens
+  });
+
+  return PURCHASED(course.courseId, { expiresAt });
+}
+
+// POST /api/users/:userId/purchase
+exports.purchaseCourse = async (req, res) => {
+  const { userId } = req.params;
+  if (!req.user || req.user._id.toString() !== userId) {
+    return res.status(403).json({ error: 'Access denied. You can only perform this action for your own account.' });
+  }
+  try {
+    const result = await finalizeCoursePurchase({
+      userId,
+      courseId: req.body.courseId,
+      razorpayPaymentId: req.body.razorpayPaymentId,
+      razorpayOrderId: req.body.razorpayOrderId,
+      razorpaySignature: req.body.razorpaySignature,
+      couponCode: req.body.couponCode,
+      req
     });
+    return res.status(result.status).json(result.body);
   } catch (err) {
     console.error('purchaseCourse error:', err);
-    res.status(500).json({ error: 'Server error during course purchase activation' });
+    return res.status(500).json({ error: 'Server error during course purchase activation' });
   }
 };
+
+exports.finalizeCoursePurchase = finalizeCoursePurchase;
 
 // GET /api/users/:userId/purchased-courses
 exports.getPurchasedCourses = async (req, res) => {

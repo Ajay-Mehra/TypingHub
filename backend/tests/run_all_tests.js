@@ -106,6 +106,14 @@ async function runTests() {
     console.error('Course purchase admin tests failed with error:', err);
   }
 
+  try {
+    const { runCourseAffiliateTests } = require('./course_affiliate.test');
+    runCourseAffiliateTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Course affiliate tests failed with error:', err);
+  }
+
   // --- 1b. Server-side typing score ---
   // These metrics decide competition prize money, so they must be derived from
   // the typed text on the server rather than trusted from the browser.

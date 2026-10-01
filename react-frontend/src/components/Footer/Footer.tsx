@@ -94,6 +94,8 @@ const Footer: React.FC = () => {
             <Link to="/privacy-policy"><span className="link-arrow">›</span> Privacy Policy</Link>
             <Link to="/refund-policy"><span className="link-arrow">›</span> Refund Policy</Link>
             <Link to="/contact-us"><span className="link-arrow">›</span> Contact Us</Link>
+            <Link to="/partners"><span className="link-arrow">›</span> Become a Partner</Link>
+            <Link to="/affiliate/dashboard" rel="nofollow"><span className="link-arrow">›</span> Partner Dashboard</Link>
             <Link to="/support"><span className="link-arrow">›</span> Support TypingHub</Link>
             <Link to="/faq"><span className="link-arrow">›</span> FAQs</Link>
           </div>

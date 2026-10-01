@@ -45,7 +45,7 @@
 - **Price**: ₹79 (discounted from ₹249, 68% off)
 - **Example validity**: 6 calendar months; confirm the current catalog term before purchase
 - **Available Exam Packs**:
-  - **SSC CGL Pack**: 15-minute 2000-keystroke mock exam replica with SSC full/half error penalty rules.
+  - **SSC CGL Pack**: 15-minute typing practice with passage comparison and TypingHub error analysis.
   - **SSC CHSL Pack**: 10-minute 1750-keystroke test with 35 WPM English / 30 WPM Hindi qualifying benchmarks.
   - **RRB NTPC Pack**: 10-minute 30 WPM / 25 WPM skill test with 5% error deduction formulas.
   - **Supreme Court JCA Pack**: Legal judgment dense vocabulary with strict 3% error rate ceiling.

@@ -790,7 +790,7 @@ const IndividualBlog: React.FC = () => {
               {/* Cover Image Box */}
               {blog.image && (
                 <div className="ind-cover-box">
-                  <img src={publicMediaUrl(blog.image)} alt={blog.title} className="ind-cover-img" />
+                  <img src={publicMediaUrl(blog.image)} alt={blog.title} className="ind-cover-img" fetchPriority="high" />
                 </div>
               )}
 
@@ -1055,7 +1055,7 @@ const IndividualBlog: React.FC = () => {
                 </div>
                 {item.image && (
                   <div className="ind-related-card-img-box">
-                    <img src={item.image} alt="" aria-hidden="true" className="ind-related-card-img" />
+                    <img src={publicMediaUrl(item.image)} alt="" aria-hidden="true" className="ind-related-card-img" loading="lazy" decoding="async" />
                   </div>
                 )}
                 <button className="ind-cta-btn promo-btn cert" style={{ marginTop: '8px' }}>

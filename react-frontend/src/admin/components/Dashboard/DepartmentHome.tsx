@@ -16,11 +16,12 @@ import {
   faSignOutAlt, 
   faServer,
   faFileAlt,
-  faLock
+  faLock,
+  faHandshake
 } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../../contexts/AuthContext';
 import { API_CONFIG } from '../../../config/api';
-import { canAccessDepartment } from '../../constants/departments';
+import { canAccessDepartment, isSuperAdminUser } from '../../constants/departments';
 import './DepartmentHome.css';
 import '../../styles/admin-theme.css';
 
@@ -283,7 +284,42 @@ const DepartmentHome: React.FC = () => {
             </div>
           </section>
 
-
+          {isSuperAdminUser(user) && (
+            <section className="master-dept-section">
+              <div className="master-section-head">
+                <h2>Owner Tools</h2>
+                <span className="master-count-badge">Super Admin only</span>
+              </div>
+              <div className="master-departments-grid">
+                <div className="dept-wrapper-column">
+                  <div
+                    className="th-card dept-panel-card"
+                    style={{ '--accent': '#7e22ce' } as React.CSSProperties}
+                    onClick={() => navigate('/admin/affiliate-business')}
+                  >
+                    <div className="dept-panel-icon-wrapper">
+                      <FontAwesomeIcon icon={faHandshake} className="dept-panel-icon" aria-hidden="true" />
+                    </div>
+                    <h3 className="dept-panel-title">
+                      <Link to="/admin/affiliate-business">Affiliate Business</Link>
+                    </h3>
+                    <p className="dept-panel-desc">Course partners, verified sales, commission, payouts, and course demand.</p>
+                    <div className="dept-panel-footer">
+                      <span className="dept-panel-tag">OWNER</span>
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); navigate('/admin/affiliate-business'); }}
+                        className="th-btn th-btn--sm dept-panel-btn"
+                      >
+                        <FontAwesomeIcon icon={faHandshake} aria-hidden="true" />
+                        Open
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* 4. Secondary Split Section: Audit Feed & Staff Directory */}
           <section className="master-split-grid">

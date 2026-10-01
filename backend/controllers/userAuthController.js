@@ -124,6 +124,15 @@ const register = async (req, res) => {
     });
     await newSession.save();
 
+    // Referral registrations are analytics only. A partner profile is not linked
+    // here, because password sign-up does not prove the email belongs to them.
+    try {
+      const courseAffiliate = require('../courseAffiliate/service');
+      await courseAffiliate.attachReferralRegistration(newUser, req);
+    } catch (affiliateErr) {
+      console.error('course affiliate registration hook:', affiliateErr.message);
+    }
+
     // Send response
     res.status(201).json(formatAuthResponse(newUser, accessToken, 'user'));
   } catch (error) {
@@ -690,6 +699,7 @@ const googleLogin = async (req, res) => {
       return 'TypingHub User';
     };
 
+    let createdNewUser = false;
     let user = await User.findOne({ email });
 
     if (!user) {
@@ -708,9 +718,19 @@ const googleLogin = async (req, res) => {
         registrationDate: new Date()
       });
       await user.save();
+      createdNewUser = true;
     } else {
       user.lastLogin = new Date();
       await user.save();
+    }
+
+    try {
+      const courseAffiliate = require('../courseAffiliate/service');
+      // Google has verified this email above, so a waiting partner profile can be linked.
+      await courseAffiliate.linkAffiliateAccount(user, { emailVerified: true });
+      if (createdNewUser) await courseAffiliate.attachReferralRegistration(user, req);
+    } catch (affiliateErr) {
+      console.error('course affiliate registration hook:', affiliateErr.message);
     }
 
     // Enforce concurrent session limit of 2 devices (FIFO auto-logout)

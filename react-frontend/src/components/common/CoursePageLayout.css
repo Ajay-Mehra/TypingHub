@@ -90,6 +90,10 @@
   .course-test-wrapper {
     zoom: 1;
   }
+  .course-enroll-scope .course-enroll-panel ol {
+    padding-inline-start: 1.4em;
+    text-align: left;
+  }
 }
 
 @media (max-width: 480px) {

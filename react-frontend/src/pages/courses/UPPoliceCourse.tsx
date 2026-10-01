@@ -15,7 +15,7 @@ const UPPoliceCourse: React.FC = () => {
       }}
       examData={upPoliceData}
       seoTitle="UP Police ASI / Clerk Typing Course & Mock Tests — TypingHub"
-      seoDescription="Official UP Police typing test course for ASI Clerk, Accounts & Confidential posts with 30 WPM English / 25 WPM Hindi Unicode InScript."
+      seoDescription="Independent UP Police typing preparation with timed passages and error reports. Computer Operator, Clerk and Accounts post requirements can differ."
       canonicalPath="/courses/up-police"
     />
   );

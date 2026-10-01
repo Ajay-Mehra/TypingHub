@@ -33,6 +33,7 @@ async function main() {
   const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'], ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}) });
   const failures = [];
   let productStatus = 200;
+  let courseStatus = 200;
   try {
     const page = await browser.newPage();
     page.on('pageerror', err => failures.push(err.message));
@@ -44,7 +45,7 @@ async function main() {
         if (req.method() === 'OPTIONS') return req.respond({ status: 204, headers });
         let body = {}, status = 200;
         if (url.pathname.includes('/passages/')) body = [{ id: 1, title: 'Practice passage', content: passage }];
-        else if (url.pathname === '/api/courses') body = [course];
+        else if (url.pathname === '/api/courses') { body = courseStatus === 200 ? [course] : { message: 'Unavailable' }; status = courseStatus; }
         else if (url.pathname.includes('/coupons/')) body = [];
         else if (url.pathname.includes('/hero-slides/')) body = [];
         else if (url.pathname.includes('/products/slug/')) { body = productStatus === 200 ? product : { message: 'Fixture error' }; status = productStatus; }
@@ -85,10 +86,25 @@ async function main() {
       await page.click('.mobile-menu-btn');
       assert.equal(await page.$eval('body', e => e.classList.contains('nav-open')), false);
       await page.keyboard.press('a');
-      assert.equal(await page.$eval('.tachometer-wpm-num', e => e.textContent), '00', 'Hidden gauge must remain idle');
+      // The hero slider replaced the speed gauge: the h1 slide must be showing,
+      // the wide-screen typing mascot must stay hidden on phones, and a stray
+      // key press must not move the slides.
+      assert.equal(await page.$eval('#home-page .hero-slide.is-active h1', e => Boolean(e.textContent.trim())), true, 'Hero must show the h1 slide');
+      assert.equal(await page.$('#home-page .hero-mascot'), null, 'Typing mascot must not be built on phones');
+      // The hero keeps zoom: 0.9 on phones, so compare the buttons with the
+      // hero's own box (same coordinate space) rather than the viewport.
+      const heroButtons = await page.evaluate(() => {
+        const hero = document.querySelector('#home-page .hero-section').getBoundingClientRect();
+        return [...document.querySelectorAll('#home-page .hero-slide.is-active .hero-slide-actions .th-btn')]
+          .map(b => b.getBoundingClientRect())
+          .map(r => ({ inside: r.left >= hero.left - 1 && r.right <= hero.right + 1, left: r.left, right: r.right, heroLeft: hero.left, heroRight: hero.right }));
+      });
+      assert.equal(heroButtons.length, 2, 'Hero must show its two action buttons');
+      for (const b of heroButtons) assert.ok(b.inside, `Hero button outside the hero: ${JSON.stringify(b)}`);
       for (const [route, selector] of [
         ['/typing-course', '.tcl-category-dropdown,.tcl-search-input,.tcl-search-submit-btn'],
         ['/blog', '.blog-category-dropdown,.blog-search-input,.blog-search-submit-btn'],
+        ['/typegear', '.amazon-category-dropdown,.amazon-search-input,.amazon-search-submit-btn,.amazon-action-btn'],
         ['/certificate-verification', '.cv-support-actions .th-btn']
       ]) {
         await go(route); await fits(selector);
@@ -174,6 +190,17 @@ async function main() {
     await page.waitForSelector('.typing-report-modal');
     assert.ok(await page.$eval('.typing-report-modal', e => e.textContent.includes('Gross')));
     console.log(`Typing/keyboard viewport passed; ${state.mutations} highlight mutations for one word`);
+
+    // A temporary catalogue failure must not invent a price or enable checkout.
+    for (const status of [503, 200]) {
+      courseStatus = status;
+      await go('/courses/ssc-chsl');
+      const enrollment = await page.$eval('.course-enroll-actions .th-btn--primary', e => ({ text: e.textContent, disabled: e.disabled }));
+      assert.equal(enrollment.disabled, status !== 200);
+      if (status === 503) assert.ok(enrollment.text.includes('unavailable') && !enrollment.text.includes('₹'));
+      else assert.ok(enrollment.text.includes('79'));
+    }
+    console.log('Course catalogue failure and recovered live price passed.');
 
     for (const status of [404, 503, 200]) {
       productStatus = status;

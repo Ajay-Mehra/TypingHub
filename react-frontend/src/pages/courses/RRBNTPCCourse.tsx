@@ -15,7 +15,7 @@ const RRBNTPCCourse: React.FC = () => {
       }}
       examData={rrbNtpcData}
       seoTitle="RRB NTPC Typing Course & CBTST Mock Tests — TypingHub"
-      seoDescription="Official Railway RRB NTPC CBTST typing skill course with 30 WPM English / 25 WPM Hindi real exam software simulation."
+      seoDescription="Independent RRB NTPC typing preparation with timed English and Hindi passages and speed reports. Check your RRB instructions for current test rules."
       canonicalPath="/courses/rrb-ntpc"
     />
   );

@@ -15,7 +15,7 @@ const EPFOSSACourse: React.FC = () => {
       }}
       examData={epfoSsaData}
       seoTitle="EPFO SSA Typing Course & Mock Tests — TypingHub"
-      seoDescription="Official EPFO SSA typing course with 100+ continuous exam passages, 35 WPM English / 30 WPM Hindi speed criteria, and syllabus breakdown."
+      seoDescription="Independent EPFO SSA typing preparation with timed English and Hindi practice and error analysis. Confirm current skill-test rules in the recruitment notice."
       canonicalPath="/courses/epfo-ssa"
     />
   );

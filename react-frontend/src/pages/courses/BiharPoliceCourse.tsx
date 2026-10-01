@@ -15,7 +15,7 @@ const BiharPoliceCourse: React.FC = () => {
       }}
       examData={biharPoliceData}
       seoTitle="Bihar Police Typing Course & Mock Tests — TypingHub"
-      seoDescription="Official Bihar Police CSBC / BPSSC typing test preparation with Remington GAIL / InScript Hindi & English passages."
+      seoDescription="Independent Bihar Police typing preparation with Hindi and English practice passages. Check the font, language and speed rules in your recruitment notice."
       canonicalPath="/courses/bihar-police"
     />
   );

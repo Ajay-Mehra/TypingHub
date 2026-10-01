@@ -13,6 +13,7 @@ import { CompetitionProvider } from './contexts/CompetitionContext';
 import ScrollToTop from './components/ScrollToTop';
 import ScrollToTopButton from './components/ScrollToTopButton';
 import RouteAnalyticsTracker from './components/common/RouteAnalyticsTracker';
+import CourseReferralCapture from './components/common/CourseReferralCapture';
 import { warmupGoogleGsi } from './utils/googleGsi';
 import DepartmentGate from './admin/components/Dashboard/DepartmentGate';
 import { ADMIN_DEPARTMENTS } from './admin/constants/departments';
@@ -92,6 +93,9 @@ const EPFOSSACourse = lazy(() => import('./pages/courses/EPFOSSACourse'));
 const KVSNVSCourse = lazy(() => import('./pages/courses/KVSNVSCourse'));
 const MPCPCTCourse = lazy(() => import('./pages/courses/MPCPCTCourse'));
 const BankingExamCourse = lazy(() => import('./pages/courses/BankingExamCourse'));
+const Partners = lazy(() => import('./pages/Partners'));
+const AffiliateDashboard = lazy(() => import('./pages/AffiliateDashboard'));
+const RequestCourse = lazy(() => import('./pages/RequestCourse'));
 
 
 // Admin Components
@@ -106,6 +110,7 @@ const AdsAndNews = lazy(() => import('./admin/components/Dashboard/AdsAndNews'))
 const AdminRequests = lazy(() => import('./admin/components/AdminRequests/AdminRequests'));
 const DeleteRequests = lazy(() => import('./admin/components/DeleteRequests/DeleteRequests'));
 const AssignedPassagesPage = lazy(() => import('./admin/components/Dashboard/AssignedPassagesPage'));
+const SuperAdminAffiliate = lazy(() => import('./admin/components/Dashboard/SuperAdminAffiliate'));
 const ProtectedRoute = lazy(() => import('./admin/components/ProtectedRoute/ProtectedRoute'));
 
 interface ErrorBoundaryProps {
@@ -253,6 +258,7 @@ const App = () => {
                         <TrailingSlashNormalizer />
                         <ScrollToTop />
                         <RouteAnalyticsTracker />
+                        <CourseReferralCapture />
                         <Routes>
                           <Route path="/" element={<Home />} />
                           <Route path="/typing-test" element={<TypingTest />} />
@@ -302,6 +308,10 @@ const App = () => {
                           <Route path="/support" element={<Support />} />
                           <Route path="/faq" element={<FAQ />} />
                           <Route path="/faqs" element={<Navigate to="/faq" replace />} />
+                          <Route path="/partners" element={<Partners />} />
+                          <Route path="/affiliate" element={<AffiliateDashboard />} />
+                          <Route path="/affiliate/dashboard" element={<AffiliateDashboard />} />
+                          <Route path="/request-a-course" element={<RequestCourse />} />
                           <Route path="/docs" element={<ApiDocs />} />
                           <Route path="/developers" element={<ApiDocs />} />
                           <Route path="/api-docs" element={<ApiDocs />} />
@@ -361,6 +371,7 @@ const App = () => {
                                     <Route path="department/courses-coupons" element={<DepartmentGate department={ADMIN_DEPARTMENTS.COURSES_COUPONS}><CourseCouponDepartment /></DepartmentGate>} />
                                     <Route path="department/admin-control" element={<DepartmentGate department={ADMIN_DEPARTMENTS.ADMIN_CONTROL}><AdminControl /></DepartmentGate>} />
                                     <Route path="department/ads-news" element={<DepartmentGate department={ADMIN_DEPARTMENTS.ADS_NEWS}><AdsAndNews /></DepartmentGate>} />
+                                    <Route path="affiliate-business" element={<SuperAdminAffiliate />} />
                                     <Route path="admin-requests" element={<DepartmentGate department={ADMIN_DEPARTMENTS.ADMIN_CONTROL}><AdminRequests /></DepartmentGate>} />
                                     <Route path="delete-requests" element={<DepartmentGate department={ADMIN_DEPARTMENTS.ADMIN_CONTROL}><DeleteRequests /></DepartmentGate>} />
                                     <Route path="assigned-passages" element={<DepartmentGate department={ADMIN_DEPARTMENTS.PASSAGE_MANAGEMENT}><AssignedPassagesPage /></DepartmentGate>} />

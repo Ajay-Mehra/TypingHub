@@ -15,7 +15,7 @@ const AllahabadHighCourtCourse: React.FC = () => {
       }}
       examData={allahabadHighCourtData}
       seoTitle="Allahabad High Court Typing Course & Legal Passages — TypingHub"
-      seoDescription="Official Allahabad High Court RO/ARO & Group C/D typing course with legal judgment passages and NTA marking pattern."
+      seoDescription="Independent Allahabad High Court typing preparation with legal passages and timed practice. Check the notification for your post and recruitment year."
       canonicalPath="/courses/allahabad-high-court"
     />
   );

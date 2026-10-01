@@ -19,11 +19,11 @@ const SSCCHSLTest: React.FC = () => {
     <div id="ssc-chsl-test-page">
       <Helmet>
         <title>SSC CHSL Typing Test — Free Skill Test Practice | TypingHub</title>
-        <meta name="description" content="Practice SSC CHSL typing test online for free. Real computer-based test pattern for LDC (35 WPM), JSA, and DEO posts. Speed, accuracy, and error tracking." />
+        <meta name="description" content="Free SSC CHSL typing practice with a 10-minute LDC/JSA timer, speed and error feedback. Compare LDC/JSA and DEO requirements using official notice references." />
         <meta name="keywords" content="SSC CHSL typing test, SSC CHSL skill test, LDC typing test 35 wpm, JSA typing practice, DEO skill test, SSC CHSL error evaluation rules" />
         <link rel="canonical" href="https://typinghub.in/ssc-chsl-test" />
         <meta property="og:title" content="SSC CHSL Typing Test — Free Skill Test Practice | TypingHub" />
-        <meta property="og:description" content="Free SSC CHSL typing skill test practice for LDC, JSA, DEO posts. Real exam pattern with 35 WPM speed evaluation." />
+        <meta property="og:description" content="Independent SSC CHSL typing practice, error analysis and post-specific preparation guidance." />
         <meta property="og:url" content="https://typinghub.in/ssc-chsl-test" />
         <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
         <meta property="og:type" content="website" />
@@ -33,7 +33,7 @@ const SSCCHSLTest: React.FC = () => {
             "@context": "https://schema.org",
             "@type": "WebPage",
             "name": "SSC CHSL Typing Test — Free Skill Test Practice | TypingHub",
-            "description": "Free SSC CHSL typing skill test practice with real exam pattern",
+            "description": "Free SSC CHSL typing practice with timed passages and error feedback",
             "url": "https://typinghub.in/ssc-chsl-test"
           },
           {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faUser, faSignOutAlt, faChevronDown, faKey,
@@ -946,7 +946,7 @@ const Dashboard: React.FC = () => {
               <div className="udb-section-header">
                 <div className="udb-section-header-text">
                   <h2 className="udb-section-title">My Enrolled Courses</h2>
-                  <p className="udb-section-subtitle">Continue your learning journey</p>
+                  <p className="udb-section-subtitle">Continue your learning journey. <Link to="/request-a-course">Can&apos;t find the course you need? Request a course</Link></p>
                 </div>
               </div>
 

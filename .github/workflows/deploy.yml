@@ -36,6 +36,8 @@ jobs:
         run: node backend/tests/run_all_tests.js
       - name: Check staged build publication
         run: node react-frontend/scripts/publish-build.test.js
+      - name: Check initial route asset discovery
+        run: node react-frontend/scripts/route-assets.test.js
       - name: Check Analytics loading and collection policy
         run: node react-frontend/scripts/analytics.test.js
       - name: Check mobile layouts and typing interactions

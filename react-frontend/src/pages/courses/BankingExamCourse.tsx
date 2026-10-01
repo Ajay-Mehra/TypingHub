@@ -15,7 +15,7 @@ const BankingExamCourse: React.FC = () => {
       }}
       examData={bankingExamData}
       seoTitle="Banking Exams Typing Course & Clerk Mock Tests — TypingHub"
-      seoDescription="Prepare for IBPS, SBI, RBI, and State Cooperative Apex Bank clerk and assistant typing tests with authentic financial passages, 30 WPM speed tracker, and real exam pattern."
+      seoDescription="Build typing accuracy with financial vocabulary and timed English passages. TypingHub practice targets are not universal IBPS, SBI or RBI recruitment rules."
       canonicalPath="/courses/banking-exam"
     />
   );

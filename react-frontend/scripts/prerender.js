@@ -3,6 +3,7 @@ const http = require('http');
 const path = require('path');
 const puppeteer = require('puppeteer');
 const { execFileSync } = require('child_process');
+const { withRouteAssets } = require('./route-assets');
 const {
   applyBlogArticleSnapshot,
   articleSeo,
@@ -16,6 +17,8 @@ const { applyExamPageSnapshot, examUniqueCopy } = require(path.join(__dirname, '
 const FRONTEND_DIR = path.join(__dirname, '..');
 const BUILD_DIR = path.resolve(FRONTEND_DIR, process.env.BUILD_PATH || 'build');
 const TEMPLATE_PATH = path.join(BUILD_DIR, 'index.html');
+let publishedArticles = [];
+let publishedCourses = [];
 
 if (!fs.existsSync(TEMPLATE_PATH)) {
   console.error(`[Prerender Error] Build template not found at ${TEMPLATE_PATH}. Please run build first.`);
@@ -149,6 +152,29 @@ const isAllowedPrerenderRequest = (url, origin) => (
   || url.startsWith('https://fonts.gstatic.com/')
 );
 
+// Serve the fetched public catalogue during capture, including when the built
+// frontend uses an absolute API URL. Never send browser mutations to production.
+const prerenderApiData = (pathname) => {
+  if (pathname === '/api/courses') return publishedCourses;
+  if (pathname === '/api/blogs') return { blogs: publishedArticles, total: publishedArticles.length, totalPages: 1 };
+  if (pathname.endsWith('/comments')) return { comments: [] };
+  const key = pathname.replace(/^\/api\/blogs\/(?:slug\/)?/, '');
+  return publishedArticles.find(blog => blog.slug === key || String(blog._id) === key)
+    || { blogs: [], success: true, data: [] };
+};
+
+const interceptPrerenderRequest = (request, origin) => {
+  const url = new URL(request.url());
+  if (url.pathname.startsWith('/api/')) {
+    const headers = { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true',
+      'Access-Control-Allow-Headers': request.headers()['access-control-request-headers'] || 'content-type',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
+    if (request.method() === 'OPTIONS') return request.respond({ status: 204, headers });
+    return request.respond({ status: 200, headers, contentType: 'application/json', body: JSON.stringify(prerenderApiData(url.pathname)) });
+  }
+  return isAllowedPrerenderRequest(request.url(), origin) ? request.continue() : request.abort();
+};
+
 const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -178,7 +204,7 @@ const createStaticServer = () => http.createServer((request, response) => {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store'
     });
-    response.end('{"blogs":[],"success":true,"data":[]}');
+    response.end(JSON.stringify(prerenderApiData(`/${relativePath}`)));
     return;
   }
 
@@ -278,14 +304,64 @@ const registerArticlePages = (articles) => {
   }
 };
 
+const loadPublishedCourses = async () => {
+  for (const url of [process.env.COURSE_PRERENDER_API, 'http://127.0.0.1:9501/api/courses', 'https://typinghub.in/api/courses'].filter(Boolean)) {
+    try {
+      const response = await fetchWithTimeout(url);
+      if (!response.ok) continue;
+      const data = await response.json();
+      const courses = (Array.isArray(data) ? data : Array.isArray(data.data) ? data.data : [])
+        .filter(course => course && course.courseId && course.isActive !== false);
+      if (courses.length) {
+        console.log(`Loaded ${courses.length} public courses from ${url}`);
+        return courses;
+      }
+    } catch (error) { console.warn(`[Prerender] Could not load courses from ${url}: ${error.message}`); }
+  }
+  console.warn('[Prerender] Course catalogue unavailable; snapshots will not invent prices.');
+  return [];
+};
+
+pages['competition-results'] = {
+  title: 'Typing Competition Results & Rankings — TypingHub',
+  description: 'Check published TypingHub rankings, speed, accuracy and prize details, and learn how to read a competition result.',
+  canonical: 'https://typinghub.in/competition-results'
+};
+pages['typing-certificate-test'] = {
+  title: 'Typing Certificate Test (Stage 1 of 3) | TypingHub',
+  description: 'Take three timed TypingHub assessments and record your practice speed and accuracy with a free, verifiable platform certificate.',
+  canonical: 'https://typinghub.in/typing-certificate-test'
+};
+
 const registerExamPages = () => {
   for (const [route, copy] of Object.entries(examUniqueCopy)) {
-    if (pages[route]) continue;
+    if (!CONTENT_PAGES.some(def => def.route === route)) {
+      CONTENT_PAGES.push({ route, pageId: `${route}-page`, heading: '', snippet: copy.whatDiffers[0].slice(0, 60) });
+    }
+    if (pages[route]) { pages[route].description = copy.description; continue; }
     pages[route] = {
       title: `${copy.heading} — Free Practice | TypingHub`,
       description: copy.description,
       canonical: `https://typinghub.in/${route}`
     };
+  }
+};
+
+// Read the same explicit metadata used by the course components, so crawler
+// shells do not retain stale descriptions or omit newly added public courses.
+const registerCoursePages = () => {
+  const directory = path.join(FRONTEND_DIR, 'src/pages/courses');
+  for (const filename of fs.readdirSync(directory).filter(name => name.endsWith('Course.tsx'))) {
+    const source = fs.readFileSync(path.join(directory, filename), 'utf8');
+    const prop = name => source.match(new RegExp(`${name}="([^"]+)"`))?.[1];
+    const canonicalPath = prop('canonicalPath');
+    const courseId = prop('courseId');
+    if (!canonicalPath || !courseId || !prop('seoTitle') || !prop('seoDescription')) continue;
+    const route = canonicalPath.replace(/^\//, '');
+    pages[route] = { title: prop('seoTitle'), description: prop('seoDescription'), canonical: `https://typinghub.in/${route}` };
+    if (!CONTENT_PAGES.some(def => def.route === route)) {
+      CONTENT_PAGES.push({ route, pageId: `course-${courseId}-page`, heading: '', snippet: 'independent preparation course' });
+    }
   }
 };
 
@@ -356,11 +432,8 @@ const EXPECTED_HOME_SECTIONS = 12;
 
 const waitForHomepageHeading = async (page, timeout) => {
   try {
-    await page.waitForFunction(() => {
-      const root = document.getElementById('root');
-      const home = document.getElementById('home-page');
-      return Boolean(root && home && home.querySelector('h1'));
-    }, { timeout });
+    // DOM readiness must not depend on animation frames in a background tab.
+    await page.waitForSelector('#root #home-page h1', { timeout });
   } catch (error) {
     const debug = await page.evaluate(() => {
       const root = document.getElementById('root');
@@ -415,9 +488,11 @@ const prerenderHomepage = async () => {
     // desktop can hydrate without inserting content and causing a large CLS.
     await page.setViewport({ width: 1365, height: 768, deviceScaleFactor: 1 });
     await page.setRequestInterception(true);
+    // Home hydrates its initial React state. Do not bake asynchronously loaded
+    // catalogue data into that initial tree; other routes client-render.
     page.on('request', (request) => {
-      const url = request.url();
-      if (isAllowedPrerenderRequest(url, origin)) request.continue();
+      const url = new URL(request.url());
+      if (!url.pathname.startsWith('/api/') && isAllowedPrerenderRequest(request.url(), origin)) request.continue();
       else request.abort();
     });
 
@@ -593,7 +668,7 @@ const TRUST_PAGES = [
   {
     route: 'about-us',
     pageId: 'about-us-page',
-    heading: 'Empowering India',
+    heading: 'Independent Typing Practice',
     snippet: 'exam-pattern mocks'
   },
   {
@@ -629,6 +704,18 @@ const TRUST_PAGES = [
 ];
 
 const CONTENT_PAGES = [
+  {
+    route: 'competition-results',
+    pageId: 'competition-results-page',
+    heading: 'Competition Results',
+    snippet: 'How to read your competition result'
+  },
+  {
+    route: 'typing-certificate-test',
+    pageId: 'typing-certificate-test-page',
+    heading: 'TypingHub Certificate Test',
+    snippet: 'How the Certificate Test Works'
+  },
   {
     route: 'ssc-cgl-test',
     pageId: 'ssc-cgl-test-page',
@@ -702,11 +789,7 @@ const attachPageHooks = async (browser, origin, viewport) => {
   const errors = [];
   targetPage.on('pageerror', (error) => errors.push(error.message));
   await targetPage.setRequestInterception(true);
-  targetPage.on('request', (request) => {
-    const url = request.url();
-    if (isAllowedPrerenderRequest(url, origin)) request.continue();
-    else request.abort();
-  });
+  targetPage.on('request', (request) => interceptPrerenderRequest(request, origin));
   await targetPage.setViewport(viewport);
   return { targetPage, errors };
 };
@@ -739,7 +822,7 @@ const prerenderCrawlerPages = async (pageDefs) => {
           const root = document.getElementById('root');
           const target = document.getElementById(pageId);
           return Boolean(root && target && target.querySelector('h1'));
-        }, { timeout: 60000 }, pageDef.pageId);
+        }, { timeout: 60000, polling: 'mutation' }, pageDef.pageId);
       } catch (error) {
         const debug = await page.evaluate((pageId) => ({
           pageId,
@@ -754,10 +837,22 @@ const prerenderCrawlerPages = async (pageDefs) => {
         );
       }
 
+      if (pageDef.route.startsWith('courses/') && pageDef.route !== 'courses/complete-typing-course') {
+        // React can update only a text node when the price arrives; poll the
+        // value rather than relying on child/attribute mutation notifications.
+        await page.waitForFunction(() => !document.querySelector('.course-enroll-actions')?.textContent.includes('Loading course price'), { timeout: 30000, polling: 100 });
+      }
       const snapshot = await page.$eval('#root', (root) => ({
         markup: root.innerHTML,
         heading: root.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || '',
         text: (root.textContent || '').replace(/\s+/g, ' ')
+      }));
+      const assets = await page.evaluate(() => ({
+        styles: Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+          .map(link => new URL(link.href)).filter(url => url.origin === location.origin).map(url => url.pathname),
+        scripts: performance.getEntriesByType('resource')
+          .filter(entry => entry.initiatorType === 'script')
+          .map(entry => new URL(entry.name)).filter(url => url.origin === location.origin).map(url => url.pathname)
       }));
       if (!snapshot.heading.includes(pageDef.heading)) {
         throw new Error(`/${pageDef.route} heading mismatch: ${snapshot.heading}`);
@@ -779,6 +874,7 @@ const prerenderCrawlerPages = async (pageDefs) => {
         rootPattern,
         `<div id="root" data-prerendered="${pageDef.route}">${snapshot.markup}</div>`
       );
+      html = withRouteAssets(html, assets);
       fs.writeFileSync(routeFile, html, 'utf8');
       await page.close();
 
@@ -793,7 +889,7 @@ const prerenderCrawlerPages = async (pageDefs) => {
       });
       await verification.targetPage.waitForFunction((pageId) => (
         document.getElementById(pageId)?.querySelector('h1')
-      ), { timeout: 60000 }, pageDef.pageId);
+      ), { timeout: 60000, polling: 'mutation' }, pageDef.pageId);
       await new Promise((resolve) => setTimeout(resolve, 250));
       const rendered = await verification.targetPage.evaluate((pageId, snippet) => ({
         prerendered: document.getElementById('root')?.dataset.prerendered || '',
@@ -821,6 +917,41 @@ const prerenderCrawlerPages = async (pageDefs) => {
   }
 };
 
+const prerenderBlogAssets = async (articles) => {
+  if (!articles.length) return;
+  const server = createStaticServer();
+  let browser;
+  try {
+    const address = await listen(server);
+    const origin = `http://127.0.0.1:${address.port}`;
+    browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+    const page = await browser.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.setViewport({ width: 1365, height: 768 });
+    await page.setRequestInterception(true);
+    page.on('request', request => interceptPrerenderRequest(request, origin));
+    await page.goto(`${origin}/blog/${articles[0].slug}`, { waitUntil: 'networkidle0', timeout: 60000 });
+    await page.waitForSelector('.ind-cover-box, .ind-article-body', { timeout: 60000 });
+    if (errors.length) throw new Error(`Blog asset capture: ${errors.join('; ')}`);
+    const assets = await page.evaluate(() => ({
+      styles: Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(link => new URL(link.href))
+        .filter(url => url.origin === location.origin).map(url => url.pathname),
+      scripts: performance.getEntriesByType('resource').filter(entry => entry.initiatorType === 'script')
+        .map(entry => new URL(entry.name)).filter(url => url.origin === location.origin).map(url => url.pathname)
+    }));
+    fs.writeFileSync(path.join(BUILD_DIR, 'blog-route-assets.json'), JSON.stringify(assets));
+    for (const article of articles) {
+      const file = path.join(BUILD_DIR, blogArticleRoute(article.slug), 'index.html');
+      fs.writeFileSync(file, withRouteAssets(fs.readFileSync(file, 'utf8'), assets));
+    }
+    console.log(`Published blog stylesheet and script hints for ${articles.length} articles.`);
+  } finally {
+    if (browser) await browser.close();
+    if (server.listening) await closeServer(server);
+  }
+};
+
 const main = async () => {
   console.log('=== Starting SEO pre-rendering ===');
   // Keep spa-shell on an empty root. Trust and main content pages receive
@@ -829,8 +960,14 @@ const main = async () => {
   // copy after those snapshots so puppeteer pages are not overwritten.
   // Those snapshots are for crawlers; the client does not hydrate them.
   const articles = await loadPublishedArticles();
+  publishedArticles = articles;
+  publishedCourses = await loadPublishedCourses();
   registerArticlePages(articles);
   registerExamPages();
+  registerCoursePages();
+  // A resumed prerender must start from the recovered empty template, not the
+  // previous Home snapshot with its existing Suspense/hydration markers.
+  fs.writeFileSync(TEMPLATE_PATH, template, 'utf8');
   fs.writeFileSync(path.join(BUILD_DIR, 'spa-shell.html'), template, 'utf8');
   generateRouteMetadata();
   writeBlogArticleSnapshots(articles);
@@ -838,6 +975,7 @@ const main = async () => {
   await prerenderCrawlerPages(TRUST_PAGES);
   await prerenderCrawlerPages(CONTENT_PAGES);
   writeExamPageSnapshots();
+  await prerenderBlogAssets(articles);
   console.log('=== Pre-rendering completed successfully ===');
 };
 

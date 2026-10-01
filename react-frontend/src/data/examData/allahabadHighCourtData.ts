@@ -1,3 +1,4 @@
+import { practiceErrorEvaluation } from '../practiceErrorEvaluation';
 import { ExamInfoData } from '../../types/examInfo';
 import { examUniqueCopy } from '../examUniqueCopy';
 
@@ -5,158 +6,212 @@ export const allahabadHighCourtData: ExamInfoData = {
   examName: 'Allahabad High Court Test',
   ...examUniqueCopy['allahabad-high-court-test'],
   overview: [
-    'The <strong>Allahabad High Court Computer Knowledge & Typing Test</strong> is a mandatory, marks-bearing evaluation phase carrying <strong>50 Marks</strong> for Review Officer (RO), Assistant Review Officer (ARO), Computer Assistant, and Additional Private Secretary (APS) posts.',
-    'Candidates are required to type an English legal passage of approximately <strong>500 words</strong> at a minimum speed of <strong>25 WPM</strong> within <strong>20 minutes</strong> on computer terminals. A minimum score of <strong>25 out of 50 Marks</strong> is strictly required to qualify.'
+    "<strong>Allahabad High Court typing practice</strong> on this page uses a 20-minute session to build sustained accuracy on legal text. Confirm your post and recruitment year before choosing a practice pattern.",
+    "The linked 2021 NTA RO/ARO/Computer Assistant FAQ describes a 500-word English task in 20 minutes, a minimum speed of 25 WPM and a minimum 25 marks out of 50. This dated reference does not establish the pattern for APS, every court post or later recruitment cycles. TypingHub does not reproduce the official marking system."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '20 Minutes', sub: 'Fixed 20-minute computer-based court typing test' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '25 WPM (English)', sub: '500 words in 20 minutes (min 25 WPM)' },
-    { icon: '🌐', label: 'Language', value: 'English Only', sub: 'High Court legal judgment & administrative content' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Marks-Bearing (50 Marks)', sub: 'Min 25 marks required to qualify; counts for rank' },
-    { icon: '💻', label: 'Equipment', value: 'AHC / NTA Computers', sub: 'NTA-designated examination centers' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen / Printed Sheet', sub: '500 words English legal judgment text' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: '0.1 mark penalty per mistake' },
-    { icon: '⚙️', label: 'Min Qualifying Marks', value: 'Min 25 / 50 Marks', sub: 'Must pass both 25 WPM speed & 25 marks threshold' }
+    {
+      "icon": "⌨️",
+      "label": "Practice duration",
+      "value": "20 minutes",
+      "sub": "Default timer on this page"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Practice speed",
+      "value": "25 WPM",
+      "sub": "Tool target; check your recruitment notice"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Language preparation",
+      "value": "English legal text",
+      "sub": "Confirm the required language and keyboard layout"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Practice accuracy",
+      "value": "85%",
+      "sub": "TypingHub target, not a universal recruitment cutoff"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Report",
+      "value": "Speed and error analysis",
+      "sub": "Does not establish official marks"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Recruitment scope",
+      "value": "Post-specific",
+      "sub": "Avoid mixing different advertisements"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Reference",
+      "value": "Historical official document",
+      "sub": "Read its date and post names"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Latest instructions",
+      "value": "Authority and admit card",
+      "sub": "Later instructions take precedence"
+    }
   ],
   eligiblePosts: {
-    title: 'Posts Requiring Allahabad High Court Test',
-    posts: [
-      'Review Officer (RO)',
-      'Assistant Review Officer (ARO)',
-      'Computer Assistant',
-      'Additional Private Secretary (APS)',
-      'Registry Junior Assistant'
+    "title": "Check the Post Before Practising",
+    "posts": [
+      "RO / ARO / Computer Assistant: dated 2021 reference linked below",
+      "APS and other posts: consult their separate notices"
     ],
-    footerNote: 'AHC typing test score (50 Marks) is added to written Stage-I score (200 Marks) for total merit rank out of 250 Marks.'
+    "footerNote": "A shared practice tool does not mean all these recruitments use the same selection or marking rules."
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Category', 'Min Speed Required', 'Status'],
-    tableRows: [
-      { category: 'UR (Unreserved)', requirement: 'Minimum 25 WPM (500 Words / 20 Min)', statusBadge: { text: 'Min 25 / 50 Marks', type: 'green' } },
-      { category: 'EWS', requirement: 'Minimum 25 WPM (500 Words / 20 Min)', statusBadge: { text: 'Min 25 / 50 Marks', type: 'green' } },
-      { category: 'OBC', requirement: 'Minimum 25 WPM (500 Words / 20 Min)', statusBadge: { text: 'Min 25 / 50 Marks', type: 'yellow' } },
-      { category: 'SC / ST', requirement: 'Minimum 25 WPM (500 Words / 20 Min)', statusBadge: { text: 'Min 25 / 50 Marks', type: 'red' } },
-      { category: 'PwBD (OH/VH)', requirement: 'Minimum 25 WPM (500 Words / 20 Min)', statusBadge: { text: '+5 min extra', type: 'blue' } }
-    ],
-    tableFooter: 'Each mistake incurs 0.1 mark penalty. Scoring below 25 WPM or under 25 marks leads to disqualification.',
-    notes: [
-      { text: 'Typing test score (50 Marks) is added to Stage-I written score (200 Marks) for final merit rank', isWarning: false },
-      { text: 'Candidates must achieve minimum 25 WPM speed over 20 minutes (500 words text)', isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Each error (spelling, omission, punctuation) deducts 0.1 marks from total 50 marks', isWarning: false },
-      { text: 'Scoring below 25 out of 50 marks results in immediate disqualification', isWarning: true },
-      { text: 'Failing speed or marks threshold disqualifies candidate from interview round', isWarning: true }
+    "title": "Practice Scores and Official Qualification",
+    "notes": [
+      {
+        "text": "Use this page’s speed and accuracy report to find weaknesses in your typing."
+      },
+      {
+        "text": "Use the authority’s notice for qualifying speed, marks, error allowance and accommodation conditions."
+      },
+      {
+        "text": "Do not convert practice error counts into an official examination score.",
+        "isWarning": true
+      }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How Allahabad High Court Test is Conducted',
-    card1: {
-      title: 'Step-by-Step Process',
-      items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at an NTA / AHC designated computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Personal details shown on screen — candidate must verify and click CONFIRM' },
-        { badge: '4', badgeType: 'info', text: 'An English legal passage (500 words) is displayed on screen or printed sheet' },
-        { badge: '5', badgeType: 'info', text: 'Timer starts — candidate types the legal text in text box within 20 minutes' },
-        { badge: '6', badgeType: 'info', text: 'After 20 minutes, software auto-locks and evaluates net WPM and error marks' }
+    "title": "Run a Useful Practice Session",
+    "card1": {
+      "title": "Before typing",
+      "items": [
+        {
+          "text": "Choose the language and duration you need to practise."
+        },
+        {
+          "text": "Check the required keyboard layout against your recruitment instructions."
+        },
+        {
+          "text": "Use a fresh passage so you test reading and typing together."
+        }
       ]
     },
-    card2: {
-      title: 'Software & Error Handling',
-      items: [
-        { badge: 'i', badgeType: 'info', text: 'NTA / AHC uses official computer-based evaluation software' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 20-minute timer expires' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
-        { badge: 'i', badgeType: 'info', text: 'Marks out of 50 are published alongside Stage-I results' }
+    "card2": {
+      "title": "After typing",
+      "items": [
+        {
+          "text": "Compare completion, net speed and accuracy."
+        },
+        {
+          "text": "Review missed text before doing faster attempts."
+        },
+        {
+          "text": "Repeat difficult words in a short drill, then move to another passage."
+        }
       ]
     }
   },
   guidelines: {
-    title: 'Important Guidelines',
-    card1: {
-      title: '✅ What is Allowed',
-      items: [
-        { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during the test' },
-        { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing passage for proofreading' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting PwBD accommodations (scribe / extra time) if pre-approved' },
-        { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
+    "title": "Practice Guidance",
+    "card1": {
+      "title": "Build control",
+      "items": [
+        {
+          "text": "Keep your eyes on the passage while maintaining a steady pace."
+        },
+        {
+          "text": "Practise dates, names and punctuation carefully."
+        }
       ]
     },
-    card2: {
-      title: '❌ What is NOT Allowed',
-      items: [
-        { badge: '✗', badgeType: 'warn', text: 'Using personal laptops, keyboards, or external devices' },
-        { badge: '✗', badgeType: 'warn', text: 'Switching keyboard layout or using special software' },
-        { badge: '✗', badgeType: 'warn', text: 'Talking or communicating with other candidates during the test' },
-        { badge: '✗', badgeType: 'warn', text: 'Using mobile phones or electronic devices in the test hall' },
-        { badge: '✗', badgeType: 'warn', text: 'Leaving the seat without invigilator permission' }
+    "card2": {
+      "title": "Confirm examination rules",
+      "items": [
+        {
+          "text": "Check permitted keys, hardware and input layout in the official skill-test instructions."
+        },
+        {
+          "text": "Report a hardware fault to the invigilator; do not infer venue rules from this website."
+        }
       ]
     }
   },
   preparationTips: {
-    title: 'Preparation Tips & Strategy',
-    col1Title: 'Speed & Accuracy Strategy',
-    col1Tips: [
-      { num: 1, title: 'Accuracy first', text: 'Aim for 98%+ accuracy to prevent 0.1 mark deductions per mistake' },
-      { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions' },
-      { num: 3, title: 'Touch typing', text: 'Learn home row position and avoid looking at the keyboard' },
-      { num: 4, title: 'Target speed', text: 'Aim for 40 WPM to comfortably qualify under 20-minute duration' },
-      { num: 5, title: 'Mock tests', text: 'Practice full 20-minute timed 500-word sessions regularly' }
-    ],
-    col2Title: 'Content & Keyboard Tips',
-    col2Tips: [
-      { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
-      { num: 2, title: 'Legal Terminology', text: 'Practice AHC judgments, legal terms, citations, and section numbers' },
-      { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with Allahabad High Court orders and legal petitions' },
-      { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
+    "title": "A Practical Training Routine",
+    "tips": [
+      {
+        "num": 1,
+        "title": "Record a baseline",
+        "text": "Complete one fresh timed passage and note your frequent mistakes."
+      },
+      {
+        "num": 2,
+        "title": "Train the weak keys",
+        "text": "Use a short drill for the combinations you repeatedly mistype."
+      },
+      {
+        "num": 3,
+        "title": "Review reading accuracy",
+        "text": "Check names, numbers and punctuation against the reference before pushing speed."
+      },
+      {
+        "num": 4,
+        "title": "Repeat and compare",
+        "text": "Compare full sessions at the same duration and language. Progress is personal and does not predict an official score."
+      }
     ]
   },
   testDayInstructions: {
-    title: 'Test Day Instructions',
-    card1: {
-      title: 'Before the Test',
-      items: [
-        { badge: '✓', badgeType: 'ok', text: 'Arrive at least 30 minutes early — late entry may not be permitted' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry Admit Card, original photo ID (Aadhaar / PAN / Passport), and recent photo' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry all relevant disability / category certificates if applicable' },
-        { badge: '✓', badgeType: 'ok', text: 'Do light finger warm-up exercises before entering the hall' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not carry mobile phones, smart watches, or electronic gadgets' }
+    "title": "Check Your Examination Instructions",
+    "card1": {
+      "title": "Before leaving",
+      "items": [
+        {
+          "text": "Confirm the reporting time, identification and document requirements printed on your admit card."
+        },
+        {
+          "text": "Check the recruiting authority’s website for a later notice or corrigendum."
+        }
       ]
     },
-    card2: {
-      title: 'During the Test',
-      items: [
-        { badge: '✓', badgeType: 'ok', text: 'Verify your personal details on screen carefully before clicking CONFIRM' },
-        { badge: '✓', badgeType: 'ok', text: 'Maintain proper posture — feet flat, back straight, wrists relaxed' },
-        { badge: '✓', badgeType: 'ok', text: 'Type continuously — use remaining time to fix errors after completing passage' },
-        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not retype the entire passage — it wastes time unnecessarily' }
+    "card2": {
+      "title": "At the venue",
+      "items": [
+        {
+          "text": "Read the assigned language and on-screen instructions before starting."
+        },
+        {
+          "text": "Ask staff about technical problems or approved accommodations."
+        }
       ]
     }
   },
   pwdAccommodations: {
-    title: 'PWD & Special Accommodations',
-    card1: {
-      title: 'Orthopedically Handicapped (OH)',
-      items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from skill test available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for High Court verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get relaxed speed thresholds' }
+    "title": "Accommodation Guidance",
+    "card1": {
+      "title": "Eligibility",
+      "items": [
+        {
+          "text": "Check the applicable notice and prescribed documentation."
+        },
+        {
+          "text": "Do not assume the same exemption or additional time across posts."
+        }
       ]
     },
-    card2: {
-      title: 'Other PwBD Categories',
-      items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes in typing test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+    "card2": {
+      "title": "Practice planning",
+      "items": [
+        {
+          "text": "Practise under the duration actually approved for your recruitment."
+        },
+        {
+          "text": "A practice-site setting does not establish eligibility for an examination accommodation."
+        }
       ]
     }
   },
@@ -188,81 +243,58 @@ export const allahabadHighCourtData: ExamInfoData = {
     }
   },
   proTips: {
-    title: 'Pro Tips for Success',
-    tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice 20-min timed 500-word legal passages — don't just do short drills" },
-      { num: 2, title: 'Target 45+ marks score', text: 'Typing 40+ WPM with 98% accuracy yields top marks towards final rank out of 250' },
-      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Aim for 35–40 WPM to comfortably pass under 20-minute duration' },
-      { num: 5, title: 'Know the passage type', text: 'Passages consist of Allahabad High Court judgments, statutes, and petitions' },
-      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 2 minutes, then maintain steady pace through remaining 18 minutes' }
+    "title": "Improve from Your Own Report",
+    "tips": [
+      {
+        "num": 1,
+        "title": "Use full sessions",
+        "text": "Short bursts do not show whether accuracy lasts for the complete timer."
+      },
+      {
+        "num": 2,
+        "title": "Track omissions",
+        "text": "If you skip words or a line, slow down the reading step before increasing typing speed."
+      },
+      {
+        "num": 3,
+        "title": "Use comparable attempts",
+        "text": "Record the same language and duration over three fresh passages before judging improvement."
+      }
     ]
   },
-  errorEvaluationRules: {
-    title: 'Official Allahabad High Court Error Evaluation Rules (Full vs Half Mistakes)',
-    card1: {
-      title: '🔴 Full Mistakes (1.0 Error Penalty)',
-      items: [
-        { badge: '1.0', badgeType: 'warn', highlight: 'Omission of Word / Figure', text: 'Missing a complete word or number from printed passage.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Substitution of Word', text: 'Typing an incorrect word or wrong number instead of given text.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Addition of Word', text: 'Typing an extra word or figure not present in printed passage.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Repetition of Words', text: 'Typing the same word or group of words twice consecutively.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Incomplete Paragraph', text: 'Leaving out an entire line or major fragment of text.' }
-      ]
-    },
-    card2: {
-      title: '🟡 Half Mistakes (0.5 Error Penalty)',
-      items: [
-        { badge: '0.5', badgeType: 'info', highlight: 'Spacing Errors', text: 'Missing space between words or adding space inside a word.' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Capitalization Errors', text: 'Small letter instead of capital, or capital letter inside a word.' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Punctuation Errors', text: 'Missing, wrong, or extra punctuation marks (comma, period, quote).' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Spelling Errors', text: 'Typing a wrong letter, missing letter, or extra letter in a word.' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Transposition of Words', text: 'Swapping or reversing the sequence/order of two adjacent words.' }
-      ]
-    }
-  },
+  errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
-      tag: 'MARKS & MERIT',
-      q: 'Are Allahabad High Court RO/ARO typing test marks added to final merit list?',
-      a: 'Yes! The typing test carries 50 Marks. A minimum of 25 marks is required to qualify, and marks directly add to your Stage-I score for merit rank.'
+      "q": "Does this practice page guarantee qualification?",
+      "a": "No. It reports practice speed and accuracy. The recruiting authority makes the qualification decision under its own rules."
     },
     {
-      tag: 'SPEED WPM',
-      q: 'What is the required typing speed for Allahabad High Court RO/ARO?',
-      a: 'The requirement is 25 WPM in English over a 20-minute test duration (500 words passage).'
+      "q": "Which duration should I use?",
+      "a": "20 minutes is the default practice timer here. Confirm the required duration for your exact post, year and approved accommodations."
     },
     {
-      tag: 'ERROR DEDUCTION',
-      q: 'How are mistakes penalized in Allahabad High Court typing test?',
-      a: 'Each mistake (spelling, omission, punctuation, extra word) incurs a deduction of 0.1 marks from total 50 marks.'
+      "q": "Is 85% accuracy an official cutoff?",
+      "a": "It is the configured TypingHub practice target on this page. Do not treat it as a universal police or court cutoff."
     },
     {
-      tag: 'KEYBOARD & KEYS',
-      q: 'Is Backspace key allowed during Allahabad High Court typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed in the software interface during the 20-minute test.'
+      "q": "How should I interpret error penalties?",
+      "a": "Review the highlighted errors to improve your typing. The practice analysis must not be converted into an official mark deduction."
     },
     {
-      tag: 'MINIMUM MARKS',
-      q: 'What is the minimum qualifying score in Allahabad High Court typing test?',
-      a: 'Candidates must score at least 25 out of 50 marks AND achieve minimum 25 WPM speed to qualify.'
-    },
-    {
-      tag: 'EVALUATION RULES',
-      q: 'How are marks awarded for typing speed in Allahabad High Court?',
-      a: 'Software evaluates net typing speed and accuracy. Full Mistakes deduct 1.0 while Half Mistakes deduct 0.5.'
+      "q": "Where should I check the actual rules?",
+      "a": "Start with your recruitment advertisement, then check subsequent skill-test instructions, corrigenda and your admit card. The historical reference below is provided with its scope identified."
     }
   ],
   relatedTests: [
     { title: 'Supreme Court JCA', sub: '35 WPM / 50 Marks', path: '/supreme-court-jca-test' },
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
     { title: 'Patna High Court Test', sub: '30 WPM / Court', path: '/patna-high-court-test' },
-    { title: 'UPSSSC JA Test', sub: '25 WPM / Kruti Dev', path: '/upsssc-ja-test' },
+    { title: 'UPSSSC JA Test', sub: '25 WPM / Kruti Dev', path: '/upsssc-junior-assistant-test' },
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, speed requirements, and marking schemes are subject to change with each recruitment cycle. Always refer to official Allahabad High Court notifications.',
-    officialUrl: 'https://allahabadhighcourt.in',
-    officialLabel: 'allahabadhighcourt.in'
-  }
+    "text": "Independent preparation guidance. The linked document is a historical 2021 RO/ARO/Computer Assistant FAQ, checked 30 September 2026. Confirm current post-specific instructions before relying on any historical requirement.",
+    "officialUrl": "https://recruitment.nta.nic.in/WebInfoAllahbadHC/File/GetFile?FileId=4&LangId=P",
+    "officialLabel": "Official historical reference — check the current recruitment notice"
+  },
 };

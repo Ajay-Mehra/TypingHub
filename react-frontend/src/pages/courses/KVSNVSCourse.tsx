@@ -15,7 +15,7 @@ const KVSNVSCourse: React.FC = () => {
       }}
       examData={kvsData}
       seoTitle="KVS / NVS Typing Course & JSA Mock Tests — TypingHub"
-      seoDescription="Official Kendriya Vidyalaya & Navodaya Vidyalaya JSA / LDC typing course with 35 WPM English / 30 WPM Hindi speed requirements."
+      seoDescription="Independent KVS and NVS typing preparation with timed passages and practice reports. Check JSA and other post-specific requirements in the notification."
       canonicalPath="/courses/kvs-nvs"
     />
   );

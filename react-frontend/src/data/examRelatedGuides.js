@@ -17,7 +17,7 @@ const G = {
   },
   rrb: {
     title: 'RRB NTPC CBTST rules',
-    sub: 'Backspace off, Hindi layout',
+    sub: 'Keyboard settings and Hindi practice',
     path: '/blog/rrb-ntpc-typing-skill-test-tst-formula-rules'
   },
   highcourt: {
@@ -52,7 +52,7 @@ const G = {
   },
   backspace: {
     title: 'Train without Backspace',
-    sub: 'For railway and EPFO halls',
+    sub: 'Build first-attempt accuracy',
     path: '/blog/how-to-stop-using-backspace-train-yourself-for-higher-typing-flow'
   },
   wpm: {

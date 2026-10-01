@@ -74,7 +74,7 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
       }
     } catch (err: any) {
       setAppliedCoupon(null);
-      setCouponError(err?.response?.data?.error || 'Invalid coupon code');
+      setCouponError(err?.response?.data?.error || err?.message || 'Invalid coupon code');
     } finally {
       setLoading(false);
     }
@@ -256,7 +256,7 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
 
             {/* Coupon Code Section */}
             <div className="checkout-coupon-box">
-              <label>Apply Promo Coupon</label>
+              <label>Have a coupon code?</label>
               {!appliedCoupon ? (
                 <div className="coupon-input-group">
                   <input

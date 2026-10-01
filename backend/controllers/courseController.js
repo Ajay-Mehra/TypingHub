@@ -4,6 +4,8 @@ const Course = require('../models/Course');
 const CourseCoupon = require('../models/CourseCoupon');
 const cache = require('../utils/cache');
 const { presentCourse } = require('../utils/coursePresentation');
+const courseAffiliate = require('../courseAffiliate/service');
+const { collectAttributionTokens } = require('../courseAffiliate/logic');
 
 // Public: Get all active courses
 exports.getAllCourses = async (req, res) => {
@@ -222,10 +224,25 @@ exports.validateCoupon = async (req, res) => {
       return res.status(404).json({ error: 'Active course not found' });
     }
 
-    // Find coupon
+    // Find coupon. Platform coupons stay platform coupons. An unknown code can
+    // still be a course-affiliate coupon, which is priced separately.
     const coupon = await CourseCoupon.findOne({ code: code.toUpperCase(), isActive: true });
     if (!coupon) {
-      return res.status(404).json({ error: 'Invalid or expired coupon code' });
+      const affiliateQuote = await courseAffiliate.quoteAffiliateCoupon(course, code, req.user && req.user._id);
+      if (affiliateQuote && affiliateQuote.error) {
+        return res.status(400).json({ error: affiliateQuote.error, message: affiliateQuote.error });
+      }
+      if (affiliateQuote && affiliateQuote.affiliateCoupon) {
+        const saved = affiliateQuote.discountAmount;
+        return res.json({
+          success: true,
+          code: affiliateQuote.code,
+          discountAmount: saved,
+          finalPrice: affiliateQuote.finalPrice,
+          message: saved > 0 ? `Coupon applied! You saved ₹${saved}` : 'Coupon applied.'
+        });
+      }
+      return res.status(404).json({ error: 'Invalid or expired coupon code', message: 'Invalid or expired coupon code' });
     }
 
     // Date check
@@ -279,13 +296,24 @@ exports.validateCoupon = async (req, res) => {
  * Shared by the quote endpoint and by the purchase verification in
  * userController, so the two can never disagree on the price.
  */
-const priceCourseForPurchase = async (course, couponCode) => {
+const priceCourseForPurchase = async (course, couponCode, userId) => {
   let finalPrice = Number(course.discountedPrice);
   let coupon = null;
 
   if (couponCode) {
     coupon = await CourseCoupon.findOne({ code: String(couponCode).toUpperCase(), isActive: true });
-    if (!coupon) return { error: 'Invalid or expired coupon' };
+    if (!coupon) {
+      const affiliateQuote = await courseAffiliate.quoteAffiliateCoupon(course, couponCode, userId);
+      if (!affiliateQuote) return { error: 'Invalid or expired coupon' };
+      if (affiliateQuote.error) return { error: affiliateQuote.error };
+      return {
+        finalPrice: affiliateQuote.finalPrice,
+        coupon: null,
+        affiliateCoupon: affiliateQuote.affiliateCoupon,
+        amountInPaise: affiliateQuote.amountInPaise,
+        discountAmount: affiliateQuote.discountAmount
+      };
+    }
 
     const now = new Date();
     if (now < new Date(coupon.validFrom) || now > new Date(coupon.validTo)) {
@@ -304,7 +332,13 @@ const priceCourseForPurchase = async (course, couponCode) => {
     finalPrice = course.discountedPrice - discountAmount;
   }
 
-  return { finalPrice, coupon };
+  return {
+    finalPrice,
+    coupon,
+    affiliateCoupon: null,
+    amountInPaise: Math.round(finalPrice * 100),
+    discountAmount: Math.max(0, Number(course.discountedPrice) - finalPrice)
+  };
 };
 
 /**
@@ -334,8 +368,19 @@ exports.createCourseOrder = async (req, res) => {
       return res.status(404).json({ error: 'Course not found' });
     }
 
-    const priced = await priceCourseForPurchase(course, couponCode);
+    const priced = await priceCourseForPurchase(course, couponCode, req.user._id);
     if (priced.error) return res.status(400).json({ error: priced.error });
+
+    try {
+      await courseAffiliate.stampCheckoutIntent({
+        userId: req.user._id,
+        courseKey: course.courseId,
+        couponCode,
+        tokens: collectAttributionTokens(req)
+      });
+    } catch (intentErr) {
+      console.error('course affiliate checkout intent:', intentErr.message);
+    }
 
     // A fully discounted course needs no payment; the caller enrols directly.
     if (priced.finalPrice <= 0) {
@@ -349,14 +394,19 @@ exports.createCourseOrder = async (req, res) => {
     }
 
     const rzp = new Razorpay({ key_id: keyId, key_secret: keySecret });
-    const amountInPaise = Math.round(priced.finalPrice * 100);
+    const amountInPaise = priced.amountInPaise;
 
     const rzpOrder = await rzp.orders.create({
       amount: amountInPaise,
       currency: 'INR',
       // Razorpay caps receipt at 40 characters.
       receipt: `course_${String(course.courseId).slice(0, 20)}_${Date.now().toString(36)}`.slice(0, 40),
-      notes: { courseId: course.courseId, userId: String(req.user._id) }
+      notes: {
+        purpose: 'typinghub_course',
+        courseId: String(course.courseId),
+        userId: String(req.user._id),
+        couponCode: couponCode ? String(couponCode).slice(0, 40) : ''
+      }
     });
 
     res.json({

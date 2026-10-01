@@ -1,3 +1,4 @@
+import { practiceErrorEvaluation } from '../practiceErrorEvaluation';
 import { ExamInfoData } from '../../types/examInfo';
 import { examUniqueCopy } from '../examUniqueCopy';
 
@@ -5,97 +6,186 @@ export const sscChslData: ExamInfoData = {
   examName: 'SSC CHSL Typing Test',
   ...examUniqueCopy['ssc-chsl-test'],
   overview: [
-    'The <strong>SSC CHSL Typing & Skill Test</strong> is a mandatory qualifying stage conducted in SSC CHSL Tier-2 (Module-II of Section-III). It carries no marks toward final merit, but qualifying it at the prescribed speed and accuracy level is mandatory for final selection to LDC, JSA, DEO, and DEO Grade-A posts.',
-    'The typing test is fully <strong>computer-based</strong> where an English or Hindi passage is displayed on-screen, and candidates must type it in the text area below within the allotted time limit using SSC-provided computer terminals.'
+    "<strong>SSC CHSL typing practice</strong> needs to match your post. The cited CHSL 2025 notice separates the LDC/JSA typing test from the DEO skill test. LDC/JSA uses a 10-minute test at 35 WPM in English or 30 WPM in Hindi; DEO uses a separate 15-minute data-entry task.",
+    "Use this page for timed practice and error review. TypingHub is independent of SSC. Its practice result does not replace the Commission’s evaluation, cutoff or selection decision."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes (LDC) / 15 Minutes (DEO)', sub: '10 min for LDC/JSA; 15 min for DEO posts' },
-    { icon: '⌨️', label: 'Typing Speed', value: '35 WPM (Eng) / 30 WPM (Hin)', sub: '10,500 KDPH (English) or 9,000 KDPH (Hindi)' },
-    { icon: '🌐', label: 'Language Options', value: 'English or Hindi', sub: 'Selected during application stage — non-changeable' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Qualifying Only', sub: 'No marks added to merit list — pass/fail basis' },
-    { icon: '💻', label: 'Equipment', value: 'SSC Computers', sub: 'Commission-provided systems at exam center' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Typed into on-screen text box below displayed text' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'All 10 fingers recommended for optimal WPM' },
-    { icon: '⚙️', label: 'Software Interface', value: 'SSC Official Interface', sub: 'TCS / NIC computer-based test platform' }
+    {
+      "icon": "⌨️",
+      "label": "LDC / JSA duration",
+      "value": "10 minutes",
+      "sub": "Standard duration in the cited notice"
+    },
+    {
+      "icon": "⌨️",
+      "label": "English speed",
+      "value": "35 WPM",
+      "sub": "10,500 KDPH equivalent"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Hindi speed",
+      "value": "30 WPM",
+      "sub": "9,000 KDPH equivalent"
+    },
+    {
+      "icon": "⌨️",
+      "label": "DEO duration",
+      "value": "15 minutes",
+      "sub": "A separate skill-test pattern"
+    },
+    {
+      "icon": "⌨️",
+      "label": "DEO speed",
+      "value": "8,000 or 15,000 KDPH",
+      "sub": "Depends on the department/post specified in the notice"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Language choice",
+      "value": "Check your application",
+      "sub": "LDC/JSA medium follows the selected option"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Practice report",
+      "value": "Speed and accuracy",
+      "sub": "Feedback, not official marks"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Exam instructions",
+      "value": "SSC notice and regional instructions",
+      "sub": "Check your recruitment cycle"
+    }
   ],
   eligiblePosts: {
-    title: 'Posts Requiring CHSL Skill Test',
-    posts: [
-      'Lower Division Clerk (LDC)',
-      'Junior Secretariat Assistant (JSA)',
-      'Data Entry Operator (DEO)',
-      'Data Entry Operator (DEO Grade A)',
-      'DEO in CAG / Ministry of Consumer Affairs'
+    "title": "Choose the Correct CHSL Practice Pattern",
+    "posts": [
+      "LDC / JSA: English or Hindi typing",
+      "DEO / DEO Grade A: the applicable data-entry skill test"
     ],
-    footerNote: 'Speed requirement for DEO in CAG is 15,000 KDPH (~50 WPM); standard DEO is 8,000 KDPH; LDC/JSA is 35 WPM.'
+    "footerNote": "Do not apply the 35 WPM LDC/JSA requirement to every DEO post. Match the duration, language and speed to your notice."
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Category', 'Max Error Allowed (%)', 'Status'],
-    tableRows: [
-      { category: 'UR (Unreserved)', requirement: 'Up to 7% of key depressions', statusBadge: { text: '~122 errors max', type: 'green' } },
-      { category: 'EWS', requirement: 'Up to 7% of key depressions', statusBadge: { text: '~122 errors max', type: 'green' } },
-      { category: 'OBC', requirement: 'Up to 10% of key depressions', statusBadge: { text: '~175 errors max', type: 'yellow' } },
-      { category: 'SC / ST / ESM', requirement: 'Up to 10% of key depressions', statusBadge: { text: '~175 errors max', type: 'red' } },
-      { category: 'PwBD (OH/VH)', requirement: 'Up to 10% of key depressions', statusBadge: { text: '+5 min extra', type: 'blue' } }
+    "title": "Which Requirement Applies?",
+    "tableHeaders": [
+      "Post / medium",
+      "Standard duration and speed",
+      "Source scope"
     ],
-    tableFooter: 'Error % is calculated on total key depressions in the passage (~1750 for 10 min LDC test). Evaluation is accurate to two decimal places.',
-    notes: [
-      { text: 'Qualifying standards are strictly enforced based on official SSC CHSL Tier-2 guidelines', isWarning: false },
-      { text: "Standards will not be relaxed below SSC's prescribed category error thresholds", isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Only net correct key depressions are counted for qualifying speed calculation', isWarning: false },
-      { text: 'Marks are NOT awarded — it is purely qualifying in nature', isWarning: true },
-      { text: 'Failing the skill test leads to complete disqualification from final appointment', isWarning: true }
+    "tableRows": [
+      {
+        "category": "LDC/JSA — English",
+        "requirement": "10 minutes; 35 WPM",
+        "statusBadge": {
+          "text": "CHSL 2025 notice",
+          "type": "blue"
+        }
+      },
+      {
+        "category": "LDC/JSA — Hindi",
+        "requirement": "10 minutes; 30 WPM",
+        "statusBadge": {
+          "text": "CHSL 2025 notice",
+          "type": "blue"
+        }
+      },
+      {
+        "category": "DEO / DEO Grade A",
+        "requirement": "15 minutes; post-specific KDPH",
+        "statusBadge": {
+          "text": "Check Part A or B",
+          "type": "blue"
+        }
+      }
+    ],
+    "tableFooter": "Category-wise error cutoffs are not a permanent universal percentage. Read the applicable SSC result write-up and evaluation guidelines.",
+    "notes": [
+      {
+        "text": "Use the post-specific notification for compensatory time and exemption conditions."
+      },
+      {
+        "text": "This practice page does not issue a recruitment qualification.",
+        "isWarning": true
+      }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How CHSL Skill Test is Conducted',
-    card1: {
-      title: 'Step-by-Step Process',
-      items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at an SSC-provided computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Personal details shown on screen — candidate must verify and click CONFIRM' },
-        { badge: '4', badgeType: 'info', text: 'An English or Hindi passage (~1750 key depressions) is displayed on screen' },
-        { badge: '5', badgeType: 'info', text: 'Timer starts — candidate types the passage in text box below within 10 minutes' },
-        { badge: '6', badgeType: 'info', text: 'After 10 minutes, the software auto-locks and evaluates net typing speed and accuracy' }
+    "title": "Plan a CHSL Practice Attempt",
+    "card1": {
+      "title": "LDC/JSA preparation",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Choose English or Hindi to match your application and available practice setup."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Practise a complete 10-minute passage with steady reading and accurate spacing."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Review your slowest combinations before repeating a new passage."
+        }
       ]
     },
-    card2: {
-      title: 'Software & Error Handling',
-      items: [
-        { badge: 'i', badgeType: 'info', text: 'SSC uses TCS / NIC developed computer-based software interface' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing the passage, remaining time can be used for corrections' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot go back and retype passages from scratch once completed' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and errors are recorded by the software automatically' },
-        { badge: 'i', badgeType: 'info', text: 'Result is declared as Qualified / Not Qualified on the spot or within hours' }
+    "card2": {
+      "title": "DEO preparation",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Check whether your post falls under the 8,000 or 15,000 KDPH requirement."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Use a full 15-minute session when practising the DEO pattern."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Practise numbers and punctuation as well as ordinary words; WPM alone does not describe every data-entry mistake."
+        }
       ]
     }
   },
   guidelines: {
-    title: 'Important Guidelines',
-    card1: {
-      title: '✅ What is Allowed',
-      items: [
-        { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during the test' },
-        { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing the passage for error correction' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting PwBD accommodations (scribe / extra time) if pre-approved' },
-        { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
+    "title": "Practice and Recruitment Instructions",
+    "card1": {
+      "title": "Prepare accurately",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Use the duration and language appropriate to your post."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Review the latest regional skill-test instructions before the examination."
+        }
       ]
     },
-    card2: {
-      title: '❌ What is NOT Allowed',
-      items: [
-        { badge: '✗', badgeType: 'warn', text: 'Using personal laptops, keyboards, or external devices' },
-        { badge: '✗', badgeType: 'warn', text: 'Switching keyboard layout or using special software' },
-        { badge: '✗', badgeType: 'warn', text: 'Talking or communicating with other candidates during the test' },
-        { badge: '✗', badgeType: 'warn', text: 'Using mobile phones or electronic devices in the test hall' },
-        { badge: '✗', badgeType: 'warn', text: 'Leaving the seat without invigilator permission' }
+    "card2": {
+      "title": "Avoid assumptions",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Software, allowed keys and accommodation conditions must be confirmed from the official instructions."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "The TypingHub report is practice feedback and does not establish an SSC cutoff."
+        }
       ]
     }
   },
@@ -119,44 +209,68 @@ export const sscChslData: ExamInfoData = {
     ]
   },
   testDayInstructions: {
-    title: 'Test Day Instructions',
-    card1: {
-      title: 'Before the Test',
-      items: [
-        { badge: '✓', badgeType: 'ok', text: 'Arrive at least 30 minutes early — late entry may not be permitted' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry Admit Card, original photo ID (Aadhaar / PAN / Passport), and recent photo' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry all relevant disability / category certificates if applicable' },
-        { badge: '✓', badgeType: 'ok', text: 'Do light finger warm-up exercises before entering the hall' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not carry mobile phones, smart watches, or electronic gadgets' }
+    "title": "Practice and Recruitment Instructions",
+    "card1": {
+      "title": "Prepare accurately",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Use the duration and language appropriate to your post."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Review the latest regional skill-test instructions before the examination."
+        }
       ]
     },
-    card2: {
-      title: 'During the Test',
-      items: [
-        { badge: '✓', badgeType: 'ok', text: 'Verify your personal details on screen carefully before clicking CONFIRM' },
-        { badge: '✓', badgeType: 'ok', text: 'Maintain proper posture — feet flat, back straight, wrists relaxed' },
-        { badge: '✓', badgeType: 'ok', text: 'Type continuously — use remaining time to fix errors after completing passage' },
-        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not retype the entire passage — it wastes time unnecessarily' }
+    "card2": {
+      "title": "Avoid assumptions",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Software, allowed keys and accommodation conditions must be confirmed from the official instructions."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "The TypingHub report is practice feedback and does not establish an SSC cutoff."
+        }
       ]
     }
   },
   pwdAccommodations: {
-    title: 'PWD & Special Accommodations',
-    card1: {
-      title: 'Orthopedically Handicapped (OH)',
-      items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from skill test available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for Commission verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get up to 10% error allowance' }
+    "title": "Practice and Recruitment Instructions",
+    "card1": {
+      "title": "Prepare accurately",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Use the duration and language appropriate to your post."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Review the latest regional skill-test instructions before the examination."
+        }
       ]
     },
-    card2: {
-      title: 'Other PwBD Categories',
-      items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes in typing test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+    "card2": {
+      "title": "Avoid assumptions",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Software, allowed keys and accommodation conditions must be confirmed from the official instructions."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "The TypingHub report is practice feedback and does not establish an SSC cutoff."
+        }
       ]
     }
   },
@@ -188,69 +302,41 @@ export const sscChslData: ExamInfoData = {
     }
   },
   proTips: {
-    title: 'Pro Tips for Success',
-    tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice with 10-min timed tests using similar software — don't just do short drills" },
-      { num: 2, title: 'Error budget', text: 'At 1750 key depressions, UR candidates can afford ~122 errors. Know your budget and type confidently' },
-      { num: 3, title: 'Correction strategy', text: 'Fix only obvious large errors mid-passage — correct the rest at the end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Achieving 40 WPM consistently is better than peaking at 50 WPM with many errors' },
-      { num: 5, title: 'Know the passage type', text: 'CHSL passages are formal English government content — practice with government notifications and policy letters' },
-      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in the first 1–2 minutes, then maintain steady pace through the remaining 8 minutes' }
+    "title": "A Repeatable CHSL Practice Routine",
+    "tips": [
+      {
+        "num": 1,
+        "title": "Fix one weakness",
+        "text": "Choose spacing, letter order or numbers from your latest report. Practise that weakness for five minutes before another full test."
+      },
+      {
+        "num": 2,
+        "title": "Compare like with like",
+        "text": "Compare the same language and duration across three attempts. Avoid treating a one-minute peak as your full-test speed."
+      }
     ]
   },
-  errorEvaluationRules: {
-    title: 'Official SSC Error Evaluation Rules (Full vs Half Mistakes)',
-    card1: {
-      title: '🔴 Full Mistakes (1.0 Error Penalty)',
-      items: [
-        { badge: '1.0', badgeType: 'warn', highlight: 'Omission of Word / Figure', text: 'Missing a complete word or number from printed passage.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Substitution of Word', text: 'Typing an incorrect word or wrong number instead of given text.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Addition of Word', text: 'Typing an extra word or figure not present in printed passage.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Repetition of Words', text: 'Typing the same word or group of words twice consecutively.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Incomplete Paragraph', text: 'Leaving out an entire line or major fragment of text.' }
-      ]
-    },
-    card2: {
-      title: '🟡 Half Mistakes (0.5 Error Penalty)',
-      items: [
-        { badge: '0.5', badgeType: 'info', highlight: 'Spacing Errors', text: 'Missing space between words or adding space inside a word.' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Capitalization Errors', text: 'Small letter instead of capital, or capital letter inside a word.' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Punctuation Errors', text: 'Missing, wrong, or extra punctuation marks (comma, period, quote).' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Spelling Errors', text: 'Typing a wrong letter, missing letter, or extra letter in a word.' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Transposition of Words', text: 'Swapping or reversing the sequence/order of two adjacent words.' }
-      ]
-    }
-  },
+  errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
-      tag: 'SPEED WPM',
-      q: 'What is the required typing speed for SSC CHSL LDC and DEO posts?',
-      a: 'For LDC/JSA posts, the requirement is 35 WPM in English (10,500 KDPH) or 30 WPM in Hindi (9,000 KDPH) in 10 minutes. For DEO, it is 8,000 KDPH (~27 WPM) in 15 minutes, while DEO in CAG requires 15,000 KDPH (~50 WPM).'
+      "q": "What speed is required for SSC CHSL LDC/JSA?",
+      "a": "The cited CHSL 2025 notice specifies 35 WPM English or 30 WPM Hindi over 10 minutes. These correspond to 10,500 and 9,000 KDPH."
     },
     {
-      tag: 'ERROR LIMIT',
-      q: 'What is the maximum permissible error percentage for SSC CHSL typing test?',
-      a: 'For UR (Unreserved) and EWS candidates, the maximum permissible error limit is 7% (~122 errors). For OBC, SC, ST, PwBD, and ESM candidates, the maximum permissible error limit is 10% (~175 errors).'
+      "q": "Is the DEO test the same as LDC/JSA typing?",
+      "a": "No. DEO has a separate 15-minute skill test, with 8,000 or 15,000 KDPH depending on the specified post/department."
     },
     {
-      tag: 'KEYBOARD & KEYS',
-      q: 'Is Backspace key allowed during SSC CHSL typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed in the official SSC CHSL typing software. Candidates can move the cursor and correct errors anytime within the 10-minute test duration.'
+      "q": "Is a practice pass the official CHSL result?",
+      "a": "No. TypingHub reports practice speed and accuracy. SSC applies its own evaluation instructions and recruitment-specific cutoffs."
     },
     {
-      tag: 'MERIT & MARKS',
-      q: 'Are CHSL skill test marks added to the final merit list?',
-      a: 'No, the CHSL Typing & Skill Test is purely qualifying in nature. Marks are not added to the Tier-2 merit score, but qualifying it is mandatory for final appointment.'
+      "q": "Can I change my typing language at the examination?",
+      "a": "The cited notice treats the LDC/JSA medium chosen in the application as final. Confirm your submitted choice before planning practice."
     },
     {
-      tag: 'TEST FORMAT',
-      q: 'How is the passage displayed in SSC CHSL typing test?',
-      a: 'The passage is displayed on the upper half of the computer screen, and candidates must type it into the text box provided in the lower half of the screen.'
-    },
-    {
-      tag: 'EVALUATION RULES',
-      q: 'How are Full Mistakes and Half Mistakes calculated in SSC CHSL?',
-      a: 'Full Mistakes (1.0 penalty) include omissions, substitutions, additions, and repetition. Half Mistakes (0.5 penalty) include spacing, capitalization, punctuation, spelling errors, and word transposition.'
+      "q": "How can I improve accuracy without losing speed?",
+      "a": "Use a fresh timed passage, identify repeated omissions and letter errors, then practise those combinations slowly. Compare complete sessions with the same settings."
     }
   ],
   relatedTests: [
@@ -261,8 +347,8 @@ export const sscChslData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal Judgments', path: '/supreme-court-jca-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, qualifying standards, eligible posts, and error allowances are subject to change with each recruitment cycle. This page provides general guidance based on recent official SSC CHSL notifications (2023–2025).',
-    officialUrl: 'https://ssc.gov.in',
-    officialLabel: 'ssc.gov.in'
-  }
+    "text": "Independent preparation guidance based on the CHSL 2025 notice, section 13.8.13, checked 30 September 2026. This is a dated source, not a claim about every future recruitment. Check subsequent SSC instructions and corrigenda.",
+    "officialUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsl_2025.pdf",
+    "officialLabel": "SSC CHSL 2025 — typing and skill-test notice"
+  },
 };

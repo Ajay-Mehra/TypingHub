@@ -35,6 +35,7 @@ const contactRoutes = require('./routes/contactRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const courseRoutes = require('./routes/courseRoutes');
+const courseAffiliateRoutes = require('./courseAffiliate/routes');
 
 // Import middleware and utils
 const authMiddleware = require('./middleware/authMiddleware');
@@ -177,7 +178,7 @@ const securityConfig = {
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Course-Ref'],
     exposedHeaders: ['Content-Range', 'X-Content-Range'],
     maxAge: 600
   },
@@ -254,7 +255,14 @@ app.use((req, res, next) => {
 // heap on a 1GB PM2 worker. Nothing in this API legitimately posts more than a
 // blog document; image uploads go through multer, not the JSON parser.
 const jsonBodyLimit = process.env.JSON_BODY_LIMIT || '10mb';
-app.use(express.json({ limit: jsonBodyLimit }));
+app.use(express.json({
+  limit: jsonBodyLimit,
+  verify: (req, res, buf) => {
+    if (req.originalUrl.startsWith('/api/course-affiliates/webhooks/razorpay')) {
+      req.rawBody = buf;
+    }
+  }
+}));
 app.use(express.urlencoded({ extended: true, limit: jsonBodyLimit }));
 app.use(cookieParser());
 app.use(mongoSanitize());
@@ -301,6 +309,7 @@ app.use('/api/contact', contactRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use(['/api/courses', '/api/v1/courses'], courseRoutes);
+app.use('/api/course-affiliates', courseAffiliateRoutes);
 
 // Health check endpoint (supports unversioned and v1 versioned paths)
 app.get(['/api/health', '/api/v1/health'], (req, res) => {

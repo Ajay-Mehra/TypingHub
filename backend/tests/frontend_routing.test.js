@@ -59,6 +59,11 @@ async function main() {
     assert.equal(await isKnownRoute('/courses/ssc-cgl/extra'), false);
     assert.equal(await isKnownRoute('/cart'), false);
     assert.equal(await isKnownRoute('/api-docs'), true);
+    assert.equal(await isKnownRoute('/partners'), true);
+    assert.equal(await isKnownRoute('/affiliate/dashboard'), true);
+    assert.equal(await isKnownRoute('/admin/affiliate-business'), true);
+    assert.equal(await isKnownRoute('/request-a-course'), true);
+    assert.equal(await isKnownRoute('/affiliate/unknown-page'), false);
   } finally { Product.exists = originalProductExists; }
 
   const originalExists = Blog.exists;
@@ -111,8 +116,15 @@ async function main() {
   assert.equal(
     applyBlogArticleSnapshot(articleHtml, { slug: 'other', title: 'x', content: 'y' }),
     articleHtml,
-    'Existing article snapshots must not be rewritten'
+    'A different article must not replace this route snapshot'
   );
+  const revisedArticle = applyBlogArticleSnapshot(articleHtml, {
+    slug: 'routing-test-article', title: 'Revised article', metaDescription: 'Price $& text', content: '<p>Current published explanation with $& literal text.</p>'
+  });
+  assert.match(revisedArticle, /Current published explanation with \$& literal text/);
+  assert.ok(revisedArticle.includes('name="description" content="Price $&amp; text"'));
+  assert.ok(!revisedArticle.includes('Visible article body'), 'Published corrections replace the stale built article');
+  assert.equal((revisedArticle.match(/id="individual-blog-page"/g) || []).length, 1);
 
   const examHtml = applyExamPageSnapshot(articleShell, '/mp-cpct-test');
   assert.match(examHtml, /data-prerendered="mp-cpct-test"/);
@@ -125,8 +137,8 @@ async function main() {
     'Existing exam snapshots must not be rewritten'
   );
   const jcaHtml = applyExamPageSnapshot(articleShell, '/junior-court-assistant-test');
-  assert.match(jcaHtml, /High Court and subordinate-court/);
-  assert.match(jcaHtml, /not the Supreme Court of India 50-mark JCA merit paper/);
+  assert.match(jcaHtml, /general court-assistant practice/);
+  assert.match(jcaHtml, /use the separate Supreme Court page/);
 
   const productHtml = applyProductSnapshot(articleShell, {
     slug: 'test-keyboard', title: 'Keyboard <Test> $&',
@@ -292,7 +304,12 @@ async function main() {
       await slash.text();
     }
     const crawlerPages = {
-      '/about-us': ['data-prerendered="about-us"', 'Empowering India', 'exam-pattern mocks'],
+      '/competition-results': ['data-prerendered="competition-results"', 'How to read your competition result'],
+      '/typing-certificate-test': ['data-prerendered="typing-certificate-test"', 'How the Certificate Test Works'],
+      '/courses/kvs-nvs': ['data-prerendered="courses/kvs-nvs"', 'independent preparation course'],
+      '/courses/allahabad-high-court': ['data-prerendered="courses/allahabad-high-court"', 'independent preparation course'],
+      '/courses/banking-exam': ['data-prerendered="courses/banking-exam"', 'independent preparation course'],
+      '/about-us': ['data-prerendered="about-us"', 'Independent Typing Practice', 'exam-pattern mocks'],
       '/contact-us': ['data-prerendered="contact-us"', 'Contact Us', 'support@typinghub.in'],
       '/support': ['data-prerendered="support"', 'Support TypingHub', 'Tests stay free'],
       '/privacy-policy': ['data-prerendered="privacy-policy"', 'Privacy Policy', 'Google AdSense'],
@@ -321,6 +338,10 @@ async function main() {
         assert.ok(html.includes(needle), `${route} must include crawler text: ${needle}`);
       }
       assert.ok(!html.includes('50,000'), `${route} must not revive unverifiable user counts`);
+      assert.match(html, /<link\b[^>]*href="\/static\/css\/main\.[^"]+\.css"/, `${route} keeps the main stylesheet`);
+      if (!['/about-us', '/contact-us', '/support', '/privacy-policy', '/terms-of-service', '/faq'].includes(route)) {
+        assert.ok(html.includes('data-route-asset'), `${route} must discover its lazy CSS/chunks before JavaScript`);
+      }
     }
     const liveExists = Blog.exists;
     const liveFindOne = Blog.findOne;
@@ -367,12 +388,23 @@ async function main() {
 
       if (prerenderedArticles.length) {
         const route = `/blog/${prerenderedArticles[0]}`;
+        Blog.findOne = () => ({ lean: async () => ({
+          slug: prerenderedArticles[0], title: 'Fresh Published Article',
+          content: '<p>Latest published body replaces the built snapshot.</p>'
+        }) });
         const snapshot = await fetch(`${origin}${route}`, { headers: { Accept: 'text/html' } });
         assert.equal(snapshot.status, 200);
         const snapshotHtml = await snapshot.text();
         assert.ok(snapshotHtml.includes(`data-prerendered="blog/${prerenderedArticles[0]}"`));
         assert.ok(snapshotHtml.includes('id="individual-blog-page"'));
+        assert.ok(snapshotHtml.includes('Latest published body replaces the built snapshot.'));
+        assert.ok(snapshotHtml.includes('data-route-asset'), 'Refreshed articles retain initial CSS and chunk hints');
         assert.ok(!snapshotHtml.includes('data-prerendered="home"'));
+        Blog.findOne = () => ({ lean: async () => { throw new Error('Offline transient lookup fixture'); } });
+        const transient = await fetch(`${origin}${route}`, { headers: { Accept: 'text/html' } });
+        assert.equal(transient.status, 503, 'A refresh lookup failure must not become a permanent 404');
+        assert.equal(transient.headers.get('retry-after'), '60');
+        await transient.text();
       }
     } finally {
       Blog.exists = liveExists;

@@ -62,26 +62,30 @@ const buildBlogArticleMarkup = (blog) => {
 const replaceMeta = (html, attribute, name, value) => {
   const tag = `<meta data-rh="true" ${attribute}="${name}" content="${escapeHtml(value)}">`;
   const pattern = new RegExp(`<meta\\b(?=[^>]*\\b${attribute}="${name}")[^>]*>`, 'i');
-  return pattern.test(html) ? html.replace(pattern, tag) : html;
+  return pattern.test(html) ? html.replace(pattern, () => tag) : html;
 };
 
 const applyBlogArticleSnapshot = (html, blog) => {
   if (!html || !blog || !blog.slug) return html;
   const emptyRoot = /<div id="root"><\/div>/;
-  if (!emptyRoot.test(html)) return html;
+  const existingBody = /<!--typinghub-blog:start-->[\s\S]*?<!--typinghub-blog:end-->/;
+  if (!emptyRoot.test(html) && !existingBody.test(html)) return html;
 
   const route = blogArticleRoute(blog.slug);
+  if (existingBody.test(html) && !html.includes(`data-prerendered="${escapeHtml(route)}"`)) return html;
   const seo = articleSeo(blog);
-  let next = html.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(seo.title)} - TypingHub Blog</title>`);
+  let next = html.replace(/<title>.*?<\/title>/i, () => `<title>${escapeHtml(seo.title)} - TypingHub Blog</title>`);
   next = replaceMeta(next, 'name', 'description', seo.description);
   next = replaceMeta(next, 'property', 'og:title', seo.title);
   next = replaceMeta(next, 'property', 'og:description', seo.description);
   next = replaceMeta(next, 'property', 'og:url', `https://typinghub.in/${route}`);
   next = replaceMeta(next, 'name', 'twitter:title', seo.title);
   next = replaceMeta(next, 'name', 'twitter:description', seo.description);
+  const body = `<!--typinghub-blog:start-->${buildBlogArticleMarkup(blog)}<!--typinghub-blog:end-->`;
+  if (existingBody.test(next)) return next.replace(existingBody, () => body);
   return next.replace(
     emptyRoot,
-    `<div id="root" data-prerendered="${escapeHtml(route)}">${buildBlogArticleMarkup(blog)}</div>`
+    () => `<div id="root" data-prerendered="${escapeHtml(route)}">${body}</div>`
   );
 };
 

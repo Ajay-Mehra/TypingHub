@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine, { TypingEngineConfig } from './TypingEngine';
 import ExamInfoContent from './ExamInfoContent';
@@ -52,15 +52,19 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
   const [catalogCourse, setCatalogCourse] = useState<any>(null);
+  const [catalogLoading, setCatalogLoading] = useState(true);
 
   const isPurchased = isCoursePurchased(courseId);
   const isExpired = isCourseExpired(courseId);
   const validityMonths = Number(catalogCourse?.validityMonths || 6);
-  const priceNumeric = Number(catalogCourse?.discountedPrice || 79);
+  const priceNumeric = Number(catalogCourse?.discountedPrice ?? 0);
   const timerMinutes = Math.max(1, Math.round(timeLimit / 60));
 
   useEffect(() => {
     let cancelled = false;
+    setCatalogCourse(null);
+    setCatalogLoading(true);
+    setIsCheckoutModalOpen(false);
     courseService.getAllCourses()
       .then((list) => {
         if (cancelled) return;
@@ -68,18 +72,19 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
         if (found) setCatalogCourse(found);
       })
       .catch(() => {
-        /* Checkout still opens with the catalog fallback below. */
-      });
+        /* Do not advertise a fallback price when the catalog is unavailable. */
+      })
+      .finally(() => { if (!cancelled) setCatalogLoading(false); });
     return () => { cancelled = true; };
   }, [courseId]);
 
   // If user just logged in and intended this course, open checkout immediately
   useEffect(() => {
-    if (user && sessionStorage.getItem('intendedCourseId') === courseId && !isPurchased) {
+    if (user && catalogCourse && sessionStorage.getItem('intendedCourseId') === courseId && !isPurchased) {
       sessionStorage.removeItem('intendedCourseId');
       setIsCheckoutModalOpen(true);
     }
-  }, [user, courseId, isPurchased]);
+  }, [user, courseId, isPurchased, catalogCourse]);
 
   const courseCheckoutData = toCheckoutCourse({
     ...(catalogCourse || {}),
@@ -101,6 +106,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   });
 
   const handleEnrollClick = () => {
+    if (!catalogCourse) return;
     if (!user) {
       sessionStorage.setItem('intendedCourseId', courseId);
       setIsAuthModalOpen(true);
@@ -133,7 +139,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   };
 
   const finalTitle = seoTitle || `${testName} Course & Practice Tests — TypingHub`;
-  const finalDescription = seoDescription || `Practice ${testName} with real exam interface, mock passages, speed analytics and comprehensive syllabus guidelines.`;
+  const finalDescription = seoDescription || `Practice ${testName} with timed practice passages, speed analytics and preparation guidance.`;
   const finalCanonical = canonicalPath ? `https://typinghub.in${canonicalPath}` : `https://typinghub.in/courses/${courseId}`;
 
   return (
@@ -165,14 +171,14 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
               Enroll in the TypingHub {testName} course to unlock practice mock tests, typing passages, and speed and accuracy reports. This independent preparation course does not replace the recruiting authority's skill test.
             </p>
             <div className="course-enroll-chips">
-              <span className="th-pill green">100+ Exam Passages</span>
+              <span className="th-pill green">Practice Passages</span>
               <span className="th-pill blue">{timerMinutes}-Min Timer</span>
-              <span className="th-pill orange">Real Error Deductions</span>
-              <span className="th-pill purple">Qualifying Standards</span>
+              <span className="th-pill orange">Error Analysis</span>
+              <span className="th-pill purple">Practice Targets</span>
             </div>
             <div className="course-enroll-actions">
-              <button type="button" className="th-btn th-btn--primary" onClick={handleEnrollClick}>
-                {isExpired ? `Renew • ₹${priceNumeric}` : `Enroll Now • ₹${priceNumeric}`}
+              <button type="button" className="th-btn th-btn--primary" onClick={handleEnrollClick} disabled={!catalogCourse}>
+                {catalogLoading ? 'Loading course price…' : !catalogCourse ? 'Course currently unavailable' : isExpired ? `Renew • ₹${priceNumeric}` : `Enroll Now • ₹${priceNumeric}`}
               </button>
               <button type="button" className="th-btn th-btn--secondary" onClick={() => navigate('/typing-test')}>
                 Try Free General Test
@@ -187,6 +193,23 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
           hideDurationSelector={hideDurationSelector}
           hidePassageSelector={hidePassageSelector}
         />
+      )}
+      {(courseId === 'ssc-cgl' || courseId === 'ssc-chsl') && (
+        <div className="th-scope course-enroll-scope">
+          <section className="course-enroll-panel" aria-label="Course practice plan">
+            <h2>{courseId === 'ssc-cgl' ? 'Build consistency across full DEST sessions' : 'Organise your CHSL typing preparation'}</h2>
+            <p>{courseId === 'ssc-cgl'
+              ? 'Use the course for repeated 15-minute practice with fresh passages. First record whether you finish the passage, then compare net speed and accuracy across three attempts. A fast short burst does not measure the same skill as completing a full DEST session.'
+              : 'Choose your target post before starting. This course provides timed typing practice; LDC/JSA and DEO requirements differ. Keep the same language and timer when comparing results, and check the official post-specific pattern before planning your sessions.'}</p>
+            <ol>
+              <li>Complete a fresh timed passage and identify the mistakes that recur.</li>
+              <li>Use a short custom drill for those words, punctuation marks or key combinations.</li>
+              <li>Return to a new full passage and compare completion and accuracy before increasing your pace.</li>
+            </ol>
+            <p>The course provides practice access, not an official SSC assessment or a guarantee of qualification. Enrolment details come from the current catalogue; an unavailable price means checkout is unavailable until that information loads.</p>
+            <p><Link to={`/${courseId}-test`}>Try the free {courseId === 'ssc-cgl' ? 'CGL DEST' : 'CHSL'} test first</Link>{' · '}<Link to="/refund-policy">Read the refund policy</Link></p>
+          </section>
+        </div>
       )}
       <ExamInfoContent data={examData} />
 

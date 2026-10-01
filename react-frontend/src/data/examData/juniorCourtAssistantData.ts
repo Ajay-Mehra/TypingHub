@@ -5,37 +5,79 @@ export const juniorCourtAssistantData: ExamInfoData = {
   examName: 'Junior Court Assistant DEST',
   ...examUniqueCopy['junior-court-assistant-test'],
   overview: [
-    'The <strong>Junior Court Assistant DEST</strong> on this page is High Court and District &amp; Sessions Court legal-assistant practice. It is <strong>not</strong> the Supreme Court of India 50-mark JCA merit paper.',
-    'Candidates typically type an English judgment-style passage at about <strong>35 WPM</strong> in <strong>10 minutes</strong>. Confirm whether that court’s notice is qualifying only or adds skill-test marks.'
+    "Use this independent <strong>Junior Court Assistant typing practice</strong> to work on English legal passages and error control. This page does not claim that every court uses the same recruitment pattern.",
+    "The default practice is 10 minutes with a 35 WPM target. Confirm the actual duration, language and selection rules in the court’s current advertisement. Supreme Court recruitment has a separate practice page."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'Common High Court / district JCA slot — check your notice' },
-    { icon: '⌨️', label: 'Typical Speed', value: '35 WPM English', sub: 'Legal passage; some courts also notify Hindi' },
-    { icon: '🌐', label: 'Language', value: 'English legal text', sub: 'Cause titles, citations, and order language' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Usually qualifying', sub: 'Do not assume SCI’s 50-mark merit rule' },
-    { icon: '💻', label: 'Equipment', value: 'Court terminals', sub: 'Court-provided PCs; personal keyboards barred' },
-    { icon: '📄', label: 'Passage Format', value: 'Judgments / orders', sub: 'Not SSC DEST prose or police clerk English' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch typing', sub: 'Punctuation and case names decide net accuracy' },
-    { icon: '⚙️', label: 'Evaluation', value: 'Net speed & errors', sub: 'Follow that High Court or district advertisement' }
+    {
+      "icon": "⌨️",
+      "label": "Practice timer",
+      "value": "10 minutes",
+      "sub": "Tool setting"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Practice speed",
+      "value": "35 WPM",
+      "sub": "Training target"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Text",
+      "value": "English legal passages",
+      "sub": "Names, references and punctuation"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Practice accuracy",
+      "value": "97%",
+      "sub": "Training target, not a court cutoff"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Recruitment rules",
+      "value": "Court-specific",
+      "sub": "Read the current advertisement"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Scoring",
+      "value": "Practice analysis",
+      "sub": "No official marks awarded"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Keyboard",
+      "value": "Your practice setup",
+      "sub": "Check venue instructions separately"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Other courts",
+      "value": "Separate notices",
+      "sub": "Do not mix court requirements"
+    }
   ],
   eligiblePosts: {
-    title: 'Posts That Use High Court / District JCA Typing',
-    posts: [
-      'Junior Court Assistant (High Court)',
-      'Junior Judicial Assistant',
-      'Court Assistant / Ahlmad assistant cadres',
-      'District Court clerical assistants with legal DEST'
+    "title": "Choose the Correct Court Notice",
+    "posts": [
+      "High Court recruitment",
+      "District or subordinate-court recruitment",
+      "Supreme Court recruitment — separate practice page"
     ],
-    footerNote: 'Supreme Court JCA recruitment is a separate 50-mark paper. Use /supreme-court-jca-test for that pattern.'
+    "footerNote": "Similar post titles can have different skill-test and merit rules."
   },
   qualifyingStandards: {
-    title: 'How this DEST is usually judged',
-    notes: [
-      { text: 'Treat 35 WPM English on legal text as the default practice target unless your notice prints another figure', isWarning: false },
-      { text: 'Error limits vary by High Court. Do not copy the SCI 3% cap onto every JCA advertisement', isWarning: false },
-      { text: 'Most High Court JCA skill tests remain qualifying; only some courts add marks', isWarning: true }
+    "title": "Check Your Own Recruitment Standard",
+    "notes": [
+      {
+        "text": "35 WPM is the default practice target on this page."
+      },
+      {
+        "text": "Duration, language, error limits and whether marks count toward merit depend on the court’s notice."
+      }
     ]
   },
   guidelines: {
@@ -71,8 +113,6 @@ export const juniorCourtAssistantData: ExamInfoData = {
     { title: 'Patna High Court', sub: '95% accuracy', path: '/patna-high-court-test' }
   ],
   disclaimer: {
-    text: 'Each High Court and district court prints its own duration, language, and whether typing adds marks. This page is practice guidance, not a substitute for that advertisement.',
-    officialUrl: 'https://www.sci.gov.in',
-    officialLabel: 'Court recruitment notices'
-  }
+    "text": "Independent court-assistant practice. Use the recruiting court’s own advertisement and subsequent instructions for eligibility, timing, language, scoring and accommodations."
+  },
 };

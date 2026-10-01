@@ -14,6 +14,7 @@ const Product = require('../models/Card');
 const { applyBlogArticleSnapshot, isSafeBlogSlug, publishedBlogFilter } = require('../utils/blogCrawlerHtml');
 const { applyExamPageSnapshot } = require('../utils/examCrawlerHtml');
 const { applyProductSnapshot } = require('../utils/productCrawlerHtml');
+const { withRouteAssets } = require('../../react-frontend/scripts/route-assets');
 
 const REACT_BUILD_DIR = path.resolve(__dirname, '../../react-frontend/build');
 
@@ -29,6 +30,11 @@ const getFrontendHtml = (pathname, buildDir = REACT_BUILD_DIR) => {
     : contained && fs.existsSync(routeFile) ? routeFile : path.join(buildDir, 'spa-shell.html');
   if (!fs.existsSync(target)) return null;
   let html = fs.readFileSync(target, 'utf8');
+  // New posts also receive the built article CSS/chunks before the SPA loads.
+  if (cleanPath.startsWith('/blog/')) {
+    const assetFile = path.join(buildDir, 'blog-route-assets.json');
+    if (fs.existsSync(assetFile)) html = withRouteAssets(html, JSON.parse(fs.readFileSync(assetFile, 'utf8')));
+  }
   const canonical = `https://typinghub.in${cleanPath}`
     .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   html = html.replace(/<link\b(?=[^>]*\brel="canonical")[^>]*>/gi,
@@ -104,7 +110,12 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/docs',
   '/developers',
   '/api-docs',
-  '/manifest.json'
+  '/manifest.json',
+  '/partners',
+  '/request-a-course',
+  '/affiliate',
+  '/affiliate/dashboard',
+  '/admin/affiliate-business'
 ]);
 
 // Match real course pages from App.tsx; a broad /courses/* allowlist turns
@@ -161,7 +172,7 @@ const sendLookupUnavailable = (res) => {
 
 const withBlogArticleHtml = async (pathname, html) => {
   const slug = blogArticleSlug(pathname);
-  if (!slug || !html || !/<div id="root"><\/div>/.test(html)) return html;
+  if (!slug || !html || (!/<div id="root"><\/div>/.test(html) && !html.includes('<!--typinghub-blog:start-->'))) return html;
   const blog = await Blog.findOne(publishedBlogFilter(slug)).lean();
   return blog ? applyBlogArticleSnapshot(html, blog) : html;
 };
@@ -339,7 +350,7 @@ const agentReadinessMiddleware = async (req, res, next) => {
       capabilities: [
         'Government CBT exam simulations (SSC CGL, CHSL, RRB NTPC, Supreme Court JCA)',
         'Hindi Remington GAIL and Inscript keyboard layouts',
-        'Official Gross WPM, Net WPM, and KDPH speed metrics',
+        'Practice Gross WPM, Net WPM, and KDPH speed metrics',
         'Verifiable digital certificates with tamper-proof QR code',
         '30-level touch typing step-by-step curriculum'
       ]
@@ -388,7 +399,10 @@ const agentReadinessMiddleware = async (req, res, next) => {
   // 3. Known routes for browsers (HTML)
   res.setHeader('Vary', 'Accept, Accept-Encoding');
   if (/^\/(admin-secret-9382xj|user\/|blog\/preview$|typing-level-practice$|typing-engine-practice$|competition-test$)/.test(pathname)
-      || /^\/courses\/complete-typing-course\/level\//.test(pathname)) {
+      || /^\/courses\/complete-typing-course\/level\//.test(pathname)
+      || /^\/affiliate(\/|$)/.test(pathname)
+      || pathname === '/request-a-course'
+      || pathname === '/admin/affiliate-business') {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   }
   let html = getFrontendHtml(pathname);

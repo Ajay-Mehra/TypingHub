@@ -6,30 +6,24 @@
  */
 const examUniqueCopy = {
   'ssc-cgl-test': {
-    heading: 'SSC CGL DEST',
-    description: 'SSC CGL DEST is a 15-minute qualifying data-entry test of about 2000 key depressions. Category-wise error limits decide pass or fail; DEST marks are not added to CGL merit.',
-    whatDiffers: [
-      'CGL DEST is a data-entry speed test, not a 10-minute clerk WPM paper. You must finish about 2000 key depressions in 15 minutes on SSC software. That is closer to 27 WPM than the 35 WPM CHSL LDC bar.',
-      'The paper is qualifying only. A clean DEST does not raise your CGL rank; a failed DEST still blocks Tax Assistant and other DEST-linked posts even if the written score is high.',
-      'Error allowance is category-based (UR is tighter than reserved categories). Practice the SSC full-mistake and half-mistake count, not a flat 95% accuracy target copied from court pages.'
+    "heading": "SSC CGL DEST",
+    "description": "Free SSC CGL DEST practice: 15-minute typing sessions, speed and error analysis, official notice references and a preparation routine.",
+    "whatDiffers": [
+      "DEST is a longer data-entry task than CHSL LDC/JSA typing: the cited CGL notice specifies about 2000 key depressions over 15 minutes.",
+      "DEST is qualifying and applies to all CGL posts under the cited notice, with specific exemption conditions. Higher standards apply to some posts.",
+      "Treat the tool’s pass indicator and weighted errors as practice feedback. Use the applicable SSC evaluation and cutoff documents for your actual recruitment."
     ],
-    uniqueFaqs: [
-      { tag: 'DEST vs WPM', q: 'Is SSC CGL DEST the same as a 35 WPM typing test?', a: 'No. DEST measures about 2000 key depressions in 15 minutes. Treating it like CHSL 35 WPM or a 10-minute clerk test under-prepares you for the longer passage.' },
-      { tag: 'MERIT', q: 'Do DEST marks increase the CGL final score?', a: 'No. DEST is pass or fail. Only qualifying it keeps DEST-linked posts open.' }
-    ]
+    "uniqueFaqs": []
   },
   'ssc-chsl-test': {
-    heading: 'SSC CHSL Typing Test',
-    description: 'SSC CHSL typing is qualifying. LDC and JSA sit 10 minutes at 35 WPM English or 30 WPM Hindi; DEO sits 15 minutes at a higher key-depression rate.',
-    whatDiffers: [
-      'CHSL splits duration by post. LDC and JSA get 10 minutes; DEO and DEO Grade-A get 15 minutes. CGL DEST is always 15 minutes and counts key depressions, not the CHSL 35/30 WPM pair.',
-      'Language is locked at application. You cannot switch English to Hindi on test day. 35 WPM English equals about 10,500 KDPH; 30 WPM Hindi equals about 9,000 KDPH.',
-      'Like CGL, CHSL typing is qualifying only. Speed above the cut-off does not add CHSL merit marks. Fail the skill test and the written rank does not save the post.'
+    "heading": "SSC CHSL Typing Test",
+    "description": "Free SSC CHSL typing practice for LDC/JSA and DEO preparation, with speed targets, timed practice, error feedback and official notice references.",
+    "whatDiffers": [
+      "LDC/JSA and DEO have different patterns: the cited CHSL 2025 notice gives LDC/JSA a 10-minute typing task and DEO a 15-minute skill test.",
+      "For LDC/JSA, 35 WPM English is about 10,500 KDPH and 30 WPM Hindi is about 9,000 KDPH. The application’s chosen medium matters.",
+      "DEO posts can require 8,000 or 15,000 KDPH. Choose the correct post-specific pattern instead of assuming the LDC/JSA threshold applies."
     ],
-    uniqueFaqs: [
-      { tag: 'LDC vs DEO', q: 'Why do some CHSL posts get 15 minutes?', a: 'DEO posts use a longer DEST-style slot. LDC and JSA stay on the 10-minute 35/30 WPM typing test.' },
-      { tag: 'LANGUAGE', q: 'Can I change English to Hindi at the venue?', a: 'No. The language chosen in the application is used for the skill test.' }
-    ]
+    "uniqueFaqs": []
   },
   'rrb-ntpc-test': {
     heading: 'RRB NTPC Typing Test',
@@ -71,30 +65,24 @@ const examUniqueCopy = {
     ]
   },
   'junior-court-assistant-test': {
-    heading: 'Junior Court Assistant DEST',
-    description: 'High Court and district Junior Court Assistant practice uses legal passages at about 35 WPM English. This is not the Supreme Court of India 50-mark JCA merit paper.',
-    whatDiffers: [
-      'This URL is High Court and subordinate-court Junior Court Assistant DEST practice. The Supreme Court JCA page is a separate 50-mark merit paper with a hard 3% error cap.',
-      'Expect judgment-style English, cause titles, and citation punctuation at about 35 WPM in 10 minutes. District clerk pages on this site sit nearer 30/25 WPM and 90% accuracy.',
-      'Most High Court JCA skill tests are qualifying unless that court’s notice says marks are added. Do not assume SCI’s 25-out-of-50 rule applies here.'
+    "heading": "Junior Court Assistant DEST",
+    "description": "Junior Court Assistant typing practice on legal text, with a 10-minute timer and error analysis. Confirm the court-specific recruitment requirements.",
+    "whatDiffers": [
+      "This page offers general court-assistant practice. It does not assert a single recruitment pattern for all High Courts or district courts.",
+      "Use the 10-minute, 35 WPM setting as a practice target. Duration, language, marks and cutoffs must come from the court’s current advertisement.",
+      "For Supreme Court preparation, use the separate Supreme Court page and check the Supreme Court’s own recruitment instructions."
     ],
-    uniqueFaqs: [
-      { tag: 'NOT SCI', q: 'Is this the Supreme Court of India JCA exam?', a: 'No. Use /supreme-court-jca-test for the SCI 50-mark paper. This page is High Court and district Junior Court Assistant pattern practice.' },
-      { tag: 'SPEED', q: 'What speed should I practise?', a: 'Target 35 WPM English on legal text with careful punctuation. Confirm the latest notice for that High Court or district court.' }
-    ]
+    "uniqueFaqs": []
   },
   'up-police-test': {
-    heading: 'UP Police Typing Test',
-    description: 'UPPRPB Computer Operator and ASI Clerk typing is 15 minutes English at 30 WPM and 15 minutes Hindi at 25 WPM on Mangal Inscript, with about 85% accuracy.',
-    whatDiffers: [
-      'UP Police uses two 15-minute papers, not one 10-minute clerk slot. English 30 WPM and Hindi 25 WPM are both required for Computer Operator / ASI Clerk-style posts.',
-      'Hindi is Mangal on Inscript. That is not NTPC Remington Gail and not UPSSSC’s Kruti Dev 010 option set.',
-      'Accuracy is about 85%, looser than Patna High Court 95% or SCI 3% error. The clock is longer, so stamina matters as much as peak WPM.'
+    "heading": "UP Police Typing Test",
+    "description": "Independent UP Police typing practice with timed English and Hindi preparation guidance. Check the exact post and recruitment notice before choosing a target.",
+    "whatDiffers": [
+      "Computer Operator and ASI recruitment instructions are not interchangeable. Confirm the exact post before choosing a language, layout and duration.",
+      "The linked historical UPPRPB Computer Operator technical document describes English and Hindi sessions. It does not establish the rules for every later police recruitment.",
+      "The 85% accuracy indicator in this practice configuration is a TypingHub training target, not a universal UP Police cutoff."
     ],
-    uniqueFaqs: [
-      { tag: 'DURATION', q: 'How long is the UP Police typing test?', a: 'Fifteen minutes for English and fifteen minutes for Hindi in the Computer Operator / ASI Clerk pattern used on this page.' },
-      { tag: 'FONT', q: 'Which Hindi font does UP Police use?', a: 'Mangal with Inscript layout, as used in recent UPPRPB computer-operator notifications.' }
-    ]
+    "uniqueFaqs": []
   },
   'bihar-police-test': {
     heading: 'Bihar Police Typing Test',
@@ -123,17 +111,14 @@ const examUniqueCopy = {
     ]
   },
   'allahabad-high-court-test': {
-    heading: 'Allahabad High Court Test',
-    description: 'Allahabad High Court RO/ARO style typing is a 20-minute, 50-mark English paper of about 500 words at 25 WPM. Twenty-five marks are typically needed to qualify.',
-    whatDiffers: [
-      'AHC is a 20-minute English paper, not the usual 10-minute clerk test. Speed looks low (25 WPM) because the passage is long (~500 words) and the score is out of 50.',
-      'Marks are added toward RO, ARO, Computer Assistant, and APS-style merit. That is the opposite of SSC DEST, which never adds skill-test marks.',
-      'Hindi clerk posts in the same High Court family may still advertise 25 WPM Hindi on Mangal or Inscript. Do not mix that sheet with this 20-minute English RO paper.'
+    "heading": "Allahabad High Court Test",
+    "description": "Practise Allahabad High Court typing with a 20-minute timer and legal passages. Compare dated RO/ARO guidance with the current recruitment notice.",
+    "whatDiffers": [
+      "This practice uses a 20-minute session. The linked 2021 RO/ARO/Computer Assistant material is a dated reference and must not be applied automatically to APS or later recruitments.",
+      "Legal passages need careful handling of names, dates, references and punctuation. Review skipped text as well as speed after each session.",
+      "TypingHub provides practice analytics, not an official score out of 50. Do not convert its character errors into a claimed 0.1-mark court penalty."
     ],
-    uniqueFaqs: [
-      { tag: 'DURATION', q: 'Why is Allahabad High Court 20 minutes?', a: 'The RO/ARO computer typing sheet is a long English passage (~500 words) scored out of 50, not a 10-minute 35 WPM DEST.' },
-      { tag: 'MARKS', q: 'Is the typing test only qualifying?', a: 'On recent AHC RO/ARO cycles the typing score counts. A common bar is 25 out of 50.' }
-    ]
+    "uniqueFaqs": []
   },
   'kvs-nvs-test': {
     heading: 'KVS / NVS JSA Typing Test',

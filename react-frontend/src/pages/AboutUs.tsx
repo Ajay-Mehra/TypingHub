@@ -3,295 +3,423 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faBullseye,
-  faCheckCircle,
-  faEye,
-  faGraduationCap,
-  faChartLine,
-  faCertificate,
-  faClock,
-  faAward,
+  faArrowRight,
   faBook,
-  faKeyboard,
-  faInfoCircle,
-  faRocket,
-  faGlobe,
+  faCalendarAlt,
+  faChartLine,
+  faChevronRight,
+  faClock,
+  faGraduationCap,
   faHeadset,
-  faShieldAlt,
-  faTrain,
-  faGavel
+  faInfoCircle,
+  faKeyboard,
+  faLaptopCode,
+  faLayerGroup,
+  faMapMarkerAlt,
+  faQrcode,
+  faRupeeSign,
+  faShieldAlt
 } from '@fortawesome/free-solid-svg-icons';
 import '../styles/th-system.css';
-import '../styles/th-doc.css';
+import './AboutUs.css';
+
+const REVIEWED_ON = '1 October 2026';
+const REVIEWED_ISO = '2026-10-01';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'AboutPage',
+      '@id': 'https://typinghub.in/about-us#page',
+      url: 'https://typinghub.in/about-us',
+      name: 'About TypingHub',
+      description: 'Independent typing practice site for SSC CGL, CHSL, RRB NTPC, police and court exams, with exam-pattern mocks and QR-verified certificates.',
+      inLanguage: 'en-IN',
+      dateModified: REVIEWED_ISO,
+      isPartOf: { '@id': 'https://typinghub.in/#website' },
+      about: { '@id': 'https://typinghub.in/#organization' },
+      mainEntity: { '@id': 'https://typinghub.in/#organization' }
+    },
+    {
+      '@type': 'Organization',
+      '@id': 'https://typinghub.in/#organization',
+      name: 'TypingHub',
+      url: 'https://typinghub.in',
+      foundingDate: '2023',
+      description: 'Independent typing practice website for SSC, RRB, court, police and state government typing skill tests.',
+      address: { '@type': 'PostalAddress', addressLocality: 'New Delhi', addressRegion: 'Delhi', addressCountry: 'IN' },
+      email: 'support@typinghub.in',
+      contactPoint: [
+        { '@type': 'ContactPoint', contactType: 'customer support', email: 'support@typinghub.in', availableLanguage: ['en', 'hi'] },
+        { '@type': 'ContactPoint', contactType: 'billing support', email: 'payments@typinghub.in', availableLanguage: ['en', 'hi'] }
+      ],
+      sameAs: ['https://t.me/TypingHubOfficial']
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://typinghub.in/' },
+        { '@type': 'ListItem', position: 2, name: 'About Us', item: 'https://typinghub.in/about-us' }
+      ]
+    }
+  ]
+};
 
 const AboutUs: React.FC = () => {
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
-  const topAnnouncements = [
-    { icon: faGlobe, text: 'SSC, Railway, Police & Courts', tone: 'is-blue' },
-    { icon: faKeyboard, text: 'Exam-pattern mock layouts', tone: 'is-green' },
-    { icon: faCertificate, text: 'QR verified certificates', tone: 'is-orange' },
-    { icon: faHeadset, text: 'Practice any time', tone: 'is-purple' }
-  ];
-
-  const examCards = [
+  // 4 Master KPI metrics (DepartmentHome style)
+  const masterKpis = [
     {
-      to: '/ssc-cgl-test',
-      icon: faGraduationCap,
-      accent: 'blue',
-      title: 'SSC CGL DEST',
-      desc: '15-minute Data Entry Speed Test with key-depression scoring for Tax Assistant and similar posts.',
-      cta: 'Start CGL mock'
+      icon: faCalendarAlt,
+      value: '2023',
+      label: 'Platform Established',
+      sub: 'Founded in New Delhi, India',
+      tone: 'blue'
     },
     {
-      to: '/ssc-chsl-test',
+      icon: faLaptopCode,
+      value: '20+',
+      label: 'Active Exam Mocks',
+      sub: 'SSC, RRB, Courts & Police',
+      tone: 'green'
+    },
+    {
       icon: faKeyboard,
-      accent: 'green',
-      title: 'SSC CHSL Typing',
-      desc: '10-minute LDC/JSA skill test at 35 WPM English or 30 WPM Hindi.',
-      cta: 'Start CHSL mock'
+      value: '3 Engines',
+      label: 'Hindi Font Layouts',
+      sub: 'Krutidev 010, Inscript, Remington',
+      tone: 'orange'
     },
     {
-      to: '/rrb-ntpc-test',
-      icon: faTrain,
-      accent: 'orange',
-      title: 'RRB NTPC CBTST',
-      desc: '10-minute railway skill test. English 30 WPM or Hindi 25 WPM; Backspace is typically locked in the hall.',
-      cta: 'Start NTPC mock'
-    },
-    {
-      to: '/junior-court-assistant-test',
-      icon: faGavel,
-      accent: 'purple',
-      title: 'Court DEST',
-      desc: 'High-accuracy legal passages for High Court and District Court clerk tests.',
-      cta: 'Start court mock'
+      icon: faRupeeSign,
+      value: '100% Free',
+      label: 'Universal Core Access',
+      sub: 'Unlimited mocks & certificate PDFs',
+      tone: 'purple'
     }
   ];
 
-  const facts = [
-    { icon: faAward, family: 'blue', title: 'Exam-pattern scoring', desc: 'Time limits, fonts and error rules follow the exam page you open — not a generic typing game.' },
-    { icon: faGlobe, family: 'green', title: 'Hindi and English', desc: 'English QWERTY plus Hindi Krutidev 010 and Mangal Inscript / Remington.' },
-    { icon: faChartLine, family: 'orange', title: 'Instant metrics', desc: 'Gross WPM, Net WPM, accuracy and backspace count after every attempt.' },
-    { icon: faCertificate, family: 'purple', title: 'QR certificates', desc: 'The free certificate test issues a PDF with a unique ID you can verify on this site.' },
-    { icon: faBook, family: 'blue', title: '30-level course', desc: 'Optional paid lessons from home row to exam speed. Core mocks stay free.' },
-    { icon: faClock, family: 'green', title: 'Unlimited free mocks', desc: 'Sit SSC, Railway, police and court tests in the browser with no attempt cap.' }
+
+  // Technical Registry Specifications (clean icon + label + value)
+  const registrySpecs = [
+    { label: 'Platform Entity', val: 'Independent typing exam simulator & practice portal', icon: faLaptopCode },
+    { label: 'Location', val: 'Based in New Delhi, India', icon: faMapMarkerAlt },
+    { label: 'Supported Layouts', val: 'English QWERTY · Krutidev 010 · Mangal Inscript · Remington GAIL', icon: faKeyboard },
+    { label: 'Target Exam Boards', val: 'Staff Selection (SSC), Railways (RRB), High Courts, Police & State PSCs', icon: faLayerGroup },
+    { label: 'Affiliation Status', val: 'None. 100% Independent (Not linked to SSC, RRB or any govt body)', icon: faShieldAlt },
+    { label: 'Certificate System', val: 'Free QR-verifiable typing certificates with tamper-proof verification hashes', icon: faQrcode },
+    { label: 'Evaluation Engine', val: 'Gross WPM, Net WPM, KDPH and mistake deductions using published SSC/RRB rules where available; recruiting authorities apply their own evaluation', icon: faChartLine },
+    { label: 'Candidate Support', val: 'We usually reply within one working day (support@typinghub.in & Telegram)', icon: faClock }
   ];
 
-  const timeline = [
-    { year: '2023', title: 'Founded', desc: 'TypingHub started so government-exam typing practice would match the hall, not a blank notepad.', family: 'blue' },
-    { year: '2024', title: 'Exam courses', desc: 'Added structured paths for SSC, RRB and related papers alongside the free mocks.', family: 'green' },
-    { year: '2025', title: 'Exam layout simulators', desc: 'Timers, fonts and scoring were aligned to SSC, RRB and court rules.', family: 'orange' },
-    { year: '2026', title: 'Guides and live sessions', desc: 'Published exam guides, TypeGear and scheduled live tests on the same practice engines.', family: 'purple' }
+  // Evolution Roadmap Milestones
+  const roadmap = [
+    {
+      year: '2023',
+      phase: 'Phase 01 · Origin',
+      title: 'Founded in New Delhi',
+      desc: 'Created to provide government-exam typing practice that matches real CBT exam conditions rather than basic text notepads. Built our first authentic Krutidev 010 typing engine.'
+    },
+    {
+      year: '2024',
+      phase: 'Phase 02 · Expansion',
+      title: 'Courses & Certificate Registry',
+      desc: 'Introduced guided touch-typing courses, launched 20+ specialized exam mock patterns, and established the public QR-verifiable certificate registry for student qualifications.'
+    },
+    {
+      year: '2025',
+      phase: 'Phase 03 · Precision',
+      title: 'Exam-Style Practice Interface',
+      desc: 'Added timers, backspace rules and a multi-page text view to a practice interface modelled on common computer-based typing tests; it is not official exam software.'
+    },
+    {
+      year: '2026',
+      phase: 'Phase 04 · Scale',
+      title: 'Pan-India Practice Infrastructure',
+      desc: 'Expanded coverage to High Courts, State Police, and CPCT exams. Introduced TypeGear student equipment and occasional live competitions with leaderboards.'
+    }
   ];
 
   return (
-    <div id="about-us-page" className="th-scope th-doc">
+    <div id="about-us-page" className="about-page">
       <Helmet>
-        <title>About Us — TypingHub | Govt exam typing practice</title>
-        <meta name="description" content="TypingHub is an independent typing practice site for SSC CGL, CHSL, RRB NTPC, police and court exams, with exam-pattern mocks and QR-verified certificates." />
-        <meta name="keywords" content="TypingHub about us, government typing exam platform, SSC DEST practice, RRB NTPC typing, Hindi Krutidev Mangal typing" />
+        <title>About Us | Independent Typing Practice for Government Exams | TypingHub</title>
+        <meta
+          name="description"
+          content="Learn about TypingHub, an independent typing practice platform founded in New Delhi in 2023. We provide exam-pattern mocks for SSC, RRB NTPC, Court & Police tests with free QR-verified certificates."
+        />
+        <meta name="keywords" content="about typinghub, typing practice new delhi, ssc cgl typing test, rrb ntpc typing test, hindi typing practice, krutidev typing, mangal inscript typing, free typing certificate" />
         <link rel="canonical" href="https://typinghub.in/about-us" />
+        <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
       </Helmet>
 
-      <section className="doc-section doc-head is-centered">
-        <h1>Empowering India&apos;s Government Exam Aspirants</h1>
-        <p className="doc-head-lead">
-          Independent typing practice for SSC CGL, CHSL, RRB NTPC, police and court exams —
-          exam-pattern mocks, Hindi and English layouts, and QR-verified certificates.
-        </p>
-        <div className="doc-meta is-compact">
-          {topAnnouncements.map((ann) => (
-            <span className={`doc-meta-pill ${ann.tone}`} key={ann.text}>
-              <FontAwesomeIcon icon={ann.icon} aria-hidden="true" /> {ann.text}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      <section className="doc-section" aria-labelledby="au-mv-heading">
-        <h2 className="home-section-heading" id="au-mv-heading">
-          <FontAwesomeIcon icon={faBullseye} className="home-section-icon" aria-hidden="true" />
-          Our Mission &amp; Vision
-        </h2>
-        <p className="home-section-subtext">
-          What we are building, and where it is going.
-        </p>
-
-        <div className="th-grid doc-grid-2">
-          <div className="doc-statement blue">
-            <div className="doc-statement-head">
-              <span className="th-icon" aria-hidden="true">
-                <FontAwesomeIcon icon={faBullseye} />
-              </span>
+      {/* 0. Preserved Top Navy Strip */}
+      <div className="au-strip">
+        <div className="au-strip-top">
+          <div className="au-strip-inner">
+            <div className="au-strip-badge">
+              <FontAwesomeIcon icon={faShieldAlt} className="au-strip-badge-icon" />
               <div>
-                <span className="doc-statement-eyebrow">Mission</span>
-                <h3>Make exam-grade typing practice available to everyone</h3>
+                <span>Independent practice platform</span>
+                <strong>About TypingHub</strong>
               </div>
             </div>
-            <p className="doc-statement-lead">
-              High-quality, accessible typing practice that follows published exam rules — so students
-              are not surprised by the interface on test day.
-            </p>
-            <ul className="doc-statement-points">
-              <li>
-                <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
-                <span>Drills tailored to each exam board&apos;s speed, duration and error rules.</span>
-              </li>
-              <li>
-                <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
-                <span>Accuracy first, then speed — the same order most qualifying papers use.</span>
-              </li>
-              <li>
-                <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
-                <span>Free mocks stay free. Courses are optional.</span>
-              </li>
-            </ul>
+            <div className="au-strip-note">
+              <FontAwesomeIcon icon={faInfoCircle} />
+              <span>Not affiliated with SSC, RRB or any government body</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="about-content-wrapper">
+        {/* 1. Hero Section (Home Hero Visual Polish + Compact Proportioned Action Buttons) */}
+        <section className="about-section about-hero-section">
+          <div className="about-hero-top-row">
+            <nav className="about-breadcrumb" aria-label="Breadcrumb">
+              <Link to="/">Home</Link>
+              <FontAwesomeIcon icon={faChevronRight} className="bc-sep" />
+              <span>About Us</span>
+              <FontAwesomeIcon icon={faChevronRight} className="bc-sep" />
+              <span className="bc-current">Platform Architecture</span>
+            </nav>
+            <div className="about-hero-status-pill">
+              <span className="live-pulse-dot" aria-hidden="true"></span>
+              <span>INDEPENDENT PRACTICE PLATFORM · SINCE 2023 · NEW DELHI, INDIA</span>
+            </div>
           </div>
 
-          <div className="doc-statement purple">
-            <div className="doc-statement-head">
-              <span className="th-icon" aria-hidden="true">
-                <FontAwesomeIcon icon={faEye} />
-              </span>
-              <div>
-                <span className="doc-statement-eyebrow">Vision</span>
-                <h3>Stay a useful, honest practice site for Indian typing exams</h3>
+          <div className="about-hero-main">
+            <div className="about-hero-left">
+              <h1 id="au-title" className="about-hero-title">
+                Independent Typing Practice for <span className="hero-title-highlight">Government Exams</span>
+              </h1>
+              <p className="about-hero-lead">
+                TypingHub is an independent typing practice website with <strong className="hero-strong">exam-pattern mocks</strong>, detailed mistake reports, and Hindi and English layouts for SSC, Railways, High Courts, and State recruitment boards.
+              </p>
+
+              <div className="about-hero-trust-row">
+                <span className="trust-chip">
+                  <FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" /> Real Exam Pattern &amp; Timers
+                </span>
+                <span className="trust-chip">
+                  <FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /> Hindi (Krutidev &amp; Mangal) &amp; English
+                </span>
+                <span className="trust-chip">
+                  <FontAwesomeIcon icon={faQrcode} aria-hidden="true" /> Free QR-Verified Certificates
+                </span>
+                <span className="trust-chip trust-chip--free">
+                  100% Free Core Access
+                </span>
+              </div>
+
+              {/* Proportioned Compact Action Buttons */}
+              <div className="about-hero-actions">
+                <Link to="/typing-test" className="about-btn about-btn-primary">
+                  <FontAwesomeIcon icon={faKeyboard} />
+                  <span>Start Free Mock Test</span>
+                  <FontAwesomeIcon icon={faArrowRight} className="btn-arrow" />
+                </Link>
+                <Link to="/exam-wise-test" className="about-btn about-btn-secondary">
+                  <FontAwesomeIcon icon={faLayerGroup} />
+                  <span>Browse Exam Mocks</span>
+                </Link>
+                <Link to="/typing-course" className="about-btn about-btn-ghost">
+                  <FontAwesomeIcon icon={faGraduationCap} />
+                  <span>Typing Courses</span>
+                </Link>
+                <Link to="/contact-us" className="about-btn about-btn-outline">
+                  <FontAwesomeIcon icon={faHeadset} />
+                  <span>Candidate Desk</span>
+                </Link>
               </div>
             </div>
-            <p className="doc-statement-lead">
-              Keep exam-pattern mocks, Hindi and English layouts, and QR-verified certificates
-              accurate and free of unverifiable claims.
-            </p>
-            <ul className="doc-statement-points">
-              <li>
-                <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
-                <span>Not affiliated with SSC, RRB or any government body.</span>
-              </li>
-              <li>
-                <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
-                <span>This is practice software, not official NIC or TCS exam software.</span>
-              </li>
-              <li>
-                <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
-                <span>Helpdesk replies within one working day.</span>
-              </li>
-            </ul>
+
+            {/* Direct Large Logo without separate section box */}
+            <div className="about-hero-logo-pane" aria-hidden="true">
+              <img
+                src="/images/Main_LOGO.webp"
+                alt="TypingHub Official Logo"
+                className="about-hero-large-logo"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.src = target.src.replace('.webp', '.png');
+                }}
+              />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="doc-section" aria-labelledby="au-story-heading">
-        <h2 className="home-section-heading" id="au-story-heading">
-          <FontAwesomeIcon icon={faInfoCircle} className="home-section-icon" aria-hidden="true" />
-          Why TypingHub exists
-        </h2>
-        <p className="home-section-subtext">
-          Written exams had online platforms. Typing tests often did not.
-        </p>
-
-        <div className="doc-story">
-          <p>
-            Government exam aspirants could practise GS and maths online, but typing still meant a
-            notepad or an outdated desktop tool. Those setups missed DEST key-depression counts,
-            Backspace locks, and the fonts used in SSC, Railway and court halls.
-          </p>
-          <p>
-            TypingHub is an independent practice site for that gap: exam-pattern mocks, Hindi and
-            English layouts, instant evaluation, and a QR-verified certificate if you clear the free
-            certificate test. We are not a recruitment board.
-          </p>
-        </div>
-      </section>
-
-      <section className="doc-section" aria-labelledby="au-exams-heading">
-        <h2 className="home-section-heading" id="au-exams-heading">
-          <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" aria-hidden="true" />
-          Practice the same exams as on Home
-        </h2>
-        <p className="home-section-subtext">
-          Open a mock built to that exam&apos;s own pattern. More papers sit under Exam Wise Test.
-        </p>
-
-        <div className="th-grid doc-grid-4">
-          {examCards.map((exam) => (
-            <Link key={exam.to} to={exam.to} className={`th-card th-card--accent ${exam.accent}`}>
-              <div className={`th-icon ${exam.accent}`}>
-                <FontAwesomeIcon icon={exam.icon} aria-hidden="true" />
+        {/* 2. Admin 4-Pillar KPI Metrics Grid */}
+        <section className="about-section about-kpi-section">
+          <div className="master-kpi-grid">
+            {masterKpis.map((kpi, idx) => (
+              <div key={idx} className={`kpi-card kpi-${kpi.tone}`}>
+                <div className="kpi-icon-tile">
+                  <FontAwesomeIcon icon={kpi.icon} />
+                </div>
+                <div className="kpi-body">
+                  <span className="kpi-label">{kpi.label}</span>
+                  <div className="kpi-value">{kpi.value}</div>
+                  <span className="kpi-sub">{kpi.sub}</span>
+                </div>
               </div>
-              <h3>{exam.title}</h3>
-              <p>{exam.desc}</p>
-              <span className={`th-btn th-btn--sm th-btn--soft th-btn--block ${exam.accent}`}>
-                {exam.cta}
-              </span>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. Origin & Operating Principles (Sleek 2-Column Institutional Layout matching Registry) */}
+        <section className="about-section about-story-section">
+          <div className="about-section-head">
+            <div className="section-head-title-wrap">
+              <h2>
+                <FontAwesomeIcon icon={faBook} className="about-head-icon" aria-hidden="true" />
+                Our Origin &amp; Operating Commitments
+              </h2>
+              <p>Why we started TypingHub in New Delhi and what we commit to candidates.</p>
+            </div>
+            <span className="about-count-badge">Based in New Delhi · Since 2023</span>
+          </div>
+
+          <div className="origin-layout-grid">
+            {/* Left Column: Founding Mission Story */}
+            <div className="origin-story-card">
+              <span className="origin-story-pill">FOUNDING MISSION · NEW DELHI</span>
+              <h3 className="origin-story-title">Why We Built TypingHub</h3>
+              <p className="origin-story-lead">
+                Aspirants spend months studying for written examinations, only to face unexpected disqualification on typing test day because generic text apps do not simulate real CBT exam conditions.
+              </p>
+              <p className="origin-story-text">
+                Seeing hardworking candidates struggle because the live examination interface surprised them on test day sparked our journey. In 2023, we set out from New Delhi to build a practice interface modelled on common computer-based typing tests used by recruiting boards (SSC, Railways, Courts, Police); it is not official exam software. Today, TypingHub serves as a reliable practice ground across India, empowering students to build muscle memory, master bilingual layout ergonomics, and conquer typing examinations with absolute confidence.
+              </p>
+            </div>
+
+            {/* Right Column: 3 Core Principles matching Platform Registry cards */}
+            <div className="origin-principles-stack">
+              <div className="origin-principle-card">
+                <div className="origin-principle-top">
+                  <FontAwesomeIcon icon={faShieldAlt} className="origin-principle-icon" />
+                  <span className="origin-principle-label">100% Independent &amp; Free Core Access</span>
+                </div>
+                <p className="origin-principle-desc">
+                  TypingHub is completely independent and not linked to SSC, RRB or any govt body. Core typing mock tests, custom tests, and QR certificates remain 100% free with unlimited attempts.
+                </p>
+              </div>
+
+              <div className="origin-principle-card">
+                <div className="origin-principle-top">
+                  <FontAwesomeIcon icon={faChartLine} className="origin-principle-icon" />
+                  <span className="origin-principle-label">Transparent Scoring</span>
+                </div>
+                <p className="origin-principle-desc">
+                  Our scoring uses published SSC/RRB rules where available to calculate Gross WPM, Net WPM, KDPH, and full/half mistake deductions. Recruiting authorities apply their own evaluation.
+                </p>
+              </div>
+
+              <div className="origin-principle-card">
+                <div className="origin-principle-top">
+                  <FontAwesomeIcon icon={faHeadset} className="origin-principle-icon" />
+                  <span className="origin-principle-label">Human Support (1 working day)</span>
+                </div>
+                <p className="origin-principle-desc">
+                  Questions about fonts, layouts, scoring or certificate verification are answered by a person. We usually reply within one working day.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Technical Registry & Compliance Console (8 Verified Specifications) */}
+        <section className="about-section about-registry-section">
+          <div className="about-section-head">
+            <div className="section-head-title-wrap">
+              <h2>
+                <FontAwesomeIcon icon={faLayerGroup} className="about-head-icon" aria-hidden="true" />
+                Platform Registry &amp; Verified Specifications
+              </h2>
+              <p>Official operational data and technical compliance standards of the TypingHub platform.</p>
+            </div>
+            <span className="about-count-badge">8 Verified Specifications</span>
+          </div>
+
+          <div className="registry-specs-grid">
+            {registrySpecs.map((spec, idx) => (
+              <div key={idx} className="registry-spec-card">
+                <div className="reg-spec-top">
+                  <FontAwesomeIcon icon={spec.icon} className="reg-spec-icon" />
+                  <span className="reg-spec-label">{spec.label}</span>
+                </div>
+                <div className="reg-spec-value">{spec.val}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. Evolution Journey & Milestones (Interactive Connected Timeline) */}
+        <section className="about-section about-timeline-section">
+          <div className="about-section-head">
+            <div className="section-head-title-wrap">
+              <h2>
+                <FontAwesomeIcon icon={faClock} className="about-head-icon" aria-hidden="true" />
+                Evolution Journey &amp; Milestones
+              </h2>
+              <p>From an independent idea in New Delhi to an all-India exam preparation platform.</p>
+            </div>
+            <span className="about-count-badge">2023 — Present</span>
+          </div>
+
+          <div className="timeline-track-container">
+            <div className="timeline-spine" aria-hidden="true"></div>
+            <div className="timeline-items-grid">
+              {roadmap.map((item, idx) => (
+                <div key={idx} className="timeline-item-card">
+                  <div className="timeline-year-badge">
+                    <span>{item.year}</span>
+                  </div>
+                  <div className="timeline-card-content">
+                    <span className="timeline-phase-pill">{item.phase}</span>
+                    <h3 className="timeline-card-title">{item.title}</h3>
+                    <p className="timeline-card-desc">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 6. Support Strip (Matching Home page .home-support-strip layout exactly) */}
+        <section className="about-section home-support-strip" aria-labelledby="about-support-heading">
+          <div className="home-support-icon" aria-hidden="true">
+            <FontAwesomeIcon icon={faHeadset} />
+          </div>
+          <div className="home-support-copy">
+            <span className="home-support-eyebrow">Candidate Desk · New Delhi</span>
+            <h2 id="about-support-heading">Ready to conquer your typing exam with zero stress?</h2>
+            <p>
+              Practice exam-pattern mocks, build muscle memory, and earn your free QR-verified typing certificate. We usually reply within one working day.
+            </p>
+          </div>
+          <div className="home-support-actions">
+            <Link to="/typing-test" className="th-btn th-btn--primary th-btn--sm">
+              <span>Start Free Practice</span>
+              <FontAwesomeIcon icon={faArrowRight} />
             </Link>
-          ))}
-        </div>
-      </section>
+            <Link to="/typing-course" className="th-btn th-btn--secondary th-btn--sm">
+              <FontAwesomeIcon icon={faGraduationCap} />
+              <span>Explore Courses</span>
+            </Link>
+          </div>
+        </section>
 
-      <section className="doc-section" aria-labelledby="au-facts-heading">
-        <h2 className="home-section-heading" id="au-facts-heading">
-          <FontAwesomeIcon icon={faShieldAlt} className="home-section-icon" aria-hidden="true" />
-          What the platform actually offers
-        </h2>
-        <p className="home-section-subtext">
-          Counts and features you can check on the site today — not unverifiable user totals.
-        </p>
-
-        <div className="th-grid doc-grid-3">
-          {facts.map((item) => (
-            <div className={`th-card th-card--accent ${item.family}`} key={item.title}>
-              <div className={`th-icon ${item.family}`}>
-                <FontAwesomeIcon icon={item.icon} aria-hidden="true" />
-              </div>
-              <h3>{item.title}</h3>
-              <p>{item.desc}</p>
-            </div>
-          ))}
+        {/* Review Footer Note */}
+        <div className="about-review-footer">
+          <span>Last reviewed {REVIEWED_ON} · New Delhi, India</span>
         </div>
-      </section>
-
-      <section className="doc-section" aria-labelledby="au-journey-heading">
-        <h2 className="home-section-heading" id="au-journey-heading">
-          <FontAwesomeIcon icon={faRocket} className="home-section-icon" aria-hidden="true" />
-          Our Journey
-        </h2>
-        <p className="home-section-subtext">
-          From a single practice idea to the exams and tools on this site.
-        </p>
-
-        <ol className="doc-tree">
-          {timeline.map((t) => (
-            <li className={`doc-tree-item ${t.family}`} key={t.year}>
-              <span className="doc-tree-year">{t.year}</span>
-              <h3>{t.title}</h3>
-              <p>{t.desc}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="doc-section doc-strip" aria-labelledby="au-cta-heading">
-        <div className="doc-strip-icon" aria-hidden="true">
-          <FontAwesomeIcon icon={faHeadset} />
-        </div>
-        <div className="doc-strip-copy">
-          <span className="doc-strip-eyebrow">Get started</span>
-          <h2 id="au-cta-heading">Ready to sit an exam-pattern mock?</h2>
-          <p>
-            Free tests stay free. Optional courses and support are separate. Helpdesk replies within
-            one working day.
-          </p>
-        </div>
-        <div className="doc-strip-actions">
-          <Link to="/exam-wise-test" className="th-btn th-btn--sm th-btn--primary">
-            Exam Wise Test
-          </Link>
-          <Link to="/contact-us" className="th-btn th-btn--sm th-btn--secondary">
-            Contact Us
-          </Link>
-        </div>
-      </section>
+      </div>
     </div>
   );
 };

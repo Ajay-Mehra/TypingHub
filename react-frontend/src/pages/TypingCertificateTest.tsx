@@ -126,7 +126,7 @@ const TypingCertificateTest = () => {
 
   // Build config per stage — initialPassageIndex ensures each stage uses its own passage
   const config = {
-    testName: `Official Typing Certificate Examination — Stage ${stage} of 3`,
+    testName: `TypingHub Certificate Assessment — Stage ${stage} of 3`,
     timeLimit: 600, // 10 minutes
     passageCategory: 'Certificate Test',
     initialPassageIndex: stage - 1, // Stage 1 → passage 0, Stage 2 → passage 1, Stage 3 → passage 2
@@ -275,7 +275,7 @@ const TypingCertificateTest = () => {
     <>
       <Helmet>
         <title>{`Typing Certificate Test (Stage ${stage} of 3) | TypingHub`}</title>
-        <meta name="description" content="Take the official 3-Stage TypingHub certificate test. 10-minute timed exam sessions with verified speed and accuracy evaluation." />
+        <meta name="description" content="Take three timed TypingHub assessments and record your practice speed and accuracy with a free, verifiable platform certificate." />
         <link rel="canonical" href="https://typinghub.in/typing-certificate-test" />
         <script type="application/ld+json">
           {JSON.stringify({
@@ -313,7 +313,7 @@ const TypingCertificateTest = () => {
         hidePassageSelector={true}
         hideReportModal={true}
         hideSubmitButton={true}
-        certificateStageBanner={`Official Typing Certificate Examination — Stage ${stage} of 3`}
+        certificateStageBanner={`TypingHub Certificate Assessment — Stage ${stage} of 3`}
         onTestComplete={handleTestComplete}
       />
 
@@ -431,7 +431,7 @@ const TypingCertificateTest = () => {
                   <span className="cert-modal-icon" aria-hidden="true">
                     <FontAwesomeIcon icon={faCheckCircle} />
                   </span>
-                  <h2 id="cert-modal-title">Official Certificate Issued!</h2>
+                  <h2 id="cert-modal-title">TypingHub Certificate Issued!</h2>
                 </div>
 
                 {/* Single source of truth — this exact node is what gets captured */}
@@ -514,15 +514,15 @@ const TypingCertificateTest = () => {
         </div>
       )}
 
-      <div className="typing-certificate-test-page th-scope">
+      <div id="typing-certificate-test-page" className="typing-certificate-test-page th-scope">
         {/* 1. What this page is, and where the candidate is in it */}
         <section className="tct-section tct-intro-section">
           <div className="tct-page-head">
             <div className="tct-page-heading">
-              <h1>Official Typing Certificate Test — 3 Stage Assessment</h1>
+              <h1>TypingHub Certificate Test — 3 Stage Assessment</h1>
               <p>
                 Three 10-minute timed sessions measuring net speed and accuracy against
-                government skill-test standards. Clear all three and a verifiable PDF
+                TypingHub practice targets. This is not a government qualification. Clear all three and a verifiable PDF
                 certificate with its own QR verification code is issued free of charge.
               </p>
             </div>
@@ -589,7 +589,7 @@ const TypingCertificateTest = () => {
             How Net Speed Is Calculated
           </h2>
           <p className="home-section-subtext">
-            The standard government formula, applied identically in all three stages.
+            TypingHub practice calculations, applied consistently across all three stages.
           </p>
 
           <div className="th-grid tct-formula-grid">
@@ -605,7 +605,7 @@ const TypingCertificateTest = () => {
               <span className="th-pill">STEP 02</span>
               <h3>Net WPM</h3>
               <p>
-                <strong>Gross WPM − (Total Uncorrected Mistakes / 10)</strong> — mistakes left
+                <strong>Gross WPM − (Weighted Practice Errors / 10)</strong> — mistakes left
                 uncorrected are deducted, and this is the figure printed on the certificate.
               </p>
             </div>
@@ -613,8 +613,8 @@ const TypingCertificateTest = () => {
               <span className="th-pill">EXAM PATTERN</span>
               <h3>Where This Applies</h3>
               <p>
-                The same 10-minute pattern is used by SSC CGL DEST, SSC CHSL, RRB NTPC, Allahabad
-                High Court and state police clerk recruitment. Per-exam speeds are listed on the{' '}
+                Recruitment tests use different durations, languages and evaluation rules. This
+                certificate records practice on TypingHub; it does not replace an employer’s skill test. Compare guidance on the{' '}
                 <Link to="/exam-wise-test">exam wise test</Link> page.
               </p>
             </div>

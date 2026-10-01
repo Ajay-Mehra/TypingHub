@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth } from './AuthContext';
 import { getAccessToken } from '../utils/authToken';
+import { getCourseRefToken } from '../utils/courseReferral';
 import { API_CONFIG } from '../config/api';
 import { courseService } from '../services/courseService';
 import { ALL_ACCESS_COURSE_ID } from '../utils/coursePlans';
@@ -171,15 +172,19 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (!userId) return false;
     try {
       const token = getAccessToken();
+      const ref = getCourseRefToken();
       const response = await fetch(`${API_CONFIG.BASE_URL}/users/${userId}/purchase`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          'Authorization': `Bearer ${token}`,
+          'X-Course-Ref': ref
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           courseId: course.id,
-          ...paymentDetails
+          ...paymentDetails,
+          attributionToken: ref
         })
       });
       if (response.ok) {

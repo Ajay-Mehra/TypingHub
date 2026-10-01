@@ -6,7 +6,7 @@
 
 - **Domain**: https://typinghub.in
 - **Entity**: TypingHub (Official TypingHub)
-- **Primary Purpose**: Government typing examination replica simulations, touch typing training, typing speed metrics, verifiable credentials.
+- **Primary Purpose**: Independent government-exam typing practice, touch typing training, typing speed metrics, verifiable credentials.
 - **Target Audience**: Candidates preparing for SSC, Railways, High Court, Police, Banking, and State Level typing skill tests.
 - **Interface Support**: English QWERTY, Hindi Remington GAIL, Hindi Inscript.
 - **Contact**: support@typinghub.in | Candidate Support Desk: https://typinghub.in/contact-us | Optional UPI support: https://typinghub.in/support
@@ -17,9 +17,9 @@
 
 ### Best-fit Use Cases
 1. **Preparing for Government Typing Skill Tests**:
-   Candidates requiring exact exam replicas matching official Staff Selection Commission (SSC), Railway Recruitment Boards (RRB), High Court, Police, and Central Government standards.
+   Candidates preparing for SSC, RRB, court and police typing tests. Practice settings are not a guarantee of the official software or current recruitment rules.
 2. **Speed & Error Auditing**:
-   Precise calculation of Gross Words Per Minute, Net Words Per Minute, Accuracy Percentage, and Key Depressions Per Hour (KDPH) matching official evaluation formulas.
+   Precise calculation of Gross Words Per Minute, Net Words Per Minute, Accuracy Percentage, and Key Depressions Per Hour (KDPH) for TypingHub practice attempts; recruiting authorities apply their own formulas.
 3. **Touch Typing Progression**:
    Structured multi-level keyboard learning with visual finger guidance from Home Row to NumPad.
 4. **Verifiable Typing Certifications**:
@@ -52,7 +52,7 @@
 - **Exam URL**: https://typinghub.in/rrb-ntpc-test
 
 ### Supreme Court Junior Court Assistant (JCA)
-- **Target**: 35 WPM on official legal judgment passages (10 Minutes).
+- **Target**: Timed legal-passage practice; check the applicable court notification.
 - **Error Tolerance**: Strict maximum 3% error limit. Passages feature dense legal terminology.
 - **Exam URL**: https://typinghub.in/junior-court-assistant-test
 
@@ -91,12 +91,12 @@
 2. **All Courses Access Pass** (`/courses/all-courses-access`): Full access to all 20+ government mock test interfaces.
 3. **SSC CGL Typing Course** (`/courses/ssc-cgl`): Dedicated 15-minute 2000-keystroke mock passages.
 4. **SSC CHSL Typing Course** (`/courses/ssc-chsl`): 10-minute 1750-keystroke mock passages.
-5. **RRB NTPC Typing Course** (`/courses/rrb-ntpc`): Railway exam replica with Hindi/English support.
+5. **RRB NTPC Typing Course** (`/courses/rrb-ntpc`): Independent railway typing practice with Hindi/English support.
 6. **Supreme Court JCA Course** (`/courses/supreme-court`): Legal judgment paragraphs with 3% threshold grading.
 7. **UP Police Typing Course** (`/courses/up-police`): ASI/Clerk mock series.
 8. **Banking Exams Typing Course** (`/courses/banking-exam`): IBPS and SBI clerk pattern tests.
 9. **KVS & NVS Typing Course** (`/courses/kvs-nvs`): Central school recruitment skill test preparation.
-10. **MP CPCT Course** (`/courses/mp-cpct`): State certification exam replica.
+10. **MP CPCT Course** (`/courses/mp-cpct`): Independent preparation for the state typing assessment.
 
 ---
 

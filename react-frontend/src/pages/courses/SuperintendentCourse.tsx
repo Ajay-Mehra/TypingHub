@@ -15,7 +15,7 @@ const SuperintendentCourse: React.FC = () => {
       }}
       examData={superintendentData}
       seoTitle="Superintendent Typing Course & Mock Tests — TypingHub"
-      seoDescription="Official Superintendent typing exam course with administrative passages, timing controls, and accuracy evaluation."
+      seoDescription="Superintendent typing practice with administrative passages, timed sessions and accuracy reports. Requirements depend on the recruiting department."
       canonicalPath="/courses/superintendent"
     />
   );

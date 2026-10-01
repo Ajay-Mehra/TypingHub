@@ -13,319 +13,513 @@ import {
   faExclamationCircle,
   faCopyright,
   faEdit,
-  faClock,
   faEnvelope,
   faExternalLinkAlt,
   faGavel,
   faScaleUnbalanced,
-  faBan
+  faBan,
+  faInfoCircle,
+  faChevronRight,
+  faKeyboard,
+  faArrowRight,
+  faHeadset,
+  faLock,
+  faReceipt,
+  faBalanceScale,
+  faGlobe
 } from '@fortawesome/free-solid-svg-icons';
 import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import '../styles/th-system.css';
-import '../styles/th-doc.css';
+import './TermsOfService.css';
 
 const TermsOfService: React.FC = () => {
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const highlights = [
-    { icon: faFileContract, family: 'purple', title: 'Legally Binding', desc: 'Terms govern candidate practice & test services.' },
-    { icon: faUserCheck, family: 'blue', title: 'Age 13+ Requirement', desc: 'Must be 13+ years with valid registered credentials.' },
-    { icon: faBan, family: 'orange', title: 'Zero Bot Tolerance', desc: 'Strict ban & account termination for script or auto-typer usage.' },
-    { icon: faCreditCard, family: 'green', title: 'Transparent Pricing', desc: 'Clear INR pricing with optional course & certificate fees.' },
+    {
+      icon: faFileContract,
+      tone: 'kpi-purple',
+      value: 'Legally Binding',
+      label: 'Candidate Agreement',
+      sub: 'Governs practice, exams & courses'
+    },
+    {
+      icon: faUserCheck,
+      tone: 'kpi-blue',
+      value: 'Age 13+ Minimum',
+      label: 'Candidate Eligibility',
+      sub: 'Valid registered credentials required'
+    },
+    {
+      icon: faBan,
+      tone: 'kpi-orange',
+      value: 'Zero Automation',
+      label: 'Fair Practice Policy',
+      sub: 'No auto-typers, scripts or keystroke macros'
+    },
+    {
+      icon: faCreditCard,
+      tone: 'kpi-green',
+      value: 'Transparent INR',
+      label: 'Payment & Refunds',
+      sub: 'Clear pricing with 7-day refund window'
+    }
   ];
 
   return (
-    <div id="tos-page" className="th-scope th-doc th-doc--centered">
+    <div id="tos-page" className="about-page">
       <Helmet>
         <title>Terms of Service — TypingHub</title>
-        <meta name="description" content="Review the official Terms of Service for using TypingHub's typing practice, exam simulators, courses, and certification services." />
-        <meta name="keywords" content="TypingHub terms of service, user agreement, terms and conditions, legal policy" />
+        <meta
+          name="description"
+          content="Review the official Terms of Service for using TypingHub's typing practice, exam simulators, courses, and certification services."
+        />
+        <meta
+          name="keywords"
+          content="TypingHub terms of service, user agreement, terms and conditions, legal policy, New Delhi India"
+        />
         <link rel="canonical" href="https://typinghub.in/terms-of-service" />
         <meta property="og:title" content="Terms of Service — TypingHub" />
-        <meta property="og:description" content="Comprehensive terms and conditions governing candidate usage of TypingHub.in." />
+        <meta
+          property="og:description"
+          content="Comprehensive terms and conditions governing candidate usage of TypingHub.in."
+        />
         <meta property="og:url" content="https://typinghub.in/terms-of-service" />
       </Helmet>
 
-      {/* 1. Page header */}
-      <section className="doc-section doc-head">
-        <h1>Terms of Service</h1>
-        <p className="doc-head-lead">
-          Please read these legally binding terms carefully before accessing or using TypingHub
-          practice engines, exam simulators, or online courses.
-        </p>
-        <div className="doc-meta">
-          <span className="doc-meta-pill">
-            <FontAwesomeIcon icon={faClock} aria-hidden="true" /> Last Updated: July 20, 2026
-          </span>
-          <span className="doc-meta-pill is-blue">
-            <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /> User Agreement
-          </span>
-        </div>
-      </section>
-
-      {/* 2. Summary */}
-      <section className="doc-section" aria-labelledby="tos-summary-heading">
-        <h2 className="home-section-heading" id="tos-summary-heading">
-          <FontAwesomeIcon icon={faScaleUnbalanced} className="home-section-icon" aria-hidden="true" />
-          Terms at a Glance
-        </h2>
-        <p className="home-section-subtext">
-          The four rules that matter most before you register or take a test.
-        </p>
-
-        <div className="th-grid doc-grid-4">
-          {highlights.map((h, i) => (
-            <div className={`th-card th-card--accent ${h.family}`} key={i}>
-              <div className="th-icon">
-                <FontAwesomeIcon icon={h.icon} aria-hidden="true" />
+      {/* 0. Top Navy Strip */}
+      <div className="au-strip">
+        <div className="au-strip-top">
+          <div className="au-strip-inner">
+            <div className="au-strip-badge">
+              <FontAwesomeIcon icon={faFileContract} className="au-strip-badge-icon" />
+              <div>
+                <span>User Agreement &amp; Legal Framework</span>
+                <strong>Terms of Service</strong>
               </div>
-              <h3>{h.title}</h3>
-              <p>{h.desc}</p>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 3. Clause 01 */}
-      <section className="doc-section" aria-labelledby="tos-c1">
-        <h2 className="home-section-heading" id="tos-c1">
-          <FontAwesomeIcon icon={faFileContract} className="home-section-icon" aria-hidden="true" />
-          Acceptance of Terms &amp; Eligibility
-        </h2>
-        <div className="doc-body">
-          <p>
-            By accessing, browsing, creating an account, or taking typing tests on TypingHub.in
-            (&quot;Platform&quot;, &quot;We&quot;, &quot;Us&quot;, or &quot;Our&quot;), you
-            (&quot;User&quot;, &quot;Candidate&quot;, or &quot;You&quot;) agree to be legally bound
-            by these Terms of Service, our Privacy Policy, Refund Policy, and Declaration statement.
-          </p>
-          <p>
-            You represent and warrant that you are at least 13 years of age. If you are under 18
-            years of age, you confirm that you have obtained the consent of a parent or legal
-            guardian to register and use our educational services.
-          </p>
-          <ul className="doc-list">
-            <li>
-              <FontAwesomeIcon icon={faCheckCircle} className="doc-check" aria-hidden="true" />
-              <span>Agreement applies to all visitors, registered candidates, and course subscribers.</span>
-            </li>
-            <li>
-              <FontAwesomeIcon icon={faCheckCircle} className="doc-check" aria-hidden="true" />
-              <span>If you do not agree with any part of these terms, you must immediately cease using the Platform.</span>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      {/* 4. Clause 02 */}
-      <section className="doc-section" aria-labelledby="tos-c2">
-        <h2 className="home-section-heading" id="tos-c2">
-          <FontAwesomeIcon icon={faUserCheck} className="home-section-icon" aria-hidden="true" />
-          User Account Registration &amp; Security
-        </h2>
-        <div className="doc-body">
-          <p>
-            To access personalized analytics, leaderboard rankings, typing competitions, and
-            official certificate generation, you must register a valid user account.
-          </p>
-          <div className="th-grid doc-grid-3">
-            <div className="th-card th-card--accent blue">
-              <div className="th-icon">
-                <FontAwesomeIcon icon={faUserCheck} aria-hidden="true" />
-              </div>
-              <h3>Accurate Credentials</h3>
-              <p>You agree to provide true, accurate, current, and complete information (Name, Email, Phone Number) during registration.</p>
-            </div>
-            <div className="th-card th-card--accent green">
-              <div className="th-icon">
-                <FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" />
-              </div>
-              <h3>Account Confidentiality</h3>
-              <p>You are solely responsible for safeguarding your login password. You must notify us immediately of any unauthorized account access.</p>
-            </div>
-            <div className="th-card th-card--accent orange">
-              <div className="th-icon">
-                <FontAwesomeIcon icon={faUserSlash} aria-hidden="true" />
-              </div>
-              <h3>No Account Transfer</h3>
-              <p>Accounts are individual and non-transferable. Sharing credentials across multiple test-takers to tamper with leaderboard scores is prohibited.</p>
+            <div className="au-strip-note">
+              <FontAwesomeIcon icon={faInfoCircle} />
+              <span>Not affiliated with SSC, RRB or any government body</span>
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* 5. Clause 03 */}
-      <section className="doc-section" aria-labelledby="tos-c3">
-        <h2 className="home-section-heading" id="tos-c3">
-          <FontAwesomeIcon icon={faShieldAlt} className="home-section-icon" aria-hidden="true" />
-          Acceptable Use &amp; Anti-Automation Policy
-        </h2>
-        <div className="doc-body">
-          <p>
-            TypingHub is built to assist genuine candidates in developing typing speed and accuracy.
-            You agree to use the Platform strictly for lawful educational purposes and shall not
-            engage in any activity that compromises system security or evaluation fairness.
+      <div className="about-content-wrapper">
+        {/* 1. Hero Section */}
+        <section className="about-section about-hero-section">
+          <div className="about-hero-top-row">
+            <nav className="about-breadcrumb" aria-label="Breadcrumb">
+              <Link to="/">Home</Link>
+              <FontAwesomeIcon icon={faChevronRight} className="bc-sep" />
+              <span>Terms of Service</span>
+              <FontAwesomeIcon icon={faChevronRight} className="bc-sep" />
+              <span className="bc-current">User Agreement</span>
+            </nav>
+            <div className="about-hero-status-pill">
+              <span className="live-pulse-dot" aria-hidden="true"></span>
+              <span>INDEPENDENT PRACTICE PLATFORM · SINCE 2023 · NEW DELHI, INDIA</span>
+            </div>
+          </div>
+
+          <div className="about-hero-main">
+            <div className="about-hero-left">
+              <h1 className="about-hero-title">
+                Terms of Service &amp; <span className="hero-title-highlight">User Agreement</span>
+              </h1>
+              <p className="about-hero-lead">
+                Please read these legally binding terms carefully before accessing or using TypingHub practice engines, exam simulators, or online courses. This agreement protects candidate rights and ensures fair testing across all examination modules.
+              </p>
+
+              <div className="about-hero-trust-row">
+                <span className="trust-chip">
+                  <FontAwesomeIcon icon={faScaleUnbalanced} aria-hidden="true" /> Legally Binding Agreement
+                </span>
+                <span className="trust-chip">
+                  <FontAwesomeIcon icon={faUserCheck} aria-hidden="true" /> Age 13+ Eligibility
+                </span>
+                <span className="trust-chip">
+                  <FontAwesomeIcon icon={faBan} aria-hidden="true" /> Zero Bot &amp; Script Tolerance
+                </span>
+                <span className="trust-chip trust-chip--free">
+                  100% Free Core Access
+                </span>
+              </div>
+
+              {/* Compact Action Buttons */}
+              <div className="about-hero-actions">
+                <Link to="/typing-test" className="about-btn about-btn-primary">
+                  <FontAwesomeIcon icon={faKeyboard} />
+                  <span>Start Free Mock Test</span>
+                  <FontAwesomeIcon icon={faArrowRight} className="btn-arrow" />
+                </Link>
+                <Link to="/declaration" className="about-btn about-btn-secondary">
+                  <FontAwesomeIcon icon={faShieldAlt} />
+                  <span>Platform Declaration</span>
+                </Link>
+                <Link to="/privacy-policy" className="about-btn about-btn-ghost">
+                  <FontAwesomeIcon icon={faLock} />
+                  <span>Privacy Policy</span>
+                </Link>
+                <Link to="/contact-us" className="about-btn about-btn-outline">
+                  <FontAwesomeIcon icon={faHeadset} />
+                  <span>Legal Desk</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Direct Large Logo */}
+            <div className="about-hero-logo-pane" aria-hidden="true">
+              <img
+                src="/images/Main_LOGO.webp"
+                alt="TypingHub Official Logo"
+                className="about-hero-large-logo"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.src = target.src.replace('.webp', '.png');
+                }}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* 2. Highlights KPI Grid */}
+        <section className="about-section about-kpi-section">
+          <div className="master-kpi-grid">
+            {highlights.map((h, i) => (
+              <div className={`kpi-card ${h.tone}`} key={i}>
+                <div className="kpi-icon-tile">
+                  <FontAwesomeIcon icon={h.icon} />
+                </div>
+                <div className="kpi-body">
+                  <span className="kpi-label">{h.label}</span>
+                  <span className="kpi-value">{h.value}</span>
+                  <span className="kpi-sub">{h.sub}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. Clause 01: Acceptance of Terms & Eligibility */}
+        <section className="about-section">
+          <div className="about-section-head">
+            <div className="section-head-title-wrap">
+              <h2>
+                <FontAwesomeIcon icon={faFileContract} className="about-head-icon" />
+                Clause 01 · Acceptance of Terms &amp; Eligibility
+              </h2>
+              <p>Legal framework binding all visitors, candidates, and subscribers</p>
+            </div>
+            <span className="about-count-badge">Clause 01</span>
+          </div>
+
+          <p className="doc-prose">
+            By accessing, browsing, registering an account, or taking typing tests on TypingHub.in (&quot;Platform&quot;, &quot;We&quot;, &quot;Us&quot;, or &quot;Our&quot;), you (&quot;User&quot;, &quot;Candidate&quot;, or &quot;You&quot;) agree to be legally bound by these Terms of Service, our Privacy Policy, Refund Policy, and Declaration statement.
           </p>
 
-          <div className="doc-callout is-danger">
-            <div className="doc-callout-head">
-              <FontAwesomeIcon icon={faExclamationTriangle} aria-hidden="true" />
-              <h4>Strict Prohibition of Automated Tools &amp; Scripts</h4>
+          <div className="doc-card-grid-2">
+            <div className="doc-feature-card">
+              <div className="doc-feature-top">
+                <div className="doc-feature-icon icon-blue">
+                  <FontAwesomeIcon icon={faUserCheck} />
+                </div>
+                <h3>Age Requirement (13+ Years)</h3>
+              </div>
+              <p>Candidates must be at least 13 years old. Aspirants under 18 warrant that they have obtained consent from a parent or legal guardian to access our educational testing simulators.</p>
+            </div>
+
+            <div className="doc-feature-card">
+              <div className="doc-feature-top">
+                <div className="doc-feature-icon icon-purple">
+                  <FontAwesomeIcon icon={faScaleUnbalanced} />
+                </div>
+                <h3>Universal Platform Scope</h3>
+              </div>
+              <p>These terms govern all access points including guest test sessions, registered candidate dashboards, competitive leaderboard matches, and touch-typing instructional modules.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Clause 02: Account Registration & Security */}
+        <section className="about-section">
+          <div className="about-section-head">
+            <div className="section-head-title-wrap">
+              <h2>
+                <FontAwesomeIcon icon={faUserCheck} className="about-head-icon" />
+                Clause 02 · Candidate Account Registration &amp; Security
+              </h2>
+              <p>Credential requirements for personalized analytics and certificate verification</p>
+            </div>
+            <span className="about-count-badge">Clause 02</span>
+          </div>
+
+          <p className="doc-prose">
+            To unlock comprehensive performance analytics, national leaderboard rankings, typing competitions, and official QR-verified skill certificates, candidates must register a valid user account:
+          </p>
+
+          <div className="doc-card-grid-3">
+            <div className="doc-feature-card">
+              <div className="doc-feature-top">
+                <div className="doc-feature-icon icon-blue">
+                  <FontAwesomeIcon icon={faUserCheck} />
+                </div>
+                <h3>Accurate Credentials</h3>
+              </div>
+              <p>You agree to provide true, current, and verifiable information (full legal name, email address, phone number) during registration and certificate generation.</p>
+            </div>
+
+            <div className="doc-feature-card">
+              <div className="doc-feature-top">
+                <div className="doc-feature-icon icon-green">
+                  <FontAwesomeIcon icon={faShieldAlt} />
+                </div>
+                <h3>Credential Safeguarding</h3>
+              </div>
+              <p>You are solely responsible for safeguarding your login credentials and passwords. You agree to notify us immediately of any unauthorized account activity.</p>
+            </div>
+
+            <div className="doc-feature-card">
+              <div className="doc-feature-top">
+                <div className="doc-feature-icon icon-orange">
+                  <FontAwesomeIcon icon={faUserSlash} />
+                </div>
+                <h3>Non-Transferable Access</h3>
+              </div>
+              <p>Candidate accounts are strictly non-transferable. Sharing credentials across multiple test-takers to manipulate leaderboard rankings is strictly prohibited.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. Clause 03: Acceptable Use & Anti-Automation */}
+        <section className="about-section">
+          <div className="about-section-head">
+            <div className="section-head-title-wrap">
+              <h2>
+                <FontAwesomeIcon icon={faBan} className="about-head-icon" />
+                Clause 03 · Acceptable Use &amp; Anti-Automation Policy
+              </h2>
+              <p>Zero tolerance for auto-typers, browser macro extensions, and malicious scripts</p>
+            </div>
+            <span className="about-count-badge">Clause 03</span>
+          </div>
+
+          <div className="doc-danger-box">
+            <div className="doc-danger-head">
+              <FontAwesomeIcon icon={faExclamationTriangle} />
+              <span>Strict Prohibition of Automated Tools &amp; Scripts</span>
             </div>
             <p>
-              The use of auto-typer software, browser extension macros, keystroke injectors, OCR
-              automation tools, or automated scrapers is strictly forbidden. TypingHub employs
-              real-time keystroke telemetry analysis. Any candidate detected using automated tools
-              will face instant disqualification from competitions, forfeiture of certificates, and
-              permanent IP/Account ban without refund.
+              The use of auto-typer software, browser extension macros, automated keystroke injectors, OCR bots, or web scrapers is strictly forbidden on TypingHub.in. Pasting is disabled in tests; auto-typers or macros break these Terms. Any candidate found utilizing automated assistance faces immediate disqualification, permanent account and IP termination, and forfeiture of certificates without refund.
             </p>
           </div>
 
-          <ul className="doc-list">
+          <ul className="doc-clean-list">
             <li>
-              <FontAwesomeIcon icon={faCheckCircle} className="doc-check" aria-hidden="true" />
-              <span>Do not attempt to reverse engineer, decompile, or tamper with the typing exam engine.</span>
+              <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />
+              <span>Do not decompile, reverse-engineer, or tamper with the client-side JavaScript exam engines or timing mechanisms.</span>
             </li>
             <li>
-              <FontAwesomeIcon icon={faCheckCircle} className="doc-check" aria-hidden="true" />
-              <span>Do not launch Denial of Service (DoS) attacks or overload our cloud servers.</span>
+              <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />
+              <span>Do not launch Denial of Service (DoS) attacks, automated bulk requests, or interfere with server infrastructure.</span>
             </li>
             <li>
-              <FontAwesomeIcon icon={faCheckCircle} className="doc-check" aria-hidden="true" />
-              <span>Do not post abusive, defamatory, or unlawful content in community forums or support chats.</span>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      {/* 6. Clause 04 */}
-      <section className="doc-section" aria-labelledby="tos-c4">
-        <h2 className="home-section-heading" id="tos-c4">
-          <FontAwesomeIcon icon={faCopyright} className="home-section-icon" aria-hidden="true" />
-          Intellectual Property Rights
-        </h2>
-        <div className="doc-body">
-          <p>
-            All content on TypingHub.in — including text passages, course modules, software source
-            code, exam engine UI designs, logos, graphics, audio, and certificates — is the exclusive
-            intellectual property of TypingHub.in and protected under Indian and International
-            Copyright and Trademark laws.
-          </p>
-          <ul className="doc-list">
-            <li>
-              <FontAwesomeIcon icon={faCheckCircle} className="doc-check" aria-hidden="true" />
-              <span>You are granted a limited, personal, non-exclusive, non-transferable license to access practice materials for personal exam preparation.</span>
-            </li>
-            <li>
-              <FontAwesomeIcon icon={faCheckCircle} className="doc-check" aria-hidden="true" />
-              <span>You may not copy, reproduce, republish, resell, or distribute our exam passages or software code without prior written consent.</span>
+              <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />
+              <span>Do not post abusive, defamatory, discriminatory, or unlawful content in community groups or candidate support chats.</span>
             </li>
           </ul>
-        </div>
-      </section>
+        </section>
 
-      {/* 7. Clause 05 */}
-      <section className="doc-section" aria-labelledby="tos-c5">
-        <h2 className="home-section-heading" id="tos-c5">
-          <FontAwesomeIcon icon={faCreditCard} className="home-section-icon" aria-hidden="true" />
-          Payment Terms &amp; Refund Guidelines
-        </h2>
-        <div className="doc-body">
-          <p>
-            Access to core typing tests is free. Certain optional features, premium courses, and
-            competition entries may require payment in Indian Rupees (INR). Payments are securely
-            processed through RBI-authorized payment gateways (Razorpay/UPI).
-          </p>
-          <p>
-            All transactions are governed by our official{' '}
-            <Link to="/refund-policy">Refund &amp; Cancellation Policy</Link>. Refund requests must
-            be submitted within the eligible 7-day window subject to policy terms.
-          </p>
-        </div>
-      </section>
+        {/* 6. Clause 04: Intellectual Property */}
+        <section className="about-section">
+          <div className="about-section-head">
+            <div className="section-head-title-wrap">
+              <h2>
+                <FontAwesomeIcon icon={faCopyright} className="about-head-icon" />
+                Clause 04 · Intellectual Property &amp; Content Ownership
+              </h2>
+              <p>Protection of exam passages, simulator software, and platform branding</p>
+            </div>
+            <span className="about-count-badge">Clause 04</span>
+          </div>
 
-      {/* 8. Clause 06 */}
-      <section className="doc-section" aria-labelledby="tos-c6">
-        <h2 className="home-section-heading" id="tos-c6">
-          <FontAwesomeIcon icon={faExclamationCircle} className="home-section-icon" aria-hidden="true" />
-          Limitation of Liability &amp; Disclaimer
-        </h2>
-        <div className="doc-body">
-          <p>
-            TypingHub provides practice tests and exam simulations on an &quot;As Is&quot; and
-            &quot;As Available&quot; basis. While we strive for 100% accuracy matching SSC, RRB, and
-            State Exam specifications, TypingHub is an independent educational platform and is not
-            affiliated with or endorsed by official government recruiting agencies.
+          <p className="doc-prose">
+            All materials hosted on TypingHub.in — including examination passages, course curricula, evaluation algorithms, user interface layouts, logos, graphics, audio, and certificate templates — represent the intellectual property of TypingHub and are fully protected under Indian and International copyright and trademark laws.
           </p>
-          <p>
-            Under no circumstances shall TypingHub, its founders, or team be liable for any indirect,
-            incidental, consequential, or punitive damages resulting from your use of the Platform or
-            performance in actual recruitment examinations.
-          </p>
-        </div>
-      </section>
 
-      {/* 9. Clause 07 */}
-      <section className="doc-section" aria-labelledby="tos-c7">
-        <h2 className="home-section-heading" id="tos-c7">
-          <FontAwesomeIcon icon={faGavel} className="home-section-icon" aria-hidden="true" />
-          Governing Law &amp; Dispute Resolution
-        </h2>
-        <div className="doc-body">
-          <p>
-            These Terms shall be governed by and construed in accordance with the laws of the
-            Republic of India. Any legal action or dispute arising out of or relating to these Terms
-            shall be subject to the exclusive jurisdiction of the competent courts in India.
-          </p>
-        </div>
-      </section>
+          <div className="doc-card-grid-2">
+            <div className="doc-feature-card">
+              <div className="doc-feature-top">
+                <div className="doc-feature-icon icon-blue">
+                  <FontAwesomeIcon icon={faCopyright} />
+                </div>
+                <h3>Proprietary Content &amp; Code</h3>
+              </div>
+              <p>Passages, evaluation source code, and our exam-style practice interface are proprietary assets. Commercial republishing or scraping without written consent is actionable under Indian Copyright law.</p>
+            </div>
 
-      {/* 10. Clause 08 */}
-      <section className="doc-section" aria-labelledby="tos-c8">
-        <h2 className="home-section-heading" id="tos-c8">
-          <FontAwesomeIcon icon={faEdit} className="home-section-icon" aria-hidden="true" />
-          Modifications to Terms of Service
-        </h2>
-        <div className="doc-body">
-          <p>
-            We reserve the right to modify or replace these Terms of Service at any time. Significant
-            revisions will be notified via platform announcements or email notifications. Your
-            continued use of the Platform after changes are posted constitutes acceptance of the
-            modified Terms.
-          </p>
-        </div>
-      </section>
+            <div className="doc-feature-card">
+              <div className="doc-feature-top">
+                <div className="doc-feature-icon icon-green">
+                  <FontAwesomeIcon icon={faFileContract} />
+                </div>
+                <h3>Limited Personal License</h3>
+              </div>
+              <p>Candidates are granted a revocable, non-exclusive, non-transferable personal license to view passages and take practice tests solely for individual examination preparation.</p>
+            </div>
+          </div>
+        </section>
 
-      {/* 11. Legal hand-off */}
-      <section className="doc-section doc-strip" aria-labelledby="tos-legal-heading">
-        <div className="doc-strip-icon" aria-hidden="true">
-          <FontAwesomeIcon icon={faScaleUnbalanced} />
-        </div>
-        <div className="doc-strip-copy">
-          <span className="doc-strip-eyebrow">Legal Desk</span>
-          <h2 id="tos-legal-heading">Have questions about our Terms of Service?</h2>
-          <p>
-            Our legal and candidate support team is available to clarify any terms, usage rules, or
-            account policies.
+        {/* 7. Clause 05: Payments & Refunds */}
+        <section className="about-section">
+          <div className="about-section-head">
+            <div className="section-head-title-wrap">
+              <h2>
+                <FontAwesomeIcon icon={faCreditCard} className="about-head-icon" />
+                Clause 05 · Payment Terms &amp; Refund Guidelines
+              </h2>
+              <p>Transparent Indian Rupee billing via authorized payment gateways</p>
+            </div>
+            <span className="about-count-badge">Clause 05</span>
+          </div>
+
+          <p className="doc-prose">
+            Access to our foundational typing mock tests and daily practice passages is 100% free. Optional structured touch-typing courses or equipment orders are billed upfront in Indian Rupees (INR). All online transactions are processed securely through RBI-authorized payment aggregators (Razorpay / UPI).
           </p>
+
+          <div className="doc-card-grid-2">
+            <div className="doc-feature-card">
+              <div className="doc-feature-top">
+                <div className="doc-feature-icon icon-green">
+                  <FontAwesomeIcon icon={faCreditCard} />
+                </div>
+                <h3>All-Inclusive INR Billing</h3>
+              </div>
+              <p>Course prices are clearly displayed in Indian Rupees with all applicable taxes included upfront. No recurring subscription charges or hidden auto-debits will ever occur without explicit user action.</p>
+            </div>
+
+            <div className="doc-feature-card">
+              <div className="doc-feature-top">
+                <div className="doc-feature-icon icon-orange">
+                  <FontAwesomeIcon icon={faReceipt} />
+                </div>
+                <h3>7-Day Refund Policy</h3>
+              </div>
+              <p>Eligible refund claims submitted within 7 days of purchase are fully governed by our official <Link to="/refund-policy" style={{ color: '#2563eb', fontWeight: 600 }}>Refund Policy</Link> and settled directly to your original payment method.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* 8. Clause 06: Limitation of Liability */}
+        <section className="about-section">
+          <div className="about-section-head">
+            <div className="section-head-title-wrap">
+              <h2>
+                <FontAwesomeIcon icon={faExclamationCircle} className="about-head-icon" />
+                Clause 06 · Limitation of Liability &amp; Disclaimers
+              </h2>
+              <p>Independent educational platform disclaimer and liability bounds</p>
+            </div>
+            <span className="about-count-badge">Clause 06</span>
+          </div>
+
+          <div className="doc-card-grid-2">
+            <div className="doc-feature-card">
+              <div className="doc-feature-top">
+                <div className="doc-feature-icon icon-blue">
+                  <FontAwesomeIcon icon={faShieldAlt} />
+                </div>
+                <h3>Independent Exam Simulator</h3>
+              </div>
+              <p>TypingHub is an independent test preparation platform and is not affiliated with, endorsed by, or partnered with the Staff Selection Commission (SSC), Railway Recruitment Boards (RRB), High Courts, or any State Public Service Commission.</p>
+            </div>
+
+            <div className="doc-feature-card">
+              <div className="doc-feature-top">
+                <div className="doc-feature-icon icon-orange">
+                  <FontAwesomeIcon icon={faBalanceScale} />
+                </div>
+                <h3>Recruitment Performance Disclaimer</h3>
+              </div>
+              <p>Scores achieved on our practice engines reflect candidate skill under simulated conditions. Final selection and appointment remain solely at the discretion of the respective government examining bodies.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* 9. Clause 07 & 08: Governing Law & Modifications */}
+        <section className="about-section">
+          <div className="about-section-head">
+            <div className="section-head-title-wrap">
+              <h2>
+                <FontAwesomeIcon icon={faGavel} className="about-head-icon" />
+                Clause 07 &amp; 08 · Governing Law &amp; Terms Modifications
+              </h2>
+              <p>Applicable Indian legal jurisdiction and policy update procedures</p>
+            </div>
+            <span className="about-count-badge">Jurisdiction</span>
+          </div>
+
+          <div className="doc-card-grid-2">
+            <div className="doc-feature-card">
+              <div className="doc-feature-top">
+                <div className="doc-feature-icon icon-purple">
+                  <FontAwesomeIcon icon={faGavel} />
+                </div>
+                <h3>Exclusive Jurisdiction: New Delhi</h3>
+              </div>
+              <p>These Terms are governed by and construed in accordance with the laws of the Republic of India. Any legal dispute or proceeding arising from the use of TypingHub.in shall be subject exclusively to the courts of New Delhi, India.</p>
+            </div>
+
+            <div className="doc-feature-card">
+              <div className="doc-feature-top">
+                <div className="doc-feature-icon icon-green">
+                  <FontAwesomeIcon icon={faEdit} />
+                </div>
+                <h3>Notification of Revisions</h3>
+              </div>
+              <p>We reserve the right to modify these Terms. Material revisions will be highlighted on the platform homepage or communicated via registered email. Continued use following amendments denotes full legal acceptance.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* 10. Legal Support Hand-off Strip */}
+        <div className="home-support-strip">
+          <div className="home-support-icon" aria-hidden="true">
+            <FontAwesomeIcon icon={faScaleUnbalanced} />
+          </div>
+          <div className="home-support-copy">
+            <span className="home-support-eyebrow">Legal &amp; Candidate Desk</span>
+            <h2>Have questions regarding our Terms of Service?</h2>
+            <p>
+              Our legal and candidate support team is available to assist with inquiries regarding account terms, acceptable usage rules, or refund guidelines.
+            </p>
+          </div>
+          <div className="home-support-actions">
+            <Link to="/contact-us" className="th-btn th-btn--primary">
+              <FontAwesomeIcon icon={faEnvelope} />
+              <span>Contact Legal Desk</span>
+            </Link>
+            <a
+              href="https://t.me/TypingHubOfficial"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="th-btn th-btn--secondary"
+            >
+              <FontAwesomeIcon icon={faTelegram} />
+              <span>Telegram Channel</span>
+              <FontAwesomeIcon icon={faExternalLinkAlt} style={{ fontSize: '11px' }} />
+            </a>
+          </div>
         </div>
-        <div className="doc-strip-actions">
-          <Link to="/contact-us" className="th-btn th-btn--sm th-btn--primary">
-            <FontAwesomeIcon icon={faEnvelope} aria-hidden="true" />
-            Contact Legal Desk
-          </Link>
-          <a
-            href="https://t.me/TypingHubOfficial"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="th-btn th-btn--sm th-btn--secondary"
-          >
-            <FontAwesomeIcon icon={faTelegram} aria-hidden="true" />
-            Telegram Channel
-            <FontAwesomeIcon icon={faExternalLinkAlt} aria-hidden="true" />
-          </a>
+
+        {/* Review Footer Note */}
+        <div className="about-review-footer">
+          Terms of Service reviewed on 1 October 2026 · New Delhi, India
         </div>
-      </section>
+      </div>
     </div>
   );
 };

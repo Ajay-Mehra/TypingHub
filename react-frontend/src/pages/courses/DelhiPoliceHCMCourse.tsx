@@ -15,7 +15,7 @@ const DelhiPoliceHCMCourse: React.FC = () => {
       }}
       examData={delhiPoliceHcmData}
       seoTitle="Delhi Police HCM Typing Course & Mock Tests — TypingHub"
-      seoDescription="Official Delhi Police Head Constable (Ministerial) typing test course with 30 WPM English / 25 WPM Hindi speed criteria and grading system."
+      seoDescription="Independent Delhi Police Head Constable Ministerial typing preparation with timed passages and speed reports. Consult the current recruitment instructions."
       canonicalPath="/courses/delhi-police-hcm"
     />
   );

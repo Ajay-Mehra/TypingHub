@@ -1,3 +1,4 @@
+import { practiceErrorEvaluation } from '../practiceErrorEvaluation';
 import { ExamInfoData } from '../../types/examInfo';
 import { examUniqueCopy } from '../examUniqueCopy';
 
@@ -5,98 +6,197 @@ export const sscCglData: ExamInfoData = {
   examName: 'SSC CGL DEST',
   ...examUniqueCopy['ssc-cgl-test'],
   overview: [
-    'The <strong>Data Entry Speed Test (DEST)</strong> is a mandatory skill-based qualifying round conducted in SSC CGL Tier-2 (Paper-I, Module-II, Section-III). It carries no marks toward final merit, but qualifying it is mandatory for posts such as Tax Assistant (CBDT & CBIC), Central Bureau of Narcotics Sub-Inspector, and other clerical cadres.',
-    'Candidates are required to type an official English passage of approximately <strong>2,000 key depressions</strong> within <strong>15 minutes</strong> on SSC-provided computers using official examination software.'
+    "<strong>SSC CGL DEST practice</strong> prepares you for sustained, accurate data entry. The CGL 2026 notice places DEST in Section IV of Tier II Paper I: about <strong>2000 key depressions in 15 minutes</strong>. It is qualifying and mandatory for all posts, subject to the notice’s specific exemptions. Some posts require higher qualifying standards.",
+    "Start a free timed passage above, then compare your speed, character accuracy and highlighted mistakes. TypingHub is an independent practice tool; its score, interface and pass indicator are not an SSC result. Use the linked SSC notice and your regional skill-test instructions for the actual examination."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '15 Minutes', sub: 'Fixed — no extension for general candidates' },
-    { icon: '⌨️', label: 'Key Depressions', value: '~2000 Keys', sub: 'Approx. 8000 KDPH (26.6 WPM equivalent)' },
-    { icon: '🌐', label: 'Language', value: 'English', sub: 'Passage provided in English only' },
-    { icon: '🏆', label: 'Nature', value: 'Qualifying Only', sub: 'No marks awarded — pass/fail basis' },
-    { icon: '💻', label: 'Equipment', value: 'SSC Computers', sub: 'Commission-provided systems only' },
-    { icon: '📄', label: 'Passage Type', value: 'On-Screen Passage', sub: 'Typed from on-screen displayed text' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'All fingers recommended — no specific requirement' },
-    { icon: '⚙️', label: 'Software', value: 'SSC Official Software', sub: 'NIC-developed custom application' }
+    {
+      "icon": "⌨️",
+      "label": "DEST duration",
+      "value": "15 minutes",
+      "sub": "Standard duration in the cited notice"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Passage size",
+      "value": "About 2000 keys",
+      "sub": "Space and punctuation handling follows the official evaluation instructions"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Practice language",
+      "value": "English",
+      "sub": "Build accuracy on formal passages"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Nature",
+      "value": "Qualifying",
+      "sub": "Higher standards can apply to specified posts"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Timing drill",
+      "value": "One complete session",
+      "sub": "Compare full sessions, not only short speed bursts"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Report",
+      "value": "Speed and accuracy",
+      "sub": "TypingHub practice analysis"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Recruitment instructions",
+      "value": "SSC and regional offices",
+      "sub": "Confirm your post, cycle and admit-card instructions"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Practice setup",
+      "value": "Keyboard and browser",
+      "sub": "Choose settings before beginning"
+    }
   ],
   eligiblePosts: {
-    title: 'Posts Requiring DEST',
-    posts: [
-      'Tax Assistant — CBDT',
-      'Tax Assistant — CBIC',
-      'Sub-Inspector — Central Bureau of Narcotics',
-      'Junior Statistical Officer (JSO)',
-      'Statistical Investigator Gr. II',
-      'Compiler — RGI',
-      'Junior Accountant'
+    "title": "DEST and Your Post Preference",
+    "posts": [
+      "DEST is part of the CGL selection process for all posts under the cited notice",
+      "Specified computer-proficiency and data-entry posts have higher standards",
+      "Any exemption depends on the precise conditions in the notice"
     ],
-    footerNote: 'Posts requiring CPT (not DEST): ASO in CSS, MEA, SFIO, AFHQ, IB, Intelligence Bureau, etc.'
+    "footerNote": "Do not use an old list claiming only Tax Assistants need DEST. Check paragraphs 13.9.9 and 13.9.10 of the linked notice."
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Category', 'Max Error Allowed (%)', 'Status'],
-    tableRows: [
-      { category: 'UR (Unreserved)', requirement: 'Up to 20% of key depressions', statusBadge: { text: '~400 errors max', type: 'green' } },
-      { category: 'OBC / EWS', requirement: 'Up to 25% of key depressions', statusBadge: { text: '~500 errors max', type: 'yellow' } },
-      { category: 'SC / ST', requirement: 'Up to 30% of key depressions', statusBadge: { text: '~600 errors max', type: 'red' } },
-      { category: 'PwBD (OH/VH)', requirement: 'Up to 30% of key depressions', statusBadge: { text: '+5 min extra', type: 'blue' } }
+    "title": "Official Standard vs Practice Target",
+    "tableHeaders": [
+      "Measure",
+      "What to use",
+      "Meaning"
     ],
-    tableFooter: 'Error % is calculated on total key depressions in the passage (~2000). Standards may vary based on total qualified candidates and available vacancies.',
-    notes: [
-      { text: 'Qualifying standards are set based on overall candidate performance and vacancy count', isWarning: false },
-      { text: "Standards will not be set below SSC's minimum prescribed error limits", isWarning: false },
-      { text: 'Candidates can use remaining time to correct errors — no need to retype', isWarning: false },
-      { text: 'Only net key depressions (correct) are counted for qualifying', isWarning: false },
-      { text: 'Marks are NOT awarded — it is purely qualifying in nature', isWarning: true },
-      { text: 'Candidates who do not appear for DEST will be disqualified', isWarning: true }
+    "tableRows": [
+      {
+        "category": "Exam requirement",
+        "requirement": "SSC notice and applicable result write-up",
+        "statusBadge": {
+          "text": "Recruitment-specific",
+          "type": "blue"
+        }
+      },
+      {
+        "category": "Speed practice",
+        "requirement": "Finish the passage within 15 minutes",
+        "statusBadge": {
+          "text": "Training target",
+          "type": "blue"
+        }
+      },
+      {
+        "category": "Practice result",
+        "requirement": "Net WPM and accuracy from this tool",
+        "statusBadge": {
+          "text": "Not official marks",
+          "type": "blue"
+        }
+      }
+    ],
+    "tableFooter": "There is no universal 20%, 25% or 30% error allowance presented here. Use the cutoff and evaluation instructions for your actual recruitment.",
+    "notes": [
+      {
+        "text": "A practice pass does not establish eligibility for any SSC post."
+      },
+      {
+        "text": "Check accommodations and exemptions with SSC before relying on additional time.",
+        "isWarning": true
+      }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How DEST is Conducted',
-    card1: {
-      title: 'Step-by-Step Process',
-      items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at an SSC-provided computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Personal details shown on screen — candidate must verify and click CONFIRM' },
-        { badge: '4', badgeType: 'info', text: 'An English passage (~2000 key depressions) is displayed on screen' },
-        { badge: '5', badgeType: 'info', text: 'Timer starts — candidate types the passage within 15 minutes' },
-        { badge: '6', badgeType: 'info', text: 'After 15 minutes, the software auto-locks and evaluates net key depressions' }
+    "title": "How to Practise a CGL DEST Passage",
+    "card1": {
+      "title": "Before starting",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Choose the SSC CGL practice category and a 15-minute session."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Place the passage at a comfortable reading size and use the keyboard you normally practise with."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Read the first line before starting; do not memorise the passage."
+        }
       ]
     },
-    card2: {
-      title: 'Software & Error Handling',
-      items: [
-        { badge: 'i', badgeType: 'info', text: 'SSC uses NIC-developed proprietary software — similar to standard typing software' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing the passage, remaining time can be used for corrections' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot go back and retype passages from scratch once completed' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and errors are recorded by the software automatically' },
-        { badge: 'i', badgeType: 'info', text: 'Result is declared as Qualified / Not Qualified on the spot or within hours' }
+    "card2": {
+      "title": "After the timer",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Review missing words before working on individual letter mistakes."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Write down the net speed and the three errors that repeated most."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Repeat a short drill on those errors, then use a fresh passage for the next full attempt."
+        }
       ]
     }
   },
   guidelines: {
-    title: 'Important Guidelines',
-    card1: {
-      title: '✅ What is Allowed',
-      items: [
-        { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during the test' },
-        { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing the passage for error correction' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting PwBD accommodations (scribe / extra time) if pre-approved' },
-        { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
+    "title": "Settings and Exam Instructions",
+    "card1": {
+      "title": "On TypingHub",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Practise correcting a mistake without losing your place in the reference text."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Use the available backspace setting as a training choice."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Record comparable sessions with the same duration and language."
+        }
       ]
     },
-    card2: {
-      title: '❌ What is NOT Allowed',
-      items: [
-        { badge: '✗', badgeType: 'warn', text: 'Using personal laptops, keyboards, or external devices' },
-        { badge: '✗', badgeType: 'warn', text: 'Switching keyboard layout or using special software' },
-        { badge: '✗', badgeType: 'warn', text: 'Talking or communicating with other candidates during the test' },
-        { badge: '✗', badgeType: 'warn', text: 'Using mobile phones or electronic devices in the test hall' },
-        { badge: '✗', badgeType: 'warn', text: 'Leaving the seat without invigilator permission' }
+    "card2": {
+      "title": "At the examination",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Read the regional skill-test notice for allowed keys and keyboard arrangements."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Follow the reporting time and document list on your admit card."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Ask the invigilator about a faulty key or display before continuing."
+        }
       ]
     }
   },
@@ -120,44 +220,68 @@ export const sscCglData: ExamInfoData = {
     ]
   },
   testDayInstructions: {
-    title: 'Test Day Instructions',
-    card1: {
-      title: 'Before the Test',
-      items: [
-        { badge: '✓', badgeType: 'ok', text: 'Arrive at least 30 minutes early — late entry may not be permitted' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry Admit Card, original photo ID (Aadhaar / PAN / Passport), and recent photo' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry all relevant disability / category certificates if applicable' },
-        { badge: '✓', badgeType: 'ok', text: 'Do light finger warm-up exercises before entering the hall' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not carry mobile phones, smart watches, or electronic gadgets' }
+    "title": "Before Your Skill Test",
+    "card1": {
+      "title": "Prepare your documents",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Read the admit card’s reporting time, identification and photograph requirements."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Check the relevant regional SSC website for a separate skill-test instruction sheet."
+        }
       ]
     },
-    card2: {
-      title: 'During the Test',
-      items: [
-        { badge: '✓', badgeType: 'ok', text: 'Verify your personal details on screen carefully before clicking CONFIRM' },
-        { badge: '✓', badgeType: 'ok', text: 'Maintain proper posture — feet flat, back straight, wrists relaxed' },
-        { badge: '✓', badgeType: 'ok', text: 'Type continuously — use remaining time to fix errors after completing passage' },
-        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not retype the entire passage — it wastes time unnecessarily' }
+    "card2": {
+      "title": "At your terminal",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Check the screen, keyboard and assigned language before the test begins."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Follow the on-screen and invigilator instructions if they differ from your practice setup."
+        }
       ]
     }
   },
   pwdAccommodations: {
-    title: 'PWD & Special Accommodations',
-    card1: {
-      title: 'Orthopedically Handicapped (OH)',
-      items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from DEST available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for Commission verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD (OH) candidates get up to 30% error allowance' }
+    "title": "Accommodations: Check the Exact Clause",
+    "card1": {
+      "title": "Additional time",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "The cited notice provides 5 additional minutes for candidates meeting its scribe-eligibility conditions."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Eligibility and documentation matter; additional time is not automatic for every disability category."
+        }
       ]
     },
-    card2: {
-      title: 'Other PwBD Categories',
-      items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes in DEST' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during DEST' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+    "card2": {
+      "title": "Exemption",
+      "items": [
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "The notice defines a limited PwBD-OH exemption with post-specific exceptions."
+        },
+        {
+          "badge": "i",
+          "badgeType": "info",
+          "text": "Check paragraph 13.9.10 and the prescribed medical certificate; do not rely on a practice-site pass indicator."
+        }
       ]
     }
   },
@@ -189,69 +313,50 @@ export const sscCglData: ExamInfoData = {
     }
   },
   proTips: {
-    title: 'Pro Tips for Success',
-    tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice with 15-min timed tests using similar software — don't just do short drills" },
-      { num: 2, title: 'Error budget', text: 'At 2000 key depressions, UR candidates can afford ~400 errors. Know your budget and type confidently' },
-      { num: 3, title: 'Correction strategy', text: 'Fix only obvious large errors mid-passage — correct the rest at the end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Achieving 35–40 WPM consistently is better than peaking at 50 WPM with many errors' },
-      { num: 5, title: 'Know the passage type', text: 'DEST passages are formal English government content — practice with government notifications, policy documents, and official letters' },
-      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in the first 2–3 minutes, then maintain steady pace through the remaining 12 minutes' }
+    "title": "Use Your Last Three Practice Results",
+    "tips": [
+      {
+        "num": 1,
+        "title": "Completion first",
+        "text": "Compare whether you reached the end of each passage. An unfinished passage and a completed passage are different problems even at the same WPM."
+      },
+      {
+        "num": 2,
+        "title": "Read the error pattern",
+        "text": "Repeated omissions usually call for slower reading and better line tracking; repeated letter errors call for a focused key drill."
+      },
+      {
+        "num": 3,
+        "title": "Keep a realistic target",
+        "text": "Build a comfortable margin over your current pace while preserving accuracy. A personal target is not a published SSC cutoff."
+      }
     ]
   },
-  errorEvaluationRules: {
-    title: 'Official SSC Error Evaluation Rules (Full vs Half Mistakes)',
-    card1: {
-      title: '🔴 Full Mistakes (1.0 Error Penalty)',
-      items: [
-        { badge: '1.0', badgeType: 'warn', highlight: 'Omission of Word / Figure', text: 'Missing a complete word or number from printed passage.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Substitution of Word', text: 'Typing an incorrect word or wrong number instead of given text.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Addition of Word', text: 'Typing an extra word or figure not present in printed passage.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Repetition of Words', text: 'Typing the same word or group of words twice consecutively.' },
-        { badge: '1.0', badgeType: 'warn', highlight: 'Incomplete Paragraph', text: 'Leaving out an entire line or major fragment of text.' }
-      ]
-    },
-    card2: {
-      title: '🟡 Half Mistakes (0.5 Error Penalty)',
-      items: [
-        { badge: '0.5', badgeType: 'info', highlight: 'Spacing Errors', text: 'Missing space between words or adding space inside a word.' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Capitalization Errors', text: 'Small letter instead of capital, or capital letter inside a word.' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Punctuation Errors', text: 'Missing, wrong, or extra punctuation marks (comma, period, quote).' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Spelling Errors', text: 'Typing a wrong letter, missing letter, or extra letter in a word.' },
-        { badge: '0.5', badgeType: 'info', highlight: 'Transposition of Words', text: 'Swapping or reversing the sequence/order of two adjacent words.' }
-      ]
-    }
-  },
+  errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
-      tag: 'ERROR LIMIT',
-      q: 'What is the error limit for UR category in SSC CGL DEST typing test?',
-      a: 'For UR (Unreserved) category candidates, the maximum permissible error limit is 20% of total key depressions (~400 errors out of 2000 key depressions). For OBC/EWS it is 25%, and for SC/ST/PwBD it is 30%.'
+      "q": "How long is SSC CGL DEST?",
+      "a": "The cited CGL notice specifies about 2000 key depressions in 15 minutes. Check the relevant instructions for any approved compensatory time."
     },
     {
-      tag: 'KEYBOARD & KEYS',
-      q: 'Is Backspace key allowed in SSC CGL typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed in the official SSC CGL DEST typing software. Candidates can use remaining time to move the cursor and correct typing errors.'
+      "q": "Is DEST only for Tax Assistant posts?",
+      "a": "No. The cited notice makes it mandatory for all posts, with specific exemption conditions and higher qualifying standards for some posts."
     },
     {
-      tag: 'MERIT & MARKS',
-      q: 'Are DEST marks added to the final SSC CGL merit list?',
-      a: 'No, the DEST typing test is purely qualifying in nature. Marks are not added to final paper merit, but passing it is mandatory for Tax Assistant and clerical posts.'
+      "q": "What is the SSC CGL DEST error limit?",
+      "a": "Use the official evaluation instructions and the result or cutoff notice for your recruitment and post. A single percentage should not be treated as a permanent rule for every category."
     },
     {
-      tag: 'SPEED & TIME',
-      q: 'What is the time duration and key depression requirement?',
-      a: 'The official test duration is 15 minutes, requiring candidates to type a passage of approximately 2,000 key depressions (approx. 27 WPM or 8,000 KDPH).'
+      "q": "Does TypingHub use the official SSC marking system?",
+      "a": "The report is TypingHub practice feedback. Character alignment, net speed and practice thresholds do not certify your SSC score or qualification."
     },
     {
-      tag: 'TEST STRATEGY',
-      q: 'What happens if I finish typing the passage before 15 minutes?',
-      a: 'Do NOT retype the passage! Use the remaining time to carefully proofread your typed text and correct any spelling, punctuation, or spacing errors.'
+      "q": "How should I improve if I finish slowly?",
+      "a": "Use one full timed passage to identify the bottleneck. Practise the repeated errors in a short drill, then compare a fresh full passage under the same settings."
     },
     {
-      tag: 'EVALUATION RULES',
-      q: 'How are Full Mistakes and Half Mistakes calculated in SSC DEST?',
-      a: 'Full Mistakes (1.0 error penalty) include omissions, substitutions, additions, and repetition. Half Mistakes (0.5 error penalty) include spacing, capitalization, punctuation, spelling errors, and word transposition.'
+      "q": "Is there a separate course for CGL practice?",
+      "a": "The SSC CGL course offers additional practice through the course page. You can use this free test before deciding whether to enrol."
     }
   ],
   relatedTests: [
@@ -262,8 +367,8 @@ export const sscCglData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal Judgments', path: '/supreme-court-jca-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, qualifying standards, eligible posts, and error allowances are subject to change with each recruitment cycle. This page provides general guidance based on recent official SSC CGL notifications (2023–2025).',
-    officialUrl: 'https://ssc.gov.in',
-    officialLabel: 'ssc.gov.in'
-  }
+    "text": "Independent preparation guidance. Source checked 30 September 2026: the SSC URL below currently serves the CGL 2026 notice, despite its filename. Read paragraphs 13.9.9–13.9.10 and the applicable regional instructions. Later notices and corrigenda take precedence.",
+    "officialUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2025.pdf",
+    "officialLabel": "SSC CGL notice — DEST provisions"
+  },
 };

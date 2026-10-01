@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
 import { getAccessToken } from '../utils/authToken';
+import { getCourseRefToken } from '../utils/courseReferral';
 
 declare global {
   interface Window {
@@ -73,10 +74,17 @@ class PaymentService {
    */
   async createCourseOrder(courseId: string, couponCode?: string): Promise<CourseOrder> {
     try {
+      const ref = getCourseRefToken();
       const response = await axios.post(
         `${this.courseURL}/create-order`,
-        { courseId, couponCode },
-        { headers: { Authorization: `Bearer ${getAccessToken() || ''}` } }
+        { courseId, couponCode, attributionToken: ref },
+        {
+          withCredentials: true,
+          headers: {
+            Authorization: `Bearer ${getAccessToken() || ''}`,
+            'X-Course-Ref': ref
+          }
+        }
       );
       return response.data as CourseOrder;
     } catch (error: any) {

@@ -338,7 +338,7 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
         {/* 12. Error Evaluation Rules */}
         {data.errorEvaluationRules && (
           <div className="info-subsection">
-            <SectionHeading title={data.errorEvaluationRules.title || 'Official Error Evaluation Rules (Full vs Half Mistakes)'} sectionIdx={sectionCounter++} />
+            <SectionHeading title={data.errorEvaluationRules.title || 'TypingHub Practice Error Analysis'} sectionIdx={sectionCounter++} />
             <div className="two-col">
               {renderListCard(data.errorEvaluationRules.card1, 'card-warn')}
               {renderListCard(data.errorEvaluationRules.card2, 'card-info')}

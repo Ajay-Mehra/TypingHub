@@ -89,6 +89,8 @@ Disallow: /backend/
 Disallow: /private/
 Disallow: /temp/
 Disallow: /uploads/
+# Published article illustrations are needed to render the public blog.
+Allow: /uploads/blog-images/
 Disallow: /node_modules/
 
 # User-specific content

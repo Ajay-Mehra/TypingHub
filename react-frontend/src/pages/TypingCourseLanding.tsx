@@ -12,7 +12,7 @@ import {
   faStar, faGlobe, faDesktop, faDatabase, faCode, faPercent,
   faTasks, faCalculator, faLightbulb, faLock, faBell, faHeart, faFlag
 } from '@fortawesome/free-solid-svg-icons';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import UserAuthModal from '../components/Auth/UserAuthModal';
 import CourseCard from '../components/CourseCard/CourseCard';
 import { CourseCheckoutModal } from '../components/Checkout/CourseCheckoutModal';
@@ -841,7 +841,7 @@ const TypingCourseLanding: React.FC = () => {
             <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" style={{ color: '#2563eb' }} />
             Frequently Asked Questions
           </h2>
-          <p className="home-section-subtext">Quick answers to common queries regarding course access, validity, and features.</p>
+          <p className="home-section-subtext">Quick answers to common queries regarding course access, validity, and features. Can&apos;t find the course you need? <Link to="/request-a-course">Request a course</Link>.</p>
 
           <div className="faq-grid-clean">
             <div className="faq-card-clean">

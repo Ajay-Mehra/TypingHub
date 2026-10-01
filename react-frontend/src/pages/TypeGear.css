@@ -2414,6 +2414,62 @@
 @media (max-width: 700px)  { #typegear-store-page .horizontal-products-row { --cols: 2; } }
 @media (max-width: 440px)  { #typegear-store-page .horizontal-products-row { --cols: 1; } }
 
+/* Keep store controls reachable on phones without changing the desktop bar. */
+@media (max-width: 900px) {
+  #typegear-store-page .amazon-top-bar { padding: 10px 12px; }
+  #typegear-store-page .amazon-top-bar-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  #typegear-store-page .amazon-location-box,
+  #typegear-store-page .amazon-right-actions { min-width: 0; }
+  #typegear-store-page .amazon-right-actions { justify-content: space-between; gap: 8px; }
+  #typegear-store-page .amazon-action-btn { min-height: 44px; }
+  #typegear-store-page .amazon-search-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  #typegear-store-page .amazon-category-dropdown {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--gov-border);
+  }
+  #typegear-store-page .amazon-search-input {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding-right: 44px;
+    font-size: 16px;
+  }
+  #typegear-store-page .amazon-search-submit-btn {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px;
+    justify-content: center;
+  }
+  #typegear-store-page .amazon-clear-search {
+    position: absolute;
+    right: 44px;
+    bottom: 0;
+    width: 40px;
+    min-height: 44px;
+  }
+  #typegear-store-page .amazon-search-processing { position: absolute; right: 88px; bottom: 12px; }
+}
+
 #typegear-store-page .horizontal-products-row::-webkit-scrollbar {
   height: 6px;
 }

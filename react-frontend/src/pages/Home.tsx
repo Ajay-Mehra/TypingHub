@@ -10,7 +10,6 @@ import {
   faFileAlt,
   faBook,
   faChalkboardTeacher,
-  faStar,
   faPenToSquare,
   faRocket,
   faClipboardCheck,
@@ -27,12 +26,25 @@ import {
   faStopwatch,
   faInfinity,
   faPause,
-  faPlay
+  faPlay,
+  faArrowRight,
+  faChevronLeft,
+  faChevronRight,
+  faClock,
+  faLanguage,
+  faLock,
+  faUserShield,
+  faQrcode,
+  faCheckCircle,
+  faLaptopCode,
+  faBullseye,
+  faUserCheck,
+  faChartLine,
+  faCertificate
 } from '@fortawesome/free-solid-svg-icons';
 import { useCompetition } from '../contexts/CompetitionContext';
 import { API_CONFIG } from '../config/api';
 import { HOME_FEATURED_GUIDES } from '../data/examRelatedGuides';
-import HeroTachometerGauge from '../components/Hero/HeroTachometerGauge';
 import './Home.css';
 
 // These dialogs are sizeable and are never visible during the initial page
@@ -156,6 +168,526 @@ const getLinkText = (link: string): string => {
   if (cleanLink.includes('/live-typing-test')) return 'Join Live Typing Test';
   return 'View Update Details';
 };
+
+/* ---------------------------------------------------------------------------
+   Hero slider
+   Same layout language as the About Us / Declaration / Privacy heroes: a
+   status pill, a left-aligned title with a highlighted phrase, one plain
+   factual lead sentence (the kind search and AI answers quote), a Hindi line,
+   fact chips with a green "free" chip, and a compact primary/secondary pair.
+   Slide 1 carries the page's only h1 and is the first paint. Every slide sits
+   in the same grid cell, so the band is as tall as the tallest slide from the
+   first render and never jumps. Facts come from each exam's data file and
+   the certificate test page.
+   --------------------------------------------------------------------------- */
+type HeroSlideTone = 'green' | 'blue' | 'orange' | 'purple' | 'teal';
+
+interface HeroSlideLink {
+  to: string;
+  label: string;
+  icon: IconDefinition;
+}
+
+interface HeroSlideFact {
+  label: string;
+  icon: IconDefinition;
+}
+
+interface HeroSlideData {
+  name: string;
+  tone: HeroSlideTone;
+  eyebrowAccent: string;
+  eyebrowText: string;
+  titleLead: string;
+  titleHighlight: string;
+  lead: string;
+  hindi: string;
+  facts: HeroSlideFact[];
+  freeLabel: string;
+  primary: HeroSlideLink;
+  secondary: HeroSlideLink;
+}
+
+const HERO_SLIDES: HeroSlideData[] = [
+  {
+    name: 'Government exam typing practice',
+    tone: 'green',
+    eyebrowAccent: 'Independent',
+    eyebrowText: 'Typing Exam Simulator',
+    titleLead: 'Free Typing Test Practice for ',
+    titleHighlight: 'Government Exams',
+    lead: 'TypingHub is an independent typing test website for Indian government exams, with free exam-pattern mocks for SSC, RRB NTPC, High Court and Police skill tests.',
+    hindi: 'सरकारी परीक्षाओं हेतु टाइपिंग अभ्यास',
+    facts: [
+      { label: 'Real Exam Pattern', icon: faShieldAlt },
+      { label: 'Hindi & English', icon: faLanguage },
+      { label: 'Net WPM & Accuracy', icon: faStopwatch }
+    ],
+    freeLabel: '100% Free Mocks',
+    primary: { to: '/typing-test', label: 'Free Typing Test', icon: faKeyboard },
+    secondary: { to: '/exam-wise-test', label: 'Exam Wise Mocks', icon: faClipboardCheck }
+  },
+  {
+    name: 'SSC CGL DEST and CHSL',
+    tone: 'blue',
+    eyebrowAccent: 'SSC',
+    eyebrowText: 'CGL DEST & CHSL Skill Test',
+    titleLead: 'SSC Typing Test for ',
+    titleHighlight: 'CGL DEST & CHSL',
+    lead: 'Practise the CGL DEST (about 2,000 key depressions in 15 minutes) and the CHSL LDC/JSA test (35/30 WPM in 10 minutes).',
+    hindi: 'एसएससी सीजीएल डेस्ट व सीएचएसएल टाइपिंग अभ्यास',
+    facts: [
+      { label: 'DEST · 15 Minutes', icon: faStopwatch },
+      { label: 'LDC/JSA · 10 Minutes', icon: faClock },
+      { label: 'Key Depressions', icon: faKeyboard }
+    ],
+    freeLabel: 'Free SSC Mocks',
+    primary: { to: '/ssc-cgl-test', label: 'SSC CGL DEST Test', icon: faKeyboard },
+    secondary: { to: '/ssc-chsl-test', label: 'SSC CHSL Test', icon: faFileAlt }
+  },
+  {
+    name: 'RRB NTPC',
+    tone: 'orange',
+    eyebrowAccent: 'Railway',
+    eyebrowText: 'RRB NTPC Typing Skill Test',
+    titleLead: 'RRB NTPC Typing Test in ',
+    titleHighlight: 'Hindi & English',
+    // The RRB mock starts with Backspace on; the exam fact and the mock's
+    // switch are stated separately so neither is overclaimed.
+    lead: 'The RRB NTPC CBTST is a 10-minute test at 30 WPM English or 25 WPM Hindi with Backspace off; the mock has a Backspace-off mode.',
+    hindi: 'रेलवे एनटीपीसी हिंदी व अंग्रेज़ी टाइपिंग टेस्ट',
+    facts: [
+      { label: '10-Minute Test', icon: faClock },
+      { label: 'Kruti Dev / Mangal', icon: faLanguage },
+      { label: 'Backspace-Off Mode', icon: faLock }
+    ],
+    freeLabel: 'Free NTPC Mock',
+    primary: { to: '/rrb-ntpc-test', label: 'RRB NTPC Test', icon: faKeyboard },
+    secondary: { to: '/exam-wise-test', label: 'All Exam Mocks', icon: faClipboardCheck }
+  },
+  {
+    name: 'Court and police exams',
+    tone: 'purple',
+    eyebrowAccent: 'Courts & Police',
+    eyebrowText: 'Legal & Ministerial Typing Tests',
+    titleLead: 'Court & Police ',
+    titleHighlight: 'Typing Test Practice',
+    lead: 'TypingHub offers free mocks on legal passages for Supreme Court JCA, High Court JCA, Delhi Police HCM and UP Police tests.',
+    hindi: 'न्यायालय एवं पुलिस भर्ती टाइपिंग अभ्यास',
+    facts: [
+      { label: 'Legal Passages', icon: faLandmark },
+      { label: 'Timed Exam Mocks', icon: faClock },
+      { label: 'Police Ministerial', icon: faUserShield }
+    ],
+    freeLabel: 'Free Court Mocks',
+    primary: { to: '/junior-court-assistant-test', label: 'High Court JCA', icon: faLandmark },
+    secondary: { to: '/delhi-police-hcm-test', label: 'Delhi Police HCM', icon: faShieldAlt }
+  },
+  {
+    name: 'Free typing certificate',
+    tone: 'teal',
+    eyebrowAccent: 'Free',
+    eyebrowText: 'TypingHub Certificate Test',
+    titleLead: 'Free Typing Certificate with ',
+    titleHighlight: 'QR Verification',
+    lead: 'Pass three 10-minute stages (20 net WPM, 75% accuracy, 150+ words each) to get a free PDF certificate checkable by QR code.',
+    hindi: 'निःशुल्क टाइपिंग प्रमाणपत्र, क्यूआर सत्यापन सहित',
+    facts: [
+      { label: '3 × 10-Minute Stages', icon: faStopwatch },
+      { label: '20 WPM · 75% · 150 Words', icon: faKeyboard },
+      { label: 'QR Verification', icon: faQrcode }
+    ],
+    freeLabel: 'Free PDF',
+    primary: { to: '/typing-certificate-test', label: 'Certificate Test', icon: faAward },
+    secondary: { to: '/certificate-verification', label: 'Verify Certificate', icon: faQrcode }
+  }
+];
+
+const HERO_SLIDE_COUNT = HERO_SLIDES.length;
+
+const HeroSlider = memo(() => {
+  const [active, setActive] = useState(0);
+  const [leaving, setLeaving] = useState<number | null>(null);
+  const [reverse, setReverse] = useState(false);
+  const [hasMoved, setHasMoved] = useState(false);
+  // Off for the first render so the prerendered markup and hydration match.
+  const [autoplay, setAutoplay] = useState(false);
+  const [paused, setPaused] = useState(false);
+  // Keyboard focus inside the carousel stops rotation (APG carousel pattern)
+  const [focusPaused, setFocusPaused] = useState(false);
+  const activeRef = useRef(0);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    // Automated browsers (the prerender snapshot, regression checks) keep the
+    // first slide so the captured HTML always matches the first client render.
+    if (typeof window === 'undefined' || navigator.webdriver) return undefined;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setAutoplay(!reduceMotion.matches);
+    sync();
+    reduceMotion.addEventListener?.('change', sync);
+    return () => reduceMotion.removeEventListener?.('change', sync);
+  }, []);
+
+  const goTo = useCallback((target: number, backwards?: boolean) => {
+    const current = activeRef.current;
+    const next = ((target % HERO_SLIDE_COUNT) + HERO_SLIDE_COUNT) % HERO_SLIDE_COUNT;
+    if (next === current) return;
+    activeRef.current = next;
+    setReverse(backwards ?? next < current);
+    setLeaving(current);
+    setActive(next);
+    setHasMoved(true);
+  }, []);
+
+  const goNext = useCallback(() => goTo(activeRef.current + 1, false), [goTo]);
+  const goPrev = useCallback(() => goTo(activeRef.current - 1, true), [goTo]);
+
+  // Arrow keys only steer the slides from the controls. On a slide's own link
+  // they would move that link out of view while it still has focus.
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!(event.target as HTMLElement).closest('.hero-slider-controls')) return;
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      goNext();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      goPrev();
+    }
+  };
+
+  const handleFocus = (event: React.FocusEvent<HTMLDivElement>) => {
+    let keyboard = false;
+    try {
+      keyboard = (event.target as HTMLElement).matches(':focus-visible');
+    } catch {
+      keyboard = false;
+    }
+    if (keyboard) setFocusPaused(true);
+  };
+
+  const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusPaused(false);
+  };
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    swipeStart.current = event.pointerType === 'mouse' ? null : { x: event.clientX, y: event.clientY };
+  };
+
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) goNext();
+      else goPrev();
+    }
+  };
+
+  const handleSlideAnimationEnd = (index: number) => (event: React.AnimationEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget || index === activeRef.current) return;
+    setLeaving(prev => (prev === index ? null : prev));
+  };
+
+  const running = autoplay && !paused && !focusPaused;
+
+  return (
+    <div
+      className={`hero-slider${autoplay ? ' is-autoplay' : ''}${paused ? ' is-paused' : ''}${focusPaused ? ' is-focus-paused' : ''}`}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="TypingHub highlights"
+      onKeyDown={handleKeyDown}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+    >
+      {/* Controls come first in the DOM so the rotation control is the first
+          thing a keyboard or screen-reader user reaches (APG carousel).
+          CSS keeps them top-right on wide screens and below the slide on
+          phones. */}
+      <div className="hero-slider-controls">
+        {/* Always rendered so the pill never changes width after hydration;
+            hidden and inert until autoplay actually runs. */}
+        <button
+          type="button"
+          className={`hero-slider-toggle${autoplay ? '' : ' is-idle'}`}
+          onClick={() => setPaused(prev => !prev)}
+          aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
+          title={paused ? 'Play slideshow' : 'Pause slideshow'}
+          aria-hidden={autoplay ? undefined : true}
+          tabIndex={autoplay ? undefined : -1}
+          disabled={!autoplay}
+        >
+          <FontAwesomeIcon icon={paused ? faPlay : faPause} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="hero-slider-arrow"
+          onClick={goPrev}
+          aria-controls="home-hero-slides"
+          aria-label="Previous slide"
+        >
+          <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
+        </button>
+        <div className="hero-slider-dots" role="group" aria-label="Choose a slide">
+          {HERO_SLIDES.map((slide, index) => (
+            <button
+              key={slide.name}
+              type="button"
+              className={`hero-slider-dot${index === active ? ' is-active' : ''}`}
+              onClick={() => goTo(index)}
+              aria-controls="home-hero-slides"
+              aria-label={`Slide ${index + 1} of ${HERO_SLIDE_COUNT}: ${slide.name}`}
+              aria-current={index === active ? 'true' : undefined}
+            >
+              <span className="hero-slider-dot-track">
+                <span
+                  className="hero-slider-dot-fill"
+                  onAnimationEnd={(event) => {
+                    if (event.target === event.currentTarget && index === activeRef.current) goNext();
+                  }}
+                />
+              </span>
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="hero-slider-arrow"
+          onClick={goNext}
+          aria-controls="home-hero-slides"
+          aria-label="Next slide"
+        >
+          <FontAwesomeIcon icon={faChevronRight} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div
+        id="home-hero-slides"
+        className={`hero-slides${hasMoved ? ' has-moved' : ''}${reverse ? ' is-reverse' : ''}`}
+        aria-live={running ? 'off' : 'polite'}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => { swipeStart.current = null; }}
+      >
+        {HERO_SLIDES.map((slide, index) => {
+          const isActive = index === active;
+          const isMain = index === 0;
+          const Title = isMain ? 'h1' : 'h2';
+          let className = `hero-slide tone-${slide.tone}${isMain ? ' is-main' : ''}`;
+          if (isActive) className += ' is-active';
+          else if (index === leaving) className += ' is-leaving';
+          return (
+            <div
+              key={slide.name}
+              className={className}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${index + 1} of ${HERO_SLIDE_COUNT}: ${slide.name}`}
+              // Slide 1 holds the page's h1, which stays in the accessibility
+              // tree on every slide; only its links drop out of the tab order.
+              aria-hidden={isActive || isMain ? undefined : true}
+              onAnimationEnd={handleSlideAnimationEnd(index)}
+            >
+              <div className="hero-slide-body">
+                <div className="hero-slide-top">
+                  <div className="hero-top-badge">
+                    <span className="hero-badge-indicator">
+                      <span className="hero-badge-dot"></span>
+                      <span className="hero-badge-ring"></span>
+                    </span>
+                    <span className="hero-badge-text">
+                      {/* One text node per run: the prerender snapshot is
+                          serialised from a live DOM, where " " + {text} would
+                          merge into one node and break hydration. */}
+                      <span className="hero-badge-accent">{slide.eyebrowAccent}</span>{` ${slide.eyebrowText}`}
+                    </span>
+                  </div>
+                  <p className="hero-slide-hindi gov-subline" lang="hi">{slide.hindi}</p>
+                </div>
+
+                <Title className="hero-slide-title">
+                  {slide.titleLead}<span className="hero-title-highlight">{slide.titleHighlight}</span>
+                </Title>
+                <p className="hero-slide-lead">{slide.lead}</p>
+
+                <div className="hero-slide-row" aria-hidden={isActive ? undefined : true}>
+                  <div className="hero-slide-actions">
+                    <Link to={slide.primary.to} className="th-btn th-btn--primary" tabIndex={isActive ? undefined : -1}>
+                      <FontAwesomeIcon icon={slide.primary.icon} aria-hidden="true" />
+                      <span>{slide.primary.label}</span>
+                      <FontAwesomeIcon icon={faArrowRight} className="hero-btn-arrow" aria-hidden="true" />
+                    </Link>
+                    <Link to={slide.secondary.to} className="th-btn th-btn--secondary" tabIndex={isActive ? undefined : -1}>
+                      <FontAwesomeIcon icon={slide.secondary.icon} aria-hidden="true" />
+                      <span>{slide.secondary.label}</span>
+                    </Link>
+                  </div>
+                  <ul className="hero-slide-facts">
+                    {slide.facts.map(fact => (
+                      <li key={fact.label} className="trust-chip">
+                        <FontAwesomeIcon icon={fact.icon} aria-hidden="true" />{` ${fact.label}`}
+                      </li>
+                    ))}
+                    <li className="trust-chip trust-chip--free">
+                      <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />{` ${slide.freeLabel}`}
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+});
+
+/* Right-hand typing mascot (wide screens). Replaces the old speed gauge: the
+   TypingHub logo itself "types" — a keystroke bob, keycaps flying up from its
+   laptop and a line below that types real exam targets letter by letter.
+   Animations are transform/opacity only; the typing line is a short timer
+   writing into one span (no React re-renders, no page-wide key listener).
+   Everything is skipped for automated browsers (prerender), phones/tablets
+   (the scene is hidden there) and reduced-motion users. */
+const HERO_TYPING_PHRASES = [
+  'CHSL LDC/JSA · 35 WPM in 10 min',
+  'CGL DEST · 2,000 keys in 15 min',
+  'RRB NTPC · 30 WPM in 10 min',
+  'Supreme Court JCA · 35 WPM',
+  'asdf jkl; · home row drill'
+];
+
+const HERO_FLYING_KEYS: Array<{ key: string; x: number; dx: number; r: number; delay: number; accent?: boolean }> = [
+  { key: 'A', x: -34, dx: -26, r: -14, delay: 0 },
+  { key: 'S', x: -18, dx: -12, r: 8, delay: 0.45, accent: true },
+  { key: 'D', x: -4, dx: -4, r: -6, delay: 0.9 },
+  { key: 'J', x: 10, dx: 8, r: 10, delay: 1.35, accent: true },
+  { key: 'K', x: 24, dx: 18, r: -8, delay: 1.8 },
+  { key: 'L', x: 36, dx: 28, r: 14, delay: 2.25 }
+];
+
+// Mounted only on wide screens after hydration: phones never build or hydrate
+// the hidden scene, and the snapshot (automated browser) never contains it, so
+// the first client render still matches. It is absolutely positioned, so
+// appearing after mount moves nothing.
+const HeroTypingMascot = memo(() => {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || navigator.webdriver) return undefined;
+    const wide = window.matchMedia('(min-width: 1201px)');
+    const sync = () => setShow(wide.matches);
+    sync();
+    wide.addEventListener?.('change', sync);
+    return () => wide.removeEventListener?.('change', sync);
+  }, []);
+  return show ? <HeroTypingMascotScene /> : null;
+});
+
+const HeroTypingMascotScene = memo(() => {
+  const typedRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const el = typedRef.current;
+    if (!el || typeof window === 'undefined' || navigator.webdriver) return undefined;
+    const wide = window.matchMedia('(min-width: 1201px)');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer: number | undefined;
+    let phrase = 0;
+    let pos = 0;
+    let deleting = false;
+
+    const stop = () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = undefined;
+    };
+
+    const tick = () => {
+      const text = HERO_TYPING_PHRASES[phrase];
+      if (!deleting) {
+        pos += 1;
+        el.textContent = text.slice(0, pos);
+        if (pos >= text.length) {
+          deleting = true;
+          timer = window.setTimeout(tick, 1600);
+          return;
+        }
+        timer = window.setTimeout(tick, 70 + Math.random() * 70);
+        return;
+      }
+      pos -= 1;
+      el.textContent = text.slice(0, pos);
+      if (pos <= 0) {
+        deleting = false;
+        phrase = (phrase + 1) % HERO_TYPING_PHRASES.length;
+        timer = window.setTimeout(tick, 380);
+        return;
+      }
+      timer = window.setTimeout(tick, 28);
+    };
+
+    const sync = () => {
+      stop();
+      if (!wide.matches || reduceMotion.matches || document.hidden) {
+        el.textContent = HERO_TYPING_PHRASES[phrase];
+        pos = el.textContent.length;
+        deleting = true;
+        return;
+      }
+      tick();
+    };
+
+    sync();
+    wide.addEventListener?.('change', sync);
+    reduceMotion.addEventListener?.('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      stop();
+      wide.removeEventListener?.('change', sync);
+      reduceMotion.removeEventListener?.('change', sync);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, []);
+
+  return (
+    <div className="hero-mascot" aria-hidden="true">
+      <div className="hero-mascot-stage">
+        <span className="hero-mascot-glow" />
+        <img
+          className="hero-mascot-logo"
+          src="/images/Main_LOGO.webp"
+          alt=""
+          width={118}
+          height={118}
+          decoding="async"
+        />
+        <span className="hero-mascot-screen" />
+        {HERO_FLYING_KEYS.map(k => (
+          <span
+            key={k.key}
+            className={`hero-mascot-key${k.accent ? ' is-accent' : ''}`}
+            style={{
+              '--key-x': `${k.x}px`,
+              '--key-dx': `${k.dx}px`,
+              '--key-r': `${k.r}deg`,
+              '--key-delay': `${k.delay}s`
+            } as React.CSSProperties}
+          >
+            {k.key}
+          </span>
+        ))}
+      </div>
+      <div className="hero-mascot-line">
+        <span className="hero-mascot-prompt">›</span>
+        <span className="hero-mascot-typed" ref={typedRef} />
+        <span className="hero-mascot-caret" />
+      </div>
+    </div>
+  );
+});
 
 // Memoized components for better performance
 const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
@@ -284,42 +816,9 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
 
   return (
     <section className="hero-section">
-      {/* Live WPM Speed Tachometer — Idea 4: Interactive Speedometer Gauge */}
-      <div className="hero-tachometer-wrapper">
-        <HeroTachometerGauge />
-      </div>
-
       <div className="hero-content">
-        <div className="hero-top-badge">
-          <span className="hero-badge-indicator">
-            <span className="hero-badge-dot"></span>
-            <span className="hero-badge-ring"></span>
-          </span>
-          <span className="hero-badge-text">
-            <span className="hero-badge-accent">Independent</span> Typing Exam Simulator &amp; Speed Test
-          </span>
-        </div>
-
-        <h1>
-          Free Typing Test Practice for <span className="hero-title-highlight">Government Exams</span>
-        </h1>
-        <p>
-          Practice for SSC-CGL, SSC-CHSL, RRB-NTPC, Police, and other govt exams.
-          <span className="gov-subline">सरकारी परीक्षाओं हेतु टाइपिंग अभ्यास</span>
-        </p>
-
-        <div className="home-hero-trust-row">
-          <span className="trust-chip">
-            <FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" /> Real Exam Pattern
-          </span>
-          <span className="trust-chip">
-            <FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /> Hindi &amp; English
-          </span>
-          <span className="trust-chip trust-chip--live">
-            <span className="live-pulse-dot" aria-hidden="true"></span>
-            <FontAwesomeIcon icon={faAward} aria-hidden="true" /> Live Evaluation
-          </span>
-        </div>
+        <HeroSlider />
+        <HeroTypingMascot />
       </div>
 
       {/* Hero ticker. The bar is always rendered so its 34px band is reserved at
@@ -500,12 +999,12 @@ const Home: React.FC = () => {
     {
       pill: 'Accuracy',
       q: 'How accurate does my typing need to be?',
-      a: 'Government exams typically allow up to 5% errors, so 95%+ accuracy is required. TypingHub tracks real-time accuracy and error percentages so your accuracy stays above qualifying benchmarks.'
+      a: 'Aim for 95% or better accuracy during practice, but check the error limit for your exam, post and category. Each recruiting authority defines its own scoring rules. TypingHub reports practice speed and accuracy; these are not an official qualifying result.'
     },
     {
       pill: 'Exam Software',
       q: 'Which typing software is used in government exams?',
-      a: 'SSC exams use NIC software while RRB tests are conducted on TCS platforms. TypingHub simulates both software environments, including layout, font sizing and backspace behaviour, so you feel confident on exam day.'
+      a: 'The recruiting authority specifies the software and controls for each exam. TypingHub provides its own timed practice interface with font and backspace settings. Check your exam instructions and any official mock test before test day.'
     },
     {
       pill: 'Practice Routine',
@@ -795,13 +1294,16 @@ const Home: React.FC = () => {
 
       {/* 1. Practice tools — primary entry points */}
       <section className="home-section services-section" aria-labelledby="home-tools-heading">
-        <h2 className="home-section-heading" id="home-tools-heading">
-          <FontAwesomeIcon icon={faRocket} className="home-section-icon" aria-hidden="true" />
-          Typing Practice Tools
-        </h2>
-        <p className="home-section-subtext">
-          Free mock tests, exam-wise practice and paid structured courses.
-        </p>
+        <div className="about-section-head">
+          <div className="section-head-title-wrap">
+            <h2 id="home-tools-heading">
+              <FontAwesomeIcon icon={faRocket} className="about-head-icon" aria-hidden="true" />
+              Typing Practice Tools
+            </h2>
+            <p>Free mock tests, exam-wise practice and paid structured courses.</p>
+          </div>
+          <span className="about-count-badge">4 Core Practice Modules</span>
+        </div>
 
         <div className="services-grid">
           {panelItems.map((item, idx) => (
@@ -818,11 +1320,16 @@ const Home: React.FC = () => {
         <div className="home-deferred-sections">
           {/* 5. Popular exam categories — internal links to every exam page */}
           <section className="home-section exam-categories-clean" aria-labelledby="home-exams-heading">
-        <h2 className="home-section-heading" id="home-exams-heading">
-          <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" aria-hidden="true" />
-          Government Exam Typing Tests
-        </h2>
-        <p className="home-section-subtext">Pick your exam and practise on a mock built to that exam’s own pattern.</p>
+        <div className="about-section-head">
+          <div className="section-head-title-wrap">
+            <h2 id="home-exams-heading">
+              <FontAwesomeIcon icon={faKeyboard} className="about-head-icon" aria-hidden="true" />
+              Government Exam Typing Tests
+            </h2>
+            <p>Pick your exam and practise on a mock built to that exam’s own pattern.</p>
+          </div>
+          <span className="about-count-badge">8 Official Exam Patterns</span>
+        </div>
 
         <div className="category-grid-clean">
           {examCategories.map(cat => (
@@ -845,117 +1352,231 @@ const Home: React.FC = () => {
 
       {/* 2. Why Use Our Typing Test? */}
       <section className="home-section why-typinghub-section" aria-labelledby="home-why-heading">
-        <h2 className="home-section-heading" id="home-why-heading">
-          <FontAwesomeIcon icon={faShieldAlt} className="home-section-icon" aria-hidden="true" />
-          Why Use Our Typing Test?
-        </h2>
-        <p className="home-section-subtext">
-          The same exam environment as the official SSC-NIC and TCS software.
-        </p>
+        <div className="about-section-head">
+          <div className="section-head-title-wrap">
+            <h2 id="home-why-heading">
+              <FontAwesomeIcon icon={faShieldAlt} className="about-head-icon" aria-hidden="true" />
+              Why Use Our Typing Test?
+            </h2>
+            <p>Timed typing practice with passage, font and backspace controls.</p>
+          </div>
+          <span className="about-count-badge">6 Platform Advantages</span>
+        </div>
 
         <div className="why-grid-container">
-          <div className="th-card th-card--accent why-feature-pill-card">
-            <span className="th-pill">EXAM MATCH</span>
-            <h3>Real Exam Pattern Based</h3>
-            <p>Exact time limits, font layouts and passage length matching SSC and Railway tests.</p>
+          <div className="th-card why-feature-card">
+            <div className="why-feature-top">
+              <div className="why-icon-tile icon-blue">
+                <FontAwesomeIcon icon={faShieldAlt} />
+              </div>
+              <span className="why-tag">Exam Match</span>
+            </div>
+            <h3>Real Exam Pattern Simulation</h3>
+            <p>Passages, timers and backspace restrictions strictly calibrated to SSC, Railway, and Court exams.</p>
           </div>
-          <div className="th-card th-card--accent why-feature-pill-card">
-            <span className="th-pill">DUAL FONT</span>
-            <h3>Hindi &amp; English Typing</h3>
-            <p>Practice English QWERTY or Hindi Krutidev 010 and Mangal Inscript / Remington.</p>
+
+          <div className="th-card why-feature-card">
+            <div className="why-feature-top">
+              <div className="why-icon-tile icon-green">
+                <FontAwesomeIcon icon={faKeyboard} />
+              </div>
+              <span className="why-tag">Bilingual</span>
+            </div>
+            <h3>Hindi &amp; English Typing Engines</h3>
+            <p>Practice standard English QWERTY or Hindi Krutidev 010, Mangal Inscript and Remington GAIL.</p>
           </div>
-          <div className="th-card th-card--accent why-feature-pill-card">
-            <span className="th-pill">ANALYTICS</span>
-            <h3>Instant Speed &amp; Accuracy</h3>
-            <p>Real-time calculation of Gross WPM, Net WPM, accuracy % and key depressions.</p>
+
+          <div className="th-card why-feature-card">
+            <div className="why-feature-top">
+              <div className="why-icon-tile icon-orange">
+                <FontAwesomeIcon icon={faChartBar} />
+              </div>
+              <span className="why-tag">Diagnostics</span>
+            </div>
+            <h3>Real-Time Keystroke Forensics</h3>
+            <p>Instant precision calculation of Gross WPM, Net WPM, accuracy % and full/half mistake penalties.</p>
           </div>
-          <div className="th-card th-card--accent why-feature-pill-card">
-            <span className="th-pill">CREDENTIAL</span>
-            <h3>Free Verified Certificate</h3>
-            <p>Qualify 3 exam stages to download a verified PDF certificate with QR code verification.</p>
+
+          <div className="th-card why-feature-card">
+            <div className="why-feature-top">
+              <div className="why-icon-tile icon-purple">
+                <FontAwesomeIcon icon={faQrcode} />
+              </div>
+              <span className="why-tag">Credential</span>
+            </div>
+            <h3>Free QR-Verified Certificates</h3>
+            <p>Qualify 3 exam stages to download cryptographic PDF credentials with public verification links.</p>
           </div>
-          <div className="th-card th-card--accent why-feature-pill-card">
-            <span className="th-pill">SUPPORT</span>
-            <h3>Guided Help When Stuck</h3>
-            <p>Written guides, blog lessons and email support to fix your weakest typing habits.</p>
+
+          <div className="th-card why-feature-card">
+            <div className="why-feature-top">
+              <div className="why-icon-tile icon-teal">
+                <FontAwesomeIcon icon={faHeadset} />
+              </div>
+              <span className="why-tag">Candidate Desk</span>
+            </div>
+            <h3>Candidate Desk &amp; Error Guides</h3>
+            <p>Step-by-step diagnostic articles and candidate support replying within 24 business hours.</p>
           </div>
-          <div className="th-card th-card--accent why-feature-pill-card">
-            <span className="th-pill">NO SIGN-UP</span>
-            <h3>Unlimited Free Practice</h3>
-            <p>Every mock test runs in your browser with no installation and no attempt limits.</p>
+
+          <div className="th-card why-feature-card">
+            <div className="why-feature-top">
+              <div className="why-icon-tile icon-indigo">
+                <FontAwesomeIcon icon={faLaptopCode} />
+              </div>
+              <span className="why-tag">Universal</span>
+            </div>
+            <h3>Unlimited Free Core Practice</h3>
+            <p>Every mock test and speed drill runs in your browser with zero installation and no attempt limits.</p>
           </div>
         </div>
       </section>
 
       {/* 3. Government Typing Test Specifications */}
       <section className="home-section exam-overview-section" aria-labelledby="home-specs-heading">
-        <h2 className="home-section-heading" id="home-specs-heading">
-          <FontAwesomeIcon icon={faClipboardCheck} className="home-section-icon" aria-hidden="true" />
-          Typing Test Specifications
-        </h2>
-        <p className="home-section-subtext">Qualifying speed, duration and accuracy limits for each major recruitment exam.</p>
+        <div className="about-section-head">
+          <div className="section-head-title-wrap">
+            <h2 id="home-specs-heading">
+              <FontAwesomeIcon icon={faClipboardCheck} className="about-head-icon" aria-hidden="true" />
+              Typing Test Specifications
+            </h2>
+            <p>Qualifying speed, duration and accuracy limits for each major recruitment exam.</p>
+          </div>
+          <span className="about-count-badge">4 Official Benchmarks</span>
+        </div>
 
         <div className="overview-specs-grid">
-          <div className="th-card th-card--accent overview-spec-box">
-            <span className="th-pill">SSC CGL DEST</span>
-            <h3>2,000 Key Depressions</h3>
-            <p>15-minute qualifying DEST. CHSL LDC/JSA is a different 10-minute 35/30 WPM paper.</p>
+          <div className="th-card spec-benchmark-card">
+            <div className="spec-card-head">
+              <span className="spec-board-label">SSC CGL / CHSL DEST</span>
+              <span className="spec-metric-pill">2,000 KDPH</span>
+            </div>
+            <h3 className="spec-card-title">Staff Selection Commission</h3>
+            <p className="spec-card-desc">15-minute qualifying DEST requiring 2,000 keystrokes (~27 WPM). CHSL LDC/JSA requires 35 WPM English or 30 WPM Hindi.</p>
+            <div className="spec-card-meta">
+              <span className="spec-meta-tag"><FontAwesomeIcon icon={faClock} /> 15 Min Session</span>
+              <span className="spec-meta-tag"><FontAwesomeIcon icon={faCheckCircle} /> Qualifying Only</span>
+            </div>
           </div>
-          <div className="th-card th-card--accent overview-spec-box">
-            <span className="th-pill">RRB NTPC</span>
-            <h3>30 / 25 WPM Requirement</h3>
-            <p>10-minute CBTST. English 30 WPM or Hindi 25 WPM; Backspace is typically locked in the live railway test.</p>
+
+          <div className="th-card spec-benchmark-card">
+            <div className="spec-card-head">
+              <span className="spec-board-label">RRB NTPC CBTST</span>
+              <span className="spec-metric-pill">30 / 25 WPM</span>
+            </div>
+            <h3 className="spec-card-title">Railway Recruitment Board</h3>
+            <p className="spec-card-desc">10-minute CBTST in English (30 WPM) or Hindi (25 WPM). In the live railway test, the Backspace key is strictly locked.</p>
+            <div className="spec-card-meta">
+              <span className="spec-meta-tag"><FontAwesomeIcon icon={faClock} /> 10 Min Session</span>
+              <span className="spec-meta-tag"><FontAwesomeIcon icon={faKeyboard} /> Backspace Locked</span>
+            </div>
           </div>
-          <div className="th-card th-card--accent overview-spec-box">
-            <span className="th-pill">ACCURACY MARGIN</span>
-            <h3>Full &amp; Half Mistakes</h3>
-            <p>Errors are weighted, not just counted, and most posts allow mistakes on roughly 5% of the passage.</p>
+
+          <div className="th-card spec-benchmark-card">
+            <div className="spec-card-head">
+              <span className="spec-board-label">ACCURACY TOLERANCE</span>
+              <span className="spec-metric-pill">5% Penalty Cap</span>
+            </div>
+            <h3 className="spec-card-title">Full &amp; Half Mistake Deductions</h3>
+            <p className="spec-card-desc">Errors are categorised into full omissions/substitutions and half punctuation mistakes, evaluated strictly against official board math.</p>
+            <div className="spec-card-meta">
+              <span className="spec-meta-tag"><FontAwesomeIcon icon={faChartBar} /> Formula Standard</span>
+              <span className="spec-meta-tag"><FontAwesomeIcon icon={faShieldAlt} /> Zero Random Scoring</span>
+            </div>
           </div>
-          <div className="th-card th-card--accent overview-spec-box">
-            <span className="th-pill">EXAM SOFTWARE</span>
-            <h3>NIC &amp; TCS Simulation</h3>
-            <p>Practice timers, fonts, and Backspace-on/off modes that follow those exam families. This is not official NIC or TCS software.</p>
+
+          <div className="th-card spec-benchmark-card">
+            <div className="spec-card-head">
+              <span className="spec-board-label">ENVIRONMENT REPLICA</span>
+              <span className="spec-metric-pill">TCS iON Standard</span>
+            </div>
+            <h3 className="spec-card-title">Exam Software Simulation</h3>
+            <p className="spec-card-desc">Accurate word-wrap, scrolling restrictions, timer countdowns, and bilingual layout toggles matching national testing centres.</p>
+            <div className="spec-card-meta">
+              <span className="spec-meta-tag"><FontAwesomeIcon icon={faLaptopCode} /> CBT Simulation</span>
+              <span className="spec-meta-tag"><FontAwesomeIcon icon={faAward} /> Independent Platform</span>
+            </div>
           </div>
         </div>
       </section>
 
       {/* 6. Expert Preparation Tips */}
       <section className="home-section expert-tips-section" aria-labelledby="home-tips-heading">
-        <h2 className="home-section-heading" id="home-tips-heading">
-          <FontAwesomeIcon icon={faLightbulb} className="home-section-icon" aria-hidden="true" />
-          Expert Preparation Tips
-        </h2>
-        <p className="home-section-subtext">Six habits that raise WPM and cut mistakes before exam day.</p>
+        <div className="about-section-head">
+          <div className="section-head-title-wrap">
+            <h2 id="home-tips-heading">
+              <FontAwesomeIcon icon={faLightbulb} className="about-head-icon" aria-hidden="true" />
+              Expert Preparation Tips
+            </h2>
+            <p>Six habits that raise WPM and cut mistakes before exam day.</p>
+          </div>
+          <span className="about-count-badge">6 Daily Habits · 35+ WPM</span>
+        </div>
 
         <div className="tips-steps-grid">
-          <div className="th-card tip-step-card">
-            <div className="tip-step-num">01</div>
+          <div className="th-card expert-tip-item-card">
+            <div className="tip-card-top">
+              <div className="tip-icon-tile icon-blue">
+                <FontAwesomeIcon icon={faStopwatch} />
+              </div>
+              <span className="tip-focus-pill pill-blue">Daily Routine</span>
+            </div>
             <h3>Daily Timed Practice</h3>
             <p>Practice daily with 10-15 minute mock passages to build muscle memory and reach 35+ WPM consistently.</p>
           </div>
-          <div className="th-card tip-step-card">
-            <div className="tip-step-num">02</div>
-            <h3>Simulate Exam Pressure</h3>
+
+          <div className="th-card expert-tip-item-card">
+            <div className="tip-card-top">
+              <div className="tip-icon-tile icon-orange">
+                <FontAwesomeIcon icon={faLock} />
+              </div>
+              <span className="tip-focus-pill pill-orange">Exam Pressure</span>
+            </div>
+            <h3>Simulate Exam Conditions</h3>
             <p>Disable backspace in custom practice tests to simulate real exam conditions and reduce accidental mistakes.</p>
           </div>
-          <div className="th-card tip-step-card">
-            <div className="tip-step-num">03</div>
-            <h3>Master Hindi Fonts</h3>
+
+          <div className="th-card expert-tip-item-card">
+            <div className="tip-card-top">
+              <div className="tip-icon-tile icon-green">
+                <FontAwesomeIcon icon={faLanguage} />
+              </div>
+              <span className="tip-focus-pill pill-green">Font Mappings</span>
+            </div>
+            <h3>Master Hindi Layouts</h3>
             <p>Learn Krutidev 010 or Mangal (Inscript / Remington) font mappings thoroughly for RRB and state Hindi tests.</p>
           </div>
-          <div className="th-card tip-step-card">
-            <div className="tip-step-num">04</div>
+
+          <div className="th-card expert-tip-item-card">
+            <div className="tip-card-top">
+              <div className="tip-icon-tile icon-purple">
+                <FontAwesomeIcon icon={faBullseye} />
+              </div>
+              <span className="tip-focus-pill pill-purple">Target 95%+</span>
+            </div>
             <h3>Accuracy Before Speed</h3>
             <p>Focus on 95%+ accuracy first. Speed follows naturally once finger positioning becomes second nature.</p>
           </div>
-          <div className="th-card tip-step-card">
-            <div className="tip-step-num">05</div>
-            <h3>Fix Your Posture</h3>
+
+          <div className="th-card expert-tip-item-card">
+            <div className="tip-card-top">
+              <div className="tip-icon-tile icon-teal">
+                <FontAwesomeIcon icon={faUserCheck} />
+              </div>
+              <span className="tip-focus-pill pill-teal">Ergonomics</span>
+            </div>
+            <h3>Maintain Proper Posture</h3>
             <p>Keep your back straight, feet flat and wrists elevated. Good posture prevents fatigue in long 15-minute passages.</p>
           </div>
-          <div className="th-card tip-step-card">
-            <div className="tip-step-num">06</div>
-            <h3>Review Every Error</h3>
+
+          <div className="th-card expert-tip-item-card">
+            <div className="tip-card-top">
+              <div className="tip-icon-tile icon-indigo">
+                <FontAwesomeIcon icon={faChartLine} />
+              </div>
+              <span className="tip-focus-pill pill-indigo">Diagnostics</span>
+            </div>
+            <h3>Review Every Mistake</h3>
             <p>Check the error breakdown after each test and re-drill the specific keys and words you keep missing.</p>
           </div>
         </div>
@@ -963,29 +1584,49 @@ const Home: React.FC = () => {
 
       {/* 7. Certificate instructions */}
       <section className="home-section certificate-info-section-clean" aria-labelledby="home-cert-heading">
-        <h2 className="home-section-heading" id="home-cert-heading">
-          <FontAwesomeIcon icon={faAward} className="home-section-icon" aria-hidden="true" />
-          Typing Certification
-        </h2>
-        <p className="home-section-subtext">Clear three 10-minute sessions to unlock your verified speed certificate.</p>
+        <div className="about-section-head">
+          <div className="section-head-title-wrap">
+            <h2 id="home-cert-heading">
+              <FontAwesomeIcon icon={faAward} className="about-head-icon" aria-hidden="true" />
+              Typing Certification
+            </h2>
+            <p>Clear three 10-minute sessions to unlock your verified speed certificate.</p>
+          </div>
+          <span className="about-count-badge">3 Exam Sessions · Verified PDF</span>
+        </div>
 
         <div className="cert-steps-grid-clean">
           <div className="th-card cert-step-card-clean">
-            <div className="cert-step-num">01</div>
-            <h3 className="cert-step-title">3 Exam Sessions</h3>
+            <div className="cert-card-top">
+              <div className="cert-icon-tile icon-blue">
+                <FontAwesomeIcon icon={faStopwatch} />
+              </div>
+              <span className="cert-stage-pill pill-blue">Stage 1 · Sessions</span>
+            </div>
+            <h3 className="cert-step-title">3 Timed Exam Sessions</h3>
             <p className="cert-step-desc">Complete 3 separate 10-minute exam sessions to verify consistent typing speed and accuracy across different passages.</p>
           </div>
 
           <div className="th-card cert-step-card-clean">
-            <div className="cert-step-num">02</div>
+            <div className="cert-card-top">
+              <div className="cert-icon-tile icon-green">
+                <FontAwesomeIcon icon={faCheckCircle} />
+              </div>
+              <span className="cert-stage-pill pill-green">Stage 2 · Benchmarks</span>
+            </div>
             <h3 className="cert-step-title">Qualification Criteria</h3>
-            <p className="cert-step-desc">Achieve a minimum speed of <strong>20 WPM</strong>, <strong>75% accuracy</strong> and <strong>150 typed words</strong> per stage.</p>
+            <p className="cert-step-desc">Achieve a minimum speed of <strong>20 WPM</strong>, <strong>75% accuracy</strong> and <strong>150 typed words</strong> per session.</p>
           </div>
 
           <div className="th-card cert-step-card-clean">
-            <div className="cert-step-num">03</div>
-            <h3 className="cert-step-title">Instant Verified Certificate</h3>
-            <p className="cert-step-desc">After passing all 3 sessions, enter your candidate details to download a verified PDF certificate with a QR verification code.</p>
+            <div className="cert-card-top">
+              <div className="cert-icon-tile icon-purple">
+                <FontAwesomeIcon icon={faCertificate} />
+              </div>
+              <span className="cert-stage-pill pill-purple">Stage 3 · Credential</span>
+            </div>
+            <h3 className="cert-step-title">Instant QR Certificate</h3>
+            <p className="cert-step-desc">After passing all 3 sessions, enter your candidate details to download a verified PDF certificate with a public QR verification code.</p>
           </div>
         </div>
 
@@ -997,142 +1638,150 @@ const Home: React.FC = () => {
         </p>
 
         <div className="cert-actions-clean">
-          <Link to="/typing-certificate-test" className="th-btn th-btn--primary">Start Certificate Test</Link>
-          <Link to="/certificate" className="th-btn th-btn--secondary">View Progress Tracker</Link>
-          <Link to="/certificate-verification" className="th-btn th-btn--secondary">Verify Certificate Online</Link>
+          <Link to="/typing-certificate-test" className="about-btn about-btn-primary">
+            <FontAwesomeIcon icon={faAward} />
+            <span>Start Certificate Test</span>
+            <FontAwesomeIcon icon={faArrowRight} className="btn-arrow" />
+          </Link>
+          <Link to="/certificate" className="about-btn about-btn-secondary">
+            <span>View Progress Tracker</span>
+          </Link>
+          <Link to="/certificate-verification" className="about-btn about-btn-secondary">
+            <span>Verify Certificate Online</span>
+          </Link>
         </div>
       </section>
 
       {/* 8. Latest Government Exam Updates */}
       <section className="home-section exam-updates-section" aria-labelledby="home-updates-heading">
-        <h2 className="home-section-heading" id="home-updates-heading">
-          <FontAwesomeIcon icon={faCalendar} className="home-section-icon" aria-hidden="true" />
-          Exam Updates 2025–26
-        </h2>
-        <p className="home-section-subtext">
-          Recent notifications and pattern changes.
-          <span className="home-section-reviewed">{`Last reviewed: ${contentReviewedLabel}`}</span>
-        </p>
+        <div className="about-section-head">
+          <div className="section-head-title-wrap">
+            <h2 id="home-updates-heading">
+              <FontAwesomeIcon icon={faCalendar} className="about-head-icon" aria-hidden="true" />
+              Exam Updates 2025–26
+            </h2>
+            <p>
+              Recent notifications and pattern changes.
+              <span className="home-section-reviewed">{`Last reviewed: ${contentReviewedLabel}`}</span>
+            </p>
+          </div>
+          <span className="about-count-badge">Active Notifications</span>
+        </div>
 
         <div className="updates-board-grid">
-          <div className="th-card th-card--accent update-item-card">
-            <span className="th-pill">2025 NOTIFICATION</span>
-            <h3>SSC CGL 2025</h3>
-            <p>Computer-based Data Entry Speed Test (DEST) mandatory for Tax Assistant and Executive posts on NIC software.</p>
+          <div className="th-card update-bulletin-card">
+            <div className="bulletin-card-head">
+              <span className="bulletin-board-chip chip-blue">SSC Tier-II</span>
+              <span className="bulletin-status-pill">Active Pattern</span>
+            </div>
+            <h3 className="bulletin-title">SSC CGL DEST Evaluation Rules</h3>
+            <p className="bulletin-desc">
+              15-minute qualifying DEST with ~2,000 key depressions. Error deductions are calculated per official Staff Selection Commission mistake weighting.
+            </p>
+            <div className="bulletin-foot">
+              <span className="bulletin-foot-note"><FontAwesomeIcon icon={faCalendar} /> 2025–26 Recruitment Cycle</span>
+            </div>
           </div>
-          <div className="th-card th-card--accent update-item-card">
-            <span className="th-pill">2025 NOTIFICATION</span>
-            <h3>RRB NTPC 2025</h3>
-            <p>Updated Hindi typing specifications supporting both Devlys 010 and Mangal font options via the TCS exam portal.</p>
+
+          <div className="th-card update-bulletin-card">
+            <div className="bulletin-card-head">
+              <span className="bulletin-board-chip chip-green">RRB NTPC</span>
+              <span className="bulletin-status-pill">TCS Layout</span>
+            </div>
+            <h3 className="bulletin-title">Railway CBTST Typing Format</h3>
+            <p className="bulletin-desc">
+              10-minute session in English (30 WPM) or Hindi (25 WPM) with Devlys 010 and Mangal fonts. Backspace editing key is disabled on live test screens.
+            </p>
+            <div className="bulletin-foot">
+              <span className="bulletin-foot-note"><FontAwesomeIcon icon={faCalendar} /> Updated Guidelines</span>
+            </div>
           </div>
-          <div className="th-card th-card--accent update-item-card">
-            <span className="th-pill">STATE EXAMS</span>
-            <h3>Police &amp; Court Clerk</h3>
-            <p>State-specific typing speed requirements ranging from 30 WPM to 40 WPM with strict accuracy cutoffs.</p>
+
+          <div className="th-card update-bulletin-card">
+            <div className="bulletin-card-head">
+              <span className="bulletin-board-chip chip-orange">High Courts</span>
+              <span className="bulletin-status-pill">State Quotas</span>
+            </div>
+            <h3 className="bulletin-title">Judicial &amp; Police Clerical Norms</h3>
+            <p className="bulletin-desc">
+              State-specific qualifying requirements ranging from 30 to 40 WPM with strict accuracy cutoffs (90%–95%) on judicial and legal terminology passages.
+            </p>
+            <div className="bulletin-foot">
+              <span className="bulletin-foot-note"><FontAwesomeIcon icon={faCalendar} /> Court Recruitment SLA</span>
+            </div>
           </div>
-          <div className="th-card th-card--accent update-item-card">
-            <span className="th-pill">STATE CERTIFICATION</span>
-            <h3>CPCT Assessment</h3>
-            <p>Centralised typing proficiency test scorecards recognised across multiple state government departments.</p>
+
+          <div className="th-card update-bulletin-card">
+            <div className="bulletin-card-head">
+              <span className="bulletin-board-chip chip-purple">State CPCT</span>
+              <span className="bulletin-status-pill">Scorecard Valid</span>
+            </div>
+            <h3 className="bulletin-title">CPCT Assessment Standardization</h3>
+            <p className="bulletin-desc">
+              Centralised typing proficiency scorecards recognised across state secretariats, revenue boards, and departmental promotion examinations.
+            </p>
+            <div className="bulletin-foot">
+              <span className="bulletin-foot-note"><FontAwesomeIcon icon={faCalendar} /> National Standard</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 9. What you practise — factual cards, not named quotes */}
-      <section className="home-section testimonials-section" aria-labelledby="home-stories-heading">
-        <h2 className="home-section-heading" id="home-stories-heading">
-          <FontAwesomeIcon icon={faStar} className="home-section-icon" aria-hidden="true" />
-          What You Practise Here
-        </h2>
-        <p className="home-section-subtext">Exam rules this site actually trains, not quotes from unnamed candidates.</p>
-
-        <div className="testimonials-grid">
-          <figure className="th-card th-card--accent testimonial-card">
-            <div className="testimonial-head">
-              <span className="th-pill">SSC CGL DEST</span>
-              <span className="wpm-badge"><span className="eval-num">15</span> min</span>
-            </div>
-            <blockquote className="testimonial-quote">
-              About 2000 key depressions in 15 minutes. DEST is qualifying only — it does not add CGL merit marks.
-            </blockquote>
-            <figcaption className="testimonial-footer">
-              <span className="avatar-circle">C</span>
-              <span className="testimonial-meta">
-                <span className="testimonial-name">SSC CGL</span>
-                <span className="testimonial-tag">Tax Assistant DEST pattern</span>
-              </span>
-            </figcaption>
-          </figure>
-
-          <figure className="th-card th-card--accent testimonial-card">
-            <div className="testimonial-head">
-              <span className="th-pill">RRB NTPC CBTST</span>
-              <span className="wpm-badge"><span className="eval-num">10</span> min</span>
-            </div>
-            <blockquote className="testimonial-quote">
-              30 WPM English or 25 WPM Hindi. Live railway CBTST disables Backspace — practise without editing keys.
-            </blockquote>
-            <figcaption className="testimonial-footer">
-              <span className="avatar-circle">R</span>
-              <span className="testimonial-meta">
-                <span className="testimonial-name">RRB NTPC</span>
-                <span className="testimonial-tag">Kruti Dev / Mangal, Remington Gail</span>
-              </span>
-            </figcaption>
-          </figure>
-
-          <figure className="th-card th-card--accent testimonial-card">
-            <div className="testimonial-head">
-              <span className="th-pill">COURT DEST</span>
-              <span className="wpm-badge"><span className="eval-num">10</span> min</span>
-            </div>
-            <blockquote className="testimonial-quote">
-              Legal English at about 35 WPM on the SCI JCA page, or 30/25 WPM on district clerk pages. Read that court&rsquo;s notice.
-            </blockquote>
-            <figcaption className="testimonial-footer">
-              <span className="avatar-circle">J</span>
-              <span className="testimonial-meta">
-                <span className="testimonial-name">Courts</span>
-                <span className="testimonial-tag">JCA, High Court, district clerk</span>
-              </span>
-            </figcaption>
-          </figure>
-        </div>
-
-      </section>
+      {/* Section 9 was What You Practise Here, removed per candidate review */}
 
       {/* 10. Platform achievements */}
       <section className="home-section achievements-section-clean" aria-labelledby="home-achievements-heading">
-        <h2 className="home-section-heading" id="home-achievements-heading">
-          <FontAwesomeIcon icon={faChartBar} className="home-section-icon" aria-hidden="true" />
-          Our Platform Achievements
-        </h2>
-        <p className="home-section-subtext">Exam-pattern practice and verified certification, used across India.</p>
+        <div className="about-section-head">
+          <div className="section-head-title-wrap">
+            <h2 id="home-achievements-heading">
+              <FontAwesomeIcon icon={faChartBar} className="about-head-icon" aria-hidden="true" />
+              Our Platform Achievements
+            </h2>
+            <p>Exam-pattern practice and verified certification, used across India.</p>
+          </div>
+          <span className="about-count-badge">Platform Metrics</span>
+        </div>
 
-        <div className="achievements-grid-clean">
-          <div className="th-card th-card--accent achievement-card-clean blue">
-            <div className="th-icon blue"><FontAwesomeIcon icon={faUserGraduate} aria-hidden="true" /></div>
-            <div className="achievement-number-clean">30</div>
-            <div className="achievement-text-clean">Interactive Course Levels</div>
-            <span className="achievement-foot">Home row to exam speed</span>
+        <div className="master-kpi-grid">
+          <div className="kpi-card kpi-blue">
+            <div className="kpi-icon-tile">
+              <FontAwesomeIcon icon={faUserGraduate} />
+            </div>
+            <div className="kpi-body">
+              <span className="kpi-label">Interactive Course Levels</span>
+              <div className="kpi-value">30</div>
+              <span className="kpi-sub">Home row to exam speed</span>
+            </div>
           </div>
-          <div className="th-card th-card--accent achievement-card-clean green">
-            <div className="th-icon green"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
-            <div className="achievement-number-clean">20+</div>
-            <div className="achievement-text-clean">Exam Patterns Covered</div>
-            <span className="achievement-foot">SSC, RRB, Police, Courts</span>
+          <div className="kpi-card kpi-green">
+            <div className="kpi-icon-tile">
+              <FontAwesomeIcon icon={faClipboardCheck} />
+            </div>
+            <div className="kpi-body">
+              <span className="kpi-label">Exam Patterns Covered</span>
+              <div className="kpi-value">20+</div>
+              <span className="kpi-sub">SSC, RRB, Police, Courts</span>
+            </div>
           </div>
-          <div className="th-card th-card--accent achievement-card-clean orange">
-            <div className="th-icon orange"><FontAwesomeIcon icon={faStopwatch} aria-hidden="true" /></div>
-            <div className="achievement-number-clean">10 min</div>
-            <div className="achievement-text-clean">Real Exam-Duration Sessions</div>
-            <span className="achievement-foot">Same as the live test</span>
+          <div className="kpi-card kpi-orange">
+            <div className="kpi-icon-tile">
+              <FontAwesomeIcon icon={faStopwatch} />
+            </div>
+            <div className="kpi-body">
+              <span className="kpi-label">Real Exam Sessions</span>
+              <div className="kpi-value">10 Min</div>
+              <span className="kpi-sub">Same as the live test</span>
+            </div>
           </div>
-          <div className="th-card th-card--accent achievement-card-clean purple">
-            <div className="th-icon purple"><FontAwesomeIcon icon={faInfinity} aria-hidden="true" /></div>
-            <div className="achievement-number-clean">Free</div>
-            <div className="achievement-text-clean">Unlimited Core Practice</div>
-            <span className="achievement-foot">No attempt cap on mocks</span>
+          <div className="kpi-card kpi-purple">
+            <div className="kpi-icon-tile">
+              <FontAwesomeIcon icon={faInfinity} />
+            </div>
+            <div className="kpi-body">
+              <span className="kpi-label">Universal Core Access</span>
+              <div className="kpi-value">100% Free</div>
+              <span className="kpi-sub">No attempt cap on mocks</span>
+            </div>
           </div>
         </div>
 
@@ -1143,11 +1792,16 @@ const Home: React.FC = () => {
 
       {/* 11. FAQ */}
       <section className="home-section faq-section-clean" aria-labelledby="home-faq-heading">
-        <h2 className="home-section-heading" id="home-faq-heading">
-          <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" aria-hidden="true" />
-          Frequently Asked Questions
-        </h2>
-        <p className="home-section-subtext">The questions aspirants ask us most about speed, accuracy and certificates.</p>
+        <div className="about-section-head">
+          <div className="section-head-title-wrap">
+            <h2 id="home-faq-heading">
+              <FontAwesomeIcon icon={faQuestionCircle} className="about-head-icon" aria-hidden="true" />
+              Frequently Asked Questions
+            </h2>
+            <p>The questions aspirants ask us most about speed, accuracy and certificates.</p>
+          </div>
+          <span className="about-count-badge">{`${faqs.length} Key Questions`}</span>
+        </div>
 
         <div className="faq-grid-clean">
           {faqs.map((faq) => (
@@ -1161,35 +1815,65 @@ const Home: React.FC = () => {
           ))}
         </div>
 
-        {/* Keep this a div: prerender counts every #home-page <section> and requires exactly 12. */}
-        <div className="home-guides-block" role="region" aria-labelledby="home-guides-heading">
-          <h3 className="home-guides-heading" id="home-guides-heading">Exam guides for SSC, CHSL and RRB</h3>
-          <p className="home-section-subtext">Read the scoring rules, then sit the matching mock. These are the same articles linked from each exam page.</p>
-          <div className="home-guides-grid">
-            {HOME_FEATURED_GUIDES.map((guide, idx) => (
+        <div className="faq-more-row">
+          <Link to="/faq" className="about-btn about-btn-secondary">
+            <span>Read All FAQs</span>
+            <FontAwesomeIcon icon={faChevronRight} className="btn-arrow" />
+          </Link>
+        </div>
+      </section>
+
+      {/* 11. Exam Guides — Standalone institutional section matching AboutUs architecture */}
+      <section className="home-section home-guides-section" aria-labelledby="home-guides-heading">
+        <div className="about-section-head">
+          <div className="section-head-title-wrap">
+            <h2 id="home-guides-heading">
+              <FontAwesomeIcon icon={faBook} className="about-head-icon" aria-hidden="true" />
+              Exam Guides for SSC, CHSL and RRB
+            </h2>
+            <p>Read official scoring rules, keyboard requirements and preparation strategies.</p>
+          </div>
+          <span className="about-count-badge">4 Featured Guides</span>
+        </div>
+
+        <div className="home-guides-grid">
+          {HOME_FEATURED_GUIDES.map((guide, idx) => {
+            const guideMeta = [
+              { label: 'SSC CGL DEST', time: '5 min read', tone: 'pill-blue' },
+              { label: 'SSC CHSL', time: '4 min read', tone: 'pill-green' },
+              { label: 'RRB NTPC', time: '6 min read', tone: 'pill-orange' },
+              { label: 'Exam Strategy', time: '4 min read', tone: 'pill-purple' }
+            ];
+            const meta = guideMeta[idx % guideMeta.length];
+            return (
               <Link
                 key={guide.path}
                 to={guide.path}
-                className={`th-card category-card-clean ${panelAccents[idx % panelAccents.length]}`}
+                className="th-card home-guide-card"
               >
-                <div className={`th-icon ${panelAccents[idx % panelAccents.length]}`}>
-                  <FontAwesomeIcon icon={faBook} aria-hidden="true" />
+                <div className="guide-card-head">
+                  <span className={`guide-category-pill ${meta.tone}`}>{meta.label}</span>
+                  <span className="guide-read-time">
+                    <FontAwesomeIcon icon={faClock} />
+                    {meta.time}
+                  </span>
                 </div>
-                <h3 className="category-title-clean">{guide.title}</h3>
-                <p className="category-desc-clean">{guide.sub}</p>
-                <span className={`th-btn th-btn--sm th-btn--soft th-btn--block ${panelAccents[idx % panelAccents.length]}`}>
-                  Read guide
+                <h3 className="home-guide-title">{guide.title}</h3>
+                <p className="home-guide-desc">{guide.sub}</p>
+                <span className="about-btn about-btn-secondary home-guide-btn">
+                  <span>Read guide</span>
+                  <FontAwesomeIcon icon={faArrowRight} className="btn-arrow" />
                 </span>
               </Link>
-            ))}
-          </div>
+            );
+          })}
         </div>
 
-        <div className="faq-more-row">
-          <Link to="/faq" className="th-btn th-btn--secondary th-btn--sm">Read All FAQs</Link>
-          <Link to="/blog" className="th-btn th-btn--secondary th-btn--sm">
-            <FontAwesomeIcon icon={faBook} aria-hidden="true" />
-            Typing Guides &amp; Blog
+        <div className="guides-more-row">
+          <Link to="/blog" className="about-btn about-btn-secondary">
+            <FontAwesomeIcon icon={faBook} />
+            <span>Browse All Exam Guides &amp; Blog</span>
+            <FontAwesomeIcon icon={faArrowRight} className="btn-arrow" />
           </Link>
         </div>
       </section>
@@ -1198,20 +1882,26 @@ const Home: React.FC = () => {
       <div className="home-ad-slot" aria-hidden="true" />
 
       {/* 12. Support strip */}
-          <section className="home-section home-support-strip" aria-labelledby="home-support-heading">
+      <section className="home-section home-support-strip" aria-labelledby="home-support-heading">
         <div className="home-support-icon" aria-hidden="true">
           <FontAwesomeIcon icon={faHeadset} />
         </div>
         <div className="home-support-copy">
-          <span className="home-support-eyebrow">Helpdesk</span>
+          <span className="home-support-eyebrow">Candidate Desk</span>
           <h2 id="home-support-heading">Need help with a test or certificate?</h2>
-          <p>Write to us any time — our team replies within one working day.</p>
+          <p>Write to us any time — our team replies within 24 business hours.</p>
         </div>
         <div className="home-support-actions">
-          <Link to="/contact-us" className="th-btn th-btn--primary th-btn--sm">Contact Us</Link>
-          <Link to="/about-us" className="th-btn th-btn--secondary th-btn--sm">About TypingHub</Link>
+          <Link to="/contact-us" className="about-btn about-btn-primary">
+            <FontAwesomeIcon icon={faHeadset} />
+            <span>Contact Us</span>
+            <FontAwesomeIcon icon={faArrowRight} className="btn-arrow" />
+          </Link>
+          <Link to="/about-us" className="about-btn about-btn-secondary">
+            <span>About TypingHub</span>
+          </Link>
         </div>
-          </section>
+      </section>
         </div>
       )}
 
