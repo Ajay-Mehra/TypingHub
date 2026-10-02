@@ -197,3 +197,6 @@ backend/*inspect*.js
 # Zip archives / exports
 *.zip
 
+
+# Local verification builds
+react-frontend/build-verify/
