@@ -15,7 +15,7 @@ const MPCPCTCourse: React.FC = () => {
       }}
       examData={mpCpctData}
       seoTitle="MP CPCT Typing Course & Score Card Practice — TypingHub"
-      seoDescription="Independent MP CPCT typing preparation with English and Hindi practice and progress reports. TypingHub does not issue the MAPIT CPCT scorecard."
+      seoDescription="MP CPCT typing course: 100+ premium English and Hindi passages for the 15-minute tests (30/20 net WPM), Hindi on Remington (GAIL) or Inscript."
       canonicalPath="/courses/mp-cpct"
     />
   );

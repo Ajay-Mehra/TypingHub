@@ -15,7 +15,7 @@ const SSCCHSLCourse: React.FC = () => {
       }}
       examData={sscChslData}
       seoTitle="SSC CHSL LDC/DEO Typing Course & Mock Tests — TypingHub"
-      seoDescription="Independent SSC CHSL typing preparation with English and Hindi practice. LDC and JSA typing requirements differ from the DEO skill test."
+      seoDescription="SSC CHSL typing course: 100+ premium passages for LDC/JSA (35 WPM English / 30 WPM Hindi, 10 min) and DEO practice, with speed and error reports."
       canonicalPath="/courses/ssc-chsl"
     />
   );

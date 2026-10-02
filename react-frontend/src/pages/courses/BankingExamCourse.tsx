@@ -15,7 +15,7 @@ const BankingExamCourse: React.FC = () => {
       }}
       examData={bankingExamData}
       seoTitle="Banking Exams Typing Course & Clerk Mock Tests — TypingHub"
-      seoDescription="Build typing accuracy with financial vocabulary and timed English passages. TypingHub practice targets are not universal IBPS, SBI or RBI recruitment rules."
+      seoDescription="Banking clerk typing course with 100+ premium passages on financial vocabulary, timed English practice and accuracy reports. Practice targets, not IBPS/SBI rules."
       canonicalPath="/courses/banking-exam"
     />
   );

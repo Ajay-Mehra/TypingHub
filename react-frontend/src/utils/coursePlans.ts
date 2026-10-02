@@ -64,6 +64,13 @@ export const formatMonthsLabel = (months: number): string => {
   return `${months} Months`;
 };
 
+/** End date of access bought today, e.g. "2 April 2027". */
+export const accessUntilLabel = (months: number, from: Date = new Date()): string => {
+  const end = new Date(from.getTime());
+  end.setMonth(end.getMonth() + (Number(months) > 0 ? Number(months) : 12));
+  return end.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+};
+
 export const discountPercent = (originalPrice: number, price: number): number => {
   if (!originalPrice || originalPrice <= price) return 0;
   return Math.round(((originalPrice - price) / originalPrice) * 100);

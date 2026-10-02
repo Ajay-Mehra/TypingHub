@@ -800,3 +800,80 @@
     padding: 0 14px 14px;
   }
 }
+
+/* Exam requirements table and prose sections (typing test SEO content) */
+.typing-test-page .tt-req-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--gov-border, #e2e8f0);
+  border-radius: 10px;
+}
+
+.typing-test-page .tt-req-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  text-align: left;
+}
+
+.typing-test-page .tt-req-table th,
+.typing-test-page .tt-req-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  vertical-align: top;
+}
+
+.typing-test-page .tt-req-table thead th {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #1e3a8a;
+  background: #f1f5f9;
+}
+
+.typing-test-page .tt-req-table tbody th {
+  font-weight: 700;
+}
+
+.typing-test-page .tt-req-table tbody th a {
+  color: #1d4ed8;
+  text-decoration: none;
+}
+
+.typing-test-page .tt-req-table tbody th a:hover {
+  text-decoration: underline;
+}
+
+.typing-test-page .tt-req-table tbody tr:last-child th,
+.typing-test-page .tt-req-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.typing-test-page .tt-req-table td:last-child {
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.typing-test-page .tt-prose {
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.typing-test-page .tt-prose p {
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #334155;
+}
+
+.typing-test-page .tt-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.typing-test-page .tt-prose a {
+  font-weight: 600;
+  color: #1d4ed8;
+}

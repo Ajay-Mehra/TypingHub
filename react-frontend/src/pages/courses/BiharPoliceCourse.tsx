@@ -15,7 +15,7 @@ const BiharPoliceCourse: React.FC = () => {
       }}
       examData={biharPoliceData}
       seoTitle="Bihar Police Typing Course & Mock Tests — TypingHub"
-      seoDescription="Independent Bihar Police typing preparation with Hindi and English practice passages. Check the font, language and speed rules in your recruitment notice."
+      seoDescription="Bihar Police typing course with 100+ premium Hindi and English passages, timed sessions and error reports. Check font, language and speed in your notice."
       canonicalPath="/courses/bihar-police"
     />
   );

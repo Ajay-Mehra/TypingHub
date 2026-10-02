@@ -18,6 +18,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useTypingTest } from '../../hooks/useTypingTest';
 import TypingReportModal from './TypingReportModal';
+import CourseNudge from './CourseNudge';
 import './TypingEngine.css';
 
 export interface TypingEngineConfig {
@@ -134,6 +135,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   }, [isSubmitted, forensicReport, hideReportModal]);
 
   const durationOptions = [
+    { value: 60, label: '1 min' },
     { value: 120, label: '2 min' },
     { value: 300, label: '5 min' },
     { value: 600, label: '10 min' },
@@ -415,6 +417,12 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
               </span>
               <span>{typingStats.incorrectWords}</span>
             </div>
+            {isSubmitted && (
+              <CourseNudge
+                netSpeed={Number(typingStats.netSpeed)}
+                targetWpm={config.qualificationCriteria.minWpm}
+              />
+            )}
           </div>
         </div>
       </div>

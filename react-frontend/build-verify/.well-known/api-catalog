@@ -1,0 +1,48 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://typinghub.in/api",
+      "item": [
+        {
+          "href": "https://typinghub.in/openapi.json",
+          "type": "application/vnd.oai.openapi+json;version=3.0",
+          "title": "TypingHub OpenAPI JSON Specification"
+        },
+        {
+          "href": "https://typinghub.in/api/openapi.yaml",
+          "type": "application/vnd.oai.openapi;version=3.0",
+          "title": "TypingHub OpenAPI YAML Specification"
+        },
+        {
+          "href": "https://typinghub.in/docs",
+          "type": "text/html",
+          "title": "TypingHub Developer Portal and API Documentation"
+        }
+      ],
+      "service-desc": [
+        {
+          "href": "https://typinghub.in/openapi.json",
+          "type": "application/vnd.oai.openapi+json;version=3.0"
+        },
+        {
+          "href": "https://typinghub.in/api/openapi.yaml",
+          "type": "application/vnd.oai.openapi;version=3.0"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://typinghub.in/docs",
+          "type": "text/html"
+        },
+        {
+          "href": "https://typinghub.in/llms.txt",
+          "type": "text/markdown"
+        },
+        {
+          "href": "https://typinghub.in/pricing.md",
+          "type": "text/markdown"
+        }
+      ]
+    }
+  ]
+}

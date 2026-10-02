@@ -139,8 +139,8 @@ const pages = {
     canonical: 'https://typinghub.in/rrb-ntpc-test'
   },
   'typing-test': {
-    title: 'Free Typing Test for Government Exams | Practice SSC, RRB Typing',
-    description: 'Free exam-style typing test for SSC, RRB and other government exam aspirants, with instant speed calculation, accuracy tracking and a detailed error report.',
+    title: 'Typing Test Online – Free Hindi & English Speed Test | TypingHub',
+    description: 'Free online typing test in English and Hindi (Kruti Dev, Mangal). Pick 1 to 15 minutes and get gross and net WPM, accuracy and a detailed error report.',
     canonical: 'https://typinghub.in/typing-test'
   },
   'exam-wise-test': {
@@ -785,7 +785,7 @@ const CONTENT_PAGES = [
   {
     route: 'typing-test',
     pageId: 'typing-test-page',
-    heading: 'Free Typing Test for Government Exams',
+    heading: 'Free Online Typing Test',
     snippet: 'Net WPM subtracts'
   },
   {

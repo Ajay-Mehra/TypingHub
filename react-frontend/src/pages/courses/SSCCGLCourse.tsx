@@ -15,7 +15,7 @@ const SSCCGLCourse: React.FC = () => {
       }}
       examData={sscCglData}
       seoTitle="SSC-CGL Typing Course & DEST Mock Tests — TypingHub"
-      seoDescription="Independent SSC CGL DEST preparation with 15-minute practice sessions, passage comparison and speed reports. Results are TypingHub practice scores."
+      seoDescription="SSC CGL DEST typing course: 100+ premium passages for the 15-minute, ~2,000 key-depression test, with completion, speed and error reports on every attempt."
       canonicalPath="/courses/ssc-cgl"
     />
   );

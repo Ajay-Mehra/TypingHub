@@ -1,0 +1,327 @@
+openapi: 3.0.3
+info:
+  title: Official TypingHub API
+  description: Public machine-readable REST API for TypingHub.in — India's touch typing benchmark and government exam simulation platform.
+  version: 1.0.0
+  x-api-versioning:
+    strategy: URI path versioning (/v1/) and versioned header parameters
+    sunset_notice_days: 180
+    deprecation_policy: TypingHub guarantees a minimum 180-day deprecation notice via RFC 8594 Sunset and Deprecation HTTP headers prior to breaking changes.
+  contact:
+    name: TypingHub Support
+    email: support@typinghub.in
+    url: https://typinghub.in/contact-us
+  license:
+    name: Proprietary
+    url: https://typinghub.in/terms-of-service
+servers:
+  - url: https://typinghub.in/api/v1
+    description: Production Primary Server (v1 Versioned)
+  - url: https://typinghub.in
+    description: Production Primary Server
+
+paths:
+  /api/v1/health:
+    get:
+      summary: Check API System Health (v1)
+      description: Returns 200 OK status indicating backend availability.
+      operationId: checkSystemHealthV1
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  version:
+                    type: string
+                    example: 1.0.0
+
+  /api/health:
+    get:
+      summary: Check API System Health
+      description: Returns 200 OK status indicating backend availability.
+      operationId: checkSystemHealth
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /api/v1/courses:
+    get:
+      summary: List Available Typing Courses (v1)
+      description: Retrieve all public government exam typing courses with cursor and offset pagination.
+      operationId: listAvailableCoursesV1
+      parameters:
+        - name: cursor
+          in: query
+          description: Cursor token for forward pagination
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          description: Maximum number of items to return
+          required: false
+          schema:
+            type: integer
+            default: 20
+        - name: page
+          in: query
+          description: Page number for offset pagination
+          required: false
+          schema:
+            type: integer
+            default: 1
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  courses:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Course'
+                  pagination:
+                    type: object
+                    properties:
+                      next_cursor:
+                        type: string
+                        nullable: true
+                      has_more:
+                        type: boolean
+                      total:
+                        type: integer
+
+  /api/courses:
+    get:
+      summary: List Available Typing Courses
+      description: Retrieve all public government exam typing courses.
+      operationId: listAvailableCourses
+      parameters:
+        - name: cursor
+          in: query
+          description: Cursor token for forward pagination
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          description: Maximum number of items to return
+          required: false
+          schema:
+            type: integer
+            default: 20
+        - name: page
+          in: query
+          description: Page number for offset pagination
+          required: false
+          schema:
+            type: integer
+            default: 1
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  courses:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Course'
+                  pagination:
+                    type: object
+                    properties:
+                      next_cursor:
+                        type: string
+                        nullable: true
+                      has_more:
+                        type: boolean
+                      total:
+                        type: integer
+
+  /api/courses/{courseId}:
+    get:
+      summary: Get Course Details by ID
+      description: Fetch course information by ID or slug.
+      operationId: getCourseDetailsById
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Course details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  course:
+                    $ref: '#/components/schemas/Course'
+        '404':
+          description: Course not found
+
+  /api/blogs:
+    get:
+      summary: List Published Blog Articles & Guides
+      description: Retrieve paginated list of published articles.
+      operationId: listPublishedBlogArticles
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: List of articles
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  blogs:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BlogArticle'
+
+  /api/blogs/{slug}:
+    get:
+      summary: Get Single Blog Article by Slug
+      description: Fetch complete article by slug.
+      operationId: getBlogArticleBySlug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Article found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlogArticle'
+        '404':
+          description: Article not found
+
+  /api/blogs/sitemap.xml:
+    get:
+      summary: Get Dynamic Blogs XML Sitemap
+      description: XML sitemap for blog articles.
+      operationId: getBlogsXmlSitemap
+      responses:
+        '200':
+          description: Valid XML sitemap
+          content:
+            application/xml:
+              schema:
+                type: string
+
+  /api/contact:
+    post:
+      summary: Submit Contact or Support Inquiry
+      description: Send feedback or technical support ticket.
+      operationId: submitContactInquiry
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, email, subject, message]
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                subject:
+                  type: string
+                message:
+                  type: string
+      responses:
+        '200':
+          description: Inquiry sent successfully
+
+components:
+  schemas:
+    Course:
+      type: object
+      properties:
+        courseId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        originalPrice:
+          type: number
+        discountedPrice:
+          type: number
+        validityMonths:
+          type: integer
+        category:
+          type: string
+        features:
+          type: array
+          items:
+            type: string
+
+    BlogArticle:
+      type: object
+      properties:
+        title:
+          type: string
+        slug:
+          type: string
+        category:
+          type: string
+        content:
+          type: string
+        summary:
+          type: string
+        createdAt:
+          type: string
+          format: date-time

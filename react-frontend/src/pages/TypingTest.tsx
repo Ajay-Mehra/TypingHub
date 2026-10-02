@@ -59,51 +59,56 @@ import { isPhoneViewport } from '../utils/phoneLayout';
     }
   };
 
-// Structured data for SEO
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Free Typing Test for Government Exams",
-  "applicationCategory": "EducationalApplication",
-  "operatingSystem": "Web",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "INR"
-  },
-  "description": "Practice typing test with real exam patterns for SSC, RRB, and other government exams. Features include instant speed calculation, accuracy tracking, and detailed analysis.",
-  "featureList": [
-    "Real-time WPM calculation",
-    "Accuracy tracking",
-    "Error analysis",
-    "Progress tracking",
-    "Multiple language support",
-    "Exam-specific patterns"
-  ]
-};
+// Exam requirements shown in the table. Only values confirmed against the
+// cited notices (fact-checked Oct 2026); each row links to its practice page.
+const examRequirements = [
+  { exam: 'SSC CHSL (LDC / JSA)', speed: '35 WPM English or 30 WPM Hindi', time: '10 minutes', source: 'SSC CHSL 2025 notice', path: '/ssc-chsl-test' },
+  { exam: 'SSC CHSL (DEO)', speed: '8,000 key depressions per hour (15,000 for some posts)', time: '15 minutes', source: 'SSC CHSL 2025 notice', path: '/ssc-chsl-test' },
+  { exam: 'SSC CGL (DEST)', speed: 'About 2,000 key depressions', time: '15 minutes', source: 'SSC CGL 2026 notice', path: '/ssc-cgl-test' },
+  { exam: 'RRB NTPC (CBTST)', speed: '30 WPM English or 25 WPM Hindi', time: '10 minutes', source: 'CEN 06/2024, per published coverage', path: '/rrb-ntpc-test' },
+  { exam: 'Delhi Police Head Constable (Ministerial)', speed: '30 WPM English or 25 WPM Hindi', time: '10 minutes', source: 'SSC HCM 2025 notice', path: '/delhi-police-hcm-test' },
+  { exam: 'Supreme Court JCA', speed: '35 WPM English, mistakes up to 3%', time: '10 minutes', source: 'SCI notification, Feb 2025', path: '/supreme-court-jca-test' },
+  { exam: 'KVS JSA', speed: '35 WPM English or 30 WPM Hindi', time: 'See notice', source: 'KVS/NVS Corrigendum-2, Dec 2025', path: '/kvs-nvs-test' },
+  { exam: 'MP CPCT', speed: '30 net WPM English, 20 net WPM Hindi', time: '15 minutes each', source: 'CPCT Rule Book', path: '/mp-cpct-test' }
+];
 
 // FAQ content — single source for the visible cards AND the FAQPage schema,
 // so the two can never drift apart.
 const faqs = [
   {
     topic: 'WPM Speed',
-    q: 'What typing speed do government exams actually require?',
-    a: 'Most central government posts ask for 35 WPM in English or 30 WPM in Hindi, usually written as 10,500 or 9,000 key depressions per hour. Practising to 40 WPM leaves you a margin for exam-day nerves.'
+    q: 'What typing speed do government exams require?',
+    a: 'It depends on the exam and post. SSC CHSL LDC/JSA asks for 35 WPM in English or 30 WPM in Hindi in 10 minutes, the SSC CGL DEST is about 2,000 key depressions in 15 minutes, and the RRB NTPC CBTST is 30 WPM in English or 25 WPM in Hindi in 10 minutes. The table on this page lists more; always confirm the figure in your own notice.'
+  },
+  {
+    topic: 'WPM',
+    q: 'How is WPM calculated?',
+    a: 'One word is counted as five keystrokes, including spaces. Gross WPM is the number of characters you typed divided by five, divided by the minutes taken.'
   },
   {
     topic: 'Evaluation',
     q: 'How is Net WPM calculated on this test?',
-    a: 'Gross WPM is your total characters divided by five, divided by minutes elapsed. Net WPM subtracts the penalty for uncorrected mistakes from that figure. Net WPM is the number your result depends on, so it is the one shown most prominently in the report.'
+    a: 'Net WPM subtracts the penalty for uncorrected mistakes from Gross WPM, so it is the number to compare with an exam requirement. Your exam may count mistakes differently, so read its evaluation rules as well.'
+  },
+  {
+    topic: 'Accuracy',
+    q: 'How is accuracy calculated?',
+    a: 'Character accuracy is the share of typed characters that match the passage. Word accuracy is the share of words that match exactly. The result shows both.'
   },
   {
     topic: 'Backspace',
     q: 'Should I practise with backspace disabled?',
-    a: 'Yes, at least a few sessions a week. Several government tests restrict correction mid-passage, so the habit of stopping to fix an error costs you time you cannot recover. Use the Backspace control in the test panel to switch it off.'
+    a: 'Yes, at least a few sessions a week. Some tests, such as the RRB NTPC CBTST as described in its CEN 06/2024 instructions, do not allow editing keys. Stopping to fix an error also costs time you cannot recover. Use the Backspace control in the test panel to switch it off.'
   },
   {
     topic: 'Hindi Typing',
-    q: 'Can I practise Hindi typing here?',
-    a: 'Yes. Switch Mode to Hindi to practise in Krutidev 010 or Mangal (Remington CBI and Inscript) layouts, the same mappings used in RRB and most state recruitment tests.'
+    q: 'Should I practise Hindi in Kruti Dev or Mangal?',
+    a: 'Practise the font and layout your exam names. Kruti Dev 010 is an older non-Unicode font typed on a Remington-style keyboard. Mangal is a Unicode font, typed with either the Inscript layout or a Remington layout. This test offers Kruti Dev 010 and Mangal with Remington or Inscript.'
+  },
+  {
+    topic: 'Free',
+    q: 'Is the typing test free, and do I need an account?',
+    a: 'Yes, it is free, and you can take the test without creating an account.'
   },
   {
     topic: 'Certificate',
@@ -114,6 +119,46 @@ const faqs = [
     topic: 'Devices',
     q: 'Does this work on a phone or tablet?',
     a: 'The test runs in mobile browsers and supports physical keyboards connected over USB or OTG. Since the real exam is always taken on a full-size keyboard, practise on one wherever you can.'
+  }
+];
+
+const PAGE_URL = 'https://typinghub.in/typing-test';
+const PAGE_TITLE = 'Typing Test Online – Free Hindi & English Speed Test | TypingHub';
+const PAGE_DESCRIPTION = 'Free online typing test in English and Hindi (Kruti Dev, Mangal). Pick 1 to 15 minutes and get gross and net WPM, accuracy and a detailed error report.';
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'TypingHub Typing Test',
+    url: PAGE_URL,
+    description: PAGE_DESCRIPTION,
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Any',
+    inLanguage: ['en', 'hi'],
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+    featureList: [
+      '1, 2, 5, 10 and 15 minute tests',
+      'English and Hindi (Kruti Dev 010, Mangal with Remington or Inscript)',
+      'Gross WPM, net WPM, character and word accuracy',
+      'Backspace on or off',
+      'Mistake-by-mistake report'
+    ],
+    publisher: { '@id': 'https://typinghub.in/#organization' }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://typinghub.in/' },
+      { '@type': 'ListItem', position: 2, name: 'Typing Test', item: PAGE_URL }
+    ]
   }
 ];
 
@@ -128,14 +173,14 @@ const TypingTest = () => {
   return (
     <div id="typing-test-page" className="typing-test-page th-scope">
       <Helmet>
-        <title>Free Typing Test for Government Exams | Practice SSC, RRB Typing</title>
-        <meta name="description" content="Practice typing test with real exam patterns for SSC, RRB, and other government exams. Get instant speed calculation, accuracy tracking, and detailed analysis." />
-        <meta name="keywords" content="free typing test, government exam typing, typing speed test, typing practice, SSC typing, RRB typing, online typing test, typing course, typing speed improvement, typing accuracy, government job typing, competitive exam typing" />
+        <title>{PAGE_TITLE}</title>
+        <meta name="description" content={PAGE_DESCRIPTION} />
+        <meta name="keywords" content="typing test, online typing test, typing speed test, hindi typing test, kruti dev typing test, mangal typing test, ssc typing test, rrb ntpc typing test" />
         <link rel="canonical" href="https://typinghub.in/typing-test" />
         
         {/* Open Graph / Social Media Meta Tags */}
-        <meta property="og:title" content="Free Typing Test for Government Exams" />
-        <meta property="og:description" content="Practice typing test with real exam patterns. Get instant speed and accuracy analysis." />
+        <meta property="og:title" content={PAGE_TITLE} />
+        <meta property="og:description" content={PAGE_DESCRIPTION} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://typinghub.in/typing-test" />
         <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
@@ -144,8 +189,8 @@ const TypingTest = () => {
         
         {/* Twitter Card Meta Tags */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Free Typing Test for Government Exams" />
-        <meta name="twitter:description" content="Practice typing test with real exam patterns. Get instant analysis." />
+        <meta name="twitter:title" content={PAGE_TITLE} />
+        <meta name="twitter:description" content={PAGE_DESCRIPTION} />
         <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
         <meta name="twitter:site" content="@typinghub" />
         
@@ -165,96 +210,9 @@ const TypingTest = () => {
         <meta name="category" content="Educational Software" />
         <meta name="classification" content="Typing Test Application" />
         
-        {/* Enhanced Structured Data */}
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebApplication",
-            "name": "Free Typing Test for Government Exams",
-            "applicationCategory": "EducationalApplication",
-            "operatingSystem": "Web",
-            "url": "https://typinghub.in/typing-test",
-            "description": "Practice typing test with real exam patterns for SSC, RRB, and other government exams. Features include instant speed calculation, accuracy tracking, and detailed analysis.",
-            "featureList": [
-              "Real-time WPM calculation",
-              "Accuracy tracking",
-              "Error analysis",
-              "Progress tracking",
-              "Multiple language support",
-              "Exam-specific patterns",
-              "Certificate generation",
-              "Performance analytics"
-            ],
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "INR",
-              "availability": "https://schema.org/InStock"
-            },
-            "author": {
-              "@type": "Organization",
-              "name": "TypingHub",
-              "url": "https://typinghub.in"
-            },
-            "publisher": {
-              "@type": "Organization",
-              "name": "TypingHub",
-              "url": "https://typinghub.in"
-            },
-            "mainEntity": {
-              "@type": "FAQPage",
-              "mainEntity": faqs.map(f => ({
-                "@type": "Question",
-                "name": f.q,
-                "acceptedAnswer": { "@type": "Answer", "text": f.a }
-              }))
-            }
-          })}
-        </script>
-
-        {/* HowTo Schema for rich results */}
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "HowTo",
-            "name": "How to Take a Free Typing Test for Government Exams",
-            "description": "Step-by-step guide to practice and pass typing tests for SSC, RRB, Police and other government exams using TypingHub.",
-            "totalTime": "PT15M",
-            "estimatedCost": { "@type": "MonetaryAmount", "currency": "INR", "value": "0" },
-            "step": [
-              {
-                "@type": "HowToStep",
-                "position": 1,
-                "name": "Select your exam",
-                "text": "Choose your target exam (SSC CGL, SSC CHSL, RRB NTPC, UP Police etc.) from the Exam Wise Test section."
-              },
-              {
-                "@type": "HowToStep",
-                "position": 2,
-                "name": "Start the typing test",
-                "text": "Click 'Start Test'. A passage will appear on screen. Begin typing as soon as the timer starts."
-              },
-              {
-                "@type": "HowToStep",
-                "position": 3,
-                "name": "Type the passage",
-                "text": "Type the displayed text accurately. Focus on accuracy first, then speed. Use all fingers with proper home-row positioning."
-              },
-              {
-                "@type": "HowToStep",
-                "position": 4,
-                "name": "Check your results",
-                "text": "After the test, view your WPM speed, accuracy percentage, error count, and comparison with exam cut-off requirements."
-              },
-              {
-                "@type": "HowToStep",
-                "position": 5,
-                "name": "Download certificate",
-                "text": "After completing 3 tests meeting the minimum criteria, download your free typing certificate with unique verification code."
-              }
-            ]
-          })}
-        </script>
+        {structuredData.map((item) => (
+          <script key={item['@type']} type="application/ld+json">{JSON.stringify(item)}</script>
+        ))}
       </Helmet>
 
       {/* ── Typing engine ────────────────────────────────────────────────────
@@ -270,23 +228,23 @@ const TypingTest = () => {
           <section className="tt-section" aria-labelledby="tt-howto-heading">
             <h1 className="home-section-heading" id="tt-howto-heading">
               <FontAwesomeIcon icon={faCog} className="home-section-icon" aria-hidden="true" />
-              Free Typing Test for Government Exams
+              Free Online Typing Test – English &amp; Hindi
             </h1>
             <p className="home-section-subtext">
-              A full-length practice test on real exam rules. Every control in the panel above maps
-              to something the actual skill test does.
+              Check your typing speed in 1 or 2 minutes, or practise a full 10 or 15 minute run for
+              SSC, RRB, court and police skill tests. Set the test up in the panel above.
             </p>
 
             <div className="th-grid cert-steps-grid-clean">
               <div className="th-card th-card--accent">
                 <span className="th-pill">Passage</span>
                 <h3>Pick your passage</h3>
-                <p>Each passage matches real DEST length and punctuation density. Rotate through them rather than repeating one.</p>
+                <p>Passages are exam-style English and Hindi text with normal punctuation. Rotate through them rather than repeating one.</p>
               </div>
               <div className="th-card th-card--accent">
                 <span className="th-pill">Mode</span>
                 <h3>Choose English or Hindi</h3>
-                <p>Hindi mode follows Krutidev 010 and Mangal Remington CBI / Inscript mappings used in state and railway tests.</p>
+                <p>Hindi mode offers Kruti Dev 010 and Mangal with Remington or Inscript. Use the one your exam names.</p>
               </div>
               <div className="th-card th-card--accent">
                 <span className="th-pill">Backspace</span>
@@ -296,7 +254,7 @@ const TypingTest = () => {
               <div className="th-card th-card--accent">
                 <span className="th-pill">Duration</span>
                 <h3>Match the exam clock</h3>
-                <p>Set 10 or 15 minutes to match your notification. Practising the full duration is what builds stamina.</p>
+                <p>Use 1 or 2 minutes for a quick speed check, and 10 or 15 minutes to match your notification and build stamina.</p>
               </div>
               <div className="th-card th-card--accent">
                 <span className="th-pill">Report</span>
@@ -311,6 +269,83 @@ const TypingTest = () => {
             </div>
           </section>
 
+          {/* 1b. Exam requirements — confirmed values, each row links to its practice page */}
+          <section className="tt-section" aria-labelledby="tt-req-heading">
+            <h2 className="home-section-heading" id="tt-req-heading">
+              <FontAwesomeIcon icon={faClipboardCheck} className="home-section-icon" aria-hidden="true" />
+              Typing Speed Required in Government Exams
+            </h2>
+            <p className="home-section-subtext">
+              Requirements change between notices. Confirm the figure in the notification for your exam and year.
+            </p>
+            <div className="tt-req-wrap">
+              <table className="tt-req-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Exam</th>
+                    <th scope="col">Typing requirement</th>
+                    <th scope="col">Duration</th>
+                    <th scope="col">Source</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {examRequirements.map((row) => (
+                    <tr key={row.exam}>
+                      <th scope="row"><Link to={row.path}>{row.exam}</Link></th>
+                      <td>{row.speed}</td>
+                      <td>{row.time}</td>
+                      <td>{row.source}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* 1c. Hindi fonts and layouts */}
+          <section className="tt-section" aria-labelledby="tt-hindi-heading">
+            <h2 className="home-section-heading" id="tt-hindi-heading">
+              <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" aria-hidden="true" />
+              Hindi Typing Test: Kruti Dev 010, Mangal, Remington and Inscript
+            </h2>
+            <div className="tt-prose">
+              <p>
+                Hindi typing tests use one of two font systems. <strong>Kruti Dev 010</strong> is an older,
+                non-Unicode font typed on a Remington-style keyboard. <strong>Mangal</strong> is a Unicode
+                font, typed either with the <strong>Inscript</strong> layout (the Indian standard) or with a
+                Remington layout such as Remington (GAIL).
+              </p>
+              <p>
+                Which one you get depends on the exam. The MP CPCT Rule Book allows Remington (GAIL) or
+                Inscript on Unicode; published coverage of the RRB NTPC CBTST names the Kruti Dev and Mangal
+                fonts. Check your notice and practise only on that layout, because switching layouts resets
+                your muscle memory. On this page, set Mode to Hindi and choose the font and layout.
+              </p>
+            </div>
+          </section>
+
+          {/* 1d. What is a good speed */}
+          <section className="tt-section" aria-labelledby="tt-good-heading">
+            <h2 className="home-section-heading" id="tt-good-heading">
+              <FontAwesomeIcon icon={faBullseye} className="home-section-icon" aria-hidden="true" />
+              What Is a Good Typing Speed?
+            </h2>
+            <div className="tt-prose">
+              <p>
+                For a government skill test, a good speed is the one your exam asks for, held on a passage you
+                have not seen before. Most of the requirements in the table sit between 25 and 35 WPM net over
+                10 or 15 minutes. Reach that consistently first, then build a margin of a few WPM for exam-day
+                nerves.
+              </p>
+              <p>
+                A 1 or 2 minute test shows your current level. A 10 or 15 minute run shows whether you can keep
+                that speed and accuracy for the whole test, which is what the exam measures. When you are ready,
+                try the <Link to="/exam-wise-test">exam-wise mocks</Link> or a{' '}
+                <Link to="/typing-certificate-test">certificate test</Link>.
+              </p>
+            </div>
+          </section>
+
           {/* 2. What the engine measures */}
           <section className="tt-section" aria-labelledby="tt-features-heading">
             <h2 className="home-section-heading" id="tt-features-heading">
@@ -318,7 +353,7 @@ const TypingTest = () => {
               What This Test Measures
             </h2>
             <p className="home-section-subtext">
-              Every figure the report shows is calculated the way exam evaluators calculate it.
+              What each number in your result means. Your exam's own evaluation rules decide your official score.
             </p>
 
             <div className="th-grid category-grid-clean">
@@ -340,7 +375,7 @@ const TypingTest = () => {
               <div className="th-card purple">
                 <div className="th-icon purple"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
                 <h3>Full vs half mistakes</h3>
-                <p>Omissions and substitutions are weighted separately from spacing and capitalisation slips, as in real marking.</p>
+                <p>The practice report weights omissions and substitutions separately from spacing and capitalisation slips.</p>
               </div>
               <div className="th-card blue">
                 <div className="th-icon blue"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>

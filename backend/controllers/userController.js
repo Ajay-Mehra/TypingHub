@@ -165,6 +165,8 @@ async function finalizeCoursePurchase({
   const validityMonths = Number(course.validityMonths) > 0 ? Number(course.validityMonths) : 12;
   const expiresAt = new Date();
   expiresAt.setMonth(expiresAt.getMonth() + validityMonths);
+  // The expiry actually granted: later than `expiresAt` for an early renewal.
+  let grantedExpiresAt = expiresAt;
   let consumedAffiliateId = null;
   let consumedPlatform = false;
 
@@ -213,8 +215,21 @@ async function finalizeCoursePurchase({
         return { status: 404, body: { error: 'User not found' } };
       }
       if (finalPrice > 0) {
-        // Renewal. The payment-id condition makes a second callback for the
-        // same payment a no-op instead of a second renewal.
+        // Renewal. An early renewal is added to the access still left, so a
+        // candidate who renews before expiry does not lose the remaining days.
+        const existing = await User.findOne(
+          { _id: userId, 'courseEntitlements.course': course._id },
+          { 'courseEntitlements.$': 1 }
+        ).lean();
+        const currentExpiry = existing?.courseEntitlements?.[0]?.expiresAt;
+        let renewalExpiresAt = expiresAt;
+        if (currentExpiry && new Date(currentExpiry).getTime() > Date.now()) {
+          renewalExpiresAt = new Date(currentExpiry);
+          renewalExpiresAt.setMonth(renewalExpiresAt.getMonth() + validityMonths);
+        }
+        grantedExpiresAt = renewalExpiresAt;
+        // The payment-id condition makes a second callback for the same
+        // payment a no-op instead of a second renewal.
         const renewed = await User.updateOne(
           {
             _id: userId,
@@ -222,7 +237,7 @@ async function finalizeCoursePurchase({
           },
           {
             $set: {
-              'courseEntitlements.$.expiresAt': expiresAt,
+              'courseEntitlements.$.expiresAt': renewalExpiresAt,
               'courseEntitlements.$.razorpayPaymentId': razorpayPaymentId,
               'courseEntitlements.$.amountPaid': finalPrice
             }
@@ -274,7 +289,7 @@ async function finalizeCoursePurchase({
     tokens
   });
 
-  return PURCHASED(course.courseId, { expiresAt });
+  return PURCHASED(course.courseId, { expiresAt: grantedExpiresAt });
 }
 
 // POST /api/users/:userId/purchase

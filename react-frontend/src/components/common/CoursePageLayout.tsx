@@ -11,6 +11,7 @@ import { ExamInfoData } from '../../types/examInfo';
 import { readJSONArray } from '../../utils/safeStorage';
 import { courseService } from '../../services/courseService';
 import { formatAccessPeriod, toCheckoutCourse } from '../../utils/coursePlans';
+import { freeTestForCourse } from '../../utils/examCourseMap';
 import '../../styles/th-system.css';
 import './CoursePageLayout.css';
 
@@ -48,7 +49,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
 }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { isCoursePurchased, isCourseExpired } = useCourse();
+  const { isCoursePurchased, isCourseExpired, getPurchasedCourse } = useCourse();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
   const [catalogCourse, setCatalogCourse] = useState<any>(null);
@@ -56,9 +57,25 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
 
   const isPurchased = isCoursePurchased(courseId);
   const isExpired = isCourseExpired(courseId);
+  // Own entitlement close to its end: offer an early extension. The backend
+  // adds the new period after the current end date, so no days are lost.
+  const ownEntitlement = getPurchasedCourse(courseId);
+  const ownExpiry = ownEntitlement?.expiryDate ? new Date(ownEntitlement.expiryDate) : null;
+  const daysLeft = ownExpiry ? Math.ceil((ownExpiry.getTime() - Date.now()) / 86400000) : null;
+  const showExtend = isPurchased && daysLeft !== null && daysLeft >= 0 && daysLeft <= 15;
   const validityMonths = Number(catalogCourse?.validityMonths || 6);
   const priceNumeric = Number(catalogCourse?.discountedPrice ?? 0);
   const timerMinutes = Math.max(1, Math.round(timeLimit / 60));
+  const freeTestPath = freeTestForCourse(courseId);
+  // "Valid until" is shown only in a real browser: the prerendered snapshot
+  // would otherwise freeze the build date into the crawler HTML.
+  const [accessUntil, setAccessUntil] = useState('');
+  useEffect(() => {
+    if (!catalogCourse || (typeof navigator !== 'undefined' && navigator.webdriver)) return;
+    const end = new Date();
+    end.setMonth(end.getMonth() + validityMonths);
+    setAccessUntil(end.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }));
+  }, [catalogCourse, validityMonths]);
 
   useEffect(() => {
     let cancelled = false;
@@ -180,19 +197,81 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
               <button type="button" className="th-btn th-btn--primary" onClick={handleEnrollClick} disabled={!catalogCourse}>
                 {catalogLoading ? 'Loading course price…' : !catalogCourse ? 'Course currently unavailable' : isExpired ? `Renew • ₹${priceNumeric}` : `Enroll Now • ₹${priceNumeric}`}
               </button>
-              <button type="button" className="th-btn th-btn--secondary" onClick={() => navigate('/typing-test')}>
-                Try Free General Test
+              <button type="button" className="th-btn th-btn--secondary" onClick={() => navigate(freeTestPath || '/typing-test')}>
+                {freeTestPath ? 'Try the Free Test First' : 'Try Free General Test'}
               </button>
             </div>
+            {catalogCourse && (
+              <p className="course-enroll-validity">
+                {accessUntil
+                  ? `Access for ${formatAccessPeriod(validityMonths)}: enrol today and it stays open until ${accessUntil}.`
+                  : `Access for ${formatAccessPeriod(validityMonths)} from the day you enrol.`}
+              </p>
+            )}
+          </section>
+
+          <section className="course-enroll-panel course-compare" aria-labelledby={`course-compare-${courseId}`}>
+            <h2 id={`course-compare-${courseId}`}>{`Free practice or the ${testName} course?`}</h2>
+            <div className="course-compare-wrap">
+              <table className="course-compare-table">
+                <thead>
+                  <tr>
+                    <th scope="col">What you get</th>
+                    <th scope="col">Free practice</th>
+                    <th scope="col">Course</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Passages</th>
+                    <td>Free practice passages</td>
+                    <td><strong>100+ premium passages</strong> for this exam</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Timer and settings</th>
+                    <td>{`${timerMinutes}-minute exam-style timer`}</td>
+                    <td>The same timer on every premium passage</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Speed and error report</th>
+                    <td>After every attempt</td>
+                    <td>After every attempt</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Access</th>
+                    <td>Free</td>
+                    <td>{catalogCourse ? `${formatAccessPeriod(validityMonths)} for ₹${priceNumeric}` : 'Shown when the price loads'}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="course-compare-note">
+              Start with the free test to see your level. Take the course when you want fresh text every day, so your speed is measured on passages you have not seen before.
+              {' '}<Link to="/refund-policy">Refund policy</Link>
+            </p>
           </section>
         </div>
       ) : (
+        <>
+        {showExtend && ownExpiry && (
+          <div className="th-scope course-enroll-scope">
+            <section className="course-enroll-panel course-extend" aria-label="Extend course access">
+              <p className="course-extend-text">
+                {`Your access ends on ${ownExpiry.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })} (${daysLeft === 0 ? 'today' : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`}). Extend now: the new ${formatAccessPeriod(validityMonths)} start after your current end date.`}
+              </p>
+              <button type="button" className="th-btn th-btn--primary" onClick={handleEnrollClick} disabled={!catalogCourse}>
+                {catalogCourse ? `Extend access • ₹${priceNumeric}` : 'Loading price…'}
+              </button>
+            </section>
+          </div>
+        )}
         <TypingEngine
           config={config}
           onTestComplete={handleTestComplete}
           hideDurationSelector={hideDurationSelector}
           hidePassageSelector={hidePassageSelector}
         />
+        </>
       )}
       {(courseId === 'ssc-cgl' || courseId === 'ssc-chsl') && (
         <div className="th-scope course-enroll-scope">

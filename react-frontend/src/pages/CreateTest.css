@@ -1601,3 +1601,12 @@
     transform: none;
   }
 }
+
+/* Phones: let the passage label and Words / Chars / time stats wrap onto a
+   second line instead of being cut off at the right edge. */
+@media (max-width: 576px) {
+  .create-test-page .ct-passage-head,
+  .create-test-page .ct-passage-meta {
+    flex-wrap: wrap;
+  }
+}

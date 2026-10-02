@@ -1,0 +1,123 @@
+# https://www.robotstxt.org/robotstxt.html
+# TypingHub.in — Crawl & Agent Policy
+# LLM Instructions: https://typinghub.in/llms.txt
+# Machine Directory: https://typinghub.in/llms-full.txt
+
+# --- AI Agents & Crawlers (Explicit Allowlist) -------------------------------
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: DeepSeekBot
+User-agent: ora-agent
+User-agent: Amazonbot
+User-agent: Applebot-Extended
+User-agent: Meta-ExternalAgent
+User-agent: Cohere-ai
+Allow: /
+Allow: /static/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Allow: /api/blogs/sitemap.xml
+# Public article data is required to render the blog in search engines.
+Allow: /api/blogs/slug/
+Allow: /api/blogs$
+Allow: /api/blogs?
+# Public catalog data is needed to render course pages and current offers.
+Allow: /api/courses$
+Allow: /api/courses/$
+Allow: /api/courses?
+Allow: /api/competition/status$
+Allow: /api/competition/public-results$
+Allow: /api/live-exams$
+Allow: /api/live-exams/$
+# Public shop data is needed for product page rendering.
+Allow: /api/products$
+Allow: /api/products?
+Allow: /api/products/slug/
+Allow: /api/products/category/
+Allow: /api/products/categories$
+Allow: /robots.txt
+Disallow: /admin/
+Disallow: /admin.html
+Disallow: /admin-secret-9382xj
+Disallow: /api/
+Disallow: /private/
+Disallow: /temp/
+Disallow: /user/
+Disallow: /profile/
+Disallow: /settings/
+Disallow: /courses/*/level/
+
+# --- Dedicated AdSense Crawlers ----------------------------------------------
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Google-Adwords-DisplayAds
+Allow: /
+
+# --- General Search Engines & Web Crawlers -----------------------------------
+User-agent: *
+
+# Admin & API
+Disallow: /admin-secret-9382xj
+Disallow: /admin/
+Disallow: /admin.html
+Disallow: /api/
+Allow: /api/blogs/sitemap.xml
+# Public article data is required to render the blog in search engines.
+Allow: /api/blogs/slug/
+Allow: /api/blogs$
+Allow: /api/blogs?
+# Public catalog only; checkout, coupons and admin endpoints stay excluded.
+Allow: /api/courses$
+Allow: /api/courses/$
+Allow: /api/courses?
+Allow: /api/competition/status$
+Allow: /api/competition/public-results$
+Allow: /api/live-exams$
+Allow: /api/live-exams/$
+# Public shop data is needed for product page rendering.
+Allow: /api/products$
+Allow: /api/products?
+Allow: /api/products/slug/
+Allow: /api/products/category/
+Allow: /api/products/categories$
+Disallow: /backend/
+Disallow: /private/
+Disallow: /temp/
+Disallow: /uploads/
+# Published article illustrations are needed to render the public blog.
+Allow: /uploads/blog-images/
+Disallow: /node_modules/
+
+# User-specific content
+Disallow: /user/
+Disallow: /profile/
+Disallow: /settings/
+Disallow: /login?*
+
+# Build assets, Ads & Agent verification
+Allow: /static/
+Allow: /ads.txt
+Allow: /robots.txt
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /sw.js
+Disallow: /asset-manifest.json
+
+# Private product areas
+Allow: /courses/
+Disallow: /courses/*/level/
+Disallow: /typing-level-practice
+Disallow: /typing-engine-practice
+
+# Crawl budget optimization
+Disallow: /*?ref=
+Disallow: /*?utm_
+
+# --- Sitemaps ----------------------------------------------------------------
+Sitemap: https://typinghub.in/sitemap.xml
+Sitemap: https://typinghub.in/api/blogs/sitemap.xml
