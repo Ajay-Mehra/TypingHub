@@ -23,7 +23,9 @@ const applyProductSnapshot = (html, product) => {
     ['name', 'description', product.description || product.title],
     ['property', 'og:title', product.title], ['property', 'og:description', product.description || product.title],
     ['property', 'og:url', url], ['name', 'twitter:title', product.title],
-    ['name', 'twitter:description', product.description || product.title]
+    ['name', 'twitter:description', product.description || product.title],
+    // Thin partner listings stay out of the index until they have original copy.
+    ['name', 'robots', 'noindex, follow']
   ]) {
     const tag = `<meta data-rh="true" ${attribute}="${name}" content="${escapeHtml(value)}">`;
     const pattern = new RegExp(`<meta\\b(?=[^>]*\\b${attribute}="${name}")[^>]*>`, 'i');

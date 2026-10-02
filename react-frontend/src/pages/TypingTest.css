@@ -704,3 +704,99 @@
     transform: none;
   }
 }
+
+/* FAQ cards are <details>: same card on desktop, no native marker. */
+.typing-test-page details.faq-item {
+  display: block;
+}
+
+.typing-test-page summary.faq-item-body {
+  display: flow-root;
+  list-style: none;
+  cursor: auto;
+}
+
+.typing-test-page summary.faq-item-body::-webkit-details-marker {
+  display: none;
+}
+
+.typing-test-page summary.faq-item-body:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ============================================================================
+   PHONES: SHORTER PAGE
+   The guide card groups under the test swipe (next card peeks in) and FAQ
+   answers open on tap. Desktop is unaffected.
+   ========================================================================== */
+@media (max-width: 576px) {
+  .typing-test-page .typing-test-info-section .category-grid-clean,
+  .typing-test-page .typing-test-info-section .cert-steps-grid-clean,
+  .typing-test-page .typing-test-info-section .tt-tools-grid,
+  .typing-test-page .typing-test-info-section .tt-mistakes-grid {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 12px;
+    margin-inline: -4px;
+    padding: 4px 4px 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #bfdbfe transparent;
+  }
+
+  .typing-test-page .typing-test-info-section .category-grid-clean > *,
+  .typing-test-page .typing-test-info-section .cert-steps-grid-clean > *,
+  .typing-test-page .typing-test-info-section .tt-tools-grid > *,
+  .typing-test-page .typing-test-info-section .tt-mistakes-grid > * {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .typing-test-page .faq-grid-clean {
+    gap: 8px;
+  }
+
+  .typing-test-page details.faq-item {
+    padding: 0;
+  }
+
+  .typing-test-page summary.faq-item-body {
+    position: relative;
+    padding: 12px 40px 12px 14px;
+    cursor: pointer;
+  }
+
+  .typing-test-page summary.faq-item-body::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    width: 8px;
+    height: 8px;
+    margin-top: -6px;
+    border-right: 2px solid #2563eb;
+    border-bottom: 2px solid #2563eb;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+
+  .typing-test-page details.faq-item[open] > summary.faq-item-body::after {
+    margin-top: -2px;
+    transform: rotate(-135deg);
+  }
+
+  .typing-test-page summary.faq-item-body h3 {
+    margin-bottom: 0;
+  }
+
+  .typing-test-page details.faq-item > .faq-item-answer {
+    padding: 0 14px 14px;
+  }
+}

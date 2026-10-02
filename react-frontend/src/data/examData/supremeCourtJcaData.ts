@@ -4,76 +4,61 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const supremeCourtJcaData: ExamInfoData = {
   examName: 'Supreme Court JCA Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['supreme-court-jca-test'],
   overview: [
-    'The <strong>Supreme Court Junior Court Assistant (JCA) Typing Test</strong> is a critical, marks-bearing evaluation conducted as part of the recruitment process. Unlike qualifying-only exams, your performance in the JCA typing test directly contributes to your score out of <strong>50 Marks</strong> and final merit ranking.',
-    'Candidates are required to type an official English legal passage of approximately 350 words at a minimum speed of <strong>35 WPM</strong> within <strong>10 minutes</strong> on computer terminals with a maximum permissible error limit of <strong>3%</strong>.'
+    'The <strong>Supreme Court Junior Court Assistant (JCA) Typing Test</strong> is one stage of the JCA recruitment. Under the Scheme of Examination in the Supreme Court of India notification dated 4 February 2025, candidates take a <strong>Typing (English) test on computer</strong> with a minimum speed of <strong>35 WPM</strong> in <strong>10 minutes</strong>, with mistakes allowed up to <strong>3% of total words to be typed</strong>.',
+    'Candidates who qualify the typing test and the descriptive test are called for interview. The notification does not describe typing marks, so treat the typing test as a stage you must clear and check your own notification for how each stage is evaluated.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'Fixed 10-minute computer-based test' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '35 WPM', sub: 'Approx. 10,500 KDPH equivalent speed' },
-    { icon: '🌐', label: 'Language', value: 'English Only', sub: 'Legal passage provided in English only' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Marks-Bearing (50 Marks)', sub: 'Min 25 marks required to qualify; counts for merit' },
-    { icon: '💻', label: 'Equipment', value: 'SCI Computers', sub: 'Court-provided computer terminals' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen / Printed', sub: 'Legal judgments, court orders, and formal text' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'High accuracy essential to stay under 3% error limit' },
-    { icon: '⚙️', label: 'Evaluation Method', value: 'Automated Scoring', sub: 'Software calculates net speed & error marks' }
+    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'As stated in the 2025 Scheme of Examination' },
+    { icon: '⌨️', label: 'Minimum Speed', value: '35 WPM', sub: 'Typing (English) test on computer' },
+    { icon: '🌐', label: 'Language', value: 'English', sub: 'Typing (English) test' },
+    { icon: '🏆', label: 'Nature of Test', value: 'Must be qualified', sub: 'Qualifying candidates (typing + descriptive) are called for interview' },
+    { icon: '🎯', label: 'Mistakes Allowed', value: 'Up to 3%', sub: 'Of total words to be typed' },
+    { icon: '💻', label: 'Mode', value: 'On Computer', sub: 'Check your admit card / instructions for test-day details' }
   ],
   eligiblePosts: {
-    title: 'Posts Requiring Supreme Court Typing Test',
+    title: 'Post Covered on This Page',
     posts: [
-      'Junior Court Assistant (JCA)',
-      'Court Master (Typing Cadre)',
-      'Senior Personal Assistant (SPA)',
-      'Personal Assistant (PA)',
-      'Court Stenographer'
+      'Junior Court Assistant (JCA)'
     ],
-    footerNote: 'JCA typing test score carries 50 marks. Scoring higher WPM (45+ WPM) yields maximum marks for final merit selection.'
+    footerNote: 'Other Supreme Court posts (for example Court Master, Senior Personal Assistant and Personal Assistant) are recruited through their own notices with their own schemes. Check the notice for the post you are applying for.'
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Category', 'Max Error Allowed (%)', 'Status'],
+    title: 'Qualifying Standard (2025 Notification)',
+    tableHeaders: ['Requirement', 'As per notification', 'Status'],
     tableRows: [
-      { category: 'UR (Unreserved)', requirement: 'Up to 3% of total words typed', statusBadge: { text: '~10 errors max', type: 'green' } },
-      { category: 'EWS', requirement: 'Up to 3% of total words typed', statusBadge: { text: '~10 errors max', type: 'green' } },
-      { category: 'OBC', requirement: 'Up to 3% of total words typed', statusBadge: { text: '~10 errors max', type: 'yellow' } },
-      { category: 'SC / ST', requirement: 'Up to 3% of total words typed', statusBadge: { text: '~10 errors max', type: 'red' } },
-      { category: 'PwBD (OH/VH)', requirement: 'Up to 3% of total words typed', statusBadge: { text: '+5 min extra', type: 'blue' } }
+      { category: 'Typing (English) on computer', requirement: 'Minimum 35 WPM in 10 minutes; mistakes allowed up to 3% of total words to be typed', statusBadge: { text: 'Check your notification', type: 'blue' } }
     ],
-    tableFooter: 'Error limit is strictly 3% for all categories. Min qualifying score is 25 out of 50 marks.',
+    tableFooter: 'Standards can change between recruitment cycles. Always confirm the speed, time and mistake allowance in the notification for your cycle.',
     notes: [
-      { text: 'Qualifying standards require both minimum 35 WPM speed and min 25/50 marks', isWarning: false },
-      { text: 'Errors above 3% result in immediate reduction of marks below 25 qualification threshold', isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Higher net speed with zero errors awards maximum 50 marks towards final rank', isWarning: false },
-      { text: 'Marks ARE added to written exam score to determine final recruitment merit list', isWarning: true },
-      { text: 'Failing to reach 25 marks results in immediate disqualification from interview round', isWarning: true }
+      { text: 'Both conditions apply: reach the minimum speed and stay within the 3% mistake allowance', isWarning: false },
+      { text: 'Candidates who qualify the typing test and the descriptive test are called for interview', isWarning: false },
+      { text: 'The notification does not state typing marks or a typing score; check your notification for evaluation details', isWarning: true }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How JCA Test is Conducted',
+    title: 'Test Pattern — What the Notification Says',
     card1: {
-      title: 'Step-by-Step Process',
+      title: 'Typing Test Basics',
       items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at a Supreme Court designated computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Personal details shown on screen — candidate must verify and click CONFIRM' },
-        { badge: '4', badgeType: 'info', text: 'An English legal passage (~350 words) is displayed on screen' },
-        { badge: '5', badgeType: 'info', text: 'Timer starts — candidate types the legal text in text box below within 10 minutes' },
-        { badge: '6', badgeType: 'info', text: 'After 10 minutes, software auto-locks and evaluates net WPM and error marks' }
+        { badge: '1', badgeType: 'info', text: 'Typing (English) test on computer' },
+        { badge: '2', badgeType: 'info', text: 'Duration: 10 minutes' },
+        { badge: '3', badgeType: 'info', text: 'Minimum speed: 35 WPM' },
+        { badge: '4', badgeType: 'info', text: 'Mistakes allowed up to 3% of total words to be typed' },
+        { badge: '5', badgeType: 'info', text: 'Candidates qualifying the typing and descriptive tests are called for interview' }
       ]
     },
     card2: {
-      title: 'Software & Error Handling',
+      title: 'What to Confirm Yourself',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Supreme Court uses custom automated evaluation software' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 10-minute timer expires' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
-        { badge: 'i', badgeType: 'info', text: 'Marks out of 50 are published alongside computer knowledge test results' }
+        { badge: 'i', badgeType: 'info', text: 'Passage type, on-screen layout and login procedure are not described in the notification' },
+        { badge: 'i', badgeType: 'info', text: 'Whether Backspace / Delete may be used is set by the test-day instructions' },
+        { badge: 'i', badgeType: 'info', text: 'How mistakes are counted is set by the official evaluation instructions' },
+        { badge: 'i', badgeType: 'info', text: 'Read your admit card and test-day instructions carefully' }
       ]
     }
   },
@@ -85,7 +70,7 @@ export const supremeCourtJcaData: ExamInfoData = {
         { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during the test' },
         { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing passage for proofreading' },
         { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting PwBD accommodations (scribe / extra time) if pre-approved' },
+        { badge: '✓', badgeType: 'ok', text: 'Any PwBD facility only as permitted by the notice for your post' },
         { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
       ]
     },
@@ -104,7 +89,7 @@ export const supremeCourtJcaData: ExamInfoData = {
     title: 'Preparation Tips & Strategy',
     col1Title: 'Speed & Accuracy Strategy',
     col1Tips: [
-      { num: 1, title: 'Accuracy first', text: 'Aim for less than 2% errors to secure 45+ marks out of 50' },
+      { num: 1, title: 'Accuracy first', text: 'Practise until you stay comfortably inside the 3% mistake allowance' },
       { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions' },
       { num: 3, title: 'Touch typing', text: 'Learn home row position and avoid looking at the keyboard' },
       { num: 4, title: 'Target speed', text: 'Aim for 45–50 WPM to comfortably qualify under exam pressure' },
@@ -115,7 +100,7 @@ export const supremeCourtJcaData: ExamInfoData = {
       { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
       { num: 2, title: 'Special characters', text: 'Practice legal terms, section numbers, quotes, and punctuation' },
       { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with Supreme Court judgments and legal petitions' },
+      { num: 4, title: 'Varied content', text: 'Mix formal English passages, including legal-style text, into your practice' },
       { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
     ]
   },
@@ -147,17 +132,15 @@ export const supremeCourtJcaData: ExamInfoData = {
     card1: {
       title: 'Orthopedically Handicapped (OH)',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for Court verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get up to 3% error allowance' }
+        { badge: 'i', badgeType: 'info', text: 'Any PwBD relaxation or exemption is governed by the notification for your cycle' },
+        { badge: '✓', badgeType: 'ok', text: 'Check the notification and claim any facility in the manner it prescribes' }
       ]
     },
     card2: {
       title: 'Other PwBD Categories',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes in typing test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { badge: 'i', badgeType: 'info', text: 'Scribe or compensatory time for the typing test: check your notification' },
+        { badge: '✓', badgeType: 'ok', text: 'Keep the required certificates ready as the notification specifies' }
       ]
     }
   },
@@ -183,7 +166,7 @@ export const supremeCourtJcaData: ExamInfoData = {
       title: 'Mindset Mistakes',
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Panicking after making initial errors — composure is key' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing on legal judgment passages before exam day' },
+        { badge: '✗', badgeType: 'warn', text: 'Practising only easy text before exam day' },
         { badge: '✗', badgeType: 'warn', text: 'Underestimating the importance of posture and hand position' }
       ]
     }
@@ -192,44 +175,44 @@ export const supremeCourtJcaData: ExamInfoData = {
     title: 'Pro Tips for Success',
     tips: [
       { num: 1, title: 'Simulate exam conditions', text: "Practice with 10-min timed legal passages — don't just do casual drills" },
-      { num: 2, title: 'Error budget', text: 'At 350 words, you can afford max ~10 errors for 3% limit. Keep accuracy above 97%' },
+      { num: 2, title: 'Error budget', text: 'Mistakes are allowed up to 3% of total words to be typed, so keep accuracy well above 97% in practice' },
       { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Achieving 45 WPM with 98% accuracy earns top marks towards merit list' },
-      { num: 5, title: 'Know the passage type', text: 'SCI passages contain legal terminology, court citations, and act section numbers' },
+      { num: 4, title: 'Consistent WPM target', text: 'Practise a little above 35 WPM so exam nerves do not push you below the minimum' },
+      { num: 5, title: 'Broad practice', text: 'The notification does not describe the passage, so practise varied English text with punctuation and numbers' },
       { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
     ]
   },
   errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
-      tag: 'MARKS & MERIT',
+      tag: 'SELECTION',
       q: 'Are Supreme Court JCA typing test marks added to final merit list?',
-      a: 'Yes! Unlike qualifying-only exams, the JCA typing test carries 50 marks. A minimum of 25 marks is required to pass, and higher scores (45+ WPM) directly boost your overall rank.'
+      a: 'The 2025 notification does not mention typing marks. It states that candidates who qualify the typing test and the descriptive test are called for interview. Check your notification for how each stage is evaluated.'
     },
     {
       tag: 'SPEED WPM',
       q: 'What is the minimum required typing speed for Supreme Court JCA?',
-      a: 'The minimum required typing speed is 35 WPM in English over a 10-minute duration (~350 words / 10,500 KDPH equivalent).'
+      a: 'The 2025 notification specifies a Typing (English) test on computer with a minimum speed of 35 WPM, for 10 minutes.'
     },
     {
       tag: 'ERROR LIMIT',
       q: 'What is the maximum permissible error percentage for JCA test?',
-      a: 'The maximum permissible error limit is strictly 3% of total words typed. Exceeding 3% errors results in score deduction below qualifying threshold.'
+      a: 'The notification allows mistakes up to 3% of total words to be typed. Check your notification for how mistakes are counted.'
     },
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during Supreme Court JCA typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed in the software. Candidates can move the cursor to correct errors anytime during the 10-minute test.'
+      a: 'Whether Backspace and Delete may be used is set by your recruitment\u2019s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
       tag: 'PASSAGE CONTENT',
       q: 'What type of passages are given in Supreme Court JCA typing test?',
-      a: 'Passages consist of formal legal judgments, court orders, petitions, and legal terminology requiring precise punctuation and capitalization.'
+      a: 'The notification does not describe the passage beyond an English typing test on computer. Practising varied formal English, including legal-style text, is a sensible preparation.'
     },
     {
       tag: 'EVALUATION RULES',
       q: 'How are mistakes evaluated in Supreme Court JCA typing test?',
-      a: 'Software evaluates net speed and accuracy. Full Mistakes (omissions, substitutions, additions) incur 1.0 penalty while Half Mistakes (spacing, punctuation, spelling) incur 0.5 penalty.'
+      a: 'How mistakes are counted is set by your recruitment\u2019s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
     }
   ],
   relatedTests: [
@@ -237,11 +220,11 @@ export const supremeCourtJcaData: ExamInfoData = {
     { title: 'Patna High Court Test', sub: '30 WPM / Court', path: '/patna-high-court-test' },
     { title: 'SSC CGL DEST', sub: '2000 KDPH / Govt', path: '/ssc-cgl-test' },
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' },
-    { title: 'Allahabad High Court', sub: '25 WPM / 50 Marks', path: '/allahabad-high-court-test' }
+    { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, qualifying marks, and error allowances are subject to change with each recruitment cycle. This page provides general guidance based on recent official Supreme Court of India JCA notifications.',
-    officialUrl: 'https://main.sci.gov.in',
-    officialLabel: 'main.sci.gov.in'
+    text: 'Based on the Scheme of Examination in Supreme Court of India notification F.6/2025-SC(RC) dated 4 February 2025. Patterns can change with each recruitment cycle, so always check the notification for your cycle.',
+    officialUrl: 'https://cdnbbsr.s3waas.gov.in/s3ec0490f1f4972d133619a60c30f3559e/uploads/2025/02/2025020434.pdf',
+    officialLabel: 'SCI notification (4 Feb 2025, PDF)'
   }
 };

@@ -15,18 +15,47 @@ import ScrollToTopButton from './components/ScrollToTopButton';
 import RouteAnalyticsTracker from './components/common/RouteAnalyticsTracker';
 import CourseReferralCapture from './components/common/CourseReferralCapture';
 import { warmupGoogleGsi } from './utils/googleGsi';
-import DepartmentGate from './admin/components/Dashboard/DepartmentGate';
 import { ADMIN_DEPARTMENTS } from './admin/constants/departments';
 import Home from './pages/Home';
-import AboutUs from './pages/AboutUs';
-import ContactUs from './pages/ContactUs';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import TermsOfService from './pages/TermsOfService';
-import FAQ from './pages/FAQ';
-import Support from './pages/Support';
 
-// Lazy load subpages. Trust pages above stay eager so the first client render
-// is the real page, not a spinner, after the crawler HTML is replaced.
+// Trust pages are split out of the Home bundle. When one is opened directly,
+// index.tsx awaits preloadRoute() before the first render, so the crawler HTML
+// is replaced by the real page rather than a spinner.
+type PreloadablePage = React.FC & { preload: () => Promise<void> };
+const lazyWithPreload = (factory: () => Promise<{ default: React.ComponentType }>): PreloadablePage => {
+  let Loaded: React.ComponentType | null = null;
+  const LazyPage = lazy(factory);
+  const Page: React.FC = () => (Loaded ? <Loaded /> : <LazyPage />);
+  return Object.assign(Page, {
+    preload: () => factory().then((module) => { Loaded = module.default; })
+  });
+};
+
+const AboutUs = lazyWithPreload(() => import('./pages/AboutUs'));
+const ContactUs = lazyWithPreload(() => import('./pages/ContactUs'));
+const PrivacyPolicy = lazyWithPreload(() => import('./pages/PrivacyPolicy'));
+const TermsOfService = lazyWithPreload(() => import('./pages/TermsOfService'));
+const FAQ = lazyWithPreload(() => import('./pages/FAQ'));
+const Support = lazyWithPreload(() => import('./pages/Support'));
+
+const PRELOAD_ROUTES: Record<string, PreloadablePage> = {
+  '/about-us': AboutUs,
+  '/contact-us': ContactUs,
+  '/privacy-policy': PrivacyPolicy,
+  '/terms-of-service': TermsOfService,
+  '/faq': FAQ,
+  '/support': Support
+};
+
+/** Resolves once the page for `pathname` can render without suspending; null when no preload applies. */
+export const preloadRoute = (pathname: string): Promise<void> | null => {
+  const page = PRELOAD_ROUTES[pathname.replace(/\/+$/, '') || '/'];
+  return page ? page.preload().catch(() => undefined) : null;
+};
+
+const DepartmentGate = lazy(() => import('./admin/components/Dashboard/DepartmentGate'));
+
+// Lazy load subpages.
 const TypingTest = lazy(() => import('./pages/TypingTest'));
 const SSCCGLTest = lazy(() => import('./pages/SSCCGLTest'));
 const SSCCHSLTest = lazy(() => import('./pages/SSCCHSLTest'));

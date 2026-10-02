@@ -1022,3 +1022,184 @@
     height: 110px;
   }
 }
+
+/* Closed answers stay in the DOM (search engines and assistive tech can
+   still read them); the hidden attribute must win over the body's display. */
+#faq-page .faq-item-body[hidden] {
+  display: none;
+}
+
+/* ============================================================================
+   PHONES (shared trust-page pattern, scoped to this page)
+   Compact top strip, one-line breadcrumb (a global mobile-menu rule styles
+   every <nav> as a padded column), a status pill that wraps instead of being
+   cut off, 2 x 2 hero buttons and KPI cards, and swipeable card groups.
+   Desktop is not affected by anything below.
+   ========================================================================== */
+@media (max-width: 576px) {
+  #faq-page .au-strip-top {
+    padding: 8px 14px;
+  }
+
+  #faq-page .au-strip-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  #faq-page .au-strip-badge span {
+    display: none;
+  }
+
+  #faq-page .au-strip-badge strong {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  #faq-page .au-strip-note {
+    padding: 3px 10px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  #faq-page .about-breadcrumb {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding: 0;
+    background: none;
+  }
+
+  #faq-page .about-hero-status-pill,
+  #faq-page .about-hero-status-pill span {
+    white-space: normal !important;
+  }
+
+  #faq-page .about-hero-status-pill {
+    max-width: 100%;
+    padding: 4px 12px;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  #faq-page .about-hero-status-pill .live-pulse-dot {
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+  }
+
+  #faq-page .about-hero-trust-row .trust-chip:nth-child(n + 3):not(.trust-chip--free) {
+    display: none;
+  }
+
+  #faq-page .about-hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  #faq-page .about-hero-actions .about-btn,
+  #faq-page .about-hero-actions .th-btn {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  #faq-page .about-hero-actions > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  #faq-page .about-hero-logo-pane {
+    display: none;
+  }
+
+  #faq-page .master-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #faq-page .master-kpi-grid .kpi-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  /* Two per row is narrow: let every KPI line wrap instead of being cut. */
+  #faq-page .master-kpi-grid .kpi-body {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #faq-page .master-kpi-grid .kpi-label,
+  #faq-page .master-kpi-grid .kpi-value,
+  #faq-page .master-kpi-grid .kpi-sub {
+    display: block;
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+  }
+
+  #faq-page .master-kpi-grid .kpi-label {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  #faq-page .master-kpi-grid .kpi-value {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  #faq-page .master-kpi-grid .kpi-sub {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  #faq-page .about-hero-actions > :last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+
+  #faq-page .registry-specs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #faq-page .doc-card-grid-4,
+  #faq-page .doc-card-grid-3,
+  #faq-page .timeline-items-grid,
+  #faq-page .process-steps-grid,
+  #faq-page .pt-cards-grid,
+  #faq-page .origin-principles-stack {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 12px;
+    margin-inline: -4px;
+    padding: 4px 4px 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #bfdbfe transparent;
+  }
+
+  #faq-page .doc-card-grid-4 > *,
+  #faq-page .doc-card-grid-3 > *,
+  #faq-page .timeline-items-grid > *,
+  #faq-page .process-steps-grid > *,
+  #faq-page .pt-cards-grid > *,
+  #faq-page .origin-principles-stack > * {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+}

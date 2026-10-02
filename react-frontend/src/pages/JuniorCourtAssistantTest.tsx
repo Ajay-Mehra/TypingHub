@@ -18,7 +18,7 @@ const JuniorCourtAssistantTest: React.FC = () => (
   <div id="junior-court-assistant-test-page">
     <Helmet>
       <title>Junior Court Assistant Typing Test — Free Legal Practice | TypingHub</title>
-      <meta name="description" content="Practice High Court and district Junior Court Assistant DEST online. Legal passages at about 35 WPM English — not the Supreme Court 50-mark JCA paper." />
+      <meta name="description" content="Free Junior Court Assistant typing practice for High Court and district court aspirants. Practise English legal text at 35 WPM in 10 minutes; check your notice." />
       <meta name="keywords" content="Junior Court Assistant Typing Test, JCA Typing Practice, Court Assistant typing online free" />
       <link rel="canonical" href="https://typinghub.in/junior-court-assistant-test" />
       <meta property="og:title" content="Junior Court Assistant Typing Test — Free Legal Practice | TypingHub" />

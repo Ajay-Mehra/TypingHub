@@ -15,7 +15,7 @@ const DelhiHighCourtTest: React.FC = () => (
   <div id="delhi-high-court-test-page">
     <Helmet>
       <title>Delhi High Court Typing Test — Free JJA Practice | TypingHub</title>
-      <meta name="description" content="Practice Delhi High Court JJA / SPA typing test online for free. Real DHC court judgment passages." />
+      <meta name="description" content="Free Delhi High Court typing practice based on the 2026 notices: JJA 35 WPM and SPA / PA 40 WPM English in 10 minutes, with mistakes allowed up to 3%." />
       <link rel="canonical" href="https://typinghub.in/delhi-high-court-test" />
     </Helmet>
     <TypingEngine config={config} hideDurationSelector={true} />

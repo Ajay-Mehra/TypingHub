@@ -4,6 +4,7 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const rsmssbLdcData: ExamInfoData = {
   examName: 'RSMSSB LDC Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['rsmssb-ldc-test'],
   overview: [
     'The <strong>RSMSSB LDC (Grade II / Junior Assistant) Phase-II Examination</strong> is a comprehensive, marks-bearing evaluation carrying a massive <strong>100 Marks</strong> (50 Marks Typing Speed + 50 Marks Efficiency Test) which directly determines final recruitment merit in Rajasthan state government.',
@@ -229,7 +230,7 @@ export const rsmssbLdcData: ExamInfoData = {
     {
       tag: 'EVALUATION RULES',
       q: 'How are marks awarded for typing speed in RSMSSB LDC?',
-      a: 'Marks out of 25 are awarded based on net correct words typed over 10 minutes. Full Mistakes deduct 1.0 while Half Mistakes deduct 0.5.'
+      a: 'How mistakes are counted is set by your recruitment\u2019s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
     }
   ],
   relatedTests: [

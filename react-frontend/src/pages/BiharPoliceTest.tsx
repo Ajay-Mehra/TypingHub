@@ -18,11 +18,11 @@ const BiharPoliceTest: React.FC = () => (
   <div id="bihar-police-test-page">
     <Helmet>
       <title>Bihar Police Typing Test — Free Steno & DEO Practice | TypingHub</title>
-      <meta name="description" content="Practice Bihar Police ASI Steno & DEO typing test online for free. Official BPSSC exam pattern, 30 WPM English / 30 WPM Hindi (Mangal/Kruti Dev) criteria with speed analytics." />
+      <meta name="description" content="Free Bihar Police typing practice for Steno ASI, DEO and clerical aspirants: 10-minute English or Hindi sessions with speed reports. Check your BPSSC/CSBC notice." />
       <meta name="keywords" content="Bihar Police Typing Test, Bihar Police Steno Typing Practice, BPSSC typing online free, Bihar Police DEO test" />
       <link rel="canonical" href="https://typinghub.in/bihar-police-test" />
       <meta property="og:title" content="Bihar Police Typing Test — Free Steno & DEO Practice | TypingHub" />
-      <meta property="og:description" content="Practice Bihar Police typing test online with official passages, 10-minute timer, and WPM analytics." />
+      <meta property="og:description" content="Practise Bihar Police-style typing online with English and Hindi passages, a 10-minute timer and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/bihar-police-test" />
       <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
       <meta property="og:type" content="website" />

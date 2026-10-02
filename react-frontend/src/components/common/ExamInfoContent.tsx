@@ -21,6 +21,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { ExamInfoData, ListCardData, NumberedTipsSectionData } from '../../types/examInfo';
 import { relatedGuidesForExamName } from '../../data/examRelatedGuides';
+import { isPhoneViewport } from '../../utils/phoneLayout';
 import './ExamInfoContent.css';
 
 interface ExamInfoContentProps {
@@ -66,6 +67,8 @@ const SectionHeading: React.FC<{ title: string; sectionIdx: number; as?: 'h1' | 
 
 const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
   const relatedGuides = relatedGuidesForExamName(data.examName);
+  // FAQ answers start collapsed on phones only; desktop and crawlers see them open.
+  const [faqOpen] = React.useState(() => !isPhoneViewport());
   /* Render a list card with contextual theme class */
   const renderListCard = (card: ListCardData, themeClass?: string) => (
     <div className={`inner-card ${themeClass || 'card-neutral'}`}>
@@ -132,6 +135,8 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
   );
 
   const faqs = [...(data.uniqueFaqs || []), ...(data.faqs || [])];
+  const hiddenShared = new Set(data.sharedSectionsHidden || []);
+  const shows = (key: 'guidelines' | 'testDayInstructions' | 'pwdAccommodations' | 'commonMistakes') => !hiddenShared.has(key);
   let sectionCounter = 0;
 
   return (
@@ -262,7 +267,7 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
         )}
 
         {/* 6. Guidelines */}
-        {data.guidelines && (
+        {data.guidelines && shows('guidelines') && (
           <div className="info-subsection">
             <SectionHeading title={data.guidelines.title || 'Important Guidelines'} sectionIdx={sectionCounter++} />
             <div className="two-col">
@@ -294,7 +299,7 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
         )}
 
         {/* 8. Test Day Instructions */}
-        {data.testDayInstructions && (
+        {data.testDayInstructions && shows('testDayInstructions') && (
           <div className="info-subsection">
             <SectionHeading title={data.testDayInstructions.title || 'Test Day Instructions'} sectionIdx={sectionCounter++} />
             <div className="two-col">
@@ -305,7 +310,7 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
         )}
 
         {/* 9. PWD Accommodations */}
-        {data.pwdAccommodations && (
+        {data.pwdAccommodations && shows('pwdAccommodations') && (
           <div className="info-subsection">
             <SectionHeading title={data.pwdAccommodations.title || 'PWD & Special Accommodations'} sectionIdx={sectionCounter++} />
             <div className="two-col">
@@ -316,7 +321,30 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
         )}
 
         {/* 10. Common Mistakes */}
-        {data.commonMistakes && (
+        {hiddenShared.size > 0 && (
+          <div className="info-subsection">
+            <SectionHeading title="Exam-Day Rules, Accommodations & Common Mistakes" sectionIdx={sectionCounter++} />
+            <div className="inner-card card-info">
+              <h3>{`Check the official ${data.examName} notice`}</h3>
+              <ul className="checklist">
+                <li>
+                  <span className="check info">i</span>
+                  <span>Reporting time, identity documents, the keyboard and software provided, scribe or compensatory-time provisions, and how mistakes are counted are set by the recruiting body. The current notification and your admit card override any general advice.</span>
+                </li>
+                <li>
+                  <span className="check info">i</span>
+                  <span><strong>General questions: </strong>Backspace rules, keyboard layouts and Hindi fonts are answered in the <Link to="/faq">typing exam FAQ</Link>.</span>
+                </li>
+                <li>
+                  <span className="check info">i</span>
+                  <span><strong>Routines and drills: </strong>scoring rules, accuracy drills and test-day routines are in our <Link to="/blog">exam guides</Link>.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        )}
+
+        {data.commonMistakes && shows('commonMistakes') && (
           <div className="info-subsection">
             <SectionHeading title={data.commonMistakes.title || 'Common Mistakes to Avoid'} sectionIdx={sectionCounter++} />
             <div className="three-col">
@@ -352,13 +380,13 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
             <SectionHeading title={`Frequently Asked Questions (${data.examName})`} sectionIdx={sectionCounter++} />
             <div className="faq-grid-clean">
               {faqs.map((faq, idx) => (
-                <div key={idx} className="faq-card-clean">
-                  <div className="faq-card-header">
+                <details key={idx} className="faq-card-clean" open={faqOpen}>
+                  <summary className="faq-card-header">
                     <span className="faq-pill">{faq.tag || `FAQ ${idx + 1}`}</span>
                     <h3>{faq.q}</h3>
-                  </div>
+                  </summary>
                   <p className="faq-answer-clean">{faq.a}</p>
-                </div>
+                </details>
               ))}
             </div>
           </div>

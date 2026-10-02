@@ -4,25 +4,26 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const superintendentData: ExamInfoData = {
   examName: 'Superintendent Typing Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['superintendent-test'],
   overview: [
-    'The <strong>Superintendent Typing & Skill Test</strong> is a high-precision clerical evaluation phase conducted for Superintendent, Office Superintendent, and Assistant Superintendent posts in state & central government departments.',
-    'Candidates must achieve a minimum typing speed of <strong>35 WPM in English</strong> or <strong>30 WPM in Hindi</strong> over a <strong>10-minute</strong> test session with minimum 95% accuracy.'
+    '<strong>Superintendent typing practice</strong> on this page uses <strong>35 WPM in English</strong> or <strong>30 WPM in Hindi</strong> in a <strong>10-minute</strong> session, with a 95% accuracy target, as a TypingHub practice target for Superintendent and similar supervisory clerical posts.',
+    'There is no single official Superintendent typing rule. Many Superintendent posts are filled by promotion and have no typing test, and where a direct-recruitment test exists its speed, duration, accuracy and whether it is qualifying differ by state and department. Check your own advertisement for these details.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'Fixed 10-minute computer-based typing test' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '35 WPM (Eng) / 30 WPM (Hin)', sub: '35 WPM English or 30 WPM Hindi' },
-    { icon: '🌐', label: 'Language Options', value: 'English or Hindi', sub: 'Selected at application stage' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Qualifying Only', sub: 'No marks added to written score — pass/fail' },
-    { icon: '💻', label: 'Equipment', value: 'Department Computers', sub: 'Commission-provided computer terminals' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Typed into text box below displayed text' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'Net speed formula calculation' },
-    { icon: '⚙️', label: 'Evaluation Method', value: 'Net Speed Formula', sub: 'Gross WPM minus error penalty' }
+    { icon: '⏱️', label: 'Practice duration', value: '10 minutes', sub: 'Default timer on this page' },
+    { icon: '⌨️', label: 'Practice speed', value: '35 WPM (Eng) / 30 WPM (Hin)', sub: 'TypingHub target; check your advertisement' },
+    { icon: '🎯', label: 'Practice accuracy target', value: '95%', sub: 'TypingHub target, not an official cutoff' },
+    { icon: '🌐', label: 'Language preparation', value: 'English or Hindi', sub: 'Confirm the language and layout in your notice' },
+    { icon: '🏆', label: 'Official typing test', value: 'Varies', sub: 'Some posts have none; others set their own rules' },
+    { icon: '📄', label: 'Passage format', value: 'On-screen passage', sub: 'Typed into a box below the displayed text' },
+    { icon: '⚙️', label: 'Report', value: 'Net speed and errors', sub: 'Practice report; does not establish official marks' },
+    { icon: '📋', label: 'Latest instructions', value: 'Your advertisement', sub: 'Later notices and admit cards take precedence' }
   ],
   eligiblePosts: {
-    title: 'Posts Requiring Superintendent Skill Test',
+    title: 'Examples of Related Posts',
     posts: [
       'Office Superintendent (Secretariat)',
       'Assistant Superintendent',
@@ -30,50 +31,33 @@ export const superintendentData: ExamInfoData = {
       'Senior Clerical Superintendent',
       'Revenue Board Superintendent'
     ],
-    footerNote: 'Superintendent typing tests evaluate high-accuracy typing on administrative and supervisory text.'
+    footerNote: 'Post titles and rules vary by state and department; many of these posts are promotional and have no typing test.'
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Category', 'Min Net Speed Required', 'Status'],
-    tableRows: [
-      { category: 'UR (Unreserved)', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: 'Min 35 Net WPM', type: 'green' } },
-      { category: 'EWS', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: 'Min 35 Net WPM', type: 'green' } },
-      { category: 'OBC', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: 'Min 35 Net WPM', type: 'yellow' } },
-      { category: 'SC / ST', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: 'Min 35 Net WPM', type: 'red' } },
-      { category: 'PwBD (OH/VH)', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: '+5 min extra', type: 'blue' } }
-    ],
-    tableFooter: 'Test is qualifying in nature. Net WPM calculation deducts error penalty.',
+    title: 'Practice Scores and Official Qualification',
     notes: [
-      { text: 'Qualifying standards require achieving 35 WPM English or 30 WPM Hindi net speed', isWarning: false },
-      { text: 'Standards are strictly enforced based on official recruitment rules', isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Only net correct words typed are counted for qualifying speed calculation', isWarning: false },
-      { text: 'Marks are NOT awarded — it is purely qualifying in nature', isWarning: true },
-      { text: 'Failing the skill test leads to complete disqualification from final appointment', isWarning: true }
+      { text: 'Use this page’s speed and accuracy report to find weaknesses in your typing.' },
+      { text: 'Use your own advertisement or recruitment rules to see whether a typing test applies and, if so, its speed, duration, accuracy and marks.' },
+      { text: 'The 35 / 30 WPM and 95% figures are practice targets set by TypingHub, not an official standard.' },
+      { text: 'Do not convert practice error counts into an official examination score.', isWarning: true }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How Superintendent Test is Conducted',
+    title: "What 35 WPM at 95% Accuracy Means",
     card1: {
-      title: 'Step-by-Step Process',
+      title: "The numbers on this page",
       items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at a designated computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Personal details shown on screen — candidate must verify and click CONFIRM' },
-        { badge: '4', badgeType: 'info', text: 'An English or Hindi passage (~350 words) is displayed on screen' },
-        { badge: '5', badgeType: 'info', text: 'Timer starts — candidate types text in text box below within 10 minutes' },
-        { badge: '6', badgeType: 'info', text: 'After 10 minutes, software auto-locks and evaluates net WPM and accuracy' }
+        { text: "10 minutes at 35 WPM English means about 350 correct words; at 30 WPM Hindi about 300." },
+        { text: "A 95% accuracy target allows roughly one error in every twenty words." },
+        { text: "The test is qualifying: passing matters, the speed does not add marks." }
       ]
     },
     card2: {
-      title: 'Software & Error Handling',
+      title: "How to practise it here",
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Official computer-based evaluation software is used' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 10-minute timer expires' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
-        { badge: 'i', badgeType: 'info', text: 'Result is declared as Qualified / Not Qualified on the spot or online' }
+        { text: "Use administrative and supervisory text such as office orders and circulars." },
+        { text: "Aim for about 380 words in English so a few errors do not take you below 35 net WPM." },
+        { text: "Proofread your attempt against the passage; at this accuracy level small slips decide the result." }
       ]
     }
   },
@@ -101,22 +85,12 @@ export const superintendentData: ExamInfoData = {
     }
   },
   preparationTips: {
-    title: 'Preparation Tips & Strategy',
-    col1Title: 'Speed & Accuracy Strategy',
-    col1Tips: [
-      { num: 1, title: 'Accuracy first', text: 'Aim for 95%+ accuracy to safely exceed net speed requirement' },
-      { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions' },
-      { num: 3, title: 'Touch typing', text: 'Learn home row position and avoid looking at the keyboard' },
-      { num: 4, title: 'Target speed', text: 'Aim for 45 WPM Eng / 40 WPM Hin for comfortable qualification' },
-      { num: 5, title: 'Mock tests', text: 'Practice full 10-minute timed sessions regularly' }
-    ],
-    col2Title: 'Content & Keyboard Tips',
-    col2Tips: [
-      { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
-      { num: 2, title: 'Special Characters', text: 'Practice punctuation, numbers, and capital letters' },
-      { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with official administrative notices, policy text, and letters' },
-      { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
+    title: "A Routine for a High-Accuracy Test",
+    tips: [
+      { num: 1, title: "Accuracy before speed", text: "Hold 95% accuracy for full 10-minute passages before raising your pace." },
+      { num: 2, title: "Administrative vocabulary", text: "Drill words common in office orders and circulars: hereby, competent authority, establishment, superannuation, sanctioned." },
+      { num: 3, title: "Build a speed margin", text: "Once accuracy is stable, work toward 38–40 WPM English or 33 WPM Hindi to keep a margin above the minimum." },
+      { num: 4, title: "Punctuation and capitals", text: "Designations, department names and dates are capitalised and punctuated precisely; practise them separately." }
     ]
   },
   testDayInstructions: {
@@ -145,19 +119,17 @@ export const superintendentData: ExamInfoData = {
   pwdAccommodations: {
     title: 'PWD & Special Accommodations',
     card1: {
-      title: 'Orthopedically Handicapped (OH)',
+      title: 'Check Your Notice',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from skill test available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get relaxed speed thresholds' }
+        { badge: 'i', badgeType: 'info', text: 'Compensatory time, exemptions and other PwBD provisions are set by each recruitment notice' },
+        { badge: '✓', badgeType: 'ok', text: 'Follow the certificate and claim process your advertisement describes' }
       ]
     },
     card2: {
-      title: 'Other PwBD Categories',
+      title: 'Practising Here',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes in typing test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { badge: 'i', badgeType: 'info', text: 'You can lengthen the practice timer to match any extra time your notice allows' },
+        { badge: '✓', badgeType: 'ok', text: 'Confirm accommodations with the recruiting body before the test day' }
       ]
     }
   },
@@ -189,32 +161,29 @@ export const superintendentData: ExamInfoData = {
     }
   },
   proTips: {
-    title: 'Pro Tips for Success',
+    title: "Using Your Report Before the Test",
     tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice with 10-min timed administrative passages" },
-      { num: 2, title: 'Target 45+ WPM', text: 'Achieving 45 WPM consistently ensures safe net speed after error deductions' },
-      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Aim for 40 WPM Eng / 35 WPM Hin for safe qualification' },
-      { num: 5, title: 'Know the passage type', text: 'Passages consist of official administrative notices, policy text, and letters' },
-      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
+      { num: 1, title: "Count errors, not just speed", text: "At 95% accuracy, more than about 17 errors in a 350-word passage is too many. Track the count each attempt." },
+      { num: 2, title: "Three-attempt check", text: "Take three fresh 10-minute passages. If all three clear 35 WPM English (or 30 WPM Hindi) net at 95%, your level is stable." },
+      { num: 3, title: "Know your department", text: "Superintendent posts differ between departments and states. Check the exact speed, language and accuracy rule in your notice." }
     ]
   },
   errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
       tag: 'SPEED WPM',
-      q: 'What is the required typing speed for Superintendent exam?',
-      a: 'The requirement is 35 WPM in English or 30 WPM in Hindi over a 10-minute test duration.'
+      q: 'What typing speed does this Superintendent page use?',
+      a: 'This page uses 35 WPM English or 30 WPM Hindi in 10 minutes as a TypingHub practice target. Many Superintendent posts have no typing test, and where one exists the rules differ by department, so check your own advertisement.'
     },
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during Superintendent typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed in the software interface during the 10-minute test.'
+      a: 'Whether Backspace and Delete may be used is set by your recruitment\u2019s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
       tag: 'MERIT & MARKS',
       q: 'Are Superintendent typing test marks added to final merit list?',
-      a: 'In most government departments it is purely qualifying in nature. Passing it is mandatory.'
+      a: 'It depends on the recruitment. Some posts have no typing test, some treat it as qualifying only, and others award marks. Your advertisement or recruitment rules state which applies.'
     },
     {
       tag: 'PASSAGE CONTENT',
@@ -223,13 +192,13 @@ export const superintendentData: ExamInfoData = {
     },
     {
       tag: 'ACCURACY LEVEL',
-      q: 'What is the minimum accuracy required for Superintendent test?',
-      a: 'A minimum of 95% net accuracy is recommended for safe qualification.'
+      q: 'What accuracy should I aim for in Superintendent practice?',
+      a: 'This page uses 95% as a practice target. Any official accuracy or error allowance is set by your recruitment, so check your advertisement.'
     },
     {
       tag: 'EVALUATION RULES',
       q: 'How are mistakes evaluated in Superintendent typing test?',
-      a: 'Software evaluates net speed. Full Mistakes deduct 1.0 while Half Mistakes deduct 0.5.'
+      a: 'How mistakes are counted is set by your recruitment\u2019s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
     }
   ],
   relatedTests: [
@@ -240,8 +209,6 @@ export const superintendentData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, speed requirements, and software layouts are subject to change with each recruitment cycle. Always refer to official recruitment notifications.',
-    officialUrl: 'https://typinghub.in',
-    officialLabel: 'typinghub.in'
+    text: 'There is no single official source for Superintendent typing rules. Whether a typing test applies, and its speed, duration and evaluation, differ by state, department and recruitment cycle, so use your own advertisement and later official notices.'
   }
 };

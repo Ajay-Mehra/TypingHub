@@ -4,22 +4,23 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const mpCpctData: ExamInfoData = {
   examName: 'MP CPCT Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes'],
   ...examUniqueCopy['mp-cpct-test'],
   overview: [
-    'The <strong>MP CPCT (Computer Proficiency Certification Test)</strong> is mandatory for government jobs in Madhya Pradesh, including Assistant Grade-3, Steno-Typist, Data Entry Operator, and Clerical cadres in state departments.',
-    'The score card is officially valid for <strong>7 Years</strong> from the exam date. The test evaluates computer proficiency alongside English typing (min <strong>30 WPM</strong>) and Hindi typing (min <strong>20 WPM</strong> on Mangal font with Inscript / Remington layouts) over <strong>15 minutes</strong> each.'
+    'The <strong>MP CPCT (Computer Proficiency Certification Test)</strong> is required for Madhya Pradesh government posts specified by MP GAD orders, such as Assistant Grade-3, Steno-Typist, Data Entry Operator and similar clerical posts. Check your recruitment notice to confirm it applies to your post.',
+    'The score card is officially valid for <strong>7 Years</strong> from the exam date. The test evaluates computer proficiency alongside English typing (min <strong>30 WPM</strong>) and Hindi typing (min <strong>20 WPM</strong> in Unicode, on Remington (GAIL) or Inscript layout) over <strong>15 minutes</strong> each. Qualification is recorded separately for each skill.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
     { icon: '⏱️', label: 'Time Duration', value: '15 Min Eng / 15 Min Hin', sub: 'Separate 15-minute test for each language' },
     { icon: '⌨️', label: 'Minimum Speed', value: '30 WPM (Eng) / 20 WPM (Hin)', sub: 'Net WPM requirement to obtain qualifying certificate' },
-    { icon: '🌐', label: 'Hindi Layouts', value: 'Inscript & Remington Gail', sub: 'Mangal Unicode font layout options' },
-    { icon: '🏆', label: 'Scorecard Validity', value: '7 Years (MP Govt Order)', sub: 'Valid for 7 years for all MP Govt recruitments' },
+    { icon: '🌐', label: 'Hindi Layouts', value: 'Inscript & Remington (GAIL)', sub: 'Hindi typing is in Unicode' },
+    { icon: '🏆', label: 'Scorecard Validity', value: '7 Years', sub: 'As stated in the official CPCT Rule Book' },
     { icon: '💻', label: 'Equipment', value: 'MAP_IT Computers', sub: 'State government designated exam centers' },
     { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Typed into text box below displayed text' },
     { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'Net speed formula calculation' },
-    { icon: '⚙️', label: 'Certificate Slabs', value: 'Speed-based Percentile', sub: 'Higher WPM yields higher certificate grade' }
+    { icon: '⚙️', label: 'Official Mock Tests', value: '5 Min Eng / 10 Min Hin', sub: 'Mock test offered before each typing test' }
   ],
   eligiblePosts: {
     title: 'Posts Requiring MP CPCT Score Card',
@@ -31,7 +32,7 @@ export const mpCpctData: ExamInfoData = {
       'Patwari & Revenue Staff',
       'MP State Secretariat Clerks'
     ],
-    footerNote: 'MP CPCT score card is mandatory for all MP state recruitment notifications issued by MPPEB / ESB / High Court.'
+    footerNote: 'The CPCT score card is required for posts specified by MP GAD orders. Post titles are examples; check each recruitment notice.'
   },
   qualifyingStandards: {
     title: 'Eligibility & Qualifying Standards',
@@ -43,14 +44,14 @@ export const mpCpctData: ExamInfoData = {
       { category: 'Computer Proficiency', requirement: 'Minimum 50% Marks (38/75)', statusBadge: { text: 'Qualifying Standard', type: 'blue' } },
       { category: 'Scorecard Validity', requirement: '7 Years from Exam Date', statusBadge: { text: '7-Year Valid', type: 'yellow' } }
     ],
-    tableFooter: 'Net speed is calculated after deducting errors. Qualifying both computer theory and typing yields full CPCT Certificate.',
+    tableFooter: 'Qualification is recorded per skill (MCQ, English typing, Hindi typing). Check which skills your post requires.',
     notes: [
-      { text: 'Score card is valid for 7 years from exam date as per MP GAD order dated 17.09.2021', isWarning: false },
+      { text: 'Score card is valid for 7 years as per the official CPCT Rule Book and GAD orders (Sep 2021)', isWarning: false },
       { text: 'Candidates can qualify in English only, Hindi only, or both typing sections', isWarning: false },
       { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Higher net typing speed increases certificate grade for competitive postings', isWarning: false },
+      { text: 'An official mock test (5 minutes English, 10 minutes Hindi) is offered before each typing test', isWarning: false },
       { text: 'Computer theory test requires minimum 38 out of 75 marks (50%) to qualify', isWarning: true },
-      { text: 'Failing computer theory invalidates typing score for jobs requiring full certificate', isWarning: true }
+      { text: 'Your post’s recruitment notice states which CPCT skills it requires', isWarning: true }
     ]
   },
   testPattern: {
@@ -62,8 +63,8 @@ export const mpCpctData: ExamInfoData = {
         { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
         { badge: '3', badgeType: 'info', text: 'Computer proficiency theory test (75 MCQ questions) in 75 minutes' },
         { badge: '4', badgeType: 'info', text: 'English typing test (15 minutes) on screen displayed text' },
-        { badge: '5', badgeType: 'info', text: 'Hindi typing test (15 minutes) using selected layout (Inscript / Remington)' },
-        { badge: '6', badgeType: 'info', text: 'Software evaluates net typing WPM and publishes score card valid for 7 years' }
+        { badge: '5', badgeType: 'info', text: 'Hindi typing test (15 minutes) in Unicode on Remington (GAIL) or Inscript layout' },
+        { badge: '6', badgeType: 'info', text: 'An official mock test (5 min English / 10 min Hindi) is offered before each typing test; the score card is valid for 7 years' }
       ]
     },
     card2: {
@@ -86,7 +87,7 @@ export const mpCpctData: ExamInfoData = {
         { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during the test' },
         { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing passage for proofreading' },
         { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
-        { badge: '✓', badgeType: 'ok', text: 'Selecting Hindi layout (Inscript or Remington Gail) during application' },
+        { badge: '✓', badgeType: 'ok', text: 'Typing Hindi on Remington (GAIL) or Inscript layout' },
         { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
       ]
     },
@@ -107,14 +108,14 @@ export const mpCpctData: ExamInfoData = {
     col1Tips: [
       { num: 1, title: 'Accuracy first', text: 'Aim for 95%+ accuracy to maximize net WPM calculation' },
       { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions' },
-      { num: 3, title: 'Touch typing', text: 'Learn home row position for Mangal Hindi and English layouts' },
+      { num: 3, title: 'Touch typing', text: 'Learn home row position for your Hindi layout and for English' },
       { num: 4, title: 'Target speed', text: 'Aim for 40 WPM Eng / 30 WPM Hin for comfortable qualification' },
       { num: 5, title: 'Mock tests', text: 'Practice full 15-minute timed sessions regularly' }
     ],
     col2Title: 'Content & Keyboard Tips',
     col2Tips: [
       { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
-      { num: 2, title: 'Hindi Matras', text: 'Practice Mangal Inscript / Remington Gail matras and half letters' },
+      { num: 2, title: 'Hindi Matras', text: 'Practice Inscript / Remington (GAIL) matras and half letters in Unicode' },
       { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
       { num: 4, title: 'Familiar content', text: 'Practice with government-style passages — similar to actual CPCT content' },
       { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
@@ -144,21 +145,20 @@ export const mpCpctData: ExamInfoData = {
     }
   },
   pwdAccommodations: {
-    title: 'PWD & Special Accommodations',
+    title: 'PwD Compensatory Time',
     card1: {
-      title: 'Orthopedically Handicapped (OH)',
+      title: 'Official CPCT Rule Book',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Compensatory time provided for candidates submitting medical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for MAP_IT verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get relaxed net speed thresholds' }
+        { badge: 'i', badgeType: 'info', text: 'Verified PwD candidates get 25 minutes compensatory time for the MCQ section' },
+        { badge: 'i', badgeType: 'info', text: '5 minutes compensatory time for English typing' },
+        { badge: 'i', badgeType: 'info', text: '5 minutes compensatory time for Hindi typing' }
       ]
     },
     card2: {
-      title: 'Other PwBD Categories',
+      title: 'Before the Test',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes per test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during CPCT test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { badge: '✓', badgeType: 'ok', text: 'Follow the verification process described in the CPCT Rule Book and admit card' },
+        { badge: 'i', badgeType: 'info', text: 'You can lengthen the practice timer here to match your compensatory time' }
       ]
     }
   },
@@ -184,7 +184,7 @@ export const mpCpctData: ExamInfoData = {
       title: 'Mindset Mistakes',
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Panicking after making initial errors — composure is key' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing on Mangal font before exam day' },
+        { badge: '✗', badgeType: 'warn', text: 'Not practicing Unicode Hindi on your chosen layout before exam day' },
         { badge: '✗', badgeType: 'warn', text: 'Underestimating the importance of posture and hand position' }
       ]
     }
@@ -192,10 +192,10 @@ export const mpCpctData: ExamInfoData = {
   proTips: {
     title: 'Pro Tips for Success',
     tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice with 15-min timed tests on Mangal font — don't just do casual drills" },
+      { num: 1, title: 'Simulate exam conditions', text: "Practice with 15-min timed tests in Unicode Hindi — don't just do casual drills" },
       { num: 2, title: 'Know score card validity', text: 'CPCT score card is valid for 7 years — qualifying with high WPM opens 7 years of MP jobs' },
       { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Achieving 40 WPM Eng / 30 WPM Hin earns top CPCT score card grade' },
+      { num: 4, title: 'Consistent WPM target', text: 'Practising toward 40 WPM Eng / 30 WPM Hin gives a margin above the 30 / 20 NWPM minimums' },
       { num: 5, title: 'Know the passage type', text: 'CPCT passages consist of general administrative and Hindi official content' },
       { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 2 minutes, then maintain steady pace through remaining 13 minutes' }
     ]
@@ -205,7 +205,7 @@ export const mpCpctData: ExamInfoData = {
     {
       tag: 'VALIDITY 7 YRS',
       q: 'How long is the MP CPCT score card valid?',
-      a: 'The MP CPCT score card is valid for 7 Years from the date of the exam as per MP Government GAD Order. It can be used for all state clerk & DEO recruitments.'
+      a: 'The official CPCT Rule Book states the score card is valid for 7 years. It is used for posts specified by MP GAD orders; check your recruitment notice.'
     },
     {
       tag: 'SPEED WPM',
@@ -215,17 +215,17 @@ export const mpCpctData: ExamInfoData = {
     {
       tag: 'HINDI LAYOUT',
       q: 'Which Hindi font and keyboard layouts are used in MP CPCT?',
-      a: 'MP CPCT uses Mangal Unicode font. Candidates can choose between Inscript layout or Remington Gail layout at the time of application.'
+      a: 'Per the official CPCT Rule Book, Hindi typing is in Unicode on either Remington (GAIL) or Inscript layout.'
     },
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed in MP CPCT typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed during both English and Hindi typing sessions.'
+      a: 'Whether Backspace and Delete may be used is set by your recruitment\u2019s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
       tag: 'THEORY TEST',
       q: 'Is passing the computer theory section compulsory?',
-      a: 'Yes, candidates must score minimum 50% (38 out of 75 marks) in the computer proficiency theory test to obtain the full CPCT Certificate.'
+      a: 'The minimum for the MCQ section is 38 marks (50%). Qualification is recorded per skill, so check which skills your post requires.'
     },
     {
       tag: 'EVALUATION RULES',
@@ -241,7 +241,7 @@ export const mpCpctData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
   ],
   disclaimer: {
-    text: 'Exam rules, validity terms, and software layouts are subject to change with each cycle. This page provides general guidance based on official MP CPCT rulebooks and GAD notifications.',
+    text: 'Exam rules, validity terms, and software layouts are subject to change. This page summarises the official MP CPCT Rule Book; check cpct.mp.gov.in and your recruitment notice for current rules.',
     officialUrl: 'https://cpct.mp.gov.in',
     officialLabel: 'cpct.mp.gov.in'
   }

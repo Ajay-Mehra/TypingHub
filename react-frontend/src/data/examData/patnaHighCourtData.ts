@@ -4,99 +4,74 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const patnaHighCourtData: ExamInfoData = {
   examName: 'Patna High Court Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['patna-high-court-test'],
   overview: [
-    'The <strong>Patna High Court Computer Typing Test</strong> is a mandatory, qualifying/marks-bearing evaluation phase for Computer Operator-cum-Typist, Assistant, Stenographer, and Court Reporter posts.',
-    'Candidates must achieve a minimum speed of <strong>30 WPM (English)</strong> and <strong>25 WPM (Hindi)</strong> over a <strong>10-minute</strong> test session with a minimum net accuracy of <strong>95%</strong>.'
+    '<strong>Patna High Court typing practice</strong> on this page uses a 10-minute session on legal text. Posts such as Assistant, Computer Operator-cum-Typist and Stenographer have included a typing or skill test, but each advertisement sets its own duration, language, speed, accuracy rule and whether the test is qualifying or carries marks.',
+    'The 40 WPM and 95% accuracy figures on this tool are deliberately demanding TypingHub practice targets, not official qualifying standards. Confirm your post and recruitment year before choosing a practice pattern; TypingHub does not reproduce the official marking system.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: '10-minute test for English and Hindi' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '30 WPM (Eng) / 25 WPM (Hin)', sub: '30 WPM for English; 25 WPM for Hindi' },
-    { icon: '🌐', label: 'Language Options', value: 'English or Hindi', sub: 'High Court legal judgment content' },
-    { icon: '🏆', label: 'Accuracy Requirement', value: 'Min 95% Accuracy', sub: 'Max 5% permissible errors; pass/fail' },
-    { icon: '💻', label: 'Equipment', value: 'Patna HC Computers', sub: 'Court-provided computer terminals in Patna' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Typed into text box below displayed legal text' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'High accuracy required for court judgments' },
-    { icon: '⚙️', label: 'Nature of Test', value: 'Qualifying / Marks-Bearing', sub: 'Varies by post recruitment notification' }
+    { icon: '⏱️', label: 'Practice duration', value: '10 minutes', sub: 'Default timer on this page' },
+    { icon: '⌨️', label: 'Practice speed', value: '40 WPM', sub: 'Tool target; check your recruitment notice' },
+    { icon: '🌐', label: 'Language preparation', value: 'English / Hindi legal text', sub: 'Confirm the required language and keyboard layout' },
+    { icon: '🎯', label: 'Practice accuracy', value: '95%', sub: 'TypingHub target, not a universal recruitment cutoff' },
+    { icon: '📄', label: 'Report', value: 'Speed and error analysis', sub: 'Does not establish official marks' },
+    { icon: '🏛️', label: 'Recruitment scope', value: 'Post-specific', sub: 'Avoid mixing different advertisements' },
+    { icon: '⚙️', label: 'Test nature', value: 'Check your notice', sub: 'Qualifying or marks-bearing varies by advertisement' },
+    { icon: '📢', label: 'Latest instructions', value: 'Authority and admit card', sub: 'Later instructions take precedence' }
   ],
   eligiblePosts: {
-    title: 'Posts Requiring Patna High Court Skill Test',
+    title: 'Check the Post Before Practising',
     posts: [
-      'Computer Operator-cum-Typist',
-      'Assistant (Patna High Court)',
-      'Court Stenographer Grade-III',
-      'Translation Assistant / Copyist',
-      'Registry Junior Assistant'
+      'Assistant: consult the advertisement for your recruitment year',
+      'Computer Operator-cum-Typist: check its own skill-test instructions',
+      'Stenographer posts: separate shorthand and transcription rules apply'
     ],
-    footerNote: 'Patna High Court requires typing High Court legal judgments, statutes, and writ petitions accurately.'
+    footerNote: 'A shared practice tool does not mean all these recruitments use the same selection or marking rules.'
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Category', 'Min Net Speed Required', 'Status'],
-    tableRows: [
-      { category: 'UR (Unreserved)', requirement: '30 WPM English / 25 WPM Hindi', statusBadge: { text: 'Min 95% Accuracy', type: 'green' } },
-      { category: 'EWS', requirement: '30 WPM English / 25 WPM Hindi', statusBadge: { text: 'Min 95% Accuracy', type: 'green' } },
-      { category: 'OBC / BC / EBC', requirement: '30 WPM English / 25 WPM Hindi', statusBadge: { text: 'Min 95% Accuracy', type: 'yellow' } },
-      { category: 'SC / ST', requirement: '30 WPM English / 25 WPM Hindi', statusBadge: { text: 'Min 95% Accuracy', type: 'red' } },
-      { category: 'PwBD (OH/VH)', requirement: '30 WPM English / 25 WPM Hindi', statusBadge: { text: '+5 min extra', type: 'blue' } }
-    ],
-    tableFooter: 'Minimum accuracy requirement is 95%. Speed below 30 WPM Eng / 25 WPM Hin results in disqualification.',
+    title: 'Practice Scores and Official Qualification',
     notes: [
-      { text: 'Qualifying standards require minimum 30 WPM English or 25 WPM Hindi net typing speed', isWarning: false },
-      { text: "Standards will not be relaxed below High Court's prescribed minimum speed thresholds", isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Only net correct words typed are counted for qualifying speed calculation', isWarning: false },
-      { text: 'Accuracy below 95% results in disqualification regardless of gross WPM speed', isWarning: true },
-      { text: 'Failing the skill test leads to complete disqualification from final appointment', isWarning: true }
+      { text: 'Use this page’s speed and accuracy report to find weaknesses in your typing.' },
+      { text: 'Use the High Court’s advertisement for qualifying speed, accuracy or error allowance, marks and accommodation conditions.' },
+      { text: 'Do not convert practice error counts into an official examination score.', isWarning: true }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How Patna High Court Test is Conducted',
+    title: 'How to Use This Practice Page',
     card1: {
-      title: 'Step-by-Step Process',
+      title: 'What to confirm in your advertisement',
       items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at a Patna High Court designated computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Personal details shown on screen — candidate must verify and click CONFIRM' },
-        { badge: '4', badgeType: 'info', text: 'An English or Hindi legal passage (~300–400 words) is displayed on screen' },
-        { badge: '5', badgeType: 'info', text: 'Timer starts — candidate types the legal text in text box within 10 minutes' },
-        { badge: '6', badgeType: 'info', text: 'After 10 minutes, software auto-locks and evaluates net WPM and accuracy' }
+        { text: 'The duration, language and approximate length of the typing passage.' },
+        { text: 'The speed requirement for each language and how errors or accuracy are assessed.' },
+        { text: 'Whether the typing test is qualifying only or carries marks for your post.' }
       ]
     },
     card2: {
-      title: 'Software & Error Handling',
+      title: 'How to use the 10-minute timer here',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Patna High Court uses official computer-based evaluation software' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 10-minute timer expires' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
-        { badge: 'i', badgeType: 'info', text: 'Result is declared as Qualified / Not Qualified on the spot or within hours' }
+        { text: 'The 40 WPM / 95% target is set high so that a real requirement feels comfortable.' },
+        { text: 'At the 5-minute mark you should be past the halfway point of your target word count.' },
+        { text: 'Record where you stopped if time ran out; that line shows how far your pace is short.' }
       ]
     }
   },
   guidelines: {
-    title: 'Important Guidelines',
+    title: 'Practice Guidance',
     card1: {
-      title: '✅ What is Allowed',
+      title: 'Build control',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during the test' },
-        { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing passage for proofreading' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting PwBD accommodations (scribe / extra time) if pre-approved' },
-        { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
+        { text: 'Keep your eyes on the passage while maintaining a steady pace.' },
+        { text: 'Practise dates, names and punctuation carefully.' }
       ]
     },
     card2: {
-      title: '❌ What is NOT Allowed',
+      title: 'Confirm examination rules',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Using personal laptops, keyboards, or external devices' },
-        { badge: '✗', badgeType: 'warn', text: 'Switching keyboard layout or using special software' },
-        { badge: '✗', badgeType: 'warn', text: 'Talking or communicating with other candidates during the test' },
-        { badge: '✗', badgeType: 'warn', text: 'Using mobile phones or electronic devices in the test hall' },
-        { badge: '✗', badgeType: 'warn', text: 'Leaving the seat without invigilator permission' }
+        { text: 'Check permitted keys, hardware and input layout in the official skill-test instructions.' },
+        { text: 'Report a hardware fault to the invigilator; do not infer venue rules from this website.' }
       ]
     }
   },
@@ -104,60 +79,52 @@ export const patnaHighCourtData: ExamInfoData = {
     title: 'Preparation Tips & Strategy',
     col1Title: 'Speed & Accuracy Strategy',
     col1Tips: [
-      { num: 1, title: 'Accuracy first', text: 'Aim for 98%+ accuracy to comfortably exceed 95% accuracy requirement' },
-      { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions' },
-      { num: 3, title: 'Touch typing', text: 'Learn home row position and avoid looking at the keyboard' },
-      { num: 4, title: 'Target speed', text: 'Aim for 40 WPM Eng / 35 WPM Hin for safe qualification' },
-      { num: 5, title: 'Mock tests', text: 'Practice full 10-minute timed sessions regularly' }
+      { num: 1, title: 'Accuracy first', text: 'Hold your accuracy steady before pushing speed.' },
+      { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions.' },
+      { num: 3, title: 'Touch typing', text: 'Learn home row position and avoid looking at the keyboard.' },
+      { num: 4, title: 'Build a margin', text: 'Practise a little above the speed your notice requires so exam-day nerves do not push you below it.' },
+      { num: 5, title: 'Mock tests', text: 'Practise full 10-minute timed sessions regularly.' }
     ],
     col2Title: 'Content & Keyboard Tips',
     col2Tips: [
-      { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
-      { num: 2, title: 'Legal Terminology', text: 'Practice Patna High Court judgments, citations, and legal petitions' },
-      { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with formal court judgments and state government letters' },
-      { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
+      { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing.' },
+      { num: 2, title: 'Legal terminology', text: 'Practise judgments, citations and petitions with their section numbers and brackets.' },
+      { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses.' },
+      { num: 4, title: 'Familiar content', text: 'Practise with formal court orders and government letters.' },
+      { num: 5, title: 'Error correction', text: 'Practise using Backspace efficiently without breaking rhythm, if your instructions permit it.' }
     ]
   },
   testDayInstructions: {
-    title: 'Test Day Instructions',
+    title: 'Check Your Examination Instructions',
     card1: {
-      title: 'Before the Test',
+      title: 'Before leaving',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Arrive at least 30 minutes early — late entry may not be permitted' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry Admit Card, original photo ID (Aadhaar / PAN / Passport), and recent photo' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry all relevant disability / category certificates if applicable' },
-        { badge: '✓', badgeType: 'ok', text: 'Do light finger warm-up exercises before entering the hall' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not carry mobile phones, smart watches, or electronic gadgets' }
+        { text: 'Confirm the reporting time, identification and document requirements printed on your admit card.' },
+        { text: 'Check the recruiting authority’s website for a later notice or corrigendum.' }
       ]
     },
     card2: {
-      title: 'During the Test',
+      title: 'At the venue',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Verify your personal details on screen carefully before clicking CONFIRM' },
-        { badge: '✓', badgeType: 'ok', text: 'Maintain proper posture — feet flat, back straight, wrists relaxed' },
-        { badge: '✓', badgeType: 'ok', text: 'Type continuously — use remaining time to fix errors after completing passage' },
-        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not retype the entire passage — it wastes time unnecessarily' }
+        { text: 'Read the assigned language and on-screen instructions before starting.' },
+        { text: 'Ask staff about technical problems or approved accommodations.' }
       ]
     }
   },
   pwdAccommodations: {
-    title: 'PWD & Special Accommodations',
+    title: 'Accommodation Guidance',
     card1: {
-      title: 'Orthopedically Handicapped (OH)',
+      title: 'Eligibility',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from skill test available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for High Court verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get relaxed speed thresholds' }
+        { text: 'Check the applicable notice and prescribed documentation.' },
+        { text: 'Do not assume the same exemption or additional time across posts.' }
       ]
     },
     card2: {
-      title: 'Other PwBD Categories',
+      title: 'Practice planning',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes in typing test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { text: 'Practise under the duration actually approved for your recruitment.' },
+        { text: 'A practice-site setting does not establish eligibility for an examination accommodation.' }
       ]
     }
   },
@@ -166,7 +133,7 @@ export const patnaHighCourtData: ExamInfoData = {
     card1: {
       title: 'During Practice',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Practicing only for speed without focusing on accuracy' },
+        { badge: '✗', badgeType: 'warn', text: 'Practising only for speed without focusing on accuracy' },
         { badge: '✗', badgeType: 'warn', text: 'Looking at keyboard instead of screen/passage' },
         { badge: '✗', badgeType: 'warn', text: 'Skipping legal punctuation and numbers during practice' }
       ]
@@ -183,65 +150,64 @@ export const patnaHighCourtData: ExamInfoData = {
       title: 'Mindset Mistakes',
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Panicking after making initial errors — composure is key' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing on legal judgment passages before exam day' },
+        { badge: '✗', badgeType: 'warn', text: 'Not practising on legal judgment passages before exam day' },
         { badge: '✗', badgeType: 'warn', text: 'Underestimating the importance of posture and hand position' }
       ]
     }
   },
   proTips: {
-    title: 'Pro Tips for Success',
+    title: 'Reading Your 10-Minute Report',
     tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice with 10-min timed legal passages — don't just do casual drills" },
-      { num: 2, title: 'Target 95%+ accuracy', text: 'Patna HC strictly requires 95% net accuracy — focus on zero-error typing' },
-      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Aim for 40 WPM Eng / 35 WPM Hin to comfortably qualify under 10-minute pressure' },
-      { num: 5, title: 'Know the passage type', text: 'Passages consist of High Court judgments, statutes, and legal petitions' },
-      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
+      { num: 1, title: 'Simulate your notice', text: 'Once your advertisement is out, practise the exact duration and language it describes.' },
+      { num: 2, title: 'Treat accuracy as the hard part', text: 'The 95% practice target leaves little room for slips; fix recurring errors before chasing speed.' },
+      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors as you go and keep the rest of the run steady.' },
+      { num: 4, title: 'Know the passage type', text: 'Practise judgments, statutes and petitions, which contain long words, names and citations.' },
+      { num: 5, title: 'Start slow, finish strong', text: 'Build rhythm in the first 1–2 minutes, then hold a steady pace for the rest of the session.' }
     ]
   },
   errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
       tag: 'SPEED WPM',
-      q: 'What is the required typing speed for Patna High Court exam?',
-      a: 'The requirement is 30 WPM in English or 25 WPM in Hindi over a 10-minute test duration with minimum 95% net accuracy.'
+      q: 'Which speed should I practise for?',
+      a: '40 WPM is the TypingHub practice target on this page. Use the speed stated in your advertisement for each language as the real requirement.'
     },
     {
       tag: 'ACCURACY LEVEL',
-      q: 'What is the minimum accuracy required for Patna High Court test?',
-      a: 'A minimum of 95% net accuracy is strictly required. Net accuracy below 95% results in immediate disqualification.'
+      q: 'Is 95% accuracy an official cutoff?',
+      a: 'It is the configured TypingHub practice target on this page. How errors or accuracy are assessed is set by your recruitment notice; check your notification.'
     },
     {
       tag: 'PASSAGE CONTENT',
-      q: 'What type of passages are given in Patna High Court typing test?',
-      a: 'Passages consist of formal High Court legal judgments, legal petitions, and Bihar state administrative orders.'
+      q: 'What kind of text should I practise?',
+      a: 'Formal legal text such as judgments, petitions and administrative orders is useful practice because of its long words, names and citations.'
     },
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during Patna High Court typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed in the software interface during the test session.'
+      a: 'Whether Backspace and Delete may be used is set by your recruitment’s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
       tag: 'MERIT & MARKS',
       q: 'Are Patna High Court typing test marks added to final merit list?',
-      a: 'In Assistant and Operator posts it is qualifying, while in some cadres it carries marks. Refer to your specific notification.'
+      a: 'It depends on the post and advertisement; check whether your notice treats the typing test as qualifying or marks-bearing.'
     },
     {
       tag: 'EVALUATION RULES',
       q: 'How are mistakes evaluated in Patna High Court typing test?',
-      a: 'Software evaluates net speed and accuracy. Full Mistakes deduct 1.0 while Half Mistakes deduct 0.5.'
+      a: 'How mistakes are counted is set by your recruitment’s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
     }
   ],
   relatedTests: [
-    { title: 'Supreme Court JCA', sub: '35 WPM / 50 Marks', path: '/supreme-court-jca-test' },
+    { title: 'Supreme Court JCA', sub: '35 WPM / 3% errors', path: '/supreme-court-jca-test' },
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
-    { title: 'Allahabad High Court', sub: '25 WPM / 50 Marks', path: '/allahabad-high-court-test' },
+    { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' },
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' },
     { title: 'SSC CHSL Test', sub: '35 WPM / LDC DEO', path: '/ssc-chsl-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, speed requirements, and accuracy thresholds are subject to change with each recruitment cycle. Always refer to official Patna High Court notifications.',
+    text: 'Independent preparation guidance. Duration, language, speed, accuracy rules and marks are set by each Patna High Court advertisement. Confirm current post-specific instructions on the official website before relying on any figure.',
     officialUrl: 'https://patnahighcourt.gov.in',
-    officialLabel: 'patnahighcourt.gov.in'
+    officialLabel: 'patnahighcourt.gov.in — check the current recruitment notice'
   }
 };

@@ -18,7 +18,7 @@ const SuperintendentTest: React.FC = () => (
   <div id="superintendent-test-page">
     <Helmet>
       <title>Superintendent Typing Test — Free Clerical Practice | TypingHub</title>
-      <meta name="description" content="Practice Superintendent typing test online for free. Real exam pattern, 35 WPM English / 30 WPM Hindi criteria with administrative passages and speed analytics." />
+      <meta name="description" content="Free Superintendent typing practice for supervisory clerical posts. Practise at 35 WPM English or 30 WPM Hindi in 10 minutes; check your own advertisement." />
       <meta name="keywords" content="Superintendent Typing Test, Office Superintendent Practice, Superintendent typing online free" />
       <link rel="canonical" href="https://typinghub.in/superintendent-test" />
       <meta property="og:title" content="Superintendent Typing Test — Free Clerical Practice | TypingHub" />

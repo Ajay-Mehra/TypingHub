@@ -49,8 +49,8 @@ try {
 
 const pages = {
   'typing-course': {
-    title: 'Complete Touch Typing Course | TypingHub.in',
-    description: 'Master touch typing in 30 days. Level-by-level typing course with real-time accuracy and speed tracking designed for beginners and government exam students.',
+    title: 'Government Exam Typing Course | SSC, RRB Typing Training',
+    description: 'Typing courses for SSC CGL, CHSL, RRB NTPC, court and police exams, plus a 30-level touch typing course with speed and accuracy tracking.',
     canonical: 'https://typinghub.in/typing-course'
   },
   'about-us': {
@@ -84,18 +84,48 @@ const pages = {
     canonical: 'https://typinghub.in/privacy-policy'
   },
   'refund-policy': {
-    title: 'Refund Policy — TypingHub.in',
-    description: 'Review the refund policies for premium typing course packages and verified typing test certification orders on TypingHub.in.',
+    title: 'Refund & Cancellation Policy — TypingHub',
+    description: 'TypingHub refund and cancellation policy for typing courses: the 7-day refund window, eligibility, and processing timelines.',
     canonical: 'https://typinghub.in/refund-policy'
   },
+  'declaration': {
+    title: 'Declaration & Platform Commitments — TypingHub',
+    description: "TypingHub's declaration: independent practice platform, exam-pattern accuracy commitments, fair practice rules and student support.",
+    canonical: 'https://typinghub.in/declaration'
+  },
   'typegear': {
-    title: 'TypeGear Store — TypingHub.in',
-    description: 'Explore and buy premium keyboard accessories, keycaps, mechanical switches, and ergonomics typing gears on TypingHub.in.',
+    title: 'TypeGear Store — Keyboards, Mice & Typing Accessories | TypingHub',
+    description: 'TypeGear Store by TypingHub: partner Amazon and Flipkart listings for full-size keyboards, mice, mouse pads, laptop stands, and exam typing accessories.',
     canonical: 'https://typinghub.in/typegear'
+  },
+  'create-test': {
+    title: 'Create Custom Typing Test — AI Passage Generator | TypingHub',
+    description: 'Create your own typing test with AI-generated passages or custom text. Practice for SSC, RRB, Police and other government exams on TypingHub.',
+    canonical: 'https://typinghub.in/create-test'
+  },
+  'certificate': {
+    title: 'Free Typing Certificate — Earn & Download Verified Certificate | TypingHub',
+    description: 'Earn a free typing speed certificate on TypingHub. Complete three qualified tests to unlock a personalised PDF certificate with a QR verification code.',
+    canonical: 'https://typinghub.in/certificate'
+  },
+  'certificate-verification': {
+    title: 'Verify Typing Certificate — Public Lookup | TypingHub',
+    description: 'Verify any TypingHub typing certificate with its unique code. Check the recorded test date, typing speed and accuracy. Issued by TypingHub, not a government authority.',
+    canonical: 'https://typinghub.in/certificate-verification'
+  },
+  'live-typing-test': {
+    title: 'Live Typing Test — Real-Time Typing Competition | TypingHub',
+    description: 'Join scheduled live typing tests on a real exam interface. Same passage for every candidate, live Net WPM and accuracy scoring, and instant results.',
+    canonical: 'https://typinghub.in/live-typing-test'
+  },
+  'partners': {
+    title: 'Become a TypingHub Partner & Affiliate — TypingHub.in',
+    description: 'Join the TypingHub partner programme: share government-exam typing courses with your students or audience and earn commission on every verified sale.',
+    canonical: 'https://typinghub.in/partners'
   },
   'ssc-cgl-test': {
     title: 'SSC CGL DEST Mock Test Practice — TypingHub.in',
-    description: 'Free online SSC CGL DEST typing tests with official layout, real-time WPM calculation, backspace count, and exam-standard evaluation rules.',
+    description: 'Free SSC CGL DEST practice in an exam-style layout: a 15-minute timer, real-time speed, Backspace count and error analysis, with references to the official notice.',
     canonical: 'https://typinghub.in/ssc-cgl-test'
   },
   'ssc-chsl-test': {
@@ -110,7 +140,7 @@ const pages = {
   },
   'typing-test': {
     title: 'Free Typing Test for Government Exams | Practice SSC, RRB Typing',
-    description: 'Practice typing test with real exam patterns for SSC, RRB, and other government exams. Get instant speed calculation, accuracy tracking, and detailed analysis.',
+    description: 'Free exam-style typing test for SSC, RRB and other government exam aspirants, with instant speed calculation, accuracy tracking and a detailed error report.',
     canonical: 'https://typinghub.in/typing-test'
   },
   'exam-wise-test': {
@@ -130,12 +160,12 @@ const pages = {
   },
   'courses/ssc-cgl': {
     title: 'SSC-CGL Typing Course & DEST Mock Tests — TypingHub',
-    description: 'Master SSC-CGL DEST typing test with official syllabus passages, 15-minute exam simulation, and accuracy analytics.',
+    description: 'SSC CGL DEST typing course: practise the ~2,000 key-depression, 15-minute data entry speed test with exam-style passages and accuracy analytics.',
     canonical: 'https://typinghub.in/courses/ssc-cgl'
   },
   'courses/ssc-chsl': {
     title: 'SSC CHSL LDC/DEO Typing Course & Mock Tests — TypingHub',
-    description: 'Official SSC CHSL typing course for LDC, JSA and DEO posts with 35 WPM English / 30 WPM Hindi speed criteria.',
+    description: 'SSC CHSL typing course for LDC, JSA and DEO aspirants: practise the 35 WPM English / 30 WPM Hindi LDC/JSA standard and the DEO data-entry test.',
     canonical: 'https://typinghub.in/courses/ssc-chsl'
   },
   'courses/rrb-ntpc': {
@@ -700,6 +730,24 @@ const TRUST_PAGES = [
     pageId: 'faq-page',
     heading: 'Frequently Asked Questions',
     snippet: 'What is TypingHub.in'
+  },
+  {
+    route: 'declaration',
+    pageId: 'declaration-page',
+    heading: 'Declaration',
+    snippet: 'support@typinghub.in'
+  },
+  {
+    route: 'refund-policy',
+    pageId: 'rp-page',
+    heading: 'Refund',
+    snippet: 'support@typinghub.in'
+  },
+  {
+    route: 'partners',
+    pageId: 'partners-page',
+    heading: 'Become a TypingHub',
+    snippet: 'Commission per sale'
   }
 ];
 
@@ -781,6 +829,39 @@ const CONTENT_PAGES = [
     pageId: 'blog-page',
     heading: 'Exam Guides & Speed Hacks',
     snippet: 'TypingHub Knowledge Hub'
+  },
+  // Tool pages without a page id: `selector` names the page root (or #root
+  // for fragment roots); the snippet must be present before capture.
+  {
+    route: 'create-test',
+    selector: '#root',
+    heading: 'Create a Custom Typing Test',
+    snippet: 'Custom tests do not issue certificates'
+  },
+  {
+    route: 'certificate',
+    selector: '.certificate-page',
+    heading: 'Earn Your Verifiable Typing Certificate',
+    snippet: 'Anyone can check a certificate is genuine'
+  },
+  {
+    route: 'certificate-verification',
+    selector: '.certificate-verification-page',
+    heading: 'TypingHub Certificate Verification',
+    snippet: 'it does not issue one'
+  },
+  {
+    route: 'live-typing-test',
+    selector: '#root',
+    heading: 'Live Typing Test',
+    snippet: 'Know when the next live exam opens'
+  },
+  {
+    route: 'typegear',
+    selector: '#typegear-store-page',
+    ready: 'h2',
+    heading: '',
+    snippet: 'Choosing the Right Keyboard'
   }
 ];
 
@@ -817,21 +898,24 @@ const prerenderCrawlerPages = async (pageDefs) => {
         waitUntil: 'domcontentloaded',
         timeout: 60000
       });
+      const selector = pageDef.selector || `#${pageDef.pageId}`;
+      const ready = pageDef.ready || 'h1';
       try {
-        await page.waitForFunction((pageId) => {
+        await page.waitForFunction((sel, readySel, snippet, needSnippet) => {
           const root = document.getElementById('root');
-          const target = document.getElementById(pageId);
-          return Boolean(root && target && target.querySelector('h1'));
-        }, { timeout: 60000, polling: 'mutation' }, pageDef.pageId);
+          const target = document.querySelector(sel);
+          return Boolean(root && target && target.querySelector(readySel)
+            && (!needSnippet || (target.textContent || '').includes(snippet)));
+        }, { timeout: 60000, polling: 200 }, selector, ready, pageDef.snippet, Boolean(pageDef.selector));
       } catch (error) {
         const debug = await page.evaluate((pageId) => ({
           pageId,
           hasRoot: Boolean(document.getElementById('root')),
-          hasPage: Boolean(document.getElementById(pageId)),
+          hasPage: Boolean(document.querySelector(pageId)),
           appError: document.getElementById('root')?.dataset.appError || '',
           heading: document.querySelector('h1')?.textContent?.slice(0, 120) || '',
           body: (document.body?.innerText || '').replace(/\s+/g, ' ').slice(0, 240)
-        }), pageDef.pageId);
+        }), selector);
         throw new Error(
           `/${pageDef.route} did not render: ${error.message}; ${JSON.stringify(debug)}; ${capture.errors.join('; ')}`
         );
@@ -887,15 +971,15 @@ const prerenderCrawlerPages = async (pageDefs) => {
         waitUntil: 'domcontentloaded',
         timeout: 60000
       });
-      await verification.targetPage.waitForFunction((pageId) => (
-        document.getElementById(pageId)?.querySelector('h1')
-      ), { timeout: 60000, polling: 'mutation' }, pageDef.pageId);
+      await verification.targetPage.waitForFunction((sel, readySel) => (
+        document.querySelector(sel)?.querySelector(readySel)
+      ), { timeout: 60000, polling: 200 }, selector, ready);
       await new Promise((resolve) => setTimeout(resolve, 250));
-      const rendered = await verification.targetPage.evaluate((pageId, snippet) => ({
+      const rendered = await verification.targetPage.evaluate((sel, snippet) => ({
         prerendered: document.getElementById('root')?.dataset.prerendered || '',
         heading: document.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || '',
-        hasSnippet: (document.getElementById(pageId)?.textContent || '').includes(snippet)
-      }), pageDef.pageId, pageDef.snippet);
+        hasSnippet: (document.querySelector(sel)?.textContent || '').includes(snippet)
+      }), selector, pageDef.snippet);
       if (
         rendered.prerendered !== pageDef.route
         || !rendered.heading.includes(pageDef.heading)

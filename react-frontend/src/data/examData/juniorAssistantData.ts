@@ -4,25 +4,26 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const juniorAssistantData: ExamInfoData = {
   examName: 'Junior Assistant Typing Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['junior-assistant-test'],
   overview: [
-    'The <strong>Junior Assistant Typing Test</strong> is a mandatory skill evaluation phase for Junior Assistant, Junior Clerk, and Clerical Assistant posts across state government departments and central bodies.',
-    'Candidates must achieve a minimum typing speed of <strong>30 WPM in English</strong> or <strong>25 WPM in Hindi</strong> over a duration of <strong>10 minutes</strong> on computer terminals with minimum 90% accuracy.'
+    '<strong>Junior Assistant typing practice</strong> on this page uses <strong>30 WPM in English</strong> or <strong>25 WPM in Hindi</strong> in a <strong>10-minute</strong> session as a TypingHub practice target. It is a general page for Junior Assistant, Junior Clerk and similar clerical posts.',
+    'There is no single official Junior Assistant typing rule. Speed, duration, language, keyboard layout, error counting and whether the test is qualifying or marks-bearing differ by state, commission and department. Check your own advertisement for these details before choosing a practice pattern.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'Fixed 10-minute computer-based typing test' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '30 WPM (Eng) / 25 WPM (Hin)', sub: '30 WPM English or 25 WPM Hindi' },
-    { icon: '🌐', label: 'Language Options', value: 'English or Hindi', sub: 'Selected at application stage' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Qualifying Only', sub: 'No marks added to written score — pass/fail' },
-    { icon: '💻', label: 'Equipment', value: 'Commission Computers', sub: 'State / Central examination centers' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Typed into text box below displayed text' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'Net speed formula calculation' },
-    { icon: '⚙️', label: 'Evaluation Method', value: 'Net Speed Formula', sub: 'Gross WPM minus error penalty' }
+    { icon: '⏱️', label: 'Practice duration', value: '10 minutes', sub: 'Default timer on this page' },
+    { icon: '⌨️', label: 'Practice speed', value: '30 WPM (Eng) / 25 WPM (Hin)', sub: 'TypingHub target; check your advertisement' },
+    { icon: '🎯', label: 'Practice accuracy target', value: '90%', sub: 'TypingHub target, not an official cutoff' },
+    { icon: '🌐', label: 'Language preparation', value: 'English or Hindi', sub: 'Confirm the language and layout in your notice' },
+    { icon: '🏆', label: 'Nature of official test', value: 'Varies', sub: 'Qualifying in some recruitments, marks-bearing in others' },
+    { icon: '📄', label: 'Passage format', value: 'On-screen passage', sub: 'Typed into a box below the displayed text' },
+    { icon: '⚙️', label: 'Report', value: 'Net speed and errors', sub: 'Practice report; does not establish official marks' },
+    { icon: '📋', label: 'Latest instructions', value: 'Your advertisement', sub: 'Later notices and admit cards take precedence' }
   ],
   eligiblePosts: {
-    title: 'Posts Requiring Junior Assistant Test',
+    title: 'Examples of Posts with a Typing Test',
     posts: [
       'Junior Assistant (State Secretariat)',
       'Junior Clerk / Clerical Cadre',
@@ -30,50 +31,33 @@ export const juniorAssistantData: ExamInfoData = {
       'Revenue Department Clerks',
       'Panchayati Raj Junior Assistants'
     ],
-    footerNote: 'Junior Assistant tests evaluate typing speed on government administrative notices and official letters.'
+    footerNote: 'Post titles and typing rules vary by state and department; not every such post has the same test, and some have none.'
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Category', 'Min Net Speed Required', 'Status'],
-    tableRows: [
-      { category: 'UR (Unreserved)', requirement: '30 WPM English / 25 WPM Hindi', statusBadge: { text: 'Min 30 Net WPM', type: 'green' } },
-      { category: 'EWS', requirement: '30 WPM English / 25 WPM Hindi', statusBadge: { text: 'Min 30 Net WPM', type: 'green' } },
-      { category: 'OBC', requirement: '30 WPM English / 25 WPM Hindi', statusBadge: { text: 'Min 30 Net WPM', type: 'yellow' } },
-      { category: 'SC / ST', requirement: '30 WPM English / 25 WPM Hindi', statusBadge: { text: 'Min 30 Net WPM', type: 'red' } },
-      { category: 'PwBD (OH/VH)', requirement: '30 WPM English / 25 WPM Hindi', statusBadge: { text: '+5 min extra', type: 'blue' } }
-    ],
-    tableFooter: 'Test is qualifying in nature. Net WPM calculation deducts error penalty.',
+    title: 'Practice Scores and Official Qualification',
     notes: [
-      { text: 'Qualifying standards require achieving 30 WPM English or 25 WPM Hindi net speed', isWarning: false },
-      { text: 'Standards are strictly enforced based on official recruitment notifications', isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Only net correct words typed are counted for qualifying speed calculation', isWarning: false },
-      { text: 'Marks are NOT awarded — it is purely qualifying in nature', isWarning: true },
-      { text: 'Failing the skill test leads to complete disqualification from final appointment', isWarning: true }
+      { text: 'Use this page’s speed and accuracy report to find weaknesses in your typing.' },
+      { text: 'Use your own advertisement for the qualifying speed, duration, accuracy or error allowance, marks and accommodation conditions.' },
+      { text: 'Some Junior Assistant recruitments test both Hindi and English, some use a single language, and some award marks for typing.' },
+      { text: 'Do not convert practice error counts into an official examination score.', isWarning: true }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How Junior Assistant Test is Conducted',
+    title: "What 30 WPM in 10 Minutes Means",
     card1: {
-      title: 'Step-by-Step Process',
+      title: "The numbers on this page",
       items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at a designated computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Personal details shown on screen — candidate must verify and click CONFIRM' },
-        { badge: '4', badgeType: 'info', text: 'An English or Hindi passage (~350 words) is displayed on screen' },
-        { badge: '5', badgeType: 'info', text: 'Timer starts — candidate types text in text box below within 10 minutes' },
-        { badge: '6', badgeType: 'info', text: 'After 10 minutes, software auto-locks and evaluates net WPM and accuracy' }
+        { text: "10 minutes at 30 WPM English means about 300 correct words; at 25 WPM Hindi about 250." },
+        { text: "The test is qualifying: passing matters, the speed does not add marks." },
+        { text: "The page uses a 90% accuracy target, so errors cost as much as slow typing." }
       ]
     },
     card2: {
-      title: 'Software & Error Handling',
+      title: "How to practise it here",
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Official computer-based evaluation software is used' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 10-minute timer expires' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
-        { badge: 'i', badgeType: 'info', text: 'Result is declared as Qualified / Not Qualified on the spot or online' }
+        { text: "Use official-letter and notice-style passages, since that is the text these posts handle." },
+        { text: "Aim to finish around 330 words in English so a few errors do not drop you below 30 net WPM." },
+        { text: "Practise the language you selected at the application stage only." }
       ]
     }
   },
@@ -101,22 +85,12 @@ export const juniorAssistantData: ExamInfoData = {
     }
   },
   preparationTips: {
-    title: 'Preparation Tips & Strategy',
-    col1Title: 'Speed & Accuracy Strategy',
-    col1Tips: [
-      { num: 1, title: 'Accuracy first', text: 'Aim for 95%+ accuracy to safely exceed net speed requirement' },
-      { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions' },
-      { num: 3, title: 'Touch typing', text: 'Learn home row position and avoid looking at the keyboard' },
-      { num: 4, title: 'Target speed', text: 'Aim for 40 WPM Eng / 35 WPM Hin for comfortable qualification' },
-      { num: 5, title: 'Mock tests', text: 'Practice full 10-minute timed sessions regularly' }
-    ],
-    col2Title: 'Content & Keyboard Tips',
-    col2Tips: [
-      { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
-      { num: 2, title: 'Special Characters', text: 'Practice punctuation, numbers, and capital letters' },
-      { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with government notifications, official letters, and general text' },
-      { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
+    title: "A Routine for Clerical Typing",
+    tips: [
+      { num: 1, title: "Start with accuracy", text: "Type at a comfortable pace until accuracy stays above 90% for the full 10 minutes." },
+      { num: 2, title: "Office vocabulary", text: "Drill words common in government letters and notices: reference, subject, department, directorate, sanction, forwarded." },
+      { num: 3, title: "Build a speed margin", text: "Once accuracy is stable, push toward 33–35 WPM English or 28 WPM Hindi so you keep a margin above the minimum." },
+      { num: 4, title: "Format details", text: "Practise numbers, dates and file references, which appear often in administrative text." }
     ]
   },
   testDayInstructions: {
@@ -145,19 +119,17 @@ export const juniorAssistantData: ExamInfoData = {
   pwdAccommodations: {
     title: 'PWD & Special Accommodations',
     card1: {
-      title: 'Orthopedically Handicapped (OH)',
+      title: 'Check Your Notice',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from skill test available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get relaxed speed thresholds' }
+        { badge: 'i', badgeType: 'info', text: 'Compensatory time, exemptions and other PwBD provisions are set by each recruitment notice' },
+        { badge: '✓', badgeType: 'ok', text: 'Follow the certificate and claim process your advertisement describes' }
       ]
     },
     card2: {
-      title: 'Other PwBD Categories',
+      title: 'Practising Here',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes in typing test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { badge: 'i', badgeType: 'info', text: 'You can lengthen the practice timer to match any extra time your notice allows' },
+        { badge: '✓', badgeType: 'ok', text: 'Confirm accommodations with the recruiting body before the test day' }
       ]
     }
   },
@@ -189,32 +161,29 @@ export const juniorAssistantData: ExamInfoData = {
     }
   },
   proTips: {
-    title: 'Pro Tips for Success',
+    title: "Using Your Report Before the Test",
     tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice with 10-min timed administrative passages" },
-      { num: 2, title: 'Target 40+ WPM', text: 'Achieving 40 WPM consistently ensures safe net speed after error deductions' },
-      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Aim for 40 WPM Eng / 35 WPM Hin for safe qualification' },
-      { num: 5, title: 'Know the passage type', text: 'Passages consist of government administrative notices and general English/Hindi' },
-      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
+      { num: 1, title: "Net, not gross", text: "Qualification depends on net speed after errors. A high gross speed with many errors can still fall short." },
+      { num: 2, title: "Three-attempt check", text: "Take three fresh 10-minute passages. If all three clear 30 WPM English (or 25 WPM Hindi) net, your level is stable." },
+      { num: 3, title: "Know your state", text: "Junior Assistant posts belong to different states and bodies. Check the exact speed, language and layout in your own notice." }
     ]
   },
   errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
       tag: 'SPEED WPM',
-      q: 'What is the required typing speed for Junior Assistant exam?',
-      a: 'The requirement is 30 WPM in English or 25 WPM in Hindi over a 10-minute test duration.'
+      q: 'What typing speed does this Junior Assistant page use?',
+      a: 'This page uses 30 WPM English or 25 WPM Hindi in 10 minutes as a TypingHub practice target. Official speeds and durations differ by state and department, so check your own advertisement.'
     },
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during Junior Assistant typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed in the software interface during the 10-minute test.'
+      a: 'Whether Backspace and Delete may be used is set by your recruitment\u2019s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
       tag: 'MERIT & MARKS',
       q: 'Are Junior Assistant typing test marks added to final merit list?',
-      a: 'In most government departments it is purely qualifying in nature. Passing it is mandatory.'
+      a: 'It depends on the recruitment. Some treat the typing test as qualifying only, while others award marks for it. Your advertisement states which applies.'
     },
     {
       tag: 'PASSAGE CONTENT',
@@ -223,13 +192,13 @@ export const juniorAssistantData: ExamInfoData = {
     },
     {
       tag: 'ACCURACY LEVEL',
-      q: 'What is the minimum accuracy required for Junior Assistant test?',
-      a: 'A minimum of 90% net accuracy is required for safe qualification.'
+      q: 'What accuracy should I aim for in Junior Assistant practice?',
+      a: 'This page uses 90% as a practice target. Official tests set their own accuracy or error allowance, which differs by recruitment, so check your advertisement.'
     },
     {
       tag: 'EVALUATION RULES',
       q: 'How are mistakes evaluated in Junior Assistant typing test?',
-      a: 'Software evaluates net speed. Full Mistakes deduct 1.0 while Half Mistakes deduct 0.5.'
+      a: 'How mistakes are counted is set by your recruitment\u2019s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
     }
   ],
   relatedTests: [
@@ -240,8 +209,6 @@ export const juniorAssistantData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, speed requirements, and software layouts are subject to change with each recruitment cycle. Always refer to official recruitment notifications.',
-    officialUrl: 'https://typinghub.in',
-    officialLabel: 'typinghub.in'
+    text: 'There is no single official source for Junior Assistant typing rules. Speeds, durations and evaluation differ by state, commission and recruitment cycle, so use your own advertisement and later official notices.'
   }
 };

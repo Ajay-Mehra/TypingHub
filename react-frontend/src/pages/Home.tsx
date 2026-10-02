@@ -911,6 +911,33 @@ const PanelItem = memo(({ icon, title, description, link, linkText, accent, tag 
   );
 });
 
+/**
+ * FAQ cards as native disclosures. Every answer is open in the prerendered
+ * snapshot (crawlers and desktop see the full text, and hydration matches);
+ * on phones the answers collapse after mount so the section stays short.
+ * The FAQ is far below the fold, so the collapse does not shift visible content.
+ */
+const HomeFaqList: React.FC<{ faqs: Array<{ q: string; a: string; pill: string }> }> = ({ faqs }) => {
+  const gridRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!gridRef.current || !window.matchMedia('(max-width: 576px)').matches) return;
+    gridRef.current.querySelectorAll('details').forEach((item) => { item.open = false; });
+  }, []);
+  return (
+    <div className="faq-grid-clean" ref={gridRef}>
+      {faqs.map((faq) => (
+        <details className="faq-item" key={faq.q} open>
+          <summary className="faq-item-body">
+            <span className="faq-item-topic">{faq.pill}</span>
+            <h3>{faq.q}</h3>
+          </summary>
+          <p className="faq-item-answer">{faq.a}</p>
+        </details>
+      ))}
+    </div>
+  );
+};
+
 const Home: React.FC = () => {
   const { competitionStatus } = useCompetition();
   const [isRegistrationModalOpen, setIsRegistrationModalOpen] = useState(false);
@@ -1803,17 +1830,7 @@ const Home: React.FC = () => {
           <span className="about-count-badge">{`${faqs.length} Key Questions`}</span>
         </div>
 
-        <div className="faq-grid-clean">
-          {faqs.map((faq) => (
-            <div className="faq-item" key={faq.q}>
-              <div className="faq-item-body">
-                <span className="faq-item-topic">{faq.pill}</span>
-                <h3>{faq.q}</h3>
-                <p className="faq-item-answer">{faq.a}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <HomeFaqList faqs={faqs} />
 
         <div className="faq-more-row">
           <Link to="/faq" className="about-btn about-btn-secondary">

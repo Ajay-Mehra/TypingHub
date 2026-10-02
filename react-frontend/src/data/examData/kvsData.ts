@@ -4,96 +4,80 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const kvsData: ExamInfoData = {
   examName: 'KVS Typing Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes'],
   ...examUniqueCopy['kvs-nvs-test'],
   overview: [
-    'The <strong>Kendriya Vidyalaya Sangathan (KVS) Typing Skill Test</strong> is a mandatory qualifying stage for posts such as Junior Secretariat Assistant (JSA), LDC, and Stenographer Grade-II.',
-    'Candidates must achieve a minimum typing speed of <strong>35 WPM in English</strong> (10,500 KDPH) or <strong>30 WPM in Hindi</strong> (9,000 KDPH) within a duration of <strong>10 minutes</strong> (with a 2-minute mock practice trial) on computer terminals.'
+    'The <strong>Kendriya Vidyalaya Sangathan (KVS) Typing Skill Test</strong> applies to the <strong>Junior Secretariat Assistant (JSA)</strong> post. In the 2025 cycle (KVS/NVS Recruitment Notification 01/2025, conducted by CBSE) the notice also includes a Computer Proficiency Test — check the notice for its details.',
+    'According to Corrigendum-2 dated 04-12-2025, the typing requirement for KVS JSA is <strong>35 w.p.m. in English</strong> or <strong>30 w.p.m. in Hindi</strong> on computer. NVS Junior Assistant candidates should check their own notice for the requirement that applies to them.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes (+2 Min Trial)', sub: '2-minute trial mock test followed by 10-min main test' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '35 WPM (Eng) / 30 WPM (Hin)', sub: '10,500 KDPH (English) or 9,000 KDPH (Hindi)' },
-    { icon: '🌐', label: 'Language Options', value: 'English or Hindi', sub: 'Selected during application stage' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Qualifying Only', sub: 'No marks added to written score — pass/fail' },
-    { icon: '💻', label: 'Equipment', value: 'KVS Exam Computers', sub: 'Commission-provided computer terminals' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Typed into text box below displayed text' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'Net WPM formula calculation' },
-    { icon: '⚙️', label: 'Evaluation Method', value: 'Net Speed Formula', sub: 'Gross WPM minus error penalty' }
+    { icon: '⌨️', label: 'Required Speed', value: '35 WPM (Eng) / 30 WPM (Hin)', sub: 'On computer, per Corrigendum-2 (04-12-2025)' },
+    { icon: '🧮', label: 'Key Depressions', value: '10,500 / 9,000 KDPH', sub: 'Our conversion at 5 key depressions per word' },
+    { icon: '🌐', label: 'Language Options', value: 'English or Hindi', sub: 'Check the notice for how the language is chosen' },
+    { icon: '💻', label: 'Computer Proficiency Test', value: 'Part of 2025 cycle', sub: 'Check the notice for its pattern' },
+    { icon: '⏱️', label: 'Practice Timer', value: '10 Minutes', sub: 'TypingHub practice length — check the notice for the official duration' },
+    { icon: '⚙️', label: 'Conducted By', value: 'CBSE (2025 cycle)', sub: 'KVS/NVS Recruitment Notification 01/2025' }
   ],
   eligiblePosts: {
     title: 'Posts Requiring KVS Skill Test',
     posts: [
-      'Junior Secretariat Assistant (JSA)',
-      'Lower Division Clerk (LDC)',
-      'Stenographer Grade II',
-      'Senior Secretariat Assistant (SSA)',
-      'KVS Headquarters Clerical Cadre'
+      'Junior Secretariat Assistant (JSA) — KVS',
+      'Junior Assistant — NVS (check your notice)'
     ],
-    footerNote: 'Net speed formula: Net WPM = [(Gross Keystrokes / 5) - (Wrong Words × 10)] / 10 Minutes.'
+    footerNote: 'Source: KVS/NVS Recruitment Notification 01/2025, Corrigendum-2 dated 04-12-2025.'
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Category', 'Min Net Speed Required', 'Status'],
+    title: 'Typing Requirement (2025 Cycle)',
+    tableHeaders: ['Language', 'Required Speed', 'Source'],
     tableRows: [
-      { category: 'UR (Unreserved)', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: 'Min 35 Net WPM', type: 'green' } },
-      { category: 'EWS', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: 'Min 35 Net WPM', type: 'green' } },
-      { category: 'OBC', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: 'Min 35 Net WPM', type: 'yellow' } },
-      { category: 'SC / ST', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: 'Min 35 Net WPM', type: 'red' } },
-      { category: 'PwBD (OH/VH)', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: '+5 min extra', type: 'blue' } }
+      { category: 'English', requirement: '35 w.p.m. on computer', statusBadge: { text: 'Corrigendum-2', type: 'green' } },
+      { category: 'Hindi', requirement: '30 w.p.m. on computer', statusBadge: { text: 'Corrigendum-2', type: 'green' } }
     ],
-    tableFooter: 'Test is qualifying in nature. Net WPM calculation deducts 10 words for every incorrect word.',
+    tableFooter: 'Error rules, test duration and PwBD provisions are set out in the notice and test instructions — check them.',
     notes: [
-      { text: 'Qualifying standards require achieving 35 WPM English or 30 WPM Hindi net speed', isWarning: false },
-      { text: "Standards will not be relaxed below KVS's prescribed minimum speed thresholds", isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Trial mock test (2 minutes) allows candidates to verify keyboard and keys before test', isWarning: false },
-      { text: 'Marks are NOT awarded — it is purely qualifying in nature', isWarning: true },
-      { text: 'Failing the skill test leads to complete disqualification from final selection', isWarning: true }
+      { text: 'KVS JSA: 35 w.p.m. in English or 30 w.p.m. in Hindi on computer', isWarning: false },
+      { text: 'The 2025 cycle also includes a Computer Proficiency Test — check the notice for its details', isWarning: false },
+      { text: 'NVS Junior Assistant candidates should check their own notice', isWarning: false },
+      { text: 'How mistakes are counted is set by the evaluation instructions for your recruitment', isWarning: true }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How KVS Test is Conducted',
+    title: 'Test Pattern — KVS Skill Test',
     card1: {
-      title: 'Step-by-Step Process',
+      title: 'What the Notice States',
       items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at a KVS designated computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: '2-minute trial mock test to check keyboard responsiveness' },
-        { badge: '4', badgeType: 'info', text: 'Short 5-minute break before main test session begins' },
-        { badge: '5', badgeType: 'info', text: 'Main test starts — candidate types passage in text box within 10 minutes' },
-        { badge: '6', badgeType: 'info', text: 'After 10 minutes, software auto-locks and evaluates net WPM' }
+        { badge: '1', badgeType: 'info', text: 'Typing is tested on computer' },
+        { badge: '2', badgeType: 'info', text: 'English: 35 w.p.m.; Hindi: 30 w.p.m.' },
+        { badge: '3', badgeType: 'info', text: 'The 2025 cycle also includes a Computer Proficiency Test' },
+        { badge: '4', badgeType: 'info', text: 'CBSE conducted the 2025 KVS/NVS recruitment' }
       ]
     },
     card2: {
-      title: 'Software & Error Handling',
+      title: 'Check Your Notice',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'KVS uses official online computer-based evaluation software' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 10-minute timer expires' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
-        { badge: 'i', badgeType: 'info', text: 'Result is declared as Qualified / Not Qualified on the spot or within hours' }
+        { badge: 'i', badgeType: 'info', text: 'Test duration and any trial session are set by the test instructions' },
+        { badge: 'i', badgeType: 'info', text: 'Whether editing keys may be used is set by the test instructions' },
+        { badge: 'i', badgeType: 'info', text: 'How errors and net speed are worked out is set by the evaluation rules' },
+        { badge: 'i', badgeType: 'info', text: 'Requirements may change in later notifications' }
       ]
     }
   },
   guidelines: {
     title: 'Important Guidelines',
     card1: {
-      title: '✅ What is Allowed',
+      title: '✅ What to Do',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during the test' },
-        { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing passage for proofreading' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting PwBD accommodations (scribe / extra time) if pre-approved' },
-        { badge: '✓', badgeType: 'ok', text: 'Taking a 2-minute trial mock session before actual test starts' }
+        { badge: '✓', badgeType: 'ok', text: 'Read the notice and admit card instructions for your cycle' },
+        { badge: '✓', badgeType: 'ok', text: 'Ask the invigilator for help with login or technical issues' },
+        { badge: '✓', badgeType: 'ok', text: 'Check the notice for any PwBD provisions that apply to you' }
       ]
     },
     card2: {
-      title: '❌ What is NOT Allowed',
+      title: '❌ What to Avoid',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Using personal laptops, keyboards, or external devices' },
-        { badge: '✗', badgeType: 'warn', text: 'Switching keyboard layout or using special software' },
+        { badge: '✗', badgeType: 'warn', text: 'Bringing personal keyboards or electronic devices' },
         { badge: '✗', badgeType: 'warn', text: 'Talking or communicating with other candidates during the test' },
         { badge: '✗', badgeType: 'warn', text: 'Using mobile phones or electronic devices in the test hall' },
         { badge: '✗', badgeType: 'warn', text: 'Leaving the seat without invigilator permission' }
@@ -104,19 +88,19 @@ export const kvsData: ExamInfoData = {
     title: 'Preparation Tips & Strategy',
     col1Title: 'Speed & Accuracy Strategy',
     col1Tips: [
-      { num: 1, title: 'Accuracy first', text: 'Aim for less than 3% errors to avoid heavy net speed penalty' },
+      { num: 1, title: 'Accuracy first', text: 'Aim for less than 3% errors before trying to increase speed' },
       { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions' },
       { num: 3, title: 'Touch typing', text: 'Learn home row position and avoid looking at the keyboard' },
-      { num: 4, title: 'Target speed', text: 'Aim for 40–45 WPM for comfortable qualification' },
-      { num: 5, title: 'Mock tests', text: 'Practice full 10-minute timed sessions regularly' }
+      { num: 4, title: 'Target speed', text: 'Aim for 40–45 WPM in practice to leave a margin above 35 WPM' },
+      { num: 5, title: 'Computer skills', text: 'Prepare for the Computer Proficiency Test described in the notice too' }
     ],
     col2Title: 'Content & Keyboard Tips',
     col2Tips: [
       { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
       { num: 2, title: 'Special characters', text: 'Practice commas, full stops, apostrophes, and capital letters' },
       { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with educational and government-style passages' },
-      { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
+      { num: 4, title: 'Varied content', text: 'Practice with educational and administrative passages' },
+      { num: 5, title: 'Timed sessions', text: 'Practise full timed sessions regularly on a computer' }
     ]
   },
   testDayInstructions: {
@@ -124,40 +108,37 @@ export const kvsData: ExamInfoData = {
     card1: {
       title: 'Before the Test',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Arrive at least 30 minutes early — late entry may not be permitted' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry Admit Card, original photo ID (Aadhaar / PAN / Passport), and recent photo' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry all relevant disability / category certificates if applicable' },
-        { badge: '✓', badgeType: 'ok', text: 'Use the 2-minute mock trial to test all keyboard keys carefully' },
+        { badge: '✓', badgeType: 'ok', text: 'Arrive early and follow the reporting time on your admit card' },
+        { badge: '✓', badgeType: 'ok', text: 'Carry the admit card and photo ID required by the notice' },
+        { badge: '✓', badgeType: 'ok', text: 'Carry any certificates the notice asks for, if applicable' },
+        { badge: '✓', badgeType: 'ok', text: 'Do light finger warm-up exercises before entering the hall' },
         { badge: '✗', badgeType: 'warn', text: 'Do not carry mobile phones, smart watches, or electronic gadgets' }
       ]
     },
     card2: {
       title: 'During the Test',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Verify your personal details on screen carefully before clicking CONFIRM' },
+        { badge: '✓', badgeType: 'ok', text: 'Check your details on screen carefully if asked to confirm them' },
         { badge: '✓', badgeType: 'ok', text: 'Maintain proper posture — feet flat, back straight, wrists relaxed' },
-        { badge: '✓', badgeType: 'ok', text: 'Type continuously — use remaining time to fix errors after completing passage' },
-        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not retype the entire passage — it wastes time unnecessarily' }
+        { badge: '✓', badgeType: 'ok', text: 'Type steadily and follow the on-screen instructions' },
+        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' }
       ]
     }
   },
   pwdAccommodations: {
     title: 'PWD & Special Accommodations',
     card1: {
-      title: 'Orthopedically Handicapped (OH)',
+      title: 'Check the Notice',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from skill test available for candidates submitting medical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for KVS verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get relaxed speed calculation' }
+        { badge: 'i', badgeType: 'info', text: 'Accommodations for PwBD candidates are set out in the KVS/NVS notice' },
+        { badge: '✓', badgeType: 'ok', text: 'Read the eligibility and certificate requirements before applying' }
       ]
     },
     card2: {
-      title: 'Other PwBD Categories',
+      title: 'Before Test Day',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes in typing test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { badge: 'i', badgeType: 'info', text: 'Keep the certificates the notice asks for ready' },
+        { badge: '✓', badgeType: 'ok', text: 'Contact the help channels in the notice if anything is unclear' }
       ]
     }
   },
@@ -174,16 +155,16 @@ export const kvsData: ExamInfoData = {
     card2: {
       title: 'During Test',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Spending too much time correcting minor errors mid-way' },
-        { badge: '✗', badgeType: 'warn', text: 'Retyping completed portions unnecessarily' },
-        { badge: '✗', badgeType: 'warn', text: 'Not using 2-minute mock trial to verify keyboard keys' }
+        { badge: '✗', badgeType: 'warn', text: 'Rushing and adding avoidable mistakes' },
+        { badge: '✗', badgeType: 'warn', text: 'Skipping the on-screen instructions' },
+        { badge: '✗', badgeType: 'warn', text: 'Not confirming personal details before test begins' }
       ]
     },
     card3: {
       title: 'Mindset Mistakes',
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Panicking after making initial errors — composure is key' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing on similar software before exam day' },
+        { badge: '✗', badgeType: 'warn', text: 'Not practicing on a computer before exam day' },
         { badge: '✗', badgeType: 'warn', text: 'Underestimating the importance of posture and hand position' }
       ]
     }
@@ -191,45 +172,45 @@ export const kvsData: ExamInfoData = {
   proTips: {
     title: 'Pro Tips for Success',
     tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice with 10-min timed tests with 2-min mock trial — don't just do short drills" },
-      { num: 2, title: 'Check keys in mock trial', text: 'Use the 2-minute trial to test spacebar, backspace, and shift keys thoroughly' },
-      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Achieving 40 WPM consistently ensures safe net speed after error deductions' },
-      { num: 5, title: 'Know the passage type', text: 'KVS passages consist of school administration, official letters, and general English' },
-      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
+      { num: 1, title: 'Simulate exam conditions', text: "Practice with full timed tests on a computer — don't just do short drills" },
+      { num: 2, title: 'Read the instructions', text: 'Check the notice for duration, error and editing-key rules before you plan your practice' },
+      { num: 3, title: 'Two tests to prepare', text: 'The 2025 cycle includes a Computer Proficiency Test as well as typing — prepare for both' },
+      { num: 4, title: 'Consistent WPM target', text: 'Achieving 40 WPM consistently gives a margin above the 35 WPM requirement' },
+      { num: 5, title: 'Varied passages', text: 'Practise with official letters and general passages so unfamiliar words do not slow you down' },
+      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in the first minutes, then hold a steady pace to the end' }
     ]
   },
   errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
       tag: 'SPEED WPM',
-      q: 'What is the required typing speed for KVS JSA and LDC posts?',
-      a: 'The requirement is 35 WPM in English (10,500 KDPH) or 30 WPM in Hindi (9,000 KDPH) over a 10-minute duration.'
+      q: 'What is the required typing speed for the KVS JSA post?',
+      a: 'According to Corrigendum-2 (04-12-2025) to KVS/NVS Recruitment Notification 01/2025, it is 35 w.p.m. in English or 30 w.p.m. in Hindi on computer. NVS Junior Assistant candidates should check their own notice.'
     },
     {
-      tag: 'TRIAL TEST',
-      q: 'Is there a trial mock test before the actual KVS typing test?',
-      a: 'Yes, KVS conducts a 2-minute trial mock test before the main 10-minute exam to allow candidates to check keyboard keys.'
+      tag: 'OTHER TESTS',
+      q: 'Is there a computer test besides typing in KVS 2025?',
+      a: 'Yes. The 2025 cycle also includes a Computer Proficiency Test. Check the notice for its pattern and how it is assessed.'
     },
     {
-      tag: 'NET SPEED FORMULA',
+      tag: 'NET SPEED',
       q: 'How is net typing speed calculated in KVS typing test?',
-      a: 'Net speed is calculated as: Net WPM = [(Gross Keystrokes / 5) - (Wrong Words × 10)] / 10 Minutes.'
+      a: 'We could not confirm an official net-speed formula. The evaluation rules are set out in the notice and test instructions — check them. TypingHub practice reports use their own practice formula.'
     },
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during KVS typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed in the software. Candidates can correct errors anytime during the test.'
+      a: 'Whether Backspace and Delete may be used is set by your recruitment’s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
-      tag: 'MERIT & MARKS',
-      q: 'Are KVS typing test marks added to final merit list?',
-      a: 'No, the KVS typing test is purely qualifying in nature. Passing it is mandatory for final appointment.'
+      tag: 'PWBD',
+      q: 'Are there accommodations for PwBD candidates?',
+      a: 'Provisions for PwBD candidates are set out in the KVS/NVS notice. Read the notice for eligibility and the certificates required.'
     },
     {
       tag: 'EVALUATION RULES',
       q: 'How are mistakes evaluated in KVS typing test?',
-      a: 'Software evaluates net speed. Full Mistakes (omissions, substitutions, additions) incur 1.0 penalty while Half Mistakes incur 0.5 penalty.'
+      a: 'How mistakes are counted is set by your recruitment’s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
     }
   ],
   relatedTests: [
@@ -240,8 +221,8 @@ export const kvsData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, speed requirements, and software layouts are subject to change with each recruitment cycle. This page provides general guidance based on recent official KVS notifications.',
-    officialUrl: 'https://kvsangathan.nic.in',
-    officialLabel: 'kvsangathan.nic.in'
+    text: 'The typing speed on this page follows Corrigendum-2 (04-12-2025) to KVS/NVS Recruitment Notification 01/2025. Patterns can change with each recruitment, so always check the notice for your exam.',
+    officialUrl: 'https://www.cbse.gov.in/cbsenew/documents/Qualification_Corrigendum_05122025.pdf',
+    officialLabel: 'CBSE — KVS/NVS Corrigendum-2 (check your notice)'
   }
 };

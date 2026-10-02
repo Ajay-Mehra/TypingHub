@@ -4,99 +4,74 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const mpHighCourtData: ExamInfoData = {
   examName: 'MP High Court Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['mp-high-court-test'],
   overview: [
-    'The <strong>MP High Court Typing & Skill Test</strong> is a mandatory evaluation stage for posts such as Assistant Grade-3, Steno-Typist, and Stenographer Grade-2/3 in District Courts of Madhya Pradesh.',
-    'Candidates are required to type a Hindi legal passage of approximately 300 to 350 words at a minimum speed of <strong>30 WPM</strong> within <strong>10 minutes</strong> on computer terminals using Kruti Dev 010 or Mangal fonts.'
+    '<strong>MP High Court typing practice</strong> on this page uses a 10-minute session on legal text. Posts such as Assistant Grade-3 and Steno-Typist in the High Court and district courts of Madhya Pradesh have included a typing or skill test, but each advertisement sets its own duration, language, Hindi font and keyboard layout, and marking.',
+    'The 30 WPM and 90% accuracy figures on this tool are TypingHub practice targets, not official qualifying standards. Confirm your post and recruitment year before choosing a practice pattern; TypingHub does not reproduce the official marking system.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'Fixed 10-minute computer-based court typing test' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '30 WPM (Hindi)', sub: '30 WPM net speed requirement' },
-    { icon: '🌐', label: 'Hindi Fonts', value: 'Kruti Dev 010 & Mangal', sub: 'Remington Gail & Inscript keyboard layouts' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Marks-Bearing (100 Marks)', sub: 'Marks added to written score for final rank' },
-    { icon: '💻', label: 'Equipment', value: 'MPHC Computers', sub: 'High Court designated computer examination centers' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Typed into text box below displayed legal text' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'High accuracy required for court record keeping' },
-    { icon: '⚙️', label: 'Evaluation Method', value: 'Net Speed Formula', sub: 'Gross WPM minus error penalty' }
+    { icon: '⏱️', label: 'Practice duration', value: '10 minutes', sub: 'Default timer on this page' },
+    { icon: '⌨️', label: 'Practice speed', value: '30 WPM', sub: 'Tool target; check your recruitment notice' },
+    { icon: '🌐', label: 'Language preparation', value: 'Hindi / English legal text', sub: 'Confirm the required language, font and keyboard layout' },
+    { icon: '🎯', label: 'Practice accuracy', value: '90%', sub: 'TypingHub target, not a universal recruitment cutoff' },
+    { icon: '📄', label: 'Report', value: 'Speed and error analysis', sub: 'Does not establish official marks' },
+    { icon: '🏛️', label: 'Recruitment scope', value: 'Post-specific', sub: 'Avoid mixing different advertisements' },
+    { icon: '⚙️', label: 'Speed measure', value: 'Practice net WPM', sub: 'TypingHub calculation, not the official formula' },
+    { icon: '📢', label: 'Latest instructions', value: 'Authority and admit card', sub: 'Later instructions take precedence' }
   ],
   eligiblePosts: {
-    title: 'Posts Requiring MP High Court Test',
+    title: 'Check the Post Before Practising',
     posts: [
-      'Assistant Grade-3 (District Courts MP)',
-      'Stenographer Grade-2',
-      'Stenographer Grade-3',
-      'Steno-Typist (Judicial Cadre)',
-      'Court Reader & Copyist'
+      'Assistant Grade-3: consult the advertisement for your recruitment year',
+      'Steno-Typist and Stenographer posts: separate skill-test instructions apply',
+      'District court clerical posts in Madhya Pradesh: check their own notice'
     ],
-    footerNote: 'MP High Court typing test score carries 100 marks. Higher net speed yields higher rank.'
+    footerNote: 'A shared practice tool does not mean all these recruitments use the same selection or marking rules.'
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Category', 'Min Net Speed Required', 'Status'],
-    tableRows: [
-      { category: 'UR (Unreserved)', requirement: '30 WPM Hindi (Kruti Dev / Mangal)', statusBadge: { text: '100 Marks', type: 'green' } },
-      { category: 'EWS', requirement: '30 WPM Hindi (Kruti Dev / Mangal)', statusBadge: { text: '100 Marks', type: 'green' } },
-      { category: 'OBC', requirement: '30 WPM Hindi (Kruti Dev / Mangal)', statusBadge: { text: '100 Marks', type: 'yellow' } },
-      { category: 'SC / ST', requirement: '30 WPM Hindi (Kruti Dev / Mangal)', statusBadge: { text: '100 Marks', type: 'red' } },
-      { category: 'PwBD (OH/VH)', requirement: '30 WPM Hindi (Kruti Dev / Mangal)', statusBadge: { text: '+5 min extra', type: 'blue' } }
-    ],
-    tableFooter: 'Minimum qualifying score is 50 out of 100 marks. Net speed calculation deducts penalty for errors.',
+    title: 'Practice Scores and Official Qualification',
     notes: [
-      { text: 'Qualifying standards require achieving minimum 30 WPM Hindi net typing speed', isWarning: false },
-      { text: 'Candidates can choose between Kruti Dev 010 (Remington) or Mangal (Inscript) for Hindi', isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Higher net speed with zero errors awards maximum 100 marks towards final rank', isWarning: false },
-      { text: 'Marks ARE added to written exam score to determine final recruitment merit list', isWarning: true },
-      { text: 'Failing to reach qualifying cutoff results in immediate disqualification', isWarning: true }
+      { text: 'Use this page’s speed and accuracy report to find weaknesses in your typing.' },
+      { text: 'Use the High Court’s advertisement for qualifying speed, marks, how the typing score is used in selection, error allowance and accommodation conditions.' },
+      { text: 'Do not convert practice error counts into an official examination score.', isWarning: true }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How MP High Court Test is Conducted',
+    title: 'How to Use This Practice Page',
     card1: {
-      title: 'Step-by-Step Process',
+      title: 'What to confirm in your advertisement',
       items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at an MP High Court designated computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Personal details shown on screen — candidate must verify and click CONFIRM' },
-        { badge: '4', badgeType: 'info', text: 'A Hindi legal passage (~300–350 words) is displayed on screen' },
-        { badge: '5', badgeType: 'info', text: 'Timer starts — candidate types the legal text in text box within 10 minutes' },
-        { badge: '6', badgeType: 'info', text: 'After 10 minutes, software auto-locks and evaluates net WPM and error marks' }
+        { text: 'The duration, language and approximate length of the typing passage.' },
+        { text: 'Which Hindi font and keyboard layout may be used, if Hindi typing is required.' },
+        { text: 'Whether the typing test is qualifying only or carries marks, and how errors are treated.' }
       ]
     },
     card2: {
-      title: 'Software & Error Handling',
+      title: 'How to use the 10-minute timer here',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'MP High Court uses official computer-based testing software' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 10-minute timer expires' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
-        { badge: 'i', badgeType: 'info', text: 'Marks out of 100 are published alongside final merit list' }
+        { text: 'Treat finishing the passage inside the timer as the first goal, then reduce errors.' },
+        { text: 'At the 5-minute mark you should be past the halfway point of your target word count.' },
+        { text: 'Record where you stopped if time ran out; that line shows how far your pace is short.' }
       ]
     }
   },
   guidelines: {
-    title: 'Important Guidelines',
+    title: 'Practice Guidance',
     card1: {
-      title: '✅ What is Allowed',
+      title: 'Build control',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during the test' },
-        { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing passage for proofreading' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting PwBD accommodations (scribe / extra time) if pre-approved' },
-        { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
+        { text: 'Keep your eyes on the passage while maintaining a steady pace.' },
+        { text: 'Practise dates, names and punctuation carefully.' }
       ]
     },
     card2: {
-      title: '❌ What is NOT Allowed',
+      title: 'Confirm examination rules',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Using personal laptops, keyboards, or external devices' },
-        { badge: '✗', badgeType: 'warn', text: 'Switching keyboard layout or using special software' },
-        { badge: '✗', badgeType: 'warn', text: 'Talking or communicating with other candidates during the test' },
-        { badge: '✗', badgeType: 'warn', text: 'Using mobile phones or electronic devices in the test hall' },
-        { badge: '✗', badgeType: 'warn', text: 'Leaving the seat without invigilator permission' }
+        { text: 'Check permitted keys, hardware and input layout in the official skill-test instructions.' },
+        { text: 'Report a hardware fault to the invigilator; do not infer venue rules from this website.' }
       ]
     }
   },
@@ -104,60 +79,52 @@ export const mpHighCourtData: ExamInfoData = {
     title: 'Preparation Tips & Strategy',
     col1Title: 'Speed & Accuracy Strategy',
     col1Tips: [
-      { num: 1, title: 'Accuracy first', text: 'Aim for 95%+ accuracy to secure maximum marks out of 100' },
-      { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions' },
-      { num: 3, title: 'Touch typing', text: 'Learn Kruti Dev 010 / Mangal Remington finger placement' },
-      { num: 4, title: 'Target speed', text: 'Aim for 40 WPM Hindi for comfortable qualification' },
-      { num: 5, title: 'Mock tests', text: 'Practice full 10-minute timed sessions regularly' }
+      { num: 1, title: 'Accuracy first', text: 'Hold your accuracy steady before pushing speed.' },
+      { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions.' },
+      { num: 3, title: 'Touch typing', text: 'Learn the Hindi layout named in your advertisement and do not switch layouts.' },
+      { num: 4, title: 'Build a margin', text: 'Practise a little above the speed your notice requires so exam-day nerves do not push you below it.' },
+      { num: 5, title: 'Mock tests', text: 'Practise full 10-minute timed sessions regularly.' }
     ],
     col2Title: 'Content & Keyboard Tips',
     col2Tips: [
-      { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
-      { num: 2, title: 'Hindi Alt Codes', text: 'Practice Kruti Dev special code characters (Alt+0216, Alt+0161)' },
-      { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with MP High Court judgments and legal petitions' },
-      { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
+      { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing.' },
+      { num: 2, title: 'Special characters', text: 'If your Hindi layout uses special key combinations, practise them until they are automatic.' },
+      { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses.' },
+      { num: 4, title: 'Familiar content', text: 'Practise with court orders, judgments and petitions.' },
+      { num: 5, title: 'Error correction', text: 'Practise using Backspace efficiently without breaking rhythm, if your instructions permit it.' }
     ]
   },
   testDayInstructions: {
-    title: 'Test Day Instructions',
+    title: 'Check Your Examination Instructions',
     card1: {
-      title: 'Before the Test',
+      title: 'Before leaving',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Arrive at least 30 minutes early — late entry may not be permitted' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry Admit Card, original photo ID (Aadhaar / PAN / Passport), and recent photo' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry all relevant disability / category certificates if applicable' },
-        { badge: '✓', badgeType: 'ok', text: 'Do light finger warm-up exercises before entering the hall' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not carry mobile phones, smart watches, or electronic gadgets' }
+        { text: 'Confirm the reporting time, identification and document requirements printed on your admit card.' },
+        { text: 'Check the recruiting authority’s website for a later notice or corrigendum.' }
       ]
     },
     card2: {
-      title: 'During the Test',
+      title: 'At the venue',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Verify your personal details on screen carefully before clicking CONFIRM' },
-        { badge: '✓', badgeType: 'ok', text: 'Maintain proper posture — feet flat, back straight, wrists relaxed' },
-        { badge: '✓', badgeType: 'ok', text: 'Type continuously — use remaining time to fix errors after completing passage' },
-        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not retype the entire passage — it wastes time unnecessarily' }
+        { text: 'Read the assigned language and on-screen instructions before starting.' },
+        { text: 'Ask staff about technical problems or approved accommodations.' }
       ]
     }
   },
   pwdAccommodations: {
-    title: 'PWD & Special Accommodations',
+    title: 'Accommodation Guidance',
     card1: {
-      title: 'Orthopedically Handicapped (OH)',
+      title: 'Eligibility',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from skill test available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for High Court verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get relaxed speed thresholds' }
+        { text: 'Check the applicable notice and prescribed documentation.' },
+        { text: 'Do not assume the same exemption or additional time across posts.' }
       ]
     },
     card2: {
-      title: 'Other PwBD Categories',
+      title: 'Practice planning',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes in typing test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { text: 'Practise under the duration actually approved for your recruitment.' },
+        { text: 'A practice-site setting does not establish eligibility for an examination accommodation.' }
       ]
     }
   },
@@ -166,9 +133,9 @@ export const mpHighCourtData: ExamInfoData = {
     card1: {
       title: 'During Practice',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Practicing only for speed without focusing on accuracy' },
+        { badge: '✗', badgeType: 'warn', text: 'Practising only for speed without focusing on accuracy' },
         { badge: '✗', badgeType: 'warn', text: 'Looking at keyboard instead of screen/passage' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing Alt-code characters in Kruti Dev 010 font' }
+        { badge: '✗', badgeType: 'warn', text: 'Practising on a different Hindi layout from the one your notice names' }
       ]
     },
     card2: {
@@ -176,72 +143,71 @@ export const mpHighCourtData: ExamInfoData = {
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Spending too much time correcting minor errors mid-way' },
         { badge: '✗', badgeType: 'warn', text: 'Retyping completed portions unnecessarily' },
-        { badge: '✗', badgeType: 'warn', text: 'Not confirming selected Hindi font before test starts' }
+        { badge: '✗', badgeType: 'warn', text: 'Not confirming the selected Hindi input before the test starts' }
       ]
     },
     card3: {
       title: 'Mindset Mistakes',
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Panicking after making initial errors — composure is key' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing on court judgment passages before exam day' },
+        { badge: '✗', badgeType: 'warn', text: 'Not practising on court judgment passages before exam day' },
         { badge: '✗', badgeType: 'warn', text: 'Underestimating the importance of posture and hand position' }
       ]
     }
   },
   proTips: {
-    title: 'Pro Tips for Success',
+    title: 'Reading Your 10-Minute Report',
     tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice 10-min timed Hindi legal passages on Kruti Dev / Mangal font" },
-      { num: 2, title: 'Target 100 marks score', text: 'Typing 40+ WPM with 95% accuracy yields top score towards final rank' },
-      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Aim for 35–40 WPM Hindi for safe qualification' },
-      { num: 5, title: 'Know the passage type', text: 'Passages consist of MP High Court judgments and legal petitions' },
-      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
+      { num: 1, title: 'Simulate your notice', text: 'Once your advertisement is out, practise the exact duration, language and layout it describes.' },
+      { num: 2, title: 'Split the session in two', text: 'Compare the words typed in the first and second five minutes. A large drop means you should train stamina before speed.' },
+      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors as you go and keep the rest of the run steady.' },
+      { num: 4, title: 'Know the passage type', text: 'Practise court orders and judgments, which contain long words, names and section numbers.' },
+      { num: 5, title: 'Start slow, finish strong', text: 'Build rhythm in the first 1–2 minutes, then hold a steady pace for the rest of the session.' }
     ]
   },
   errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
       tag: 'MARKS & MERIT',
-      q: 'Are MP High Court Assistant Gr-3 typing test marks added to final merit list?',
-      a: 'Yes! The typing test carries 100 Marks which are added to written exam score to determine final recruitment rank.'
+      q: 'Does the MP High Court typing test carry marks?',
+      a: 'Whether the typing test is qualifying or marks-bearing, and how it is used in selection, is set by the advertisement for your post and year. TypingHub reports practice speed and accuracy only.'
     },
     {
       tag: 'SPEED WPM',
-      q: 'What is the required typing speed for MP High Court Assistant Gr-3?',
-      a: 'The minimum required speed is 30 WPM in Hindi over a 10-minute test duration.'
+      q: 'Which speed should I practise for?',
+      a: '30 WPM is the TypingHub practice target on this page. Use the speed stated in your advertisement as the real requirement and practise a little above it.'
     },
     {
       tag: 'HINDI FONTS',
-      q: 'Which Hindi fonts are allowed in MP High Court typing test?',
-      a: 'Candidates can choose between Kruti Dev 010 (Remington layout) or Mangal (Inscript layout) for Hindi typing.'
+      q: 'Which Hindi font and layout should I practise?',
+      a: 'Use the font and keyboard layout named in your advertisement or skill-test instructions. Do not assume a layout from a previous cycle or another website.'
     },
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during MP High Court typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed in the software interface during the test.'
+      a: 'Whether Backspace and Delete may be used is set by your recruitment’s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
-      tag: 'MINIMUM MARKS',
-      q: 'What is the minimum qualifying score in MP High Court typing test?',
-      a: 'Candidates must score at least 50 out of 100 marks to qualify in the typing test.'
+      tag: 'ACCURACY',
+      q: 'Is 90% accuracy an official cutoff?',
+      a: 'It is the configured TypingHub practice target on this page. Do not treat it as an official court cutoff; check your notification.'
     },
     {
       tag: 'EVALUATION RULES',
       q: 'How are mistakes evaluated in MP High Court typing test?',
-      a: 'Software evaluates net speed out of 100 marks. Full Mistakes deduct 1.0 while Half Mistakes deduct 0.5.'
+      a: 'How mistakes are counted is set by your recruitment’s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
     }
   ],
   relatedTests: [
     { title: 'MP CPCT Test', sub: '7 Yrs Valid / MAP_IT', path: '/mp-cpct-test' },
-    { title: 'Supreme Court JCA', sub: '35 WPM / 50 Marks', path: '/supreme-court-jca-test' },
+    { title: 'Supreme Court JCA', sub: '35 WPM / 3% errors', path: '/supreme-court-jca-test' },
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
     { title: 'Patna High Court Test', sub: '30 WPM / Court', path: '/patna-high-court-test' },
-    { title: 'Allahabad High Court', sub: '25 WPM / 50 Marks', path: '/allahabad-high-court-test' }
+    { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, speed requirements, and font rules are subject to change with each recruitment cycle. Always refer to official MP High Court notifications.',
+    text: 'Independent preparation guidance. Duration, language, font and marking rules are set by each MP High Court advertisement. Confirm current post-specific instructions on the official website before relying on any figure.',
     officialUrl: 'https://mphc.gov.in',
-    officialLabel: 'mphc.gov.in'
+    officialLabel: 'mphc.gov.in — check the current recruitment notice'
   }
 };

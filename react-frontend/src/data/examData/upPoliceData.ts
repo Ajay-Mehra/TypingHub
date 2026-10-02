@@ -4,6 +4,7 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const upPoliceData: ExamInfoData = {
   examName: 'UP Police Typing Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'pwdAccommodations'],
   ...examUniqueCopy['up-police-test'],
   overview: [
     "<strong>UP Police typing practice</strong> should begin with the exact post name. Computer Operator Grade A and ASI Clerk/Accounts have separate recruitment instructions; one timer or accuracy threshold cannot represent every post.",
@@ -85,33 +86,21 @@ export const upPoliceData: ExamInfoData = {
     ]
   },
   testPattern: {
-    "title": "Run a Useful Practice Session",
-    "card1": {
-      "title": "Before typing",
-      "items": [
-        {
-          "text": "Choose the language and duration you need to practise."
-        },
-        {
-          "text": "Check the required keyboard layout against your recruitment instructions."
-        },
-        {
-          "text": "Use a fresh passage so you test reading and typing together."
-        }
+    title: "Practise the Two-Language Reference Format",
+    card1: {
+      title: "What the historical document describes",
+      items: [
+        { text: "One 15-minute session in each language: English at 30 WPM and Hindi at 25 WPM." },
+        { text: "A 10-minute interval between the two sessions." },
+        { text: "It is a Computer Operator document; ASI Clerk / Accounts have their own instructions." }
       ]
     },
-    "card2": {
-      "title": "After typing",
-      "items": [
-        {
-          "text": "Compare completion, net speed and accuracy."
-        },
-        {
-          "text": "Review missed text before doing faster attempts."
-        },
-        {
-          "text": "Repeat difficult words in a short drill, then move to another passage."
-        }
+    card2: {
+      title: "How to practise it here",
+      items: [
+        { text: "Run a 15-minute English passage, rest for 10 minutes, then a 15-minute Hindi passage." },
+        { text: "At 30 WPM English you need about 450 correct words in 15 minutes; at 25 WPM Hindi about 375." },
+        { text: "Check the Hindi keyboard layout named in your notice before you practise Hindi." }
       ]
     }
   },
@@ -141,28 +130,12 @@ export const upPoliceData: ExamInfoData = {
     }
   },
   preparationTips: {
-    "title": "A Practical Training Routine",
-    "tips": [
-      {
-        "num": 1,
-        "title": "Record a baseline",
-        "text": "Complete one fresh timed passage and note your frequent mistakes."
-      },
-      {
-        "num": 2,
-        "title": "Train the weak keys",
-        "text": "Use a short drill for the combinations you repeatedly mistype."
-      },
-      {
-        "num": 3,
-        "title": "Review reading accuracy",
-        "text": "Check names, numbers and punctuation against the reference before pushing speed."
-      },
-      {
-        "num": 4,
-        "title": "Repeat and compare",
-        "text": "Compare full sessions at the same duration and language. Progress is personal and does not predict an official score."
-      }
+    title: "Training for Two Back-to-Back Sessions",
+    tips: [
+      { num: 1, title: "Train each language separately first", text: "Reach a stable 15-minute English score and a stable 15-minute Hindi score before combining them." },
+      { num: 2, title: "Then combine with the break", text: "Practise both sessions with a 10-minute gap, as in the reference document, so the second session does not surprise you." },
+      { num: 3, title: "Protect the weaker language", text: "Most candidates are slower in Hindi. Give it more practice time, since a low score there cannot be balanced by English." },
+      { num: 4, title: "Keep the layout fixed", text: "Use one Hindi layout throughout your preparation; switching layouts resets your muscle memory." }
     ]
   },
   testDayInstructions: {
@@ -243,23 +216,11 @@ export const upPoliceData: ExamInfoData = {
     }
   },
   proTips: {
-    "title": "Improve from Your Own Report",
-    "tips": [
-      {
-        "num": 1,
-        "title": "Use full sessions",
-        "text": "Short bursts do not show whether accuracy lasts for the complete timer."
-      },
-      {
-        "num": 2,
-        "title": "Track omissions",
-        "text": "If you skip words or a line, slow down the reading step before increasing typing speed."
-      },
-      {
-        "num": 3,
-        "title": "Use comparable attempts",
-        "text": "Record the same language and duration over three fresh passages before judging improvement."
-      }
+    title: "Reading Your Report for Each Language",
+    tips: [
+      { num: 1, title: "Compare like with like", text: "Judge English against English and Hindi against Hindi; the targets are different (30 and 25 WPM)." },
+      { num: 2, title: "Watch the last five minutes", text: "In a 15-minute session, errors that cluster near the end show fatigue. Add longer sessions before pushing speed." },
+      { num: 3, title: "Confirm your post", text: "Computer Operator and ASI Clerk / Accounts are separate recruitments. Practise to the pattern in your own advertisement." }
     ]
   },
   errorEvaluationRules: practiceErrorEvaluation,

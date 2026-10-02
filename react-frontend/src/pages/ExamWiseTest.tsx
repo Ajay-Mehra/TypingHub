@@ -14,6 +14,7 @@ import { relatedGuidesForRoute } from '../data/examRelatedGuides';
 
 import '../styles/th-system.css';
 import './ExamWiseTest.css';
+import { isPhoneViewport } from '../utils/phoneLayout';
 
 // FAQ content — one source for the visible cards and the FAQPage schema.
 const examFaqs = [
@@ -35,7 +36,7 @@ const examFaqs = [
   {
     topic: 'Realism',
     q: 'Are these mocks the same as the real exam?',
-    a: 'They mirror the NIC and TCS interfaces on word count, font options, duration and backspace behaviour. The official test is still conducted by the exam authority.'
+    a: 'No. They are independent, exam-style practice with similar durations, font options and backspace settings. The real test is conducted by the exam authority on its own software.'
   },
   {
     topic: 'Errors',
@@ -50,6 +51,8 @@ const examFaqs = [
 ];
 
 const ExamWiseTest: React.FC = () => {
+  // FAQ answers start collapsed on phones only; desktop and crawlers see them open.
+  const [faqOpen] = useState(() => !isPhoneViewport());
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
   const navigate = useNavigate();
@@ -67,7 +70,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'ssc-chsl',
       icon: faGraduationCap,
       title: 'SSC CHSL Typing Test',
-      description: '1,750 key depressions in 10 minutes (35 WPM English / 30 WPM Hindi) on official TCS / NIC software pattern.',
+      description: 'LDC / JSA skill test practice — 35 WPM English or 30 WPM Hindi (10,500 / 9,000 KDPH) in 10 minutes.',
       link: '/ssc-chsl-test',
       category: 'SSC',
     },
@@ -75,7 +78,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'rrb-ntpc',
       icon: faTrain,
       title: 'RRB NTPC Typing Skill Test',
-      description: 'Railway Senior Clerk & Typist test — 30 WPM English / 25 WPM Hindi (Krutidev / Mangal) with 5% error margin.',
+      description: 'Railway clerk-cum-typist practice based on CEN 06/2024 — 30 WPM English or 25 WPM Hindi (Kruti Dev / Mangal) in 10 minutes.',
       link: '/rrb-ntpc-test',
       category: 'Railway',
     },
@@ -91,7 +94,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'superintendent',
       icon: faUserTie,
       title: 'Superintendent Typing Test',
-      description: 'High-precision departmental clerical examination matching administrative Superintendent standards.',
+      description: 'Demanding 10-minute practice for Superintendent and supervisory clerical posts — check your own advertisement.',
       link: '/superintendent-test',
       category: 'Government',
     },
@@ -99,7 +102,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'junior-court-assistant',
       icon: faGavel,
       title: 'Junior Court Assistant DEST',
-      description: 'Legal passage typing practice with judicial terminology matching High Court & Subordinate Court standards.',
+      description: 'Legal passage typing practice with judicial terminology for High Court and subordinate court clerical posts.',
       link: '/junior-court-assistant-test',
       category: 'Court',
     },
@@ -107,7 +110,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'up-police',
       icon: faShieldAlt,
       title: 'UP Police Computer Operator / Clerk Test',
-      description: 'UP Police Computer Operator & ASI Clerk exam — 25 WPM Hindi (Unicode / Krutidev) & 30 WPM English.',
+      description: 'UP Police Computer Operator & ASI Clerk practice in English and Hindi — confirm the rules in your UPPRPB notice.',
       link: '/up-police-test',
       category: 'Police',
     },
@@ -115,7 +118,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'bihar-police',
       icon: faShieldAlt,
       title: 'Bihar Police Typist & Clerk Test',
-      description: 'Steno typist and clerk grade typing practice following Bihar Police exam specifications (Mangal layout).',
+      description: 'Steno ASI, DEO and clerical typing practice in English and Hindi — check your BPSSC or CSBC notice.',
       link: '/bihar-police-test',
       category: 'Police',
     },
@@ -123,7 +126,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'aiims-crc',
       icon: faHospital,
       title: 'AIIMS CRC & DEO Typing Test',
-      description: 'Computer Reservation Clerk, DEO & Cashier typing skill test with medical record terminology.',
+      description: 'AIIMS CRE clerical (JAA / LDC) typing practice on medical-office passages — check your AIIMS advertisement.',
       link: '/aiims-crc-test',
       category: 'Medical',
     },
@@ -131,7 +134,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'allahabad-high-court',
       icon: faBalanceScale,
       title: 'Allahabad High Court Typing Test',
-      description: 'AHC RO, ARO & Group C / D clerk typing test — 25 WPM Hindi (Mangal / Inscript) & 30 WPM English.',
+      description: 'AHC RO, ARO & clerical typing practice on English legal text in 20-minute sessions — confirm your post and year.',
       link: '/allahabad-high-court-test',
       category: 'Court',
     },
@@ -139,7 +142,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'kvs-nvs',
       icon: faGraduationCap,
       title: 'KVS / NVS JSA Typing Test',
-      description: 'Kendriya & Navodaya Vidyalaya Junior Secretariat Assistant test — 35 WPM English or 30 WPM Hindi.',
+      description: 'KVS Junior Secretariat Assistant practice — 35 WPM English or 30 WPM Hindi per Corrigendum-2 (Dec 2025). NVS: check your notice.',
       link: '/kvs-nvs-test',
       category: 'Central',
     },
@@ -147,7 +150,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'delhi-police-hcm',
       icon: faShieldAlt,
       title: 'Delhi Police HCM Typing Test',
-      description: 'Head Constable Ministerial 25-mark speed test — 30 WPM English or 25 WPM Hindi in 10 minutes.',
+      description: 'Head Constable (Ministerial) practice per the SSC 2025 notice — 30 WPM English or 25 WPM Hindi in 10 minutes, up to 25 marks.',
       link: '/delhi-police-hcm-test',
       category: 'Police',
     },
@@ -155,7 +158,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'epfo-ssa',
       icon: faBriefcase,
       title: 'EPFO SSA Skill Test',
-      description: 'Social Security Assistant phase-II typing test — 35 WPM English or 30 WPM Hindi (10,500 KDPH) in 10 minutes.',
+      description: 'Social Security Assistant qualifying skill test (2023) — 35 WPM English (10,500 KDPH) or 30 WPM Hindi (9,000 KDPH).',
       link: '/epfo-ssa-test',
       category: 'Central',
     },
@@ -163,7 +166,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'rsmssb-ldc',
       icon: faFileAlt,
       title: 'RSMSSB / RSSB LDC Typing Test',
-      description: 'Rajasthan Lower Division Clerk & Junior Assistant typing test — Hindi & English speed and efficiency tests.',
+      description: 'Rajasthan LDC & Junior Assistant typing practice — Hindi and English speed sessions; check your RSSB notice.',
       link: '/rsmssb-ldc-test',
       category: 'State',
     },
@@ -171,7 +174,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'upsssc-ja',
       icon: faFileAlt,
       title: 'UPSSSC Junior Assistant Typing Test',
-      description: 'UPSSSC Clerk & JA qualifying skill test — 25 WPM Hindi (Mangal / Krutidev 010) & 30 WPM English.',
+      description: 'UPSSSC Junior Assistant practice — 30 WPM English & 25 WPM Hindi, 5 minutes each (per coverage of Advt 12-Exam/2024).',
       link: '/upsssc-junior-assistant-test',
       category: 'State',
     },
@@ -179,7 +182,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'mp-cpct',
       icon: faLaptopCode,
       title: 'MP CPCT Typing Test',
-      description: 'Madhya Pradesh Computer Proficiency Certification Test — Hindi Remington Gail & English speed examination.',
+      description: 'Madhya Pradesh CPCT practice — 30 WPM English / 20 WPM Hindi, 15 minutes each, Hindi on Remington (GAIL) or Inscript.',
       link: '/mp-cpct-test',
       category: 'State',
     },
@@ -187,7 +190,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'psssb-clerk',
       icon: faFileAlt,
       title: 'PSSSB Clerk Typing Test',
-      description: 'Punjab Subordinate Services clerk typing test — 30 WPM Punjabi (Raavi font) & English skill test standards.',
+      description: 'PSSSB Clerk practice — 30 WPM English and 30 WPM Punjabi (Raavi, Inscript), 10 minutes each.',
       link: '/psssb-clerk-test',
       category: 'State',
     },
@@ -203,7 +206,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'supreme-court-jca',
       icon: faGavel,
       title: 'Supreme Court JCA Typing Test',
-      description: 'Supreme Court Junior Court Assistant test — 35 WPM on computer with legal and judicial passage simulation.',
+      description: 'Supreme Court JCA practice per the Feb 2025 notice — English typing at 35 WPM in 10 minutes, mistakes up to 3%.',
       link: '/supreme-court-jca-test',
       category: 'Court',
     },
@@ -211,7 +214,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'delhi-high-court',
       icon: faBalanceScale,
       title: 'Delhi High Court SPA & JJA Typing Test',
-      description: 'Judicial assistant & personal assistant legal typing test — 35 to 40 WPM on Delhi High Court examination pattern.',
+      description: 'JJA / Restorer (35 WPM) and SPA / PA (40 WPM) practice per the 2026 notices — 10-minute English test, up to 3% mistakes.',
       link: '/delhi-high-court-test',
       category: 'Court',
     },
@@ -227,7 +230,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'rajasthan-high-court',
       icon: faBalanceScale,
       title: 'Rajasthan High Court Clerk & JJA Test',
-      description: 'RHC Lower Division Clerk & Junior Judicial Assistant test — Hindi & English speed and formatting efficiency.',
+      description: 'RHC Junior Judicial Assistant / Clerk Grade-II practice in short legal-text sessions — confirm components in your notice.',
       link: '/rajasthan-high-court-test',
       category: 'Court',
     },
@@ -235,7 +238,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'punjab-haryana-high-court',
       icon: faGavel,
       title: 'Punjab & Haryana High Court Clerk Test',
-      description: 'SSSBSC High Court Clerk typing test — 30 WPM on computer with legal terminology and judgment text.',
+      description: 'High Court and subordinate court clerk practice on English legal text — check the recruiting body in your advertisement.',
       link: '/punjab-haryana-high-court-test',
       category: 'Court',
     },
@@ -243,7 +246,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'mp-high-court',
       icon: faBalanceScale,
       title: 'MP High Court AG-III & Steno Typist Test',
-      description: 'Assistant Grade-3 & Court Typist legal typing test — 30 WPM Hindi Remington Gail & English patterns.',
+      description: 'Assistant Grade-3 & Steno-Typist practice on legal text — confirm language, Hindi layout and marking in your notice.',
       link: '/mp-high-court-test',
       category: 'Court',
     },
@@ -251,7 +254,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'bombay-high-court',
       icon: faGavel,
       title: 'Bombay High Court Clerk Typing Test',
-      description: 'High-accuracy legal passage typing test for Bombay High Court Clerk and Stenographer recruitment.',
+      description: 'High-accuracy legal passage typing practice for Bombay High Court Clerk and Stenographer aspirants.',
       link: '/bombay-high-court-test',
       category: 'Court',
     },
@@ -265,7 +268,7 @@ const ExamWiseTest: React.FC = () => {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Government Exam Typing Tests — SSC, RRB NTPC, High Court & Police",
-    "description": "Free online typing tests for SSC CGL, SSC CHSL, RRB NTPC, Supreme Court JCA, High Court and Police exams with real exam interfaces.",
+    "description": "Free, independent exam-style typing practice for SSC CGL, SSC CHSL, RRB NTPC, Supreme Court JCA, High Court and Police exams.",
     "provider": { "@type": "Organization", "name": "TypingHub", "url": "https://typinghub.in" },
     "offers": examCards.map(exam => ({
       "@type": "Offer",
@@ -303,19 +306,19 @@ const ExamWiseTest: React.FC = () => {
         What Every Mock Includes
       </h2>
       <p className="home-section-subtext">
-        Each exam module is built to that exam&rsquo;s own pattern, not a generic typing drill.
+        Each exam module is set up from that exam&rsquo;s notice where one is published, not a generic typing drill.
       </p>
 
       <div className="th-grid ewt-features-grid">
         <div className="th-card blue">
           <div className="th-icon blue"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
           <h3>Exam-Specific Passages</h3>
-          <p>Content matching real exam patterns, with government vocabulary, numerals and formatting.</p>
+          <p>Exam-style content with government vocabulary, numerals and formatting.</p>
         </div>
         <div className="th-card green">
           <div className="th-icon green"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
           <h3>Timed Practice Mode</h3>
-          <p>Exact 10 and 15-minute clocks matching SSC, RRB and Court DEST test durations.</p>
+          <p>10 and 15-minute clocks set to the durations in recent SSC, RRB and court notices.</p>
         </div>
         <div className="th-card orange">
           <div className="th-icon orange"><FontAwesomeIcon icon={faChartLine} aria-hidden="true" /></div>
@@ -324,8 +327,8 @@ const ExamWiseTest: React.FC = () => {
         </div>
         <div className="th-card purple">
           <div className="th-icon purple"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
-          <h3>Official Qualifying Criteria</h3>
-          <p>The exact passing standard for each exam &mdash; speed, error cutoff and penalty rules.</p>
+          <h3>Notice-Based Targets</h3>
+          <p>Speed and error settings drawn from each exam&rsquo;s notice where published, and practice targets elsewhere.</p>
         </div>
         <div className="th-card blue">
           <div className="th-icon blue"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></div>
@@ -356,7 +359,7 @@ const ExamWiseTest: React.FC = () => {
           <span className="th-pill">Requirement 01</span>
           <h3>Speed &amp; key depressions</h3>
           <p>
-            SSC states 2,000 key depressions in 15 minutes; RRB states 30&ndash;35 WPM over 10.
+            SSC CGL states 2,000 key depressions in 15 minutes; RRB NTPC states 30 WPM English over 10.
             The same typing speed passes one and fails the other.
           </p>
         </div>
@@ -427,13 +430,13 @@ const ExamWiseTest: React.FC = () => {
 
       <div className="th-grid ewt-faq-grid">
         {examFaqs.map((faq) => (
-          <div className="faq-item" key={faq.q}>
-            <div className="faq-item-body">
-              <span className="faq-item-topic">{faq.topic}</span>
-              <h3>{faq.q}</h3>
+          <details className="faq-item" key={faq.q} open={faqOpen}>
+              <summary className="faq-item-body">
+                <span className="faq-item-topic">{faq.topic}</span>
+                <h3>{faq.q}</h3>
+              </summary>
               <p className="faq-item-answer">{faq.a}</p>
-            </div>
-          </div>
+            </details>
         ))}
       </div>
     </section>
@@ -474,17 +477,17 @@ const ExamWiseTest: React.FC = () => {
     <div id="exam-wise-test-page" className="exam-wise-test-page th-scope">
       <Helmet>
         <title>Government Exam Typing Tests — SSC, RRB NTPC, High Court & Police | TypingHub</title>
-        <meta name="description" content="Free online typing tests for SSC CGL DEST, SSC CHSL, RRB NTPC, Supreme Court JCA, High Court, and Police exams. Real TCS & NIC pattern mock tests with Hindi & English fonts." />
+        <meta name="description" content="Free, independent typing practice for SSC CGL DEST, SSC CHSL, RRB NTPC, Supreme Court JCA, High Court and Police exams, with Hindi and English passages." />
         <meta name="keywords" content="SSC CGL typing test, SSC CHSL typing test, RRB NTPC typing skill test, Supreme Court JCA typing test, Allahabad High Court typing test, UP Police typing test, government exam typing practice, Hindi Mangal Krutidev typing test, English typing speed test" />
         <link rel="canonical" href="https://typinghub.in/exam-wise-test" />
         <meta property="og:title" content="Government Exam Typing Tests — SSC, RRB NTPC, High Court & Police" />
-        <meta property="og:description" content="Practice official typing tests for SSC CGL, SSC CHSL, RRB NTPC, Supreme Court JCA, High Courts and Police exams with real exam interfaces." />
+        <meta property="og:description" content="Exam-style typing practice for SSC CGL, SSC CHSL, RRB NTPC, Supreme Court JCA, High Courts and Police exams. Independent and free to use." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://typinghub.in/exam-wise-test" />
         <meta property="og:image" content="https://typinghub.in/images/exam-wise-test-og.webp" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Government Exam Typing Tests — SSC, RRB NTPC, High Court & Police" />
-        <meta name="twitter:description" content="Practice official typing tests for SSC CGL, SSC CHSL, RRB NTPC, Supreme Court JCA, High Courts and Police exams with real exam interfaces." />
+        <meta name="twitter:description" content="Exam-style typing practice for SSC CGL, SSC CHSL, RRB NTPC, Supreme Court JCA, High Courts and Police exams. Independent and free to use." />
         <meta name="twitter:image" content="https://typinghub.in/images/exam-wise-test-og.webp" />
         <meta name="robots" content="index, follow" />
         <meta name="author" content="TypingHub" />
@@ -507,7 +510,7 @@ const ExamWiseTest: React.FC = () => {
         <div className="page-heading">
           <div className="page-heading-text">
             <h1>Government Exam Typing Tests</h1>
-            <p>Pick your exam and practise on a mock built to that exam&rsquo;s own pattern, timing and error rules.</p>
+            <p>Pick your exam and practise on an exam-style mock set up from its notice: timing, language and error rules.</p>
           </div>
           <div className="page-heading-logos" aria-label="Exam boards covered">
             <div className="org-logo-item">

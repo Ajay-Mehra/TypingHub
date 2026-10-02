@@ -18,7 +18,7 @@ const PSSSBClerkTest: React.FC = () => (
   <div id="psssb-clerk-test-page">
     <Helmet>
       <title>PSSSB Clerk Typing Test — Free Punjab Practice | TypingHub</title>
-      <meta name="description" content="Practice PSSSB Clerk (Punjab) typing test online for free. Real exam pattern, 30 WPM Eng / Punjabi Raavi font." />
+      <meta name="description" content="Free PSSSB Clerk typing practice for the 30 WPM English and 30 WPM Punjabi (Raavi, Inscript) tests: 10 minutes each, mistakes up to 8%. Check your notice." />
       <link rel="canonical" href="https://typinghub.in/psssb-clerk-test" />
     </Helmet>
     <TypingEngine config={config} hideDurationSelector={true} />

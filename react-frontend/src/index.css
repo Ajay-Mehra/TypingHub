@@ -51,7 +51,10 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  /* clip, not hidden: hidden turns body into a scroll container, which stops
+     the sticky header from sticking. hidden stays as the fallback. */
   overflow-x: hidden;
+  overflow-x: clip;
   font-display: swap;
 }
 
@@ -570,6 +573,7 @@ footer p {
   padding: 0;
   box-sizing: border-box;
   overflow-x: hidden;
+  overflow-x: clip; /* see body: keeps the sticky header working */
 }
 
 main {

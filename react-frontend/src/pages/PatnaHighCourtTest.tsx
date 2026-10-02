@@ -15,7 +15,7 @@ const PatnaHighCourtTest: React.FC = () => (
   <div id="patna-high-court-test-page">
     <Helmet>
       <title>Patna High Court Computer Operator Typing — Free Practice | TypingHub</title>
-      <meta name="description" content="Practice Patna High Court Computer Operator / Assistant typing test online for free." />
+      <meta name="description" content="Free Patna High Court typing practice for Assistant and Computer Operator aspirants: 10-minute legal-text sessions with WPM and accuracy reports." />
       <link rel="canonical" href="https://typinghub.in/patna-high-court-test" />
     </Helmet>
     <TypingEngine config={config} hideDurationSelector={true} />

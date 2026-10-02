@@ -1190,3 +1190,97 @@
     margin-top: 8px;
   }
 }
+
+/* FAQ cards are <details>: same card on desktop, no native marker. */
+#complete-typing-course-page details.faq-item {
+  display: block;
+}
+
+#complete-typing-course-page summary.faq-item-body {
+  list-style: none;
+  cursor: auto;
+}
+
+#complete-typing-course-page summary.faq-item-body::-webkit-details-marker {
+  display: none;
+}
+
+#complete-typing-course-page summary.faq-item-body:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ============================================================================
+   PHONES: SHORTER PAGE
+   Each phase's level cards, the ergonomics cards and the roadmap become
+   swipeable rows (next card peeks in); FAQ answers open on tap.
+   Desktop is not affected by anything below.
+   ========================================================================== */
+@media (max-width: 576px) {
+  #complete-typing-course-page .levels-grid-clean,
+  #complete-typing-course-page .ergo-grid-clean,
+  #complete-typing-course-page .roadmap-grid-clean {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 12px;
+    margin-inline: -4px;
+    padding: 4px 4px 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #bfdbfe transparent;
+  }
+
+  #complete-typing-course-page .levels-grid-clean > *,
+  #complete-typing-course-page .ergo-grid-clean > *,
+  #complete-typing-course-page .roadmap-grid-clean > * {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  #complete-typing-course-page .faq-grid-clean {
+    gap: 8px;
+  }
+
+  #complete-typing-course-page details.faq-item {
+    padding: 0;
+  }
+
+  #complete-typing-course-page summary.faq-item-body {
+    position: relative;
+    padding: 12px 40px 12px 14px;
+    cursor: pointer;
+  }
+
+  #complete-typing-course-page summary.faq-item-body::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    width: 8px;
+    height: 8px;
+    margin-top: -6px;
+    border-right: 2px solid #2563eb;
+    border-bottom: 2px solid #2563eb;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+
+  #complete-typing-course-page details.faq-item[open] > summary.faq-item-body::after {
+    margin-top: -2px;
+    transform: rotate(-135deg);
+  }
+
+  #complete-typing-course-page summary.faq-item-body h3 {
+    margin-bottom: 0;
+  }
+
+  #complete-typing-course-page details.faq-item > .faq-item-answer {
+    padding: 0 14px 14px;
+  }
+}

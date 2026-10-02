@@ -297,3 +297,15 @@
   background: #ea580c;
   border-color: #c2410c;
 }
+
+/* Title link: looks like the plain title it replaced */
+.course-card .course-card__title a.course-card__title-link,
+.course-card .course-card__title a.course-card__title-link:visited {
+  color: inherit;
+  text-decoration: none;
+}
+
+.course-card .course-card__title a.course-card__title-link:hover {
+  color: inherit;
+  text-decoration: underline;
+}

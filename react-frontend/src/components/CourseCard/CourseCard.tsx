@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { discountPercent, getCatalogPrice, getCourseRoute } from '../../utils/coursePlans';
 import './CourseCard.css';
@@ -111,7 +111,13 @@ const CourseCard: React.FC<CourseCardProps> = ({
 
       {/* Content */}
       <div className="course-card__content">
-        <h5 className="course-card__title">{course.title}</h5>
+        {/* A real link, so crawlers reach every course page; the card click
+            and the buy button keep working as before. */}
+        <h5 className="course-card__title">
+          <Link to={getCoursePath(course.id)} className="course-card__title-link" onClick={e => e.stopPropagation()}>
+            {course.title}
+          </Link>
+        </h5>
         <p className="course-card__desc">{course.description}</p>
 
         {/* Progress — shown in My Courses view */}

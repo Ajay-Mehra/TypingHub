@@ -47,6 +47,7 @@ import TypingEngine from '../components/common/TypingEngine';
 import { relatedGuidesForRoute } from '../data/examRelatedGuides';
 import '../styles/th-system.css';
 import './TypingTest.css';
+import { isPhoneViewport } from '../utils/phoneLayout';
 
   const config = {
   testName: 'Free Typing Test',
@@ -117,6 +118,8 @@ const faqs = [
 ];
 
 const TypingTest = () => {
+  // FAQ answers start collapsed on phones only; desktop and crawlers see them open.
+  const [faqOpen] = React.useState(() => !isPhoneViewport());
   // const breadcrumbItems = [
   //   { label: 'Home', path: '/' },
   //   { label: 'Typing Test', path: '/typing-test', isLast: true }
@@ -398,13 +401,13 @@ const TypingTest = () => {
 
             <div className="th-grid faq-grid-clean">
               {faqs.map((faq) => (
-                <div className="faq-item" key={faq.q}>
-                  <div className="faq-item-body">
+                <details className="faq-item" key={faq.q} open={faqOpen}>
+                  <summary className="faq-item-body">
                     <span className="faq-item-topic">{faq.topic}</span>
                     <h3>{faq.q}</h3>
-                    <p className="faq-item-answer">{faq.a}</p>
-                  </div>
-                </div>
+                  </summary>
+                  <p className="faq-item-answer">{faq.a}</p>
+                </details>
               ))}
             </div>
           </section>

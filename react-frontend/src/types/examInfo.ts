@@ -118,6 +118,9 @@ export interface ExamInfoData {
   commonMistakes?: ThreeColSectionData;
   proTips?: NumberedTipsSectionData;
   errorEvaluationRules?: DualColSectionData;
+  /** Generic sections that repeat word-for-word across exam pages. They are
+      replaced by one short pointer so each page leads with its own facts. */
+  sharedSectionsHidden?: Array<'guidelines' | 'testDayInstructions' | 'pwdAccommodations' | 'commonMistakes'>;
   
   whatDiffers?: string[];
   uniqueFaqs?: FaqItem[];

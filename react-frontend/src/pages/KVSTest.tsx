@@ -18,7 +18,7 @@ const KVSTest: React.FC = () => (
   <div id="kvs-nvs-test-page">
     <Helmet>
       <title>KVS &amp; NVS Typing Test — Free LDC Practice | TypingHub</title>
-      <meta name="description" content="Practice KVS / NVS (Kendriya &amp; Navodaya Vidyalaya) LDC / JSA typing test online for free. Real 10-minute exam pattern, 35 WPM English criteria." />
+      <meta name="description" content="Free KVS JSA typing practice. Per Corrigendum-2 (Dec 2025), KVS JSA needs 35 WPM English or 30 WPM Hindi on computer. NVS candidates: check your own notice." />
       <link rel="canonical" href="https://typinghub.in/kvs-nvs-test" />
     </Helmet>
     <TypingEngine config={config} hideDurationSelector={true} />

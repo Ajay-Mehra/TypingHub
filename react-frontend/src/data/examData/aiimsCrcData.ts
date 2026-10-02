@@ -4,99 +4,74 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const aiimsCrcData: ExamInfoData = {
   examName: 'AIIMS CRC Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['aiims-crc-test'],
   overview: [
-    'The <strong>AIIMS CRC (Common Recruitment Examination) Typing Skill Test</strong> is a mandatory qualifying stage for posts such as Junior Administrative Assistant (JAA), Lower Division Clerk (LDC), Data Entry Operator (DEO), and Stenographer in AIIMS institutes across India.',
-    'Candidates must achieve a minimum typing speed of <strong>35 WPM in English</strong> (10,500 KDPH) or <strong>30 WPM in Hindi</strong> (9,000 KDPH) over a duration of <strong>10 minutes</strong> on computer terminals with minimum 95% accuracy.'
+    '<strong>AIIMS typing practice</strong> on this page uses a 10-minute session on administrative and medical-office text. Clerical posts filled through the AIIMS Common Recruitment Examination, such as Junior Administrative Assistant / LDC, have included a typing skill test, but each advertisement sets its own rules.',
+    'Recent AIIMS notices have used about 35 WPM in English or 30 WPM in Hindi; marks, accuracy limits and duration vary by advertisement — check your notification. The 35 WPM and 95% accuracy settings on this tool are TypingHub practice targets, and TypingHub does not reproduce the official evaluation method.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'Fixed 10-minute computer-based medical skill test' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '35 WPM (Eng) / 30 WPM (Hin)', sub: '10,500 KDPH (English) or 9,000 KDPH (Hindi)' },
-    { icon: '🌐', label: 'Language Options', value: 'English or Hindi', sub: 'Selected during application stage' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Qualifying Only', sub: 'No marks added to CRE written score — pass/fail' },
-    { icon: '💻', label: 'Equipment', value: 'AIIMS / NTA Computers', sub: 'Agency-designated test centers nationwide' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Medical & administrative passage content' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'Net speed formula calculation' },
-    { icon: '⚙️', label: 'Exam Conducting Body', value: 'AIIMS New Delhi / CRE', sub: 'Common Recruitment Examination platform' }
+    { icon: '⏱️', label: 'Practice duration', value: '10 minutes', sub: 'Default timer on this page' },
+    { icon: '⌨️', label: 'Practice speed', value: '35 WPM', sub: 'Tool target; check your recruitment notice' },
+    { icon: '🌐', label: 'Language preparation', value: 'English / Hindi', sub: 'Confirm the language option and keyboard layout' },
+    { icon: '🎯', label: 'Practice accuracy', value: '95%', sub: 'TypingHub target, not a universal recruitment cutoff' },
+    { icon: '📄', label: 'Report', value: 'Speed and error analysis', sub: 'Does not establish official marks' },
+    { icon: '🏛️', label: 'Recruitment scope', value: 'Post-specific', sub: 'Avoid mixing different advertisements' },
+    { icon: '⚙️', label: 'Conducting body', value: 'Named in your advertisement', sub: 'Check which AIIMS or agency runs the skill test' },
+    { icon: '📢', label: 'Latest instructions', value: 'Authority and admit card', sub: 'Later instructions take precedence' }
   ],
   eligiblePosts: {
-    title: 'Posts Requiring AIIMS CRE Skill Test',
+    title: 'Check the Post Before Practising',
     posts: [
-      'Junior Administrative Assistant (JAA)',
-      'Lower Division Clerk (LDC)',
-      'Data Entry Operator Grade-A (DEO)',
-      'Medical Record Technician / Typist',
-      'AIIMS Registry & Hospital Clerks'
+      'Junior Administrative Assistant / LDC: consult the CRE advertisement for your cycle',
+      'Data-entry or stenographer posts: separate skill-test instructions apply',
+      'Institute-level recruitments: check the individual AIIMS notice'
     ],
-    footerNote: 'Speed requirement: 35 WPM English = 10,500 KDPH; 30 WPM Hindi = 9,000 KDPH.'
+    footerNote: 'A shared practice tool does not mean all these recruitments use the same selection or marking rules.'
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Category', 'Min Net Speed Required', 'Status'],
-    tableRows: [
-      { category: 'UR (Unreserved)', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: 'Min 35 Net WPM', type: 'green' } },
-      { category: 'EWS', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: 'Min 35 Net WPM', type: 'green' } },
-      { category: 'OBC', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: 'Min 35 Net WPM', type: 'yellow' } },
-      { category: 'SC / ST', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: 'Min 35 Net WPM', type: 'red' } },
-      { category: 'PwBD (OH/VH)', requirement: '35 WPM English / 30 WPM Hindi', statusBadge: { text: '+5 min extra', type: 'blue' } }
-    ],
-    tableFooter: 'Test is qualifying in nature. Net WPM calculation deducts error penalty.',
+    title: 'Practice Scores and Official Qualification',
     notes: [
-      { text: 'Qualifying standards require achieving 35 WPM English or 30 WPM Hindi net speed', isWarning: false },
-      { text: "Standards will not be relaxed below AIIMS's prescribed minimum speed thresholds", isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Only net correct words typed are counted for qualifying speed calculation', isWarning: false },
-      { text: 'Marks are NOT awarded — it is purely qualifying in nature', isWarning: true },
-      { text: 'Failing the skill test leads to complete disqualification from final appointment', isWarning: true }
+      { text: 'Use this page’s speed and accuracy report to find weaknesses in your typing.' },
+      { text: 'Use the AIIMS advertisement for qualifying speed, how speed is measured, error allowance, whether the test is qualifying, and accommodation conditions.' },
+      { text: 'Do not convert practice error counts into an official examination score.', isWarning: true }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How AIIMS CRC Test is Conducted',
+    title: 'How to Use This Practice Page',
     card1: {
-      title: 'Step-by-Step Process',
+      title: 'What to confirm in your advertisement',
       items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at an AIIMS / NTA designated computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Personal details shown on screen — candidate must verify and click CONFIRM' },
-        { badge: '4', badgeType: 'info', text: 'An English or Hindi medical/admin passage (~350 words) is displayed' },
-        { badge: '5', badgeType: 'info', text: 'Timer starts — candidate types text in text box below within 10 minutes' },
-        { badge: '6', badgeType: 'info', text: 'After 10 minutes, software auto-locks and evaluates net WPM and accuracy' }
+        { text: 'The speed required in your chosen language and whether it is stated in WPM or key depressions per hour.' },
+        { text: 'The duration of the skill test and how errors are treated.' },
+        { text: 'Whether the skill test is qualifying only for your post.' }
       ]
     },
     card2: {
-      title: 'Software & Error Handling',
+      title: 'How to use the 10-minute timer here',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'AIIMS uses official online computer-based evaluation software' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 10-minute timer expires' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
-        { badge: 'i', badgeType: 'info', text: 'Result is declared as Qualified / Not Qualified on the spot or online' }
+        { text: 'At 35 WPM you need about 350 correct words in 10 minutes.' },
+        { text: 'At the 5-minute mark you should be past the halfway point of that target.' },
+        { text: 'Record where you stopped if time ran out; that line shows how far your pace is short.' }
       ]
     }
   },
   guidelines: {
-    title: 'Important Guidelines',
+    title: 'Practice Guidance',
     card1: {
-      title: '✅ What is Allowed',
+      title: 'Build control',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during the test' },
-        { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing passage for proofreading' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting PwBD accommodations (scribe / extra time) if pre-approved' },
-        { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
+        { text: 'Keep your eyes on the passage while maintaining a steady pace.' },
+        { text: 'Practise dates, names and punctuation carefully.' }
       ]
     },
     card2: {
-      title: '❌ What is NOT Allowed',
+      title: 'Confirm examination rules',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Using personal laptops, keyboards, or external devices' },
-        { badge: '✗', badgeType: 'warn', text: 'Switching keyboard layout or using special software' },
-        { badge: '✗', badgeType: 'warn', text: 'Talking or communicating with other candidates during the test' },
-        { badge: '✗', badgeType: 'warn', text: 'Using mobile phones or electronic devices in the test hall' },
-        { badge: '✗', badgeType: 'warn', text: 'Leaving the seat without invigilator permission' }
+        { text: 'Check permitted keys, hardware and input layout in the official skill-test instructions.' },
+        { text: 'Report a hardware fault to the invigilator; do not infer venue rules from this website.' }
       ]
     }
   },
@@ -104,60 +79,52 @@ export const aiimsCrcData: ExamInfoData = {
     title: 'Preparation Tips & Strategy',
     col1Title: 'Speed & Accuracy Strategy',
     col1Tips: [
-      { num: 1, title: 'Accuracy first', text: 'Aim for 95%+ accuracy to safely exceed net speed requirement' },
-      { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions' },
-      { num: 3, title: 'Touch typing', text: 'Learn home row position and avoid looking at the keyboard' },
-      { num: 4, title: 'Target speed', text: 'Aim for 40–45 WPM for comfortable qualification' },
-      { num: 5, title: 'Mock tests', text: 'Practice full 10-minute timed sessions regularly' }
+      { num: 1, title: 'Accuracy first', text: 'Hold your accuracy steady before pushing speed.' },
+      { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions.' },
+      { num: 3, title: 'Touch typing', text: 'Learn home row position and avoid looking at the keyboard.' },
+      { num: 4, title: 'Build a margin', text: 'Practise a little above the speed your notice requires so exam-day nerves do not push you below it.' },
+      { num: 5, title: 'Mock tests', text: 'Practise full 10-minute timed sessions regularly.' }
     ],
     col2Title: 'Content & Keyboard Tips',
     col2Tips: [
-      { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
-      { num: 2, title: 'Medical Terminology', text: 'Practice AIIMS hospital terms, administrative vocabulary, and numbers' },
-      { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with medical notifications, hospital notices, and general text' },
-      { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
+      { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing.' },
+      { num: 2, title: 'Medical terminology', text: 'Practise hospital and administrative vocabulary along with numbers.' },
+      { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses.' },
+      { num: 4, title: 'Familiar content', text: 'Practise with office notices, circulars and general text.' },
+      { num: 5, title: 'Error correction', text: 'Practise using Backspace efficiently without breaking rhythm, if your instructions permit it.' }
     ]
   },
   testDayInstructions: {
-    title: 'Test Day Instructions',
+    title: 'Check Your Examination Instructions',
     card1: {
-      title: 'Before the Test',
+      title: 'Before leaving',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Arrive at least 30 minutes early — late entry may not be permitted' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry Admit Card, original photo ID (Aadhaar / PAN / Passport), and recent photo' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry all relevant disability / category certificates if applicable' },
-        { badge: '✓', badgeType: 'ok', text: 'Do light finger warm-up exercises before entering the hall' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not carry mobile phones, smart watches, or electronic gadgets' }
+        { text: 'Confirm the reporting time, identification and document requirements printed on your admit card.' },
+        { text: 'Check the recruiting authority’s website for a later notice or corrigendum.' }
       ]
     },
     card2: {
-      title: 'During the Test',
+      title: 'At the venue',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Verify your personal details on screen carefully before clicking CONFIRM' },
-        { badge: '✓', badgeType: 'ok', text: 'Maintain proper posture — feet flat, back straight, wrists relaxed' },
-        { badge: '✓', badgeType: 'ok', text: 'Type continuously — use remaining time to fix errors after completing passage' },
-        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not retype the entire passage — it wastes time unnecessarily' }
+        { text: 'Read the assigned language and on-screen instructions before starting.' },
+        { text: 'Ask staff about technical problems or approved accommodations.' }
       ]
     }
   },
   pwdAccommodations: {
-    title: 'PWD & Special Accommodations',
+    title: 'Accommodation Guidance',
     card1: {
-      title: 'Orthopedically Handicapped (OH)',
+      title: 'Eligibility',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from skill test available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for AIIMS verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get relaxed speed thresholds' }
+        { text: 'Check the applicable notice and prescribed documentation.' },
+        { text: 'Do not assume the same exemption or additional time across posts.' }
       ]
     },
     card2: {
-      title: 'Other PwBD Categories',
+      title: 'Practice planning',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes in typing test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { text: 'Practise under the duration actually approved for your recruitment.' },
+        { text: 'A practice-site setting does not establish eligibility for an examination accommodation.' }
       ]
     }
   },
@@ -166,7 +133,7 @@ export const aiimsCrcData: ExamInfoData = {
     card1: {
       title: 'During Practice',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Practicing only for speed without focusing on accuracy' },
+        { badge: '✗', badgeType: 'warn', text: 'Practising only for speed without focusing on accuracy' },
         { badge: '✗', badgeType: 'warn', text: 'Looking at keyboard instead of screen/passage' },
         { badge: '✗', badgeType: 'warn', text: 'Skipping medical terms and special characters during practice' }
       ]
@@ -183,53 +150,52 @@ export const aiimsCrcData: ExamInfoData = {
       title: 'Mindset Mistakes',
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Panicking after making initial errors — composure is key' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing on medical administrative passages before exam day' },
+        { badge: '✗', badgeType: 'warn', text: 'Not practising on administrative passages before exam day' },
         { badge: '✗', badgeType: 'warn', text: 'Underestimating the importance of posture and hand position' }
       ]
     }
   },
   proTips: {
-    title: 'Pro Tips for Success',
+    title: 'Reading Your 10-Minute Report',
     tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice with 10-min timed medical/administrative passages" },
-      { num: 2, title: 'Target 40+ WPM', text: 'Achieving 40 WPM consistently ensures safe net speed after error deductions' },
-      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Aim for 40 WPM Eng / 35 WPM Hin for safe qualification' },
-      { num: 5, title: 'Know the passage type', text: 'Passages consist of AIIMS administrative notices, medical records, and official text' },
-      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
+      { num: 1, title: 'Simulate your notice', text: 'Once your advertisement is out, practise the exact duration and language it describes.' },
+      { num: 2, title: 'Build headroom', text: 'Errors pull your net speed down, so aim to type comfortably above the speed your notice requires.' },
+      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors as you go and keep the rest of the run steady.' },
+      { num: 4, title: 'Know the passage type', text: 'Practise administrative notices and office text that include numbers, dates and designations.' },
+      { num: 5, title: 'Start slow, finish strong', text: 'Build rhythm in the first 1–2 minutes, then hold a steady pace for the rest of the session.' }
     ]
   },
   errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
       tag: 'SPEED WPM',
-      q: 'What is the required typing speed for AIIMS CRC JAA & LDC posts?',
-      a: 'The requirement is 35 WPM in English (10,500 KDPH) or 30 WPM in Hindi (9,000 KDPH) over a 10-minute test duration.'
+      q: 'What typing speed should I prepare for AIIMS clerical posts?',
+      a: 'Recent AIIMS notices have used about 35 WPM in English or 30 WPM in Hindi, but the requirement, duration and evaluation can vary by advertisement — check your notification.'
     },
     {
       tag: 'EXAM BODY',
-      q: 'Which agency conducts the AIIMS CRC typing test?',
-      a: 'The AIIMS Common Recruitment Examination (CRE) typing test is conducted by AIIMS New Delhi / designated computer testing agencies.'
+      q: 'Who conducts the AIIMS typing skill test?',
+      a: 'The conducting institute or agency is named in your advertisement and admit card. Check those documents rather than relying on a previous cycle.'
     },
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during AIIMS CRC typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed in the software interface during the 10-minute test.'
+      a: 'Whether Backspace and Delete may be used is set by your recruitment’s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
       tag: 'MERIT & MARKS',
-      q: 'Are AIIMS CRC typing test marks added to final merit list?',
-      a: 'No, the AIIMS CRC typing test is purely qualifying in nature. Passing it is mandatory for final appointment.'
+      q: 'Are AIIMS typing test marks added to the final merit list?',
+      a: 'Whether the skill test is qualifying only is stated in your advertisement; check your notification for your post.'
     },
     {
-      tag: 'PASSAGE CONTENT',
-      q: 'What type of passages are given in AIIMS CRC typing test?',
-      a: 'Passages consist of AIIMS administrative notices, hospital record terminology, and general English.'
+      tag: 'ACCURACY',
+      q: 'Is 95% accuracy an official cutoff?',
+      a: 'It is the configured TypingHub practice target on this page. Do not treat it as an official AIIMS cutoff; check your notification.'
     },
     {
       tag: 'EVALUATION RULES',
       q: 'How are mistakes evaluated in AIIMS CRC typing test?',
-      a: 'Software evaluates net speed and accuracy. Full Mistakes deduct 1.0 while Half Mistakes deduct 0.5.'
+      a: 'How mistakes are counted is set by your recruitment’s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
     }
   ],
   relatedTests: [
@@ -240,8 +206,8 @@ export const aiimsCrcData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, speed requirements, and software layouts are subject to change with each recruitment cycle. Always refer to official AIIMS CRE notifications.',
+    text: 'Independent preparation guidance. Speed, duration, evaluation and whether the skill test is qualifying are set by each AIIMS advertisement. Confirm current post-specific instructions before relying on any figure.',
     officialUrl: 'https://aiimsexams.ac.in',
-    officialLabel: 'aiimsexams.ac.in'
+    officialLabel: 'aiimsexams.ac.in — check the current recruitment notice'
   }
 };

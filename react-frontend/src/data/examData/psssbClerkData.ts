@@ -4,6 +4,7 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const psssbClerkData: ExamInfoData = {
   examName: 'PSSSB Clerk Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'pwdAccommodations'],
   ...examUniqueCopy['psssb-clerk-test'],
   overview: [
     'The <strong>PSSSB Clerk Typing Test</strong> is a mandatory qualifying evaluation conducted by Subordinate Services Selection Board, Punjab (PSSSB) for Clerk, Clerk IT, and Clerk Accounts posts.',
@@ -219,7 +220,7 @@ export const psssbClerkData: ExamInfoData = {
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during PSSSB Clerk typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed during both English and Punjabi typing sessions.'
+      a: 'Whether Backspace and Delete may be used is set by your recruitment\u2019s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
       tag: 'MERIT & MARKS',
@@ -229,7 +230,7 @@ export const psssbClerkData: ExamInfoData = {
     {
       tag: 'EVALUATION RULES',
       q: 'How are mistakes evaluated in PSSSB Clerk typing test?',
-      a: 'Software evaluates net characters and WPM accuracy. Full Mistakes deduct 1.0 while Half Mistakes deduct 0.5.'
+      a: 'How mistakes are counted is set by your recruitment\u2019s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
     }
   ],
   relatedTests: [

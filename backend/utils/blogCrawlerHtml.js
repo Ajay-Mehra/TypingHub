@@ -47,13 +47,70 @@ const articleSeo = (blog) => {
   return { title, description };
 };
 
+const SITE = 'https://typinghub.in';
+
+const articleAuthor = (blog) => String(blog.author || '').trim() || 'TypingHub Editorial';
+
+/** Publication date: the scheduled publish time, else the creation time. */
+const articlePublished = (blog) => {
+  const date = new Date(blog.publishedAt || blog.createdAt || '');
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const absoluteUrl = (value) => {
+  const url = String(value || '').trim();
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url)) return url;
+  return url.startsWith('/') ? `${SITE}${url}` : '';
+};
+
+// updatedAt is deliberately not used: view and like counters bump it, so it
+// does not mean the article text changed.
+const buildArticleSchema = (blog) => {
+  const seo = articleSeo(blog);
+  const author = articleAuthor(blog);
+  const published = articlePublished(blog);
+  const url = `${SITE}/${blogArticleRoute(blog.slug)}`;
+  const image = absoluteUrl(blog.ogImage) || absoluteUrl(blog.image);
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: String(blog.title || seo.title).trim().slice(0, 110),
+    description: seo.description,
+    url,
+    mainEntityOfPage: url,
+    author: /typinghub/i.test(author)
+      ? { '@type': 'Organization', name: author, url: SITE }
+      : { '@type': 'Person', name: author },
+    publisher: {
+      '@type': 'Organization',
+      '@id': `${SITE}/#organization`,
+      name: 'TypingHub',
+      logo: { '@type': 'ImageObject', url: `${SITE}/images/Main_LOGO.webp` }
+    },
+    inLanguage: 'en-IN'
+  };
+  if (published) schema.datePublished = published.toISOString();
+  if (image) schema.image = image;
+  if (blog.category) schema.articleSection = String(blog.category);
+  if (Array.isArray(blog.tags) && blog.tags.length) schema.keywords = blog.tags.join(', ');
+  // "<" cannot close the script element once escaped.
+  return JSON.stringify(schema).replace(/</g, '\\u003c');
+};
+
 const buildBlogArticleMarkup = (blog) => {
   const title = escapeHtml(blog.title || 'TypingHub Blog');
   const body = stripUnsafeArticleHtml(blog.content);
+  const published = articlePublished(blog);
+  const byline = `By ${escapeHtml(articleAuthor(blog))}`
+    + (published
+      ? ` · <time datetime="${published.toISOString()}">${published.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' })}</time>`
+      : '');
   return (
     `<main class="main-content individual-blog-page">`
     + `<article id="individual-blog-page" class="ind-article-card">`
     + `<h1 class="ind-title">${title}</h1>`
+    + `<p class="ind-article-byline">${byline}</p>`
     + `<div class="ind-article-body">${body}</div>`
     + `</article></main>`
   );
@@ -81,6 +138,11 @@ const applyBlogArticleSnapshot = (html, blog) => {
   next = replaceMeta(next, 'property', 'og:url', `https://typinghub.in/${route}`);
   next = replaceMeta(next, 'name', 'twitter:title', seo.title);
   next = replaceMeta(next, 'name', 'twitter:description', seo.description);
+  // In <head>, because React replaces #root after load and Google reads the
+  // rendered page. Replacing a previous copy keeps one schema per article.
+  const schemaTag = `<script type="application/ld+json" data-blog-schema>${buildArticleSchema(blog)}</script>`;
+  next = next.replace(/<script type="application\/ld\+json" data-blog-schema>[\s\S]*?<\/script>/g, '');
+  next = next.replace('</head>', () => `${schemaTag}</head>`);
   const body = `<!--typinghub-blog:start-->${buildBlogArticleMarkup(blog)}<!--typinghub-blog:end-->`;
   if (existingBody.test(next)) return next.replace(existingBody, () => body);
   return next.replace(

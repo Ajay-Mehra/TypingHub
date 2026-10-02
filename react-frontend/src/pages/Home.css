@@ -596,6 +596,14 @@
   z-index: 2;
 }
 
+/* On phones the bar bends round the card's corners and sits against the
+   header's own blue rule, so it reads as a stray line. Desktop keeps it. */
+@media (max-width: 768px) {
+  #home-page .hero-section::after {
+    display: none;
+  }
+}
+
 /* Soft centre glow */
 #home-page .hero-section::before {
   content: '';
@@ -889,6 +897,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+  position: relative; /* was supplied by AboutUs.css while trust pages were eager */
 }
 
 /* One plain, quotable sentence per slide — what the page is, for whom */
@@ -2323,6 +2332,28 @@
   width: 100%;
 }
 
+/* The cards are <details>; keep the old single-column card layout and hide
+   the native disclosure marker. */
+#home-page details.faq-item {
+  display: block;
+}
+
+#home-page summary.faq-item-body {
+  display: flow-root; /* keeps the h3 margin inside, as the old flex card did */
+  list-style: none;
+  cursor: auto;
+}
+
+#home-page summary.faq-item-body::-webkit-details-marker {
+  display: none;
+}
+
+#home-page summary.faq-item-body:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
 #home-page .faq-item-topic {
   display: block;
   margin-bottom: 3px;
@@ -2806,6 +2837,104 @@
   #home-page .hero-slide-actions .th-btn span {
     overflow: visible;
     text-overflow: clip;
+  }
+}
+
+/* ============================================================================
+   7b. PHONES: SHORTER PAGE
+   Card groups become swipeable rows (each card ~84% wide so the next one
+   peeks in), the FAQ becomes an accordion, and the KPI cards sit 2 x 2.
+   All text stays in the page; only the arrangement changes.
+   The practice-tools grid stays stacked: it must keep the deferred-content
+   marker below the first screen, or the deferred sections mount at load.
+   ========================================================================== */
+@media (max-width: 576px) {
+  #home-page .category-grid-clean,
+  #home-page .why-grid-container,
+  #home-page .overview-specs-grid,
+  #home-page .tips-steps-grid,
+  #home-page .cert-steps-grid-clean,
+  #home-page .updates-board-grid,
+  #home-page .home-guides-grid {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 12px;
+    margin-inline: -4px;
+    padding: 4px 4px 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #bfdbfe transparent;
+  }
+
+  #home-page .category-grid-clean > *,
+  #home-page .why-grid-container > *,
+  #home-page .overview-specs-grid > *,
+  #home-page .tips-steps-grid > *,
+  #home-page .cert-steps-grid-clean > *,
+  #home-page .updates-board-grid > *,
+  #home-page .home-guides-grid > * {
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+
+  #home-page .master-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #home-page .master-kpi-grid .kpi-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  /* FAQ accordion: the question is the tap target, the answer opens below. */
+  #home-page .faq-grid-clean {
+    gap: 8px;
+  }
+
+  #home-page .faq-item {
+    padding: 0;
+  }
+
+  #home-page summary.faq-item-body {
+    position: relative;
+    padding: 12px 40px 12px 14px;
+    cursor: pointer;
+  }
+
+  #home-page summary.faq-item-body::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    width: 8px;
+    height: 8px;
+    margin-top: -6px;
+    border-right: 2px solid #2563eb;
+    border-bottom: 2px solid #2563eb;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+
+  #home-page details.faq-item[open] > summary.faq-item-body::after {
+    margin-top: -2px;
+    transform: rotate(-135deg);
+  }
+
+  #home-page summary.faq-item-body h3 {
+    margin-bottom: 0;
+    font-size: 14.5px;
+  }
+
+  #home-page details.faq-item > .faq-item-answer {
+    padding: 0 14px 14px;
   }
 }
 

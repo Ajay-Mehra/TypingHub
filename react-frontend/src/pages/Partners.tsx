@@ -25,6 +25,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { PARTNER_TYPES, courseAffiliateApi, formatInr, formatRate } from '../services/courseAffiliate';
 import '../styles/th-system.css';
+import './AboutUs.css'; // shared unscoped hero/chip/KPI rules
 import './Partners.css';
 
 const empty = {

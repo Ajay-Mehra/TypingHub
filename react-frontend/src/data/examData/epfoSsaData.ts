@@ -4,95 +4,73 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const epfoSsaData: ExamInfoData = {
   examName: 'EPFO SSA Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['epfo-ssa-test'],
   overview: [
-    'The <strong>EPFO Social Security Assistant (SSA) Skill Test</strong> is a mandatory qualifying computer-based evaluation stage conducted by NTA (National Testing Agency) for EPFO recruitment.',
-    'Candidates must achieve a minimum typing speed of <strong>35 WPM in English</strong> (equivalent to 10,500 KDPH) or <strong>30 WPM in Hindi</strong> (equivalent to 9,000 KDPH) within a duration of <strong>10 minutes</strong>.'
+    'The <strong>EPFO Social Security Assistant (SSA) Skill Test</strong> was a qualifying typing test in the 2023 recruitment, which EPFO conducted through NTA (National Testing Agency).',
+    'For the 2023 recruitment, candidates needed <strong>35 w.p.m. in English</strong> (10,500 key depressions per hour) or <strong>30 w.p.m. in Hindi</strong> (9,000 key depressions per hour) on computer. Check the next EPFO notice for the rules that apply to you.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'Fixed 10-minute computer-based skill test' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '35 WPM (Eng) / 30 WPM (Hin)', sub: '10,500 KDPH (English) or 9,000 KDPH (Hindi)' },
-    { icon: '🌐', label: 'Language Options', value: 'English or Hindi', sub: 'Selected at application — non-changeable' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Qualifying Only', sub: 'No marks added to Stage-1 score — pass/fail' },
-    { icon: '💻', label: 'Equipment', value: 'NTA Exam Computers', sub: 'Agency-designated test centers nationwide' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Typed into text box below displayed text' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'Net speed formula calculation' },
-    { icon: '⚙️', label: 'Exam Conducting Body', value: 'NTA / EPFO', sub: 'National Testing Agency official platform' }
+    { icon: '⏱️', label: 'Practice Timer', value: '10 Minutes', sub: 'TypingHub practice length — check the notice for the official duration' },
+    { icon: '⌨️', label: 'Required Speed (2023)', value: '35 WPM (Eng) / 30 WPM (Hin)', sub: '10,500 KDPH (English) or 9,000 KDPH (Hindi)' },
+    { icon: '🌐', label: 'Language Options', value: 'English or Hindi', sub: 'Check the notice for how the language is chosen' },
+    { icon: '🏆', label: 'Nature of Test', value: 'Qualifying', sub: 'Skill test was qualifying in the 2023 recruitment' },
+    { icon: '💻', label: 'Mode', value: 'On Computer', sub: 'Typing test taken on computer' },
+    { icon: '⚙️', label: 'Conducted By', value: 'NTA for EPFO (2023)', sub: 'Check the next EPFO notice for the agency' }
   ],
   eligiblePosts: {
-    title: 'Posts Requiring EPFO Skill Test',
+    title: 'Post Requiring EPFO Skill Test',
     posts: [
-      'Social Security Assistant (SSA)',
-      'Senior Secretariat Assistant',
-      'Junior Social Security Assistant',
-      'EPFO Cadre Data Entry Staff'
+      'Social Security Assistant (SSA)'
     ],
-    footerNote: 'Speed requirement is calculated at 5 key depressions per word (35 WPM = 10,500 KDPH; 30 WPM = 9,000 KDPH).'
+    footerNote: 'Speeds are worked out at 5 key depressions per word (35 WPM = 10,500 KDPH; 30 WPM = 9,000 KDPH).'
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Category', 'Max Error Allowed (%)', 'Status'],
-    tableRows: [
-      { category: 'UR (Unreserved)', requirement: 'Up to 5% of key depressions', statusBadge: { text: '~87 errors max', type: 'green' } },
-      { category: 'EWS', requirement: 'Up to 5% of key depressions', statusBadge: { text: '~87 errors max', type: 'green' } },
-      { category: 'OBC', requirement: 'Up to 7% of key depressions', statusBadge: { text: '~122 errors max', type: 'yellow' } },
-      { category: 'SC / ST', requirement: 'Up to 7% of key depressions', statusBadge: { text: '~122 errors max', type: 'red' } },
-      { category: 'PwBD (OH/VH)', requirement: 'Up to 10% of key depressions', statusBadge: { text: '+5 min extra', type: 'blue' } }
-    ],
-    tableFooter: 'Error % is calculated on total key depressions in 10 minutes (~1750 keys). Net speed must be 35+ WPM (Eng) / 30+ WPM (Hin).',
+    title: 'Qualifying Standard (2023 Recruitment)',
     notes: [
-      { text: 'Qualifying standards require achieving prescribed net WPM under NTA evaluation rules', isWarning: false },
-      { text: "Standards will not be relaxed below NTA's prescribed category error thresholds", isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Only net correct key depressions are counted for qualifying speed calculation', isWarning: false },
-      { text: 'Marks are NOT awarded — it is purely qualifying in nature', isWarning: true },
-      { text: 'Failing the skill test leads to complete disqualification from final selection', isWarning: true }
+      { text: 'English: 35 w.p.m. (10,500 key depressions per hour) on computer', isWarning: false },
+      { text: 'Hindi: 30 w.p.m. (9,000 key depressions per hour) on computer', isWarning: false },
+      { text: 'The skill test was qualifying in nature', isWarning: false },
+      { text: 'Error limits and evaluation rules are set by the notice and test instructions — check the next EPFO notice', isWarning: true }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How EPFO SSA Test is Conducted',
+    title: 'Test Pattern — EPFO SSA Skill Test',
     card1: {
-      title: 'Step-by-Step Process',
+      title: 'What We Know (2023)',
       items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at an NTA-provided computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Personal details shown on screen — candidate must verify and click CONFIRM' },
-        { badge: '4', badgeType: 'info', text: 'An English or Hindi passage (~1750 key depressions) is displayed on screen' },
-        { badge: '5', badgeType: 'info', text: 'Timer starts — candidate types the passage in text box below within 10 minutes' },
-        { badge: '6', badgeType: 'info', text: 'After 10 minutes, software auto-locks and evaluates net typing speed and accuracy' }
+        { badge: '1', badgeType: 'info', text: 'The skill test was taken on computer' },
+        { badge: '2', badgeType: 'info', text: 'Candidates could type in English (35 w.p.m.) or Hindi (30 w.p.m.)' },
+        { badge: '3', badgeType: 'info', text: 'The test was qualifying in nature' },
+        { badge: '4', badgeType: 'info', text: 'EPFO conducted the 2023 recruitment through NTA' }
       ]
     },
     card2: {
-      title: 'Software & Error Handling',
+      title: 'Check Your Notice',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'NTA uses official online computer-based evaluation software' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 10-minute timer expires' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
-        { badge: 'i', badgeType: 'info', text: 'Result is declared as Qualified / Not Qualified on the spot or within hours' }
+        { badge: 'i', badgeType: 'info', text: 'Test duration, passage type and Hindi font/layout are set by the notice and test instructions' },
+        { badge: 'i', badgeType: 'info', text: 'Whether editing keys may be used is set by the test instructions' },
+        { badge: 'i', badgeType: 'info', text: 'How errors are counted is set by the evaluation rules for your recruitment' },
+        { badge: 'i', badgeType: 'info', text: 'Requirements may change in the next EPFO recruitment' }
       ]
     }
   },
   guidelines: {
     title: 'Important Guidelines',
     card1: {
-      title: '✅ What is Allowed',
+      title: '✅ What to Do',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during the test' },
-        { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing passage for proofreading' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting PwBD accommodations (scribe / extra time) if pre-approved' },
-        { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
+        { badge: '✓', badgeType: 'ok', text: 'Read the notice and admit card instructions for your cycle' },
+        { badge: '✓', badgeType: 'ok', text: 'Ask the invigilator for help with login or technical issues' },
+        { badge: '✓', badgeType: 'ok', text: 'Check the notice for any PwBD provisions that apply to you' }
       ]
     },
     card2: {
-      title: '❌ What is NOT Allowed',
+      title: '❌ What to Avoid',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Using personal laptops, keyboards, or external devices' },
-        { badge: '✗', badgeType: 'warn', text: 'Switching keyboard layout or using special software' },
+        { badge: '✗', badgeType: 'warn', text: 'Bringing personal keyboards or electronic devices' },
         { badge: '✗', badgeType: 'warn', text: 'Talking or communicating with other candidates during the test' },
         { badge: '✗', badgeType: 'warn', text: 'Using mobile phones or electronic devices in the test hall' },
         { badge: '✗', badgeType: 'warn', text: 'Leaving the seat without invigilator permission' }
@@ -106,16 +84,16 @@ export const epfoSsaData: ExamInfoData = {
       { num: 1, title: 'Accuracy first', text: 'Aim for less than 3% errors before trying to increase speed' },
       { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions' },
       { num: 3, title: 'Touch typing', text: 'Learn home row position and avoid looking at the keyboard' },
-      { num: 4, title: 'Target speed', text: 'Aim for 40–45 WPM for comfortable qualification' },
-      { num: 5, title: 'Mock tests', text: 'Practice full 10-minute timed sessions regularly' }
+      { num: 4, title: 'Target speed', text: 'Aim for 40–45 WPM in practice to leave a margin above 35 WPM' },
+      { num: 5, title: 'Mock tests', text: 'Practice full timed sessions regularly' }
     ],
     col2Title: 'Content & Keyboard Tips',
     col2Tips: [
       { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
       { num: 2, title: 'Special characters', text: 'Practice commas, full stops, apostrophes, and capital letters' },
       { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with government-style passages — similar to actual EPFO content' },
-      { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
+      { num: 4, title: 'Varied content', text: 'Practise with general and administrative passages' },
+      { num: 5, title: 'Hindi typists', text: 'Practise on the Hindi layout your notice specifies' }
     ]
   },
   testDayInstructions: {
@@ -123,9 +101,9 @@ export const epfoSsaData: ExamInfoData = {
     card1: {
       title: 'Before the Test',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Arrive at least 30 minutes early — late entry may not be permitted' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry Admit Card, original photo ID (Aadhaar / PAN / Passport), and recent photo' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry all relevant disability / category certificates if applicable' },
+        { badge: '✓', badgeType: 'ok', text: 'Arrive early and follow the reporting time on your admit card' },
+        { badge: '✓', badgeType: 'ok', text: 'Carry the admit card and photo ID required by the notice' },
+        { badge: '✓', badgeType: 'ok', text: 'Carry any certificates the notice asks for, if applicable' },
         { badge: '✓', badgeType: 'ok', text: 'Do light finger warm-up exercises before entering the hall' },
         { badge: '✗', badgeType: 'warn', text: 'Do not carry mobile phones, smart watches, or electronic gadgets' }
       ]
@@ -133,30 +111,27 @@ export const epfoSsaData: ExamInfoData = {
     card2: {
       title: 'During the Test',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Verify your personal details on screen carefully before clicking CONFIRM' },
+        { badge: '✓', badgeType: 'ok', text: 'Check your details on screen carefully if asked to confirm them' },
         { badge: '✓', badgeType: 'ok', text: 'Maintain proper posture — feet flat, back straight, wrists relaxed' },
-        { badge: '✓', badgeType: 'ok', text: 'Type continuously — use remaining time to fix errors after completing passage' },
-        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not retype the entire passage — it wastes time unnecessarily' }
+        { badge: '✓', badgeType: 'ok', text: 'Type steadily and follow the on-screen instructions' },
+        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' }
       ]
     }
   },
   pwdAccommodations: {
     title: 'PWD & Special Accommodations',
     card1: {
-      title: 'Orthopedically Handicapped (OH)',
+      title: 'Check the Notice',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from skill test available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for NTA verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get up to 10% error allowance' }
+        { badge: 'i', badgeType: 'info', text: 'Provisions for PwBD candidates are set out in the EPFO notice' },
+        { badge: '✓', badgeType: 'ok', text: 'Read the eligibility and certificate requirements before applying' }
       ]
     },
     card2: {
-      title: 'Other PwBD Categories',
+      title: 'Before Test Day',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes in typing test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { badge: 'i', badgeType: 'info', text: 'Keep the certificates the notice asks for ready' },
+        { badge: '✓', badgeType: 'ok', text: 'Contact the help channels in the notice if anything is unclear' }
       ]
     }
   },
@@ -173,8 +148,8 @@ export const epfoSsaData: ExamInfoData = {
     card2: {
       title: 'During Test',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Spending too much time correcting minor errors mid-way' },
-        { badge: '✗', badgeType: 'warn', text: 'Retyping completed portions unnecessarily' },
+        { badge: '✗', badgeType: 'warn', text: 'Rushing and adding avoidable mistakes' },
+        { badge: '✗', badgeType: 'warn', text: 'Skipping the on-screen instructions' },
         { badge: '✗', badgeType: 'warn', text: 'Not confirming personal details before test begins' }
       ]
     },
@@ -182,7 +157,7 @@ export const epfoSsaData: ExamInfoData = {
       title: 'Mindset Mistakes',
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Panicking after making initial errors — composure is key' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing on NTA-pattern software before exam day' },
+        { badge: '✗', badgeType: 'warn', text: 'Not practising timed computer-based tests before exam day' },
         { badge: '✗', badgeType: 'warn', text: 'Underestimating the importance of posture and hand position' }
       ]
     }
@@ -190,12 +165,12 @@ export const epfoSsaData: ExamInfoData = {
   proTips: {
     title: 'Pro Tips for Success',
     tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice with 10-min timed tests using NTA-pattern software — don't just do short drills" },
-      { num: 2, title: 'Error budget', text: 'At 1750 key depressions, UR candidates can afford ~87 errors. Know your budget and type confidently' },
-      { num: 3, title: 'Correction strategy', text: 'Fix only obvious large errors mid-passage — correct rest at end with remaining time' },
+      { num: 1, title: 'Simulate exam conditions', text: "Practice with full timed tests on a computer — don't just do short drills" },
+      { num: 2, title: 'Build a margin', text: 'Practise until you clear 35 WPM (English) or 30 WPM (Hindi) comfortably, not just occasionally' },
+      { num: 3, title: 'Read the rules early', text: 'When the next EPFO notice is out, check its duration, error and editing-key rules first' },
       { num: 4, title: 'Consistent WPM target', text: 'Achieving 40 WPM consistently is better than peaking at 50 WPM with many errors' },
-      { num: 5, title: 'Know the passage type', text: 'EPFO SSA passages consist of general administrative and social security notifications' },
-      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
+      { num: 5, title: 'Varied passages', text: 'Practise with administrative and general passages so unfamiliar words do not slow you down' },
+      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in the first minutes, then hold a steady pace to the end' }
     ]
   },
   errorEvaluationRules: practiceErrorEvaluation,
@@ -203,32 +178,32 @@ export const epfoSsaData: ExamInfoData = {
     {
       tag: 'SPEED WPM',
       q: 'What is the required typing speed for EPFO SSA skill test?',
-      a: 'The requirement is 35 WPM in English (equivalent to 10,500 KDPH) or 30 WPM in Hindi (equivalent to 9,000 KDPH) over a 10-minute duration.'
+      a: 'In the 2023 recruitment it was 35 w.p.m. in English (10,500 key depressions per hour) or 30 w.p.m. in Hindi (9,000 key depressions per hour) on computer. Check the next EPFO notice for the current requirement and test duration.'
     },
     {
       tag: 'EXAM BODY',
       q: 'Which agency conducts the EPFO SSA typing skill test?',
-      a: 'The EPFO SSA Skill Test is conducted by the National Testing Agency (NTA) on computer-based test terminals.'
+      a: 'EPFO conducted the 2023 SSA recruitment through the National Testing Agency (NTA). The next notice will name the agency for that cycle.'
     },
     {
       tag: 'HINDI FONT',
       q: 'Which Hindi font and layout are used for EPFO SSA test?',
-      a: 'For Hindi typing, Mangal font with Inscript keyboard layout is used during the NTA skill test.'
+      a: 'We could not confirm an official font or keyboard layout. Check the notice and test instructions for your recruitment.'
     },
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during EPFO SSA typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed during the test. Candidates can correct errors anytime during the 10-minute session.'
+      a: 'Whether Backspace and Delete may be used is set by your recruitment’s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
       tag: 'MERIT & MARKS',
       q: 'Are EPFO SSA typing test marks added to final merit list?',
-      a: 'No, the EPFO SSA typing test is purely qualifying in nature. Passing it is mandatory to qualify Stage-2 for final appointment.'
+      a: 'In the 2023 recruitment the skill test was qualifying in nature. Check the next EPFO notice for how it is treated.'
     },
     {
       tag: 'EVALUATION RULES',
       q: 'How are mistakes evaluated in EPFO SSA typing test?',
-      a: 'Full Mistakes (omissions, substitutions, additions) incur 1.0 penalty while Half Mistakes (spacing, capitalization, punctuation, spelling) incur 0.5 penalty.'
+      a: 'How mistakes are counted is set by your recruitment’s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
     }
   ],
   relatedTests: [
@@ -239,8 +214,8 @@ export const epfoSsaData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, speed requirements, and software layouts are subject to change with each recruitment cycle. This page provides general guidance based on recent official EPFO / NTA SSA notifications.',
+    text: 'Speed requirements on this page come from the 2023 EPFO SSA recruitment notice. Patterns can change with each recruitment, so always check the next EPFO notice.',
     officialUrl: 'https://epfindia.gov.in',
-    officialLabel: 'epfindia.gov.in'
+    officialLabel: 'epfindia.gov.in — check the latest notice'
   }
 };

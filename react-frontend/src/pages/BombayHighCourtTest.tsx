@@ -15,7 +15,7 @@ const BombayHighCourtTest: React.FC = () => (
   <div id="bombay-high-court-test-page">
     <Helmet>
       <title>Bombay High Court Clerk Typing Test — Free Legal Practice | TypingHub</title>
-      <meta name="description" content="Practice Bombay High Court Clerk / Typist typing test online for free." />
+      <meta name="description" content="Free Bombay High Court clerk and typist typing practice: 10-minute sessions on English legal passages with WPM and accuracy reports. Check your notice." />
       <link rel="canonical" href="https://typinghub.in/bombay-high-court-test" />
     </Helmet>
     <TypingEngine config={config} hideDurationSelector={true} />

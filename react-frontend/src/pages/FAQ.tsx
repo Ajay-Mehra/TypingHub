@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { isPhoneViewport } from '../utils/phoneLayout';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -278,8 +279,11 @@ const FAQ: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [openIds, setOpenIds] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
-    faqList.forEach((item) => {
-      initial[item.id] = true;
+    // Desktop (and crawler snapshots) open every answer. Phones open only the
+    // first so the list is scannable; closed answers stay in the DOM.
+    const compact = isPhoneViewport();
+    faqList.forEach((item, index) => {
+      initial[item.id] = !compact || index === 0;
     });
     return initial;
   });
@@ -539,6 +543,7 @@ const FAQ: React.FC = () => {
                     className="faq-item-header"
                     onClick={() => toggleAccordion(item.id)}
                     aria-expanded={isOpen}
+                    aria-controls={`faq-answer-${item.id}`}
                   >
                     <div className="faq-header-left">
                       <span className="faq-category-tag">{item.category}</span>
@@ -550,8 +555,8 @@ const FAQ: React.FC = () => {
                     />
                   </button>
 
-                  {isOpen && (
-                    <div className="faq-item-body">
+                  {(
+                    <div className="faq-item-body" id={`faq-answer-${item.id}`} hidden={!isOpen}>
                       <div className="faq-answer-prose">{item.answer}</div>
 
                       {item.tip && (

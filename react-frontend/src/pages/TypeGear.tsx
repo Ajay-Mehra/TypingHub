@@ -11,6 +11,7 @@ import {
 	faChevronDown, faGraduationCap, faBoxOpen, faCreditCard, faExternalLinkAlt
 } from '@fortawesome/free-solid-svg-icons';
 import ProductCard from '../components/ProductCard/ProductCard';
+import { isPhoneViewport } from '../utils/phoneLayout';
 import { Product, getAffiliateBuyLabel, getAffiliateHref } from '../types/Product';
 import { productAPI, cartAPI, orderAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -69,6 +70,8 @@ const HERO_SLIDES = [
 ];
 
 const TypeGear: React.FC = () => {
+	// FAQ answers start collapsed on phones only; desktop and crawlers see them open.
+	const [faqOpen] = useState(() => !isPhoneViewport());
 	const navigate = useNavigate();
 	const { user, isAuthenticated, logout } = useAuth();
 
@@ -1009,75 +1012,75 @@ const TypeGear: React.FC = () => {
 				<p className="home-section-subtext">Find quick answers to common queries regarding TypeGear orders, shipping, and affiliate links.</p>
 
 				<div className="faq-grid-clean">
-					<div className="faq-card-clean">
-						<div className="faq-card-header">
+					<details className="faq-card-clean" open={faqOpen}>
+						<summary className="faq-card-header">
 							<span className="faq-pill">SHIPPING</span>
 							<h3>Shipping time kitna lagta hai?</h3>
-						</div>
+						</summary>
 						<p className="faq-answer-clean">
 							Amazon / Flipkart products ke liye 1–3 business days mein delivery hoti hai. TypeGear Direct products 2–4 days mein delivered hote hain.
 						</p>
-					</div>
+					</details>
 
-					<div className="faq-card-clean">
-						<div className="faq-card-header">
+					<details className="faq-card-clean" open={faqOpen}>
+						<summary className="faq-card-header">
 							<span className="faq-pill">AFFILIATE</span>
 							<h3>Kya extra charge pay karna padta hai?</h3>
-						</div>
+						</summary>
 						<p className="faq-answer-clean">
 							Bilkul nahi! Affiliate links se khareedne par aapko exact same price (aur exclusive discount) milta hai.
 						</p>
-					</div>
+					</details>
 
-					<div className="faq-card-clean">
-						<div className="faq-card-header">
+					<details className="faq-card-clean" open={faqOpen}>
+						<summary className="faq-card-header">
 							<span className="faq-pill">EXAM READY</span>
 							<h3>SSC CGL / RRB exam ke liye konsa keyboard best hai?</h3>
-						</div>
+						</summary>
 						<p className="faq-answer-clean">
 							Standard membrane full-size keyboards (HP K1500 / Dell KB216) exam hall simulation ke liye best hain.
 						</p>
-					</div>
+					</details>
 
-					<div className="faq-card-clean">
-						<div className="faq-card-header">
+					<details className="faq-card-clean" open={faqOpen}>
+						<summary className="faq-card-header">
 							<span className="faq-pill">RETURN</span>
 							<h3>Return policy kya hai?</h3>
-						</div>
+						</summary>
 						<p className="faq-answer-clean">
 							Amazon / Flipkart purchases par standard 7-day replacement guarantee hoti hai. TypeGear Direct products par 7-day hassle-free returns hain.
 						</p>
-					</div>
+					</details>
 
-					<div className="faq-card-clean">
-						<div className="faq-card-header">
+					<details className="faq-card-clean" open={faqOpen}>
+						<summary className="faq-card-header">
 							<span className="faq-pill">PAYMENT</span>
 							<h3>Kaun se payment options available hain?</h3>
-						</div>
+						</summary>
 						<p className="faq-answer-clean">
 							TypeGear Direct par UPI, debit/credit card, net banking aur Cash on Delivery — sab Razorpay ke through secure hain. Amazon / Flipkart products par unke apne payment options milte hain.
 						</p>
-					</div>
+					</details>
 
-					<div className="faq-card-clean">
-						<div className="faq-card-header">
+					<details className="faq-card-clean" open={faqOpen}>
+						<summary className="faq-card-header">
 							<span className="faq-pill">WARRANTY</span>
 							<h3>Warranty claim kaise karein?</h3>
-						</div>
+						</summary>
 						<p className="faq-answer-clean">
 							Har product apni brand warranty ke saath aata hai (zyadatar keyboards par 1 saal). Invoice sambhaal kar rakhein — claim seller ya brand service centre se direct hota hai, aur hamari support desk aapko sahi jagah point kar degi.
 						</p>
-					</div>
+					</details>
 
-					<div className="faq-card-clean">
-						<div className="faq-card-header">
+					<details className="faq-card-clean" open={faqOpen}>
+						<summary className="faq-card-header">
 							<span className="faq-pill">BUDGET</span>
 							<h3>Kam budget mein exam practice ke liye kya lein?</h3>
-						</div>
+						</summary>
 						<p className="faq-answer-clean">
 							₹700–₹1,200 ka full-size membrane keyboard exam hall ke liye kaafi hai. Mechanical switches speed practice ke liye achhe hain, lekin DEST / NTPC clear karne ke liye zaroori nahi.
 						</p>
-					</div>
+					</details>
 				</div>
 			</section>
 

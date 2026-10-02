@@ -40,6 +40,8 @@ import typingPostureImg from '../../assets/typing-posture-guide.png';
 import fingerStretchesImg from '../../assets/finger-stretches-guide.png';
 import wristPostureImg from '../../assets/wrist-posture-guide.png';
 import homeRowHandImg from '../../assets/home-row-hand-guide.png';
+import '../AboutUs.css'; // shared unscoped trust-chip rules
+import { isPhoneViewport } from '../../utils/phoneLayout';
 import './CompleteTypingCourse.css';
 import { readJSON } from '../../utils/safeStorage';
 import { courseService } from '../../services/courseService';
@@ -75,6 +77,8 @@ interface Phase {
 }
 
 const CompleteTypingCourse: React.FC = () => {
+  // FAQ answers start collapsed on phones only; desktop and crawlers see them open.
+  const [faqOpen] = useState(() => !isPhoneViewport());
   const navigate = useNavigate();
   const { user } = useAuth();
   const { isCoursePurchased, isCourseExpired } = useCourse();
@@ -749,13 +753,13 @@ const CompleteTypingCourse: React.FC = () => {
 
           <div className="faq-grid-clean">
             {faqs.map((faq, index) => (
-              <div className="faq-item" key={index}>
-                <div className="faq-item-body">
+              <details className="faq-item" key={index} open={faqOpen}>
+                <summary className="faq-item-body">
                   <span className="faq-item-topic">{faq.pill}</span>
                   <h3>{faq.q}</h3>
-                  <p className="faq-item-answer">{faq.a}</p>
-                </div>
-              </div>
+                </summary>
+                <p className="faq-item-answer">{faq.a}</p>
+              </details>
             ))}
           </div>
 

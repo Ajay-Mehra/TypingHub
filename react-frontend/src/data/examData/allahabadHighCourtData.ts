@@ -4,6 +4,7 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const allahabadHighCourtData: ExamInfoData = {
   examName: 'Allahabad High Court Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['allahabad-high-court-test'],
   overview: [
     "<strong>Allahabad High Court typing practice</strong> on this page uses a 20-minute session to build sustained accuracy on legal text. Confirm your post and recruitment year before choosing a practice pattern.",
@@ -85,33 +86,21 @@ export const allahabadHighCourtData: ExamInfoData = {
     ]
   },
   testPattern: {
-    "title": "Run a Useful Practice Session",
-    "card1": {
-      "title": "Before typing",
-      "items": [
-        {
-          "text": "Choose the language and duration you need to practise."
-        },
-        {
-          "text": "Check the required keyboard layout against your recruitment instructions."
-        },
-        {
-          "text": "Use a fresh passage so you test reading and typing together."
-        }
+    title: "Practise the 2021 Reference Format",
+    card1: {
+      title: "What the dated reference describes",
+      items: [
+        { text: "About 500 words of English text to be typed in 20 minutes." },
+        { text: "That is 25 words a minute just to reach the last line, which matches the 25 WPM minimum in the same document." },
+        { text: "Marks were out of 50 with 25 as the minimum; this page reports speed and errors, not those marks." }
       ]
     },
-    "card2": {
-      "title": "After typing",
-      "items": [
-        {
-          "text": "Compare completion, net speed and accuracy."
-        },
-        {
-          "text": "Review missed text before doing faster attempts."
-        },
-        {
-          "text": "Repeat difficult words in a short drill, then move to another passage."
-        }
+    card2: {
+      title: "How to use the 20-minute timer here",
+      items: [
+        { text: "Treat finishing all 500 words inside the timer as the first goal, then reduce errors." },
+        { text: "At the 10-minute mark you should be past the halfway point of the passage." },
+        { text: "Record where you stopped if time ran out; that line shows how far your pace is short." }
       ]
     }
   },
@@ -141,28 +130,12 @@ export const allahabadHighCourtData: ExamInfoData = {
     }
   },
   preparationTips: {
-    "title": "A Practical Training Routine",
-    "tips": [
-      {
-        "num": 1,
-        "title": "Record a baseline",
-        "text": "Complete one fresh timed passage and note your frequent mistakes."
-      },
-      {
-        "num": 2,
-        "title": "Train the weak keys",
-        "text": "Use a short drill for the combinations you repeatedly mistype."
-      },
-      {
-        "num": 3,
-        "title": "Review reading accuracy",
-        "text": "Check names, numbers and punctuation against the reference before pushing speed."
-      },
-      {
-        "num": 4,
-        "title": "Repeat and compare",
-        "text": "Compare full sessions at the same duration and language. Progress is personal and does not predict an official score."
-      }
+    title: "A Four-Week Plan for Long Legal Passages",
+    tips: [
+      { num: 1, title: "Week 1: steady 10-minute runs", text: "Type legal passages for 10 minutes at a pace that keeps accuracy high. Aim to reach about 250 words without rushing." },
+      { num: 2, title: "Week 2: legal vocabulary", text: "Drill words that recur in judgments and orders, such as petitioner, respondent, aforesaid, hereinafter and appellant, until you type them without looking." },
+      { num: 3, title: "Week 3: full 20-minute sessions", text: "Move to the full 20 minutes. Note whether errors rise in the last five minutes; that is a stamina gap, not a speed gap." },
+      { num: 4, title: "Week 4: numbers and citations", text: "Practise section numbers, dates, case numbers and brackets, which are easy to drop when typing fast." }
     ]
   },
   testDayInstructions: {
@@ -243,23 +216,11 @@ export const allahabadHighCourtData: ExamInfoData = {
     }
   },
   proTips: {
-    "title": "Improve from Your Own Report",
-    "tips": [
-      {
-        "num": 1,
-        "title": "Use full sessions",
-        "text": "Short bursts do not show whether accuracy lasts for the complete timer."
-      },
-      {
-        "num": 2,
-        "title": "Track omissions",
-        "text": "If you skip words or a line, slow down the reading step before increasing typing speed."
-      },
-      {
-        "num": 3,
-        "title": "Use comparable attempts",
-        "text": "Record the same language and duration over three fresh passages before judging improvement."
-      }
+    title: "Reading Your 20-Minute Report",
+    tips: [
+      { num: 1, title: "Split the session in two", text: "Compare the words typed in the first and second ten minutes. A large drop means you should train longer sessions before trying to type faster." },
+      { num: 2, title: "Count dropped lines", text: "Long legal sentences make it easy to skip a line. If the report shows missing text in blocks, slow your reading, not your fingers." },
+      { num: 3, title: "Check the dated scope", text: "The 2021 document covers RO/ARO/Computer Assistant. Confirm the pattern for your own post before copying its timing." }
     ]
   },
   errorEvaluationRules: practiceErrorEvaluation,
@@ -286,7 +247,7 @@ export const allahabadHighCourtData: ExamInfoData = {
     }
   ],
   relatedTests: [
-    { title: 'Supreme Court JCA', sub: '35 WPM / 50 Marks', path: '/supreme-court-jca-test' },
+    { title: 'Supreme Court JCA', sub: '35 WPM / 3% errors', path: '/supreme-court-jca-test' },
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
     { title: 'Patna High Court Test', sub: '30 WPM / Court', path: '/patna-high-court-test' },
     { title: 'UPSSSC JA Test', sub: '25 WPM / Kruti Dev', path: '/upsssc-junior-assistant-test' },

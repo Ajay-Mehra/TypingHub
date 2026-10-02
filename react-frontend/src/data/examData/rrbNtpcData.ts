@@ -4,22 +4,23 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const rrbNtpcData: ExamInfoData = {
   examName: 'RRB NTPC Typing Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'pwdAccommodations'],
   ...examUniqueCopy['rrb-ntpc-test'],
   overview: [
-    'The <strong>RRB NTPC Computer Based Typing Skill Test (CBTST)</strong> is a mandatory qualifying evaluation phase for posts such as Senior Clerk-cum-Typist, Junior Accounts Assistant-cum-Typist, Senior Time Keeper, Accounts Clerk-cum-Typist, and Junior Clerk-cum-Typist in Indian Railways.',
-    'Candidates must achieve a minimum typing speed of <strong>30 WPM in English</strong> or <strong>25 WPM in Hindi</strong> (on Kruti Dev 010 or Mangal fonts with Remington Gail layout) over a duration of <strong>10 minutes</strong>. Crucially, <strong>Backspace key is DISABLED</strong> during the actual exam.'
+    'The <strong>RRB NTPC Computer Based Typing Skill Test (CBTST)</strong> is a qualifying stage for typist posts such as Senior Clerk-cum-Typist, Junior Accounts Assistant-cum-Typist, Senior Time Keeper, Accounts Clerk-cum-Typist, and Junior Clerk-cum-Typist in Indian Railways.',
+    'As described in the CBTST instructions for CEN 06/2024, candidates need <strong>30 WPM in English</strong> or <strong>25 WPM in Hindi</strong> over <strong>10 minutes</strong>, and editing tools such as <strong>Backspace and Delete are not permitted</strong>. Hindi typing uses Kruti Dev or Mangal font. Check the CBTST instructions for your own CEN.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'Fixed 10-minute computer-based skill test' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '30 WPM (Eng) / 25 WPM (Hin)', sub: '300 words (English) or 250 words (Hindi)' },
-    { icon: '🌐', label: 'Hindi Fonts', value: 'Kruti Dev 010 & Mangal', sub: 'Remington Gail keyboard layout' },
-    { icon: '🚫', label: 'Backspace Rule', value: 'DISABLED (No Correction)', sub: 'Editing/movement keys locked during test' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Qualifying Only', sub: 'No marks added to CBT-2 score — pass/fail' },
-    { icon: '💻', label: 'Equipment', value: 'RRB Test Computers', sub: 'Railway Recruitment Board test centers' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Typed into text box below displayed text' },
-    { icon: '⚙️', label: 'Error Allowance', value: '5% Error Margin', sub: '5% errors forgiven; extra errors incur 10-word penalty' }
+    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'Computer-based typing skill test' },
+    { icon: '⌨️', label: 'Minimum Speed', value: '30 WPM (Eng) / 25 WPM (Hin)', sub: 'At least 300 words (English) or 250 words (Hindi)' },
+    { icon: '🌐', label: 'Hindi Font', value: 'Kruti Dev or Mangal', sub: 'Check your CEN instructions' },
+    { icon: '🚫', label: 'Editing Keys', value: 'Not Permitted', sub: 'Editing tools such as Backspace / Delete not allowed' },
+    { icon: '🏆', label: 'Nature of Test', value: 'Qualifying', sub: 'CBTST is qualifying in nature' },
+    { icon: '♿', label: 'PwBD', value: 'Exemption possible', sub: 'Eligible PwBD candidates with the prescribed certificate' },
+    { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Typed on computer' },
+    { icon: '⚙️', label: 'Evaluation (CEN 06/2024)', value: '5% of words ignored', sub: 'Then 10 words per remaining mistake — check your CEN' }
   ],
   eligiblePosts: {
     title: 'Posts Requiring Railway Typing Test',
@@ -30,70 +31,63 @@ export const rrbNtpcData: ExamInfoData = {
       'Accounts Clerk-cum-Typist (Level 2)',
       'Junior Clerk-cum-Typist (Level 2)'
     ],
-    footerNote: 'Speed formula: Net WPM = [Total Words Typed - (Final Mistakes × 10)] / 10 Minutes.'
+    footerNote: 'As described in the CBTST instructions for CEN 06/2024: mistakes up to 5% of words typed are ignored, then 10 words are deducted for each remaining mistake. Check your CEN’s instructions.'
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Category', 'Min Speed Required', 'Status'],
+    title: 'Qualifying Standards',
+    tableHeaders: ['Language', 'Minimum Speed', 'Status'],
     tableRows: [
-      { category: 'UR (Unreserved)', requirement: '30 WPM Eng / 25 WPM Hin (Min 5% Error)', statusBadge: { text: 'Qualifying Standard', type: 'green' } },
-      { category: 'EWS', requirement: '30 WPM Eng / 25 WPM Hin (Min 5% Error)', statusBadge: { text: 'Qualifying Standard', type: 'green' } },
-      { category: 'OBC', requirement: '30 WPM Eng / 25 WPM Hin (Min 5% Error)', statusBadge: { text: 'Qualifying Standard', type: 'yellow' } },
-      { category: 'SC / ST', requirement: '30 WPM Eng / 25 WPM Hin (Min 5% Error)', statusBadge: { text: 'Qualifying Standard', type: 'red' } },
-      { category: 'PwBD (OH/VH)', requirement: 'Exemption available upon medical cert', statusBadge: { text: '+5 min extra', type: 'blue' } }
+      { category: 'English', requirement: '30 WPM (at least 300 words in 10 minutes)', statusBadge: { text: 'Qualifying', type: 'green' } },
+      { category: 'Hindi (Kruti Dev or Mangal)', requirement: '25 WPM (at least 250 words in 10 minutes)', statusBadge: { text: 'Qualifying', type: 'green' } },
+      { category: 'PwBD', requirement: 'Eligible candidates may be exempted on submitting the prescribed certificate', statusBadge: { text: 'Check PwBD clause', type: 'blue' } }
     ],
-    tableFooter: 'Test is qualifying in nature. 5% of total words typed are ignored as free error margin.',
+    tableFooter: 'Based on reported CBTST instructions for CEN 06/2024. Check the instructions for your CEN.',
     notes: [
-      { text: 'Qualifying standards require minimum 30 WPM English (300 words) or 25 WPM Hindi (250 words)', isWarning: false },
-      { text: '5% error margin relative to total words typed is forgiven during speed evaluation', isWarning: false },
-      { text: 'Retyping passage from beginning is encouraged if completed before 10-minute timer', isWarning: false },
-      { text: 'Only net correct words typed are counted for qualifying speed calculation', isWarning: false },
-      { text: 'Backspace key is strictly DISABLED — errors cannot be deleted or corrected', isWarning: true },
-      { text: 'Failing the skill test leads to complete disqualification from final merit list', isWarning: true }
+      { text: 'Minimum speed is 30 WPM in English (300 words) or 25 WPM in Hindi (250 words) in 10 minutes', isWarning: false },
+      { text: 'As described for CEN 06/2024: mistakes up to 5% of words typed are ignored, then 10 words per mistake are deducted', isWarning: false },
+      { text: 'Eligible PwBD candidates may be exempted from CBTST on submitting the prescribed certificate', isWarning: false },
+      { text: 'Editing tools such as Backspace and Delete are not permitted', isWarning: true },
+      { text: 'CBTST is qualifying — you must clear it for the typist posts', isWarning: true }
     ]
   },
   testPattern: {
     title: 'Test Pattern — How RRB NTPC CBTST is Conducted',
     card1: {
-      title: 'Step-by-Step Process',
+      title: 'What the Instructions Describe',
       items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at an RRB designated computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Personal details shown on screen — candidate must verify and click CONFIRM' },
-        { badge: '4', badgeType: 'info', text: 'An English or Hindi passage (~300 words) is displayed on screen' },
-        { badge: '5', badgeType: 'info', text: 'Timer starts — candidate types the text into box within 10 minutes' },
-        { badge: '6', badgeType: 'info', text: 'After 10 minutes, software auto-locks and evaluates net WPM' }
+        { badge: '1', badgeType: 'info', text: 'The test is taken on computer' },
+        { badge: '2', badgeType: 'info', text: 'Candidates type in English or Hindi (Kruti Dev or Mangal font)' },
+        { badge: '3', badgeType: 'info', text: 'Duration is 10 minutes' },
+        { badge: '4', badgeType: 'info', text: 'Minimum: 300 words in English or 250 words in Hindi' },
+        { badge: '5', badgeType: 'info', text: 'The test is qualifying in nature' }
       ]
     },
     card2: {
-      title: 'Software & Error Handling',
+      title: 'Error Handling (CEN 06/2024)',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'RRB uses official computer-based evaluation software' },
-        { badge: '✗', badgeType: 'warn', text: 'Backspace and delete keys are strictly DISABLED during actual test' },
-        { badge: '✓', badgeType: 'ok', text: 'Retyping passage from start is allowed if you finish before 10 min' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot move cursor back or edit typed text' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
-        { badge: 'i', badgeType: 'info', text: 'Result is declared as Qualified / Not Qualified online' }
+        { badge: '✗', badgeType: 'warn', text: 'Editing tools such as Backspace and Delete are not permitted' },
+        { badge: 'i', badgeType: 'info', text: 'Mistakes up to 5% of words typed are ignored' },
+        { badge: 'i', badgeType: 'info', text: 'Each remaining mistake deducts 10 words' },
+        { badge: 'i', badgeType: 'info', text: 'Check the CBTST instructions for your own CEN — rules can change' }
       ]
     }
   },
   guidelines: {
     title: 'Important Guidelines',
     card1: {
-      title: '✅ What is Allowed',
+      title: '✅ What to Do',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Retyping the passage from start if finished before 10 minutes' },
-        { badge: '✓', badgeType: 'ok', text: 'Choosing Kruti Dev 010 or Mangal Remington Gail font for Hindi' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting PwBD accommodations (scribe / extra time) if pre-approved' },
-        { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
+        { badge: '✓', badgeType: 'ok', text: 'Read the CBTST instructions for your CEN before test day' },
+        { badge: '✓', badgeType: 'ok', text: 'Hindi typists: practise on Kruti Dev or Mangal font' },
+        { badge: '✓', badgeType: 'ok', text: 'Ask the invigilator for help with login or technical issues' },
+        { badge: '✓', badgeType: 'ok', text: 'PwBD candidates: check the exemption clause and certificate needed' }
       ]
     },
     card2: {
       title: '❌ What is NOT Allowed',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Using Backspace, Delete, or arrow keys to correct mistakes' },
-        { badge: '✗', badgeType: 'warn', text: 'Using personal laptops, keyboards, or external devices' },
+        { badge: '✗', badgeType: 'warn', text: 'Editing tools such as Backspace and Delete' },
+        { badge: '✗', badgeType: 'warn', text: 'Bringing personal keyboards or electronic devices' },
         { badge: '✗', badgeType: 'warn', text: 'Talking or communicating with other candidates during the test' },
         { badge: '✗', badgeType: 'warn', text: 'Using mobile phones or electronic devices in the test hall' },
         { badge: '✗', badgeType: 'warn', text: 'Leaving the seat without invigilator permission' }
@@ -113,9 +107,9 @@ export const rrbNtpcData: ExamInfoData = {
     col2Title: 'Content & Keyboard Tips',
     col2Tips: [
       { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
-      { num: 2, title: 'Hindi Alt Codes', text: 'Practice Kruti Dev / Mangal special code keys' },
+      { num: 2, title: 'Hindi font', text: 'Practise on the font you will use — Kruti Dev or Mangal' },
       { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with Indian Railway notices, official letters, and general English' },
+      { num: 4, title: 'Familiar content', text: 'Practice with official letters, notices and general passages' },
       { num: 5, title: 'Error tolerance', text: 'Stay calm after making an error — move to next word immediately' }
     ]
   },
@@ -124,9 +118,9 @@ export const rrbNtpcData: ExamInfoData = {
     card1: {
       title: 'Before the Test',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Arrive at least 30 minutes early — late entry may not be permitted' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry Admit Card, original photo ID (Aadhaar / PAN / Passport), and recent photo' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry all relevant disability / category certificates if applicable' },
+        { badge: '✓', badgeType: 'ok', text: 'Arrive early and follow the reporting time on your call letter' },
+        { badge: '✓', badgeType: 'ok', text: 'Carry the documents and photo ID your call letter asks for' },
+        { badge: '✓', badgeType: 'ok', text: 'Carry any certificates required, such as a PwBD certificate, if applicable' },
         { badge: '✓', badgeType: 'ok', text: 'Do light finger warm-up exercises before entering the hall' },
         { badge: '✗', badgeType: 'warn', text: 'Do not carry mobile phones, smart watches, or electronic gadgets' }
       ]
@@ -134,30 +128,27 @@ export const rrbNtpcData: ExamInfoData = {
     card2: {
       title: 'During the Test',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Verify your personal details on screen carefully before clicking CONFIRM' },
+        { badge: '✓', badgeType: 'ok', text: 'Check your details on screen carefully if asked to confirm them' },
         { badge: '✓', badgeType: 'ok', text: 'Maintain proper posture — feet flat, back straight, wrists relaxed' },
-        { badge: '✓', badgeType: 'ok', text: 'Type continuously — do not pause or try to fix errors since backspace is disabled' },
-        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not press Backspace — it will not work and breaks typing rhythm' }
+        { badge: '✓', badgeType: 'ok', text: 'Type continuously — editing tools such as Backspace are not permitted' },
+        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' }
       ]
     }
   },
   pwdAccommodations: {
     title: 'PWD & Special Accommodations',
     card1: {
-      title: 'Orthopedically Handicapped (OH)',
+      title: 'CBTST Exemption',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from skill test available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for RRB verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get relaxed speed thresholds' }
+        { badge: 'i', badgeType: 'info', text: 'Eligible PwBD candidates may be exempted from CBTST on submitting the prescribed certificate' },
+        { badge: '✓', badgeType: 'ok', text: 'Check your CEN for who is eligible and which certificate is required' }
       ]
     },
     card2: {
-      title: 'Other PwBD Categories',
+      title: 'Check Your CEN',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes in typing test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { badge: 'i', badgeType: 'info', text: 'Any other PwBD provisions are set out in the CEN and CBTST instructions' },
+        { badge: '✓', badgeType: 'ok', text: 'Keep the required certificates ready before the test' }
       ]
     }
   },
@@ -166,15 +157,15 @@ export const rrbNtpcData: ExamInfoData = {
     card1: {
       title: 'During Practice',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Practicing with Backspace enabled when exam strictly disables it' },
+        { badge: '✗', badgeType: 'warn', text: 'Practising with Backspace when the test does not permit editing tools' },
         { badge: '✗', badgeType: 'warn', text: 'Looking at keyboard instead of screen/passage' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing Kruti Dev / Mangal Remington Gail font' }
+        { badge: '✗', badgeType: 'warn', text: 'Hindi typists not practising on Kruti Dev or Mangal font' }
       ]
     },
     card2: {
       title: 'During Test',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Wasting time trying to press backspace key' },
+        { badge: '✗', badgeType: 'warn', text: 'Wasting time reaching for the Backspace key' },
         { badge: '✗', badgeType: 'warn', text: 'Stopping after making an error instead of moving ahead' },
         { badge: '✗', badgeType: 'warn', text: 'Not confirming personal details before test begins' }
       ]
@@ -191,11 +182,11 @@ export const rrbNtpcData: ExamInfoData = {
   proTips: {
     title: 'Pro Tips for Success',
     tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice 10-min timed tests strictly with Backspace DISABLED" },
-      { num: 2, title: 'Error budget (5%)', text: 'At 300 words, you get 15 free mistakes. Use steady pace rather than rushing' },
+      { num: 1, title: 'Simulate exam conditions', text: 'Practice 10-min timed tests with Backspace disabled' },
+      { num: 2, title: 'Error margin (CEN 06/2024)', text: 'As described for CEN 06/2024, mistakes up to 5% of words typed are ignored — about 15 at 300 words. Check your CEN' },
       { num: 3, title: 'No-correction mindset', text: 'If a word is typed wrong, hit spacebar and move to next word immediately' },
-      { num: 4, title: 'Consistent WPM target', text: 'Aim for 35–40 WPM to comfortably qualify under Railway evaluation' },
-      { num: 5, title: 'Know the passage type', text: 'Passages consist of Railway admin notices, official letters, and general text' },
+      { num: 4, title: 'Consistent WPM target', text: 'Aim for 35–40 WPM so mistakes do not pull you below the minimum' },
+      { num: 5, title: 'Varied passages', text: 'Practise with official letters, notices and general text' },
       { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
     ]
   },
@@ -204,32 +195,37 @@ export const rrbNtpcData: ExamInfoData = {
     {
       tag: 'BACKSPACE RULE',
       q: 'Is Backspace key allowed during RRB NTPC typing test?',
-      a: 'No! Backspace, Delete, and arrow keys are strictly DISABLED during the actual RRB NTPC typing skill test.'
+      a: 'No. The CBTST instructions for CEN 06/2024 say editing tools such as Backspace and Delete are not permitted. Check the instructions for your CEN.'
     },
     {
       tag: 'SPEED WPM',
       q: 'What is the required typing speed for RRB NTPC posts?',
-      a: 'The requirement is 30 WPM in English (300 words) or 25 WPM in Hindi (250 words) over a 10-minute test duration.'
+      a: 'The requirement is 30 WPM in English (at least 300 words) or 25 WPM in Hindi (at least 250 words) over a 10-minute test.'
     },
     {
       tag: 'ERROR MARGIN',
       q: 'What is the error allowance percentage in RRB NTPC typing test?',
-      a: 'A 5% error margin relative to total words typed is ignored as free error allowance during calculation.'
+      a: 'As described in the CBTST instructions for CEN 06/2024, mistakes up to 5% of words typed are ignored. Check your CEN’s instructions.'
     },
     {
       tag: 'HINDI FONTS',
       q: 'Which Hindi fonts are allowed in RRB NTPC typing test?',
-      a: 'Candidates can choose between Kruti Dev 010 or Mangal font with Remington Gail keyboard layout.'
+      a: 'Hindi typing uses Kruti Dev or Mangal font. Check your CEN’s instructions for details.'
+    },
+    {
+      tag: 'PWBD',
+      q: 'Are PwBD candidates exempted from the RRB NTPC typing test?',
+      a: 'Eligible PwBD candidates may be exempted from CBTST on submitting the prescribed certificate. Check your CEN for eligibility and the certificate format.'
     },
     {
       tag: 'MERIT & MARKS',
       q: 'Are RRB NTPC typing test marks added to final merit list?',
-      a: 'No, the RRB NTPC typing test is purely qualifying in nature. Passing it is mandatory for Level 2 & 5 typing posts.'
+      a: 'No. CBTST is qualifying in nature; you must clear it for the typist posts.'
     },
     {
       tag: 'EVALUATION RULES',
       q: 'How is net typing speed calculated in RRB NTPC?',
-      a: 'Net WPM = [Total Words Typed - (Final Count of Mistakes × 10)] / 10 Minutes.'
+      a: 'As described in the CBTST instructions for CEN 06/2024: mistakes up to 5% of words typed are ignored, then 10 words are deducted for each remaining mistake. Check your CEN’s instructions, as the method can change.'
     }
   ],
   relatedTests: [
@@ -240,8 +236,8 @@ export const rrbNtpcData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
   ],
   disclaimer: {
-    text: 'Exam rules, backspace restrictions, and evaluation formulas are subject to change with each RRB notification. Always refer to official Railway Recruitment Board guidelines.',
-    officialUrl: 'https://indianrailways.gov.in',
-    officialLabel: 'indianrailways.gov.in'
+    text: 'Rules on this page follow reported CBTST instructions for CEN 06/2024. Speed, editing and evaluation rules can change with each CEN, so always check the CEN notice and CBTST instructions on your RRB’s website.',
+    officialUrl: 'https://www.rrbcdg.gov.in/',
+    officialLabel: 'rrbcdg.gov.in — check your CEN notice'
   }
 };

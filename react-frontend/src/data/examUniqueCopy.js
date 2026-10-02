@@ -27,40 +27,40 @@ const examUniqueCopy = {
   },
   'rrb-ntpc-test': {
     heading: 'RRB NTPC Typing Test',
-    description: 'RRB NTPC CBTST is 10 minutes at 30 WPM English or 25 WPM Hindi on Kruti Dev or Mangal with Remington Gail. Backspace is disabled in the live railway test.',
+    description: 'RRB NTPC CBTST practice: 10 minutes at 30 WPM English or 25 WPM Hindi in Kruti Dev or Mangal. Check your CEN for the exact editing-key and layout rules.',
     whatDiffers: [
       'Railway CBTST turns Backspace and most editing keys off. SSC and most court pages still allow correction. If you practise only with Backspace, the railway hall feels like a different exam.',
-      'Hindi is Kruti Dev 010 or Mangal on Remington Gail, not a free Inscript-only choice. Speed is 30 WPM English or 25 WPM Hindi over 10 minutes for clerk-typist posts.',
+      'Hindi practice here uses Kruti Dev or Mangal fonts; confirm the keyboard layout in your CEN. Speed is 30 WPM English or 25 WPM Hindi over 10 minutes for clerk-typist posts.',
       'The test is qualifying for Senior Clerk, Junior Accounts Assistant, and related typist cadres. Net speed after locked keys matters more than pretty formatting.'
     ],
     uniqueFaqs: [
       { tag: 'BACKSPACE', q: 'Can I correct a typo in RRB NTPC CBTST?', a: 'In the live railway skill test Backspace is disabled. Train without editing keys, not only on SSC-style engines that allow delete.' },
-      { tag: 'HINDI', q: 'Which Hindi keyboard does NTPC use?', a: 'Kruti Dev 010 or Mangal with Remington Gail layout, as notified for that CBTST cycle.' }
+      { tag: 'HINDI', q: 'Which Hindi keyboard does NTPC use?', a: 'Kruti Dev or Mangal fonts are commonly listed. The keyboard layout is set by the notice for your CBTST cycle, so check it before practising.' }
     ]
   },
   'junior-assistant-test': {
     heading: 'Junior Assistant Typing Test',
-    description: 'Junior Assistant and junior clerk skill tests are usually qualifying at 30 WPM English or 25 WPM Hindi in 10 minutes with about 90% accuracy.',
+    description: 'General Junior Assistant and junior clerk typing practice. Rules differ by state and recruiting body; TypingHub uses 30 WPM English or 25 WPM Hindi in 10 minutes as a practice target.',
     whatDiffers: [
-      'This page is the general state and central Junior Assistant / junior clerk bar: 30 WPM English or 25 WPM Hindi in 10 minutes. Superintendent pages sit higher (35/30 WPM and tighter accuracy).',
+      'Junior Assistant typing rules differ by state and recruiting body. This page uses 30 WPM English or 25 WPM Hindi in 10 minutes as a TypingHub practice target, not as an official bar.',
       'It is not UPSSSC JA (5+5 minutes, both languages) and not RSMSSB LDC (marks-bearing speed plus MS Office efficiency). Those boards have their own timers.',
-      'Most Junior Assistant notifications treat typing as qualifying only. A pass keeps the dossier moving; extra WPM rarely adds written-exam marks.'
+      'Whether typing is qualifying or marks-bearing, and what accuracy is accepted, comes from your advertisement. Read it before treating any practice score as a pass.'
     ],
     uniqueFaqs: [
-      { tag: 'SPEED', q: 'What speed should a Junior Assistant target?', a: 'Plan for 30 WPM English or 25 WPM Hindi in 10 minutes unless your specific advertisement prints a different figure.' },
-      { tag: 'VS SUPERINTENDENT', q: 'Is this the same as the Superintendent test?', a: 'No. Superintendent practice on this site uses 35 WPM English or 30 WPM Hindi and a 95% accuracy target.' }
+      { tag: 'SPEED', q: 'What speed should a Junior Assistant target?', a: 'TypingHub suggests 30 WPM English or 25 WPM Hindi in 10 minutes as a practice target. Your recruiting body’s advertisement sets the real figure.' },
+      { tag: 'VS SUPERINTENDENT', q: 'Is this the same as the Superintendent test?', a: 'No. The Superintendent page uses a higher 35/30 WPM practice target, and many Superintendent posts have no typing test at all.' }
     ]
   },
   'superintendent-test': {
     heading: 'Superintendent Typing Test',
-    description: 'Superintendent and office-superintendent skill tests usually need 35 WPM English or 30 WPM Hindi in 10 minutes with about 95% accuracy.',
+    description: 'Superintendent typing practice on office English. Many Superintendent posts are filled by promotion or have no typing test; 35 WPM English or 30 WPM Hindi in 10 minutes is a practice target.',
     whatDiffers: [
-      'Superintendent copy is the departmental clerical bar, not Junior Assistant 30/25 WPM. Expect 35 WPM English or 30 WPM Hindi and closer to 95% accuracy.',
+      'Many Superintendent posts are filled by promotion or have no typing test. Where a direct-recruitment notice does include one, use 35 WPM English or 30 WPM Hindi here as a practice target.',
       'Passages are office notes, file notings, and administrative English. Court-judgment vocabulary belongs on JCA and High Court pages, not here.',
-      'The test is almost always qualifying. High speed does not replace the written paper; a fail still drops the Superintendent dossier.'
+      'If your notice includes a skill test, it decides whether typing is qualifying, the speed, and the accuracy accepted. Read that before relying on any practice score.'
     ],
     uniqueFaqs: [
-      { tag: 'ACCURACY', q: 'Why is Superintendent accuracy tighter than Junior Assistant?', a: 'Office-superintendent notifications usually print a 95% accuracy / 35 WPM English bar. Junior Assistant pages on this site use 30 WPM and about 90%.' },
+      { tag: 'NOTICE', q: 'Does every Superintendent recruitment have a typing test?', a: 'No. Many Superintendent posts are filled by promotion or have no typing test. The 35/30 WPM figures on this page are TypingHub practice targets; check your notification for the actual requirement.' },
       { tag: 'PASSAGE', q: 'Will I get a legal judgment on this test?', a: 'Unlikely. Practise file language and office English, not Supreme Court orders.' }
     ]
   },
@@ -86,28 +86,28 @@ const examUniqueCopy = {
   },
   'bihar-police-test': {
     heading: 'Bihar Police Typing Test',
-    description: 'Bihar Police BPSSC/CSBC typist and clerk skill tests are usually 10 minutes at 30 WPM English and 30 WPM Hindi on Mangal or Kruti Dev 010.',
+    description: 'Bihar Police typing practice for BPSSC/CSBC typist and clerk posts: 10-minute English and Hindi sessions in Mangal or Kruti Dev. Check your advertisement for the official speed.',
     whatDiffers: [
-      'Bihar Police asks 30 WPM in both English and Hindi over 10 minutes each. UP Police is longer (15+15) and slower on Hindi (25 WPM).',
-      'Hindi may be Mangal Inscript or Kruti Dev 010. That choice is closer to UPSSSC than to railway Remington Gail with Backspace locked.',
-      'Steno ASI, DEO, and police clerk notices share this speed band. Confirm whether your advertisement is qualifying only or carries skill-test marks.'
+      'Bihar Police practice here runs 10-minute English and Hindi sessions. BPSSC and CSBC advertisements set their own speed and accuracy, so take the official figure from your notice.',
+      'Hindi practice can use Mangal or Kruti Dev fonts. Which layout the hall uses is a notice detail, so confirm it before you train one keyboard for weeks.',
+      'Steno ASI, DEO, and police clerk notices differ. Confirm whether your advertisement is qualifying only or carries skill-test marks.'
     ],
     uniqueFaqs: [
-      { tag: 'SPEED', q: 'What is the Bihar Police typing speed?', a: 'Recent typist and clerk notices use 30 WPM English and 30 WPM Hindi in 10-minute slots.' },
-      { tag: 'VS UP POLICE', q: 'Is this the same as UP Police typing?', a: 'No. UP Police uses 15-minute papers and 25 WPM Hindi on Mangal Inscript. Bihar Police is 10 minutes and 30 WPM Hindi.' }
+      { tag: 'SPEED', q: 'What is the Bihar Police typing speed?', a: 'It depends on the post and the advertisement. TypingHub uses 30 WPM as a practice target for both languages; the BPSSC or CSBC notice gives the official requirement.' },
+      { tag: 'VS UP POLICE', q: 'Is this the same as UP Police typing?', a: 'No. They are separate boards with separate notices. A historical UPPRPB Computer Operator document described 15-minute sessions, but check the current notice for either force.' }
     ]
   },
   'aiims-crc-test': {
     heading: 'AIIMS CRC Test',
-    description: 'AIIMS CRC skill tests for JAA, LDC, DEO, and stenographer posts use 10 minutes at 35 WPM English or 30 WPM Hindi (10,500 / 9,000 KDPH) with about 95% accuracy.',
+    description: 'AIIMS CRC typing practice for JAA, LDC and DEO-style posts: 10 minutes with a 35 WPM English / 30 WPM Hindi practice target. Check your CRC notice for the official standard.',
     whatDiffers: [
-      'AIIMS CRC follows the 35/30 WPM and 10,500/9,000 KDPH pair used by several central bodies, but passages include hospital, reservation, and cash-counter vocabulary.',
-      'Accuracy is about 95%. That is tighter than generic Junior Assistant 90% and closer to EPFO SSA than to UP Police 85%.',
-      'The test is qualifying for institute clerical posts. It is not CGL DEST (2000 keys / 15 minutes) and not a marks-bearing court paper.'
+      'AIIMS CRC practice uses a 35/30 WPM practice target in 10 minutes, with passages built around hospital, reservation, and cash-counter vocabulary.',
+      'Speed, accuracy and whether the skill test is qualifying come from the CRC notice for your post. Treat the practice result as feedback, not a pass.',
+      'It is not CGL DEST (2000 keys / 15 minutes) and not a court typing paper. Stenographer posts may follow a separate shorthand pattern.'
     ],
     uniqueFaqs: [
       { tag: 'VOCAB', q: 'What kind of passage should I expect?', a: 'Medical-admin English: patient IDs, OPD notes, and cash/reservation clerk wording, not railway codes or High Court judgments.' },
-      { tag: 'SPEED', q: 'What speed does AIIMS CRC use?', a: '35 WPM English (10,500 KDPH) or 30 WPM Hindi (9,000 KDPH) in 10 minutes on recent CRC notices.' }
+      { tag: 'SPEED', q: 'What speed does AIIMS CRC use?', a: 'TypingHub practises 35 WPM English or 30 WPM Hindi in 10 minutes. The official speed depends on the post, so check the CRC notice you applied under.' }
     ]
   },
   'allahabad-high-court-test': {
@@ -135,27 +135,27 @@ const examUniqueCopy = {
   },
   'delhi-police-hcm-test': {
     heading: 'Delhi Police HCM Test',
-    description: 'Delhi Police Head Constable (Ministerial) typing is a 10-minute, 25-mark speed test at 30 WPM English or 25 WPM Hindi from a printed passage.',
+    description: 'Delhi Police Head Constable (Ministerial) typing under the SSC HCM 2025 notice: 10 minutes, minimum 30 WPM English or 25 WPM Hindi, scored up to 25 marks.',
     whatDiffers: [
-      'HCM typing carries up to 25 marks toward merit. Faster clean speed can raise the ministerial rank; SSC DEST never does that.',
-      'The passage is often printed, not only on-screen. Looking up from paper to keyboard is a different skill from CGL DEST.',
-      'Minimum speed is 30 WPM English or 25 WPM Hindi in 10 minutes with about 90% accuracy — closer to police clerk bars than to CHSL 35 WPM.'
+      'HCM typing carries up to 25 marks under the SSC HCM 2025 notice. Faster clean speed can raise the ministerial rank; SSC DEST never does that.',
+      'One word is deducted for each mistake, so net words matter more than raw speed. The 400-word English and 350-word Hindi figures are passage lengths, not words you must finish.',
+      'Minimum speed is 30 WPM English or 25 WPM Hindi in 10 minutes, below the 35 WPM English bar used for CHSL LDC/JSA.'
     ],
     uniqueFaqs: [
-      { tag: 'MARKS', q: 'Does HCM typing add marks?', a: 'Yes. Recent Head Constable (Ministerial) cycles score typing out of 25. Higher net speed can improve merit.' },
-      { tag: 'PASSAGE', q: 'Is the passage on the monitor?', a: 'HCM often uses a printed sheet. Practise copying from paper, not only from an on-screen DEST box.' }
+      { tag: 'MARKS', q: 'Does HCM typing add marks?', a: 'Yes. The SSC HCM 2025 notice scores the typing test up to 25 marks, after deducting one word per mistake.' },
+      { tag: 'PASSAGE', q: 'Do I have to type all 400 words?', a: 'No. About 400 words (English) or 350 words (Hindi) is the passage length. The requirement is a minimum of 30 or 25 WPM over 10 minutes.' }
     ]
   },
   'epfo-ssa-test': {
     heading: 'EPFO SSA Test',
-    description: 'EPFO Social Security Assistant skill test is run by NTA: 10 minutes at 35 WPM English or 30 WPM Hindi (10,500 / 9,000 KDPH).',
+    description: 'EPFO Social Security Assistant typing practice. The 2023 recruitment required 35 WPM English or 30 WPM Hindi (10,500 / 9,000 KDPH) as a qualifying skill test.',
     whatDiffers: [
-      'EPFO SSA is an NTA computer skill test, not an SSC DEST window. The 35/30 WPM pair matches CHSL LDC numbers, but the conducting body and login flow differ.',
-      'There is no CGL-style 2000-key 15-minute DEST and no railway Backspace lock. Accuracy and KDPH on the NTA editor are what count.',
-      'The paper is qualifying for Social Security Assistant. It does not add EPFO merit marks on recent cycles.'
+      'EPFO SSA 2023 asked for 35 WPM English or 30 WPM Hindi (10,500 / 9,000 KDPH). The pair matches CHSL LDC numbers, but the recruitment and conducting arrangements differ.',
+      'There is no CGL-style 2000-key 15-minute DEST. Practise steady net speed on a 10-minute timer and check the latest notice for the exact evaluation rules.',
+      'The 2023 skill test was qualifying for Social Security Assistant, so it did not add merit marks. Confirm this again for any new cycle.'
     ],
     uniqueFaqs: [
-      { tag: 'NTA', q: 'Who conducts the EPFO SSA skill test?', a: 'NTA has conducted the computer skill test for SSA recruitment. Practise the 10-minute 35/30 WPM pair, then confirm the latest EPFO notice.' },
+      { tag: 'SPEED', q: 'What speed did EPFO SSA require?', a: 'The 2023 recruitment required 35 WPM English (10,500 KDPH) or 30 WPM Hindi (9,000 KDPH), and the test was qualifying. Confirm the latest EPFO notice.' },
       { tag: 'VS CHSL', q: 'Is this the same as SSC CHSL typing?', a: 'Speeds look similar (35/30 WPM), but EPFO is an NTA SSA paper, not CHSL Tier-2 Module-II, and it has no separate 15-minute DEO slot.' }
     ]
   },
@@ -178,7 +178,7 @@ const examUniqueCopy = {
     whatDiffers: [
       'UPSSSC JA is two short papers in one sitting: 5 minutes Hindi and 5 minutes English. The generic Junior Assistant page on this site is a single 10-minute 30/25 WPM paper.',
       'You must qualify both languages. A strong English sheet does not waive Hindi 25 WPM.',
-      'Hindi font is Kruti Dev 010 (Remington) or Mangal (Inscript). That is a UP board choice, not railway Remington Gail with Backspace off.'
+      'Hindi font is Kruti Dev 010 or Mangal. Pick the one your notice and admit card allow, and practise on that layout rather than switching between them.'
     ],
     uniqueFaqs: [
       { tag: 'BOTH LANGUAGES', q: 'Can I skip Hindi if my English is fast?', a: 'No. Recent UPSSSC JA notices require qualifying Hindi 25 WPM and English 30 WPM in the same session.' },
@@ -190,8 +190,8 @@ const examUniqueCopy = {
     description: 'MP CPCT is a 7-year computer-proficiency certificate: 15 minutes English at 30 WPM and 15 minutes Hindi at 20 WPM on Mangal Inscript or Remington.',
     whatDiffers: [
       'CPCT is a reusable state certificate, not a one-post skill test. The scorecard stays valid for 7 years and is reused across MP assistant, steno-typist, and DEO recruitments.',
-      'Hindi minimum is 20 WPM — lower than Bihar Police 30 or UP Police 25 — but each language lasts 15 minutes and sits beside a computer-proficiency paper.',
-      'Hindi layout may be Inscript or Remington Gail on Mangal. That is MP’s dual-layout habit, not KVS’s 2-minute trial plus 10-minute JSA test.'
+      'Hindi minimum is 20 WPM, lower than the 25–30 WPM practice targets on other Hindi pages here, but each language lasts 15 minutes and sits beside a computer-proficiency paper.',
+      'The CPCT rule book allows Hindi on Remington (GAIL) or Inscript, typed in Unicode. That dual-layout choice is specific to CPCT.'
     ],
     uniqueFaqs: [
       { tag: 'VALIDITY', q: 'How long is an MP CPCT score valid?', a: 'The official scorecard is valid for 7 years from the exam date on recent MAPIT cycles.' },
@@ -200,10 +200,10 @@ const examUniqueCopy = {
   },
   'psssb-clerk-test': {
     heading: 'PSSSB Clerk Test',
-    description: 'PSSSB Clerk typing requires 30 WPM English and 30 WPM Punjabi on Raavi Unicode (Inscript) in 10-minute papers, with about 92% accuracy (8% errors).',
+    description: 'PSSSB Clerk typing requires 30 WPM English and 30 WPM Punjabi on Raavi Unicode (Inscript) in 10-minute papers. Check your notice for the permitted error limit.',
     whatDiffers: [
       'Punjab clerk typing includes Punjabi on Raavi, not Hindi Kruti Dev. If you only practised Mangal, this paper is a different keyboard.',
-      'Both English and Punjabi are 30 WPM in 10 minutes. Accuracy is about 92% (8% errors), wider than SCI’s 3% and tighter than UP Police 85%.',
+      'Both English and Punjabi are practised at 30 WPM in 10 minutes. Take the permitted error percentage from your PSSSB notice; it is not the 3% mistake rule in SCI’s JCA notice.',
       'The test is qualifying for Clerk, Clerk IT, and Clerk Accounts. It is not the Punjab & Haryana High Court English-only 8% error clerk sheet.'
     ],
     uniqueFaqs: [
@@ -213,54 +213,54 @@ const examUniqueCopy = {
   },
   'district-court-test': {
     heading: 'District & Sessions Court Typing Test',
-    description: 'District and Sessions Court clerk, copyist, and typist tests are usually 10 minutes at 30 WPM English or 25 WPM Hindi with about 90% accuracy on legal office text.',
+    description: 'District and Sessions Court clerk, copyist, and typist practice on legal office text, using 30 WPM English or 25 WPM Hindi in 10 minutes as a practice target.',
     whatDiffers: [
-      'This is subordinate judiciary clerk and copyist practice, not the Supreme Court 50-mark JCA paper and not a High Court RO 20-minute sheet.',
-      'Speed is typically 30 WPM English or 25 WPM Hindi in 10 minutes with about 90% accuracy — below Delhi High Court SPA 40 WPM and below SCI’s 3% error rule.',
+      'This is subordinate judiciary clerk and copyist practice, not the Supreme Court JCA test and not a High Court RO 20-minute sheet.',
+      'The 30/25 WPM, 10-minute setting is a practice target. Each district court sets its own speed and accuracy rules, so check your notification; Delhi High Court SPA/PA asks 40 WPM.',
       'Passages are cause lists, orders, and certified-copy language. Each district court’s advertisement can still change duration or marks, so read that PDF.'
     ],
     uniqueFaqs: [
-      { tag: 'VS SCI', q: 'Is district court typing the same as Supreme Court JCA?', a: 'No. SCI JCA is a 50-mark, 35 WPM, 3% error paper. District clerk tests are usually qualifying at 30/25 WPM.' },
+      { tag: 'VS SCI', q: 'Is district court typing the same as Supreme Court JCA?', a: 'No. The SCI JCA notice sets 35 WPM in 10 minutes with mistakes up to 3%. District clerk tests follow each court’s own advertisement.' },
       { tag: 'POSTS', q: 'Which posts use this pattern?', a: 'Clerk, copyist, typist, and similar District & Sessions Court cadres. Stenographer posts may add a separate shorthand paper.' }
     ]
   },
   'supreme-court-jca-test': {
     heading: 'Supreme Court JCA Typing Test',
-    description: 'Supreme Court Junior Court Assistant typing is a 10-minute, 50-mark English paper at 35 WPM with a 3% error cap. Marks go to merit; 25/50 is a common qualify line.',
+    description: 'Supreme Court Junior Court Assistant typing under the Feb 2025 SCI notification: English on computer, 10 minutes, minimum 35 WPM, mistakes allowed up to 3% of the words to be typed.',
     whatDiffers: [
-      'SCI JCA is marks-bearing out of 50. A high written score cannot hide a 20/50 typing sheet. SSC DEST never adds skill-test marks.',
-      'Error cap is 3% for every category, with extra time only where PwBD rules allow. That is stricter than PSSSB 8% or UP Police 85% accuracy.',
-      'The High Court Junior Court Assistant URL on this site is a different qualifying DEST. Do not treat those two pages as the same exam.'
+      'The Feb 2025 SCI notification sets an English typing test on computer: 10 minutes at a minimum of 35 WPM, with mistakes allowed up to 3% of the total words to be typed.',
+      'Candidates who qualify the typing and descriptive tests are called for interview. Read the notification for anything beyond that, including any relaxation.',
+      'The High Court Junior Court Assistant URL on this site is general court practice. Do not treat those two pages as the same exam.'
     ],
     uniqueFaqs: [
-      { tag: 'MARKS', q: 'How many marks is Supreme Court JCA typing?', a: 'The typing sheet is scored out of 50. Recent cycles expect at least 25 marks plus 35 WPM and the 3% error cap.' },
-      { tag: 'VS HIGH COURT JCA', q: 'Can I use the Junior Court Assistant page instead?', a: 'Use this page for SCI. /junior-court-assistant-test is High Court and district JCA practice, not the 50-mark SCI paper.' }
+      { tag: 'STANDARD', q: 'What is the Supreme Court JCA typing standard?', a: 'The Feb 2025 notification lists 35 WPM minimum in 10 minutes on a computer, in English, with mistakes up to 3% of the total words to be typed.' },
+      { tag: 'VS HIGH COURT JCA', q: 'Can I use the Junior Court Assistant page instead?', a: 'Use this page for SCI. /junior-court-assistant-test is general High Court and district JCA practice, not the SCI pattern.' }
     ]
   },
   'delhi-high-court-test': {
     heading: 'Delhi High Court SPA & JJA Typing Test',
-    description: 'Delhi High Court skill tests use 40 WPM English for SPA/PA and 35 WPM for Judicial Assistant or Restorer in 10 minutes, with about 3% errors.',
+    description: 'Delhi High Court 2026 notices use a qualifying 10-minute English typing test: 40 WPM for SPA/PA and 35 WPM for Junior Judicial Assistant or Restorer, with 3% mistakes allowed.',
     whatDiffers: [
-      'SPA and PA sit at 40 WPM English — faster than SCI JCA 35 WPM and far above district clerk 30 WPM. Judicial Assistant and Restorer stay at 35 WPM.',
-      'Error allowance is about 3%, in the same tight band as SCI, not PSSSB’s 8%.',
-      'The paper is a Delhi High Court legal-assistant test, not PSSSB Punjabi clerk and not AHC’s 20-minute 50-mark RO sheet.'
+      'The 2026 Delhi High Court notices make the 10-minute English typing test qualifying. SPA and PA need 40 WPM; Junior Judicial Assistant and Restorer need 35 WPM.',
+      'Mistakes are allowed up to 3%, in the same band as the SCI JCA notice. Speed alone does not pass if the error count runs over.',
+      'The paper is a Delhi High Court legal-assistant test, not PSSSB Punjabi clerk and not AHC’s 20-minute RO sheet.'
     ],
     uniqueFaqs: [
-      { tag: 'SPA SPEED', q: 'What speed does Delhi High Court SPA need?', a: 'Recent SPA/PA notices use 40 WPM English in 10 minutes. JA and Restorer notices use 35 WPM.' },
-      { tag: 'ERRORS', q: 'How tight is the error limit?', a: 'About 3% of words typed, similar to Supreme Court JCA, not the 8% Punjab clerk cap.' }
+      { tag: 'SPA SPEED', q: 'What speed does Delhi High Court SPA need?', a: 'The 2026 notices use 40 WPM English in 10 minutes for SPA/PA and 35 WPM for JJA and Restorer. The typing test is qualifying.' },
+      { tag: 'ERRORS', q: 'How tight is the error limit?', a: '3% mistakes under the 2026 notices, similar to the Supreme Court JCA rule.' }
     ]
   },
   'patna-high-court-test': {
     heading: 'Patna High Court Test',
-    description: 'Patna High Court computer typing is 10 minutes at 30 WPM English and 25 WPM Hindi with about 95% net accuracy for operator, assistant, and reporter posts.',
+    description: 'Patna High Court computer typing practice: 10 minutes at 30 WPM English and 25 WPM Hindi for operator, assistant, and reporter posts. Check your notice for the accuracy rule.',
     whatDiffers: [
-      'Patna HC asks 95% accuracy. That is tighter than district clerk 90% and UP Police 85%, and it applies on both English 30 WPM and Hindi 25 WPM sheets.',
+      'Patna HC practice covers both an English 30 WPM and a Hindi 25 WPM sheet. The accuracy standard comes from your notice, so check it rather than relying on a practice percentage.',
       'Duration is 10 minutes, not AHC’s 20-minute RO paper and not Bombay HC’s Marathi option.',
       'Posts include Computer Operator-cum-Typist, Assistant, Stenographer, and Court Reporter. Stenographer cadres may still add shorthand on a different day.'
     ],
     uniqueFaqs: [
-      { tag: 'ACCURACY', q: 'Why does Patna High Court stress 95%?', a: 'Recent computer-operator notices print a 95% net accuracy bar with 30 WPM English and 25 WPM Hindi.' },
-      { tag: 'VS DISTRICT COURT', q: 'Is this the Bihar district court clerk test?', a: 'No. District & Sessions Court practice on this site is a generic 30/25 WPM 90% clerk pattern. Patna HC is the High Court notice.' }
+      { tag: 'ACCURACY', q: 'What accuracy does Patna High Court need?', a: 'Check your notification. The practice tool shows accuracy as feedback, but the official accuracy and evaluation rules are set by the Patna HC advertisement.' },
+      { tag: 'VS DISTRICT COURT', q: 'Is this the Bihar district court clerk test?', a: 'No. District & Sessions Court practice on this site is a generic 30/25 WPM clerk pattern. Patna HC is the High Court notice.' }
     ]
   },
   'rajasthan-high-court-test': {
@@ -268,7 +268,7 @@ const examUniqueCopy = {
     description: 'Rajasthan High Court LDC/JJA typing is marks-bearing: 5 minutes Hindi and 5 minutes English (25+25) plus an efficiency test, often on DevLys/Kruti Dev and Calibri.',
     whatDiffers: [
       'RHC speed slots are 5 minutes per language, not RSMSSB’s 10+10 plus 20-minute Office paper. Marks are typically 25 Hindi + 25 English before efficiency.',
-      'Hindi font is DevLys 010 / Kruti Dev 010 (Remington). English is often Calibri. That pairing is High Court software, not RSSB’s four-session LDC day.',
+      'Hindi font is often DevLys 010 / Kruti Dev 010 and English often Calibri; check your notice for the exact layout. That pairing is High Court software, not RSSB’s four-session LDC day.',
       'The efficiency sheet still matters. A WPM-only mock leaves the formatting half unpractised.'
     ],
     uniqueFaqs: [
@@ -282,11 +282,11 @@ const examUniqueCopy = {
     whatDiffers: [
       'SSSC clerk typing for subordinate courts in Punjab and Haryana is English 30 WPM in 10 minutes with an 8% error cap. There is no Punjabi Raavi paper on this page.',
       'PSSSB state clerk still needs Punjabi 30 WPM on Raavi. Practising only this High Court page leaves that keyboard untested.',
-      'The test is qualifying. It does not use SCI’s 50-mark scale or Delhi HC’s 40 WPM SPA bar.'
+      'Practise it as a qualifying English sheet, then confirm the notice. It is not Delhi HC’s 40 WPM SPA/PA bar or the Supreme Court JCA pattern.'
     ],
     uniqueFaqs: [
       { tag: 'LANGUAGE', q: 'Do I need Punjabi for this High Court clerk test?', a: 'The SSSC clerk pattern practised here is English 30 WPM. Punjabi Raavi belongs on the PSSSB clerk page unless your notice says otherwise.' },
-      { tag: 'ERRORS', q: 'What error limit is used?', a: 'About 8% (92% accuracy) on recent clerk cycles — wider than SCI 3%, tighter than many police 85% sheets.' }
+      { tag: 'ERRORS', q: 'What error limit is used?', a: 'Practice here uses an 8% error setting, wider than the 3% mistake rule in SCI’s JCA notice. Confirm the limit printed in your own clerk notice.' }
     ]
   },
   'mp-high-court-test': {
@@ -307,7 +307,7 @@ const examUniqueCopy = {
     description: 'Bombay High Court and Maharashtra district-court typing often needs 30 WPM English and/or 30 WPM Marathi in 10 minutes, with the skill test carrying up to 20 marks.',
     whatDiffers: [
       'Marathi at 30 WPM is the distinctive Bombay HC requirement. Hindi Kruti Dev practice does not train Marathi keyboard fingering.',
-      'The skill test can carry 20 marks for stenographer, junior clerk, and related cadres. That is smaller than SCI 50 or AHC 50, but it is not SSC-style qualifying-only DEST.',
+      'The skill test can carry 20 marks for stenographer, junior clerk, and related cadres. That makes it unlike SSC-style qualifying-only DEST, so check the marks in your notice.',
       'Duration is 10 minutes on court terminals. Confirm whether your notice wants English, Marathi, or both.'
     ],
     uniqueFaqs: [

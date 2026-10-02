@@ -1746,3 +1746,104 @@
     grid-column: 3;
   }
 }
+
+/* FAQ cards are <details>: same card on desktop, no native marker. */
+.typing-course-landing details.faq-card-clean {
+  display: block;
+}
+
+.typing-course-landing summary.faq-card-header {
+  display: flow-root; /* keeps the h3 margin inside, as the old flex card did */
+  list-style: none;
+  cursor: auto;
+}
+
+.typing-course-landing summary.faq-card-header::-webkit-details-marker {
+  display: none;
+}
+
+.typing-course-landing summary.faq-card-header:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ============================================================================
+   PHONES: SHORTER PAGE
+   Course cards, plans, roadmap, feature and "includes" cards become
+   swipeable rows (next card peeks in); FAQ answers open on tap. The why and
+   pricing grids set their columns inline, hence !important here only.
+   Desktop is not affected by anything below.
+   ========================================================================== */
+@media (max-width: 576px) {
+  .typing-course-landing .tcl-horizontal-courses-row,
+  .typing-course-landing .tcl-pricing-cards,
+  .typing-course-landing .tcl-roadmap-grid,
+  .typing-course-landing .why-grid-container,
+  .typing-course-landing .tcl-testimonials-grid {
+    display: grid !important;
+    grid-template-columns: none !important;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 12px !important;
+    margin-inline: -4px;
+    padding: 4px 4px 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #bfdbfe transparent;
+  }
+
+  .typing-course-landing .tcl-horizontal-courses-row > *,
+  .typing-course-landing .tcl-pricing-cards > *,
+  .typing-course-landing .tcl-roadmap-grid > *,
+  .typing-course-landing .why-grid-container > *,
+  .typing-course-landing .tcl-testimonials-grid > * {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .typing-course-landing .faq-grid-clean {
+    gap: 8px;
+  }
+
+  .typing-course-landing details.faq-card-clean {
+    padding: 0;
+  }
+
+  .typing-course-landing summary.faq-card-header {
+    position: relative;
+    margin: 0;
+    padding: 12px 40px 12px 14px;
+    cursor: pointer;
+  }
+
+  .typing-course-landing summary.faq-card-header::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    width: 8px;
+    height: 8px;
+    margin-top: -6px;
+    border-right: 2px solid #2563eb;
+    border-bottom: 2px solid #2563eb;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+
+  .typing-course-landing details.faq-card-clean[open] > summary.faq-card-header::after {
+    margin-top: -2px;
+    transform: rotate(-135deg);
+  }
+
+  .typing-course-landing summary.faq-card-header h3 {
+    margin-bottom: 0;
+  }
+
+  .typing-course-landing details.faq-card-clean > .faq-answer-clean {
+    padding: 0 14px 14px;
+  }
+}

@@ -22,6 +22,7 @@ import {
 import { useAuth } from '../../../contexts/AuthContext';
 import { API_CONFIG } from '../../../config/api';
 import { canAccessDepartment, isSuperAdminUser } from '../../constants/departments';
+import '../../../pages/AboutUs.css'; // shared unscoped KPI card rules
 import './DepartmentHome.css';
 import '../../styles/admin-theme.css';
 

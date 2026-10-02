@@ -4,99 +4,74 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const biharPoliceData: ExamInfoData = {
   examName: 'Bihar Police Typing Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'pwdAccommodations'],
   ...examUniqueCopy['bihar-police-test'],
   overview: [
-    'The <strong>Bihar Police (BPSSC / CSBC) Typing & Skill Test</strong> is a mandatory evaluation phase for posts such as Stenographer Assistant Sub-Inspector (ASI), Data Entry Operator (DEO), and Police Clerks.',
-    'Candidates must achieve a minimum speed of <strong>30 WPM in English</strong> and <strong>30 WPM in Hindi</strong> over a <strong>10-minute</strong> test session. Hindi typing allows choice between <strong>Mangal (Inscript)</strong> and <strong>Kruti Dev 010</strong> fonts.'
+    '<strong>Bihar Police typing practice</strong> should begin with the exact post name. Posts such as Steno Assistant Sub-Inspector, data-entry and clerical cadres are recruited through different advertisements (for example by BPSSC or CSBC), and one timer, speed or accuracy threshold cannot represent every post.',
+    'This page uses a 10-minute session with a 30 WPM and 90% accuracy setting. These are TypingHub practice targets, not official qualifying standards. Durations, languages, Hindi font and keyboard layout, speed and accuracy rules and marks vary by advertisement — check your notification.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Min Eng / 10 Min Hin', sub: '10-minute test for English & 10-minute test for Hindi' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '30 WPM (Eng) & 30 WPM (Hin)', sub: '300 words English / 300 words Hindi in 10 min' },
-    { icon: '🌐', label: 'Hindi Font Options', value: 'Mangal & Kruti Dev 010', sub: 'Mangal (Inscript layout) or Kruti Dev 010' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Marks-Bearing / Qualifying', sub: 'Min qualifying marks required per section' },
-    { icon: '💻', label: 'Equipment', value: 'BPSSC Computers', sub: 'Commission-designated computer exam centers' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Typed into text box below displayed text' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'Must pass BOTH languages to qualify' },
-    { icon: '⚙️', label: 'Evaluation Method', value: 'Net Speed Formula', sub: 'Gross WPM minus error penalty' }
+    { icon: '⏱️', label: 'Practice duration', value: '10 minutes', sub: 'Default timer on this page' },
+    { icon: '⌨️', label: 'Practice speed', value: '30 WPM', sub: 'Tool target; check your recruitment notice' },
+    { icon: '🌐', label: 'Language preparation', value: 'English / Hindi', sub: 'Confirm the required language, font and keyboard layout' },
+    { icon: '🎯', label: 'Practice accuracy', value: '90%', sub: 'TypingHub target, not a universal recruitment cutoff' },
+    { icon: '📄', label: 'Report', value: 'Speed and error analysis', sub: 'Does not establish official marks' },
+    { icon: '🏛️', label: 'Recruitment scope', value: 'Post-specific', sub: 'Avoid mixing different advertisements' },
+    { icon: '⚙️', label: 'Recruiting body', value: 'Named in your advertisement', sub: 'BPSSC and CSBC posts follow separate notices' },
+    { icon: '📢', label: 'Latest instructions', value: 'Authority and admit card', sub: 'Later instructions take precedence' }
   ],
   eligiblePosts: {
-    title: 'Posts Requiring Bihar Police Typing Test',
+    title: 'Check the Post Before Practising',
     posts: [
-      'Steno Assistant Sub-Inspector (ASI Steno)',
-      'Data Entry Operator (DEO Cadre)',
-      'Police Constable Clerk',
-      'BPSSC Registry Typist',
-      'Bihar Special Armed Police Clerks'
+      'Steno Assistant Sub-Inspector: consult its own skill-test instructions',
+      'Data-entry and clerical posts: check the separate recruitment advertisement',
+      'Other police cadres: confirm whether a typing test applies at all'
     ],
-    footerNote: 'Bihar Police typing test requires passing both English (30 WPM) and Hindi (30 WPM) sections.'
+    footerNote: 'A shared practice tool does not mean all these recruitments use the same selection or marking rules.'
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Language Section', 'Min Speed / Accuracy', 'Status'],
-    tableRows: [
-      { category: 'Hindi Typing (Mangal / Kruti Dev)', requirement: '30 WPM with Min 90% Accuracy', statusBadge: { text: 'Must PassBoth', type: 'green' } },
-      { category: 'English Typing (Standard QWERTY)', requirement: '30 WPM with Min 90% Accuracy', statusBadge: { text: 'Must PassBoth', type: 'green' } },
-      { category: 'Min Accuracy Allowance', requirement: '90% Minimum Net Accuracy', statusBadge: { text: 'Min 90% Acc', type: 'yellow' } },
-      { category: 'Category Relaxation', requirement: 'Standard 90% accuracy for all', statusBadge: { text: 'Strict Standard', type: 'blue' } },
-      { category: 'Overall Result', requirement: 'Qualify Both Languages', statusBadge: { text: 'Pass / Fail', type: 'blue' } }
-    ],
-    tableFooter: 'Failing either English or Hindi typing section results in complete disqualification.',
+    title: 'Practice Scores and Official Qualification',
     notes: [
-      { text: 'Qualifying standards require passing both English (30 WPM) and Hindi (30 WPM) tests', isWarning: false },
-      { text: 'Candidates can choose between Mangal (Inscript) or Kruti Dev 010 for Hindi typing', isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Only net correct words typed are counted for qualifying speed calculation', isWarning: false },
-      { text: 'Accuracy below 90% results in disqualification regardless of typing speed', isWarning: true },
-      { text: 'Failing either language results in immediate disqualification from final merit list', isWarning: true }
+      { text: 'Use this page’s speed and accuracy report to find weaknesses in your typing.' },
+      { text: 'Use the authority’s notice for qualifying speed in each language, accuracy or error allowance, marks and accommodation conditions.' },
+      { text: 'Do not convert practice error counts into an official examination score.', isWarning: true }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How Bihar Police Test is Conducted',
+    title: 'How to Use This Practice Page',
     card1: {
-      title: 'Step-by-Step Process',
+      title: 'What to confirm in your advertisement',
       items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at a BPSSC designated computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Hindi typing test starts — 10 minutes duration on selected font (Mangal/Kruti Dev)' },
-        { badge: '4', badgeType: 'info', text: 'Short 5-minute break after Hindi typing session finishes' },
-        { badge: '5', badgeType: 'info', text: 'English typing test starts — 10 minutes duration on standard QWERTY' },
-        { badge: '6', badgeType: 'info', text: 'Software auto-locks after 10 minutes and evaluates net WPM and accuracy' }
+        { text: 'Whether English, Hindi or both are tested, and the duration of each session.' },
+        { text: 'Which Hindi font and keyboard layout may be used.' },
+        { text: 'The speed and accuracy rule for each language, and whether the test carries marks.' }
       ]
     },
     card2: {
-      title: 'Software & Error Handling',
+      title: 'How to practise it here',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'BPSSC uses official computer-based evaluation software' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 10-minute timer expires' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
-        { badge: 'i', badgeType: 'info', text: 'Result is declared as Qualified / Not Qualified on the spot or online' }
+        { text: 'Run a 10-minute session in one language, rest, then a session in the other if your notice requires both.' },
+        { text: 'At 30 WPM you need about 300 correct words in 10 minutes.' },
+        { text: 'Practise Hindi on the layout named in your notice, not the one you happen to know.' }
       ]
     }
   },
   guidelines: {
-    title: 'Important Guidelines',
+    title: 'Practice Guidance',
     card1: {
-      title: '✅ What is Allowed',
+      title: 'Build control',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during the test' },
-        { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing passage for proofreading' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
-        { badge: '✓', badgeType: 'ok', text: 'Choosing Mangal (Inscript) or Kruti Dev 010 for Hindi typing' },
-        { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
+        { text: 'Keep your eyes on the passage while maintaining a steady pace.' },
+        { text: 'Practise dates, names and punctuation carefully.' }
       ]
     },
     card2: {
-      title: '❌ What is NOT Allowed',
+      title: 'Confirm examination rules',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Using personal laptops, keyboards, or external devices' },
-        { badge: '✗', badgeType: 'warn', text: 'Switching keyboard layout during the typing session' },
-        { badge: '✗', badgeType: 'warn', text: 'Talking or communicating with other candidates during the test' },
-        { badge: '✗', badgeType: 'warn', text: 'Using mobile phones or electronic devices in the test hall' },
-        { badge: '✗', badgeType: 'warn', text: 'Leaving the seat without invigilator permission' }
+        { text: 'Check permitted keys, hardware and input layout in the official skill-test instructions.' },
+        { text: 'Report a hardware fault to the invigilator; do not infer venue rules from this website.' }
       ]
     }
   },
@@ -104,60 +79,52 @@ export const biharPoliceData: ExamInfoData = {
     title: 'Preparation Tips & Strategy',
     col1Title: 'Speed & Accuracy Strategy',
     col1Tips: [
-      { num: 1, title: 'Accuracy first', text: 'Aim for 95%+ accuracy to safely exceed 90% accuracy threshold' },
-      { num: 2, title: 'Daily practice', text: '30–45 min daily for both Hindi and English is essential' },
-      { num: 3, title: 'Touch typing', text: 'Learn finger placement for your selected font (Mangal or Kruti Dev)' },
-      { num: 4, title: 'Target speed', text: 'Aim for 40 WPM Eng / 35 WPM Hin to build a comfortable buffer' },
-      { num: 5, title: 'Mock tests', text: 'Practice full 10-minute timed sessions for both languages' }
+      { num: 1, title: 'Accuracy first', text: 'Hold your accuracy steady before pushing speed.' },
+      { num: 2, title: 'Daily practice', text: '30–45 min daily, covering every language your notice requires.' },
+      { num: 3, title: 'Touch typing', text: 'Learn finger placement for the Hindi layout named in your advertisement.' },
+      { num: 4, title: 'Build a margin', text: 'Practise a little above the speed your notice requires so exam-day nerves do not push you below it.' },
+      { num: 5, title: 'Mock tests', text: 'Practise full 10-minute timed sessions in each language.' }
     ],
     col2Title: 'Content & Keyboard Tips',
     col2Tips: [
-      { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
-      { num: 2, title: 'Hindi Matras', text: 'Practice selected font matras and special code characters' },
-      { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with Bihar Police notifications, administrative text, and general English' },
-      { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
+      { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing.' },
+      { num: 2, title: 'Hindi matras', text: 'Practise matras and conjunct characters on your chosen layout.' },
+      { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses.' },
+      { num: 4, title: 'Familiar content', text: 'Practise with official notices, administrative text and general English.' },
+      { num: 5, title: 'Error correction', text: 'Practise using Backspace efficiently without breaking rhythm, if your instructions permit it.' }
     ]
   },
   testDayInstructions: {
-    title: 'Test Day Instructions',
+    title: 'Check Your Examination Instructions',
     card1: {
-      title: 'Before the Test',
+      title: 'Before leaving',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Arrive at least 30 minutes early — late entry may not be permitted' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry Admit Card, original photo ID (Aadhaar / PAN / Passport), and recent photo' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry all relevant disability / category certificates if applicable' },
-        { badge: '✓', badgeType: 'ok', text: 'Do light finger warm-up exercises before entering the hall' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not carry mobile phones, smart watches, or electronic gadgets' }
+        { text: 'Confirm the reporting time, identification and document requirements printed on your admit card.' },
+        { text: 'Check the recruiting authority’s website for a later notice or corrigendum.' }
       ]
     },
     card2: {
-      title: 'During the Test',
+      title: 'At the venue',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Verify your personal details on screen carefully before clicking CONFIRM' },
-        { badge: '✓', badgeType: 'ok', text: 'Maintain proper posture — feet flat, back straight, wrists relaxed' },
-        { badge: '✓', badgeType: 'ok', text: 'Type continuously — use remaining time to fix errors after completing passage' },
-        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not retype the entire passage — it wastes time unnecessarily' }
+        { text: 'Read the assigned language and on-screen instructions before starting.' },
+        { text: 'Ask staff about technical problems or approved accommodations.' }
       ]
     }
   },
   pwdAccommodations: {
-    title: 'PWD & Special Accommodations',
+    title: 'Accommodation Guidance',
     card1: {
-      title: 'Orthopedically Handicapped (OH)',
+      title: 'Eligibility',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from skill test available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for BPSSC verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get relaxed speed thresholds' }
+        { text: 'Check the applicable notice and prescribed documentation.' },
+        { text: 'Do not assume the same exemption or additional time across posts.' }
       ]
     },
     card2: {
-      title: 'Other PwBD Categories',
+      title: 'Practice planning',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes per section' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { text: 'Practise under the duration actually approved for your recruitment.' },
+        { text: 'A practice-site setting does not establish eligibility for an examination accommodation.' }
       ]
     }
   },
@@ -166,9 +133,9 @@ export const biharPoliceData: ExamInfoData = {
     card1: {
       title: 'During Practice',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Practicing only English and neglecting Hindi typing practice' },
+        { badge: '✗', badgeType: 'warn', text: 'Practising only English when your notice also requires Hindi' },
         { badge: '✗', badgeType: 'warn', text: 'Looking at keyboard instead of screen/passage' },
-        { badge: '✗', badgeType: 'warn', text: 'Confusing Kruti Dev with Mangal font during practice' }
+        { badge: '✗', badgeType: 'warn', text: 'Switching between Hindi layouts during preparation' }
       ]
     },
     card2: {
@@ -176,60 +143,59 @@ export const biharPoliceData: ExamInfoData = {
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Spending too much time correcting minor errors mid-way' },
         { badge: '✗', badgeType: 'warn', text: 'Retyping completed portions unnecessarily' },
-        { badge: '✗', badgeType: 'warn', text: 'Not confirming selected Hindi font before test begins' }
+        { badge: '✗', badgeType: 'warn', text: 'Not confirming the selected Hindi input before the test begins' }
       ]
     },
     card3: {
       title: 'Mindset Mistakes',
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Panicking after making initial errors — composure is key' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing on selected Hindi font before exam day' },
+        { badge: '✗', badgeType: 'warn', text: 'Not practising on your chosen Hindi layout before exam day' },
         { badge: '✗', badgeType: 'warn', text: 'Underestimating the importance of posture and hand position' }
       ]
     }
   },
   proTips: {
-    title: 'Pro Tips for Success',
+    title: 'Reading Your Report for Each Language',
     tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice 10-min timed tests for BOTH Hindi and English in the same session" },
-      { num: 2, title: 'Choose font wisely', text: 'Pick Mangal (Inscript) if learning fresh or Kruti Dev 010 if experienced with typewriter' },
-      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Aim for 35–40 WPM for both languages to comfortably pass under 90% accuracy requirement' },
-      { num: 5, title: 'Know the passage type', text: 'Passages consist of Bihar state administrative text, police notifications, and general English' },
-      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
+      { num: 1, title: 'Compare like with like', text: 'Judge English against English and Hindi against Hindi; most candidates are slower in Hindi.' },
+      { num: 2, title: 'Keep one Hindi layout', text: 'Use the layout named in your notice throughout preparation; switching layouts resets muscle memory.' },
+      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors as you go and keep the rest of the run steady.' },
+      { num: 4, title: 'Watch the last minutes', text: 'Errors that cluster near the end of a 10-minute session show fatigue. Add longer sessions before pushing speed.' },
+      { num: 5, title: 'Confirm your post', text: 'Different Bihar Police posts are separate recruitments. Practise to the pattern in your own advertisement.' }
     ]
   },
   errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
       tag: 'SPEED WPM',
-      q: 'What is the required typing speed for Bihar Police ASI Steno & DEO?',
-      a: 'Candidates must pass BOTH English typing at 30 WPM (10 min) and Hindi typing at 30 WPM (10 min) with minimum 90% Accuracy.'
+      q: 'Which speed should I practise for?',
+      a: '30 WPM is the TypingHub practice target on this page. The speed required in each language is set by the advertisement for your post; check your notification.'
     },
     {
       tag: 'HINDI FONTS',
-      q: 'Which Hindi fonts are allowed in Bihar Police typing test?',
-      a: 'Candidates can choose between Mangal (Inscript layout) or Kruti Dev 010 font options.'
+      q: 'Which Hindi font and layout should I practise?',
+      a: 'Use the font and keyboard layout named in your advertisement or skill-test instructions. Do not assume a layout from a previous cycle or another website.'
     },
     {
-      tag: 'ACCURACY LIMIT',
-      q: 'What is the minimum accuracy required for Bihar Police typing test?',
-      a: 'A minimum of 90% net accuracy is required in both English and Hindi typing sessions.'
+      tag: 'ACCURACY',
+      q: 'Is 90% accuracy an official cutoff?',
+      a: 'It is the configured TypingHub practice target on this page. Do not treat it as an official police cutoff; check your notification.'
     },
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during Bihar Police typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed during both English and Hindi typing sessions.'
+      a: 'Whether Backspace and Delete may be used is set by your recruitment’s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
       tag: 'MERIT & MARKS',
       q: 'Are Bihar Police typing test marks added to final merit list?',
-      a: 'In some posts it carries marks contributing to final merit, while in others it is qualifying. Check your specific notification.'
+      a: 'It depends on the post and advertisement; check whether your notice treats the typing test as qualifying or marks-bearing.'
     },
     {
       tag: 'EVALUATION RULES',
       q: 'How are mistakes evaluated in Bihar Police typing test?',
-      a: 'Software evaluates net speed and accuracy. Full Mistakes deduct 1.0 while Half Mistakes deduct 0.5.'
+      a: 'How mistakes are counted is set by your recruitment’s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
     }
   ],
   relatedTests: [
@@ -240,8 +206,8 @@ export const biharPoliceData: ExamInfoData = {
     { title: 'SSC CHSL Test', sub: '35 WPM / LDC DEO', path: '/ssc-chsl-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, speed requirements, and font rules are subject to change with each recruitment cycle. Always refer to official BPSSC / CSBC Bihar notifications.',
+    text: 'Independent preparation guidance. Duration, languages, Hindi layout, speed, accuracy rules and marks are set by each BPSSC or CSBC advertisement. Confirm current post-specific instructions before relying on any figure.',
     officialUrl: 'https://bpssc.bih.nic.in',
-    officialLabel: 'bpssc.bih.nic.in'
+    officialLabel: 'bpssc.bih.nic.in — check the current recruitment notice'
   }
 };

@@ -91,11 +91,11 @@ export const juniorCourtAssistantData: ExamInfoData = {
       ]
     },
     card2: {
-      title: 'Do not assume from SCI',
+      title: 'Do not assume across courts',
       items: [
-        { badge: '✗', badgeType: 'warn', text: '50 marks added to a national merit list' },
-        { badge: '✗', badgeType: 'warn', text: 'A universal 25-out-of-50 qualify line' },
-        { badge: '✗', badgeType: 'warn', text: 'The same error sheet as Delhi High Court SPA 40 WPM' }
+        { badge: '✗', badgeType: 'warn', text: 'That typing marks count toward merit unless your notice says so' },
+        { badge: '✗', badgeType: 'warn', text: 'That one court\u2019s speed or mistake limit applies to another' },
+        { badge: '✗', badgeType: 'warn', text: 'The same standard as Delhi High Court SPA/PA (40 WPM)' }
       ]
     }
   },
@@ -107,7 +107,7 @@ export const juniorCourtAssistantData: ExamInfoData = {
     }
   ],
   relatedTests: [
-    { title: 'Supreme Court JCA', sub: '50 marks / 3% errors', path: '/supreme-court-jca-test' },
+    { title: 'Supreme Court JCA', sub: '35 WPM / 3% errors', path: '/supreme-court-jca-test' },
     { title: 'District Court Clerk', sub: '30/25 WPM', path: '/district-court-test' },
     { title: 'Delhi High Court SPA', sub: '40 WPM English', path: '/delhi-high-court-test' },
     { title: 'Patna High Court', sub: '95% accuracy', path: '/patna-high-court-test' }

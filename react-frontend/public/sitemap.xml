@@ -204,39 +204,45 @@
   </url>
   <url>
     <loc>https://typinghub.in/declaration</loc>
-    <lastmod>2026-08-20</lastmod>
+    <lastmod>2026-10-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://typinghub.in/terms-of-service</loc>
-    <lastmod>2026-08-20</lastmod>
+    <lastmod>2026-10-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://typinghub.in/privacy-policy</loc>
-    <lastmod>2026-08-20</lastmod>
+    <lastmod>2026-10-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://typinghub.in/refund-policy</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-10-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://typinghub.in/contact-us</loc>
-    <lastmod>2026-08-20</lastmod>
+    <lastmod>2026-10-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://typinghub.in/support</loc>
-    <lastmod>2026-09-22</lastmod>
+    <lastmod>2026-10-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://typinghub.in/partners</loc>
+    <lastmod>2026-10-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://typinghub.in/faq</loc>
@@ -372,30 +378,6 @@
   </url>
 
   <!-- Hardware Store Products -->
-  <url>
-    <loc>https://typinghub.in/products/dell-ms116-wired-optical-mouse</loc>
-    <lastmod>2026-08-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://typinghub.in/products/portronics-ki-pad-3-usb-wired-keyboard</loc>
-    <lastmod>2026-08-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://typinghub.in/products/zebronics-zeb-juggle-wired-usb-mouse</loc>
-    <lastmod>2026-08-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://typinghub.in/products/zebronics-zeb-k20-wired-usb-keyboard</loc>
-    <lastmod>2026-08-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
 
   <!-- Competition & Leaderboards -->
 

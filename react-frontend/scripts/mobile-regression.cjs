@@ -70,7 +70,13 @@ async function main() {
       await page.$eval(selector, el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const rects = await page.$$eval(selector, els => els.filter(e => e.getBoundingClientRect().width).map(e => {
-        const r = e.getBoundingClientRect();
+        // Cards inside a phone swipe row sit partly off-screen by design; the
+        // row itself must still fit the viewport.
+        let box = e;
+        for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+          if (/(auto|scroll)/.test(getComputedStyle(p).overflowX) && getComputedStyle(p).scrollSnapType !== 'none') { box = p; break; }
+        }
+        const r = box.getBoundingClientRect();
         return { text: e.getAttribute('aria-label') || e.className, left: r.left, right: r.right, width: innerWidth };
       }));
       assert.ok(rects.length, `Missing ${selector}`);
@@ -111,7 +117,14 @@ async function main() {
         if (route === '/typing-course') {
           await page.waitForSelector('.course-card');
           await fits('.course-card,.why-feature-pill-card,.tcl-pricing-card');
-          assert.equal(await page.$eval('.why-grid-container', e => getComputedStyle(e).gridTemplateColumns.split(' ').length), 1, 'Course benefits must stack on phones');
+          // Benefits must not squeeze four to a row: either one column, or a
+          // swipe row whose cards keep most of the viewport width.
+          const benefits = await page.$eval('.why-grid-container', e => ({
+            cols: getComputedStyle(e).gridTemplateColumns.split(' ').length,
+            swipe: getComputedStyle(e).scrollSnapType !== 'none' && /(auto|scroll)/.test(getComputedStyle(e).overflowX),
+            narrowest: Math.min(...[...e.children].map(c => c.getBoundingClientRect().width)) / e.getBoundingClientRect().width
+          }));
+          assert.ok(benefits.cols === 1 || (benefits.swipe && benefits.narrowest >= 0.7), `Course benefits must stack or swipe on phones: ${JSON.stringify(benefits)}`);
         }
         if (route === '/certificate-verification') {
           await page.type('#verificationCode', 'VC-LOCAL');

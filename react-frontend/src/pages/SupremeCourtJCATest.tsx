@@ -18,11 +18,11 @@ const SupremeCourtJCATest: React.FC = () => (
   <div id="supreme-court-jca-test-page">
     <Helmet>
       <title>Supreme Court JCA Typing Test — Free SCI Practice | TypingHub</title>
-      <meta name="description" content="Practice Supreme Court JCA (Junior Court Assistant) typing test online for free. Real SCI exam pattern, 35 WPM English criteria with legal judgment passages and speed analytics." />
+      <meta name="description" content="Free Supreme Court JCA typing practice based on the Feb 2025 notice: English typing at 35 WPM in 10 minutes, mistakes up to 3%, a stage you must qualify." />
       <meta name="keywords" content="Supreme Court JCA Typing Test, SCI JCA Typing Practice, Junior Court Assistant SCI typing, Supreme Court legal typing online free" />
       <link rel="canonical" href="https://typinghub.in/supreme-court-jca-test" />
       <meta property="og:title" content="Supreme Court JCA Typing Test — Free SCI Practice | TypingHub" />
-      <meta property="og:description" content="Practice Supreme Court JCA typing test online with real SCI judgment passages, 10-minute timed test, and WPM analytics." />
+      <meta property="og:description" content="Practise Supreme Court JCA-style typing online with English legal passages, a 10-minute timer and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/supreme-court-jca-test" />
       <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
       <meta property="og:type" content="website" />

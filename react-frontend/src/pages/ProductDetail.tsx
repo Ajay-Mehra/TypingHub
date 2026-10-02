@@ -249,7 +249,9 @@ const ProductDetail: React.FC = () => {
         <title>{`${product.title} — TypeGear Store | TypingHub`}</title>
         <meta name="description" content={product.description || 'Premium typing gear and peripherals.'} />
         <meta name="keywords" content={`${product.title}, ${product.category}, ${product.vendor}, keyboard, typing practice, exam gear`} />
-        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        {/* Partner product pages carry little original text; keep them out of the
+            index (links still followed) until each has its own write-up. */}
+        <meta name="robots" content="noindex, follow" />
         <link rel="canonical" href={`https://typinghub.in/products/${product.slug || product._id}`} />
         <meta property="og:title" content={`${product.title} — TypeGear Store`} />
         <meta property="og:description" content={product.description || ''} />

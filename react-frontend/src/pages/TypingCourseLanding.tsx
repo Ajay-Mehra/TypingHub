@@ -20,6 +20,7 @@ import { courseService } from '../services/courseService';
 import { useAuth } from '../contexts/AuthContext';
 import { useCourse } from '../contexts/CourseContext';
 import './TypingCourseLanding.css';
+import { isPhoneViewport } from '../utils/phoneLayout';
 import { Helmet } from 'react-helmet-async';
 import {
   ALL_ACCESS_COURSE_ID,
@@ -64,6 +65,8 @@ const iconMap: Record<string, any> = {
 };
 
 const TypingCourseLanding: React.FC = () => {
+  // FAQ answers start collapsed on phones only; desktop and crawlers see them open.
+  const [faqOpen] = useState(() => !isPhoneViewport());
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
   const [searchTerm, setSearchTerm] = useState('');
@@ -844,65 +847,65 @@ const TypingCourseLanding: React.FC = () => {
           <p className="home-section-subtext">Quick answers to common queries regarding course access, validity, and features. Can&apos;t find the course you need? <Link to="/request-a-course">Request a course</Link>.</p>
 
           <div className="faq-grid-clean">
-            <div className="faq-card-clean">
-              <div className="faq-card-header">
+            <details className="faq-card-clean" open={faqOpen}>
+              <summary className="faq-card-header">
                 <span className="faq-pill">VALIDITY</span>
                 <h3>Course validity kitni hai?</h3>
-              </div>
+              </summary>
               <p className="faq-answer-clean">
                 {validityFaqCopy(examPlan, completePlan, allAccessPlan)}
               </p>
-            </div>
+            </details>
 
-            <div className="faq-card-clean">
-              <div className="faq-card-header">
+            <details className="faq-card-clean" open={faqOpen}>
+              <summary className="faq-card-header">
                 <span className="faq-pill">MOCK TESTS</span>
                 <h3>Mock tests kitne hain?</h3>
-              </div>
+              </summary>
               <p className="faq-answer-clean">
                 Har course exam-pattern timed mocks deta hai. Exact mock count course ke hisaab se alag ho sakta hai — dashboard pe jo list hai wahi live set hai.
               </p>
-            </div>
+            </details>
 
-            <div className="faq-card-clean">
-              <div className="faq-card-header">
+            <details className="faq-card-clean" open={faqOpen}>
+              <summary className="faq-card-header">
                 <span className="faq-pill">MOBILE APP</span>
                 <h3>Mobile app available hai?</h3>
-              </div>
+              </summary>
               <p className="faq-answer-clean">
                 Haan, aap TypingHub browser portal aur mobile web app dono platforms par typing practice kar sakte hain.
               </p>
-            </div>
+            </details>
 
-            <div className="faq-card-clean">
-              <div className="faq-card-header">
+            <details className="faq-card-clean" open={faqOpen}>
+              <summary className="faq-card-header">
                 <span className="faq-pill">PAYMENT</span>
                 <h3>Payment options kya hain?</h3>
-              </div>
+              </summary>
               <p className="faq-answer-clean">
                 Aap UPI (GPay, PhonePe, Paytm), Credit Card, Debit Card ya Net Banking se secure payment kar sakte hain.
               </p>
-            </div>
+            </details>
 
-            <div className="faq-card-clean">
-              <div className="faq-card-header">
+            <details className="faq-card-clean" open={faqOpen}>
+              <summary className="faq-card-header">
                 <span className="faq-pill">TARGET SPEED</span>
                 <h3>Speed target kitna hai?</h3>
-              </div>
+              </summary>
               <p className="faq-answer-clean">
                 Speed target aapke notice pe depend karta hai (jaise CHSL 35/30 WPM, CGL DEST ~2000 keys / 15 min). Hum guarantee nahi dete — practice aur us exam ke rules matter karte hain.
               </p>
-            </div>
+            </details>
 
-            <div className="faq-card-clean">
-              <div className="faq-card-header">
+            <details className="faq-card-clean" open={faqOpen}>
+              <summary className="faq-card-header">
                 <span className="faq-pill">CERTIFICATE</span>
                 <h3>Certificate kaise milta hai?</h3>
-              </div>
+              </summary>
               <p className="faq-answer-clean">
                 Course test complete hone par instant downloadable PDF certificate milta hai unique verification QR code ke sath.
               </p>
-            </div>
+            </details>
           </div>
         </section>
 

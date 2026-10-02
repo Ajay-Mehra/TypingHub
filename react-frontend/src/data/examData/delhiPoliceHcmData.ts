@@ -4,96 +4,89 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const delhiPoliceHcmData: ExamInfoData = {
   examName: 'Delhi Police HCM Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['delhi-police-hcm-test'],
   overview: [
-    'The <strong>Delhi Police Head Constable (Ministerial) Typing Test</strong> is a crucial, marks-bearing evaluation phase carrying a maximum of <strong>25 Marks</strong> toward final recruitment merit. Higher typing speed directly translates to more marks out of 25.',
-    'The test is conducted for a duration of <strong>10 minutes</strong> on computer terminals using printed passages. Minimum qualifying speed is <strong>30 WPM</strong> for English typing or <strong>25 WPM</strong> for Hindi typing with a minimum 90% accuracy requirement.'
+    'The <strong>Delhi Police Head Constable (Ministerial) Typing Test</strong> is conducted by SSC and is marks-bearing: up to <strong>25 marks</strong> from the typing test are counted in the final result. Higher typing speed moves you into a higher marks slab.',
+    'According to the SSC notice for the 2025 examination, the test lasts <strong>10 minutes</strong> on computer, typed from a printed passage. The minimum speed is <strong>30 w.p.m.</strong> in English or <strong>25 w.p.m.</strong> in Hindi, and one word is deducted for each mistake. A separate Computer (Formatting) Test is qualifying in nature. Check your own notice for the current cycle.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'Fixed 10-minute printed-passage typing test' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '30 WPM (Eng) / 25 WPM (Hin)', sub: 'Min 400 words (English) or 350 words (Hindi)' },
-    { icon: '🌐', label: 'Language Options', value: 'English or Hindi', sub: 'Selected at application — non-changeable' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Marks-Bearing (25 Marks)', sub: '30 WPM=10m, 50+ WPM=25m; counts for merit' },
-    { icon: '💻', label: 'Equipment', value: 'Delhi Police Computers', sub: 'Commission-provided computer terminals' },
-    { icon: '📄', label: 'Passage Format', value: 'Printed Sheet to Screen', sub: 'Typed from printed sheet onto computer' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: '90%+ accuracy required for qualifying' },
-    { icon: '⚙️', label: 'Marks Slabs', value: 'Speed-based Marks', sub: 'Speed slabs award 10 to 25 marks' }
+    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'Typing from a printed passage' },
+    { icon: '⌨️', label: 'Minimum Speed', value: '30 WPM (Eng) / 25 WPM (Hin)', sub: 'Below the minimum earns no typing marks slab' },
+    { icon: '📄', label: 'Passage Length', value: '400 words (Eng) / 350 words (Hin)', sub: 'At least 2000 / 1750 strokes — passage size, not required output' },
+    { icon: '🏆', label: 'Nature of Test', value: 'Marks-Bearing (up to 25)', sub: 'Slabs from 10 to 25 marks; counted in final result' },
+    { icon: '❌', label: 'Mistakes', value: 'One word per mistake', sub: 'One word deducted from typed words for each mistake' },
+    { icon: '🌐', label: 'Language Options', value: 'English or Hindi', sub: 'Separate speed slabs for each language' },
+    { icon: '💻', label: 'Computer (Formatting) Test', value: 'Qualifying', sub: 'A separate test; check the notice for its details' },
+    { icon: '⚙️', label: 'Marks Slabs', value: 'Speed-based Marks', sub: 'English and Hindi have different slabs' }
   ],
   eligiblePosts: {
     title: 'Posts Requiring Delhi Police Typing Test',
     posts: [
       'Head Constable (Ministerial) — Male',
-      'Head Constable (Ministerial) — Female',
-      'Assistant Wireless Operator (AWO)',
-      'Tele-Printer Operator (TPO)'
+      'Head Constable (Ministerial) — Female'
     ],
-    footerNote: 'Marks breakdown: 30 WPM = 10m | 31-35 WPM = 12m | 36-40 WPM = 15m | 41-45 WPM = 18m | 46-50 WPM = 21m | 50+ WPM = 25m.'
+    footerNote: 'English: 30 WPM = 10 | 31–35 = 12 | 36–40 = 15 | 41–45 = 18 | 46–50 = 21 | above 50 = 25 marks. Hindi: 25 WPM = 10 | 26–30 = 12 | 31–35 = 15 | 36–40 = 18 | 41–45 = 21 | above 45 = 25 marks.'
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Speed (WPM)', 'Accuracy Requirement', 'Marks Awarded'],
+    title: 'Speed Slabs & Marks',
+    tableHeaders: ['English Speed (WPM)', 'Hindi Speed (WPM)', 'Marks Awarded'],
     tableRows: [
-      { category: '30 WPM (Min Speed)', requirement: 'Min 90% Net Accuracy', statusBadge: { text: '10 Marks', type: 'yellow' } },
-      { category: '31 – 35 WPM', requirement: 'Min 90% Net Accuracy', statusBadge: { text: '12 Marks', type: 'blue' } },
-      { category: '36 – 40 WPM', requirement: 'Min 90% Net Accuracy', statusBadge: { text: '15 Marks', type: 'blue' } },
-      { category: '41 – 45 WPM', requirement: 'Min 90% Net Accuracy', statusBadge: { text: '18 Marks', type: 'green' } },
-      { category: '46 – 50 WPM', requirement: 'Min 90% Net Accuracy', statusBadge: { text: '21 Marks', type: 'green' } },
-      { category: '50+ WPM (Max Score)', requirement: 'Min 90% Net Accuracy', statusBadge: { text: '25 Marks', type: 'green' } }
+      { category: '30 WPM (minimum)', requirement: '25 WPM (minimum)', statusBadge: { text: '10 Marks', type: 'yellow' } },
+      { category: '31 – 35 WPM', requirement: '26 – 30 WPM', statusBadge: { text: '12 Marks', type: 'blue' } },
+      { category: '36 – 40 WPM', requirement: '31 – 35 WPM', statusBadge: { text: '15 Marks', type: 'blue' } },
+      { category: '41 – 45 WPM', requirement: '36 – 40 WPM', statusBadge: { text: '18 Marks', type: 'green' } },
+      { category: '46 – 50 WPM', requirement: '41 – 45 WPM', statusBadge: { text: '21 Marks', type: 'green' } },
+      { category: 'Above 50 WPM', requirement: 'Above 45 WPM', statusBadge: { text: '25 Marks', type: 'green' } }
     ],
-    tableFooter: 'Below 30 WPM English / 25 WPM Hindi results in immediate disqualification regardless of written marks.',
+    tableFooter: 'Slabs as given in the SSC notice for the Head Constable (Ministerial) in Delhi Police Examination, 2025. Check the notice for your cycle.',
     notes: [
-      { text: 'Typing test carries 25 marks which are added to written exam score for final merit', isWarning: false },
-      { text: 'Minimum qualifying speed is 30 WPM in English or 25 WPM in Hindi', isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Scoring 50+ WPM with zero errors awards maximum 25 marks towards rank', isWarning: false },
-      { text: 'Accuracy below 90% results in disqualification regardless of typing speed', isWarning: true },
-      { text: 'Candidates scoring below 30 WPM fail the recruitment process immediately', isWarning: true }
+      { text: 'Up to 25 typing-test marks are counted in the final result', isWarning: false },
+      { text: 'Minimum speed is 30 w.p.m. in English or 25 w.p.m. in Hindi', isWarning: false },
+      { text: 'The printed passage is at least 400 words (2000 strokes) in English or 350 words (1750 strokes) in Hindi', isWarning: false },
+      { text: 'A separate Computer (Formatting) Test is qualifying in nature', isWarning: false },
+      { text: 'One word is deducted from your typed words for each mistake', isWarning: true }
     ]
   },
   testPattern: {
     title: 'Test Pattern — How Delhi Police HCM Test is Conducted',
     card1: {
-      title: 'Step-by-Step Process',
+      title: 'What the Notice Describes',
       items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at a Delhi Police designated computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Personal details shown on screen — candidate must verify and click CONFIRM' },
-        { badge: '4', badgeType: 'info', text: 'A printed sheet (~400 words English / 350 words Hindi) is provided' },
-        { badge: '5', badgeType: 'info', text: 'Timer starts — candidate types the printed sheet into text box within 10 minutes' },
-        { badge: '6', badgeType: 'info', text: 'After 10 minutes, software auto-locks and evaluates net WPM speed slab' }
+        { badge: '1', badgeType: 'info', text: 'The typing test is taken on computer' },
+        { badge: '2', badgeType: 'info', text: 'Candidates type from a printed passage' },
+        { badge: '3', badgeType: 'info', text: 'English passage: at least 400 words (2000 strokes); Hindi: at least 350 words (1750 strokes)' },
+        { badge: '4', badgeType: 'info', text: 'Duration is 10 minutes' },
+        { badge: '5', badgeType: 'info', text: 'Speed is worked out after deducting one word per mistake, then placed in a marks slab' }
       ]
     },
     card2: {
-      title: 'Software & Error Handling',
+      title: 'Marks & Other Tests',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Delhi Police uses proprietary computer-based evaluation software' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 10-minute timer expires' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
-        { badge: 'i', badgeType: 'info', text: 'Marks out of 25 are published alongside final merit results' }
+        { badge: 'i', badgeType: 'info', text: 'Typing marks (10 to 25) are counted in the final result' },
+        { badge: 'i', badgeType: 'info', text: 'English and Hindi candidates are placed on different speed slabs' },
+        { badge: 'i', badgeType: 'info', text: 'A separate Computer (Formatting) Test is qualifying in nature' },
+        { badge: 'i', badgeType: 'info', text: 'Rules on editing keys and on-screen procedure are in your test instructions — check them' }
       ]
     }
   },
   guidelines: {
     title: 'Important Guidelines',
     card1: {
-      title: '✅ What is Allowed',
+      title: '✅ What to Do',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during the test' },
-        { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing passage for proofreading' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting PwBD accommodations (scribe / extra time) if pre-approved' },
-        { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
+        { badge: '✓', badgeType: 'ok', text: 'Read the notice and admit card instructions for your cycle' },
+        { badge: '✓', badgeType: 'ok', text: 'Practise typing from printed paper, not only on-screen text' },
+        { badge: '✓', badgeType: 'ok', text: 'Ask the invigilator for help with login or technical issues' },
+        { badge: '✓', badgeType: 'ok', text: 'Check the notice for any PwBD provisions that apply to you' }
       ]
     },
     card2: {
-      title: '❌ What is NOT Allowed',
+      title: '❌ What to Avoid',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Using personal laptops, keyboards, or external devices' },
-        { badge: '✗', badgeType: 'warn', text: 'Switching keyboard layout or using special software' },
+        { badge: '✗', badgeType: 'warn', text: 'Bringing personal keyboards or electronic devices' },
         { badge: '✗', badgeType: 'warn', text: 'Talking or communicating with other candidates during the test' },
         { badge: '✗', badgeType: 'warn', text: 'Using mobile phones or electronic devices in the test hall' },
         { badge: '✗', badgeType: 'warn', text: 'Leaving the seat without invigilator permission' }
@@ -104,10 +97,10 @@ export const delhiPoliceHcmData: ExamInfoData = {
     title: 'Preparation Tips & Strategy',
     col1Title: 'Speed & Accuracy Strategy',
     col1Tips: [
-      { num: 1, title: 'Accuracy first', text: 'Aim for 95%+ accuracy to secure maximum marks slab (25 marks)' },
+      { num: 1, title: 'Accuracy first', text: 'Each mistake costs one word, so careless errors pull you into a lower slab' },
       { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions' },
       { num: 3, title: 'Touch typing', text: 'Learn home row position and avoid looking at the keyboard' },
-      { num: 4, title: 'Target speed', text: 'Aim for 55 WPM to comfortably get 25/25 marks under exam pressure' },
+      { num: 4, title: 'Target speed', text: 'Aim a little above the top slab (50 WPM English / 45 WPM Hindi) to allow for exam pressure' },
       { num: 5, title: 'Mock tests', text: 'Practice full 10-minute timed printed-sheet sessions regularly' }
     ],
     col2Title: 'Content & Keyboard Tips',
@@ -115,8 +108,8 @@ export const delhiPoliceHcmData: ExamInfoData = {
       { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead from printed sheet while typing' },
       { num: 2, title: 'Special characters', text: 'Practice commas, full stops, capital letters, and numbers' },
       { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with official police notices and general English passages' },
-      { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
+      { num: 4, title: 'Varied content', text: 'Practise with notices, reports and general passages in your chosen language' },
+      { num: 5, title: 'Formatting test', text: 'Also prepare for the qualifying Computer (Formatting) Test described in the notice' }
     ]
   },
   testDayInstructions: {
@@ -124,9 +117,9 @@ export const delhiPoliceHcmData: ExamInfoData = {
     card1: {
       title: 'Before the Test',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Arrive at least 30 minutes early — late entry may not be permitted' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry Admit Card, original photo ID (Aadhaar / PAN / Passport), and recent photo' },
-        { badge: '✓', badgeType: 'ok', text: 'Carry all relevant disability / category certificates if applicable' },
+        { badge: '✓', badgeType: 'ok', text: 'Arrive early and follow the reporting time on your admit card' },
+        { badge: '✓', badgeType: 'ok', text: 'Carry the admit card and photo ID required by the notice' },
+        { badge: '✓', badgeType: 'ok', text: 'Carry any certificates the notice asks for, if applicable' },
         { badge: '✓', badgeType: 'ok', text: 'Do light finger warm-up exercises before entering the hall' },
         { badge: '✗', badgeType: 'warn', text: 'Do not carry mobile phones, smart watches, or electronic gadgets' }
       ]
@@ -134,30 +127,27 @@ export const delhiPoliceHcmData: ExamInfoData = {
     card2: {
       title: 'During the Test',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Verify your personal details on screen carefully before clicking CONFIRM' },
+        { badge: '✓', badgeType: 'ok', text: 'Check your details on screen carefully if asked to confirm them' },
         { badge: '✓', badgeType: 'ok', text: 'Maintain proper posture — feet flat, back straight, wrists relaxed' },
-        { badge: '✓', badgeType: 'ok', text: 'Type continuously — use remaining time to fix errors after completing passage' },
-        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' },
-        { badge: '✗', badgeType: 'warn', text: 'Do not retype the entire passage — it wastes time unnecessarily' }
+        { badge: '✓', badgeType: 'ok', text: 'Type steadily — every mistake costs a word' },
+        { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' }
       ]
     }
   },
   pwdAccommodations: {
     title: 'PWD & Special Accommodations',
     card1: {
-      title: 'Orthopedically Handicapped (OH)',
+      title: 'Check the Notice',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for Police verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get up to 10% error allowance' }
+        { badge: 'i', badgeType: 'info', text: 'Provisions for PwBD candidates are set out in the SSC notice for your cycle' },
+        { badge: '✓', badgeType: 'ok', text: 'Read the eligibility and certificate requirements before applying' }
       ]
     },
     card2: {
-      title: 'Other PwBD Categories',
+      title: 'Before Test Day',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes in typing test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { badge: 'i', badgeType: 'info', text: 'Keep the certificates the notice asks for ready' },
+        { badge: '✓', badgeType: 'ok', text: 'Contact SSC through the channels in the notice if anything is unclear' }
       ]
     }
   },
@@ -174,9 +164,9 @@ export const delhiPoliceHcmData: ExamInfoData = {
     card2: {
       title: 'During Test',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Spending too much time correcting minor errors mid-way' },
-        { badge: '✗', badgeType: 'warn', text: 'Retyping completed portions unnecessarily' },
-        { badge: '✗', badgeType: 'warn', text: 'Not confirming personal details before test begins' }
+        { badge: '✗', badgeType: 'warn', text: 'Losing your place on the printed sheet' },
+        { badge: '✗', badgeType: 'warn', text: 'Rushing and adding avoidable mistakes' },
+        { badge: '✗', badgeType: 'warn', text: 'Not checking personal details before the test begins' }
       ]
     },
     card3: {
@@ -192,10 +182,10 @@ export const delhiPoliceHcmData: ExamInfoData = {
     title: 'Pro Tips for Success',
     tips: [
       { num: 1, title: 'Simulate exam conditions', text: "Practice with 10-min timed printed-sheet tests — don't just do casual drills" },
-      { num: 2, title: 'Target 50+ WPM slab', text: 'Typing 50+ WPM secures full 25/25 marks, giving a massive boost in final merit rank' },
-      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Achieving 50 WPM with 95% accuracy earns maximum 25 marks' },
-      { num: 5, title: 'Know the passage type', text: 'Delhi Police passages consist of general administrative and official English content' },
+      { num: 2, title: 'Know your slab', text: 'The top slab (25 marks) is above 50 WPM in English or above 45 WPM in Hindi' },
+      { num: 3, title: 'Count your mistakes', text: 'One word is deducted per mistake, so check how errors change your net speed in practice' },
+      { num: 4, title: 'Steady speed', text: 'Practise until you clear your target slab consistently, not just on your best day' },
+      { num: 5, title: 'Read from paper', text: 'The passage is printed, so practise keeping your place on a sheet while typing' },
       { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
     ]
   },
@@ -204,32 +194,37 @@ export const delhiPoliceHcmData: ExamInfoData = {
     {
       tag: 'MARKS SLABS',
       q: 'Are Delhi Police HCM typing test marks added to final merit list?',
-      a: 'Yes! The typing test carries 25 marks. Speeds from 30 WPM (10m) to 50+ WPM (25m) directly add to your final written score for merit rank.'
+      a: 'Yes. According to the SSC notice, up to 25 typing-test marks are counted in the final result. Marks run from 10 at the minimum speed to 25 in the top slab.'
     },
     {
       tag: 'SPEED WPM',
       q: 'What is the minimum required typing speed for Delhi Police HCM?',
-      a: 'The minimum qualifying speed is 30 WPM for English typing (400 words in 10 min) or 25 WPM for Hindi typing (350 words in 10 min).'
+      a: 'The minimum is 30 w.p.m. in English or 25 w.p.m. in Hindi over 10 minutes. The printed passage is at least 400 words (English) or 350 words (Hindi) long — that is the passage size, not the number of words you must type.'
     },
     {
       tag: 'PASSAGE FORMAT',
       q: 'Is Delhi Police HCM typing test paper-to-screen or on-screen?',
-      a: 'It is a paper-to-screen test where candidates are given a printed physical sheet and must type it into the computer text box.'
+      a: 'The notice describes a printed passage that candidates type on computer.'
     },
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed in Delhi Police typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed in the software interface. Candidates can correct errors anytime during the 10-minute test.'
+      a: 'Whether Backspace and Delete may be used is set by your recruitment’s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
-      tag: 'ACCURACY LEVEL',
-      q: 'What is the minimum accuracy required for Delhi Police HCM?',
-      a: 'Candidates must maintain at least 90% net accuracy. Speed below 30 WPM or accuracy below 90% results in immediate disqualification.'
+      tag: 'MISTAKES',
+      q: 'How are mistakes counted in the Delhi Police HCM typing test?',
+      a: 'According to the SSC notice, one word is deducted for each mistake. Your speed after deductions decides your marks slab.'
     },
     {
       tag: 'EVALUATION RULES',
       q: 'How are marks awarded for typing speed in Delhi Police HCM?',
-      a: 'Marks are awarded in slabs: 30 WPM (10m), 31-35 WPM (12m), 36-40 WPM (15m), 41-45 WPM (18m), 46-50 WPM (21m), and 50+ WPM (25m).'
+      a: 'English: 30 WPM (10), 31–35 (12), 36–40 (15), 41–45 (18), 46–50 (21), above 50 (25). Hindi: 25 WPM (10), 26–30 (12), 31–35 (15), 36–40 (18), 41–45 (21), above 45 (25).'
+    },
+    {
+      tag: 'OTHER TESTS',
+      q: 'Is there a computer test besides typing?',
+      a: 'Yes. The notice also lists a Computer (Formatting) Test, which is qualifying in nature. Check the notice for its details.'
     }
   ],
   relatedTests: [
@@ -240,8 +235,8 @@ export const delhiPoliceHcmData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, speed slabs, and marks allocations are subject to change with each recruitment cycle. This page provides general guidance based on recent official Delhi Police HCM notifications.',
-    officialUrl: 'https://delhipolice.gov.in',
-    officialLabel: 'delhipolice.gov.in'
+    text: 'Speed slabs and marks on this page follow the SSC notice for the Head Constable (Ministerial) in Delhi Police Examination, 2025. Patterns can change with each recruitment cycle, so always check the notice for your exam.',
+    officialUrl: 'https://ssc.gov.in',
+    officialLabel: 'ssc.gov.in — check your exam notice'
   }
 };

@@ -4,76 +4,67 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const delhiHighCourtData: ExamInfoData = {
   examName: 'Delhi High Court Test',
+  sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['delhi-high-court-test'],
   overview: [
-    'The <strong>Delhi High Court Typing Skill Test</strong> is a mandatory, highly competitive evaluation for posts such as Senior Personal Assistant (SPA), Personal Assistant (PA), Judicial Assistant (JA), and Restorer.',
-    'Candidates must achieve a minimum typing speed of <strong>40 WPM (English)</strong> for Senior Personal Assistant / SPA posts or <strong>35 WPM (English)</strong> for Judicial Assistant / Restorer posts within <strong>10 minutes</strong> with a maximum permissible error limit of <strong>3%</strong>.'
+    'The <strong>Delhi High Court English typing test</strong> is a qualifying stage in recruitments such as Junior Judicial Assistant (JJA) / Restorer and Senior Personal Assistant (SPA) / Personal Assistant (PA).',
+    'The JJA/Restorer (Open) Exam 2026 notice sets <strong>35 WPM</strong> in <strong>10 minutes</strong>, with speed counted as characters with space and mistakes allowed up to <strong>3%</strong>. The SPA & PA (Open) Exams 2026 circular sets <strong>40 WPM</strong> in <strong>10 minutes</strong> with up to <strong>3%</strong> mistakes as a qualifying Stage-I; SPA and PA candidates also take a shorthand test.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
     { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'Fixed 10-minute computer-based court typing test' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '40 WPM (SPA) / 35 WPM (JA)', sub: '40 WPM for SPA/PA; 35 WPM for JA/Restorer' },
-    { icon: '🌐', label: 'Language', value: 'English Only', sub: 'High Court legal judgment content' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Qualifying / Marks-Bearing', sub: 'Varies by post notification — strict 3% error limit' },
-    { icon: '💻', label: 'Equipment', value: 'DHC Computers', sub: 'Court-provided computer terminals' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Typed into text box below displayed legal text' },
+    { icon: '⌨️', label: 'Minimum Speed', value: '40 WPM (SPA/PA) / 35 WPM (JJA)', sub: '40 WPM for SPA/PA; 35 WPM for JJA/Restorer' },
+    { icon: '🌐', label: 'Language', value: 'English', sub: 'English typing test in the 2026 notices' },
+    { icon: '🏆', label: 'Nature of Test', value: 'Qualifying', sub: 'Qualifying for JJA/Restorer, SPA and PA in the 2026 notices' },
+    { icon: '📝', label: 'Shorthand (SPA/PA)', value: 'Separate test', sub: 'SPA 110 WPM; PA 100 WPM, per the 2026 circular' },
     { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'Strict legal formatting & punctuation accuracy' },
-    { icon: '⚙️', label: 'Error Allowance', value: 'Max 3% Errors Allowed', sub: 'Errors exceeding 3% lead to disqualification' }
+    { icon: '⚙️', label: 'Mistake Allowance', value: 'Up to 3%', sub: 'As stated in the 2026 notices' }
   ],
   eligiblePosts: {
     title: 'Posts Requiring Delhi High Court Skill Test',
     posts: [
       'Senior Personal Assistant (SPA)',
       'Personal Assistant (PA)',
-      'Judicial Assistant (JA)',
       'Junior Judicial Assistant (JJA)',
-      'Court Restorer & Registry Staff'
+      'Restorer'
     ],
-    footerNote: 'Delhi High Court requires typing formal legal judgments, statutes, and High Court orders with high precision.'
+    footerNote: 'JJA/Restorer and SPA/PA are recruited through separate notices. Check the notice for the post you are applying for.'
   },
   qualifyingStandards: {
     title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Post Category', 'Min Net Speed', 'Max Permissible Errors'],
+    tableHeaders: ['Post', 'English Typing (10 min)', 'Mistakes Allowed'],
     tableRows: [
-      { category: 'Senior Personal Assistant (SPA)', requirement: 'Minimum 40 Net WPM', statusBadge: { text: 'Max 3% Errors', type: 'green' } },
-      { category: 'Personal Assistant (PA)', requirement: 'Minimum 40 Net WPM', statusBadge: { text: 'Max 3% Errors', type: 'green' } },
-      { category: 'Judicial Assistant (JA)', requirement: 'Minimum 35 Net WPM', statusBadge: { text: 'Max 3% Errors', type: 'yellow' } },
-      { category: 'Junior Judicial Assistant (JJA)', requirement: 'Minimum 35 Net WPM', statusBadge: { text: 'Max 3% Errors', type: 'yellow' } },
-      { category: 'Court Restorer', requirement: 'Minimum 35 Net WPM', statusBadge: { text: 'Max 3% Errors', type: 'blue' } }
+      { category: 'Senior Personal Assistant (SPA)', requirement: '40 WPM, qualifying (Stage-I)', statusBadge: { text: 'Up to 3%', type: 'green' } },
+      { category: 'Personal Assistant (PA)', requirement: '40 WPM, qualifying (Stage-I)', statusBadge: { text: 'Up to 3%', type: 'green' } },
+      { category: 'Junior Judicial Assistant (JJA) / Restorer', requirement: '35 WPM (characters with space), qualifying (Stage-III)', statusBadge: { text: 'Up to 3%', type: 'yellow' } }
     ],
-    tableFooter: 'Error limit is strictly 3% for all categories. Exceeding 3% errors results in immediate disqualification.',
+    tableFooter: 'Sources: JJA/Restorer (Open) Exam 2026 notice (Jan 2026) and SPA & PA (Open) Exams 2026 circular (Sep 2026). Standards can change between cycles.',
     notes: [
-      { text: 'Qualifying standards require achieving minimum 40 WPM (SPA) or 35 WPM (JA) net speed', isWarning: false },
-      { text: 'Errors above 3% result in immediate disqualification regardless of typing speed', isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Higher net speed with zero errors ensures safety against competitive cutoff', isWarning: false },
-      { text: 'Legal punctuation, section numbers, and capitalization are evaluated strictly', isWarning: true },
-      { text: 'Failing the skill test leads to complete disqualification from interview round', isWarning: true }
+      { text: 'The typing test is qualifying in both 2026 notices', isWarning: false },
+      { text: 'SPA and PA marks come from the shorthand test (SPA 110 WPM, 120 marks; PA 100 WPM, 110 marks), descriptive test and interview, per the 2026 circular', isWarning: false },
+      { text: 'For JJA/Restorer, speed is counted as characters with space', isWarning: false },
+      { text: 'Check your notice for how mistakes are counted and for every later stage', isWarning: true }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How Delhi High Court Test is Conducted',
+    title: 'Test Pattern — What the 2026 Notices Say',
     card1: {
-      title: 'Step-by-Step Process',
+      title: 'JJA / Restorer (Open) Exam 2026',
       items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at a Delhi High Court designated computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Personal details shown on screen — candidate must verify and click CONFIRM' },
-        { badge: '4', badgeType: 'info', text: 'An English legal passage (~400 words) is displayed on screen' },
-        { badge: '5', badgeType: 'info', text: 'Timer starts — candidate types the legal text in text box within 10 minutes' },
-        { badge: '6', badgeType: 'info', text: 'After 10 minutes, software auto-locks and evaluates net WPM and error percentage' }
+        { badge: '1', badgeType: 'info', text: 'English typing test of 10 minutes' },
+        { badge: '2', badgeType: 'info', text: 'Minimum 35 WPM, counted as characters with space' },
+        { badge: '3', badgeType: 'info', text: 'Mistakes allowed up to 3%' },
+        { badge: '4', badgeType: 'info', text: 'Qualifying in nature (Stage-III)' }
       ]
     },
     card2: {
-      title: 'Software & Error Handling',
+      title: 'SPA & PA (Open) Exams 2026',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Delhi High Court uses proprietary computer-based evaluation software' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 10-minute timer expires' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
-        { badge: 'i', badgeType: 'info', text: 'Result is declared as Qualified / Not Qualified on the spot or within hours' }
+        { badge: '1', badgeType: 'info', text: 'Stage-I: English typing, 10 minutes, 40 WPM, up to 3% mistakes — qualifying' },
+        { badge: '2', badgeType: 'info', text: 'Shorthand test: SPA 110 WPM (120 marks); PA 100 WPM (110 marks)' },
+        { badge: '3', badgeType: 'info', text: 'Descriptive test and interview follow, as set out in the circular' },
+        { badge: 'i', badgeType: 'info', text: 'Check the circular for test-day procedure and evaluation details' }
       ]
     }
   },
@@ -85,7 +76,7 @@ export const delhiHighCourtData: ExamInfoData = {
         { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during the test' },
         { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing passage for proofreading' },
         { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
-        { badge: '✓', badgeType: 'ok', text: 'Requesting PwBD accommodations (scribe / extra time) if pre-approved' },
+        { badge: '✓', badgeType: 'ok', text: 'Any PwBD facility only as permitted by the notice for your post' },
         { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
       ]
     },
@@ -113,9 +104,9 @@ export const delhiHighCourtData: ExamInfoData = {
     col2Title: 'Content & Keyboard Tips',
     col2Tips: [
       { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
-      { num: 2, title: 'Legal Terminology', text: 'Practice DHC judgments, legal terms, citations, and section numbers' },
+      { num: 2, title: 'Legal Terminology', text: 'Practise legal-style terms, citations and section numbers' },
       { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with Delhi High Court orders and legal petitions' },
+      { num: 4, title: 'Varied content', text: 'Mix formal English passages, including legal-style text, into your practice' },
       { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
     ]
   },
@@ -147,17 +138,15 @@ export const delhiHighCourtData: ExamInfoData = {
     card1: {
       title: 'Orthopedically Handicapped (OH)',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from skill test available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for Court verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get up to 3% error allowance' }
+        { badge: 'i', badgeType: 'info', text: 'SPA/PA: the 2026 circular states there is no provision for scribe or compensatory time in any part or stage' },
+        { badge: '✓', badgeType: 'ok', text: 'JJA/Restorer: check the 2026 notice for any PwBD facilities' }
       ]
     },
     card2: {
       title: 'Other PwBD Categories',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes in typing test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { badge: 'i', badgeType: 'info', text: 'Do not assume extra time or a scribe for the typing test' },
+        { badge: '✓', badgeType: 'ok', text: 'Follow the notice for your post on certificates and any facilities' }
       ]
     }
   },
@@ -183,7 +172,7 @@ export const delhiHighCourtData: ExamInfoData = {
       title: 'Mindset Mistakes',
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Panicking after making initial errors — composure is key' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing on DHC judgment passages before exam day' },
+        { badge: '✗', badgeType: 'warn', text: 'Practising only easy text before exam day' },
         { badge: '✗', badgeType: 'warn', text: 'Underestimating the importance of posture and hand position' }
       ]
     }
@@ -192,10 +181,10 @@ export const delhiHighCourtData: ExamInfoData = {
     title: 'Pro Tips for Success',
     tips: [
       { num: 1, title: 'Simulate exam conditions', text: "Practice with 10-min timed legal passages — don't just do casual drills" },
-      { num: 2, title: 'Strict 3% error limit', text: 'Maintain 97%+ accuracy as DHC disqualifies candidates exceeding 3% errors' },
+      { num: 2, title: '3% mistake allowance', text: 'The 2026 notices allow up to 3% mistakes, so keep accuracy well above 97% in practice' },
       { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
       { num: 4, title: 'Consistent WPM target', text: 'Aim for 50 WPM to comfortably qualify under 40 WPM SPA requirement' },
-      { num: 5, title: 'Know the passage type', text: 'DHC passages consist of High Court judgments, petitions, and statutes' },
+      { num: 5, title: 'Broad practice', text: 'Practise varied formal English with punctuation, numbers and capitalisation' },
       { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
     ]
   },
@@ -204,44 +193,44 @@ export const delhiHighCourtData: ExamInfoData = {
     {
       tag: 'SPEED WPM',
       q: 'What is the required typing speed for Delhi High Court posts?',
-      a: 'The requirement is 40 WPM in English for Senior Personal Assistant (SPA/PA) posts and 35 WPM in English for Judicial Assistant (JA/JJA) posts over 10 minutes.'
+      a: 'Per the 2026 notices: 40 WPM in English for Senior Personal Assistant (SPA) and Personal Assistant (PA), and 35 WPM in English (counted as characters with space) for Junior Judicial Assistant (JJA) / Restorer, each over 10 minutes.'
     },
     {
       tag: 'ERROR LIMIT',
       q: 'What is the maximum permissible error limit for Delhi High Court test?',
-      a: 'The maximum permissible error limit is strictly 3% of total words typed. Exceeding 3% errors results in immediate disqualification.'
+      a: 'Both 2026 notices allow mistakes up to 3%. Check your notice for how mistakes are counted.'
     },
     {
       tag: 'PASSAGE CONTENT',
       q: 'What type of passages are given in Delhi High Court typing test?',
-      a: 'Passages consist of formal High Court judgments, legal citations, statutes, and legal terminology requiring accurate capitalization.'
+      a: 'The notices describe an English typing test without detailing the passage. Practising varied formal English, including legal-style text, is a sensible preparation.'
     },
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during Delhi High Court typing test?',
-      a: 'Yes, Backspace and Delete keys are fully allowed in the software interface. Candidates can correct errors anytime during the test.'
+      a: 'Whether Backspace and Delete may be used is set by your recruitment\u2019s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
       tag: 'MERIT & MARKS',
       q: 'Are Delhi High Court typing test marks added to final merit list?',
-      a: 'In some posts it is qualifying while in SPA/PA it is marks-bearing. Refer to your specific post recruitment notification.'
+      a: 'No. In the 2026 notices the English typing test is qualifying for JJA/Restorer and for SPA/PA. SPA and PA marks come from the shorthand test, descriptive test and interview. Refer to the notice for your post.'
     },
     {
       tag: 'EVALUATION RULES',
       q: 'How are mistakes evaluated in Delhi High Court typing test?',
-      a: 'Software evaluates net speed and accuracy. Full Mistakes incur 1.0 penalty while Half Mistakes incur 0.5 penalty.'
+      a: 'How mistakes are counted is set by your recruitment\u2019s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
     }
   ],
   relatedTests: [
-    { title: 'Supreme Court JCA', sub: '35 WPM / 50 Marks', path: '/supreme-court-jca-test' },
+    { title: 'Supreme Court JCA', sub: '35 WPM / 3% errors', path: '/supreme-court-jca-test' },
     { title: 'Patna High Court Test', sub: '30 WPM / Court', path: '/patna-high-court-test' },
-    { title: 'Allahabad High Court', sub: '25 WPM / 50 Marks', path: '/allahabad-high-court-test' },
+    { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' },
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' },
     { title: 'SSC CHSL Test', sub: '35 WPM / LDC DEO', path: '/ssc-chsl-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, speed requirements, and error allowances are subject to change with each recruitment cycle. Always refer to official Delhi High Court notifications.',
-    officialUrl: 'https://delhihighcourt.nic.in',
-    officialLabel: 'delhihighcourt.nic.in'
+    text: 'Based on the Delhi High Court JJA/Restorer (Open) Exam 2026 notice (https://delhihighcourt.nic.in/files/2026-01/recuritment/vacancy_notice_jja_0.pdf) and the SPA & PA (Open) Exams 2026 circular. Patterns can change with each recruitment cycle, so always refer to the official notice for your post.',
+    officialUrl: 'https://delhihighcourt.nic.in/files/2026-09/recuritment/vacancy_circular_for_spa.pdf',
+    officialLabel: 'DHC SPA & PA circular 2026 (PDF)'
   }
 };

@@ -109,7 +109,8 @@ const LiveTypingTest: React.FC = () => {
         const res = await axios.get('/api/live-exams');
         if (!isMounted) return;
         // Backend returns only isLive:true exams, filtered by time window
-        setExams(res.data as LiveExam[]);
+        // A non-array body (proxy error page, prerender stub) must not crash the page.
+        setExams(Array.isArray(res.data) ? res.data as LiveExam[] : []);
       } catch (error) {
         console.error('Error fetching live exams:', error);
       } finally {

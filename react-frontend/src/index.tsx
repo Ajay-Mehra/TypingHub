@@ -4,7 +4,7 @@ import ReactDOM from 'react-dom/client';
 import { config as fontAwesomeConfig } from '@fortawesome/fontawesome-svg-core';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import './index.css';
-import App from './App';
+import App, { preloadRoute } from './App';
 import { BrowserRouter } from 'react-router-dom';
 
 // Prerendered SVG icons need their sizing rules before the first paint.
@@ -149,6 +149,7 @@ const prerenderedPages: Record<string, string> = {
 };
 const expectedPrerender = prerenderedPages[prerenderedRoute];
 
+const renderApp = () => {
 try {
   if (expectedPrerender && rootElement.dataset.prerendered === expectedPrerender && rootElement.hasChildNodes()) {
     ReactDOM.hydrateRoot(rootElement, app, {
@@ -187,6 +188,16 @@ try {
       <ErrorFallback error={error as Error} />
     </React.StrictMode>
   );
+}
+};
+
+// A directly opened trust page loads its chunk first; the crawler HTML stays
+// visible meanwhile. Every other route renders synchronously as before.
+const pendingPage = preloadRoute(window.location.pathname);
+if (pendingPage) {
+  pendingPage.then(renderApp);
+} else {
+  renderApp();
 }
 
 // Enable hot module replacement in development

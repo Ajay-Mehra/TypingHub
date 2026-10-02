@@ -19,6 +19,7 @@ import {
   faInfoCircle
 } from '@fortawesome/free-solid-svg-icons';
 import '../styles/th-system.css';
+import './AboutUs.css'; // shared unscoped hero/chip/KPI rules
 import './Support.css';
 
 const Support: React.FC = () => {
