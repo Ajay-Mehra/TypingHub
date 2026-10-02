@@ -44,10 +44,11 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp, faTelegramPlane } from '@fortawesome/free-brands-svg-icons';
 import TypingEngine from '../components/common/TypingEngine';
+import SectionHead from '../components/common/SectionHead';
+import FaqList from '../components/common/FaqList';
 import { relatedGuidesForRoute } from '../data/examRelatedGuides';
 import '../styles/th-system.css';
 import './TypingTest.css';
-import { isPhoneViewport } from '../utils/phoneLayout';
 
   const config = {
   testName: 'Free Typing Test',
@@ -163,8 +164,6 @@ const structuredData = [
 ];
 
 const TypingTest = () => {
-  // FAQ answers start collapsed on phones only; desktop and crawlers see them open.
-  const [faqOpen] = React.useState(() => !isPhoneViewport());
   // const breadcrumbItems = [
   //   { label: 'Home', path: '/' },
   //   { label: 'Typing Test', path: '/typing-test', isLast: true }
@@ -226,42 +225,41 @@ const TypingTest = () => {
 
           {/* 1. How to drive the test above — carries the page's only h1 */}
           <section className="tt-section" aria-labelledby="tt-howto-heading">
-            <h1 className="home-section-heading" id="tt-howto-heading">
-              <FontAwesomeIcon icon={faCog} className="home-section-icon" aria-hidden="true" />
-              Free Online Typing Test – English &amp; Hindi
-            </h1>
-            <p className="home-section-subtext">
-              Check your typing speed in 1 or 2 minutes, or practise a full 10 or 15 minute run for
-              SSC, RRB, court and police skill tests. Set the test up in the panel above.
-            </p>
+            <SectionHead as="h1" id="tt-howto-heading" icon={faCog} title={"Free Online Typing Test – English & Hindi"} sub={"Check your typing speed in 1 or 2 minutes, or practise a full 10 or 15 minute run for SSC, RRB, court and police skill tests. Set the test up in the panel above."} badge={'6 Test Settings'} />
 
             <div className="th-grid cert-steps-grid-clean">
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card blue">
+                <div className="th-icon blue"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
                 <span className="th-pill">Passage</span>
                 <h3>Pick your passage</h3>
                 <p>Passages are exam-style English and Hindi text with normal punctuation. Rotate through them rather than repeating one.</p>
               </div>
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card green">
+                <div className="th-icon green"><FontAwesomeIcon icon={faGlobe} aria-hidden="true" /></div>
                 <span className="th-pill">Mode</span>
                 <h3>Choose English or Hindi</h3>
                 <p>Hindi mode offers Kruti Dev 010 and Mangal with Remington or Inscript. Use the one your exam names.</p>
               </div>
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card orange">
+                <div className="th-icon orange"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
                 <span className="th-pill">Backspace</span>
                 <h3>Lock the backspace</h3>
                 <p>Several exams disable correction mid-passage. Turn backspace off to train yourself to keep going past a mistake.</p>
               </div>
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card purple">
+                <div className="th-icon purple"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
                 <span className="th-pill">Duration</span>
                 <h3>Match the exam clock</h3>
                 <p>Use 1 or 2 minutes for a quick speed check, and 10 or 15 minutes to match your notification and build stamina.</p>
               </div>
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card blue">
+                <div className="th-icon blue"><FontAwesomeIcon icon={faChartBar} aria-hidden="true" /></div>
                 <span className="th-pill">Report</span>
                 <h3>Read the error breakdown</h3>
                 <p>After you submit, the report separates full mistakes from half mistakes so you know which ones actually cost marks.</p>
               </div>
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card green">
+                <div className="th-icon green"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></div>
                 <span className="th-pill">Certificate</span>
                 <h3>Qualify three sessions</h3>
                 <p>Clear three qualifying sessions to unlock a verified PDF certificate carrying a QR verification code.</p>
@@ -271,13 +269,7 @@ const TypingTest = () => {
 
           {/* 1b. Exam requirements — confirmed values, each row links to its practice page */}
           <section className="tt-section" aria-labelledby="tt-req-heading">
-            <h2 className="home-section-heading" id="tt-req-heading">
-              <FontAwesomeIcon icon={faClipboardCheck} className="home-section-icon" aria-hidden="true" />
-              Typing Speed Required in Government Exams
-            </h2>
-            <p className="home-section-subtext">
-              Requirements change between notices. Confirm the figure in the notification for your exam and year.
-            </p>
+            <SectionHead as="h2" id="tt-req-heading" icon={faClipboardCheck} title={"Typing Speed Required in Government Exams"} sub={"Requirements change between notices. Confirm the figure in the notification for your exam and year."} badge={`${examRequirements.length} Exams`} />
             <div className="tt-req-wrap">
               <table className="tt-req-table">
                 <thead>
@@ -304,86 +296,101 @@ const TypingTest = () => {
 
           {/* 1c. Hindi fonts and layouts */}
           <section className="tt-section" aria-labelledby="tt-hindi-heading">
-            <h2 className="home-section-heading" id="tt-hindi-heading">
-              <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" aria-hidden="true" />
-              Hindi Typing Test: Kruti Dev 010, Mangal, Remington and Inscript
-            </h2>
-            <div className="tt-prose">
+            <SectionHead as="h2" id="tt-hindi-heading" icon={faKeyboard} title={"Hindi Typing Test: Kruti Dev 010, Mangal, Remington and Inscript"} badge={'Kruti Dev · Mangal'} />
+            <div className="th-grid tt-layout-grid">
+              <div className="th-card th-feature-card orange">
+                <div className="th-icon orange"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
+                <span className="th-pill">Non-Unicode</span>
+                <h3>Kruti Dev 010</h3>
+                <p>An older, non-Unicode font typed on a Remington-style keyboard.</p>
+              </div>
+              <div className="th-card th-feature-card blue">
+                <div className="th-icon blue"><FontAwesomeIcon icon={faGlobe} aria-hidden="true" /></div>
+                <span className="th-pill">Unicode</span>
+                <h3>Mangal with Inscript</h3>
+                <p>Mangal is a Unicode font. Inscript is the Indian standard keyboard layout for it.</p>
+              </div>
+              <div className="th-card th-feature-card green">
+                <div className="th-icon green"><FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" /></div>
+                <span className="th-pill">Unicode</span>
+                <h3>Mangal with Remington (GAIL)</h3>
+                <p>The same Unicode font, typed with a Remington-style layout such as Remington (GAIL).</p>
+              </div>
+            </div>
+            <div className="tt-info-note">
+              <FontAwesomeIcon icon={faLightbulb} className="tt-info-note-icon" aria-hidden="true" />
               <p>
-                Hindi typing tests use one of two font systems. <strong>Kruti Dev 010</strong> is an older,
-                non-Unicode font typed on a Remington-style keyboard. <strong>Mangal</strong> is a Unicode
-                font, typed either with the <strong>Inscript</strong> layout (the Indian standard) or with a
-                Remington layout such as Remington (GAIL).
-              </p>
-              <p>
-                Which one you get depends on the exam. The MP CPCT Rule Book allows Remington (GAIL) or
-                Inscript on Unicode; published coverage of the RRB NTPC CBTST names the Kruti Dev and Mangal
-                fonts. Check your notice and practise only on that layout, because switching layouts resets
-                your muscle memory. On this page, set Mode to Hindi and choose the font and layout.
+                <strong>Which one you get depends on the exam.</strong> The MP CPCT Rule Book allows Remington (GAIL)
+                or Inscript on Unicode; published coverage of the RRB NTPC CBTST names the Kruti Dev and Mangal fonts.
+                Check your notice and practise only on that layout, because switching layouts resets your muscle memory.
+                On this page, set Mode to Hindi and choose the font and layout.
               </p>
             </div>
           </section>
 
           {/* 1d. What is a good speed */}
           <section className="tt-section" aria-labelledby="tt-good-heading">
-            <h2 className="home-section-heading" id="tt-good-heading">
-              <FontAwesomeIcon icon={faBullseye} className="home-section-icon" aria-hidden="true" />
-              What Is a Good Typing Speed?
-            </h2>
-            <div className="tt-prose">
-              <p>
-                For a government skill test, a good speed is the one your exam asks for, held on a passage you
-                have not seen before. Most of the requirements in the table sit between 25 and 35 WPM net over
-                10 or 15 minutes. Reach that consistently first, then build a margin of a few WPM for exam-day
-                nerves.
-              </p>
-              <p>
-                A 1 or 2 minute test shows your current level. A 10 or 15 minute run shows whether you can keep
-                that speed and accuracy for the whole test, which is what the exam measures. When you are ready,
-                try the <Link to="/exam-wise-test">exam-wise mocks</Link> or a{' '}
-                <Link to="/typing-certificate-test">certificate test</Link>.
-              </p>
+            <SectionHead as="h2" id="tt-good-heading" icon={faBullseye} title={"What Is a Good Typing Speed?"} />
+            <div className="th-grid">
+              <div className="th-card th-feature-card blue">
+                <div className="th-icon blue"><FontAwesomeIcon icon={faBullseye} aria-hidden="true" /></div>
+                <span className="th-pill">Target</span>
+                <h3>The speed your exam asks for</h3>
+                <p>For a government skill test, a good speed is your exam's requirement. Most notices in the table above sit between 25 and 35 WPM net.</p>
+              </div>
+              <div className="th-card th-feature-card green">
+                <div className="th-icon green"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
+                <span className="th-pill">Duration</span>
+                <h3>Held for the whole test</h3>
+                <p>A 1 or 2 minute test shows your current level. A 10 or 15 minute run shows whether you can keep that speed and accuracy, which is what the exam measures.</p>
+              </div>
+              <div className="th-card th-feature-card orange">
+                <div className="th-icon orange"><FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /></div>
+                <span className="th-pill">Margin</span>
+                <h3>On fresh passages, with a margin</h3>
+                <p>Reach it consistently on passages you have not seen before, then build a margin of a few WPM for exam-day nerves.</p>
+              </div>
             </div>
           </section>
 
           {/* 2. What the engine measures */}
           <section className="tt-section" aria-labelledby="tt-features-heading">
-            <h2 className="home-section-heading" id="tt-features-heading">
-              <FontAwesomeIcon icon={faChartBar} className="home-section-icon" aria-hidden="true" />
-              What This Test Measures
-            </h2>
-            <p className="home-section-subtext">
-              What each number in your result means. Your exam's own evaluation rules decide your official score.
-            </p>
+            <SectionHead as="h2" id="tt-features-heading" icon={faChartBar} title={"What This Test Measures"} sub={"What each number in your result means. Your exam's own evaluation rules decide your official score."} badge={'6 Measures'} />
 
             <div className="th-grid category-grid-clean">
-              <div className="th-card blue">
+              <div className="th-card th-feature-card blue">
                 <div className="th-icon blue"><FontAwesomeIcon icon={faChartBar} aria-hidden="true" /></div>
+                <span className="th-pill">Speed</span>
                 <h3>Gross &amp; Net WPM</h3>
                 <p>Gross counts everything typed. Net subtracts uncorrected mistakes — the figure your result depends on.</p>
               </div>
-              <div className="th-card green">
+              <div className="th-card th-feature-card green">
                 <div className="th-icon green"><FontAwesomeIcon icon={faBullseye} aria-hidden="true" /></div>
+                <span className="th-pill">Accuracy</span>
                 <h3>Accuracy percentage</h3>
                 <p>Correct characters against total typed, updated live so you can feel accuracy slipping before the timer ends.</p>
               </div>
-              <div className="th-card orange">
+              <div className="th-card th-feature-card orange">
                 <div className="th-icon orange"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
+                <span className="th-pill">KDPH</span>
                 <h3>Key depressions</h3>
                 <p>The raw count notifications actually quote, alongside its WPM equivalent at five depressions per word.</p>
               </div>
-              <div className="th-card purple">
+              <div className="th-card th-feature-card purple">
                 <div className="th-icon purple"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
+                <span className="th-pill">Mistakes</span>
                 <h3>Full vs half mistakes</h3>
                 <p>The practice report weights omissions and substitutions separately from spacing and capitalisation slips.</p>
               </div>
-              <div className="th-card blue">
+              <div className="th-card th-feature-card blue">
                 <div className="th-icon blue"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
+                <span className="th-pill">Timer</span>
                 <h3>Time on task</h3>
                 <p>A live countdown with the same pressure curve as the exam clock, including the final-30-second warning state.</p>
               </div>
-              <div className="th-card green">
+              <div className="th-card th-feature-card green">
                 <div className="th-icon green"><FontAwesomeIcon icon={faMobileAlt} aria-hidden="true" /></div>
+                <span className="th-pill">Devices</span>
                 <h3>Physical keyboard support</h3>
                 <p>Works with a USB or OTG keyboard on phones and tablets, so you can practise on the hardware you own.</p>
               </div>
@@ -392,31 +399,29 @@ const TypingTest = () => {
 
           {/* 3. Error diagnosis — what to do with a bad score */}
           <section className="tt-section" aria-labelledby="tt-mistakes-heading">
-            <h2 className="home-section-heading" id="tt-mistakes-heading">
-              <FontAwesomeIcon icon={faBullseye} className="home-section-icon" aria-hidden="true" />
-              Mistakes That Cost the Most Marks
-            </h2>
-            <p className="home-section-subtext">
-              The report separates these for you. Fixing the first two moves your Net WPM fastest.
-            </p>
+            <SectionHead as="h2" id="tt-mistakes-heading" icon={faBullseye} title={"Mistakes That Cost the Most Marks"} sub={"The report separates these for you. Fixing the first two moves your Net WPM fastest."} badge={'4 Mistake Types'} />
 
             <div className="th-grid tt-mistakes-grid">
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card orange">
+                <div className="th-icon orange"><FontAwesomeIcon icon={faBullseye} aria-hidden="true" /></div>
                 <span className="th-pill">Highest cost</span>
                 <h3>Skipping a line</h3>
                 <p>Losing your place drops an entire line of words at full-mistake weight. Read one line ahead so your eyes never have to search for the position.</p>
               </div>
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card purple">
+                <div className="th-icon purple"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
                 <span className="th-pill">High cost</span>
                 <h3>Stopping to correct</h3>
                 <p>Every pause to fix a typo costs seconds you cannot recover, and in a backspace-locked exam the correction is not even possible. Type through it.</p>
               </div>
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card blue">
+                <div className="th-icon blue"><FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" /></div>
                 <span className="th-pill">Medium cost</span>
                 <h3>Wrong word endings</h3>
                 <p>Plural and tense slips count as full mistakes because the word no longer matches. These come from reading too far ahead, not from finger error.</p>
               </div>
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card green">
+                <div className="th-icon green"><FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /></div>
                 <span className="th-pill">Low cost</span>
                 <h3>Spacing and capitals</h3>
                 <p>Double spaces and missed capitals are half mistakes. Worth cleaning up, but never at the expense of the three above.</p>
@@ -426,57 +431,39 @@ const TypingTest = () => {
 
           {/* 4. FAQ — schema below is generated from this same array */}
           <section className="tt-section" aria-labelledby="tt-faq-heading">
-            <h2 className="home-section-heading" id="tt-faq-heading">
-              <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" aria-hidden="true" />
-              Typing Test Questions
-            </h2>
-            <p className="home-section-subtext">
-              What aspirants ask most about this test and how it is scored.
-            </p>
+            <SectionHead as="h2" id="tt-faq-heading" icon={faQuestionCircle} title={"Typing Test Questions"} sub={"What aspirants ask most about this test and how it is scored."} badge={`${faqs.length} Questions`} />
 
-            <div className="th-grid faq-grid-clean">
-              {faqs.map((faq) => (
-                <details className="faq-item" key={faq.q} open={faqOpen}>
-                  <summary className="faq-item-body">
-                    <span className="faq-item-topic">{faq.topic}</span>
-                    <h3>{faq.q}</h3>
-                  </summary>
-                  <p className="faq-item-answer">{faq.a}</p>
-                </details>
-              ))}
-            </div>
+            <FaqList items={faqs} />
           </section>
 
           {/* 5. Onward links */}
           <section className="tt-section" aria-labelledby="tt-more-heading">
-            <h2 className="home-section-heading" id="tt-more-heading">
-              <FontAwesomeIcon icon={faRocket} className="home-section-icon" aria-hidden="true" />
-              Explore More Typing Tools
-            </h2>
-            <p className="home-section-subtext">
-              Move on to exam-specific mocks, your own passages, or the certificate track.
-            </p>
+            <SectionHead as="h2" id="tt-more-heading" icon={faRocket} title={"Explore More Typing Tools"} sub={"Move on to exam-specific mocks, your own passages, or the certificate track."} badge={'Practice Tools'} />
 
             <div className="th-grid tt-tools-grid">
-              <div className="th-card blue">
+              <div className="th-card th-feature-card blue">
+                <div className="th-icon blue"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
                 <span className="th-pill">Exam Mocks</span>
                 <h3><a href="/exam-wise-test">Exam-Wise Mock Tests</a></h3>
                 <p>10 and 15-minute mocks tailored to SSC CGL, CHSL, RRB NTPC and High Court DEST patterns.</p>
                 <a href="/exam-wise-test" className="th-btn th-btn--sm th-btn--soft th-btn--block blue">Start Exam Mocks</a>
               </div>
-              <div className="th-card green">
+              <div className="th-card th-feature-card green">
+                <div className="th-icon green"><FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" /></div>
                 <span className="th-pill">Custom Practice</span>
                 <h3><a href="/create-test">Custom Test Creator</a></h3>
                 <p>Paste your own passage, set your own timer and backspace rule, and drill the words you keep missing.</p>
                 <a href="/create-test" className="th-btn th-btn--sm th-btn--soft th-btn--block green">Create Custom Test</a>
               </div>
-              <div className="th-card purple">
+              <div className="th-card th-feature-card purple">
+                <div className="th-icon purple"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></div>
                 <span className="th-pill">Certification</span>
                 <h3><a href="/typing-certificate-test">Get Typing Certified</a></h3>
                 <p>Clear three qualifying 10-minute stages to earn a verified PDF speed certificate with QR verification.</p>
                 <a href="/typing-certificate-test" className="th-btn th-btn--sm th-btn--soft th-btn--block purple">Get Certified</a>
               </div>
-              <div className="th-card orange">
+              <div className="th-card th-feature-card orange">
+                <div className="th-icon orange"><FontAwesomeIcon icon={faTrophy} aria-hidden="true" /></div>
                 <span className="th-pill">Live Exams</span>
                 <h3><a href="/live-typing-test">Live Typing Test</a></h3>
                 <p>Scheduled sessions where every candidate types the same passage under the same clock.</p>
@@ -486,16 +473,11 @@ const TypingTest = () => {
           </section>
 
           <section className="tt-section" aria-labelledby="tt-guides-heading">
-            <h2 className="home-section-heading" id="tt-guides-heading">
-              <FontAwesomeIcon icon={faBook} className="home-section-icon" aria-hidden="true" />
-              Read the exam rules before the next attempt
-            </h2>
-            <p className="home-section-subtext">
-              The engine above measures speed. These guides explain how SSC, CHSL and daily practice actually count.
-            </p>
+            <SectionHead as="h2" id="tt-guides-heading" icon={faBook} title={"Read the exam rules before the next attempt"} sub={"The engine above measures speed. These guides explain how SSC, CHSL and daily practice actually count."} badge={'Exam Guides'} />
             <div className="th-grid cert-steps-grid-clean">
               {relatedGuidesForRoute('typing-test').map((guide) => (
-                <Link key={guide.path} to={guide.path} className="th-card th-card--accent">
+                <Link key={guide.path} to={guide.path} className="th-card th-feature-card blue">
+                  <div className="th-icon blue"><FontAwesomeIcon icon={faBook} aria-hidden="true" /></div>
                   <span className="th-pill">Guide</span>
                   <h3>{guide.title}</h3>
                   <p>{guide.sub}</p>

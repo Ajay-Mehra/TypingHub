@@ -877,3 +877,122 @@
   font-weight: 600;
   color: #1d4ed8;
 }
+
+/* Content below the test, in the About / Declaration card style:
+   left-aligned cards with the icon and pill on the left. */
+.typing-test-page .typing-test-info-section .th-card {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.typing-test-page .typing-test-info-section .th-card .th-icon,
+.typing-test-page .typing-test-info-section .th-card .th-pill {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.typing-test-page .typing-test-info-section .th-card h3,
+.typing-test-page .typing-test-info-section .th-card p {
+  text-align: left;
+}
+
+.typing-test-page .tt-prose {
+  max-width: none;
+  margin: 0;
+}
+
+/* Hindi layouts, good-speed tiles, info notes and next actions */
+.typing-test-page .tt-layout-grid { --cols: 3; }
+
+.typing-test-page .tt-info-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  text-align: left;
+  background: linear-gradient(180deg, #f5f9ff 0%, #ffffff 100%);
+  border: 1px solid #c9d9f5;
+  border-left: 4px solid #2563eb;
+  border-radius: 10px;
+}
+
+.typing-test-page .tt-info-note-icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+  font-size: 16px;
+  color: #2563eb;
+}
+
+.typing-test-page .tt-info-note p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #334155;
+}
+
+.typing-test-page .tt-info-note strong {
+  color: #0f172a;
+}
+
+.typing-test-page .tt-stat-grid { --cols: 3; }
+
+.typing-test-page .tt-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  text-align: left;
+  background: linear-gradient(180deg, var(--accent-soft) 0%, #ffffff 100%);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+}
+
+.typing-test-page .tt-stat-value {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--accent-ink);
+}
+
+.typing-test-page .tt-stat-label {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #475569;
+}
+
+.typing-test-page .tt-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+@media (max-width: 900px) {
+  .typing-test-page .tt-layout-grid,
+  .typing-test-page .tt-stat-grid { --cols: 1; }
+}
+
+@media (max-width: 576px) {
+  .typing-test-page .tt-layout-grid {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 12px;
+    margin-inline: -4px;
+    padding: 4px 4px 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .typing-test-page .tt-layout-grid > * {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .typing-test-page .tt-next-actions .th-btn {
+    flex: 1 1 100%;
+  }
+}

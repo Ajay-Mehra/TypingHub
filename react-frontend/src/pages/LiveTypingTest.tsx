@@ -31,6 +31,8 @@ import {
   faYoutube 
 } from '@fortawesome/free-brands-svg-icons';
 import TypingEngine from '../components/common/TypingEngine';
+import SectionHead from '../components/common/SectionHead';
+import FaqList from '../components/common/FaqList';
 import { relatedGuidesForRoute } from '../data/examRelatedGuides';
 import '../styles/th-system.css';
 import './LiveTypingTest.css';
@@ -231,14 +233,7 @@ const LiveTypingTest: React.FC = () => {
           {/* 1. Scheduled exams — data driven, do not change the table wiring.
              Carries the page's only h1. */}
           <section className="lt-section" aria-labelledby="lt-exams-heading">
-            <h1 className="home-section-heading" id="lt-exams-heading">
-              <FontAwesomeIcon icon={faAward} className="home-section-icon" aria-hidden="true" />
-              Live Typing Test
-            </h1>
-            <p className="home-section-subtext">
-              Scheduled sessions on the real exam interface. Every candidate types the same
-              passage, and open exams accept entries until the window closes. Times are IST.
-            </p>
+            <SectionHead as="h1" id="lt-exams-heading" icon={faAward} title={"Live Typing Test"} sub={"Scheduled sessions on the real exam interface. Every candidate types the same passage, and open exams accept entries until the window closes. Times are IST."} badge={'Times in IST'} />
 
             {loading ? (
               <div className="lt-skeleton-list" aria-busy="true" aria-live="polite">
@@ -358,27 +353,24 @@ const LiveTypingTest: React.FC = () => {
 
           {/* 3. How it works */}
           <section className="lt-section" aria-labelledby="lt-how-heading">
-            <h2 className="home-section-heading" id="lt-how-heading">
-              <FontAwesomeIcon icon={faClock} className="home-section-icon" aria-hidden="true" />
-              How a Live Exam Works
-            </h2>
-            <p className="home-section-subtext">
-              Three steps from the table above to your scored result.
-            </p>
+            <SectionHead as="h2" id="lt-how-heading" icon={faClock} title={"How a Live Exam Works"} sub={"Three steps from the table above to your scored result."} badge={'3 Steps'} />
 
             <div className="th-grid lt-steps-grid">
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card blue">
                 <span className="lt-step-num">01</span>
+                <span className="th-pill">Start</span>
                 <h3>Open the exam</h3>
                 <p>Press Start on any exam whose window is open. The interface loads with the passage already assigned.</p>
               </div>
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card green">
                 <span className="lt-step-num">02</span>
+                <span className="th-pill">Timer</span>
                 <h3>Type the full duration</h3>
                 <p>The clock runs for the declared time. Backspace behaviour and passage length follow the exam pattern.</p>
               </div>
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card purple">
                 <span className="lt-step-num">03</span>
+                <span className="th-pill">Result</span>
                 <h3>Submit and review</h3>
                 <p>Submit to see Net WPM, accuracy and a full versus half mistake breakdown straight away.</p>
               </div>
@@ -387,31 +379,29 @@ const LiveTypingTest: React.FC = () => {
 
           {/* 3. Pre-exam checklist */}
           <section className="lt-section" aria-labelledby="lt-check-heading">
-            <h2 className="home-section-heading" id="lt-check-heading">
-              <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" aria-hidden="true" />
-              Check Before You Start
-            </h2>
-            <p className="home-section-subtext">
-              Five minutes of setup is the difference between a real score and a wasted attempt.
-            </p>
+            <SectionHead as="h2" id="lt-check-heading" icon={faKeyboard} title={"Check Before You Start"} sub={"Five minutes of setup is the difference between a real score and a wasted attempt."} badge={'Before You Start'} />
 
             <div className="th-grid lt-check-grid">
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card blue">
+                <div className="th-icon blue"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
                 <span className="th-pill">Keyboard</span>
                 <h3>Use a full-size keyboard</h3>
                 <p>The real skill test is always taken on a physical keyboard. A laptop or desktop keyboard gives you a score that actually predicts exam day.</p>
               </div>
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card green">
+                <div className="th-icon green"><FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /></div>
                 <span className="th-pill">Layout</span>
                 <h3>Confirm your language layout</h3>
                 <p>For Hindi exams, have Krutidev 010 or Mangal ready and know the mapping before the clock starts. There is no time to work it out mid-passage.</p>
               </div>
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card orange">
+                <div className="th-icon orange"><FontAwesomeIcon icon={faBell} aria-hidden="true" /></div>
                 <span className="th-pill">Environment</span>
                 <h3>Close everything else</h3>
                 <p>Notifications and background tabs break concentration at exactly the wrong moment. Full screen, no other windows, phone face down.</p>
               </div>
-              <div className="th-card th-card--accent">
+              <div className="th-card th-feature-card purple">
+                <div className="th-icon purple"><FontAwesomeIcon icon={faHourglassHalf} aria-hidden="true" /></div>
                 <span className="th-pill">Timing</span>
                 <h3>Open the page early</h3>
                 <p>The clock runs for the full declared duration from the moment you press Start, so arriving late costs you time you cannot get back.</p>
@@ -421,13 +411,7 @@ const LiveTypingTest: React.FC = () => {
 
           {/* 4. How live differs from practice */}
           <section className="lt-section" aria-labelledby="lt-diff-heading">
-            <h2 className="home-section-heading" id="lt-diff-heading">
-              <FontAwesomeIcon icon={faClipboardCheck} className="home-section-icon" aria-hidden="true" />
-              Live Exam vs Practice Test
-            </h2>
-            <p className="home-section-subtext">
-              Same engine and same scoring. What changes is the pressure and the comparability.
-            </p>
+            <SectionHead as="h2" id="lt-diff-heading" icon={faClipboardCheck} title={"Live Exam vs Practice Test"} sub={"Same engine and same scoring. What changes is the pressure and the comparability."} badge={'Live vs Practice'} />
 
             <div className="lt-compare-wrap">
               <div className="lt-compare-scroll">
@@ -478,38 +462,17 @@ const LiveTypingTest: React.FC = () => {
 
           {/* 5. FAQ */}
           <section className="lt-section" aria-labelledby="lt-faq-heading">
-            <h2 className="home-section-heading" id="lt-faq-heading">
-              <FontAwesomeIcon icon={faFileAlt} className="home-section-icon" aria-hidden="true" />
-              Live Exam Questions
-            </h2>
-            <p className="home-section-subtext">
-              What candidates ask before their first live session.
-            </p>
+            <SectionHead as="h2" id="lt-faq-heading" icon={faFileAlt} title={"Live Exam Questions"} sub={"What candidates ask before their first live session."} badge={`${liveFaqs.length} Questions`} />
 
-            <div className="th-grid lt-faq-grid">
-              {liveFaqs.map((faq) => (
-                <div className="faq-item" key={faq.q}>
-                  <div className="faq-item-body">
-                    <span className="faq-item-topic">{faq.topic}</span>
-                    <h3>{faq.q}</h3>
-                    <p className="faq-item-answer">{faq.a}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <FaqList items={liveFaqs} />
           </section>
 
           <section className="lt-section" aria-labelledby="lt-guides-heading">
-            <h2 className="home-section-heading" id="lt-guides-heading">
-              <FontAwesomeIcon icon={faBookOpen} className="home-section-icon" aria-hidden="true" />
-              Guides to read before you join
-            </h2>
-            <p className="home-section-subtext">
-              Live sessions use the same Net WPM rules as the practice engine. These articles explain the mistakes that cost a qualifying run.
-            </p>
+            <SectionHead as="h2" id="lt-guides-heading" icon={faBookOpen} title={"Guides to read before you join"} sub={"Live sessions use the same Net WPM rules as the practice engine. These articles explain the mistakes that cost a qualifying run."} badge={'Exam Guides'} />
             <div className="th-grid lt-resources-grid">
               {relatedGuidesForRoute('live-typing-test').map((guide) => (
-                <Link key={guide.path} to={guide.path} className="th-card th-card--accent">
+                <Link key={guide.path} to={guide.path} className="th-card th-feature-card blue">
+                  <div className="th-icon blue"><FontAwesomeIcon icon={faBookOpen} aria-hidden="true" /></div>
                   <span className="th-pill">Guide</span>
                   <h3>{guide.title}</h3>
                   <p>{guide.sub}</p>
@@ -520,35 +483,33 @@ const LiveTypingTest: React.FC = () => {
 
           {/* 5. Onward links */}
           <section className="lt-section" aria-labelledby="lt-more-heading">
-            <h2 className="home-section-heading" id="lt-more-heading">
-              <FontAwesomeIcon icon={faFileAlt} className="home-section-icon" aria-hidden="true" />
-              Prepare Before the Next Session
-            </h2>
-            <p className="home-section-subtext">
-              Build speed on the practice engine, then come back for a scored run.
-            </p>
+            <SectionHead as="h2" id="lt-more-heading" icon={faFileAlt} title={"Prepare Before the Next Session"} sub={"Build speed on the practice engine, then come back for a scored run."} badge={'Practice Tools'} />
 
             <div className="th-grid lt-resources-grid">
-              <div className="th-card blue">
+              <div className="th-card th-feature-card blue">
                 <div className="th-icon blue"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
+                <span className="th-pill">Free</span>
                 <h3><Link to="/typing-test">Free Practice Test</Link></h3>
                 <p>The same engine, unlimited attempts, with passage and duration under your control.</p>
                 <Link to="/typing-test" className="th-btn th-btn--sm th-btn--soft th-btn--block blue">Start Practising</Link>
               </div>
-              <div className="th-card green">
+              <div className="th-card th-feature-card green">
                 <div className="th-icon green"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
+                <span className="th-pill">Exam Mocks</span>
                 <h3><Link to="/exam-wise-test">Exam-Wise Mocks</Link></h3>
                 <p>Mocks matched to SSC CGL, CHSL, RRB NTPC and court DEST patterns and timings.</p>
                 <Link to="/exam-wise-test" className="th-btn th-btn--sm th-btn--soft th-btn--block green">Take Mock Tests</Link>
               </div>
-              <div className="th-card purple">
+              <div className="th-card th-feature-card purple">
                 <div className="th-icon purple"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></div>
+                <span className="th-pill">Certificate</span>
                 <h3><Link to="/certificate">Typing Certificate</Link></h3>
                 <p>Clear three qualifying sessions to earn a verified PDF certificate with QR verification.</p>
                 <Link to="/certificate" className="th-btn th-btn--sm th-btn--soft th-btn--block purple">Get Certified</Link>
               </div>
-              <div className="th-card orange">
+              <div className="th-card th-feature-card orange">
                 <div className="th-icon orange"><FontAwesomeIcon icon={faGraduationCap} aria-hidden="true" /></div>
+                <span className="th-pill">Paid</span>
                 <h3><Link to="/typing-course">Typing Course</Link></h3>
                 <p>Structured paid lessons that take you from home row to exam speed step by step.</p>
                 <Link to="/typing-course" className="th-btn th-btn--sm th-btn--soft th-btn--block orange">View Course</Link>

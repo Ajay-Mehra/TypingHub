@@ -812,3 +812,166 @@
   border-radius: 0;
   border: none;
 }
+
+/* Content below the test, in the About / Declaration card style:
+   left-aligned cards with the icon and pill on the left. */
+.live-typing-test-page .th-card {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.live-typing-test-page .th-card .th-icon,
+.live-typing-test-page .th-card .th-pill {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.live-typing-test-page .th-card h3,
+.live-typing-test-page .th-card p {
+  text-align: left;
+}
+
+/* Phones: card groups swipe (next card peeks in), as on the other pages. */
+@media (max-width: 576px) {
+  .live-typing-test-page .th-grid:not(.faq-grid-clean) {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 12px;
+    margin-inline: -4px;
+    padding: 4px 4px 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #bfdbfe transparent;
+  }
+
+  .live-typing-test-page .th-grid:not(.faq-grid-clean) > * {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+}
+
+/* ============================================================================
+   Phones: compact live-exam cards. Name on top, then date / window / duration
+   as three small tiles in one row, then full-width actions. Several exams
+   can be live at once, so each card stays short.
+   ========================================================================== */
+@media (max-width: 768px) {
+  .live-typing-test-page .gov-exam-details-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .live-typing-test-page .gov-exam-details-table td {
+    border: 0 !important;
+  }
+
+  .live-typing-test-page .gov-exam-details-table td.exam-name-td {
+    grid-column: 1 / -1;
+    display: block;
+    padding: 0 0 2px;
+    text-align: left;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .live-typing-test-page .gov-exam-details-table td.exam-name-td::before {
+    content: none;
+  }
+
+  .live-typing-test-page .gov-exam-details-table td.exam-name-td .gov-table-link-btn,
+  .live-typing-test-page .gov-exam-details-table td.exam-name-td .gov-table-text-disabled {
+    display: block;
+    width: 100%;
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .live-typing-test-page .gov-exam-details-table td:not(.exam-name-td):not([data-label="Action"]) {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 3px;
+    padding: 8px 10px;
+    text-align: left;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px;
+    font-size: 12.5px;
+  }
+
+  .live-typing-test-page .gov-exam-details-table td:not(.exam-name-td):not([data-label="Action"])::before {
+    font-size: 9.5px;
+    letter-spacing: 0.4px;
+  }
+
+  /* The desktop table shrinks this column to its content; on a card it spans
+     the full width so both buttons stay inside. */
+  .live-typing-test-page .gov-exam-details-table td[data-label="Action"] {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    width: auto !important;
+    min-width: 0;
+    max-width: none;
+    padding: 2px 0 0;
+  }
+
+  .live-typing-test-page .gov-exam-details-table td[data-label="Action"]::before {
+    content: none;
+  }
+
+  .live-typing-test-page .gov-exam-details-table .gov-table-actions-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .live-typing-test-page .gov-exam-details-table .gov-table-actions-row > * {
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+  }
+}
+
+/* "How a live exam works": a stepper. A small arrow sits between the step
+   cards on wide screens. */
+.live-typing-test-page .lt-steps-grid .th-feature-card {
+  overflow: visible;
+}
+
+.live-typing-test-page .lt-steps-grid .lt-step-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
+  border-radius: 10px;
+  box-shadow: 0 6px 14px -8px rgba(30, 58, 138, 0.8);
+}
+
+@media (min-width: 901px) {
+  .live-typing-test-page .lt-steps-grid .th-feature-card:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: calc(-1 * var(--grid-gap, 16px) / 2 - 11px);
+    z-index: 2;
+    width: 22px;
+    height: 22px;
+    margin-top: -11px;
+    background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / 12px no-repeat;
+    border: 1px solid #bfdbfe;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+}
