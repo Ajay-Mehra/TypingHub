@@ -49,7 +49,7 @@ export const superintendentData: ExamInfoData = {
       items: [
         { text: "10 minutes at 35 WPM English means about 350 correct words; at 30 WPM Hindi about 300." },
         { text: "A 95% accuracy target allows roughly one error in every twenty words." },
-        { text: "The test is qualifying: passing matters, the speed does not add marks." }
+        { text: "Whether typing marks count depends on the notice: many tests are qualifying only, but some boards, such as RSSB, award marks." }
       ]
     },
     card2: {
@@ -203,7 +203,7 @@ export const superintendentData: ExamInfoData = {
   ],
   relatedTests: [
     { title: 'Junior Assistant Test', sub: '30 WPM / 10 Min', path: '/junior-assistant-test' },
-    { title: 'SSC CGL DEST', sub: '2000 KDPH / Govt', path: '/ssc-cgl-test' },
+    { title: 'SSC CGL DEST', sub: '2000 keys / 15 min', path: '/ssc-cgl-test' },
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }

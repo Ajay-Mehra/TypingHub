@@ -8,7 +8,7 @@ export const delhiHighCourtData: ExamInfoData = {
   ...examUniqueCopy['delhi-high-court-test'],
   overview: [
     'The <strong>Delhi High Court English typing test</strong> is a qualifying stage in recruitments such as Junior Judicial Assistant (JJA) / Restorer and Senior Personal Assistant (SPA) / Personal Assistant (PA).',
-    'The JJA/Restorer (Open) Exam 2026 notice sets <strong>35 WPM</strong> in <strong>10 minutes</strong>, with speed counted as characters with space and mistakes allowed up to <strong>3%</strong>. The SPA & PA (Open) Exams 2026 circular sets <strong>40 WPM</strong> in <strong>10 minutes</strong> with up to <strong>3%</strong> mistakes as a qualifying Stage-I; SPA and PA candidates also take a shorthand test.'
+    'The JJA/Restorer (Open) Exam 2026 notice sets <strong>35 WPM</strong> in <strong>10 minutes</strong>, with speed counted as characters with space and mistakes allowed up to <strong>3%</strong>. The SPA & PA (Open) Exams 2026 circular sets <strong>40 WPM</strong> in <strong>10 minutes</strong>, also counted as characters with space, with up to <strong>3%</strong> mistakes as a qualifying Stage-I; SPA and PA candidates also take a shorthand test.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -35,15 +35,15 @@ export const delhiHighCourtData: ExamInfoData = {
     title: 'Eligibility & Qualifying Standards',
     tableHeaders: ['Post', 'English Typing (10 min)', 'Mistakes Allowed'],
     tableRows: [
-      { category: 'Senior Personal Assistant (SPA)', requirement: '40 WPM, qualifying (Stage-I)', statusBadge: { text: 'Up to 3%', type: 'green' } },
-      { category: 'Personal Assistant (PA)', requirement: '40 WPM, qualifying (Stage-I)', statusBadge: { text: 'Up to 3%', type: 'green' } },
+      { category: 'Senior Personal Assistant (SPA)', requirement: '40 WPM (characters with space), qualifying (Stage-I)', statusBadge: { text: 'Up to 3%', type: 'green' } },
+      { category: 'Personal Assistant (PA)', requirement: '40 WPM (characters with space), qualifying (Stage-I)', statusBadge: { text: 'Up to 3%', type: 'green' } },
       { category: 'Junior Judicial Assistant (JJA) / Restorer', requirement: '35 WPM (characters with space), qualifying (Stage-III)', statusBadge: { text: 'Up to 3%', type: 'yellow' } }
     ],
     tableFooter: 'Sources: JJA/Restorer (Open) Exam 2026 notice (Jan 2026) and SPA & PA (Open) Exams 2026 circular (Sep 2026). Standards can change between cycles.',
     notes: [
       { text: 'The typing test is qualifying in both 2026 notices', isWarning: false },
       { text: 'SPA and PA marks come from the shorthand test (SPA 110 WPM, 120 marks; PA 100 WPM, 110 marks), descriptive test and interview, per the 2026 circular', isWarning: false },
-      { text: 'For JJA/Restorer, speed is counted as characters with space', isWarning: false },
+      { text: 'For JJA/Restorer and SPA/PA, speed is counted as characters with space', isWarning: false },
       { text: 'Check your notice for how mistakes are counted and for every later stage', isWarning: true }
     ]
   },
@@ -61,7 +61,7 @@ export const delhiHighCourtData: ExamInfoData = {
     card2: {
       title: 'SPA & PA (Open) Exams 2026',
       items: [
-        { badge: '1', badgeType: 'info', text: 'Stage-I: English typing, 10 minutes, 40 WPM, up to 3% mistakes — qualifying' },
+        { badge: '1', badgeType: 'info', text: 'Stage-I: English typing, 10 minutes, 40 WPM (characters with space), up to 3% mistakes — qualifying' },
         { badge: '2', badgeType: 'info', text: 'Shorthand test: SPA 110 WPM (120 marks); PA 100 WPM (110 marks)' },
         { badge: '3', badgeType: 'info', text: 'Descriptive test and interview follow, as set out in the circular' },
         { badge: 'i', badgeType: 'info', text: 'Check the circular for test-day procedure and evaluation details' }
@@ -193,7 +193,7 @@ export const delhiHighCourtData: ExamInfoData = {
     {
       tag: 'SPEED WPM',
       q: 'What is the required typing speed for Delhi High Court posts?',
-      a: 'Per the 2026 notices: 40 WPM in English for Senior Personal Assistant (SPA) and Personal Assistant (PA), and 35 WPM in English (counted as characters with space) for Junior Judicial Assistant (JJA) / Restorer, each over 10 minutes.'
+      a: 'Per the 2026 notices: 40 WPM in English for Senior Personal Assistant (SPA) and Personal Assistant (PA), and 35 WPM in English for Junior Judicial Assistant (JJA) / Restorer, each over 10 minutes and counted as characters with space.'
     },
     {
       tag: 'ERROR LIMIT',
@@ -223,10 +223,10 @@ export const delhiHighCourtData: ExamInfoData = {
   ],
   relatedTests: [
     { title: 'Supreme Court JCA', sub: '35 WPM / 3% errors', path: '/supreme-court-jca-test' },
-    { title: 'Patna High Court Test', sub: '30 WPM / Court', path: '/patna-high-court-test' },
+    { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
     { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' },
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' },
-    { title: 'SSC CHSL Test', sub: '35 WPM / LDC DEO', path: '/ssc-chsl-test' }
+    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' }
   ],
   disclaimer: {
     text: 'Based on the Delhi High Court JJA/Restorer (Open) Exam 2026 notice (https://delhihighcourt.nic.in/files/2026-01/recuritment/vacancy_notice_jja_0.pdf) and the SPA & PA (Open) Exams 2026 circular. Patterns can change with each recruitment cycle, so always refer to the official notice for your post.',

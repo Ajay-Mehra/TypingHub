@@ -7,8 +7,8 @@ export const bombayHighCourtData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['bombay-high-court-test'],
   overview: [
-    '<strong>Bombay High Court typing practice</strong> on this page uses a 10-minute session on legal text. Clerical and stenographer recruitments for the Bombay High Court and district courts in Maharashtra have included typing or skill tests, but each advertisement sets its own duration, language (English and/or Marathi), keyboard layout and marking.',
-    'The 30 WPM and 90% accuracy figures on this tool are TypingHub practice targets, not official qualifying standards. Confirm your post and recruitment year before choosing a practice pattern; TypingHub does not reproduce the official marking system.'
+    "<strong>Bombay High Court typing practice</strong> on this page uses a 10-minute session on legal text. Clerical and stenographer recruitments for the Bombay High Court and district courts in Maharashtra have included typing or skill tests, but each advertisement sets its own duration, language (English and/or Marathi), keyboard layout and marking.",
+    "The 30 WPM and 90% accuracy figures on this tool are TypingHub practice targets, not official qualifying standards. Confirm your post and recruitment year before choosing a practice pattern; TypingHub does not reproduce the official marking system."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -201,13 +201,13 @@ export const bombayHighCourtData: ExamInfoData = {
   relatedTests: [
     { title: 'Supreme Court JCA', sub: '35 WPM / 3% errors', path: '/supreme-court-jca-test' },
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
-    { title: 'Patna High Court Test', sub: '30 WPM / Court', path: '/patna-high-court-test' },
+    { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
     { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' },
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' }
   ],
   disclaimer: {
-    text: 'Independent preparation guidance. Duration, language, keyboard layout and marks are set by each Bombay High Court or district court advertisement. Confirm current post-specific instructions on the official website before relying on any figure.',
-    officialUrl: 'https://bombayhighcourt.nic.in',
-    officialLabel: 'bombayhighcourt.nic.in — check the current recruitment notice'
+    "text": "Independent preparation guidance. Duration, language, keyboard layout and marks are set by each Bombay High Court or district court advertisement. Confirm current post-specific instructions on the official website before relying on any figure.",
+    "officialUrl": "https://bombayhighcourt.nic.in",
+    "officialLabel": "bombayhighcourt.nic.in — check the current recruitment notice"
   }
 };

@@ -576,3 +576,193 @@
   font-variant-numeric: tabular-nums;
   color: var(--rep-ink);
 }
+
+/* ============================================================================
+   CLEANER RESULT (Oct 2026) — same 880px / 90vh box as before
+   ========================================================================== */
+.typing-report-qualify {
+  gap: 14px;
+  padding: 16px 20px;
+}
+
+.typing-report-qualify.pass,
+.typing-report-qualify.fail {
+  color: var(--rep-ink);
+  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+  border-bottom: 1px solid var(--rep-border);
+}
+
+.qualify-status-row {
+  gap: 16px;
+}
+
+/* Net WPM as the headline number */
+.qualify-headline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 92px;
+  padding: 8px 12px;
+  background: #ffffff;
+  border: 1px solid #cddcf7;
+  border-radius: 12px;
+}
+
+.qualify-headline strong {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #1e3a8a;
+}
+
+.qualify-headline span {
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--rep-muted);
+}
+
+.typing-report-qualify .qualify-headline svg {
+  font-size: inherit;
+}
+
+/* Verdict as a pill rather than a full-width coloured band */
+.status-main-title {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  font-size: 14px;
+  border-radius: 999px;
+}
+
+.typing-report-qualify .status-main-title svg {
+  font-size: 14px;
+}
+
+.typing-report-qualify.pass .status-main-title {
+  color: #166534;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+}
+
+.typing-report-qualify.fail .status-main-title {
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+}
+
+.typing-report-qualify-detail {
+  margin-top: 6px;
+}
+
+/* Each rule: icon, label, achieved value, and what it needed underneath */
+.qualify-criteria li {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.qualify-criteria .criteria-required {
+  flex-basis: 100%;
+  padding-left: 21px;
+  font-size: 11px;
+  color: var(--rep-muted);
+}
+
+/* Ten tiles = two even rows of five */
+@media (min-width: 641px) {
+  .typing-report-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.typing-report-grid div.is-zero {
+  background: #fbfcfe;
+  box-shadow: none;
+}
+
+.typing-report-grid div.is-zero strong {
+  color: #94a3b8 !important;
+}
+
+.typing-report-grid div.has-errors {
+  background: #fff7f7;
+  border-color: #f3c2c2;
+}
+
+.typing-report-grid div.has-errors strong {
+  color: #b91c1c !important;
+}
+
+.typing-report-modal .typing-report-section h3 small {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--rep-muted);
+}
+
+.typing-report-formula-note {
+  font-style: normal;
+}
+
+@media (max-width: 640px) {
+  .qualify-headline {
+    min-width: 78px;
+  }
+
+  .qualify-headline strong {
+    font-size: 26px;
+  }
+
+  .qualify-criteria .criteria-required {
+    flex-basis: auto;
+    padding-left: 0;
+    margin-left: 8px;
+  }
+}
+
+/* The modal now renders on <body>, outside the pages' 0.9 zoom. Keep the box
+   at the size it had inside them on desktop; pages drop their zoom at 900px. */
+@media (min-width: 901px) {
+  .typing-report-modal {
+    zoom: 0.9;
+  }
+}
+
+/* Verdict pill and its one-line reason side by side */
+.typing-report-modal .qualify-status-text {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.typing-report-modal .typing-report-qualify-detail {
+  margin-top: 0;
+}
+
+/* "Support TypingHub" was a 15px-tall text link — easy to miss on a phone.
+   Same words, now a proper tap target. */
+.typing-report-support a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  margin-left: 4px;
+  padding: 0 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+}
+
+.typing-report-support a:hover {
+  text-decoration: none;
+  background: #dbeafe;
+}

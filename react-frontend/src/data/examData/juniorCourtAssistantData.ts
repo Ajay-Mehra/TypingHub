@@ -99,11 +99,75 @@ export const juniorCourtAssistantData: ExamInfoData = {
       ]
     }
   },
+  preparationTips: {
+    title: 'How to Practise Legal Text',
+    col1Title: 'Speed and accuracy',
+    col1Tips: [
+      { num: 1, title: 'Accuracy before speed', text: 'Court passages are dense with names and numbers. Hold 97% accuracy at a comfortable pace first, then raise speed in small steps.' },
+      { num: 2, title: 'Full 10-minute runs', text: 'Short bursts hide fatigue. Sit the whole timer at least once a day so your last two minutes stay as clean as the first two.' },
+      { num: 3, title: 'Build a margin', text: 'Aim a few WPM above your notice’s requirement. Nerves and an unfamiliar keyboard usually cost some speed on the day.' },
+      { num: 4, title: 'Review every attempt', text: 'Read the error report after each run and list the words you missed. Retype that list before your next session.' }
+    ],
+    col2Title: 'Legal passage habits',
+    col2Tips: [
+      { num: 1, title: 'Citations exactly as printed', text: 'Case numbers such as W.P.(C) No. 1234/2024 and section references such as Section 482 Cr.P.C. must keep every bracket, slash and full stop.' },
+      { num: 2, title: 'Capitals in names and titles', text: 'Party names, “Hon’ble”, “Petitioner” and “Respondent” are often capitalised in the passage. A wrong capital usually counts as a mistake.' },
+      { num: 3, title: 'Common legal words', text: 'Drill words like “aforesaid”, “inter alia”, “vide”, “notwithstanding” and “adjournment” until you type them without slowing down.' },
+      { num: 4, title: 'Dates and amounts', text: 'Type dates, rupee amounts and figures exactly as shown. Do not change 05.03.2024 to 5/3/2024 or drop a comma in ₹1,25,000.' }
+    ]
+  },
+  commonMistakes: {
+    title: 'Where Court Typing Loses Marks',
+    card1: {
+      title: 'Text mistakes',
+      items: [
+        { badge: '✗', badgeType: 'warn', text: 'Skipping a line while reading a long judgment paragraph' },
+        { badge: '✗', badgeType: 'warn', text: 'Misspelling party names or place names' },
+        { badge: '✗', badgeType: 'warn', text: 'Dropping punctuation inside case citations' }
+      ]
+    },
+    card2: {
+      title: 'Pace mistakes',
+      items: [
+        { badge: '✗', badgeType: 'warn', text: 'Starting too fast and fading after five minutes' },
+        { badge: '✗', badgeType: 'warn', text: 'Stopping to fix every small error and losing time' },
+        { badge: '✗', badgeType: 'warn', text: 'Practising only short passages instead of the full timer' }
+      ]
+    },
+    card3: {
+      title: 'Preparation mistakes',
+      items: [
+        { badge: '✗', badgeType: 'warn', text: 'Assuming another court’s speed or error limit applies to yours' },
+        { badge: '✗', badgeType: 'warn', text: 'Never practising on a full-size keyboard' },
+        { badge: '✗', badgeType: 'warn', text: 'Not reading how your notice counts full and half mistakes' }
+      ]
+    }
+  },
   faqs: [
     {
       tag: 'COURT',
       q: 'Which courts does this Junior Court Assistant page cover?',
       a: 'High Court and subordinate-court Junior Court Assistant DEST practice. SCI has its own URL.'
+    },
+    {
+      tag: 'SPEED',
+      q: 'Is 35 WPM the official speed for every court?',
+      a: 'No. 35 WPM is this page’s default practice target. Each High Court and district court sets its own speed, duration and mistake limit in its advertisement, so confirm the figure for your post.'
+    },
+    {
+      tag: 'TEXT',
+      q: 'Why are the passages legal text?',
+      a: 'Court typing tests usually use passages from judgments, orders or legal correspondence. Practising on that vocabulary, with its citations and formal phrasing, prepares you better than general news text.'
+    },
+    {
+      tag: 'LANGUAGE',
+      q: 'Do court typing tests include Hindi?',
+      a: 'Some courts test Hindi as well as, or instead of, English. If your notice names Hindi, practise in the font and layout it specifies, such as Kruti Dev or Mangal with the stated keyboard.'
+    },
+    {
+      tag: 'PRACTICE',
+      q: 'How much should I practise each day?',
+      a: 'Most candidates do well with 30 to 45 minutes daily: one full 10-minute test, a review of the error report, and short drills on the words and citations they missed.'
     }
   ],
   relatedTests: [

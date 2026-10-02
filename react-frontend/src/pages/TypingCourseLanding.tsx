@@ -19,8 +19,10 @@ import { CourseCheckoutModal } from '../components/Checkout/CourseCheckoutModal'
 import { courseService } from '../services/courseService';
 import { useAuth } from '../contexts/AuthContext';
 import { useCourse } from '../contexts/CourseContext';
+import SectionHead from '../components/common/SectionHead';
+import FaqList from '../components/common/FaqList';
+import '../styles/th-system.css';
 import './TypingCourseLanding.css';
-import { isPhoneViewport } from '../utils/phoneLayout';
 import { Helmet } from 'react-helmet-async';
 import {
   ALL_ACCESS_COURSE_ID,
@@ -65,8 +67,6 @@ const iconMap: Record<string, any> = {
 };
 
 const TypingCourseLanding: React.FC = () => {
-  // FAQ answers start collapsed on phones only; desktop and crawlers see them open.
-  const [faqOpen] = useState(() => !isPhoneViewport());
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
   const [searchTerm, setSearchTerm] = useState('');
@@ -216,6 +216,15 @@ const TypingCourseLanding: React.FC = () => {
   const allAccessOriginal = Number(allAccessPlan?.originalPrice || 899);
   const allAccessMonths = Number(allAccessPlan?.validityMonths || 12);
 
+  const courseFaqs = [
+    { topic: 'Validity', q: 'Course validity kitni hai?', a: validityFaqCopy(examPlan, completePlan, allAccessPlan) },
+    { topic: 'Mock Tests', q: 'Mock tests kitne hain?', a: 'Har exam course mein us exam ke pattern par 100+ premium passages aur timed mocks milte hain. Dashboard par jo list hai wahi live set hai.' },
+    { topic: 'Mobile', q: 'Kya phone par practice ho sakti hai?', a: 'Alag app nahi hai; TypingHub browser mein chalta hai, phone aur tablet par bhi. Asli exam full-size keyboard par hota hai, isliye USB ya OTG keyboard lagakar practice karein.' },
+    { topic: 'Payment', q: 'Payment options kya hain?', a: 'Aap UPI (GPay, PhonePe, Paytm), Credit Card, Debit Card ya Net Banking se secure payment kar sakte hain.' },
+    { topic: 'Target Speed', q: 'Speed target kitna hai?', a: 'Speed target aapke notice pe depend karta hai (jaise CHSL 35/30 WPM, CGL DEST 2,000 key depressions / 15 min). Hum guarantee nahi dete — practice aur us exam ke rules matter karte hain.' },
+    { topic: 'Certificate', q: 'Certificate kaise milta hai?', a: 'Course test complete hone par downloadable PDF certificate milta hai, unique verification QR code ke saath. Ye government certificate nahi hai.' },
+  ];
+
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Course",
@@ -321,7 +330,7 @@ const TypingCourseLanding: React.FC = () => {
         <link rel="canonical" href="https://typinghub.in/typing-course" />
         
         <meta property="og:title" content="Government Exam Typing Course | SSC, RRB Training" />
-        <meta property="og:description" content="Master typing for government exams with expert-led training. Real exam patterns, comprehensive practice, and certification." />
+        <meta property="og:description" content="Structured typing practice for government exams. Real exam patterns, comprehensive practice, and certification." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://typinghub.in/typing-course" />
         <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
@@ -536,91 +545,85 @@ const TypingCourseLanding: React.FC = () => {
           )}
         </section>
 
-        {/* Why Choose Us Section — Clean Design System */}
-        <section className="why-typinghub-section" style={{ marginTop: '16px' }}>
-          <h2 className="home-section-heading">
-            <FontAwesomeIcon icon={faShieldAlt} className="home-section-icon" style={{ color: '#2563eb' }} />
-            Why Choose Our Courses?
-          </h2>
-          <p className="home-section-subtext">Everything you need to crack government exam typing tests on your first attempt</p>
+        {/* Why Choose Us Section */}
+        <section className="why-typinghub-section th-scope" style={{ marginTop: '16px' }}>
+          <SectionHead id="tcl-why-heading" icon={faShieldAlt} title="Why Choose Our Courses?" sub="What each paid course adds on top of the free mocks on the site." badge="4 Reasons" />
 
-          <div className="why-grid-container" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
-            <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #2563eb' }}>
-              <span className="why-pill-badge" style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' }}>EXAM SOFTWARE</span>
-              <h4>Real Exam Interface</h4>
-              <p>Practise timed typing with exam-specific settings for SSC, RRB, and state government recruitment.</p>
+          <div className="why-grid-container">
+            <div className="th-card th-feature-card why-feature-pill-card blue">
+              <div className="th-icon blue"><FontAwesomeIcon icon={faDesktop} aria-hidden="true" /></div>
+              <span className="th-pill">Exam Software</span>
+              <h3>Real Exam Interface</h3>
+              <p>Practise timed typing with exam-specific settings for SSC, RRB, court, police and state government recruitment.</p>
             </div>
-
-            <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #16a34a' }}>
-              <span className="why-pill-badge" style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0' }}>LIVE ANALYTICS</span>
-              <h4>Live Progress Tracking</h4>
-              <p>Monitor WPM speed, net accuracy percentage, and key-wise error trends with real-time reports.</p>
+            <div className="th-card th-feature-card why-feature-pill-card green">
+              <div className="th-icon green"><FontAwesomeIcon icon={faChartLine} aria-hidden="true" /></div>
+              <span className="th-pill">Analytics</span>
+              <h3>Progress Tracking</h3>
+              <p>Gross and Net WPM, accuracy and key-wise error trends after every attempt, so you know what to drill next.</p>
             </div>
-
-            <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #ea580c' }}>
-              <span className="why-pill-badge" style={{ background: '#fff7ed', color: '#ea580c', border: '1px solid #ffedd5' }}>CERTIFICATION</span>
-              <h4>Verified Certificate</h4>
-              <p>Record your TypingHub typing results with a certificate and a verification QR code. This is not a government-issued credential.</p>
+            <div className="th-card th-feature-card why-feature-pill-card orange">
+              <div className="th-icon orange"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></div>
+              <span className="th-pill">Certificate</span>
+              <h3>Verified Certificate</h3>
+              <p>Record your TypingHub results on a certificate with a verification QR code. This is not a government-issued credential.</p>
             </div>
-
-            <div className="why-feature-pill-card" style={{ borderLeft: '4px solid #9333ea' }}>
-              <span className="why-pill-badge" style={{ background: '#faf5ff', color: '#9333ea', border: '1px solid #e9d5ff' }}>7-DAY WINDOW</span>
-              <h4>7-Day Money Back</h4>
-              <p>Eligible course purchases can receive a full refund within 7 days. Please read the refund policy for conditions and exclusions.</p>
+            <div className="th-card th-feature-card why-feature-pill-card purple">
+              <div className="th-icon purple"><FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" /></div>
+              <span className="th-pill">7-Day Window</span>
+              <h3>7-Day Money Back</h3>
+              <p>Eligible course purchases can get a full refund within 7 days. Read the refund policy for conditions and exclusions.</p>
             </div>
           </div>
         </section>
 
         {/* ── Curriculum Timeline ── */}
-        <section className="tcl-section tcl-curriculum-section" style={{ marginTop: '16px' }}>
-          <h2 className="home-section-heading">
-            <FontAwesomeIcon icon={faAward} className="home-section-icon" style={{ color: '#2563eb' }} />
-            30-Day Exam-Ready Speed Roadmap
-          </h2>
-          <p className="home-section-subtext">Our structured learning path to take you from absolute beginner to typing pro</p>
+        <section className="tcl-section tcl-curriculum-section th-scope" style={{ marginTop: '16px' }}>
+          <SectionHead id="tcl-roadmap-heading" icon={faAward} title="30-Day Exam-Ready Speed Roadmap" sub="The order the Complete Typing Course follows, from first lesson to full-length mocks." badge="4 Stages" />
 
           <div className="tcl-roadmap-grid">
-            <div className="tcl-roadmap-card">
-              <div className="tcl-roadmap-day">Days 1 - 7</div>
-              <h4>Foundation &amp; Muscle Memory</h4>
-              <p>Learn blind touch-typing. Master Home Row reach, Top/Bottom rows, and muscle memory with zero key-looking.</p>
+            <div className="th-card th-feature-card blue">
+              <div className="th-icon blue"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
+              <span className="th-pill">Days 1 – 7</span>
+              <h3>Foundation &amp; Muscle Memory</h3>
+              <p>Learn touch typing without looking at the keys: home row first, then the top and bottom rows.</p>
               <ul className="tcl-roadmap-points">
-                <li>Home Row muscle memory</li>
-                <li>Reach formulas for top/bottom keys</li>
-                <li>Blind touch-typing basics</li>
+                <li>Home row muscle memory</li>
+                <li>Finger reach for top and bottom rows</li>
+                <li>Typing without looking at the keys</li>
               </ul>
             </div>
-
-            <div className="tcl-roadmap-card">
-              <div className="tcl-roadmap-day">Days 8 - 15</div>
-              <h4>Rhythm &amp; Layout Specialization</h4>
-              <p>Build typing rhythm with double-letter shifts and high-frequency word combinations. Specialize in English/Hindi layouts.</p>
+            <div className="th-card th-feature-card green">
+              <div className="th-icon green"><FontAwesomeIcon icon={faGlobe} aria-hidden="true" /></div>
+              <span className="th-pill">Days 8 – 15</span>
+              <h3>Rhythm &amp; Layout</h3>
+              <p>Build rhythm with capitals, double letters and common word pairs, then settle on your English or Hindi layout.</p>
               <ul className="tcl-roadmap-points">
-                <li>Capitalization &amp; Shift sync</li>
-                <li>Hindi KrutiDev / Mangal special characters</li>
-                <li>Common word combination loops</li>
+                <li>Capitals and Shift timing</li>
+                <li>Hindi Kruti Dev / Mangal characters</li>
+                <li>Common word combination drills</li>
               </ul>
             </div>
-
-            <div className="tcl-roadmap-card">
-              <div className="tcl-roadmap-day">Days 16 - 25</div>
-              <h4>Exam Simulation &amp; Error Reduction</h4>
-              <p>Practice paragraph tests under strict TCS iON backspace constraints, speed parameters, and error counting rules.</p>
+            <div className="th-card th-feature-card orange">
+              <div className="th-icon orange"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
+              <span className="th-pill">Days 16 – 25</span>
+              <h3>Exam Simulation &amp; Errors</h3>
+              <p>Practise full passages under exam-style backspace, speed and error rules on TCS iON Standard layouts.</p>
               <ul className="tcl-roadmap-points">
-                <li>Backspace lock scenarios</li>
-                <li>Key Depression calculation (2000 kph)</li>
-                <li>Self-correction pacing drills</li>
+                <li>Backspace-off practice</li>
+                <li>Key depressions (SSC CGL DEST: 2,000 in 15 minutes)</li>
+                <li>Self-correction pacing</li>
               </ul>
             </div>
-
-            <div className="tcl-roadmap-card">
-              <div className="tcl-roadmap-day">Days 26 - 30</div>
-              <h4>Mock Drills &amp; Speed Stabilization</h4>
-              <p>Stabilize accuracy above 95% under pressure. Full-length 10-15 min mock tests mimicking actual examination halls.</p>
+            <div className="th-card th-feature-card purple">
+              <div className="th-icon purple"><FontAwesomeIcon icon={faAward} aria-hidden="true" /></div>
+              <span className="th-pill">Days 26 – 30</span>
+              <h3>Mock Drills &amp; Stability</h3>
+              <p>Hold accuracy above 95% on full 10 and 15-minute mocks that follow your exam’s timing.</p>
               <ul className="tcl-roadmap-points">
-                <li>Full 10/15-minute time mock drills</li>
-                <li>Qualifying cut-off margin simulation</li>
-                <li>Error penalty optimization</li>
+                <li>Full 10 / 15-minute mocks</li>
+                <li>Qualifying margin practice</li>
+                <li>Cutting full and half mistakes</li>
               </ul>
             </div>
           </div>
@@ -628,11 +631,7 @@ const TypingCourseLanding: React.FC = () => {
 
         {/* Pricing Section — Redesigned with Price Anchoring & Feature Comparison */}
         <section className="resources-section-clean" style={{ marginTop: '16px' }}>
-          <h2 className="home-section-heading">
-            <FontAwesomeIcon icon={faRocket} className="home-section-icon" style={{ color: '#16a34a' }} />
-            Simple Pricing / मूल्य
-          </h2>
-          <p className="home-section-subtext">Choose the preparation plan that best fits your targeted government exam syllabus</p>
+          <SectionHead id="tcl-pricing-heading" icon={faRocket} title="Simple Pricing / मूल्य" sub="Pick one exam, the touch typing course, or everything together." badge="3 Plans" />
 
           <div className="tcl-pricing-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', width: '100%' }}>
             {/* Plan 1: Individual Exam Mock Course */}
@@ -663,7 +662,7 @@ const TypingCourseLanding: React.FC = () => {
               </div>
               <ul className="tcl-plan-features">
                 <li><FontAwesomeIcon icon={faCheck} /> 1 Specific Exam Course (SSC / RRB / Court / Police)</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Exam-specific Mock Practice Tests</li>
+                <li><FontAwesomeIcon icon={faCheck} /> 100+ premium exam-pattern passages</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Detailed Speed &amp; Accuracy Diagnostic Reports</li>
                 <li><FontAwesomeIcon icon={faCheck} /> {examPlan.sameMonths
                   ? `${formatAccessPeriod(examPlan.minMonths)} access to chosen course`
@@ -699,7 +698,7 @@ const TypingCourseLanding: React.FC = () => {
               <ul className="tcl-plan-features">
                 <li><FontAwesomeIcon icon={faCheck} /> Full Access to all 30 Interactive Practice Levels</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Interactive Hands Guide overlays</li>
-                <li><FontAwesomeIcon icon={faCheck} /> Programmatic click sounds feedback</li>
+                <li><FontAwesomeIcon icon={faCheck} /> Key sound feedback while you type</li>
                 <li><FontAwesomeIcon icon={faCheck} /> TypingHub certificate with QR verification</li>
                 <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(completeMonths)} unlimited access to course</li>
               </ul>
@@ -733,7 +732,7 @@ const TypingCourseLanding: React.FC = () => {
                 <li><FontAwesomeIcon icon={faCheck} /> Access to ALL 20+ Govt Exam Mock Test Courses</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Complete 30-Level Touch Typing Course Pass</li>
                 <li><FontAwesomeIcon icon={faCheck} /> Advanced Speed &amp; Error Diagnostic Engine</li>
-                <li><FontAwesomeIcon icon={faCheck} /> TypingHub Completion Certificate Included</li>
+                <li><FontAwesomeIcon icon={faCheck} /> TypingHub certificate with QR verification</li>
                 <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(allAccessMonths)} full unlimited access &amp; support</li>
               </ul>
               <button type="button" className="tcl-btn btn-outline" style={{ borderColor: '#8e24aa', color: '#8e24aa' }} onClick={() => handlePricingPlanPurchase(ALL_ACCESS_COURSE_ID)}>
@@ -745,11 +744,7 @@ const TypingCourseLanding: React.FC = () => {
 
         {/* Plan Comparison Section — Standalone Clean Card Layout */}
         <section className="resources-section-clean" style={{ marginTop: '16px' }}>
-          <h2 className="home-section-heading">
-            <FontAwesomeIcon icon={faTasks} className="home-section-icon" style={{ color: '#2563eb' }} />
-            Plan Comparison Details
-          </h2>
-          <p className="home-section-subtext">Detailed feature comparison across our three budget-friendly subscriptions</p>
+          <SectionHead id="tcl-compare-heading" icon={faTasks} title="Plan Comparison Details" sub="What each plan includes, side by side." badge="Compare" />
 
           <div className="tcl-pricing-comparison-table-wrap" style={{ border: 'none', boxShadow: 'none', padding: 0, marginTop: 0 }}>
             <table className="tcl-pricing-comparison-table">
@@ -803,119 +798,48 @@ const TypingCourseLanding: React.FC = () => {
           </div>
         </section>
 
-        {/* ── Testimonials Section ── */}
-        <section className="tcl-section tcl-testimonials-section" style={{ marginTop: '16px' }}>
-          <h2 className="home-section-heading">
-            <FontAwesomeIcon icon={faAward} className="home-section-icon" style={{ color: '#16a34a' }} />
-            What the Course Includes
-          </h2>
-          <p className="home-section-subtext">What you actually get in the paid course — not unnamed candidate quotes.</p>
+        {/* What the course includes */}
+        <section className="tcl-section tcl-testimonials-section th-scope" style={{ marginTop: '16px' }}>
+          <SectionHead id="tcl-includes-heading" icon={faAward} title="What the Course Includes" sub="What you actually get in the paid courses." badge="4 Inclusions" />
 
-          <div className="tcl-testimonials-grid">
-            <div className="tcl-testimonial-card">
-              <div className="tcl-testi-header">
-                <strong>30-level English path</strong>
-                <span className="tcl-testi-badge ssc">Complete Typing Course</span>
-              </div>
+          <div className="tcl-testimonials-grid tcl-includes-grid">
+            <div className="th-card th-feature-card blue">
+              <div className="th-icon blue"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
+              <span className="th-pill">Typing Course</span>
+              <h3>30-level English path</h3>
               <p>Home row through exam-speed drills with timed mocks. Core exam tests on the site stay free; this path is the structured syllabus.</p>
             </div>
-
-            <div className="tcl-testimonial-card">
-              <div className="tcl-testi-header">
-                <strong>Hindi exam layouts</strong>
-                <span className="tcl-testi-badge court">Kruti Dev / Mangal</span>
-              </div>
-              <p>Practice Inscript and Remington Gail fingering used in RRB, police, and several court notices. Confirm the font printed on your advertisement.</p>
+            <div className="th-card th-feature-card green">
+              <div className="th-icon green"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
+              <span className="th-pill">Exam Courses</span>
+              <h3>100+ premium passages</h3>
+              <p>Every exam mock course carries 100+ premium passages in that exam’s pattern, on top of the free mocks.</p>
             </div>
-
-            <div className="tcl-testimonial-card">
-              <div className="tcl-testi-header">
-                <strong>Error and Backspace rules</strong>
-                <span className="tcl-testi-badge rrb">Exam engines</span>
-              </div>
-              <p>Full/half-mistake breakdowns and a Backspace-off mode for railway-style CBTST. SSC DEST still allows correction — train the rule that matches your paper.</p>
+            <div className="th-card th-feature-card orange">
+              <div className="th-icon orange"><FontAwesomeIcon icon={faGlobe} aria-hidden="true" /></div>
+              <span className="th-pill">Kruti Dev / Mangal</span>
+              <h3>Hindi exam layouts</h3>
+              <p>Practise Inscript and Remington (GAIL) fingering used in RRB, police and several court notices. Confirm the font printed on your advertisement.</p>
+            </div>
+            <div className="th-card th-feature-card purple">
+              <div className="th-icon purple"><FontAwesomeIcon icon={faCalculator} aria-hidden="true" /></div>
+              <span className="th-pill">Exam Engines</span>
+              <h3>Error and backspace rules</h3>
+              <p>Full and half-mistake breakdowns and a backspace-off mode for railway-style CBTST. SSC DEST still allows correction, so train the rule your paper uses.</p>
             </div>
           </div>
         </section>
 
-        {/* FAQ Section — Clean Grid with Blue Pills */}
-        <section className="faq-section-clean" style={{ marginTop: '16px' }}>
-          <h2 className="home-section-heading">
-            <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" style={{ color: '#2563eb' }} />
-            Frequently Asked Questions
-          </h2>
-          <p className="home-section-subtext">Quick answers to common queries regarding course access, validity, and features. Can&apos;t find the course you need? <Link to="/request-a-course">Request a course</Link>.</p>
-
-          <div className="faq-grid-clean">
-            <details className="faq-card-clean" open={faqOpen}>
-              <summary className="faq-card-header">
-                <span className="faq-pill">VALIDITY</span>
-                <h3>Course validity kitni hai?</h3>
-              </summary>
-              <p className="faq-answer-clean">
-                {validityFaqCopy(examPlan, completePlan, allAccessPlan)}
-              </p>
-            </details>
-
-            <details className="faq-card-clean" open={faqOpen}>
-              <summary className="faq-card-header">
-                <span className="faq-pill">MOCK TESTS</span>
-                <h3>Mock tests kitne hain?</h3>
-              </summary>
-              <p className="faq-answer-clean">
-                Har course exam-pattern timed mocks deta hai. Exact mock count course ke hisaab se alag ho sakta hai — dashboard pe jo list hai wahi live set hai.
-              </p>
-            </details>
-
-            <details className="faq-card-clean" open={faqOpen}>
-              <summary className="faq-card-header">
-                <span className="faq-pill">MOBILE APP</span>
-                <h3>Mobile app available hai?</h3>
-              </summary>
-              <p className="faq-answer-clean">
-                Haan, aap TypingHub browser portal aur mobile web app dono platforms par typing practice kar sakte hain.
-              </p>
-            </details>
-
-            <details className="faq-card-clean" open={faqOpen}>
-              <summary className="faq-card-header">
-                <span className="faq-pill">PAYMENT</span>
-                <h3>Payment options kya hain?</h3>
-              </summary>
-              <p className="faq-answer-clean">
-                Aap UPI (GPay, PhonePe, Paytm), Credit Card, Debit Card ya Net Banking se secure payment kar sakte hain.
-              </p>
-            </details>
-
-            <details className="faq-card-clean" open={faqOpen}>
-              <summary className="faq-card-header">
-                <span className="faq-pill">TARGET SPEED</span>
-                <h3>Speed target kitna hai?</h3>
-              </summary>
-              <p className="faq-answer-clean">
-                Speed target aapke notice pe depend karta hai (jaise CHSL 35/30 WPM, CGL DEST ~2000 keys / 15 min). Hum guarantee nahi dete — practice aur us exam ke rules matter karte hain.
-              </p>
-            </details>
-
-            <details className="faq-card-clean" open={faqOpen}>
-              <summary className="faq-card-header">
-                <span className="faq-pill">CERTIFICATE</span>
-                <h3>Certificate kaise milta hai?</h3>
-              </summary>
-              <p className="faq-answer-clean">
-                Course test complete hone par instant downloadable PDF certificate milta hai unique verification QR code ke sath.
-              </p>
-            </details>
-          </div>
+        {/* FAQ Section — same cards as the Home FAQ */}
+        <section className="faq-section-clean th-scope" style={{ marginTop: '16px' }}>
+          <SectionHead id="tcl-faq-heading" icon={faQuestionCircle} title="Frequently Asked Questions" sub="Quick answers on course access, validity and features." badge={`${courseFaqs.length} Questions`} />
+          <FaqList items={courseFaqs} />
+          <p className="tcl-faq-request">Can&apos;t find the course you need? <Link to="/request-a-course">Request a course</Link>.</p>
         </section>
 
         {/* Community Study Groups */}
         <section className="achievements-section-clean" style={{ marginTop: '16px' }}>
-          <h2 className="home-section-heading">
-            <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" style={{ color: '#2563eb' }} />
-            Join Government Exam Typing Aspirants
-          </h2>
-          <p className="home-section-subtext">Telegram and WhatsApp channels for passages and exam-pattern practice notes. Counts are not published here.</p>
+          <SectionHead id="tcl-community-heading" icon={faBell} title="Join Government Exam Typing Aspirants" sub="Telegram and WhatsApp channels for passages and exam-pattern practice notes." badge="Community" />
 
           <div className="lt-groups-grid-clean" style={{ marginTop: '16px' }}>
             <div className="lt-group-card-clean telegram">
@@ -949,7 +873,7 @@ const TypingCourseLanding: React.FC = () => {
         {/* Footer */}
         <footer className="tcl-simple-footer">
           <div className="tcl-footer-content">
-            <p>© 2025 TypingHub — Made with ❤️ in India 🇮🇳</p>
+            <p>© {new Date().getFullYear()} TypingHub — Made with ❤️ in India 🇮🇳</p>
             <p>Master typing for government exams with expert-led training.</p>
           </div>
         </footer>

@@ -8,7 +8,7 @@ export const allahabadHighCourtData: ExamInfoData = {
   ...examUniqueCopy['allahabad-high-court-test'],
   overview: [
     "<strong>Allahabad High Court typing practice</strong> on this page uses a 20-minute session to build sustained accuracy on legal text. Confirm your post and recruitment year before choosing a practice pattern.",
-    "The linked 2021 NTA RO/ARO/Computer Assistant FAQ describes a 500-word English task in 20 minutes, a minimum speed of 25 WPM and a minimum 25 marks out of 50. This dated reference does not establish the pattern for APS, every court post or later recruitment cycles. TypingHub does not reproduce the official marking system."
+    "The linked 2021 NTA RO/ARO/Computer Assistant FAQ describes a 500-word English task in 20 minutes, a minimum speed of 25 WPM and a minimum 25 marks out of 50. It does not establish the pattern for APS or every court post. TypingHub does not reproduce the official marking system."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -249,12 +249,12 @@ export const allahabadHighCourtData: ExamInfoData = {
   relatedTests: [
     { title: 'Supreme Court JCA', sub: '35 WPM / 3% errors', path: '/supreme-court-jca-test' },
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
-    { title: 'Patna High Court Test', sub: '30 WPM / Court', path: '/patna-high-court-test' },
-    { title: 'UPSSSC JA Test', sub: '25 WPM / Kruti Dev', path: '/upsssc-junior-assistant-test' },
+    { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
+    { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-junior-assistant-test' },
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' }
   ],
   disclaimer: {
-    "text": "Independent preparation guidance. The linked document is a historical 2021 RO/ARO/Computer Assistant FAQ, checked 30 September 2026. Confirm current post-specific instructions before relying on any historical requirement.",
+    "text": "Independent preparation guidance. The linked document is a historical 2021 RO/ARO/Computer Assistant FAQ, checked 30 September 2026. Confirm current post-specific instructions in the notice.",
     "officialUrl": "https://recruitment.nta.nic.in/WebInfoAllahbadHC/File/GetFile?FileId=4&LangId=P",
     "officialLabel": "Official historical reference — check the current recruitment notice"
   },

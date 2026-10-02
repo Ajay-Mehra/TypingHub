@@ -7,8 +7,8 @@ export const rrbNtpcData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'pwdAccommodations'],
   ...examUniqueCopy['rrb-ntpc-test'],
   overview: [
-    'The <strong>RRB NTPC Computer Based Typing Skill Test (CBTST)</strong> is a qualifying stage for typist posts such as Senior Clerk-cum-Typist, Junior Accounts Assistant-cum-Typist, Senior Time Keeper, Accounts Clerk-cum-Typist, and Junior Clerk-cum-Typist in Indian Railways.',
-    'As described in the CBTST instructions for CEN 06/2024, candidates need <strong>30 WPM in English</strong> or <strong>25 WPM in Hindi</strong> over <strong>10 minutes</strong>, and editing tools such as <strong>Backspace and Delete are not permitted</strong>. Hindi typing uses Kruti Dev or Mangal font. Check the CBTST instructions for your own CEN.'
+    'The <strong>RRB NTPC Computer Based Typing Skill Test (CBTST)</strong> is a qualifying stage for typist posts in Indian Railways: Junior Accounts Assistant-cum-Typist and Senior Clerk-cum-Typist (graduate posts, CEN 05/2024), and Accounts Clerk-cum-Typist and Junior Clerk-cum-Typist (undergraduate posts, CEN 06/2024).',
+    'As described in the CBTST instructions for CEN 06/2024, candidates need <strong>30 WPM in English</strong> or <strong>25 WPM in Hindi</strong> over <strong>10 minutes</strong>, and editing tools such as <strong>Backspace and Delete are not permitted</strong>. Hindi typists are reported to need familiarity with Kruti Dev or Mangal font; the keyboard layout is not confirmed here. Later NTPC CENs (including those notified in 2025) get their own CBTST instructions, and no rule change for them is confirmed on this page — check the instructions for your own CEN.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -25,11 +25,10 @@ export const rrbNtpcData: ExamInfoData = {
   eligiblePosts: {
     title: 'Posts Requiring Railway Typing Test',
     posts: [
-      'Senior Clerk-cum-Typist (Level 5)',
-      'Junior Accounts Assistant-cum-Typist (Level 5)',
-      'Senior Time Keeper (Level 5)',
-      'Accounts Clerk-cum-Typist (Level 2)',
-      'Junior Clerk-cum-Typist (Level 2)'
+      'Junior Accounts Assistant-cum-Typist (Level 5, CEN 05/2024)',
+      'Senior Clerk-cum-Typist (Level 5, CEN 05/2024)',
+      'Accounts Clerk-cum-Typist (Level 2, CEN 06/2024)',
+      'Junior Clerk-cum-Typist (Level 2, CEN 06/2024)'
     ],
     footerNote: 'As described in the CBTST instructions for CEN 06/2024: mistakes up to 5% of words typed are ignored, then 10 words are deducted for each remaining mistake. Check your CEN’s instructions.'
   },
@@ -210,7 +209,7 @@ export const rrbNtpcData: ExamInfoData = {
     {
       tag: 'HINDI FONTS',
       q: 'Which Hindi fonts are allowed in RRB NTPC typing test?',
-      a: 'Hindi typing uses Kruti Dev or Mangal font. Check your CEN’s instructions for details.'
+      a: 'The CEN 06/2024 CBTST instructions are reported to name Kruti Dev or Mangal font. The keyboard layout is not confirmed here, so check your CEN’s instructions.'
     },
     {
       tag: 'PWBD',
@@ -229,7 +228,7 @@ export const rrbNtpcData: ExamInfoData = {
     }
   ],
   relatedTests: [
-    { title: 'SSC CHSL Test', sub: '35 WPM / LDC DEO', path: '/ssc-chsl-test' },
+    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
     { title: 'UP Police Operator', sub: '30 WPM Eng / 25 WPM Hin', path: '/up-police-test' },

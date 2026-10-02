@@ -16,9 +16,16 @@ import {
   faTimes,
   faTimesCircle,
   faQuestionCircle,
-  faImage
+  faImage,
+  faClock,
+  faBullseye,
+  faKeyboard,
+  faClipboardCheck
 } from '@fortawesome/free-solid-svg-icons';
 import TypingEngine from '../components/common/TypingEngine';
+import CertProgressPanel from '../components/Certificate/CertProgressPanel';
+import SectionHead from '../components/common/SectionHead';
+import FaqList from '../components/common/FaqList';
 import '../styles/th-system.css';
 import './TypingCertificateTest.css';
 
@@ -517,45 +524,29 @@ const TypingCertificateTest = () => {
       <div id="typing-certificate-test-page" className="typing-certificate-test-page th-scope">
         {/* 1. What this page is, and where the candidate is in it */}
         <section className="tct-section tct-intro-section">
-          <div className="tct-page-head">
-            <div className="tct-page-heading">
-              <h1>TypingHub Certificate Test — 3 Stage Assessment</h1>
-              <p>
-                Three 10-minute timed sessions measuring net speed and accuracy against
-                TypingHub practice targets. This is not a government qualification. Clear all three and a verifiable PDF
-                certificate with its own QR verification code is issued free of charge.
-              </p>
-            </div>
-            <div className="tct-stage-track" aria-label={`Stage ${stage} of 3`}>
-              {[1, 2, 3].map(num => {
-                const done = stageResults.some(r => r.stage === num);
-                const current = !done && num === stage;
-                return (
-                  <span
-                    key={num}
-                    className={`tct-stage-pill${done ? ' is-done' : ''}${current ? ' is-current' : ''}`}
-                  >
-                    {done && <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />}
-                    Stage {num}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
+          <SectionHead
+            as="h1"
+            id="tct-page-title"
+            icon={faAward}
+            title="TypingHub Certificate Test — 3 Stage Assessment"
+            sub="Three 10-minute timed sessions measuring net speed and accuracy against TypingHub practice targets."
+            badge={stageResults.length >= 3 ? 'All stages cleared' : `Stage ${stage} of 3`}
+          />
+          <CertProgressPanel
+            label="Stage"
+            done={[1, 2, 3].map(num => stageResults.some(r => r.stage === num))}
+            current={stage}
+            note="This is not a government qualification. Clear all three and a verifiable PDF certificate with its own QR verification code is issued free of charge."
+          />
         </section>
 
         {/* 2. The rules */}
         <section className="tct-section" aria-labelledby="tct-rules-heading">
-          <h2 className="home-section-heading" id="tct-rules-heading">
-            <FontAwesomeIcon icon={faAward} className="home-section-icon" aria-hidden="true" />
-            How the Certificate Test Works
-          </h2>
-          <p className="home-section-subtext">
-            The same three rules apply to every stage and every candidate.
-          </p>
+          <SectionHead id="tct-rules-heading" icon={faAward} title={"How the Certificate Test Works"} sub={"The same three rules apply to every stage and every candidate."} badge={'3 Rules'} />
 
           <div className="th-grid tct-rules-grid">
-            <div className="th-card th-card--accent blue">
+            <div className="th-card th-feature-card blue">
+              <div className="th-icon blue"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
               <span className="th-pill">10 Minutes</span>
               <h3>Full Test Duration</h3>
               <p>
@@ -563,15 +554,17 @@ const TypingCertificateTest = () => {
                 candidate is measured over exactly the same window and sustained endurance counts.
               </p>
             </div>
-            <div className="th-card th-card--accent green">
-              <span className="th-pill">20 WPM · 75% · 150 Words</span>
+            <div className="th-card th-feature-card green">
+              <div className="th-icon green"><FontAwesomeIcon icon={faBullseye} aria-hidden="true" /></div>
+              <span className="th-pill">Pass Mark</span>
               <h3>Passing Criteria</h3>
               <p>
                 A stage counts only when net speed reaches 20 WPM, accuracy reaches 75% and at
                 least 150 words are typed. Miss any one and that stage is repeated.
               </p>
             </div>
-            <div className="th-card th-card--accent orange">
+            <div className="th-card th-feature-card orange">
+              <div className="th-icon orange"><FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" /></div>
               <span className="th-pill">QR Verified</span>
               <h3>Anti-Cheat &amp; Verification</h3>
               <p>
@@ -584,16 +577,11 @@ const TypingCertificateTest = () => {
 
         {/* 3. The formula — the page's most specific content */}
         <section className="tct-section" aria-labelledby="tct-formula-heading">
-          <h2 className="home-section-heading" id="tct-formula-heading">
-            <FontAwesomeIcon icon={faCalculator} className="home-section-icon" aria-hidden="true" />
-            How Net Speed Is Calculated
-          </h2>
-          <p className="home-section-subtext">
-            TypingHub practice calculations, applied consistently across all three stages.
-          </p>
+          <SectionHead id="tct-formula-heading" icon={faCalculator} title={"How Net Speed Is Calculated"} sub={"TypingHub practice calculations, applied consistently across all three stages."} badge={'Formula'} />
 
           <div className="th-grid tct-formula-grid">
-            <div className="th-card th-card--accent blue">
+            <div className="th-card th-feature-card blue">
+              <div className="th-icon blue"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
               <span className="th-pill">STEP 01</span>
               <h3>Gross WPM</h3>
               <p>
@@ -601,7 +589,8 @@ const TypingCertificateTest = () => {
                 spaces included, divided by five to convert it into standard words.
               </p>
             </div>
-            <div className="th-card th-card--accent green">
+            <div className="th-card th-feature-card green">
+              <div className="th-icon green"><FontAwesomeIcon icon={faCalculator} aria-hidden="true" /></div>
               <span className="th-pill">STEP 02</span>
               <h3>Net WPM</h3>
               <p>
@@ -609,7 +598,8 @@ const TypingCertificateTest = () => {
                 uncorrected are deducted, and this is the figure printed on the certificate.
               </p>
             </div>
-            <div className="th-card th-card--accent orange">
+            <div className="th-card th-feature-card orange">
+              <div className="th-icon orange"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
               <span className="th-pill">EXAM PATTERN</span>
               <h3>Where This Applies</h3>
               <p>
@@ -623,25 +613,9 @@ const TypingCertificateTest = () => {
 
         {/* 4. FAQ */}
         <section className="tct-section" aria-labelledby="tct-faq-heading">
-          <h2 className="home-section-heading" id="tct-faq-heading">
-            <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" aria-hidden="true" />
-            Certificate Test Questions
-          </h2>
-          <p className="home-section-subtext">
-            What candidates ask while sitting the three stages.
-          </p>
+          <SectionHead id="tct-faq-heading" icon={faQuestionCircle} title={"Certificate Test Questions"} sub={"What candidates ask while sitting the three stages."} badge={`${testFaqs.length} Questions`} />
 
-          <div className="th-grid tct-faq-grid">
-            {testFaqs.map(faq => (
-              <div className="faq-item" key={faq.q}>
-                <div className="faq-item-body">
-                  <span className="faq-item-topic">{faq.topic}</span>
-                  <h3>{faq.q}</h3>
-                  <p className="faq-item-answer">{faq.a}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <FaqList items={testFaqs} />
         </section>
 
         {/* 5. Hand-off */}

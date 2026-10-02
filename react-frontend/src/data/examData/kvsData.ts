@@ -8,7 +8,7 @@ export const kvsData: ExamInfoData = {
   ...examUniqueCopy['kvs-nvs-test'],
   overview: [
     'The <strong>Kendriya Vidyalaya Sangathan (KVS) Typing Skill Test</strong> applies to the <strong>Junior Secretariat Assistant (JSA)</strong> post. In the 2025 cycle (KVS/NVS Recruitment Notification 01/2025, conducted by CBSE) the notice also includes a Computer Proficiency Test — check the notice for its details.',
-    'According to Corrigendum-2 dated 04-12-2025, the typing requirement for KVS JSA is <strong>35 w.p.m. in English</strong> or <strong>30 w.p.m. in Hindi</strong> on computer. NVS Junior Assistant candidates should check their own notice for the requirement that applies to them.'
+    'According to Corrigendum-2 dated 04-12-2025, the typing requirement for KVS JSA is <strong>35 w.p.m. in English</strong> or <strong>30 w.p.m. in Hindi</strong> on computer. The same corrigendum row covers <strong>Junior Assistant (NVS)</strong>, so the 35/30 w.p.m. requirement applies to both posts.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -24,7 +24,7 @@ export const kvsData: ExamInfoData = {
     title: 'Posts Requiring KVS Skill Test',
     posts: [
       'Junior Secretariat Assistant (JSA) — KVS',
-      'Junior Assistant — NVS (check your notice)'
+      'Junior Assistant — NVS (same corrigendum row)'
     ],
     footerNote: 'Source: KVS/NVS Recruitment Notification 01/2025, Corrigendum-2 dated 04-12-2025.'
   },
@@ -39,7 +39,7 @@ export const kvsData: ExamInfoData = {
     notes: [
       { text: 'KVS JSA: 35 w.p.m. in English or 30 w.p.m. in Hindi on computer', isWarning: false },
       { text: 'The 2025 cycle also includes a Computer Proficiency Test — check the notice for its details', isWarning: false },
-      { text: 'NVS Junior Assistant candidates should check their own notice', isWarning: false },
+      { text: 'Corrigendum-2 lists Junior Assistant (NVS) and JSA (KVS) in one row with the same typing requirement', isWarning: false },
       { text: 'How mistakes are counted is set by the evaluation instructions for your recruitment', isWarning: true }
     ]
   },
@@ -185,7 +185,7 @@ export const kvsData: ExamInfoData = {
     {
       tag: 'SPEED WPM',
       q: 'What is the required typing speed for the KVS JSA post?',
-      a: 'According to Corrigendum-2 (04-12-2025) to KVS/NVS Recruitment Notification 01/2025, it is 35 w.p.m. in English or 30 w.p.m. in Hindi on computer. NVS Junior Assistant candidates should check their own notice.'
+      a: 'According to Corrigendum-2 (04-12-2025) to KVS/NVS Recruitment Notification 01/2025, it is 35 w.p.m. in English or 30 w.p.m. in Hindi on computer, for both JSA (KVS) and Junior Assistant (NVS).'
     },
     {
       tag: 'OTHER TESTS',
@@ -214,9 +214,9 @@ export const kvsData: ExamInfoData = {
     }
   ],
   relatedTests: [
-    { title: 'SSC CHSL Test', sub: '35 WPM / LDC DEO', path: '/ssc-chsl-test' },
+    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
-    { title: 'SSC CGL DEST', sub: '2000 KDPH / Govt', path: '/ssc-cgl-test' },
+    { title: 'SSC CGL DEST', sub: '2000 keys / 15 min', path: '/ssc-cgl-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
   ],

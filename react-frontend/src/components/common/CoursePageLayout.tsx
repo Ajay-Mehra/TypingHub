@@ -12,6 +12,12 @@ import { readJSONArray } from '../../utils/safeStorage';
 import { courseService } from '../../services/courseService';
 import { formatAccessPeriod, toCheckoutCourse } from '../../utils/coursePlans';
 import { freeTestForCourse } from '../../utils/examCourseMap';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faGraduationCap, faFileLines, faStopwatch, faChartBar, faBullseye,
+  faCalendarCheck, faScaleBalanced, faInfoCircle, faListCheck
+} from '@fortawesome/free-solid-svg-icons';
+import SectionHead from './SectionHead';
 import '../../styles/th-system.css';
 import './CoursePageLayout.css';
 
@@ -184,15 +190,19 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
       {!isPurchased ? (
         <div className="th-scope course-enroll-scope">
           <section className="course-enroll-panel" aria-label={`${examData.examName || testName} enrollment`}>
-            <p className="course-enroll-lead">
-              Enroll in the TypingHub {testName} course to unlock practice mock tests, typing passages, and speed and accuracy reports. This independent preparation course does not replace the recruiting authority's skill test.
-            </p>
-            <div className="course-enroll-chips">
-              <span className="th-pill green">Practice Passages</span>
-              <span className="th-pill blue">{timerMinutes}-Min Timer</span>
-              <span className="th-pill orange">Error Analysis</span>
-              <span className="th-pill purple">Practice Targets</span>
-            </div>
+            <SectionHead
+              id={`course-enroll-${courseId}`}
+              icon={faGraduationCap}
+              title={`${testName} Course`}
+              sub={`Enroll in the TypingHub ${testName} course to unlock practice mock tests, typing passages, and speed and accuracy reports. This independent preparation course does not replace the recruiting authority's skill test.`}
+              badge="Premium practice"
+            />
+            <ul className="course-enroll-chips" aria-label="Included in the course">
+              <li><FontAwesomeIcon icon={faFileLines} aria-hidden="true" />Practice Passages</li>
+              <li><FontAwesomeIcon icon={faStopwatch} aria-hidden="true" />{timerMinutes}-Min Timer</li>
+              <li><FontAwesomeIcon icon={faChartBar} aria-hidden="true" />Error Analysis</li>
+              <li><FontAwesomeIcon icon={faBullseye} aria-hidden="true" />Practice Targets</li>
+            </ul>
             <div className="course-enroll-actions">
               <button type="button" className="th-btn th-btn--primary" onClick={handleEnrollClick} disabled={!catalogCourse}>
                 {catalogLoading ? 'Loading course price…' : !catalogCourse ? 'Course currently unavailable' : isExpired ? `Renew • ₹${priceNumeric}` : `Enroll Now • ₹${priceNumeric}`}
@@ -203,6 +213,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
             </div>
             {catalogCourse && (
               <p className="course-enroll-validity">
+                <FontAwesomeIcon icon={faCalendarCheck} aria-hidden="true" />
                 {accessUntil
                   ? `Access for ${formatAccessPeriod(validityMonths)}: enrol today and it stays open until ${accessUntil}.`
                   : `Access for ${formatAccessPeriod(validityMonths)} from the day you enrol.`}
@@ -211,7 +222,12 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
           </section>
 
           <section className="course-enroll-panel course-compare" aria-labelledby={`course-compare-${courseId}`}>
-            <h2 id={`course-compare-${courseId}`}>{`Free practice or the ${testName} course?`}</h2>
+            <SectionHead
+              id={`course-compare-${courseId}`}
+              icon={faScaleBalanced}
+              title={`Free practice or the ${testName} course?`}
+              badge="Compare"
+            />
             <div className="course-compare-wrap">
               <table className="course-compare-table">
                 <thead>
@@ -245,10 +261,13 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
                 </tbody>
               </table>
             </div>
-            <p className="course-compare-note">
-              Start with the free test to see your level. Take the course when you want fresh text every day, so your speed is measured on passages you have not seen before.
-              {' '}<Link to="/refund-policy">Refund policy</Link>
-            </p>
+            <div className="course-compare-note">
+              <FontAwesomeIcon icon={faInfoCircle} aria-hidden="true" />
+              <p>
+                Start with the free test to see your level. Take the course when you want fresh text every day, so your speed is measured on passages you have not seen before.
+                {' '}<Link to="/refund-policy">Refund policy</Link>
+              </p>
+            </div>
           </section>
         </div>
       ) : (
@@ -275,12 +294,17 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
       )}
       {(courseId === 'ssc-cgl' || courseId === 'ssc-chsl') && (
         <div className="th-scope course-enroll-scope">
-          <section className="course-enroll-panel" aria-label="Course practice plan">
-            <h2>{courseId === 'ssc-cgl' ? 'Build consistency across full DEST sessions' : 'Organise your CHSL typing preparation'}</h2>
+          <section className="course-enroll-panel course-plan" aria-label="Course practice plan">
+            <SectionHead
+              id={`course-plan-${courseId}`}
+              icon={faListCheck}
+              title={courseId === 'ssc-cgl' ? 'Build consistency across full DEST sessions' : 'Organise your CHSL typing preparation'}
+              badge="3 Steps"
+            />
             <p>{courseId === 'ssc-cgl'
               ? 'Use the course for repeated 15-minute practice with fresh passages. First record whether you finish the passage, then compare net speed and accuracy across three attempts. A fast short burst does not measure the same skill as completing a full DEST session.'
               : 'Choose your target post before starting. This course provides timed typing practice; LDC/JSA and DEO requirements differ. Keep the same language and timer when comparing results, and check the official post-specific pattern before planning your sessions.'}</p>
-            <ol>
+            <ol className="course-plan-steps">
               <li>Complete a fresh timed passage and identify the mistakes that recur.</li>
               <li>Use a short custom drill for those words, punctuation marks or key combinations.</li>
               <li>Return to a new full passage and compare completion and accuracy before increasing your pace.</li>

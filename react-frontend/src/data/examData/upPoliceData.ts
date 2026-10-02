@@ -8,7 +8,7 @@ export const upPoliceData: ExamInfoData = {
   ...examUniqueCopy['up-police-test'],
   overview: [
     "<strong>UP Police typing practice</strong> should begin with the exact post name. Computer Operator Grade A and ASI Clerk/Accounts have separate recruitment instructions; one timer or accuracy threshold cannot represent every post.",
-    "For context, the linked historical UPPRPB Computer Operator technical document describes 15-minute sessions in each language, 30 WPM English and 25 WPM Hindi, with a 10-minute interval. Confirm the current recruitment instructions before treating that format as applicable to your examination. The 85% accuracy target on this tool is a practice benchmark."
+    "For context, the linked historical UPPRPB Computer Operator technical document describes 15-minute sessions in each language, 30 WPM English and 25 WPM Hindi, with a 10-minute interval. Confirm the current recruitment instructions before treating that format as applicable to your examination. For the 2025–26 SI (Confidential) / ASI (Clerk) / ASI (Accounts) recruitment, ASI Clerk is commonly reported as 25 WPM Hindi and 30 WPM English and ASI Accounts as 15 WPM Hindi, but secondary summaries disagree — confirm in your notice. The 85% accuracy target on this tool is a practice benchmark."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -193,7 +193,7 @@ export const upPoliceData: ExamInfoData = {
     card1: {
       title: 'During Practice',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Practicing Kruti Dev font (UP Police strictly uses Mangal Inscript)' },
+        { badge: '✗', badgeType: 'warn', text: 'Practising a Hindi font or layout other than the one your notice names (the notice sets the font and layout)' },
         { badge: '✗', badgeType: 'warn', text: 'Looking at keyboard instead of screen/passage' },
         { badge: '✗', badgeType: 'warn', text: 'Ignoring repeated errors while chasing a higher practice speed' }
       ]
@@ -203,14 +203,14 @@ export const upPoliceData: ExamInfoData = {
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Spending too much time correcting minor errors mid-way' },
         { badge: '✗', badgeType: 'warn', text: 'Retyping completed portions unnecessarily' },
-        { badge: '✗', badgeType: 'warn', text: 'Not confirming Mangal Inscript font selection before test' }
+        { badge: '✗', badgeType: 'warn', text: 'Not confirming the Hindi font and layout named in the notice before the test' }
       ]
     },
     card3: {
       title: 'Mindset Mistakes',
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Panicking after making initial errors — composure is key' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing on Mangal Inscript font before exam day' },
+        { badge: '✗', badgeType: 'warn', text: 'Not practising on the Hindi font and layout your notice names before exam day' },
         { badge: '✗', badgeType: 'warn', text: 'Underestimating the importance of posture and hand position' }
       ]
     }
@@ -231,7 +231,7 @@ export const upPoliceData: ExamInfoData = {
     },
     {
       "q": "Which duration should I use?",
-      "a": "15 minutes is the default practice timer here. Confirm the required duration for your exact post, year and approved accommodations."
+      "a": "15 minutes is the default practice timer here, taken from the historical Computer Operator document. Session lengths reported for the 2025–26 ASI recruitment have not been confirmed from an official notice, so check the duration for your exact post, year and approved accommodations."
     },
     {
       "q": "Is 85% accuracy an official cutoff?",
@@ -248,9 +248,9 @@ export const upPoliceData: ExamInfoData = {
   ],
   relatedTests: [
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
-    { title: 'UPSSSC JA Test', sub: '25 WPM / Kruti Dev', path: '/upsssc-junior-assistant-test' },
+    { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-junior-assistant-test' },
     { title: 'Bihar Police Test', sub: '30 WPM Eng / 30 WPM Hin', path: '/bihar-police-test' },
-    { title: 'SSC CHSL Test', sub: '35 WPM / LDC DEO', path: '/ssc-chsl-test' },
+    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
   ],
   disclaimer: {

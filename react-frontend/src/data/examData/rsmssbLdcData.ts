@@ -7,74 +7,100 @@ export const rsmssbLdcData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['rsmssb-ldc-test'],
   overview: [
-    'The <strong>RSMSSB LDC (Grade II / Junior Assistant) Phase-II Examination</strong> is a comprehensive, marks-bearing evaluation carrying a massive <strong>100 Marks</strong> (50 Marks Typing Speed + 50 Marks Efficiency Test) which directly determines final recruitment merit in Rajasthan state government.',
-    'The test is divided into four 10-minute sessions on the same day: Hindi Typing Speed (10 min / 25 Marks), English Typing Speed (10 min / 25 Marks), and Efficiency Test (20 min / 50 Marks) covering MS Word and MS Excel formatting.'
+    "<strong>RSSB (formerly RSMSSB) Clerk Grade-II / Junior Assistant typing practice</strong> helps build Hindi and English speed. Prepare for the separate efficiency component according to the scheme for your recruitment.",
+    "The practice tool here runs one 10-minute typing attempt with a 28 WPM and 85% accuracy target. It does not run or mark a complete RSSB Phase-II examination. The official archive lists the 2024 typing instructions; confirm marks, paper durations, correction rules and efficiency tasks in the relevant notice."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '40 Min Total (4 Sessions)', sub: '10 min Hin Speed, 10 min Eng Speed, 20 min Efficiency' },
-    { icon: '⌨️', label: 'Total Marks', value: '100 Marks (Phase-II)', sub: '25 Marks Hin Speed + 25 Marks Eng Speed + 50 Marks Efficiency' },
-    { icon: '🌐', label: 'Hindi Font & Layout', value: 'DevLys 010 / Kruti Dev', sub: 'Remington Gail / Typewriter layout' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Marks-Bearing (100 Marks)', sub: 'Marks added to Phase-I written score for merit rank' },
-    { icon: '💻', label: 'Equipment', value: 'RSMSSB Computers', sub: 'Board-designated computer examination centers' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: '400 words Hindi passage & 500 words English passage' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'Every correct word awards marks toward 25m score' },
-    { icon: '⚙️', label: 'Efficiency Section', value: 'MS Word & MS Excel', sub: 'Formatting, table creation, and formulas (50 Marks)' }
+    {
+      "icon": "⌨️",
+      "label": "Practice timer",
+      "value": "10 minutes",
+      "sub": "One typing session"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Practice speed target",
+      "value": "28 WPM",
+      "sub": "Not an official RSSB cutoff"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Practice accuracy",
+      "value": "85%",
+      "sub": "TypingHub feedback target"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Preparation areas",
+      "value": "Hindi / English typing",
+      "sub": "Match required languages to your notice"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Efficiency component",
+      "value": "Separate preparation",
+      "sub": "Check the official task and software"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Official marks",
+      "value": "See the recruitment scheme",
+      "sub": "This tool does not award RSSB marks"
+    }
   ],
   eligiblePosts: {
-    title: 'Posts Requiring RSMSSB Phase-II Test',
-    posts: [
-      'Lower Division Clerk (LDC Grade-II)',
-      'Junior Assistant (Kanishth Sahayak)',
-      'Clerk Grade-II (State Secretariat)',
-      'Rajasthan Subordinate Board Clerks',
-      'Panchayat Samiti Junior Assistants'
+    "title": "Recruitment Scope",
+    "posts": [
+      "RSSB Clerk Grade-II",
+      "RSSB Junior Assistant"
     ],
-    footerNote: 'Phase-II score (100 Marks) is added to Phase-I written score (200 Marks) for total merit score out of 300 Marks.'
+    "footerNote": "This is a different recruitment from Rajasthan High Court JJA / Clerk. Use the correct board’s notice."
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Phase-II Component', 'Duration', 'Maximum Marks'],
-    tableRows: [
-      { category: 'Hindi Typing Speed Test', requirement: '10 Minutes (DevLys 010 font)', statusBadge: { text: '25 Marks', type: 'green' } },
-      { category: 'English Typing Speed Test', requirement: '10 Minutes (Calibri font)', statusBadge: { text: '25 Marks', type: 'green' } },
-      { category: 'Hindi Efficiency Test', requirement: '10 Minutes (MS Word formatting)', statusBadge: { text: '25 Marks', type: 'yellow' } },
-      { category: 'English Efficiency Test', requirement: '10 Minutes (MS Excel formatting)', statusBadge: { text: '25 Marks', type: 'yellow' } },
-      { category: 'Total Phase-II Score', requirement: '40 Minutes Total Duration', statusBadge: { text: '100 Marks', type: 'blue' } }
-    ],
-    tableFooter: 'Candidates must qualify each section separately. Typing marks are calculated based on correct words typed.',
-    notes: [
-      { text: 'Phase-II marks (100 Marks) are added to Phase-I score (200 Marks) for final merit out of 300', isWarning: false },
-      { text: 'Hindi typing uses DevLys 010 / Kruti Dev 010 font on Remington layout', isWarning: false },
-      { text: 'Efficiency test evaluates practical formatting skills in MS Word and MS Excel', isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes during typing', isWarning: false },
-      { text: 'Marks ARE added to written exam score to determine final recruitment merit list', isWarning: true },
-      { text: 'Failing to qualify minimum cutoff in any session results in complete disqualification', isWarning: true }
+    "title": "Practice Scores and Recruitment Marks",
+    "notes": [
+      {
+        "text": "Confirm the speed and efficiency papers, minimum marks and final-merit calculation in your recruitment scheme."
+      },
+      {
+        "text": "Prepare for any Hindi and English components separately."
+      },
+      {
+        "text": "A practice WPM or pass indicator cannot be converted into RSSB marks.",
+        "isWarning": true
+      }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How RSMSSB LDC Test is Conducted',
-    card1: {
-      title: 'Step-by-Step Process',
-      items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at an RSMSSB designated computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Hindi typing speed test (10 minutes) on DevLys 010 font for 25 Marks' },
-        { badge: '3', badgeType: 'info', text: 'Short 10-minute break after Hindi typing session finishes' },
-        { badge: '4', badgeType: 'info', text: 'English typing speed test (10 minutes) on Calibri font for 25 Marks' },
-        { badge: '5', badgeType: 'info', text: 'Short 15-minute break before Efficiency test session begins' },
-        { badge: '6', badgeType: 'info', text: 'Efficiency test (20 minutes) on MS Word & MS Excel formatting for 50 Marks' }
+    "title": "Speed and Efficiency Preparation",
+    "card1": {
+      "title": "Typing practice",
+      "items": [
+        {
+          "text": "Complete a 10-minute run on the language you need to improve."
+        },
+        {
+          "text": "Record clean speed and recurring errors across several passages."
+        },
+        {
+          "text": "Follow the permitted correction rules once confirmed in the instructions."
+        }
       ]
     },
-    card2: {
-      title: 'Software & Error Handling',
-      items: [
-        { badge: 'i', badgeType: 'info', text: 'RSMSSB uses official computer-based testing software' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace key is allowed to correct mistakes during typing session' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 10-minute timer expires' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and efficiency tasks are evaluated automatically by software' },
-        { badge: 'i', badgeType: 'info', text: 'Phase-II marks out of 100 are published alongside final merit list' }
+    "card2": {
+      "title": "Efficiency preparation",
+      "items": [
+        {
+          "text": "Read the exact efficiency tasks listed for your recruitment."
+        },
+        {
+          "text": "Practise those tasks in the specified software or official mock where available."
+        },
+        {
+          "text": "Do not assume an ordinary WPM test covers the efficiency component."
+        }
       ]
     }
   },
@@ -83,8 +109,7 @@ export const rsmssbLdcData: ExamInfoData = {
     card1: {
       title: '✅ What is Allowed',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during typing' },
-        { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing passage for proofreading' },
+        { badge: 'i', badgeType: 'info', text: 'Correcting only as the RSSB instructions allow — confirm the editing rule in your notice' },
         { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
         { badge: '✓', badgeType: 'ok', text: 'Requesting PwBD accommodations (scribe / extra time) if pre-approved' },
         { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
@@ -102,22 +127,23 @@ export const rsmssbLdcData: ExamInfoData = {
     }
   },
   preparationTips: {
-    title: 'Preparation Tips & Strategy',
-    col1Title: 'Speed & Accuracy Strategy',
-    col1Tips: [
-      { num: 1, title: 'Accuracy first', text: 'Aim for 95%+ accuracy in both Hindi and English to maximize 50 marks' },
-      { num: 2, title: 'Daily practice', text: '45–60 min daily split between typing and MS Office efficiency' },
-      { num: 3, title: 'Touch typing', text: 'Learn DevLys 010 Remington keyboard layout thoroughly' },
-      { num: 4, title: 'Target speed', text: 'Aim for 40 WPM Eng / 35 WPM Hin to secure maximum typing marks' },
-      { num: 5, title: 'Mock tests', text: 'Practice full 40-minute Phase-II sessions regularly' }
-    ],
-    col2Title: 'Content & Keyboard Tips',
-    col2Tips: [
-      { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
-      { num: 2, title: 'DevLys Code Keys', text: 'Practice DevLys 010 special Alt codes (Alt+0216, Alt+0161)' },
-      { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'MS Office Practice', text: 'Master MS Word paragraph formatting, tables, font styles, and margins' },
-      { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
+    "title": "Focused Preparation",
+    "tips": [
+      {
+        "num": 1,
+        "title": "Separate the tasks",
+        "text": "Plan time for typing and for the efficiency tasks listed in your scheme."
+      },
+      {
+        "num": 2,
+        "title": "Confirm Hindi input",
+        "text": "Check the font and keyboard layout; practise difficult combinations on that layout."
+      },
+      {
+        "num": 3,
+        "title": "Review the full attempt",
+        "text": "Use the report to identify recurring errors before pushing speed."
+      }
     ]
   },
   testDayInstructions: {
@@ -137,7 +163,7 @@ export const rsmssbLdcData: ExamInfoData = {
       items: [
         { badge: '✓', badgeType: 'ok', text: 'Verify your personal details on screen carefully before clicking CONFIRM' },
         { badge: '✓', badgeType: 'ok', text: 'Maintain proper posture — feet flat, back straight, wrists relaxed' },
-        { badge: '✓', badgeType: 'ok', text: 'Type continuously — use remaining time to fix errors after completing passage' },
+        { badge: '✓', badgeType: 'ok', text: 'Type continuously and follow the correction rule printed in your instructions' },
         { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' },
         { badge: '✗', badgeType: 'warn', text: 'Do not retype the entire passage — it wastes time unnecessarily' }
       ]
@@ -148,17 +174,17 @@ export const rsmssbLdcData: ExamInfoData = {
     card1: {
       title: 'Orthopedically Handicapped (OH)',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from skill test available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for Board verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get relaxed speed thresholds' }
+        { badge: 'i', badgeType: 'info', text: 'Any skill-test exemption and the certificate it needs are set by the RSSB notice' },
+        { badge: '✓', badgeType: 'ok', text: 'Claim any exemption the way your notice describes' },
+        { badge: 'i', badgeType: 'info', text: 'Check the notice for any relaxed standard that applies to you' }
       ]
     },
     card2: {
       title: 'Other PwBD Categories',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes per test' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { badge: 'i', badgeType: 'info', text: 'Compensatory time and scribe rules are set by the RSSB notice — confirm them' },
+        { badge: 'i', badgeType: 'info', text: 'Arrangements for visually impaired candidates are set by the notice' },
+        { badge: '✓', badgeType: 'ok', text: 'Follow the claim process and deadlines in your notice' }
       ]
     }
   },
@@ -167,9 +193,9 @@ export const rsmssbLdcData: ExamInfoData = {
     card1: {
       title: 'During Practice',
       items: [
-        { badge: '✗', badgeType: 'warn', text: 'Practicing typing speed while ignoring the 50-mark Efficiency test' },
+        { badge: '✗', badgeType: 'warn', text: 'Practising typing speed while ignoring the efficiency component in your scheme' },
         { badge: '✗', badgeType: 'warn', text: 'Looking at keyboard instead of screen/passage' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing Alt-code characters in DevLys 010 font' }
+        { badge: '✗', badgeType: 'warn', text: 'Not practising special characters on the Hindi font your notice names' }
       ]
     },
     card2: {
@@ -177,72 +203,61 @@ export const rsmssbLdcData: ExamInfoData = {
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Spending too much time correcting minor errors mid-way' },
         { badge: '✗', badgeType: 'warn', text: 'Retyping completed portions unnecessarily' },
-        { badge: '✗', badgeType: 'warn', text: 'Failing to complete mandatory formatting tasks in Efficiency test' }
+        { badge: '✗', badgeType: 'warn', text: 'Leaving efficiency tasks unpractised before the test' }
       ]
     },
     card3: {
       title: 'Mindset Mistakes',
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Panicking after making initial errors — composure is key' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing MS Word formatting tasks before exam day' },
+        { badge: '✗', badgeType: 'warn', text: 'Not practicing MS Word/Excel formatting tasks before exam day' },
         { badge: '✗', badgeType: 'warn', text: 'Underestimating the importance of posture and hand position' }
       ]
     }
   },
   proTips: {
-    title: 'Pro Tips for Success',
-    tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice full 40-minute Phase-II sessions covering Hindi, English, and MS Office" },
-      { num: 2, title: 'Maximize Efficiency marks', text: 'Scoring 48+ out of 50 in MS Word/Excel efficiency is easier and boosts total score' },
-      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Achieving 40 WPM Eng / 35 WPM Hin earns maximum typing marks' },
-      { num: 5, title: 'Know the passage type', text: 'Passages consist of Rajasthan state administrative notices and letters' },
-      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
+    "title": "Before a Full Rehearsal",
+    "tips": [
+      {
+        "num": 1,
+        "title": "Read the complete scheme",
+        "text": "Match each paper’s duration, order and instructions to your recruitment."
+      },
+      {
+        "num": 2,
+        "title": "Use an official mock",
+        "text": "If RSSB provides a mock or instructions demo, use it to learn the controls."
+      }
     ]
   },
   errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
-      tag: 'MARKS & MERIT',
-      q: 'Are RSMSSB LDC Phase-II typing marks added to final merit list?',
-      a: 'Yes! Phase-II carries 100 Marks (25m Hindi typing + 25m English typing + 50m Efficiency test) which are added to written score for final rank.'
+      "tag": "EFFICIENCY",
+      "q": "Does this tool simulate the complete RSSB Phase-II examination?",
+      "a": "No. It is a typing-practice tool. Prepare separately for the efficiency tasks specified in your recruitment scheme."
     },
     {
-      tag: 'HINDI FONT',
-      q: 'Which Hindi font is used for RSMSSB LDC typing test?',
-      a: 'RSMSSB uses DevLys 010 / Kruti Dev 010 font with Remington Gail (typewriter) keyboard layout.'
+      "tag": "MARKS",
+      "q": "Can I convert the WPM report into RSSB marks?",
+      "a": "No. Use the official marking and error-evaluation instructions. The practice targets on this page are not official marks."
     },
     {
-      tag: 'EFFICIENCY TEST',
-      q: 'What is evaluated in the 50-mark Efficiency Test?',
-      a: 'The Efficiency Test evaluates practical formatting skills in MS Word and MS Excel, including tables, margins, header/footer, and paragraph styles.'
-    },
-    {
-      tag: 'KEYBOARD & KEYS',
-      q: 'Is Backspace key allowed during RSMSSB LDC typing test?',
-      a: 'Yes, Backspace and Delete keys are allowed in official online computer-based software during the typing session.'
-    },
-    {
-      tag: 'EXAM DURATION',
-      q: 'What is the total duration of RSMSSB LDC Phase-II exam?',
-      a: 'Total duration is 40 minutes split into 4 sessions: 10 min Hindi speed, 10 min English speed, and 20 min Efficiency test.'
-    },
-    {
-      tag: 'EVALUATION RULES',
-      q: 'How are marks awarded for typing speed in RSMSSB LDC?',
-      a: 'How mistakes are counted is set by your recruitment\u2019s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
+      "tag": "SOURCE",
+      "q": "Where are the RSSB typing instructions?",
+      "a": "The official archive lists Clerk Grade-II / Jr Asst 2024 instructions dated 12 December 2024. Find that notice or the equivalent for your cycle, and check later amendments."
     }
   ],
   relatedTests: [
-    { title: 'Rajasthan High Court', sub: '8000 KDPH / LDC', path: '/rajasthan-high-court-test' },
+    { title: 'Rajasthan High Court', sub: '8000 KDPH / JJA', path: '/rajasthan-high-court-test' },
     { title: 'MP CPCT Test', sub: '7 Yrs Valid / MAP_IT', path: '/mp-cpct-test' },
-    { title: 'UPSSSC JA Test', sub: '25 WPM / Kruti Dev', path: '/upsssc-ja-test' },
-    { title: 'SSC CHSL Test', sub: '35 WPM / LDC DEO', path: '/ssc-chsl-test' },
+    { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-ja-test' },
+    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, efficiency syllabus, and font rules are subject to change with each recruitment cycle. This page provides general guidance based on recent official RSMSSB LDC notifications.',
-    officialUrl: 'https://rsmssb.rajasthan.gov.in',
-    officialLabel: 'rsmssb.rajasthan.gov.in'
+    "text": "Independent typing preparation. The RSSB archive entry was found, but its linked 2024 instructions PDF was unavailable during this update. No unverified efficiency-software task, editing restriction or minimum marks is asserted as a current official rule.",
+    "officialUrl": "https://rssb.rajasthan.gov.in",
+    "officialLabel": "RSSB official website"
   }
 };

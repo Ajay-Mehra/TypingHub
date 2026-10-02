@@ -201,13 +201,13 @@ export const biharPoliceData: ExamInfoData = {
   relatedTests: [
     { title: 'UP Police Operator', sub: '30 WPM Eng / 25 WPM Hin', path: '/up-police-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
-    { title: 'UPSSSC JA Test', sub: '25 WPM / Kruti Dev', path: '/upsssc-ja-test' },
-    { title: 'Patna High Court Test', sub: '30 WPM / Court', path: '/patna-high-court-test' },
-    { title: 'SSC CHSL Test', sub: '35 WPM / LDC DEO', path: '/ssc-chsl-test' }
+    { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-ja-test' },
+    { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
+    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance. Duration, languages, Hindi layout, speed, accuracy rules and marks are set by each BPSSC or CSBC advertisement. Confirm current post-specific instructions before relying on any figure.',
-    officialUrl: 'https://bpssc.bih.nic.in',
-    officialLabel: 'bpssc.bih.nic.in — check the current recruitment notice'
+    officialUrl: 'https://bpssc.bihar.gov.in',
+    officialLabel: 'bpssc.bihar.gov.in — check the current recruitment notice'
   }
 };

@@ -48,7 +48,7 @@ export const juniorAssistantData: ExamInfoData = {
       title: "The numbers on this page",
       items: [
         { text: "10 minutes at 30 WPM English means about 300 correct words; at 25 WPM Hindi about 250." },
-        { text: "The test is qualifying: passing matters, the speed does not add marks." },
+        { text: "Whether typing marks count depends on the notice: many tests are qualifying only, but some boards, such as RSSB, award marks." },
         { text: "The page uses a 90% accuracy target, so errors cost as much as slow typing." }
       ]
     },
@@ -202,8 +202,8 @@ export const juniorAssistantData: ExamInfoData = {
     }
   ],
   relatedTests: [
-    { title: 'UPSSSC JA Test', sub: '25 WPM / Kruti Dev', path: '/upsssc-ja-test' },
-    { title: 'SSC CHSL Test', sub: '35 WPM / LDC DEO', path: '/ssc-chsl-test' },
+    { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-ja-test' },
+    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'KVS JSA Test', sub: '35 WPM / 10 Min', path: '/kvs-nvs-test' },
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }

@@ -6,7 +6,7 @@ export const sscChslData: ExamInfoData = {
   examName: 'SSC CHSL Typing Test',
   ...examUniqueCopy['ssc-chsl-test'],
   overview: [
-    "<strong>SSC CHSL typing practice</strong> needs to match your post. The cited CHSL 2025 notice separates the LDC/JSA typing test from the DEO skill test. LDC/JSA uses a 10-minute test at 35 WPM in English or 30 WPM in Hindi; DEO uses a separate 15-minute data-entry task.",
+    "<strong>SSC CHSL typing practice</strong> needs to match your post. The cited CHSL 2026 notice separates the LDC/JSA typing test from the DEO skill test. LDC/JSA uses a 10-minute test at 35 WPM in English or 30 WPM in Hindi; DEO uses a separate 15-minute data-entry task.",
     "Use this page for timed practice and error review. TypingHub is independent of SSC. Its practice result does not replace the Commission’s evaluation, cutoff or selection decision."
   ],
   basicDetailsTitle: 'Basic Details',
@@ -81,7 +81,7 @@ export const sscChslData: ExamInfoData = {
         "category": "LDC/JSA — English",
         "requirement": "10 minutes; 35 WPM",
         "statusBadge": {
-          "text": "CHSL 2025 notice",
+          "text": "CHSL 2026 notice",
           "type": "blue"
         }
       },
@@ -89,7 +89,7 @@ export const sscChslData: ExamInfoData = {
         "category": "LDC/JSA — Hindi",
         "requirement": "10 minutes; 30 WPM",
         "statusBadge": {
-          "text": "CHSL 2025 notice",
+          "text": "CHSL 2026 notice",
           "type": "blue"
         }
       },
@@ -320,7 +320,7 @@ export const sscChslData: ExamInfoData = {
   faqs: [
     {
       "q": "What speed is required for SSC CHSL LDC/JSA?",
-      "a": "The cited CHSL 2025 notice specifies 35 WPM English or 30 WPM Hindi over 10 minutes. These correspond to 10,500 and 9,000 KDPH."
+      "a": "The cited CHSL 2026 notice specifies 35 WPM English or 30 WPM Hindi over 10 minutes. These correspond to 10,500 and 9,000 KDPH."
     },
     {
       "q": "Is the DEO test the same as LDC/JSA typing?",
@@ -340,15 +340,15 @@ export const sscChslData: ExamInfoData = {
     }
   ],
   relatedTests: [
-    { title: 'SSC CGL Test', sub: '2000 KDPH / DEST', path: '/ssc-cgl-test' },
+    { title: 'SSC CGL Test', sub: '2000 keys / 15 min', path: '/ssc-cgl-test' },
     { title: 'RRB NTPC Test', sub: '30 WPM / Railway', path: '/rrb-ntpc-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal Judgments', path: '/supreme-court-jca-test' }
   ],
   disclaimer: {
-    "text": "Independent preparation guidance based on the CHSL 2025 notice, section 13.8.13, checked 30 September 2026. This is a dated source, not a claim about every future recruitment. Check subsequent SSC instructions and corrigenda.",
-    "officialUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsl_2025.pdf",
-    "officialLabel": "SSC CHSL 2025 — typing and skill-test notice"
+    "text": "Independent preparation guidance based on the CHSL 2026 notice (published 07-09-2026), para 13.9.13, checked 2 October 2026. This is a dated source, not a claim about every future recruitment. Check subsequent SSC instructions and corrigenda.",
+    "officialUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsl_2026.pdf",
+    "officialLabel": "SSC CHSL 2026 — typing and skill-test notice"
   },
 };

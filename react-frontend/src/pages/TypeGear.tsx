@@ -8,16 +8,18 @@ import {
 	faQuestionCircle, faRocket, faShoppingCart, faTrash,
 	faPlus, faMinus, faUser, faSignOutAlt, faTimes, faCheck,
 	faChevronLeft, faChevronRight, faTruckFast, faTag, faAward, faMapMarkerAlt, faBox,
-	faChevronDown, faGraduationCap, faBoxOpen, faCreditCard, faExternalLinkAlt
+	faChevronDown, faGraduationCap, faBoxOpen, faCreditCard, faExternalLinkAlt, faClipboardCheck, faHandPointer
 } from '@fortawesome/free-solid-svg-icons';
 import ProductCard from '../components/ProductCard/ProductCard';
-import { isPhoneViewport } from '../utils/phoneLayout';
+import SectionHead from '../components/common/SectionHead';
+import FaqList from '../components/common/FaqList';
 import { Product, getAffiliateBuyLabel, getAffiliateHref } from '../types/Product';
 import { productAPI, cartAPI, orderAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { getAccessToken } from '../utils/authToken';
 import UserAuthModal from '../components/Auth/UserAuthModal';
 import ExpressCheckoutModal from '../components/Checkout/ExpressCheckoutModal';
+import '../styles/th-system.css';
 import './TypeGear.css';
 
 interface CartItem {
@@ -69,9 +71,17 @@ const HERO_SLIDES = [
 	}
 ];
 
+const typeGearFaqs = [
+	{ topic: 'Shipping', q: 'Shipping time kitna lagta hai?', a: 'Amazon / Flipkart par delivery seller aur aapke pin code par depend karti hai; listing par expected date dikhti hai. TypeGear Direct products aam taur par 2–4 din mein deliver hote hain.' },
+	{ topic: 'Affiliate', q: 'Kya extra charge pay karna padta hai?', a: 'Nahi. Affiliate link se khareedne par aap wahi price dete hain jo listing par hai; humein seller se commission milta hai.' },
+	{ topic: 'Exam Ready', q: 'SSC CGL / RRB exam ke liye konsa keyboard best hai?', a: 'Standard full-size membrane keyboard (jaise HP K1500 / Dell KB216) exam hall jaisa feel deta hai, isliye practice ke liye best hai.' },
+	{ topic: 'Return', q: 'Return policy kya hai?', a: 'Amazon / Flipkart purchases par us listing ki return ya replacement policy lagu hoti hai. TypeGear Direct products par 7-day returns hain.' },
+	{ topic: 'Payment', q: 'Kaun se payment options available hain?', a: 'TypeGear Direct par UPI, debit/credit card, net banking aur Cash on Delivery — sab Razorpay ke through secure hain. Amazon / Flipkart products par unke apne payment options milte hain.' },
+	{ topic: 'Warranty', q: 'Warranty claim kaise karein?', a: 'Har product apni brand warranty ke saath aata hai (zyadatar keyboards par 1 saal). Invoice sambhaal kar rakhein — claim seller ya brand service centre se direct hota hai, aur hamari support desk aapko sahi jagah point kar degi.' },
+	{ topic: 'Budget', q: 'Kam budget mein exam practice ke liye kya lein?', a: '₹700–₹1,200 ka full-size membrane keyboard exam hall ke liye kaafi hai. Mechanical switches speed practice ke liye achhe hain, lekin DEST / NTPC clear karne ke liye zaroori nahi.' },
+];
+
 const TypeGear: React.FC = () => {
-	// FAQ answers start collapsed on phones only; desktop and crawlers see them open.
-	const [faqOpen] = useState(() => !isPhoneViewport());
 	const navigate = useNavigate();
 	const { user, isAuthenticated, logout } = useAuth();
 
@@ -933,164 +943,79 @@ const TypeGear: React.FC = () => {
 				</div>
 			</div>
 
-			{/* Upgraded Buyers Guide Section — Modern 4-Card Grid */}
-			<section className="resources-section-clean" style={{ marginTop: '16px' }}>
-				<h2 className="home-section-heading">
-					<FontAwesomeIcon icon={faKeyboard} className="home-section-icon" style={{ color: '#ea580c' }} />
-					Choosing the Right Keyboard for Government Typing Exams
-				</h2>
-				<p className="home-section-subtext">Expert guidelines on key actuation force, keycap profiles, and membrane vs mechanical switches for DEST &amp; NTPC exams.</p>
+			{/* Buyer's guide */}
+			<section className="resources-section-clean th-scope" style={{ marginTop: '16px' }}>
+				<SectionHead id="tg-guide-heading" icon={faKeyboard} title="Choosing the Right Keyboard for Government Typing Exams" sub="Membrane vs mechanical switches, actuation force and keycap spacing for DEST and NTPC practice." badge="Buyer’s Guide" />
 
-				<div className="why-grid-container" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
-					<div className="why-feature-pill-card">
-						<span className="why-pill-badge">EXAM CENTER STANDARD</span>
-						<h4>Membrane Keyboards</h4>
-						<p>Rubber dome actuation matching <strong>TCS iON exam centers</strong> (SSC DEST &amp; RRB NTPC). Requires full key press to simulate real exam hall resistance.</p>
+				<div className="why-grid-container">
+					<div className="th-card th-feature-card blue">
+						<div className="th-icon blue"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
+						<span className="th-pill">Exam Centre Style</span>
+						<h3>Membrane Keyboards</h3>
+						<p>Most SSC and RRB exam centres seat you at a standard full-size membrane keyboard. Practising on one gets you used to the full key press you will meet on the day.</p>
 					</div>
-
-					<div className="why-feature-pill-card">
-						<span className="why-pill-badge">HOME SPEED PRACTICE</span>
-						<h4>Tactile Blue/Brown Switches</h4>
-						<p>Crisp tactile bump at actuation point. Recommended for building finger placement muscle memory and rhythmic key press speed at home.</p>
+					<div className="th-card th-feature-card green">
+						<div className="th-icon green"><FontAwesomeIcon icon={faHandPointer} aria-hidden="true" /></div>
+						<span className="th-pill">Home Speed Practice</span>
+						<h3>Tactile Blue / Brown Switches</h3>
+						<p>A clear bump at the actuation point helps build finger placement and an even typing rhythm during home practice.</p>
 					</div>
-
-					<div className="why-feature-pill-card">
-						<span className="why-pill-badge">MARATHON ERGONOMICS</span>
-						<h4>Linear Red Switches</h4>
-						<p>Smooth keypress without tactile bump. Extremely low actuation force (45g) to eliminate wrist &amp; finger fatigue during 15-min speed marathons.</p>
+					<div className="th-card th-feature-card orange">
+						<div className="th-icon orange"><FontAwesomeIcon icon={faChair} aria-hidden="true" /></div>
+						<span className="th-pill">Long Sessions</span>
+						<h3>Linear Red Switches</h3>
+						<p>Smooth key travel with a light actuation force (about 45g) that reduces finger fatigue across a full 15-minute test.</p>
 					</div>
-
-					<div className="why-feature-pill-card">
-						<span className="why-pill-badge">TYPINGHUB TESTING INDEX</span>
-						<h4>Lab Evaluation Criteria</h4>
-						<p>Tested on 3 key metrics: <strong>Actuation Force</strong>, <strong>Keycap Spacing</strong> (preventing accidental double taps), and <strong>500,000+ Keystroke Durability</strong>.</p>
+					<div className="th-card th-feature-card purple">
+						<div className="th-icon purple"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
+						<span className="th-pill">How We Pick</span>
+						<h3>What We Look At</h3>
+						<p>Actuation force, keycap spacing (to avoid accidental double taps), full-size layout and the maker’s rated key life from its spec sheet.</p>
 					</div>
 				</div>
 			</section>
 
 			{/* Why Choose TypeGear */}
-			<section className="why-typinghub-section" style={{ marginTop: '16px' }}>
-				<h2 className="home-section-heading">
-					<FontAwesomeIcon icon={faShieldAlt} className="home-section-icon" style={{ color: '#2563eb' }} />
-					Why Choose TypeGear Products?
-				</h2>
-				<p className="home-section-subtext">Curated hardware and study gear tested specifically for government typing exam candidates</p>
+			<section className="why-typinghub-section th-scope" style={{ marginTop: '16px' }}>
+				<SectionHead id="tg-why-heading" icon={faShieldAlt} title="Why Choose TypeGear Products?" sub="Hardware and study gear picked for government typing exam candidates." badge="4 Reasons" />
 
-				<div className="why-grid-container" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
-					<div className="why-feature-pill-card">
-						<span className="why-pill-badge">EXAM TESTED</span>
-						<h4>Govt Exam Standard</h4>
-						<p>Keyboards and accessories selected to match TCS iON, SSC, and RRB NTPC testing center standards.</p>
+				<div className="why-grid-container">
+					<div className="th-card th-feature-card blue">
+						<div className="th-icon blue"><FontAwesomeIcon icon={faGraduationCap} aria-hidden="true" /></div>
+						<span className="th-pill">Exam Focused</span>
+						<h3>Picked for Exam Practice</h3>
+						<p>Full-size keyboards and accessories chosen for SSC, RRB NTPC and court typing practice, not gaming.</p>
 					</div>
-
-					<div className="why-feature-pill-card">
-						<span className="why-pill-badge">VERIFIED PARTNERS</span>
-						<h4>100% Genuine Products</h4>
-						<p>Direct links to verified sellers on Amazon, Flipkart, and TypeGear Official Store.</p>
+					<div className="th-card th-feature-card green">
+						<div className="th-icon green"><FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" /></div>
+						<span className="th-pill">Trusted Marketplaces</span>
+						<h3>Known Sellers</h3>
+						<p>Links go to Amazon and Flipkart listings or the TypeGear store. Check the seller name on the listing before you buy.</p>
 					</div>
-
-					<div className="why-feature-pill-card">
-						<span className="why-pill-badge">ERGONOMICS</span>
-						<h4>Strain-Free Practice</h4>
-						<p>High-density wrist cushions and anti-slip desk pads to prevent wrist fatigue during 15-min tests.</p>
+					<div className="th-card th-feature-card orange">
+						<div className="th-icon orange"><FontAwesomeIcon icon={faChair} aria-hidden="true" /></div>
+						<span className="th-pill">Ergonomics</span>
+						<h3>Strain-Free Practice</h3>
+						<p>Wrist rests and anti-slip desk pads that help with wrist fatigue during long 15-minute practice sessions.</p>
 					</div>
-
-					<div className="why-feature-pill-card">
-						<span className="why-pill-badge">BEST DISCOUNTS</span>
-						<h4>Exclusive Deals</h4>
-						<p>Hand-picked discounts up to 50% OFF on essential mechanical keyboards and study guides.</p>
+					<div className="th-card th-feature-card purple">
+						<div className="th-icon purple"><FontAwesomeIcon icon={faTag} aria-hidden="true" /></div>
+						<span className="th-pill">Live Prices</span>
+						<h3>Deals When Available</h3>
+						<p>Discounts shown are the seller’s current price and change often. Compare before you order.</p>
 					</div>
 				</div>
 			</section>
 
-			{/* Frequently Asked Questions */}
-			<section className="faq-section-clean" style={{ marginTop: '16px' }}>
-				<h2 className="home-section-heading">
-					<FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" style={{ color: '#2563eb' }} />
-					Frequently Asked Questions
-				</h2>
-				<p className="home-section-subtext">Find quick answers to common queries regarding TypeGear orders, shipping, and affiliate links.</p>
-
-				<div className="faq-grid-clean">
-					<details className="faq-card-clean" open={faqOpen}>
-						<summary className="faq-card-header">
-							<span className="faq-pill">SHIPPING</span>
-							<h3>Shipping time kitna lagta hai?</h3>
-						</summary>
-						<p className="faq-answer-clean">
-							Amazon / Flipkart products ke liye 1–3 business days mein delivery hoti hai. TypeGear Direct products 2–4 days mein delivered hote hain.
-						</p>
-					</details>
-
-					<details className="faq-card-clean" open={faqOpen}>
-						<summary className="faq-card-header">
-							<span className="faq-pill">AFFILIATE</span>
-							<h3>Kya extra charge pay karna padta hai?</h3>
-						</summary>
-						<p className="faq-answer-clean">
-							Bilkul nahi! Affiliate links se khareedne par aapko exact same price (aur exclusive discount) milta hai.
-						</p>
-					</details>
-
-					<details className="faq-card-clean" open={faqOpen}>
-						<summary className="faq-card-header">
-							<span className="faq-pill">EXAM READY</span>
-							<h3>SSC CGL / RRB exam ke liye konsa keyboard best hai?</h3>
-						</summary>
-						<p className="faq-answer-clean">
-							Standard membrane full-size keyboards (HP K1500 / Dell KB216) exam hall simulation ke liye best hain.
-						</p>
-					</details>
-
-					<details className="faq-card-clean" open={faqOpen}>
-						<summary className="faq-card-header">
-							<span className="faq-pill">RETURN</span>
-							<h3>Return policy kya hai?</h3>
-						</summary>
-						<p className="faq-answer-clean">
-							Amazon / Flipkart purchases par standard 7-day replacement guarantee hoti hai. TypeGear Direct products par 7-day hassle-free returns hain.
-						</p>
-					</details>
-
-					<details className="faq-card-clean" open={faqOpen}>
-						<summary className="faq-card-header">
-							<span className="faq-pill">PAYMENT</span>
-							<h3>Kaun se payment options available hain?</h3>
-						</summary>
-						<p className="faq-answer-clean">
-							TypeGear Direct par UPI, debit/credit card, net banking aur Cash on Delivery — sab Razorpay ke through secure hain. Amazon / Flipkart products par unke apne payment options milte hain.
-						</p>
-					</details>
-
-					<details className="faq-card-clean" open={faqOpen}>
-						<summary className="faq-card-header">
-							<span className="faq-pill">WARRANTY</span>
-							<h3>Warranty claim kaise karein?</h3>
-						</summary>
-						<p className="faq-answer-clean">
-							Har product apni brand warranty ke saath aata hai (zyadatar keyboards par 1 saal). Invoice sambhaal kar rakhein — claim seller ya brand service centre se direct hota hai, aur hamari support desk aapko sahi jagah point kar degi.
-						</p>
-					</details>
-
-					<details className="faq-card-clean" open={faqOpen}>
-						<summary className="faq-card-header">
-							<span className="faq-pill">BUDGET</span>
-							<h3>Kam budget mein exam practice ke liye kya lein?</h3>
-						</summary>
-						<p className="faq-answer-clean">
-							₹700–₹1,200 ka full-size membrane keyboard exam hall ke liye kaafi hai. Mechanical switches speed practice ke liye achhe hain, lekin DEST / NTPC clear karne ke liye zaroori nahi.
-						</p>
-					</details>
-				</div>
+			{/* Frequently Asked Questions — same cards as the Home FAQ */}
+			<section className="faq-section-clean th-scope" style={{ marginTop: '16px' }}>
+				<SectionHead id="tg-faq-heading" icon={faQuestionCircle} title="Frequently Asked Questions" sub="Quick answers on TypeGear orders, shipping and affiliate links." badge={`${typeGearFaqs.length} Questions`} />
+				<FaqList items={typeGearFaqs} />
 			</section>
 
 			{/* Aspirants Community */}
 			<section className="achievements-section-clean" style={{ marginTop: '16px' }}>
-				<h2 className="home-section-heading">
-					<FontAwesomeIcon icon={faKeyboard} className="home-section-icon" style={{ color: '#2563eb' }} />
-					Join Government Exam Typing Aspirants
-				</h2>
-				<p className="home-section-subtext">Connect with thousands of candidates preparing for SSC, RRB, and State Typing exams.</p>
+				<SectionHead id="tg-community-heading" icon={faRocket} title="Join Government Exam Typing Aspirants" sub="Passage PDFs, hardware tips and exam updates for SSC, RRB and state typing exams." badge="Community" />
 
 				<div className="lt-groups-grid-clean" style={{ marginTop: '16px' }}>
 					<div className="lt-group-card-clean telegram">

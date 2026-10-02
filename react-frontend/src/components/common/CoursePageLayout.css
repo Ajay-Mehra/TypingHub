@@ -39,72 +39,73 @@
 
 .course-enroll-scope .course-enroll-panel {
   position: relative;
-  padding: 16px 22px 18px;
-  text-align: center;
-  overflow: hidden;
-  background:
-    radial-gradient(80% 80px at 50% 0%, rgba(37, 99, 235, 0.07) 0%, rgba(37, 99, 235, 0) 100%),
-    linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
-  border-color: var(--gov-border-strong);
+  text-align: left;
+  background: var(--gov-surface, #ffffff);
+  border-color: var(--gov-border);
 }
 
-.course-enroll-scope .course-enroll-panel::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 55%, #60a5fa 100%);
+.course-enroll-scope .course-enroll-panel .th-section-head-title p {
+  max-width: 920px;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
-.course-enroll-scope .course-enroll-lead {
-  max-width: 640px;
-  margin: 0 auto 10px;
-  font-size: var(--fs-body);
-  line-height: 1.5;
-  color: var(--gov-subtext);
-  text-align: center;
-}
-
+/* What the course includes: icon chips, as in the Home hero */
 .course-enroll-scope .course-enroll-chips {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin: 0 0 12px;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
 }
 
-.course-enroll-scope .course-enroll-chips .th-pill {
-  margin-bottom: 0;
+.course-enroll-scope .course-enroll-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1e3a8a;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%);
+  border: 1px solid #cbd7e8;
+  border-radius: 999px;
+}
+
+.course-enroll-scope .course-enroll-chips li svg {
+  font-size: 12px;
+  color: #2563eb;
 }
 
 .course-enroll-scope .course-enroll-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 @media (max-width: 900px) {
   .course-test-wrapper {
     zoom: 1;
   }
-  .course-enroll-scope .course-enroll-panel ol {
-    padding-inline-start: 1.4em;
-    text-align: left;
-  }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 576px) {
   .course-enroll-scope .course-enroll-panel {
-    padding: 14px 14px 16px;
+    padding: 18px 16px;
+  }
+
+  .course-enroll-scope .course-enroll-actions .th-btn {
+    flex: 1 1 100%;
   }
 }
 
 /* Access period under the enrol button */
 .course-enroll-scope .course-enroll-validity {
-  margin: 12px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
   font-size: 13px;
   font-weight: 600;
   color: #166534;
@@ -112,14 +113,7 @@
 
 /* Free practice vs course comparison */
 .course-enroll-scope .course-compare {
-  margin-top: 12px;
-}
-
-.course-enroll-scope .course-compare h2 {
-  margin: 0 0 12px;
-  font-size: 18.5px;
-  font-weight: 750;
-  color: #0f172a;
+  margin-top: var(--section-gap, 16px);
 }
 
 .course-enroll-scope .course-compare-wrap {
@@ -167,11 +161,97 @@
   background: #f0fdf4;
 }
 
+/* Note under the table: the typing-test info note */
 .course-enroll-scope .course-compare-note {
-  margin: 12px 0 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: #475569;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, #f5f9ff 0%, #ffffff 100%);
+  border: 1px solid #c9d9f5;
+  border-left: 4px solid #2563eb;
+  border-radius: 10px;
+}
+
+.course-enroll-scope .course-compare-note svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  font-size: 16px;
+  color: #2563eb;
+}
+
+.course-enroll-scope .course-compare-note p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #334155;
+}
+
+.course-enroll-scope .course-compare-note a,
+.course-enroll-scope .course-plan a {
+  font-weight: 700;
+  color: #1d4ed8;
+  text-decoration: none;
+}
+
+/* CGL / CHSL practice plan */
+.course-enroll-scope .course-plan {
+  margin-top: var(--section-gap, 16px);
+}
+
+.course-enroll-scope .course-plan > p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #334155;
+}
+
+.course-enroll-scope .course-plan-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 4px 0 14px;
+  padding: 0;
+  list-style: none;
+  counter-reset: course-step;
+}
+
+.course-enroll-scope .course-plan-steps li {
+  position: relative;
+  padding: 16px 16px 16px 58px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #334155;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: 12px;
+  box-shadow: var(--e-card);
+  counter-increment: course-step;
+}
+
+.course-enroll-scope .course-plan-steps li::before {
+  content: counter(course-step);
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+}
+
+@media (max-width: 900px) {
+  .course-enroll-scope .course-plan-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Phones: keep all three columns on screen (the course column matters most). */
@@ -198,6 +278,7 @@
 
 /* Early extension prompt for candidates whose access ends within 15 days */
 .course-enroll-scope .course-extend {
+  text-align: left;
   display: flex;
   align-items: center;
   justify-content: space-between;

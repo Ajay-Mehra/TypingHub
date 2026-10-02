@@ -449,3 +449,53 @@
     transform: none;
   }
 }
+
+/* Hero: no top rail; heading uses the shared SectionHead (h1) */
+.certificate-page .cert-status-section::before {
+  display: none;
+}
+
+.certificate-page .cert-page-head > .th-section-head {
+  flex: 1 1 320px;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.certificate-page .cert-page-head .th-section-head-title p {
+  max-width: 680px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+/* Benchmark card: speed and accuracy as two labelled rows */
+.certificate-page .cert-benchmark-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 12px;
+  padding: 0;
+}
+
+.certificate-page .cert-benchmark-specs > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  background: var(--accent-soft, #eff6ff);
+  border: 1px solid var(--accent-line, #bfdbfe);
+  border-radius: 8px;
+}
+
+.certificate-page .cert-benchmark-specs dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.certificate-page .cert-benchmark-specs dd {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--accent-ink, #1d4ed8);
+}

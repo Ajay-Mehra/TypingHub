@@ -7,7 +7,7 @@ export const delhiPoliceHcmData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['delhi-police-hcm-test'],
   overview: [
-    'The <strong>Delhi Police Head Constable (Ministerial) Typing Test</strong> is conducted by SSC and is marks-bearing: up to <strong>25 marks</strong> from the typing test are counted in the final result. Higher typing speed moves you into a higher marks slab.',
+    'The <strong>Delhi Police Head Constable (Ministerial) Typing Test</strong> is conducted by Delhi Police (SSC conducts the computer-based exam) and is marks-bearing: up to <strong>25 marks</strong> from the typing test are counted in the final result. Higher typing speed moves you into a higher marks slab.',
     'According to the SSC notice for the 2025 examination, the test lasts <strong>10 minutes</strong> on computer, typed from a printed passage. The minimum speed is <strong>30 w.p.m.</strong> in English or <strong>25 w.p.m.</strong> in Hindi, and one word is deducted for each mistake. A separate Computer (Formatting) Test is qualifying in nature. Check your own notice for the current cycle.'
   ],
   basicDetailsTitle: 'Basic Details',
@@ -147,7 +147,7 @@ export const delhiPoliceHcmData: ExamInfoData = {
       title: 'Before Test Day',
       items: [
         { badge: 'i', badgeType: 'info', text: 'Keep the certificates the notice asks for ready' },
-        { badge: '✓', badgeType: 'ok', text: 'Contact SSC through the channels in the notice if anything is unclear' }
+        { badge: '✓', badgeType: 'ok', text: 'Contact SSC or Delhi Police through the channels in the notice if anything is unclear' }
       ]
     }
   },
@@ -228,9 +228,9 @@ export const delhiPoliceHcmData: ExamInfoData = {
     }
   ],
   relatedTests: [
-    { title: 'SSC CHSL Test', sub: '35 WPM / LDC DEO', path: '/ssc-chsl-test' },
+    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'RRB NTPC Test', sub: '30 WPM / Railway', path: '/rrb-ntpc-test' },
-    { title: 'SSC CGL DEST', sub: '2000 KDPH / Govt', path: '/ssc-cgl-test' },
+    { title: 'SSC CGL DEST', sub: '2000 keys / 15 min', path: '/ssc-cgl-test' },
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
   ],

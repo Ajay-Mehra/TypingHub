@@ -1,0 +1,197 @@
+/* ============================================================================
+   Certificate progress panel (components/Certificate/CertProgressPanel.tsx):
+   three steps + progress bar on the left, the pass mark on the right.
+   Used in the hero of /typing-certificate-test and /certificate.
+   ========================================================================== */
+.th-cert-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.th-cert-progress,
+.th-cert-passmark {
+  padding: 16px 18px;
+  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+  border: 1px solid #dbe5f5;
+  border-radius: 12px;
+}
+
+/* --- Steps ---------------------------------------------------------------- */
+.th-cert-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.th-cert-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.th-cert-step-dot {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #64748b;
+  background: #ffffff;
+  border: 1px solid #cbd7e8;
+  border-radius: 50%;
+}
+
+.th-cert-step.is-current .th-cert-step-dot {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: #93b4f5;
+}
+
+.th-cert-step.is-done .th-cert-step-dot {
+  color: #ffffff;
+  background: #16a34a;
+  border-color: #15803d;
+}
+
+.th-cert-step-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.th-cert-step-text strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.th-cert-step-text span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.th-cert-step.is-current .th-cert-step-text span { color: #1d4ed8; font-weight: 600; }
+.th-cert-step.is-done .th-cert-step-text span { color: #15803d; font-weight: 600; }
+
+/* Scaled, not percentage width, so it never collapses inside the grid */
+.th-cert-track {
+  height: 6px;
+  overflow: hidden;
+  background: #e2e8f0;
+  border-radius: 999px;
+}
+
+.th-cert-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #2a4ba8, #2563eb);
+  border-radius: 999px;
+  transform: scaleX(var(--fill, 0));
+  transform-origin: left center;
+  transition: transform 0.3s ease;
+}
+
+.th-cert-fill.is-done {
+  background: linear-gradient(90deg, #15803d, #16a34a);
+}
+
+.th-cert-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+/* --- Pass mark ------------------------------------------------------------ */
+.th-cert-passmark-title {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #1e3a8a;
+}
+
+.th-cert-passmark ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.th-cert-passmark li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  background: #ffffff;
+  border: 1px solid #e3e9f2;
+  border-radius: 8px;
+}
+
+.th-cert-passmark li svg {
+  grid-row: span 2;
+  font-size: 14px;
+  color: #2563eb;
+}
+
+.th-cert-passmark li strong {
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.2;
+  color: #0f172a;
+}
+
+.th-cert-passmark li span {
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: #64748b;
+}
+
+@media (max-width: 900px) {
+  .th-cert-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 576px) {
+  .th-cert-panel {
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .th-cert-progress,
+  .th-cert-passmark {
+    padding: 12px;
+  }
+
+  .th-cert-steps {
+    gap: 6px;
+  }
+
+  /* Phones: dot above the text so "Session 3" never wraps awkwardly */
+  .th-cert-step {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+
+  .th-cert-step-text strong {
+    font-size: 12.5px;
+  }
+}

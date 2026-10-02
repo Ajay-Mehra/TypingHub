@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTimes, faCheckCircle, faTimesCircle, faShieldAlt, faAward, faBuildingColumns } from '@fortawesome/free-solid-svg-icons';
@@ -57,8 +58,13 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({ report, isOpen, o
   ];
 
   const failed = criteria.filter((c) => !c.met);
+  const tile = (label: string, value: number) => (
+    <div className={value === 0 ? 'is-zero' : 'has-errors'}><span>{label}</span><strong>{value}</strong></div>
+  );
 
-  return (
+  // Rendered on document.body so page-level rules (.th-scope type, page zoom)
+  // cannot resize it: the sheet looks the same on every test page.
+  return createPortal(
     <div className="typing-report-overlay" onClick={onClose}>
       <div className="typing-report-modal" onClick={(e) => e.stopPropagation()}>
         <div className="typing-report-fixed-header">
@@ -74,9 +80,9 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({ report, isOpen, o
 
           <div className={`typing-report-qualify ${summary.isQualified ? 'pass' : 'fail'}`}>
             <div className="qualify-status-row">
-              <FontAwesomeIcon icon={summary.isQualified ? faCheckCircle : faTimesCircle} />
               <div className="qualify-status-text">
                 <div className="status-main-title">
+                  <FontAwesomeIcon icon={summary.isQualified ? faCheckCircle : faTimesCircle} aria-hidden="true" />
                   {summary.isQualified ? 'Qualified' : 'Not Qualified'}
                 </div>
                 <span className="typing-report-qualify-detail">
@@ -127,16 +133,16 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({ report, isOpen, o
           <section className="typing-report-section">
             <h3>Error Breakdown</h3>
             <div className="typing-report-grid">
-              <div><span>Missing Characters</span><strong>{errorBreakdown.missingChars}</strong></div>
-              <div><span>Extra Characters</span><strong>{errorBreakdown.extraChars}</strong></div>
-              <div><span>Wrong Characters</span><strong>{errorBreakdown.wrongChars}</strong></div>
-              <div><span>Missing Words</span><strong>{errorBreakdown.missingWords}</strong></div>
-              <div><span>Extra Words</span><strong>{errorBreakdown.extraWords}</strong></div>
-              <div><span>Wrong Words</span><strong>{errorBreakdown.wrongWords}</strong></div>
-              <div><span>Missing Spaces</span><strong>{errorBreakdown.missingSpaces}</strong></div>
-              <div><span>Extra Spaces</span><strong>{errorBreakdown.extraSpaces}</strong></div>
-              <div><span>Punctuation Errors</span><strong>{errorBreakdown.punctuationErrors}</strong></div>
-              <div><span>Capitalization Errors</span><strong>{errorBreakdown.capitalizationErrors}</strong></div>
+              {tile('Missing Characters', errorBreakdown.missingChars)}
+              {tile('Extra Characters', errorBreakdown.extraChars)}
+              {tile('Wrong Characters', errorBreakdown.wrongChars)}
+              {tile('Missing Words', errorBreakdown.missingWords)}
+              {tile('Extra Words', errorBreakdown.extraWords)}
+              {tile('Wrong Words', errorBreakdown.wrongWords)}
+              {tile('Missing Spaces', errorBreakdown.missingSpaces)}
+              {tile('Extra Spaces', errorBreakdown.extraSpaces)}
+              {tile('Punctuation Errors', errorBreakdown.punctuationErrors)}
+              {tile('Capitalization Errors', errorBreakdown.capitalizationErrors)}
             </div>
           </section>
 
@@ -180,7 +186,8 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({ report, isOpen, o
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

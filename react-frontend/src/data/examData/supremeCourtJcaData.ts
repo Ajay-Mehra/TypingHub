@@ -217,8 +217,8 @@ export const supremeCourtJcaData: ExamInfoData = {
   ],
   relatedTests: [
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
-    { title: 'Patna High Court Test', sub: '30 WPM / Court', path: '/patna-high-court-test' },
-    { title: 'SSC CGL DEST', sub: '2000 KDPH / Govt', path: '/ssc-cgl-test' },
+    { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
+    { title: 'SSC CGL DEST', sub: '2000 keys / 15 min', path: '/ssc-cgl-test' },
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' },
     { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' }
   ],

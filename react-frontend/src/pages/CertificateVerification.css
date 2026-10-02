@@ -517,3 +517,23 @@
     align-items: stretch;
   }
 }
+
+/* Hero: no top rail; heading uses the shared SectionHead (h1), left-aligned */
+.certificate-verification-page .cv-lookup-section::before {
+  display: none;
+}
+
+.certificate-verification-page .cv-page-head {
+  text-align: left;
+}
+
+.certificate-verification-page .cv-page-head .th-section-head {
+  align-items: flex-start;
+  margin-bottom: 0;
+}
+
+.certificate-verification-page .cv-page-head .th-section-head-title p {
+  max-width: 820px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}

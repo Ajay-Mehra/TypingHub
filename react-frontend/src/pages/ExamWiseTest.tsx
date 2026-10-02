@@ -7,14 +7,15 @@ import {
   faBalanceScale, faHospital, faShieldAlt, faGavel, faFileAlt, faClock,
   faChartLine, faBullseye, faCertificate, faMobileAlt, faBook, faKeyboard,
   faLaptopCode, faExclamationTriangle, faLightbulb, faQuestionCircle, faUsers,
-  faClipboardCheck
+  faClipboardCheck, faHourglassHalf
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp, faTelegramPlane } from '@fortawesome/free-brands-svg-icons';
 import { relatedGuidesForRoute } from '../data/examRelatedGuides';
+import SectionHead from '../components/common/SectionHead';
+import FaqList from '../components/common/FaqList';
 
 import '../styles/th-system.css';
 import './ExamWiseTest.css';
-import { isPhoneViewport } from '../utils/phoneLayout';
 
 // FAQ content — one source for the visible cards and the FAQPage schema.
 const examFaqs = [
@@ -51,8 +52,6 @@ const examFaqs = [
 ];
 
 const ExamWiseTest: React.FC = () => {
-  // FAQ answers start collapsed on phones only; desktop and crawlers see them open.
-  const [faqOpen] = useState(() => !isPhoneViewport());
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
   const navigate = useNavigate();
@@ -301,42 +300,42 @@ const ExamWiseTest: React.FC = () => {
   // Key Features Section Component
   const KeyFeaturesSection = () => (
     <section className="ewt-section" aria-labelledby="ewt-features-heading">
-      <h2 className="home-section-heading" id="ewt-features-heading">
-        <FontAwesomeIcon icon={faKeyboard} className="home-section-icon" aria-hidden="true" />
-        What Every Mock Includes
-      </h2>
-      <p className="home-section-subtext">
-        Each exam module is set up from that exam&rsquo;s notice where one is published, not a generic typing drill.
-      </p>
+      <SectionHead id="ewt-features-heading" icon={faKeyboard} title={"What Every Mock Includes"} sub={"Each exam module is set up from that exam’s notice where one is published, not a generic typing drill."} badge={'6 Features'} />
 
       <div className="th-grid ewt-features-grid">
-        <div className="th-card blue">
+        <div className="th-card th-feature-card blue">
           <div className="th-icon blue"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
+          <span className="th-pill">Passages</span>
           <h3>Exam-Specific Passages</h3>
           <p>Exam-style content with government vocabulary, numerals and formatting.</p>
         </div>
-        <div className="th-card green">
+        <div className="th-card th-feature-card green">
           <div className="th-icon green"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
+          <span className="th-pill">Timer</span>
           <h3>Timed Practice Mode</h3>
           <p>10 and 15-minute clocks set to the durations in recent SSC, RRB and court notices.</p>
         </div>
-        <div className="th-card orange">
+        <div className="th-card th-feature-card orange">
           <div className="th-icon orange"><FontAwesomeIcon icon={faChartLine} aria-hidden="true" /></div>
+          <span className="th-pill">Analytics</span>
           <h3>Performance Analytics</h3>
           <p>Gross and Net WPM, accuracy %, key depressions and a full error breakdown after every attempt.</p>
         </div>
-        <div className="th-card purple">
+        <div className="th-card th-feature-card purple">
           <div className="th-icon purple"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
+          <span className="th-pill">Targets</span>
           <h3>Notice-Based Targets</h3>
           <p>Speed and error settings drawn from each exam&rsquo;s notice where published, and practice targets elsewhere.</p>
         </div>
-        <div className="th-card blue">
+        <div className="th-card th-feature-card blue">
           <div className="th-icon blue"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></div>
+          <span className="th-pill">Certificate</span>
           <h3>Verified Certificate</h3>
           <p>Clear three qualifying stages to earn a verified PDF certificate with QR verification.</p>
         </div>
-        <div className="th-card green">
+        <div className="th-card th-feature-card green">
           <div className="th-icon green"><FontAwesomeIcon icon={faMobileAlt} aria-hidden="true" /></div>
+          <span className="th-pill">Devices</span>
           <h3>Mobile &amp; OTG Support</h3>
           <p>Connect a physical keyboard over USB or OTG and practise on mobile, tablet or desktop.</p>
         </div>
@@ -346,16 +345,11 @@ const ExamWiseTest: React.FC = () => {
 
   const WhyExamSpecificSection = () => (
     <section className="ewt-section" aria-labelledby="ewt-why-heading">
-      <h2 className="home-section-heading" id="ewt-why-heading">
-        <FontAwesomeIcon icon={faLightbulb} className="home-section-icon" aria-hidden="true" />
-        Why Exam-Specific Practice Matters
-      </h2>
-      <p className="home-section-subtext">
-        Generic typing practice does not prepare you for the rules your own exam applies.
-      </p>
+      <SectionHead id="ewt-why-heading" icon={faLightbulb} title={"Why Exam-Specific Practice Matters"} sub={"Generic typing practice does not prepare you for the rules your own exam applies."} badge={'3 Exam Rules'} />
 
       <div className="th-grid ewt-why-grid">
-        <div className="th-card th-card--accent">
+        <div className="th-card th-feature-card blue">
+          <div className="th-icon blue"><FontAwesomeIcon icon={faBullseye} aria-hidden="true" /></div>
           <span className="th-pill">Requirement 01</span>
           <h3>Speed &amp; key depressions</h3>
           <p>
@@ -363,7 +357,8 @@ const ExamWiseTest: React.FC = () => {
             The same typing speed passes one and fails the other.
           </p>
         </div>
-        <div className="th-card th-card--accent">
+        <div className="th-card th-feature-card green">
+          <div className="th-icon green"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
           <span className="th-pill">Requirement 02</span>
           <h3>Passage display format</h3>
           <p>
@@ -371,7 +366,8 @@ const ExamWiseTest: React.FC = () => {
             interfaces. Reading rhythm is built on the layout you practise in.
           </p>
         </div>
-        <div className="th-card th-card--accent">
+        <div className="th-card th-feature-card orange">
+          <div className="th-icon orange"><FontAwesomeIcon icon={faExclamationTriangle} aria-hidden="true" /></div>
           <span className="th-pill">Requirement 03</span>
           <h3>Backspace &amp; error handling</h3>
           <p>
@@ -385,31 +381,29 @@ const ExamWiseTest: React.FC = () => {
 
   const PreparationTipsSection = () => (
     <section className="ewt-section" aria-labelledby="ewt-tips-heading">
-      <h2 className="home-section-heading" id="ewt-tips-heading">
-        <FontAwesomeIcon icon={faGraduationCap} className="home-section-icon" aria-hidden="true" />
-        Preparation Guidelines
-      </h2>
-      <p className="home-section-subtext">
-        Four habits that move Net WPM faster than raw speed drills.
-      </p>
+      <SectionHead id="ewt-tips-heading" icon={faGraduationCap} title={"Preparation Guidelines"} sub={"Four habits that move Net WPM faster than raw speed drills."} badge={'4 Habits'} />
 
       <div className="th-grid ewt-tips-grid">
-        <div className="th-card th-card--accent">
+        <div className="th-card th-feature-card blue">
+          <div className="th-icon blue"><FontAwesomeIcon icon={faBullseye} aria-hidden="true" /></div>
           <span className="th-pill">Step 01</span>
           <h3>Accuracy before speed</h3>
           <p>Type without looking at the keyboard. Speed follows once finger positioning is automatic.</p>
         </div>
-        <div className="th-card th-card--accent">
+        <div className="th-card th-feature-card green">
+          <div className="th-icon green"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
           <span className="th-pill">Step 02</span>
           <h3>Practise daily, not in bursts</h3>
           <p>30&ndash;45 minutes every day beats a long weekend session for building muscle memory.</p>
         </div>
-        <div className="th-card th-card--accent">
+        <div className="th-card th-feature-card orange">
+          <div className="th-icon orange"><FontAwesomeIcon icon={faHourglassHalf} aria-hidden="true" /></div>
           <span className="th-pill">Step 03</span>
           <h3>Sit the full duration</h3>
           <p>Practise the complete 10 or 15 minutes. Stamina, not peak speed, is what fades on exam day.</p>
         </div>
-        <div className="th-card th-card--accent">
+        <div className="th-card th-feature-card purple">
+          <div className="th-icon purple"><FontAwesomeIcon icon={faChartLine} aria-hidden="true" /></div>
           <span className="th-pill">Step 04</span>
           <h3>Re-drill your own errors</h3>
           <p>Read the error breakdown after each attempt and repeat the specific keys and words in it.</p>
@@ -420,25 +414,9 @@ const ExamWiseTest: React.FC = () => {
 
   const FAQSection = () => (
     <section className="ewt-section" aria-labelledby="ewt-faq-heading">
-      <h2 className="home-section-heading" id="ewt-faq-heading">
-        <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" aria-hidden="true" />
-        Exam Practice Questions
-      </h2>
-      <p className="home-section-subtext">
-        What aspirants ask most when choosing which module to practise.
-      </p>
+      <SectionHead id="ewt-faq-heading" icon={faQuestionCircle} title={"Exam Practice Questions"} sub={"What aspirants ask most when choosing which module to practise."} badge={`${examFaqs.length} Questions`} />
 
-      <div className="th-grid ewt-faq-grid">
-        {examFaqs.map((faq) => (
-          <details className="faq-item" key={faq.q} open={faqOpen}>
-              <summary className="faq-item-body">
-                <span className="faq-item-topic">{faq.topic}</span>
-                <h3>{faq.q}</h3>
-              </summary>
-              <p className="faq-item-answer">{faq.a}</p>
-            </details>
-        ))}
-      </div>
+      <FaqList items={examFaqs} />
     </section>
   );
 
@@ -533,15 +511,6 @@ const ExamWiseTest: React.FC = () => {
                 onError={(e) => { (e.target as HTMLImageElement).src = '/images/Cbse.png'; }} />
               <span>CBSE</span>
             </div>
-            {/* Placeholder slots for future logos */}
-            <div className="org-logo-item org-logo-placeholder">
-              <div className="logo-placeholder-box" />
-              <span>Soon</span>
-            </div>
-            <div className="org-logo-item org-logo-placeholder">
-              <div className="logo-placeholder-box" />
-              <span>Soon</span>
-            </div>
           </div>
         </div>
 
@@ -610,61 +579,73 @@ const ExamWiseTest: React.FC = () => {
       {/* Internal links out to the rest of the site — the exam grid above only
           links to the 25 exam pages. */}
       <section className="ewt-section ewt-links" aria-labelledby="ewt-links-heading">
-        <h2 className="home-section-heading" id="ewt-links-heading">
-          <FontAwesomeIcon icon={faBook} className="home-section-icon" aria-hidden="true" />
-          Where to Go Next
-        </h2>
-        <p className="home-section-subtext">
-          Build speed first, then come back and sit the mock for your exam.
-        </p>
+        <SectionHead id="ewt-links-heading" icon={faBook} title={"Where to Go Next"} sub={"Build speed first, then come back and sit the mock for your exam."} badge={'Next Steps'} />
 
         <div className="th-grid ewt-links-grid">
           <Link to="/typing-test" className="ewt-link-card">
-            <FontAwesomeIcon icon={faKeyboard} aria-hidden="true" />
-            <span className="ewt-link-title">Free Typing Test</span>
-            <span className="ewt-link-note">Unlimited practice on the same engine</span>
+            <span className="th-icon blue ewt-link-icon"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></span>
+            <span className="ewt-link-text">
+              <span className="ewt-link-title">Free Typing Test</span>
+              <span className="ewt-link-note">Unlimited practice on the same engine</span>
+            </span>
           </Link>
           <Link to="/create-test" className="ewt-link-card">
-            <FontAwesomeIcon icon={faFileAlt} aria-hidden="true" />
-            <span className="ewt-link-title">Custom Test Creator</span>
-            <span className="ewt-link-note">Your own passage, timer and rules</span>
+            <span className="th-icon green ewt-link-icon"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></span>
+            <span className="ewt-link-text">
+              <span className="ewt-link-title">Custom Test Creator</span>
+              <span className="ewt-link-note">Your own passage, timer and rules</span>
+            </span>
           </Link>
           <Link to="/typing-certificate-test" className="ewt-link-card">
-            <FontAwesomeIcon icon={faCertificate} aria-hidden="true" />
-            <span className="ewt-link-title">Typing Certificate</span>
-            <span className="ewt-link-note">Clear 3 stages for a verified PDF</span>
+            <span className="th-icon orange ewt-link-icon"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></span>
+            <span className="ewt-link-text">
+              <span className="ewt-link-title">Typing Certificate</span>
+              <span className="ewt-link-note">Clear 3 stages for a verified PDF</span>
+            </span>
           </Link>
           <Link to="/live-typing-test" className="ewt-link-card">
-            <FontAwesomeIcon icon={faClock} aria-hidden="true" />
-            <span className="ewt-link-title">Live Typing Test</span>
-            <span className="ewt-link-note">Scheduled, same passage for all</span>
+            <span className="th-icon purple ewt-link-icon"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></span>
+            <span className="ewt-link-text">
+              <span className="ewt-link-title">Live Typing Test</span>
+              <span className="ewt-link-note">Scheduled, same passage for all</span>
+            </span>
           </Link>
           <Link to="/typing-course" className="ewt-link-card">
-            <FontAwesomeIcon icon={faGraduationCap} aria-hidden="true" />
-            <span className="ewt-link-title">Typing Course</span>
-            <span className="ewt-link-note">Structured lessons to exam speed</span>
+            <span className="th-icon blue ewt-link-icon"><FontAwesomeIcon icon={faGraduationCap} aria-hidden="true" /></span>
+            <span className="ewt-link-text">
+              <span className="ewt-link-title">Typing Course</span>
+              <span className="ewt-link-note">Structured lessons to exam speed</span>
+            </span>
           </Link>
           <Link to="/blog" className="ewt-link-card">
-            <FontAwesomeIcon icon={faBook} aria-hidden="true" />
-            <span className="ewt-link-title">Typing Guides</span>
-            <span className="ewt-link-note">Exam patterns explained in detail</span>
+            <span className="th-icon green ewt-link-icon"><FontAwesomeIcon icon={faBook} aria-hidden="true" /></span>
+            <span className="ewt-link-text">
+              <span className="ewt-link-title">Typing Guides</span>
+              <span className="ewt-link-note">Exam patterns explained in detail</span>
+            </span>
           </Link>
           {relatedGuidesForRoute('exam-wise-test').map((guide) => (
             <Link key={guide.path} to={guide.path} className="ewt-link-card">
-              <FontAwesomeIcon icon={faFileAlt} aria-hidden="true" />
-              <span className="ewt-link-title">{guide.title}</span>
-              <span className="ewt-link-note">{guide.sub}</span>
+              <span className="th-icon orange ewt-link-icon"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></span>
+              <span className="ewt-link-text">
+                <span className="ewt-link-title">{guide.title}</span>
+                <span className="ewt-link-note">{guide.sub}</span>
+              </span>
             </Link>
           ))}
           <Link to="/faq" className="ewt-link-card">
-            <FontAwesomeIcon icon={faQuestionCircle} aria-hidden="true" />
-            <span className="ewt-link-title">All FAQs</span>
-            <span className="ewt-link-note">Speed, accuracy and certificates</span>
+            <span className="th-icon purple ewt-link-icon"><FontAwesomeIcon icon={faQuestionCircle} aria-hidden="true" /></span>
+            <span className="ewt-link-text">
+              <span className="ewt-link-title">All FAQs</span>
+              <span className="ewt-link-note">Speed, accuracy and certificates</span>
+            </span>
           </Link>
           <Link to="/certificate" className="ewt-link-card">
-            <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
-            <span className="ewt-link-title">Verify a Certificate</span>
-            <span className="ewt-link-note">Check any TypingHub QR code</span>
+            <span className="th-icon blue ewt-link-icon"><FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /></span>
+            <span className="ewt-link-text">
+              <span className="ewt-link-title">Verify a Certificate</span>
+              <span className="ewt-link-note">Check any TypingHub QR code</span>
+            </span>
           </Link>
         </div>
       </section>

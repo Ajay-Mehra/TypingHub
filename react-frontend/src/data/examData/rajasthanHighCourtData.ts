@@ -7,8 +7,8 @@ export const rajasthanHighCourtData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['rajasthan-high-court-test'],
   overview: [
-    '<strong>Rajasthan High Court typing practice</strong> on this page uses short 5-minute sessions on legal text. Clerical recruitments such as Junior Judicial Assistant / Clerk Grade-II have included a computer-based typing component, but the duration, languages, Hindi font and keyboard layout, marks and any computer-efficiency component are set by each advertisement.',
-    'Confirm your post and recruitment year before choosing a practice pattern. The 25 WPM and 85% accuracy figures on this tool are TypingHub practice targets, not official qualifying standards, and TypingHub does not reproduce the official marking system.'
+    "<strong>Rajasthan High Court typing practice</strong> on this page uses short 5-minute sessions on legal text. Clerical recruitments such as Junior Judicial Assistant / Clerk Grade-II have included a computer-based typing component, but the duration, languages, Hindi font and keyboard layout, marks and any computer-efficiency component are set by each advertisement.",
+    "Confirm your post and recruitment year before choosing a practice pattern. The 25 WPM and 85% accuracy figures on this tool are TypingHub practice targets, not official qualifying standards, and TypingHub does not reproduce the official marking system."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -190,7 +190,7 @@ export const rajasthanHighCourtData: ExamInfoData = {
     {
       tag: 'EXAM DURATION',
       q: 'Which duration should I use?',
-      a: '5 minutes is the default practice timer here. Confirm the required duration for your exact post, year and approved accommodations.'
+      a: '5 minutes is the default practice timer here; the latest JJA/JA/Clerk Gr-II cycle is reported as a 10-minute test. Confirm the required duration for your exact post, year and approved accommodations.'
     },
     {
       tag: 'EVALUATION RULES',
@@ -199,15 +199,15 @@ export const rajasthanHighCourtData: ExamInfoData = {
     }
   ],
   relatedTests: [
-    { title: 'RSMSSB LDC Test', sub: '100 Marks / Rajasthan', path: '/rsmssb-ldc-test' },
+    { title: 'RSMSSB LDC Test', sub: 'Hindi + English / Rajasthan', path: '/rsmssb-ldc-test' },
     { title: 'Supreme Court JCA', sub: '35 WPM / 3% errors', path: '/supreme-court-jca-test' },
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
-    { title: 'Patna High Court Test', sub: '30 WPM / Court', path: '/patna-high-court-test' },
+    { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
     { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' }
   ],
   disclaimer: {
-    text: 'Independent preparation guidance. Duration, languages, marks and any computer-efficiency component are set by each Rajasthan High Court advertisement. Confirm current post-specific instructions on the official website before relying on any figure.',
-    officialUrl: 'https://hcraj.nic.in',
-    officialLabel: 'hcraj.nic.in — check the current recruitment notice'
+    "text": "Independent preparation guidance. Duration, languages, marks and any computer-efficiency component are set by each Rajasthan High Court advertisement. Confirm current post-specific instructions on the official website before relying on any figure.",
+    "officialUrl": "https://hcraj.nic.in",
+    "officialLabel": "hcraj.nic.in — check the current recruitment notice"
   }
 };

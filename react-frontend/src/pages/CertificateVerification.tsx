@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation, Link } from 'react-router-dom';
+import SectionHead from '../components/common/SectionHead';
+import FaqList from '../components/common/FaqList';
 import '../styles/th-system.css';
 import './CertificateVerification.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -19,7 +21,8 @@ import {
   faKeyboard,
   faFilePdf,
   faImage,
-  faAward
+  faAward,
+  faMagnifyingGlass
 } from '@fortawesome/free-solid-svg-icons';
 
 interface CertificateData {
@@ -186,16 +189,14 @@ const CertificateVerification: React.FC = () => {
       {/* 1. Page header + the lookup itself — this page's instrument */}
       <section className="cv-section cv-lookup-section">
         <div className="cv-page-head">
-          <span className="cv-gov-badge">
-            <FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" />
-            Public Verification Portal
-          </span>
-          <h1>TypingHub Certificate Verification</h1>
-          <p>
-            Authenticate a digital typing skill certificate issued by TypingHub. Enter the
-            verification code printed on the certificate along with the candidate name, or
-            scan the QR code, to check the recorded speed and accuracy against the registry.
-          </p>
+          <SectionHead
+            as="h1"
+            id="cv-page-title"
+            icon={faShieldAlt}
+            title="TypingHub Certificate Verification"
+            sub="Authenticate a digital typing skill certificate issued by TypingHub. Enter the verification code printed on the certificate along with the candidate name, or scan the QR code, to check the recorded speed and accuracy against the registry."
+            badge="Public Verification Portal"
+          />
         </div>
 
         <form onSubmit={handleVerification} className="cv-form">
@@ -372,39 +373,30 @@ const CertificateVerification: React.FC = () => {
 
       {/* 2. What the record actually guarantees */}
       <section className="cv-section" aria-labelledby="cv-trust-heading">
-        <h2 className="home-section-heading" id="cv-trust-heading">
-          <FontAwesomeIcon icon={faCertificate} className="home-section-icon" aria-hidden="true" />
-          What a Verified Record Confirms
-        </h2>
-        <p className="home-section-subtext">
-          Three things a recruiter can rely on once a code returns a match.
-        </p>
+        <SectionHead id="cv-trust-heading" icon={faCertificate} title={"What a Verified Record Confirms"} sub={"Three things a recruiter can rely on once a code returns a match."} badge={'3 Checks'} />
 
         <div className="th-grid cv-trust-grid">
-          <div className="th-card th-card--accent blue">
-            <div className="th-icon">
-              <FontAwesomeIcon icon={faCertificate} aria-hidden="true" />
-            </div>
+          <div className="th-card th-feature-card blue">
+            <div className="th-icon blue"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></div>
+            <span className="th-pill">Stored Record</span>
             <h3>Result Recorded at Issue</h3>
             <p>
               Net WPM, accuracy, test date and candidate name are stored when the certificate is
               generated. This page reads that stored record, not the uploaded file.
             </p>
           </div>
-          <div className="th-card th-card--accent green">
-            <div className="th-icon">
-              <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
-            </div>
+          <div className="th-card th-feature-card green">
+            <div className="th-icon green"><FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /></div>
+            <span className="th-pill">Always On</span>
             <h3>Available Around the Clock</h3>
             <p>
               No email, no login and no waiting on a support reply. A code can be checked at any
               time, including during a walk-in shortlisting round.
             </p>
           </div>
-          <div className="th-card th-card--accent orange">
-            <div className="th-icon">
-              <FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" />
-            </div>
+          <div className="th-card th-feature-card orange">
+            <div className="th-icon orange"><FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" /></div>
+            <span className="th-pill">Name + Code</span>
             <h3>Code and Name Must Both Match</h3>
             <p>
               A forwarded code alone will not open a record, and an edited PDF will not match the
@@ -416,16 +408,11 @@ const CertificateVerification: React.FC = () => {
 
       {/* 3. How to verify */}
       <section className="cv-section" aria-labelledby="cv-steps-heading">
-        <h2 className="home-section-heading" id="cv-steps-heading">
-          <FontAwesomeIcon icon={faQrcode} className="home-section-icon" aria-hidden="true" />
-          How to Verify a Certificate
-        </h2>
-        <p className="home-section-subtext">
-          For employers, institutes and recruitment agencies.
-        </p>
+        <SectionHead id="cv-steps-heading" icon={faQrcode} title={"How to Verify a Certificate"} sub={"For employers, institutes and recruitment agencies."} badge={'3 Steps'} />
 
         <div className="th-grid cv-steps-grid">
-          <div className="th-card th-card--accent blue">
+          <div className="th-card th-feature-card blue">
+            <div className="th-icon blue"><FontAwesomeIcon icon={faQrcode} aria-hidden="true" /></div>
             <span className="th-pill">Step 1</span>
             <h3>Locate the Verification Code</h3>
             <p>
@@ -433,7 +420,8 @@ const CertificateVerification: React.FC = () => {
               box. Typing test codes start with VC-, course codes with CC-.
             </p>
           </div>
-          <div className="th-card th-card--accent green">
+          <div className="th-card th-feature-card green">
+            <div className="th-icon green"><FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden="true" /></div>
             <span className="th-pill">Step 2</span>
             <h3>Run the Lookup</h3>
             <p>
@@ -441,7 +429,8 @@ const CertificateVerification: React.FC = () => {
               phone camera — it opens this page with both fields already filled.
             </p>
           </div>
-          <div className="th-card th-card--accent orange">
+          <div className="th-card th-feature-card orange">
+            <div className="th-icon orange"><FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /></div>
             <span className="th-pill">Step 3</span>
             <h3>Compare Against the Document</h3>
             <p>
@@ -454,25 +443,9 @@ const CertificateVerification: React.FC = () => {
 
       {/* 4. FAQ */}
       <section className="cv-section" aria-labelledby="cv-faq-heading">
-        <h2 className="home-section-heading" id="cv-faq-heading">
-          <FontAwesomeIcon icon={faSearch} className="home-section-icon" aria-hidden="true" />
-          Verification Questions
-        </h2>
-        <p className="home-section-subtext">
-          What employers ask most often when checking a TypingHub code.
-        </p>
+        <SectionHead id="cv-faq-heading" icon={faSearch} title={"Verification Questions"} sub={"What employers ask most often when checking a TypingHub code."} badge={`${verifyFaqs.length} Questions`} />
 
-        <div className="th-grid cv-faq-grid">
-          {verifyFaqs.map(faq => (
-            <div className="faq-item" key={faq.q}>
-              <div className="faq-item-body">
-                <span className="faq-item-topic">{faq.topic}</span>
-                <h3>{faq.q}</h3>
-                <p className="faq-item-answer">{faq.a}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <FaqList items={verifyFaqs} />
       </section>
 
       {/* 5. Hand-off for candidates who landed here by mistake */}

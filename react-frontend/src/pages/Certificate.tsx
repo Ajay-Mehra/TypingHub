@@ -3,8 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
-  faCertificate, 
-  faCheckCircle, 
+  faCertificate,
   faTrophy,
   faDownload,
   faPlay,
@@ -13,8 +12,14 @@ import {
   faAward,
   faBuildingColumns,
   faQuestionCircle,
-  faLock
+  faLock,
+  faPenToSquare,
+  faBullseye,
+  faRepeat
 } from '@fortawesome/free-solid-svg-icons';
+import SectionHead from '../components/common/SectionHead';
+import FaqList from '../components/common/FaqList';
+import CertProgressPanel from '../components/Certificate/CertProgressPanel';
 import '../styles/th-system.css';
 import './Certificate.css';
 
@@ -53,6 +58,8 @@ const certFaqs = [
   }
 ];
 
+const CARD_COLORS = ['blue', 'green', 'orange', 'purple'];
+
 const Certificate: React.FC = () => {
   const [testsCompleted, setTestsCompleted] = useState(0);
   const navigate = useNavigate();
@@ -86,24 +93,28 @@ const Certificate: React.FC = () => {
     {
       icon: faCertificate,
       color: '#1976d2',
+      pill: "Certificate",
       title: "TypingHub Skill Certificate",
       description: "Professional PDF certificate featuring your name, Net WPM speed, and accuracy score."
     },
     {
       icon: faBuildingColumns,
       color: '#2e7d32',
+      pill: "Exam Aligned",
       title: "Government Exam Aligned",
       description: "Designed following speed standards for SSC CGL, CHSL, RRB NTPC, CPCT, and Police typing tests."
     },
     {
       icon: faQrcode,
       color: '#e65100',
+      pill: "QR Code",
       title: "QR & Unique VC Code",
       description: "Each certificate includes a unique code to check its recorded details on TypingHub."
     },
     {
       icon: faDownload,
       color: '#8e24aa',
+      pill: "PDF",
       title: "Instant PDF Download",
       description: "Directly download your verified certificate after completing 3 qualified test sessions."
     }
@@ -112,30 +123,34 @@ const Certificate: React.FC = () => {
   const steps = [
     {
       step: "01",
+      icon: faPenToSquare,
       title: "Attempt Certificate Test",
       desc: "Complete a 10-minute timed typing test designed to measure speed stability and precision."
     },
     {
       step: "02",
+      icon: faBullseye,
       title: "Qualify Benchmark",
       desc: "Achieve at least 20 WPM speed, 75% accuracy, and minimum 150 typed words to pass each 10-minute session."
     },
     {
       step: "03",
+      icon: faRepeat,
       title: "Complete 3 Assessments",
       desc: "Finish 3 successful test attempts to demonstrate consistent typing performance."
     },
     {
       step: "04",
+      icon: faDownload,
       title: "Download & Verify",
       desc: "Unlock your personalized PDF certificate with unique QR code and online verification lookup."
     }
   ];
 
   const benchmarks = [
-    { level: "Beginner Certificate", wpm: "20 – 30 WPM", accuracy: "75%+ Accuracy", target: "Basic Computer Operators & Clerk Posts" },
-    { level: "Intermediate Certificate", wpm: "30 – 45 WPM", accuracy: "85%+ Accuracy", target: "SSC CGL / CHSL DEST & Court Assistants" },
-    { level: "Advanced Expert Certificate", wpm: "45+ WPM", accuracy: "95%+ Accuracy", target: "High Court Steno & Professional Typists" }
+    { level: "Beginner", wpm: "20 – 30 WPM", accuracy: "75%+", target: "Clears the certificate. Most clerk typing tests ask 25–35 WPM, so keep building speed." },
+    { level: "Intermediate", wpm: "30 – 45 WPM", accuracy: "85%+", target: "Around the speed asked in SSC CHSL (35 WPM English) and many court assistant tests." },
+    { level: "Advanced", wpm: "45+ WPM", accuracy: "95%+", target: "A safe margin over most clerk and assistant tests, including 40 WPM court posts." }
   ];
 
   return (
@@ -154,51 +169,23 @@ const Certificate: React.FC = () => {
       {/* 1. Page header + qualification status — the two things a returning
              candidate needs first */}
       <section className="cert-section cert-status-section">
-        <div className="cert-page-head">
-          <div className="cert-page-heading">
-            <h1>Earn Your Verifiable Typing Certificate</h1>
-            <p>
-              Complete 3 qualified test sessions to generate a digitally signed PDF
-              certificate showing your Net WPM, accuracy and a unique QR verification code.
-            </p>
-          </div>
-          <span className={`cert-status-pill${testsCompleted >= 3 ? ' is-ready' : ''}`}>
-            {testsCompleted >= 3
-              ? 'Certificate unlocked'
-              : `${testsCompleted} of 3 sessions cleared`}
-          </span>
-        </div>
+        <SectionHead
+          as="h1"
+          id="cert-page-title"
+          icon={faCertificate}
+          title="Earn Your Verifiable Typing Certificate"
+          sub="Complete 3 qualified test sessions to unlock a PDF certificate showing your Net WPM, accuracy and a unique QR verification code."
+          badge={testsCompleted >= 3 ? 'Certificate unlocked' : `${testsCompleted} of 3 sessions cleared`}
+        />
 
-        <div className="cert-tracker">
-          <div className="cert-tracker-steps">
-            {[1, 2, 3].map(num => (
-              <div
-                key={num}
-                className={`cert-tracker-step${testsCompleted >= num ? ' done' : ''}`}
-              >
-                <span className="cert-tracker-circle">
-                  {testsCompleted >= num
-                    ? <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
-                    : <span className="cert-num">{num}</span>}
-                </span>
-                <span className="cert-tracker-label">Session {num}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="cert-tracker-track">
-            <div
-              className={`cert-tracker-fill${testsCompleted >= 3 ? ' done' : ''}`}
-              style={{ '--fill': Math.min(testsCompleted, 3) / 3 } as React.CSSProperties}
-            />
-          </div>
-
-          <p className="cert-tracker-note">
-            {testsCompleted >= 3
-              ? 'All three sessions cleared. Your certificate is ready to download.'
-              : `Each session is 10 minutes and needs 20+ WPM, 75% accuracy and 150 typed words. ${3 - testsCompleted} to go.`}
-          </p>
-        </div>
+        <CertProgressPanel
+          label="Session"
+          done={[1, 2, 3].map(num => testsCompleted >= num)}
+          current={testsCompleted + 1}
+          note={testsCompleted >= 3
+            ? 'All three sessions cleared. Your certificate is ready to download.'
+            : `${3 - testsCompleted} ${3 - testsCompleted === 1 ? 'session' : 'sessions'} to go. The certificate is free and is not a government qualification.`}
+        />
 
         <div className="cert-actions">
           <button type="button" className="th-btn th-btn--primary" onClick={handleTakeTest}>
@@ -219,20 +206,13 @@ const Certificate: React.FC = () => {
 
       {/* 2. What the certificate carries */}
       <section className="cert-section" aria-labelledby="cert-features-heading">
-        <h2 className="home-section-heading" id="cert-features-heading">
-          <FontAwesomeIcon icon={faCertificate} className="home-section-icon" aria-hidden="true" />
-          What Your Certificate Includes
-        </h2>
-        <p className="home-section-subtext">
-          Every certificate carries the same verifiable record, whatever your score.
-        </p>
+        <SectionHead id="cert-features-heading" icon={faCertificate} title={"What Your Certificate Includes"} sub={"Every certificate carries the same verifiable record, whatever your score."} badge={'4 Inclusions'} />
 
         <div className="th-grid cert-features-grid">
           {features.map((feature, index) => (
-            <div className="th-card" key={index}>
-              <div className="th-icon">
-                <FontAwesomeIcon icon={feature.icon} aria-hidden="true" />
-              </div>
+            <div className={`th-card th-feature-card ${CARD_COLORS[index % 4]}`} key={index}>
+              <div className={`th-icon ${CARD_COLORS[index % 4]}`}><FontAwesomeIcon icon={feature.icon} aria-hidden="true" /></div>
+              <span className="th-pill">{feature.pill}</span>
               <h3>{feature.title}</h3>
               <p>{feature.description}</p>
             </div>
@@ -242,17 +222,12 @@ const Certificate: React.FC = () => {
 
       {/* 3. How to get it */}
       <section className="cert-section" aria-labelledby="cert-steps-heading">
-        <h2 className="home-section-heading" id="cert-steps-heading">
-          <FontAwesomeIcon icon={faTrophy} className="home-section-icon" aria-hidden="true" />
-          How to Get Certified
-        </h2>
-        <p className="home-section-subtext">
-          Four steps from your first session to a downloadable certificate.
-        </p>
+        <SectionHead id="cert-steps-heading" icon={faTrophy} title={"How to Get Certified"} sub={"Four steps from your first session to a downloadable certificate."} badge={'4 Steps'} />
 
         <div className="th-grid cert-steps-grid">
           {steps.map((s2, i) => (
-            <div className="th-card th-card--accent" key={i}>
+            <div className={`th-card th-feature-card ${CARD_COLORS[i % 4]}`} key={i}>
+              <div className={`th-icon ${CARD_COLORS[i % 4]}`}><FontAwesomeIcon icon={s2.icon} aria-hidden="true" /></div>
               <span className="th-pill">Step {s2.step}</span>
               <h3>{s2.title}</h3>
               <p>{s2.desc}</p>
@@ -263,25 +238,18 @@ const Certificate: React.FC = () => {
 
       {/* 4. Benchmarks */}
       <section className="cert-section" aria-labelledby="cert-benchmarks-heading">
-        <h2 className="home-section-heading" id="cert-benchmarks-heading">
-          <FontAwesomeIcon icon={faAward} className="home-section-icon" aria-hidden="true" />
-          Certification Speed Benchmarks
-        </h2>
-        <p className="home-section-subtext">
-          Which band your result falls into, and the posts it lines up with.
-        </p>
+        <SectionHead id="cert-benchmarks-heading" icon={faAward} title={"Certification Speed Benchmarks"} sub={"Which band your result falls into. The speed your exam needs comes from its own notice."} badge={'3 Levels'} />
 
         <div className="th-grid cert-benchmarks-grid">
           {benchmarks.map((b, i) => (
-            <div className="th-card th-card--accent" key={i}>
-              <div className="th-icon">
-                <FontAwesomeIcon icon={faAward} aria-hidden="true" />
-              </div>
+            <div className={`th-card th-feature-card ${CARD_COLORS[i % 4]}`} key={i}>
+              <div className={`th-icon ${CARD_COLORS[i % 4]}`}><FontAwesomeIcon icon={faAward} aria-hidden="true" /></div>
+              <span className="th-pill">Level {i + 1}</span>
               <h3>{b.level}</h3>
-              <div className="cert-benchmark-stats">
-                <span className="cert-benchmark-stat">{b.wpm}</span>
-                <span className="cert-benchmark-stat">{b.accuracy}</span>
-              </div>
+              <dl className="cert-benchmark-specs">
+                <div><dt>Net speed</dt><dd>{b.wpm}</dd></div>
+                <div><dt>Accuracy</dt><dd>{b.accuracy}</dd></div>
+              </dl>
               <p>{b.target}</p>
             </div>
           ))}
@@ -290,25 +258,9 @@ const Certificate: React.FC = () => {
 
       {/* 5. FAQ */}
       <section className="cert-section" aria-labelledby="cert-faq-heading">
-        <h2 className="home-section-heading" id="cert-faq-heading">
-          <FontAwesomeIcon icon={faQuestionCircle} className="home-section-icon" aria-hidden="true" />
-          Certificate Questions
-        </h2>
-        <p className="home-section-subtext">
-          What candidates ask before starting the certificate track.
-        </p>
+        <SectionHead id="cert-faq-heading" icon={faQuestionCircle} title={"Certificate Questions"} sub={"What candidates ask before starting the certificate track."} badge={`${certFaqs.length} Questions`} />
 
-        <div className="th-grid cert-faq-grid">
-          {certFaqs.map(faq => (
-            <div className="faq-item" key={faq.q}>
-              <div className="faq-item-body">
-                <span className="faq-item-topic">{faq.topic}</span>
-                <h3>{faq.q}</h3>
-                <p className="faq-item-answer">{faq.a}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <FaqList items={certFaqs} />
       </section>
 
       {/* 6. Verification note */}

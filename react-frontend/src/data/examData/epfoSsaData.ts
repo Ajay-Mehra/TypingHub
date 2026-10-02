@@ -13,7 +13,7 @@ export const epfoSsaData: ExamInfoData = {
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Practice Timer', value: '10 Minutes', sub: 'TypingHub practice length — check the notice for the official duration' },
+    { icon: '⏱️', label: 'Practice Timer', value: '10 Minutes', sub: 'Matches the 2023 EPFO skill-test passage time — confirm for a new cycle' },
     { icon: '⌨️', label: 'Required Speed (2023)', value: '35 WPM (Eng) / 30 WPM (Hin)', sub: '10,500 KDPH (English) or 9,000 KDPH (Hindi)' },
     { icon: '🌐', label: 'Language Options', value: 'English or Hindi', sub: 'Check the notice for how the language is chosen' },
     { icon: '🏆', label: 'Nature of Test', value: 'Qualifying', sub: 'Skill test was qualifying in the 2023 recruitment' },
@@ -50,7 +50,7 @@ export const epfoSsaData: ExamInfoData = {
     card2: {
       title: 'Check Your Notice',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Test duration, passage type and Hindi font/layout are set by the notice and test instructions' },
+        { badge: 'i', badgeType: 'info', text: 'EPFO’s November 2023 notice gave 10 minutes for the passage (15 minutes for eligible PwBD candidates with a scribe); Hindi font/layout follow the test instructions' },
         { badge: 'i', badgeType: 'info', text: 'Whether editing keys may be used is set by the test instructions' },
         { badge: 'i', badgeType: 'info', text: 'How errors are counted is set by the evaluation rules for your recruitment' },
         { badge: 'i', badgeType: 'info', text: 'Requirements may change in the next EPFO recruitment' }
@@ -178,7 +178,7 @@ export const epfoSsaData: ExamInfoData = {
     {
       tag: 'SPEED WPM',
       q: 'What is the required typing speed for EPFO SSA skill test?',
-      a: 'In the 2023 recruitment it was 35 w.p.m. in English (10,500 key depressions per hour) or 30 w.p.m. in Hindi (9,000 key depressions per hour) on computer. Check the next EPFO notice for the current requirement and test duration.'
+      a: 'In the 2023 recruitment it was 35 w.p.m. in English (10,500 key depressions per hour) or 30 w.p.m. in Hindi (9,000 key depressions per hour) on computer. EPFO’s November 2023 skill-test notice gave 10 minutes to type the passage, or 15 minutes for PwBD candidates eligible for a scribe. Check the next EPFO notice for the current requirement and test duration.'
     },
     {
       tag: 'EXAM BODY',
@@ -207,9 +207,9 @@ export const epfoSsaData: ExamInfoData = {
     }
   ],
   relatedTests: [
-    { title: 'SSC CHSL Test', sub: '35 WPM / LDC DEO', path: '/ssc-chsl-test' },
+    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'RRB NTPC Test', sub: '30 WPM / Railway', path: '/rrb-ntpc-test' },
-    { title: 'SSC CGL DEST', sub: '2000 KDPH / Govt', path: '/ssc-cgl-test' },
+    { title: 'SSC CGL DEST', sub: '2000 keys / 15 min', path: '/ssc-cgl-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
   ],

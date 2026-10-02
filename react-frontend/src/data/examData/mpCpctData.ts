@@ -20,7 +20,7 @@ export const mpCpctData: ExamInfoData = {
     { icon: '💻', label: 'Equipment', value: 'MAP_IT Computers', sub: 'State government designated exam centers' },
     { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Typed into text box below displayed text' },
     { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'Net speed formula calculation' },
-    { icon: '⚙️', label: 'Official Mock Tests', value: '5 Min Eng / 10 Min Hin', sub: 'Mock test offered before each typing test' }
+    { icon: '⚙️', label: 'Official Mock Tests', value: 'Short official mocks', sub: 'Check the CPCT site for current mock tests' }
   ],
   eligiblePosts: {
     title: 'Posts Requiring MP CPCT Score Card',
@@ -28,11 +28,9 @@ export const mpCpctData: ExamInfoData = {
       'Assistant Grade-3 (MP Govt Departments)',
       'Steno-Typist & Stenographer',
       'Data Entry Operator (DEO)',
-      'Court Reader & Junior Assistant',
-      'Patwari & Revenue Staff',
-      'MP State Secretariat Clerks'
+      'Other MP Government posts whose advertisement asks for CPCT'
     ],
-    footerNote: 'The CPCT score card is required for posts specified by MP GAD orders. Post titles are examples; check each recruitment notice.'
+    footerNote: 'The CPCT score card is required where MP Government orders and the recruitment advertisement say so. Post titles are examples; check each recruitment notice.'
   },
   qualifyingStandards: {
     title: 'Eligibility & Qualifying Standards',
@@ -46,10 +44,10 @@ export const mpCpctData: ExamInfoData = {
     ],
     tableFooter: 'Qualification is recorded per skill (MCQ, English typing, Hindi typing). Check which skills your post requires.',
     notes: [
-      { text: 'Score card is valid for 7 years as per the official CPCT Rule Book and GAD orders (Sep 2021)', isWarning: false },
+      { text: 'Score card is valid for 7 years from the exam date as per the official CPCT Rule Book; the CPCT portal points to its “Orders for CPCT” for the government orders', isWarning: false },
       { text: 'Candidates can qualify in English only, Hindi only, or both typing sections', isWarning: false },
       { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'An official mock test (5 minutes English, 10 minutes Hindi) is offered before each typing test', isWarning: false },
+      { text: 'Short official mock tests are offered; check the CPCT site for the current format', isWarning: false },
       { text: 'Computer theory test requires minimum 38 out of 75 marks (50%) to qualify', isWarning: true },
       { text: 'Your post’s recruitment notice states which CPCT skills it requires', isWarning: true }
     ]
@@ -64,7 +62,7 @@ export const mpCpctData: ExamInfoData = {
         { badge: '3', badgeType: 'info', text: 'Computer proficiency theory test (75 MCQ questions) in 75 minutes' },
         { badge: '4', badgeType: 'info', text: 'English typing test (15 minutes) on screen displayed text' },
         { badge: '5', badgeType: 'info', text: 'Hindi typing test (15 minutes) in Unicode on Remington (GAIL) or Inscript layout' },
-        { badge: '6', badgeType: 'info', text: 'An official mock test (5 min English / 10 min Hindi) is offered before each typing test; the score card is valid for 7 years' }
+        { badge: '6', badgeType: 'info', text: 'Short official mock tests are offered (check the CPCT site); the score card is valid for 7 years' }
       ]
     },
     card2: {
@@ -234,10 +232,10 @@ export const mpCpctData: ExamInfoData = {
     }
   ],
   relatedTests: [
-    { title: 'MP High Court Test', sub: '30 WPM / Assistant', path: '/mp-high-court-test' },
-    { title: 'SSC CGL DEST', sub: '2000 KDPH / Govt', path: '/ssc-cgl-test' },
-    { title: 'RSMSSB LDC Test', sub: '100 Marks / Rajasthan', path: '/rsmssb-ldc-test' },
-    { title: 'UPSSSC JA Test', sub: '25 WPM / Kruti Dev', path: '/upsssc-ja-test' },
+    { title: 'MP High Court Test', sub: '10 Min Hindi / Assistant', path: '/mp-high-court-test' },
+    { title: 'SSC CGL DEST', sub: '2000 keys / 15 min', path: '/ssc-cgl-test' },
+    { title: 'RSMSSB LDC Test', sub: 'Hindi + English / Rajasthan', path: '/rsmssb-ldc-test' },
+    { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-ja-test' },
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
   ],
   disclaimer: {

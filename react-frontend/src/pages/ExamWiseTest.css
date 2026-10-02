@@ -573,10 +573,10 @@
 
 .exam-wise-test-page .ewt-link-card {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  align-items: center;
+  gap: 12px;
   padding: 14px 16px;
+  text-align: left;
   text-decoration: none;
   background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
   border: 1px solid var(--gov-border);
@@ -592,10 +592,26 @@
   box-shadow: var(--e-card-hover);
 }
 
-.exam-wise-test-page .ewt-link-card > svg {
-  margin-bottom: 8px;
+.exam-wise-test-page .ewt-link-card,
+.exam-wise-test-page .ewt-link-card:hover,
+.exam-wise-test-page .ewt-link-card * {
+  text-decoration: none;
+}
+
+/* Coloured icon tile (th-icon) on the left, title + note beside it */
+.exam-wise-test-page .ewt-link-icon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  margin: 0;
   font-size: 16px;
-  color: #2563eb;
+}
+
+.exam-wise-test-page .ewt-link-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .exam-wise-test-page .ewt-link-title {
@@ -805,9 +821,19 @@
     font-size: 12px;
   }
 
+  /* Two per row: tile above the text so titles keep their width */
   .exam-wise-test-page .ewt-link-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
     min-width: 0;
     padding: 12px 10px;
+  }
+
+  .exam-wise-test-page .ewt-link-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
   }
 
   .exam-wise-test-page .ewt-features-grid,
@@ -874,5 +900,22 @@
 
   .exam-wise-test-page details.faq-item > .faq-item-answer {
     padding: 0 14px 14px;
+  }
+}
+
+/* Board logos in the header strip: a little larger so they read */
+.exam-wise-test-page .org-logo-item {
+  width: 72px;
+  padding: 10px 6px 8px;
+}
+
+.exam-wise-test-page .org-logo-item img {
+  width: 34px;
+  height: 34px;
+}
+
+@media (max-width: 576px) {
+  .exam-wise-test-page .page-heading-logos {
+    justify-content: center;
   }
 }

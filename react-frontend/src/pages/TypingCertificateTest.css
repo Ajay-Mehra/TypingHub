@@ -707,3 +707,20 @@
     width: 100%;
   }
 }
+
+/* Hero: no top rail; heading uses the shared SectionHead (h1) */
+.typing-certificate-test-page .tct-intro-section::before {
+  display: none;
+}
+
+.typing-certificate-test-page .tct-page-head > .th-section-head {
+  flex: 1 1 340px;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.typing-certificate-test-page .tct-page-head .th-section-head-title p {
+  max-width: 760px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}

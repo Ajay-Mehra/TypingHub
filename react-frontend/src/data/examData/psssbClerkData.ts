@@ -7,74 +7,101 @@ export const psssbClerkData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'pwdAccommodations'],
   ...examUniqueCopy['psssb-clerk-test'],
   overview: [
-    'The <strong>PSSSB Clerk Typing Test</strong> is a mandatory qualifying evaluation conducted by Subordinate Services Selection Board, Punjab (PSSSB) for Clerk, Clerk IT, and Clerk Accounts posts.',
-    'Candidates must qualify BOTH <strong>English typing at 30 WPM</strong> (10 minutes) and <strong>Punjabi typing at 30 WPM</strong> (10 minutes) on <strong>Raavi Unicode Font</strong> (Inscript layout) with minimum <strong>92% Accuracy</strong> (max 8% errors allowed).'
+    "<strong>PSSSB Clerk typing practice</strong> supports preparation for Punjab clerical recruitment. Identify your advertisement and the languages it requires before choosing a typing routine.",
+    "This page uses a 10-minute timer, 30 WPM and 92% accuracy as TypingHub practice targets. SSSB Punjab’s 2022 typing-test instructions are reported to use 10 minutes per language, 30 WPM gross and up to 8% mistakes, with Punjabi in Unicode Raavi on an Inscript keyboard — confirm in your notice, including whether any category gets a different allowance. Confirm the Punjabi font, keyboard layout, language order and qualifying rules in your PSSSB skill-test notice."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Min Eng / 10 Min Pun', sub: '10-minute test for English & 10-minute test for Punjabi' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '30 WPM (Eng) & 30 WPM (Pun)', sub: 'Approx. 1,500 characters in 10 minutes' },
-    { icon: '🌐', label: 'Punjabi Font & Layout', value: 'Raavi Font (Inscript)', sub: 'Unicode compliant Raavi font with Inscript keyboard' },
-    { icon: '🏆', label: 'Accuracy Requirement', value: 'Min 92% Accuracy', sub: 'Max 8% permissible errors; pass/fail basis' },
-    { icon: '💻', label: 'Equipment', value: 'PSSSB Computers', sub: 'Board-designated exam centers in Punjab' },
-    { icon: '📄', label: 'Passage Format', value: 'On-Screen Passage', sub: 'Typed into text box below displayed text' },
-    { icon: '🖊️', label: 'Typing Mode', value: 'Touch Typing', sub: 'Must pass BOTH languages to qualify' },
-    { icon: '⚙️', label: 'Nature of Test', value: 'Qualifying Only', sub: 'No marks added to written score — pass/fail' }
+    {
+      "icon": "⌨️",
+      "label": "Practice timer",
+      "value": "10 minutes",
+      "sub": "One practice attempt"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Practice speed target",
+      "value": "30 WPM",
+      "sub": "TypingHub target"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Practice accuracy target",
+      "value": "92%",
+      "sub": "Not a verified recruitment cutoff"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Language preparation",
+      "value": "English / Punjabi",
+      "sub": "Use the languages required by your advertisement"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Punjabi font and layout",
+      "value": "Check the skill-test notice",
+      "sub": "Font and keyboard layout are separate choices"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Editing and evaluation",
+      "value": "Notice-specific",
+      "sub": "Practice error weights are not official marks"
+    }
   ],
   eligiblePosts: {
-    title: 'Posts Requiring PSSSB Typing Test',
-    posts: [
-      'PSSSB Clerk (General Cadre)',
-      'PSSSB Clerk IT',
-      'PSSSB Clerk Accounts',
-      'Punjab District Collectorate Clerks',
-      'Punjab Secretariat Junior Clerks'
+    "title": "Check the Clerk Advertisement",
+    "posts": [
+      "Clerk",
+      "Clerk IT",
+      "Clerk Accounts"
     ],
-    footerNote: 'PSSSB requires passing BOTH English (30 WPM) and Punjabi Raavi font (30 WPM) tests.'
+    "footerNote": "Confirm the language tests and qualifying conditions for the particular advertisement; do not assume every cadre has identical rules."
   },
   qualifyingStandards: {
-    title: 'Eligibility & Qualifying Standards',
-    tableHeaders: ['Language Section', 'Min Speed / Accuracy', 'Status'],
-    tableRows: [
-      { category: 'Punjabi Typing (Raavi Font)', requirement: '30 WPM with Min 92% Accuracy', statusBadge: { text: 'Must PassBoth', type: 'green' } },
-      { category: 'English Typing (Standard QWERTY)', requirement: '30 WPM with Min 92% Accuracy', statusBadge: { text: 'Must PassBoth', type: 'green' } },
-      { category: 'Max Permissible Mistakes', requirement: 'Up to 8% total character errors', statusBadge: { text: 'Max 8% Errors', type: 'yellow' } },
-      { category: 'Category Error Relaxation', requirement: 'Standard 8% errors for all', statusBadge: { text: 'Strict 92% Acc', type: 'blue' } },
-      { category: 'Overall Result', requirement: 'Qualify Both Languages', statusBadge: { text: 'Pass / Fail', type: 'blue' } }
-    ],
-    tableFooter: 'Failing either English or Punjabi typing section results in complete disqualification.',
-    notes: [
-      { text: 'Qualifying standards require passing both English (30 WPM) and Punjabi (30 WPM) tests', isWarning: false },
-      { text: 'Punjabi typing is strictly conducted using Raavi font on Inscript keyboard layout', isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
-      { text: 'Only net correct characters typed are counted for qualifying speed calculation', isWarning: false },
-      { text: 'Marks are NOT awarded — it is purely qualifying in nature', isWarning: true },
-      { text: 'Failing either language results in immediate disqualification from final merit list', isWarning: true }
+    "title": "Practice Targets and Official Standards",
+    "notes": [
+      {
+        "text": "Use 30 WPM and 92% accuracy to track improvement in this tool."
+      },
+      {
+        "text": "Read the notice for mandatory languages, official speeds and the permitted mistake calculation."
+      },
+      {
+        "text": "A character-accuracy percentage in the practice report is not automatically the official mistake percentage.",
+        "isWarning": true
+      }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — How PSSSB Test is Conducted',
-    card1: {
-      title: 'Step-by-Step Process',
-      items: [
-        { badge: '1', badgeType: 'info', text: 'Candidate is seated at a PSSSB designated computer terminal' },
-        { badge: '2', badgeType: 'info', text: 'Login credentials and password are provided by invigilator' },
-        { badge: '3', badgeType: 'info', text: 'Punjabi typing test starts — 10 minutes duration on Raavi Inscript font' },
-        { badge: '4', badgeType: 'info', text: 'Short 5-minute break after Punjabi typing session finishes' },
-        { badge: '5', badgeType: 'info', text: 'English typing test starts — 10 minutes duration on standard QWERTY' },
-        { badge: '6', badgeType: 'info', text: 'Software auto-locks after 10 minutes and evaluates net WPM and accuracy' }
+    "title": "Prepare for the Correct Punjab Clerk Test",
+    "card1": {
+      "title": "Language preparation",
+      "items": [
+        {
+          "text": "Keep separate progress records for English and Punjabi where both are required."
+        },
+        {
+          "text": "Confirm the Punjabi input layout before spending time on keyboard drills."
+        },
+        {
+          "text": "Practise names, dates and punctuation alongside ordinary passages."
+        }
       ]
     },
-    card2: {
-      title: 'Software & Error Handling',
-      items: [
-        { badge: 'i', badgeType: 'info', text: 'PSSSB uses official computer-based evaluation software' },
-        { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
-        { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 10-minute timer expires' },
-        { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
-        { badge: 'i', badgeType: 'info', text: 'Result is declared as Qualified / Not Qualified on the spot or within hours' }
+    "card2": {
+      "title": "Official instructions to confirm",
+      "items": [
+        {
+          "text": "Duration, order and any break between language tests."
+        },
+        {
+          "text": "Use of Backspace and Delete, and whether retyping is permitted."
+        },
+        {
+          "text": "The official error calculation and the role of the typing score in selection."
+        }
       ]
     }
   },
@@ -102,22 +129,23 @@ export const psssbClerkData: ExamInfoData = {
     }
   },
   preparationTips: {
-    title: 'Preparation Tips & Strategy',
-    col1Title: 'Speed & Accuracy Strategy',
-    col1Tips: [
-      { num: 1, title: 'Accuracy first', text: 'Aim for 95%+ accuracy to safely stay within the 8% error limit' },
-      { num: 2, title: 'Daily practice', text: '30–45 min daily for both Punjabi Raavi and English is essential' },
-      { num: 3, title: 'Touch typing', text: 'Learn Raavi Inscript finger placement and matra combinations' },
-      { num: 4, title: 'Target speed', text: 'Aim for 40 WPM for both languages to build a comfortable buffer' },
-      { num: 5, title: 'Mock tests', text: 'Practice full 10-minute timed sessions for both languages' }
-    ],
-    col2Title: 'Content & Keyboard Tips',
-    col2Tips: [
-      { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
-      { num: 2, title: 'Punjabi Matras', text: 'Practice Raavi Inscript matras (Sihari, Bihari, Aunkar, Dulainkar)' },
-      { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with Punjab government notifications and official Punjabi text' },
-      { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
+    "title": "Focused Preparation",
+    "tips": [
+      {
+        "num": 1,
+        "title": "Practise each required language",
+        "text": "Do not let a strong English result hide gaps in Punjabi preparation."
+      },
+      {
+        "num": 2,
+        "title": "Keep the layout consistent",
+        "text": "Once the official layout is confirmed, use it consistently for practice."
+      },
+      {
+        "num": 3,
+        "title": "Read the error report",
+        "text": "Review repeated character and word errors before increasing speed."
+      }
     ]
   },
   testDayInstructions: {
@@ -148,101 +176,90 @@ export const psssbClerkData: ExamInfoData = {
     card1: {
       title: 'Orthopedically Handicapped (OH)',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Exemption from skill test available for candidates submitting medical physical incapacity certificate' },
-        { badge: '✓', badgeType: 'ok', text: 'Exemption must be claimed during application stage for PSSSB verification' },
-        { badge: 'i', badgeType: 'info', text: 'Error limit: PwBD candidates get relaxed speed thresholds' }
+        { badge: 'i', badgeType: 'info', text: 'Any skill-test exemption and the certificate it needs are set by the PSSSB notice' },
+        { badge: '✓', badgeType: 'ok', text: 'Claim any exemption the way your notice describes' },
+        { badge: 'i', badgeType: 'info', text: 'Check the notice for any relaxed standard that applies to you' }
       ]
     },
     card2: {
       title: 'Other PwBD Categories',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Extra time: PwBD candidates eligible for scribe get 5 additional minutes per section' },
-        { badge: 'i', badgeType: 'info', text: 'Passage readers provided for VH candidates during skill test' },
-        { badge: '✓', badgeType: 'ok', text: 'All PwBD accommodations must be pre-approved during application stage' }
+        { badge: 'i', badgeType: 'info', text: 'Compensatory time and scribe rules are set by the PSSSB notice — confirm them' },
+        { badge: 'i', badgeType: 'info', text: 'Arrangements for visually impaired candidates are set by the notice' },
+        { badge: '✓', badgeType: 'ok', text: 'Follow the claim process and deadlines in your notice' }
       ]
     }
   },
   commonMistakes: {
-    title: 'Common Mistakes to Avoid',
-    card1: {
-      title: 'During Practice',
-      items: [
-        { badge: '✗', badgeType: 'warn', text: 'Practicing only English and neglecting Punjabi Raavi font practice' },
-        { badge: '✗', badgeType: 'warn', text: 'Looking at keyboard instead of screen/passage' },
-        { badge: '✗', badgeType: 'warn', text: 'Confusing Inscript Punjabi layout with Phonic layout' }
+    "title": "Common Preparation Mistakes",
+    "card1": {
+      "title": "Wrong recruitment",
+      "items": [
+        {
+          "text": "Confusing PSSSB Clerk with SSSC subordinate-court Clerk."
+        }
       ]
     },
-    card2: {
-      title: 'During Test',
-      items: [
-        { badge: '✗', badgeType: 'warn', text: 'Spending too much time correcting minor errors mid-way' },
-        { badge: '✗', badgeType: 'warn', text: 'Retyping completed portions unnecessarily' },
-        { badge: '✗', badgeType: 'warn', text: 'Not confirming Punjabi Raavi font before test starts' }
+    "card2": {
+      "title": "Wrong input layout",
+      "items": [
+        {
+          "text": "Assuming a font name alone specifies every keyboard setting."
+        }
       ]
     },
-    card3: {
-      title: 'Mindset Mistakes',
-      items: [
-        { badge: '✗', badgeType: 'warn', text: 'Panicking after making initial errors — composure is key' },
-        { badge: '✗', badgeType: 'warn', text: 'Not practicing Punjabi matras on Raavi font before exam day' },
-        { badge: '✗', badgeType: 'warn', text: 'Underestimating the importance of posture and hand position' }
+    "card3": {
+      "title": "Wrong score comparison",
+      "items": [
+        {
+          "text": "Treating practice character accuracy as an official recruitment result."
+        }
       ]
     }
   },
   proTips: {
-    title: 'Pro Tips for Success',
-    tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice 10-min timed tests for BOTH Punjabi and English in the same session" },
-      { num: 2, title: 'Master Raavi Inscript font', text: 'Practice Raavi Inscript layout daily so Punjabi matra typing becomes second nature' },
-      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
-      { num: 4, title: 'Consistent WPM target', text: 'Aim for 35–40 WPM for both languages to comfortably pass under 92% accuracy requirement' },
-      { num: 5, title: 'Know the passage type', text: 'PSSSB passages consist of Punjab government notices, letters, and general Punjabi text' },
-      { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
+    "title": "Improve the Next Attempt",
+    "tips": [
+      {
+        "num": 1,
+        "title": "Repeat difficult words",
+        "text": "Build a short list from the practice report and retype it slowly."
+      },
+      {
+        "num": 2,
+        "title": "Compare like with like",
+        "text": "Compare attempts using the same language, duration and correction settings."
+      }
     ]
   },
   errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
-      tag: 'SPEED WPM',
-      q: 'What is the required typing speed for PSSSB Clerk exam?',
-      a: 'Candidates must pass BOTH English typing at 30 WPM (10 min) and Punjabi typing at 30 WPM (10 min) with minimum 92% Accuracy.'
+      "tag": "ACCURACY",
+      "q": "Is 92% the official PSSSB accuracy requirement?",
+      "a": "It is the configured practice target here. SSSB Punjab’s 2022 instructions are reported to allow up to 8% mistakes (about 92% accuracy) at 30 WPM gross, but your current skill-test notice must establish the cutoff and its error calculation."
     },
     {
-      tag: 'PUNJABI FONT',
-      q: 'Which Punjabi font and keyboard layout are used in PSSSB Clerk test?',
-      a: 'PSSSB strictly uses Raavi Unicode font on the Inscript keyboard layout for Punjabi typing.'
+      "tag": "PUNJABI",
+      "q": "Which Punjabi font and keyboard should I practise?",
+      "a": "Use the font and layout specified for your advertisement. Confirm both in the PSSSB typing-test instructions."
     },
     {
-      tag: 'ACCURACY LIMIT',
-      q: 'What is the minimum accuracy required for PSSSB Clerk test?',
-      a: 'A minimum of 92% accuracy is required in both English and Punjabi typing (maximum 8% errors allowed).'
-    },
-    {
-      tag: 'KEYBOARD & KEYS',
-      q: 'Is Backspace key allowed during PSSSB Clerk typing test?',
-      a: 'Whether Backspace and Delete may be used is set by your recruitment\u2019s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
-    },
-    {
-      tag: 'MERIT & MARKS',
-      q: 'Are PSSSB Clerk typing test marks added to final merit list?',
-      a: 'No, the PSSSB Clerk typing test is purely qualifying in nature. Passing both languages is mandatory.'
-    },
-    {
-      tag: 'EVALUATION RULES',
-      q: 'How are mistakes evaluated in PSSSB Clerk typing test?',
-      a: 'How mistakes are counted is set by your recruitment\u2019s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
+      "tag": "RECRUITER",
+      "q": "Is PSSSB Clerk the Punjab and Haryana High Court test?",
+      "a": "No. PSSSB state recruitment and High Court or SSSC court recruitment have separate advertisements and skill-test rules."
     }
   ],
   relatedTests: [
     { title: 'Punjab High Court', sub: '30 WPM / Clerk', path: '/punjab-haryana-high-court-test' },
-    { title: 'SSC CHSL Test', sub: '35 WPM / LDC DEO', path: '/ssc-chsl-test' },
+    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
     { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
   ],
   disclaimer: {
-    text: 'Exam patterns, font rules, and software layouts are subject to change with each recruitment cycle. This page provides general guidance based on recent official PSSSB Clerk notifications.',
-    officialUrl: 'https://sssb.punjab.gov.in',
-    officialLabel: 'sssb.punjab.gov.in'
+    "text": "Independent preparation guidance. Current PSSSB notice text could not be independently retrieved during this update. The timer, speed and accuracy in this tool are practice targets; confirm official rules with Punjab SSSB.",
+    "officialUrl": "https://sssb.punjab.gov.in",
+    "officialLabel": "Punjab SSSB notices"
   }
 };

@@ -5,7 +5,10 @@ import { supremeCourtJcaData } from '../../data/examData/supremeCourtJcaData';
 const JuniorCourtAssistantCourse: React.FC = () => {
   return (
     <CoursePageLayout
-      courseId="junior-court-assistant"
+      // Catalogue id of the Supreme Court JCA course (see utils/coursePlans.ts);
+      // results keep their old local storage key.
+      courseId="supreme-court"
+      storageKey="juniorcourtassistantTestResults"
       testName="Supreme Court JCA Mock Test"
       timeLimit={600}
       passageCategory="Junior Court Assistant Course"
