@@ -11,6 +11,8 @@ const path = require('path');
 const fs = require('fs');
 const Blog = require('../models/Blog');
 const Product = require('../models/Card');
+const LiveExam = require('../models/LiveExam');
+const { isValidObjectId } = require('../utils/liveExamSchedule');
 const { applyBlogArticleSnapshot, isSafeBlogSlug, publishedBlogFilter } = require('../utils/blogCrawlerHtml');
 const { applyExamPageSnapshot } = require('../utils/examCrawlerHtml');
 const { applyProductSnapshot } = require('../utils/productCrawlerHtml');
@@ -139,7 +141,13 @@ const isKnownRoute = async (pathname) => {
     return COURSE_SLUGS.has(cleanPath.slice('/courses/'.length))
       || /^\/courses\/complete-typing-course\/level\/[^/]+$/.test(cleanPath);
   }
-  if (/^\/live-exam\/[^/]+$/.test(cleanPath)) return true;
+  // Daily live tests are database records: a malformed, deleted or switched-off
+  // id is a real 404, not a soft-200 shell. Lookup errors become 503 upstream.
+  if (cleanPath.startsWith('/live-exam/')) {
+    const id = cleanPath.slice('/live-exam/'.length);
+    if (!isValidObjectId(id)) return false;
+    return Boolean(await LiveExam.exists({ _id: id, isLive: true }));
+  }
   if (cleanPath.startsWith('/products/')) {
     const slug = cleanPath.slice('/products/'.length);
     if (!slug || slug.includes('/')) return false;
@@ -401,9 +409,14 @@ const agentReadinessMiddleware = async (req, res, next) => {
   if (/^\/(admin-secret-9382xj|user\/|blog\/preview$|typing-level-practice$|typing-engine-practice$|competition-test$)/.test(pathname)
       || /^\/courses\/complete-typing-course\/level\//.test(pathname)
       || /^\/affiliate(\/|$)/.test(pathname)
+      // Per-exam live test pages are temporary; /live-typing-test stays indexable.
+      || /^\/live-exam\//.test(pathname)
       || pathname === '/request-a-course'
       || pathname === '/admin/affiliate-business') {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  } else if (pathname === '/competition-results') {
+    // Weekly results are temporary; keep them out of the index but follow links.
+    res.setHeader('X-Robots-Tag', 'noindex, follow');
   }
   let html = getFrontendHtml(pathname);
   if (html) {

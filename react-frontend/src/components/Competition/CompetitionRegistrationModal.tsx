@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-  faTimes, 
-  faUser, 
-  faMobile, 
+import {
+  faTimes,
   faCreditCard,
   faTrophy,
   faUsers,
@@ -21,12 +19,18 @@ interface CompetitionRegistrationModalProps {
   onClose: () => void;
 }
 
+const formatMinutes = (seconds?: number) => {
+  const minutes = Math.round((Number(seconds) || 0) / 60);
+  return `${minutes} minute${minutes === 1 ? '' : 's'}`;
+};
+
 const CompetitionRegistrationModal: React.FC<CompetitionRegistrationModalProps> = ({ isOpen, onClose }) => {
-  const { competitionStatus, registerForCompetition, isLoading, fetchCompetitionStatus } = useCompetition();
+  const { competitionStatus, registerForCompetition, isLoading, fetchCompetitionStatus, error } = useCompetition();
   const [formData, setFormData] = useState({
     name: '',
     mobile: ''
   });
+  const [acceptedRules, setAcceptedRules] = useState(false);
   const [toast, setToast] = useState<{
     show: boolean;
     type: ToastType;
@@ -40,81 +44,33 @@ const CompetitionRegistrationModal: React.FC<CompetitionRegistrationModalProps> 
   const [secretId, setSecretId] = useState('');
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  // Remove lastUpdated state to prevent unnecessary re-renders
-  // const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const [refreshTimeout, setRefreshTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [statusChecked, setStatusChecked] = useState(false);
 
-  // Refresh competition status when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      handleRefreshStatus();
-    }
-  }, [isOpen]);
-
-  // Cleanup timeout on unmount
-  useEffect(() => {
-    return () => {
-      if (refreshTimeout) {
-        clearTimeout(refreshTimeout);
-      }
-    };
-  }, [refreshTimeout]);
-
-  // Remove the problematic auto-refresh interval and change detection
-  // useEffect(() => {
-  //   if (isOpen) {
-  //     handleRefreshStatus();
-  //     
-  //     // Set up automatic refresh every 10 seconds
-  //     const refreshInterval = setInterval(() => {
-  //       fetchCompetitionStatus();
-  //     }, 10000); // Refresh every 10 seconds
-  //     
-  //     // Cleanup interval when modal closes
-  //     return () => {
-  //       clearInterval(refreshInterval);
-  //     };
-  //   }
-  // }, [isOpen, fetchCompetitionStatus]);
-
-  // Remove the problematic change detection
-  // useEffect(() => {
-  //   if (competitionStatus && lastUpdated) {
-  //     // Check if prizes or fees have changed
-  //     const currentPrizes = competitionStatus.prizes;
-  //     const currentEntryFee = competitionStatus.entryFee;
-  //     
-  //     // You can add more sophisticated change detection here
-  //     if (currentPrizes && currentEntryFee) {
-  //       showToast('error', 'Competition details updated! Check the latest prizes and fees.');
-  //     }
-  //   }
-  // }, [competitionStatus]);
-
-  const handleRefreshStatus = async () => {
-    // Prevent multiple rapid refresh calls
-    if (isRefreshing) return;
-    
-    // Clear any existing timeout
-    if (refreshTimeout) {
-      clearTimeout(refreshTimeout);
-    }
-    
-    // Set a small delay to prevent rapid successive calls
-    const timeout = setTimeout(async () => {
-      setIsRefreshing(true);
-      try {
-        await fetchCompetitionStatus();
-        showToast('success', 'Competition status refreshed!');
-      } catch (error) {
-        showToast('error', 'Failed to refresh competition status');
-      } finally {
-        setIsRefreshing(false);
-      }
-    }, 300); // 300ms delay
-    
-    setRefreshTimeout(timeout);
+  const showToast = (type: ToastType, message: string) => {
+    setToast({ show: true, type, message });
+    setTimeout(() => {
+      setToast({ show: false, type: 'info', message: '' });
+    }, type === 'error' ? 10000 : 5000);
   };
+
+  const handleRefreshStatus = async (silent = false) => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      await fetchCompetitionStatus();
+    } catch (err) {
+      if (!silent) showToast('error', 'Failed to refresh competition status');
+    } finally {
+      setIsRefreshing(false);
+      setStatusChecked(true);
+    }
+  };
+
+  // Load the live fee, prizes and slots when the modal opens, quietly.
+  useEffect(() => {
+    if (isOpen) handleRefreshStatus(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -124,9 +80,21 @@ const CompetitionRegistrationModal: React.FC<CompetitionRegistrationModalProps> 
     }));
   };
 
+  const status = competitionStatus;
+  const statusReady = Boolean(status) && !isRefreshing;
+  const entryFee = Number(status?.entryFee ?? 0);
+  const isFreeCompetition = entryFee === 0;
+  const slotsLeft = status ? Math.max(0, Number(status.maxSlots) - Number(status.totalRegistrations || 0)) : 0;
+  const registrationOpen = Boolean(status?.isRegistrationActive) && slotsLeft > 0;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
+    if (!statusReady || !registrationOpen) {
+      showToast('error', 'Registration is not open right now.');
+      return;
+    }
+
     if (!formData.name.trim() || !formData.mobile.trim()) {
       showToast('error', 'Please fill in all fields');
       return;
@@ -137,123 +105,100 @@ const CompetitionRegistrationModal: React.FC<CompetitionRegistrationModalProps> 
       return;
     }
 
-    const isFreeCompetition = (competitionStatus?.entryFee || 0) === 0;
+    if (!acceptedRules) {
+      showToast('error', 'Please confirm that you have read the competition rules.');
+      return;
+    }
+
+    const name = formData.name.trim();
+    const mobile = formData.mobile.trim();
 
     if (isFreeCompetition) {
-      // Handle free competition registration
-      console.log('Free competition detected, entry fee:', competitionStatus?.entryFee);
       try {
-        const registrationData = {
-          name: formData.name.trim(),
-          mobile: formData.mobile.trim(),
-          // Don't send payment fields for free competitions
-        };
-        console.log('Sending free registration data:', registrationData);
-        
-        const result = await registerForCompetition(registrationData);
+        const result = await registerForCompetition({ name, mobile });
 
         if (result.success) {
           setSecretId(result.data.secretId);
           setShowSecretIdPopup(true);
           setFormData({ name: '', mobile: '' });
-          showToast('success', 'Free registration successful!');
+          setAcceptedRules(false);
         } else {
           showToast('error', result.message || 'Registration failed');
         }
       } catch (err: any) {
-        console.error('Free registration error:', err);
         showToast('error', err.message || 'Registration failed');
       }
-    } else {
-      // Handle paid competition registration
-      setIsProcessingPayment(true);
-      try {
-        // 1. Load Razorpay SDK
-        await paymentService.loadRazorpaySDK();
+      return;
+    }
 
-        // 2. Create order from backend. The amount is derived server-side from
-        //    the competition's entry fee — it is not sent from here.
-        const receipt = `competition_${Date.now().toString(36)}`;
-        const order = await paymentService.createOrder(receipt);
+    setIsProcessingPayment(true);
+    try {
+      await paymentService.loadRazorpaySDK();
 
-        // 3. Open Razorpay payment popup.
-        //    order.amount is ALREADY in paise (Razorpay's own unit). The old
-        //    call passed it to initializeRazorpayPayment, which multiplied by
-        //    100 again — a 100x mismatch against the order, so Razorpay
-        //    rejected the checkout and paid registration never worked.
-        const paymentResponse = await paymentService.openCheckout({
-          orderId: order.orderId,
-          amountInPaise: order.amount,
-          currency: order.currency,
-          name: 'TypingHub',
-          description: 'Competition Registration',
-          prefill: {
-            name: formData.name.trim(),
-            contact: formData.mobile.trim(),
-          },
-          notes: { competition: true }
-        });
+      // The server checks registration is open, a slot is free and this
+      // mobile is not already registered BEFORE creating the order, and
+      // derives the amount from the entry fee itself.
+      const receipt = `competition_${Date.now().toString(36)}`;
+      const order = await paymentService.createOrder(receipt, mobile, name);
 
-        // 4. Verify payment on backend
-        await paymentService.verifyPayment({
-          razorpay_order_id: paymentResponse.razorpay_order_id,
-          razorpay_payment_id: paymentResponse.razorpay_payment_id,
-          razorpay_signature: paymentResponse.razorpay_signature,
-        });
+      const paymentResponse = await paymentService.openCheckout({
+        keyId: order.keyId,
+        orderId: order.orderId,
+        amountInPaise: order.amount,
+        currency: order.currency,
+        name: 'TypingHub',
+        description: 'Competition Registration',
+        prefill: { name, contact: mobile },
+        notes: { competition: true }
+      });
 
-        // 5. Register for competition only after payment success.
-        //    The server re-fetches this payment from Razorpay and checks the
-        //    captured amount against the entry fee, so paymentAmount here is
-        //    informational only.
-        const result = await registerForCompetition({
-          name: formData.name.trim(),
-          mobile: formData.mobile.trim(),
-          paymentId: paymentResponse.razorpay_payment_id,
-          paymentAmount: order.amount / 100,
-        });
+      // The server verifies the checkout signature and the captured payment.
+      // If no seat can be given any more, it refunds the payment itself and
+      // the message below says so.
+      const result = await registerForCompetition({
+        name,
+        mobile,
+        paymentId: paymentResponse.razorpay_payment_id,
+        razorpay_order_id: paymentResponse.razorpay_order_id,
+        razorpay_signature: paymentResponse.razorpay_signature
+      });
 
-        if (result.success) {
-          setSecretId(result.data.secretId);
-          setShowSecretIdPopup(true);
-          setFormData({ name: '', mobile: '' });
-          // Remove automatic refresh to prevent modal instability
-          // await fetchCompetitionStatus();
-        } else {
-          showToast('error', result.message || 'Registration failed');
-        }
-      } catch (err: any) {
-        showToast('error', err.message || 'Payment or registration failed');
-      } finally {
-        setIsProcessingPayment(false);
+      if (result.success) {
+        setSecretId(result.data.secretId);
+        setShowSecretIdPopup(true);
+        setFormData({ name: '', mobile: '' });
+        setAcceptedRules(false);
+      } else {
+        showToast('error', result.message || 'Registration failed');
       }
+    } catch (err: any) {
+      showToast('error', err.message || 'Payment or registration failed');
+    } finally {
+      setIsProcessingPayment(false);
     }
   };
 
-  const showToast = (type: ToastType, message: string) => {
-    setToast({ show: true, type, message });
-    setTimeout(() => {
-      setToast({ show: false, type: 'info', message: '' });
-    }, 5000);
-  };
-
   if (!isOpen) return null;
+
+  const prizes = status?.prizes;
 
   return (
     <>
       <div className="competition-modal-overlay" onClick={onClose}>
         <div className="competition-modal" onClick={(e) => e.stopPropagation()}>
           <div className="competition-modal-header">
-            <h2>Register for Weekly Competition</h2>
+            <h2>{status?.title ? `Register: ${status.title}` : 'Register for Weekly Competition'}</h2>
             <div className="header-actions">
-              <button 
-                className="refresh-btn" 
-                onClick={handleRefreshStatus}
+              <button
+                className="refresh-btn"
+                onClick={() => handleRefreshStatus(false)}
                 disabled={isRefreshing}
                 title="Refresh competition status"
+                aria-label="Refresh competition status"
               >
                 <FontAwesomeIcon icon={faRefresh} spin={isRefreshing} />
               </button>
-              <button className="competition-modal-close" onClick={onClose}>
+              <button className="competition-modal-close" onClick={onClose} aria-label="Close">
                 <FontAwesomeIcon icon={faTimes} />
               </button>
             </div>
@@ -261,41 +206,46 @@ const CompetitionRegistrationModal: React.FC<CompetitionRegistrationModalProps> 
 
           <div className="competition-modal-content">
             <div className="competition-info">
-              {/* Only show loading when manually refreshing, not during normal operation */}
-              {isRefreshing ? (
+              {!statusReady ? (
                 <div className="competition-loading">
-                  <div className="spinner"></div>
-                  <span>Refreshing competition status...</span>
+                  {statusChecked && !isRefreshing && error ? (
+                    <span>Competition details are unavailable right now. Please try again shortly.</span>
+                  ) : (
+                    <>
+                      <div className="spinner"></div>
+                      <span>Loading competition details...</span>
+                    </>
+                  )}
                 </div>
               ) : (
                 <>
                   <div className="competition-prize-info">
                     <div className="prize-item">
                       <FontAwesomeIcon icon={faTrophy} className="prize-icon first" />
-                      <span>1st: ₹{competitionStatus?.prizes?.first || 100}</span>
+                      <span>{`1st: ₹${prizes?.first ?? 0}`}</span>
                     </div>
                     <div className="prize-item">
                       <FontAwesomeIcon icon={faTrophy} className="prize-icon second" />
-                      <span>2nd: ₹{competitionStatus?.prizes?.second || 50}</span>
+                      <span>{`2nd: ₹${prizes?.second ?? 0}`}</span>
                     </div>
                     <div className="prize-item">
                       <FontAwesomeIcon icon={faTrophy} className="prize-icon third" />
-                      <span>3rd: ₹{competitionStatus?.prizes?.third || 25}</span>
+                      <span>{`3rd: ₹${prizes?.third ?? 0}`}</span>
                     </div>
                   </div>
 
                   <div className="competition-stats">
                     <div className="stat-item">
                       <FontAwesomeIcon icon={faUsers} />
-                      <span>Slots: {competitionStatus?.totalRegistrations || 0}/{competitionStatus?.maxSlots || 100}</span>
+                      <span>{`Slots: ${status?.totalRegistrations ?? 0}/${status?.maxSlots ?? 0}`}</span>
                     </div>
                     <div className="stat-item">
                       <FontAwesomeIcon icon={faCreditCard} />
                       <span>
-                        Entry Fee: {(competitionStatus?.entryFee || 0) === 0 ? (
+                        Entry Fee: {isFreeCompetition ? (
                           <span className="free-badge">FREE</span>
                         ) : (
-                          `₹${competitionStatus?.entryFee || 10}`
+                          `₹${entryFee}`
                         )}
                       </span>
                     </div>
@@ -304,62 +254,98 @@ const CompetitionRegistrationModal: React.FC<CompetitionRegistrationModalProps> 
               )}
             </div>
 
-            <form onSubmit={handleSubmit} className="competition-form">
-              <div className="form-group">
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleInputChange}
-                  placeholder="Enter your full name"
-                  required
-                />
+            {statusReady && !registrationOpen ? (
+              <div className="competition-terms">
+                <p>
+                  {status?.isRegistrationActive
+                    ? 'All slots for this competition are filled.'
+                    : 'Registration is not open right now. Please check back when the next competition is announced.'}
+                </p>
               </div>
+            ) : statusReady && (
+              <>
+                <div className="competition-terms competition-rules-summary">
+                  <p><strong>Competition rules in brief</strong></p>
+                  <ul className="competition-rules-list">
+                    <li>One attempt per registration. Your timer starts on the server when you press Start Test and keeps running if you leave or reload.</li>
+                    <li>{`Test duration: ${formatMinutes(status?.durationSeconds)}. Backspace and Delete are disabled; copy and paste are blocked.`}</li>
+                    <li>Ranked by final score; ties are decided by higher net speed, then higher accuracy, then the earlier submission.</li>
+                    <li>{`Prizes go to the top 3 ranks only if at least ${status?.minSlots ?? 0} people register.`}</li>
+                    {!isFreeCompetition && (
+                      <li>The entry fee is refunded automatically if we cannot give you a seat after payment, and to every paid entrant if TypingHub cancels the competition.</li>
+                    )}
+                  </ul>
+                </div>
 
-              <div className="form-group">
-                <input
-                  type="tel"
-                  id="mobile"
-                  name="mobile"
-                  value={formData.mobile}
-                  onChange={handleInputChange}
-                  placeholder="Enter your mobile number"
-                  pattern="[6-9][0-9]{9}"
-                  required
-                />
-              </div>
+                <form onSubmit={handleSubmit} className="competition-form">
+                  <div className="form-group">
+                    <input
+                      type="text"
+                      id="name"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleInputChange}
+                      placeholder="Enter your full name"
+                      maxLength={50}
+                      autoComplete="name"
+                      required
+                    />
+                  </div>
 
-              <button 
-                type="submit" 
-                className="competition-submit-btn"
-                disabled={isLoading || isProcessingPayment}
-              >
-                {isLoading || isProcessingPayment ? (
-                  <>
-                    <div className="spinner"></div>
-                    Processing...
-                  </>
-                ) : (competitionStatus?.entryFee || 0) === 0 ? (
-                  <>
-                    <FontAwesomeIcon icon={faCheckCircle} />
-                    Register for Free
-                  </>
-                ) : (
-                  <>
-                    <FontAwesomeIcon icon={faCheckCircle} />
-                    Pay ₹{competitionStatus?.entryFee || 10} & Register
-                  </>
-                )}
-              </button>
-            </form>
+                  <div className="form-group">
+                    <input
+                      type="tel"
+                      id="mobile"
+                      name="mobile"
+                      value={formData.mobile}
+                      onChange={handleInputChange}
+                      placeholder="Enter your mobile number"
+                      pattern="[6-9][0-9]{9}"
+                      inputMode="numeric"
+                      maxLength={10}
+                      autoComplete="tel-national"
+                      required
+                    />
+                  </div>
 
-            <div className="competition-terms">
-              <p>
-                By registering, you agree to participate in the typing competition. 
-                The test can only be taken once. Results will be announced after the competition ends.
-              </p>
-            </div>
+                  <label className="competition-consent">
+                    <input
+                      type="checkbox"
+                      checked={acceptedRules}
+                      onChange={(e) => setAcceptedRules(e.target.checked)}
+                      required
+                    />
+                    <span>
+                      I have read the{' '}
+                      <a href="/terms-of-service#competition" target="_blank" rel="noopener noreferrer">competition rules</a>
+                    </span>
+                  </label>
+
+                  <button
+                    type="submit"
+                    className="competition-submit-btn"
+                    disabled={isLoading || isProcessingPayment || !acceptedRules}
+                  >
+                    {isLoading || isProcessingPayment ? (
+                      <>
+                        <div className="spinner"></div>
+                        Processing...
+                      </>
+                    ) : isFreeCompetition ? (
+                      <>
+                        <FontAwesomeIcon icon={faCheckCircle} />
+                        Register for Free
+                      </>
+                    ) : (
+                      <>
+                        <FontAwesomeIcon icon={faCheckCircle} />
+                        {`Pay ₹${entryFee} & Register`}
+                      </>
+                    )}
+                  </button>
+                </form>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -382,4 +368,3 @@ const CompetitionRegistrationModal: React.FC<CompetitionRegistrationModalProps> 
 };
 
 export default CompetitionRegistrationModal;
-

@@ -114,8 +114,8 @@ const pages = {
     canonical: 'https://typinghub.in/certificate-verification'
   },
   'live-typing-test': {
-    title: 'Live Typing Test — Real-Time Typing Competition | TypingHub',
-    description: 'Join scheduled live typing tests on a real exam interface. Same passage for every candidate, live Net WPM and accuracy scoring, and instant results.',
+    title: 'Live Typing Test — Free Daily Test for Upcoming Exams | TypingHub',
+    description: 'A free timed typing test opens every day in a fixed IST window for exams whose typing test is coming up. Attempt it and see your speed and accuracy report straight away.',
     canonical: 'https://typinghub.in/live-typing-test'
   },
   'partners': {
@@ -268,8 +268,14 @@ const inlineHomepageStyles = (html) => {
 
   const stylesheetPath = path.join(BUILD_DIR, match[1].replace(/^\//, ''));
   const stylesheet = fs.readFileSync(stylesheetPath, 'utf8').replace(/<\/style/gi, '<\\/style');
+  // The inline copy paints the page, so the identical external file no longer
+  // blocks rendering: it loads as print and switches to all when it arrives.
+  // It stays as the fallback in case the inline block is ever stripped
+  // (the historical CSP incident), and <noscript> keeps it for no-JS clients.
+  const href = match[1];
+  const fallbackLink = `<link href="${href}" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="${href}" rel="stylesheet"></noscript>`;
   return {
-    html: html.replace(match[0], `${match[0]}<style data-homepage-styles>${stylesheet}</style>`),
+    html: html.replace(match[0], `${fallbackLink}<style data-homepage-styles>${stylesheet}</style>`),
     bytes: Buffer.byteLength(stylesheet)
   };
 };

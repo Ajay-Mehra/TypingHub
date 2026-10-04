@@ -58,7 +58,7 @@ const READ_GUIDE: Array<{ icon: IconDefinition; tone: Tone; tag: string; title: 
   { icon: faStopwatch, tone: 'orange', tag: 'Net WPM', title: 'Net speed', desc: 'Gross speed minus the mistakes made per minute. This is the speed that reflects usable typing.' },
   { icon: faBullseye, tone: 'purple', tag: 'Accuracy', title: 'Accuracy', desc: 'Correct characters as a share of everything you typed. Word accuracy is listed separately.' },
   { icon: faChartBar, tone: 'blue', tag: 'Final score', title: 'Final score', desc: 'The weighted score used for ranking. It combines speed, accuracy, efficiency and completion.' },
-  { icon: faAward, tone: 'green', tag: 'Prize', title: 'Prize', desc: 'Shown only for the top three ranks, as announced for that competition before it started.' }
+  { icon: faAward, tone: 'green', tag: 'Prize', title: 'Prize', desc: 'Shown only for the top three ranks, as announced before the competition, and only when the minimum number of registrations was reached.' }
 ];
 
 // Weights used by the server when it calculates the final score.
@@ -78,12 +78,12 @@ const FAQS: Array<{ topic: string; q: string; a: React.ReactNode }> = [
   {
     topic: 'Ties',
     q: 'What happens if two participants have the same final score?',
-    a: 'The participant with the higher net speed is ranked first. If net speed is also equal, the higher accuracy is ranked first.'
+    a: 'The participant with the higher net speed is ranked first. If net speed is also equal, the higher accuracy is ranked first, and if that is equal too, the earlier submission is ranked first. Every participant gets a separate rank, so prize places are never shared.'
   },
   {
     topic: 'Fairness',
     q: 'Can a participant send their own score?',
-    a: 'No. The server recalculates speed, accuracy, word counts and mistakes from the text that was actually typed, checked against the competition passage.'
+    a: 'No. The server times each attempt from the moment the participant starts it, and recalculates speed, accuracy, word counts and mistakes from the text that was actually typed, checked against the competition passage.'
   },
   {
     topic: 'Privacy',
@@ -155,6 +155,8 @@ const CompetitionResults: React.FC = () => {
       <Helmet>
         <title>Typing Competition Results & Rankings — TypingHub</title>
         <meta name="description" content="Check published TypingHub competition rankings, net speed, accuracy and prize details. Learn how to read the results and report a result query." />
+        {/* Weekly results are short-lived data, so this page is never indexed. */}
+        <meta name="robots" content="noindex, follow" />
         <link rel="canonical" href="https://typinghub.in/competition-results" />
         <meta property="og:title" content="Typing Competition Results & Rankings — TypingHub" />
         <meta property="og:description" content="Published TypingHub competition results and help understanding your ranking." />
@@ -341,7 +343,7 @@ const CompetitionResults: React.FC = () => {
           <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
           <span>
             Final score = 40% speed + 30% accuracy + 20% efficiency + 10% completion. Equal scores are
-            separated by net speed, then by accuracy. A competition rank is not a government result and
+            separated by net speed, then by accuracy, then by the earlier submission. A competition rank is not a government result and
             does not predict any recruitment outcome.
           </span>
         </p>

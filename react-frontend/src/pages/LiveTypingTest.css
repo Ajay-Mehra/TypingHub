@@ -975,3 +975,197 @@
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
   }
 }
+
+/* ============================================================================
+   10. DAILY LIVE TEST — status line, empty-state actions, request form
+   ========================================================================== */
+.live-typing-test-page .gov-table-btn-start,
+.live-typing-test-page .gov-table-link-btn {
+  text-decoration: none;
+}
+
+.live-typing-test-page .lt-status {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--gov-muted);
+}
+
+.live-typing-test-page .lt-status--live {
+  color: #15803d;
+}
+
+.live-typing-test-page .lt-status--later-today {
+  color: #b45309;
+}
+
+.live-typing-test-page .lt-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.live-typing-test-page .lt-request-form {
+  margin-top: 14px;
+}
+
+.live-typing-test-page .lt-request-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.live-typing-test-page .lt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.live-typing-test-page .lt-field-full {
+  grid-column: 1 / -1;
+}
+
+.live-typing-test-page .lt-field label {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.live-typing-test-page .lt-required {
+  color: #dc2626;
+}
+
+.live-typing-test-page .lt-optional {
+  font-weight: 500;
+  color: var(--gov-muted);
+}
+
+.live-typing-test-page .lt-field input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: var(--fs-card);
+  color: var(--gov-text);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--r-sm);
+  box-sizing: border-box;
+}
+
+.live-typing-test-page .lt-field input:focus {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+  border-color: #2563eb;
+}
+
+/* Honeypot: off-screen for people, still in the form for bots. */
+.live-typing-test-page .lt-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.live-typing-test-page .lt-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.live-typing-test-page .lt-request-fine {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--gov-muted);
+}
+
+.live-typing-test-page .lt-request-error,
+.live-typing-test-page .lt-request-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  font-size: var(--fs-card);
+  line-height: 1.55;
+  border-radius: var(--r-md);
+}
+
+.live-typing-test-page .lt-request-error {
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.live-typing-test-page .lt-request-note {
+  color: #14532d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.live-typing-test-page .lt-request-note p {
+  margin: 0 0 10px;
+}
+
+.live-typing-test-page .lt-request-error svg,
+.live-typing-test-page .lt-request-note svg {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 620px) {
+  .live-typing-test-page .lt-request-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================================
+   11. SINGLE LIVE TEST PAGE (/live-exam/:id) — states before the engine runs
+   ========================================================================== */
+.live-typing-test-page .lt-exam-state {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.live-typing-test-page .lt-exam-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 16px 0 18px;
+}
+
+.live-typing-test-page .lt-exam-fact {
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--r-sm);
+}
+
+.live-typing-test-page .lt-exam-fact span {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--gov-muted);
+}
+
+.live-typing-test-page .lt-exam-fact strong {
+  font-size: 14px;
+  color: var(--gov-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-typing-test-page .lt-exam-status {
+  margin: 0 0 16px;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--gov-text);
+}

@@ -1,26 +1,24 @@
-const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const { StatusCodes } = require('http-status-codes');
 const CompetitionRegistration = require('../models/CompetitionRegistration');
-const User = require('../models/User');
 const Competition = require('../models/Competition');
 const { timingSafeCompare } = require('../utils/secureCompare');
+const { getRazorpayClient } = require('../utils/razorpayClient');
+const { registrationBlocker, MOBILE_PATTERN } = require('../utils/competitionRules');
+const { recordPendingOrder, verifyWebhookSignature, handleWebhookEvent } = require('../utils/competitionOrders');
 
-// Initialize Razorpay
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
-
-
-
-// Create payment order.
+// Create a competition entry order.
 // The amount is NEVER taken from the request: it is derived from the current
-// competition's entry fee in the database. Previously the caller chose the
-// amount, so a competition could be entered for ₹1.
+// competition's entry fee in the database. Every condition that would stop the
+// registration (closed, full, mobile already registered) is checked BEFORE the
+// order exists, so nobody is asked to pay for a seat they cannot get.
 const createPaymentOrder = async (req, res) => {
   try {
-    const { receipt, competitionId } = req.body;
+    const { receipt } = req.body;
+    const mobile = String(req.body.mobile || '').trim();
+    // Optional: kept with the pending order so an automatic refund for an
+    // abandoned registration can be attributed in the admin refund list.
+    const name = String(req.body.name || '').trim().slice(0, 50);
 
     if (!receipt || typeof receipt !== 'string' || receipt.length > 40) {
       return res.status(StatusCodes.BAD_REQUEST).json({
@@ -28,22 +26,22 @@ const createPaymentOrder = async (req, res) => {
         message: 'A valid receipt reference is required'
       });
     }
-
-    const competition = competitionId
-      ? await Competition.findById(competitionId)
-      : await Competition.findOne({}).sort({ createdAt: -1 });
-
-    if (!competition) {
+    if (!MOBILE_PATTERN.test(mobile)) {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
-        message: 'No active competition found'
+        message: 'Please enter a valid 10-digit mobile number.'
       });
     }
-    if (!competition.isRegistrationActive) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'Registration is not active'
-      });
+
+    // Always the current competition: a caller-chosen competitionId could
+    // point at an archived event.
+    const competition = await Competition.findOne({}).sort({ createdAt: -1 });
+    const alreadyRegistered = competition
+      ? await CompetitionRegistration.exists({ mobile, competitionId: competition._id })
+      : false;
+    const blocker = registrationBlocker({ competition, alreadyRegistered });
+    if (blocker) {
+      return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: blocker });
     }
 
     const amountInPaise = Math.round(Number(competition.entryFee) * 100);
@@ -58,10 +56,23 @@ const createPaymentOrder = async (req, res) => {
       amount: amountInPaise,
       currency: 'INR',
       receipt,
-      notes: { competitionId: String(competition._id) }
+      // competitionId marks this as a competition-entry order. Registration
+      // only honours (or refunds) payments made against such an order.
+      notes: { competitionId: String(competition._id), purpose: 'competition-entry', mobile, ...(name ? { name } : {}) }
     };
 
-    const order = await razorpay.orders.create(options);
+    const order = await getRazorpayClient().orders.create(options);
+
+    // Recorded BEFORE the browser can pay, so a payment whose buyer never
+    // reaches /api/competition/register is still found and refunded by the
+    // reconciler. If this write fails the buyer is not sent to checkout.
+    await recordPendingOrder({
+      orderId: order.id,
+      competitionId: competition._id,
+      mobile,
+      name,
+      amountPaise: amountInPaise
+    });
 
     res.status(StatusCodes.OK).json({
       success: true,
@@ -69,7 +80,9 @@ const createPaymentOrder = async (req, res) => {
         orderId: order.id,
         amount: order.amount,
         currency: order.currency,
-        receipt: order.receipt
+        receipt: order.receipt,
+        // Publishable key — safe for the browser; checkout cannot open without it.
+        keyId: process.env.RAZORPAY_KEY_ID
       }
     });
   } catch (error) {
@@ -124,160 +137,6 @@ const verifyPayment = async (req, res) => {
   }
 };
 
-// Process competition registration payment
-const processCompetitionPayment = async (req, res) => {
-  try {
-    const { name, mobile, competitionId, amount, paymentId } = req.body;
-
-    if (!name || !mobile || !amount || !paymentId) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'All fields are required'
-      });
-    }
-
-    // Get current competition if competitionId is not provided
-    let competition;
-    if (competitionId) {
-      competition = await Competition.findById(competitionId);
-    } else {
-      competition = await Competition.findOne({}).sort({ createdAt: -1 });
-    }
-
-    if (!competition) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'No active competition found'
-      });
-    }
-
-    // Check if registration is active
-    if (!competition.isRegistrationActive) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'Registration is not active'
-      });
-    }
-
-    // Check if slots are available
-    if (competition.totalRegistrations >= competition.maxSlots) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'All slots are filled'
-      });
-    }
-
-    // Check if already registered
-    const existingRegistration = await CompetitionRegistration.findOne({
-      mobile,
-      competitionId: competition._id
-    });
-
-    if (existingRegistration) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'You are already registered for this competition'
-      });
-    }
-
-    // One captured payment buys exactly one seat. Without this check the same
-    // paymentId could be reused with a different mobile number to register any
-    // number of entrants off a single ₹10 payment.
-    const paymentAlreadyUsed = await CompetitionRegistration.findOne({ paymentId });
-    if (paymentAlreadyUsed) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'This payment has already been used for a registration.'
-      });
-    }
-
-    // Verify payment with Razorpay
-    let verifiedAmountPaise;
-    try {
-      const payment = await razorpay.payments.fetch(paymentId);
-      if (payment.status !== 'captured') {
-        return res.status(StatusCodes.BAD_REQUEST).json({
-          success: false,
-          message: 'Payment not completed'
-        });
-      }
-
-      // Verify amount against competition entry fee in DB
-      if (payment.amount !== Math.round(competition.entryFee * 100)) {
-        return res.status(StatusCodes.BAD_REQUEST).json({
-          success: false,
-          message: 'Payment amount does not match the competition entry fee.'
-        });
-      }
-      verifiedAmountPaise = payment.amount;
-    } catch (error) {
-      console.error('Payment verification error:', error);
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'Invalid payment ID'
-      });
-    }
-
-    // Claim a seat atomically before creating the registration. The old
-    // read-then-increment let concurrent requests oversell maxSlots.
-    const seatClaim = await Competition.findOneAndUpdate(
-      {
-        _id: competition._id,
-        isRegistrationActive: true,
-        $expr: { $lt: ['$totalRegistrations', '$maxSlots'] }
-      },
-      { $inc: { totalRegistrations: 1 } },
-      { new: true }
-    );
-
-    if (!seatClaim) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'All slots are filled'
-      });
-    }
-
-    let registration;
-    try {
-      registration = await CompetitionRegistration.create({
-        name,
-        mobile,
-        competitionId: competition._id,
-        paymentId,
-        // Record what Razorpay actually captured, not what the client claimed.
-        paymentAmount: verifiedAmountPaise / 100,
-        paymentStatus: 'completed'
-      });
-    } catch (err) {
-      // Release the seat we just claimed so a failed insert does not
-      // permanently shrink capacity.
-      await Competition.updateOne({ _id: competition._id }, { $inc: { totalRegistrations: -1 } });
-      if (err.code === 11000) {
-        return res.status(StatusCodes.BAD_REQUEST).json({
-          success: false,
-          message: 'You are already registered for this competition.'
-        });
-      }
-      throw err;
-    }
-
-    res.status(StatusCodes.OK).json({
-      success: true,
-      message: 'Registration successful',
-      data: {
-        secretId: registration.secretId,
-        registrationId: registration._id
-      }
-    });
-  } catch (error) {
-    console.error('Process competition payment error:', error);
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
-      success: false,
-      message: 'Error processing payment'
-    });
-  }
-};
-
 // Get payment status.
 // Admin-only: this proxies the merchant account's Razorpay API, so an open
 // version let anyone read the amount, method and contact details of ANY
@@ -293,7 +152,7 @@ const getPaymentStatus = async (req, res) => {
       });
     }
 
-    const payment = await razorpay.payments.fetch(paymentId);
+    const payment = await getRazorpayClient().payments.fetch(paymentId);
 
     res.status(StatusCodes.OK).json({
       success: true,
@@ -315,10 +174,47 @@ const getPaymentStatus = async (req, res) => {
   }
 };
 
+// Razorpay webhook (payment.captured / order.paid).
+// Mounted publicly; authenticity comes only from the X-Razorpay-Signature HMAC
+// over the raw body (server.js keeps req.rawBody for this path). It only notes
+// the capture on our order record — the reconciler decides about refunds.
+let warnedMissingWebhookSecret = false;
+const handleRazorpayWebhook = async (req, res) => {
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  if (!secret) {
+    if (!warnedMissingWebhookSecret) {
+      warnedMissingWebhookSecret = true;
+      console.error('[PaymentWebhook] RAZORPAY_WEBHOOK_SECRET is not set; competition webhooks are refused (503).');
+    }
+    return res.status(StatusCodes.SERVICE_UNAVAILABLE).json({ success: false, message: 'Webhook is not configured' });
+  }
+  const rawBody = req.rawBody;
+  const signature = typeof req.get === 'function' ? req.get('x-razorpay-signature') : undefined;
+  if (!rawBody || !verifyWebhookSignature({ rawBody, signature, secret })) {
+    return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Invalid webhook signature' });
+  }
+  // Parse the verified bytes ourselves: req.body has been through the
+  // sanitising middlewares and is not exactly what was signed.
+  let event;
+  try {
+    event = JSON.parse(Buffer.isBuffer(rawBody) ? rawBody.toString('utf8') : String(rawBody));
+  } catch (err) {
+    return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Invalid webhook body' });
+  }
+  try {
+    const result = await handleWebhookEvent(event);
+    return res.status(StatusCodes.OK).json({ success: true, ...result });
+  } catch (error) {
+    // 5xx makes Razorpay retry the delivery later.
+    console.error('[PaymentWebhook] processing failed:', error && error.message);
+    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, message: 'Webhook processing failed' });
+  }
+};
+
 module.exports = {
+  handleRazorpayWebhook,
   createPaymentOrder,
   verifyPayment,
-  processCompetitionPayment,
   getPaymentStatus
 };
 

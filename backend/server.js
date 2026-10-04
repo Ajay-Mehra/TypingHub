@@ -23,6 +23,9 @@ const adminRequestsRoutes = require('./routes/adminRequests');
 const deleteRequestRoutes = require('./routes/deleteRequestRoutes');
 const userRoutes = require('./routes/userRoutes');
 const liveExamsRoutes = require('./routes/liveExams');
+const { startLiveExamAnnouncer } = require('./utils/liveExamTelegram');
+const { startCompetitionOrderReconciler } = require('./utils/competitionOrders');
+const { getRazorpayClient } = require('./utils/razorpayClient');
 const cardRoutes = require('./routes/cardRoutes');
 const certificateRoutes = require('./routes/certificates');
 const blogRoutes = require('./routes/blogs');
@@ -264,7 +267,9 @@ const jsonBodyLimit = process.env.JSON_BODY_LIMIT || '10mb';
 app.use(express.json({
   limit: jsonBodyLimit,
   verify: (req, res, buf) => {
-    if (req.originalUrl.startsWith('/api/course-affiliates/webhooks/razorpay')) {
+    // Razorpay webhooks are signed over the exact bytes sent, so keep them.
+    if (req.originalUrl.startsWith('/api/course-affiliates/webhooks/razorpay')
+      || req.originalUrl.startsWith('/api/payment/webhook')) {
       req.rawBody = buf;
     }
   }
@@ -785,6 +790,13 @@ const startServer = async () => {
     server = app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
       console.log(`Environment: ${config.NODE_ENV}`);
+      // Daily Telegram post when a live typing test window opens. A silent
+      // no-op unless TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_IDS are set.
+      startLiveExamAnnouncer({ Model: require('./models/LiveExam') });
+      // Refunds paid competition entries whose buyer never completed
+      // registration (closed the page after paying). Every 60s; claims are
+      // atomic so several PM2 instances never refund the same payment twice.
+      startCompetitionOrderReconciler({ getRazorpay: getRazorpayClient });
       // ecosystem.config.js sets wait_ready: true. Without this signal PM2 waits
       // for listen_timeout and then treats the boot as failed, which produces a
       // restart loop on every deploy.

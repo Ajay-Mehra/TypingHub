@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCopy,
@@ -19,41 +19,29 @@ interface SecretIdPopupProps {
   onClose: () => void;
 }
 
+// Stays open until the entrant closes it: the secret ID is shown only once
+// and is the only way to join the competition, so it must never vanish on a
+// timer or on a stray click outside the dialog.
 const SecretIdPopup: React.FC<SecretIdPopupProps> = ({ isOpen, secretId, onClose }) => {
   const [copied, setCopied] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(60);
-
-  useEffect(() => {
-    if (isOpen) {
-      setTimeLeft(60);
-      const timer = setInterval(() => {
-        setTimeLeft((prev) => {
-          if (prev <= 1) {
-            onClose();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-      return () => clearInterval(timer);
-    }
-  }, [isOpen, onClose]);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(secretId);
       setCopied(true);
+      setCopyFailed(false);
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
-      console.error('Failed to copy:', error);
+      setCopyFailed(true);
     }
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="sid-overlay" onClick={onClose}>
-      <div className="sid-popup" onClick={(e) => e.stopPropagation()}>
+    <div className="sid-overlay">
+      <div className="sid-popup" role="dialog" aria-modal="true" aria-labelledby="sid-title">
 
         {/* Header */}
         <div className="sid-header">
@@ -62,13 +50,9 @@ const SecretIdPopup: React.FC<SecretIdPopupProps> = ({ isOpen, secretId, onClose
               <FontAwesomeIcon icon={faKey} />
             </div>
             <div>
-              <h2 className="sid-title">Your Secret ID</h2>
-              <p className="sid-subtitle">Save this before the popup closes</p>
+              <h2 className="sid-title" id="sid-title">Your Secret ID</h2>
+              <p className="sid-subtitle">Save it now — it is shown only once</p>
             </div>
-          </div>
-          <div className="sid-timer-badge">
-            <FontAwesomeIcon icon={faClock} />
-            <span>{timeLeft}s</span>
           </div>
         </div>
 
@@ -88,6 +72,17 @@ const SecretIdPopup: React.FC<SecretIdPopupProps> = ({ isOpen, secretId, onClose
                 <span>{copied ? 'Copied!' : 'Copy'}</span>
               </button>
             </div>
+            {copyFailed && (
+              <p className="sid-copy-note" role="status">Copy did not work on this device. Please write the ID down.</p>
+            )}
+          </div>
+
+          <div className="sid-warning" role="note">
+            <FontAwesomeIcon icon={faExclamationCircle} />
+            <span>
+              Save this ID before closing. You need it with your registered name to join the
+              test, and it will not be shown again on this screen.
+            </span>
           </div>
 
           {/* Instructions */}

@@ -52,9 +52,12 @@ const competitionSchema = new mongoose.Schema({
     type: String,
     default: 'Weekly typing competition for all users'
   },
+  // No usable default: a competition must not start until an administrator
+  // has set its passage (enforced in competitionController). Older documents
+  // may still hold the former placeholder text, which is treated as unset.
   passage: {
     type: String,
-    default: 'Welcome to TypingHub Weekly Competition! This is a test passage for the typing competition. Participants will be tested on their typing speed and accuracy using this text. The competition aims to improve typing skills and provide a platform for users to showcase their abilities. Good luck to all participants!'
+    default: ''
   },
   // Upper bound on a single attempt, in seconds. The server clamps the
   // client-reported elapsed time to this so a forged short duration cannot
@@ -65,12 +68,35 @@ const competitionSchema = new mongoose.Schema({
     min: 30,
     max: 7200
   },
+  // Informational schedule shown to entrants; the admin switches below are
+  // what actually open registration and the test.
   startDate: {
     type: Date
   },
   endDate: {
     type: Date
   },
+  // Set when an administrator starts a new competition. Archived documents
+  // keep their registrations and results for later reference.
+  archivedAt: {
+    type: Date
+  },
+  cancelledAt: {
+    type: Date
+  },
+  // Paid entries that were refunded because no seat could be given (slots
+  // filled, registration closed, duplicate mobile) or the event was cancelled.
+  refunds: [{
+    paymentId: { type: String, required: true },
+    refundId: { type: String },
+    amount: { type: Number, default: 0 },
+    reason: { type: String },
+    status: { type: String, enum: ['processed', 'pending', 'failed'], default: 'pending' },
+    error: { type: String },
+    mobile: { type: String },
+    name: { type: String },
+    createdAt: { type: Date, default: Date.now }
+  }],
   
   // Competition Status
   status: {

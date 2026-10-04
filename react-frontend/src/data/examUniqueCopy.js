@@ -314,17 +314,17 @@ const examUniqueCopy = {
   'mp-high-court-test': {
     "heading": "MP High Court Test",
     "pageTitle": "MP High Court AG3 Typing Test — Free Practice | TypingHub",
-    "description": "MP High Court typing practice with a historical JJA 2022 example and links to the current examination cell.",
+    "description": "MP High Court Assistant Grade-III typing practice. The 2026 advertisement sets a 10-minute Hindi typing skill test of about 350 words for 50 marks.",
     "whatDiffers": [
-      "The JJA 2022 scheme lists 300 Hindi words and 350 English words, with 10 minutes and 40 marks for each language.",
-      "That historical JJA scheme is separate from Assistant Grade-III or district-court recruitment. Check the post and year.",
+      "The Assistant Grade-III 2026 advertisement (No. 614/Exam/2026, district courts) sets a Hindi-only skill test of about 350 words in 10 minutes for 50 marks, on computer in Remington Gail. Merit is based on this test alone.",
+      "It deducts 0.50 marks per omitted word or error and 0.10 per Backspace; Delete, arrow keys and mouse are disabled. The older JJA 2022 scheme (Hindi 300 + English 350 words, 40 marks each) is a different post.",
       "MP CPCT is a separate proficiency certificate; it replaces a court skill test only if the advertisement explicitly accepts it."
     ],
     "uniqueFaqs": [
       {
         "tag": "REFERENCE",
-        "q": "Is the JJA 2022 pattern the latest MP High Court rule?",
-        "a": "No. It is a historical official example. Use the current examination-cell notice for your post and cycle."
+        "q": "Is the JJA 2022 pattern the AG-III pattern?",
+        "a": "No. AG-III 2026 is a Hindi-only 50-mark skill test. JJA 2022 tested Hindi and English separately. Use the notice for your post."
       }
     ]
   },

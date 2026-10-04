@@ -19,6 +19,10 @@ interface TestConfig {
   };
   customPassage?: string;
   initialPassageIndex?: number;
+  /** Locks Backspace/Delete off for the whole attempt (competition rule). */
+  disableBackspace?: boolean;
+  /** The page fixes the Backspace rule; the student cannot change it. */
+  lockBackspaceSetting?: boolean;
 }
 
 const DEFAULT_PASSAGE: PassageItem = {
@@ -79,7 +83,7 @@ export const useTypingTest = (config: TestConfig) => {
   const [backspaceCount, setBackspaceCount] = useState(0);
   const [idleTime, setIdleTime] = useState(0);
   const [examMode, setExamMode] = useState<'Paper Typing' | 'Screen Typing'>('Screen Typing');
-  const [backspaceEnabled, setBackspaceEnabled] = useState(true);
+  const [backspaceEnabled, setBackspaceEnabled] = useState(!config.disableBackspace);
 
   const timerIntervalRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const idleIntervalRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
@@ -467,7 +471,7 @@ export const useTypingTest = (config: TestConfig) => {
   };
 
   const handleBackspaceSettingChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    if (!isRunning) setBackspaceEnabled(e.target.value === 'enabled');
+    if (!isRunning && !config.disableBackspace && !config.lockBackspaceSetting) setBackspaceEnabled(e.target.value === 'enabled');
   };
 
   const handleTypingChange = useCallback(

@@ -264,10 +264,10 @@ const faqList: FaqData[] = [
   {
     id: 'cert-4',
     category: 'Certificates & Courses',
-    question: 'How do live typing competitions work and what prizes are offered?',
+    question: 'How do typing competitions work and what prizes are offered?',
     answer: (
       <p>
-        Open the live competition page to see the current event, schedule, entry conditions and any announced prizes. Published results appear after an event is completed and reviewed. Do not assume every practice test includes prizes or that a new competition runs every week.
+        When a weekly competition is announced, registration opens from the banner on the home page, which shows the entry fee (if any), seats and prizes before you register. The full rules are in our Terms of Service. Results are published after the event is reviewed. The Live Typing Test page is different: it hosts free daily tests for upcoming exams, with no prizes or rankings.
       </p>
     )
   }

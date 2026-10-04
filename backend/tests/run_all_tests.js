@@ -116,6 +116,32 @@ async function runTests() {
     console.error('Course affiliate tests failed with error:', err);
   }
 
+  // --- 1a. Free daily Live Typing Test ---
+  console.log('\n\x1b[33m%s\x1b[0m', '--- 1a. Live Typing Test Unit Tests ---');
+  try {
+    const { runLiveExamTests } = require('./live_exams.test');
+    await runLiveExamTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Live exam tests failed with error:', err);
+  }
+
+  try {
+    const { runCompetitionTests } = require('./competition.test');
+    await runCompetitionTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Competition tests failed with error:', err);
+  }
+
+  try {
+    const { runCompetitionOrderTests } = require('./competition_orders.test');
+    await runCompetitionOrderTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Competition order tests failed with error:', err);
+  }
+
   // --- 1b. Server-side typing score ---
   // These metrics decide competition prize money, so they must be derived from
   // the typed text on the server rather than trusted from the browser.

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -10,7 +10,6 @@ import {
   faTrophy,
   faUsers,
   faMedal,
-  faPlus,
   faEdit,
   faTrash,
   faCopy,
@@ -20,7 +19,6 @@ import {
   faFilePdf,
   faSave,
   faMagic,
-  faClock,
   faCrown,
   faCalendarAlt,
   faToggleOn,
@@ -35,22 +33,14 @@ import { API_CONFIG } from '../../../config/api';
 import { getAccessToken } from '../../../utils/authToken';
 import { useAuth } from '../../../contexts/AuthContext';
 import { isSuperAdminUser } from '../../constants/departments';
-import { deleteDirectlyOrRequest } from '../../utils/contentDeletion';
 import Toast, { ToastType } from '../../../components/Toast/Toast';
+import LiveExamsPanel, { AdminLiveExam, STATUS_LABEL as LIVE_STATUS_LABEL } from './LiveExamsPanel';
+import TournamentLifecyclePanel from './TournamentLifecyclePanel';
 import './DepartmentPages.css';
 
-interface LiveExam {
-  _id: string;
-  name: string;
-  date: string;
-  isLive: boolean;
-  examLink?: string;
-  passage: string;
-  timeLimit: number;
-  startTime?: string;
-  endTime?: string;
-  createdAt?: string;
-}
+// Free daily live tests are managed in LiveExamsPanel; this file keeps only
+// the list for the overview tab.
+type LiveExam = AdminLiveExam;
 
 interface CompetitionSettings {
   isRegistrationActive: boolean;
@@ -104,9 +94,8 @@ const ExamCompetition: React.FC = () => {
   // --- 1. Live Exams State ---
   const [exams, setExams] = useState<LiveExam[]>([]);
   const [loadingExams, setLoadingExams] = useState(true);
-  const [submittingExam, setSubmittingExam] = useState(false);
-  const [examForm, setExamForm] = useState<Partial<LiveExam>>({});
-  const [editingExamId, setEditingExamId] = useState<string | null>(null);
+  const [telegramConfigured, setTelegramConfigured] = useState(false);
+  const [liveEditId, setLiveEditId] = useState<string | null>(null);
 
   const fetchExams = async () => {
     try {
@@ -120,7 +109,8 @@ const ExamCompetition: React.FC = () => {
       });
       if (response.ok) {
         const data = await response.json();
-        setExams(Array.isArray(data) ? data : []);
+        setExams(Array.isArray(data?.exams) ? data.exams : []);
+        setTelegramConfigured(Boolean(data?.telegramConfigured));
       }
     } catch (err) {
       console.error('Failed to fetch live exams:', err);
@@ -133,6 +123,7 @@ const ExamCompetition: React.FC = () => {
     const res = await getAllRegistrations();
     if (res.success && res.data?.registrations) {
       setRegistrations(res.data.registrations);
+      setRefunds(Array.isArray(res.data.competition?.refunds) ? res.data.competition.refunds : []);
     }
   };
 
@@ -150,109 +141,13 @@ const ExamCompetition: React.FC = () => {
     loadResultsData();
   }, []);
 
-  // Live Exams Handlers
-  const handleExamFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setExamForm(prev => ({
-      ...prev,
-      [name]: name === 'timeLimit' ? (value ? Number(value) : '') : value
-    }));
-  };
-
-  const handleSaveExam = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!examForm.name || !examForm.date || !examForm.passage || !examForm.timeLimit) {
-      showToast('error', 'Please fill all required fields: Exam Name, Date, Time Limit, and Passage.');
-      return;
-    }
-
-    setSubmittingExam(true);
-    try {
-      const token = getAccessToken();
-      const payload = {
-        name: examForm.name,
-        date: examForm.date,
-        isLive: editingExamId ? (examForm.isLive ?? false) : false,
-        examLink: examForm.examLink || '',
-        passage: examForm.passage,
-        timeLimit: Number(examForm.timeLimit),
-        startTime: examForm.startTime || '',
-        endTime: examForm.endTime || ''
-      };
-
-      const url = editingExamId 
-        ? `${API_CONFIG.BASE_URL}/live-exams/${editingExamId}`
-        : `${API_CONFIG.BASE_URL}/live-exams`;
-
-      const response = await fetch(url, {
-        method: editingExamId ? 'PUT' : 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(payload)
-      });
-
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.message || 'Failed to save live exam');
-      }
-
-      showToast('success', editingExamId ? 'Live Exam updated successfully!' : 'New Live Exam scheduled successfully!');
-      setExamForm({});
-      setEditingExamId(null);
-      fetchExams();
-    } catch (err: any) {
-      showToast('error', err.message || 'Error saving live exam');
-    } finally {
-      setSubmittingExam(false);
-    }
-  };
-
+  // Live Exams: the form, list and requests live in LiveExamsPanel. The
+  // overview's Edit button hands the exam over through liveEditId.
   const handleEditExam = (exam: LiveExam) => {
-    setExamForm({
-      name: exam.name,
-      date: exam.date ? exam.date.slice(0, 10) : '',
-      isLive: exam.isLive,
-      examLink: exam.examLink || '',
-      passage: exam.passage,
-      timeLimit: exam.timeLimit,
-      startTime: exam.startTime || '',
-      endTime: exam.endTime || ''
-    });
-    setEditingExamId(exam._id);
+    setLiveEditId(exam._id);
     setActiveTab('live-exams');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-
-  const handleDeleteExam = async (id: string) => {
-    const exam = exams.find(e => e._id === id);
-    try {
-      const result = await deleteDirectlyOrRequest({
-        isSuperAdmin: superAdmin,
-        type: 'live_exam',
-        itemId: id,
-        itemName: exam?.name || 'Live exam',
-        confirmMessage: 'Are you sure you want to permanently delete this Live Exam?',
-        executeDelete: async () => {
-          const token = getAccessToken();
-          const response = await fetch(`${API_CONFIG.BASE_URL}/live-exams/${id}`, {
-            method: 'DELETE',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            }
-          });
-          if (!response.ok) throw new Error('Failed to delete exam');
-          fetchExams();
-        }
-      });
-      if (result === 'deleted') showToast('success', 'Live Exam deleted successfully');
-      if (result === 'requested') showToast('success', 'Deletion request sent to Super Admin');
-    } catch (err: any) {
-      showToast('error', err.message || 'Failed to delete exam');
-    }
-  };
+  const clearLiveEditId = useCallback(() => setLiveEditId(null), []);
 
   const handleToggleExamLive = async (exam: LiveExam) => {
     const prevLive = exam.isLive;
@@ -267,7 +162,7 @@ const ExamCompetition: React.FC = () => {
         }
       });
       if (response.ok) {
-        showToast('success', `Exam "${exam.name}" is now ${!prevLive ? 'LIVE' : 'OFFLINE'}`);
+        showToast('success', `"${exam.name}" is now ${!prevLive ? 'active' : 'off'}`);
         fetchExams();
       } else {
         setExams(prev => prev.map(e => e._id === exam._id ? { ...e, isLive: prevLive } : e));
@@ -286,13 +181,15 @@ const ExamCompetition: React.FC = () => {
   };
 
   // --- 2. Tournament / Competition State ---
+  // Placeholders only until the server's settings load; saving and the
+  // switches stay disabled until then, so these zeros are never written.
   const [compSettings, setCompSettings] = useState<CompetitionSettings>({
     isRegistrationActive: false,
     isCompetitionActive: false,
-    entryFee: 10,
-    maxSlots: 100,
-    minSlots: 10,
-    prizes: { first: 100, second: 50, third: 25 },
+    entryFee: 0,
+    maxSlots: 0,
+    minSlots: 0,
+    prizes: { first: 0, second: 0, third: 0 },
     passage: '',
     status: 'upcoming',
     forceActivate: false,
@@ -300,15 +197,18 @@ const ExamCompetition: React.FC = () => {
   });
 
   const [rawInputs, setRawInputs] = useState({
-    entryFee: '10',
-    minSlots: '10',
-    maxSlots: '100',
-    prizeFirst: '100',
-    prizeSecond: '50',
-    prizeThird: '25',
+    entryFee: '',
+    minSlots: '',
+    maxSlots: '',
+    prizeFirst: '',
+    prizeSecond: '',
+    prizeThird: '',
   });
 
   const [registrations, setRegistrations] = useState<any[]>([]);
+  // Automatic refunds recorded on the competition (no seat, cancelled, or
+  // registration not completed within 10 minutes of payment).
+  const [refunds, setRefunds] = useState<any[]>([]);
   const [results, setResults] = useState<any[]>([]);
   const [regSearchTerm, setRegSearchTerm] = useState('');
   const [resultSearchTerm, setResultSearchTerm] = useState('');
@@ -359,13 +259,20 @@ const ExamCompetition: React.FC = () => {
   };
 
   const handleToggleAutoSave = async (key: string, value: boolean) => {
+    if (!competitionStatus) {
+      showToast('error', 'Tournament settings are still loading.');
+      return;
+    }
     setCompSettings(prev => ({ ...prev, [key]: value }));
     setSavingComp(true);
 
-    const updatedSettings = { ...compSettings, [key]: value };
+    // Send only the switch being flipped, so unsaved edits to fees, prizes
+    // or the passage are never saved by accident.
+    const updatedSettings: Record<string, unknown> = { [key]: value };
 
     if (key === 'forceActivate') {
       if (value) {
+        delete updatedSettings.forceActivate;
         updatedSettings.isCompetitionActive = true;
         updatedSettings.forceActivate = true;
         setCompSettings(prev => ({ ...prev, isCompetitionActive: true }));
@@ -374,8 +281,6 @@ const ExamCompetition: React.FC = () => {
         showToast('info', 'Force Activate disabled');
         return;
       }
-    } else {
-      delete (updatedSettings as any).forceActivate;
     }
 
     const result = await updateCompetitionSettings(updatedSettings);
@@ -388,12 +293,17 @@ const ExamCompetition: React.FC = () => {
       fetchCompetitionStatus();
     } else {
       showToast('error', result.message || 'Failed to update setting');
-      setCompSettings(prev => ({ ...prev, [key]: !value }));
+      // Re-sync every switch from the server rather than guessing.
+      fetchCompetitionStatus();
     }
     setSavingComp(false);
   };
 
   const handleSaveCompSettings = async () => {
+    if (!competitionStatus) {
+      showToast('error', 'Tournament settings are still loading.');
+      return;
+    }
     setSavingComp(true);
     const result = await updateCompetitionSettings(compSettings);
     if (result.success) {
@@ -414,17 +324,6 @@ const ExamCompetition: React.FC = () => {
       .trim();
     setCompSettings(prev => ({ ...prev, passage: cleaned }));
     showToast('info', 'Passage text cleaned and normalized');
-  };
-
-  const handleCleanExamPassageSpaces = () => {
-    if (!examForm.passage) return;
-    const cleaned = examForm.passage
-      .replace(/[ \t]+/g, ' ')
-      .replace(/\n\s+/g, '\n')
-      .replace(/\s+\n/g, '\n')
-      .trim();
-    setExamForm(prev => ({ ...prev, passage: cleaned }));
-    showToast('info', 'Exam passage cleaned');
   };
 
   // Bulk actions
@@ -497,7 +396,9 @@ const ExamCompetition: React.FC = () => {
   };
 
   // Calculations for Overview Metrics
+  // "Live" means the IST window is open right now, not just switched on.
   const activeLiveExamsCount = exams.filter(e => e.isLive).length;
+  const openNowLiveExamsCount = exams.filter(e => e.status === 'live').length;
   const totalPrizePool = (compSettings.prizes.first || 0) + (compSettings.prizes.second || 0) + (compSettings.prizes.third || 0);
 
   const getCompStatusBadge = () => {
@@ -551,14 +452,6 @@ const ExamCompetition: React.FC = () => {
       return 0;
     });
   }, [results, resultSearchTerm, sortBy, sortOrder]);
-
-  // Real-time Text Diagnostics for Live Exam
-  const examPassageText = examForm.passage || '';
-  const examWords = useMemo(() => examPassageText.trim().split(/\s+/).filter(Boolean).length, [examPassageText]);
-  const examCharsWithSpaces = examPassageText.length;
-  const examCharsNoSpaces = useMemo(() => examPassageText.replace(/\s+/g, '').length, [examPassageText]);
-  const examStandardWords = useMemo(() => Math.round(examCharsWithSpaces / 5), [examCharsWithSpaces]);
-  const examEstimatedTime = useMemo(() => examWords > 0 ? (examWords / 35).toFixed(1) : '0.0', [examWords]);
 
   // Real-time Text Diagnostics for Tournament
   const compPassageText = compSettings.passage || '';
@@ -692,11 +585,11 @@ const ExamCompetition: React.FC = () => {
                             <FontAwesomeIcon icon={faBroadcastTower} />
                           </div>
                           <div className="pipeline-meta">
-                            <span className="pipeline-card-title">Live Exam Slots</span>
-                            <div className="pipeline-card-value">{loadingExams ? '—' : exams.length} <span className="val-sub">Slots ({activeLiveExamsCount} Live)</span></div>
+                            <span className="pipeline-card-title">Daily Live Tests</span>
+                            <div className="pipeline-card-value">{loadingExams ? '—' : activeLiveExamsCount} <span className="val-sub">Active ({openNowLiveExamsCount} open now)</span></div>
                           </div>
                         </div>
-                        <p className="pipeline-card-desc">Scheduled test sessions with official timing windows</p>
+                        <p className="pipeline-card-desc">Free daily tests with a fixed IST window, {exams.length} in total</p>
                         <div className="pipeline-card-footer">
                           <span className="pipeline-flow-hint">Schedule Exams <FontAwesomeIcon icon={faArrowRight} /></span>
                         </div>
@@ -823,8 +716,8 @@ const ExamCompetition: React.FC = () => {
                 <div className="recent-passages-card">
                   <div className="recent-passages-head">
                     <div className="head-title-group">
-                      <h4>Scheduled Live Exam Slots ({exams.length})</h4>
-                      <span className="head-sub">Instant overview of scheduled government typing mock tests</span>
+                      <h4>Daily Live Tests ({exams.length})</h4>
+                      <span className="head-sub">Free daily tests; status computed in IST</span>
                     </div>
                     <button type="button" className="view-all-link-btn" onClick={() => setActiveTab('live-exams')}>
                       Open Scheduler Tab →
@@ -835,10 +728,10 @@ const ExamCompetition: React.FC = () => {
                     <table className="passages-table">
                       <thead>
                         <tr>
-                          <th style={{ width: '28%' }}>Exam Name &amp; Date</th>
-                          <th style={{ width: '18%' }}>Live Timing Window</th>
-                          <th style={{ width: '14%' }}>Time Limit</th>
-                          <th style={{ width: '16%' }}>Live Status</th>
+                          <th style={{ width: '28%' }}>Exam &amp; Last Day</th>
+                          <th style={{ width: '18%' }}>Daily Window (IST)</th>
+                          <th style={{ width: '14%' }}>Duration</th>
+                          <th style={{ width: '16%' }}>Status</th>
                           <th style={{ width: '24%', textAlign: 'center' }}>Quick Actions</th>
                         </tr>
                       </thead>
@@ -855,11 +748,11 @@ const ExamCompetition: React.FC = () => {
                               <td className="title-td">
                                 <strong className="p-title">{exam.name}</strong>
                                 <div className="p-meta-tags">
-                                  <span className="p-word-count"><FontAwesomeIcon icon={faCalendarAlt} /> {new Date(exam.date).toLocaleDateString()}</span>
+                                  <span className="p-word-count"><FontAwesomeIcon icon={faCalendarAlt} /> {exam.endDate || '—'}</span>
                                 </div>
                               </td>
                               <td>
-                                {exam.startTime && exam.endTime ? (
+                                {exam.startTime && exam.endTime && exam.startTime !== exam.endTime ? (
                                   <span className="exam-timing-badge">{exam.startTime} – {exam.endTime}</span>
                                 ) : (
                                   <span style={{ color: '#94a3b8', fontSize: '12px' }}>All Day</span>
@@ -869,9 +762,9 @@ const ExamCompetition: React.FC = () => {
                                 <strong style={{ color: '#0f172a' }}>{exam.timeLimit} min</strong>
                               </td>
                               <td>
-                                <span className={`exam-status-pill ${exam.isLive ? 'is-live' : 'is-offline'}`}>
+                                <span className={`exam-status-pill ${exam.status === 'live' ? 'is-live' : 'is-offline'}`}>
                                   <span className="status-dot"></span>
-                                  {exam.isLive ? 'LIVE NOW' : 'OFFLINE'}
+                                  {LIVE_STATUS_LABEL[exam.status || (exam.isLive ? 'upcoming' : 'inactive')]}
                                 </span>
                               </td>
                               <td className="passage-actions">
@@ -880,7 +773,7 @@ const ExamCompetition: React.FC = () => {
                                     type="button" 
                                     className={`exam-live-toggle-btn ${exam.isLive ? 'stop-mode' : 'start-mode'}`}
                                     onClick={() => handleToggleExamLive(exam)}
-                                    title={exam.isLive ? 'Stop Live Exam' : 'Start Live Broadcast'}
+                                    title={exam.isLive ? 'Switch off this daily live test' : 'Activate this daily live test'}
                                   >
                                     <FontAwesomeIcon icon={exam.isLive ? faStopCircle : faBroadcastTower} />
                                     <span>{exam.isLive ? 'Stop' : 'Start'}</span>
@@ -920,295 +813,16 @@ const ExamCompetition: React.FC = () => {
                 TAB 2: LIVE EXAMS SCHEDULER (Horizontal Input Form + Diagnostics Strip)
                ========================================================================= */}
             {activeTab === 'live-exams' && (
-              <div className="passage-overview-view">
-                
-                {/* Live Exam Form Card */}
-                <form onSubmit={handleSaveExam} className="creator-full-editor-card">
-                  
-                  {/* Card Head */}
-                  <div className="creator-field-label-row" style={{ paddingBottom: '8px', borderBottom: '1px solid #f1f5f9' }}>
-                    <div className="head-title-group">
-                      <h3 className="section-subtitle" style={{ fontSize: '15px' }}>
-                        {editingExamId ? 'Edit Scheduled Live Exam' : 'Schedule New Live Exam Slot'}
-                      </h3>
-                    </div>
-                    {editingExamId && (
-                      <button 
-                        type="button" 
-                        className="cancel-edit-btn"
-                        onClick={() => { setExamForm({}); setEditingExamId(null); }}
-                      >
-                        Cancel Editing
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Horizontal Meta Fields Grid */}
-                  <div className="exam-horizontal-fields-row">
-                    
-                    {/* 1. Exam Name */}
-                    <div className="exam-h-field-item field-name">
-                      <label className="creator-field-label">Exam Title / Test Name <span className="req-star">*</span></label>
-                      <input 
-                        type="text" 
-                        name="name" 
-                        placeholder="e.g. SSC CGL Tier-II Official Mock Test Slot 1" 
-                        value={examForm.name || ''} 
-                        onChange={handleExamFormChange} 
-                        className="creator-text-input"
-                        required 
-                      />
-                    </div>
-
-                    {/* 2. Official Exam Date */}
-                    <div className="exam-h-field-item field-date">
-                      <label className="creator-field-label">Official Exam Date <span className="req-star">*</span></label>
-                      <input 
-                        type="date" 
-                        name="date" 
-                        value={examForm.date || ''} 
-                        onChange={handleExamFormChange} 
-                        className="creator-text-input"
-                        required 
-                      />
-                    </div>
-
-                    {/* 3. Time Limit */}
-                    <div className="exam-h-field-item field-timelimit">
-                      <label className="creator-field-label">Time Limit (Min) <span className="req-star">*</span></label>
-                      <input 
-                        type="number" 
-                        name="timeLimit" 
-                        min={1} 
-                        placeholder="15" 
-                        value={examForm.timeLimit || ''} 
-                        onChange={handleExamFormChange} 
-                        className="creator-text-input"
-                        required 
-                      />
-                    </div>
-
-                    {/* 4. Custom Link Path */}
-                    <div className="exam-h-field-item field-path">
-                      <label className="creator-field-label">Custom Exam Path (Optional)</label>
-                      <input 
-                        type="text" 
-                        name="examLink" 
-                        placeholder="/live-exam/ssc-cgl-slot-1" 
-                        value={examForm.examLink || ''} 
-                        onChange={handleExamFormChange} 
-                        className="creator-text-input"
-                      />
-                    </div>
-
-                    {/* 5. Start Time */}
-                    <div className="exam-h-field-item field-time">
-                      <label className="creator-field-label">Live Start Time</label>
-                      <input 
-                        type="time" 
-                        name="startTime" 
-                        value={examForm.startTime || ''} 
-                        onChange={handleExamFormChange} 
-                        className="creator-text-input"
-                      />
-                    </div>
-
-                    {/* 6. End Time */}
-                    <div className="exam-h-field-item field-time">
-                      <label className="creator-field-label">Live End Time</label>
-                      <input 
-                        type="time" 
-                        name="endTime" 
-                        value={examForm.endTime || ''} 
-                        onChange={handleExamFormChange} 
-                        className="creator-text-input"
-                      />
-                    </div>
-
-                  </div>
-
-                  {/* Exam Passage Content Editor */}
-                  <div className="creator-field-group" style={{ marginTop: '12px' }}>
-                    <div className="creator-field-label-row">
-                      <label className="creator-field-label">
-                        Exam Typing Passage Content <span className="req-star">*</span>
-                      </label>
-                      <div className="editor-quick-tools">
-                        <button
-                          type="button"
-                          onClick={handleCleanExamPassageSpaces}
-                          className="quick-tool-btn"
-                          title="Remove double spaces and excessive line breaks"
-                        >
-                          <FontAwesomeIcon icon={faMagic} /> Clean Spaces
-                        </button>
-                      </div>
-                    </div>
-                    <div className="creator-textarea-wrap">
-                      <textarea
-                        name="passage"
-                        value={examForm.passage || ''}
-                        onChange={handleExamFormChange}
-                        placeholder="Paste or write the official exam typing passage here. Words, characters, standard 5-char words, and estimated typing time will calculate automatically..."
-                        className="creator-textarea"
-                        rows={7}
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  {/* Live Diagnostics Strip (Matching AddPassage 1:1) */}
-                  <div className="creator-diagnostics-strip">
-                    <div className="diag-item">
-                      <span className="diag-label">Raw Words:</span>
-                      <strong className="diag-val">{examWords}</strong>
-                    </div>
-                    <div className="diag-divider" aria-hidden="true"></div>
-                    <div className="diag-item">
-                      <span className="diag-label">Chars (With Spaces):</span>
-                      <strong className="diag-val">{examCharsWithSpaces}</strong>
-                    </div>
-                    <div className="diag-divider" aria-hidden="true"></div>
-                    <div className="diag-item">
-                      <span className="diag-label">Chars (No Spaces):</span>
-                      <strong className="diag-val">{examCharsNoSpaces}</strong>
-                    </div>
-                    <div className="diag-divider" aria-hidden="true"></div>
-                    <div className="diag-item">
-                      <span className="diag-label">Standard 5-Char Words:</span>
-                      <strong className="diag-val diag-highlight">{examStandardWords}</strong>
-                    </div>
-                    <div className="diag-divider" aria-hidden="true"></div>
-                    <div className="diag-item">
-                      <span className="diag-label"><FontAwesomeIcon icon={faClock} /> Est. Time (35 WPM):</span>
-                      <strong className="diag-val">{examEstimatedTime} min</strong>
-                    </div>
-                  </div>
-
-                  {/* Submit Button Row */}
-                  <div className="creator-actions-row">
-                    {editingExamId && (
-                      <button
-                        type="button"
-                        onClick={() => { setExamForm({}); setEditingExamId(null); }}
-                        className="creator-cancel-btn"
-                      >
-                        Cancel
-                      </button>
-                    )}
-                    <button
-                      type="submit"
-                      disabled={submittingExam}
-                      className="creator-submit-btn"
-                    >
-                      <FontAwesomeIcon icon={editingExamId ? faSave : faPlus} />
-                      <span>{submittingExam ? 'Saving Exam...' : editingExamId ? 'Update Scheduled Exam' : 'Schedule Live Exam'}</span>
-                    </button>
-                  </div>
-
-                </form>
-
-                {/* All Live Exams Table */}
-                <div className="recent-passages-card">
-                  <div className="recent-passages-head">
-                    <div className="head-title-group">
-                      <h4>All Live Exam Slots Database ({exams.length})</h4>
-                      <span className="head-sub">Manage start/stop broadcast, candidate links, and slot configurations</span>
-                    </div>
-                  </div>
-
-                  <div className="passages-table-wrapper">
-                    <table className="passages-table">
-                      <thead>
-                        <tr>
-                          <th style={{ width: '28%' }}>Exam Name &amp; Date</th>
-                          <th style={{ width: '18%' }}>Live Timing Window</th>
-                          <th style={{ width: '14%' }}>Time Limit</th>
-                          <th style={{ width: '16%' }}>Live Broadcast</th>
-                          <th style={{ width: '24%', textAlign: 'center' }}>Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {exams.length === 0 ? (
-                          <tr>
-                            <td colSpan={5} style={{ textAlign: 'center', padding: '28px', color: '#64748b' }}>
-                              No Live Exams scheduled. Fill out the form above to add your first exam.
-                            </td>
-                          </tr>
-                        ) : (
-                          exams.map((exam) => (
-                            <tr key={exam._id}>
-                              <td className="title-td">
-                                <strong className="p-title">{exam.name}</strong>
-                                <div className="p-meta-tags">
-                                  <span className="p-word-count"><FontAwesomeIcon icon={faCalendarAlt} /> {new Date(exam.date).toLocaleDateString()}</span>
-                                  <span className="p-word-count">{(exam.passage || '').trim().split(/\s+/).filter(Boolean).length} words</span>
-                                </div>
-                              </td>
-                              <td>
-                                {exam.startTime && exam.endTime ? (
-                                  <span className="exam-timing-badge">{exam.startTime} – {exam.endTime}</span>
-                                ) : (
-                                  <span style={{ color: '#94a3b8', fontSize: '12px' }}>24h Always Open</span>
-                                )}
-                              </td>
-                              <td>
-                                <strong style={{ color: '#0f172a' }}>{exam.timeLimit} min</strong>
-                              </td>
-                              <td>
-                                <span className={`exam-status-pill ${exam.isLive ? 'is-live' : 'is-offline'}`}>
-                                  <span className="status-dot"></span>
-                                  {exam.isLive ? 'LIVE NOW' : 'OFFLINE'}
-                                </span>
-                              </td>
-                              <td className="passage-actions">
-                                <div className="quick-actions-row">
-                                  <button 
-                                    type="button" 
-                                    className={`exam-live-toggle-btn ${exam.isLive ? 'stop-mode' : 'start-mode'}`}
-                                    onClick={() => handleToggleExamLive(exam)}
-                                    title={exam.isLive ? 'Stop Live Exam' : 'Start Live Broadcast'}
-                                  >
-                                    <FontAwesomeIcon icon={exam.isLive ? faStopCircle : faBroadcastTower} />
-                                    <span>{exam.isLive ? 'Stop' : 'Start'}</span>
-                                  </button>
-                                  <button 
-                                    type="button" 
-                                    className="directory-edit-btn" 
-                                    onClick={() => copyExamLink(exam._id)}
-                                    title="Copy Candidate Link"
-                                  >
-                                    <FontAwesomeIcon icon={faCopy} />
-                                    <span>Link</span>
-                                  </button>
-                                  <button 
-                                    type="button" 
-                                    className="directory-edit-btn" 
-                                    onClick={() => handleEditExam(exam)}
-                                    title="Edit Exam"
-                                  >
-                                    <FontAwesomeIcon icon={faEdit} />
-                                    <span>Edit</span>
-                                  </button>
-                                  <button 
-                                    type="button" 
-                                    className="directory-edit-btn danger-btn" 
-                                    onClick={() => handleDeleteExam(exam._id)}
-                                    title="Delete Exam"
-                                  >
-                                    <FontAwesomeIcon icon={faTrash} />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-              </div>
+              <LiveExamsPanel
+                exams={exams}
+                loading={loadingExams}
+                telegramConfigured={telegramConfigured}
+                superAdmin={superAdmin}
+                reload={fetchExams}
+                showToast={showToast}
+                editExamId={liveEditId}
+                onEditConsumed={clearLiveEditId}
+              />
             )}
 
             {/* =========================================================================
@@ -1265,7 +879,7 @@ const ExamCompetition: React.FC = () => {
                     <div className="toggle-switch-card">
                       <div className="toggle-switch-info">
                         <span className="toggle-title">Force Activate (Bypass Min Slots)</span>
-                        <p className="toggle-desc">Emergency override to start competition even if minimum slots quota is not met</p>
+                        <p className="toggle-desc">Starts the test even if the minimum registrations are not met. Prizes are not awarded below the minimum.</p>
                       </div>
                       <button 
                         type="button" 
@@ -1280,6 +894,12 @@ const ExamCompetition: React.FC = () => {
 
                   </div>
                 </div>
+
+                <TournamentLifecyclePanel
+                  superAdmin={superAdmin}
+                  showToast={showToast}
+                  onChanged={() => { loadRegistrationsData(); loadResultsData(); }}
+                />
 
                 {/* Tournament Financials & Quota Parameters */}
                 <div className="creator-full-editor-card">
@@ -1428,7 +1048,7 @@ const ExamCompetition: React.FC = () => {
                       type="button" 
                       className="creator-submit-btn" 
                       onClick={handleSaveCompSettings}
-                      disabled={savingComp}
+                      disabled={savingComp || !competitionStatus}
                     >
                       <FontAwesomeIcon icon={faSave} />
                       <span>{savingComp ? 'Saving Settings...' : 'Save Tournament Configuration'}</span>
@@ -1506,21 +1126,26 @@ const ExamCompetition: React.FC = () => {
                               <td className="title-td">
                                 <strong className="p-title">{reg.name || 'Unnamed Candidate'}</strong>
                                 <div className="p-meta-tags">
-                                  <span className="p-word-count">{reg.mobile || 'No Mobile'}</span>
+                                  {/* Masked here; search still matches the full number. Prize winners'
+                                      full numbers are in the leaderboard and results PDF for payout. */}
+                                  <span className="p-word-count">{reg.mobile ? `XXXXXX${String(reg.mobile).slice(-4)}` : 'No Mobile'}</span>
                                 </div>
                               </td>
                               <td>
                                 <code className="secret-id-code">{reg.secretId || 'N/A'}</code>
                               </td>
                               <td>
-                                <span className={`exam-status-pill ${reg.paymentStatus === 'completed' || reg.paymentStatus === 'paid' ? 'is-live' : 'is-offline'}`}>
+                                <span className={`exam-status-pill ${['completed', 'paid', 'free'].includes(reg.paymentStatus) ? 'is-live' : 'is-offline'}`}>
                                   <span className="status-dot"></span>
-                                  {reg.paymentStatus === 'completed' || reg.paymentStatus === 'paid' ? 'PAID' : 'PENDING'}
+                                  {reg.paymentStatus === 'free' ? 'FREE'
+                                    : reg.paymentStatus === 'completed' || reg.paymentStatus === 'paid' ? (reg.refundError ? 'PAID · REFUND FAILED' : 'PAID')
+                                    : reg.paymentStatus === 'refunded' ? 'REFUNDED'
+                                    : 'PENDING'}
                                 </span>
                               </td>
                               <td>
                                 <span className={`attempt-badge ${reg.hasAttempted ? 'attempted' : 'not-attempted'}`}>
-                                  {reg.hasAttempted ? '✓ Attempted' : '⏳ Pending'}
+                                  {reg.hasAttempted ? '✓ Attempted' : reg.startedAt ? 'Started, not submitted' : '⏳ Not started'}
                                 </span>
                               </td>
                               <td>
@@ -1535,6 +1160,55 @@ const ExamCompetition: React.FC = () => {
                     </table>
                   </div>
                 </div>
+
+                {refunds.length > 0 && (
+                  <div className="recent-passages-card">
+                    <div className="recent-passages-head">
+                      <div className="head-title-group">
+                        <h4>Automatic Refunds ({refunds.length})</h4>
+                        <span className="head-sub">Failed refunds must be settled by hand in the Razorpay Dashboard</span>
+                      </div>
+                    </div>
+                    <div className="passages-table-wrapper">
+                      <table className="passages-table">
+                        <thead>
+                          <tr>
+                            <th style={{ width: '24%' }}>Candidate &amp; Payment</th>
+                            <th style={{ width: '12%' }}>Amount</th>
+                            <th style={{ width: '14%' }}>Status</th>
+                            <th style={{ width: '34%' }}>Reason</th>
+                            <th style={{ width: '16%' }}>Date</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {refunds.map((refund, idx) => (
+                            <tr key={refund._id || `${refund.paymentId}-${idx}`}>
+                              <td className="title-td">
+                                <strong className="p-title">{refund.name || 'Unknown'}</strong>
+                                <div className="p-meta-tags">
+                                  <code className="secret-id-code">{refund.paymentId}</code>
+                                </div>
+                              </td>
+                              <td>₹{Number(refund.amount || 0)}</td>
+                              <td>
+                                <span className={`exam-status-pill ${refund.status === 'failed' ? 'is-offline' : 'is-live'}`} title={refund.error || refund.refundId || ''}>
+                                  <span className="status-dot"></span>
+                                  {refund.status === 'failed' ? 'FAILED' : refund.status === 'processed' ? 'REFUNDED' : 'PENDING'}
+                                </span>
+                              </td>
+                              <td><span style={{ fontSize: '12px', color: '#475569' }}>{refund.reason || '—'}</span></td>
+                              <td>
+                                <span style={{ fontSize: '12px', color: '#475569' }}>
+                                  {refund.createdAt ? new Date(refund.createdAt).toLocaleString() : '—'}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
 
               </div>
             )}
@@ -1634,7 +1308,9 @@ const ExamCompetition: React.FC = () => {
                             const netSpeed = item.netSpeed ?? item.speed ?? item.testResult?.netSpeed ?? 0;
                             const accuracy = item.accuracy ?? item.testResult?.accuracy ?? 0;
                             const score = item.finalScore ?? item.testResult?.finalScore ?? 0;
-                            const prize = item.prize || (rank === 1 ? compSettings.prizes.first : rank === 2 ? compSettings.prizes.second : rank === 3 ? compSettings.prizes.third : 0);
+                            // Rank and prize come from the server's shared ranking rules
+                            // (prizes are 0 when the minimum registrations were not met).
+                            const prize = Number(item.prize) || 0;
 
                             return (
                               <tr key={item.secretId || idx}>
@@ -1646,7 +1322,8 @@ const ExamCompetition: React.FC = () => {
                                 <td className="title-td">
                                   <strong className="p-title">{item.name || 'Anonymous Candidate'}</strong>
                                   <div className="p-meta-tags">
-                                    <span className="p-word-count">{item.mobile || 'No Mobile'}</span>
+                                    {/* Full number only for prize winners, who must be contacted for payout. */}
+                                    <span className="p-word-count">{item.mobile ? (prize > 0 ? item.mobile : `XXXXXX${String(item.mobile).slice(-4)}`) : 'No Mobile'}</span>
                                     <code className="secret-id-code" style={{ fontSize: '10px' }}>{item.secretId}</code>
                                   </div>
                                 </td>

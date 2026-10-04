@@ -1,12 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-  faTimes, 
-  faUser, 
-  faKey,
-  faPlay,
-  faExclamationTriangle
+import {
+  faTimes,
+  faPlay
 } from '@fortawesome/free-solid-svg-icons';
 import { useCompetition } from '../../contexts/CompetitionContext';
 import Toast, { ToastType } from '../Toast/Toast';
@@ -53,26 +50,24 @@ const CompetitionJoinModal: React.FC<CompetitionJoinModalProps> = ({ isOpen, onC
 
     const result = await joinCompetition({
       name: formData.name.trim(),
-      secretId: formData.secretId.trim()
+      secretId: formData.secretId.trim().toUpperCase()
     });
 
     if (result.success) {
-      showToast('success', 'Competition joined successfully!');
       onJoinSuccess(result.data);
       setFormData({ name: '', secretId: '' });
-      setTimeout(() => {
-        onClose();
-        // Navigate to competition test
-        navigate('/competition-test', { 
-          state: { 
-            competitionData: {
-              secretId: result.data.secretId,
-              name: result.data.name,
-              competitionId: result.data.competitionId
-            }
+      onClose();
+      // Only the entrant's name and ID travel to the test page. The passage
+      // and the server timer are fetched there when "Start Test" is pressed,
+      // so a reload cannot lose them.
+      navigate('/competition-test', {
+        state: {
+          competitionData: {
+            secretId: result.data.secretId,
+            name: result.data.name
           }
-        });
-      }, 2000);
+        }
+      });
     } else {
       showToast('error', result.message || 'Failed to join competition');
     }
@@ -134,7 +129,7 @@ const CompetitionJoinModal: React.FC<CompetitionJoinModalProps> = ({ isOpen, onC
                   name="secretId"
                   value={formData.secretId}
                   onChange={handleInputChange}
-                  placeholder="Enter your secret ID (e.g., TH2025-1234)"
+                  placeholder={`Enter your secret ID (e.g., TH${new Date().getFullYear()}-XXXXXXXXXX)`}
                   required
                 />
               </div>
@@ -161,8 +156,10 @@ const CompetitionJoinModal: React.FC<CompetitionJoinModalProps> = ({ isOpen, onC
             <div className="competition-join-terms">
               <p>
                 <strong>Note:</strong> Make sure your name matches exactly with your registration. 
-                The competition test is 10 minutes long and can only be attempted once. 
-                If you've already attempted, you cannot join again.
+                {competitionStatus?.durationSeconds
+                  ? `The competition test is ${Math.round(competitionStatus.durationSeconds / 60)} minutes long and can only be attempted once. `
+                  : 'The competition test can only be attempted once. '}
+                Your timer starts on the server when you press Start Test on the next screen.
               </p>
             </div>
           </div>

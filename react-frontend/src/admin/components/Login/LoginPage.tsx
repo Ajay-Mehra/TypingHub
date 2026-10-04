@@ -75,7 +75,7 @@ const formatDeadline = (value?: string | null): string => {
 
 /* Two full rows of four. Every path is a real route in App.tsx. */
 const QUICK_LINKS: QuickLink[] = [
-  { id: 'live-test', title: 'Live Typing Test', desc: 'Real-time exam simulation with live ranking', icon: faGlobe, color: 'blue', label: 'Mock Exam', path: '/live-typing-test' },
+  { id: 'live-test', title: 'Live Typing Test', desc: 'Free daily timed test for upcoming exams', icon: faGlobe, color: 'blue', label: 'Mock Exam', path: '/live-typing-test' },
   { id: 'typing-test', title: 'Standard Practice', desc: 'Custom practice with WPM and accuracy analytics', icon: faKeyboard, color: 'green', label: 'Practice', path: '/typing-test' },
   { id: 'exam-wise', title: 'Exam Mocks', desc: 'Government exam patterns, department by department', icon: faTrophy, color: 'orange', label: 'Test Series', path: '/exam-wise-test' },
   { id: 'course', title: 'Typing Course', desc: 'Structured lessons from home row to exam speed', icon: faGraduationCap, color: 'purple', label: 'Learning', path: '/typing-course' },

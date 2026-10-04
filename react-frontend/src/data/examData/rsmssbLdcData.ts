@@ -256,7 +256,7 @@ export const rsmssbLdcData: ExamInfoData = {
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' }
   ],
   disclaimer: {
-    "text": "Independent typing preparation. The RSSB archive entry was found, but its linked 2024 instructions PDF was unavailable during this update. No unverified efficiency-software task, editing restriction or minimum marks is asserted as a current official rule.",
+    "text": "Independent typing preparation. RSSB's 2024 Phase-II instructions (12 December 2024) set four 10-minute papers of 25 marks each (Hindi and English speed, Hindi and English efficiency in MS Word/Excel 2013), with a minimum of 9 marks in each. Confirm the scheme for your own cycle.",
     "officialUrl": "https://rssb.rajasthan.gov.in",
     "officialLabel": "RSSB official website"
   }

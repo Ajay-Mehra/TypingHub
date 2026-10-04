@@ -4,6 +4,7 @@ const {
   getCompetitionStatus,
   registerForCompetition,
   joinCompetition,
+  startCompetitionAttempt,
   submitCompetitionResult,
   getPublicResults,
   getAllRegistrations,
@@ -13,7 +14,10 @@ const {
   deleteAllResults,
   publishResults,
   unpublishResults,
-  downloadResultsPDF
+  downloadResultsPDF,
+  startNewCompetition,
+  cancelCompetition,
+  getCompetitionHistory
 } = require('../controllers/competitionController');
 const { verifySuperAdmin, requireDepartment } = require('../middleware/authMiddleware');
 const { DEPARTMENTS, hasDepartmentAccess } = require('../constants/adminDepartments');
@@ -49,6 +53,7 @@ router.get('/status', detectAdmin, getCompetitionStatus);
 router.get('/public-results', getPublicResults);
 router.post('/register', registerForCompetition);
 router.post('/join', joinCompetition);
+router.post('/start', startCompetitionAttempt);
 router.post('/submit-result', submitCompetitionResult);
 
 // Admin routes (protected)
@@ -60,12 +65,11 @@ router.delete('/admin/results', verifySuperAdmin, deleteAllResults);
 router.post('/admin/publish-results', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), publishResults);
 router.post('/admin/unpublish-results', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), unpublishResults);
 router.get('/admin/download-results', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), downloadResultsPDF);
+router.get('/admin/history', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), getCompetitionHistory);
+// Archives the current competition (registrations and results are kept) and
+// creates a fresh closed one.
+router.post('/admin/new', requireDepartment(DEPARTMENTS.EXAM_COMPETITION), startNewCompetition);
+// Moves money (refunds every paid entry), so Super Admin only.
+router.post('/admin/cancel', verifySuperAdmin, cancelCompetition);
 
 module.exports = router;
-
-
-
-
-
-
-

@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
+import {
   faExclamationTriangle,
-  faTimes,
   faTrophy,
   faPlay,
   faShieldAlt,
@@ -12,270 +11,357 @@ import {
   faKeyboard,
   faHourglassEnd,
   faLock,
-  faWifi
+  faWifi,
+  faCheckCircle
 } from '@fortawesome/free-solid-svg-icons';
 import { useCompetition } from '../contexts/CompetitionContext';
 import TypingEngine from '../components/common/TypingEngine';
-import Toast, { ToastType } from '../components/Toast/Toast';
 import './CompetitionTypingTest.css';
 
-interface CompetitionTestData {
+interface Entrant {
   secretId: string;
   name: string;
-  competitionId: string;
-  passage?: string; // Optional passage field
 }
+
+interface ServerResult {
+  grossSpeed: number;
+  netSpeed: number;
+  accuracy: number;
+  wordAccuracy: number;
+  mistakes: number;
+  totalWords: number;
+  correctWords: number;
+  timeTaken: number;
+  finalScore: number;
+  provisionalRank: number | null;
+  totalParticipants: number;
+}
+
+type Phase = 'checking' | 'instructions' | 'starting' | 'running' | 'submitting' | 'result' | 'blocked';
+
+// Only the entrant's own name and secret ID are kept, for this browser tab,
+// so a reload can resume the attempt. The passage is always fetched again
+// from the server.
+const STORAGE_KEY = 'th-competition-entrant';
+
+const readStoredEntrant = (): Entrant | null => {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && parsed.secretId && parsed.name ? { secretId: String(parsed.secretId), name: String(parsed.name) } : null;
+  } catch {
+    return null;
+  }
+};
+
+const storeEntrant = (entrant: Entrant | null) => {
+  try {
+    if (entrant) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(entrant));
+    else sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Storage blocked: the attempt still works, it just cannot resume after a reload.
+  }
+};
+
+const minutesLabel = (seconds: number) => {
+  const minutes = Math.max(0, Math.ceil(seconds / 60));
+  return `${minutes} minute${minutes === 1 ? '' : 's'}`;
+};
 
 const CompetitionTypingTest: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { submitCompetitionResult } = useCompetition();
+  const { joinCompetition, startCompetitionAttempt, submitCompetitionResult } = useCompetition();
 
-  const [competitionData, setCompetitionData] = useState<CompetitionTestData | null>(null);
-  const [showWarning, setShowWarning] = useState(true);
-  const [testCompleted, setTestCompleted] = useState(false);
-  const [toast, setToast] = useState<{
-    show: boolean;
-    type: ToastType;
-    message: string;
-  }>({
-    show: false,
-    type: 'info',
-    message: ''
-  });
-  
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [entrant, setEntrant] = useState<Entrant | null>(null);
+  const [phase, setPhase] = useState<Phase>('checking');
+  const [message, setMessage] = useState('');
+  const [durationSeconds, setDurationSeconds] = useState(0);
+  const [resumeSeconds, setResumeSeconds] = useState<number | null>(null);
+  const [passage, setPassage] = useState('');
+  const [timeLimit, setTimeLimit] = useState(0);
+  const [result, setResult] = useState<ServerResult | null>(null);
+  const [submitError, setSubmitError] = useState('');
+  const pendingSubmission = useRef<{ typedText: string; backspaces: number } | null>(null);
 
+  // Resolve who is entering: navigation state from the join dialog, or the
+  // same tab's stored entry after a reload.
   useEffect(() => {
-    // Get competition data from location state
-    const data = location.state?.competitionData;
-    if (!data) {
-      showToast('error', 'No competition data found. Please join the competition first.');
-      navigate('/');
+    const fromState = location.state?.competitionData;
+    const next: Entrant | null = fromState && fromState.secretId && fromState.name
+      ? { secretId: String(fromState.secretId), name: String(fromState.name) }
+      : readStoredEntrant();
+    if (!next) {
+      setMessage('No competition entry found. Please join the competition from the home page with your name and secret ID.');
+      setPhase('blocked');
       return;
     }
-    setCompetitionData(data);
-  }, [location.state, navigate]);
+    storeEntrant(next);
+    setEntrant(next);
+  }, [location.state]);
 
-  const handleStartTest = () => {
-    setShowWarning(false);
-  };
-
-    const handleTestComplete = async (testResults: any) => {
-    if (!competitionData || testCompleted) return;
-    
-    setTestCompleted(true);
-    
-    // Validate competition data
-    if (!competitionData.secretId) {
-      console.error('Missing competition secretId:', competitionData);
-      showToast('error', 'Competition data is incomplete. Please try again.');
-      return;
-    }
-    
-          // Prepare the data to be sent with better fallbacks
-      const submissionData = {
-        secretId: competitionData.secretId,
-        name: competitionData.name, // Add name field for backend validation
-        grossSpeed: Number(testResults.grossSpeed || testResults.netSpeed || 0),
-        netSpeed: Number(testResults.netSpeed || 0),
-        accuracy: Number(testResults.accuracy || 0),
-        wordAccuracy: Number(testResults.accuracy || 0), // Use accuracy for wordAccuracy
-        mistakes: Number(testResults.mistakes || 0),
-        backspaces: Number(testResults.backspaces || 0),
-        totalWords: Number(testResults.totalWords || 0),
-        correctWords: Number(testResults.correctWords || 0),
-        incorrectWords: Number(testResults.incorrectWords || 0),
-        timeTaken: Number(testResults.timeTaken || 600), // 10 minutes in seconds
-        typedText: testResults.typedText || '',
-        passage: competitionData.passage || ''
-      };
-    
-    // Validate required fields. typedText is mandatory: the server scores the
-    // attempt from it and ignores the client-computed speed/accuracy numbers.
-    if (!submissionData.secretId || !submissionData.typedText) {
-      console.error('Competition submission is missing required fields.');
-      showToast('error', 'Test results are incomplete. Please try again.');
-      setTestCompleted(false);
-      return;
-    }
-    
-    
-    setIsSubmitting(true);
-      
-      try {
-        // Submit comprehensive competition result
-        const result = await submitCompetitionResult(submissionData);
-
-      if (result.success) {
-        // Show simple success message without detailed results
-        showToast('success', '🎉 Test submitted successfully! Redirecting to home page...');
-        
-        // Redirect to home page immediately (within 1 second)
-        setTimeout(() => {
-          navigate('/');
-        }, 1000); // 1 second delay
-      } else {
-        console.error('Competition result submission failed:', result);
-        showToast('error', result.message || 'Failed to submit test result');
+  // Ask the server where this entrant stands: not started, or mid-attempt.
+  useEffect(() => {
+    if (!entrant) return;
+    let alive = true;
+    (async () => {
+      const res = await joinCompetition(entrant);
+      if (!alive) return;
+      if (!res.success) {
+        setMessage(res.message || 'Could not open the competition.');
+        setPhase('blocked');
+        if (res.status === 410 || /already attempted/i.test(res.message || '')) storeEntrant(null);
+        return;
       }
-    } catch (error) {
-      console.error('Error submitting competition result:', error);
-      showToast('error', 'Error submitting test result. Please contact support.');
-    } finally {
-      setIsSubmitting(false);
+      setDurationSeconds(Number(res.data?.durationSeconds) || 0);
+      setResumeSeconds(res.data?.started ? Number(res.data.remainingSeconds) || 0 : null);
+      setPhase('instructions');
+    })();
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entrant]);
+
+  const handleStartTest = async () => {
+    if (!entrant) return;
+    setPhase('starting');
+    const res = await startCompetitionAttempt(entrant);
+    if (!res.success || !res.data?.passage) {
+      setMessage(res.message || 'Could not start the competition. Please try again.');
+      setPhase('blocked');
+      if (res.status === 410) storeEntrant(null);
+      return;
     }
+    setPassage(String(res.data.passage));
+    setTimeLimit(Math.max(1, Number(res.data.remainingSeconds) || 0));
+    setPhase('running');
   };
 
-  const showToast = (type: ToastType, message: string) => {
-    setToast({ show: true, type, message });
-    setTimeout(() => {
-      setToast({ show: false, type: 'info', message: '' });
-    }, 5000);
-  };
+  const sendSubmission = useCallback(async () => {
+    if (!entrant || !pendingSubmission.current) return;
+    setPhase('submitting');
+    setSubmitError('');
+    const res = await submitCompetitionResult({
+      secretId: entrant.secretId,
+      name: entrant.name,
+      typedText: pendingSubmission.current.typedText,
+      backspaces: pendingSubmission.current.backspaces
+    });
+    if (res.success) {
+      pendingSubmission.current = null;
+      storeEntrant(null);
+      setResult(res.data as ServerResult);
+      setPhase('result');
+    } else {
+      setSubmitError(res.message || 'Your result could not be submitted.');
+      setPhase('result');
+    }
+  }, [entrant, submitCompetitionResult]);
+
+  const handleTestComplete = useCallback((testResults: Record<string, unknown>) => {
+    if (pendingSubmission.current || phase !== 'running') return;
+    // Only the typed text is used for scoring; the server measures the time
+    // itself and recomputes speed and accuracy against its own passage.
+    pendingSubmission.current = {
+      typedText: String(testResults.typedText || ''),
+      backspaces: Number(testResults.backspaces || 0)
+    };
+    sendSubmission();
+  }, [phase, sendSubmission]);
 
   const handleExit = () => {
-    if (window.confirm('Are you sure you want to exit? You cannot retake the competition test.')) {
-      navigate('/');
-    }
+    const running = phase === 'running';
+    const text = running
+      ? 'Leave the test? Your timer keeps running on the server and you cannot restart it.'
+      : 'Leave this page?';
+    if (window.confirm(text)) navigate('/');
   };
 
-  if (!competitionData) {
+  const helmet = (
+    <Helmet>
+      <title>Weekly Typing Competition Test — TypingHub</title>
+      <meta name="robots" content="noindex, nofollow" />
+      <meta name="description" content="Entry page for registered participants of the TypingHub weekly typing competition." />
+    </Helmet>
+  );
+
+  if (phase === 'checking' || phase === 'starting') {
     return (
-      <div className="competition-test-loading">
-        <div className="loading-spinner"></div>
-        <p>Loading competition test...</p>
-      </div>
+      <>
+        {helmet}
+        <div className="competition-test-loading">
+          <div className="loading-spinner"></div>
+          <p>{phase === 'starting' ? 'Starting your attempt...' : 'Checking your competition entry...'}</p>
+        </div>
+      </>
     );
   }
 
-  // Without the server-issued passage the attempt cannot be scored, so refuse
-  // to start rather than running the candidate against the wrong text.
-  if (!competitionData.passage) {
+  if (phase === 'blocked') {
     return (
-      <div className="competition-test-loading">
-        <p>
-          We could not load the competition passage. Please re-join the
-          competition from the home page and try again.
-        </p>
-        <button className="exit-btn" onClick={() => navigate('/')}>Back to Home</button>
-      </div>
+      <>
+        {helmet}
+        <div className="competition-test-loading">
+          <p>{message}</p>
+          <button className="exit-btn" onClick={() => navigate('/')}>Back to Home</button>
+        </div>
+      </>
     );
   }
 
-  // Competition test configuration - 10 minutes
-  const competitionConfig = {
-    testName: 'Weekly Competition Test',
-    timeLimit: 600, // 10 minutes (600 seconds)
-    passageCategory: 'general',
-    // Must be the passage the server handed back from /join. There used to be a
-    // hardcoded fallback here, which was worse than useless now that the server
-    // re-scores the attempt against its OWN copy of the passage: typing the
-    // fallback perfectly would score close to zero. The guard above redirects
-    // rather than letting anyone start against the wrong text.
-    customPassage: competitionData.passage as string,
-    qualificationCriteria: {
-      minWpm: 20,
-      minAccuracy: 80
-    },
-    onTestComplete: handleTestComplete // Callback for when test is completed
-  };
-  
+  if (phase === 'running') {
+    const competitionConfig = {
+      testName: 'Weekly Competition Test',
+      timeLimit,
+      passageCategory: 'general',
+      customPassage: passage,
+      disableBackspace: true,
+      qualificationCriteria: {
+        minWpm: 20,
+        minAccuracy: 80
+      }
+    };
+    return (
+      <>
+        {helmet}
+        <TypingEngine
+          config={competitionConfig}
+          hideDurationSelector
+          hidePassageSelector
+          hideReportModal
+          hidePauseRestart
+          autoStart
+          onTestComplete={handleTestComplete}
+        />
+      </>
+    );
+  }
 
-  return (
-    <>
-      <Helmet>
-        <title>Weekly Typing Competition Test — TypingHub</title>
-        <meta name="description" content="Participate in the TypingHub weekly typing competition. Compete against typing aspirants nationwide and win certificates." />
-        <link rel="canonical" href="https://typinghub.in/competition-test" />
-        <meta property="og:title" content="Weekly Typing Competition Test — TypingHub" />
-        <meta property="og:description" content="Participate in the TypingHub weekly typing competition. Compete against typing aspirants nationwide." />
-        <meta property="og:url" content="https://typinghub.in/competition-test" />
-        <meta name="twitter:card" content="summary" />
-      </Helmet>
-
-      {showWarning ? (
-        <div className="competition-test-container">
-          <div className="competition-test-header">
-            <div className="header-left">
-              <h1>
-                <FontAwesomeIcon icon={faTrophy} />
-                Weekly Competition Test
-              </h1>
-              <p>Welcome, {competitionData.name} (ID: {competitionData.secretId})</p>
+  if (phase === 'submitting') {
+    return (
+      <>
+        {helmet}
+        <div className="submission-loading">
+          <div className="submission-loading-inner">
+            <div className="submission-icon-ring">
+              <div className="submission-spinner"></div>
+              <FontAwesomeIcon icon={faTrophy} className="submission-trophy-icon" />
             </div>
-            <div className="header-right">
-              <button className="exit-btn" onClick={handleExit}>
-                Exit
-              </button>
-            </div>
+            <h3>Submitting Your Result...</h3>
+            <p>Please wait while the server scores your attempt. Do not close this page.</p>
           </div>
+        </div>
+      </>
+    );
+  }
 
+  if (phase === 'result') {
+    return (
+      <>
+        {helmet}
+        <div className="competition-test-container">
           <div className="competition-warning">
             <div className="warning-content">
-              <h3>
-                <FontAwesomeIcon icon={faExclamationTriangle} />
-                Important Instructions
-              </h3>
-              <ul>
-                <li><FontAwesomeIcon icon={faShieldAlt} />You can only attempt this test once</li>
-                <li><FontAwesomeIcon icon={faClock} />Test duration is 10 minutes</li>
-                <li><FontAwesomeIcon icon={faKeyboard} />No backspace, delete, or arrow keys allowed</li>
-                <li><FontAwesomeIcon icon={faHourglassEnd} />Test will end automatically when time expires</li>
-                <li><FontAwesomeIcon icon={faLock} />Results will be final and cannot be changed</li>
-                <li><FontAwesomeIcon icon={faWifi} />Make sure you have a stable internet connection</li>
-              </ul>
-              <button className="start-test-btn" onClick={handleStartTest}>
-                <FontAwesomeIcon icon={faPlay} />
-                Start Test
-              </button>
+              {result ? (
+                <>
+                  <h3>
+                    <FontAwesomeIcon icon={faCheckCircle} />
+                    Result submitted
+                  </h3>
+                  <p className="competition-result-note">
+                    These figures were calculated by the server from what you typed.
+                  </p>
+                  <dl className="competition-result-grid">
+                    <div><dt>Net speed</dt><dd>{`${result.netSpeed} WPM`}</dd></div>
+                    <div><dt>Gross speed</dt><dd>{`${result.grossSpeed} WPM`}</dd></div>
+                    <div><dt>Accuracy</dt><dd>{`${result.accuracy}%`}</dd></div>
+                    <div><dt>Mistakes</dt><dd>{result.mistakes}</dd></div>
+                    <div><dt>Words typed</dt><dd>{`${result.correctWords}/${result.totalWords} correct`}</dd></div>
+                    <div><dt>Time taken</dt><dd>{`${Math.floor(result.timeTaken / 60)}m ${result.timeTaken % 60}s`}</dd></div>
+                    <div><dt>Final score</dt><dd>{result.finalScore}</dd></div>
+                    {result.provisionalRank ? (
+                      <div><dt>Current position</dt><dd>{`${result.provisionalRank} of ${result.totalParticipants}`}</dd></div>
+                    ) : null}
+                  </dl>
+                  <p className="competition-result-note">
+                    Your position can change as other participants finish. Final ranks and prizes
+                    appear on the results page once TypingHub publishes them.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h3>
+                    <FontAwesomeIcon icon={faExclamationTriangle} />
+                    Result not submitted
+                  </h3>
+                  <p className="competition-result-note">{submitError}</p>
+                  {pendingSubmission.current && (
+                    <button className="start-test-btn" onClick={sendSubmission}>
+                      Try submitting again
+                    </button>
+                  )}
+                </>
+              )}
+              <div className="competition-result-actions">
+                <Link to="/competition-results" className="competition-result-link">Competition results</Link>
+                <Link to="/" className="competition-result-link">Back to Home</Link>
+              </div>
             </div>
           </div>
-          
-
         </div>
-      ) : (
-        isSubmitting ? (
-          <div className="submission-loading">
-            <div className="submission-loading-inner">
-              <div className="submission-icon-ring">
-                <div className="submission-spinner"></div>
-                <FontAwesomeIcon icon={faTrophy} className="submission-trophy-icon" />
-              </div>
-              <h3>Submitting Your Results...</h3>
-              <p>Please wait while we process your test results. Do not close this page.</p>
-              <div className="submission-steps">
-                <div className="submission-step active">
-                  <span className="step-dot"></span>
-                  Calculating speed &amp; accuracy
-                </div>
-                <div className="submission-step active">
-                  <span className="step-dot"></span>
-                  Saving to leaderboard
-                </div>
-                <div className="submission-step">
-                  <span className="step-dot"></span>
-                  Redirecting to home...
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <TypingEngine 
-            config={competitionConfig}
-            hideDurationSelector={true}
-            onTestComplete={handleTestComplete}
-          />
-        )
-      )}
+      </>
+    );
+  }
 
-      {toast.show && (
-        <Toast
-          type={toast.type}
-          message={toast.message}
-          onClose={() => setToast({ show: false, type: 'info', message: '' })}
-        />
-      )}
+  // Instructions (before starting, or before resuming after a reload).
+  const resuming = resumeSeconds !== null;
+  return (
+    <>
+      {helmet}
+      <div className="competition-test-container">
+        <div className="competition-test-header">
+          <div className="header-left">
+            <h1>
+              <FontAwesomeIcon icon={faTrophy} />
+              Weekly Competition Test
+            </h1>
+            <p>{`Welcome, ${entrant?.name || ''} (ID: ${entrant?.secretId || ''})`}</p>
+          </div>
+          <div className="header-right">
+            <button className="exit-btn" onClick={handleExit}>
+              Exit
+            </button>
+          </div>
+        </div>
+
+        <div className="competition-warning">
+          <div className="warning-content">
+            <h3>
+              <FontAwesomeIcon icon={faExclamationTriangle} />
+              Important Instructions
+            </h3>
+            <ul>
+              <li><FontAwesomeIcon icon={faShieldAlt} />You can only attempt this test once</li>
+              <li><FontAwesomeIcon icon={faClock} />{resuming
+                ? `Your attempt is already running: about ${minutesLabel(resumeSeconds || 0)} left`
+                : `Test duration is ${minutesLabel(durationSeconds)}. The timer starts on the server when you press Start Test and does not pause`}
+              </li>
+              <li><FontAwesomeIcon icon={faKeyboard} />Backspace, Delete and arrow keys are disabled; copy and paste are blocked</li>
+              <li><FontAwesomeIcon icon={faHourglassEnd} />The test submits automatically when time runs out</li>
+              <li><FontAwesomeIcon icon={faLock} />Your result is scored on the server and cannot be changed</li>
+              <li><FontAwesomeIcon icon={faWifi} />Keep a stable internet connection until your result is shown</li>
+            </ul>
+            {resuming && (
+              <p className="competition-result-note">
+                Text typed before the reload was not saved. Resuming shows the passage again with the remaining time.
+              </p>
+            )}
+            <button className="start-test-btn" onClick={handleStartTest}>
+              <FontAwesomeIcon icon={faPlay} />
+              {resuming ? 'Resume Test' : 'Start Test'}
+            </button>
+          </div>
+        </div>
+      </div>
     </>
   );
 };

@@ -226,7 +226,7 @@ const PrivacyPolicy: React.FC = () => {
                 </div>
                 <h3>Personal Identification</h3>
               </div>
-              <p>Full Name, Email Address, and optional Mobile Number provided voluntarily during account creation or certificate profile verification.</p>
+              <p>Full Name, Email Address, and optional Mobile Number provided voluntarily during account creation or certificate profile verification. Competition registration collects your name and mobile number, used to run the competition and contact winners; published results show names with masked mobile numbers.</p>
             </div>
 
             <div className="doc-feature-card">
@@ -316,7 +316,7 @@ const PrivacyPolicy: React.FC = () => {
                 </div>
                 <h3>Candidate Service Alerts</h3>
               </div>
-              <p>Delivering password reset tokens, security notifications, competition registration confirmations, and responsive candidate support replies.</p>
+              <p>Delivering password reset tokens, security notifications, and responsive candidate support replies.</p>
             </div>
           </div>
         </section>

@@ -381,7 +381,7 @@ const RefundPolicy: React.FC = () => {
                 </div>
                 <h3>Active Competition Rounds</h3>
               </div>
-              <p>Tournament registration and entry fees once the live competition window has formally commenced or cash leaderboards have locked.</p>
+              <p>Competition entry fees once your seat is confirmed. The exceptions are automatic full refunds when a paid seat cannot be given or TypingHub cancels the competition, as set out in the Typing Competition Rules in our Terms of Service.</p>
             </div>
           </div>
         </section>

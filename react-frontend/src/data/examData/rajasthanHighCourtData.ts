@@ -190,7 +190,7 @@ export const rajasthanHighCourtData: ExamInfoData = {
     {
       tag: 'EXAM DURATION',
       q: 'Which duration should I use?',
-      a: '5 minutes is the default practice timer here; the latest JJA/JA/Clerk Gr-II cycle is reported as a 10-minute test. Confirm the required duration for your exact post, year and approved accommodations.'
+      a: '5 minutes is the default practice timer here. The 2022 JJA / JA / Clerk Grade-II advertisement set a 5-minute Hindi and a 5-minute English speed paper (25 marks each) and a separate 10-minute efficiency paper (50 marks), with a minimum speed of 8,000 key depressions per hour. Confirm the scheme in your own advertisement.'
     },
     {
       tag: 'EVALUATION RULES',

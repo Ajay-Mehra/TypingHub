@@ -14,20 +14,14 @@ export interface PaymentOrder {
   amount: number;
   currency: string;
   receipt: string;
+  /** Publishable Razorpay key returned by the server. */
+  keyId?: string;
 }
 
 export interface PaymentVerification {
   razorpay_order_id: string;
   razorpay_payment_id: string;
   razorpay_signature: string;
-}
-
-export interface CompetitionPayment {
-  name: string;
-  mobile: string;
-  competitionId: string;
-  amount: number;
-  paymentId: string;
 }
 
 export interface CourseOrder {
@@ -45,13 +39,17 @@ class PaymentService {
 
   /**
    * Creates a COMPETITION entry order. The server derives the amount from the
-   * competition's entry fee; `receipt` is the only client-supplied field.
+   * competition's entry fee, and refuses to create an order when registration
+   * is closed, slots are full or `mobile` is already registered — so nobody
+   * pays for a seat they cannot get. `name` is kept with the pending order so
+   * an automatic refund can be attributed if registration never completes.
    */
-  async createOrder(receipt: string, competitionId?: string): Promise<PaymentOrder> {
+  async createOrder(receipt: string, mobile: string, name?: string): Promise<PaymentOrder> {
     try {
       const response = await axios.post(`${this.baseURL}/create-order`, {
         receipt,
-        competitionId
+        mobile,
+        name
       });
 
       if (response.data.success) {
@@ -104,21 +102,6 @@ class PaymentService {
       }
     } catch (error: any) {
       throw new Error(error.response?.data?.message || 'Error verifying payment');
-    }
-  }
-
-  // Process competition payment
-  async processCompetitionPayment(paymentData: CompetitionPayment): Promise<any> {
-    try {
-      const response = await axios.post(`${this.baseURL}/competition`, paymentData);
-
-      if (response.data.success) {
-        return response.data.data;
-      } else {
-        throw new Error(response.data.message || 'Payment processing failed');
-      }
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Error processing payment');
     }
   }
 

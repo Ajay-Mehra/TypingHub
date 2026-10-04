@@ -18,6 +18,7 @@ import {
   faGavel,
   faScaleUnbalanced,
   faBan,
+  faTrophy,
   faInfoCircle,
   faChevronRight,
   faKeyboard,
@@ -239,7 +240,7 @@ const TermsOfService: React.FC = () => {
                 </div>
                 <h3>Universal Platform Scope</h3>
               </div>
-              <p>These terms govern all access points including guest test sessions, registered candidate dashboards, competitive leaderboard matches, and touch-typing instructional modules.</p>
+              <p>These terms govern all access points including guest test sessions, registered candidate dashboards, weekly typing competitions, and touch-typing instructional modules.</p>
             </div>
           </div>
         </section>
@@ -258,7 +259,7 @@ const TermsOfService: React.FC = () => {
           </div>
 
           <p className="doc-prose">
-            To unlock comprehensive performance analytics, national leaderboard rankings, typing competitions, and official QR-verified skill certificates, candidates must register a valid user account:
+            To use account-based features such as saved progress, course access and QR-verified skill certificates, candidates must register a valid user account. Weekly competitions use a separate name and mobile registration, covered by the Typing Competition Rules below.
           </p>
 
           <div className="doc-card-grid-3">
@@ -289,7 +290,7 @@ const TermsOfService: React.FC = () => {
                 </div>
                 <h3>Non-Transferable Access</h3>
               </div>
-              <p>Candidate accounts are strictly non-transferable. Sharing credentials across multiple test-takers to manipulate leaderboard rankings is strictly prohibited.</p>
+              <p>Candidate accounts are strictly non-transferable. Sharing credentials across multiple test-takers to manipulate results, competition entries or certificates is strictly prohibited.</p>
             </div>
           </div>
         </section>
@@ -447,6 +448,59 @@ const TermsOfService: React.FC = () => {
               <p>Scores achieved on our practice engines reflect candidate skill under simulated conditions. Final selection and appointment remain solely at the discretion of the respective government examining bodies.</p>
             </div>
           </div>
+        </section>
+
+        {/* 8b. Competition Rules */}
+        <section className="about-section" id="competition">
+          <div className="about-section-head">
+            <div className="section-head-title-wrap">
+              <h2>
+                <FontAwesomeIcon icon={faTrophy} className="about-head-icon" />
+                Typing Competition Rules
+              </h2>
+              <p>Applies to weekly typing competitions announced on TypingHub, free or paid</p>
+            </div>
+            <span className="about-count-badge">Competitions</span>
+          </div>
+
+          <ul className="doc-clean-list">
+            <li>
+              <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />
+              <span><strong>Eligibility:</strong> one registration per Indian mobile number (10 digits, starting 6–9) per competition, with your real name (2–50 characters). Candidates under 18 need a parent or guardian’s permission to register.</span>
+            </li>
+            <li>
+              <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />
+              <span><strong>Entry:</strong> each competition is free or has a fixed entry fee in ₹, shown before you register and paid through Razorpay. Seats are limited and given first come, first served. Your seat is confirmed only when your Secret ID is shown; save it, because it cannot be recovered.</span>
+            </li>
+            <li>
+              <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />
+              <span><strong>One attempt:</strong> the timer runs on TypingHub’s server from the moment you press Start Test, for the stated duration, and does not pause for reloads, closed tabs or network loss. A result that reaches us more than 30 seconds after the time limit is not accepted. Backspace, Delete, arrow keys and pasting are disabled, and impossibly fast results are rejected.</span>
+            </li>
+            <li>
+              <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />
+              <span><strong>Scoring:</strong> our server recalculates every result from your typed text against the passage. Final score = 40% speed + 30% accuracy + 20% efficiency + 10% completion. Ties are broken by higher net speed, then higher accuracy, then the earlier submission, so every rank is unique and prizes are not split.</span>
+            </li>
+            <li>
+              <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />
+              <span><strong>Prizes:</strong> only 1st, 2nd and 3rd place win, at the amounts announced for that competition, and only if registrations reach the competition’s announced minimum. Results are published by TypingHub with names shown and mobile numbers masked.</span>
+            </li>
+            <li>
+              <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />
+              <span><strong>Winners:</strong> we contact winners on their registered mobile number after results are published. Prizes are paid by UPI or bank transfer to the winner, in the name used at registration, within 15 days of the winner sharing payment details. A prize not claimed within 14 days of our contact lapses. Prizes are subject to applicable Indian tax law.</span>
+            </li>
+            <li>
+              <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />
+              <span><strong>Refunds:</strong> if your payment is captured but a seat cannot be given (seats filled, registration closed, mobile already registered, or the fee or competition changed after payment), or your registration was not completed within 10 minutes of payment (for example, the page was closed), the full fee is refunded automatically to the original payment method. If TypingHub cancels a competition, every paid entry is refunded in full. Otherwise entry fees are not refunded, including for no-shows, late or expired attempts and non-winning entries. If an automatic refund fails, contact support with your payment ID.</span>
+            </li>
+            <li>
+              <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />
+              <span><strong>Disqualification:</strong> automated typing tools, shared or multiple registrations, or any attempt to tamper with timing or scoring lead to disqualification and loss of any prize without refund.</span>
+            </li>
+          </ul>
+
+          <p className="doc-prose">
+            The free daily tests on the Live Typing Test page are separate: they have no entry fee, prizes or rankings.
+          </p>
         </section>
 
         {/* 9. Clause 07 & 08: Governing Law & Modifications */}

@@ -381,3 +381,63 @@
     font-size: 0.8rem;
   }
 }
+
+/* ---- Server-scored result summary ---- */
+.competition-result-note {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.competition-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.competition-result-grid div {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #1e3a8a;
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.competition-result-grid dt {
+  font-size: 0.75rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.competition-result-grid dd {
+  margin: 2px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.competition-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.competition-result-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 18px;
+  border: 1.5px solid #1e3a8a;
+  border-radius: 6px;
+  color: #1e3a8a;
+  font-size: 0.83rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.competition-result-link:hover {
+  background: #eff6ff;
+}
+

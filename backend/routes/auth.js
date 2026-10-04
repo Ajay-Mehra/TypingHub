@@ -122,7 +122,8 @@ router.get('/dashboard-stats', verifyAdmin, async (req, res) => {
 
     const totalUsers = await User.countDocuments();
     const activePassages = await Passage.countDocuments();
-    const liveCompetitions = await LiveExam.countDocuments();
+    // Only exams switched on in the scheduler; drafts and old ones are not live.
+    const liveCompetitions = await LiveExam.countDocuments({ isLive: true });
     const productsListed = await Card.countDocuments();
 
     const adminsList = isSuperAdminDoc(req.admin)

@@ -3,7 +3,15 @@ import axios from 'axios';
 import { API_CONFIG } from '../config/api';
 import { getAccessToken } from '../utils/authToken';
 
-interface CompetitionStatus {
+export interface CompetitionStatus {
+  /** False when no competition has been created yet (closed defaults). */
+  exists?: boolean;
+  title?: string;
+  durationSeconds?: number;
+  startDate?: string | null;
+  endDate?: string | null;
+  /** Admin only: whether a real passage has been set. */
+  hasUsablePassage?: boolean;
   isRegistrationActive: boolean;
   isCompetitionActive: boolean;
   entryFee: number;
@@ -14,8 +22,8 @@ interface CompetitionStatus {
     second: number;
     third: number;
   };
-  // No longer returned by GET /competition/status — the passage is only
-  // handed out by /competition/join, to a caller with a valid secret ID.
+  // Only returned to administrators. Entrants receive the passage from
+  // /competition/start once their attempt's server clock is running.
   passage?: string;
   totalRegistrations: number;
   totalParticipants: number;
@@ -88,33 +96,28 @@ interface CompetitionResult {
   submittedAt: Date;
 }
 
+interface RegistrationPayload {
+  name: string;
+  mobile: string;
+  paymentId?: string;
+  razorpay_order_id?: string;
+  razorpay_signature?: string;
+}
+
 interface CompetitionContextType {
   competitionStatus: CompetitionStatus | null;
   isLoading: boolean;
   error: string | null;
   fetchCompetitionStatus: () => Promise<void>;
-  registerForCompetition: (data: { 
-    name: string; 
-    mobile: string; 
-    paymentId?: string; 
-    paymentAmount?: number; 
-  }) => Promise<{ success: boolean; data?: any; message?: string }>;
-  joinCompetition: (data: { name: string; secretId: string }) => Promise<{ success: boolean; data?: any; message?: string }>;
+  registerForCompetition: (data: RegistrationPayload) => Promise<{ success: boolean; data?: any; message?: string }>;
+  joinCompetition: (data: { name: string; secretId: string }) => Promise<{ success: boolean; data?: any; message?: string; status?: number }>;
+  startCompetitionAttempt: (data: { name: string; secretId: string }) => Promise<{ success: boolean; data?: any; message?: string; status?: number }>;
   submitCompetitionResult: (data: {
     secretId: string;
     name: string;
     /** Raw text the participant typed — the server re-scores from this. */
     typedText: string;
-    timeTaken: number;
     backspaces: number;
-    grossSpeed?: number;
-    netSpeed?: number;
-    accuracy?: number;
-    wordAccuracy?: number;
-    mistakes?: number;
-    totalWords?: number;
-    correctWords?: number;
-    incorrectWords?: number;
   }) => Promise<{ success: boolean; data?: any; message?: string }>;
   getAllRegistrations: () => Promise<{ success: boolean; data?: any; message?: string }>;
   getCompetitionResults: () => Promise<{ success: boolean; data?: any; message?: string }>;
@@ -175,12 +178,7 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
     }
   }, []);
 
-  const registerForCompetition = async (data: { 
-    name: string; 
-    mobile: string; 
-    paymentId?: string; 
-    paymentAmount?: number; 
-  }) => {
+  const registerForCompetition = async (data: RegistrationPayload) => {
     try {
       setIsLoading(true);
       setError(null);
@@ -200,8 +198,6 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
         return { success: false, message: response.data.message };
       }
     } catch (error: any) {
-      console.error('Registration error:', error);
-      console.error('Error response:', error.response?.data);
       const message = error.response?.data?.message || 'Error registering for competition';
       setError(message);
       return { success: false, message };
@@ -210,44 +206,41 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
     }
   };
 
-  const joinCompetition = async (data: { name: string; secretId: string }) => {
+  const postEntrant = async (path: 'join' | 'start', data: { name: string; secretId: string }, fallback: string) => {
     try {
       setIsLoading(true);
       setError(null);
-      
-      const response = await axios.post(`${API_CONFIG.BASE_URL}/competition/join`, data);
-      
+
+      const response = await axios.post(`${API_CONFIG.BASE_URL}/competition/${path}`, data);
+
       if (response.data.success) {
-        return { success: true, data: response.data.data };
-      } else {
-        return { success: false, message: response.data.message };
+        return { success: true, data: response.data.data, status: response.status };
       }
+      return { success: false, message: response.data.message, status: response.status };
     } catch (error: any) {
-      const message = error.response?.data?.message || 'Error joining competition';
+      const message = error.response?.data?.message || fallback;
       setError(message);
-      return { success: false, message };
+      return { success: false, message, status: error.response?.status as number | undefined };
     } finally {
       setIsLoading(false);
     }
   };
 
-  // The server recomputes every metric from `typedText` against its own copy of
-  // the passage; the speed/accuracy fields below are sent for logging only and
-  // are ignored when scoring.
+  const joinCompetition = (data: { name: string; secretId: string }) =>
+    postEntrant('join', data, 'Error joining competition');
+
+  // Starts (or resumes) the attempt. The server records the start time on the
+  // first call and returns the passage plus the seconds remaining.
+  const startCompetitionAttempt = (data: { name: string; secretId: string }) =>
+    postEntrant('start', data, 'Error starting competition');
+
+  // The server recomputes every metric from `typedText` against its own copy
+  // of the passage and measures the time taken with its own clock.
   const submitCompetitionResult = async (data: {
     secretId: string;
     name: string;
     typedText: string;
-    timeTaken: number;
     backspaces: number;
-    grossSpeed?: number;
-    netSpeed?: number;
-    accuracy?: number;
-    wordAccuracy?: number;
-    mistakes?: number;
-    totalWords?: number;
-    correctWords?: number;
-    incorrectWords?: number;
   }) => {
     try {
       setIsLoading(true);
@@ -513,6 +506,7 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
     fetchCompetitionStatus,
     registerForCompetition,
     joinCompetition,
+    startCompetitionAttempt,
     submitCompetitionResult,
     getAllRegistrations,
     getCompetitionResults,

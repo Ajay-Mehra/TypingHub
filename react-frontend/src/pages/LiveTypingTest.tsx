@@ -1,218 +1,170 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-  faClock, 
-  faKeyboard, 
-  faFileAlt, 
-  faPenToSquare, 
-  faUsers,
-  faTrophy,
+import {
   faAward,
-  faCheckCircle,
-  faExclamationTriangle,
-  faShareFromSquare,
   faBell,
-  faPlay,
-  faCalendar,
-  faHourglassHalf,
   faBookOpen,
+  faCalendar,
   faCertificate,
+  faCheckCircle,
+  faClipboardCheck,
+  faClock,
+  faFileAlt,
   faGraduationCap,
-  faClipboardCheck
+  faHourglassHalf,
+  faKeyboard,
+  faPaperPlane,
+  faPlay,
+  faShareFromSquare
 } from '@fortawesome/free-solid-svg-icons';
-import { 
-  faWhatsapp, 
-  faTelegram, 
-  faInstagram, 
-  faTwitter, 
-  faYoutube 
-} from '@fortawesome/free-brands-svg-icons';
-import TypingEngine from '../components/common/TypingEngine';
+import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import SectionHead from '../components/common/SectionHead';
 import FaqList from '../components/common/FaqList';
+import LiveExamRequestForm from '../components/LiveExam/LiveExamRequestForm';
 import { relatedGuidesForRoute } from '../data/examRelatedGuides';
+import { API_CONFIG } from '../config/api';
+import {
+  PublicLiveExam,
+  boundaryPassed,
+  clockOffset,
+  describeStatus,
+  formatIstDate,
+  formatWindow
+} from '../utils/liveExamTime';
 import '../styles/th-system.css';
 import './LiveTypingTest.css';
 
-interface LiveExam {
-  _id: string;
-  name: string;
-  date: string; // ISO
-  isLive: boolean;
-  examLink?: string;
-  timeLimit: number; // minutes
-  startTime?: string; // HH:mm
-  endTime?: string; // HH:mm
-  passage?: string;
-}
+const TELEGRAM_URL = 'https://t.me/TypingHubOfficial';
+const PAGE_TITLE = 'Live Typing Test — Free Daily Test for Upcoming Exams | TypingHub';
+const PAGE_DESCRIPTION = 'A free timed typing test opens every day in a fixed IST window for exams whose typing test is coming up. Attempt it and see your speed and accuracy report straight away.';
 
-const formatTime = (time?: string) => {
-  if (!time) return '';
-  const [h, m] = time.split(':');
-  const hour = parseInt(h, 10);
-  const minute = parseInt(m, 10);
-  const ampm = hour >= 12 ? 'PM' : 'AM';
-  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
-  return `${hour12}:${minute.toString().padStart(2, '0')} ${ampm}`;
-};
-
-// Live-exam FAQ — one source for the visible list and the FAQPage schema.
+// Live-test FAQ — one source for the visible list and the FAQPage schema.
 const liveFaqs = [
   {
-    topic: 'Joining',
-    q: 'How do I join a live typing exam?',
-    a: 'Every scheduled exam appears in the table below with its date, start time and duration. The Start button becomes active once the exam window opens — no registration form and no fee.'
+    topic: 'About',
+    q: 'What is the Live Typing Test?',
+    a: 'When an exam\'s typing test is coming up, a free test for that exam opens here every day in a fixed time window (IST), until the last day shown for it. Open this page during the window and press Start. There is no sign-up and no fee.'
   },
   {
     topic: 'Timing',
-    q: 'What happens if I join late?',
-    a: 'You can enter any time while the exam window is open, but the clock runs for the full declared duration from the moment you start. Joining late leaves you less time, so open the page a few minutes early.'
+    q: 'When is a live test open?',
+    a: 'Each exam lists its daily window in IST and the last day it runs. Before the window the page counts down to the opening time. After the window closes, the test opens again the next day until its last day.'
   },
   {
     topic: 'Scoring',
-    q: 'How is a live exam scored?',
-    a: 'Exactly like the practice test: Gross WPM, Net WPM after uncorrected mistakes, character and word accuracy, and a full and half mistake breakdown. Results are shown as soon as you submit.'
+    q: 'How is a live test scored?',
+    a: 'With the same engine and report as the practice test: Gross and Net WPM, accuracy, and the full and half mistake breakdown. The report opens as soon as you submit or the timer runs out.'
+  },
+  {
+    topic: 'Results',
+    q: 'Is there a ranking or leaderboard?',
+    a: 'No. Your report is shown only to you, in your browser. It is not saved on our server or compared with anyone else\'s result.'
   },
   {
     topic: 'Passages',
     q: 'Is the passage the same for everyone?',
-    a: 'Yes. Every candidate in a given live exam receives the identical passage, which is what makes the ranking comparable across participants.'
+    a: 'On a given day, everyone who opens the same exam\'s live test gets the same passage. The passage can change from one day to the next.'
   },
   {
     topic: 'Attempts',
-    q: 'Can I retake a live exam?',
-    a: 'A live exam is a single scored attempt, the same as the real thing. If you want unlimited retries, use the free practice test — it runs on the same engine with the same scoring.'
+    q: 'Can I attempt it more than once?',
+    a: 'Yes, while the window is open. The timer always runs for the full duration set for that exam, so start early enough to finish before the window closes.'
   },
   {
-    topic: 'Interruptions',
-    q: 'What if my connection drops mid-exam?',
-    a: 'The test runs in your browser, so a brief network drop does not stop the clock or lose your typing. Avoid refreshing or closing the tab — that ends the attempt.'
+    topic: 'Requests',
+    q: 'My exam is not listed. What can I do?',
+    a: 'Send the exam name through the request form on this page, with the expected typing test date and the notification link if you have them. Requests are reviewed by the TypingHub team; a scheduled test appears on this page and on the Telegram channel.'
   },
   {
     topic: 'Cost',
-    q: 'Is there a fee to take a live exam?',
-    a: 'No. Live typing exams are free, with no registration form. You only need to open the page while an exam window is active.'
+    q: 'Is there a fee?',
+    a: 'No. Live typing tests are free and need no registration.'
   }
 ];
 
 const LiveTypingTest: React.FC = () => {
-  const [exams, setExams] = useState<LiveExam[]>([]);
+  const [exams, setExams] = useState<PublicLiveExam[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [selectedExam, setSelectedExam] = useState<LiveExam | null>(null);
-  const [showTypingTest, setShowTypingTest] = useState<boolean>(false);
+  const [loadFailed, setLoadFailed] = useState<boolean>(false);
+  const [offset, setOffset] = useState<number>(0);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const refetching = useRef(false);
 
-  useEffect(() => {
-    let isMounted = true;
-    const fetchExams = async () => {
-      try {
-        const res = await axios.get('/api/live-exams');
-        if (!isMounted) return;
-        // Backend returns only isLive:true exams, filtered by time window
-        // A non-array body (proxy error page, prerender stub) must not crash the page.
-        setExams(Array.isArray(res.data) ? res.data as LiveExam[] : []);
-      } catch (error) {
-        console.error('Error fetching live exams:', error);
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
-    fetchExams();
-    // Auto-refresh every 30s so live exams appear without manual page refresh
-    const interval = setInterval(fetchExams, 30000);
-    return () => { isMounted = false; clearInterval(interval); };
+  const fetchExams = useCallback(async () => {
+    if (refetching.current) return;
+    refetching.current = true;
+    try {
+      const res = await axios.get(`${API_CONFIG.BASE_URL}/live-exams`);
+      const data = res.data || {};
+      // A non-list body (proxy error page, prerender stub) must not crash the page.
+      setExams(Array.isArray(data.exams) ? data.exams as PublicLiveExam[] : []);
+      setOffset(clockOffset(data.serverNow));
+      setLoadFailed(false);
+    } catch {
+      setLoadFailed(true);
+    } finally {
+      refetching.current = false;
+      setLoading(false);
+    }
   }, []);
 
-  // Support browser back button to exit test mode smoothly
   useEffect(() => {
-    if (showTypingTest) {
-      window.history.pushState({ inTest: true }, '');
-      const handlePopState = () => {
-        setShowTypingTest(false);
-        setSelectedExam(null);
-      };
-      window.addEventListener('popstate', handlePopState);
-      return () => {
-        window.removeEventListener('popstate', handlePopState);
-      };
-    }
-  }, [showTypingTest]);
+    fetchExams();
+    const interval = setInterval(fetchExams, 60000);
+    return () => clearInterval(interval);
+  }, [fetchExams]);
 
-  const buildTestConfig = useMemo(() => {
-    if (!selectedExam) return null;
-    return {
-      testName: selectedExam.name,
-      timeLimit: selectedExam.timeLimit * 60,
-      passageCategory: 'Live Typing Test',
-      qualificationCriteria: { minWpm: 25, minAccuracy: 85 },
-      customPassage: selectedExam.passage || 'Welcome to the live typing test! Type accurately and maintain good speed.',
-      onTestComplete: (results: any) => {
-        console.log('Live typing test completed:', results);
-      },
-    };
-  }, [selectedExam]);
+  // A one-second clock for the countdowns, only while one is on screen.
+  const needsClock = exams.some(e => e.status === 'live' || e.status === 'later-today');
+  useEffect(() => {
+    if (!needsClock) return undefined;
+    const tick = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(tick);
+  }, [needsClock]);
 
-  const handleShareExam = async (exam: LiveExam) => {
-    const examUrl = `${window.location.origin}/live-exam/${exam._id}`;
-    const shareText = `Live Typing Test: ${exam.name}\nDate: ${new Date(exam.date).toLocaleDateString()}\nDuration: ${exam.timeLimit} min\n\nJoin now: ${examUrl}`;
+  const serverNow = nowMs + offset;
+  useEffect(() => {
+    if (exams.some(e => boundaryPassed(e, serverNow))) fetchExams();
+  }, [exams, serverNow, fetchExams]);
 
+  const handleShare = async (exam: PublicLiveExam) => {
+    const url = `${window.location.origin}/live-exam/${exam._id}`;
+    const text = `${exam.name} live typing test on TypingHub\nDaily window: ${formatWindow(exam)} IST\nDuration: ${exam.timeLimit} min\n${url}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: `${exam.name} - Live Typing Test`, text: shareText, url: examUrl });
+        await navigator.share({ title: `${exam.name} — Live Typing Test`, text, url });
       } catch {
-        // User cancelled share sheet
+        // Share sheet dismissed
       }
-    } else {
-      try {
-        await navigator.clipboard.writeText(shareText);
-        alert('Link copied! Share it with your friends.');
-      } catch {
-        window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
-      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      alert('Link copied.');
+    } catch {
+      window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`${exam.name} live typing test`)}`, '_blank', 'noopener');
     }
   };
-
-  if (showTypingTest && selectedExam && buildTestConfig) {
-    return (
-      <div className="live-exam-engine-wrapper">
-        <TypingEngine
-          config={buildTestConfig}
-          hideDurationSelector={true}
-          hidePassageSelector={true}
-          onTestComplete={buildTestConfig.onTestComplete}
-          backButton={
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => { setShowTypingTest(false); setSelectedExam(null); }}
-              style={{ fontWeight: 700 }}
-            >
-              Exit Exam
-            </button>
-          }
-        />
-      </div>
-    );
-  }
 
   return (
     <>
       <Helmet>
-        <title>Live Typing Test — Real-Time Typing Competition | TypingHub</title>
-        <meta name="description" content="Join scheduled live typing tests on a real exam interface. Same passage for every candidate, live Net WPM and accuracy scoring, and instant results." />
-        <meta name="keywords" content="live typing test, typing competition, real-time typing, typing practice, typinghub, live typing ranking" />
+        <title>{PAGE_TITLE}</title>
+        <meta name="description" content={PAGE_DESCRIPTION} />
+        <meta name="keywords" content="live typing test, daily typing test, SSC typing test practice, free typing test, typinghub" />
         <link rel="canonical" href="https://typinghub.in/live-typing-test" />
         <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="TypingHub" />
-        <meta property="og:title" content="Live Typing Test — Real-Time Typing Competition | TypingHub" />
-        <meta property="og:description" content="Join scheduled live typing tests on a real exam interface, with the same passage for every candidate." />
+        <meta property="og:title" content={PAGE_TITLE} />
+        <meta property="og:description" content={PAGE_DESCRIPTION} />
         <meta property="og:url" content="https://typinghub.in/live-typing-test" />
         <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Live Typing Test — Real-Time Typing Competition" />
+        <meta name="twitter:title" content="Live Typing Test — Free Daily Test for Upcoming Exams" />
         <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
         <script type="application/ld+json">
           {JSON.stringify({
@@ -230,113 +182,98 @@ const LiveTypingTest: React.FC = () => {
       <div className="live-typing-test-page th-scope">
         <div className="lt-inner">
 
-          {/* 1. Scheduled exams — data driven, do not change the table wiring.
-             Carries the page's only h1. */}
+          {/* 1. Today's and upcoming live tests. Carries the page's only h1. */}
           <section className="lt-section" aria-labelledby="lt-exams-heading">
-            <SectionHead as="h1" id="lt-exams-heading" icon={faAward} title={"Live Typing Test"} sub={"Scheduled sessions on the real exam interface. Every candidate types the same passage, and open exams accept entries until the window closes. Times are IST."} badge={'Times in IST'} />
+            <SectionHead
+              as="h1"
+              id="lt-exams-heading"
+              icon={faAward}
+              title="Live Typing Test"
+              sub="A free timed test for exams whose typing test is coming up. Each one opens every day in a fixed window until its last day. Attempt it and see your report straight away."
+              badge="Times in IST"
+            />
 
             {loading ? (
               <div className="lt-skeleton-list" aria-busy="true" aria-live="polite">
-                <div className="lt-skeleton-row" />
                 <div className="lt-skeleton-row" />
                 <div className="lt-skeleton-row" />
               </div>
             ) : exams.length === 0 ? (
               <div className="lt-empty">
                 <div className="lt-empty-icon">
-                  <FontAwesomeIcon icon={faClock} aria-hidden="true" />
+                  <FontAwesomeIcon icon={faCalendar} aria-hidden="true" />
                 </div>
-                <div className="lt-empty-title">No live exams are running right now</div>
+                <div className="lt-empty-title">
+                  {loadFailed ? 'The schedule could not be loaded' : 'No live test is scheduled right now'}
+                </div>
                 <p className="lt-empty-desc">
-                  New sessions are announced on the Telegram and WhatsApp channels below. In the
-                  meantime, the free practice test runs on the same engine.
+                  {loadFailed
+                    ? 'Please refresh the page in a moment. The practice tests below work in the meantime.'
+                    : 'New live tests are posted on Telegram when they open. Until then, the practice tests use the same engine, or you can ask for your exam below.'}
                 </p>
-                <Link to="/typing-test" className="th-btn th-btn--sm th-btn--primary">
-                  Take the practice test
-                </Link>
+                <div className="lt-empty-actions">
+                  <Link to="/typing-test" className="th-btn th-btn--sm th-btn--primary">Take the practice test</Link>
+                  <Link to="/exam-wise-test" className="th-btn th-btn--sm th-btn--secondary">Exam-wise tests</Link>
+                  <a href="#lt-request-heading" className="th-btn th-btn--sm th-btn--secondary">Request your exam</a>
+                </div>
               </div>
             ) : (
               <div className="gov-table-responsive">
                 <table className="gov-exam-details-table">
                   <thead>
                     <tr>
-                      <th scope="col">Examination</th>
-                      <th scope="col">Official Exam Date</th>
-                      <th scope="col">Active window</th>
+                      <th scope="col">Exam</th>
+                      <th scope="col">Daily window (IST)</th>
                       <th scope="col">Duration</th>
+                      <th scope="col">Last day</th>
                       <th scope="col">Action</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {exams.map((exam, index) => {
-                      // Window logic unchanged from the original implementation.
-                      const now = new Date();
-                      const currentMinutes = now.getHours() * 60 + now.getMinutes();
-                      let showJoin = true;
-                      let liveTiming = 'N/A';
-
-                      if (exam.startTime && exam.endTime) {
-                        liveTiming = `${formatTime(exam.startTime)} – ${formatTime(exam.endTime)}`;
-                        const [sh, sm] = exam.startTime.split(':').map(Number);
-                        const [eh, em] = exam.endTime.split(':').map(Number);
-                        const startMinutes = sh * 60 + sm;
-                        const endMinutes = eh * 60 + em;
-                        showJoin = currentMinutes >= startMinutes && currentMinutes <= endMinutes;
-                      }
-
+                    {exams.map((exam) => {
+                      const open = exam.status === 'live';
                       return (
-                        <tr key={exam._id} className={showJoin ? 'live-row' : 'closed-row'}>
-                          <td data-label="Examination" className="exam-name-td">
-                            {showJoin ? (
-                              <button
-                                type="button"
-                                className="gov-table-link-btn"
-                                onClick={() => { setSelectedExam(exam); setShowTypingTest(true); }}
-                                aria-label={`Start ${exam.name} live typing test`}
-                              >
-                                <span className="gov-table-row-num">{index + 1}. </span>
-                                {exam.name}
-                              </button>
+                        <tr key={exam._id} className={open ? 'live-row' : 'closed-row'}>
+                          <td data-label="Exam" className="exam-name-td">
+                            {open ? (
+                              <Link to={`/live-exam/${exam._id}`} className="gov-table-link-btn">{exam.name}</Link>
                             ) : (
-                              <span className="gov-table-text-disabled">
-                                <span className="gov-table-row-num">{index + 1}. </span>
-                                {exam.name}
-                              </span>
+                              <span className="gov-table-text-disabled">{exam.name}</span>
                             )}
-                          </td>
-                          <td data-label="Official Exam Date">
-                            <span className="gov-table-date">
-                              {new Date(exam.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                            <span className={`lt-status lt-status--${exam.status}`}>
+                              {`${exam.language}${exam.backspaceAllowed === false ? ' · Backspace off' : ''} · ${describeStatus(exam, serverNow)}`}
                             </span>
                           </td>
-                          <td data-label="Active window">
-                            <span className="gov-table-time">{liveTiming}</span>
+                          <td data-label="Daily window">
+                            <span className="gov-table-time">{formatWindow(exam)}</span>
                           </td>
                           <td data-label="Duration">
-                            <span className="gov-table-duration">{exam.timeLimit} min</span>
+                            <span className="gov-table-duration">{`${exam.timeLimit} min`}</span>
+                          </td>
+                          <td data-label="Last day">
+                            <span className="gov-table-date">{formatIstDate(exam.endDate)}</span>
                           </td>
                           <td data-label="Action">
                             <div className="gov-table-actions-row">
-                              {showJoin ? (
-                                <button
-                                  type="button"
+                              {open ? (
+                                <Link
+                                  to={`/live-exam/${exam._id}`}
                                   className="gov-table-btn-start"
-                                  onClick={() => { setSelectedExam(exam); setShowTypingTest(true); }}
-                                  aria-label={`Start ${exam.name} live typing test`}
+                                  aria-label={`Start the ${exam.name} live typing test`}
                                 >
-                                  <FontAwesomeIcon icon={faPlay} aria-hidden="true" /> Start Exam
-                                </button>
+                                  <FontAwesomeIcon icon={faPlay} aria-hidden="true" /> Start test
+                                </Link>
                               ) : (
                                 <span className="gov-table-btn-closed" aria-disabled="true">
-                                  <FontAwesomeIcon icon={faClock} aria-hidden="true" /> Closed
+                                  <FontAwesomeIcon icon={faClock} aria-hidden="true" />
+                                  {exam.status === 'upcoming' ? ' Not started' : exam.status === 'later-today' ? ' Opens later' : ' Closed today'}
                                 </span>
                               )}
                               <button
                                 type="button"
                                 className="gov-table-btn-share"
-                                onClick={() => handleShareExam(exam)}
-                                title="Share exam with friends"
-                                aria-label={`Share ${exam.name} with friends`}
+                                onClick={() => handleShare(exam)}
+                                aria-label={`Share the ${exam.name} live typing test`}
                               >
                                 <FontAwesomeIcon icon={faShareFromSquare} aria-hidden="true" /> Share
                               </button>
@@ -351,67 +288,67 @@ const LiveTypingTest: React.FC = () => {
             )}
           </section>
 
-          {/* 3. How it works */}
+          {/* 2. How it works */}
           <section className="lt-section" aria-labelledby="lt-how-heading">
-            <SectionHead as="h2" id="lt-how-heading" icon={faClock} title={"How a Live Exam Works"} sub={"Three steps from the table above to your scored result."} badge={'3 Steps'} />
+            <SectionHead as="h2" id="lt-how-heading" icon={faClock} title="How the Live Test Works" sub="Three steps from the schedule above to your report." badge="3 Steps" />
 
             <div className="th-grid lt-steps-grid">
               <div className="th-card th-feature-card blue">
                 <span className="lt-step-num">01</span>
-                <span className="th-pill">Start</span>
-                <h3>Open the exam</h3>
-                <p>Press Start on any exam whose window is open. The interface loads with the passage already assigned.</p>
+                <span className="th-pill">Window</span>
+                <h3>Check today&apos;s window</h3>
+                <p>Each exam shows its daily time window in IST and the last day it runs. Closed tests show when they open next.</p>
               </div>
               <div className="th-card th-feature-card green">
                 <span className="lt-step-num">02</span>
                 <span className="th-pill">Timer</span>
-                <h3>Type the full duration</h3>
-                <p>The clock runs for the declared time. Backspace behaviour and passage length follow the exam pattern.</p>
+                <h3>Type for the set duration</h3>
+                <p>Press Start while the window is open. The timer runs for the duration set for that exam, on the day&apos;s passage.</p>
               </div>
               <div className="th-card th-feature-card purple">
                 <span className="lt-step-num">03</span>
-                <span className="th-pill">Result</span>
-                <h3>Submit and review</h3>
-                <p>Submit to see Net WPM, accuracy and a full versus half mistake breakdown straight away.</p>
+                <span className="th-pill">Report</span>
+                <h3>See your report</h3>
+                <p>Net WPM, accuracy and the full and half mistake breakdown appear as soon as you finish, only to you.</p>
               </div>
             </div>
           </section>
 
-          {/* 3. Pre-exam checklist */}
+          {/* 3. Pre-test checklist */}
           <section className="lt-section" aria-labelledby="lt-check-heading">
-            <SectionHead as="h2" id="lt-check-heading" icon={faKeyboard} title={"Check Before You Start"} sub={"Five minutes of setup is the difference between a real score and a wasted attempt."} badge={'Before You Start'} />
+            <SectionHead as="h2" id="lt-check-heading" icon={faKeyboard} title="Check Before You Start" sub="Five minutes of setup is the difference between a useful score and a wasted attempt." badge="Before You Start" />
 
             <div className="th-grid lt-check-grid">
               <div className="th-card th-feature-card blue">
                 <div className="th-icon blue"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
                 <span className="th-pill">Keyboard</span>
                 <h3>Use a full-size keyboard</h3>
-                <p>The real skill test is always taken on a physical keyboard. A laptop or desktop keyboard gives you a score that actually predicts exam day.</p>
+                <p>The real skill test is taken on a physical keyboard. A laptop or desktop keyboard gives you a score that reflects exam day.</p>
               </div>
               <div className="th-card th-feature-card green">
                 <div className="th-icon green"><FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /></div>
                 <span className="th-pill">Layout</span>
                 <h3>Confirm your language layout</h3>
-                <p>For Hindi exams, have Krutidev 010 or Mangal ready and know the mapping before the clock starts. There is no time to work it out mid-passage.</p>
+                <p>For Hindi tests, have your keyboard layout set up and know the mapping before the clock starts.</p>
               </div>
               <div className="th-card th-feature-card orange">
                 <div className="th-icon orange"><FontAwesomeIcon icon={faBell} aria-hidden="true" /></div>
                 <span className="th-pill">Environment</span>
                 <h3>Close everything else</h3>
-                <p>Notifications and background tabs break concentration at exactly the wrong moment. Full screen, no other windows, phone face down.</p>
+                <p>Notifications and background tabs break concentration at exactly the wrong moment. Full screen, no other windows.</p>
               </div>
               <div className="th-card th-feature-card purple">
                 <div className="th-icon purple"><FontAwesomeIcon icon={faHourglassHalf} aria-hidden="true" /></div>
                 <span className="th-pill">Timing</span>
-                <h3>Open the page early</h3>
-                <p>The clock runs for the full declared duration from the moment you press Start, so arriving late costs you time you cannot get back.</p>
+                <h3>Start well before closing</h3>
+                <p>The timer runs for the full duration from the moment you press Start, so leave enough of the window to finish.</p>
               </div>
             </div>
           </section>
 
           {/* 4. How live differs from practice */}
           <section className="lt-section" aria-labelledby="lt-diff-heading">
-            <SectionHead as="h2" id="lt-diff-heading" icon={faClipboardCheck} title={"Live Exam vs Practice Test"} sub={"Same engine and same scoring. What changes is the pressure and the comparability."} badge={'Live vs Practice'} />
+            <SectionHead as="h2" id="lt-diff-heading" icon={faClipboardCheck} title="Live Test vs Practice Test" sub="Same engine and same scoring. What changes is the fixed time window and the exam's own settings." badge="Live vs Practice" />
 
             <div className="lt-compare-wrap">
               <div className="lt-compare-scroll">
@@ -419,30 +356,25 @@ const LiveTypingTest: React.FC = () => {
                   <thead>
                     <tr>
                       <th scope="col">&nbsp;</th>
-                      <th scope="col">Live exam</th>
+                      <th scope="col">Live test</th>
                       <th scope="col">Practice test</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td className="lt-compare-label">Passage</td>
-                      <td>Fixed &mdash; identical for every candidate</td>
+                      <td>Set for the day, the same for everyone that day</td>
                       <td>You choose from the passage list</td>
                     </tr>
                     <tr>
                       <td className="lt-compare-label">Duration</td>
-                      <td>Set by the exam, cannot be changed</td>
-                      <td>You set 10 or 15 minutes</td>
+                      <td>Set for the exam</td>
+                      <td>You choose the duration</td>
                     </tr>
                     <tr>
                       <td className="lt-compare-label">Availability</td>
-                      <td>Only while the window is open</td>
-                      <td>Any time, unlimited attempts</td>
-                    </tr>
-                    <tr>
-                      <td className="lt-compare-label">Attempts</td>
-                      <td>One scored run</td>
-                      <td>As many as you want</td>
+                      <td>Daily window in IST, until the exam&apos;s last day</td>
+                      <td>Any time</td>
                     </tr>
                     <tr>
                       <td className="lt-compare-label">Scoring</td>
@@ -450,8 +382,13 @@ const LiveTypingTest: React.FC = () => {
                       <td>Identical</td>
                     </tr>
                     <tr>
+                      <td className="lt-compare-label">Results</td>
+                      <td>Shown only to you, no ranking</td>
+                      <td>Shown only to you, no ranking</td>
+                    </tr>
+                    <tr>
                       <td className="lt-compare-label">Best used for</td>
-                      <td>Testing yourself under real pressure</td>
+                      <td>A daily timed check before your exam</td>
                       <td>Building speed and fixing habits</td>
                     </tr>
                   </tbody>
@@ -460,15 +397,21 @@ const LiveTypingTest: React.FC = () => {
             </div>
           </section>
 
-          {/* 5. FAQ */}
+          {/* 5. Request an exam */}
+          <section className="lt-section" aria-labelledby="lt-request-heading">
+            <SectionHead as="h2" id="lt-request-heading" icon={faPaperPlane} title="Request a Live Test for Your Exam" sub="Is your exam's typing test coming up and not listed above? Tell us the exam. Requests are reviewed by the TypingHub team and are not published." badge="Free" />
+            <LiveExamRequestForm />
+          </section>
+
+          {/* 6. FAQ */}
           <section className="lt-section" aria-labelledby="lt-faq-heading">
-            <SectionHead as="h2" id="lt-faq-heading" icon={faFileAlt} title={"Live Exam Questions"} sub={"What candidates ask before their first live session."} badge={`${liveFaqs.length} Questions`} />
+            <SectionHead as="h2" id="lt-faq-heading" icon={faFileAlt} title="Live Test Questions" sub="What candidates ask before their first live test." badge={`${liveFaqs.length} Questions`} />
 
             <FaqList items={liveFaqs} />
           </section>
 
           <section className="lt-section" aria-labelledby="lt-guides-heading">
-            <SectionHead as="h2" id="lt-guides-heading" icon={faBookOpen} title={"Guides to read before you join"} sub={"Live sessions use the same Net WPM rules as the practice engine. These articles explain the mistakes that cost a qualifying run."} badge={'Exam Guides'} />
+            <SectionHead as="h2" id="lt-guides-heading" icon={faBookOpen} title="Guides to read before you start" sub="Live tests use the same Net WPM rules as the practice engine. These articles explain the mistakes that cost a qualifying run." badge="Exam Guides" />
             <div className="th-grid lt-resources-grid">
               {relatedGuidesForRoute('live-typing-test').map((guide) => (
                 <Link key={guide.path} to={guide.path} className="th-card th-feature-card blue">
@@ -481,16 +424,16 @@ const LiveTypingTest: React.FC = () => {
             </div>
           </section>
 
-          {/* 5. Onward links */}
+          {/* 7. Onward links */}
           <section className="lt-section" aria-labelledby="lt-more-heading">
-            <SectionHead as="h2" id="lt-more-heading" icon={faFileAlt} title={"Prepare Before the Next Session"} sub={"Build speed on the practice engine, then come back for a scored run."} badge={'Practice Tools'} />
+            <SectionHead as="h2" id="lt-more-heading" icon={faFileAlt} title="Practise Between Live Tests" sub="Build speed on the practice engine any time, then take the day's live test in its window." badge="Practice Tools" />
 
             <div className="th-grid lt-resources-grid">
               <div className="th-card th-feature-card blue">
                 <div className="th-icon blue"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
                 <span className="th-pill">Free</span>
                 <h3><Link to="/typing-test">Free Practice Test</Link></h3>
-                <p>The same engine, unlimited attempts, with passage and duration under your control.</p>
+                <p>The same engine with no time window, with passage and duration under your control.</p>
                 <Link to="/typing-test" className="th-btn th-btn--sm th-btn--soft th-btn--block blue">Start Practising</Link>
               </div>
               <div className="th-card th-feature-card green">
@@ -517,32 +460,19 @@ const LiveTypingTest: React.FC = () => {
             </div>
           </section>
 
-          {/* 6. Announcement channels */}
+          {/* 8. Telegram announcements */}
           <section className="lt-section lt-support-strip" aria-labelledby="lt-community-heading">
             <div className="lt-support-icon" aria-hidden="true">
-              <FontAwesomeIcon icon={faUsers} />
+              <FontAwesomeIcon icon={faTelegram} />
             </div>
             <div className="lt-support-copy">
               <span className="lt-support-eyebrow">Announcements</span>
               <h2 id="lt-community-heading">Know when the next live exam opens</h2>
-              <p>Session schedules, passage PDFs and result announcements go out on both channels.</p>
+              <p>When a live test opens, the TypingHub Telegram channel posts the exam, its time window and the link.</p>
             </div>
             <div className="lt-support-actions">
-              <a
-                href="https://t.me/TypingHubOfficial"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="th-btn th-btn--sm th-btn--secondary"
-              >
-                <FontAwesomeIcon icon={faTelegram} aria-hidden="true" /> Telegram
-              </a>
-              <a
-                href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V/?hl=en"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="th-btn th-btn--sm th-btn--secondary"
-              >
-                <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" /> WhatsApp
+              <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="th-btn th-btn--sm th-btn--primary">
+                <FontAwesomeIcon icon={faTelegram} aria-hidden="true" /> Join on Telegram
               </a>
             </div>
           </section>

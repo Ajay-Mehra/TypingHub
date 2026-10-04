@@ -366,7 +366,7 @@ const Declaration: React.FC = () => {
                 </div>
                 <h3>Single Candidate Verification</h3>
               </div>
-              <p>Live competition submissions and certificate tests require authenticated candidate accounts to prevent proxy test-taking and credential sharing.</p>
+              <p>Weekly competitions allow one server-timed attempt per registered mobile number, and certificate tests require an authenticated candidate account, to prevent proxy test-taking and credential sharing.</p>
             </div>
 
             <div className="doc-feature-card">

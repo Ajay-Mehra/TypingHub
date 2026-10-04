@@ -29,6 +29,13 @@ export interface TypingEngineConfig {
   };
   customPassage?: string;
   initialPassageIndex?: number;
+  /** Locks Backspace/Delete off and hides the Backspace selector. */
+  disableBackspace?: boolean;
+  /**
+   * The page fixes the Backspace rule (enabled, or locked off together with
+   * disableBackspace). The selector is replaced by a read-only display.
+   */
+  lockBackspaceSetting?: boolean;
   onTestComplete?: (results: Record<string, unknown>) => void;
 }
 
@@ -40,6 +47,10 @@ export interface TypingEngineProps {
   hideReportModal?: boolean;
   hideSubmitButton?: boolean;
   certificateStageBanner?: string;
+  /** Hides Pause and Restart (for attempts timed by the server). */
+  hidePauseRestart?: boolean;
+  /** Starts the attempt as soon as the passage is ready. */
+  autoStart?: boolean;
   onTestComplete?: (results: Record<string, unknown>) => void;
 }
 
@@ -51,6 +62,8 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   hideReportModal,
   hideSubmitButton,
   certificateStageBanner,
+  hidePauseRestart,
+  autoStart,
   onTestComplete,
 }) => {
   const [showReportModal, setShowReportModal] = useState(false);
@@ -91,6 +104,14 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
     handleDragStart,
     handleDrop,
   } = useTypingTest(config);
+
+  const autoStartedRef = useRef(false);
+  useEffect(() => {
+    if (autoStart && !autoStartedRef.current && passages.length > 0 && !isRunning && !isSubmitted) {
+      autoStartedRef.current = true;
+      startTest();
+    }
+  }, [autoStart, passages, isRunning, isSubmitted, startTest]);
 
   const completeCallback = onTestComplete || config.onTestComplete;
   const hasCalledCallbackRef = useRef(false);
@@ -195,6 +216,18 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
               )}
 
               <div className="test-header-right">
+                {config.lockBackspaceSetting && (
+                <div className="selector-group">
+                  <label htmlFor="backspace-setting" className="selector-label">
+                    <FontAwesomeIcon icon={faBackspace} className="icon" /> Backspace
+                  </label>
+                  <select id="backspace-setting" value="fixed" disabled title="Set by the exam">
+                    <option value="fixed">{backspaceEnabled ? 'Allowed' : 'Not allowed'}</option>
+                  </select>
+                </div>
+                )}
+
+                {!config.disableBackspace && !config.lockBackspaceSetting && (
                 <div className="selector-group">
                   <label htmlFor="backspace-setting" className="selector-label">
                     <FontAwesomeIcon icon={faBackspace} className="icon" /> Backspace
@@ -209,6 +242,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                     <option value="disabled">Disabled</option>
                   </select>
                 </div>
+                )}
 
                 {!hideDurationSelector && (
                   <div className="selector-group">
@@ -313,7 +347,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                 <FontAwesomeIcon icon={faPlay} className="icon" /> Start
               </button>
 
-              {isRunning && !isPaused && (
+              {isRunning && !isPaused && !hidePauseRestart && (
                 <button className="btn btn-danger" onClick={pauseTest}>
                   <FontAwesomeIcon icon={faPause} className="icon" /> Pause
                 </button>
@@ -325,13 +359,15 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                 </button>
               )}
 
-              <button
-                className="btn btn-success"
-                onClick={restartTest}
-                disabled={!isRunning && !startTime}
-              >
-                <FontAwesomeIcon icon={faRedo} className="icon" /> Restart
-              </button>
+              {!hidePauseRestart && (
+                <button
+                  className="btn btn-success"
+                  onClick={restartTest}
+                  disabled={!isRunning && !startTime}
+                >
+                  <FontAwesomeIcon icon={faRedo} className="icon" /> Restart
+                </button>
+              )}
 
               {isRunning && !hideSubmitButton && (
                 <button className="btn btn-danger" onClick={submitTest}>

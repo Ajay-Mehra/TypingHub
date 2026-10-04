@@ -166,9 +166,14 @@ export const examReferences: Record<string, ExamReference> = {
     ]
   },
   "MP High Court Test": {
-    "scope": "MP High Court · JJA 2022 example",
-    "summary": "The historical JJA scheme has separate Hindi and English tasks plus computer/general-English questions. It does not define every district-court or Assistant Grade-III test.",
+    "scope": "MP High Court · Assistant Grade-III 2026 and JJA 2022",
+    "summary": "The 2026 Assistant Grade-III (district courts) advertisement sets a Hindi-only typing skill test. The older JJA 2022 scheme tested Hindi and English separately and belongs to a different post.",
     "sources": [
+      {
+        "title": "MP High Court Assistant Grade-III 2026 advertisement (PDF)",
+        "url": "https://mphc.gov.in/storage/PDF/web_pdf/ME/Advertisement%20AG-III%20District%20Court-2026.pdf",
+        "note": "Hindi typing about 350 words, 10 minutes, 50 marks; Remington Gail; 0.50 marks deducted per error or omitted word, 0.10 per Backspace."
+      },
       {
         "title": "MP High Court JJA 2022 advertisement (PDF)",
         "url": "https://mphc.gov.in/PDF/web_pdf/RE/Advertisement%20JJA%20High%20Court-2022.pdf",
@@ -274,7 +279,7 @@ export const examReferences: Record<string, ExamReference> = {
       {
         "title": "RSSB archived notices",
         "url": "https://rsmssb.rajasthan.gov.in/show_archived?menuName=ApBuI6wdvnNKC6MoOgFsfXwFRsE7cKLr&theme=Red",
-        "note": "The archive lists Clerk Grade-II / Jr Asst 2024 typing instructions dated 12 December 2024. The linked PDF was unavailable during this check."
+        "note": "Lists Clerk Grade-II / Jr Asst 2024 typing instructions dated 12 December 2024: four 10-minute papers of 25 marks, minimum 9 marks in each."
       }
     ]
   },

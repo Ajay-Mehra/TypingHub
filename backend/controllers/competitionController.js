@@ -8,11 +8,29 @@ const StatusCodes = {
   UNAUTHORIZED: 401,
   FORBIDDEN: 403,
   NOT_FOUND: 404,
-  INTERNAL_SERVER_ERROR: 500
+  CONFLICT: 409,
+  GONE: 410,
+  INTERNAL_SERVER_ERROR: 500,
+  SERVICE_UNAVAILABLE: 503
 };
 const PDFDocument = require('pdfkit');
-const Razorpay = require('razorpay');
 const { computeTypingMetrics } = require('../utils/typingScore');
+const { getRazorpayClient } = require('../utils/razorpayClient');
+const { isValidCheckoutSignature, refundEntryFee } = require('../utils/competitionPayments');
+const { claimForRegistration, settleOrder, releaseOrder } = require('../utils/competitionOrders');
+const {
+  SUBMIT_GRACE_SECONDS,
+  MOBILE_PATTERN,
+  isUsablePassage,
+  durationOf,
+  deriveStatus,
+  rankResults,
+  prizesEligible,
+  prizeForRank,
+  evaluateAttemptTiming,
+  isImplausibleInput,
+  registrationBlocker
+} = require('../utils/competitionRules');
 
 /** Renders a mobile number as XXXXXX1234 for public-facing leaderboards. */
 const maskMobile = (mobile) => {
@@ -22,32 +40,25 @@ const maskMobile = (mobile) => {
 };
 const { publicError } = require('../utils/safeError');
 
-// Lazily constructed so the module still loads (for tests and for free-only
-// competitions) when Razorpay credentials are absent.
-let razorpayClient = null;
-const getRazorpayClient = () => {
-  if (!razorpayClient) {
-    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
-      throw new Error('Razorpay credentials are not configured');
-    }
-    razorpayClient = new Razorpay({
-      key_id: process.env.RAZORPAY_KEY_ID,
-      key_secret: process.env.RAZORPAY_KEY_SECRET
-    });
-  }
-  return razorpayClient;
+/** The competition every public endpoint acts on: the most recently created. */
+const currentCompetition = () => Competition.findOne({}).sort({ createdAt: -1 });
+
+/** Admin views may look at an archived competition by id; default is current. */
+const competitionForAdmin = (req) => {
+  const id = req.query && req.query.competitionId;
+  if (id && /^[a-f0-9]{24}$/i.test(String(id))) return Competition.findById(String(id));
+  return currentCompetition();
 };
 
+const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+
 // Advanced Scoring Functions for Competition Ranking
-const calculateSpeedScore = (grossSpeed, netSpeed, timeTaken) => {
+const calculateSpeedScore = (grossSpeed, netSpeed, timeTaken, durationSeconds = 600) => {
   // Net speed is the primary metric — penalise heavily for errors
   // Scale: 0 WPM = 0, 30 WPM = 37.5, 50 WPM = 62.5, 80 WPM = 100 (linear)
-  // But we push the ceiling higher so slow typists don't crowd the top
   let baseScore = Math.min(100, (netSpeed / 80) * 100);
 
   // Gross vs net ratio — measures how "clean" the typing was
-  // Perfect typist: grossSpeed ≈ netSpeed → ratio ≈ 1 → no penalty
-  // Sloppy typist: grossSpeed >> netSpeed → ratio > 1 → penalty
   const errorRatio = netSpeed > 0 ? (grossSpeed - netSpeed) / grossSpeed : 0;
   const cleanlinessBonus = errorRatio <= 0.02 ? 8   // ≤2% error rate
                          : errorRatio <= 0.05 ? 4   // ≤5%
@@ -55,29 +66,21 @@ const calculateSpeedScore = (grossSpeed, netSpeed, timeTaken) => {
                          : errorRatio <= 0.20 ? -8  // ≤20%
                          : -15;                      // >20% (heavy penalty)
 
-  // Time bonus — finishing faster when passage allows it (max 10 pts)
-  const timeBonus = timeTaken > 0 ? Math.max(0, (600 - timeTaken) / 600 * 10) : 0;
+  // Time bonus — finishing before the time limit (max 10 pts). timeTaken is
+  // measured by the server, never reported by the browser.
+  const timeBonus = timeTaken > 0 ? Math.max(0, (durationSeconds - timeTaken) / durationSeconds * 10) : 0;
 
   return Math.max(0, Math.min(100, baseScore + cleanlinessBonus + timeBonus));
 };
 
-const calculateAccuracyScore = (accuracy, mistakes, backspaces, totalWords) => {
-  // Accuracy is the raw percentage — start from there
+const calculateAccuracyScore = (accuracy, mistakes, backspaces) => {
   let score = accuracy;
-
-  // Each mistake costs 3 points (stricter than before — 2 was too lenient)
   const mistakePenalty = Math.min(30, mistakes * 3);
-
-  // Each backspace costs 1 point, capped at 20
-  // (backspaces mean the typist corrected themselves → still a real cost)
   const backspacePenalty = Math.min(20, backspaces * 1);
-
-  // Bonus for near-perfect / perfect accuracy
   const accuracyBonus = accuracy === 100 ? 12
                       : accuracy >= 98  ?  8
                       : accuracy >= 95  ?  4
                       : 0;
-
   return Math.max(0, Math.min(100, score + accuracyBonus - mistakePenalty - backspacePenalty));
 };
 
@@ -85,21 +88,18 @@ const calculateEfficiencyScore = (mistakes, backspaces, totalWords, correctWords
   let score = 100;
 
   if (totalWords > 0) {
-    // Mistake rate penalty — stricter tiers
     const mistakeRate = mistakes / totalWords;
     if      (mistakeRate > 0.15) score -= 40;
     else if (mistakeRate > 0.10) score -= 30;
     else if (mistakeRate > 0.05) score -= 18;
     else if (mistakeRate > 0.02) score -= 8;
 
-    // Backspace rate penalty
     const backspaceRate = backspaces / totalWords;
     if      (backspaceRate > 0.25) score -= 30;
     else if (backspaceRate > 0.15) score -= 20;
     else if (backspaceRate > 0.08) score -= 10;
     else if (backspaceRate > 0.03) score -= 4;
 
-    // Correct word ratio bonus — rewards clean output
     const correctRatio = correctWords / totalWords;
     if      (correctRatio >= 0.98) score += 18;
     else if (correctRatio >= 0.95) score += 12;
@@ -109,122 +109,57 @@ const calculateEfficiencyScore = (mistakes, backspaces, totalWords, correctWords
   return Math.max(0, Math.min(100, score));
 };
 
-const calculateCompletionScore = (totalWords, timeTaken, expectedWords = 150) => {
-  // How much of the passage did the user cover?
+const calculateCompletionScore = (totalWords, timeTaken, expectedWords = 150, durationSeconds = 600) => {
   let completionPercent = Math.min(100, (totalWords / expectedWords) * 100);
-
-  // Bonus for going beyond the expected word count
   if (totalWords > expectedWords) {
     completionPercent += Math.min(15, ((totalWords - expectedWords) / expectedWords) * 100);
   }
-
-  // Small time-efficiency bonus (max 8 pts) for finishing fast
-  const expectedTime = 600;
-  if (timeTaken > 0 && timeTaken < expectedTime) {
-    completionPercent += ((expectedTime - timeTaken) / expectedTime) * 8;
+  if (timeTaken > 0 && timeTaken < durationSeconds) {
+    completionPercent += ((durationSeconds - timeTaken) / durationSeconds) * 8;
   }
-
   return Math.min(100, completionPercent);
 };
 
-const calculateRanks = (results) => {
-  // Sort results by final score (descending) and then by time taken (ascending for tie-breaks)
-  const sortedResults = results.sort((a, b) => {
-    if (b.finalScore !== a.finalScore) {
-      return b.finalScore - a.finalScore; // Higher score first
-    }
-    // If scores are equal, faster time gets higher rank
-    return a.timeTaken - b.timeTaken;
-  });
-  
-  // Assign ranks
-  let currentRank = 1;
-  let previousScore = null;
-  let previousTime = null;
-  
-  sortedResults.forEach((result, index) => {
-    // Check if this result should have the same rank as the previous one
-    if (previousScore !== null && 
-        result.finalScore === previousScore && 
-        result.timeTaken === previousTime) {
-      // Same rank for same score and time
-      result.rank = currentRank;
-    } else {
-      // New rank
-      currentRank = index + 1;
-      result.rank = currentRank;
-      previousScore = result.finalScore;
-      previousTime = result.timeTaken;
-    }
-  });
-  
-  console.log('Ranks calculated:', sortedResults.map(r => ({ 
-    name: r.name, 
-    finalScore: r.finalScore, 
-    rank: r.rank,
-    timeTaken: r.timeTaken 
-  })));
-  
-  // Verify all results have ranks
-  const resultsWithoutRanks = sortedResults.filter(r => r.rank === undefined);
-  if (resultsWithoutRanks.length > 0) {
-    console.error('Some results missing ranks:', resultsWithoutRanks);
-  }
-  
-  return sortedResults;
-};
+/** Public, passage-free view of a competition document. */
+const publicCompetitionView = (competition) => ({
+  title: competition.title,
+  isRegistrationActive: Boolean(competition.isRegistrationActive) && !competition.archivedAt && competition.status !== 'cancelled',
+  isCompetitionActive: Boolean(competition.isCompetitionActive) && !competition.archivedAt && competition.status !== 'cancelled',
+  entryFee: competition.entryFee,
+  maxSlots: competition.maxSlots,
+  minSlots: competition.minSlots,
+  prizes: competition.prizes,
+  durationSeconds: durationOf(competition),
+  startDate: competition.startDate || null,
+  endDate: competition.endDate || null,
+  totalRegistrations: competition.totalRegistrations || 0,
+  totalParticipants: competition.totalParticipants || 0,
+  status: deriveStatus(competition),
+  resultsPublished: competition.resultsPublished || false
+});
 
 // Get current competition status
 const getCompetitionStatus = async (req, res) => {
   try {
-    let competition = await Competition.findOne({}).sort({ createdAt: -1 });
-    
-    if (!competition) {
-      // Create a default competition if none exists
-      competition = new Competition({
-        isRegistrationActive: true,
-        isCompetitionActive: false,
-        entryFee: 10,
-        maxSlots: 100,
-        minSlots: 10,
-        prizes: {
-          first: 100,
-          second: 50,
-          third: 25
-        },
-        status: 'registration',
-        totalRegistrations: 0,
-        totalParticipants: 0
-      });
-      await competition.save();
-    }
+    let competition = await currentCompetition();
 
-    const responseData = {
-      isRegistrationActive: competition.isRegistrationActive,
-      isCompetitionActive: competition.isCompetitionActive,
-      entryFee: competition.entryFee,
-      maxSlots: competition.maxSlots,
-      minSlots: competition.minSlots,
-      prizes: competition.prizes,
-      totalRegistrations: competition.totalRegistrations,
-      totalParticipants: competition.totalParticipants,
-      status: competition.status,
-      resultsPublished: competition.resultsPublished || false
-    };
+    // A public GET must never create (or open) a competition. When none exists
+    // yet, describe an unsaved, closed default instead.
+    const exists = Boolean(competition);
+    if (!competition) competition = new Competition({});
+
+    const responseData = { ...publicCompetitionView(competition), exists };
 
     // The passage is returned ONLY to an administrator (who needs it to edit
-    // the competition). This endpoint is otherwise public and unauthenticated,
-    // so including it for everyone let anyone read the competition text ahead
-    // of time and practise it — defeating the point of gating the passage
-    // behind a valid secret ID on /join, where genuine entrants still get it.
+    // the competition). Entrants receive it from /start once their own
+    // attempt's clock is running.
     if (req.admin) {
       responseData.passage = competition.passage || '';
-      responseData.durationSeconds = competition.durationSeconds || 600;
+      responseData.hasUsablePassage = isUsablePassage(competition.passage);
+      responseData.storedStatus = competition.status;
+      responseData.competitionId = exists ? String(competition._id) : null;
     }
-    
-    // console.log('getCompetitionStatus: Returning data:', responseData);
-    // console.log('getCompetitionStatus: resultsPublished value:', competition.resultsPublished);
-    
+
     res.status(StatusCodes.OK).json({
       success: true,
       data: responseData
@@ -238,10 +173,32 @@ const getCompetitionStatus = async (req, res) => {
   }
 };
 
+const recordRefund = async (competitionId, record) => {
+  try {
+    await Competition.updateOne({ _id: competitionId }, { $push: { refunds: record } });
+  } catch (err) {
+    console.error('Could not record competition refund:', err.message);
+  }
+};
+
+const refundMessage = (reason, record) => {
+  if (record.status === 'failed') {
+    return `${reason} Your payment could not be refunded automatically. Please contact TypingHub support with payment ID ${record.paymentId} and we will refund it.`;
+  }
+  return `${reason} Your entry fee of ₹${record.amount} has been refunded automatically to your original payment method (refund ID ${record.refundId || 'pending'}). Banks usually take a few working days to show it.`;
+};
+
 // Register for competition
 const registerForCompetition = async (req, res) => {
+  // orderId of a CompetitionOrder this request holds (status 'registering');
+  // every exit path settles or releases it.
+  let claimedOrderId = null;
   try {
-    const { name, mobile, paymentId, paymentAmount } = req.body;
+    const { paymentId } = req.body;
+    const name = String(req.body.name || '').trim();
+    const mobile = String(req.body.mobile || '').trim();
+    const orderId = req.body.razorpay_order_id || req.body.orderId;
+    const signature = req.body.razorpay_signature || req.body.signature;
 
     if (!name || !mobile) {
       return res.status(StatusCodes.BAD_REQUEST).json({
@@ -249,53 +206,68 @@ const registerForCompetition = async (req, res) => {
         message: 'Please provide name and mobile number'
       });
     }
-
-    const competition = await Competition.findOne({}).sort({ createdAt: -1 });
-    if (!competition) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'No active competition found'
-      });
+    if (name.length < 2 || name.length > 50) {
+      return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Name must be 2 to 50 characters.' });
+    }
+    if (!MOBILE_PATTERN.test(mobile)) {
+      return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Please enter a valid 10-digit mobile number.' });
     }
 
-    if (!competition.isRegistrationActive) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'Registration is not active'
-      });
+    const competition = await currentCompetition();
+    const isPaid = Boolean(competition) && Number(competition.entryFee) > 0;
+
+    // ---- Free entry: plain precondition checks, nothing to refund. ----
+    if (!isPaid) {
+      const alreadyRegistered = competition
+        ? await CompetitionRegistration.exists({ mobile, competitionId: competition._id })
+        : false;
+      const blocker = registrationBlocker({ competition, alreadyRegistered });
+      if (blocker) {
+        return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: blocker });
+      }
     }
 
-    if (competition.totalRegistrations >= competition.maxSlots) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'All slots are filled'
-      });
-    }
-
-    const existingRegistration = await CompetitionRegistration.findOne({
-      mobile,
-      competitionId: competition._id
-    });
-
-    if (existingRegistration) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'You are already registered for this competition'
-      });
-    }
-
-    // Paid competitions must go through Razorpay verification. This endpoint
-    // previously accepted ANY paymentId string as long as the client also sent
-    // a paymentAmount equal to the entry fee — i.e. every paid competition was
-    // free to enter for anyone who read the network tab.
+    // ---- Paid entry: verify the payment BEFORE deciding anything else, so
+    // that a payment we cannot honour is refunded instead of kept. ----
     let verifiedPaymentId = null;
     let verifiedAmount = 0;
+    let razorpay = null;
 
-    if (competition.entryFee > 0) {
+    // Refund a payment we cannot honour, record it, settle the order record
+    // and tell the buyer. Used by every post-capture refusal below.
+    const refundAndReply = async (reason, refundPaymentId, amountPaise) => {
+      const record = await refundEntryFee({
+        razorpay, paymentId: refundPaymentId, amountPaise, reason, name, mobile
+      });
+      await recordRefund(competition._id, record);
+      if (claimedOrderId) {
+        await settleOrder({
+          orderId: claimedOrderId,
+          from: 'registering',
+          status: record.status === 'failed' ? 'refund_failed' : 'refunded',
+          record
+        });
+        claimedOrderId = null;
+      }
+      return res.status(StatusCodes.CONFLICT).json({
+        success: false,
+        refunded: record.status !== 'failed',
+        refundStatus: record.status,
+        message: refundMessage(reason, record)
+      });
+    };
+
+    if (isPaid) {
       if (!paymentId) {
         return res.status(StatusCodes.BAD_REQUEST).json({
           success: false,
           message: 'Payment details required for paid competition'
+        });
+      }
+      if (!isValidCheckoutSignature({ orderId, paymentId, signature })) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+          success: false,
+          message: 'Could not verify this payment.'
         });
       }
 
@@ -306,23 +278,22 @@ const registerForCompetition = async (req, res) => {
           message: 'This payment has already been used for a registration.'
         });
       }
+      const alreadyRefunded = (competition.refunds || []).some((r) => r.paymentId === paymentId && r.status !== 'failed');
+      if (alreadyRefunded) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+          success: false,
+          message: 'This payment has already been refunded.'
+        });
+      }
 
+      let payment;
+      let order;
       try {
-        const payment = await getRazorpayClient().payments.fetch(paymentId);
-        if (payment.status !== 'captured') {
-          return res.status(StatusCodes.BAD_REQUEST).json({
-            success: false,
-            message: 'Payment has not been completed.'
-          });
+        razorpay = getRazorpayClient();
+        payment = await razorpay.payments.fetch(paymentId);
+        if (payment && payment.order_id === orderId) {
+          order = await razorpay.orders.fetch(orderId);
         }
-        if (payment.amount !== Math.round(competition.entryFee * 100)) {
-          return res.status(StatusCodes.BAD_REQUEST).json({
-            success: false,
-            message: `Payment amount must be ₹${competition.entryFee}`
-          });
-        }
-        verifiedPaymentId = payment.id;
-        verifiedAmount = payment.amount / 100;
       } catch (err) {
         console.error('Competition payment verification failed:', err.message);
         return res.status(StatusCodes.BAD_REQUEST).json({
@@ -330,6 +301,67 @@ const registerForCompetition = async (req, res) => {
           message: 'Could not verify this payment.'
         });
       }
+
+      // Only a captured payment for a competition-entry order is ours to
+      // honour or refund. Anything else (a course order, an uncaptured
+      // payment) is rejected without touching the money.
+      const orderNotes = (order && order.notes) || {};
+      if (!payment || payment.order_id !== orderId || !orderNotes.competitionId) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+          success: false,
+          message: 'Could not verify this payment.'
+        });
+      }
+      if (payment.status !== 'captured') {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+          success: false,
+          message: 'Payment has not been completed.'
+        });
+      }
+
+      // Take the pending order record so the stale-payment reconciler cannot
+      // refund this payment while we decide. Orders created before the
+      // record existed ('untracked') follow the original path.
+      const claim = await claimForRegistration({ orderId, paymentId });
+      if (claim.state === 'claimed') {
+        claimedOrderId = orderId;
+      } else if (claim.state === 'registered') {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+          success: false,
+          message: 'This payment has already been used for a registration.'
+        });
+      } else if (claim.state === 'registering') {
+        return res.status(StatusCodes.CONFLICT).json({
+          success: false,
+          message: 'This payment is already being registered. Please wait a moment before trying again.'
+        });
+      } else if (claim.state !== 'untracked') {
+        // processing / refunded / refund_failed: the reconciler took it.
+        return res.status(StatusCodes.CONFLICT).json({
+          success: false,
+          refunded: claim.state === 'refunded',
+          message: claim.state === 'refund_failed'
+            ? `Registration was not completed within 10 minutes of payment and the automatic refund could not be completed. Please contact TypingHub support with payment ID ${paymentId}.`
+            : 'Registration was not completed within 10 minutes of payment, so your entry fee is being refunded automatically to your original payment method. You can register again with a new payment.'
+        });
+      }
+
+      const expectedPaise = Math.round(Number(competition.entryFee) * 100);
+      const alreadyRegistered = await CompetitionRegistration.exists({ mobile, competitionId: competition._id });
+      let blocker = registrationBlocker({ competition, alreadyRegistered });
+      if (!blocker && String(orderNotes.competitionId) !== String(competition._id)) {
+        blocker = 'This payment was made for a competition that is no longer open.';
+      }
+      if (!blocker && payment.amount !== expectedPaise) {
+        blocker = 'The entry fee changed after this payment was made.';
+      }
+
+      if (blocker) {
+        return refundAndReply(blocker, paymentId, payment.amount);
+      }
+
+      verifiedPaymentId = payment.id || paymentId;
+      verifiedAmount = payment.amount / 100;
     }
 
     // Claim the seat atomically so concurrent requests cannot oversell maxSlots.
@@ -344,10 +376,11 @@ const registerForCompetition = async (req, res) => {
     );
 
     if (!seatClaim) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'All slots are filled'
-      });
+      const reason = 'All slots were filled or registration closed while you were paying.';
+      if (isPaid) {
+        return refundAndReply(reason, verifiedPaymentId, Math.round(verifiedAmount * 100));
+      }
+      return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'All slots are filled' });
     }
 
     let registration;
@@ -358,32 +391,50 @@ const registerForCompetition = async (req, res) => {
         competitionId: competition._id,
         paymentId: verifiedPaymentId,
         paymentAmount: verifiedAmount,
-        paymentStatus: competition.entryFee > 0 ? 'completed' : 'free'
+        paymentStatus: isPaid ? 'completed' : 'free'
       });
     } catch (err) {
       // Give the seat back if the insert lost a race on a unique index.
       await Competition.updateOne({ _id: competition._id }, { $inc: { totalRegistrations: -1 } });
+      const duplicateMobile = err.code === 11000 && !(err.keyPattern && err.keyPattern.paymentId);
+      if (isPaid && duplicateMobile) {
+        const reason = 'This mobile number is already registered for this competition.';
+        return refundAndReply(reason, verifiedPaymentId, Math.round(verifiedAmount * 100));
+      }
       if (err.code === 11000) {
+        // The payment id is already on a registration: it bought a seat.
+        if (claimedOrderId && !duplicateMobile) {
+          await settleOrder({ orderId: claimedOrderId, from: 'registering', status: 'registered' });
+          claimedOrderId = null;
+        }
         return res.status(StatusCodes.BAD_REQUEST).json({
           success: false,
-          message: 'You are already registered for this competition'
+          message: duplicateMobile
+            ? 'You are already registered for this competition'
+            : 'This payment has already been used for a registration.'
         });
       }
       throw err;
     }
 
+    if (claimedOrderId) {
+      await settleOrder({ orderId: claimedOrderId, from: 'registering', status: 'registered' });
+      claimedOrderId = null;
+    }
+
     res.status(StatusCodes.CREATED).json({
       success: true,
-      message: competition.entryFee > 0 ? 'Registration successful' : 'Free registration successful',
+      message: isPaid ? 'Registration successful' : 'Free registration successful',
       data: {
         secretId: registration.secretId,
         name: registration.name,
-        mobile: registration.mobile,
-        isFree: competition.entryFee === 0
+        isFree: !isPaid
       }
     });
   } catch (error) {
     console.error('Registration error:', error);
+    // Hand the order back so the reconciler refunds it if no seat was given.
+    if (claimedOrderId) await releaseOrder({ orderId: claimedOrderId, from: 'registering' });
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: 'Error registering for competition'
@@ -391,60 +442,88 @@ const registerForCompetition = async (req, res) => {
   }
 };
 
-// Join live competition
+/**
+ * Looks up the caller's registration in the current competition. Returns
+ * { competition, registration } or sends the error response and returns null.
+ * A bad secret ID and a mismatched name get the same message, so these
+ * endpoints cannot be used to confirm which secret IDs exist.
+ */
+const loadEntrant = async (req, res) => {
+  const name = req.body && req.body.name;
+  const secretId = String((req.body && req.body.secretId) || '').trim().toUpperCase();
+
+  if (!name || !secretId) {
+    res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Please provide name and secret ID' });
+    return null;
+  }
+
+  const competition = await currentCompetition();
+  if (!competition) {
+    res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'No active competition found' });
+    return null;
+  }
+
+  const registration = await CompetitionRegistration.findOne({ secretId, competitionId: competition._id });
+  if (!registration || !sameName(registration.name, name)) {
+    res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Invalid secret ID or name' });
+    return null;
+  }
+
+  if (competition.status === 'cancelled' || competition.archivedAt) {
+    res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'This competition is closed.' });
+    return null;
+  }
+
+  if (registration.hasAttempted) {
+    res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'You have already attempted this competition' });
+    return null;
+  }
+
+  return { competition, registration };
+};
+
+const attemptDuration = (registration, competition) => (
+  Number(registration.attemptDurationSeconds) > 0
+    ? Number(registration.attemptDurationSeconds)
+    : durationOf(competition)
+);
+
+// Join live competition: validates the entrant and reports whether their
+// attempt is running. It deliberately does NOT start the clock or return the
+// passage — that happens on /start, when the entrant presses "Start Test".
 const joinCompetition = async (req, res) => {
   try {
-    const { name, secretId } = req.body;
+    const loaded = await loadEntrant(req, res);
+    if (!loaded) return;
+    const { competition, registration } = loaded;
+    const duration = attemptDuration(registration, competition);
 
-    // Validate input
-    if (!name || !secretId) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'Please provide name and secret ID'
+    if (registration.startedAt) {
+      const timing = evaluateAttemptTiming({ startedAt: registration.startedAt, durationSeconds: duration, graceSeconds: 0 });
+      if (!timing.ok || timing.remainingSeconds <= 0) {
+        return res.status(StatusCodes.GONE).json({
+          success: false,
+          message: 'Your time for this competition has ended.'
+        });
+      }
+      return res.status(StatusCodes.OK).json({
+        success: true,
+        message: 'Your attempt is in progress',
+        data: {
+          secretId: registration.secretId,
+          name: registration.name,
+          competitionId: competition._id,
+          durationSeconds: duration,
+          started: true,
+          remainingSeconds: timing.remainingSeconds
+        }
       });
     }
 
-    // Get current competition
-    const competition = await Competition.findOne({}).sort({ createdAt: -1 });
-    if (!competition) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'No active competition found'
-      });
-    }
-
-    // Check if competition is active
     if (!competition.isCompetitionActive) {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
         message: 'Competition is not active yet'
-      });
-    }
-
-    // Find registration
-    const registration = await CompetitionRegistration.findOne({
-      secretId,
-      competitionId: competition._id
-    });
-
-    // Distinguishing "no such secret ID" from "name does not match" turned this
-    // endpoint into an oracle for confirming which secret IDs are valid. Both
-    // failures now return the same message.
-    const credentialsValid = registration
-      && registration.name.toLowerCase() === String(name).toLowerCase();
-
-    if (!credentialsValid) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'Invalid secret ID or name'
-      });
-    }
-
-    // Check if already attempted
-    if (registration.hasAttempted) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'You have already attempted this competition'
       });
     }
 
@@ -455,7 +534,8 @@ const joinCompetition = async (req, res) => {
         secretId: registration.secretId,
         name: registration.name,
         competitionId: competition._id,
-        passage: competition.passage // Return the competition passage
+        durationSeconds: durationOf(competition),
+        started: false
       }
     });
   } catch (error) {
@@ -467,25 +547,81 @@ const joinCompetition = async (req, res) => {
   }
 };
 
+// Start (or resume) the single attempt. The first call records startedAt on
+// the server; later calls return the same startedAt and the time remaining,
+// so reloading the page never resets the clock.
+const startCompetitionAttempt = async (req, res) => {
+  try {
+    const loaded = await loadEntrant(req, res);
+    if (!loaded) return;
+    const { competition } = loaded;
+    let { registration } = loaded;
+
+    if (!isUsablePassage(competition.passage)) {
+      return res.status(StatusCodes.SERVICE_UNAVAILABLE).json({
+        success: false,
+        message: 'The competition passage has not been set yet. Please try again shortly.'
+      });
+    }
+
+    if (!registration.startedAt) {
+      if (!competition.isCompetitionActive) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+          success: false,
+          message: 'Competition is not active yet'
+        });
+      }
+      const duration = durationOf(competition);
+      const claimed = await CompetitionRegistration.findOneAndUpdate(
+        { _id: registration._id, startedAt: null, hasAttempted: { $ne: true } },
+        { $set: { startedAt: new Date(), attemptDurationSeconds: duration } },
+        { new: true }
+      );
+      // A concurrent start may have won; either way read the stored clock.
+      registration = claimed || await CompetitionRegistration.findById(registration._id);
+      if (!registration || !registration.startedAt) {
+        return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Could not start your attempt. Please try again.' });
+      }
+    }
+
+    const duration = attemptDuration(registration, competition);
+    const now = Date.now();
+    const timing = evaluateAttemptTiming({ startedAt: registration.startedAt, durationSeconds: duration, now, graceSeconds: 0 });
+    if (!timing.ok || timing.remainingSeconds <= 0) {
+      return res.status(StatusCodes.GONE).json({
+        success: false,
+        message: 'Your time for this competition has ended.'
+      });
+    }
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data: {
+        secretId: registration.secretId,
+        name: registration.name,
+        competitionId: competition._id,
+        passage: competition.passage,
+        durationSeconds: duration,
+        startedAt: registration.startedAt,
+        serverNow: new Date(now).toISOString(),
+        remainingSeconds: timing.remainingSeconds
+      }
+    });
+  } catch (error) {
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: 'Error starting competition',
+      error: publicError(error)
+    });
+  }
+};
+
 // Submit competition result
 const submitCompetitionResult = async (req, res) => {
   try {
     // Deliberately not logging req.body here: it carries the participant's
     // secret ID, name and full typed text.
-    const {
-      secretId,
-      name,
-      typedText,
-      backspaces,
-      timeTaken
-    } = req.body;
-
-    if (!secretId || !name) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'Please provide all required fields'
-      });
-    }
+    const { typedText, backspaces } = req.body;
 
     if (typeof typedText !== 'string') {
       return res.status(StatusCodes.BAD_REQUEST).json({
@@ -494,66 +630,52 @@ const submitCompetitionResult = async (req, res) => {
       });
     }
 
-    if (typeof timeTaken !== 'number' || !Number.isFinite(timeTaken) || timeTaken < 0) {
+    const loaded = await loadEntrant(req, res);
+    if (!loaded) return;
+    const { competition, registration } = loaded;
+
+    if (!registration.startedAt) {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
-        message: 'Invalid time taken value'
+        message: 'Start the test before submitting a result.'
       });
     }
 
-    // Get current competition
-    const competition = await Competition.findOne({}).sort({ createdAt: -1 });
-    if (!competition) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'No active competition found'
-      });
-    }
-
-    // Find registration
-    const registration = await CompetitionRegistration.findOne({
-      secretId,
-      competitionId: competition._id
+    // The server's own clock decides the time taken. The browser's reported
+    // timeTaken is ignored entirely. An attempt that started while the
+    // competition was live may finish within its window even if an
+    // administrator switches the test off meanwhile; nothing else is accepted.
+    const duration = attemptDuration(registration, competition);
+    const timing = evaluateAttemptTiming({
+      startedAt: registration.startedAt,
+      durationSeconds: duration,
+      graceSeconds: SUBMIT_GRACE_SECONDS
     });
-
-    if (!registration) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
+    if (!timing.ok) {
+      return res.status(StatusCodes.GONE).json({
         success: false,
-        message: 'Invalid secret ID or name'
+        message: 'Your time for this competition ended before the result arrived, so it could not be accepted.'
       });
     }
+    const scoringSeconds = timing.scoringSeconds;
 
-    // Check if already attempted
-    if (registration.hasAttempted) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: 'You have already submitted your result'
-      });
+    const passage = competition.passage || '';
+    if (typedText.length > passage.length * 2 + 200) {
+      return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'The submitted text is too long.' });
     }
-
-    // Same-message failure for a bad secret ID or a mismatched name, so this
-    // endpoint cannot be used to confirm valid secret IDs.
-    if (registration.name.toLowerCase() !== String(name).toLowerCase()) {
+    if (isImplausibleInput({ charsTyped: typedText.length, scoringSeconds })) {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
-        message: 'Invalid secret ID or name'
+        message: 'This result could not be accepted: more text was received than can be typed in the time taken.'
       });
     }
 
     // Recompute every metric server-side from the text the participant typed,
-    // measured against the passage stored in the database. The browser used to
-    // supply grossSpeed/netSpeed/accuracy directly, so anyone could POST a
-    // perfect score and take first prize.
-    const maxDuration = Number(competition.durationSeconds) > 0
-      ? Number(competition.durationSeconds)
-      : 600;
-    // Never trust the clock the client reports: a shorter time inflates WPM.
-    const clampedTime = Math.min(Math.max(Math.round(timeTaken), 1), maxDuration);
-
+    // measured against the passage stored in the database.
     const metrics = computeTypingMetrics({
       typedText,
-      passage: competition.passage || '',
-      timeTakenSeconds: clampedTime,
+      passage,
+      timeTakenSeconds: scoringSeconds,
       backspaces
     });
 
@@ -563,29 +685,26 @@ const submitCompetitionResult = async (req, res) => {
     } = metrics;
     const verifiedBackspaces = metrics.backspaces;
 
-    // 1. SPEED SCORE (40% weight)
-    const speedScore = calculateSpeedScore(grossSpeed, netSpeed, clampedTime);
-    // 2. ACCURACY SCORE (30% weight)
-    const accuracyScore = calculateAccuracyScore(accuracy, mistakes, verifiedBackspaces, totalWords);
-    // 3. EFFICIENCY SCORE (20% weight)
+    const speedScore = calculateSpeedScore(grossSpeed, netSpeed, scoringSeconds, duration);
+    const accuracyScore = calculateAccuracyScore(accuracy, mistakes, verifiedBackspaces);
     const efficiencyScore = calculateEfficiencyScore(mistakes, verifiedBackspaces, totalWords, correctWords);
-    // 4. COMPLETION SCORE (10% weight)
-    const expectedWords = Math.max(1, (competition.passage || '').trim().split(/\s+/).filter(Boolean).length);
-    const completionScore = calculateCompletionScore(totalWords, clampedTime, expectedWords);
+    const expectedWords = Math.max(1, passage.trim().split(/\s+/).filter(Boolean).length);
+    const completionScore = calculateCompletionScore(totalWords, scoringSeconds, expectedWords, duration);
 
-    // Calculate final weighted score
     const finalScore = Math.round(
       (speedScore * 0.4) + (accuracyScore * 0.3) + (efficiencyScore * 0.2) + (completionScore * 0.1)
     );
+    const round2 = (n) => Math.round(n * 100) / 100;
+    const submittedAt = new Date();
 
-    // Claim the attempt atomically. Two submissions fired at once both used to
-    // pass the hasAttempted check above and each append a result row.
+    // Claim the attempt atomically so two simultaneous submissions cannot
+    // both be recorded.
     const claimed = await CompetitionRegistration.findOneAndUpdate(
       { _id: registration._id, hasAttempted: { $ne: true } },
       {
         $set: {
           hasAttempted: true,
-          attemptedAt: new Date(),
+          attemptedAt: submittedAt,
           testResult: {
             grossSpeed,
             netSpeed,
@@ -596,9 +715,14 @@ const submitCompetitionResult = async (req, res) => {
             totalWords,
             correctWords,
             incorrectWords,
-            timeTaken: clampedTime,
+            timeTaken: scoringSeconds,
+            speedScore: round2(speedScore),
+            accuracyScore: round2(accuracyScore),
+            efficiencyScore: round2(efficiencyScore),
+            completionScore: round2(completionScore),
+            finalScore,
             speed: netSpeed,
-            submittedAt: new Date()
+            submittedAt
           }
         }
       },
@@ -625,23 +749,18 @@ const submitCompetitionResult = async (req, res) => {
       totalWords,
       correctWords,
       incorrectWords,
-      timeTaken: clampedTime,
+      timeTaken: scoringSeconds,
       speed: netSpeed, // Legacy field retained for older clients
-      speedScore: Math.round(speedScore * 100) / 100,
-      accuracyScore: Math.round(accuracyScore * 100) / 100,
-      efficiencyScore: Math.round(efficiencyScore * 100) / 100,
-      completionScore: Math.round(completionScore * 100) / 100,
-      finalScore: Math.round(finalScore * 100) / 100,
-      submittedAt: new Date()
+      speedScore: round2(speedScore),
+      accuracyScore: round2(accuracyScore),
+      efficiencyScore: round2(efficiencyScore),
+      completionScore: round2(completionScore),
+      finalScore,
+      submittedAt
     };
 
-    // Append atomically with $push + $inc rather than mutating and re-saving
-    // the whole document. Reassigning competition.results made Mongoose emit a
-    // full-array $set, so two submissions that loaded the document at the same
-    // time each wrote back their own snapshot — the second silently erased the
-    // first entrant's result (or failed with a VersionError *after* the
-    // registration had already been marked as attempted, losing the attempt
-    // entirely).
+    // Append atomically with $push + $inc rather than re-saving the document,
+    // so concurrent submissions cannot overwrite each other.
     await Competition.updateOne(
       { _id: competition._id },
       {
@@ -650,20 +769,17 @@ const submitCompetitionResult = async (req, res) => {
       }
     );
 
-    // Re-read and recompute ranks from the authoritative post-write state.
+    // Re-read and recompute ranks from the authoritative post-write state,
+    // using the same ordering as every other view.
     const fresh = await Competition.findById(competition._id);
-    const ranked = calculateRanks([...(fresh.results || [])]);
+    const ranked = rankResults(fresh.results || []);
 
-    // Persist only the rank field of each row, keyed by secretId, so this
-    // update cannot clobber a result appended in between.
     await Promise.all(ranked.map((row) => Competition.updateOne(
       { _id: competition._id, 'results.secretId': row.secretId },
       { $set: { 'results.$.rank': row.rank } }
     )));
 
     const userResult = ranked.find(r => r.secretId === registration.secretId);
-    const userRank = userResult ? userResult.rank : 'N/A';
-    const totalParticipants = fresh.totalParticipants;
 
     res.status(StatusCodes.OK).json({
       success: true,
@@ -678,14 +794,15 @@ const submitCompetitionResult = async (req, res) => {
         totalWords,
         correctWords,
         incorrectWords,
-        timeTaken: clampedTime,
-        speedScore: Math.round(speedScore * 100) / 100,
-        accuracyScore: Math.round(accuracyScore * 100) / 100,
-        efficiencyScore: Math.round(efficiencyScore * 100) / 100,
-        completionScore: Math.round(completionScore * 100) / 100,
+        timeTaken: scoringSeconds,
+        speedScore: round2(speedScore),
+        accuracyScore: round2(accuracyScore),
+        efficiencyScore: round2(efficiencyScore),
+        completionScore: round2(completionScore),
         finalScore,
-        rank: userRank,
-        totalParticipants
+        // Provisional: later submissions can move it until results are published.
+        provisionalRank: userResult ? userResult.rank : null,
+        totalParticipants: fresh.totalParticipants
       }
     });
   } catch (error) {
@@ -697,10 +814,10 @@ const submitCompetitionResult = async (req, res) => {
   }
 };
 
-// Admin: Get all registrations
+// Admin: Get all registrations (current competition, or ?competitionId=)
 const getAllRegistrations = async (req, res) => {
   try {
-    const competition = await Competition.findOne({}).sort({ createdAt: -1 });
+    const competition = await competitionForAdmin(req);
     if (!competition) {
       return res.status(StatusCodes.NOT_FOUND).json({
         success: false,
@@ -716,13 +833,16 @@ const getAllRegistrations = async (req, res) => {
       success: true,
       data: {
         competition: {
+          _id: competition._id,
           title: competition.title,
           entryFee: competition.entryFee,
           maxSlots: competition.maxSlots,
+          minSlots: competition.minSlots,
           prizes: competition.prizes,
           totalRegistrations: competition.totalRegistrations,
           totalParticipants: competition.totalParticipants,
-          status: competition.status
+          status: deriveStatus(competition),
+          refunds: competition.refunds || []
         },
         registrations
       }
@@ -736,110 +856,60 @@ const getAllRegistrations = async (req, res) => {
   }
 };
 
-// Public: Get published competition results
+/** Ranked rows with prizes, shared by the public page, admin view and PDF. */
+const rankedWithPrizes = (competition) => rankResults(competition.results || []).map((row) => ({
+  ...row,
+  prize: prizeForRank(row.rank, competition)
+}));
+
+// Public: the most recent competition whose results have been published.
 const getPublicResults = async (req, res) => {
   try {
-    console.log('getPublicResults called');
-    const competition = await Competition.findOne({}).sort({ createdAt: -1 });
+    const competition = await Competition.findOne({ resultsPublished: true }).sort({ createdAt: -1 });
     if (!competition) {
-      console.log('No competition found');
-      return res.status(StatusCodes.NOT_FOUND).json({
-        success: false,
-        message: 'No competition found'
-      });
-    }
-    
-    console.log('Competition found:', {
-      title: competition.title,
-      resultsPublished: competition.resultsPublished,
-      totalResults: competition.results?.length || 0
-    });
-
-    // Check if results are published
-    if (!competition.resultsPublished) {
       return res.status(StatusCodes.FORBIDDEN).json({
         success: false,
         message: 'Results are not yet published'
       });
     }
 
-    // Sort results by comprehensive final score (descending)
-    const sortedResults = competition.results.sort((a, b) => {
-      // Primary sort by final score
-      if (b.finalScore !== a.finalScore) {
-        return b.finalScore - a.finalScore;
-      }
-      // Secondary sort by net speed if final scores are equal
-      if (b.netSpeed !== a.netSpeed) {
-        return b.netSpeed - a.netSpeed;
-      }
-      // Tertiary sort by accuracy if speeds are equal
-      return b.accuracy - a.accuracy;
-    });
+    const resultsWithRanks = rankedWithPrizes(competition).map((result) => ({
+      rank: result.rank,
+      name: result.name,
+      // Masked, not omitted: entrants can recognise their own row by the last
+      // four digits without exposing anyone's number publicly.
+      mobile: maskMobile(result.mobile),
+      grossSpeed: result.grossSpeed,
+      netSpeed: result.netSpeed,
+      accuracy: result.accuracy,
+      wordAccuracy: result.wordAccuracy || result.accuracy,
+      mistakes: result.mistakes || 0,
+      backspaces: result.backspaces || 0,
+      totalWords: result.totalWords || 0,
+      correctWords: result.correctWords || 0,
+      incorrectWords: result.incorrectWords || 0,
+      speedScore: result.speedScore || 0,
+      accuracyScore: result.accuracyScore || 0,
+      efficiencyScore: result.efficiencyScore || 0,
+      completionScore: result.completionScore || 0,
+      finalScore: result.finalScore,
+      timeTaken: result.timeTaken,
+      prize: result.prize,
+      submittedAt: result.submittedAt
+    }));
 
-    // Assign ranks and prizes
-    console.log('Processing results:', sortedResults.length);
-    const resultsWithRanks = sortedResults.map((result, index) => {
-      let rank = index + 1;
-      let prize = 0;
-
-      if (rank === 1) prize = competition.prizes?.first || 0;
-      else if (rank === 2) prize = competition.prizes?.second || 0;
-      else if (rank === 3) prize = competition.prizes?.third || 0;
-
-      const processedResult = {
-        rank,
-        name: result.name,
-        // Masked, not omitted: the leaderboard shows entrants their own row and
-        // last-four is enough to recognise it. Returning the full number handed
-        // every participant's phone number to any anonymous visitor of the
-        // public results page.
-        mobile: maskMobile(result.mobile),
-        grossSpeed: result.grossSpeed,
-        netSpeed: result.netSpeed,
-        accuracy: result.accuracy,
-        wordAccuracy: result.wordAccuracy || result.accuracy,
-        mistakes: result.mistakes || 0,
-        backspaces: result.backspaces || 0,
-        totalWords: result.totalWords || 0,
-        correctWords: result.correctWords || 0,
-        incorrectWords: result.incorrectWords || 0,
-        speedScore: result.speedScore || 0,
-        accuracyScore: result.accuracyScore || 0,
-        efficiencyScore: result.efficiencyScore || 0,
-        completionScore: result.completionScore || 0,
-        finalScore: result.finalScore,
-        timeTaken: result.timeTaken,
-        prize,
-        submittedAt: result.submittedAt
-      };
-      
-      console.log(`Result ${index + 1}:`, {
-        name: processedResult.name,
-        finalScore: processedResult.finalScore,
-        speedScore: processedResult.speedScore,
-        accuracyScore: processedResult.accuracyScore
-      });
-      
-      return processedResult;
-    });
-
-    const responseData = {
+    res.status(StatusCodes.OK).json({
       success: true,
       data: {
         competition: {
           title: competition.title || 'Weekly Competition',
           prizes: competition.prizes || { first: 0, second: 0, third: 0 },
+          prizesAwarded: prizesEligible(competition),
           totalParticipants: competition.totalParticipants
         },
         results: resultsWithRanks
       }
-    };
-    
-    console.log('Sending response with', resultsWithRanks.length, 'results');
-    console.log('Sample result data:', resultsWithRanks[0]);
-    
-    res.status(StatusCodes.OK).json(responseData);
+    });
   } catch (error) {
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
@@ -849,10 +919,10 @@ const getPublicResults = async (req, res) => {
   }
 };
 
-// Admin: Get competition results
+// Admin: Get competition results (current competition, or ?competitionId=)
 const getCompetitionResults = async (req, res) => {
   try {
-    const competition = await Competition.findOne({}).sort({ createdAt: -1 });
+    const competition = await competitionForAdmin(req);
     if (!competition) {
       return res.status(StatusCodes.NOT_FOUND).json({
         success: false,
@@ -860,45 +930,19 @@ const getCompetitionResults = async (req, res) => {
       });
     }
 
-    // Sort results by comprehensive final score (descending)
-    const sortedResults = competition.results.sort((a, b) => {
-      // Primary sort by final score
-      if (b.finalScore !== a.finalScore) {
-        return b.finalScore - a.finalScore;
-      }
-      // Secondary sort by net speed if final scores are equal
-      if (b.netSpeed !== a.netSpeed) {
-        return b.netSpeed - a.netSpeed;
-      }
-      // Tertiary sort by accuracy if speeds are equal
-      return b.accuracy - a.accuracy;
-    });
-
-    // Assign ranks and prizes
-    const resultsWithRanks = sortedResults.map((result, index) => {
-      let rank = index + 1;
-      let prize = 0;
-
-      if (rank === 1) prize = competition.prizes.first;
-      else if (rank === 2) prize = competition.prizes.second;
-      else if (rank === 3) prize = competition.prizes.third;
-
-      return {
-        ...result.toObject(),
-        rank,
-        prize
-      };
-    });
-
     res.status(StatusCodes.OK).json({
       success: true,
       data: {
         competition: {
+          _id: competition._id,
           title: competition.title,
           prizes: competition.prizes,
+          minSlots: competition.minSlots,
+          totalRegistrations: competition.totalRegistrations,
+          prizesAwarded: prizesEligible(competition),
           totalParticipants: competition.totalParticipants
         },
-        results: resultsWithRanks
+        results: rankedWithPrizes(competition)
       }
     });
   } catch (error) {
@@ -908,6 +952,12 @@ const getCompetitionResults = async (req, res) => {
       error: publicError(error)
     });
   }
+};
+
+const parseOptionalDate = (value) => {
+  if (value === null || value === '') return { ok: true, value: null };
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? { ok: true, value: date } : { ok: false };
 };
 
 // Admin: Update competition settings
@@ -922,95 +972,114 @@ const updateCompetitionSettings = async (req, res) => {
       minSlots,
       prizes,
       passage,
-      status,
+      title,
+      durationSeconds,
+      startDate,
+      endDate,
       forceActivate,
       resultsPublished
     } = req.body;
+    const bad = (message) => res.status(StatusCodes.BAD_REQUEST).json({ success: false, message });
 
-    let competition = await Competition.findOne({}).sort({ createdAt: -1 });
-    
-    // Validate minimum slots requirement when trying to activate competition
-    // Allow force activation for testing purposes
-    if (isCompetitionActive && competition && !forceActivate && competition.totalRegistrations < (minSlots || competition.minSlots)) {
-      return res.status(StatusCodes.BAD_REQUEST).json({
-        success: false,
-        message: `Cannot activate competition. Minimum ${minSlots || competition.minSlots} registrations required. Current registrations: ${competition.totalRegistrations}. Use forceActivate: true to bypass this check for testing.`
-      });
+    let competition = await currentCompetition();
+    // Settings saved before any competition exists create a CLOSED one; the
+    // switches below then apply with the same validation as any update.
+    if (!competition) competition = new Competition({});
+
+    if (competition.archivedAt || competition.status === 'cancelled') {
+      return bad('This competition is closed. Start a new competition to make changes.');
     }
-    
-    if (!competition) {
-      // Create new competition if none exists
-      competition = new Competition({
-        isRegistrationActive,
-        isCompetitionActive,
-        entryFee,
-        maxSlots,
-        minSlots,
-        prizes,
-        passage,
-        status,
-        resultsPublished: false
-      });
-    } else {
-      // Update existing competition
-      if (isRegistrationActive !== undefined) competition.isRegistrationActive = Boolean(isRegistrationActive);
-      if (isCompetitionActive !== undefined) competition.isCompetitionActive = Boolean(isCompetitionActive);
 
-      // Numeric settings are validated rather than assigned blind: a NaN here
-      // silently corrupts the entry fee or slot count for the whole event.
-      if (entryFee !== undefined) {
-        const fee = Number(entryFee);
-        if (!Number.isFinite(fee) || fee < 0) {
-          return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Entry fee must be a non-negative number' });
-        }
-        competition.entryFee = fee;
-      }
-      if (maxSlots !== undefined) {
-        const slots = Number(maxSlots);
-        if (!Number.isInteger(slots) || slots < 1) {
-          return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Max slots must be a positive whole number' });
-        }
-        competition.maxSlots = slots;
-      }
-      if (minSlots !== undefined) {
-        const slots = Number(minSlots);
-        if (!Number.isInteger(slots) || slots < 1) {
-          return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Min slots must be a positive whole number' });
-        }
-        competition.minSlots = slots;
-      }
-
-      // prizes was assigned straight from the body, so posting
-      // { prizes: null } or { prizes: {} } silently voided every prize amount.
-      if (prizes !== undefined) {
-        if (!prizes || typeof prizes !== 'object' || Array.isArray(prizes)) {
-          return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Prizes must be an object with first, second and third amounts' });
-        }
-        const next = { ...(competition.prizes ? competition.prizes.toObject?.() ?? competition.prizes : {}) };
-        for (const place of ['first', 'second', 'third']) {
-          if (prizes[place] === undefined) continue;
-          const amount = Number(prizes[place]);
-          if (!Number.isFinite(amount) || amount < 0) {
-            return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: `Prize for ${place} place must be a non-negative number` });
-          }
-          next[place] = amount;
-        }
-        competition.prizes = next;
-      }
-
-      // Only overwrite the passage with real content. An admin screen that
-      // loaded before its token was available would post passage:'' and wipe
-      // the live competition text.
-      if (typeof passage === 'string' && passage.trim().length > 0) {
-        competition.passage = passage;
-      }
-
-      if (status !== undefined) competition.status = status;
-      if (resultsPublished !== undefined) competition.resultsPublished = Boolean(resultsPublished);
+    if (entryFee !== undefined) {
+      const fee = Number(entryFee);
+      if (!Number.isFinite(fee) || fee < 0) return bad('Entry fee must be a non-negative number');
+      if (fee > 0 && fee < 1) return bad('A paid entry fee must be at least ₹1');
+      competition.entryFee = fee;
     }
+    if (maxSlots !== undefined) {
+      const slots = Number(maxSlots);
+      if (!Number.isInteger(slots) || slots < 1) return bad('Max slots must be a positive whole number');
+      competition.maxSlots = slots;
+    }
+    if (minSlots !== undefined) {
+      const slots = Number(minSlots);
+      if (!Number.isInteger(slots) || slots < 1) return bad('Min slots must be a positive whole number');
+      competition.minSlots = slots;
+    }
+
+    // prizes was assigned straight from the body, so posting
+    // { prizes: null } or { prizes: {} } silently voided every prize amount.
+    if (prizes !== undefined) {
+      if (!prizes || typeof prizes !== 'object' || Array.isArray(prizes)) {
+        return bad('Prizes must be an object with first, second and third amounts');
+      }
+      const next = { ...(competition.prizes ? competition.prizes.toObject?.() ?? competition.prizes : {}) };
+      for (const place of ['first', 'second', 'third']) {
+        if (prizes[place] === undefined) continue;
+        const amount = Number(prizes[place]);
+        if (!Number.isFinite(amount) || amount < 0) return bad(`Prize for ${place} place must be a non-negative number`);
+        next[place] = amount;
+      }
+      competition.prizes = next;
+    }
+
+    if (title !== undefined) {
+      const text = String(title || '').trim();
+      if (text.length < 3 || text.length > 120) return bad('Title must be 3 to 120 characters');
+      competition.title = text;
+    }
+
+    if (durationSeconds !== undefined) {
+      const seconds = Number(durationSeconds);
+      if (!Number.isInteger(seconds) || seconds < 60 || seconds > 7200) {
+        return bad('Duration must be between 1 and 120 whole minutes');
+      }
+      competition.durationSeconds = seconds;
+    }
+
+    if (startDate !== undefined) {
+      const parsed = parseOptionalDate(startDate);
+      if (!parsed.ok) return bad('Start date is not a valid date');
+      competition.startDate = parsed.value || undefined;
+    }
+    if (endDate !== undefined) {
+      const parsed = parseOptionalDate(endDate);
+      if (!parsed.ok) return bad('End date is not a valid date');
+      competition.endDate = parsed.value || undefined;
+    }
+    if (competition.startDate && competition.endDate && competition.endDate < competition.startDate) {
+      return bad('End date must be after the start date');
+    }
+
+    // Only overwrite the passage with real content. An admin screen that
+    // loaded before its token was available would post passage:'' and wipe
+    // the live competition text.
+    if (typeof passage === 'string' && passage.trim().length > 0) {
+      competition.passage = passage;
+    }
+
+    if (isRegistrationActive !== undefined) competition.isRegistrationActive = Boolean(isRegistrationActive);
+
+    if (isCompetitionActive !== undefined) {
+      const activate = Boolean(isCompetitionActive);
+      if (activate && !competition.isCompetitionActive) {
+        if (!isUsablePassage(competition.passage)) {
+          return bad('Set the competition passage (at least 50 characters) before starting the test.');
+        }
+        if (!forceActivate && (competition.totalRegistrations || 0) < competition.minSlots) {
+          return bad(`Cannot activate competition. Minimum ${competition.minSlots} registrations required. Current registrations: ${competition.totalRegistrations || 0}. Force start bypasses this, but prizes are only awarded once the minimum is reached.`);
+        }
+      }
+      competition.isCompetitionActive = activate;
+    }
+
+    if (resultsPublished !== undefined) competition.resultsPublished = Boolean(resultsPublished);
+    // The stored status is kept in step with the switches; it is no longer
+    // set directly from the request.
+    competition.status = deriveStatus(competition);
 
     await competition.save();
-    
+
     res.status(StatusCodes.OK).json({
       success: true,
       message: 'Competition settings updated successfully',
@@ -1020,6 +1089,168 @@ const updateCompetitionSettings = async (req, res) => {
     res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
       success: false,
       message: 'Error updating competition settings',
+      error: publicError(error)
+    });
+  }
+};
+
+// Admin: archive the current competition (its registrations and results stay
+// readable) and create a fresh, closed one with the same fee/prize settings.
+const startNewCompetition = async (req, res) => {
+  try {
+    const current = await currentCompetition();
+    if (current && current.isCompetitionActive && !current.archivedAt && current.status !== 'cancelled') {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: 'Switch off the live test before starting a new competition.'
+      });
+    }
+
+    if (current && !current.archivedAt) {
+      current.archivedAt = new Date();
+      current.isRegistrationActive = false;
+      current.isCompetitionActive = false;
+      if (current.status !== 'cancelled') current.status = 'completed';
+      await current.save();
+    }
+
+    const fresh = new Competition({
+      isRegistrationActive: false,
+      isCompetitionActive: false,
+      resultsPublished: false,
+      passage: '',
+      ...(current ? {
+        title: current.title,
+        entryFee: current.entryFee,
+        maxSlots: current.maxSlots,
+        minSlots: current.minSlots,
+        prizes: current.prizes,
+        durationSeconds: current.durationSeconds
+      } : {}),
+      status: 'upcoming'
+    });
+    await fresh.save();
+
+    res.status(StatusCodes.CREATED).json({
+      success: true,
+      message: 'A new competition was created. It is closed until you set a passage and open registration.',
+      data: { competitionId: fresh._id, archivedCompetitionId: current ? current._id : null }
+    });
+  } catch (error) {
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: 'Error starting a new competition',
+      error: publicError(error)
+    });
+  }
+};
+
+// Admin (super admin): cancel the current competition and refund every paid
+// entry. Safe to call again: only entries still marked as paid are retried.
+const cancelCompetition = async (req, res) => {
+  try {
+    const competition = await currentCompetition();
+    if (!competition || competition.archivedAt) {
+      return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'No open competition to cancel' });
+    }
+
+    competition.status = 'cancelled';
+    competition.cancelledAt = competition.cancelledAt || new Date();
+    competition.isRegistrationActive = false;
+    competition.isCompetitionActive = false;
+    await competition.save();
+
+    const paid = await CompetitionRegistration.find({
+      competitionId: competition._id,
+      paymentStatus: 'completed',
+      paymentId: { $type: 'string' }
+    });
+
+    let refunded = 0;
+    let failed = 0;
+    let razorpay = null;
+    if (paid.length > 0) {
+      try {
+        razorpay = getRazorpayClient();
+      } catch (err) {
+        return res.status(StatusCodes.SERVICE_UNAVAILABLE).json({
+          success: false,
+          message: 'Competition cancelled, but refunds could not start because the payment gateway is not configured.'
+        });
+      }
+    }
+
+    for (const registration of paid) {
+      const record = await refundEntryFee({
+        razorpay,
+        paymentId: registration.paymentId,
+        amountPaise: Math.round(Number(registration.paymentAmount || 0) * 100),
+        reason: 'Competition cancelled',
+        name: registration.name,
+        mobile: registration.mobile
+      });
+      await recordRefund(competition._id, record);
+      if (record.status === 'failed') {
+        failed += 1;
+        await CompetitionRegistration.updateOne({ _id: registration._id }, { $set: { refundError: record.error } });
+      } else {
+        refunded += 1;
+        await CompetitionRegistration.updateOne(
+          { _id: registration._id },
+          { $set: { paymentStatus: 'refunded', refundId: record.refundId }, $unset: { refundError: 1 } }
+        );
+      }
+    }
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: failed > 0
+        ? `Competition cancelled. ${refunded} refund(s) started, ${failed} failed — run cancel again or refund those by hand.`
+        : `Competition cancelled. ${refunded} refund(s) started.`,
+      data: { refunded, failed }
+    });
+  } catch (error) {
+    console.error('Cancel competition error:', error);
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: 'Error cancelling competition',
+      error: publicError(error)
+    });
+  }
+};
+
+// Admin: list of competitions, newest first, for the archive view.
+const getCompetitionHistory = async (req, res) => {
+  try {
+    const rows = await Competition.find({})
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .select('title createdAt archivedAt cancelledAt status entryFee prizes minSlots maxSlots totalRegistrations totalParticipants resultsPublished isRegistrationActive isCompetitionActive startDate endDate');
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      data: rows.map((c) => ({
+        _id: c._id,
+        title: c.title,
+        createdAt: c.createdAt,
+        archivedAt: c.archivedAt || null,
+        cancelledAt: c.cancelledAt || null,
+        startDate: c.startDate || null,
+        endDate: c.endDate || null,
+        status: deriveStatus(c),
+        entryFee: c.entryFee,
+        prizes: c.prizes,
+        minSlots: c.minSlots,
+        maxSlots: c.maxSlots,
+        totalRegistrations: c.totalRegistrations || 0,
+        totalParticipants: c.totalParticipants || 0,
+        resultsPublished: Boolean(c.resultsPublished)
+      }))
+    });
+  } catch (error) {
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: 'Error fetching competition history',
       error: publicError(error)
     });
   }
@@ -1047,37 +1278,12 @@ const deleteAllRegistrations = async (req, res) => {
     competition.totalParticipants = 0;
     competition.resultsPublished = false;
     
-    console.log('Deleting all registrations and results from competition:', competition._id);
-    console.log('Deleted registrations count:', result.deletedCount);
-    console.log('Results array length before deletion:', competition.results.length);
-    console.log('Competition object before save:', {
-      _id: competition._id,
-      resultsLength: competition.results.length,
-      totalRegistrations: competition.totalRegistrations,
-      totalParticipants: competition.totalParticipants,
-      resultsPublished: competition.resultsPublished
-    });
     
     await competition.save();
     
-    console.log('Registrations and results deleted successfully. New results array length:', competition.results.length);
-    console.log('Competition object after save:', {
-      _id: competition._id,
-      resultsLength: competition.results.length,
-      totalRegistrations: competition.totalRegistrations,
-      totalParticipants: competition.totalParticipants,
-      resultsPublished: competition.resultsPublished
-        });
 
     // Verify deletion was successful
     const verification = await Competition.findById(competition._id);
-    console.log('Verification after deletion (deleteAllRegistrations):', {
-      _id: verification._id,
-      resultsLength: verification.results.length,
-      totalRegistrations: verification.totalRegistrations,
-      totalParticipants: verification.totalParticipants,
-      resultsPublished: verification.resultsPublished
-    });
     
     if (verification.results.length > 0) {
       console.error('Results deletion verification failed. Results still exist:', verification.results.length);
@@ -1124,7 +1330,11 @@ const deleteAllResults = async (req, res) => {
           testResult: 1,
           rank: 1,
           prize: 1,
-          attemptedAt: 1
+          attemptedAt: 1,
+          // Clear the server clock too, otherwise a re-attempt would be
+          // refused as already expired.
+          startedAt: 1,
+          attemptDurationSeconds: 1
         },
         $set: { hasAttempted: false }
       }
@@ -1135,33 +1345,12 @@ const deleteAllResults = async (req, res) => {
     competition.totalParticipants = 0;
     competition.resultsPublished = false;
     
-    console.log('Deleting all results from competition:', competition._id);
-    console.log('Results array length before deletion:', competition.results.length);
-    console.log('Competition object before save:', {
-      _id: competition._id,
-      resultsLength: competition.results.length,
-      totalParticipants: competition.totalParticipants,
-      resultsPublished: competition.resultsPublished
-    });
     
     await competition.save();
     
-    console.log('Results deleted successfully. New results array length:', competition.results.length);
-    console.log('Competition object after save:', {
-      _id: competition._id,
-      resultsLength: competition.results.length,
-      totalParticipants: competition.totalParticipants,
-      resultsPublished: competition.resultsPublished
-    });
     
     // Verify deletion was successful
     const verification = await Competition.findById(competition._id);
-    console.log('Verification after deletion (deleteAllResults):', {
-      _id: verification._id,
-      resultsLength: verification.results.length,
-      totalParticipants: verification.totalParticipants,
-      resultsPublished: verification.resultsPublished
-    });
     
     if (verification.results.length > 0) {
       console.error('Results deletion verification failed. Results still exist:', verification.results.length);
@@ -1235,7 +1424,6 @@ const publishResults = async (req, res) => {
 // Admin: Unpublish results
 const unpublishResults = async (req, res) => {
   try {
-    console.log('unpublishResults: Request received');
     
     const competition = await Competition.findOne({}).sort({ createdAt: -1 });
     if (!competition) {
@@ -1245,10 +1433,6 @@ const unpublishResults = async (req, res) => {
       });
     }
 
-    console.log('unpublishResults: Found competition:', {
-      _id: competition._id,
-      resultsPublished: competition.resultsPublished
-    });
 
     // Check if results are currently published
     if (!competition.resultsPublished) {
@@ -1262,7 +1446,6 @@ const unpublishResults = async (req, res) => {
     competition.resultsPublished = false;
     await competition.save();
 
-    console.log('unpublishResults: Results unpublished successfully');
 
     res.status(StatusCodes.OK).json({
       success: true,
@@ -1281,10 +1464,10 @@ const unpublishResults = async (req, res) => {
   }
 };
 
-// Admin: Download results as PDF
+// Admin: Download results as PDF (current competition, or ?competitionId=)
 const downloadResultsPDF = async (req, res) => {
   try {
-    const competition = await Competition.findOne({}).sort({ createdAt: -1 });
+    const competition = await competitionForAdmin(req);
     if (!competition) {
       return res.status(StatusCodes.NOT_FOUND).json({
         success: false,
@@ -1292,24 +1475,21 @@ const downloadResultsPDF = async (req, res) => {
       });
     }
 
-    // Use competition.results (already has scores) — sort by finalScore desc
-    const sortedResults = [...(competition.results || [])].sort((a, b) => {
-      if (b.finalScore !== a.finalScore) return b.finalScore - a.finalScore;
-      if (b.netSpeed !== a.netSpeed) return b.netSpeed - a.netSpeed;
-      return b.accuracy - a.accuracy;
-    });
-
-    if (sortedResults.length === 0) {
+    const ranked = rankedWithPrizes(competition);
+    if (ranked.length === 0) {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
         message: 'No results to download'
       });
     }
 
-    // Assign rank + prize
-    const resultsWithRanks = sortedResults.map((r, i) => ({
-      rank: i + 1,
+    // Same ranking and prize rules as the leaderboard. The full mobile number
+    // is printed only for prize winners, who must be contacted for payout;
+    // every other row is masked.
+    const resultsWithRanks = ranked.map((r) => ({
+      rank: r.rank,
       name: r.name || '',
+      mobile: r.prize > 0 ? String(r.mobile || '') : maskMobile(r.mobile),
       grossSpeed: r.grossSpeed || r.netSpeed || 0,
       netSpeed: r.netSpeed || 0,
       accuracy: r.accuracy || 0,
@@ -1324,12 +1504,13 @@ const downloadResultsPDF = async (req, res) => {
       efficiencyScore: r.efficiencyScore || 0,
       completionScore: r.completionScore || 0,
       finalScore: r.finalScore || 0,
-      prize: i === 0 ? competition.prizes.first
-           : i === 1 ? competition.prizes.second
-           : i === 2 ? competition.prizes.third
-           : 0,
+      prize: r.prize,
       submittedAt: r.submittedAt ? new Date(r.submittedAt).toLocaleDateString('en-IN') : '-'
     }));
+    const prizes = competition.prizes || { first: 0, second: 0, third: 0 };
+    const prizeNote = prizesEligible(competition)
+      ? `Prizes: 1st Rs.${prizes.first}  2nd Rs.${prizes.second}  3rd Rs.${prizes.third}`
+      : `Prizes not awarded: minimum ${competition.minSlots} registrations not reached`;
 
     // ── PDF Setup ──
     const doc = new PDFDocument({ size: 'A3', layout: 'landscape', margins: { top: 36, bottom: 36, left: 36, right: 36 } });
@@ -1346,7 +1527,7 @@ const downloadResultsPDF = async (req, res) => {
     doc.fontSize(22).font('Times-Bold').fillColor('#ffffff')
        .text('TypingHub - Competition Results', L, 14, { align: 'center', width: PAGE_W - L * 2 });
     doc.fontSize(11).font('Times-Roman').fillColor('#c7d7f5')
-       .text(`Generated: ${new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}  |  Total Participants: ${resultsWithRanks.length}  |  Prizes: 1st Rs.${competition.prizes.first}  2nd Rs.${competition.prizes.second}  3rd Rs.${competition.prizes.third}`,
+       .text(`${competition.title || 'Competition'}  |  Generated: ${new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}  |  Total Participants: ${resultsWithRanks.length}  |  ${prizeNote}  |  Ties: final score, then net speed, accuracy, earlier submission`,
          L, 44, { align: 'center', width: PAGE_W - L * 2 });
 
     // ── Table ──
@@ -1354,6 +1535,7 @@ const downloadResultsPDF = async (req, res) => {
     const cols = [
       { label: 'Rank',       w: 38,  key: 'rank',            fmt: v => v },
       { label: 'Name',       w: 90,  key: 'name',            fmt: v => v.length > 14 ? v.substring(0, 13) + '...' : v },
+      { label: 'Mobile',     w: 70,  key: 'mobile',          fmt: v => v || '-' },
       { label: 'Gross WPM', w: 58,  key: 'grossSpeed',      fmt: v => v.toFixed(1) },
       { label: 'Net WPM',   w: 55,  key: 'netSpeed',        fmt: v => v.toFixed(1) },
       { label: 'Accuracy',  w: 56,  key: 'accuracy',        fmt: v => v.toFixed(1) + '%' },
@@ -1459,6 +1641,7 @@ module.exports = {
   getCompetitionStatus,
   registerForCompetition,
   joinCompetition,
+  startCompetitionAttempt,
   submitCompetitionResult,
   getPublicResults,
   getAllRegistrations,
@@ -1468,6 +1651,9 @@ module.exports = {
   deleteAllResults,
   publishResults,
   unpublishResults,
-  downloadResultsPDF
+  downloadResultsPDF,
+  startNewCompetition,
+  cancelCompetition,
+  getCompetitionHistory
 };
 

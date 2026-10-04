@@ -143,6 +143,22 @@ const competitionRegistrationSchema = new mongoose.Schema({
   },
   attemptedAt: {
     type: Date
+  },
+  // Server clock for the single attempt: set on the first successful start
+  // and never reset, so re-joining resumes the same countdown.
+  startedAt: {
+    type: Date
+  },
+  // Duration in force when the attempt started, so a later settings change
+  // cannot lengthen or shorten an attempt already under way.
+  attemptDurationSeconds: {
+    type: Number
+  },
+  refundId: {
+    type: String
+  },
+  refundError: {
+    type: String
   }
 }, {
   timestamps: true
