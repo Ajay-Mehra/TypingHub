@@ -1,3 +1,5 @@
+import { getStoredUser } from './authToken';
+
 const SCRIPT_ID = 'google-gsi-client';
 const SCRIPT_SRC = 'https://accounts.google.com/gsi/client';
 
@@ -78,6 +80,13 @@ export const loadGoogleGsi = (options?: { urgent?: boolean }): Promise<void> => 
 export const warmupGoogleGsi = () => {
   if (typeof window === 'undefined') return;
   if (window.location.pathname.includes('admin-secret')) return;
+  // A signed-in visitor will not see the login modal, so skip the ~100 KB
+  // download; the modal still loads it on demand after a logout.
+  try {
+    if (getStoredUser()) return;
+  } catch {
+    /* Storage unavailable: warm up as before. */
+  }
 
   const run = () => {
     loadGoogleGsi({ urgent: false }).catch(() => {

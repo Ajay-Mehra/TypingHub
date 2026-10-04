@@ -1108,13 +1108,15 @@
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 14px -10px rgba(30, 58, 138, 0.45);
 }
 
+/* 27px here renders at 24.3px inside the hero's zoom: 0.9, the minimum
+   target size Lighthouse and WCAG 2.5.8 ask for. */
 #home-page .hero-slider-arrow,
 #home-page .hero-slider-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 27px;
+  height: 27px;
   padding: 0;
   font-family: inherit;
   font-size: 10px;
@@ -1151,17 +1153,17 @@
 #home-page .hero-slider-dots {
   display: flex;
   align-items: center;
-  height: 24px;
+  height: 27px;
   padding: 0 2px;
 }
 
-/* Each dot is a 24x24 target (WCAG 2.5.8); only the pill inside is small */
+/* Each dot is a 24x24 rendered target (WCAG 2.5.8); only the pill inside is small */
 #home-page .hero-slider-dot {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  height: 24px;
+  min-width: 27px;
+  height: 27px;
   padding: 0 2px;
   font-family: inherit;
   background: transparent;
@@ -2752,7 +2754,8 @@
     position: static;
     order: 1;
     width: max-content;
-    margin: 10px auto 0;
+    /* 3px less than before: the 27px targets are 3px taller, hero height stays */
+    margin: 7px auto 0;
   }
 
   #home-page .hero-slide-top {
@@ -2812,7 +2815,7 @@
 
   /* Swipe moves the slides on phones; the controls shrink to dots + pause */
   #home-page .hero-slider-controls {
-    margin-top: 6px;
+    margin-top: 3px;
     padding: 0;
     background: transparent;
     border: 0;

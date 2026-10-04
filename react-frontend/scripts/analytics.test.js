@@ -146,7 +146,8 @@ const permits = (page, tag, url) => page.evaluate((tag, url) => new Promise(reso
       'https://cdn0.cuelinks.com/js/cuelinksv2.js',
       'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',
       'https://www.googletagmanager.com/gtag/js?id=G-815F7YF0FN',
-      'https://accounts.google.com/gsi/client']) {
+      'https://accounts.google.com/gsi/client',
+      'https://fundingchoicesmessages.google.com/i/ca-pub-9840881106215536?ers=2']) {
       assert.equal(await permits(page, 'script', url), true, `CSP blocked script ${url}`);
     }
     for (const url of ['https://untrusted.invalid/x.js', 'https://adtrafficquality.google.untrusted.invalid/x.js']) {
@@ -157,7 +158,8 @@ const permits = (page, tag, url) => page.evaluate((tag, url) => new Promise(reso
     await page.setContent(`<meta http-equiv="Content-Security-Policy" content="frame-src ${frameSrc.join(' ')}">`);
     for (const url of ['https://ep1.adtrafficquality.google/sodar/sodar2.html',
       'https://www.google.com/', 'https://googleads.g.doubleclick.net/pagead/html/zrt_lookup.html',
-      'https://accounts.google.com/gsi/iframe/select']) {
+      'https://accounts.google.com/gsi/iframe/select',
+      'https://fundingchoicesmessages.google.com/f/AGSKWxV']) {
       assert.equal(await permits(page, 'iframe', url), true, `CSP blocked frame ${url}`);
     }
     assert.equal(await permits(page, 'iframe', 'https://untrusted.invalid/x.html'), false,

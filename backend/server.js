@@ -84,6 +84,8 @@ const securityConfig = {
           // AdSense loads sodar2.js from ep2 to verify traffic quality.
           'https://*.adtrafficquality.google',
           'https://cdn0.cuelinks.com',
+          // AdSense privacy/consent messages (Funding Choices) load their script here.
+          'https://fundingchoicesmessages.google.com',
           // Sign in with Google (GSI). Without this the login modal injects
           // accounts.google.com/gsi/client and CSP strips the button.
           'https://accounts.google.com'
@@ -120,6 +122,8 @@ const securityConfig = {
           // Sodar fetches its config from ep1 on every AdSense page view.
           'https://*.adtrafficquality.google',
           'https://stats.g.doubleclick.net',
+          // Consent messages fetch their settings from the same host.
+          'https://fundingchoicesmessages.google.com',
           'https://accounts.google.com'
         ],
         fontSrc: [
@@ -138,6 +142,8 @@ const securityConfig = {
           'https://tpc.googlesyndication.com',
           // Sodar renders hidden fraud-detection frames from ep1/ep2 and google.com.
           'https://*.adtrafficquality.google',
+          // Consent messages render in a frame from the same host.
+          'https://fundingchoicesmessages.google.com',
           'https://www.google.com',
           'https://accounts.google.com'
         ],
