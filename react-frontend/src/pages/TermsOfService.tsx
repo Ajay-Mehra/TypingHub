@@ -486,7 +486,7 @@ const TermsOfService: React.FC = () => {
             </li>
             <li>
               <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />
-              <span><strong>Winners:</strong> we contact winners on their registered mobile number after results are published. Prizes are paid by UPI or bank transfer to the winner, in the name used at registration, within 15 days of the winner sharing payment details. A prize not claimed within 14 days of our contact lapses. Prizes are subject to applicable Indian tax law.</span>
+              <span><strong>Winners:</strong> we contact winners on their registered mobile number after results are published. The prize is paid manually by UPI (to the registered mobile number or a UPI ID the winner gives) or by bank transfer, as the winner chooses, in the name used at registration, within 7 days of the winner sharing payment details. A prize not claimed within 7 days of our contact lapses. Prizes are subject to applicable Indian tax law.</span>
             </li>
             <li>
               <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />
