@@ -15,7 +15,8 @@ import '../../styles/th-system.css';
  * heading and card so the page reads as one guide, and every figure here is
  * arithmetic (5 keystrokes = 1 word), not a claim about any one notice.
  */
-const ExamGuideCommon: React.FC<{ examName: string }> = ({ examName }) => (
+/** coursePath: this exam's own course page, when it has one */
+const ExamGuideCommon: React.FC<{ examName: string; coursePath?: string }> = ({ examName, coursePath }) => (
   <>
     <div className="info-subsection th-scope">
       <SectionHead
@@ -103,7 +104,7 @@ const ExamGuideCommon: React.FC<{ examName: string }> = ({ examName }) => (
         <div className="th-card th-feature-card orange">
           <div className="th-icon orange exam-tip-num">3</div>
           <h3>Repeat with a new passage</h3>
-          <p>Retype your missed words, then try a fresh passage. For structured lessons and the available practice catalogue, see the <Link to="/typing-course">typing courses</Link>.</p>
+          <p>Retype your missed words, then try a fresh passage. For structured lessons and the available practice catalogue, see the <Link to={coursePath || '/typing-course'}>{coursePath ? `${examName} course` : 'typing courses'}</Link>.</p>
         </div>
       </div>
     </div>

@@ -130,6 +130,7 @@ const Dashboard: React.FC = () => {
             priceNumeric: c.discountedPrice,
             originalPrice: c.originalPrice,
             validityMonths: c.validityMonths,
+            featured: c.featured,
             category: c.category,
             color: c.color || '#2e7d32',
             icon,

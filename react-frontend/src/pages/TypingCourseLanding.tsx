@@ -1,11 +1,11 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faKeyboard, faChartLine, faSignInAlt,
+  faKeyboard, faChartLine,
   faCertificate, faRocket,
   faShieldAlt, faSearch, faCheck,
   faQuestionCircle, faAward,
-  faMapMarkerAlt, faChevronDown, faUser,
+  faChevronDown, faUser,
   faSignOutAlt, faChevronLeft, faChevronRight,
   faClock, faFileAlt, faTrain, faGavel, faBookOpen,
   faGraduationCap, faUniversity, faUserTie, faBriefcase, faHospital, faBox,

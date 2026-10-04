@@ -97,7 +97,7 @@ Disallow: /node_modules/
 Disallow: /user/
 Disallow: /profile/
 Disallow: /settings/
-Disallow: /login?*
+# Old /login?callbackUrl= links stay crawlable so Google sees their 404 and drops them.
 
 # Build assets, Ads & Agent verification
 Allow: /static/

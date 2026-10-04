@@ -309,3 +309,44 @@
   color: inherit;
   text-decoration: underline;
 }
+
+/* Access period: a small pill in the top-right corner of every card */
+.course-card__access {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  padding: 3px 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 999px;
+}
+
+/* Best Value badge for Featured courses: same as the middle pricing card,
+   a navy pill sitting on the card's top edge */
+.course-card__ribbon {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 3px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #ffffff;
+  background: var(--tcl-primary, #1e3a8a);
+  border-radius: 999px;
+}
+
+.course-card--featured {
+  overflow: visible;
+  border-color: #93b4f5;
+}

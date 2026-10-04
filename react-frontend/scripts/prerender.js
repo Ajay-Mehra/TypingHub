@@ -10,7 +10,7 @@ const {
   blogArticleRoute,
   isSafeBlogSlug
 } = require(path.join(__dirname, '../../backend/utils/blogCrawlerHtml'));
-const { applyExamPageSnapshot, examUniqueCopy } = require(path.join(__dirname, '../../backend/utils/examCrawlerHtml'));
+const { applyExamPageSnapshot, examUniqueCopy, examPageTitle } = require(path.join(__dirname, '../../backend/utils/examCrawlerHtml'));
 
 // CRA supports BUILD_PATH. Prerender the same staging directory so a deploy
 // never has to clear the directory currently being served to visitors.
@@ -124,17 +124,17 @@ const pages = {
     canonical: 'https://typinghub.in/partners'
   },
   'ssc-cgl-test': {
-    title: 'SSC CGL DEST Mock Test Practice — TypingHub.in',
+    title: 'SSC CGL Typing Test — Free DEST Practice | TypingHub',
     description: 'Free SSC CGL DEST practice in an exam-style layout: a 15-minute timer, real-time speed, Backspace count and error analysis, with references to the official notice.',
     canonical: 'https://typinghub.in/ssc-cgl-test'
   },
   'ssc-chsl-test': {
-    title: 'SSC CHSL Typing Test Mock Practice — TypingHub.in',
+    title: 'SSC CHSL Typing Test — Free Skill Test Practice | TypingHub',
     description: 'Practice SSC CHSL typing mock test with actual layout, evaluation rules, and standard speed parameters.',
     canonical: 'https://typinghub.in/ssc-chsl-test'
   },
   'rrb-ntpc-test': {
-    title: 'RRB NTPC TST Mock Test Practice — TypingHub.in',
+    title: 'RRB NTPC Typing Test — Free Railway Skill Test Practice | TypingHub',
     description: 'Prepare for RRB NTPC typing skill test with simulated exam keyboard engine and high-standard practice passages.',
     canonical: 'https://typinghub.in/rrb-ntpc-test'
   },
@@ -370,7 +370,7 @@ const registerExamPages = () => {
     }
     if (pages[route]) { pages[route].description = copy.description; continue; }
     pages[route] = {
-      title: `${copy.heading} — Free Practice | TypingHub`,
+      title: examPageTitle(copy),
       description: copy.description,
       canonical: `https://typinghub.in/${route}`
     };

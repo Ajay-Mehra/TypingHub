@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
@@ -32,6 +32,8 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { ExamInfoData, ListCardData, NumberedTipsSectionData } from '../../types/examInfo';
 import { relatedGuidesForExamName } from '../../data/examRelatedGuides';
 import { examReferences } from '../../data/examReferences';
+import { courseForTestPath } from '../../utils/examCourseMap';
+import { getCourseRoute } from '../../utils/coursePlans';
 import SectionHead from './SectionHead';
 import FaqList from './FaqList';
 import ExamGuideCommon from './ExamGuideCommon';
@@ -123,6 +125,9 @@ const SectionHeading: React.FC<{ title: string; sectionIdx: number; as?: 'h1' | 
 
 const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
   const relatedGuides = relatedGuidesForExamName(data.examName);
+  // Free exam page -> its own paid course (course pages render this too; no match there)
+  const examCourseId = courseForTestPath(useLocation().pathname);
+  const coursePath = examCourseId ? getCourseRoute(examCourseId) : undefined;
   const reference = examReferences[data.examName];
   const guideId = `exam-guide-${data.examName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   const sectionId = (name: string) => `${guideId}-${name}`;
@@ -503,7 +508,7 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
 
         {/* 12b. Shared guide: scoring, 4-week plan, how to use the mock */}
         <div className="exam-shared-guide" id={sectionId('practice')}>
-          <ExamGuideCommon examName={data.examName} />
+          <ExamGuideCommon examName={data.examName} coursePath={coursePath} />
         </div>
 
         {/* 13. FAQs — the shared Home-style FAQ cards */}

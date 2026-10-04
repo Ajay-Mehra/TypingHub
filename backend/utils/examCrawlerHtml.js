@@ -49,13 +49,16 @@ const buildExamPageMarkup = (route, copy) => {
   );
 };
 
+// The same <title> the React page sets, so crawlers and users see one title.
+const examPageTitle = (copy) => copy.pageTitle || `${copy.heading} — Free Practice | TypingHub`;
+
 const applyExamPageSnapshot = (html, pathname) => {
   const route = examPageKey(pathname);
   const copy = examUniqueCopy[route];
   if (!html || !copy) return html;
   if (!/<div id="root"><\/div>/.test(html)) return html;
 
-  const title = `${copy.heading} — Free Practice | TypingHub`;
+  const title = examPageTitle(copy);
   let next = html.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   next = replaceMeta(next, 'name', 'description', copy.description);
   next = replaceMeta(next, 'property', 'og:title', copy.heading);
@@ -72,5 +75,6 @@ const applyExamPageSnapshot = (html, pathname) => {
 module.exports = {
   applyExamPageSnapshot,
   examPageKey,
-  examUniqueCopy
+  examUniqueCopy,
+  examPageTitle
 };

@@ -11,7 +11,6 @@ import {
   faExclamationTriangle,
   faBackspace,
   faCheck as faCheckIcon,
-  faChartBar,
   faClipboardList,
   faAward,
   faShieldAlt,

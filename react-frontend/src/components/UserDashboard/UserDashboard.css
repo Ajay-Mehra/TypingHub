@@ -1776,3 +1776,8 @@
     justify-content: center;
   }
 }
+
+/* Room for the Best Value badge that sits on a course card's top edge */
+.user-dashboard-landing .udb-cards-grid {
+  padding-top: 12px;
+}

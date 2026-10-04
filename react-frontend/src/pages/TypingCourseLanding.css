@@ -1875,3 +1875,15 @@
   font-weight: 600;
   color: #1d4ed8;
 }
+
+/* Room above the course row so the Best Value badge on a card's top edge is
+   not clipped (the phone swipe row scrolls sideways and clips overflow) */
+.typing-course-landing .tcl-horizontal-courses-row {
+  padding-top: 14px;
+}
+
+@media (max-width: 576px) {
+  .typing-course-landing .tcl-horizontal-courses-row {
+    padding-top: 16px !important;
+  }
+}

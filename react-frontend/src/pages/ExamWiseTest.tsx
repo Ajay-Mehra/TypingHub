@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -54,7 +54,6 @@ const examFaqs = [
 const ExamWiseTest: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
-  const navigate = useNavigate();
 
   const examCards = [
     {
@@ -278,14 +277,6 @@ const ExamWiseTest: React.FC = () => {
       "price": "0",
       "priceCurrency": "INR"
     }))
-  };
-
-  const handleExamClick = (examId: string) => {
-    const exam = examCards.find(card => card.id === examId);
-    if (exam) {
-      localStorage.setItem('lastExamType', exam.title);
-      navigate(exam.link);
-    }
   };
 
   const filteredExams = examCards.filter(exam => {

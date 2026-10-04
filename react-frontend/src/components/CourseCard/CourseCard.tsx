@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { discountPercent, getCatalogPrice, getCourseRoute } from '../../utils/coursePlans';
+import { discountPercent, formatAccessPeriod, getCatalogPrice, getCourseRoute } from '../../utils/coursePlans';
 import './CourseCard.css';
 
 export interface Course {
@@ -16,6 +16,8 @@ export interface Course {
   originalPrice?: number;
   priceNumeric?: number;
   discountedPrice?: number;
+  /** Admin "Featured Plan" flag: shows the Best Value ribbon */
+  featured?: boolean;
 }
 
 interface CourseCardProps {
@@ -97,13 +99,20 @@ const CourseCard: React.FC<CourseCardProps> = ({
   const off = discountPercent(mrp, sellPrice);
   const saved = mrp > sellPrice ? mrp - sellPrice : 0;
   const showPrice = !isPurchased || expired;
+  const accessMonths = Number(course.validityMonths) || 0;
+  const showRibbon = Boolean(course.featured) && !isPurchased;
 
   return (
     <div
-      className={`course-card${expired ? ' course-card--expired' : ''}`}
+      className={`course-card${expired ? ' course-card--expired' : ''}${showRibbon ? ' course-card--featured' : ''}`}
       style={{ '--card-color': course.color } as React.CSSProperties}
       onClick={handleCardClick}
     >
+      {showRibbon && <span className="course-card__ribbon">⭐ Best Value</span>}
+      {showPrice && !expired && accessMonths > 0 && (
+        <span className="course-card__access">{formatAccessPeriod(accessMonths)} access</span>
+      )}
+
       {/* Icon */}
       <div className="course-card__icon">
         <FontAwesomeIcon icon={course.icon} />

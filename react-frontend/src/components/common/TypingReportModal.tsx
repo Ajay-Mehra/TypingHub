@@ -2,7 +2,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTimes, faCheckCircle, faTimesCircle, faShieldAlt, faAward, faBuildingColumns } from '@fortawesome/free-solid-svg-icons';
+import { faTimes, faCheckCircle, faTimesCircle, faShieldAlt, faAward } from '@fortawesome/free-solid-svg-icons';
 import { ForensicReport } from '../../typing/alignmentTypes';
 import './TypingReportModal.css';
 
@@ -71,7 +71,7 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({ report, isOpen, o
           <div className="typing-report-header">
             <div className="gov-portal-header-single">
               <FontAwesomeIcon icon={faShieldAlt} className="icon-gold" style={{ marginRight: '8px' }} />
-              <span>TypingHub Official Candidate Evaluation Sheet — <strong>{testName}</strong></span>
+              <span>TypingHub Candidate Evaluation Sheet — <strong>{testName}</strong></span>
             </div>
             <button type="button" className="typing-report-close" onClick={onClose} aria-label="Close">
               <FontAwesomeIcon icon={faTimes} />
@@ -126,7 +126,7 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({ report, isOpen, o
               <div><span>Typed Characters</span><strong>{summary.totalTypedChars}</strong></div>
             </div>
             <p className="typing-report-formula-note">
-              Official DEST Evaluation Rule: Net WPM = Gross WPM − (Weighted Error Penalties ÷ Duration Minutes). Full mistakes count as 1.0, Half mistakes count as 0.5.
+              DEST-style evaluation used here: Net WPM = Gross WPM − (Weighted Error Penalties ÷ Duration Minutes). Full mistakes count as 1.0, Half mistakes count as 0.5.
             </p>
           </section>
 
