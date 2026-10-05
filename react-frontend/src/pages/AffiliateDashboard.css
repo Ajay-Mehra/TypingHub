@@ -492,9 +492,9 @@
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: calc(2 * 1.35 * 15px);
+  min-height: calc(2 * 1.35 * 14px);
   margin: 0 0 6px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
   color: #0f172a;
@@ -541,7 +541,7 @@
 }
 
 #partner-dashboard-shell .cad-course-amount {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
   color: #0f172a;
@@ -674,6 +674,30 @@
 
 #partner-dashboard-shell .pt-field textarea { resize: vertical; line-height: 1.45; }
 
+/* "Signed in as … — not you? Sign out" under the no-profile actions */
+#partner-dashboard-shell .cad-signed-as {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+#partner-dashboard-shell .cad-signed-as strong { font-weight: 700; color: #0f172a; }
+
+#partner-dashboard-shell .cad-link-btn {
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: #2563eb;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+#partner-dashboard-shell .cad-link-btn:hover { color: #1d4ed8; }
+#partner-dashboard-shell .cad-link-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 2px; }
+
 /* ============================================================================
    RESPONSIVE
    ========================================================================== */
@@ -796,6 +820,7 @@
   }
 
   #partner-dashboard-shell .cad-course-price { align-items: center; text-align: center; }
+  #partner-dashboard-shell .cad-course-amount { font-size: 14px; }
   #partner-dashboard-shell .cad-course-btn { width: 100%; height: 32px; padding: 0 6px; }
 
   #partner-dashboard-shell .cad-funnel {

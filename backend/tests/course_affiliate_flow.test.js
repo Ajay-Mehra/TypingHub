@@ -526,8 +526,12 @@ async function main() {
   });
   const nehaId = unlinkedApp.body.profile && unlinkedApp.body.profile.id;
   check(unlinkedApp.body.profile && unlinkedApp.body.profile.commissionRateOverrideBps === 1200, 'Owner can set a 12% partner rate');
-  const tooHigh = await call('PATCH', `/api/course-affiliates/super/affiliates/${nehaId}`, { token: owner.token, body: { commissionPercent: 25 } });
-  check(tooHigh.status === 400, '25% commission is refused');
+  // The allowed partner range is 5%–50% (logic.ABS_MIN_BPS / ABS_MAX_BPS), so
+  // 25% (the new default) must be accepted and anything above 50% refused.
+  const tooHigh = await call('PATCH', `/api/course-affiliates/super/affiliates/${nehaId}`, { token: owner.token, body: { commissionPercent: 55 } });
+  check(tooHigh.status === 400, '55% commission (above the 50% maximum) is refused', tooHigh.status);
+  const atDefault = await call('PATCH', `/api/course-affiliates/super/affiliates/${nehaId}`, { token: owner.token, body: { commissionPercent: 25 } });
+  check(atDefault.status === 200 && atDefault.body.profile && atDefault.body.profile.commissionRateOverrideBps === 2500, '25% partner rate is accepted', atDefault.body);
   const noAccount = await call('POST', `/api/course-affiliates/super/affiliates/${nehaId}/link-account`, { token: owner.token });
   check(noAccount.status === 404, 'Owner link needs an existing account with the partner email');
   await makeUser('Neha', 'neha@test.local', '9822222222');

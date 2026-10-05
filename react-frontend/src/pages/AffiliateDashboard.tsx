@@ -36,6 +36,7 @@ import {
   faShieldAlt,
   faShoppingCart,
   faSignInAlt,
+  faSignOutAlt,
   faSpinner,
   faTicketAlt,
   faUndo,
@@ -266,7 +267,7 @@ const SHELL_CHIPS = (
 );
 
 const AffiliateDashboard: React.FC = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [authOpen, setAuthOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('overview');
   const [data, setData] = useState<AffiliateDashboardData | null>(null);
@@ -308,6 +309,23 @@ const AffiliateDashboard: React.FC = () => {
     setFeedback({ type, text });
     if (type === 'ok') window.setTimeout(() => setFeedback((current) => (current && current.text === text ? null : current)), 3000);
   }, []);
+
+  // Same logout the header/user menu uses; the page then falls back to the
+  // signed-out view. Reset local state so a different account starts clean.
+  const signOut = useCallback(async () => {
+    await logout();
+    setData(null);
+    setState('loading');
+    setTab('overview');
+    setFeedback(null);
+  }, [logout]);
+
+  const signOutButton = (
+    <button type="button" className="about-btn about-btn-secondary" onClick={signOut}>
+      <FontAwesomeIcon icon={faSignOutAlt} aria-hidden="true" />
+      <span>Sign out</span>
+    </button>
+  );
 
   if (!user) {
     return (
@@ -351,13 +369,16 @@ const AffiliateDashboard: React.FC = () => {
           lead={state === 'loading' ? 'Loading your partner account…' : state === 'error' ? loadError : 'Link this account to your partner profile to open your dashboard.'}
           chips={SHELL_CHIPS}
           actions={state === 'error' ? (
-            <button type="button" className="about-btn about-btn-primary" onClick={load}>
-              <span>Try again</span>
-              <FontAwesomeIcon icon={faArrowRight} className="btn-arrow" />
-            </button>
-          ) : undefined}
+            <>
+              <button type="button" className="about-btn about-btn-primary" onClick={load}>
+                <span>Try again</span>
+                <FontAwesomeIcon icon={faArrowRight} className="btn-arrow" />
+              </button>
+              {signOutButton}
+            </>
+          ) : signOutButton}
         >
-          {state === 'not_partner' && <ClaimPanel onLinked={load} />}
+          {state === 'not_partner' && <ClaimPanel onLinked={load} email={user.email} onSignOut={signOut} />}
         </PartnerShell>
       </>
     );
@@ -379,6 +400,7 @@ const AffiliateDashboard: React.FC = () => {
           <span className="trust-chip"><FontAwesomeIcon icon={faWallet} aria-hidden="true" /> {formatRate(rate)} commission</span>
         </>
       )}
+      actions={signOutButton}
     >
       {profile.status === 'suspended' && (
         <div className="cad-callout is-danger" role="status">
@@ -424,7 +446,7 @@ const AffiliateDashboard: React.FC = () => {
 
 /* ---------------------------------------------------------------- claim (account link) */
 
-const ClaimPanel: React.FC<{ onLinked: () => void }> = ({ onLinked }) => {
+const ClaimPanel: React.FC<{ onLinked: () => void; email?: string; onSignOut: () => void }> = ({ onLinked, email, onSignOut }) => {
   const [status, setStatus] = useState<ClaimStatus | null>(null);
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState('');
@@ -474,6 +496,10 @@ const ClaimPanel: React.FC<{ onLinked: () => void }> = ({ onLinked }) => {
           <Link className="th-btn th-btn--primary" to="/partners">Apply to become a partner</Link>
           <Link className="th-btn th-btn--secondary" to="/contact-us">Contact TypingHub</Link>
         </div>
+        <p className="cad-signed-as">
+          {email ? <>Signed in as <strong>{email}</strong> — not you? </> : 'Wrong account? '}
+          <button type="button" className="cad-link-btn" onClick={onSignOut}>Sign out</button>
+        </p>
       </section>
     );
   }

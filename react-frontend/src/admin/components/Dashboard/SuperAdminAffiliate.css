@@ -110,7 +110,7 @@
 }
 
 .sab-page .sab-breakdown li strong {
-  font-size: 13.5px;
+  font-size: 13px;
   color: #0f172a;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -118,7 +118,7 @@
 
 .sab-page .sab-breakdown li.is-minus strong { color: #b91c1c; }
 .sab-page .sab-breakdown li.is-total { border-bottom: none; border-top: 2px solid #0f172a; }
-.sab-page .sab-breakdown li.is-total strong { color: #15803d; font-size: 15px; }
+.sab-page .sab-breakdown li.is-total strong { color: #15803d; font-size: 14px; }
 
 .sab-page .sab-split {
   display: grid;
@@ -135,7 +135,7 @@
 }
 
 .sab-page .sab-split span { display: block; font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
-.sab-page .sab-split strong { font-size: 18px; color: #0f172a; }
+.sab-page .sab-split strong { font-size: 15px; color: #0f172a; }
 .sab-page .sab-split small { display: block; font-size: 11.5px; color: #475569; margin-top: 2px; }
 
 .sab-page .sab-alert-list {
@@ -357,4 +357,6 @@
   .sab-page .cc-metrics-grid { grid-template-columns: 1fr 1fr; }
   .sab-page .cc-metric-card { padding: 12px; gap: 10px; }
   .sab-page .cc-metric-icon { width: 34px; height: 34px; font-size: 14px; }
+  /* Two tiles per row: rupee values at the 20px desktop size crowd the tile. */
+  .sab-page .cc-metric-card .m-value { font-size: 16px; }
 }
