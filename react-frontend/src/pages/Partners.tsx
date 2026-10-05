@@ -61,7 +61,7 @@ const Partners: React.FC = () => {
   const [info, setInfo] = useState<ProgramInfo>({
     email: '',
     open: true,
-    defaultBps: 3500,
+    defaultBps: 2500,
     minBps: 500,
     maxBps: 5000,
     holdDays: 7,
@@ -80,7 +80,7 @@ const Partners: React.FC = () => {
         setInfo({
           email: String(config.partnershipEmail || ''),
           open: config.applicationsEnabled !== false && config.programEnabled !== false,
-          defaultBps: Number(config.defaultCommissionBps) || 3500,
+          defaultBps: Number(config.defaultCommissionBps) || 2500,
           minBps: Number(config.minCommissionBps) || 500,
           maxBps: Number(config.maxCommissionBps) || 5000,
           holdDays: Number(config.holdDays) || 7,
@@ -128,7 +128,7 @@ const Partners: React.FC = () => {
       icon: faPercent,
       tone: 'kpi-blue',
       value: formatRate(info.defaultBps),
-      label: 'Default Commission',
+      label: 'Standard Commission',
       sub: `Range: ${formatRate(info.minBps)}–${formatRate(info.maxBps)}`
     },
     {
@@ -201,7 +201,7 @@ const Partners: React.FC = () => {
         <meta property="og:title" content="Become a TypingHub Partner & Education Affiliate" />
         <meta
           property="og:description"
-          content="Earn 35% commission on every verified course sale by promoting India's dedicated government exam typing test simulator."
+          content="Earn commission on every verified course sale by sharing TypingHub's exam-pattern typing practice with your students."
         />
         <meta property="og:url" content="https://typinghub.in/partners" />
         <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
@@ -257,7 +257,7 @@ const Partners: React.FC = () => {
 
               <div className="about-hero-trust-row">
                 <span className="trust-chip">
-                  <FontAwesomeIcon icon={faPercent} aria-hidden="true" /> {formatRate(info.defaultBps)} Default Commission
+                  <FontAwesomeIcon icon={faPercent} aria-hidden="true" /> {formatRate(info.defaultBps)} Standard Commission
                 </span>
                 <span className="trust-chip">
                   <FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" /> Verified Sales Tracking

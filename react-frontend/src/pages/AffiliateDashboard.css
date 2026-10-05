@@ -1,0 +1,826 @@
+/* ============================================================================
+   PARTNER DASHBOARD PANELS (/affiliate, /affiliate/dashboard)
+   The panels render inside #partner-dashboard-shell, so the /partners tokens,
+   zoom (.9 desktop, 1 at <=900px) and building blocks from Partners.css apply
+   as-is: .about-section cards with 14px gaps, .about-section-head,
+   .kpi-card tiles, .pt-field controls, .pt-info-card, .home-support-strip and
+   .th-btn. This file only adds what /partners has no equivalent for: the tab
+   bar (exam-wise-test category tabs), tables (.exam-table look), course cards
+   (exam / course card look), copy rows, callouts and status chips.
+   ========================================================================== */
+
+/* --- buttons: /partners sizes, plus fixed heights and a disabled state ---- */
+#partner-dashboard-shell .th-btn {
+  height: 34px;
+  padding: 0 14px;
+  line-height: 1;
+}
+
+#partner-dashboard-shell .th-btn--sm {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+#partner-dashboard-shell .th-btn svg {
+  font-size: 12px;
+}
+
+#partner-dashboard-shell .th-btn:disabled,
+#partner-dashboard-shell .th-btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+#partner-dashboard-shell .th-btn--primary:disabled:hover { background: #2563eb; }
+#partner-dashboard-shell .th-btn--secondary:disabled:hover { background: #ffffff; border-color: #cbd5e1; color: #1e3a8a; }
+
+#partner-dashboard-shell .cad-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+#partner-dashboard-shell .cad-actions--flush { margin-top: 0; }
+#partner-dashboard-shell .cad-gap-top { margin-top: 12px; }
+
+/* --- section head tools (filters beside the heading) --------------------- */
+#partner-dashboard-shell .cad-head-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+#partner-dashboard-shell .cad-head-tools > .about-count-badge {
+  align-self: center;
+}
+
+#partner-dashboard-shell .cad-inline-field {
+  min-width: 170px;
+}
+
+#partner-dashboard-shell .cad-dates {
+  display: flex;
+  gap: 8px;
+}
+
+#partner-dashboard-shell .cad-dates .pt-field { min-width: 140px; }
+
+/* --- tab bar: the exam-wise-test category tabs inside a section card ----- */
+#partner-dashboard-shell nav.cad-tabs {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 8px;
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-section);
+}
+
+#partner-dashboard-shell .cad-tab {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #1e3a8a;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%);
+  border: 1px solid #cbd7e8;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+#partner-dashboard-shell .cad-tab:hover {
+  border-color: #5b86d6;
+  background: linear-gradient(180deg, #f4f8ff 0%, #e8f0ff 100%);
+  transform: translateY(-1px);
+}
+
+#partner-dashboard-shell .cad-tab.is-active {
+  color: #ffffff;
+  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
+  border-color: #1a327a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+#partner-dashboard-shell .cad-tab:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* --- feedback lines and callouts ----------------------------------------- */
+#partner-dashboard-shell .cad-feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  border-radius: var(--r-md);
+}
+
+#partner-dashboard-shell .cad-feedback svg { flex-shrink: 0; font-size: 13px; }
+#partner-dashboard-shell .cad-feedback.is-ok { color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; }
+#partner-dashboard-shell .cad-feedback.is-ok svg { color: #16a34a; }
+#partner-dashboard-shell .cad-feedback.is-error { color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; }
+#partner-dashboard-shell .about-section-head + .cad-feedback { margin-bottom: 12px; }
+
+#partner-dashboard-shell .cad-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-section);
+}
+
+#partner-dashboard-shell .cad-callout--inline {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  box-shadow: none;
+}
+
+#partner-dashboard-shell .cad-callout-icon {
+  flex-shrink: 0;
+  width: 16px;
+  margin-top: 2px;
+  font-size: 15px;
+}
+
+#partner-dashboard-shell .cad-callout h3 {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 750;
+  color: #0f172a;
+}
+
+#partner-dashboard-shell .cad-callout p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+#partner-dashboard-shell .cad-callout.is-info { background: #f5f9ff; border-color: #cddcf7; }
+#partner-dashboard-shell .cad-callout.is-info .cad-callout-icon { color: #2563eb; }
+#partner-dashboard-shell .cad-callout.is-amber { background: #fffaf3; border-color: #fed7aa; }
+#partner-dashboard-shell .cad-callout.is-amber .cad-callout-icon { color: #ea580c; }
+#partner-dashboard-shell .cad-callout.is-danger { background: #fff7f7; border-color: #fecaca; }
+#partner-dashboard-shell .cad-callout.is-danger .cad-callout-icon { color: #dc2626; }
+
+/* --- notes, empty states, lists ------------------------------------------ */
+#partner-dashboard-shell .cad-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+#partner-dashboard-shell .cad-note--inline { margin: 0; }
+
+#partner-dashboard-shell .cad-empty {
+  margin: 12px 0 0;
+  padding: 11px 14px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: var(--r-md);
+}
+
+#partner-dashboard-shell .about-section-head + .cad-empty { margin-top: 0; }
+
+#partner-dashboard-shell .cad-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#partner-dashboard-shell .cad-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 10px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--r-md);
+}
+
+#partner-dashboard-shell .cad-list strong { flex: 1 1 auto; font-size: 13px; font-weight: 700; color: #0f172a; }
+#partner-dashboard-shell .cad-list small { flex-basis: 100%; font-size: 11.5px; color: #64748b; }
+
+/* --- status chips --------------------------------------------------------- */
+#partner-dashboard-shell .cad-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: #475569;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--r-pill);
+}
+
+#partner-dashboard-shell .cad-status.is-pending,
+#partner-dashboard-shell .cad-status.is-requested,
+#partner-dashboard-shell .cad-status.is-under_review,
+#partner-dashboard-shell .cad-status.is-new,
+#partner-dashboard-shell .cad-status.is-reviewing { color: #c2410c; background: #fff7ed; border-color: #fed7aa; }
+
+#partner-dashboard-shell .cad-status.is-available,
+#partner-dashboard-shell .cad-status.is-approved,
+#partner-dashboard-shell .cad-status.is-processing,
+#partner-dashboard-shell .cad-status.is-planned,
+#partner-dashboard-shell .cad-status.is-launching_soon { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+
+#partner-dashboard-shell .cad-status.is-paid,
+#partner-dashboard-shell .cad-status.is-launched { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+
+#partner-dashboard-shell .cad-status.is-refunded,
+#partner-dashboard-shell .cad-status.is-reversed,
+#partner-dashboard-shell .cad-status.is-rejected,
+#partner-dashboard-shell .cad-status.is-cancelled { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+
+/* --- KPI grids with fewer than four tiles --------------------------------- */
+@media (min-width: 901px) {
+  #partner-dashboard-shell .master-kpi-grid.cad-kpi-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #partner-dashboard-shell .master-kpi-grid.cad-kpi-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Analytics funnel: six KPI tiles in one row */
+#partner-dashboard-shell .cad-funnel {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--grid-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#partner-dashboard-shell .cad-funnel .kpi-card { padding: 12px 14px; min-width: 0; }
+
+/* --- copy rows ------------------------------------------------------------ */
+#partner-dashboard-shell .cad-copy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#partner-dashboard-shell .cad-copy {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--r-md);
+}
+
+#partner-dashboard-shell .cad-copy-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+#partner-dashboard-shell .cad-copy code {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#partner-dashboard-shell .cad-copy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* --- overview: getting started + how you earn ------------------------------ */
+#partner-dashboard-shell .cad-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+#partner-dashboard-shell .cad-split.is-single { grid-template-columns: minmax(0, 1fr); }
+
+#partner-dashboard-shell .cad-info-icon {
+  font-size: 14px;
+  color: #2563eb;
+}
+
+#partner-dashboard-shell .cad-steps {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #334155;
+}
+
+#partner-dashboard-shell .cad-steps li { margin-bottom: 7px; }
+#partner-dashboard-shell .cad-steps li:last-child { margin-bottom: 0; }
+#partner-dashboard-shell .cad-steps strong { color: #0f172a; }
+
+#partner-dashboard-shell .cad-inline-link {
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: #2563eb;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+#partner-dashboard-shell .cad-inline-link:hover { color: #1d4ed8; }
+
+/* --- tables: the .exam-table look ------------------------------------------ */
+#partner-dashboard-shell .cad-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+#partner-dashboard-shell .cad-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  text-align: left;
+}
+
+#partner-dashboard-shell .cad-table th,
+#partner-dashboard-shell .cad-table td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: middle;
+  color: #334155;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+#partner-dashboard-shell .cad-table thead th {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #1e3a8a;
+  background: #f1f5f9;
+}
+
+#partner-dashboard-shell .cad-table tbody tr:last-child td { border-bottom: 0; }
+#partner-dashboard-shell .cad-table tbody tr:hover td { background: #f8fafc; }
+#partner-dashboard-shell .cad-table td small { color: #64748b; }
+#partner-dashboard-shell .cad-table .cad-td-strong { font-weight: 700; color: #0f172a; }
+
+/* --- monthly statement ------------------------------------------------------ */
+@media (min-width: 901px) {
+  #partner-dashboard-shell .cad-statement .pt-info-rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 32px;
+  }
+
+  #partner-dashboard-shell .cad-statement .pt-info-row:nth-last-child(2) {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+}
+
+/* --- course cards: the /exam-wise-test exam card and /typing-course card --- */
+#partner-dashboard-shell .cad-course-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+#partner-dashboard-shell .cad-course-card {
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-line: #bfdbfe;
+  --accent-ink: #1d4ed8;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 20px 16px 16px;
+  text-align: center;
+  background:
+    radial-gradient(120% 70px at 50% 0%, rgba(37, 99, 235, 0.045) 0%, rgba(37, 99, 235, 0) 100%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-card);
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+#partner-dashboard-shell .cad-course-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+
+#partner-dashboard-shell .cad-course-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--e-card-hover);
+}
+
+#partner-dashboard-shell .cad-course-card:nth-child(4n + 2) { --accent: #16a34a; --accent-soft: #f0fdf4; --accent-line: #bbf7d0; --accent-ink: #166534; }
+#partner-dashboard-shell .cad-course-card:nth-child(4n + 3) { --accent: #ea580c; --accent-soft: #fff7ed; --accent-line: #fed7aa; --accent-ink: #c2410c; }
+#partner-dashboard-shell .cad-course-card:nth-child(4n + 4) { --accent: #9333ea; --accent-soft: #faf5ff; --accent-line: #e9d5ff; --accent-ink: #7e22ce; }
+
+#partner-dashboard-shell .cad-course-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+  font-size: 18px;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
+}
+
+#partner-dashboard-shell .cad-course-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(2 * 1.35 * 15px);
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0f172a;
+}
+
+#partner-dashboard-shell .cad-course-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #4a5568;
+}
+
+#partner-dashboard-shell .cad-course-meta div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+#partner-dashboard-shell .cad-course-meta dt::after { content: ':'; }
+#partner-dashboard-shell .cad-course-meta dd { margin: 0; font-weight: 700; color: #0f172a; }
+
+#partner-dashboard-shell .cad-course-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--gov-border);
+}
+
+#partner-dashboard-shell .cad-course-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
+#partner-dashboard-shell .cad-course-amount {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+#partner-dashboard-shell .cad-course-earn {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #15803d;
+}
+
+#partner-dashboard-shell .cad-course-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--accent-ink);
+  background: linear-gradient(180deg, #ffffff 0%, var(--accent-soft) 100%);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-sm);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+#partner-dashboard-shell .cad-course-btn:hover {
+  color: #ffffff;
+  background: var(--accent);
+}
+
+#partner-dashboard-shell .cad-course-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* --- contact, claim, terms ----------------------------------------------- */
+#partner-dashboard-shell .home-support-copy .cad-email {
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 750;
+  color: #1e3a8a;
+  overflow-wrap: anywhere;
+}
+
+#partner-dashboard-shell .cad-claim-form .pt-field { max-width: 260px; }
+#partner-dashboard-shell .cad-claim-form input { letter-spacing: 3px; font-weight: 700; }
+
+#partner-dashboard-shell .cad-terms {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: cad-term;
+}
+
+#partner-dashboard-shell .cad-terms li {
+  position: relative;
+  padding: 10px 14px 10px 46px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #334155;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--r-md);
+  counter-increment: cad-term;
+}
+
+#partner-dashboard-shell .cad-terms li::before {
+  content: counter(cad-term);
+  position: absolute;
+  top: 9px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1e3a8a;
+  background: #eef4ff;
+  border: 1px solid #cddcf7;
+  border-radius: var(--r-pill);
+}
+
+#partner-dashboard-shell .cad-accept {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #f5f9ff;
+  border: 1px solid #cddcf7;
+  border-radius: var(--r-md);
+}
+
+#partner-dashboard-shell .cad-agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 1 320px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+#partner-dashboard-shell .cad-agree input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  accent-color: #2563eb;
+}
+
+#partner-dashboard-shell .cad-footnote { margin: 0; padding: 0; }
+
+#partner-dashboard-shell .pt-field textarea { resize: vertical; line-height: 1.45; }
+
+/* ============================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1280px) {
+  #partner-dashboard-shell .cad-course-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1200px) {
+  #partner-dashboard-shell .cad-funnel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 980px) {
+  #partner-dashboard-shell .cad-course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  /* One row of tabs that scrolls sideways, as on /exam-wise-test */
+  #partner-dashboard-shell nav.cad-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #bfdbfe transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #partner-dashboard-shell .cad-split { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  #partner-dashboard-shell .about-section-head { align-items: flex-start; }
+  #partner-dashboard-shell .cad-head-tools { width: 100%; }
+  #partner-dashboard-shell .cad-inline-field { flex: 1 1 180px; }
+  #partner-dashboard-shell .cad-dates { flex: 1 1 100%; }
+  #partner-dashboard-shell .cad-dates .pt-field { flex: 1 1 0; min-width: 0; }
+
+  #partner-dashboard-shell .cad-copy {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  #partner-dashboard-shell .cad-copy-actions { justify-content: flex-start; }
+
+  #partner-dashboard-shell .cad-accept .th-btn { width: 100%; }
+
+  /* Tables become stacked cards so the page never scrolls sideways. */
+  #partner-dashboard-shell .cad-table-wrap { overflow: visible; border: 0; border-radius: 0; }
+  #partner-dashboard-shell .cad-table thead { display: none; }
+  #partner-dashboard-shell .cad-table,
+  #partner-dashboard-shell .cad-table tbody,
+  #partner-dashboard-shell .cad-table tr,
+  #partner-dashboard-shell .cad-table td { display: block; width: 100%; }
+
+  #partner-dashboard-shell .cad-table tr {
+    margin-bottom: 10px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: var(--r-md);
+  }
+
+  #partner-dashboard-shell .cad-table tr:last-child { margin-bottom: 0; }
+
+  #partner-dashboard-shell .cad-table td,
+  #partner-dashboard-shell .cad-table tbody tr:last-child td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 12px;
+    text-align: right;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  #partner-dashboard-shell .cad-table td:last-child,
+  #partner-dashboard-shell .cad-table tbody tr:last-child td:last-child { border-bottom: 0; }
+
+  #partner-dashboard-shell .cad-table td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    text-align: left;
+    color: #64748b;
+  }
+
+  #partner-dashboard-shell .cad-table tbody tr:hover td { background: transparent; }
+}
+
+/* Phones: the exam-wise-test compact card, two per row, and two KPI tiles
+   per row for the funnel like the master KPI grid above it. */
+@media (max-width: 576px) {
+  #partner-dashboard-shell .cad-course-grid { gap: 10px; }
+
+  #partner-dashboard-shell .cad-course-card { padding: 14px 10px 12px; }
+
+  #partner-dashboard-shell .cad-course-icon {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+
+  #partner-dashboard-shell .cad-course-title {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    min-height: 0;
+    font-size: 12.5px;
+    overflow-wrap: break-word;
+  }
+
+  #partner-dashboard-shell .cad-course-meta { margin-bottom: 10px; font-size: 11px; }
+
+  #partner-dashboard-shell .cad-course-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  #partner-dashboard-shell .cad-course-price { align-items: center; text-align: center; }
+  #partner-dashboard-shell .cad-course-btn { width: 100%; height: 32px; padding: 0 6px; }
+
+  #partner-dashboard-shell .cad-funnel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #partner-dashboard-shell .cad-funnel .kpi-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  #partner-dashboard-shell .cad-funnel .kpi-label { font-size: 10px; white-space: normal; }
+  #partner-dashboard-shell .cad-funnel .kpi-value { font-size: 16px; }
+
+  #partner-dashboard-shell .cad-callout { padding: 12px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #partner-dashboard-shell .cad-tab,
+  #partner-dashboard-shell .cad-course-card,
+  #partner-dashboard-shell .cad-course-btn { transition: none; }
+
+  #partner-dashboard-shell .cad-tab:hover,
+  #partner-dashboard-shell .cad-course-card:hover { transform: none; }
+}

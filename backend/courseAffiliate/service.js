@@ -7,6 +7,8 @@ const { timingSafeCompare } = require('../utils/secureCompare');
 const logic = require('./logic');
 const { sendPartnerMail } = require('./mail');
 const { partnerWelcomeMail } = require('./welcomeMail');
+const partnerMails = require('./partnerMails');
+const transactionalEmails = require('../utils/transactionalEmails');
 const {
   CourseAffiliateSettings: Settings,
   CourseAffiliateApplication: Application,
@@ -38,6 +40,18 @@ const COUNTABLE_SALE = { $nin: ['rejected', 'cancelled'] };
 
 function publicOrigin() {
   return String(process.env.FRONTEND_URL || 'https://typinghub.in').replace(/\/$/, '');
+}
+
+// Partner-programme mail that must go out at most once per event (terms
+// accepted, payout requested / rejected / paid, application rejected, course
+// launched). The key is claimed in EmailLog first (see utils/transactionalEmails
+// sendOnce), then the mail goes through sendPartnerMail. Fire-and-forget.
+function partnerMailOnce(key, kind, to, mail) {
+  if (!to) return;
+  transactionalEmails.dispatch(() => transactionalEmails.sendOnce(key, kind, to, mail, {
+    alwaysOn: true,
+    send: (m) => sendPartnerMail(m.to, m.subject, m.text, m.html)
+  }));
 }
 
 function bustSettings() {
@@ -168,6 +182,7 @@ async function publicConfig() {
     attributionWindowDays: settings.attributionWindowDays,
     holdDays: settings.holdDays,
     minimumPayoutPaise: settings.minimumPayoutPaise,
+    defaultStudentDiscountBps: settings.defaultStudentDiscountBps ?? logic.DEFAULT_SETTINGS.defaultStudentDiscountBps,
     selfReferralAllowed: Boolean(settings.selfReferralAllowed),
     termsVersion: settings.termsVersion
   };
@@ -231,13 +246,17 @@ async function ensurePrimaryCoupon(profile, code) {
     await existing.save();
     return existing;
   }
+  // New coupons start with the programme's default student discount; the
+  // owner can still change or remove it per coupon in the Coupons tab.
+  const settings = await getSettings();
+  const discountBps = Math.max(0, Math.min(5000, logic.truncInt(settings.defaultStudentDiscountBps ?? logic.DEFAULT_SETTINGS.defaultStudentDiscountBps) || 0));
   return Coupon.create({
     code,
     affiliateId: profile._id,
     isActive: active,
     isPrimary: true,
-    discountType: 'none',
-    discountBps: 0,
+    discountType: discountBps > 0 ? 'percentage' : 'none',
+    discountBps,
     discountPaise: 0,
     appliesTo: ['all'],
     maxUses: 0,
@@ -310,8 +329,10 @@ async function submitApplication(body) {
     title: 'New affiliate application',
     body: `${fullName} (${partnerType}) applied.`
   });
-  sendPartnerMail(email, 'TypingHub partner application received',
-    `Hello ${fullName},\n\nWe received your TypingHub course partner application. TypingHub will review it and email you when there is a decision.\n`).catch(() => {});
+  {
+    const mail = partnerMails.applicationReceivedMail({ name: fullName, origin: publicOrigin(), contactEmail: logic.partnershipEmail(await getSettings()) });
+    sendPartnerMail(email, mail.subject, mail.text, mail.html).catch(() => {});
+  }
   return { applicationId: application._id };
 }
 
@@ -451,8 +472,12 @@ async function rejectApplication(admin, id, body) {
   application.internalNotes = logic.plainText((body && body.notes) || application.internalNotes, 2000);
   await application.save();
   await writeAudit(admin, 'affiliate_rejected', 'application', application._id, null, { status: 'rejected' }, body && body.notes);
-  sendPartnerMail(application.email, 'TypingHub partner application update',
-    `Hello ${application.fullName},\n\nTypingHub is not approving this partner application. You can reply to the partnership email if you have more information to share.\n`).catch(() => {});
+  partnerMailOnce(`affiliate_app_rejected:${application._id}`, 'affiliate_app_rejected', application.email,
+    partnerMails.applicationRejectedMail({
+      name: application.fullName,
+      origin: publicOrigin(),
+      contactEmail: logic.partnershipEmail(await getSettings())
+    }));
   return { applicationId: application._id, status: application.status };
 }
 
@@ -901,6 +926,16 @@ async function recordVerifiedCourseSale({
       title: 'New course sale',
       body: `${course.title} · ${sale.orderRef} · commission pending`
     });
+    // Only the request that created the sale gets here (a racing duplicate
+    // lands in the 11000 branch below), and the email is keyed on the sale id.
+    // The partner sees the course, amounts and anonymised order reference; no
+    // student name or email.
+    const partner = decision.profile;
+    transactionalEmails.dispatch(() => transactionalEmails.sendPartnerSaleEmail({
+      profile: { email: partner.email, displayName: partner.displayName },
+      sale,
+      rateLabel: logic.bpsToLabel(rateBps)
+    }));
     return { sale, duplicate: false };
   } catch (err) {
     if (err.code === 11000) {
@@ -1082,6 +1117,19 @@ async function acceptTerms(profile, req) {
   if (profile.status === 'pending_terms') profile.status = 'active';
   await profile.save();
   await Coupon.updateOne({ affiliateId: profile._id, isPrimary: true }, { $set: { isActive: true } });
+  // One confirmation per accepted terms version.
+  if (profile.status === 'active') {
+    partnerMailOnce(`affiliate_terms:${profile._id}:${settings.termsVersion}`, 'affiliate_terms', profile.email,
+      partnerMails.termsAcceptedMail({
+        name: profile.displayName,
+        code: profile.affiliateCode,
+        rateLabel: logic.bpsToLabel(profile.commissionRateOverrideBps || settings.defaultCommissionBps),
+        termsVersion: settings.termsVersion,
+        acceptedAt: profile.termsAcceptedAt,
+        origin: publicOrigin(),
+        contactEmail: logic.partnershipEmail(settings)
+      }));
+  }
   return { profile: presentProfile(profile, { self: true }) };
 }
 
@@ -1178,9 +1226,28 @@ async function requestPayout(profile, body) {
     body: `${profile.displayName} requested a payout.`,
     affiliateId: profile._id
   });
-  sendPartnerMail(logic.partnershipEmail(settings), 'TypingHub payout requested',
-    `${profile.displayName} (${profile.affiliateCode}) requested ₹${(amount / 100).toFixed(2)}.\n`).catch(() => {});
-  return { payout: presentPayout(payout, { full: false }) };
+  {
+    const adminMail = partnerMails.payoutRequestedAdminMail({
+      name: profile.displayName,
+      code: profile.affiliateCode,
+      amountPaise: amount,
+      method: snap.method,
+      origin: publicOrigin()
+    });
+    sendPartnerMail(logic.partnershipEmail(settings), adminMail.subject, adminMail.text, adminMail.html).catch(() => {});
+  }
+  const presented = presentPayout(payout, { full: false });
+  partnerMailOnce(`affiliate_payout_requested:${payout._id}`, 'affiliate_payout_requested', profile.email,
+    partnerMails.payoutRequestedMail({
+      name: profile.displayName,
+      amountPaise: amount,
+      method: snap.method,
+      destinationMasked: presented.destinationMasked,
+      requestedAt: payout.requestedAt,
+      origin: publicOrigin(),
+      contactEmail: logic.partnershipEmail(settings)
+    }));
+  return { payout: presented };
 }
 
 function presentPayout(payout, { full = false, affiliate = null } = {}) {
@@ -1226,6 +1293,20 @@ async function markPayout(admin, id, body) {
     if (!payout) return { error: 'This payout can no longer be changed.', status: 409 };
     await writeAudit(admin, action === 'reject' ? 'payout_rejected' : 'payout_cancelled', 'payout', payout._id,
       { status: current.status }, { status: payout.status }, body.note);
+    if (action === 'reject') {
+      const owner = await Profile.findById(payout.affiliateId).select('email displayName').lean();
+      if (owner && owner.email) {
+        const settings = await getSettings();
+        partnerMailOnce(`affiliate_payout_rejected:${payout._id}`, 'affiliate_payout_rejected', owner.email,
+          partnerMails.payoutRejectedMail({
+            name: owner.displayName,
+            amountPaise: payout.amountPaise,
+            requestedAt: payout.requestedAt,
+            origin: publicOrigin(),
+            contactEmail: logic.partnershipEmail(settings)
+          }));
+      }
+    }
     return { payout: presentPayout(payout, { full: true }) };
   }
   if (action === 'review' || action === 'approve' || action === 'processing') {
@@ -1288,9 +1369,18 @@ async function markPayout(admin, id, body) {
   }
   await writeAudit(admin, 'payout_marked_paid', 'payout', payout._id, null, { paidAmountPaise: paidAmount, utr }, body.note);
   const profile = await Profile.findById(payout.affiliateId).select('email displayName').lean();
-  if (profile) {
-    sendPartnerMail(profile.email, 'TypingHub payout sent',
-      `Hello ${profile.displayName},\n\nA payout of ₹${(paidAmount / 100).toFixed(2)} was marked paid.\nReference: ${utr}\n`).catch(() => {});
+  if (profile && profile.email) {
+    const settings = await getSettings();
+    partnerMailOnce(`affiliate_payout_paid:${payout._id}`, 'affiliate_payout_paid', profile.email,
+      partnerMails.payoutPaidMail({
+        name: profile.displayName,
+        amountPaise: paidAmount,
+        utr,
+        paidAt,
+        method: payout.method,
+        origin: publicOrigin(),
+        contactEmail: logic.partnershipEmail(settings)
+      }));
   }
   return { payout: presentPayout(payout, { full: true }) };
 }
@@ -1362,8 +1452,8 @@ async function startClaim(user) {
   profile.claimAttempts = 0;
   await profile.save();
   if (process.env.NODE_ENV === 'development') console.log(`[course affiliate] partner link code for ${email}: ${code}`);
-  const mail = await sendPartnerMail(email, 'Your TypingHub partner link code',
-    `Hello ${profile.displayName},\n\nYour code to link your TypingHub partner profile is ${code}.\nIt expires in 15 minutes. If you did not ask for it, ignore this email.\n`);
+  const codeMail = partnerMails.linkCodeMail({ name: profile.displayName, code, origin: publicOrigin() });
+  const mail = await sendPartnerMail(email, codeMail.subject, codeMail.text, codeMail.html);
   return { sent: Boolean(mail && mail.sent), email };
 }
 
@@ -1817,8 +1907,10 @@ async function announceLaunch(demand, course) {
   const students = await User.find({ _id: { $in: studentIds } }).select('email name').lean();
   for (const student of students) {
     if (!student.email) continue;
-    sendPartnerMail(student.email, 'A TypingHub course you requested is available',
-      `Hello ${student.name || ''},\n\n${course.title} is now on TypingHub.\n${publicOrigin()}/typing-course\n`).catch(() => {});
+    // Keyed per demand and student: saving an already-launched demand again
+    // must not email the same students twice.
+    partnerMailOnce(`course_launch:${demand._id}:${student._id}`, 'course_launch', student.email,
+      partnerMails.courseLaunchedMail({ name: student.name, courseTitle: course.title, origin: publicOrigin() }));
   }
 }
 

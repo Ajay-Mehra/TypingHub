@@ -1,18 +1,11 @@
 const fs = require('fs');
-const nodemailer = require('nodemailer');
+const mailer = require('../utils/mailer');
+const { renderEmail, safeName: greetingName } = require('../utils/emailLayout');
 
-// Create transporter.
-// EMAIL_PORT arrives from the environment as a string; nodemailer expects a
-// number and silently misbehaves otherwise.
-const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_HOST || 'smtp.gmail.com',
-  port: Number(process.env.EMAIL_PORT) || 587,
-  secure: Number(process.env.EMAIL_PORT) === 465,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
-  }
-});
+// Both contact-form emails go through the shared SMTP transport in
+// utils/mailer.js (EMAIL_HOST / EMAIL_PORT / EMAIL_USER / EMAIL_PASS /
+// EMAIL_FROM) and the shared branded layout in utils/emailLayout.js, which
+// escapes every value.
 
 const MAX_NAME = 100;
 const MAX_MESSAGE = 5000;
@@ -52,6 +45,55 @@ const SUBJECT_LABELS = {
   feature: 'Feature Request',
   other: 'Other'
 };
+
+/** Support-inbox notification. Pure; every value is escaped by the layout. */
+function supportNotificationMail({ name, email, subjectLabel, message, origin, logoSrc }) {
+  return {
+    subject: headerSafe(`[TypingHub Contact] ${subjectLabel} - ${name}`).slice(0, 200),
+    ...renderEmail({
+      origin,
+      logoSrc,
+      eyebrow: 'Admin notice',
+      context: 'New Contact Us form submission',
+      title: 'New contact form submission',
+      blocks: [
+        { rows: [['Name', name], ['Email', email], ['Subject', subjectLabel]] },
+        { message, label: 'Message' },
+        { small: 'Reply to this email to answer the sender directly.' }
+      ],
+      help: false,
+      signoff: 'TypingHub Contact Us form',
+      reason: 'Internal notice for the TypingHub support inbox.'
+    })
+  };
+}
+
+/**
+ * Acknowledgement to the submitter. Static apart from the subject label (a
+ * fixed list) and a greeting name reduced to letters, so it cannot carry a
+ * link or markup chosen by the caller.
+ */
+function autoReplyMail({ name, subjectLabel, origin, logoSrc }) {
+  const who = greetingName(name);
+  return {
+    subject: 'Thank you for contacting TypingHub!',
+    ...renderEmail({
+      origin,
+      logoSrc,
+      eyebrow: 'Support',
+      context: 'We received your message',
+      title: who ? `Dear ${who},` : 'Thank you for contacting us',
+      blocks: [
+        ['Thank you for reaching out to the TypingHub support team. We have received your query regarding ', { b: subjectLabel }, '.'],
+        ['Our team is reviewing your message and aims to respond within ', { b: '12 to 24 hours' }, '.'],
+        { chips: [{ text: 'Message received', tone: 'green' }, { text: subjectLabel, tone: 'blue' }] }
+      ],
+      help: ['Need to add something? Reply to this email.'],
+      reason: 'You received this automated acknowledgement because this address was entered on the TypingHub Contact Us form.'
+    })
+  };
+}
+
 
 const sendContactEmail = async (req, res) => {
   const attachment = req.file;
@@ -97,83 +139,41 @@ const sendContactEmail = async (req, res) => {
 
     const submitterEmail = headerSafe(email).toLowerCase();
 
-    // Build email content — every interpolated value is escaped.
-    const emailContent = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #1e3a8a; border-bottom: 2px solid #1e3a8a; padding-bottom: 10px;">New Contact Form Submission</h2>
-
-        <div style="background: #f8fafc; padding: 15px; border-radius: 8px; margin: 20px 0;">
-          <p><strong>Name:</strong> ${escapeHtml(safeName)}</p>
-          <p><strong>Email:</strong> ${escapeHtml(submitterEmail)}</p>
-          <p><strong>Subject:</strong> ${escapeHtml(subjectLabel)}</p>
-        </div>
-
-        <div style="background: #ffffff; padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px; margin: 20px 0;">
-          <h3 style="color: #1e3a8a; margin-top: 0;">Message:</h3>
-          <p style="white-space: pre-wrap; line-height: 1.6;">${escapeHtml(safeMessage)}</p>
-        </div>
-
-        <p style="color: #64748b; font-size: 12px; margin-top: 30px;">
-          This message was sent from the TypingHub Contact Us form.
-        </p>
-      </div>
-    `;
-
     const supportInbox = process.env.CONTACT_INBOX || 'support@typinghub.in';
+    const notice = supportNotificationMail({ name: safeName, email: submitterEmail, subjectLabel, message: safeMessage });
 
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER || 'noreply@typinghub.in',
+    // A failed delivery to the support inbox is still an error for the
+    // submitter (the previous transport threw here), so they can retry.
+    const delivered = await mailer.deliver({
       to: supportInbox,
-      subject: headerSafe(`[TypingHub Contact] ${subjectLabel} - ${safeName}`).slice(0, 200),
-      html: emailContent,
-      replyTo: submitterEmail
+      subject: notice.subject,
+      text: notice.text,
+      html: notice.html,
+      replyTo: submitterEmail,
+      fromName: 'TypingHub Contact Form'
     });
+    if (!delivered.sent) {
+      throw new Error(`Contact email not delivered: ${delivered.error || delivered.reason}`);
+    }
 
     // Auto-acknowledgement.
     //
     // This goes to an address chosen by an unauthenticated caller, which makes
-    // the endpoint a spam/phishing amplifier: the branded message is now
-    // entirely static apart from the escaped name, and the endpoint is rate
-    // limited in routes/contactRoutes.js. Set CONTACT_AUTOREPLY=false to turn
-    // it off entirely.
+    // the endpoint a spam/phishing amplifier: the branded message is entirely
+    // static apart from a greeting name reduced to letters (no links, no
+    // markup), and the endpoint is rate limited in routes/contactRoutes.js.
+    // Set CONTACT_AUTOREPLY=false to turn it off entirely.
     if (String(process.env.CONTACT_AUTOREPLY || 'true').toLowerCase() !== 'false') {
-      const autoReplyContent = `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
-          <div style="background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); padding: 30px; text-align: center; color: #ffffff;">
-            <h1 style="margin: 0; font-size: 24px; font-weight: 700;">TypingHub.in</h1>
-            <p style="margin: 5px 0 0 0; font-size: 14px; opacity: 0.9;">India's #1 Typing Practice Portal</p>
-          </div>
-          <div style="padding: 30px; background: #ffffff;">
-            <h2 style="color: #0f172a; margin-top: 0; font-size: 20px;">Dear ${escapeHtml(safeName)},</h2>
-            <p style="color: #334155; line-height: 1.6; font-size: 15px;">
-              Thank you for reaching out to the TypingHub support team. We have received your query regarding <strong>${escapeHtml(subjectLabel)}</strong>.
-            </p>
-            <p style="color: #334155; line-height: 1.6; font-size: 15px;">
-              Our team is reviewing your message and aims to respond within <strong>12 to 24 hours</strong>.
-            </p>
-            <p style="color: #475569; font-size: 14px; margin-top: 25px; line-height: 1.5;">
-              Best Regards,<br />
-              <strong>Team TypingHub</strong><br />
-              <span style="font-size: 12px; color: #64748b;">www.typinghub.in</span>
-            </p>
-          </div>
-          <div style="background: #f8fafc; padding: 15px; text-align: center; border-top: 1px solid #e2e8f0;">
-            <p style="color: #64748b; font-size: 11px; margin: 0; line-height: 1.4;">
-              This is an automated acknowledgment. Please do not reply to this email.
-            </p>
-          </div>
-        </div>
-      `;
-
-      try {
-        await transporter.sendMail({
-          from: process.env.EMAIL_USER || 'noreply@typinghub.in',
-          to: submitterEmail,
-          subject: 'Thank you for contacting TypingHub!',
-          html: autoReplyContent
-        });
-      } catch (autoReplyError) {
-        console.error('Error sending auto-reply email:', autoReplyError.message);
+      const reply = autoReplyMail({ name: safeName, subjectLabel });
+      const replied = await mailer.deliver({
+        to: submitterEmail,
+        subject: reply.subject,
+        text: reply.text,
+        html: reply.html,
+        replyTo: supportInbox
+      });
+      if (!replied.sent && replied.reason === 'send_failed') {
+        console.error('Error sending auto-reply email:', replied.error);
       }
     }
 
@@ -195,7 +195,8 @@ const sendContactEmail = async (req, res) => {
 
 module.exports = {
   sendContactEmail,
-  // Exported for tests.
+  // Exported for tests and email previews.
+  __templates: { supportNotificationMail, autoReplyMail },
   __escapeHtml: escapeHtml,
   __headerSafe: headerSafe
 };

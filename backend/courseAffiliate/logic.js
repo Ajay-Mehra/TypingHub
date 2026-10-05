@@ -33,7 +33,9 @@ const DEFAULT_SETTINGS = {
   applicationsEnabled: true,
   studentCourseRequestsEnabled: true,
   affiliateCourseRequestsEnabled: true,
-  defaultCommissionBps: 3500,
+  defaultCommissionBps: 2500,
+  // Student discount put on each new partner coupon (0 = none).
+  defaultStudentDiscountBps: 1000,
   minCommissionBps: ABS_MIN_BPS,
   maxCommissionBps: ABS_MAX_BPS,
   attributionWindowDays: 30,
@@ -410,9 +412,11 @@ function courseRequestsEnabled(settings, kind) {
     : settings.studentCourseRequestsEnabled !== false;
 }
 
-function termsDocument(settings = DEFAULT_SETTINGS) {
+// rateBps: the partner's own rate when known, so the terms never quote a
+// fixed programme number that differs from what that partner earns.
+function termsDocument(settings = DEFAULT_SETTINGS, rateBps = null) {
   const email = partnershipEmail(settings) || 'the partnership address shown in your dashboard';
-  const rate = bpsToLabel(settings.defaultCommissionBps || 3500);
+  const ownRate = Number.isFinite(Number(rateBps)) && Number(rateBps) > 0 ? bpsToLabel(Number(rateBps)) : null;
   const min = bpsToLabel(settings.minCommissionBps || ABS_MIN_BPS);
   const max = bpsToLabel(settings.maxCommissionBps || ABS_MAX_BPS);
   const hold = settings.holdDays || 7;
@@ -422,7 +426,7 @@ function termsDocument(settings = DEFAULT_SETTINGS) {
     version: settings.termsVersion || TERMS_VERSION,
     paragraphs: [
       `TypingHub course partners earn commission only on verified, captured payments for courses TypingHub has marked affiliate-enabled. Free tests, competitions, certificates, and shop products do not earn commission.`,
-      `The default commission is ${rate}% of the eligible amount the student actually paid after discounts. TypingHub may set a partner or course rate between ${min}% and ${max}%. The rate used on a sale is saved with that sale and does not change if rates change later.`,
+      `${ownRate ? `Your commission rate is ${ownRate}%` : 'Your commission rate is the rate shown in your partner dashboard'}, applied to the eligible amount the student actually paid after discounts. TypingHub sets each partner\'s rate, and may set a different rate for a specific course or coupon, between ${min}% and ${max}%. The rate used on a sale is saved with that sale and does not change if rates change later.`,
       `A referral link is remembered for ${windowDays} days. The latest valid referral is used unless the student enters a different affiliate coupon at checkout. That coupon decides the partner. One course order pays at most one partner.`,
       `New commission stays pending for ${hold} days. After that, if the purchase has not been refunded, it becomes available for payout. The minimum payout is ₹${payout}. TypingHub pays partners manually by UPI or bank transfer.`,
       'Refunds reduce commission in proportion to the eligible amount that remains. If a commission was already paid, the refund creates a negative balance on the partner ledger. History is not deleted.',
@@ -463,6 +467,11 @@ function validateSettingsPatch(current, patch) {
     );
     if (rate == null) return { error: 'Default commission must stay inside the configured commission range.' };
     next.defaultCommissionBps = rate;
+  }
+  if (patch.defaultStudentDiscountBps !== undefined) {
+    const bps = truncInt(patch.defaultStudentDiscountBps);
+    if (bps == null || bps < 0 || bps > 5000) return { error: 'Default student discount must be between 0% and 50%.' };
+    next.defaultStudentDiscountBps = bps;
   }
   if (patch.attributionWindowDays !== undefined) {
     const days = truncInt(patch.attributionWindowDays);

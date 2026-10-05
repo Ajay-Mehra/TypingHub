@@ -1,8 +1,9 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
-const nodemailer = require('nodemailer');
 const crypto = require('crypto');
 const config = require('../config');
+const mailer = require('./mailer');
+const authEmails = require('./authEmails');
 
 // Token management
 const generateTokens = (id, role, tokenVersion = 0) => {
@@ -44,32 +45,28 @@ const comparePassword = async (password, hashedPassword) => {
   return bcrypt.compare(password, hashedPassword);
 };
 
-// Email management
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: config.EMAIL_USER || 'your-email@gmail.com',
-    pass: config.EMAIL_PASS || 'your-app-password'
-  }
-});
+// Email management.
+// Both reset emails go through the shared SMTP transport in utils/mailer.js
+// (EMAIL_HOST default smtp.gmail.com, EMAIL_PORT, EMAIL_USER, EMAIL_PASS,
+// EMAIL_FROM) and the shared branded layout in utils/emailLayout.js.
+const frontendOrigin = () => String(config.FRONTEND_URL || process.env.FRONTEND_URL || 'https://typinghub.in').replace(/\/+$/, '');
 
+// Rejects when the mail could not be sent (unconfigured SMTP included), as the
+// previous hard-coded transport did, so the caller's error handling is unchanged.
 const sendResetEmail = async (email, resetToken, role) => {
-  const resetUrl = `${config.FRONTEND_URL}/${role}/reset-password/${resetToken}`;
-  
-  const mailOptions = {
-    from: `TypingHub <${config.EMAIL_USER || 'your-email@gmail.com'}>`,
+  const origin = frontendOrigin();
+  const resetUrl = `${origin}/${role}/reset-password/${resetToken}`;
+  const mail = authEmails.resetLinkMail({ resetUrl, origin });
+  const result = await mailer.deliver({
     to: email,
-    subject: 'Password Reset Request',
-    html: `
-      <h1>Password Reset Request</h1>
-      <p>You requested to reset your password. Click the link below to reset it:</p>
-      <a href="${resetUrl}">Reset Password</a>
-      <p>This link will expire in 1 hour.</p>
-      <p>If you didn't request this, please ignore this email.</p>
-    `
-  };
-
-  await transporter.sendMail(mailOptions);
+    subject: mail.subject,
+    text: mail.text,
+    html: mail.html,
+    fromName: 'TypingHub'
+  });
+  if (!result.sent) {
+    throw new Error(`Password reset email not sent: ${result.reason || 'unknown'}`);
+  }
 };
 
 // Token management
@@ -166,30 +163,20 @@ const sendOtpEmail = async (email, otp) => {
     console.log(`==========================================\n`);
   }
 
-  if (config.EMAIL_USER && config.EMAIL_PASS && config.EMAIL_USER !== 'your-email@gmail.com') {
-    try {
-      const senderEmail = process.env.EMAIL_FROM || 'support@typinghub.in';
-      const mailOptions = {
-        from: `"TypingHub Support" <${senderEmail}>`,
-        replyTo: senderEmail,
-        to: email,
-        subject: 'Your OTP for Password Reset — TypingHub',
-        html: `
-          <div style="font-family: Arial, sans-serif; padding: 20px; color: #0f172a;">
-            <h2>Password Reset OTP</h2>
-            <p>Your OTP code to set/reset your password is:</p>
-            <h1 style="color: #2563eb; letter-spacing: 4px;">${otp}</h1>
-            <p>This OTP will expire in 10 minutes.</p>
-            <p>If you didn't request this, please ignore this email.</p>
-          </div>
-        `
-      };
-      await transporter.sendMail(mailOptions);
-    } catch (err) {
-      console.error('\n==========================================');
-      console.error('❌ [NODEMAILER SMTP ERROR] Failed to send OTP email:');
-      console.error(err);
-      console.error('==========================================\n');
+  // Without SMTP settings nothing is sent (mailer.isConfigured), as before.
+  // A send failure is logged and never thrown into the request.
+  if (mailer.isConfigured()) {
+    const mail = authEmails.otpMail({ otp, origin: frontendOrigin() });
+    const result = await mailer.deliver({
+      to: email,
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
+      replyTo: process.env.EMAIL_FROM || 'support@typinghub.in',
+      fromName: 'TypingHub Support'
+    });
+    if (!result.sent) {
+      console.error('[auth] Failed to send OTP email:', result.error || result.reason);
     }
   }
 };

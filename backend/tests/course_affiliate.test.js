@@ -53,7 +53,7 @@ function runCourseAffiliateTests(assert) {
     settings: DEFAULT_SETTINGS,
     affiliateRateBps: 700
   }) === 700, 'Affiliate override is used when no course rate exists');
-  assert(resolveCommissionBps({ settings: DEFAULT_SETTINGS }) === 3500, 'Global default is 35%');
+  assert(resolveCommissionBps({ settings: DEFAULT_SETTINGS }) === 2500, 'Global default is 25%');
 
   const now = new Date('2026-09-30T12:00:00Z');
   const couponWins = decideAttribution({
@@ -160,7 +160,7 @@ function runCourseAffiliateTests(assert) {
   const okRate = validateSettingsPatch(DEFAULT_SETTINGS, { defaultCommissionBps: 1200, holdDays: 14 });
   assert(badRate.error && okRate.value.defaultCommissionBps === 1200 && okRate.value.holdDays === 14,
     'Commission settings stay inside 5% to 50%, and the hold period is configurable');
-  assert(DEFAULT_SETTINGS.defaultCommissionBps === 3500, 'The programme default is 35%');
+  assert(DEFAULT_SETTINGS.defaultCommissionBps === 2500 && DEFAULT_SETTINGS.defaultStudentDiscountBps === 1000, 'The programme default is 25% commission with a 10% student discount');
   assert(commissionPaise(7900, 3500) === 2765, '35% of ₹79 is ₹27.65');
 
   const { partnerWelcomeMail } = require('../courseAffiliate/welcomeMail');

@@ -142,6 +142,14 @@ async function runTests() {
     console.error('Competition order tests failed with error:', err);
   }
 
+  try {
+    const { runTransactionalEmailTests } = require('./transactional_emails.test');
+    await runTransactionalEmailTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Transactional email tests failed with error:', err);
+  }
+
   // --- 1b. Server-side typing score ---
   // These metrics decide competition prize money, so they must be derived from
   // the typed text on the server rather than trusted from the browser.

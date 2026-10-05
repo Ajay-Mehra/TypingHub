@@ -354,6 +354,14 @@ router.post('/webhooks/razorpay', async (req, res) => {
           amountPaise: refund.amount,
           reference: refund.id
         });
+        // Tell the student. Course payments only (looked up through the
+        // entitlement), once per Razorpay refund id, in the background.
+        const transactionalEmails = require('../utils/transactionalEmails');
+        transactionalEmails.dispatch(() => transactionalEmails.sendCourseRefundEmail({
+          paymentId: refund.payment_id,
+          amountPaise: refund.amount,
+          refundId: refund.id
+        }));
       }
       return res.json({ success: true });
     }

@@ -527,10 +527,10 @@ const ApplicationsTab: React.FC<TabProps> = ({ onAlert, settings, refreshShared 
                   {PARTNER_TYPES.map((type) => <option key={type.id} value={type.id}>{type.label}</option>)}
                 </select>
               </div>
-              <div className="cc-form-group"><label>Affiliate code (4–16 letters/numbers)</label><input value={form.affiliateCode} onChange={set('affiliateCode')} placeholder="Generated if blank" /></div>
+              <div className="cc-form-group"><label>Affiliate code</label><input value={form.affiliateCode} onChange={set('affiliateCode')} placeholder="Generated if blank" /><small className="sab-hint">4–16 letters/numbers</small></div>
               <div className="cc-form-group"><label>Commission % (optional)</label>
                 <input value={form.commissionPercent} onChange={set('commissionPercent')} inputMode="decimal"
-                  placeholder={`Default ${formatRate(settings?.defaultCommissionBps ?? 3500)} · ${formatRate(settings?.minCommissionBps ?? 500)}–${formatRate(settings?.maxCommissionBps ?? 5000)}`} />
+                  placeholder={`Default ${formatRate(settings?.defaultCommissionBps ?? 2500)} · ${formatRate(settings?.minCommissionBps ?? 500)}–${formatRate(settings?.maxCommissionBps ?? 5000)}`} />
               </div>
               <div className="cc-form-group"><label>Coaching / brand</label><input value={form.brandName} onChange={set('brandName')} /></div>
               <div className="cc-form-group"><label>YouTube</label><input value={form.youtubeUrl} onChange={set('youtubeUrl')} placeholder="https://" /></div>
@@ -624,7 +624,7 @@ const ApplicationReview: React.FC<{ row: SuperApplication; settings: ProgramSett
         <>
           <div className="cc-form-grid">
             <div className="cc-form-group"><label>Affiliate code *</label><input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="AMAN10" /></div>
-            <div className="cc-form-group"><label>Commission % (blank = default {formatRate(settings?.defaultCommissionBps ?? 3500)})</label><input value={rate} inputMode="decimal" onChange={(e) => setRate(e.target.value)} /></div>
+            <div className="cc-form-group"><label>Commission %</label><input value={rate} inputMode="decimal" onChange={(e) => setRate(e.target.value)} /><small className="sab-hint">Blank = default {formatRate(settings?.defaultCommissionBps ?? 3500)}</small></div>
             <div className="cc-form-group cc-form-span"><label>Internal note</label><textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
           </div>
           <div className="cc-form-actions">
@@ -815,7 +815,7 @@ const PartnerManage: React.FC<{
       <div className="cc-form-header"><div className="cc-form-title"><FontAwesomeIcon icon={faPercent} /><span>Code, rate and private notes</span></div></div>
       <div className="cc-form-grid">
         <div className="cc-form-group"><label>Affiliate code</label><input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} /></div>
-        <div className="cc-form-group"><label>Partner commission % (blank = {formatRate(settings?.defaultCommissionBps ?? 3500)} default)</label><input value={rate} inputMode="decimal" onChange={(e) => setRate(e.target.value)} /></div>
+        <div className="cc-form-group"><label>Partner commission %</label><input value={rate} inputMode="decimal" onChange={(e) => setRate(e.target.value)} /><small className="sab-hint">Blank = {formatRate(settings?.defaultCommissionBps ?? 3500)} default</small></div>
         <div className="cc-form-group cc-form-span"><label>Internal notes (never shown to the partner)</label><textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
       </div>
       <div className="cc-form-actions" style={{ marginBottom: 16 }}>
@@ -1024,7 +1024,7 @@ const RefundForm: React.FC<{ sale: SuperSale; onAlert: AlertFn; onDone: () => vo
       <form onSubmit={submit}>
         <div className="cc-form-grid">
           <div className="cc-form-group"><label>Razorpay refund ID *</label><input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="rfnd_…" required /></div>
-          <div className="cc-form-group"><label>Refunded amount (₹) · up to {formatInr(remaining)}</label><input value={amount} inputMode="decimal" onChange={(e) => setAmount(e.target.value)} required /></div>
+          <div className="cc-form-group"><label>Refunded amount (₹)</label><input value={amount} inputMode="decimal" onChange={(e) => setAmount(e.target.value)} required /><small className="sab-hint">Up to {formatInr(remaining)}</small></div>
         </div>
         <div className="cc-form-actions">
           <button type="submit" className="cc-primary-btn" disabled={busy}><FontAwesomeIcon icon={faUndo} /> {busy ? 'Saving…' : 'Record refund'}</button>
@@ -1244,7 +1244,7 @@ const CouponForm: React.FC<{ coupon: SuperCoupon; courses: SuperCourseConfig[]; 
     <div className="cc-form-container">
       <form onSubmit={submit}>
         <div className="cc-form-grid">
-          <div className="cc-form-group"><label>Code (changing it also changes the partner code)</label><input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} required /></div>
+          <div className="cc-form-group"><label>Code</label><input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} required /><small className="sab-hint">Changing it also changes the partner code</small></div>
           <div className="cc-form-group"><label>Student discount</label>
             <select value={form.discountType} onChange={(e) => setForm({ ...form, discountType: e.target.value as SuperCoupon['discountType'] })}>
               <option value="none">No discount (commission only)</option>
@@ -1254,11 +1254,11 @@ const CouponForm: React.FC<{ coupon: SuperCoupon; courses: SuperCourseConfig[]; 
           </div>
           {form.discountType === 'percentage' && <div className="cc-form-group"><label>Discount %</label><input value={form.discountPercent} inputMode="decimal" onChange={(e) => setForm({ ...form, discountPercent: e.target.value })} required /></div>}
           {form.discountType === 'flat' && <div className="cc-form-group"><label>Discount (₹)</label><input value={form.discountRupees} inputMode="decimal" onChange={(e) => setForm({ ...form, discountRupees: e.target.value })} required /></div>}
-          <div className="cc-form-group"><label>Coupon commission % (only when this coupon is used)</label><input value={form.commissionPercent} inputMode="decimal" onChange={(e) => setForm({ ...form, commissionPercent: e.target.value })} placeholder="Blank = normal rate" /></div>
+          <div className="cc-form-group"><label>Coupon commission %</label><input value={form.commissionPercent} inputMode="decimal" onChange={(e) => setForm({ ...form, commissionPercent: e.target.value })} placeholder="Blank = normal rate" /><small className="sab-hint">Only when this coupon is used</small></div>
           <div className="cc-form-group"><label>Starts</label><input type="date" value={form.validFrom} onChange={(e) => setForm({ ...form, validFrom: e.target.value })} /></div>
           <div className="cc-form-group"><label>Expires</label><input type="date" value={form.validTo} onChange={(e) => setForm({ ...form, validTo: e.target.value })} /></div>
-          <div className="cc-form-group"><label>Maximum uses (blank = no limit)</label><input value={form.maxUses} inputMode="numeric" onChange={(e) => setForm({ ...form, maxUses: e.target.value.replace(/\D/g, '') })} /></div>
-          <div className="cc-form-group"><label>Uses per student (blank = no limit)</label><input value={form.perUserLimit} inputMode="numeric" onChange={(e) => setForm({ ...form, perUserLimit: e.target.value.replace(/\D/g, '') })} /></div>
+          <div className="cc-form-group"><label>Maximum uses</label><input value={form.maxUses} inputMode="numeric" onChange={(e) => setForm({ ...form, maxUses: e.target.value.replace(/\D/g, '') })} /><small className="sab-hint">Blank = no limit</small></div>
+          <div className="cc-form-group"><label>Uses per student</label><input value={form.perUserLimit} inputMode="numeric" onChange={(e) => setForm({ ...form, perUserLimit: e.target.value.replace(/\D/g, '') })} /><small className="sab-hint">Blank = no limit</small></div>
           <div className="cc-form-group cc-form-span">
             <label>Courses</label>
             <label className="sab-checkbox"><input type="checkbox" checked={appliesAll} onChange={(e) => setAppliesAll(e.target.checked)} /> Every partner-enabled course</label>
@@ -1274,7 +1274,7 @@ const CouponForm: React.FC<{ coupon: SuperCoupon; courses: SuperCourseConfig[]; 
               </div>
             )}
           </div>
-          <div className="cc-form-group"><label className="sab-checkbox"><input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} /> Coupon active</label></div>
+          <div className="cc-form-group sab-check-field"><label className="sab-checkbox"><input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} /> Coupon active</label></div>
         </div>
         <div className="cc-form-actions">
           <button type="submit" className="cc-primary-btn" disabled={busy}><FontAwesomeIcon icon={faSave} /> {busy ? 'Saving…' : 'Save coupon'}</button>
@@ -1719,12 +1719,12 @@ const ReportsTab: React.FC<TabProps> = ({ onAlert }) => {
       </div>
       <div className="cc-metrics-grid">
         {REPORTS.map(([kind, label, sub]) => (
-          <div key={kind} className="cc-metric-card">
+          <div key={kind} className="cc-metric-card sab-report-card">
             <div className="cc-metric-icon blue"><FontAwesomeIcon icon={faFileCsv} /></div>
             <div className="cc-metric-data" style={{ flex: 1 }}>
               <span className="m-label">{label}</span>
               <span className="m-sub">{sub}</span>
-              <button type="button" className="cc-secondary-btn" style={{ marginTop: 6, alignSelf: 'flex-start' }} onClick={() => download(kind)}>
+              <button type="button" className="cc-secondary-btn sab-report-btn" onClick={() => download(kind)}>
                 <FontAwesomeIcon icon={faDownload} /> Download CSV
               </button>
             </div>
@@ -1784,6 +1784,7 @@ const SettingsTab: React.FC<TabProps> = ({ onAlert, settings, refreshShared }) =
         affiliateCourseRequestsEnabled: form.affiliateCourseRequestsEnabled,
         selfReferralAllowed: form.selfReferralAllowed,
         defaultCommissionBps: pct(form.defaultPercent),
+        defaultStudentDiscountBps: pct(form.defaultDiscountPercent || '0'),
         minCommissionBps: pct(form.minPercent),
         maxCommissionBps: pct(form.maxPercent),
         attributionWindowDays: Number(form.attributionDays),
@@ -1825,7 +1826,8 @@ const SettingsTab: React.FC<TabProps> = ({ onAlert, settings, refreshShared }) =
       <div className="cc-content-card">
         <h3 className="sab-section-title"><FontAwesomeIcon icon={faPercent} /> Commission, hold and payout</h3>
         <div className="cc-form-grid">
-          <div className="cc-form-group"><label>Default commission %</label><input value={form.defaultPercent} inputMode="decimal" onChange={(e) => setForm({ ...form, defaultPercent: e.target.value })} /></div>
+          <div className="cc-form-group"><label>Default commission %</label><input value={form.defaultPercent} inputMode="decimal" onChange={(e) => setForm({ ...form, defaultPercent: e.target.value })} /><small className="sab-hint">Used when a partner has no own rate</small></div>
+          <div className="cc-form-group"><label>Default student discount %</label><input value={form.defaultDiscountPercent} inputMode="decimal" onChange={(e) => setForm({ ...form, defaultDiscountPercent: e.target.value })} /><small className="sab-hint">Put on each new partner coupon; 0 = none</small></div>
           <div className="cc-form-group"><label>Lowest allowed rate %</label><input value={form.minPercent} inputMode="decimal" onChange={(e) => setForm({ ...form, minPercent: e.target.value })} /></div>
           <div className="cc-form-group"><label>Highest allowed rate %</label><input value={form.maxPercent} inputMode="decimal" onChange={(e) => setForm({ ...form, maxPercent: e.target.value })} /></div>
           <div className="cc-form-group"><label>Referral window (days)</label><input value={form.attributionDays} inputMode="numeric" onChange={(e) => setForm({ ...form, attributionDays: e.target.value.replace(/\D/g, '') })} /></div>
@@ -1837,7 +1839,7 @@ const SettingsTab: React.FC<TabProps> = ({ onAlert, settings, refreshShared }) =
           <div className="cc-form-group"><label>Minimum payout (₹)</label><input value={form.minimumPayout} inputMode="decimal" onChange={(e) => setForm({ ...form, minimumPayout: e.target.value })} /></div>
           <div className="cc-form-group cc-form-span"><label>Partnership contact email (shown to partners)</label><input type="email" value={form.partnershipEmail} onChange={(e) => setForm({ ...form, partnershipEmail: e.target.value })} placeholder="Falls back to PARTNERSHIP_EMAIL on the server" /></div>
         </div>
-        <p className="sab-muted">Allowed commission range is 5%–50%; the programme default is 35%. Terms version {settings.termsVersion}.</p>
+        <p className="sab-muted">Allowed commission range is {formatRate(settings.minCommissionBps)}–{formatRate(settings.maxCommissionBps)}; the standard rate is {formatRate(settings.defaultCommissionBps)} and new partner coupons give students {formatRate(settings.defaultStudentDiscountBps ?? 0)} off. Each partner's own rate is set in Partners → Manage. Terms version {settings.termsVersion}.</p>
         <div className="cc-form-actions">
           <button type="submit" className="cc-primary-btn" disabled={busy}><FontAwesomeIcon icon={faSave} /> {busy ? 'Saving…' : 'Save settings'}</button>
         </div>
@@ -1857,6 +1859,7 @@ function toForm(settings: ProgramSettings | null) {
     affiliateCourseRequestsEnabled: settings.affiliateCourseRequestsEnabled,
     selfReferralAllowed: settings.selfReferralAllowed,
     defaultPercent: String(settings.defaultCommissionBps / 100),
+    defaultDiscountPercent: String((settings.defaultStudentDiscountBps ?? 0) / 100),
     minPercent: String(settings.minCommissionBps / 100),
     maxPercent: String(settings.maxCommissionBps / 100),
     attributionDays: String(settings.attributionWindowDays),

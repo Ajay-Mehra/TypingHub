@@ -462,6 +462,8 @@ export interface ProgramSettings {
   affiliateCourseRequestsEnabled: boolean;
   partnershipEmail: string;
   defaultCommissionBps: number;
+  /** Student discount put on each new partner coupon (basis points). */
+  defaultStudentDiscountBps?: number;
   minCommissionBps: number;
   maxCommissionBps: number;
   attributionWindowDays: number;

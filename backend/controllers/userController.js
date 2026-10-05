@@ -10,6 +10,7 @@ const { timingSafeCompare } = require('../utils/secureCompare');
 const { priceCourseForPurchase } = require('./courseController');
 const courseAffiliate = require('../courseAffiliate/service');
 const { collectAttributionTokens } = require('../courseAffiliate/logic');
+const transactionalEmails = require('../utils/transactionalEmails');
 
 const PURCHASED = (courseId, extra = {}) => ({
   status: 200,
@@ -167,6 +168,7 @@ async function finalizeCoursePurchase({
   expiresAt.setMonth(expiresAt.getMonth() + validityMonths);
   // The expiry actually granted: later than `expiresAt` for an early renewal.
   let grantedExpiresAt = expiresAt;
+  let renewal = false;
   let consumedAffiliateId = null;
   let consumedPlatform = false;
 
@@ -244,6 +246,7 @@ async function finalizeCoursePurchase({
           }
         );
         duplicate = renewed.modifiedCount === 0;
+        renewal = !duplicate;
       }
     }
 
@@ -277,6 +280,20 @@ async function finalizeCoursePurchase({
   }
 
   const buyer = await User.findById(userId);
+  // Receipt / enrolment email. Only the call that won the enrolment or renewal
+  // above reaches this line (duplicates returned earlier), and the email is
+  // keyed on the payment id, so the browser callback and the Razorpay webhook
+  // for the same payment send one email between them.
+  transactionalEmails.dispatch(() => transactionalEmails.sendCoursePurchaseEmail({
+    user: buyer,
+    course,
+    amountPaise: amountInPaise,
+    originalPaise,
+    couponCode: effectiveCoupon,
+    paymentId: razorpayPaymentId || null,
+    expiresAt: grantedExpiresAt,
+    renewal
+  }));
   await courseAffiliate.recordVerifiedCourseSale({
     user: buyer,
     course,

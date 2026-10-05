@@ -25,6 +25,7 @@ const userRoutes = require('./routes/userRoutes');
 const liveExamsRoutes = require('./routes/liveExams');
 const { startLiveExamAnnouncer } = require('./utils/liveExamTelegram');
 const { startCompetitionOrderReconciler } = require('./utils/competitionOrders');
+const { startCourseExpiryReminder } = require('./utils/courseExpiryReminder');
 const { getRazorpayClient } = require('./utils/razorpayClient');
 const cardRoutes = require('./routes/cardRoutes');
 const certificateRoutes = require('./routes/certificates');
@@ -807,6 +808,9 @@ const startServer = async () => {
       // registration (closed the page after paying). Every 60s; claims are
       // atomic so several PM2 instances never refund the same payment twice.
       startCompetitionOrderReconciler({ getRazorpay: getRazorpayClient });
+      // Hourly "course access ends in 7 days" email. No-op without SMTP
+      // settings; EmailLog keys stop PM2 instances sending twice.
+      startCourseExpiryReminder({ User: require('./models/User'), Course: require('./models/Course') });
       // ecosystem.config.js sets wait_ready: true. Without this signal PM2 waits
       // for listen_timeout and then treats the boot as failed, which produces a
       // restart loop on every deploy.

@@ -231,6 +231,9 @@ async function main() {
     'Normal admin cannot enable a course for affiliates');
   check((await call('GET', '/api/course-affiliates/super/payouts', { token: normalAdmin.token })).status === 403, 'Normal admin cannot list payouts');
   check((await call('GET', '/api/course-affiliates/super/overview', { token: owner.token })).status === 200, 'Super Admin → 200');
+  // The money checks below were written for a 35% default and no automatic
+  // student discount; pin those so later default changes don't move them.
+  check((await call('PATCH', '/api/course-affiliates/super/settings', { token: owner.token, body: { defaultCommissionBps: 3500, defaultStudentDiscountBps: 0 } })).status === 200, 'Settings pinned to 35% / no default discount');
   check((await call('GET', '/api/course-affiliates/dashboard', { token: student1.token })).status === 403, 'Non-partner student cannot open the partner dashboard');
   check((await call('POST', '/api/course-affiliates/payouts', { body: {} })).status === 401, 'Unauthenticated payout request → 401');
 

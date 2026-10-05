@@ -19,6 +19,7 @@ const crypto = require('crypto');
 const mongoose = require('mongoose');
 
 const { timingSafeCompare: timingSafeEquals } = require('../utils/secureCompare');
+const transactionalEmails = require('../utils/transactionalEmails');
 
 /** OTPs are stored hashed so a database read cannot be replayed as a login. */
 const hashOtp = (otp) => crypto.createHash('sha256').update(String(otp)).digest('hex');
@@ -132,6 +133,10 @@ const register = async (req, res) => {
     } catch (affiliateErr) {
       console.error('course affiliate registration hook:', affiliateErr.message);
     }
+
+    // Welcome email: sent once per account, in the background, so an SMTP
+    // problem never delays or fails the sign-up.
+    transactionalEmails.dispatch(() => transactionalEmails.sendWelcomeEmail(newUser, { method: 'password' }));
 
     // Send response
     res.status(201).json(formatAuthResponse(newUser, accessToken, 'user'));
@@ -731,6 +736,10 @@ const googleLogin = async (req, res) => {
       if (createdNewUser) await courseAffiliate.attachReferralRegistration(user, req);
     } catch (affiliateErr) {
       console.error('course affiliate registration hook:', affiliateErr.message);
+    }
+
+    if (createdNewUser) {
+      transactionalEmails.dispatch(() => transactionalEmails.sendWelcomeEmail(user, { method: 'google' }));
     }
 
     // Enforce concurrent session limit of 2 devices (FIFO auto-logout)

@@ -296,6 +296,53 @@
   overflow-wrap: anywhere;
 }
 
+/* ── Form alignment ────────────────────────────────────────────
+   Every field is label (one line) -> control -> optional hint, top-aligned
+   in its grid cell, so controls in the same row share one top edge no matter
+   how long a hint is. Long explanations live in .sab-hint under the control
+   instead of wrapping the label. */
+.sab-page .cc-form-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  align-items: start;
+}
+
+.sab-page .cc-form-group { min-width: 0; }
+
+.sab-page .cc-form-group > label:first-child {
+  line-height: 16px;
+  min-height: 16px;
+}
+
+.sab-page .cc-form-group input:not([type='checkbox']):not([type='radio']),
+.sab-page .cc-form-group select {
+  height: 34px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.sab-page .cc-form-group textarea { width: 100%; box-sizing: border-box; }
+
+.sab-page .sab-hint {
+  display: block;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #64748b;
+}
+
+/* A lone checkbox in a field grid lines up with the 34px inputs beside it:
+   skip the label line (16px + 4px gap), then centre in a 34px box. */
+.sab-page .cc-form-group.sab-check-field { padding-top: 20px; }
+.sab-page .cc-form-group.sab-check-field > label.sab-checkbox { min-height: 34px; }
+
+.sab-page .toggles-switches-grid { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+
+/* Report cards: the Download button sits at the bottom of every card. */
+.sab-page .sab-report-card { align-items: flex-start; }
+.sab-page .sab-report-card .cc-metric-data { align-self: stretch; }
+.sab-page .sab-report-btn { margin-top: auto; align-self: flex-start; }
+.sab-page .sab-report-card .m-sub { margin-bottom: 6px; }
+
 @media (max-width: 900px) {
   .sab-page .sab-two-col { grid-template-columns: 1fr; }
   .sab-page .cc-filter-bar-left,
