@@ -1,77 +1,168 @@
+<div align="center">
+
+<a href="https://typinghub.in">
+  <img src=".github/assets/readme/logo.png" alt="TypingHub logo" width="112" height="112" />
+</a>
+
 # TypingHub.in
 
-<p align="center">
-  <a href="https://typinghub.in"><img src="https://img.shields.io/badge/live-typinghub.in-0B5FFF?style=for-the-badge" alt="Live site" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Proprietary-B91C1C?style=for-the-badge" alt="Proprietary licence" /></a>
-  <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=white" alt="React 18" />
-  <img src="https://img.shields.io/badge/TypeScript-4.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Node-20-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node 20" />
-  <img src="https://img.shields.io/badge/MongoDB-8-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB" />
+### Exam-pattern typing practice for Indian government skill tests
+
+Free timed tests for SSC, Railways, courts and police recruitment, an instant speed and mistake report after every attempt,<br />
+optional structured courses, QR-verified practice certificates and daily live tests.
+
+<p>
+  <a href="https://typinghub.in"><img src="https://img.shields.io/badge/Live-typinghub.in-1e3a8a?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live site" /></a>
+  <a href="https://t.me/TypingHubOfficial"><img src="https://img.shields.io/badge/Telegram-TypingHubOfficial-229ED9?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram channel" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-Proprietary-B91C1C?style=for-the-badge" alt="Proprietary licence" /></a>
 </p>
 
-<p align="center">
-  <strong>Independent typing practice for Indian government skill tests.</strong><br />
-  Exam-pattern timers · English and Hindi layouts · SSC-style full/half error maths · optional paid courses · QR-verified practice certificates.
+<p>
+  <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=white" alt="React 18" />
+  <img src="https://img.shields.io/badge/TypeScript-4.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Node.js-20-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 20" />
+  <img src="https://img.shields.io/badge/Express-API-000000?style=flat-square&logo=express&logoColor=white" alt="Express" />
+  <img src="https://img.shields.io/badge/MongoDB-Mongoose-47A248?style=flat-square&logo=mongodb&logoColor=white" alt="MongoDB" />
+  <img src="https://img.shields.io/badge/Razorpay-Payments-0C2451?style=flat-square&logo=razorpay&logoColor=white" alt="Razorpay" />
+  <img src="https://img.shields.io/badge/Cloudflare-Edge-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare" />
 </p>
 
-<p align="center">
-  <a href="https://typinghub.in">Website</a> ·
-  <a href="https://typinghub.in/exam-wise-test">Exam tests</a> ·
-  <a href="https://typinghub.in/typing-course">Courses</a> ·
-  <a href="https://typinghub.in/blog">Blog</a> ·
-  <a href="https://typinghub.in/contact-us">Contact</a> ·
-  <a href="LICENSE">Licence</a>
-</p>
+**[Website](https://typinghub.in)** ·
+**[Typing test](https://typinghub.in/typing-test)** ·
+**[Exam-wise tests](https://typinghub.in/exam-wise-test)** ·
+**[Live test](https://typinghub.in/live-typing-test)** ·
+**[Courses](https://typinghub.in/typing-course)** ·
+**[Blog](https://typinghub.in/blog)** ·
+**[Partners](https://typinghub.in/partners)**
+
+<br />
+
+<a href="https://typinghub.in">
+  <img src=".github/assets/readme/home-desktop.webp" alt="TypingHub home page on desktop" width="100%" />
+</a>
+
+</div>
 
 > [!CAUTION]
-> **This repository is not open source.** The code, passages, scoring engine, and marks are proprietary. Cloning, forking, running, or extracting any part without a written licence from TypingHub.in is prohibited. See [`LICENSE`](LICENSE).
+> **This repository is not open source.** The code, passages, scoring engine, course content and brand are proprietary. Cloning, forking, running or extracting any part without a written licence from TypingHub.in is not permitted. See [`LICENSE`](LICENSE).
 
-Not affiliated with SSC, Railways, any High Court, TCS iON, or NIC. This is practice software, not official examination software.
+> [!NOTE]
+> TypingHub is an independent practice platform. It is not affiliated with SSC, Indian Railways, any High Court, TCS iON, NIC or any government body. Practice results are not official scores or certificates.
 
 ---
 
 ## Contents
 
-- [What this is](#what-this-is)
-- [Product surface](#product-surface)
+- [Highlights](#highlights)
+- [Screenshots](#screenshots)
+- [Exams covered](#exams-covered)
+- [How it works](#how-it-works)
 - [Architecture](#architecture)
 - [Repository layout](#repository-layout)
 - [Local development](#local-development)
-- [Tests](#tests)
+- [Quality gates](#quality-gates)
 - [Deployment](#deployment)
 - [Security](#security)
 - [Licence](#licence)
-- [Disclaimer](#disclaimer)
 
 ---
 
-## What this is
+## Highlights
 
-TypingHub.in is a production web application for candidates preparing for data-entry and typing skill tests used in Indian recruitment.
-
-| Layer | Role |
-| :--- | :--- |
-| Practice tests | Timed English / Hindi attempts on exam-shaped passages |
-| Scoring | Client engine: `alignText` → SSC full/half weights → gross/net WPM, accuracy, qualification |
-| Courses | Catalog-priced entitlements (`expiresAt` stored at purchase; later price edits do not rewrite old access) |
-| Certificates | Practice certificates with QR verification |
-| Content | Blog, trust pages, exam hubs with crawler-visible HTML |
-
-Competition prize scoring is recomputed on the server (`backend/utils/typingScore.js`) from typed text. It is a separate path from the SSC practice engine.
-
-Layouts: English QWERTY; Hindi Mangal (Inscript / Remington Gail), Kruti Dev 010, Devlys 010.
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>⌨️ Exam-pattern tests</h3>
+      Timed English and Hindi passages shaped to each exam's skill test, with the exam's own duration and backspace rules.
+    </td>
+    <td width="33%" valign="top">
+      <h3>📊 Instant report</h3>
+      Gross and net WPM, character and word accuracy, full and half mistakes (SSC-style maths) and a highlighted mistake review.
+    </td>
+    <td width="33%" valign="top">
+      <h3>🔴 Daily live tests</h3>
+      Admin-scheduled tests open in a fixed IST window every day until the exam, with automatic Telegram announcements.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>🎓 Structured courses</h3>
+      A 30-level touch-typing course plus exam courses, sold through Razorpay with access periods stored at purchase.
+    </td>
+    <td valign="top">
+      <h3>🏅 Verified certificates</h3>
+      Practice certificates with a public QR verification page.
+    </td>
+    <td valign="top">
+      <h3>🤝 Partner programme</h3>
+      Teachers and creators get a referral link and coupon, a live dashboard, verified-sale commission and manual payouts.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>🔤 Hindi layouts</h3>
+      Mangal (Inscript and Remington Gail), Kruti Dev 010 and DevLys 010, alongside English QWERTY.
+    </td>
+    <td valign="top">
+      <h3>✉️ Branded emails</h3>
+      Receipts, renewals, refunds, expiry reminders and partner updates in one site-matched layout, each sent once.
+    </td>
+    <td valign="top">
+      <h3>🔎 Crawler-ready pages</h3>
+      Prerendered home, exam, course, trust and blog HTML with self-canonicals and structured data.
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Product surface
+## Screenshots
 
-**Public:** [Home](https://typinghub.in/) · [Typing test](https://typinghub.in/typing-test) · [Exam-wise](https://typinghub.in/exam-wise-test) · [Custom test](https://typinghub.in/create-test) · [Courses](https://typinghub.in/typing-course) · [Certificate test](https://typinghub.in/typing-certificate-test) · [Verify](https://typinghub.in/certificate-verification) · [Blog](https://typinghub.in/blog) · [About](https://typinghub.in/about-us) · [FAQ](https://typinghub.in/faq) · [Contact](https://typinghub.in/contact-us)
+<table>
+  <tr>
+    <td width="50%"><img src=".github/assets/readme/exams-desktop.webp" alt="Exam-wise tests page" /><p align="center"><sub>Exam-wise tests</sub></p></td>
+    <td width="50%"><img src=".github/assets/readme/test-desktop.webp" alt="SSC CGL DEST practice test with the evaluation panel" /><p align="center"><sub>SSC CGL DEST practice with the evaluation panel</sub></p></td>
+  </tr>
+</table>
 
-| Group | Practice URLs |
+<p align="center">
+  <img src=".github/assets/readme/home-mobile.webp" alt="TypingHub home page on a phone" width="260" /><br />
+  <sub>Home page on a phone</sub>
+</p>
+
+---
+
+## Exams covered
+
+| Group | Practice tests |
 | :--- | :--- |
-| Central | [SSC CGL DEST](https://typinghub.in/ssc-cgl-test) · [SSC CHSL](https://typinghub.in/ssc-chsl-test) · [RRB NTPC](https://typinghub.in/rrb-ntpc-test) · [EPFO SSA](https://typinghub.in/epfo-ssa-test) |
-| Courts | [Supreme Court JCA](https://typinghub.in/supreme-court-jca-test) · [Junior Court Assistant](https://typinghub.in/junior-court-assistant-test) · [Allahabad HC](https://typinghub.in/allahabad-high-court-test) · [Delhi HC](https://typinghub.in/delhi-high-court-test) · [Patna HC](https://typinghub.in/patna-high-court-test) · [Rajasthan HC](https://typinghub.in/rajasthan-high-court-test) · [Bombay HC](https://typinghub.in/bombay-high-court-test) · [Punjab & Haryana HC](https://typinghub.in/punjab-haryana-high-court-test) · [MP HC](https://typinghub.in/mp-high-court-test) · [District court](https://typinghub.in/district-court-test) |
-| Police / state | [Delhi Police HCM](https://typinghub.in/delhi-police-hcm-test) · [UP Police](https://typinghub.in/up-police-test) · [Bihar Police](https://typinghub.in/bihar-police-test) · [MP CPCT](https://typinghub.in/mp-cpct-test) · [RSMSSB LDC](https://typinghub.in/rsmssb-ldc-test) · [UPSSSC JA](https://typinghub.in/upsssc-junior-assistant-test) · [PSSSB Clerk](https://typinghub.in/psssb-clerk-test) · [AIIMS CRC](https://typinghub.in/aiims-crc-test) · [KVS/NVS](https://typinghub.in/kvs-nvs-test) |
+| **Central** | [SSC CGL DEST](https://typinghub.in/ssc-cgl-test) · [SSC CHSL](https://typinghub.in/ssc-chsl-test) · [RRB NTPC](https://typinghub.in/rrb-ntpc-test) · [EPFO SSA](https://typinghub.in/epfo-ssa-test) |
+| **Courts** | [Supreme Court JCA](https://typinghub.in/supreme-court-jca-test) · [Junior Court Assistant](https://typinghub.in/junior-court-assistant-test) · [Allahabad HC](https://typinghub.in/allahabad-high-court-test) · [Delhi HC](https://typinghub.in/delhi-high-court-test) · [Patna HC](https://typinghub.in/patna-high-court-test) · [Rajasthan HC](https://typinghub.in/rajasthan-high-court-test) · [Bombay HC](https://typinghub.in/bombay-high-court-test) · [Punjab & Haryana HC](https://typinghub.in/punjab-haryana-high-court-test) · [MP HC](https://typinghub.in/mp-high-court-test) · [District court](https://typinghub.in/district-court-test) |
+| **Police and state** | [Delhi Police HCM](https://typinghub.in/delhi-police-hcm-test) · [UP Police](https://typinghub.in/up-police-test) · [Bihar Police](https://typinghub.in/bihar-police-test) · [MP CPCT](https://typinghub.in/mp-cpct-test) · [RSMSSB LDC](https://typinghub.in/rsmssb-ldc-test) · [UPSSSC JA](https://typinghub.in/upsssc-junior-assistant-test) · [PSSSB Clerk](https://typinghub.in/psssb-clerk-test) · [AIIMS CRC](https://typinghub.in/aiims-crc-test) · [KVS / NVS](https://typinghub.in/kvs-nvs-test) |
+| **General** | [Typing test](https://typinghub.in/typing-test) · [Custom test](https://typinghub.in/create-test) · [Certificate test](https://typinghub.in/typing-certificate-test) · [Live typing test](https://typinghub.in/live-typing-test) |
+
+Exam facts on each page are checked against the official notification and link to their source. Rules change with every notice; candidates should read the latest one.
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["Exam or course page"] --> B["TypingEngine"]
+  B --> C["useTypingTest"]
+  C --> D["alignText"]
+  D --> E["sscFormulas"]
+  E --> F["buildForensicReport"]
+  F --> G["Report modal<br/>WPM · accuracy · mistakes"]
+```
+
+| Path | Where | Notes |
+| :--- | :--- | :--- |
+| Practice scoring | `react-frontend/src/typing/` | Runs in the browser; alignment, SSC full/half weights, net WPM, qualification |
+| Competition scoring | `backend/utils/typingScore.js` | Recomputed on the server from the typed text with a server-side timer |
+| Course access | `backend/controllers/userController.js` | Catalog price charged at checkout; `expiresAt` stored at purchase |
+| Partner commission | `backend/courseAffiliate/` | Verified, captured payments only; rate snapshotted per sale; refunds reverse it |
 
 ---
 
@@ -79,53 +170,47 @@ Layouts: English QWERTY; Hindi Mangal (Inscript / Remington Gail), Kruti Dev 010
 
 ```mermaid
 flowchart LR
-  Browser["Browser"] --> CF["Cloudflare"]
-  CF --> Nginx["Nginx"]
-  Nginx --> SPA["React SPA + prerender HTML"]
-  Nginx --> API["Express :9501"]
-  API --> Mongo["MongoDB"]
-  SPA --> Engine["TypingEngine → useTypingTest"]
-  Engine --> Align["alignText / sscFormulas / forensic report"]
+  U["Visitor"] --> CF["Cloudflare<br/>cache + TLS"]
+  CF --> NG["Nginx"]
+  NG --> FE["React SPA<br/>+ prerendered HTML"]
+  NG --> API["Express API"]
+  API --> DB[("MongoDB")]
+  API --> RZ["Razorpay<br/>orders · webhooks · refunds"]
+  API --> TG["Telegram Bot<br/>live-test alerts"]
+  API --> SMTP["SMTP<br/>transactional email"]
 ```
 
-| Piece | Stack |
+| Layer | Stack |
 | :--- | :--- |
-| Frontend | React 18, TypeScript, Create React App (`react-scripts`) |
-| Backend | Express, Mongoose, default port **9501** |
-| Payments | Razorpay (courses and competition; catalog `discountedPrice` is authoritative at checkout) |
-| Edge | Cloudflare + Nginx + PM2 |
-| Build | CRA → `BUILD_PATH=build-next` → `scripts/publish-build.js` (assets first, then atomic HTML) |
-
-Shared CSS: `src/index.css` imports design tokens and components. `.th-scope` pages also load `styles/th-system.css`.
-
-Typing path:
-
-```
-Exam / course page
-  → components/common/TypingEngine.tsx
-  → hooks/useTypingTest.ts
-  → typing/alignText.ts
-  → typing/sscFormulas.ts
-  → typing/buildForensicReport.ts
-```
+| Frontend | React 18, TypeScript, Create React App, React Router, react-helmet-async |
+| Backend | Node.js 20, Express, Mongoose, Helmet CSP, rate limiting |
+| Payments | Razorpay checkout, signature checks, webhooks, automatic refunds |
+| Edge | Cloudflare (HTML cache, TLS), Nginx, PM2 |
+| Build | CRA build → `scripts/prerender.js` (Puppeteer snapshots) → `scripts/publish-build.js` (assets first, then atomic HTML swap) |
+| Analytics and ads | GA4, Google AdSense, loaded after the first paint |
 
 ---
 
 ## Repository layout
 
-```
+```text
 TypingHub.in/
-├── LICENSE                 # Proprietary — not open source
-├── README.md
-├── backend/                # API, scoring, prerender/agent HTML, admin auth
-│   ├── .env.example        # All live env keys (no secrets)
-│   ├── server.js
-│   ├── middleware/
-│   └── utils/
-└── react-frontend/         # UI, typing engine, prerender
-    ├── src/
-    ├── public/
-    └── scripts/            # prerender, publish-build, font subset
+├── backend/                 Express API
+│   ├── server.js            app, security headers, background jobs
+│   ├── controllers/         auth, courses, competition, contact …
+│   ├── courseAffiliate/     partner programme (service, routes, mails)
+│   ├── middleware/          agentHandler (crawler HTML), redirects
+│   ├── models/              Mongoose schemas
+│   ├── utils/               scoring, emails, live-exam schedule …
+│   └── tests/               regression suites (run_all_tests.js)
+├── react-frontend/          React app
+│   ├── src/pages/           routes (exam pages, courses, blog, trust pages)
+│   ├── src/components/      TypingEngine, report modal, header, footer
+│   ├── src/typing/          alignment and SSC scoring engine
+│   ├── public/              static assets, self-hosted fonts, sitemap
+│   └── scripts/             prerender, publish-build, CI checks
+├── deploy.sh                VPS deploy script
+└── LICENSE                  proprietary licence
 ```
 
 The root `package.json` is not the app runner. Work inside `backend/` and `react-frontend/`.
@@ -134,79 +219,92 @@ The root `package.json` is not the app runner. Work inside `backend/` and `react
 
 ## Local development
 
-**Requirements:** Node 20, MongoDB, npm.
+> [!WARNING]
+> Point `backend/.env` at a **local or throwaway** MongoDB. Never run the backend against the production database: starting `server.js` can seed collections and starts background jobs (expiry reminders, Telegram announcements, payment reconciliation).
+
+**Requirements:** Node.js 20, npm, a local MongoDB.
 
 ```bash
 # API
 cd backend
-cp .env.example .env          # then fill local values only
+cp .env.example .env      # fill local values only; set DISABLE_BACKGROUND_JOBS=true
 npm install
-npm run dev                   # http://127.0.0.1:9501
+npm run dev               # http://127.0.0.1:9501
 
-# UI (separate terminal)
+# Web app (second terminal)
 cd react-frontend
 npm install
-npm start                     # http://localhost:3000  (proxies /api to :9501)
+npm start                 # http://localhost:3000, proxies /api to :9501
 ```
 
-Never commit `.env`. Production secrets (SSH, Mongo, Razorpay, SMTP, Aadhaar key, Cloudflare, AdSense, GA4) are handed out of band, not via this repository.
+Never commit `.env`. Production secrets (database, Razorpay, SMTP, Telegram, Cloudflare, AdSense, GA4) are shared out of band, never through this repository.
 
 ---
 
-## Tests
+## Quality gates
+
+Every push to `main` must pass these before deployment. Run them locally after a production build:
 
 ```bash
-# Backend regressions (cache, entitlements, competition score, routing helpers)
-cd backend && npm test
+npm run build --prefix react-frontend            # CRA build + prerender
+node backend/tests/frontend_routing.test.js       # routing, canonicals, real 404s
+node backend/tests/run_all_tests.js               # backend regression suites
+node react-frontend/scripts/publish-build.test.js # staged publish safety
+node react-frontend/scripts/route-assets.test.js  # per-route CSS/JS discovery
+node react-frontend/scripts/analytics.test.js     # GA4/AdSense loading + CSP
+node react-frontend/scripts/mobile-regression.cjs # phone layouts and hydration
+```
 
-# Practice typing engine (alignment, SSC maths, Hindi, DEST/CHSL/NTPC WPM, live vs submit)
+Practice engine unit tests:
+
+```bash
 cd react-frontend
 npx react-scripts test --watchAll=false --testPathPattern=src/typing/__tests__
 ```
 
-A passing local suite does not prove official SSC/TCS software parity. A healthy `/api/health` does not prove production HTML or CSP.
+Money-path integration tests (partner programme) run only against a local MongoDB set in `COURSE_AFFILIATE_TEST_MONGO_URI`.
 
 ---
 
 ## Deployment
 
-A push to `main` runs `.github/workflows/deploy.yml` (build, routing checks, backend tests, then SSH). The VPS publishes a staged build; it must not compile directly into the live directory.
+A push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): build and prerender, the quality gates above, then SSH to the VPS. The server builds into a staging directory and `publish-build.js` copies assets before atomically replacing HTML, so a deploy never serves a half-written site. Every generated page carries a `build-revision` meta tag for rollout checks.
 
 ---
 
 ## Security
 
-- Report vulnerabilities privately: **contact@typinghub.in**. Do not open a public issue with secrets, tokens, or exploit detail.
-- Admin, user, and preview routes are noindex. Do not document private admin URLs.
-- Aadhaar images are encrypted at rest; retention is env-controlled (`AADHAR_RETENTION_DAYS`).
-- Rate limits assume `TRUST_PROXY` matches the reverse-proxy hop count.
+- Report vulnerabilities privately to **[contact@typinghub.in](mailto:contact@typinghub.in)**. Do not open public issues containing secrets, tokens or exploit details.
+- Admin, account, partner-dashboard and preview routes are `noindex`; private admin URLs are not documented here.
+- Payments are verified on the server (signature, captured status, amount); webhooks are HMAC-checked.
+- Uploaded identity documents are encrypted at rest with env-controlled retention.
 
 ---
 
 ## Licence
 
-**Proprietary. All rights reserved.** See [`LICENSE`](LICENSE) (TypingHub Proprietary Software License v2.0).
+**Proprietary. All rights reserved.** See [`LICENSE`](LICENSE) (TypingHub Proprietary Software License v2.1).
 
-| Allowed without a written contract | Forbidden |
+| Allowed without a written licence | Not allowed |
 | :--- | :--- |
-| Visit https://typinghub.in as an ordinary user | Clone, fork, or run this codebase |
-| Use the public site under the [Terms](https://typinghub.in/terms-of-service) | Extract the engine, passages, or courses |
-| | Operate a competing typing / DEST / certificate product from this source |
-| | Train AI models on this repository |
-| | Remove copyright or trade-mark notices |
+| Using [typinghub.in](https://typinghub.in) as an ordinary visitor under its [Terms](https://typinghub.in/terms-of-service) | Cloning, forking, running or deploying this code |
+| Linking to public pages of the site | Copying the engine, passages, courses, emails or designs |
+| | Building a competing typing, DEST or certificate product from this source |
+| | Training AI models on this repository |
+| | Using the TypingHub name or logo |
 
-Third-party npm packages and SIL OFL fonts keep their own licences. Those licences do **not** apply to TypingHub original code or content.
-
-Licensing requests: [contact@typinghub.in](mailto:contact@typinghub.in)
+Third-party packages and the self-hosted fonts (SIL Open Font License) keep their own licences; those licences do not cover TypingHub's original code or content.
 
 ---
 
-## Disclaimer
+<div align="center">
 
-Practice results are educational. They are not an official score, appointment, or government certificate. Examination rules change with each notification; candidates must read the latest official notice.
+<img src=".github/assets/readme/logo.png" alt="" width="40" height="40" />
 
----
+**TypingHub.in** · New Delhi, India
 
-<p align="center">
-  © 2025–2026 TypingHub.in · All rights reserved · <a href="LICENSE">Licence</a>
-</p>
+[Website](https://typinghub.in) · [Telegram](https://t.me/TypingHubOfficial) · [Support](mailto:support@typinghub.in) · [Licence](LICENSE)
+
+<sub>© 2025–2026 TypingHub.in. All rights reserved.</sub>
+
+</div>

@@ -93,6 +93,31 @@ const blogSchema = new mongoose.Schema({
     type: String,
     default: null
   },
+  // --- Optional editorial / SEO fields (all backward compatible) ---
+  // Short standfirst used as the excerpt and meta-description fallback.
+  summary: { type: String, trim: true, default: '' },
+  // Alt text for the cover image.
+  imageAlt: { type: String, trim: true, default: '' },
+  // Primary search phrase the admin is targeting (editor checklist only).
+  focusKeyword: { type: String, trim: true, default: '' },
+  // Visible FAQ items, suitable for FAQPage structured data.
+  faqs: {
+    type: [new mongoose.Schema({
+      question: { type: String, trim: true, required: true },
+      answer: { type: String, trim: true, required: true }
+    }, { _id: false })],
+    default: undefined
+  },
+  // Manually picked related posts (ids of other Blog documents).
+  relatedPosts: {
+    type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Blog' }],
+    default: undefined
+  },
+  // When the article text last changed. updatedAt also moves on views,
+  // likes and comments, so it cannot serve as dateModified / sitemap lastmod.
+  contentUpdatedAt: { type: Date, default: null },
+  // Earlier public slugs; /blog/<old> answers with a 301 to the current slug.
+  previousSlugs: { type: [String], default: undefined },
   // Comments embedded in blog doc
   comments: [commentSchema]
 }, {
@@ -107,15 +132,25 @@ blogSchema.index({ status: 1 });
 blogSchema.index({ featured: 1, status: 1 });
 blogSchema.index({ trashed: 1, status: 1 });
 blogSchema.index({ publishedAt: 1, status: 1 });
+blogSchema.index({ previousSlugs: 1 });
 
 // Virtual for reading time calculation
 blogSchema.virtual('calculatedReadTime').get(function() {
   if (this.readTime > 0) return this.readTime;
   
   // Strip HTML tags for accurate word count
-  const plainText = this.content.replace(/<[^>]+>/g, '');
-  const words = plainText.split(/\s+/).length;
-  return Math.ceil(words / 200); // 200 words per minute
+  const plainText = String(this.content || '').replace(/&lt;/g, '<').replace(/<[^>]+>/g, ' ');
+  const words = plainText.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 200)); // 200 words per minute
+});
+
+// Keep the slug as loaded so a rename can be recorded in previousSlugs.
+const loadedSlugs = new WeakMap();
+blogSchema.post('init', function rememberSlug(doc) {
+  loadedSlugs.set(doc, doc.slug);
+});
+blogSchema.post('save', function rememberSavedSlug(doc) {
+  loadedSlugs.set(doc, doc.slug);
 });
 
 // Helper to generate a URL-safe slug from title
@@ -139,6 +174,11 @@ blogSchema.pre('save', async function(next) {
   if (!this.slug && this.title) {
     this.slug = generateSlug(this.title);
   }
+  // A title with no Latin letters (e.g. Hindi) yields an empty slug, and two
+  // empty slugs collide on the unique index.
+  if (!this.slug) {
+    this.slug = `post-${Date.now().toString(36)}`;
+  }
 
   if (this.slug) {
     const baseSlug = this.slug;
@@ -149,6 +189,23 @@ blogSchema.pre('save', async function(next) {
       counter += 1;
     }
     this.slug = slug;
+  }
+
+  // Remember the old public URL so it can redirect to the new one.
+  if (!this.isNew && this.isModified('slug')) {
+    const before = loadedSlugs.get(this);
+    if (before && before !== this.slug) {
+      const list = (this.previousSlugs || []).filter((s) => s !== this.slug && s !== before);
+      list.unshift(before);
+      this.previousSlugs = list.slice(0, 20);
+    }
+  }
+  if (this.previousSlugs && this.previousSlugs.includes(this.slug)) {
+    this.previousSlugs = this.previousSlugs.filter((s) => s !== this.slug);
+  }
+
+  if (this.isNew && !this.contentUpdatedAt) {
+    this.contentUpdatedAt = new Date();
   }
 
   // Auto-calculate read time from plain text (strip HTML)

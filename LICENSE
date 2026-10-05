@@ -1,5 +1,5 @@
 TYPINGHUB PROPRIETARY SOFTWARE LICENSE
-Version 2.0 — 13 September 2026
+Version 2.1 — 6 October 2026
 
 Copyright © 2025–2026 TypingHub.in. All rights reserved.
 
@@ -24,7 +24,9 @@ service.
 course content, certificates, designs, documentation, configuration,
 build output, and any copy or extract of the foregoing, including the
 typing alignment engine, SSC scoring formulas, forensic report builder,
-admin interface, prerender/agent handlers, and deployment tooling.
+admin interface, prerender/agent handlers, deployment tooling, email
+templates, partner-programme logic, screenshots, logos, and the
+README and other documentation in this repository.
 
 “Competing Service” means any website, app, course, API, or product that
 offers typing practice, DEST/CHSL/NTPC or other skill-test mocks,
@@ -167,11 +169,24 @@ NINETY (90) DAYS BEFORE THE CLAIM, WHICHEVER IS GREATER.
 12. GENERAL
 ================================================================================
 
-This licence is governed by the laws of India. Courts in India have
-exclusive jurisdiction. If a provision is held unenforceable, the rest
+This licence is governed by the laws of India. The courts at New Delhi,
+India have exclusive jurisdiction. If a provision is held unenforceable, the rest
 remains in force. This document and any signed written licence are the
 entire agreement on the Software. A waiver must be in writing. You may
 not assign any right without the Licensor’s prior written consent.
+
+================================================================================
+13. CONTRIBUTIONS
+================================================================================
+
+Any code, content, design, suggestion, or other material that a person
+submits to the Licensor or to this repository (for example a commit,
+pull request, issue, or message) is provided voluntarily. Unless a signed
+written agreement says otherwise, the contributor assigns to the Licensor
+all rights in it to the extent the law allows, and grants the Licensor a
+perpetual, worldwide, royalty-free licence to use it for any purpose to
+the extent assignment is not possible. Contributing grants the
+contributor no licence to the Software.
 
 Licensing requests: contact@typinghub.in
 Support:            support@typinghub.in

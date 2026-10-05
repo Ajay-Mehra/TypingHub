@@ -143,6 +143,14 @@ async function runTests() {
   }
 
   try {
+    const { runBlogAdminTests } = require('./blog_admin.test');
+    await runBlogAdminTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Blog admin tests failed with error:', err);
+  }
+
+  try {
     const { runTransactionalEmailTests } = require('./transactional_emails.test');
     await runTransactionalEmailTests(assert);
   } catch (err) {

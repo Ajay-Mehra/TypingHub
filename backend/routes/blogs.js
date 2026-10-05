@@ -13,6 +13,7 @@ const path = require('path');
 const fs = require('fs');
 const cache = require('../utils/cache');
 const { publicError } = require('../utils/safeError');
+const { validateBlogInput, contentChanged, DEFAULT_CATEGORY_IDS } = require('../utils/blogAdmin');
 
 /**
  * Escapes a user-supplied string so it can be used as a literal inside a
@@ -66,7 +67,7 @@ const blogImageStorage = multer.diskStorage({
     cb(null, dir);
   },
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
+    const ext = path.extname(file.originalname).toLowerCase();
     cb(null, `blog-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`);
   }
 });
@@ -86,7 +87,17 @@ const uploadBlogImage = multer({
 });
 
 // ─── IMAGE UPLOAD (Admin only) ────────────────────────────────────────────────
-router.post('/upload-image', requireDepartment(contentDept), uploadBlogImage.single('image'), async (req, res) => {
+// Multer errors (wrong type, file over 5 MB) used to fall through to the
+// global error handler as a 500; report them as a clear 400 instead.
+const singleBlogImage = (req, res, next) => uploadBlogImage.single('image')(req, res, (err) => {
+  if (!err) return next();
+  const message = err.code === 'LIMIT_FILE_SIZE'
+    ? 'Image is larger than 5 MB.'
+    : (err.message || 'Image upload failed');
+  return res.status(400).json({ message });
+});
+
+router.post('/upload-image', requireDepartment(contentDept), singleBlogImage, async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ message: 'No image file uploaded' });
@@ -292,7 +303,7 @@ router.get('/sitemap.xml', async (req, res) => {
       status: 'published',
       trashed: { $ne: true },
       $or: [{ publishedAt: null }, { publishedAt: { $lte: new Date() } }]
-    }).select('slug updatedAt createdAt').lean();
+    }).select('slug contentUpdatedAt publishedAt updatedAt createdAt').lean();
 
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
     xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
@@ -306,13 +317,17 @@ router.get('/sitemap.xml', async (req, res) => {
 
     blogs.forEach(blog => {
       const slug = blog.slug || blog._id;
-      const lastmod = new Date(blog.updatedAt || blog.createdAt).toISOString().split('T')[0];
+      // updatedAt moves on every view, like and comment; use the article's
+      // own last edit so lastmod only changes when the text does.
+      const lastmod = new Date(blog.contentUpdatedAt || blog.publishedAt || blog.createdAt || blog.updatedAt)
+        .toISOString().split('T')[0];
       xml += `  <url>\n    <loc>${baseUrl}/blog/${slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
     });
 
     xml += '</urlset>';
     
-    cache.set(cacheKey, xml, 86400); // 1 day sitemap cache
+    // One hour: a scheduled post must not wait a day to enter the sitemap.
+    cache.set(cacheKey, xml, 3600);
     
     res.set('Content-Type', 'application/xml');
     res.send(xml);
@@ -376,6 +391,9 @@ router.post('/bulk-actions', requireDepartment(contentDept), invalidateBlogsCach
     if (!blogIds || !Array.isArray(blogIds) || blogIds.length === 0) {
       return res.status(400).json({ message: 'blogIds array is required' });
     }
+    if (blogIds.length > 500 || !blogIds.every((id) => typeof id === 'string' && mongoose.Types.ObjectId.isValid(id))) {
+      return res.status(400).json({ message: 'blogIds must be valid post ids' });
+    }
 
     let result;
     switch (action) {
@@ -409,40 +427,60 @@ router.post('/bulk-actions', requireDepartment(contentDept), invalidateBlogsCach
   }
 });
 
+// Category ids that a post may use (defaults plus admin-created ones).
+const knownCategoryIds = async () => {
+  try {
+    const rows = await BlogCategory.find({}, 'id').lean();
+    return [...new Set([...DEFAULT_CATEGORY_IDS, ...rows.map((row) => row.id)])];
+  } catch {
+    return DEFAULT_CATEGORY_IDS;
+  }
+};
+
+// An explicitly chosen slug must be free; auto-generated ones get a suffix.
+const slugTakenBy = async (slug, selfId) => {
+  const filter = { slug };
+  if (selfId) filter._id = { $ne: selfId };
+  return Blog.findOne(filter).select('title').lean();
+};
+
+// Related posts must point at existing posts.
+const missingRelated = async (ids) => {
+  if (!ids || ids.length === 0) return false;
+  const found = await Blog.countDocuments({ _id: { $in: ids } });
+  return found !== ids.length;
+};
+
+const sendValidation = (res, errors) => res.status(400).json({ message: errors[0], errors });
+
 // Create new blog (Admin only) — BEFORE /:id
 router.post('/', requireDepartment(contentDept), invalidateBlogsCache, async (req, res) => {
   try {
-    const {
-      title, content, image, category, tags, readTime, author, status,
-      featured, metaTitle, metaDescription, ogImage, publishedAt
-    } = req.body;
+    const { errors, fields, explicitSlug } = validateBlogInput(req.body, {
+      rawContent: req.rawBlogContent,
+      categoryIds: await knownCategoryIds()
+    });
+    if (errors.length) return sendValidation(res, errors);
 
-    if (!title || !content) {
-      return res.status(400).json({ message: 'Title and content are required' });
+    if (explicitSlug) {
+      const owner = await slugTakenBy(explicitSlug);
+      if (owner) return res.status(409).json({ message: `The URL /blog/${explicitSlug} is already used by "${owner.title}".` });
     }
-    const plainContent = String(content).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
-    if (!plainContent) {
-      return res.status(400).json({ message: 'Write some article content before saving' });
+    if (await missingRelated(fields.relatedPosts)) {
+      return sendValidation(res, ['A related post no longer exists.']);
     }
 
     const blog = new Blog({
-      title, content, image,
-      category: category || 'typing-tips',
-      tags: tags || [],
-      readTime: readTime || 0,
-      author: author || 'TypingHub',
-      status: status || 'published',
-      featured: featured || false,
-      metaTitle: metaTitle || '',
-      metaDescription: metaDescription || '',
-      ogImage: ogImage || image || null,
-      publishedAt: publishedAt || null,
-      slug: req.body.slug || undefined
+      ...fields,
+      publishedAt: fields.publishedAt || null,
+      contentUpdatedAt: new Date(),
+      slug: explicitSlug || undefined
     });
 
     const savedBlog = await blog.save();
     res.status(201).json(savedBlog);
   } catch (err) {
+    if (err && err.code === 11000) return res.status(409).json({ message: 'That URL slug is already in use.' });
     res.status(500).json({ message: publicError(err) });
   }
 });
@@ -461,7 +499,36 @@ const publicBlogView = (blog) => {
   plain.comments = (plain.comments || [])
     .filter((c) => c && c.approved)
     .map((c) => ({ _id: c._id, user: c.user, text: c.text, date: c.date }));
+  delete plain.previousSlugs;
   return plain;
+};
+
+const publishedNowFilter = () => ({
+  status: 'published',
+  trashed: { $ne: true },
+  $or: [{ publishedAt: null }, { publishedAt: { $lte: new Date() } }]
+});
+
+/**
+ * Public article payload: approved comments only, plus `related` - the
+ * manually picked related posts that are themselves live, in picked order.
+ */
+const publicArticle = async (blog) => {
+  const view = publicBlogView(blog);
+  const ids = (view.relatedPosts || []).map(String);
+  view.related = [];
+  if (ids.length) {
+    try {
+      const rows = await Blog.find({ _id: { $in: ids }, ...publishedNowFilter() })
+        .select('title slug image imageAlt category readTime publishedAt createdAt summary')
+        .lean();
+      const byId = new Map(rows.map((row) => [String(row._id), row]));
+      view.related = ids.map((id) => byId.get(id)).filter(Boolean);
+    } catch {
+      view.related = [];
+    }
+  }
+  return view;
 };
 
 const isPubliclyListed = (blog) => {
@@ -483,8 +550,14 @@ router.get('/slug/:slug', async (req, res) => {
     if (!blog) {
       blog = await findBlogByIdOrSlug(req.params.slug);
     }
-    if (!blog || !isPubliclyListed(blog)) return notFoundBlog(res);
-    res.json(publicBlogView(blog));
+    if (!blog || !isPubliclyListed(blog)) {
+      // A renamed post: answer with the live article (its `slug` is the new
+      // one) so in-app links to the old URL keep working.
+      const renamed = await Blog.findOne({ previousSlugs: req.params.slug, ...publishedNowFilter() });
+      if (!renamed) return notFoundBlog(res);
+      blog = renamed;
+    }
+    res.json(await publicArticle(blog));
   } catch (err) {
     res.status(500).json({ message: publicError(err) });
   }
@@ -514,7 +587,7 @@ router.get('/:id', detectAdmin, async (req, res) => {
     if (!req.admin && !isPubliclyListed(blog)) return notFoundBlog(res);
     // Administrators need the full comment array for moderation; everyone else
     // gets approved comments with the email addresses removed.
-    res.json(req.admin ? blog : publicBlogView(blog));
+    res.json(req.admin ? blog : await publicArticle(blog));
   } catch (err) {
     res.status(500).json({ message: publicError(err) });
   }
@@ -523,19 +596,6 @@ router.get('/:id', detectAdmin, async (req, res) => {
 // Update blog (Admin only)
 router.put('/:id', requireDepartment(contentDept), invalidateBlogsCache, async (req, res) => {
   try {
-    const {
-      title, content, image, category, tags, readTime, author, status,
-      featured, metaTitle, metaDescription, ogImage, publishedAt, slug
-    } = req.body;
-
-    if (!title || !content) {
-      return res.status(400).json({ message: 'Title and content are required' });
-    }
-    const plainContent = String(content).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
-    if (!plainContent) {
-      return res.status(400).json({ message: 'Write some article content before saving' });
-    }
-
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).json({ message: 'Invalid blog ID' });
     }
@@ -543,28 +603,35 @@ router.put('/:id', requireDepartment(contentDept), invalidateBlogsCache, async (
     const blog = await Blog.findById(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
 
-    blog.title = title;
-    blog.content = content;
-    blog.image = image;
-    blog.category = category || 'typing-tips';
-    blog.tags = tags || [];
-    blog.readTime = readTime || 0;
-    blog.author = author || 'TypingHub';
-    blog.status = status || 'published';
-    blog.featured = featured || false;
-    blog.metaTitle = metaTitle || '';
-    blog.metaDescription = metaDescription || '';
-    blog.ogImage = ogImage || null;
-    if (typeof slug === 'string' && slug.trim()) {
-      blog.slug = slug.trim();
+    const { errors, fields, explicitSlug } = validateBlogInput(req.body, {
+      rawContent: req.rawBlogContent,
+      categoryIds: await knownCategoryIds(),
+      selfId: req.params.id,
+      existing: blog
+    });
+    if (errors.length) return sendValidation(res, errors);
+
+    if (explicitSlug && explicitSlug !== blog.slug) {
+      const owner = await slugTakenBy(explicitSlug, blog._id);
+      if (owner) return res.status(409).json({ message: `The URL /blog/${explicitSlug} is already used by "${owner.title}".` });
     }
-    if (publishedAt !== undefined) {
-      blog.publishedAt = publishedAt || null;
+    if (await missingRelated(fields.relatedPosts)) {
+      return sendValidation(res, ['A related post no longer exists.']);
     }
+
+    // dateModified moves only when the article itself changed.
+    const changed = contentChanged(blog, fields);
+    for (const [key, value] of Object.entries(fields)) {
+      blog[key] = value;
+    }
+    if (explicitSlug) blog.slug = explicitSlug;
+    if (changed) blog.contentUpdatedAt = new Date();
+    else if (!blog.contentUpdatedAt) blog.contentUpdatedAt = blog.publishedAt || blog.createdAt || new Date();
 
     const updatedBlog = await blog.save();
     res.json(updatedBlog);
   } catch (err) {
+    if (err && err.code === 11000) return res.status(409).json({ message: 'That URL slug is already in use.' });
     res.status(500).json({ message: publicError(err) });
   }
 });
@@ -763,6 +830,7 @@ router.get('/:id/comments', async (req, res) => {
 // Restore blog from trash (Admin only)
 router.post('/:id/restore', requireDepartment(contentDept), invalidateBlogsCache, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ message: 'Invalid blog ID' });
     const blog = await Blog.findByIdAndUpdate(
       req.params.id,
       { trashed: false, trashedAt: null },
@@ -778,6 +846,7 @@ router.post('/:id/restore', requireDepartment(contentDept), invalidateBlogsCache
 // Permanent delete blog (Admin only)
 router.delete('/:id/permanent', verifySuperAdmin, invalidateBlogsCache, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ message: 'Invalid blog ID' });
     const deletedBlog = await Blog.findByIdAndDelete(req.params.id);
     if (!deletedBlog) return res.status(404).json({ message: 'Blog not found' });
     await BlogView.deleteMany({ blogId: req.params.id });
@@ -791,6 +860,7 @@ router.delete('/:id/permanent', verifySuperAdmin, invalidateBlogsCache, async (r
 // Toggle featured status (Admin only)
 router.post('/:id/featured', requireDepartment(contentDept), invalidateBlogsCache, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ message: 'Invalid blog ID' });
     const blog = await Blog.findById(req.params.id);
     if (!blog) return res.status(404).json({ message: 'Blog not found' });
     blog.featured = !blog.featured;

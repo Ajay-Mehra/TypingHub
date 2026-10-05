@@ -13,7 +13,9 @@ const Blog = require('../models/Blog');
 const Product = require('../models/Card');
 const LiveExam = require('../models/LiveExam');
 const { isValidObjectId } = require('../utils/liveExamSchedule');
-const { applyBlogArticleSnapshot, isSafeBlogSlug, publishedBlogFilter } = require('../utils/blogCrawlerHtml');
+const {
+  applyBlogArticleSnapshot, isSafeBlogSlug, publishedBlogFilter, publishedBlogsFilter, CATALOG_FIELDS
+} = require('../utils/blogCrawlerHtml');
 const { applyExamPageSnapshot } = require('../utils/examCrawlerHtml');
 const { applyProductSnapshot } = require('../utils/productCrawlerHtml');
 const { withRouteAssets } = require('../../react-frontend/scripts/route-assets');
@@ -178,11 +180,29 @@ const sendLookupUnavailable = (res) => {
   return res.status(503).send('This page is temporarily unavailable. Please try again shortly.');
 };
 
+// Related posts and previous/next links in article HTML need the published
+// list. It changes rarely, so one small query is shared for a few minutes.
+const CATALOG_TTL_MS = 5 * 60 * 1000;
+let blogCatalogCache = { at: 0, items: null };
+const publishedBlogCatalog = async () => {
+  if (blogCatalogCache.items && Date.now() - blogCatalogCache.at < CATALOG_TTL_MS) return blogCatalogCache.items;
+  try {
+    const items = await Blog.find(publishedBlogsFilter(), CATALOG_FIELDS).sort({ createdAt: -1 }).limit(500).lean();
+    blogCatalogCache = { at: Date.now(), items };
+    return items;
+  } catch (error) {
+    // The article itself still renders; only the related links are skipped.
+    return blogCatalogCache.items || [];
+  }
+};
+
 const withBlogArticleHtml = async (pathname, html) => {
   const slug = blogArticleSlug(pathname);
   if (!slug || !html || (!/<div id="root"><\/div>/.test(html) && !html.includes('<!--typinghub-blog:start-->'))) return html;
   const blog = await Blog.findOne(publishedBlogFilter(slug)).lean();
-  return blog ? applyBlogArticleSnapshot(html, blog) : html;
+  if (!blog) return html;
+  const catalog = await publishedBlogCatalog();
+  return applyBlogArticleSnapshot(html, blog, { catalog });
 };
 
 const withProductHtml = async (pathname, html) => {

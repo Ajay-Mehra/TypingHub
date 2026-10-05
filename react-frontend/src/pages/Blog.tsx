@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
 import DOMPurify from 'dompurify';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
@@ -32,7 +32,8 @@ import {
 import { faBookmark as faBookmarkRegular } from '@fortawesome/free-regular-svg-icons';
 import '../styles/th-system.css';
 import './Blog.css';
-import { API_CONFIG, publicMediaUrl } from '../config/api';
+import { API_CONFIG } from '../config/api';
+import BlogCover from '../components/common/BlogCover';
 
 interface Blog {
   _id: string;
@@ -60,8 +61,13 @@ const Blog: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [blogsPerPage] = useState(6);
   const [hasMore, setHasMore] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  // Article pages link here with ?category= and ?search= (breadcrumb, topic
+  // tags, strip search), so the list starts from — and follows — the URL.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlCategory = searchParams.get('category') || 'all';
+  const urlSearch = (searchParams.get('search') || '').slice(0, 80);
+  const [searchTerm, setSearchTerm] = useState(urlSearch);
+  const [selectedCategory, setSelectedCategory] = useState(urlCategory);
   const [sortBy, setSortBy] = useState('latest');
   const [observerTarget, setObserverTarget] = useState<HTMLDivElement | null>(null);
   const [copiedBlogId, setCopiedBlogId] = useState<string | null>(null);
@@ -95,6 +101,19 @@ const Blog: React.FC = () => {
   }, [isHoveringFeatured, featuredBlogs]);
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setSelectedCategory(urlCategory);
+    setSearchTerm(urlSearch);
+  }, [urlCategory, urlSearch]);
+
+  const chooseCategory = (categoryId: string) => {
+    setSelectedCategory(categoryId);
+    const next = new URLSearchParams();
+    if (categoryId && categoryId !== 'all') next.set('category', categoryId);
+    if (searchTerm.trim()) next.set('search', searchTerm.trim());
+    setSearchParams(next, { replace: true });
+  };
 
   const categories = [
     { id: 'all', name: 'All Articles', icon: '📚' },
@@ -405,7 +424,7 @@ const Blog: React.FC = () => {
               <select 
                 className="blog-category-dropdown"
                 value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
+                onChange={(e) => chooseCategory(e.target.value)}
                 aria-label="Select article category"
               >
                 {categories.map((cat) => (
@@ -422,7 +441,14 @@ const Blog: React.FC = () => {
               />
 
               {searchTerm && (
-                <button className="blog-clear-search" onClick={() => setSearchTerm('')}>×</button>
+                <button className="blog-clear-search" aria-label="Clear search" onClick={() => {
+                  setSearchTerm('');
+                  if (searchParams.has('search')) {
+                    const next = new URLSearchParams(searchParams);
+                    next.delete('search');
+                    setSearchParams(next, { replace: true });
+                  }
+                }}>×</button>
               )}
 
               <button className="blog-search-submit-btn" title="Search Articles">
@@ -442,7 +468,7 @@ const Blog: React.FC = () => {
               <button
                 key={cat.id}
                 className={`blog-cat-tab ${selectedCategory === cat.id ? 'active' : ''}`}
-                onClick={() => setSelectedCategory(cat.id)}
+                onClick={() => chooseCategory(cat.id)}
               >
                 <span className="blog-cat-emoji">{cat.icon}</span>
                 <span>{cat.name}</span>
@@ -493,9 +519,7 @@ const Blog: React.FC = () => {
                   className="featured-blog-card"
                   to={getBlogUrl(blog)}
                 >
-                  {blog.image && (
-                    <img src={publicMediaUrl(blog.image)} alt={blog.title} className="featured-blog-img" loading="lazy" />
-                  )}
+                  <span className="featured-blog-img"><BlogCover blog={blog} alt="" sizes="320px" /></span>
                   <div className="featured-blog-info">
                     <span className="featured-cat-badge">{blog.category?.replace('-', ' ').toUpperCase()}</span>
                     <h3 className="featured-blog-title">{blog.title}</h3>
@@ -548,16 +572,9 @@ const Blog: React.FC = () => {
               to={getBlogUrl(blog)}
               title="Click anywhere to read full article"
             >
-              {blog.image && (
-                <div className="blog-image-container">
-                  <img 
-                    src={publicMediaUrl(blog.image)} 
-                    alt={blog.title} 
-                    className="blog-image"
-                    loading="lazy"
-                  />
-                </div>
-              )}
+              <div className="blog-image-container">
+                <BlogCover blog={blog} alt="" className="blog-image" sizes="(max-width: 900px) 100vw, 260px" />
+              </div>
               <div className="blog-content-container">
                 <header className="blog-header">
                   <div className="blog-meta-top">
@@ -654,14 +671,7 @@ const Blog: React.FC = () => {
                     <div className="related-blogs-grid">
                       {getRelatedBlogs(blog).map(relatedBlog => (
                         <div key={relatedBlog._id} className="related-blog-card">
-                          {relatedBlog.image && (
-                            <img 
-                              src={relatedBlog.image} 
-                              alt={relatedBlog.title} 
-                              className="related-blog-image"
-                              loading="lazy"
-                            />
-                          )}
+                          <span className="related-blog-image"><BlogCover blog={relatedBlog} alt="" /></span>
                           <div className="related-blog-content">
                             <h5 className="related-blog-title clickable" onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate(getBlogUrl(relatedBlog)); }}>
                               {relatedBlog.title}
@@ -680,7 +690,7 @@ const Blog: React.FC = () => {
           {currentBlogs.length === 0 && !loading && !error && (
             <div className="no-blogs">
               <p>No articles found matching your criteria.</p>
-              <button onClick={() => { setSearchTerm(''); setSelectedCategory('all'); setSortBy('latest'); }} className="reset-filters-btn">
+              <button onClick={() => { setSearchTerm(''); setSelectedCategory('all'); setSortBy('latest'); setSearchParams(new URLSearchParams(), { replace: true }); }} className="reset-filters-btn">
                 Reset Filters
               </button>
             </div>

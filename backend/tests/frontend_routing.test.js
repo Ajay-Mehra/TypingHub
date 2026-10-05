@@ -126,6 +126,42 @@ async function main() {
   assert.ok(!revisedArticle.includes('Visible article body'), 'Published corrections replace the stale built article');
   assert.equal((revisedArticle.match(/id="individual-blog-page"/g) || []).length, 1);
 
+  // Crawler article structure mirrors the React page: one h1, heading anchors,
+  // practice links to real exam routes, related posts, FAQ schema only for
+  // FAQs visible in the body, and the slug URL as canonical.
+  const richArticle = applyBlogArticleSnapshot(articleShell.replace('<title>Home</title>', '<title>Home</title><link data-rh="true" rel="canonical" href="https://typinghub.in/blog/64b7f0c2a1b2c3d4e5f60718">'), {
+    slug: 'ssc-cgl-dest-guide', title: 'SSC CGL DEST Guide: Rules and Mistakes', category: 'test-exam-guide',
+    tags: ['SSC CGL'], publishedAt: '2026-08-01T06:55:00.000Z',
+    content: '<h1>Overview</h1><p>See <a href="https://typinghub.in/ssc-cgl-test">the test</a>.</p><table><tr><td>a</td></tr></table>'
+      + '<h2>Common questions</h2><h3>Is Backspace allowed?</h3><p>Check the notice for your post.</p>'
+  }, { catalog: [
+    { slug: 'ssc-cgl-dest-guide', title: 'SSC CGL DEST Guide: Rules and Mistakes', category: 'test-exam-guide', publishedAt: '2026-08-01T06:55:00.000Z' },
+    { slug: 'older-guide', title: 'Older guide', category: 'test-exam-guide', publishedAt: '2026-07-01T00:00:00.000Z' },
+    { slug: 'other-topic', title: 'Other topic', category: 'learn-typing', publishedAt: '2026-09-01T00:00:00.000Z' }
+  ] });
+  assert.equal((richArticle.match(/<h1[\s>]/g) || []).length, 1, 'Article HTML keeps a single h1');
+  assert.match(richArticle, /<h2 id="overview">Overview<\/h2>/);
+  assert.match(richArticle, /<h3 id="is-backspace-allowed">/);
+  assert.match(richArticle, /href="\/ssc-cgl-test"/, 'Site links become relative and the CGL test is linked');
+  assert.match(richArticle, /class="ib-table-scroll"><table/);
+  assert.match(richArticle, /href="\/blog\/older-guide"[^>]*rel="prev"/);
+  assert.match(richArticle, /href="\/blog\/other-topic"[^>]*rel="next"/);
+  assert.match(richArticle, /"@type":"FAQPage"/);
+  assert.match(richArticle, /"@type":"BreadcrumbList"/);
+  assert.match(richArticle, /"dateModified":"2026-08-01T06:55:00.000Z"/);
+  assert.match(richArticle, /<link data-rh="true" rel="canonical" href="https:\/\/typinghub.in\/blog\/ssc-cgl-dest-guide">/);
+  assert.ok(!applyBlogArticleSnapshot(articleShell, { slug: 'no-faq', title: 'x', content: '<h2>Notes</h2><h3>Why?</h3><p>Because it is.</p>' }).includes('FAQPage'),
+    'FAQPage needs a visible FAQ section');
+  const adminFaqArticle = applyBlogArticleSnapshot(articleShell, {
+    slug: 'admin-faq', title: 'Admin FAQ article', summary: 'Standfirst from the admin.', content: '<p>Body.</p>',
+    publishedAt: '2026-08-01T00:00:00.000Z', contentUpdatedAt: '2026-09-10T00:00:00.000Z',
+    faqs: [{ question: 'Is it free?', answer: 'Yes, the practice tests are free.' }]
+  });
+  assert.match(adminFaqArticle, /<dt>Is it free\?<\/dt><dd>Yes, the practice tests are free.<\/dd>/, 'Admin FAQs are visible on the page');
+  assert.match(adminFaqArticle, /"@type":"FAQPage"/);
+  assert.match(adminFaqArticle, /"dateModified":"2026-09-10T00:00:00.000Z"/);
+  assert.match(adminFaqArticle, /class="ib-lead">Standfirst from the admin.</);
+
   const examHtml = applyExamPageSnapshot(articleShell, '/mp-cpct-test');
   assert.match(examHtml, /data-prerendered="mp-cpct-test"/);
   assert.match(examHtml, /MP CPCT Typing Test/);
@@ -345,6 +381,7 @@ async function main() {
     }
     const liveExists = Blog.exists;
     const liveFindOne = Blog.findOne;
+    const liveFind = Blog.find;
     try {
       Blog.exists = async query => query.slug === 'routing-test-article' || liveExists.call(Blog, query);
       Blog.findOne = query => {
@@ -386,6 +423,7 @@ async function main() {
         || prerenderedArticles.includes(query.slug)
         || liveExists.call(Blog, query);
 
+      Blog.find = () => ({ sort: () => ({ limit: () => ({ lean: async () => [] }) }) });
       if (prerenderedArticles.length) {
         const route = `/blog/${prerenderedArticles[0]}`;
         Blog.findOne = () => ({ lean: async () => ({
@@ -409,6 +447,7 @@ async function main() {
     } finally {
       Blog.exists = liveExists;
       Blog.findOne = liveFindOne;
+      Blog.find = liveFind;
     }
     const preview = await fetch(`${origin}/blog/preview`, { headers: { Accept: 'text/html' } });
     assert.equal(preview.status, 200);

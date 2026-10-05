@@ -21,7 +21,13 @@ import {
   faCheckCircle,
   faComments,
   faBroom,
-  faFolderPlus
+  faFolderPlus,
+  faLink,
+  faExternalLinkAlt,
+  faQuestionCircle,
+  faCheck,
+  faExclamationTriangle,
+  faListUl
 } from '@fortawesome/free-solid-svg-icons';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
@@ -32,7 +38,19 @@ import {
 } from './quillWordSetup';
 import Toast, { ToastType } from '../../../components/Toast/Toast';
 import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
+import '../Dashboard/CourseCouponDepartment.css';
 import './BlogManager.css';
+import {
+  FaqItem,
+  LinkTarget,
+  checklistScore,
+  countWords,
+  examLinkTargets,
+  readMinutes,
+  seoChecklist,
+  slugify,
+  staticLinkTargets
+} from './blogSeo';
 import { API_CONFIG } from '../../../config/api';
 import { getAccessToken } from '../../../utils/authToken';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -113,6 +131,47 @@ interface Blog {
   createdAt: string;
   updatedAt: string;
   slug?: string;
+  summary?: string;
+  imageAlt?: string;
+  focusKeyword?: string;
+  faqs?: FaqItem[];
+  relatedPosts?: string[];
+  contentUpdatedAt?: string;
+}
+
+type BlogForm = Partial<Blog>;
+
+const emptyForm = (): BlogForm => ({
+  category: 'typing-tips',
+  tags: [],
+  author: 'TypingHub',
+  status: 'published',
+  featured: false,
+  metaTitle: '',
+  metaDescription: '',
+  ogImage: '',
+  publishedAt: '',
+  slug: '',
+  summary: '',
+  imageAlt: '',
+  focusKeyword: '',
+  faqs: [],
+  relatedPosts: []
+});
+
+/** Where a saved post lives and whether visitors can see it yet. */
+const publicState = (blog: Pick<Blog, 'status' | 'publishedAt' | 'trashed'>): 'live' | 'scheduled' | 'hidden' => {
+  if (blog.trashed || blog.status !== 'published') return 'hidden';
+  if (blog.publishedAt && new Date(blog.publishedAt).getTime() > Date.now()) return 'scheduled';
+  return 'live';
+};
+
+interface SavedNotice {
+  title: string;
+  slug: string;
+  state: 'live' | 'scheduled' | 'hidden';
+  publishedAt?: string;
+  created: boolean;
 }
 
 interface BlogCategory {
@@ -140,18 +199,10 @@ const BlogManager: React.FC = () => {
   const [initialLoading, setInitialLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [form, setForm] = useState<Partial<Blog>>({
-    category: 'typing-tips',
-    tags: [],
-    author: 'TypingHub',
-    status: 'published',
-    featured: false,
-    metaTitle: '',
-    metaDescription: '',
-    ogImage: '',
-    publishedAt: '',
-    slug: '',
-  });
+  const [form, setForm] = useState<BlogForm>(emptyForm);
+  const [savedNotice, setSavedNotice] = useState<SavedNotice | null>(null);
+  const [linkPath, setLinkPath] = useState('');
+  const [relatedQuery, setRelatedQuery] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [imageUploading, setImageUploading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -169,7 +220,7 @@ const BlogManager: React.FC = () => {
   const [showAnalytics, setShowAnalytics] = useState(false);
   const [commentsModal, setCommentsModal] = useState<Blog | null>(null);
   const [showTrash, setShowTrash] = useState(false);
-  const [formTab, setFormTab] = useState<'basic' | 'media' | 'seo'>('basic');
+  const [formTab, setFormTab] = useState<'basic' | 'media' | 'seo' | 'extras'>('basic');
   const [previewLightboxUrl, setPreviewLightboxUrl] = useState<string | null>(null);
   const [commentFilterTab, setCommentFilterTab] = useState<'all' | 'pending' | 'approved'>('all');
   const [showCommentsCenter, setShowCommentsCenter] = useState(false);
@@ -327,6 +378,9 @@ const BlogManager: React.FC = () => {
       ogImage: form.ogImage || form.image || '',
       author: form.author || 'TypingHub Editorial',
       readTime: Number(form.readTime) || 0,
+      summary: form.summary || '',
+      imageAlt: form.imageAlt || '',
+      faqs: (form.faqs || []).filter((f) => f.question.trim() && f.answer.trim()),
       createdAt: new Date().toISOString(),
       views: 0,
       likes: 0
@@ -410,6 +464,55 @@ const BlogManager: React.FC = () => {
     showToast('success', 'Extra double spaces cleaned successfully!');
   };
 
+  // ── Internal link helper ──────────────────────────────────────────────
+  const publishedPostTargets: LinkTarget[] = blogs
+    .filter((b) => !b.trashed && b.status === 'published' && b.slug && b._id !== editingId)
+    .map((b) => ({ path: `/blog/${b.slug}`, label: b.title, group: 'Blog posts' as const }));
+  const linkGroups: { name: LinkTarget['group']; items: LinkTarget[] }[] = [
+    { name: 'Exam tests', items: examLinkTargets() },
+    { name: 'Practice & courses', items: staticLinkTargets() },
+    { name: 'Blog posts', items: publishedPostTargets }
+  ];
+  const findLinkTarget = (path: string) => linkGroups.flatMap((g) => g.items).find((t) => t.path === path);
+
+  const insertInternalLink = () => {
+    const target = findLinkTarget(linkPath);
+    const quill = quillRef.current?.getEditor();
+    if (!target || !quill) return;
+    const range = quill.getSelection(true) || { index: quill.getLength() - 1, length: 0 };
+    if (range.length > 0) {
+      quill.formatText(range.index, range.length, 'link', target.path, 'user');
+    } else {
+      quill.insertText(range.index, target.label, 'link', target.path, 'user');
+      quill.insertText(range.index + target.label.length, ' ', { link: false }, 'user');
+      quill.setSelection(range.index + target.label.length + 1, 0, 'user');
+    }
+    showToast('success', `Linked to ${target.path}`);
+  };
+
+  // ── FAQ items ─────────────────────────────────────────────────────────
+  const updateFaq = (index: number, key: keyof FaqItem, value: string) => {
+    setForm((prev) => ({
+      ...prev,
+      faqs: (prev.faqs || []).map((f, i) => (i === index ? { ...f, [key]: value } : f))
+    }));
+  };
+  const addFaq = () => setForm((prev) => ({ ...prev, faqs: [...(prev.faqs || []), { question: '', answer: '' }] }));
+  const removeFaq = (index: number) => setForm((prev) => ({ ...prev, faqs: (prev.faqs || []).filter((_, i) => i !== index) }));
+
+  // ── Related posts ─────────────────────────────────────────────────────
+  const toggleRelated = (id: string) => {
+    setForm((prev) => {
+      const current = prev.relatedPosts || [];
+      if (current.includes(id)) return { ...prev, relatedPosts: current.filter((x) => x !== id) };
+      if (current.length >= 6) return prev;
+      return { ...prev, relatedPosts: [...current, id] };
+    });
+  };
+  const relatedCandidates = blogs
+    .filter((b) => !b.trashed && b._id !== editingId)
+    .filter((b) => !relatedQuery.trim() || b.title.toLowerCase().includes(relatedQuery.trim().toLowerCase()));
+
   useEffect(() => {
     const container = editorContainerRef.current;
     if (!container) return;
@@ -480,31 +583,48 @@ const BlogManager: React.FC = () => {
       const token = getAccessToken();
       if (!token) throw new Error('Authentication required');
 
-      const submitData: Record<string, unknown> = {
-        ...form,
-        tags: parseTagList(tagsInput),
-        ogImage: form.ogImage || form.image || ''
-      };
       if (!form.title?.trim()) {
         throw new Error('Title is required');
       }
-      if (isEmptyHtml(form.content)) {
+      if (isEmptyHtml(form.content) && !/<(img|iframe)\b/i.test(form.content || '')) {
         throw new Error('Write some article content before saving');
       }
-      if (!submitData.readTime && submitData.content) {
-        const plainText = String(submitData.content).replace(/<[^>]+>/g, '');
-        submitData.readTime = Math.ceil(plainText.split(/\s+/).length / 200);
+      const faqs = (form.faqs || [])
+        .map((f) => ({ question: f.question.trim(), answer: f.answer.trim() }))
+        .filter((f) => f.question || f.answer);
+      if (faqs.some((f) => !f.question || !f.answer)) {
+        throw new Error('Each FAQ needs both a question and an answer');
       }
+      const submitData: Record<string, unknown> = {
+        title: form.title,
+        content: form.content,
+        category: form.category,
+        tags: parseTagList(tagsInput),
+        author: form.author,
+        status: form.status,
+        featured: Boolean(form.featured),
+        metaTitle: form.metaTitle || '',
+        metaDescription: form.metaDescription || '',
+        summary: form.summary || '',
+        image: form.image || '',
+        imageAlt: form.imageAlt || '',
+        // Empty means "use the cover image"; never copy the cover in here or
+        // the share image goes stale when the cover changes.
+        ogImage: form.ogImage || '',
+        focusKeyword: form.focusKeyword || '',
+        faqs,
+        relatedPosts: form.relatedPosts || [],
+        // Empty / unchanged read time is recalculated by the server.
+        readTime: Number(form.readTime) || 0,
+        publishedAt: ''
+      };
       if (form.publishedAt) {
         const scheduled = new Date(form.publishedAt);
-        submitData.publishedAt = Number.isNaN(scheduled.getTime()) ? undefined : scheduled.toISOString();
-      } else {
-        delete submitData.publishedAt;
+        if (Number.isNaN(scheduled.getTime())) throw new Error('Publish date is not valid');
+        submitData.publishedAt = scheduled.toISOString();
       }
-      if (typeof submitData.slug === 'string') {
-        submitData.slug = submitData.slug.trim();
-        if (!submitData.slug) delete submitData.slug;
-      }
+      const slug = (form.slug || '').trim();
+      if (slug) submitData.slug = slug;
 
       const response = await fetch(
         editingId ? `${API_CONFIG.BASE_URL}/blogs/${editingId}` : `${API_CONFIG.BASE_URL}/blogs`,
@@ -520,10 +640,22 @@ const BlogManager: React.FC = () => {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `Failed to ${editingId ? 'update' : 'create'} blog`);
+        const list: string[] = Array.isArray(errorData.errors) ? errorData.errors : [];
+        throw new Error(list.length > 1 ? list.join(' ') : (errorData.message || `Failed to ${editingId ? 'update' : 'create'} blog`));
       }
 
-      showToast('success', `Blog ${editingId ? 'updated' : 'created'} successfully!`);
+      const saved: Blog = await response.json();
+      const state = publicState(saved);
+      setSavedNotice({
+        title: saved.title,
+        slug: saved.slug || '',
+        state,
+        publishedAt: saved.publishedAt,
+        created: !editingId
+      });
+      showToast('success', state === 'live'
+        ? `${editingId ? 'Updated' : 'Published'}: live at /blog/${saved.slug}`
+        : `Blog ${editingId ? 'updated' : 'saved'}${state === 'scheduled' ? ' and scheduled' : ' (not public)'}`);
       fetchBlogs();
       fetchAnalytics();
       resetForm();
@@ -537,10 +669,9 @@ const BlogManager: React.FC = () => {
   };
 
   const resetForm = () => {
-    setForm({
-      category: 'typing-tips', tags: [], author: 'TypingHub', status: 'published',
-      featured: false, metaTitle: '', metaDescription: '', ogImage: '', publishedAt: '', slug: ''
-    });
+    setForm(emptyForm());
+    setLinkPath('');
+    setRelatedQuery('');
     setTagsInput('');
     setEditingId(null);
     setShowForm(false);
@@ -562,7 +693,7 @@ const BlogManager: React.FC = () => {
   const getExcerpt = (html: string): string => {
     if (!html) return '';
     const decoded = decodeHtml(html);
-    const stripped = decoded.replace(/<[^>]+>/g, '');
+    const stripped = decoded.replace(/<[^>]+>/g, ' ');
     const cleaned = stripped.replace(/[\s\u00a0]+/g, ' ').trim();
     if (cleaned.length > 140) {
       return cleaned.substring(0, 140) + '...';
@@ -583,10 +714,17 @@ const BlogManager: React.FC = () => {
       featured: blog.featured || false,
       metaTitle: blog.metaTitle || '',
       metaDescription: blog.metaDescription || '',
-      ogImage: blog.ogImage || '',
+      // Older saves copied the cover into ogImage; show that as "use cover".
+      ogImage: blog.ogImage && blog.ogImage !== blog.image ? blog.ogImage : '',
       publishedAt: toDatetimeLocal(blog.publishedAt),
       slug: blog.slug || '',
+      summary: blog.summary || '',
+      imageAlt: blog.imageAlt || '',
+      focusKeyword: blog.focusKeyword || '',
+      faqs: (blog.faqs || []).map((f) => ({ question: f.question, answer: f.answer })),
+      relatedPosts: (blog.relatedPosts || []).map(String),
     });
+    setSavedNotice(null);
     setTagsInput((blog.tags || []).join(', '));
     setEditingId(blog._id);
     setShowForm(true);
@@ -799,6 +937,28 @@ const BlogManager: React.FC = () => {
     }
   };
 
+  const contentWords = countWords(form.content);
+  const contentChars = (form.content || '').replace(/<[^>]+>/g, '').length;
+  const contentMinutes = readMinutes(form.content);
+  const seoChecks = showForm ? seoChecklist({ ...form }) : [];
+  const seoScore = checklistScore(seoChecks);
+  const categoryOptions: { id: string; name: string }[] = blogCategories.length > 0
+    ? blogCategories.map((cat) => ({ id: cat.id, name: cat.name }))
+    : defaultCategories;
+  const categoryCounts = blogs
+    .filter((b) => !b.trashed && b.status === 'published')
+    .reduce<Record<string, number>>((acc, b) => { acc[b.category] = (acc[b.category] || 0) + 1; return acc; }, {});
+  // .agents/AGENTS.md asks for the empty categories to be filled first.
+  const emptyCategoryNames = blogs.length
+    ? categoryOptions.filter((cat) => !categoryCounts[cat.id]).map((cat) => cat.name)
+    : [];
+  const slugPreview =(form.slug || '').trim() ? slugify(form.slug) : slugify(form.title);
+  const submitLabel = form.status !== 'published'
+    ? (editingId ? 'Save changes' : 'Save as draft')
+    : (form.publishedAt && new Date(form.publishedAt).getTime() > Date.now()
+      ? 'Schedule post'
+      : (editingId ? 'Update post' : 'Publish post'));
+
   const filteredBlogs = blogs.filter(b => showTrash ? b.trashed : !b.trashed);
   const paginatedBlogs = filteredBlogs.slice((currentPage - 1) * blogsPerPage, currentPage * blogsPerPage);
   const totalPages = Math.ceil(filteredBlogs.length / blogsPerPage);
@@ -892,7 +1052,7 @@ const BlogManager: React.FC = () => {
               {!showTrash && (
                 <button
                   className="add-blog-btn-header"
-                  onClick={() => { setShowForm(true); setEditingId(null); setFormTab('basic'); setTagsInput(''); setForm({ category: 'typing-tips', tags: [], author: 'TypingHub', status: 'published', featured: false, metaTitle: '', metaDescription: '', ogImage: '', publishedAt: '', slug: '' }); }}
+                  onClick={() => { setShowForm(true); setEditingId(null); setFormTab('basic'); setTagsInput(''); setForm(emptyForm()); setSavedNotice(null); }}
                 >
                   <FontAwesomeIcon icon={faPlus} /> Add New Blog
                 </button>
@@ -1119,99 +1279,84 @@ const BlogManager: React.FC = () => {
           </div>
         )}
 
+        {savedNotice && !showForm && (
+          <div className={`bm-alert ${savedNotice.state === 'live' ? 'is-success' : 'is-info'} bm-saved-notice`} role="status">
+            <span>
+              <strong>{savedNotice.title}</strong>{' '}
+              {savedNotice.state === 'live' && `is live at /blog/${savedNotice.slug}. It is already on the blog page and in the sitemap; no rebuild needed.`}
+              {savedNotice.state === 'scheduled' && `is scheduled for ${new Date(savedNotice.publishedAt || '').toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}. It appears on the site by itself at that time.`}
+              {savedNotice.state === 'hidden' && 'is saved but not public (draft or archived).'}
+            </span>
+            <span className="bm-saved-actions">
+              {savedNotice.state === 'live' && savedNotice.slug && (
+                <a className="cc-secondary-btn" href={`/blog/${savedNotice.slug}`} target="_blank" rel="noopener noreferrer">
+                  <FontAwesomeIcon icon={faExternalLinkAlt} /> View on site
+                </a>
+              )}
+              <button type="button" className="cc-secondary-btn" onClick={() => setSavedNotice(null)} aria-label="Dismiss">
+                <FontAwesomeIcon icon={faTimes} />
+              </button>
+            </span>
+          </div>
+        )}
+
         {/* Blog Form Page */}
         {showForm && (
-          <div className="pm-form-page-container" style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '16px', marginBottom: '16px' }}>
-            {/* Integrated Tabs Bar */}
-            <div className="pm-integrated-tabs" style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #cbd5e1', paddingBottom: '10px', marginBottom: '16px' }}>
-              <button
-                type="button"
-                className={`pm-page-tab ${formTab === 'basic' ? 'active' : ''}`}
-                onClick={() => setFormTab('basic')}
-                style={{
-                  padding: '6px 14px',
-                  fontSize: '12.5px',
-                  fontWeight: 650,
-                  borderRadius: '6px',
-                  border: '1px solid',
-                  borderColor: formTab === 'basic' ? '#1e3a8a' : '#cbd5e1',
-                  background: formTab === 'basic' ? '#1e3a8a' : '#f8fafc',
-                  color: formTab === 'basic' ? '#ffffff' : '#475569',
-                  cursor: 'pointer'
-                }}
-              >
-                <FontAwesomeIcon icon={faEdit} /> 1. Content &amp; Basic Info
-              </button>
-
-              <button
-                type="button"
-                className={`pm-page-tab ${formTab === 'media' ? 'active' : ''}`}
-                onClick={() => setFormTab('media')}
-                style={{
-                  padding: '6px 14px',
-                  fontSize: '12.5px',
-                  fontWeight: 650,
-                  borderRadius: '6px',
-                  border: '1px solid',
-                  borderColor: formTab === 'media' ? '#1e3a8a' : '#cbd5e1',
-                  background: formTab === 'media' ? '#1e3a8a' : '#f8fafc',
-                  color: formTab === 'media' ? '#ffffff' : '#475569',
-                  cursor: 'pointer'
-                }}
-              >
-                <FontAwesomeIcon icon={faImage} /> 2. Media &amp; Cover Photo
-              </button>
-
-              <button
-                type="button"
-                className={`pm-page-tab ${formTab === 'seo' ? 'active' : ''}`}
-                onClick={() => setFormTab('seo')}
-                style={{
-                  padding: '6px 14px',
-                  fontSize: '12.5px',
-                  fontWeight: 650,
-                  borderRadius: '6px',
-                  border: '1px solid',
-                  borderColor: formTab === 'seo' ? '#1e3a8a' : '#cbd5e1',
-                  background: formTab === 'seo' ? '#1e3a8a' : '#f8fafc',
-                  color: formTab === 'seo' ? '#ffffff' : '#475569',
-                  cursor: 'pointer'
-                }}
-              >
-                <FontAwesomeIcon icon={faSearch} /> 3. SEO, Schedule &amp; Status
-              </button>
+          <div className="cc-form-container bm-form-shell">
+            <div className="cc-form-header bm-form-header">
+              <div className="cc-form-title">
+                <FontAwesomeIcon icon={editingId ? faEdit : faPlus} />
+                {editingId ? 'Edit blog post' : 'New blog post'}
+              </div>
+              <div className="bm-form-header-right">
+                <span className={`bm-seo-score ${seoScore.pass === seoScore.total ? 'is-good' : ''}`}>
+                  SEO checklist {seoScore.pass}/{seoScore.total}
+                </span>
+                <button type="button" className="cc-secondary-btn" onClick={resetForm} disabled={submitting}>
+                  <FontAwesomeIcon icon={faChevronLeft} /> Back to posts
+                </button>
+              </div>
             </div>
 
             <form onSubmit={handleSubmit} className="blog-form">
               {/* Title + editor stay mounted so font/size survive tab switches. */}
               <div className="form-tab-pane bm-editor-always">
-                  <div className="form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '14px' }}>
-                    <div className="form-group">
-                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Blog Title *</label>
+                  <div className="bm-title-row">
+                    <div className="cc-form-group bm-title-field">
+                      <label htmlFor="bm-title">Title *</label>
                       <input
+                        id="bm-title"
                         name="title"
-                        placeholder="Enter catchy blog title..."
+                        placeholder="e.g. SSC CHSL typing test: a 30-day practice plan"
                         value={form.title || ''}
                         onChange={handleChange}
                         required
+                        maxLength={150}
                         disabled={submitting}
-                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
                       />
+                      <span className="bm-hint">Shown as the page heading. URL: /blog/{slugPreview || 'your-title'}</span>
                     </div>
-                    <div className="form-group">
-                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Category *</label>
+                    <div className="cc-form-group">
+                      <label htmlFor="bm-category">Category *</label>
                       <select
+                        id="bm-category"
                         name="category"
                         value={form.category || 'typing-tips'}
                         onChange={handleChange}
                         required
                         disabled={submitting}
-                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '13px' }}
                       >
-                        {(blogCategories.length > 0 ? blogCategories.map((cat: BlogCategory) => ({ id: cat.id, name: cat.name })) : defaultCategories).map((cat: { id: string; name: string }) => (
-                          <option key={cat.id} value={cat.id}>{cat.name}</option>
+                        {categoryOptions.map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name}{categoryCounts[cat.id] ? ` (${categoryCounts[cat.id]})` : ' (no posts yet)'}
+                          </option>
                         ))}
                       </select>
+                      <span className="bm-hint">
+                        {emptyCategoryNames.length
+                          ? `No published posts yet in: ${emptyCategoryNames.join(', ')}.`
+                          : 'Every category has at least one post.'}
+                      </span>
                     </div>
                   </div>
 
@@ -1529,15 +1674,15 @@ const BlogManager: React.FC = () => {
                             <div className="ribbon-metrics-strip">
                               <div className="ribbon-metric-pill">
                                 <span className="m-label">Word Count:</span>
-                                <strong className="m-val">{form.content ? form.content.replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length : 0} words</strong>
+                                <strong className="m-val">{contentWords} words</strong>
                               </div>
                               <div className="ribbon-metric-pill">
                                 <span className="m-label">Est. Read Time:</span>
-                                <strong className="m-val">{Math.max(1, Math.ceil((form.content ? form.content.replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length : 0) / 200))} min</strong>
+                                <strong className="m-val">{contentMinutes} min</strong>
                               </div>
                               <div className="ribbon-metric-pill">
                                 <span className="m-label">Total Characters:</span>
-                                <strong className="m-val">{form.content ? form.content.replace(/<[^>]+>/g, '').length : 0} chars</strong>
+                                <strong className="m-val">{contentChars} chars</strong>
                               </div>
                             </div>
                             <span className="ribbon-group-label">Article Diagnostics</span>
@@ -1742,355 +1887,472 @@ const BlogManager: React.FC = () => {
                     {/* Word Desktop-Style Status Bar at the bottom of the editor */}
                     <div className="word-editor-status-bar">
                       <div className="status-bar-left">
-                        <span>Page 1 of 1</span>
+                        <span><strong>{contentWords}</strong> words</span>
                         <span className="status-sep">|</span>
-                        <span><strong>{form.content ? form.content.replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length : 0}</strong> words</span>
-                        <span className="status-sep">|</span>
-                        <span><strong>{form.content ? form.content.replace(/<[^>]+>/g, '').length : 0}</strong> characters</span>
+                        <span><strong>{contentChars}</strong> characters</span>
                       </div>
                       <div className="status-bar-right">
-                        <span>Read Time: ~{Math.max(1, Math.ceil((form.content ? form.content.replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length : 0) / 200))} min</span>
-                        <span className="status-sep">|</span>
-                        <span>100%</span>
+                        <span>Read time: ~{contentMinutes} min</span>
                       </div>
+                    </div>
+
+                    {/* Internal link helper */}
+                    <div className="bm-link-helper">
+                      <div className="cc-form-group bm-link-select">
+                        <label htmlFor="bm-link-target"><FontAwesomeIcon icon={faLink} /> Internal link</label>
+                        <select
+                          id="bm-link-target"
+                          value={linkPath}
+                          onChange={(e) => setLinkPath(e.target.value)}
+                          disabled={submitting}
+                        >
+                          <option value="">Choose a TypingHub page…</option>
+                          {linkGroups.filter((g) => g.items.length > 0).map((group) => (
+                            <optgroup key={group.name} label={group.name}>
+                              {group.items.map((t) => (
+                                <option key={t.path} value={t.path}>{t.label} ({t.path})</option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                        <span className="bm-hint">Select text in the article to link it, or place the cursor to insert the page name as a link.</span>
+                      </div>
+                      <button type="button" className="cc-secondary-btn" onClick={insertInternalLink} disabled={!linkPath || submitting}>
+                        <FontAwesomeIcon icon={faLink} /> Insert link
+                      </button>
                     </div>
                   </div>
               </div>
 
-              {formTab === 'basic' && (
-                <div className="form-tab-pane">
-                  <div className="form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
-                    <div className="form-group">
-                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>
-                        <FontAwesomeIcon icon={faTags} /> Tags (comma separated)
-                      </label>
-                      <input
-                        name="tags"
-                        placeholder="typing, practice, tips, ssc"
-                        value={tagsInput}
-                        onChange={handleTagsChange}
-                        disabled={submitting}
-                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
-                      />
-                    </div>
+              <div className="bm-form-layout">
+                <div className="bm-form-main">
+                  <nav className="bm-meta-tabs" aria-label="Post settings">
+                    {([
+                      ['basic', faTags, 'Details'],
+                      ['media', faImage, 'Cover image'],
+                      ['seo', faSearch, 'SEO & publishing'],
+                      ['extras', faListUl, 'FAQs & related']
+                    ] as const).map(([id, icon, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className={`bm-meta-tab ${formTab === id ? 'active' : ''}`}
+                        aria-pressed={formTab === id}
+                        onClick={() => setFormTab(id)}
+                      >
+                        <FontAwesomeIcon icon={icon} /> {label}
+                        {id === 'extras' && (form.faqs?.length || form.relatedPosts?.length)
+                          ? <span className="bm-meta-tab-count">{(form.faqs?.length || 0) + (form.relatedPosts?.length || 0)}</span>
+                          : null}
+                      </button>
+                    ))}
+                  </nav>
 
-                    <div className="form-group">
-                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>
-                        <FontAwesomeIcon icon={faUser} /> Author
-                      </label>
-                      <input
-                        name="author"
-                        placeholder="TypingHub"
-                        value={form.author || 'TypingHub'}
-                        onChange={handleChange}
-                        disabled={submitting}
-                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Category Manager - Collapsible */}
-                  <div className="category-manager-section" style={{ marginTop: '8px' }}>
-                    <button type="button" className="cat-mgr-toggle" onClick={() => setShowCategoryManager(!showCategoryManager)}>
-                      <FontAwesomeIcon icon={faFolderPlus} /> Manage Custom Categories {showCategoryManager ? '▲' : '▼'}
-                    </button>
-                    {showCategoryManager && (
-                      <div className="cat-mgr-panel">
-                        <div className="cat-mgr-list">
-                          {(blogCategories.length > 0 ? blogCategories : defaultCategories.map(c => ({ ...c, _id: c.id, isDefault: true }))).map((cat: any) => (
-                            <div key={cat.id} className="cat-mgr-item">
-                              <span className="cat-mgr-name">{cat.name}</span>
-                              <span className="cat-mgr-id">({cat.id})</span>
-                              {cat.isDefault && <span className="cat-mgr-badge">Default</span>}
-                              {!cat.isDefault && (
-                                <button type="button" className="cat-mgr-delete" onClick={() => handleDeleteCategory(cat._id)}>
-                                  <FontAwesomeIcon icon={faTimes} />
-                                </button>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                        <div className="cat-mgr-add">
-                          <input
-                            type="text"
-                            placeholder="New category name..."
-                            value={newCategoryName}
-                            onChange={(e) => setNewCategoryName(e.target.value)}
-                            className="cat-mgr-input"
-                            onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddCategory())}
+                  {formTab === 'basic' && (
+                    <div className="bm-meta-pane">
+                      <div className="cc-form-grid">
+                        <div className="cc-form-group cc-form-span">
+                          <label htmlFor="bm-summary">Summary</label>
+                          <textarea
+                            id="bm-summary"
+                            name="summary"
+                            rows={2}
+                            maxLength={320}
+                            placeholder="One or two sentences on what the reader will learn."
+                            value={form.summary || ''}
+                            onChange={handleChange}
+                            disabled={submitting}
                           />
-                          <button type="button" className="cat-mgr-add-btn" onClick={handleAddCategory}>
-                            <FontAwesomeIcon icon={faPlus} /> Add Category
+                          <span className="bm-hint">Used on blog cards and as the search description when Meta description is empty. {(form.summary || '').length}/320</span>
+                        </div>
+                        <div className="cc-form-group">
+                          <label htmlFor="bm-tags"><FontAwesomeIcon icon={faTags} /> Tags</label>
+                          <input
+                            id="bm-tags"
+                            name="tags"
+                            placeholder="typing, ssc, practice"
+                            value={tagsInput}
+                            onChange={handleTagsChange}
+                            disabled={submitting}
+                          />
+                          <span className="bm-hint">Comma separated, up to 15.</span>
+                        </div>
+                        <div className="cc-form-group">
+                          <label htmlFor="bm-author"><FontAwesomeIcon icon={faUser} /> Author</label>
+                          <input
+                            id="bm-author"
+                            name="author"
+                            placeholder="TypingHub"
+                            maxLength={80}
+                            value={form.author ?? 'TypingHub'}
+                            onChange={handleChange}
+                            disabled={submitting}
+                          />
+                          <span className="bm-hint">Shown in the byline. A name containing "TypingHub" is published as the organisation.</span>
+                        </div>
+                      </div>
+
+                      {/* Category Manager - Collapsible */}
+                      <div className="category-manager-section">
+                        <button type="button" className="cat-mgr-toggle" onClick={() => setShowCategoryManager(!showCategoryManager)}>
+                          <FontAwesomeIcon icon={faFolderPlus} /> Manage categories {showCategoryManager ? '▲' : '▼'}
+                        </button>
+                        {showCategoryManager && (
+                          <div className="cat-mgr-panel">
+                            <div className="cat-mgr-list">
+                              {(blogCategories.length > 0 ? blogCategories : defaultCategories.map(c => ({ ...c, _id: c.id, isDefault: true }))).map((cat: any) => (
+                                <div key={cat.id} className="cat-mgr-item">
+                                  <span className="cat-mgr-name">{cat.name}</span>
+                                  <span className="cat-mgr-id">({cat.id})</span>
+                                  {cat.isDefault && <span className="cat-mgr-badge">Default</span>}
+                                  {!cat.isDefault && (
+                                    <button type="button" className="cat-mgr-delete" onClick={() => handleDeleteCategory(cat._id)} aria-label={`Delete ${cat.name}`}>
+                                      <FontAwesomeIcon icon={faTimes} />
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                            <div className="cat-mgr-add">
+                              <input
+                                type="text"
+                                placeholder="New category name..."
+                                value={newCategoryName}
+                                onChange={(e) => setNewCategoryName(e.target.value)}
+                                className="cat-mgr-input"
+                                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddCategory())}
+                              />
+                              <button type="button" className="cc-secondary-btn" onClick={handleAddCategory}>
+                                <FontAwesomeIcon icon={faPlus} /> Add category
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {formTab === 'media' && (
+                    <div className="bm-meta-pane">
+                      <div className="bm-cover-row">
+                        <div className="cc-form-grid bm-cover-fields">
+                          <div className="cc-form-group cc-form-span">
+                            <label htmlFor="bm-image"><FontAwesomeIcon icon={faImage} /> Cover image</label>
+                            <input
+                              id="bm-image"
+                              name="image"
+                              type="text"
+                              placeholder="/uploads/blog-images/... or https://..."
+                              value={form.image || ''}
+                              onChange={handleChange}
+                              disabled={submitting}
+                            />
+                            <span className="bm-hint">Paste a URL or upload below. Shown at the top of the post and on blog cards.</span>
+                          </div>
+                          <div className="cc-form-group">
+                            <label htmlFor="bm-image-file">Upload cover</label>
+                            <input
+                              id="bm-image-file"
+                              type="file"
+                              accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
+                              onChange={handleImageUpload}
+                              disabled={submitting || imageUploading}
+                              className="bm-file-input"
+                            />
+                            <span className="bm-hint">
+                              {imageUploading ? <><FontAwesomeIcon icon={faSpinner} spin /> Uploading…</> : 'JPG, PNG, GIF or WebP, up to 5 MB. 1200×630 works best.'}
+                            </span>
+                          </div>
+                          <div className="cc-form-group">
+                            <label htmlFor="bm-image-alt">Cover alt text</label>
+                            <input
+                              id="bm-image-alt"
+                              name="imageAlt"
+                              maxLength={160}
+                              placeholder="e.g. Student practising on a laptop keyboard"
+                              value={form.imageAlt || ''}
+                              onChange={handleChange}
+                              disabled={submitting}
+                            />
+                            <span className="bm-hint">Describe the picture for screen readers and image search.</span>
+                          </div>
+                        </div>
+                        <div className="bm-cover-preview">
+                          {form.image ? (
+                            <button
+                              type="button"
+                              className="bm-cover-thumb"
+                              onClick={() => form.image && setPreviewLightboxUrl(mediaUrl(form.image))}
+                              title="View larger"
+                            >
+                              <img src={mediaUrl(form.image)} alt={form.imageAlt || 'Cover preview'} onError={(e) => { (e.target as HTMLImageElement).src = '/images/Main_LOGO.webp'; }} />
+                            </button>
+                          ) : (
+                            <div className="bm-cover-empty">No cover image</div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {formTab === 'seo' && (
+                    <div className="bm-meta-pane">
+                      <div className="cc-form-grid">
+                        <div className="cc-form-group">
+                          <label htmlFor="bm-meta-title">Search title</label>
+                          <input
+                            id="bm-meta-title"
+                            name="metaTitle"
+                            placeholder="Leave empty to use the post title"
+                            value={form.metaTitle || ''}
+                            onChange={handleChange}
+                            disabled={submitting}
+                            maxLength={70}
+                          />
+                          <span className="bm-hint">{(form.metaTitle || form.title || '').length}/60 recommended. &quot;- TypingHub Blog&quot; is added automatically.</span>
+                        </div>
+                        <div className="cc-form-group">
+                          <label htmlFor="bm-focus">Focus keyword</label>
+                          <input
+                            id="bm-focus"
+                            name="focusKeyword"
+                            maxLength={80}
+                            placeholder="e.g. ssc chsl typing test"
+                            value={form.focusKeyword || ''}
+                            onChange={handleChange}
+                            disabled={submitting}
+                          />
+                          <span className="bm-hint">Only used by the checklist; not published.</span>
+                        </div>
+                        <div className="cc-form-group cc-form-span">
+                          <label htmlFor="bm-meta-desc">Meta description</label>
+                          <textarea
+                            id="bm-meta-desc"
+                            name="metaDescription"
+                            placeholder="What the post covers, in one sentence or two."
+                            value={form.metaDescription || ''}
+                            onChange={handleChange}
+                            rows={2}
+                            disabled={submitting}
+                            maxLength={160}
+                          />
+                          <span className="bm-hint">{(form.metaDescription || '').length}/160. Empty uses the summary.</span>
+                        </div>
+                        <div className="cc-form-group">
+                          <label htmlFor="bm-slug">URL slug</label>
+                          <input
+                            id="bm-slug"
+                            name="slug"
+                            placeholder={slugify(form.title) || 'auto-from-title'}
+                            value={form.slug || ''}
+                            onChange={handleChange}
+                            disabled={submitting}
+                            maxLength={120}
+                          />
+                          <span className="bm-hint">
+                            /blog/{slugPreview || 'your-title'}
+                            {editingId ? ' - changing it keeps the old URL working (301 redirect).' : ''}
+                          </span>
+                        </div>
+                        <div className="cc-form-group">
+                          <label htmlFor="bm-og">Social share image</label>
+                          <input
+                            id="bm-og"
+                            name="ogImage"
+                            placeholder="Leave empty to use the cover"
+                            value={form.ogImage || ''}
+                            onChange={handleChange}
+                            disabled={submitting}
+                          />
+                          <span className="bm-hint">WhatsApp / Facebook preview.</span>
+                        </div>
+                        <div className="cc-form-group">
+                          <label htmlFor="bm-status">Status</label>
+                          <select
+                            id="bm-status"
+                            name="status"
+                            value={form.status || 'published'}
+                            onChange={handleChange}
+                            disabled={submitting}
+                          >
+                            {statusOptions.map(status => (
+                              <option key={status.id} value={status.id}>{status.name}</option>
+                            ))}
+                          </select>
+                          <span className="bm-hint">Draft and Archived posts are not public and drop out of the sitemap.</span>
+                        </div>
+                        <div className="cc-form-group">
+                          <label htmlFor="bm-published-at">Publish date &amp; time</label>
+                          <input
+                            id="bm-published-at"
+                            name="publishedAt"
+                            type="datetime-local"
+                            value={form.publishedAt || ''}
+                            onChange={handleChange}
+                            disabled={submitting}
+                          />
+                          <span className="bm-hint">Empty publishes now. A future time schedules the post; it goes live by itself.</span>
+                        </div>
+                        <div className="cc-form-group">
+                          <label htmlFor="bm-read-time"><FontAwesomeIcon icon={faClock} /> Read time (min)</label>
+                          <input
+                            id="bm-read-time"
+                            name="readTime"
+                            type="number"
+                            placeholder={`Auto (${contentMinutes})`}
+                            value={form.readTime || ''}
+                            onChange={handleChange}
+                            min="1"
+                            max="180"
+                            disabled={submitting}
+                          />
+                          <span className="bm-hint">Leave as is to recalculate when the article changes.</span>
+                        </div>
+                        <div className="cc-form-group">
+                          <span className="bm-label">Featured</span>
+                          <label className="bm-switch">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(form.featured)}
+                              onChange={(e) => setForm(p => ({ ...p, featured: e.target.checked }))}
+                              disabled={submitting}
+                            />
+                            <span>{form.featured ? 'Featured on the blog page' : 'Standard post'}</span>
+                          </label>
+                          <span className="bm-hint">Featured posts are listed first.</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {formTab === 'extras' && (
+                    <div className="bm-meta-pane">
+                      <div className="bm-subsection">
+                        <div className="bm-subsection-head">
+                          <h4><FontAwesomeIcon icon={faQuestionCircle} /> FAQs</h4>
+                          <button type="button" className="cc-secondary-btn" onClick={addFaq} disabled={submitting || (form.faqs || []).length >= 12}>
+                            <FontAwesomeIcon icon={faPlus} /> Add question
                           </button>
                         </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* ── TAB 2: MEDIA & COVER PHOTO ── */}
-              {formTab === 'media' && (
-                <div className="form-tab-pane">
-                  <div className="form-group">
-                    <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>
-                      <FontAwesomeIcon icon={faImage} /> Cover Photo Image URL
-                    </label>
-                    <input
-                      name="image"
-                      type="text"
-                      placeholder="https://images.unsplash.com/... or upload file below"
-                      value={form.image || ''}
-                      onChange={handleChange}
-                      disabled={submitting}
-                      style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>
-                      Or Upload Direct Cover Image File
-                    </label>
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
-                      onChange={handleImageUpload}
-                      disabled={submitting || imageUploading}
-                      style={{ height: '36px', padding: '4px 10px', fontSize: '12px' }}
-                    />
-                    {imageUploading && <div className="uploading-text" style={{ fontSize: '12px', color: '#2563eb', marginTop: '4px' }}><FontAwesomeIcon icon={faSpinner} spin /> Uploading file...</div>}
-                  </div>
-
-                  {/* Image Live Preview Box */}
-                  <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '12px', marginTop: '10px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: 700, color: '#1e3a8a', display: 'block', marginBottom: '8px' }}>
-                      Cover Photo Live Preview (Click image to enlarge)
-                    </label>
-                    {form.image ? (
-                      <div
-                        style={{ width: '220px', height: '140px', borderRadius: '6px', overflow: 'hidden', border: '1px solid #cbd5e1', cursor: 'pointer', background: '#ffffff' }}
-                        onClick={() => form.image && setPreviewLightboxUrl(mediaUrl(form.image))}
-                        title="Click to view enlarged image"
-                      >
-                        <img src={mediaUrl(form.image)} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { (e.target as HTMLImageElement).src = '/images/Main_LOGO.webp'; }} />
-                      </div>
-                    ) : (
-                      <div style={{ width: '220px', height: '100px', borderRadius: '6px', border: '1px dashed #cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', fontSize: '12px' }}>
-                        No Cover Image Selected
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* ── TAB 3: SEO, SCHEDULE & STATUS ── */}
-              {formTab === 'seo' && (
-                <div className="form-tab-pane">
-                  <div className="form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
-                    <div className="form-group">
-                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Meta Title (SEO Google Search)</label>
-                      <input
-                        name="metaTitle"
-                        placeholder="Leave empty to use blog title"
-                        value={form.metaTitle || ''}
-                        onChange={handleChange}
-                        disabled={submitting}
-                        maxLength={70}
-                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
-                      />
-                      <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>{(form.metaTitle || '').length}/70 chars</span>
-                    </div>
-
-                    <div className="form-group">
-                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Publish Status</label>
-                      <select
-                        name="status"
-                        value={form.status || 'published'}
-                        onChange={handleChange}
-                        disabled={submitting}
-                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 10px', fontSize: '13px' }}
-                      >
-                        {statusOptions.map(status => (
-                          <option key={status.id} value={status.id}>{status.name}</option>
+                        <p className="bm-hint">Optional. Shown at the end of the post and published as FAQ structured data. Plain text only; up to 12.</p>
+                        {(form.faqs || []).length === 0 && <div className="bm-empty-note">No FAQs yet.</div>}
+                        {(form.faqs || []).map((faq, index) => (
+                          <div key={index} className="bm-faq-row">
+                            <div className="cc-form-group">
+                              <label htmlFor={`bm-faq-q-${index}`}>Question {index + 1}</label>
+                              <input
+                                id={`bm-faq-q-${index}`}
+                                maxLength={200}
+                                value={faq.question}
+                                onChange={(e) => updateFaq(index, 'question', e.target.value)}
+                                disabled={submitting}
+                              />
+                            </div>
+                            <div className="cc-form-group">
+                              <label htmlFor={`bm-faq-a-${index}`}>Answer</label>
+                              <textarea
+                                id={`bm-faq-a-${index}`}
+                                rows={2}
+                                maxLength={1500}
+                                value={faq.answer}
+                                onChange={(e) => updateFaq(index, 'answer', e.target.value)}
+                                disabled={submitting}
+                              />
+                            </div>
+                            <button type="button" className="cc-action-btn del" onClick={() => removeFaq(index)} aria-label={`Remove question ${index + 1}`} title="Remove">
+                              <FontAwesomeIcon icon={faTrash} />
+                            </button>
+                          </div>
                         ))}
-                      </select>
+                      </div>
+
+                      <div className="bm-subsection">
+                        <div className="bm-subsection-head">
+                          <h4><FontAwesomeIcon icon={faNewspaper} /> Related posts</h4>
+                          <span className="bm-hint">{(form.relatedPosts || []).length}/6 picked</span>
+                        </div>
+                        <p className="bm-hint">Optional. Picked posts are shown under the article in this order; leave empty for automatic suggestions. Unpublished picks stay hidden until they go live.</p>
+                        {(form.relatedPosts || []).length > 0 && (
+                          <div className="cc-feature-pills-wrap">
+                            {(form.relatedPosts || []).map((id) => {
+                              const post = blogs.find((b) => b._id === id);
+                              return (
+                                <span key={id} className="cc-feature-pill">
+                                  {post ? post.title : 'Missing post'}
+                                  <button type="button" className="cc-feature-del" onClick={() => toggleRelated(id)} aria-label="Remove related post">×</button>
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+                        <div className="cc-search-wrap bm-related-search">
+                          <FontAwesomeIcon icon={faSearch} className="cc-search-icon" />
+                          <input
+                            className="cc-search-input"
+                            placeholder="Search posts to add…"
+                            value={relatedQuery}
+                            onChange={(e) => setRelatedQuery(e.target.value)}
+                          />
+                        </div>
+                        <ul className="bm-related-list">
+                          {relatedCandidates.slice(0, 8).map((b) => {
+                            const picked = (form.relatedPosts || []).includes(b._id);
+                            return (
+                              <li key={b._id}>
+                                <label>
+                                  <input
+                                    type="checkbox"
+                                    checked={picked}
+                                    onChange={() => toggleRelated(b._id)}
+                                    disabled={!picked && (form.relatedPosts || []).length >= 6}
+                                  />
+                                  <span className="bm-related-title">{b.title}</span>
+                                  {b.status !== 'published' && <span className={`bm-badge status ${b.status}`}>{b.status}</span>}
+                                </label>
+                              </li>
+                            );
+                          })}
+                          {relatedCandidates.length === 0 && <li className="bm-empty-note">No matching posts.</li>}
+                        </ul>
+                      </div>
                     </div>
-                  </div>
-
-                  <div className="form-group" style={{ marginBottom: '12px' }}>
-                    <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Meta Description (SEO Snippet)</label>
-                    <textarea
-                      name="metaDescription"
-                      placeholder="Brief description for search engines (max 160 chars)"
-                      value={form.metaDescription || ''}
-                      onChange={handleChange}
-                      rows={3}
-                      disabled={submitting}
-                      maxLength={160}
-                      style={{ padding: '8px 12px', fontSize: '13px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-                    />
-                    <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>{(form.metaDescription || '').length}/160 chars</span>
-                  </div>
-
-                  <div className="form-group" style={{ marginBottom: '12px' }}>
-                    <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Social share image (OG)</label>
-                    <input
-                      name="ogImage"
-                      placeholder="Leave empty to use the cover image"
-                      value={form.ogImage || ''}
-                      onChange={handleChange}
-                      disabled={submitting}
-                      style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
-                    />
-                    <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                      WhatsApp / Facebook preview. Empty uses the cover image.
-                    </span>
-                  </div>
-
-                  <div className="form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
-                    <div className="form-group">
-                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Scheduled Publish Date &amp; Time</label>
-                      <input
-                        name="publishedAt"
-                        type="datetime-local"
-                        value={form.publishedAt || ''}
-                        onChange={handleChange}
-                        disabled={submitting}
-                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
-                      />
-                    </div>
-
-                    <div className="form-group">
-                      <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>
-                        <FontAwesomeIcon icon={faClock} /> Estimated Read Time (min)
-                      </label>
-                      <input
-                        name="readTime"
-                        type="number"
-                        placeholder="Auto-calculated from content"
-                        value={form.readTime || ''}
-                        onChange={handleChange}
-                        min="1"
-                        disabled={submitting}
-                        style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="form-group" style={{ marginBottom: '12px' }}>
-                    <label style={{ fontSize: '12.5px', fontWeight: 650, color: '#1e293b', marginBottom: '4px' }}>Public URL slug</label>
-                    <input
-                      name="slug"
-                      placeholder="auto-from-title (edit only if you need a custom URL)"
-                      value={form.slug || ''}
-                      onChange={handleChange}
-                      disabled={submitting}
-                      style={{ height: '36px', borderRadius: '6px', border: '1px solid #cbd5e1', padding: '0 12px', fontSize: '13px' }}
-                    />
-                    <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                      Live path: /blog/{form.slug || 'your-title'}
-                    </span>
-                  </div>
-
-                  {/* Featured Post Toggle Badge */}
-                  <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '10px 14px', marginTop: '10px' }}>
-                    <div
-                      onClick={() => setForm(p => ({ ...p, featured: !p.featured }))}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        cursor: 'pointer',
-                        fontSize: '12px',
-                        fontWeight: 650,
-                        padding: '4px 10px',
-                        borderRadius: '6px',
-                        background: form.featured ? '#fef9c3' : '#ffffff',
-                        color: form.featured ? '#854d0e' : '#475569',
-                        border: form.featured ? '1px solid #fef08a' : '1px solid #cbd5e1',
-                        userSelect: 'none'
-                      }}
-                      title="Click to toggle Featured Blog status"
-                    >
-                      <span>{form.featured ? '⭐ Featured Post (Highlighted on Blog Page)' : '☆ Standard Post'}</span>
-                    </div>
-                  </div>
+                  )}
                 </div>
-              )}
 
-              {formError && <div className="error-message" style={{ marginTop: '10px', color: '#dc2626', fontSize: '13px' }}>{formError}</div>}
+                <aside className="bm-seo-panel" aria-label="SEO checklist">
+                  <div className="bm-seo-panel-head">
+                    <h4>SEO checklist</h4>
+                    <span>{seoScore.pass}/{seoScore.total}</span>
+                  </div>
+                  <ul className="bm-seo-list">
+                    {seoChecks.map((check) => (
+                      <li key={check.id} className={`bm-seo-item is-${check.level}`}>
+                        <FontAwesomeIcon icon={check.level === 'pass' ? faCheck : (check.level === 'warn' ? faExclamationTriangle : faTimes)} className="bm-seo-icon" />
+                        <div>
+                          <strong>{check.label}</strong>
+                          <span>{check.detail}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="bm-hint">The canonical URL is always the post&apos;s own /blog/ address.</p>
+                </aside>
+              </div>
 
-              {/* Bottom Submit Action Bar */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  marginTop: '16px',
-                  paddingTop: '12px',
-                  borderTop: '1px solid #cbd5e1',
-                  background: '#f8fafc',
-                  padding: '10px 14px',
-                  borderRadius: '6px'
-                }}
-              >
-                <span style={{ fontSize: '12.5px', color: '#475569', fontWeight: 600 }}>
-                  Word Count: <strong style={{ color: '#1e3a8a' }}>{form.content ? form.content.replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length : 0} words</strong>
-                </span>
+              {formError && <div className="bm-alert is-error bm-form-error" role="alert">{formError}</div>}
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <button
-                    type="submit"
-                    style={{
-                      height: '36px',
-                      padding: '0 20px',
-                      fontSize: '12.5px',
-                      fontWeight: 650,
-                      background: '#1e3a8a',
-                      color: '#ffffff',
-                      border: '1px solid #1e3a8a',
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                    disabled={submitting}
-                  >
-                    <FontAwesomeIcon icon={submitting ? faSpinner : (editingId ? faEdit : faPlus)} spin={submitting} />
-                    {submitting ? 'Saving...' : (editingId ? 'Update Blog' : 'Save & Publish Blog')}
+              <div className="cc-form-actions bm-form-actions">
+                <span className="bm-hint">{contentWords} words · ~{contentMinutes} min read</span>
+                <div className="bm-form-actions-buttons">
+                  <button type="button" className="cc-secondary-btn" onClick={resetForm} disabled={submitting}>
+                    Cancel
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={handlePreviewDraft}
-                    style={{
-                      height: '36px',
-                      padding: '0 14px',
-                      fontSize: '12.5px',
-                      fontWeight: 650,
-                      background: '#eff6ff',
-                      color: '#1e3a8a',
-                      border: '1px solid #bfdbfe',
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                    disabled={submitting}
-                  >
+                  <button type="button" className="cc-secondary-btn" onClick={handlePreviewDraft} disabled={submitting}>
                     <FontAwesomeIcon icon={faEye} /> Preview
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={resetForm}
-                    className="back-button"
-                    style={{ height: '36px', padding: '0 14px', fontSize: '12px', fontWeight: 600 }}
-                    disabled={submitting}
-                  >
-                    Cancel
+                  <button type="submit" className="cc-primary-btn" disabled={submitting}>
+                    <FontAwesomeIcon icon={submitting ? faSpinner : (editingId ? faEdit : faPlus)} spin={submitting} />
+                    {submitting ? 'Saving…' : submitLabel}
                   </button>
                 </div>
               </div>
@@ -2184,6 +2446,11 @@ const BlogManager: React.FC = () => {
                   <div className="bm-card-badges-row">
                     <span className="bm-badge category">{blog.category?.replace('-', ' ').toUpperCase()}</span>
                     <span className={`bm-badge status ${blog.status}`}>{blog.status}</span>
+                    {!blog.trashed && publicState(blog) === 'scheduled' && (
+                      <span className="bm-badge status draft" title={new Date(blog.publishedAt || '').toLocaleString('en-IN')}>
+                        scheduled {new Date(blog.publishedAt || '').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                      </span>
+                    )}
                     {blog.featured && <span className="bm-badge featured">⭐ Featured</span>}
                     {blog.trashed && <span className="bm-badge trashed">🗑️ Trashed</span>}
                   </div>
@@ -2226,7 +2493,7 @@ const BlogManager: React.FC = () => {
                         <button onClick={() => handleEdit(blog)} className="edit-btn" disabled={submitting}>
                           <FontAwesomeIcon icon={faEdit} /> Edit
                         </button>
-                        {blog.slug && blog.status === 'published' && (
+                        {blog.slug && publicState(blog) === 'live' && (
                           <a
                             href={`/blog/${blog.slug}`}
                             target="_blank"

@@ -450,7 +450,7 @@ const writeBlogArticleSnapshots = (articles) => {
       continue;
     }
     const html = fs.readFileSync(routeFile, 'utf8');
-    const next = applyBlogArticleSnapshot(html, blog);
+    const next = applyBlogArticleSnapshot(html, blog, { catalog: articles });
     if (next === html) {
       console.warn(`[Prerender] Skipped article snapshot for /${route}`);
       continue;

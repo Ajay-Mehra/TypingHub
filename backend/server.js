@@ -288,6 +288,8 @@ app.use(express.json({
 app.use(express.urlencoded({ extended: true, limit: jsonBodyLimit }));
 app.use(cookieParser());
 app.use(mongoSanitize());
+// Must run before xss-clean; see utils/blogAdmin.js.
+app.use(require('./utils/blogAdmin').captureRawBlogContent);
 app.use(xss());
 app.use(hpp());
 app.use(compression());
@@ -407,6 +409,8 @@ app.get('/pricing.md', (req, res, next) => {
 
 // Normalize document URLs before express.static can redirect a build directory.
 app.use(frontendRedirects);
+// /blog/<renamed-slug> -> 301 to the post's current slug.
+app.use(require('./middleware/blogSlugRedirects').blogSlugRedirects);
 
 // Serve static frontend build assets if available
 if (fs.existsSync(BUILD_FRONTEND_DIR)) {

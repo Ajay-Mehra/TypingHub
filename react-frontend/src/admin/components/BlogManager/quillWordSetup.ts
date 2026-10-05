@@ -195,18 +195,24 @@ export const wordModules = {
               headers: { Authorization: `Bearer ${token}` },
               body: formData,
             });
-            if (!response.ok) throw new Error('Image upload failed');
+            if (!response.ok) {
+              const errorData = await response.json().catch(() => ({}));
+              throw new Error(errorData.message || 'Image upload failed');
+            }
             const data = await response.json();
             const quill = this.quill;
             if (quill) {
               const range = quill.getSelection(true);
-              quill.insertEmbed(range.index, 'image', data.url);
+              quill.insertEmbed(range.index, 'image', data.url, 'user');
+              // Alt text for the inline image (accessibility + image search).
+              const alt = window.prompt('Describe this image (alt text):', '') || '';
+              if (alt.trim()) quill.formatText(range.index, 1, 'alt', alt.trim().slice(0, 160), 'user');
               quill.setSelection(range.index + 1);
             }
           } catch (err) {
             console.error('Image upload error:', err);
             alert(
-              'Failed to upload image. Supported formats: PNG, JPG, JPEG, GIF, WEBP, SVG. Max size: 5MB.'
+              `${err instanceof Error ? err.message : 'Failed to upload image'}. Supported formats: PNG, JPG, GIF, WEBP. Max size: 5 MB.`
             );
           }
         };
