@@ -355,7 +355,7 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
           WhatsApp
         </a>
         <a
-          href="https://t.me/TypingHub_in"
+          href="https://t.me/TypingHubOfficial"
           target="_blank"
           rel="noopener noreferrer"
           className="th-btn th-btn--sm th-btn--secondary"
