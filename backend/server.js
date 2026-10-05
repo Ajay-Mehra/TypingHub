@@ -125,6 +125,9 @@ const securityConfig = {
           // Sodar fetches its config from ep1 on every AdSense page view.
           'https://*.adtrafficquality.google',
           'https://stats.g.doubleclick.net',
+          // AdSense reports its own load timings to csi.gstatic.com; blocking it
+          // logs a console error on every page view.
+          'https://csi.gstatic.com',
           // Consent messages fetch their settings from the same host.
           'https://fundingchoicesmessages.google.com',
           'https://accounts.google.com'
@@ -213,6 +216,13 @@ app.use((req, res, next) => {
   next();
 });
 app.use(helmet(securityConfig.helmet));
+// Chrome is removing unload handlers; opting out now stops third-party
+// scripts (AdSense measurement) registering deprecated ones. pagehide and
+// visibilitychange still fire.
+app.use((req, res, next) => {
+  res.setHeader('Permissions-Policy', 'unload=()');
+  next();
+});
 app.use(cors(securityConfig.cors));
 
 // Rate limiting is ON by default in EVERY environment. It used to be skipped

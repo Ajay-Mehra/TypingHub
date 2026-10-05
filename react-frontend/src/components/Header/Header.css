@@ -161,13 +161,14 @@ header .header-telegram-mobile {
   display: none !important;
 }
 
-/* Compact Telegram chip — official blue so it is not another grey nav link */
+/* Compact Telegram chip — Telegram blue, one shade darker so the white
+   label keeps 4.5:1 contrast (#229ed9 was 3:1) */
 .nav-links a.header-telegram-chip {
   margin-left: 10px;
   padding: 5px 10px;
   color: #ffffff;
-  background: #229ed9;
-  border: 1px solid #1e96ce;
+  background: #147ab0;
+  border: 1px solid #136fa1;
   font-weight: 700;
 }
 
@@ -178,8 +179,8 @@ header .header-telegram-mobile {
 
 .nav-links a.header-telegram-chip:hover,
 .nav-links a.header-telegram-chip:focus-visible {
-  background: #1c8fc8;
-  border-color: #1879a8;
+  background: #0f6a9a;
+  border-color: #0d5f8a;
   color: #ffffff;
 }
 
@@ -553,8 +554,8 @@ body.nav-open {
     margin-top: 4px;
     justify-content: flex-start;
     color: #ffffff !important;
-    background: #229ed9 !important;
-    border: 1px solid #1e96ce !important;
+    background: #147ab0 !important;
+    border: 1px solid #136fa1 !important;
     font-weight: 700 !important;
   }
 

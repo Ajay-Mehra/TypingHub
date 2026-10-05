@@ -10,30 +10,54 @@ const bootstrap = template.match(/<script>\s*(window\.dataLayer[\s\S]*?)<\/scrip
 const adsBootstrap = template.match(/<script>\s*(\(function deferThirdParties\(\)[\s\S]*?)<\/script>/)[1];
 
 for (const hostname of ['typinghub.in', 'www.typinghub.in', 'localhost', '127.0.0.1']) {
-  const appended = [];
-  const context = {
-    location: { hostname },
-    document: {
-      readyState: 'loading',
-      createElement: () => ({}),
-      getElementById: id => appended.find(script => script.id === id),
-      head: { appendChild: script => appended.push(script) }
-    },
-    addEventListener: () => assert.fail('Analytics must not depend on a later load event'),
-  };
-  context.window = context;
-  vm.runInNewContext(bootstrap, context);
-  const local = ['localhost', '127.0.0.1'].includes(hostname);
-  assert.equal(appended.length, local ? 0 : 1);
-  assert.equal(context['ga-disable-G-815F7YF0FN'] === true, local);
-  assert.equal(context.dataLayer[1][1], 'G-815F7YF0FN');
-  assert.equal(context.dataLayer[1][2].send_page_view, false,
-    'The router reports every view, so the config command must not send one too');
-  if (!local) {
+  for (const frameRuns of [true, false]) {
+    const appended = [];
+    const frames = [];
+    const timers = [];
+    const context = {
+      location: { hostname },
+      document: {
+        readyState: 'loading',
+        createElement: () => ({}),
+        getElementById: id => appended.find(script => script.id === id),
+        head: { appendChild: script => appended.push(script) }
+      },
+      addEventListener: () => assert.fail('Analytics must not depend on a later load event'),
+      requestAnimationFrame: callback => frames.push(callback),
+      setTimeout: (callback, delay) => timers.push({ callback, delay }),
+    };
+    context.window = context;
+    vm.runInNewContext(bootstrap, context);
+    const local = ['localhost', '127.0.0.1'].includes(hostname);
+    assert.equal(appended.length, 0, 'The tag must not compete with the first paint');
+    assert.equal(context['ga-disable-G-815F7YF0FN'] === true, local);
+    assert.equal(context.dataLayer[1][1], 'G-815F7YF0FN');
+    assert.equal(context.dataLayer[1][2].send_page_view, false,
+      'The router reports every view, so the config command must not send one too');
+    if (local) {
+      assert.equal(frames.length + timers.length, 0, 'Local development never schedules the tag');
+      continue;
+    }
+    const fallback = timers.find(timer => timer.delay > 0);
+    assert.ok(fallback && fallback.delay <= 1500,
+      'A short timer must load the tag where frames never run (background tabs)');
+    if (frameRuns) {
+      // Right after the first frame: the frame callback queues a zero-delay task.
+      assert.equal(frames.length, 1);
+      frames[0]();
+      const afterFrame = timers.find(timer => timer.delay === 0);
+      assert.ok(afterFrame, 'The frame callback must defer the download to the next task');
+      afterFrame.callback();
+    } else {
+      fallback.callback();
+    }
+    assert.equal(appended.length, 1);
     assert.equal(appended[0].async, true);
     assert.equal(appended[0].fetchPriority, 'low');
     assert.equal(appended[0].src, 'https://www.googletagmanager.com/gtag/js?id=G-815F7YF0FN');
+    for (const timer of timers) timer.callback();
     vm.runInNewContext(bootstrap, context);
+    for (const timer of timers) timer.callback();
     assert.equal(appended.length, 1, 'Do not download the tag twice');
   }
 }
@@ -131,7 +155,7 @@ const permits = (page, tag, url) => page.evaluate((tag, url) => new Promise(reso
       'https://www.google-analytics.com', 'https://region1.google-analytics.com',
       'https://www.googletagmanager.com', 'https://www.google.com',
       'https://ep1.adtrafficquality.google', 'https://stats.g.doubleclick.net',
-      'https://accounts.google.com']) {
+      'https://csi.gstatic.com', 'https://accounts.google.com']) {
       assert.equal(await page.evaluate(url => fetch(url + '/g/collect').then(r => r.status).catch(() => 0), origin), 204, `CSP blocked ${origin}`);
     }
     for (const origin of ['https://untrusted.invalid', 'https://analytics.google.com.untrusted.invalid',

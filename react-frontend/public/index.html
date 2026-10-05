@@ -206,18 +206,27 @@
       // browser history events" to stay off in the GA4 stream's Enhanced
       // Measurement settings, which fires independently of this parameter.
       gtag('config', 'G-815F7YF0FN', { send_page_view: false });
-      // Start the non-blocking download immediately: waiting for window.load
-      // can miss short visits when an image or another resource is slow.
-      // Low fetch priority gives critical fonts/styles network preference.
-      (function loadAnalytics() {
+      // Start the download right after the first frame: waiting for
+      // window.load can miss short visits when an image or another resource
+      // is slow, while starting with the HTML made the 190 KB tag compete
+      // with the first paint. Commands above stay queued in dataLayer. The
+      // 1.5 s timer covers background tabs, where requestAnimationFrame
+      // does not run. Low fetch priority keeps fonts/styles ahead of it.
+      (function scheduleAnalytics() {
         if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return;
-        if (document.getElementById('th-google-analytics')) return;
-        var script = document.createElement('script');
-        script.id = 'th-google-analytics';
-        script.async = true;
-        script.fetchPriority = 'low';
-        script.src = 'https://www.googletagmanager.com/gtag/js?id=G-815F7YF0FN';
-        document.head.appendChild(script);
+        function loadAnalytics() {
+          if (document.getElementById('th-google-analytics')) return;
+          var script = document.createElement('script');
+          script.id = 'th-google-analytics';
+          script.async = true;
+          script.fetchPriority = 'low';
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=G-815F7YF0FN';
+          document.head.appendChild(script);
+        }
+        if (window.requestAnimationFrame) {
+          window.requestAnimationFrame(function () { window.setTimeout(loadAnalytics, 0); });
+        }
+        window.setTimeout(loadAnalytics, 1500);
       })();
     </script>
     

@@ -280,6 +280,29 @@ const inlineHomepageStyles = (html) => {
   };
 };
 
+// The Home snapshot paints without JavaScript, so its bundle and the fallback
+// stylesheet only need to start after the first frame. Starting them with the
+// HTML made both compete with the first paint on slow phones, and Lighthouse
+// counts every request begun before LCP towards it. The 1.5 s timer covers
+// background tabs, where requestAnimationFrame does not run.
+const deferHomepageAssets = (html) => {
+  const scriptPattern = /<script defer="defer" src="(\/static\/js\/main\.[^"]+\.js)"><\/script>/;
+  const linkPattern = /<link href="(\/static\/css\/main\.[^"]+\.css)" rel="stylesheet" media="print" onload="this\.media='all'">/;
+  const script = html.match(scriptPattern);
+  const link = html.match(linkPattern);
+  if (!script || !link) {
+    throw new Error('Could not find the homepage bundle or fallback stylesheet to defer.');
+  }
+  const loader = `<script>!function(){var d=!1;function g(){if(!d){d=!0;var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(link[1])};l.media="print";l.onload=function(){this.media="all"};document.head.appendChild(l);var s=document.createElement("script");s.src=${JSON.stringify(script[1])};document.head.appendChild(s)}}window.requestAnimationFrame&&requestAnimationFrame(function(){setTimeout(g,0)});setTimeout(g,1500)}()</script>`;
+  if (!html.includes('</body>')) {
+    throw new Error('Could not find </body> in the homepage HTML.');
+  }
+  return html
+    .replace(script[0], '')
+    .replace(link[0], '')
+    .replace('</body>', `${loader}</body>`);
+};
+
 const fetchWithTimeout = async (url, ms = 8000) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
@@ -568,7 +591,7 @@ const prerenderHomepage = async () => {
       `<div id="root" data-prerendered="home">${rootMarkup}</div>`
     );
     const homepage = inlineHomepageStyles(homepageWithMarkup);
-    fs.writeFileSync(TEMPLATE_PATH, homepage.html, 'utf8');
+    fs.writeFileSync(TEMPLATE_PATH, deferHomepageAssets(homepage.html), 'utf8');
     console.log(`Generated responsive homepage HTML (${Buffer.byteLength(rootMarkup)} bytes) with ${homepage.bytes} bytes of inline first-paint CSS.`);
 
     // Load the generated file once more to prove that React can attach to the
