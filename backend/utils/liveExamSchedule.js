@@ -16,7 +16,7 @@ const LANGUAGES = ['English', 'Hindi'];
 const LIMITS = {
   name: 120,
   passage: 20000,
-  passages: 10,
+  passages: 20,
   minDuration: 1,
   maxDuration: 60
 };
