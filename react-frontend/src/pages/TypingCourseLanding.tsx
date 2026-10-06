@@ -645,9 +645,8 @@ const TypingCourseLanding: React.FC = () => {
                 <p className="tcl-plan-desc">Targeted practice for one selected government exam course</p>
               </div>
               <div className="tcl-price-display">
-                {examPlan.sameOriginal && (
-                  <span className="tcl-mrp">M.R.P. <span>₹{examPlan.minOriginal}</span></span>
-                )}
+                {/* Always one M.R.P. line, so the feature lists of all three cards start level. */}
+                <span className="tcl-mrp">M.R.P. {examPlan.sameOriginal ? '' : 'from '}<span>₹{examPlan.minOriginal}</span></span>
                 <div className="tcl-price-row">
                   {!examPlan.samePrice && <span className="tcl-period" style={{ marginRight: '6px' }}>from</span>}
                   <span className="tcl-currency">₹</span>
