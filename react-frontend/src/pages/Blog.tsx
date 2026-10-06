@@ -394,7 +394,10 @@ const Blog: React.FC = () => {
     return blogs.filter(b => b._id !== currentBlog._id && b.category === currentBlog.category).slice(0, 3);
   };
 
-  const currentBlogs = filteredBlogs.slice(0, currentPage * blogsPerPage);
+  // The prerendered snapshot lists every article so crawlers reach posts that
+  // visitors load by scrolling; /blog is not hydrated, so this cannot mismatch.
+  const isSnapshot = typeof navigator !== 'undefined' && navigator.webdriver === true;
+  const currentBlogs = isSnapshot ? filteredBlogs : filteredBlogs.slice(0, currentPage * blogsPerPage);
 
   return (
     <main id="blog-page" className="main-content">
@@ -698,8 +701,8 @@ const Blog: React.FC = () => {
         </div>
         
         {/* Infinite Scroll Observer */}
-        {hasMore && (
-          <div 
+        {hasMore && !isSnapshot && (
+          <div
             ref={setObserverTarget} 
             className="blog-infinite-scroll-trigger" 
             style={{ height: '40px', margin: '20px 0', textAlign: 'center' }}

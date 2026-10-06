@@ -107,7 +107,7 @@ const byRoute = {
   'rajasthan-high-court-test': pack('highcourt', 'mistakes', 'hindi'),
   'punjab-haryana-high-court-test': pack('highcourt', 'mistakes', 'wpm'),
   'bombay-high-court-test': pack('highcourt', 'mistakes', 'wpm'),
-  'typing-test': pack('cgl', 'chsl', 'mistakes', 'routine'),
+  'typing-test': pack('cgl', 'chsl', 'mistakes', 'beginners'),
   'exam-wise-test': HUB_RELATED_GUIDES,
   'live-typing-test': pack('mistakes', 'fourWeek', 'routine')
 };
