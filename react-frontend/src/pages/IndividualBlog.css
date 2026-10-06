@@ -1877,3 +1877,22 @@
 #blog-page.individual-blog-page nav.ib-breadcrumb {
   display: block;
 }
+
+/* Author callout boxes with their own background (dark CTA panels in older
+   posts): text inside inherits the box colour instead of the article's dark
+   text colour. data-ib-callout is set on the page; the attribute selector
+   covers the crawler HTML before React renders. */
+#blog-page .ind-article-body [data-ib-callout] :is(h2, h3, h4, h5, h6, p, li, strong, em, b, i, span, small):not([style*="color"]),
+#blog-page .ind-article-body div[style*="background"] :is(h2, h3, h4, h5, h6, p, li, strong, em, b, i, span, small):not([style*="color"]) {
+  color: inherit !important;
+}
+
+#blog-page .ind-article-body [data-ib-callout] h2::after,
+#blog-page .ind-article-body [data-ib-callout] h3::after {
+  display: none;
+}
+
+#blog-page .ind-article-body [data-ib-callout] a,
+#blog-page .ind-article-body div[style*="background"] a {
+  text-decoration: none !important;
+}

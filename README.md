@@ -73,7 +73,7 @@ optional structured courses, QR-verified practice certificates and daily live te
   <tr>
     <td width="33%" valign="top">
       <h3>⌨️ Exam-pattern tests</h3>
-      Timed English and Hindi passages shaped to each exam's skill test, with the exam's own duration and backspace rules.
+      Timed English passages shaped to each exam's skill test, with the exam's own duration and backspace rules.
     </td>
     <td width="33%" valign="top">
       <h3>📊 Instant report</h3>
@@ -100,8 +100,8 @@ optional structured courses, QR-verified practice certificates and daily live te
   </tr>
   <tr>
     <td valign="top">
-      <h3>🔤 Hindi layouts</h3>
-      Mangal (Inscript and Remington Gail), Kruti Dev 010 and DevLys 010, alongside English QWERTY.
+      <h3>🛠️ Custom tests</h3>
+      Build your own practice test with your own passage, timer and backspace rule.
     </td>
     <td valign="top">
       <h3>✉️ Branded emails</h3>

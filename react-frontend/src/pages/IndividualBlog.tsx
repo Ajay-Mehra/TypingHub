@@ -166,18 +166,28 @@ const processArticle = (blog: Blog): ProcessedArticle => {
     const KEEP_WIDTH = new Set(['IMG', 'IFRAME', 'VIDEO', 'TABLE', 'COL', 'COLGROUP', 'SVG']);
     const KEEP_BG = new Set(['DIV', 'BLOCKQUOTE', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'FIGURE']);
     doc.querySelectorAll('[style]').forEach((el) => {
-      let cleaned = (el.getAttribute('style') || '')
+      const original = el.getAttribute('style') || '';
+      // A box with its own background (e.g. a dark CTA callout) keeps its
+      // text colours, and so does everything inside it; stripping only the
+      // colour left dark text on a dark background.
+      const isCallout = KEEP_BG.has(el.tagName) && /background/i.test(original);
+      if (isCallout) el.setAttribute('data-ib-callout', '');
+      const keepColours = isCallout || Boolean(el.closest('[data-ib-callout]'));
+      let cleaned = original
         .replace(/white-space\s*:\s*[^;]+;?/gi, '')
         .replace(/font-family\s*:\s*[^;]+;?/gi, '')
         .replace(/font-size\s*:\s*[^;]+;?/gi, '')
-        .replace(/line-height\s*:\s*[^;]+;?/gi, '')
-        .replace(/(?:^|;)\s*color\s*:\s*[^;]+;?/gi, ';');
+        .replace(/line-height\s*:\s*[^;]+;?/gi, '');
+      cleaned = keepColours
+        // Inline !important beats the article's colour rules.
+        ? cleaned.replace(/(^|;)\s*color\s*:\s*([^;!]+?)\s*(?:!important)?\s*(?=;|$)/gi, '$1color:$2 !important')
+        : cleaned.replace(/(?:^|;)\s*color\s*:\s*[^;]+;?/gi, ';');
       if (!KEEP_WIDTH.has(el.tagName)) {
         cleaned = cleaned
           .replace(/(?:max-|min-)?width\s*:\s*[^;]+;?/gi, '')
           .replace(/float\s*:\s*[^;]+;?/gi, '');
       }
-      if (!KEEP_BG.has(el.tagName)) {
+      if (!KEEP_BG.has(el.tagName) && !keepColours) {
         cleaned = cleaned.replace(/background(?:-color)?\s*:\s*[^;]+;?/gi, '');
       }
       cleaned = cleaned.replace(/^;+|;+$/g, '').replace(/;;+/g, ';').trim();

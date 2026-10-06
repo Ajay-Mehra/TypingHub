@@ -94,12 +94,13 @@ const buildArticleSchema = (blog, faqs) => JSON.stringify(buildBlogSchema(blog, 
 
 // Author type overrides the React page also strips: the article CSS owns
 // font, size, line height and text colour. Backgrounds (callout boxes) stay.
-const cleanInlineStyle = (style) => style
+// A box with its own background keeps its text colour (children inherit it
+// through the article CSS), so a dark callout never ends up with dark text.
+const cleanInlineStyle = (style) => (/background/i.test(style) ? style : style.replace(/(?:^|;)\s*color\s*:\s*[^;]+;?/gi, ';'))
   .replace(/white-space\s*:\s*[^;]+;?/gi, '')
   .replace(/font-family\s*:\s*[^;]+;?/gi, '')
   .replace(/font-size\s*:\s*[^;]+;?/gi, '')
   .replace(/line-height\s*:\s*[^;]+;?/gi, '')
-  .replace(/(?:^|;)\s*color\s*:\s*[^;]+;?/gi, ';')
   .replace(/^[\s;]+|[\s;]+$/g, '')
   .replace(/;;+/g, ';')
   .trim();

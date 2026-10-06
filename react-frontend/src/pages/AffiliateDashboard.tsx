@@ -179,7 +179,7 @@ const CopyRow: React.FC<{ label: string; value: string; onCopied: (text: string)
 
 // Same navy strip and hero as /partners and the trust pages; the dashboard
 // panels render below it.
-const PartnerShell: React.FC<{ title: React.ReactNode; lead: React.ReactNode; chips?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode }> = ({ title, lead, chips, actions, children }) => (
+const PartnerShell: React.FC<{ title: React.ReactNode; lead: React.ReactNode; chips?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode ; account?: { email: string; onSignOut: () => void } }> = ({ title, lead, chips, actions, children , account }) => (
   <div id="partner-dashboard-shell" className="about-page">
     <aside className="au-strip au-strip-top" aria-label="Partner console">
       <div className="au-strip-inner">
@@ -190,10 +190,20 @@ const PartnerShell: React.FC<{ title: React.ReactNode; lead: React.ReactNode; ch
             <strong>Partner Dashboard · Links, Verified Sales &amp; Payouts</strong>
           </div>
         </div>
-        <div className="au-strip-note">
-          <FontAwesomeIcon icon={faCheckCircle} />
-          <span>Commission on verified course sales · New Delhi, India</span>
-        </div>
+        {account ? (
+          <div className="cad-strip-account">
+            <span className="cad-strip-email" title={account.email}>{account.email}</span>
+            <button type="button" className="cad-strip-signout" onClick={account.onSignOut}>
+              <FontAwesomeIcon icon={faSignOutAlt} aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
+          </div>
+        ) : (
+          <div className="au-strip-note">
+            <FontAwesomeIcon icon={faCheckCircle} />
+            <span>Commission on verified course sales · New Delhi, India</span>
+          </div>
+        )}
       </div>
     </aside>
     <div className="about-content-wrapper">
@@ -320,12 +330,7 @@ const AffiliateDashboard: React.FC = () => {
     setFeedback(null);
   }, [logout]);
 
-  const signOutButton = (
-    <button type="button" className="about-btn about-btn-secondary" onClick={signOut}>
-      <FontAwesomeIcon icon={faSignOutAlt} aria-hidden="true" />
-      <span>Sign out</span>
-    </button>
-  );
+  const account = user ? { email: user.email, onSignOut: signOut } : undefined;
 
   if (!user) {
     return (
@@ -369,14 +374,12 @@ const AffiliateDashboard: React.FC = () => {
           lead={state === 'loading' ? 'Loading your partner account…' : state === 'error' ? loadError : 'Link this account to your partner profile to open your dashboard.'}
           chips={SHELL_CHIPS}
           actions={state === 'error' ? (
-            <>
-              <button type="button" className="about-btn about-btn-primary" onClick={load}>
-                <span>Try again</span>
-                <FontAwesomeIcon icon={faArrowRight} className="btn-arrow" />
-              </button>
-              {signOutButton}
-            </>
-          ) : signOutButton}
+            <button type="button" className="about-btn about-btn-primary" onClick={load}>
+              <span>Try again</span>
+              <FontAwesomeIcon icon={faArrowRight} className="btn-arrow" />
+            </button>
+          ) : undefined}
+          account={account}
         >
           {state === 'not_partner' && <ClaimPanel onLinked={load} email={user.email} onSignOut={signOut} />}
         </PartnerShell>
@@ -400,7 +403,7 @@ const AffiliateDashboard: React.FC = () => {
           <span className="trust-chip"><FontAwesomeIcon icon={faWallet} aria-hidden="true" /> {formatRate(rate)} commission</span>
         </>
       )}
-      actions={signOutButton}
+      account={account}
     >
       {profile.status === 'suspended' && (
         <div className="cad-callout is-danger" role="status">
