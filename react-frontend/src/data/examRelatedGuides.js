@@ -74,6 +74,21 @@ const G = {
     title: '4-week plan to 35 WPM',
     sub: 'CHSL and court qualifying',
     path: '/blog/four-week-plan-to-cross-35-wpm-chsl-court'
+  },
+  supremeCourt: {
+    title: 'Supreme Court JCA typing test',
+    sub: '35 WPM, 10 minutes, 3% mistakes',
+    path: '/blog/supreme-court-jca-typing-test-35-wpm-10-minutes-3-percent-mistakes'
+  },
+  kvs: {
+    title: 'KVS and NVS JSA typing test',
+    sub: 'Corrigendum-2: 35 / 30 WPM',
+    path: '/blog/kvs-nvs-jsa-typing-test-35-wpm-english-30-wpm-hindi-corrigendum-2'
+  },
+  cpct: {
+    title: 'MP CPCT typing test',
+    sub: '30 / 20 net WPM, 15 minutes each',
+    path: '/blog/mp-cpct-typing-test-30-wpm-english-20-wpm-hindi-15-minutes-scorecard'
   }
 };
 
@@ -93,15 +108,15 @@ const byRoute = {
   'bihar-police-test': pack('hindi', 'mistakes', 'routine'),
   'aiims-crc-test': pack('mistakes', 'routine', 'wpm'),
   'allahabad-high-court-test': pack('highcourt', 'mistakes', 'wpm'),
-  'kvs-nvs-test': pack('hands', 'beginners', 'routine'),
+  'kvs-nvs-test': pack('kvs', 'beginners', 'routine'),
   'delhi-police-hcm-test': pack('delhiPolice', 'mistakes', 'wpm'),
   'epfo-ssa-test': pack('epfo', 'backspace', 'mistakes'),
   'rsmssb-ldc-test': pack('mistakes', 'hindi', 'routine'),
   'upsssc-junior-assistant-test': pack('hindi', 'mistakes', 'routine'),
-  'mp-cpct-test': pack('mistakes', 'routine', 'wpm'),
+  'mp-cpct-test': pack('cpct', 'hindi', 'wpm'),
   'psssb-clerk-test': pack('mistakes', 'hindi', 'routine'),
   'district-court-test': pack('highcourt', 'mistakes', 'wpm'),
-  'supreme-court-jca-test': pack('highcourt', 'mistakes', 'wpm'),
+  'supreme-court-jca-test': pack('supremeCourt', 'highcourt', 'fourWeek'),
   'delhi-high-court-test': pack('highcourt', 'mistakes', 'wpm'),
   'patna-high-court-test': pack('highcourt', 'mistakes', 'wpm'),
   'rajasthan-high-court-test': pack('highcourt', 'mistakes', 'hindi'),
