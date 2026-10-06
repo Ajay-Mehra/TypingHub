@@ -281,10 +281,11 @@ const inlineHomepageStyles = (html) => {
 };
 
 // The Home snapshot paints without JavaScript, so its bundle and the fallback
-// stylesheet only need to start after the first frame. Starting them with the
-// HTML made both compete with the first paint on slow phones, and Lighthouse
-// counts every request begun before LCP towards it. The 1.5 s timer covers
-// background tabs, where requestAnimationFrame does not run.
+// stylesheet only start once the hero text has painted with its font (see
+// thAfterPaint in index.html). Starting them with the HTML, or on the first
+// frame, let them land before the hero's final paint on slow phones, and
+// Lighthouse counts every request begun before LCP towards it. The 1.5 s
+// timer covers background tabs, where requestAnimationFrame does not run.
 const deferHomepageAssets = (html) => {
   const scriptPattern = /<script defer="defer" src="(\/static\/js\/main\.[^"]+\.js)"><\/script>/;
   const linkPattern = /<link href="(\/static\/css\/main\.[^"]+\.css)" rel="stylesheet" media="print" onload="this\.media='all'">/;
@@ -293,7 +294,7 @@ const deferHomepageAssets = (html) => {
   if (!script || !link) {
     throw new Error('Could not find the homepage bundle or fallback stylesheet to defer.');
   }
-  const loader = `<script>!function(){var d=!1;function g(){if(!d){d=!0;var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(link[1])};l.media="print";l.onload=function(){this.media="all"};document.head.appendChild(l);var s=document.createElement("script");s.src=${JSON.stringify(script[1])};document.head.appendChild(s)}}window.requestAnimationFrame&&requestAnimationFrame(function(){setTimeout(g,0)});setTimeout(g,1500)}()</script>`;
+  const loader = `<script>!function(){var d=!1;function g(){if(!d){d=!0;var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(link[1])};l.media="print";l.onload=function(){this.media="all"};document.head.appendChild(l);var s=document.createElement("script");s.src=${JSON.stringify(script[1])};document.head.appendChild(s)}}window.thAfterPaint?window.thAfterPaint(g):window.requestAnimationFrame&&requestAnimationFrame(function(){setTimeout(g,0)});setTimeout(g,1500)}()</script>`;
   if (!html.includes('</body>')) {
     throw new Error('Could not find </body> in the homepage HTML.');
   }

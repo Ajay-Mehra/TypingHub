@@ -206,12 +206,35 @@
       // browser history events" to stay off in the GA4 stream's Enhanced
       // Measurement settings, which fires independently of this parameter.
       gtag('config', 'G-815F7YF0FN', { send_page_view: false });
-      // Start the download right after the first frame: waiting for
+      // Start the download after the first contentful paint, once the fonts
+      // it uses have arrived and a frame has painted with them: waiting for
       // window.load can miss short visits when an image or another resource
-      // is slow, while starting with the HTML made the 190 KB tag compete
-      // with the first paint. Commands above stay queued in dataLayer. The
+      // is slow, while starting on the very first (often blank) frame let the
+      // 190 KB tag land before the hero text's final paint, so Lighthouse
+      // counted it towards LCP. Commands above stay queued in dataLayer. The
       // 1.5 s timer covers background tabs, where requestAnimationFrame
       // does not run. Low fetch priority keeps fonts/styles ahead of it.
+      window.thAfterPaint = function (callback) {
+        var frame = window.requestAnimationFrame;
+        if (!frame) return;
+        function nextFrame() { frame(function () { window.setTimeout(callback, 0); }); }
+        function afterFonts() {
+          var ready = document.fonts && document.fonts.ready;
+          if (ready && ready.then) ready.then(nextFrame, nextFrame); else nextFrame();
+        }
+        var Observer = window.PerformanceObserver;
+        var timing = window.performance;
+        if (!Observer || !timing || !timing.getEntriesByName) { nextFrame(); return; }
+        if (timing.getEntriesByName('first-contentful-paint').length) { afterFonts(); return; }
+        try {
+          var observer = new Observer(function (list) {
+            if (!list.getEntriesByName('first-contentful-paint').length) return;
+            observer.disconnect();
+            afterFonts();
+          });
+          observer.observe({ type: 'paint', buffered: true });
+        } catch (error) { nextFrame(); }
+      };
       (function scheduleAnalytics() {
         if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return;
         function loadAnalytics() {
@@ -223,9 +246,7 @@
           script.src = 'https://www.googletagmanager.com/gtag/js?id=G-815F7YF0FN';
           document.head.appendChild(script);
         }
-        if (window.requestAnimationFrame) {
-          window.requestAnimationFrame(function () { window.setTimeout(loadAnalytics, 0); });
-        }
+        window.thAfterPaint(loadAnalytics);
         window.setTimeout(loadAnalytics, 1500);
       })();
     </script>

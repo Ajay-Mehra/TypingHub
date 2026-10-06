@@ -62,6 +62,58 @@ for (const hostname of ['typinghub.in', 'www.typinghub.in', 'localhost', '127.0.
   }
 }
 
+// Where paint timing exists, the first (often blank) frame is not enough: the
+// tag waits for the first contentful paint and the fonts it uses, or it lands
+// before the hero text's final paint and Lighthouse counts it towards LCP.
+const paintGate = (async () => {
+  const appended = [];
+  const frames = [];
+  const timers = [];
+  const observers = [];
+  let fontsLoaded;
+  const context = {
+    location: { hostname: 'typinghub.in' },
+    document: {
+      readyState: 'loading',
+      createElement: () => ({}),
+      getElementById: id => appended.find(script => script.id === id),
+      head: { appendChild: script => appended.push(script) },
+      fonts: { ready: new Promise(resolve => { fontsLoaded = resolve; }) }
+    },
+    performance: { getEntriesByName: () => [] },
+    PerformanceObserver: function (callback) {
+      observers.push(this);
+      this.callback = callback;
+      this.observe = options => { this.options = options; };
+      this.disconnect = () => { this.disconnected = true; };
+    },
+    addEventListener: () => assert.fail('Analytics must not depend on a later load event'),
+    requestAnimationFrame: callback => frames.push(callback),
+    setTimeout: (callback, delay) => timers.push({ callback, delay })
+  };
+  context.window = context;
+  vm.runInNewContext(bootstrap, context);
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  assert.equal(observers.length, 1);
+  assert.equal(observers[0].options.type, 'paint');
+  observers[0].callback({ getEntriesByName: name => (name === 'first-paint' ? [{}] : []) });
+  await flush();
+  assert.equal(frames.length, 0, 'A non-contentful paint must not start the tag');
+  observers[0].callback({ getEntriesByName: name => (name === 'first-contentful-paint' ? [{}] : []) });
+  assert.equal(observers[0].disconnected, true);
+  await flush();
+  assert.equal(frames.length, 0, 'The tag waits for the fonts used by the first paint');
+  fontsLoaded();
+  await flush();
+  assert.equal(frames.length, 1, 'One frame paints with the loaded fonts first');
+  frames[0]();
+  const afterFrame = timers.find(timer => timer.delay === 0);
+  assert.ok(afterFrame);
+  afterFrame.callback();
+  assert.equal(appended.length, 1);
+  assert.ok(timers.some(timer => timer.delay > 0 && timer.delay <= 1500), 'The fallback timer stays');
+})();
+
 // Repeating the config command re-initialised the tag and produced a second
 // page_view on every load, so the router has to emit an explicit event instead.
 const tracker = fs.readFileSync(path.join(frontend, 'src/components/common/RouteAnalyticsTracker.tsx'), 'utf8');
@@ -141,6 +193,7 @@ const permits = (page, tag, url) => page.evaluate((tag, url) => new Promise(reso
 }), tag, url);
 
 (async () => {
+  await paintGate;
   const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
   try {
     const page = await browser.newPage();

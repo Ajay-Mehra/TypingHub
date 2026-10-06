@@ -59,6 +59,13 @@ async function main() {
     });
     const go = async route => {
       await page.goto(origin + route, { waitUntil: 'networkidle0' });
+      // Home starts its bundle only after the first contentful paint, which can
+      // follow network idle in headless runs; test the page React controls.
+      await page.waitForFunction(() => {
+        const root = document.getElementById('root');
+        return !root || Object.keys(root).some(key => key.startsWith('__reactContainer'));
+      });
+      await page.waitForNetworkIdle({ idleTime: 300 });
       await page.evaluate(async () => { document.documentElement.style.scrollBehavior = 'auto'; await document.fonts.ready; });
     };
     const fits = async selector => {
