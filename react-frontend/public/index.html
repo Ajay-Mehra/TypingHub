@@ -405,11 +405,12 @@
         });
       }
       if (!isLocalDev && 'serviceWorker' in navigator) {
+        // register() already fetches sw.js and byte-compares it, so the
+        // update() that used to follow only repeated that fetch; when the
+        // page went away mid-fetch (Lighthouse ends its run right here) its
+        // uncaught rejection surfaced as a console error on every audit.
         window.addEventListener('load', function() {
           navigator.serviceWorker.register('/sw.js')
-            .then(function(registration) {
-              registration.update();
-            })
             .catch(function(registrationError) {
               console.log('SW registration failed: ', registrationError);
             });
@@ -417,8 +418,8 @@
         document.addEventListener('visibilitychange', function() {
           if (document.visibilityState === 'visible') {
             navigator.serviceWorker.getRegistration().then(function(reg) {
-              if (reg) reg.update();
-            });
+              if (reg) return reg.update();
+            }).catch(function() {});
           }
         });
       }

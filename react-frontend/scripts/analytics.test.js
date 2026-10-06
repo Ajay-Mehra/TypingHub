@@ -114,6 +114,15 @@ const paintGate = (async () => {
   assert.ok(timers.some(timer => timer.delay > 0 && timer.delay <= 1500), 'The fallback timer stays');
 })();
 
+// The service worker block: register() already fetches and compares sw.js, and
+// an extra update() right behind it rejected with "Failed to update a
+// ServiceWorker" whenever an audit tore the page down mid-fetch (a console
+// error on every PageSpeed run). Later update() calls must swallow rejections.
+const swBlock = template.match(/<!-- Service Worker \/ PWA -->\s*<script>([\s\S]*?)<\/script>/)[1];
+assert.match(swBlock, /serviceWorker\.register\('\/sw\.js'\)\s*\.catch\(/, 'register() is followed only by its catch');
+assert.doesNotMatch(swBlock, /registration\.update\(\)/, 'No update() right after register()');
+assert.match(swBlock, /return reg\.update\(\);\s*\}\)\.catch\(/, 'The visibility update() must not leave an unhandled rejection');
+
 // Repeating the config command re-initialised the tag and produced a second
 // page_view on every load, so the router has to emit an explicit event instead.
 const tracker = fs.readFileSync(path.join(frontend, 'src/components/common/RouteAnalyticsTracker.tsx'), 'utf8');
