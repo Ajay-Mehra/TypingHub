@@ -99,7 +99,7 @@ const ExamWiseTest: React.FC = () => {
     {
       id: 'junior-court-assistant',
       icon: faGavel,
-      title: 'Junior Court Assistant DEST',
+      title: 'Junior Court Assistant Typing Test',
       description: 'Legal passage typing practice with judicial terminology for High Court and subordinate court clerical posts.',
       link: '/junior-court-assistant-test',
       category: 'Court',
@@ -123,7 +123,7 @@ const ExamWiseTest: React.FC = () => {
     {
       id: 'aiims-crc',
       icon: faHospital,
-      title: 'AIIMS CRC & DEO Typing Test',
+      title: 'AIIMS CRE & DEO Typing Test',
       description: 'AIIMS CRE clerical (JAA / LDC) typing practice on medical-office passages — check your AIIMS advertisement.',
       link: '/aiims-crc-test',
       category: 'Medical',

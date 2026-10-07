@@ -6,7 +6,7 @@ const AIIMSCRCCourse: React.FC = () => {
   return (
     <CoursePageLayout
       courseId="aiims-crc"
-      testName="AIIMS CRC Mock Test"
+      testName="AIIMS CRE Mock Test"
       timeLimit={600}
       passageCategory="AIIMS CRC Course"
       qualificationCriteria={{
@@ -14,7 +14,7 @@ const AIIMSCRCCourse: React.FC = () => {
         minAccuracy: 90
       }}
       examData={aiimsCrcData}
-      seoTitle="AIIMS CRC Typing Course & Medical Terminology Passages — TypingHub"
+      seoTitle="AIIMS CRE Typing Course & Medical Terminology Passages — TypingHub"
       seoDescription="AIIMS typing course with 100+ premium medical and office passages, timed English and Hindi sessions and error reports. Check your AIIMS notice for the rules."
       canonicalPath="/courses/aiims-crc"
     />

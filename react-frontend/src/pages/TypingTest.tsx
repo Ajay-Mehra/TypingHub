@@ -445,7 +445,7 @@ const TypingTest = () => {
                 <div className="th-icon blue"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
                 <span className="th-pill">Exam Mocks</span>
                 <h3><a href="/exam-wise-test">Exam-Wise Mock Tests</a></h3>
-                <p>10 and 15-minute mocks tailored to SSC CGL, CHSL, RRB NTPC and High Court DEST patterns.</p>
+                <p>10 and 15-minute mocks tailored to SSC CGL, CHSL, RRB NTPC and High Court typing-test patterns.</p>
                 <a href="/exam-wise-test" className="th-btn th-btn--sm th-btn--soft th-btn--block blue">Start Exam Mocks</a>
               </div>
               <div className="th-card th-feature-card green">

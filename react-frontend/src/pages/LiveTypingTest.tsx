@@ -440,7 +440,7 @@ const LiveTypingTest: React.FC = () => {
                 <div className="th-icon green"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
                 <span className="th-pill">Exam Mocks</span>
                 <h3><Link to="/exam-wise-test">Exam-Wise Mocks</Link></h3>
-                <p>Mocks matched to SSC CGL, CHSL, RRB NTPC and court DEST patterns and timings.</p>
+                <p>Mocks matched to SSC CGL, CHSL, RRB NTPC and court typing-test patterns and timings.</p>
                 <Link to="/exam-wise-test" className="th-btn th-btn--sm th-btn--soft th-btn--block green">Take Mock Tests</Link>
               </div>
               <div className="th-card th-feature-card purple">

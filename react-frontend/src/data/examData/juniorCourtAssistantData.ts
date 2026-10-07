@@ -2,7 +2,7 @@ import { ExamInfoData } from '../../types/examInfo';
 import { examUniqueCopy } from '../examUniqueCopy';
 
 export const juniorCourtAssistantData: ExamInfoData = {
-  examName: 'Junior Court Assistant DEST',
+  examName: 'Junior Court Assistant Typing Test',
   ...examUniqueCopy['junior-court-assistant-test'],
   overview: [
     "Use this independent <strong>Junior Court Assistant typing practice</strong> to work on English legal passages and error control. This page does not claim that every court uses the same recruitment pattern.",
@@ -81,7 +81,7 @@ export const juniorCourtAssistantData: ExamInfoData = {
     ]
   },
   guidelines: {
-    title: 'Practice focus for court DEST',
+    title: 'Practice focus for court typing tests',
     card1: {
       title: 'Train on this page',
       items: [
@@ -147,7 +147,7 @@ export const juniorCourtAssistantData: ExamInfoData = {
     {
       tag: 'COURT',
       q: 'Which courts does this Junior Court Assistant page cover?',
-      a: 'High Court and subordinate-court Junior Court Assistant DEST practice. SCI has its own URL.'
+      a: 'High Court and subordinate-court Junior Court Assistant typing practice. SCI has its own URL.'
     },
     {
       tag: 'SPEED',

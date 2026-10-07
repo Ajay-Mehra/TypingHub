@@ -296,3 +296,156 @@
   line-height: 1.5;
   color: #92400e;
 }
+
+/* ============================================================================
+   Top enrol panel = the About / Support / Partners hero (AboutUs.css §1):
+   28px title, 13.5px lead, 12px chips, 34px buttons, logo on the right.
+   ========================================================================== */
+.course-enroll-scope .course-enroll-hero {
+  padding: 18px 22px;
+  background: radial-gradient(120% 280px at 50% 0%, rgba(37, 99, 235, 0.08) 0%, rgba(255, 255, 255, 0) 100%),
+              linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border-color: #cbd5e1;
+}
+
+.course-enroll-scope .course-hero-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  width: 100%;
+}
+
+.course-enroll-scope .course-hero-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.course-enroll-scope .course-enroll-hero .th-section-head {
+  margin-bottom: 12px;
+}
+
+.course-enroll-scope .course-enroll-hero .th-section-head-title {
+  gap: 6px;
+}
+
+.course-enroll-scope .course-enroll-hero .th-section-head-title h2 {
+  font-size: clamp(21px, 2.8vw, 28px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+}
+
+.course-enroll-scope .course-enroll-hero .th-section-head-icon {
+  margin-right: 10px;
+  font-size: 0.78em;
+}
+
+.course-enroll-scope .course-enroll-hero .th-section-head-title p {
+  max-width: 980px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+/* "Premium practice" and the four chips on one line; if a narrow screen
+   cannot fit them, the line scrolls sideways instead of wrapping. */
+.course-enroll-scope .course-enroll-chip-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.course-enroll-scope .course-enroll-chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.course-enroll-scope .course-enroll-badge {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #1e3a8a;
+  background: #eef4ff;
+  border: 1px solid #cddcf7;
+  border-radius: 999px;
+}
+
+.course-enroll-scope .course-enroll-hero .course-enroll-chips {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: 7px;
+  margin: 0;
+}
+
+.course-enroll-scope .course-enroll-hero .course-enroll-chips li {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.course-enroll-scope .course-enroll-hero .course-enroll-chips li svg {
+  color: #2563eb;
+}
+
+.course-enroll-scope .course-enroll-hero .course-enroll-actions .th-btn {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+
+.course-enroll-scope .course-enroll-hero .course-enroll-validity {
+  margin-top: 12px;
+  font-size: 12.5px;
+}
+
+.course-enroll-scope .course-hero-logo-pane {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 260px;
+  margin-right: 40px;
+  flex-shrink: 0;
+}
+
+.course-enroll-scope .course-hero-logo {
+  width: 145px;
+  height: 145px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(37, 99, 235, 0.16));
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.course-enroll-scope .course-hero-logo:hover {
+  transform: scale(1.05);
+}
+
+/* Tablets and phones: text only, as the trust heroes do on phones. */
+@media (max-width: 900px) {
+  .course-enroll-scope .course-hero-logo-pane {
+    display: none;
+  }
+}
+
+@media (max-width: 576px) {
+  .course-enroll-scope .course-enroll-hero {
+    padding: 18px 16px;
+  }
+
+  .course-enroll-scope .course-enroll-hero .course-enroll-actions .th-btn {
+    height: auto;
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+}

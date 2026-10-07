@@ -3,7 +3,7 @@ import { ExamInfoData } from '../../types/examInfo';
 import { examUniqueCopy } from '../examUniqueCopy';
 
 export const aiimsCrcData: ExamInfoData = {
-  examName: 'AIIMS CRC Test',
+  examName: 'AIIMS CRE Test',
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['aiims-crc-test'],
   overview: [
@@ -179,7 +179,7 @@ export const aiimsCrcData: ExamInfoData = {
     },
     {
       tag: 'KEYBOARD & KEYS',
-      q: 'Is Backspace key allowed during AIIMS CRC typing test?',
+      q: 'Is Backspace key allowed during AIIMS CRE typing test?',
       a: 'Whether Backspace and Delete may be used is set by your recruitment’s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
@@ -194,7 +194,7 @@ export const aiimsCrcData: ExamInfoData = {
     },
     {
       tag: 'EVALUATION RULES',
-      q: 'How are mistakes evaluated in AIIMS CRC typing test?',
+      q: 'How are mistakes evaluated in AIIMS CRE typing test?',
       a: 'How mistakes are counted is set by your recruitment’s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
     }
   ],

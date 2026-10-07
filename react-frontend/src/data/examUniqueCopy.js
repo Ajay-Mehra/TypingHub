@@ -70,7 +70,7 @@ const examUniqueCopy = {
     ]
   },
   'junior-court-assistant-test': {
-    "heading": "Junior Court Assistant DEST",
+    "heading": "Junior Court Assistant Typing Test",
     "pageTitle": "Junior Court Assistant Typing Test — Free Legal Practice | TypingHub",
     "description": "Junior Court Assistant typing practice on legal text, with a 10-minute timer and error analysis. Confirm the court-specific recruitment requirements.",
     "whatDiffers": [
@@ -106,17 +106,17 @@ const examUniqueCopy = {
     ]
   },
   'aiims-crc-test': {
-    heading: 'AIIMS CRC Test',
-    pageTitle: 'AIIMS CRC Typing Test — Free Medical Staff Practice | TypingHub',
-    description: 'AIIMS CRC typing practice for JAA, LDC and DEO-style posts: 10 minutes with a 35 WPM English / 30 WPM Hindi practice target. Check your CRC notice for the official standard.',
+    heading: 'AIIMS CRE Test',
+    pageTitle: 'AIIMS CRE Typing Test — Free Medical Staff Practice | TypingHub',
+    description: 'AIIMS CRE typing practice for JAA, LDC and DEO-style posts: 10 minutes with a 35 WPM English / 30 WPM Hindi practice target. Check your CRE notice for the official standard.',
     whatDiffers: [
-      'AIIMS CRC practice uses a 35/30 WPM practice target in 10 minutes, with passages built around hospital, reservation, and cash-counter vocabulary.',
-      'Speed, accuracy and whether the skill test is qualifying come from the CRC notice for your post. Treat the practice result as feedback, not a pass.',
+      'AIIMS CRE practice uses a 35/30 WPM practice target in 10 minutes, with passages built around hospital, reservation, and cash-counter vocabulary.',
+      'Speed, accuracy and whether the skill test is qualifying come from the CRE notice for your post. Treat the practice result as feedback, not a pass.',
       'It is not CGL DEST (2000 keys / 15 minutes) and not a court typing paper. Stenographer posts may follow a separate shorthand pattern.'
     ],
     uniqueFaqs: [
       { tag: 'VOCAB', q: 'What kind of passage should I expect?', a: 'Medical-admin English: patient IDs, OPD notes, and cash/reservation clerk wording, not railway codes or High Court judgments.' },
-      { tag: 'SPEED', q: 'What speed does AIIMS CRC use?', a: 'TypingHub practises 35 WPM English or 30 WPM Hindi in 10 minutes. The official speed depends on the post, so check the CRC notice you applied under.' }
+      { tag: 'SPEED', q: 'What speed does AIIMS CRE use?', a: 'TypingHub practises 35 WPM English or 30 WPM Hindi in 10 minutes. The official speed depends on the post, so check the CRE notice you applied under.' }
     ]
   },
   'allahabad-high-court-test': {

@@ -52,7 +52,7 @@ export const examReferences: Record<string, ExamReference> = {
       }
     ]
   },
-  "AIIMS CRC Test": {
+  "AIIMS CRE Test": {
     "scope": "AIIMS CRE · JAA reference, 2023",
     "summary": "The official examination is CRE. The linked 2023 Junior Administrative Assistant scheme is a historical reference, not a rule for every AIIMS post.",
     "sources": [
@@ -332,7 +332,7 @@ export const examReferences: Record<string, ExamReference> = {
     "summary": "Different departments use different Junior Assistant schemes. The figures on this page are TypingHub practice targets, not a common government cutoff.",
     "sources": []
   },
-  "Junior Court Assistant DEST": {
+  "Junior Court Assistant Typing Test": {
     "scope": "General court-assistant practice",
     "summary": "This page builds English legal typing skills. Supreme Court JCA and individual High Court recruitments have separate notices and practice pages.",
     "sources": []

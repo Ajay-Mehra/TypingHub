@@ -1094,10 +1094,10 @@ const Home: React.FC = () => {
     {
       accent: 'purple',
       icon: faLandmark,
-      title: 'Court Assistant DEST',
+      title: 'Court Assistant Typing',
       desc: 'High-accuracy legal passage typing test for High Court and District Court clerks.',
       link: '/junior-court-assistant-test',
-      cta: 'Start Court DEST Mock'
+      cta: 'Start Court Typing Mock'
     },
     {
       accent: 'blue',

@@ -94,8 +94,8 @@ const coursesData = [
   },
   {
     id: 'aiims-crc',
-    title: 'AIIMS CRC Typing Course',
-    description: 'Practice with authentic medical and clinical terminology for AIIMS CRC skill test.',
+    title: 'AIIMS CRE Typing Course',
+    description: 'Practice with authentic medical and clinical terminology for AIIMS CRE skill test.',
     price: '₹79',
     category: 'Medical',
     featured: false,

@@ -188,38 +188,50 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
 
       {!isPurchased ? (
         <div className="th-scope course-enroll-scope">
-          <section className="course-enroll-panel" aria-label={`${examData.examName || testName} enrollment`}>
-            <SectionHead
-              id={`course-enroll-${courseId}`}
-              icon={faGraduationCap}
-              title={`${testName} Course`}
-              sub={`Enroll in the TypingHub ${testName} course to unlock practice mock tests, typing passages, and speed and accuracy reports. This independent preparation course does not replace the recruiting authority's skill test.`}
-              badge="Premium practice"
-            />
-            <ul className="course-enroll-chips" aria-label="Included in the course">
-              <li><FontAwesomeIcon icon={faFileLines} aria-hidden="true" />Practice Passages</li>
-              <li><FontAwesomeIcon icon={faStopwatch} aria-hidden="true" />{timerMinutes}-Min Timer</li>
-              <li><FontAwesomeIcon icon={faChartBar} aria-hidden="true" />Error Analysis</li>
-              <li><FontAwesomeIcon icon={faBullseye} aria-hidden="true" />Practice Targets</li>
-            </ul>
-            <div className="course-enroll-actions">
-              <button type="button" className="th-btn th-btn--primary" onClick={handleEnrollClick} disabled={!catalogCourse}>
-                {catalogLoading ? 'Loading course price…' : !catalogCourse ? 'Course currently unavailable' : isExpired ? `Renew • ₹${priceNumeric}` : `Enroll Now • ₹${priceNumeric}`}
-              </button>
-              {/* A real link, not a navigate() button: crawlers follow it, so each
-                  course page links to its own free test page. */}
-              <Link to={freeTestPath || '/typing-test'} className="th-btn th-btn--secondary">
-                {freeTestPath ? 'Try the Free Test First' : 'Try Free General Test'}
-              </Link>
+          <section className="course-enroll-panel course-enroll-hero" aria-label={`${examData.examName || testName} enrollment`}>
+            {/* Same layout as the About / Support / Partners heroes: content on the
+                left, the TypingHub logo on the right (desktop only). */}
+            <div className="course-hero-main">
+              <div className="course-hero-left">
+                <SectionHead
+                  id={`course-enroll-${courseId}`}
+                  icon={faGraduationCap}
+                  title={`${testName} Course`}
+                  sub={`Enroll in the TypingHub ${testName} course to unlock practice mock tests, typing passages, and speed and accuracy reports. This independent preparation course does not replace the recruiting authority's skill test.`}
+                />
+                {/* Badge and chips share one horizontal line. */}
+                <div className="course-enroll-chip-row">
+                  <span className="course-enroll-badge">Premium practice</span>
+                  <ul className="course-enroll-chips" aria-label="Included in the course">
+                    <li><FontAwesomeIcon icon={faFileLines} aria-hidden="true" />Practice Passages</li>
+                    <li><FontAwesomeIcon icon={faStopwatch} aria-hidden="true" />{timerMinutes}-Min Timer</li>
+                    <li><FontAwesomeIcon icon={faChartBar} aria-hidden="true" />Error Analysis</li>
+                    <li><FontAwesomeIcon icon={faBullseye} aria-hidden="true" />Practice Targets</li>
+                  </ul>
+                </div>
+                <div className="course-enroll-actions">
+                  <button type="button" className="th-btn th-btn--primary" onClick={handleEnrollClick} disabled={!catalogCourse}>
+                    {catalogLoading ? 'Loading course price…' : !catalogCourse ? 'Course currently unavailable' : isExpired ? `Renew • ₹${priceNumeric}` : `Enroll Now • ₹${priceNumeric}`}
+                  </button>
+                  {/* A real link, not a navigate() button: crawlers follow it, so each
+                      course page links to its own free test page. */}
+                  <Link to={freeTestPath || '/typing-test'} className="th-btn th-btn--secondary">
+                    {freeTestPath ? 'Try the Free Test First' : 'Try Free General Test'}
+                  </Link>
+                </div>
+                {catalogCourse && (
+                  <p className="course-enroll-validity">
+                    <FontAwesomeIcon icon={faCalendarCheck} aria-hidden="true" />
+                    {accessUntil
+                      ? `Access for ${formatAccessPeriod(validityMonths)}: enrol today and it stays open until ${accessUntil}.`
+                      : `Access for ${formatAccessPeriod(validityMonths)} from the day you enrol.`}
+                  </p>
+                )}
+              </div>
+              <div className="course-hero-logo-pane" aria-hidden="true">
+                <img src="/images/Main_LOGO.webp" alt="" className="course-hero-logo" width={145} height={145} decoding="async" />
+              </div>
             </div>
-            {catalogCourse && (
-              <p className="course-enroll-validity">
-                <FontAwesomeIcon icon={faCalendarCheck} aria-hidden="true" />
-                {accessUntil
-                  ? `Access for ${formatAccessPeriod(validityMonths)}: enrol today and it stays open until ${accessUntil}.`
-                  : `Access for ${formatAccessPeriod(validityMonths)} from the day you enrol.`}
-              </p>
-            )}
           </section>
 
           <section className="course-enroll-panel course-compare" aria-labelledby={`course-compare-${courseId}`}>

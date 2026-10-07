@@ -363,7 +363,7 @@ async function main() {
       '/courses/rrb-ntpc': ['data-prerendered="courses/rrb-ntpc"', 'RRB NTPC Typing Test', 'CBTST'],
       '/blog': ['data-prerendered="blog"', 'Exam Guides & Speed Hacks', 'TypingHub Knowledge Hub'],
       '/mp-cpct-test': ['data-prerendered="mp-cpct-test"', 'MP CPCT Typing Test', '7 years'],
-      '/junior-court-assistant-test': ['data-prerendered="junior-court-assistant-test"', 'Junior Court Assistant DEST', 'High Court']
+      '/junior-court-assistant-test': ['data-prerendered="junior-court-assistant-test"', 'Junior Court Assistant Typing Test', 'High Court']
     };
     for (const [route, needles] of Object.entries(crawlerPages)) {
       const response = await fetch(`${origin}${route}`, { redirect: 'manual', headers: { Accept: 'text/html' } });
