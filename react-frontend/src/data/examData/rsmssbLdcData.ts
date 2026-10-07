@@ -251,7 +251,7 @@ export const rsmssbLdcData: ExamInfoData = {
   relatedTests: [
     { title: 'Rajasthan High Court', sub: '8000 KDPH / JJA', path: '/rajasthan-high-court-test' },
     { title: 'MP CPCT Test', sub: '7 Yrs Valid / MAP_IT', path: '/mp-cpct-test' },
-    { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-ja-test' },
+    { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-junior-assistant-test' },
     { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' }
   ],

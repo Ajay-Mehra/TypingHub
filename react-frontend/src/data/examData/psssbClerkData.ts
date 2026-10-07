@@ -255,7 +255,7 @@ export const psssbClerkData: ExamInfoData = {
     { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
-    { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
+    { title: 'Junior Assistant Test', sub: '30 WPM / 10 Min', path: '/junior-assistant-test' }
   ],
   disclaimer: {
     "text": "Independent preparation guidance. Current PSSSB notice text could not be independently retrieved during this update. The timer, speed and accuracy in this tool are practice targets; confirm official rules with Punjab SSSB.",

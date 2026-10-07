@@ -202,11 +202,11 @@ export const juniorAssistantData: ExamInfoData = {
     }
   ],
   relatedTests: [
-    { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-ja-test' },
+    { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-junior-assistant-test' },
     { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'KVS JSA Test', sub: '35 WPM / 10 Min', path: '/kvs-nvs-test' },
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
-    { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
+    { title: 'Superintendent Test', sub: '35 WPM / 10 Min', path: '/superintendent-test' }
   ],
   disclaimer: {
     text: 'There is no single official source for Junior Assistant typing rules. Speeds, durations and evaluation differ by state, commission and recruitment cycle, so use your own advertisement and later official notices.'

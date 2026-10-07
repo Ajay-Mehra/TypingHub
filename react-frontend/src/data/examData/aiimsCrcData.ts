@@ -203,7 +203,7 @@ export const aiimsCrcData: ExamInfoData = {
     { title: 'KVS JSA Test', sub: '35 WPM / 10 Min', path: '/kvs-nvs-test' },
     { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
-    { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
+    { title: 'Junior Assistant Test', sub: '30 WPM / 10 Min', path: '/junior-assistant-test' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance. Speed, duration, evaluation and whether the skill test is qualifying are set by each AIIMS advertisement. Confirm current post-specific instructions before relying on any figure.',

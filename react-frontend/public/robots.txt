@@ -111,8 +111,9 @@ Disallow: /asset-manifest.json
 # Private product areas
 Allow: /courses/
 Disallow: /courses/*/level/
-Disallow: /typing-level-practice
-Disallow: /typing-engine-practice
+# /typing-level-practice and /typing-engine-practice send X-Robots-Tag: noindex.
+# They stay crawlable so Google can read that header and drop them; a
+# Disallow here would hide the noindex and leave them "indexed, though blocked".
 
 # Crawl budget optimization
 Disallow: /*?ref=

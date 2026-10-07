@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine, { TypingEngineConfig } from './TypingEngine';
 import ExamInfoContent from './ExamInfoContent';
@@ -53,7 +53,6 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   hideDurationSelector = false,
   hidePassageSelector = false
 }) => {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const { isCoursePurchased, isCourseExpired, getPurchasedCourse } = useCourse();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -207,9 +206,11 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
               <button type="button" className="th-btn th-btn--primary" onClick={handleEnrollClick} disabled={!catalogCourse}>
                 {catalogLoading ? 'Loading course price…' : !catalogCourse ? 'Course currently unavailable' : isExpired ? `Renew • ₹${priceNumeric}` : `Enroll Now • ₹${priceNumeric}`}
               </button>
-              <button type="button" className="th-btn th-btn--secondary" onClick={() => navigate(freeTestPath || '/typing-test')}>
+              {/* A real link, not a navigate() button: crawlers follow it, so each
+                  course page links to its own free test page. */}
+              <Link to={freeTestPath || '/typing-test'} className="th-btn th-btn--secondary">
                 {freeTestPath ? 'Try the Free Test First' : 'Try Free General Test'}
-              </button>
+              </Link>
             </div>
             {catalogCourse && (
               <p className="course-enroll-validity">
