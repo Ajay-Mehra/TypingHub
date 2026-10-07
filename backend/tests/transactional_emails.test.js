@@ -306,6 +306,15 @@ async function runTransactionalEmailTests(assert) {
     }
     assert(h2.sent.length === 1 && h2.sent[0].to === 'ravi@example.com' && /654321/.test(h2.sent[0].text)
       && h2.sent[0].html.includes(LOGO) && /TypingHub Support/.test(h2.sent[0].from), 'OTP email is branded and sent through the shared mailer');
+    const mailerLib = require('../utils/mailer');
+    assert(mailerLib.senderAddress({ EMAIL_FROM: 'TypingHub <typinghub.in@gmail.com>' }) === 'support@typinghub.in'
+      && mailerLib.senderAddress({ EMAIL_FROM: 'notifications@typinghub.in' }) === 'notifications@typinghub.in'
+      && mailerLib.senderAddress({ EMAIL_FROM: '"TypingHub Support" <support@typinghub.in>' }) === 'support@typinghub.in'
+      && mailerLib.senderAddress({ EMAIL_FROM: 'someone@typinghubXin.com', CONTACT_INBOX: 'help@typinghub.in' }) === 'help@typinghub.in'
+      && mailerLib.senderAddress({}) === 'support@typinghub.in'
+      && !/>\s*</.test(h2.sent[0].from) && /<[^<>@\s]+@typinghub\.in>$/.test(h2.sent[0].from)
+      && /@typinghub\.in/.test(h2.sent[0].replyTo || ''),
+      'Mail is sent and answered from a typinghub.in address, never a raw "Name <gmail>" sender');
     await authUtils.sendResetEmail('admin@example.com', 'tok123', 'admin');
     assert(h2.sent.length === 2 && /\/admin\/reset-password\/tok123/.test(h2.sent[1].text), 'Admin reset link email is sent through the shared mailer');
     h2.failOnce();

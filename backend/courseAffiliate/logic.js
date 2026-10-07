@@ -387,7 +387,8 @@ function partnershipEmail(settings = {}) {
     settings.partnershipEmail
     || process.env.PARTNERSHIP_EMAIL
     || process.env.CONTACT_INBOX
-    || process.env.EMAIL_FROM
+    // The visible sender (support@typinghub.in), never a raw 'Name <gmail>' value.
+    || require('../utils/mailer').senderAddress()
     || ''
   ).trim();
 }

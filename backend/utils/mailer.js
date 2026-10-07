@@ -40,8 +40,23 @@ function transport() {
   return cachedTransport;
 }
 
-function senderAddress() {
-  return headerSafe(process.env.EMAIL_FROM || process.env.EMAIL_USER || 'support@typinghub.in');
+/** 'TypingHub <a@b.in>' -> 'a@b.in'; a bare address passes through. */
+function addressOnly(value) {
+  const raw = headerSafe(value);
+  const match = raw.match(/<([^<>\s]+@[^<>\s]+)>/);
+  return (match ? match[1] : raw).replace(/[<>"]/g, '').trim();
+}
+
+// Automated mail goes out as support@typinghub.in, the address the team reads
+// and answers in Gmail (a 'Send mail as' alias of the SMTP login). EMAIL_FROM
+// may pick another typinghub.in address; a personal Gmail address or a
+// 'Name <address>' value can no longer end up in the From line, which is how
+// mail arrived as 'TypingHub Support> <typinghub.in@gmail.com>'.
+function senderAddress(env = process.env) {
+  const configured = addressOnly(env.EMAIL_FROM);
+  if (/^[^@\s]+@typinghub\.in$/i.test(configured)) return configured;
+  const inbox = addressOnly(env.CONTACT_INBOX);
+  return /^[^@\s]+@typinghub\.in$/i.test(inbox) ? inbox : 'support@typinghub.in';
 }
 
 async function deliver({ to, subject, text, html, replyTo, fromName = 'TypingHub' }) {
@@ -54,7 +69,8 @@ async function deliver({ to, subject, text, html, replyTo, fromName = 'TypingHub
     await mailer.sendMail({
       from: fromName ? `"${headerSafe(fromName).replace(/"/g, '')}" <${address}>` : address,
       to: recipient,
-      ...(replyTo ? { replyTo: headerSafe(replyTo) } : {}),
+      // Replies reach the support inbox unless a mail sets its own Reply-To.
+      replyTo: headerSafe(replyTo) || address,
       subject: headerSafe(subject).slice(0, 180),
       text: String(text || '').slice(0, 8000),
       ...(html ? { html: String(html).slice(0, 60000) } : {})
@@ -71,4 +87,4 @@ function __setTransportForTests(fake) {
   testTransport = fake || null;
 }
 
-module.exports = { deliver, isConfigured, headerSafe, senderAddress, __setTransportForTests };
+module.exports = { deliver, isConfigured, headerSafe, addressOnly, senderAddress, __setTransportForTests };

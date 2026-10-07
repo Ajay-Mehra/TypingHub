@@ -172,7 +172,7 @@ const sendOtpEmail = async (email, otp, { name } = {}) => {
       subject: mail.subject,
       text: mail.text,
       html: mail.html,
-      replyTo: process.env.EMAIL_FROM || 'support@typinghub.in',
+      replyTo: mailer.senderAddress(),
       fromName: 'TypingHub Support'
     });
     if (!result.sent) {
@@ -192,7 +192,7 @@ const sendPasswordChangedEmail = async (email, { name, audience = 'student', by 
       subject: mail.subject,
       text: mail.text,
       html: mail.html,
-      replyTo: process.env.EMAIL_FROM || 'support@typinghub.in',
+      replyTo: mailer.senderAddress(),
       fromName: 'TypingHub Support'
     });
     if (!result.sent) console.error('[auth] Failed to send password-changed email:', result.error || result.reason);
