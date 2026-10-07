@@ -46,6 +46,7 @@ jobs:
   deploy:
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     concurrency:
       group: typinghub-production
       cancel-in-progress: false
@@ -57,6 +58,10 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
+          # The VPS install + React build + prerender now runs past the
+          # action's 10-minute default; hitting it closes SSH mid-build and
+          # the release never reaches publish-build.js.
+          command_timeout: 30m
           script_stop: true
           script: |
             cd /var/www/Typinghub
