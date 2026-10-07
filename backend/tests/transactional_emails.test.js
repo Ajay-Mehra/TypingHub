@@ -154,6 +154,8 @@ async function runTransactionalEmailTests(assert) {
       courseLaunched: partnerMails.courseLaunchedMail({ name: EVIL, courseTitle: `Bihar ${EVIL}` }),
       resetLink: authEmails.resetLinkMail({ resetUrl: 'https://typinghub.in/admin/reset-password/abc' }),
       otp: authEmails.otpMail({ otp: '123456' }),
+      passwordChangedAdmin: authEmails.passwordChangedMail({ name: EVIL, email: 'operator@example.com', audience: 'admin', by: 'super_admin' }),
+      passwordChangedStudent: authEmails.passwordChangedMail({ name: EVIL, email: 'student@example.com' }),
       contactNotice: contactTemplates.supportNotificationMail({ name: EVIL, email: 'a@b.co', subjectLabel: 'Feedback', message: `Hi ${EVIL}\nline 2` }),
       contactAutoReply: contactTemplates.autoReplyMail({ name: `${EVIL} visit evil.example`, subjectLabel: 'Feedback' })
     };
@@ -170,6 +172,9 @@ async function runTransactionalEmailTests(assert) {
     assert(Object.keys(allTemplates).length >= 21, 'All 21 email templates are covered');
     assert(/&lt;img src=x/.test(allTemplates.partnerWelcome.html) && /&lt;script&gt;/.test(allTemplates.contactNotice.html), 'Admin-entered and contact values are shown escaped, not dropped');
     assert(!/evil\.example/.test(allTemplates.contactAutoReply.html) && !/evil\.example/.test(allTemplates.contactAutoReply.text), 'Contact auto-reply strips link-like names');
+    assert(allTemplates.passwordChangedAdmin.text.includes('o***@example.com') && !allTemplates.passwordChangedAdmin.html.includes('operator@example.com')
+      && /never sent by email/.test(allTemplates.passwordChangedAdmin.text) && /was changed/.test(allTemplates.passwordChangedStudent.subject),
+      'Password-changed notice masks the address and never contains a password');
     assert(/482913/.test(allTemplates.linkCode.text) && /123456/.test(allTemplates.otp.text) && /reset-password\/abc/.test(allTemplates.resetLink.text), 'Codes and reset links are in the plain-text part');
     assert(/ADMIN NOTICE/.test(allTemplates.payoutRequestedAdmin.text) && /ADMIN NOTICE/.test(allTemplates.contactNotice.text), 'Internal notices carry the Admin notice eyebrow');
     const hrefTest = layoutLib.renderEmail({ title: 'x', blocks: [{ p: [{ a: 'click', href: 'javascript:alert(1)' }] }], button: { label: 'Go', url: 'javascript:alert(1)' } });

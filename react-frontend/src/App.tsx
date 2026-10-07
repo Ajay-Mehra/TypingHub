@@ -129,6 +129,7 @@ const RequestCourse = lazy(() => import('./pages/RequestCourse'));
 
 // Admin Components
 const AdminLoginPage = lazy(() => import('./admin/components/Login/LoginPage'));
+const AdminResetPassword = lazy(() => import('./admin/components/Login/AdminResetPassword'));
 const DepartmentHome = lazy(() => import('./admin/components/Dashboard/DepartmentHome'));
 const PassageManagement = lazy(() => import('./admin/components/Dashboard/PassageManagement'));
 const ExamCompetition = lazy(() => import('./admin/components/Dashboard/ExamCompetition'));
@@ -385,6 +386,12 @@ const App = () => {
                           <Route path="/admin-secret-9382xj" element={
                             <Suspense fallback={<LoadingFallback />}>
                               <AdminLoginPage />
+                            </Suspense>
+                          } />
+                          {/* Link in the admin reset email; public, so it sits outside ProtectedRoute. */}
+                          <Route path="/admin/reset-password/:token" element={
+                            <Suspense fallback={<LoadingFallback />}>
+                              <AdminResetPassword />
                             </Suspense>
                           } />
                           <Route

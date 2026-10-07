@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/api';
 import { getGoogleGsi, loadGoogleGsi } from '../../utils/googleGsi';
+import { capsLockFrom, useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface UserAuthModalProps {
   isOpen: boolean;
@@ -18,10 +19,24 @@ type AuthStep = 'login' | 'register' | 'forgot' | 'reset';
 const API_BASE = '/api/auth';
 const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID || '393005060441-3853o2gk2f1es03g1mjd0a1prej1inu4.apps.googleusercontent.com';
 
+/** Rate-limit and proxy errors can be HTML; never let them read as "network error". */
+const readJson = async (res: Response): Promise<any> => {
+  try {
+    return await res.json();
+  } catch {
+    return res.status === 429 ? { message: 'Too many attempts. Wait a few minutes and try again.' } : {};
+  }
+};
+
+const NETWORK_ERROR = 'Could not reach the server. Check your connection and try again.';
+
 const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalType = 'login', redirectOnSuccess = true }) => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const googleBtnRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const [capsOn, setCapsOn] = useState(false);
+  useDialogFocus(dialogRef, isOpen);
   const loginRef = useRef(login);
   const onCloseRef = useRef(onClose);
   const navigateRef = useRef(navigate);
@@ -123,11 +138,11 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
                 onCloseRef.current();
                 if (redirectOnSuccessRef.current) navigateRef.current('/user/dashboard');
               } else {
-                setErrorMessage(res.message || 'Google Sign-In failed');
+                setErrorMessage(res.message || 'Google sign-in failed. Please try again.');
               }
             }
           } catch (e) {
-            setErrorMessage('Google Sign-In verification failed.');
+            setErrorMessage('We could not verify your Google account. Please try again.');
           } finally {
             setIsLoading(false);
           }
@@ -172,33 +187,33 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
 
   // --- Validation helpers ---
   const validateLoginForm = () => {
-    if (!loginData.email.trim()) return setErrorMessage('Email or Mobile is required'), false;
-    if (!loginData.password) return setErrorMessage('Password is required'), false;
+    if (!loginData.email.trim()) return setErrorMessage('Enter your email or mobile number.'), false;
+    if (!loginData.password) return setErrorMessage('Enter a password.'), false;
     return true;
   };
 
   const validateRegisterForm = () => {
-    if (!registerData.name.trim()) return setErrorMessage('Name is required'), false;
-    if (!registerData.username.trim()) return setErrorMessage('Email or Mobile is required'), false;
+    if (!registerData.name.trim()) return setErrorMessage('Enter your full name.'), false;
+    if (!registerData.username.trim()) return setErrorMessage('Enter your email or mobile number.'), false;
     
     const isEmail = registerData.username.includes('@');
     if (isEmail && !/^\S+@\S+\.\S+$/.test(registerData.username)) {
-      return setErrorMessage('Invalid email format'), false;
+      return setErrorMessage('Enter a valid email address.'), false;
     }
     if (!isEmail && !/^\d{10}$/.test(registerData.username)) {
-      return setErrorMessage('Invalid mobile number (must be 10 digits)'), false;
+      return setErrorMessage('Enter a valid 10-digit mobile number.'), false;
     }
 
-    if (!registerData.password) return setErrorMessage('Password is required'), false;
-    if (registerData.password.length < 6) return setErrorMessage('Password must be at least 6 characters'), false;
-    if (registerData.password !== registerData.confirmPassword) return setErrorMessage('Passwords do not match'), false;
+    if (!registerData.password) return setErrorMessage('Enter a password.'), false;
+    if (registerData.password.length < 8) return setErrorMessage('Use at least 8 characters for your password.'), false;
+    if (registerData.password !== registerData.confirmPassword) return setErrorMessage('The passwords do not match.'), false;
     return true;
   };
 
   const validateResetPassword = () => {
-    if (!newPassword) return setErrorMessage('Password is required'), false;
-    if (newPassword.length < 6) return setErrorMessage('Password must be at least 6 characters'), false;
-    if (newPassword !== confirmNewPassword) return setErrorMessage('Passwords do not match'), false;
+    if (!newPassword) return setErrorMessage('Enter a password.'), false;
+    if (newPassword.length < 8) return setErrorMessage('Use at least 8 characters for your password.'), false;
+    if (newPassword !== confirmNewPassword) return setErrorMessage('The passwords do not match.'), false;
     return true;
   };
 
@@ -216,7 +231,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         const passVal = name === 'password' ? value : registerData.password;
         const confirmVal = name === 'confirmPassword' ? value : registerData.confirmPassword;
         
-        const isValid = passVal.length >= 6;
+        const isValid = passVal.length >= 8;
         const isMatched = passVal.length > 0 && passVal === confirmVal;
         const showValidation = passVal.length > 0 && confirmVal.length > 0;
         
@@ -249,7 +264,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         }),
         credentials: 'include'
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (res.ok && data.success) {
         // Set auth state first, then close — closing first left one frame
         // with the modal gone and the app still logged out.
@@ -257,10 +272,10 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         onClose();
         if (redirectOnSuccess) navigate('/user/dashboard');
       } else {
-        setErrorMessage(data.message || data.error || 'Login failed');
+        setErrorMessage(data.message || data.error || 'Sign-in failed. Check your details and try again.');
       }
     } catch (err) {
-      setErrorMessage('Network error');
+      setErrorMessage(NETWORK_ERROR);
     } finally {
       setIsLoading(false);
     }
@@ -284,16 +299,16 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         }),
         credentials: 'include'
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (res.ok && data.success) {
         login(data.accessToken || data.token || '', data.user);
         onClose();
         if (redirectOnSuccess) navigate('/user/dashboard');
       } else {
-        setErrorMessage(data.message || data.error || 'Registration failed');
+        setErrorMessage(data.message || data.error || 'We could not create your account. Please try again.');
       }
     } catch (err) {
-      setErrorMessage('Network error');
+      setErrorMessage(NETWORK_ERROR);
     } finally {
       setIsLoading(false);
     }
@@ -302,7 +317,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
   // --- Forgot password flows ---
   const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!resetTarget.trim()) return setErrorMessage('Enter your email or mobile'), false;
+    if (!resetTarget.trim()) return setErrorMessage('Enter your email or mobile number.'), false;
     setIsLoading(true);
     setErrorMessage('');
     setSuccessMessage('');
@@ -316,16 +331,18 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           mobile: !isEmail ? resetTarget : undefined
         })
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (res.ok && data.success) {
-        setSuccessMessage('OTP sent! Check your email.');
+        // The server emails the code to the account's registered email (there
+        // is no SMS sender), so show its wording rather than guessing.
+        setSuccessMessage(data.message || 'If an account exists for those details, a code has been sent to its registered email.');
         setSentOtpTo(resetTarget);
         setForgotStep('otp');
       } else {
-        setErrorMessage(data.message || 'Failed to send OTP');
+        setErrorMessage(data.message || 'We could not send the code. Please try again.');
       }
     } catch (err) {
-      setErrorMessage('Network error');
+      setErrorMessage(NETWORK_ERROR);
     } finally {
       setIsLoading(false);
     }
@@ -333,7 +350,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
 
   const handleOtpVerify = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!forgotOtp || forgotOtp.length !== 6) return setErrorMessage('Enter the 6-digit OTP'), false;
+    if (!forgotOtp || forgotOtp.length !== 6) return setErrorMessage('Enter the 6-digit code from your email.'), false;
     setIsLoading(true);
     setErrorMessage('');
     setSuccessMessage('');
@@ -348,15 +365,15 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           otp: forgotOtp
         })
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (res.ok && data.success) {
-        setSuccessMessage('OTP verified! Set your new password.');
+        setSuccessMessage('Code verified. Choose a new password.');
         setForgotStep('reset');
       } else {
-        setErrorMessage(data.message || 'Invalid OTP');
+        setErrorMessage(data.message || 'That code is incorrect or has expired.');
       }
     } catch (err) {
-      setErrorMessage('Network error');
+      setErrorMessage(NETWORK_ERROR);
     } finally {
       setIsLoading(false);
     }
@@ -380,19 +397,19 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           newPassword
         })
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (res.ok && data.success) {
         // This endpoint does not return a session, so the user has to sign in
         // with the new password. The old copy claimed it was logging them in.
-        setSuccessMessage('Password updated. Sign in with your new password.');
+        setSuccessMessage('Your password has been updated. Sign in with your new password.');
         setTimeout(() => {
           setStep('login');
         }, 1200);
       } else {
-        setErrorMessage(data.message || 'Failed to reset password');
+        setErrorMessage(data.message || 'We could not update your password. Please try again.');
       }
     } catch (err) {
-      setErrorMessage('Network error');
+      setErrorMessage(NETWORK_ERROR);
     } finally {
       setIsLoading(false);
     }
@@ -418,7 +435,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       {renderGoogleSlot()}
 
       <div className="auth-divider">
-        <span>OR</span>
+        <span>or</span>
       </div>
 
       <div className="input-group">
@@ -427,7 +444,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           type="text"
           id="login-email"
           name="email"
-          placeholder="Email or Mobile Number"
+          placeholder="Email or mobile number"
           value={loginData.email}
           onChange={handleInputChange}
           autoComplete="email"
@@ -445,22 +462,26 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           value={loginData.password}
           onChange={handleInputChange}
           autoComplete="current-password"
+          onKeyDown={e => setCapsOn(capsLockFrom(e))}
+          onKeyUp={e => setCapsOn(capsLockFrom(e))}
+          onBlur={() => setCapsOn(false)}
           required
         />
-        <span className="toggle-password" onClick={() => setShowPassword((prev) => !prev)}>
+        <button type="button" className="toggle-password" onClick={() => setShowPassword((prev) => !prev)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
           {showPassword ? <FaEyeSlash /> : <FaEye />}
-        </span>
+        </button>
       </div>
 
+      {capsOn && <p className="caps-hint" role="status">Caps Lock is on</p>}
       <div className="forgot-row">
         <button type="button" className="forgot-btn" onClick={() => setStep('forgot')}>Forgot password?</button>
       </div>
 
-      {errorMessage && <div className="error-message">{errorMessage}</div>}
-      {successMessage && <div className="success-message">{successMessage}</div>}
+      {errorMessage && <div className="error-message" role="alert">{errorMessage}</div>}
+      {successMessage && <div className="success-message" role="status">{successMessage}</div>}
 
       <button className="submit-btn" type="submit" disabled={isLoading}>
-        {isLoading ? 'Please wait...' : 'Login'}
+        {isLoading ? 'Signing in…' : 'Sign in'}
       </button>
     </form>
   );
@@ -470,7 +491,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       {renderGoogleSlot()}
 
       <div className="auth-divider">
-        <span>OR</span>
+        <span>or</span>
       </div>
 
       <div className="input-group">
@@ -479,7 +500,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           type="text"
           id="register-name"
           name="name"
-          placeholder="Full Name"
+          placeholder="Full name"
           value={registerData.name}
           onChange={e => setRegisterData(prev => ({ ...prev, name: e.target.value }))}
           autoComplete="name"
@@ -493,7 +514,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           type="text"
           id="register-username"
           name="username"
-          placeholder="Email or Mobile Number"
+          placeholder="Email or mobile number"
           value={registerData.username}
           onChange={handleInputChange}
           autoComplete="email"
@@ -501,21 +522,24 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         />
       </div>
 
-      <div className={`input-group ${passwordValidation.isValid && registerData.password.length >= 6 ? 'valid' : ''}`}>
-        <FaLock className={`field-inner-icon ${passwordValidation.isValid && registerData.password.length >= 6 ? 'valid' : ''}`} />
+      <div className={`input-group ${passwordValidation.isValid && registerData.password.length >= 8 ? 'valid' : ''}`}>
+        <FaLock className={`field-inner-icon ${passwordValidation.isValid && registerData.password.length >= 8 ? 'valid' : ''}`} />
         <input
           type={showPassword ? 'text' : 'password'}
           id="register-password"
           name="password"
-          placeholder="Password (Min 6 chars)"
+          placeholder="Password (8+ characters)"
           value={registerData.password}
           onChange={handleInputChange}
           autoComplete="new-password"
+          onKeyDown={e => setCapsOn(capsLockFrom(e))}
+          onKeyUp={e => setCapsOn(capsLockFrom(e))}
+          onBlur={() => setCapsOn(false)}
           required
         />
-        <span className={`toggle-password ${passwordValidation.isValid && registerData.password.length >= 6 ? 'valid' : ''}`} onClick={() => setShowPassword((prev) => !prev)}>
-          {passwordValidation.isValid && registerData.password.length >= 6 ? <FaCheck /> : showPassword ? <FaEyeSlash /> : <FaEye />}
-        </span>
+        <button type="button" className={`toggle-password ${passwordValidation.isValid && registerData.password.length >= 8 ? 'valid' : ''}`} onClick={() => setShowPassword((prev) => !prev)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+          {passwordValidation.isValid && registerData.password.length >= 8 ? <FaCheck /> : showPassword ? <FaEyeSlash /> : <FaEye />}
+        </button>
       </div>
 
       <div className={`input-group ${passwordValidation.isMatched && passwordValidation.showValidation ? 'valid' : ''} ${passwordValidation.showValidation && !passwordValidation.isMatched ? 'invalid' : ''}`}>
@@ -524,22 +548,23 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
           type={showConfirmPassword ? 'text' : 'password'}
           id="register-confirm"
           name="confirmPassword"
-          placeholder="Confirm Password"
+          placeholder="Confirm password"
           value={registerData.confirmPassword}
           onChange={handleInputChange}
           autoComplete="new-password"
           required
         />
-        <span className={`toggle-password ${passwordValidation.isMatched && passwordValidation.showValidation ? 'valid' : ''} ${passwordValidation.showValidation && !passwordValidation.isMatched ? 'invalid' : ''}`} onClick={() => setShowConfirmPassword((prev) => !prev)}>
+        <button type="button" className={`toggle-password ${passwordValidation.isMatched && passwordValidation.showValidation ? 'valid' : ''} ${passwordValidation.showValidation && !passwordValidation.isMatched ? 'invalid' : ''}`} onClick={() => setShowConfirmPassword((prev) => !prev)} aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}>
           {passwordValidation.isMatched && passwordValidation.showValidation ? <FaCheck /> : passwordValidation.showValidation && !passwordValidation.isMatched ? <FaTimes /> : showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
-        </span>
+        </button>
       </div>
 
-      {errorMessage && <div className="error-message">{errorMessage}</div>}
-      {successMessage && <div className="success-message">{successMessage}</div>}
+      {capsOn && <p className="caps-hint" role="status">Caps Lock is on</p>}
+      {errorMessage && <div className="error-message" role="alert">{errorMessage}</div>}
+      {successMessage && <div className="success-message" role="status">{successMessage}</div>}
 
       <button className="submit-btn" type="submit" disabled={isLoading}>
-        {isLoading ? 'Creating account...' : 'Register'}
+        {isLoading ? 'Creating account…' : 'Create account'}
       </button>
     </form>
   );
@@ -553,20 +578,20 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
             <input
               type="text"
               name="resetTarget"
-              placeholder="Email or Mobile Number"
+              placeholder="Email or mobile number"
               value={resetTarget}
               onChange={e => setResetTarget(e.target.value)}
               autoComplete="email"
               required
             />
           </div>
-          {errorMessage && <div className="error-message">{errorMessage}</div>}
-          {successMessage && <div className="success-message">{successMessage}</div>}
+          {errorMessage && <div className="error-message" role="alert">{errorMessage}</div>}
+          {successMessage && <div className="success-message" role="status">{successMessage}</div>}
           <button className="submit-btn" type="submit" disabled={isLoading}>
-            {isLoading ? 'Sending OTP...' : 'Send OTP'}
+            {isLoading ? 'Sending…' : 'Send reset code'}
           </button>
-          <div className="forgot-row" style={{ justifyContent: 'center', marginTop: '6px' }}>
-            <button className="forgot-btn" type="button" onClick={() => setStep('login')}>← Back to Login</button>
+          <div className="forgot-row forgot-row--center">
+            <button className="forgot-btn" type="button" onClick={() => setStep('login')}>Back to sign in</button>
           </div>
         </form>
       );
@@ -579,20 +604,20 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
             <input
               type="text"
               name="forgotOtp"
-              placeholder="Enter 6-digit OTP"
+              placeholder="6-digit code"
               value={forgotOtp}
               onChange={e => setForgotOtp(e.target.value)}
               maxLength={6}
               required
             />
           </div>
-          {errorMessage && <div className="error-message">{errorMessage}</div>}
-          {successMessage && <div className="success-message">{successMessage}</div>}
+          {errorMessage && <div className="error-message" role="alert">{errorMessage}</div>}
+          {successMessage && <div className="success-message" role="status">{successMessage}</div>}
           <button className="submit-btn" type="submit" disabled={isLoading}>
-            {isLoading ? 'Verifying...' : 'Verify OTP'}
+            {isLoading ? 'Verifying…' : 'Verify code'}
           </button>
-          <div className="forgot-row" style={{ justifyContent: 'center', marginTop: '6px' }}>
-            <button className="forgot-btn" type="button" onClick={() => { setForgotStep('input'); setForgotOtp(''); }}>← Back</button>
+          <div className="forgot-row forgot-row--center">
+            <button className="forgot-btn" type="button" onClick={() => { setForgotStep('input'); setForgotOtp(''); }}>Back</button>
           </div>
         </form>
       );
@@ -605,35 +630,35 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
             <input
               type={showPassword ? 'text' : 'password'}
               name="newPassword"
-              placeholder="New Password (Min 6 chars)"
+              placeholder="New password (8+ characters)"
               value={newPassword}
               onChange={e => { setNewPassword(e.target.value); setErrorMessage(''); }}
               autoComplete="new-password"
               required
             />
-            <span className="toggle-password" onClick={() => setShowPassword((prev) => !prev)}>
+            <button type="button" className="toggle-password" onClick={() => setShowPassword((prev) => !prev)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
               {showPassword ? <FaEyeSlash /> : <FaEye />}
-            </span>
+            </button>
           </div>
           <div className="input-group">
             <FaLock className="field-inner-icon" />
             <input
               type={showConfirmPassword ? 'text' : 'password'}
               name="confirmNewPassword"
-              placeholder="Confirm New Password"
+              placeholder="Confirm new password"
               value={confirmNewPassword}
               onChange={e => { setConfirmNewPassword(e.target.value); setErrorMessage(''); }}
               autoComplete="new-password"
               required
             />
-            <span className="toggle-password" onClick={() => setShowConfirmPassword((prev) => !prev)}>
+            <button type="button" className="toggle-password" onClick={() => setShowConfirmPassword((prev) => !prev)} aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}>
               {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
-            </span>
+            </button>
           </div>
-          {errorMessage && <div className="error-message">{errorMessage}</div>}
-          {successMessage && <div className="success-message">{successMessage}</div>}
+          {errorMessage && <div className="error-message" role="alert">{errorMessage}</div>}
+          {successMessage && <div className="success-message" role="status">{successMessage}</div>}
           <button className="submit-btn" type="submit" disabled={isLoading}>
-            {isLoading ? 'Resetting...' : 'Reset Password'}
+            {isLoading ? 'Updating…' : 'Update password'}
           </button>
         </form>
       );
@@ -642,10 +667,10 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
   };
 
   const getModalTitle = () => {
-    if (step === 'login') return 'User Login';
-    if (step === 'register') return 'User Registration';
-    if (step === 'forgot') return 'Forgot Password';
-    if (step === 'reset') return 'Reset Password';
+    if (step === 'login') return 'Sign in to TypingHub';
+    if (step === 'register') return 'Create your account';
+    if (step === 'forgot') return 'Reset your password';
+    if (step === 'reset') return 'Reset your password';
     return '';
   };
 
@@ -655,13 +680,17 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
+        ref={dialogRef}
         className="user-auth-modal modern-auth-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="user-auth-modal-title"
       >
         <div className="modal-header-bar">
-          <span className="modal-title" id="user-auth-modal-title">{getModalTitle()}</span>
+          <img src="/images/Main_LOGO.webp" alt="" className="ua-logo" width={28} height={28} />
+          <div className="ua-heading">
+            <h2 className="modal-title" id="user-auth-modal-title">{getModalTitle()}</h2>
+          </div>
           <button className="close-btn" onClick={onClose} aria-label="Close">&times;</button>
         </div>
 
@@ -673,14 +702,14 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
               onClick={() => { setStep('login'); setErrorMessage(''); setSuccessMessage(''); }}
               type="button"
             >
-              Login
+              Sign in
             </button>
             <button 
               className={`toggle-tab-btn ${step === 'register' ? 'active' : ''}`}
               onClick={() => { setStep('register'); setErrorMessage(''); setSuccessMessage(''); }}
               type="button"
             >
-              Register
+              Create account
             </button>
           </div>
         )}

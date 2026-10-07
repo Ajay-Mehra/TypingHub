@@ -15,6 +15,7 @@ const {
   formatAuthResponse,
   formatErrorResponse,
   sendResetEmail,
+  sendPasswordChangedEmail,
   generateResetToken
 } = require('../utils/authUtils');
 
@@ -280,7 +281,13 @@ const forgotPassword = async (req, res) => {
       admin.resetPasswordExpires = Date.now() + 3600000; // 1 hour
       await admin.save();
 
-      await sendResetEmail(admin.email, resetToken, 'admin');
+      // A mail failure must not change the reply: a 500 for admin addresses and
+      // a 200 for everything else would reveal which emails are admins.
+      try {
+        await sendResetEmail(admin.email, resetToken, 'admin', { name: admin.name });
+      } catch (mailError) {
+        console.error('Admin reset email not sent:', mailError.message);
+      }
     }
 
     res.status(200).json({
@@ -342,6 +349,9 @@ const resetPassword = async (req, res) => {
     admin.tokenVersion = (admin.tokenVersion || 0) + 1;
     admin.refreshTokenHash = null;
     await admin.save();
+
+    // Security notice; never blocks or fails the reset.
+    sendPasswordChangedEmail(admin.email, { name: admin.name, audience: 'admin' }).catch(() => {});
 
     res.status(200).json({
       success: true,

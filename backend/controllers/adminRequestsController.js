@@ -1,7 +1,7 @@
 const Admin = require('../models/Admin');
 const { removeAadharFileIfExists } = require('../utils/aadharSecurity');
 const { publicError } = require('../utils/safeError');
-const { hashPassword } = require('../utils/authUtils');
+const { hashPassword, sendPasswordChangedEmail } = require('../utils/authUtils');
 const {
   ASSIGNABLE_DEPARTMENTS,
   serializeOperator
@@ -208,6 +208,8 @@ const resetOperatorPassword = async (req, res) => {
     admin.refreshTokenHash = null;
     admin.tokenVersion = (admin.tokenVersion || 0) + 1;
     await admin.save();
+    // Tell the operator their password changed (the password itself is never emailed).
+    sendPasswordChangedEmail(admin.email, { name: admin.name, audience: 'admin', by: 'super_admin' }).catch(() => {});
 
     res.status(200).json({
       message: 'Password updated. Share the new password with the operator; their current session was signed out.'

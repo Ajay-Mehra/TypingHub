@@ -1,35 +1,25 @@
 /* ============================================================================
-   Admin login / registration modal.
+   Admin login dialog and the admin reset-password page.
 
-   Each view sizes to its own content: the login box is narrow (two fields),
-   the registration box is wider (a two-column grid). Nothing is padded out to
-   match the other. Floating labels sit inside each field. Built on
-   styles/th-system.css tokens so it matches the page it opens from
-   (LoginPage.css).
+   Same card as the student login (components/Auth/UserAuthModal.css): small
+   logo + title header, icon fields and button at the site's 38px form metric,
+   372px wide, plain blue text links. Public registration is closed, so there
+   is no sign-up view; operators are created by the Super Admin in the panel.
    ========================================================================== */
 
 .login-modal-overlay {
-  --gov-surface: #ffffff;
-  --gov-border: #e3e9f2;
-  --gov-border-strong: #cfdcf3;
-  --gov-text: #0f172a;
-  --gov-subtext: #4a5568;
-  --gov-muted: #576578;
-  --gov-primary: #1e3a8a;
-  --gov-primary-hover: #1d4ed8;
-
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 14px;
-  --r-pill: 999px;
-  --btn-h: 42px;
-  --btn-radius: 8px;
-  --ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --e-section: 0 1px 2px rgba(15, 23, 42, 0.04), 0 24px 48px -20px rgba(15, 23, 42, 0.45);
-
-  /* One field row; both views are laid out on this rhythm. */
-  --field-h: 46px;
-  --field-gap: 12px;
+  --al-primary: #1e3a8a;
+  --al-link: #1d4ed8;
+  --al-blue: #2563eb;
+  --al-text: #0f172a;
+  --al-sub: #475569;
+  --al-muted: #64748b;
+  --al-border: #e3e9f2;
+  --al-field: #cbd6e6;
+  --al-radius: 8px;
+  --al-field-h: 38px;
+  --al-btn-h: 38px;
+  --al-ease: cubic-bezier(0.4, 0, 0.2, 1);
 
   position: fixed;
   inset: 0;
@@ -44,31 +34,30 @@
   font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Height comes from the content. The modal itself is the only scroller, and
-   only when the viewport is genuinely too short — so the submit button always
-   sits directly after the form instead of being clipped by an inner box. */
+.login-modal-overlay *,
+.login-modal-overlay *::before,
+.login-modal-overlay *::after {
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+/* ── Card ─────────────────────────────────────────────────────────────────── */
 .login-modal {
   display: flex;
   flex-direction: column;
   width: 100%;
+  max-width: 372px;
   max-height: calc(100vh - 40px);
-  background: var(--gov-surface);
-  border: 1px solid var(--gov-border);
-  border-radius: var(--r-lg);
-  box-shadow: var(--e-section);
-  box-sizing: border-box;
   overflow-y: auto;
-  animation: modalSlideIn 0.28s var(--ease);
+  background: #ffffff;
+  border: 1px solid var(--al-border);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 24px 48px -20px rgba(15, 23, 42, 0.45);
+  animation: modalSlideIn 0.26s var(--al-ease);
 }
 
-/* Two fields — a narrow box is enough. */
-.login-modal.is-login { max-width: 396px; }
-
-/* Two-column grid of eight fields. */
-.login-modal.is-register { max-width: 560px; }
-
 @keyframes modalSlideIn {
-  from { opacity: 0; transform: translateY(-14px) scale(0.97); }
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
@@ -76,288 +65,157 @@
 .login-modal-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--gov-border);
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--al-border);
   flex-shrink: 0;
 }
 
+.login-modal .al-logo {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(37, 99, 235, 0.16));
+}
+
 .login-modal-header h2 {
+  flex: 1;
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: -0.2px;
   line-height: 1.3;
-  color: var(--gov-text);
+  letter-spacing: -0.2px;
+  color: var(--al-text);
 }
 
 .login-modal .close-btn {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   padding: 0;
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1;
-  color: var(--gov-muted);
+  color: var(--al-muted);
   background: #ffffff;
-  border: 1px solid #cbd6e6;
-  border-radius: var(--r-sm);
+  border: 1px solid var(--al-field);
+  border-radius: var(--al-radius);
   cursor: pointer;
-  flex-shrink: 0;
-  transition: color 0.18s var(--ease), border-color 0.18s var(--ease), background 0.18s var(--ease);
+  transition: color 0.18s var(--al-ease), border-color 0.18s var(--al-ease), background 0.18s var(--al-ease);
 }
 
 .login-modal .close-btn:hover {
   color: #b3121b;
-  border-color: #fbc9c9;
   background: #fef2f2;
+  border-color: #fbc9c9;
 }
 
-/* ── Mode toggle ─────────────────────────────────────────────────────────── */
-.login-modal .mode-toggle {
-  display: flex;
-  gap: 4px;
-  margin: 14px 20px 0;
-  padding: 4px;
-  background: #f1f5f9;
-  border: 1px solid var(--gov-border);
-  border-radius: var(--r-sm);
-  flex-shrink: 0;
-}
-
-.login-modal .toggle-btn {
-  flex: 1 1 0;
-  height: 32px;
-  padding: 0 12px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  color: var(--gov-muted);
-  background: transparent;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: color 0.18s var(--ease), background 0.18s var(--ease);
-}
-
-.login-modal .toggle-btn:hover { color: var(--gov-text); }
-
-.login-modal .toggle-btn.active {
-  color: var(--gov-primary);
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
-}
-
-/* ── Form shell ──────────────────────────────────────────────────────────── */
+/* ── Form ─────────────────────────────────────────────────────────────────── */
 .login-modal .alm-form {
   display: flex;
   flex-direction: column;
-  padding: 16px 20px 20px;
+  gap: 8px;
+  padding: 12px 16px 16px;
 }
 
-.login-modal .alm-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--field-gap);
-}
-
-.login-modal .alm-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--field-gap);
-  align-content: start;
-}
-
-.login-modal .alm-field--wide { grid-column: 1 / -1; }
-
-/* ── Floating-label field ────────────────────────────────────────────────────
-   The label starts centred inside the control and rises to the top edge on
-   focus or once the field has a value. Driven by :placeholder-shown, which is
-   why every control carries placeholder=" ".
-   ------------------------------------------------------------------------- */
-.login-modal .alm-field {
+.login-modal .al-field {
   position: relative;
-  display: block;
-}
-
-.login-modal .alm-field input,
-.login-modal .alm-field textarea {
+  display: flex;
+  align-items: center;
   width: 100%;
-  height: var(--field-h);
-  padding: 16px 13px 0;
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--gov-text);
-  background: #ffffff;
-  border: 1px solid #cbd6e6;
-  border-radius: var(--r-sm);
-  outline: none;
-  box-sizing: border-box;
-  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
 
-.login-modal .alm-field--area textarea {
-  height: auto;
-  min-height: 68px;
-  padding-top: 20px;
-  resize: none;
-}
-
-.login-modal .alm-field--password input { padding-right: 42px; }
-
-.login-modal .alm-field input:focus,
-.login-modal .alm-field textarea:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-}
-
-.login-modal .alm-field label {
+.login-modal .al-field-icon {
   position: absolute;
   left: 14px;
-  top: 7px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  line-height: 1;
-  color: var(--gov-primary-hover);
+  top: 50%;
+  z-index: 1;
+  font-size: 14px;
+  color: var(--al-muted);
   pointer-events: none;
-  transform-origin: left center;
-  transition: top 0.16s var(--ease), font-size 0.16s var(--ease), color 0.16s var(--ease);
+  transform: translateY(-50%);
 }
 
-/* Resting state: no value and not focused — the label sits where the text
-   would, so it reads as a placeholder. */
-.login-modal .alm-field input:placeholder-shown:not(:focus) + label,
-.login-modal .alm-field textarea:placeholder-shown:not(:focus) + label {
-  top: 15px;
+.login-modal .al-field input {
+  width: 100%;
+  height: var(--al-field-h);
+  padding: 0 38px 0 36px;
   font-size: 13.5px;
-  font-weight: 600;
-  letter-spacing: 0;
-  color: #9aa8bb;
+  font-weight: 500;
+  color: var(--al-text);
+  background: #ffffff;
+  border: 1px solid var(--al-field);
+  border-radius: var(--al-radius);
+  outline: none;
+  transition: border-color 0.18s var(--al-ease), box-shadow 0.18s var(--al-ease);
 }
 
-.login-modal .alm-field--area textarea:placeholder-shown:not(:focus) + label { top: 24px; }
+.login-modal .al-field input::placeholder {
+  font-weight: 400;
+  color: #94a3b8;
+}
+
+.login-modal .al-field input:focus {
+  border-color: var(--al-blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
 
 .login-modal .alm-reveal {
   position: absolute;
   right: 6px;
   top: 50%;
-  transform: translateY(-50%);
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   padding: 0;
-  font-size: 13px;
-  color: var(--gov-muted);
+  font-size: 14px;
+  color: var(--al-muted);
   background: transparent;
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  transition: color 0.18s var(--ease), background 0.18s var(--ease);
+  transform: translateY(-50%);
 }
 
-.login-modal .alm-reveal:hover { color: var(--gov-primary-hover); background: #eff6ff; }
-
-/* ── Aadhaar upload ──────────────────────────────────────────────────────── */
-.login-modal .alm-file-input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.login-modal .alm-file {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  width: 100%;
-  min-height: var(--field-h);
-  padding: 7px 13px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--gov-muted);
-  background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
-  border: 1px dashed var(--gov-border-strong);
-  border-radius: var(--r-sm);
-  box-sizing: border-box;
-  cursor: pointer;
-  transition: border-color 0.18s var(--ease), background 0.18s var(--ease), color 0.18s var(--ease);
-}
-
-.login-modal .alm-file:hover { border-color: #2563eb; color: var(--gov-primary-hover); }
-
-.login-modal .alm-file.is-set {
-  color: #166534;
-  background: #f7fdf9;
-  border-style: solid;
-  border-color: #bbf7d0;
-}
-
-.login-modal .alm-file-input:focus-visible + .alm-file {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-}
-
-.login-modal .alm-file-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  font-size: 13px;
-  color: var(--gov-primary-hover);
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 6px;
-  flex-shrink: 0;
-}
-
-.login-modal .alm-file-thumb {
-  width: 30px;
-  height: 30px;
-  object-fit: cover;
-  border: 1px solid #bbf7d0;
-  border-radius: 6px;
-  flex-shrink: 0;
-}
-
-.login-modal .alm-file-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.login-modal .alm-reveal:hover { color: var(--al-link); background: #eff6ff; }
 
 .login-modal .alm-note {
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
   text-align: center;
-  color: var(--gov-muted);
+  color: var(--al-muted);
 }
 
-/* ── Messages ────────────────────────────────────────────────────────────── */
+.login-modal .alm-note--lead {
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+  color: var(--al-sub);
+}
+
+.login-modal .caps-hint {
+  margin: -2px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b45309;
+}
+
+/* ── Messages ─────────────────────────────────────────────────────────────── */
 .login-modal .error-message,
 .login-modal .success-message {
-  margin-top: 12px;
   padding: 9px 13px;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.5;
-  border-radius: var(--r-sm);
-  flex-shrink: 0;
+  text-align: left;
+  border-radius: var(--al-radius);
 }
 
 .login-modal .error-message {
@@ -374,37 +232,34 @@
   border-left: 3px solid #16a34a;
 }
 
-/* ── Submit ──────────────────────────────────────────────────────────────── */
+/* ── Buttons and links ────────────────────────────────────────────────────── */
 .login-modal .submit-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
-  height: var(--btn-h);
-  margin-top: 14px;
+  height: var(--al-btn-h);
+  margin-top: 2px;
   padding: 0 20px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
   line-height: 1;
+  text-decoration: none;
   color: #ffffff;
   background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
   border: 1px solid #1a327a;
-  border-radius: var(--btn-radius);
+  border-radius: var(--al-radius);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   cursor: pointer;
-  flex-shrink: 0;
-  transition: background 0.18s var(--ease), transform 0.18s var(--ease);
+  transition: background 0.18s var(--al-ease), transform 0.18s var(--al-ease);
 }
 
 .login-modal .submit-btn:hover:not(:disabled) {
   background: linear-gradient(180deg, #2f5fd0 0%, #1d4ed8 100%);
   transform: translateY(-1px);
 }
-
-.login-modal .submit-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
 
 .login-modal .submit-btn:disabled {
   color: #6b7686;
@@ -415,17 +270,57 @@
   cursor: not-allowed;
 }
 
-/* ── Responsive ──────────────────────────────────────────────────────────── */
+/* "Forgot password?" / "Back to sign in" */
+.login-modal .alm-link {
+  align-self: center;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--al-link);
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.login-modal .alm-link:hover { background: #eff6ff; }
+
+.login-modal .alm-link:focus-visible,
+.login-modal .alm-reveal:focus-visible,
+.login-modal .close-btn:focus-visible,
+.login-modal .submit-btn:focus-visible {
+  outline: 2px solid var(--al-blue);
+  outline-offset: 2px;
+}
+
+/* ── Reset-password page (/admin/reset-password/:token) ─────────────────────
+   Same card as the dialog, shown in the page instead of over it. */
+.login-modal-overlay.admin-reset-page {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  min-height: 60vh;
+  padding: 48px 16px;
+  background: linear-gradient(180deg, #f1f5f9 0%, #eef2f7 38%, #f8fafc 100%);
+  backdrop-filter: none;
+}
+
+.admin-reset-page .login-modal { max-height: none; overflow: visible; }
+
+/* Render at the site's 0.9 like every other page and dialog: the admin page
+   itself runs at 0.83, and the reset page has no zoomed wrapper at all. */
+@media (min-width: 901px) {
+  .admin-page .login-modal-overlay { zoom: 1.0843; }
+  .login-modal-overlay.admin-reset-page { zoom: 0.9; }
+}
+
+/* ── Phones ───────────────────────────────────────────────────────────────── */
 @media (max-width: 600px) {
   .login-modal-overlay { padding: 12px; }
-
   .login-modal { max-height: calc(100vh - 24px); }
-
-  /* One column on a phone. */
-  .login-modal .alm-grid { grid-template-columns: minmax(0, 1fr); }
-  .login-modal .alm-form { padding: 14px 16px 16px; }
-  .login-modal .mode-toggle { margin: 12px 16px 0; }
-  .login-modal-header { padding: 12px 16px; }
+  /* 16px stops iOS from zooming the page when a field is tapped. */
+  .login-modal .al-field input { font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

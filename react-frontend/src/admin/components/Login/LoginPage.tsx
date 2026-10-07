@@ -20,7 +20,10 @@ import {
   faCertificate,
   faLandmark,
   faNewspaper,
-  faAward
+  faAward,
+  faUserShield,
+  faLock,
+  faEnvelope
 } from '@fortawesome/free-solid-svg-icons';
 import Login from './Login';
 import { API_CONFIG } from '../../../config/api';
@@ -109,7 +112,7 @@ const FAQS = [
   {
     tag: 'Pricing',
     q: 'Is TypingHub free for students?',
-    a: 'Practice tests, exam mocks and the typing engine are free. Courses and certificates carry a minimal charge — enough to keep the platform running, not to profit from aspirants.'
+    a: 'Practice tests, exam mocks, the typing engine and the certificate test are free. Courses carry a small charge — enough to keep the platform running, not to profit from aspirants.'
   },
   {
     tag: 'Certificates',
@@ -212,44 +215,56 @@ const LoginPage: React.FC = () => {
       <div className="admin-page">
         <div className="admin-shell">
 
-          {/* ── Masthead + sign-in, one section so login is in first view ── */}
-          <section className="admin-section admin-hero">
-            <div className="admin-hero-top">
-              <h1 className="admin-title">Admin Portal &amp; Careers</h1>
-              <p className="admin-subtitle">
-                Secure control centre for platform operations and team recruitment.
-              </p>
-            </div>
-
-            <div className="admin-access-row">
-              <button type="button" className="admin-access-card is-primary" onClick={handleOpenModal}>
-                <span className="admin-access-icon"><FontAwesomeIcon icon={faKey} /></span>
-                <span className="admin-access-body">
-                  <span className="admin-access-title">Administrator Login</span>
-                  <span className="admin-access-desc">Use the email and password issued by the Super Admin</span>
-                </span>
-                <span className="admin-access-cta">Enter <FontAwesomeIcon icon={faArrowRight} /></span>
-              </button>
-
-              <aside className="admin-access-card is-info" aria-label="Operator access rules">
-                <span className="admin-access-icon is-shield"><FontAwesomeIcon icon={faShieldHalved} /></span>
-                <span className="admin-access-body">
-                  <span className="admin-access-title">Authorised operators only</span>
-                  <span className="admin-access-desc">
-                    Accounts are created inside Admin &amp; Security. Public applications are closed.
-                  </span>
-                  <span className="admin-access-facts">
-                    <span>One department each</span>
-                    <span>15-minute lockout after 5 failed sign-ins</span>
-                  </span>
-                </span>
-              </aside>
+          {/* ── Hero: same layout as the About / Support / Partners heroes ──
+              Sign-in only. Operator accounts are created by the Super Admin
+              inside the panel, so there is deliberately no sign-up button. */}
+          <section className="admin-section admin-hero" aria-labelledby="admin-hero-title">
+            <div className="ah-main">
+              {/* Same left column as the Home hero: title with a gradient highlight,
+                  lead, then buttons and chips on one row. */}
+              <div className="ah-left">
+                <h1 id="admin-hero-title" className="ah-title">
+                  {'Admin Portal '}<span className="ah-highlight">&amp; Careers</span>
+                </h1>
+                <p className="ah-lead">
+                  Secure sign-in for the TypingHub team, and open roles for people who want to join it.
+                  Access is by invitation only.
+                </p>
+                <div className="ah-row">
+                  <div className="ah-actions">
+                    <button type="button" className="ah-btn ah-btn--primary" onClick={handleOpenModal}>
+                      <FontAwesomeIcon icon={faKey} aria-hidden="true" />
+                      <span>Administrator Login</span>
+                      <FontAwesomeIcon icon={faArrowRight} className="ah-arrow" aria-hidden="true" />
+                    </button>
+                    {recruitment.length > 0 ? (
+                      <a href="#admin-jobs" className="ah-btn ah-btn--secondary">
+                        <FontAwesomeIcon icon={faBriefcase} aria-hidden="true" />
+                        <span>Open Roles</span>
+                      </a>
+                    ) : (
+                      <a href="/" className="ah-btn ah-btn--secondary">
+                        <FontAwesomeIcon icon={faGlobe} aria-hidden="true" />
+                        <span>Visit TypingHub</span>
+                      </a>
+                    )}
+                  </div>
+                  <ul className="ah-chips" aria-label="Access">
+                    <li className="ah-chip"><FontAwesomeIcon icon={faUserShield} aria-hidden="true" /> Role-based access</li>
+                    <li className="ah-chip"><FontAwesomeIcon icon={faEnvelope} aria-hidden="true" /> Invitation-only accounts</li>
+                    <li className="ah-chip ah-chip--ok"><FontAwesomeIcon icon={faLock} aria-hidden="true" /> Secure sign-in</li>
+                  </ul>
+                </div>
+              </div>
+              <div className="ah-logo-pane" aria-hidden="true">
+                <img src="/images/Main_LOGO.webp" alt="" className="ah-logo" width={145} height={145} />
+              </div>
             </div>
           </section>
 
           {/* ── Recruitment ──────────────────────────────────────────── */}
           {noticesLoaded && recruitment.length > 0 && (
-            <section className="admin-section admin-jobs">
+            <section className="admin-section admin-jobs" id="admin-jobs">
               <div className="admin-section-head">
                 <span className="admin-section-eyebrow">We Are Hiring</span>
                 <h2>Open roles on the TypingHub team</h2>
@@ -334,7 +349,7 @@ const LoginPage: React.FC = () => {
               <h2>Premium preparation, priced for the students who need it most</h2>
               <p className="admin-lede">
                 Aspirants who need a typing certificate most are often the ones who can least
-                afford coaching. TypingHub closes that gap — real exam software at a fraction of the price.
+                afford coaching. TypingHub closes that gap — exam-style practice at a fraction of the price.
               </p>
             </div>
 
@@ -351,8 +366,8 @@ const LoginPage: React.FC = () => {
                 <span className="admin-mission-icon"><FontAwesomeIcon icon={faLandmark} /></span>
                 <h3>Built on the real exam patterns</h3>
                 <p>
-                  Every mock follows the department's own pattern, timing and error
-                  evaluation rules — so nobody walks into the hall with a surprise.
+                  Mocks are built around each department's published pattern and timing,
+                  with practice reports that show exactly where speed and accuracy slip.
                 </p>
               </article>
               <article className="admin-mission-card orange">

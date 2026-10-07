@@ -11,7 +11,8 @@ const {
   sendResetEmail,
   generateResetToken,
   generateOTP,
-  sendOtpEmail
+  sendOtpEmail,
+  sendPasswordChangedEmail
 } = require('../utils/authUtils');
 const jwt = require('jsonwebtoken');
 const axios = require('axios');
@@ -245,7 +246,7 @@ const forgotPassword = async (req, res) => {
       user.otpVerified = false;
       await user.save();
       if (user.email) {
-        await sendOtpEmail(user.email, otp);
+        await sendOtpEmail(user.email, otp, { name: user.name });
       }
       // TODO: Add SMS sending if mobile is present and SMS support is added
     }
@@ -361,6 +362,9 @@ const resetPasswordWithOtp = async (req, res) => {
     // Drop all device sessions so existing logins are forced to re-authenticate.
     await UserSession.deleteMany({ userId: user._id });
 
+    // Security notice; never blocks or fails the reset.
+    sendPasswordChangedEmail(user.email, { name: user.name, audience: 'student' }).catch(() => {});
+
     res.status(200).json({ success: true, message: 'Password reset successful' });
   } catch (error) {
     console.error('Reset password with OTP error:', error);
@@ -466,7 +470,7 @@ const requestOtp = async (req, res) => {
       user.otpVerified = false;
       await user.save();
 
-      if (user.email) await sendOtpEmail(user.email, otp);
+      if (user.email) await sendOtpEmail(user.email, otp, { name: user.name });
       // Mock: Simulate SMS sending for mobile (never in production)
       if (user.mobile && process.env.NODE_ENV !== 'production') {
         console.log(`[MOCK SMS] OTP for ${user.mobile}: ${otp}`);
@@ -585,6 +589,7 @@ const changePassword = async (req, res) => {
     // password change actually evicts an attacker who already had a session.
     user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
+    sendPasswordChangedEmail(user.email, { name: user.name, audience: 'student' }).catch(() => {});
 
     const currentToken = (req.headers.authorization || '').startsWith('Bearer ')
       ? req.headers.authorization.slice('Bearer '.length).trim()

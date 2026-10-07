@@ -42,7 +42,6 @@ Allow: /api/products/categories$
 Allow: /robots.txt
 Disallow: /admin/
 Disallow: /admin.html
-Disallow: /admin-secret-9382xj
 Disallow: /api/
 Disallow: /private/
 Disallow: /temp/
@@ -62,7 +61,6 @@ Allow: /
 User-agent: *
 
 # Admin & API
-Disallow: /admin-secret-9382xj
 Disallow: /admin/
 Disallow: /admin.html
 Disallow: /api/

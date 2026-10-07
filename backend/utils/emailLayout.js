@@ -16,7 +16,11 @@
  * every link target is limited to http(s) / mailto.
  */
 
-const FONT = "'Montserrat', 'Segoe UI', Arial, sans-serif";
+// Montserrat (the site font) is loaded in <head> for clients that allow web
+// fonts (Apple Mail, iOS, Samsung, Outlook for Mac). Gmail and Outlook for
+// Windows block web fonts and fall back to the closest system sans-serif.
+const FONT = "'Montserrat', 'Segoe UI', Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap';
 
 // Site tokens (react-frontend/src/pages/Partners.css, AboutUs.css,
 // components/Header/Header.css, components/Footer/Footer.css).
@@ -369,6 +373,11 @@ function renderEmail(opts = {}) {
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
 <title>${esc(title || eyebrow)}</title>
+<!--[if !mso]><!-->
+<link href="${FONT_CSS}" rel="stylesheet" type="text/css">
+<style type="text/css">@import url('${FONT_CSS}');</style>
+<!--<![endif]-->
+<!--[if mso]><style type="text/css">body, table, td, p, a, span, div, h1, h2 { font-family: 'Segoe UI', Arial, sans-serif !important; }</style><![endif]-->
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
 <style>
   body { margin:0 !important; padding:0 !important; width:100% !important; }
@@ -408,7 +417,7 @@ function renderEmail(opts = {}) {
             <a href="${esc(origin)}" style="text-decoration:none;"><img src="${esc(logo)}" width="56" height="56" alt="TypingHub" style="display:block;width:56px;height:56px;border:0;"></a>
           </td>
           <td style="vertical-align:middle;">
-            <a href="${esc(origin)}" style="text-decoration:none;font-family:${FONT};font-size:24px;font-weight:900;letter-spacing:-0.5px;line-height:1;"><span class="em-wm-typing" style="color:${C.wmTyping};">Typing</span><span style="color:${C.wmHub};">Hub</span><span style="color:${C.wmIn};">.in</span></a>
+            <a href="${esc(origin)}" style="text-decoration:none;font-family:${FONT};font-size:24px;font-weight:800;letter-spacing:-0.5px;line-height:1;"><span class="em-wm-typing" style="color:${C.wmTyping};">Typing</span><span style="color:${C.wmHub};">Hub</span><span style="color:${C.wmIn};">.in</span></a>
           </td>
         </tr></table>
       </td></tr>
@@ -429,7 +438,7 @@ function renderEmail(opts = {}) {
 
       <!-- Footer -->
       <tr><td class="em-pad" style="background:${C.footerBg};border-top:3px solid ${C.footerRule};border-radius:0 0 14px 14px;padding:20px 24px 22px;" bgcolor="${C.footerBg}">
-        <div style="font-family:${FONT};font-size:16px;font-weight:900;letter-spacing:-0.3px;color:#ffffff;">TypingHub<span style="color:${C.footerAccent};">.in</span></div>
+        <div style="font-family:${FONT};font-size:16px;font-weight:800;letter-spacing:-0.3px;color:#ffffff;">TypingHub<span style="color:${C.footerAccent};">.in</span></div>
         <div style="font-family:${FONT};font-size:12px;line-height:1.6;color:${C.footerMuted};margin-top:2px;">Typing practice for government exams</div>
         <div style="font-family:${FONT};font-size:12px;line-height:2;margin-top:10px;">${links.map(([label, url]) => `<a href="${esc(url)}" style="color:${C.footerText};text-decoration:none;font-weight:600;">${esc(label)}</a>`).join(`<span style="color:#334155;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>`)}</div>
         <div style="font-family:${FONT};font-size:12px;line-height:1.6;color:${C.footerText};margin-top:8px;">Support: <a href="mailto:${esc(support)}" style="color:${C.footerAccent};text-decoration:none;font-weight:600;">${esc(support)}</a></div>

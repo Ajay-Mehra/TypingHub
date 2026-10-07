@@ -53,10 +53,10 @@ const frontendOrigin = () => String(config.FRONTEND_URL || process.env.FRONTEND_
 
 // Rejects when the mail could not be sent (unconfigured SMTP included), as the
 // previous hard-coded transport did, so the caller's error handling is unchanged.
-const sendResetEmail = async (email, resetToken, role) => {
+const sendResetEmail = async (email, resetToken, role, { name } = {}) => {
   const origin = frontendOrigin();
   const resetUrl = `${origin}/${role}/reset-password/${resetToken}`;
-  const mail = authEmails.resetLinkMail({ resetUrl, origin });
+  const mail = authEmails.resetLinkMail({ resetUrl, origin, name, email, requestedAt: new Date() });
   const result = await mailer.deliver({
     to: email,
     subject: mail.subject,
@@ -154,7 +154,7 @@ const generateOTP = () => {
   return String(crypto.randomInt(100000, 1000000)); // 6-digit OTP
 };
 
-const sendOtpEmail = async (email, otp) => {
+const sendOtpEmail = async (email, otp, { name } = {}) => {
   // Never print the OTP in production — PM2 log files are not a secure channel
   // and anyone with log access could reset any account.
   if (config.NODE_ENV !== 'production') {
@@ -166,7 +166,7 @@ const sendOtpEmail = async (email, otp) => {
   // Without SMTP settings nothing is sent (mailer.isConfigured), as before.
   // A send failure is logged and never thrown into the request.
   if (mailer.isConfigured()) {
-    const mail = authEmails.otpMail({ otp, origin: frontendOrigin() });
+    const mail = authEmails.otpMail({ otp, origin: frontendOrigin(), name, requestedAt: new Date() });
     const result = await mailer.deliver({
       to: email,
       subject: mail.subject,
@@ -181,7 +181,30 @@ const sendOtpEmail = async (email, otp) => {
   }
 };
 
+// Security notice after any password change. Never throws: the password is
+// already changed, so a mail failure is logged, not reported to the user.
+const sendPasswordChangedEmail = async (email, { name, audience = 'student', by = 'self' } = {}) => {
+  if (!email || !mailer.isConfigured()) return { sent: false };
+  try {
+    const mail = authEmails.passwordChangedMail({ origin: frontendOrigin(), name, email, changedAt: new Date(), audience, by });
+    const result = await mailer.deliver({
+      to: email,
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
+      replyTo: process.env.EMAIL_FROM || 'support@typinghub.in',
+      fromName: 'TypingHub Support'
+    });
+    if (!result.sent) console.error('[auth] Failed to send password-changed email:', result.error || result.reason);
+    return result;
+  } catch (error) {
+    console.error('[auth] Password-changed email error:', error.message);
+    return { sent: false };
+  }
+};
+
 module.exports = {
+  sendPasswordChangedEmail,
   generateTokens,
   hashRefreshToken,
   hashPassword,

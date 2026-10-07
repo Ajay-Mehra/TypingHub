@@ -139,6 +139,12 @@ const isKnownRoute = async (pathname) => {
     return true;
   }
 
+  // Link in the admin password-reset email (64 hex characters, see
+  // utils/authUtils.js). The API checks the token; this only serves the page.
+  if (/^\/admin\/reset-password\/[a-f0-9]{64}$/.test(cleanPath)) {
+    return true;
+  }
+
   if (cleanPath.startsWith('/courses/')) {
     return COURSE_SLUGS.has(cleanPath.slice('/courses/'.length))
       || /^\/courses\/complete-typing-course\/level\/[^/]+$/.test(cleanPath);
@@ -434,6 +440,11 @@ const agentReadinessMiddleware = async (req, res, next) => {
       || pathname === '/request-a-course'
       || pathname === '/admin/affiliate-business') {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  } else if (/^\/admin\/reset-password\//.test(pathname)) {
+    // One-time token in the URL: never index it and never keep it in a cache.
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
   } else if (pathname === '/competition-results') {
     // Weekly results are temporary; keep them out of the index but follow links.
     res.setHeader('X-Robots-Tag', 'noindex, follow');

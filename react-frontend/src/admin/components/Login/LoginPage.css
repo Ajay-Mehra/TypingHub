@@ -74,54 +74,185 @@
 }
 
 /* ============================================================================
-   HERO — masthead and sign-in in ONE section, so the login is in the first
-   view without scrolling.
+   HERO — the About / Support / Partners hero (AboutUs.css §1): pill, 28px
+   title with a blue highlight, 13.5px lead, 12px chips, 34px buttons and the
+   logo on the right.
+
+   The page runs at zoom 0.83 (see .admin-page); the hero alone is scaled
+   back to the site's 0.9 (0.83 × 1.0843) so it renders at exactly the trust
+   heroes' size without enlarging the rest of the page.
    ========================================================================== */
-.admin-page .admin-hero {
-  background:
-    radial-gradient(900px 220px at 22% -20%, rgba(37, 99, 235, 0.12) 0%, rgba(37, 99, 235, 0) 72%),
-    radial-gradient(rgba(30, 58, 138, 0.05) 1px, transparent 1px),
-    linear-gradient(180deg, #ffffff 0%, #f4f8ff 58%, #ffffff 100%);
-  background-size: auto, 22px 22px, auto;
+.admin-page .admin-section.admin-hero {
+  zoom: 1.0843;
+  padding: 18px 22px;
+  background: radial-gradient(120% 280px at 50% 0%, rgba(37, 99, 235, 0.08) 0%, rgba(255, 255, 255, 0) 100%),
+              linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border-color: #cbd5e1;
 }
 
-.admin-page .admin-hero-top {
-  margin-bottom: 20px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--gov-border);
-  text-align: center;
+.admin-page .ah-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
 }
 
-.admin-page .admin-title {
-  margin: 0 0 5px;
-  font-size: 26px;
-  font-weight: 700;
+.admin-page .ah-left { flex: 1; min-width: 0; }
+
+/* Title, lead, chips: Home.css "#home-page .hero-*" values. */
+.admin-page .ah-title {
+  margin: 0 0 6px;
+  font-size: clamp(21px, 2.8vw, 28px);
+  font-weight: 800;
   line-height: 1.25;
-  letter-spacing: -0.4px;
-  text-align: center;
-  color: var(--gov-text);
+  letter-spacing: -0.3px;
+  color: #0f172a;
 }
 
-/* Kept to one line above the mobile breakpoint, where it is allowed to wrap
-   instead of being clipped. */
-.admin-page .admin-subtitle {
+.admin-page .ah-highlight {
+  color: #1e3a8a;
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #1d4ed8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.admin-page .ah-lead {
+  max-width: 880px;
   margin: 0;
-  font-size: var(--fs-body);
-  line-height: 1.5;
-  text-align: center;
-  color: var(--gov-subtext);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.admin-page .ah-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 18px;
+}
+
+.admin-page .ah-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-page .ah-chip {
+  display: inline-flex;
+  flex-shrink: 0;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e3a8a;
+  background: linear-gradient(180deg, #ffffff 0%, #f3f7ff 100%);
+  border: 1px solid #c9d9f5;
+  border-radius: 999px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07), 0 6px 12px -8px rgba(30, 58, 138, 0.45), inset 0 1px 0 #ffffff;
+}
+
+.admin-page .ah-chip svg { color: #2563eb; }
+
+.admin-page .ah-chip--ok {
+  font-weight: 700;
+  color: #166534;
+  background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+  border-color: #a7e3bd;
+}
+
+.admin-page .ah-chip--ok svg { color: #16a34a; }
+
+.admin-page .ah-actions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* A global rule sets bare <a> to display:block; these stay inline buttons. */
+.admin-page .ah-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.admin-page .ah-btn--primary {
+  color: #ffffff;
+  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
+  border: 1px solid #1a327a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18), 0 6px 14px -8px rgba(30, 58, 138, 0.7);
+}
+
+.admin-page .ah-btn--primary:hover {
+  background: linear-gradient(180deg, #2f5fd0 0%, #1d4ed8 100%);
+  border-color: #1d4ed8;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.16), 0 12px 22px -10px rgba(29, 78, 216, 0.85);
+}
+
+.admin-page .ah-arrow { font-size: 11px; transition: transform 0.2s ease; }
+.admin-page .ah-btn--primary:hover .ah-arrow { transform: translateX(2px); }
+
+.admin-page .ah-btn--secondary {
+  color: #1e3a8a;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%);
+  border: 1px solid #93a3b8;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.admin-page .ah-btn--secondary:hover {
+  color: #1d4ed8;
+  background: linear-gradient(180deg, #f4f8ff 0%, #e8f0ff 100%);
+  border-color: #5b86d6;
+  transform: translateY(-1px);
 }
 
 
-.admin-page .admin-hero-note {
-  margin: 14px 0 0;
-  font-size: var(--fs-sm);
-  line-height: 1.55;
-  text-align: center;
-  color: var(--gov-muted);
+.admin-page .ah-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.admin-page .ah-logo-pane {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 260px;
+  margin-right: 40px;
+}
+
+/* A slow float: the one moving element, like the Home hero mascot. */
+.admin-page .ah-logo {
+  width: 145px;
+  height: 145px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(37, 99, 235, 0.16));
+  animation: ahFloat 6s ease-in-out infinite;
+}
+
+@keyframes ahFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
 }
 
 /* ============================================================================
@@ -243,146 +374,6 @@
   font-size: var(--fs-sm);
   line-height: 1.55;
   color: var(--gov-subtext);
-}
-
-/* ============================================================================
-   PORTAL ACCESS
-   ========================================================================== */
-.admin-page .admin-access-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--grid-gap);
-}
-
-.admin-page .admin-access-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  padding: 20px 22px;
-  text-align: left;
-  font-family: inherit;
-  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
-  border: 1px solid var(--gov-border);
-  border-radius: var(--r-md);
-  box-shadow: var(--e-card);
-  box-sizing: border-box;
-  cursor: pointer;
-  transition: transform 0.22s var(--ease), border-color 0.22s var(--ease),
-    box-shadow 0.22s var(--ease), background 0.22s var(--ease);
-}
-
-.admin-page .admin-access-card:hover {
-  transform: translateY(-2px);
-  background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
-  border-color: #bfdbfe;
-  box-shadow: var(--e-card-hover);
-}
-
-.admin-page .admin-access-card:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
-
-.admin-page .admin-access-card.is-primary {
-  background: linear-gradient(180deg, #f7faff 0%, #eef4ff 100%);
-  border-color: #bfdbfe;
-}
-
-.admin-page .admin-access-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  font-size: 19px;
-  color: #ffffff;
-  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
-  border: 1px solid #1a327a;
-  border-radius: var(--r-md);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  flex-shrink: 0;
-}
-
-.admin-page .admin-access-body { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
-
-.admin-page .admin-access-title {
-  font-size: var(--fs-h3);
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--gov-text);
-}
-
-.admin-page .admin-access-desc {
-  margin-top: 3px;
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  color: var(--gov-subtext);
-}
-
-.admin-page .admin-access-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: var(--btn-h);
-  padding: 0 18px;
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  white-space: nowrap;
-  color: #ffffff;
-  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
-  border: 1px solid #1a327a;
-  border-radius: var(--btn-radius);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  flex-shrink: 0;
-  transition: background 0.18s var(--ease);
-}
-
-.admin-page .admin-access-card:hover .admin-access-cta {
-  background: linear-gradient(180deg, #2f5fd0 0%, #1d4ed8 100%);
-}
-
-.admin-page .admin-access-cta svg { font-size: 11px; }
-
-.admin-page .admin-access-card.is-info {
-  cursor: default;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border-color: var(--gov-border);
-}
-
-.admin-page .admin-access-card.is-info:hover {
-  transform: none;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border-color: var(--gov-border);
-  box-shadow: var(--e-card);
-}
-
-.admin-page .admin-access-icon.is-shield {
-  color: #166534;
-  background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
-  border-color: #bbf7d0;
-  box-shadow: none;
-}
-
-.admin-page .admin-access-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.admin-page .admin-access-facts span {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  color: #334155;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  border-radius: var(--r-pill);
 }
 
 /* ============================================================================
@@ -902,7 +893,6 @@
 @media (max-width: 1100px) {
   .admin-page { --section-pad: 22px 20px; }
   .admin-page .admin-mission-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .admin-page .admin-access-row { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* The header drops its zoom here, so this page has to as well — otherwise it
@@ -910,13 +900,11 @@
 @media (max-width: 900px) {
   .admin-page { zoom: 1; }
 
-  .admin-page .admin-title { font-size: 22px; }
   .admin-page .admin-section-head h2,
   .admin-page .admin-foot-love h2 { font-size: 19px; }
 
-  /* Below the desktop breakpoint the subtitle is allowed to wrap rather than
-     be clipped by the one-line rule. */
-  .admin-page .admin-subtitle,
+  /* Below the desktop breakpoint the footer line may wrap instead of being
+     clipped by the one-line rule. */
   .admin-page .admin-foot-oneline { white-space: normal; overflow: visible; }
 }
 
@@ -935,16 +923,12 @@
   .admin-page .admin-jobs-grid,
   .admin-page .admin-faq-grid,
   .admin-page .admin-foot-notes { grid-template-columns: minmax(0, 1fr); }
-
-  .admin-page .admin-access-card { flex-wrap: wrap; }
-  .admin-page .admin-access-cta { width: 100%; }
 }
 
 @media (max-width: 560px) {
   .admin-page .admin-mission-grid,
   .admin-page .admin-links-grid { grid-template-columns: minmax(0, 1fr); }
 
-  .admin-page .admin-title { font-size: 20px; }
   .admin-page .admin-section-head h2,
   .admin-page .admin-foot-love h2 { font-size: 17.5px; }
   .admin-page .admin-job-foot { flex-direction: column; align-items: stretch; }
@@ -954,8 +938,6 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-page .admin-mission-card,
   .admin-page .admin-mission-card:hover,
-  .admin-page .admin-access-card,
-  .admin-page .admin-access-card:hover,
   .admin-page .admin-job-card,
   .admin-page .admin-job-card:hover,
   .admin-page .admin-link-card,
@@ -966,4 +948,51 @@
     transform: none;
     transition: none;
   }
+}
+
+/* ── Hero on tablets and phones: the page drops to zoom 1, so the hero does
+      too; text centres and the logo is hidden (as on the trust pages), so the
+      hero does not grow taller. ─────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .admin-page .ah-row,
+  .admin-page .ah-chips,
+  .admin-page .ah-actions { flex-wrap: wrap; }
+}
+
+@media (max-width: 900px) {
+  .admin-page .admin-section.admin-hero { zoom: 1; }
+  .admin-page .ah-main { flex-direction: column; text-align: center; }
+  .admin-page .ah-lead { margin-inline: auto; }
+  .admin-page .ah-row,
+  .admin-page .ah-chips,
+  .admin-page .ah-actions { justify-content: center; }
+  .admin-page .ah-logo-pane { display: none; }
+}
+
+@media (max-width: 576px) {
+  .admin-page .admin-section.admin-hero { padding: 18px 16px; }
+  .admin-page .ah-row { margin-top: 14px; }
+  .admin-page .ah-chip:nth-child(n + 3) { display: none; }
+  .admin-page .ah-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .admin-page .ah-btn {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: 12px;
+    white-space: normal;
+  }
+  .admin-page .ah-actions > :first-child,
+  .admin-page .ah-actions > :last-child:nth-child(even) { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-page .ah-logo { animation: none; }
+  .admin-page .ah-btn:hover { transform: none; }
 }
