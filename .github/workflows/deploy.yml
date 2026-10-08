@@ -42,6 +42,16 @@ jobs:
         run: node react-frontend/scripts/analytics.test.js
       - name: Check mobile layouts and typing interactions
         run: node react-frontend/scripts/mobile-regression.cjs
+      # Ship the build that just passed every check, so the VPS does not spend
+      # ~19 minutes building the same thing again.
+      - name: Package the tested frontend build
+        run: tar -czf frontend-build.tgz -C react-frontend build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: frontend-build.tgz
+          retention-days: 3
+          if-no-files-found: error
 
   deploy:
     needs: verify
@@ -51,6 +61,22 @@ jobs:
       group: typinghub-production
       cancel-in-progress: false
     steps:
+      # If either transfer step fails, deploy.sh finds no archive and builds
+      # on the VPS as before, so these may fail without stopping the release.
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: frontend-build
+      - name: Upload the tested build to the VPS
+        continue-on-error: true
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_IP }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          source: frontend-build.tgz
+          target: /tmp/typinghub-deploy-${{ github.run_id }}
       - name: Deploying via SSH
         uses: appleboy/ssh-action@v0.1.10
         with:
@@ -63,6 +89,8 @@ jobs:
           # the release never reaches publish-build.js.
           command_timeout: 30m
           script_stop: true
+          # One line on purpose: script_stop adds an exit-code check after every
+          # line. If sudo would refuse the arguments, run deploy.sh the old way.
           script: |
             cd /var/www/Typinghub
-            sudo ./deploy.sh
+            if sudo -n -l ./deploy.sh --prebuilt=/tmp/typinghub-deploy-${{ github.run_id }}/frontend-build.tgz --sha=${{ github.sha }} >/dev/null 2>&1; then sudo ./deploy.sh --prebuilt=/tmp/typinghub-deploy-${{ github.run_id }}/frontend-build.tgz --sha=${{ github.sha }}; else sudo ./deploy.sh; fi

@@ -2,6 +2,23 @@
 set -euo pipefail
 IFS=$'\n\t'
 
+# Optional arguments from the GitHub workflow:
+#   --prebuilt=/tmp/typinghub-deploy-<run>/frontend-build.tgz  the React build CI made and tested
+#   --sha=<40-character commit>                               the commit that build came from
+# Without them, or if the archive fails its checks, the frontend is built here
+# as before. Building on the VPS took ~19 min against ~5 min on CI.
+ORIGINAL_ARGS=("$@")
+PREBUILT=""
+DEPLOY_SHA=""
+for arg in "$@"; do
+  case "$arg" in
+    --prebuilt=*) PREBUILT="${arg#*=}" ;;
+    --sha=*) DEPLOY_SHA="${arg#*=}" ;;
+    *) echo "Ignoring unknown argument: $arg" ;;
+  esac
+done
+[[ "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]] || DEPLOY_SHA=""
+
 DEPLOY_START=$SECONDS
 # Elapsed-time markers: a slow deploy shows which step took the time.
 step() { echo "[$(date '+%H:%M:%S') +$((SECONDS - DEPLOY_START))s] $*"; }
@@ -26,10 +43,23 @@ pgrep -af 'react-scripts|prerender.js|chrome' | head -10 || echo "  none"
 export GIT_SSH_COMMAND="ssh -i /home/typinghub/.ssh/id_ed25519_typinghub -o StrictHostKeyChecking=accept-new"
 
 cd /var/www/Typinghub || { echo "Directory /var/www/Typinghub not found"; exit 1; }
+# Bash keeps reading the copy of this script it started with, so a deploy that
+# changes deploy.sh would otherwise run the old steps once. Note which copy runs.
+SCRIPT_HASH_AT_START=$(git hash-object deploy.sh 2>/dev/null || echo none)
 
 step "Pulling latest code from GitHub..."
 git fetch --prune origin main
-git reset --hard origin/main
+if [ -n "$DEPLOY_SHA" ] && git cat-file -e "${DEPLOY_SHA}^{commit}" 2>/dev/null; then
+  # The exact commit CI built and tested, so backend and frontend match.
+  git reset --hard "$DEPLOY_SHA"
+else
+  git reset --hard origin/main
+fi
+
+if [ -z "${DEPLOY_REEXECED:-}" ] && [ "$(git hash-object deploy.sh)" != "$SCRIPT_HASH_AT_START" ]; then
+  step "deploy.sh changed in this commit; restarting with the new version."
+  exec env DEPLOY_REEXECED=1 bash ./deploy.sh ${ORIGINAL_ARGS[@]+"${ORIGINAL_ARGS[@]}"}
+fi
 
 step "Restoring folder ownership..."
 sudo chown -R sarkari:sarkari /var/www/Typinghub || true
@@ -38,12 +68,31 @@ step "Installing backend dependencies..."
 cd backend
 sudo -u sarkari npm install --omit=dev --no-audit --no-fund
 
-step "Installing frontend dependencies..."
 cd ../react-frontend
-sudo -u sarkari npm install --no-audit --no-fund
-step "Building React app and prerendering..."
-sudo -u sarkari env BUILD_PATH=build-next npm run build
-step "Build finished."
+USE_PREBUILT=0
+if [ -n "$PREBUILT" ] && [ -n "$DEPLOY_SHA" ] && [ -f "$PREBUILT" ]; then
+  step "Unpacking the frontend build CI already made and tested..."
+  rm -rf build-next
+  mkdir build-next
+  # Accept it only if it unpacks cleanly, has both HTML entry points and was
+  # built from this exact commit (prerender stamps the build-revision meta).
+  if tar -xzf "$PREBUILT" -C build-next --strip-components=1 --no-same-owner \
+    && [ -f build-next/index.html ] && [ -f build-next/spa-shell.html ] \
+    && grep -q "name=\"build-revision\" content=\"${DEPLOY_SHA:0:12}\"" build-next/index.html; then
+    chown -R sarkari:sarkari build-next
+    USE_PREBUILT=1
+  else
+    echo "The CI build is incomplete or from another commit; building on this server instead."
+    rm -rf build-next
+  fi
+fi
+if [ "$USE_PREBUILT" -ne 1 ]; then
+  step "Installing frontend dependencies..."
+  sudo -u sarkari npm install --no-audit --no-fund
+  step "Building React app and prerendering..."
+  sudo -u sarkari env BUILD_PATH=build-next npm run build
+fi
+step "Build ready."
 # Ensure agent files, sitemaps, openapi specs and pricing are present in build output
 sudo -u sarkari cp public/llms.txt public/llms-full.txt public/robots.txt public/openapi.json public/openapi.yaml public/pricing.md build-next/ 2>/dev/null || true
 sudo -u sarkari mkdir -p build-next/.well-known 2>/dev/null || true
@@ -127,5 +176,9 @@ if command -v nginx >/dev/null 2>&1; then
     nginx -t >/dev/null 2>&1 && systemctl reload nginx 2>/dev/null || true
   fi
 fi
+
+case "$PREBUILT" in
+  /tmp/typinghub-deploy-*/frontend-build.tgz) rm -rf "$(dirname "$PREBUILT")" ;;
+esac
 
 step "=== Deployment Successfully Completed! ==="

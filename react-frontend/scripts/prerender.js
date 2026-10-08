@@ -17,6 +17,14 @@ const { applyExamPageSnapshot, examUniqueCopy, examPageTitle } = require(path.jo
 const FRONTEND_DIR = path.join(__dirname, '..');
 const BUILD_DIR = path.resolve(FRONTEND_DIR, process.env.BUILD_PATH || 'build');
 const TEMPLATE_PATH = path.join(BUILD_DIR, 'index.html');
+// On a busy VPS headless Chrome took longer than Puppeteer's 30-second default
+// to start, which failed the 8 Oct 2026 deploy. /dev/shm there is also small, so
+// Chrome uses /tmp for shared memory instead.
+const BROWSER_LAUNCH = {
+  headless: true,
+  timeout: 120000,
+  args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+};
 let publishedArticles = [];
 let publishedCourses = [];
 
@@ -537,10 +545,7 @@ const prerenderHomepage = async () => {
   try {
     const address = await listen(server);
     const origin = `http://127.0.0.1:${address.port}`;
-    browser = await puppeteer.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox']
-    });
+    browser = await puppeteer.launch(BROWSER_LAUNCH);
 
     const page = await browser.newPage();
     // Capture the complete desktop tree. The parser-time script in index.html
@@ -912,10 +917,7 @@ const prerenderCrawlerPages = async (pageDefs) => {
   try {
     const address = await listen(server);
     const origin = `http://127.0.0.1:${address.port}`;
-    browser = await puppeteer.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox']
-    });
+    browser = await puppeteer.launch(BROWSER_LAUNCH);
 
     for (const pageDef of pageDefs) {
       const capture = await attachPageHooks(browser, origin, {
@@ -1038,7 +1040,7 @@ const prerenderBlogAssets = async (articles) => {
   try {
     const address = await listen(server);
     const origin = `http://127.0.0.1:${address.port}`;
-    browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+    browser = await puppeteer.launch(BROWSER_LAUNCH);
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
