@@ -110,6 +110,12 @@ const orderSchema = new mongoose.Schema({
   },
   paidAt: {
     type: Date
+  },
+  // True while this order holds stock taken from the catalogue at checkout.
+  // Cancelling the order puts the stock back exactly once and clears it.
+  stockReserved: {
+    type: Boolean,
+    default: false
   }
 }, { timestamps: true });
 

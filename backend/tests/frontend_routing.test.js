@@ -46,7 +46,7 @@ async function main() {
   try {
     Product.exists = async query => {
       assert.equal(query.isActive, true);
-      assert.deepEqual(query.status, { $ne: 'rejected' });
+      assert.deepEqual(query.status, { $nin: ['pending', 'rejected'] });
       return listedProducts.has(query.slug);
     };
     for (const url of urls) {
@@ -198,7 +198,7 @@ async function main() {
     Product.exists = async () => true;
     Product.findOne = query => ({ lean: async () => {
       assert.equal(query.isActive, true);
-      assert.deepEqual(query.status, { $ne: 'rejected' });
+      assert.deepEqual(query.status, { $nin: ['pending', 'rejected'] });
       return { slug: query.slug, title: 'Live catalog keyboard', description: 'Current catalog details' };
     }});
     const headers = {};

@@ -829,7 +829,10 @@ export const OrderManager: React.FC = () => {
                           <div style={{ fontSize: '13px', fontWeight: 650, color: '#0f172a', lineHeight: 1.35 }}>
                             {it.product?.title || 'TypeGear Item'}
                           </div>
-                          <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 500 }}>Quantity: {it.quantity}</span>
+                          <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 500 }}>
+                            Quantity: {it.quantity}
+                            {it.product?.productType === 'vendor' && it.product?.sellerName ? ` · Local seller: ${it.product.sellerName} (contact in Product Manager)` : ''}
+                          </span>
                         </div>
                       </div>
                       <strong style={{ fontSize: '13.5px', color: '#0f172a', whiteSpace: 'nowrap' }}>

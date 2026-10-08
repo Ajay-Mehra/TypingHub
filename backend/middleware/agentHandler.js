@@ -18,6 +18,7 @@ const {
 } = require('../utils/blogCrawlerHtml');
 const { applyExamPageSnapshot } = require('../utils/examCrawlerHtml');
 const { applyProductSnapshot } = require('../utils/productCrawlerHtml');
+const { PUBLIC_PRODUCT_FILTER } = require('../utils/productCatalog');
 const { withRouteAssets } = require('../../react-frontend/scripts/route-assets');
 
 const REACT_BUILD_DIR = path.resolve(__dirname, '../../react-frontend/build');
@@ -159,7 +160,7 @@ const isKnownRoute = async (pathname) => {
   if (cleanPath.startsWith('/products/')) {
     const slug = cleanPath.slice('/products/'.length);
     if (!slug || slug.includes('/')) return false;
-    return Boolean(await Product.exists({ slug, isActive: true, status: { $ne: 'rejected' } }));
+    return Boolean(await Product.exists({ ...PUBLIC_PRODUCT_FILTER, slug }));
   }
 
   // Handle the same /blog/:slug (or legacy Mongo ID) route as React Router.
@@ -215,7 +216,7 @@ const withProductHtml = async (pathname, html) => {
   const match = pathname.replace(/\/+$/, '').match(/^\/products\/([^/]+)$/);
   if (!match || !html || !/<div id="root"><\/div>/.test(html)) return html;
   const product = await Product.findOne(
-    { slug: match[1], isActive: true, status: { $ne: 'rejected' } },
+    { ...PUBLIC_PRODUCT_FILTER, slug: match[1] },
     'slug title description features specs discountedPrice currency'
   ).lean();
   // A record can disappear between recognition and rendering; do not emit

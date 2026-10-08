@@ -2730,3 +2730,171 @@
     justify-content: center !important;
   }
 }
+
+/* ============================================================================
+   Oct 2026 refresh (below the store header only)
+   ========================================================================== */
+
+/* Top Pick cards: site navy instead of the red "lightning deal" bar. */
+#typegear-store-page .lightning-card-top-header {
+  background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%) !important;
+  border-bottom: 1px solid #1a327a !important;
+}
+
+#typegear-store-page .lightning-deal-card:hover {
+  border-color: #93c5fd !important;
+}
+
+/* Sort and "Sold by" controls in the Explore All Products header. */
+#typegear-store-page .tg-list-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+#typegear-store-page .tg-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 4px 0 10px;
+  background: #ffffff;
+  border: 1px solid #cfdcf3;
+  border-radius: 8px;
+}
+
+#typegear-store-page .tg-tool span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+#typegear-store-page .tg-tool select {
+  height: 30px;
+  padding: 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+#typegear-store-page .tg-tool:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+@media (max-width: 640px) {
+  #typegear-store-page .main-products-block .horizontal-slider-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  #typegear-store-page .tg-list-tools {
+    justify-content: stretch;
+  }
+
+  #typegear-store-page .tg-tool {
+    flex: 1 1 45%;
+  }
+
+  #typegear-store-page .tg-tool select {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+#typegear-store-page .lightning-card-top-header .hero-deal-badge {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+}
+
+/* ============================================================
+   Oct 2026 — cart drawer fixes.
+   The store root is zoomed to 0.9 on desktop, so the overlay's
+   height:100vh rendered at 90% and left the bottom strip of the page
+   (and the floating cart bar) uncovered. top/right/bottom/left: 0
+   already fill the screen, as the checkout overlay does.
+   ============================================================ */
+.cart-modal-overlay {
+  height: auto;
+}
+
+/* Footer note: wrap instead of running off the edge, with separators. */
+.cart-trust-badges {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 8px;
+  white-space: normal;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.cart-trust-badges span {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* The dot rides on the end of the previous item, so a wrapped line never
+   starts with a separator. */
+.cart-trust-badges span:not(:last-child)::after {
+  content: '·';
+  margin-left: 8px;
+  color: #94a3b8;
+}
+
+/* The floating "View cart" bar sits outside the drawer's stacking context;
+   hide it while the cart drawer is open. */
+body:has(.cart-modal-overlay) #typegear-store-page .sf-cartbar {
+  display: none;
+}
+
+/* No underlined links in the store (owner rule). */
+.cart-view-product-btn,
+.cart-view-product-btn:hover {
+  text-decoration: none;
+}
+
+.cart-view-product-btn:hover {
+  color: #1d4ed8;
+}
+
+/* Page H1 for search engines and screen readers; the store header stays as
+   designed. */
+.tg-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Buyer's guide: practice-test links under the answers. */
+#typegear-store-page .tg-guide-links {
+  margin: 14px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  text-align: center;
+}
+
+#typegear-store-page .tg-guide-links a {
+  color: #1d4ed8;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+#typegear-store-page .tg-guide-links a:hover {
+  color: #1e3a8a;
+}

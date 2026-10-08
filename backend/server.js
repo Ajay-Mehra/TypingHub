@@ -139,7 +139,8 @@ const securityConfig = {
           'data:'
         ],
         objectSrc: ["'none'"],
-        mediaSrc: ["'self'"],
+        // Product demo videos: our uploads or an https .mp4/.webm link.
+        mediaSrc: ["'self'", 'https:'],
         frameSrc: [
           "'self'",
           'https://*.razorpay.com',
@@ -152,7 +153,9 @@ const securityConfig = {
           // Consent messages render in a frame from the same host.
           'https://fundingchoicesmessages.google.com',
           'https://www.google.com',
-          'https://accounts.google.com'
+          'https://accounts.google.com',
+          // TypeGear product demo videos (privacy-enhanced YouTube embeds).
+          'https://www.youtube-nocookie.com'
         ],
       },
     },

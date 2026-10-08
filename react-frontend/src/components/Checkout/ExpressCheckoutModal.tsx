@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faTimes, faShieldAlt, faTruckFast, faCheckCircle,
+  faShieldAlt, faCheckCircle,
   faMapMarkerAlt, faPhone, faUser, faCreditCard,
-  faMoneyBillWave, faLock, faArrowLeft, faBoxOpen
+  faMoneyBillWave, faArrowLeft, faEnvelope
 } from '@fortawesome/free-solid-svg-icons';
 import { orderAPI } from '../../services/api';
 import { getAccessToken } from '../../utils/authToken';
@@ -79,8 +79,11 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
 
         if (resp.success && resp.config) {
           setEnableCOD(Boolean(resp.config.enableCOD));
-          setFreeShippingThreshold(Number(resp.config.freeShippingThreshold) || 499);
-          setFlatShippingFee(Number(resp.config.flatShippingFee) || 50);
+          // 0 is a real setting (always free / no fee), not "missing".
+          const threshold = Number(resp.config.freeShippingThreshold);
+          const fee = Number(resp.config.flatShippingFee);
+          setFreeShippingThreshold(Number.isFinite(threshold) ? threshold : 499);
+          setFlatShippingFee(Number.isFinite(fee) ? fee : 50);
           if (!resp.config.enableCOD) {
             setPaymentMethod('ONLINE');
           }
@@ -90,6 +93,10 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
       }
     };
     if (isOpen) {
+      setStep('address');
+      setPlacedOrder(null);
+      setError(null);
+      setLoading(false);
       fetchConfig();
       // Auto-fill logged in user info if available
       try {
@@ -99,6 +106,7 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
           setAddressData(prev => ({
             ...prev,
             fullName: prev.fullName || u.name || '',
+            email: prev.email || u.email || '',
             mobile: prev.mobile || u.mobile || ''
           }));
         }
@@ -120,8 +128,9 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
   const handleProceedToPayment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!addressData.fullName.trim()) return setError('Full Name is required');
-    if (!addressData.mobile.trim() || addressData.mobile.length < 10) return setError('Valid 10-digit Mobile Number is required');
-    if (!addressData.pincode.trim() || addressData.pincode.length < 6) return setError('Valid 6-digit Pincode is required');
+    if (!/^[6-9]\d{9}$/.test(addressData.mobile.trim())) return setError('Enter a valid 10-digit mobile number');
+    if (!/^\d{6}$/.test(addressData.pincode.trim())) return setError('Enter a valid 6-digit pincode');
+    if (addressData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(addressData.email.trim())) return setError('Email address is not valid');
     if (!addressData.addressLine.trim()) return setError('Full Address is required');
     if (!addressData.city.trim()) return setError('City is required');
     if (!addressData.state.trim()) return setError('State is required');
@@ -300,7 +309,7 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
         <div className="checkout-modal-header">
           <div className="checkout-header-title">
             <FontAwesomeIcon icon={faShieldAlt} className="checkout-shield-icon" />
-            <h3>Express Order Checkout</h3>
+            <h3>Checkout</h3>
           </div>
           <button 
             onClick={onClose} 
@@ -380,6 +389,20 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
                 </div>
               </div>
 
+              <div className="form-group">
+                <label>Email for order receipt (Optional)</label>
+                <div className="input-with-icon">
+                  <FontAwesomeIcon icon={faEnvelope} className="field-icon" />
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    value={addressData.email}
+                    onChange={handleInputChange}
+                  />
+                </div>
+              </div>
+
               <div className="checkout-grid-2col">
                 <div className="form-group">
                   <label>Alternate Phone (Optional)</label>
@@ -405,13 +428,6 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
                   />
                 </div>
               </div>
-
-              {addressData.pincode.length === 6 && (
-                <div className="pincode-feasible-box">
-                  <FontAwesomeIcon icon={faTruckFast} className="pincode-icon" />
-                  <span>Delivery Feasible! Estimated arrival in <strong>3 to 5 Business Days</strong> via Express Courier.</span>
-                </div>
-              )}
 
               <div className="form-group">
                 <label>House No. / Building / Street Address *</label>
@@ -498,9 +514,9 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
                     <div className="payment-card-content">
                       <div className="payment-title-group">
                         <FontAwesomeIcon icon={faCreditCard} className="pay-icon" />
-                        <strong>Online Instant Payment (Recommended)</strong>
+                        <strong>Pay online</strong>
                       </div>
-                      <p className="pay-sub">Fast &amp; 100% Secure via UPI, QR Code, Debit/Credit Card, or Netbanking.</p>
+                      <p className="pay-sub">UPI, debit/credit card or net banking through Razorpay.</p>
                     </div>
                   </div>
                 </div>
@@ -524,7 +540,7 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
                           <FontAwesomeIcon icon={faMoneyBillWave} className="pay-icon" />
                           <strong>Cash on Delivery (COD)</strong>
                         </div>
-                        <p className="pay-sub">Pay cash to delivery executive upon receiving your order.</p>
+                        <p className="pay-sub">Pay in cash when the order is delivered.</p>
                       </div>
                     </div>
                   </div>
@@ -545,11 +561,11 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
                   </div>
                 )}
                 <div className="summary-row">
-                  <span>Express Delivery Fee</span>
+                  <span>Delivery</span>
                   <span>{shippingFee === 0 ? <strong className="free-tag">FREE</strong> : `₹${shippingFee}`}</span>
                 </div>
                 <div className="summary-row total">
-                  <span>Total Amount Payable</span>
+                  <span>Total</span>
                   <span className="total-val">₹{finalTotal.toLocaleString('en-IN')}</span>
                 </div>
               </div>
@@ -567,8 +583,8 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
                   {loading 
                     ? 'Processing Order...' 
                     : paymentMethod === 'ONLINE' 
-                      ? `Place Order & Pay via Razorpay (₹${finalTotal.toLocaleString('en-IN')})` 
-                      : `Place Cash on Delivery Order (₹${finalTotal.toLocaleString('en-IN')})`}
+                      ? `Pay ₹${finalTotal.toLocaleString('en-IN')} online` 
+                      : `Place order — pay ₹${finalTotal.toLocaleString('en-IN')} on delivery`}
                 </button>
               </div>
             </div>
@@ -580,8 +596,8 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
               <div className="success-icon-circle">
                 <FontAwesomeIcon icon={faCheckCircle} />
               </div>
-              <h3>🎉 Order Placed Successfully!</h3>
-              <p className="success-sub">Thank you for shopping with TypeGear Store.</p>
+              <h3>Order placed</h3>
+              <p className="success-sub">Thank you for shopping with TypeGear.{placedOrder.guestEmail ? ' A receipt is on its way to your email.' : ''}</p>
 
               <div className="order-receipt-card">
                 <div className="receipt-row">
@@ -597,14 +613,14 @@ export const ExpressCheckoutModal: React.FC<ExpressCheckoutModalProps> = ({
                   <span className="payment-status-tag">{placedOrder.paymentMethod} ({placedOrder.paymentStatus})</span>
                 </div>
                 <div className="receipt-row">
-                  <span>Total Paid:</span>
+                  <span>{placedOrder.paymentStatus === 'Paid' ? 'Total paid:' : 'Pay on delivery:'}</span>
                   <strong className="receipt-price">₹{placedOrder.totalAmount.toLocaleString('en-IN')}</strong>
                 </div>
               </div>
 
               <div className="success-actions">
                 <button className="checkout-primary-btn" onClick={onClose}>
-                  Done &amp; Continue Shopping
+                  Continue shopping
                 </button>
               </div>
             </div>

@@ -1,19 +1,20 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
 	faSearch, faKeyboard, faLightbulb, faChair,
 	faHeadphones, faBook, faLaptop, faShieldAlt,
 	faQuestionCircle, faRocket, faShoppingCart, faTrash,
-	faPlus, faMinus, faUser, faSignOutAlt, faTimes, faCheck,
-	faChevronLeft, faChevronRight, faTruckFast, faTag, faAward, faMapMarkerAlt, faBox,
-	faChevronDown, faGraduationCap, faBoxOpen, faCreditCard, faExternalLinkAlt, faClipboardCheck, faHandPointer
+	faPlus, faMinus, faUser, faSignOutAlt, faTimes,
+	faTruckFast, faTag, faMapMarkerAlt, faBox,
+	faChevronDown, faGraduationCap, faBoxOpen, faCreditCard, faExternalLinkAlt, faClipboardCheck
 } from '@fortawesome/free-solid-svg-icons';
-import ProductCard from '../components/ProductCard/ProductCard';
+import StoreFront from '../components/Store/StoreFront';
 import SectionHead from '../components/common/SectionHead';
 import FaqList from '../components/common/FaqList';
-import { Product, getAffiliateBuyLabel, getAffiliateHref } from '../types/Product';
+import { searchStoreProducts } from '../utils/storeSearch';
+import { productImageAt, Product, getAffiliateHref, productAvailability } from '../types/Product';
 import { productAPI, cartAPI, orderAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { getAccessToken } from '../utils/authToken';
@@ -33,113 +34,67 @@ const TRUST_PERKS = [
 	{ icon: faTruckFast, text: 'Delivery shown on the seller site' }
 ];
 
-const HERO_SLIDES = [
-	{
-		id: 1,
-		tag: 'VERIFIED PARTNERS',
-		title: 'Amazon & Flipkart Deals',
-		subtitle: 'Direct product pages for typing gear',
-		type: 'logos',
-		logos: [
-			{ name: 'Amazon', img: '/images/amazon-logo.png' },
-			{ name: 'Flipkart', img: '/images/flipkart-logo.png' }
-		]
-	},
-	{
-		id: 2,
-		tag: 'EXAM HIGHLIGHT',
-		title: 'Full-size practice keyboards',
-		subtitle: 'Layouts used for SSC CGL, CHSL & RRB DEST practice',
-		type: 'badge',
-		badgeText: 'Quiet membrane keys, 104-key numpad'
-	},
-	{
-		id: 3,
-		tag: 'LIMITED DEALS',
-		title: 'Budget student typing gear',
-		subtitle: 'Keyboards, mice, pads, and wrist rests',
-		type: 'badge',
-		badgeText: 'Prices and delivery on Amazon & Flipkart'
-	},
-	{
-		id: 4,
-		tag: 'STUDY MANUALS',
-		title: 'Govt Exam Passage Guides',
-		subtitle: 'Krutidev & Mangal Hindi manuals',
-		type: 'badge',
-		badgeText: 'Practice passages for DEST-style tests'
-	}
+// Store questions (orders, payment, returns).
+const typeGearFaqs = [
+	{ topic: 'Shipping', q: 'How long does delivery take?', a: 'For Amazon and Flipkart products, delivery depends on the seller and your pin code, and the listing shows the expected date. For TypeGear stock, the delivery charge is shown at checkout and the courier tracking number appears in My Orders once the order is dispatched.' },
+	{ topic: 'Affiliate', q: 'Do I pay anything extra when I buy through TypeGear?', a: 'No. Through a partner link you pay the same price shown on Amazon or Flipkart; TypingHub may earn a small commission from the seller.' },
+	{ topic: 'Return', q: 'What is the return policy?', a: "Amazon and Flipkart purchases follow that listing's return or replacement policy. If there is a problem with a TypeGear order, write to support with your order number." },
+	{ topic: 'Payment', q: 'Which payment options are available?', a: 'TypeGear stock is paid through Razorpay by UPI, debit or credit card and net banking; Cash on Delivery appears only when it is switched on. Amazon and Flipkart products use their own payment options.' },
+	{ topic: 'Warranty', q: 'How do I claim the warranty?', a: 'Every product carries its brand warranty, which you claim with the seller or the brand service centre. Keep the invoice; our support desk can point you to the right place.' }
 ];
 
-const typeGearFaqs = [
-	{ topic: 'Shipping', q: 'Shipping time kitna lagta hai?', a: 'Amazon / Flipkart par delivery seller aur aapke pin code par depend karti hai; listing par expected date dikhti hai. TypeGear Direct products aam taur par 2–4 din mein deliver hote hain.' },
-	{ topic: 'Affiliate', q: 'Kya extra charge pay karna padta hai?', a: 'Nahi. Affiliate link se khareedne par aap wahi price dete hain jo listing par hai; humein seller se commission milta hai.' },
-	{ topic: 'Exam Ready', q: 'SSC CGL / RRB exam ke liye konsa keyboard best hai?', a: 'Standard full-size membrane keyboard (jaise HP K1500 / Dell KB216) exam hall jaisa feel deta hai, isliye practice ke liye best hai.' },
-	{ topic: 'Return', q: 'Return policy kya hai?', a: 'Amazon / Flipkart purchases par us listing ki return ya replacement policy lagu hoti hai. TypeGear Direct products par 7-day returns hain.' },
-	{ topic: 'Payment', q: 'Kaun se payment options available hain?', a: 'TypeGear Direct par UPI, debit/credit card, net banking aur Cash on Delivery — sab Razorpay ke through secure hain. Amazon / Flipkart products par unke apne payment options milte hain.' },
-	{ topic: 'Warranty', q: 'Warranty claim kaise karein?', a: 'Har product apni brand warranty ke saath aata hai (zyadatar keyboards par 1 saal). Invoice sambhaal kar rakhein — claim seller ya brand service centre se direct hota hai, aur hamari support desk aapko sahi jagah point kar degi.' },
-	{ topic: 'Budget', q: 'Kam budget mein exam practice ke liye kya lein?', a: '₹700–₹1,200 ka full-size membrane keyboard exam hall ke liye kaafi hai. Mechanical switches speed practice ke liye achhe hain, lekin DEST / NTPC clear karne ke liye zaroori nahi.' },
+// Buyer's guide: answers to the searches candidates make before buying
+// ("best keyboard for SSC CGL typing test", "which keyboard is used in SSC
+// typing test", "under 500", mechanical vs membrane, laptop practice). SSC
+// names no keyboard model, so the copy says so rather than implying one.
+const keyboardGuide = [
+	{ topic: 'Exam Day', q: 'Which keyboard is used in the SSC typing test?', a: "SSC does not name a keyboard brand or model. You type on the exam centre's computer with its standard wired, full-size QWERTY keyboard set to the English (US) layout, and you cannot bring your own. Candidates usually describe plain office-style membrane keyboards. In recent SSC skill tests a short mock passage comes first so you can check the keyboard, with a few minutes to report a faulty key or mouse." },
+	{ topic: 'Best Pick', q: 'Which is the best keyboard for SSC CGL, CHSL and RRB NTPC typing test practice?', a: 'A wired, full-size membrane keyboard with a number pad, because it is closest to what you will type on in the exam hall. The Dell KB216, Logitech K120, HP K100, HP K120 and Lenovo 110 all fit this description and usually cost about ₹500–₹650. Practise on the same keyboard every day so your speed and accuracy carry over to the test.' },
+	{ topic: 'Budget', q: 'Which keyboard is best for typing practice under ₹500?', a: 'Full-size wired keyboards such as the Zebronics ZEB-K20, Ant Value FKBRI01, Portronics Ki-Pad 3 and HP K120 usually sell for about ₹200–₹500 and are fine for daily practice. Spending ₹500–₹650 mostly buys a smoother key feel and a longer warranty. Prices on Amazon and Flipkart change often, so check the listing before you buy.' },
+	{ topic: 'Mechanical', q: 'Are mechanical keyboards better for the typing test?', a: 'Not necessarily. Mechanical switches give clear feedback and last longer, and many people enjoy them for home practice, but they do not guarantee a better score. Exam centres normally provide membrane keyboards, so if you practise on a mechanical board, switch to a membrane keyboard for the last few weeks before your test. Tenkeyless mechanical boards also have no number pad.' },
+	{ topic: 'Laptop', q: 'Can I practise for the typing test on a laptop keyboard?', a: 'Yes, but laptop keys are flatter with shorter travel, and many laptops have no number pad, so the feel is different from an exam-centre keyboard. An inexpensive full-size USB keyboard plugged into the laptop, with the laptop raised on a stand, gives you exam-style practice and a better sitting posture.' },
+	{ topic: 'Laptop', q: 'Which laptop is good for typing practice?', a: 'Typing practice runs on almost any recent laptop. Look for a full-size keyboard with a number pad, at least 8GB of RAM, an SSD and a 15.6-inch screen. If the laptop is mainly for practice and online classes, a budget model with an external keyboard is better value than an expensive one.' },
+	{ topic: 'Mouse', q: 'Do I need a special mouse for the typing test?', a: 'No. In the test the mouse is only used to start the passage, move the keyboard-layout panel and submit. Any basic wired optical mouse, such as the Dell MS116 or Logitech M90, is enough; a mouse pad keeps it tracking smoothly.' },
+	{ topic: 'Books', q: 'Are typing books useful for SSC typing preparation?', a: 'Books give you passages for untimed accuracy drills, but speed comes from timed practice that counts errors the way the exam does. Use a book for drills and free online mock tests for exam-style timing and error reports.' }
+];
+
+// One FAQPage schema for both visible FAQ lists, plus the breadcrumb.
+const typeGearStructuredData = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'FAQPage',
+		mainEntity: [...keyboardGuide, ...typeGearFaqs].map((f) => ({
+			'@type': 'Question',
+			name: f.q,
+			acceptedAnswer: { '@type': 'Answer', text: f.a }
+		}))
+	},
+	{
+		'@context': 'https://schema.org',
+		'@type': 'BreadcrumbList',
+		itemListElement: [
+			{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://typinghub.in/' },
+			{ '@type': 'ListItem', position: 2, name: 'TypeGear Store', item: 'https://typinghub.in/typegear' }
+		]
+	}
 ];
 
 const TypeGear: React.FC = () => {
 	const navigate = useNavigate();
+	const [searchParams, setSearchParams] = useSearchParams();
+	const location = useLocation();
 	const { user, isAuthenticated, logout } = useAuth();
 
 	const [searchTerm, setSearchTerm] = useState('');
 	const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
 	const [selectedCategory, setSelectedCategory] = useState<string>('all');
 	const [sortBy, setSortBy] = useState<'featured' | 'name' | 'price-low' | 'price-high' | 'discount'>('featured');
+	// "Sold by" filter (Flipkart-style): partner links, TypeGear stock or local sellers.
+	const [soldBy, setSoldBy] = useState<'all' | 'partner' | 'self' | 'vendor'>('all');
 	const [products, setProducts] = useState<Product[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [isSearching, setIsSearching] = useState(false);
-
-	// Refs for horizontal product sliders
-	const dealsSliderRef = useRef<HTMLDivElement>(null);
-
-	const scrollSlider = (ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') => {
-		if (ref.current) {
-			const scrollAmount = direction === 'left' ? -326 : 326;
-			ref.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-		}
-	};
-
-	// Auto-slide Deals of the Day carousel every 4 seconds (pauses when user hovers!)
-	const [isHoveringDeals, setIsHoveringDeals] = useState(false);
-	useEffect(() => {
-		if (isHoveringDeals) return;
-		const autoScrollTimer = setInterval(() => {
-			if (dealsSliderRef.current) {
-				const { scrollLeft, scrollWidth, clientWidth } = dealsSliderRef.current;
-				if (scrollLeft + clientWidth >= scrollWidth - 10) {
-					dealsSliderRef.current.scrollTo({ left: 0, behavior: 'smooth' });
-				} else {
-					dealsSliderRef.current.scrollBy({ left: 326, behavior: 'smooth' });
-				}
-			}
-		}, 4000);
-		return () => clearInterval(autoScrollTimer);
-	}, [isHoveringDeals]);
-
-	// Filter dynamic products for Lightning Deals & Deals of the Day based on Admin Checkboxes
-	const lightningProductsList = useMemo(() => {
-		return products.filter(p => p.isLightningDeal);
-	}, [products]);
-
-	const dealsOfTheDayList = useMemo(() => {
-		return products.filter(p => p.isDealOfTheDay);
-	}, [products]);
-
-	// Hero Banner Left Slider state
-	const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
-
-	// Auto-advance hero slides every 3.8 seconds
-	useEffect(() => {
-		const slideTimer = setInterval(() => {
-			setCurrentHeroSlide(prev => (prev + 1) % HERO_SLIDES.length);
-		}, 3800);
-		return () => clearInterval(slideTimer);
-	}, []);
 
 	// Auto-switching Trust Perks state
 	const [trustIndex, setTrustIndex] = useState(0);
@@ -206,6 +161,24 @@ const TypeGear: React.FC = () => {
 	const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountPercent: number } | null>(null);
 	const [couponError, setCouponError] = useState<string | null>(null);
 
+	// The product page sends buyers here with ?cart=open, ?checkout=1 or
+	// ?view=orders after adding an item (its "Buy now" used to be an alert).
+	useEffect(() => {
+		const wantsCheckout = searchParams.get('checkout') === '1';
+		const wantsCart = searchParams.get('cart') === 'open';
+		const wantsOrders = searchParams.get('view') === 'orders';
+		if (!wantsCheckout && !wantsCart && !wantsOrders) return;
+		if (wantsCheckout && cartItems.length > 0) setIsCheckoutModalOpen(true);
+		else if (wantsCart || wantsCheckout) setIsCartModalOpen(true);
+		if (wantsOrders) setIsUserOrdersModalOpen(true);
+		const next = new URLSearchParams(searchParams);
+		next.delete('checkout');
+		next.delete('cart');
+		next.delete('view');
+		setSearchParams(next, { replace: true });
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []);
+
 	// Save cart to localStorage whenever it changes
 	useEffect(() => {
 		try {
@@ -271,7 +244,7 @@ const TypeGear: React.FC = () => {
 								syncCartWithBackend(prev);
 								return prev;
 							}
-							
+
 							const mergedMap = new Map<string, CartItem>();
 							dbCart.forEach(item => {
 								const k = (item.product as any)._id || (item.product as any).slug || (item.product as any).id;
@@ -324,29 +297,24 @@ const TypeGear: React.FC = () => {
 		return cartItems.reduce((acc, item) => acc + (item.product.discountedPrice * Number(item.quantity || 0)), 0);
 	}, [cartItems]);
 
+	// Product coupons only, with the same rule the server applies to the order.
+	// The old global codes (TYPING10, DEST20) were never honoured by the server,
+	// so the cart showed one total and Razorpay charged another.
 	const discountAmount = useMemo(() => {
 		if (!appliedCoupon) return 0;
 		const code = appliedCoupon.code.toUpperCase();
-		
-		// If it is a global coupon, calculate flat percentage of subtotal
-		if (['TYPING10', 'TYPEGEAR10', 'DEST20', 'SSC20'].includes(code)) {
-			return Math.round((subtotalPrice * appliedCoupon.discountPercent) / 100);
-		}
-		
-		// Otherwise, calculate discount only on the product(s) that match the couponCode
 		let specificDiscount = 0;
 		cartItems.forEach(item => {
 			if (item.product.couponCode && item.product.couponCode.toUpperCase() === code) {
-				const discountVal = item.product.couponDiscount || 0;
-				if (item.product.couponType === 'percentage') {
-					specificDiscount += Math.round((item.product.discountedPrice * item.quantity * discountVal) / 100);
-				} else {
-					specificDiscount += (discountVal * item.quantity);
-				}
+				const value = Number(item.product.couponDiscount) || 0;
+				const perUnit = item.product.couponType === 'percentage'
+					? Math.round((item.product.discountedPrice * Math.min(90, value)) / 100)
+					: Math.min(value, item.product.discountedPrice - 1);
+				specificDiscount += Math.max(0, perUnit) * item.quantity;
 			}
 		});
 		return specificDiscount;
-	}, [subtotalPrice, appliedCoupon, cartItems]);
+	}, [appliedCoupon, cartItems]);
 
 	const finalTotalPrice = useMemo(() => {
 		return Math.max(0, subtotalPrice - discountAmount);
@@ -356,31 +324,15 @@ const TypeGear: React.FC = () => {
 		const code = couponInput.trim().toUpperCase();
 		if (!code) return;
 
-		// 1. Check global coupons
-		if (code === 'TYPING10' || code === 'TYPEGEAR10') {
-			setAppliedCoupon({ code, discountPercent: 10 });
-			setCouponError(null);
-			setToastMessage(`🎉 Coupon "${code}" Applied! 10% Discount Saved.`);
-			setTimeout(() => setToastMessage(null), 3000);
-			return;
-		}
-		if (code === 'DEST20' || code === 'SSC20') {
-			setAppliedCoupon({ code, discountPercent: 20 });
-			setCouponError(null);
-			setToastMessage(`🎉 Coupon "${code}" Applied! 20% Discount Saved.`);
-			setTimeout(() => setToastMessage(null), 3000);
-			return;
-		}
-
-		// 2. Check product-specific coupons inside cartItems
+		// Product-specific coupons set in the admin panel
 		const matchingItem = cartItems.find(item => item.product.couponCode && item.product.couponCode.toUpperCase() === code);
 		if (matchingItem) {
 			const product = matchingItem.product;
 			const discountVal = product.couponDiscount || 0;
-			const percent = product.couponType === 'percentage' 
-				? discountVal 
+			const percent = product.couponType === 'percentage'
+				? discountVal
 				: Math.round((discountVal / product.discountedPrice) * 100);
-			
+
 			setAppliedCoupon({ code, discountPercent: percent });
 			setCouponError(null);
 			setToastMessage(`🎉 Coupon "${code}" Applied! Discount on "${product.title.slice(0, 20)}...".`);
@@ -388,7 +340,8 @@ const TypeGear: React.FC = () => {
 			return;
 		}
 
-		setCouponError('Invalid coupon. Try "TYPING10" or "DEST20"!');
+		setAppliedCoupon(null);
+		setCouponError('This code does not apply to the items in your cart.');
 	};
 
 	// Handle Pay Now for unpaid online orders
@@ -463,12 +416,22 @@ const TypeGear: React.FC = () => {
 			return;
 		}
 
+		const { orderable, left } = productAvailability(product);
+		if (!orderable) {
+			setToastMessage('This product is out of stock right now.');
+			setTimeout(() => setToastMessage(null), 3000);
+			return;
+		}
+
 		setCartItems(prev => {
 			const existingIndex = prev.findIndex(item => (item.product._id || item.product.slug) === (product._id || product.slug));
 			let updated: CartItem[];
 			if (existingIndex > -1) {
 				updated = [...prev];
-				updated[existingIndex].quantity = Number(updated[existingIndex].quantity || 0) + 1;
+				updated[existingIndex] = {
+					...updated[existingIndex],
+					quantity: Math.min(left, 20, Number(updated[existingIndex].quantity || 0) + 1)
+				};
 			} else {
 				updated = [...prev, { product, quantity: 1 }];
 			}
@@ -484,7 +447,8 @@ const TypeGear: React.FC = () => {
 		setCartItems(prev => {
 			const updated = prev.map(item => {
 				if ((item.product._id || item.product.slug) === productId) {
-					const newQty = Number(item.quantity || 0) + delta;
+					const cap = Math.min(20, productAvailability(item.product).left || Number(item.quantity || 1));
+					const newQty = Math.min(cap, Number(item.quantity || 0) + delta);
 					return newQty > 0 ? { ...item, quantity: newQty } : null;
 				}
 				return item;
@@ -523,11 +487,9 @@ const TypeGear: React.FC = () => {
 				setLoading(true);
 				setError(null);
 
-				const params: any = {};
-				if (selectedCategory !== 'all') params.category = selectedCategory;
-				if (sortBy !== 'name') params.sortBy = sortBy;
-
-				const response = await productAPI.getAllProducts(params);
+				// No page/limit: the API helper walks every page (100 per page), so the
+				// store never silently stops at the first 100 products.
+				const response = await productAPI.getAllProducts();
 				if (response.products && Array.isArray(response.products)) {
 					setProducts(response.products);
 				} else {
@@ -543,21 +505,30 @@ const TypeGear: React.FC = () => {
 		};
 
 		fetchProducts();
-	}, [selectedCategory, sortBy]);
+	}, []);
+
+	// Links such as /typegear#tg-guide-heading land on that section once the
+	// product grid above it has rendered.
+	useEffect(() => {
+		if (loading || !location.hash) return;
+		const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+		if (target) target.scrollIntoView({ block: 'start' });
+	}, [loading, location.hash]);
 
 	// Client-side filtering & sorting
 	const filteredProducts = useMemo(() => {
-		let filtered = products.filter(product => {
-			const searchLower = searchTerm.toLowerCase();
-			const matchesTitle = product.title.toLowerCase().includes(searchLower);
-			const matchesDescription = product.description?.toLowerCase().includes(searchLower);
-			const matchesCategory = product.category.toLowerCase().includes(searchLower);
-			const matchesVendor = product.vendor ? product.vendor.toLowerCase().includes(searchLower) : false;
-			const matchesTags = product.tags?.some(tag => tag.toLowerCase().includes(searchLower));
-			const matchesFeatures = product.features?.some(feature => feature.toLowerCase().includes(searchLower));
-
-			return matchesTitle || matchesDescription || matchesCategory || matchesVendor || matchesTags || matchesFeatures;
+		// Free-text search understands queries such as "best keyboard for ssc cgl",
+		// "mouse under 300" or "wireless keyboard" (see utils/storeSearch).
+		const ranked = searchStoreProducts(products, searchTerm);
+		let filtered = (ranked || products).filter(product => {
+			if (selectedCategory !== 'all' && product.category !== selectedCategory) return false;
+			const kind = product.productType === 'self' ? 'self' : product.productType === 'vendor' ? 'vendor' : 'partner';
+			if (soldBy !== 'all' && kind !== soldBy) return false;
+			return true;
 		});
+
+		// A search keeps its relevance order under "Recommended".
+		if (ranked && sortBy === 'featured') return filtered;
 
 		switch (sortBy) {
 			case 'featured':
@@ -593,7 +564,17 @@ const TypeGear: React.FC = () => {
 		}
 
 		return filtered;
-	}, [products, searchTerm, sortBy]);
+	}, [products, searchTerm, sortBy, soldBy, selectedCategory]);
+
+	const soldByCounts = useMemo(() => {
+		const counts = { partner: 0, self: 0, vendor: 0 };
+		products.forEach(p => {
+			if (p.productType === 'self') counts.self += 1;
+			else if (p.productType === 'vendor') counts.vendor += 1;
+			else counts.partner += 1;
+		});
+		return counts;
+	}, [products]);
 
 	const categories = [
 		{ id: 'all', name: 'All Products', icon: faSearch },
@@ -612,11 +593,17 @@ const TypeGear: React.FC = () => {
 		<>
 			<div id="typegear-store-page">
 			<Helmet>
-				<title>TypeGear Store — Keyboards, Mice &amp; Typing Accessories | TypingHub</title>
-				<meta name="description" content="TypeGear Store by TypingHub: partner Amazon and Flipkart listings for full-size keyboards, mice, mouse pads, laptop stands, and exam typing accessories." />
-				<meta name="keywords" content="typegear, typing tools, keyboard, mechanical keyboard, ergonomic wrist rest, typing practice, Amazon, Flipkart, typing speed, typing test, government exam typing" />
+				<title>Best Keyboard for SSC Typing Test — TypeGear | TypingHub</title>
+				<meta name="description" content="Which keyboard SSC typing tests use and what to practise on: full-size keyboards, mice, laptops and study gear for SSC CGL, CHSL and RRB NTPC, budget to premium." />
+				<meta name="keywords" content="best keyboard for ssc typing test, keyboard used in ssc typing test, best keyboard for ssc cgl typing test, keyboard for typing practice, keyboard under 500, typing test keyboard, mouse for typing, laptop for typing practice" />
 				<link rel="canonical" href="https://typinghub.in/typegear" />
+				<link rel="preconnect" href="https://m.media-amazon.com" />
+				<link rel="preconnect" href="https://rukminim2.flixcart.com" />
+				{typeGearStructuredData.map((data) => (
+					<script key={data['@type']} type="application/ld+json">{JSON.stringify(data)}</script>
+				))}
 			</Helmet>
+			<h1 className="tg-sr-only">TypeGear Store: keyboards, mice and typing gear for SSC and RRB typing test practice</h1>
 
 			{/* Amazon-Style E-Commerce Store Header & Hero Navigation */}
 			<div className="amazon-store-header-wrap">
@@ -654,7 +641,7 @@ const TypeGear: React.FC = () => {
 
 							<input
 								type="text"
-								placeholder="Search TypeGear — keyboards, mice, laptops, pads, books..."
+								placeholder="Try “keyboard for SSC CGL” or “mouse under 300”"
 								value={searchTerm}
 								onChange={(e) => setSearchTerm(e.target.value)}
 								className="amazon-search-input"
@@ -772,209 +759,72 @@ const TypeGear: React.FC = () => {
 
 			</div>
 
-			{/* Products Grid */}
+			{/* Shop: banners, categories and one filterable grid */}
 			<div className="products-container">
-				{error && (
-					<div className="error-message">
-						<p>{error}</p>
-					</div>
-				)}
-
-				{/* Amazon & Flipkart Style Deal Showcase & Horizontal Product Carousel */}
-				{!loading && !searchTerm && selectedCategory === 'all' && products.length > 0 && (lightningProductsList.length > 0 || dealsOfTheDayList.length > 0) && (
-					<div className="amazon-carousel-section">
-						{/* 2-Column Lightning Deals Showcase Grid */}
-						{lightningProductsList.length > 0 && (
-							<div className="lightning-deals-grid-container">
-								{lightningProductsList.map((item, idx) => {
-									const targetUrl = `/typegear/product/${item.slug || item._id}`;
-									return (
-										<div key={item.slug || item._id || idx} className="lightning-deal-card">
-											<div className="lightning-card-top-header">
-												<span className="hero-deal-badge">🔥 LIGHTNING DEAL — TODAY ONLY</span>
-												<span className="lightning-stock-tag">Limited Stock Left</span>
-											</div>
-											<div className="lightning-card-body">
-												<div
-													className="lightning-img-container"
-													onClick={() => navigate(targetUrl)}
-													style={{ cursor: 'pointer' }}
-													title="Click to view product details"
-												>
-													<img 
-														src={item.images?.[0] || '/images/Main_LOGO.webp'} 
-														alt={item.title} 
-														loading="lazy"
-														onError={(e) => {
-															e.currentTarget.onerror = null;
-															e.currentTarget.src = '/images/Main_LOGO.webp';
-														}}
-													/>
-												</div>
-												<div className="lightning-details">
-													<span className="hero-deal-category">{(item.category || 'gear').toUpperCase()} • PARTNER DEAL</span>
-													<h3
-														className="lightning-title"
-														onClick={() => navigate(targetUrl)}
-														style={{ cursor: 'pointer' }}
-														title="Click to view product details"
-													>
-														{item.title}
-													</h3>
-													<div className="hero-deal-pricing">
-														<span className="hero-deal-discount-badge">
-															-{Math.round(((item.originalPrice - item.discountedPrice) / item.originalPrice) * 100)}%
-														</span>
-														<span className="hero-deal-price">₹{item.discountedPrice.toLocaleString()}</span>
-														<span className="hero-deal-mrp">M.R.P.: ₹{item.originalPrice.toLocaleString()}</span>
-													</div>
-													<p className="lightning-desc">{item.description}</p>
-													<div className="lightning-action-buttons">
-														<button className="lightning-details-btn" onClick={() => navigate(targetUrl)}>
-															View Details ➔
-														</button>
-														{item.productType === 'affiliate' || Boolean(item.affiliateUrl && item.productType !== 'self') ? (
-															<a
-																className="hero-deal-buy-btn affiliate-cta"
-																href={getAffiliateHref(item, 'store')}
-																target="_blank"
-																rel="nofollow sponsored noopener noreferrer"
-															>
-																<span>{getAffiliateBuyLabel(item)}</span>
-																<FontAwesomeIcon icon={faExternalLinkAlt} style={{ marginLeft: '6px' }} />
-															</a>
-														) : (
-															<button className="hero-deal-buy-btn" onClick={() => handleAddToCart(item)}>
-																<FontAwesomeIcon icon={faShoppingCart} /> Add to Cart
-															</button>
-														)}
-													</div>
-												</div>
-											</div>
-										</div>
-									);
-								})}
-							</div>
-						)}
-
-						{/* Idea 1: Horizontal Scrollable Product Carousel */}
-						{dealsOfTheDayList.length > 0 && (
-							<div className="horizontal-slider-block">
-								<div className="horizontal-slider-header">
-									<div className="slider-header-title">
-										<h2>⚡ Deals of the Day</h2>
-										<span className="slider-subtitle">Top rated government exam typing gear at best prices</span>
-									</div>
-									<div className="slider-nav-buttons">
-										<button className="slider-arrow-btn" onClick={() => scrollSlider(dealsSliderRef, 'left')} title="Scroll Left">
-											<FontAwesomeIcon icon={faChevronLeft} />
-										</button>
-										<button className="slider-arrow-btn" onClick={() => scrollSlider(dealsSliderRef, 'right')} title="Scroll Right">
-											<FontAwesomeIcon icon={faChevronRight} />
-										</button>
-									</div>
-								</div>
-								<div
-									className="horizontal-products-row"
-									ref={dealsSliderRef}
-									onMouseEnter={() => setIsHoveringDeals(true)}
-									onMouseLeave={() => setIsHoveringDeals(false)}
-								>
-									{dealsOfTheDayList.map(product => (
-										<div key={product.slug || product._id} className="slider-card-item">
-											<ProductCard product={product} onAddToCart={handleAddToCart} />
-										</div>
-									))}
-								</div>
-							</div>
-						)}
-					</div>
-				)}
-
-				<div className="main-products-block" style={{ marginTop: (!loading && !searchTerm && selectedCategory === 'all' && products.length > 0) ? '24px' : '0' }}>
-					<div className="horizontal-slider-header">
-						<div className="slider-header-title">
-							<h2>🛍️ Explore All Products</h2>
-							<span className="slider-subtitle">
-								{filteredProducts.length} items — keyboards, mice, and study accessories
-							</span>
-						</div>
-					</div>
-
-					{loading ? (
-						<div className="products-grid">
-							{Array.from({ length: 8 }).map((_, i) => (
-								<div key={i} className="product-card-skeleton">
-									<div className="skeleton-img"></div>
-									<div className="skeleton-body">
-										<div className="skeleton-line short"></div>
-										<div className="skeleton-line title"></div>
-										<div className="skeleton-line title"></div>
-										<div className="skeleton-line price"></div>
-										<div className="skeleton-btn"></div>
-									</div>
-								</div>
-							))}
-						</div>
-					) : filteredProducts.length > 0 ? (
-						<div className="products-grid">
-							{filteredProducts.map(product => (
-								<ProductCard
-									key={product.slug || product._id}
-									product={product}
-									onAddToCart={handleAddToCart}
-								/>
-							))}
-						</div>
-					) : (
-						<div className="no-products">
-							<FontAwesomeIcon icon={faSearch} className="no-products-icon" />
-							<h3>No products found for "{searchTerm}"</h3>
-							<p>Try adjusting your search keywords or select another category filter.</p>
-							<button
-								className="btn details-btn"
-								style={{ marginTop: '12px' }}
-								onClick={() => { setSearchTerm(''); setSelectedCategory('all'); }}
-							>
-								Reset All Filters
-							</button>
-						</div>
-					)}
-				</div>
+				<StoreFront
+					products={products}
+					filtered={filteredProducts}
+					loading={loading}
+					error={error}
+					searchTerm={searchTerm}
+					onClearSearch={() => { setSearchTerm(''); setSoldBy('all'); }}
+					category={selectedCategory}
+					onCategory={setSelectedCategory}
+					sortBy={sortBy}
+					onSort={setSortBy}
+					soldBy={soldBy}
+					onSoldBy={setSoldBy}
+					soldByCounts={soldByCounts}
+					onAddToCart={handleAddToCart}
+					cartCount={totalCartCount}
+					cartTotal={subtotalPrice}
+					onOpenCart={() => setIsCartModalOpen(true)}
+				/>
 			</div>
 
-			{/* Buyer's guide */}
-			<section className="resources-section-clean th-scope" style={{ marginTop: '16px' }}>
-				<SectionHead id="tg-guide-heading" icon={faKeyboard} title="Choosing the Right Keyboard for Government Typing Exams" sub="Membrane vs mechanical switches, actuation force and keycap spacing for DEST and NTPC practice." badge="Buyer’s Guide" />
-
+			{/* How buying works */}
+			<section className="why-typinghub-section th-scope" style={{ marginTop: '16px' }}>
+				<SectionHead id="tg-how-heading" icon={faClipboardCheck} title="How Buying Works on TypeGear" sub="Who you buy from, how you pay and where to track your order." badge="Before You Buy" />
 				<div className="why-grid-container">
-					<div className="th-card th-feature-card blue">
-						<div className="th-icon blue"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
-						<span className="th-pill">Exam Centre Style</span>
-						<h3>Membrane Keyboards</h3>
-						<p>Most SSC and RRB exam centres seat you at a standard full-size membrane keyboard. Practising on one gets you used to the full key press you will meet on the day.</p>
-					</div>
-					<div className="th-card th-feature-card green">
-						<div className="th-icon green"><FontAwesomeIcon icon={faHandPointer} aria-hidden="true" /></div>
-						<span className="th-pill">Home Speed Practice</span>
-						<h3>Tactile Blue / Brown Switches</h3>
-						<p>A clear bump at the actuation point helps build finger placement and an even typing rhythm during home practice.</p>
-					</div>
 					<div className="th-card th-feature-card orange">
-						<div className="th-icon orange"><FontAwesomeIcon icon={faChair} aria-hidden="true" /></div>
-						<span className="th-pill">Long Sessions</span>
-						<h3>Linear Red Switches</h3>
-						<p>Smooth key travel with a light actuation force (about 45g) that reduces finger fatigue across a full 15-minute test.</p>
+						<div className="th-icon orange"><FontAwesomeIcon icon={faExternalLinkAlt} aria-hidden="true" /></div>
+						<span className="th-pill">Amazon &amp; Flipkart</span>
+						<h3>Partner Listings</h3>
+						<p>“Buy on Amazon / Flipkart” opens the product on that site. You order and pay there; delivery, returns and warranty follow that listing.</p>
+					</div>
+					<div className="th-card th-feature-card blue">
+						<div className="th-icon blue"><FontAwesomeIcon icon={faBox} aria-hidden="true" /></div>
+						<span className="th-pill">TypeGear</span>
+						<h3>Our Own Stock</h3>
+						<p>Add to cart and check out here with UPI, card or net banking through Razorpay. The delivery charge is shown before you pay.</p>
 					</div>
 					<div className="th-card th-feature-card purple">
-						<div className="th-icon purple"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
-						<span className="th-pill">How We Pick</span>
-						<h3>What We Look At</h3>
-						<p>Actuation force, keycap spacing (to avoid accidental double taps), full-size layout and the maker’s rated key life from its spec sheet.</p>
+						<div className="th-icon purple"><FontAwesomeIcon icon={faMapMarkerAlt} aria-hidden="true" /></div>
+						<span className="th-pill">Local Sellers</span>
+						<h3>Shops Near You</h3>
+						<p>Products marked “Seller” come from local shops we list. You order and pay here and we arrange delivery with the seller.</p>
+					</div>
+					<div className="th-card th-feature-card green">
+						<div className="th-icon green"><FontAwesomeIcon icon={faTruckFast} aria-hidden="true" /></div>
+						<span className="th-pill">After You Order</span>
+						<h3>Track in My Orders</h3>
+						<p>Sign in to see order status, payment and the courier tracking number. For any problem, contact support with your order number.</p>
 					</div>
 				</div>
 			</section>
 
+			{/* Buyer's guide — answers to what candidates search before buying */}
+			<section className="resources-section-clean th-scope tg-guide" style={{ marginTop: '16px' }} aria-labelledby="tg-guide-heading">
+				<SectionHead id="tg-guide-heading" icon={faKeyboard} title="Best Keyboard for SSC CGL, CHSL & RRB NTPC Typing Tests" sub="What the exam centre gives you, what to practise on, and how much to spend." badge="Buyer’s Guide" />
+				<FaqList items={keyboardGuide} />
+				<p className="tg-guide-links">
+					Practise on an exam-style test:{' '}
+					<Link to="/ssc-cgl-test">SSC CGL DEST</Link>{' · '}
+					<Link to="/ssc-chsl-test">SSC CHSL</Link>{' · '}
+					<Link to="/rrb-ntpc-test">RRB NTPC</Link>{' · '}
+					<Link to="/typing-test">Free typing test</Link>
+				</p>
+			</section>
 			{/* Why Choose TypeGear */}
 			<section className="why-typinghub-section th-scope" style={{ marginTop: '16px' }}>
 				<SectionHead id="tg-why-heading" icon={faShieldAlt} title="Why Choose TypeGear Products?" sub="Hardware and study gear picked for government typing exam candidates." badge="4 Reasons" />
@@ -1112,9 +962,11 @@ const TypeGear: React.FC = () => {
 										<div key={item.product._id || item.product.slug} className="cart-item-row">
 											<div className="cart-img-wrap">
 												<img
-													src={item.product.images[0] || '/images/Main_LOGO.webp'}
+													src={productImageAt(item.product.images[0] || '/images/Main_LOGO.webp', 160)}
 													alt={item.product.title}
 													className="cart-item-img"
+													loading="lazy"
+													decoding="async"
 													onError={(e) => { e.currentTarget.src = '/images/Main_LOGO.webp'; }}
 												/>
 											</div>
@@ -1135,7 +987,7 @@ const TypeGear: React.FC = () => {
 													className="cart-view-product-btn"
 													onClick={() => {
 														setIsCartModalOpen(false);
-														navigate(`/typegear/product/${item.product.slug || item.product._id || item.product.id}`);
+														navigate(`/products/${item.product.slug || item.product._id || item.product.id}`);
 													}}
 													title="View full details of this item"
 												>
@@ -1174,7 +1026,7 @@ const TypeGear: React.FC = () => {
 									<div className="cart-coupon-input-wrap">
 										<input
 											type="text"
-											placeholder="Promo code (e.g. TYPING10, DEST20)"
+											placeholder="Coupon code"
 											value={couponInput}
 											onChange={(e) => setCouponInput(e.target.value)}
 										/>
@@ -1218,7 +1070,7 @@ const TypeGear: React.FC = () => {
 								<div className="cart-trust-badges">
 									<span>Razorpay checkout</span>
 									<span>TypeGear stock only</span>
-									<span>Partner items buy on Amazon / Flipkart</span>
+									<span>Partner items open on their site</span>
 								</div>
 
 								<button
@@ -1446,7 +1298,7 @@ const TypeGear: React.FC = () => {
 								</div>
 								<div style={{ fontSize: 13, color: '#334155', display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed #e2e8f0', paddingTop: 8 }}>
 									<span style={{ color: '#64748b' }}>Account Role:</span>
-									<strong style={{ color: '#2563eb', fontWeight: 800 }}>Verified Student</strong>
+									<strong style={{ color: '#2563eb', fontWeight: 800 }}>TypingHub account</strong>
 								</div>
 							</div>
 

@@ -19,9 +19,10 @@ const storeConfigSchema = new mongoose.Schema({
     type: Number,
     default: 50
   },
+  // Shown to buyers only when set; there used to be a placeholder number here.
   supportPhone: {
     type: String,
-    default: '+91-9876543210'
+    default: ''
   },
   supportEmail: {
     type: String,

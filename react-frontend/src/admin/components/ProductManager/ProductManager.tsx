@@ -36,21 +36,25 @@ const ProductManager: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'name' | 'price' | 'date' | 'rating'>('name');
-  
+
   // Page View Mode: 'list' for table list, 'form' for full-page add/edit form
   const [viewMode, setViewMode] = useState<'list' | 'form'>('list');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
-  
+
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
   const [initialLoading, setInitialLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const load = async () => {
       setInitialLoading(true);
       try {
-        const resp = await productAPI.getAllProducts();
+        // Admin list includes hidden, pending and rejected products; the public
+        // endpoint used here before dropped a product the moment it was hidden.
+        const resp = await productAPI.getAdminProducts(getAccessToken() || '');
         const items: Product[] = (resp.products || []).map((p: any) => ({ ...p, id: p._id }));
         setProducts(items);
         setFilteredProducts(items);
@@ -66,9 +70,11 @@ const ProductManager: React.FC = () => {
 
   useEffect(() => {
     let filtered = products.filter(p => {
+      const needle = searchTerm.toLowerCase();
       const matchSearch =
-        p.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        p.description.toLowerCase().includes(searchTerm.toLowerCase());
+        (p.title || '').toLowerCase().includes(needle) ||
+        (p.description || '').toLowerCase().includes(needle) ||
+        (p.sellerName || '').toLowerCase().includes(needle);
       const matchCat = selectedCategory === 'all' || p.category === selectedCategory;
       return matchSearch && matchCat;
     });
@@ -85,24 +91,17 @@ const ProductManager: React.FC = () => {
     const token = getAccessToken() || '';
     const payload: any = { ...productData };
 
-    if (payload.productType === 'self' || payload.productType === 'vendor') {
-      payload.affiliateUrl = payload.affiliateUrl || '';
-      payload.vendor = payload.vendor || 'other';
-    }
-
-    // Clean empty images
+    // Empty rows are dropped; the server validates everything else and
+    // answers with the first problem in plain words.
     if (payload.images) {
       payload.images = payload.images.filter((img: string) => img && img.trim() !== '');
     }
-    if (!payload.images || payload.images.length === 0) {
-      payload.images = ['/images/Main_LOGO.webp'];
-    }
-
-    // Clean empty features
     if (payload.features) {
       payload.features = payload.features.filter((f: string) => f && f.trim() !== '');
     }
 
+    setSaving(true);
+    setFormError(null);
     try {
       if (editingProduct) {
         const updated = await productAPI.updateProduct(editingProduct._id, payload, token);
@@ -117,7 +116,9 @@ const ProductManager: React.FC = () => {
       setViewMode('list');
       setEditingProduct(null);
     } catch (err: any) {
-      setError(err.message || 'Failed to save product');
+      setFormError(err.message || 'Failed to save product');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -127,8 +128,9 @@ const ProductManager: React.FC = () => {
       const updated = await productAPI.updateProduct(prod._id, { isActive: !prod.isActive }, token);
       setProducts(prev => prev.map(p => p._id === prod._id ? updated : p));
       setFilteredProducts(prev => prev.map(p => p._id === prod._id ? updated : p));
+      setError(null);
     } catch (err: any) {
-      console.error('Failed to toggle active status', err);
+      setError(`"${prod.title}": ${err.message || 'could not change visibility'}`);
     }
   };
 
@@ -370,8 +372,8 @@ const ProductManager: React.FC = () => {
             {/* Selected Category Pill Display */}
             {selectedCategory !== 'all' && (
               <div className="selected-categories-pills" style={{ marginTop: '10px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                <span 
-                  className="category-pill" 
+                <span
+                  className="category-pill"
                   style={{
                     background: '#eff6ff',
                     color: '#1e3a8a',
@@ -386,7 +388,7 @@ const ProductManager: React.FC = () => {
                   }}
                 >
                   Category: {categories.find(c => c.id === selectedCategory)?.name || selectedCategory}
-                  <button 
+                  <button
                     type="button"
                     onClick={() => setSelectedCategory('all')}
                     style={{
@@ -512,6 +514,18 @@ const ProductManager: React.FC = () => {
                                   >
                                     {product.isActive ? '✅ Active' : '❌ Inactive'}
                                   </span>
+                                  <span className={`pm-type-badge pm-type-${product.productType || 'affiliate'}`}>
+                                    {product.productType === 'self' ? 'TypeGear stock' : product.productType === 'vendor' ? `Seller: ${product.sellerName || '—'}` : (product.vendor === 'flipkart' ? 'Flipkart link' : product.vendor === 'amazon' ? 'Amazon link' : 'Partner link')}
+                                  </span>
+                                  {product.status && product.status !== 'approved' && (
+                                    <span className={`pm-status-badge pm-status-${product.status}`}>{product.status === 'pending' ? 'Pending review' : 'Rejected'}</span>
+                                  )}
+                                  {product.productType !== 'affiliate' && (
+                                    <span className={`pm-stock-badge${(product.stock || 0) < 1 ? ' is-out' : ''}`}>Stock {product.stock || 0}</span>
+                                  )}
+                                  {(product.images || []).every((img: string) => /Main_LOGO/.test(img)) && (
+                                    <span className="pm-status-badge pm-status-pending">No photo</span>
+                                  )}
                                   <span style={{ color: '#94a3b8', fontSize: '13px', flexShrink: 0 }}>—</span>
                                   <span style={{ color: '#059669', fontWeight: 600, fontSize: '13px', flexShrink: 0 }}>
                                     ₹{product.discountedPrice}
@@ -589,7 +603,9 @@ const ProductManager: React.FC = () => {
         <ProductFormPage
           product={editingProduct}
           onSave={handleSaveProduct}
-          onCancel={() => { setViewMode('list'); setEditingProduct(null); }}
+          onCancel={() => { setViewMode('list'); setEditingProduct(null); setFormError(null); }}
+          saveError={formError}
+          saving={saving}
         />
       )}
 
@@ -610,14 +626,22 @@ interface ProductFormPageProps {
   product: Product | null;
   onSave: (data: Partial<Product>) => void;
   onCancel: () => void;
+  saveError?: string | null;
+  saving?: boolean;
 }
 
-const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCancel }) => {
+const PRODUCT_TYPES: { id: 'affiliate' | 'self' | 'vendor'; title: string; desc: string }[] = [
+  { id: 'affiliate', title: 'Partner link (Amazon / Flipkart)', desc: 'Buyer orders on the partner site through your affiliate link. You earn commission; no stock or delivery here.' },
+  { id: 'self', title: 'TypeGear stock', desc: 'Your own product. Buyer adds it to the cart and pays here; you ship it. Stock goes down with every order.' },
+  { id: 'vendor', title: 'Local seller', desc: 'A local shop’s product sold through your cart. You collect the order; the seller’s contact stays private.' }
+];
+
+const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCancel, saveError, saving }) => {
   const [activeTab, setActiveTab] = useState<'general' | 'media' | 'pricing' | 'details' | 'seo'>('general');
   const [form, setForm] = useState<Partial<Product>>({
     title: '', slug: '', affiliateUrl: '', buyUrl: '', vendor: 'amazon',
-    productType: 'affiliate', stock: 10, sellerName: 'TypeGear Official',
-    sellerEmail: '', status: 'approved', brand: 'TypeGear',
+    productType: 'affiliate', stock: 0, sellerName: '',
+    sellerEmail: '', sellerPhone: '', status: 'approved', brand: '',
     images: [''], originalPrice: 0, discountedPrice: 0,
     currency: 'INR', description: '', features: [''], specs: {}, category: 'keyboard',
     isActive: true, rating: 0, reviewCount: 0,
@@ -628,9 +652,10 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
   const [demoVideoUrl, setDemoVideoUrl] = useState('');
   const [previewLightboxUrl, setPreviewLightboxUrl] = useState<string | null>(null);
   const [specList, setSpecList] = useState<{ key: string; value: string }[]>([
-    { key: 'Brand', value: 'TypeGear' },
-    { key: 'Warranty', value: '1 Year Brand Warranty' }
+    { key: '', value: '' }
   ]);
+  const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const toSlug = (t: string) => t.toLowerCase().trim()
     .replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
@@ -642,9 +667,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
         const entries = Object.entries(product.specs).map(([key, value]) => ({ key, value: String(value) }));
         if (entries.length > 0) setSpecList(entries);
       }
-      if ((product as any).demoVideoUrl) {
-        setDemoVideoUrl((product as any).demoVideoUrl);
-      }
+      setDemoVideoUrl(product.demoVideoUrl || '');
     }
   }, [product]);
 
@@ -660,16 +683,24 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
     setForm(prev => ({ ...prev, images: newImages }));
   };
 
-  const handleImageFileUpload = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageFileUpload = async (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (uploadEvent) => {
-      if (uploadEvent.target?.result) {
-        handleImageChange(index, uploadEvent.target.result as string);
-      }
-    };
-    reader.readAsDataURL(file);
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError('Photo is larger than 5 MB.');
+      return;
+    }
+    setUploadError(null);
+    setUploadingIndex(index);
+    try {
+      const { url } = await productAPI.uploadImage(file, getAccessToken() || '');
+      handleImageChange(index, url);
+    } catch (err: any) {
+      setUploadError(err.message || 'Photo upload failed');
+    } finally {
+      setUploadingIndex(null);
+    }
   };
 
   const addImageField = () => {
@@ -725,8 +756,18 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
       return;
     }
     if (form.productType === 'affiliate' && !form.affiliateUrl && !form.buyUrl) {
-      alert('Affiliate Buy URL is required for affiliate products.');
+      alert('Affiliate link is required for a partner product.');
       setActiveTab('general');
+      return;
+    }
+    if (form.productType === 'vendor' && !(form.sellerName || '').trim()) {
+      alert('Seller name is required for a local seller product.');
+      setActiveTab('general');
+      return;
+    }
+    if (Number(form.discountedPrice) > Number(form.originalPrice)) {
+      alert('Offer price cannot be more than M.R.P.');
+      setActiveTab('pricing');
       return;
     }
 
@@ -737,10 +778,11 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
       }
     });
 
+    // Always send the video field so clearing it actually removes the video.
     onSave({
       ...form,
       specs: specsObj,
-      ...(demoVideoUrl ? { demoVideoUrl } : {})
+      demoVideoUrl: demoVideoUrl.trim()
     } as any);
   };
 
@@ -762,7 +804,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
 
   return (
     <div className="product-manager">
-      
+
       {/* 1. FIXED HEADER CARD — Matching AddPassage & ViewPassages */}
       <div className="product-manager-fixed-header">
         <div className="product-manager-header-row">
@@ -777,34 +819,14 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
           </div>
 
           <div className="product-manager-header-right" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <select
-              value={form.productType || 'affiliate'}
-              onChange={(e) => setForm(p => ({ ...p, productType: e.target.value as any }))}
-              style={{
-                height: '32px',
-                padding: '0 10px',
-                fontSize: '12px',
-                fontWeight: 500,
-                border: '1px solid #cbd5e1',
-                borderRadius: '6px',
-                background: '#ffffff',
-                color: '#1e3a8a',
-                fontFamily: "'Roboto Serif', serif",
-                cursor: 'pointer'
-              }}
-            >
-              <option value="affiliate">📦 Model: External Affiliate Product (Amazon/Flipkart)</option>
-              <option value="self">🏬 Model: Direct Self Product (In-House Store)</option>
-              <option value="vendor">🏪 Model: Vendor Partner Marketplace Item</option>
-            </select>
-
             <button
               type="button"
               onClick={() => handleSubmit()}
               className="add-product-btn-header"
+              disabled={saving}
             >
               <FontAwesomeIcon icon={faSave} />
-              {product ? 'Update Product' : 'Save Product'}
+              {saving ? 'Saving…' : product ? 'Update Product' : 'Save Product'}
             </button>
           </div>
         </div>
@@ -812,7 +834,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
 
       {/* 2. SCROLLABLE FORM CONTENT CARD — Matching AddPassage & ViewPassages */}
       <div className="product-manager-scrollable-content">
-        
+
         {/* Integrated Tabs Navigation */}
         <div className="pm-integrated-tabs">
           <button
@@ -857,14 +879,41 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
           </button>
         </div>
 
+        {saveError && (
+          <div className="pm-form-error" role="alert">
+            <strong>Not saved:</strong> {saveError}
+          </div>
+        )}
+
         {/* 3. Integrated Form Body */}
         <div className="pm-integrated-form-body">
           <form onSubmit={handleSubmit} id="product-form-page">
-            
+
             {/* ── TAB 1: BASIC & SOURCE ── */}
             {activeTab === 'general' && (
               <div className="form-tab-pane">
-                
+
+                <div className="pm-type-cards" role="radiogroup" aria-label="How this product is sold">
+                  {PRODUCT_TYPES.map((t) => (
+                    <button
+                      type="button"
+                      key={t.id}
+                      role="radio"
+                      aria-checked={(form.productType || 'affiliate') === t.id}
+                      className={`pm-type-card${(form.productType || 'affiliate') === t.id ? ' is-active' : ''}`}
+                      onClick={() => setForm(p => ({
+                        ...p,
+                        productType: t.id,
+                        sellerName: t.id === 'self' ? (p.sellerName || 'TypeGear') : t.id === 'vendor' ? (p.sellerName === 'TypeGear' ? '' : p.sellerName) : p.sellerName,
+                        brand: t.id === 'self' ? (p.brand || 'TypeGear') : p.brand
+                      }))}
+                    >
+                      <strong>{t.title}</strong>
+                      <span>{t.desc}</span>
+                    </button>
+                  ))}
+                </div>
+
                 {/* 2-Column Horizontal Grid */}
                 <div className="form-grid-2col">
                   <div className="form-group">
@@ -890,7 +939,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                   {form.productType === 'affiliate' && (
                     <>
                       <div className="form-group affiliate-url-group">
-                        <label>Affiliate Buy URL *</label>
+                        <label>Affiliate link *</label>
                         <input
                           type="text"
                           value={form.affiliateUrl || form.buyUrl}
@@ -929,15 +978,40 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                   {(form.productType === 'self' || form.productType === 'vendor') && (
                     <>
                       <div className="form-group">
-                        <label>Store Seller Name</label>
+                        <label>{form.productType === 'vendor' ? 'Seller / shop name *' : 'Sold by'}</label>
                         <input
                           type="text"
-                          value={form.sellerName || 'TypeGear Official'}
+                          value={form.sellerName || ''}
+                          placeholder={form.productType === 'vendor' ? 'e.g. Sharma Computers, Laxmi Nagar' : 'TypeGear'}
                           onChange={(e) => setForm(p => ({ ...p, sellerName: e.target.value }))}
                         />
+                        <p className="form-hint">Shown to buyers on the product page and in the cart.</p>
                       </div>
+                      {form.productType === 'vendor' && (
+                        <>
+                          <div className="form-group">
+                            <label>Seller mobile (private)</label>
+                            <input
+                              type="tel"
+                              value={form.sellerPhone || ''}
+                              placeholder="10-digit mobile"
+                              onChange={(e) => setForm(p => ({ ...p, sellerPhone: e.target.value }))}
+                            />
+                            <p className="form-hint">Only for the admin team to arrange dispatch. Never shown to buyers.</p>
+                          </div>
+                          <div className="form-group">
+                            <label>Seller email (private)</label>
+                            <input
+                              type="email"
+                              value={form.sellerEmail || ''}
+                              placeholder="shop@example.com"
+                              onChange={(e) => setForm(p => ({ ...p, sellerEmail: e.target.value }))}
+                            />
+                          </div>
+                        </>
+                      )}
                       <div className="form-group">
-                        <label>Inventory Stock Count *</label>
+                        <label>Units in stock *</label>
                         <input
                           type="number"
                           value={form.stock === undefined || form.stock === null ? '' : form.stock}
@@ -947,6 +1021,16 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                       </div>
                     </>
                   )}
+
+                  <div className="form-group">
+                    <label>Brand</label>
+                    <input
+                      type="text"
+                      value={form.brand || ''}
+                      placeholder="e.g. Logitech, Dell, TVS"
+                      onChange={(e) => setForm(p => ({ ...p, brand: e.target.value }))}
+                    />
+                  </div>
 
                   <div className="form-group">
                     <label>Category *</label>
@@ -966,14 +1050,15 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                       value={form.stockStatus || 'in-stock'}
                       onChange={(e) => setForm(p => ({ ...p, stockStatus: e.target.value as any }))}
                     >
-                      <option value="in-stock">✓ In Stock</option>
-                      <option value="out-of-stock">❌ Out of Stock</option>
-                      <option value="limited">⚠️ Limited Stock</option>
+                      <option value="in-stock">Available</option>
+                      <option value="out-of-stock">Out of stock (hide Add to cart)</option>
+                      <option value="limited">Limited</option>
                     </select>
                   </div>
 
+                  {form.productType === 'affiliate' && (<>
                   <div className="form-group">
-                    <label>Initial Rating (0.0 to 5.0)</label>
+                    <label>Rating on Amazon / Flipkart (optional)</label>
                     <input
                       type="number"
                       value={form.rating === undefined || form.rating === null ? '' : form.rating}
@@ -984,14 +1069,16 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                     />
                   </div>
                   <div className="form-group">
-                    <label>Total Review Count</label>
+                    <label>Number of ratings on that listing</label>
                     <input
                       type="number"
                       value={form.reviewCount === undefined || form.reviewCount === null ? '' : form.reviewCount}
                       onChange={(e) => setForm(p => ({ ...p, reviewCount: e.target.value === '' ? '' as any : Number(e.target.value) }))}
                       min="0"
                     />
+                    <p className="form-hint">Copy both from the listing. The rating is shown only when this count is above 0.</p>
                   </div>
+                  </>)}
                 </div>
 
               </div>
@@ -1000,10 +1087,11 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
             {/* ── TAB 2: MEDIA GALLERY & OPTIONAL VIDEO ── */}
             {activeTab === 'media' && (
               <div className="form-tab-pane">
-                
+
                 <div className="pm-media-section-head">
                   <h4>Product Media Gallery &amp; Demo Video</h4>
-                  <p>Paste image URLs or select files directly from device. Image Index 0 is the Main Product Image.</p>
+                  <p>Upload JPG, PNG or WebP photos (max 5 MB each) or paste an https:// image link. The first photo is the main one.</p>
+                  {uploadError && <p className="pm-upload-error">{uploadError}</p>}
                 </div>
 
                 <div className="pm-images-manager-list">
@@ -1026,7 +1114,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                         <div className="pm-img-input-label">
                           <strong>{index === 0 ? 'Main Product Photo (Required)' : `Gallery Photo #${index + 1}`}</strong>
                         </div>
-                        
+
                         <div className="pm-img-field-row">
                           <input
                             type="text"
@@ -1035,14 +1123,15 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                             placeholder="Paste image URL (https://...)"
                             className="pm-url-input"
                           />
-                          
+
                           <label className="pm-upload-btn-label">
                             <FontAwesomeIcon icon={faUpload} />
-                            <span>Upload File</span>
+                            <span>{uploadingIndex === index ? 'Uploading…' : 'Upload photo'}</span>
                             <input
                               type="file"
-                              accept="image/*"
+                              accept="image/jpeg,image/png,image/webp"
                               style={{ display: 'none' }}
+                              disabled={uploadingIndex !== null}
                               onChange={(e) => handleImageFileUpload(index, e)}
                             />
                           </label>
@@ -1075,7 +1164,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
 
                 <div className="form-group" style={{ marginTop: '20px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '14px 16px' }}>
                   <label style={{ fontWeight: 600, fontSize: '13px', color: '#1e3a8a', marginBottom: '10px', display: 'block' }}>
-                    🎬 Demo Video URL (Optional)
+                    Demo video link (optional)
                   </label>
 
                   {/* Row 1: Full-width URL input */}
@@ -1083,7 +1172,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                     type="text"
                     value={demoVideoUrl}
                     onChange={(e) => setDemoVideoUrl(e.target.value)}
-                    placeholder="Paste YouTube link, Google Drive link, or direct video URL here..."
+                    placeholder="YouTube link, or an https:// .mp4 / .webm file"
                     style={{
                       width: '100%',
                       height: '40px',
@@ -1099,45 +1188,9 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                     }}
                   />
 
-                  {/* Row 2: Upload & Clear buttons */}
-                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    <label style={{ height: '34px', padding: '0 14px', display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#e2e8f0', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: 600, color: '#334155', margin: 0 }}>
-                      <FontAwesomeIcon icon={faUpload} />
-                      <span>Or Upload Video File (max 40MB)</span>
-                      <input
-                        type="file"
-                        accept="video/*"
-                        style={{ display: 'none' }}
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-                          if (file.size > 40 * 1024 * 1024) {
-                            alert('Video file size exceeds the 40MB limit!');
-                            return;
-                          }
-                          const reader = new FileReader();
-                          reader.onload = (uploadEvent) => {
-                            if (uploadEvent.target?.result) {
-                              setDemoVideoUrl(uploadEvent.target.result as string);
-                            }
-                          };
-                          reader.readAsDataURL(file);
-                        }}
-                      />
-                    </label>
-                    {demoVideoUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setDemoVideoUrl('')}
-                        style={{ height: '34px', padding: '0 12px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '6px', color: '#991b1b', cursor: 'pointer', fontWeight: 600, fontSize: '12px' }}
-                      >
-                        ✕ Clear Video
-                      </button>
-                    )}
-                    {demoVideoUrl && (
-                      <span style={{ fontSize: '11px', color: '#059669', fontWeight: 500 }}>✅ Video URL set</span>
-                    )}
-                  </div>
+                  <p className="form-hint" style={{ margin: 0 }}>
+                    Shown as a “Video” button under the photos. Large video files are not uploaded here; put the video on YouTube and paste the link.
+                  </p>
                 </div>
 
 
@@ -1147,7 +1200,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
             {/* ── TAB 3: PRICING & OFFERS ── */}
             {activeTab === 'pricing' && (
               <div className="form-tab-pane">
-                
+
                 <div className="form-grid-2col">
                   <div className="form-group">
                     <label>Original M.R.P. (₹) *</label>
@@ -1171,14 +1224,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                     />
                   </div>
 
-                  <div className="form-group">
-                    <label>Currency</label>
-                    <input
-                      type="text"
-                      value={form.currency || 'INR'}
-                      onChange={(e) => setForm(p => ({ ...p, currency: e.target.value }))}
-                    />
-                  </div>
+
                 </div>
 
                 {form.originalPrice && form.discountedPrice && Number(form.originalPrice) > Number(form.discountedPrice) ? (
@@ -1194,12 +1240,16 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                   </div>
                 ) : null}
 
-                {/* 🏷️ In-House Product Promotional Coupons */}
+                {form.productType === 'affiliate' ? (
+                  <p className="form-hint" style={{ marginTop: '12px' }}>
+                    Enter the price shown on the partner listing today. Buyers see “Price on Amazon/Flipkart may change”.
+                  </p>
+                ) : (
                 <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '10px 14px', marginTop: '12px' }}>
                   <label style={{ fontSize: '12.5px', fontWeight: 600, color: '#1e3a8a', margin: '0 0 8px 0', display: 'block', fontFamily: "'Roboto Serif', serif" }}>
-                    🎟️ Promotional Coupon Code (For Self-Hosted Store Products)
+                    Coupon code for this product (optional)
                   </label>
-                  
+
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
                     <div className="form-group" style={{ marginBottom: 0 }}>
                       <label>1. Coupon Code</label>
@@ -1233,7 +1283,11 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                       </select>
                     </div>
                   </div>
+                  <p className="form-hint" style={{ margin: '8px 0 0' }}>
+                    Buyers type this code in the cart; the server applies it only to this product. Leave the code empty for no coupon.
+                  </p>
                 </div>
+                )}
 
               </div>
             )}
@@ -1241,7 +1295,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
             {/* ── TAB 4: OVERVIEW, FEATURES & TECH SPECS ── */}
             {activeTab === 'details' && (
               <div className="form-tab-pane">
-                
+
                 <div className="form-group full-width">
                   <label>Product Overview Description *</label>
                   <textarea
@@ -1319,7 +1373,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
             {/* ── TAB 5: SEO & STATUS ── */}
             {activeTab === 'seo' && (
               <div className="form-tab-pane">
-                
+
                 <div className="form-grid-2col" style={{ marginBottom: '8px' }}>
                   <div>
                     <div className="form-group">
@@ -1363,12 +1417,25 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                   </div>
                 </div>
 
+                <div className="form-group" style={{ maxWidth: '360px' }}>
+                  <label>Review status</label>
+                  <select
+                    value={form.status || 'approved'}
+                    onChange={(e) => setForm(p => ({ ...p, status: e.target.value as any }))}
+                  >
+                    <option value="approved">Approved (can be shown)</option>
+                    <option value="pending">Pending review (hidden)</option>
+                    <option value="rejected">Rejected (hidden)</option>
+                  </select>
+                  <p className="form-hint">Use “Pending review” for a local seller product you have not checked yet.</p>
+                </div>
+
                 {/* Horizontal Active & Featured Promotions Section */}
                 <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '8px 12px', marginTop: '6px' }}>
                   <label style={{ fontSize: '12.5px', fontWeight: 600, color: '#1e3a8a', margin: '0 0 6px 0', display: 'block', fontFamily: "'Roboto Serif', serif" }}>
                     Active &amp; Featured Promotions
                   </label>
-                  
+
                   <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
                     <div
                       onClick={() => setForm(p => ({ ...p, isActive: !p.isActive }))}
@@ -1399,7 +1466,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                         onChange={(e) => setForm(p => ({ ...p, isLightningDeal: e.target.checked }))}
                         style={{ width: '16px', height: '16px', cursor: 'pointer' }}
                       />
-                      <span>🔥 Show in "Lightning Deals Today Only" Section</span>
+                      <span>Show in “Top picks”</span>
                     </label>
 
                     <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', margin: 0, cursor: 'pointer', fontSize: '12px', fontWeight: 500, color: '#ca8a04', fontFamily: "'Roboto Serif', serif" }}>
@@ -1409,7 +1476,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                         onChange={(e) => setForm(p => ({ ...p, isFeatured: e.target.checked }))}
                         style={{ width: '16px', height: '16px', cursor: 'pointer' }}
                       />
-                      <span>⭐ Highlight as Featured Product (Sorts to Top of Store)</span>
+                      <span>Featured (listed first in the store)</span>
                     </label>
 
                     <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', margin: 0, cursor: 'pointer', fontSize: '12px', fontWeight: 500, color: '#2563eb', fontFamily: "'Roboto Serif', serif" }}>
@@ -1419,7 +1486,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                         onChange={(e) => setForm(p => ({ ...p, isDealOfTheDay: e.target.checked }))}
                         style={{ width: '16px', height: '16px', cursor: 'pointer' }}
                       />
-                      <span>⚡ Show in "Deals of the Day" Carousel</span>
+                      <span>Also in “Top picks” row</span>
                     </label>
                   </div>
                 </div>
@@ -1464,7 +1531,7 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                   fontFamily: "'Roboto Serif', serif"
                 }}
               >
-                <FontAwesomeIcon icon={faSave} /> {product ? 'Update Product' : 'Save & Publish Product'}
+                <FontAwesomeIcon icon={faSave} /> {saving ? 'Saving…' : product ? 'Update Product' : 'Save Product'}
               </button>
 
               <button

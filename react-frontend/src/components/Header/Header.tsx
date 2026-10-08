@@ -171,7 +171,7 @@ const Header: React.FC = () => {
                 alt="TypingHub" 
                 width={60}
                 height={60}
-                fetchPriority="high"
+                {...{ fetchpriority: 'high' }}
                 decoding="async"
                 className="header-logo-img"
                 onError={(e) => {

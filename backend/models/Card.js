@@ -149,6 +149,18 @@ const productSchema = new mongoose.Schema({
     trim: true,
     lowercase: true
   },
+  // Local seller's mobile, for the admin team to arrange dispatch. Never public.
+  sellerPhone: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  // Optional YouTube link or https .mp4/.webm demo shown on the product page.
+  demoVideoUrl: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   status: {
     type: String,
     enum: ['pending', 'approved', 'rejected'],

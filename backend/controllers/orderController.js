@@ -6,6 +6,64 @@ const Card = require('../models/Card');
 const StoreConfig = require('../models/StoreConfig');
 const { publicError } = require('../utils/safeError');
 const { timingSafeCompare } = require('../utils/secureCompare');
+const { availableQuantity } = require('../utils/productCatalog');
+const { sendStoreOrderEmails } = require('../utils/storeOrderEmails');
+const { dispatch } = require('../utils/transactionalEmails');
+
+/** What an order keeps about a product: enough to show and fulfil it, nothing private. */
+const orderSnapshot = (product) => ({
+  _id: product._id,
+  slug: product.slug,
+  title: product.title,
+  image: Array.isArray(product.images) && product.images[0] ? product.images[0] : '',
+  productType: product.productType,
+  sellerName: product.sellerName || '',
+  brand: product.brand || ''
+});
+
+/**
+ * Coupon discount for one cart. Coupons are set per product by the admin
+ * (couponCode / couponType / couponDiscount) and apply only to lines whose
+ * product carries that code. Returns { discount, code } or { error }.
+ */
+const couponDiscountFor = (lines, rawCode) => {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!code) return { discount: 0, code: '' };
+  let discount = 0;
+  let matched = false;
+  for (const line of lines) {
+    const p = line.catalogue;
+    if (!p.couponCode || String(p.couponCode).toUpperCase() !== code) continue;
+    matched = true;
+    const value = Number(p.couponDiscount) || 0;
+    const perUnit = p.couponType === 'percentage'
+      ? Math.round((line.unitPrice * Math.min(90, value)) / 100)
+      : Math.min(value, line.unitPrice - 1);
+    discount += Math.max(0, perUnit) * line.qty;
+  }
+  if (!matched) return { error: 'This coupon code does not apply to the items in your cart.' };
+  return { discount, code };
+};
+exports.couponDiscountFor = couponDiscountFor;
+
+/** Put back the stock an order took, once. Safe to call on any order. */
+const releaseOrderStock = async (order) => {
+  const claimed = await Order.findOneAndUpdate(
+    { _id: order._id, stockReserved: true },
+    { $set: { stockReserved: false } },
+    { new: false }
+  );
+  if (!claimed) return false;
+  for (const it of claimed.items || []) {
+    const id = it.product && (it.product._id || it.product.id);
+    const qty = Number(it.quantity) || 0;
+    if (id && qty > 0 && mongoose.Types.ObjectId.isValid(String(id))) {
+      await Card.updateOne({ _id: id, productType: { $in: ['self', 'vendor'] } }, { $inc: { stock: qty } });
+    }
+  }
+  return true;
+};
+exports.releaseOrderStock = releaseOrderStock;
 
 /**
  * Resolves a client-supplied cart line to the authoritative catalogue record.
@@ -94,7 +152,8 @@ exports.createOrder = async (req, res) => {
     // `item.product.discountedPrice`, so anyone could place a ₹1 order for any
     // product by editing the JSON.
     let subtotal = 0;
-    const formattedItems = [];
+    const lines = [];
+    const seen = new Set();
     for (const it of items) {
       const catalogueProduct = await resolveCatalogueProduct(it && (it.product || it.productId));
       if (!catalogueProduct) {
@@ -103,18 +162,17 @@ exports.createOrder = async (req, res) => {
           message: 'One or more items in your cart are no longer available.'
         });
       }
-      if (catalogueProduct.isActive === false) {
-        return res.status(400).json({
-          success: false,
-          message: `"${catalogueProduct.title}" is no longer available.`
-        });
-      }
       if (catalogueProduct.productType === 'affiliate') {
         return res.status(400).json({
           success: false,
           message: 'Affiliate products cannot be ordered through this store.'
         });
       }
+      const lineKey = String(catalogueProduct._id);
+      if (seen.has(lineKey)) {
+        return res.status(400).json({ success: false, message: 'Each product can appear only once in an order.' });
+      }
+      seen.add(lineKey);
 
       const qty = Math.floor(Number(it.quantity));
       if (!Number.isFinite(qty) || qty < 1 || qty > 20) {
@@ -132,25 +190,39 @@ exports.createOrder = async (req, res) => {
         });
       }
 
-      subtotal += unitPrice * qty;
-      formattedItems.push({
-        product: catalogueProduct.toObject(),
-        quantity: qty,
-        price: unitPrice
-      });
-    }
+      const available = availableQuantity(catalogueProduct);
+      if (available < 1) {
+        return res.status(400).json({
+          success: false,
+          message: `"${catalogueProduct.title}" is out of stock right now.`
+        });
+      }
+      if (qty > available) {
+        return res.status(400).json({
+          success: false,
+          message: `Only ${available} of "${catalogueProduct.title}" left. Please reduce the quantity.`
+        });
+      }
 
-    // Discounts are server-derived. The client used to be able to post any
-    // `discount` it liked, including one large enough to zero out the total.
-    // Until a storefront coupon engine exists, no discount is honoured here.
-    const requestedDiscount = Number(discount) || 0;
-    if (requestedDiscount > 0) {
-      console.warn('[createOrder] ignoring client-supplied discount', {
-        requestedDiscount,
-        couponCode: String(couponCode || '').slice(0, 32)
-      });
+      subtotal += unitPrice * qty;
+      lines.push({ catalogue: catalogueProduct, qty, unitPrice });
     }
-    const finalDiscount = 0;
+    const formattedItems = lines.map((line) => ({
+      product: orderSnapshot(line.catalogue),
+      quantity: line.qty,
+      price: line.unitPrice
+    }));
+
+    // Discounts are server-derived from the product coupons; any `discount`
+    // the client posts is ignored. The cart used to show hard-coded codes
+    // (TYPING10, DEST20) that the server never honoured, so the buyer saw one
+    // total and Razorpay charged another.
+    void discount;
+    const coupon = couponDiscountFor(lines, couponCode);
+    if (coupon.error) {
+      return res.status(400).json({ success: false, message: coupon.error });
+    }
+    const finalDiscount = Math.min(coupon.discount, Math.max(0, subtotal - 1));
 
     const shippingFee = subtotal >= (storeConfig.freeShippingThreshold || 499) ? 0 : (storeConfig.flatShippingFee || 50);
     const totalAmount = Math.max(0, subtotal - finalDiscount + shippingFee);
@@ -165,7 +237,7 @@ exports.createOrder = async (req, res) => {
     const newOrder = new Order({
       orderId,
       user: userId,
-      guestEmail: shippingAddress.email || '',
+      guestEmail: String(shippingAddress.email || (req.user && req.user.email) || '').trim().toLowerCase().slice(0, 160),
       items: formattedItems,
       shippingAddress,
       // UPI_TEST exists in the schema enum for local testing; never let a
@@ -177,11 +249,41 @@ exports.createOrder = async (req, res) => {
       discount: finalDiscount,
       shippingFee,
       totalAmount,
-      couponCode: String(couponCode || '').slice(0, 32),
+      couponCode: coupon.code,
       notes: String(notes || '').slice(0, 500)
     });
 
-    await newOrder.save();
+    // Reserve stock atomically before saving the order. If a line runs out in
+    // the meantime, everything already taken is put back.
+    const taken = [];
+    for (const line of lines) {
+      const ok = await Card.updateOne(
+        { _id: line.catalogue._id, stock: { $gte: line.qty } },
+        { $inc: { stock: -line.qty } }
+      );
+      if (!ok.modifiedCount) {
+        for (const t of taken) await Card.updateOne({ _id: t.id }, { $inc: { stock: t.qty } });
+        return res.status(409).json({
+          success: false,
+          message: `"${line.catalogue.title}" just went out of stock. Please update your cart.`
+        });
+      }
+      taken.push({ id: line.catalogue._id, qty: line.qty });
+    }
+    newOrder.stockReserved = taken.length > 0;
+
+    try {
+      await newOrder.save();
+    } catch (saveErr) {
+      for (const t of taken) await Card.updateOne({ _id: t.id }, { $inc: { stock: t.qty } });
+      throw saveErr;
+    }
+
+    // Cash on delivery is confirmed now; online orders are confirmed when the
+    // payment is verified.
+    if (resolvedPaymentMethod === 'COD') {
+      dispatch(() => sendStoreOrderEmails(newOrder.toObject()));
+    }
 
     // Clear Cart if user is logged in
     if (req.user) {
@@ -339,6 +441,7 @@ exports.updateOrderStatusAdmin = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
 
+    const cancelling = orderStatus === 'Cancelled' && order.orderStatus !== 'Cancelled';
     if (orderStatus) order.orderStatus = orderStatus;
     if (paymentStatus) order.paymentStatus = paymentStatus;
     if (courierPartner !== undefined) order.courierPartner = courierPartner;
@@ -346,10 +449,12 @@ exports.updateOrderStatusAdmin = async (req, res) => {
     if (trackingUrl !== undefined) order.trackingUrl = trackingUrl;
 
     await order.save();
+    if (cancelling) await releaseOrderStock(order);
+    const fresh = cancelling ? await Order.findById(order._id) : order;
     res.status(200).json({
       success: true,
       message: `Order ${orderId} updated to ${order.orderStatus}!`,
-      order
+      order: fresh
     });
   } catch (err) {
     console.error('updateOrderStatusAdmin error:', err);
@@ -400,16 +505,38 @@ exports.updateStoreConfig = async (req, res) => {
     const { enableCOD, freeShippingThreshold, flatShippingFee, supportPhone, supportEmail } = req.body;
     let config = await getOrCreateStoreConfig();
 
-    if (enableCOD !== undefined) config.enableCOD = Boolean(enableCOD);
-    if (freeShippingThreshold !== undefined) config.freeShippingThreshold = Number(freeShippingThreshold);
-    if (flatShippingFee !== undefined) config.flatShippingFee = Number(flatShippingFee);
-    if (supportPhone !== undefined) config.supportPhone = supportPhone;
-    if (supportEmail !== undefined) config.supportEmail = supportEmail;
+    // Numbers are clamped and contact fields checked: a blank field used to be
+    // saved as NaN and broke every later checkout total.
+    const money = (v, max) => {
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 0 ? Math.min(Math.round(n), max) : null;
+    };
+    if (enableCOD !== undefined) config.enableCOD = enableCOD === true || enableCOD === 'true';
+    if (freeShippingThreshold !== undefined) {
+      const v = money(freeShippingThreshold, 100000);
+      if (v === null) return res.status(400).json({ success: false, message: 'Free delivery threshold must be a number.' });
+      config.freeShippingThreshold = v;
+    }
+    if (flatShippingFee !== undefined) {
+      const v = money(flatShippingFee, 1000);
+      if (v === null) return res.status(400).json({ success: false, message: 'Delivery fee must be a number.' });
+      config.flatShippingFee = v;
+    }
+    if (supportPhone !== undefined) {
+      const digits = String(supportPhone || '').replace(/[^d]/g, '').slice(-10);
+      if (supportPhone && digits.length !== 10) return res.status(400).json({ success: false, message: 'Support phone must be a 10-digit number.' });
+      config.supportPhone = digits ? `+91 ${digits}` : '';
+    }
+    if (supportEmail !== undefined) {
+      const email = String(supportEmail || '').trim().toLowerCase();
+      if (email && !/^[^s@]+@[^s@]+.[^s@]{2,}$/.test(email)) return res.status(400).json({ success: false, message: 'Support email is not valid.' });
+      config.supportEmail = email;
+    }
 
     await config.save();
     res.status(200).json({
       success: true,
-      message: `Store settings updated! COD is now ${config.enableCOD ? 'ENABLED' : 'DISABLED'}.`,
+      message: 'Store settings saved.',
       config
     });
   } catch (err) {
@@ -449,6 +576,9 @@ exports.createRazorpayOrder = async (req, res) => {
 
     if (orderObj.paymentStatus === 'Paid') {
       return res.status(400).json({ success: false, message: 'This order has already been paid.' });
+    }
+    if (orderObj.orderStatus === 'Cancelled') {
+      return res.status(400).json({ success: false, message: 'This order was cancelled. Please place a new order.' });
     }
 
     const amountInPaise = Math.round(orderObj.totalAmount * 100);
@@ -542,11 +672,25 @@ exports.verifyRazorpayPayment = async (req, res) => {
       });
     }
 
+    if (order.orderStatus === 'Cancelled') {
+      // Paid after the 24-hour auto-cancel released its stock. Record the
+      // payment so the team can refund or re-open it; do not silently ship.
+      order.paymentStatus = 'Paid';
+      order.paymentMethod = 'ONLINE';
+      order.razorpayPaymentId = razorpayPaymentId;
+      order.paidAt = new Date();
+      order.notes = `${order.notes ? `${order.notes} ` : ''}Paid after auto-cancel: refund or re-open manually.`.slice(0, 500);
+      await order.save();
+      dispatch(() => sendStoreOrderEmails(order.toObject()));
+      return res.status(200).json({ success: true, message: 'Payment received. Our team will contact you about this order.', order });
+    }
+
     order.paymentStatus = 'Paid';
     order.paymentMethod = 'ONLINE';
     order.razorpayPaymentId = razorpayPaymentId;
     order.paidAt = new Date();
     await order.save();
+    dispatch(() => sendStoreOrderEmails(order.toObject()));
 
     res.status(200).json({
       success: true,
@@ -576,22 +720,26 @@ const autoCancelUnpaidOrders = async () => {
     if (mongoose.connection.readyState !== 1) return;
 
     const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    const result = await Order.updateMany(
-      {
-        paymentMethod: 'ONLINE',
-        paymentStatus: 'Pending',
-        orderStatus: 'Pending',
-        createdAt: { $lt: twentyFourHoursAgo }
-      },
-      {
-        $set: {
-          orderStatus: 'Cancelled',
-          notes: 'Auto-cancelled by system due to 24-hour unpaid status.'
-        }
+    const stale = await Order.find({
+      paymentMethod: 'ONLINE',
+      paymentStatus: 'Pending',
+      orderStatus: 'Pending',
+      createdAt: { $lt: twentyFourHoursAgo }
+    }).select('_id').limit(500).lean();
+    let cancelled = 0;
+    for (const { _id } of stale) {
+      const order = await Order.findOneAndUpdate(
+        { _id, paymentStatus: 'Pending', orderStatus: 'Pending' },
+        { $set: { orderStatus: 'Cancelled', notes: 'Auto-cancelled by system due to 24-hour unpaid status.' } },
+        { new: true }
+      );
+      if (order) {
+        cancelled += 1;
+        await releaseOrderStock(order);
       }
-    );
-    if (result.modifiedCount > 0) {
-      console.log(`[Auto-Cancel Job] Automatically cancelled ${result.modifiedCount} unpaid online order(s) older than 24 hours.`);
+    }
+    if (cancelled > 0) {
+      console.log(`[Auto-Cancel Job] Automatically cancelled ${cancelled} unpaid online order(s) older than 24 hours.`);
     }
   } catch (err) {
     console.error('[Auto-Cancel Job Error]:', err);

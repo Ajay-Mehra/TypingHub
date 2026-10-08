@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Cart = require('../models/Cart');
 const Card = require('../models/Card');
+const { availableQuantity, PUBLIC_PRODUCT_PROJECTION } = require('../utils/productCatalog');
 
 const MAX_CART_LINES = 50;
 const MAX_LINE_QUANTITY = 20;
@@ -55,7 +56,7 @@ const populateCartItems = async (cart) => {
 
   const productsById = new Map();
   if (ids.length > 0) {
-    const products = await Card.find({ _id: { $in: ids } });
+    const products = await Card.find({ _id: { $in: ids } }, PUBLIC_PRODUCT_PROJECTION);
     products.forEach((p) => productsById.set(String(p._id), p));
   }
 
@@ -111,8 +112,9 @@ exports.syncCart = async (req, res) => {
       // entry used to be persisted as the raw client object and could then be
       // priced from at checkout.
       if (!dbProduct) continue;
-      if (dbProduct.isActive === false) continue;
-      if (dbProduct.productType === 'affiliate') continue;
+      // Hidden, pending, sold-out and partner (affiliate) items never sit in the cart.
+      const available = availableQuantity(dbProduct);
+      if (available < 1) continue;
 
       const key = String(dbProduct._id);
       if (seen.has(key)) continue;
@@ -120,7 +122,7 @@ exports.syncCart = async (req, res) => {
 
       formattedItems.push({
         product: dbProduct._id,
-        quantity: clampQuantity(item.quantity)
+        quantity: Math.min(clampQuantity(item.quantity), available)
       });
     }
 
@@ -152,21 +154,22 @@ exports.addToCart = async (req, res) => {
     if (!dbProduct) {
       return res.status(404).json({ success: false, message: 'Product not found.' });
     }
-    if (dbProduct.isActive === false) {
-      return res.status(400).json({ success: false, message: 'This product is no longer available.' });
-    }
     if (dbProduct.productType === 'affiliate') {
       return res.status(400).json({
         success: false,
         message: 'Affiliate products cannot be added to the shopping cart.'
       });
     }
+    const available = availableQuantity(dbProduct);
+    if (available < 1) {
+      return res.status(400).json({ success: false, message: 'This product is out of stock right now.' });
+    }
 
     const addQty = clampQuantity(quantity);
 
     let cart = await Cart.findOne({ user: req.user._id });
     if (!cart) {
-      cart = new Cart({ user: req.user._id, items: [{ product: dbProduct._id, quantity: addQty }] });
+      cart = new Cart({ user: req.user._id, items: [{ product: dbProduct._id, quantity: Math.min(addQty, available) }] });
     } else {
       const existingIdx = cart.items.findIndex((item) => {
         const itemId = item.product && typeof item.product === 'object'
@@ -176,14 +179,14 @@ exports.addToCart = async (req, res) => {
       });
       if (existingIdx > -1) {
         // Clamp the running total too, not just the increment.
-        cart.items[existingIdx].quantity = clampQuantity(
+        cart.items[existingIdx].quantity = Math.min(available, clampQuantity(
           (Number(cart.items[existingIdx].quantity) || 0) + addQty
-        );
+        ));
       } else {
         if (cart.items.length >= MAX_CART_LINES) {
           return res.status(400).json({ success: false, message: 'Your cart is full.' });
         }
-        cart.items.push({ product: dbProduct._id, quantity: addQty });
+        cart.items.push({ product: dbProduct._id, quantity: Math.min(addQty, available) });
       }
     }
     await cart.save();

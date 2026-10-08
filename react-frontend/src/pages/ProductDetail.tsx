@@ -1,32 +1,41 @@
 import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-  faStar, 
-  faSearchPlus, 
-  faTimes, 
-  faChevronLeft, 
-  faChevronRight, 
-  faExternalLinkAlt, 
-  faShieldAlt, 
-  faTruck, 
-  faUndo, 
-  faCheckCircle, 
+import {
+  faStar,
+  faSearchPlus,
+  faTimes,
+  faChevronRight,
+  faExternalLinkAlt,
+  faShieldAlt,
+  faTruck,
+  faUndo,
+  faCheckCircle,
   faArrowLeft,
-  faHeart,
   faShoppingCart,
   faBolt,
-  faChevronDown,
-  faChevronUp,
   faCheck,
   faTag,
-  faAward,
-  faPercent,
   faLock,
-  faPlayCircle
+  faPlayCircle,
+  faStore,
+  faMinus,
+  faPlus,
+  faCreditCard
 } from '@fortawesome/free-solid-svg-icons';
-import { Product, getAffiliateBuyLabel, getTrackedAffiliateUrl } from '../types/Product';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import {
+  Product,
+  formatRatingPlus,
+  formatReviewCountPlus,
+  getAffiliateBuyLabel,
+  getCategoryDisplayName,
+  getTrackedAffiliateUrl,
+  productAvailability,
+  productImageAt,
+  productSourceLabel
+} from '../types/Product';
 import { productAPI, cartAPI } from '../services/api';
 import { getAccessToken } from '../utils/authToken';
 import './ProductDetail.css';
@@ -39,7 +48,6 @@ const trackEvent = (eventName: string, properties: Record<string, any> = {}) => 
     if (typeof window !== 'undefined' && (window as any).gtag) {
       (window as any).gtag('event', eventName, properties);
     }
-    console.log('Analytics Event:', eventName, properties);
   } catch (error) {
     console.error('Analytics error:', error);
   }
@@ -47,6 +55,8 @@ const trackEvent = (eventName: string, properties: Record<string, any> = {}) => 
 
 const ProductDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
+  const [cartNotice, setCartNotice] = useState<string | null>(null);
   const [product, setProduct] = useState<Product | null>(null);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -57,10 +67,6 @@ const ProductDetail: React.FC = () => {
   const [quantity, setQuantity] = useState(1);
   const [activeModalTab, setActiveModalTab] = useState<'images' | 'videos'>('images');
   const [activeMediaTab, setActiveMediaTab] = useState<'photos' | 'video'>('photos');
-  const [isWishlisted, setIsWishlisted] = useState(false);
-  const [openOverview, setOpenOverview] = useState(true);
-  const [openFeatures, setOpenFeatures] = useState(true);
-  const [openSpecs, setOpenSpecs] = useState(true);
 
   const isAffiliate = useMemo(() => {
     if (!product) return true;
@@ -91,31 +97,33 @@ const ProductDetail: React.FC = () => {
     setError(null);
     setNotFound(false);
     setRelatedProducts([]);
+    let data: Product;
     try {
-      const data = await productAPI.getProductBySlug(productSlug);
-      setProduct(data);
-
-      if (data.category) {
-        try {
-          const relatedResponse = await productAPI.getProductsByCategory(data.category, 1, 8);
-          const filteredRelated = relatedResponse.products
-            .filter((p: Product) => p._id !== data._id && p.isActive)
-            .slice(0, 4);
-          setRelatedProducts(filteredRelated);
-        } catch {
-          setRelatedProducts([]);
-        }
-      } else {
-        setRelatedProducts([]);
-      }
+      data = await productAPI.getProductBySlug(productSlug);
     } catch (err) {
       const missing = (err as { status?: number })?.status === 404;
       setNotFound(missing);
       setProduct(null);
       setRelatedProducts([]);
       setError(missing ? 'This product is no longer available.' : 'Product details are temporarily unavailable. Please try again.');
-    } finally {
       setLoading(false);
+      return;
+    }
+
+    // Show the product as soon as it arrives; "More in <category>" loads after
+    // it instead of holding the whole page back for a second request.
+    setProduct(data);
+    setLoading(false);
+    if (!data.category) return;
+    try {
+      const relatedResponse = await productAPI.getProductsByCategory(data.category, 1, 10);
+      setRelatedProducts(
+        (relatedResponse.products || [])
+          .filter((p: Product) => p._id !== data._id && p.isActive !== false)
+          .slice(0, 5)
+      );
+    } catch {
+      setRelatedProducts([]);
     }
   }, []);
 
@@ -138,6 +146,32 @@ const ProductDetail: React.FC = () => {
       product_price: product?.discountedPrice
     });
   }, [product]);
+
+  // Adds the item to the shared TypeGear cart (localStorage, read by the
+  // store page) and, for Buy now, opens checkout there. "Buy now" used to show
+  // an alert and do nothing.
+  const addToStoreCart = (item: Product, qty: number, openCheckout: boolean) => {
+    const { orderable, left } = productAvailability(item);
+    if (!orderable) return;
+    try {
+      const saved = localStorage.getItem('typegear_cart_items');
+      const items: any[] = saved ? JSON.parse(saved) : [];
+      const key = item._id || item.slug;
+      const index = items.findIndex((it) => (it.product?._id || it.product?.slug) === key);
+      const cap = Math.min(20, left);
+      if (index > -1) items[index].quantity = Math.min(cap, Number(items[index].quantity || 0) + qty);
+      else items.push({ product: item, quantity: Math.min(cap, qty) });
+      localStorage.setItem('typegear_cart_items', JSON.stringify(items));
+      const token = getAccessToken();
+      if (token) {
+        cartAPI.syncCart(items.map((i) => ({ productId: i.product._id || i.product.slug, quantity: i.quantity })), token).catch(() => {});
+      }
+    } catch {
+      // Storage blocked: fall through to the store page anyway.
+    }
+    if (openCheckout) navigate('/typegear?checkout=1');
+    else setCartNotice(`Added ${qty} × "${item.title.slice(0, 40)}" to your cart.`);
+  };
 
   if (loading) {
     return (
@@ -168,7 +202,30 @@ const ProductDetail: React.FC = () => {
     );
   }
 
-  const videoUrl = (product as any)?.demoVideoUrl || (product as any)?.videoUrl;
+  const videoUrl = product.demoVideoUrl || '';
+  const source = productSourceLabel(product);
+  const availability = productAvailability(product);
+  const maxQty = Math.max(1, Math.min(5, availability.left || 1));
+  const rupees = (n: number) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+  const categoryName = getCategoryDisplayName(product.category || '') || 'Typing gear';
+  const sourceTone = product.productType === 'self' ? 'own' : product.productType === 'vendor' ? 'seller' : (product.vendor || 'other');
+  const showRating = isAffiliate && product.rating > 0 && product.rating <= 5 && product.reviewCount > 0;
+  const highlights = (product.features || []).filter(Boolean).slice(0, 8);
+  const specs = Object.entries(product.specs || {}).filter(([k, v]) => k && v);
+  const showMobileBar = isAffiliate ? Boolean(affiliateUrl) : availability.orderable;
+  const facts: { icon: IconDefinition; label: string; value: string }[] = isAffiliate
+    ? [
+        { icon: faStore, label: 'Sold on', value: `A seller on ${source}` },
+        { icon: faTruck, label: 'Delivery', value: `By ${source}; date shown on their page` },
+        { icon: faUndo, label: 'Returns & warranty', value: `As per the ${source} listing` },
+        { icon: faCreditCard, label: 'Payment', value: `On ${source}` }
+      ]
+    : [
+        { icon: faStore, label: 'Sold by', value: product.productType === 'vendor' ? `${product.sellerName || 'Local seller'} (local seller)` : 'TypeGear by TypingHub' },
+        { icon: faTruck, label: 'Delivery', value: 'Charge shown at checkout; track it in My Orders' },
+        { icon: faShieldAlt, label: 'Warranty', value: 'As stated by the brand' },
+        { icon: faCreditCard, label: 'Payment', value: 'Options shown at checkout (Razorpay)' }
+      ];
 
   // Refined Lightbox Modal Component
   const ImageZoomModal = () => (
@@ -179,18 +236,20 @@ const ProductDetail: React.FC = () => {
         </button>
 
         <div className="amazon-lightbox-header">
-          <button 
+          <button
             className={`lightbox-tab ${activeModalTab === 'images' ? 'active' : ''}`}
             onClick={() => setActiveModalTab('images')}
           >
             IMAGES ({product.images.length})
           </button>
-          <button 
-            className={`lightbox-tab ${activeModalTab === 'videos' ? 'active' : ''}`}
-            onClick={() => setActiveModalTab('videos')}
-          >
-            DEMO VIDEO &amp; SOUND TEST
-          </button>
+          {videoUrl && (
+            <button
+              className={`lightbox-tab ${activeModalTab === 'videos' ? 'active' : ''}`}
+              onClick={() => setActiveModalTab('videos')}
+            >
+              DEMO VIDEO
+            </button>
+          )}
         </div>
 
         <div className="amazon-lightbox-body">
@@ -198,17 +257,18 @@ const ProductDetail: React.FC = () => {
             {activeModalTab === 'images' ? (
               <img src={product.images[selectedImageIndex]} alt={product.title} loading="lazy" />
             ) : videoUrl ? (
-              (videoUrl.toLowerCase().endsWith('.mp4') || videoUrl.toLowerCase().endsWith('.webm') || videoUrl.toLowerCase().endsWith('.ogg') || videoUrl.startsWith('data:video/') || !videoUrl.includes('.') || (!videoUrl.includes('youtube') && !videoUrl.includes('youtu.be') && !videoUrl.includes('vimeo'))) ? (
-                <video 
-                  src={videoUrl} 
-                  controls 
+              (!videoUrl.includes('youtube') && !videoUrl.includes('youtu.be')) ? (
+                <video
+                  src={videoUrl}
+                  controls
                   style={{ width: '100%', height: '100%', borderRadius: '8px', background: '#000' }}
                 />
               ) : (
                 <iframe
-                  src={videoUrl.includes('youtube.com') || videoUrl.includes('youtu.be') 
-                    ? videoUrl.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/')
-                    : videoUrl}
+                  src={videoUrl
+                    .replace(/^https:\/\/(www\.|m\.)?youtube\.com\/watch\?v=/, 'https://www.youtube-nocookie.com/embed/')
+                    .replace(/^https:\/\/youtu\.be\//, 'https://www.youtube-nocookie.com/embed/')
+                    .replace(/&.*$/, '')}
                   title="Product Demo Video"
                   style={{ width: '100%', height: '100%', border: 'none', borderRadius: '8px' }}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -218,8 +278,7 @@ const ProductDetail: React.FC = () => {
             ) : (
               <div style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
                 <FontAwesomeIcon icon={faPlayCircle} style={{ fontSize: '48px', color: '#2563eb', marginBottom: '12px' }} />
-                <h4 style={{ margin: '0 0 6px', color: '#0f172a' }}>Official Typing &amp; Tactile Sound Test Video</h4>
-                <p style={{ margin: 0, fontSize: '13px' }}>Simulating real exam hall key travel and tactile switch response.</p>
+                <h4 style={{ margin: '0 0 6px', color: '#0f172a' }}>No video for this product yet</h4>
               </div>
             )}
           </div>
@@ -233,7 +292,7 @@ const ProductDetail: React.FC = () => {
                   className={`lightbox-thumb-box ${index === selectedImageIndex ? 'active' : ''}`}
                   onClick={() => { setSelectedImageIndex(index); setActiveModalTab('images'); }}
                 >
-                  <img src={image} alt={`Thumbnail ${index + 1}`} loading="lazy" />
+                  <img src={productImageAt(image, 160)} alt={`Thumbnail ${index + 1}`} loading="lazy" decoding="async" />
                 </div>
               ))}
             </div>
@@ -253,6 +312,8 @@ const ProductDetail: React.FC = () => {
             index (links still followed) until each has its own write-up. */}
         <meta name="robots" content="noindex, follow" />
         <link rel="canonical" href={`https://typinghub.in/products/${product.slug || product._id}`} />
+        <link rel="preconnect" href="https://m.media-amazon.com" />
+        <link rel="preconnect" href="https://rukminim2.flixcart.com" />
         <meta property="og:title" content={`${product.title} — TypeGear Store`} />
         <meta property="og:description" content={product.description || ''} />
         {product.images?.[0] && <meta property="og:image" content={product.images[0]} />}
@@ -260,41 +321,14 @@ const ProductDetail: React.FC = () => {
         <meta property="og:type" content="product" />
       </Helmet>
 
-      <div className="product-detail-page">
-        
-        {/* ── TOP TRUST MICRO-BAR ── */}
-        <div className="pd-top-trust-bar">
-          <div className="pd-trust-bar-item">
-            <FontAwesomeIcon icon={faTruck} />
-            <span>Fast Dispatch &amp; Free Express Delivery Across India</span>
-          </div>
-          <div className="pd-trust-bar-item font-highlight">
-            <FontAwesomeIcon icon={faAward} />
-            <span>TCS iON &amp; NTA Exam Approved Standard</span>
-          </div>
-          <div className="pd-trust-bar-item">
-            <FontAwesomeIcon icon={faShieldAlt} />
-            <span>100% Genuine Gear &amp; Official Warranty</span>
-          </div>
-        </div>
-
-        {/* ── BREADCRUMB ── */}
-        <div className="pd-breadcrumb-wrap">
-          <div className="pd-breadcrumb">
-            <Link to="/typegear">TypeGear Store</Link>
-            <span className="sep">/</span>
-            <span className="cat-name">{product.category ? product.category.toUpperCase() : 'PERIPHERALS'}</span>
-            <span className="sep">/</span>
-            <span className="curr-title">{product.title}</span>
-          </div>
-        </div>
+      <div className={`product-detail-page${showMobileBar ? ' has-mbar' : ''}`}>
 
         {/* ── MAIN PRODUCT SECTION: 2-COLUMN SPLIT GRID ── */}
         <div className="pd-apple-grid">
-          
+
           {/* ── LEFT MEDIA COLUMN ── */}
           <div className="pd-media-column">
-            
+
             {/* MAIN IMAGE STAGE CONTAINER */}
             <div className="pd-media-part1-container">
               <div className="pd-part-header">
@@ -303,16 +337,16 @@ const ProductDetail: React.FC = () => {
 
               {/* 2-Section Split Grid */}
               <div className="pd-part1-split-grid">
-                
+
                 {/* Sub-Section A: Main Product View (Fixed Primary Image 0) */}
                 <div className="pd-subpart-box main-view">
                   <span className="pd-subpart-tag">Main Product View</span>
                   <img
-                    src={product.images[0] || '/images/Main_LOGO.webp'}
+                    src={productImageAt(product.images[0] || '/images/Main_LOGO.webp', 720)}
                     alt={product.title}
                     className="pd-main-stage-img no-modal"
                     onError={(e) => { (e.target as HTMLImageElement).src = '/images/Main_LOGO.webp'; }}
-                    loading="lazy"
+                    decoding="async"
                   />
                 </div>
 
@@ -320,11 +354,12 @@ const ProductDetail: React.FC = () => {
                 <div className="pd-subpart-box secondary-view clickable-modal" onClick={openImageZoom}>
                   <span className="pd-subpart-tag">Angle &amp; Detail View</span>
                   <img
-                    src={
+                    src={productImageAt(
                       product.images.length > 1
                         ? (selectedImageIndex === 0 ? product.images[1] : product.images[selectedImageIndex])
-                        : product.images[0] || '/images/Main_LOGO.webp'
-                    }
+                        : product.images[0] || '/images/Main_LOGO.webp',
+                      720
+                    )}
                     alt={`${product.title} angle detail`}
                     className="pd-main-stage-img"
                     onError={(e) => { (e.target as HTMLImageElement).src = '/images/Main_LOGO.webp'; }}
@@ -341,18 +376,20 @@ const ProductDetail: React.FC = () => {
             {/* Gallery Angles & Video Bar */}
             <div className="pd-media-part2-container">
               <div className="pd-part2-tabs">
-                <button 
+                <button
                   className={`pd-part2-tab ${activeMediaTab === 'photos' ? 'active' : ''}`}
                   onClick={() => setActiveMediaTab('photos')}
                 >
                   All Angles ({product.images.length})
                 </button>
-                <button 
-                  className={`pd-part2-tab ${activeMediaTab === 'video' ? 'active' : ''}`}
-                  onClick={() => setActiveMediaTab('video')}
-                >
-                  <FontAwesomeIcon icon={faPlayCircle} /> Video &amp; Sound Demo
-                </button>
+                {videoUrl && (
+                  <button
+                    className={`pd-part2-tab ${activeMediaTab === 'video' ? 'active' : ''}`}
+                    onClick={() => setActiveMediaTab('video')}
+                  >
+                    <FontAwesomeIcon icon={faPlayCircle} /> Video Demo
+                  </button>
+                )}
               </div>
 
               {activeMediaTab === 'photos' ? (
@@ -367,7 +404,7 @@ const ProductDetail: React.FC = () => {
                         onMouseEnter={() => setSelectedImageIndex(index === 0 && product.images.length > 1 ? 1 : index)}
                         onClick={() => setSelectedImageIndex(index === 0 && product.images.length > 1 ? 1 : index)}
                       >
-                        <img src={image} alt={`${product.title} thumb ${index + 1}`} loading="lazy" />
+                        <img src={productImageAt(image, 160)} alt={`${product.title} thumb ${index + 1}`} loading="lazy" decoding="async" />
                       </div>
                     );
                   })}
@@ -380,8 +417,8 @@ const ProductDetail: React.FC = () => {
                 <div className="pd-video-demo-card" onClick={openImageZoom}>
                   <FontAwesomeIcon icon={faPlayCircle} className="pd-video-play-icon" />
                   <div className="pd-video-info">
-                    <strong>Official Product Video &amp; Sound Test</strong>
-                    <span>Click to watch HD Video Demo</span>
+                    <strong>Product video</strong>
+                    <span>Click to watch the demo</span>
                   </div>
                 </div>
               )}
@@ -389,335 +426,214 @@ const ProductDetail: React.FC = () => {
 
           </div>
 
-          {/* ── RIGHT COLUMN: DETAILS & DUAL CTA (Enclosed inside White Card Container) ── */}
-          <div className="pd-info-card-wrapper">
-            <div className="pd-info-column">
-              
-              {/* Vendor & Stock Badge */}
-              <div className="pd-brand-header">
-                <span className="pd-brand-tag">
-                  <FontAwesomeIcon icon={faTag} /> Visit the {product.productType === 'self' ? 'TypeGear Official' : (product.vendor === 'other' ? (product.sellerName || 'Seller') : (product.vendor === 'flipkart' ? 'Flipkart' : 'Amazon'))} Store
+          {/* ── RIGHT COLUMN: buy box ── */}
+          <div className="pd-buy">
+            <div className="pd-buy-card pd-buy-main">
+              <div className="pd-buy-tags">
+                <span className={`pd-source pd-source--${sourceTone}`}>
+                  <FontAwesomeIcon icon={isAffiliate ? faExternalLinkAlt : faStore} />
+                  {isAffiliate ? `On ${source}` : product.productType === 'vendor' ? `Local seller · ${source}` : 'Sold by TypeGear'}
                 </span>
-                <span className="pd-stock-pill">✓ In Stock</span>
+                <Link to="/typegear" className="pd-cat-tag" title="Back to the TypeGear store"><FontAwesomeIcon icon={faArrowLeft} /> Store · {categoryName}</Link>
               </div>
 
-              {/* Product Title */}
-              <h1 className="pd-product-title">{product.title}</h1>
+              <h1 className="pd-title">{product.title}</h1>
 
-              {/* Ratings & Exam Benchmark Row */}
-              <div className="pd-ratings-wrapper">
-                {product.rating > 0 && product.rating <= 5 && product.reviewCount > 0 && (
-                  <>
-                    <div className="pd-stars-wrap">
-                      {[...Array(5)].map((_, i) => (
-                        <FontAwesomeIcon
-                          key={i}
-                          icon={faStar}
-                          className={i < Math.floor(product.rating) ? 'star-gold' : 'star-muted'}
-                        />
-                      ))}
-                    </div>
-                    <span className="pd-rating-val">{product.rating}</span>
-                    <span className="pd-reviews-count">({product.reviewCount.toLocaleString()} ratings)</span>
-                  </>
-                )}
-                
-                <div className="pd-exam-badge-lockup">
-                  <span className="pd-exam-badge">
-                    <FontAwesomeIcon icon={faCheck} style={{ color: '#10b981' }} /> Typing Practice Equipment
-                  </span>
-                  <span className="pd-popular-choice-tag">Check Compatibility</span>
+              {showRating && (
+                <div className="pd-rating-row">
+                  <span className="pd-rating-pill">{formatRatingPlus(product.rating)} <FontAwesomeIcon icon={faStar} /></span>
+                  <span>{formatReviewCountPlus(product.reviewCount)} ratings on {source}</span>
                 </div>
-              </div>
+              )}
 
-              {/* Price Section */}
-              <div className="pd-pricing-wrapper">
-                <div className="pd-price-row-main">
-                  <span className="pd-discount-pill-large">-{discountPercentage}%</span>
-                  <div className="pd-price-val-group">
-                    <span className="pd-price-currency">₹</span>
-                    <span className="pd-price-discounted">{product.discountedPrice.toLocaleString()}{isAffiliate ? '*' : ''}</span>
-                  </div>
+              <div className="pd-price-box">
+                <div className="pd-price-line">
+                  <strong className="pd-price-now">{rupees(product.discountedPrice)}</strong>
                   {product.originalPrice > product.discountedPrice && (
-                    <span className="pd-price-mrp">M.R.P.: ₹{product.originalPrice.toLocaleString()}</span>
+                    <span className="pd-price-mrp">M.R.P. <s>{rupees(product.originalPrice)}</s></span>
                   )}
-                  {savings > 0 && (
-                    <span className="pd-savings-pill">You save ₹{savings.toLocaleString()}</span>
-                  )}
+                  {discountPercentage > 0 && <span className="pd-price-off">{discountPercentage}% off</span>}
                 </div>
-                <p className="pd-tax-note">
-                  {isAffiliate ? 'Inclusive of all taxes. Price on merchant site may vary.' : 'Inclusive of all taxes. Free Express Shipping across India.'}
+                {savings > 0 && <span className="pd-save">You save {rupees(savings)}</span>}
+                <p className="pd-price-note">
+                  {isAffiliate
+                    ? `Price seen on ${source}; it can change. The final price is the one on ${source}.`
+                    : 'Inclusive of all taxes. Delivery charge is shown at checkout.'}
                 </p>
-                {isAffiliate && (
-                  <p className="pd-affiliate-footnote" style={{ fontSize: '11.5px', color: '#64748b', margin: '6px 0 0 0', fontStyle: 'italic', lineHeight: '1.4' }}>
-                    *Price and availability are subject to change. Click the link below to view current pricing and seller deals.
+              </div>
+
+              {!isAffiliate && product.couponCode && (
+                <div className="pd-coupon">
+                  <span className="pd-coupon-icon"><FontAwesomeIcon icon={faTag} /></span>
+                  <div>
+                    <strong>
+                      Save {product.couponType === 'percentage' ? `${product.couponDiscount}%` : rupees(product.couponDiscount || 0)} with code <code>{product.couponCode}</code>
+                    </strong>
+                    <span>Enter the code in the cart before you pay.</span>
+                  </div>
+                </div>
+              )}
+
+              {isAffiliate ? (
+                <div className="pd-actions">
+                  {affiliateUrl ? (
+                    <a
+                      href={affiliateUrl}
+                      target="_blank"
+                      rel="nofollow sponsored noopener noreferrer"
+                      className={`pd-btn pd-btn--partner pd-btn--${product.vendor || 'other'}`}
+                      onClick={handleBuyClick}
+                    >
+                      <span>{getAffiliateBuyLabel(product)}</span>
+                      <FontAwesomeIcon icon={faExternalLinkAlt} />
+                    </a>
+                  ) : (
+                    <span className="pd-btn pd-btn--disabled">Link coming soon</span>
+                  )}
+                  <p className="pd-action-note">
+                    <FontAwesomeIcon icon={faLock} /> You order and pay on {source}. Opens in a new tab.
                   </p>
-                )}
-              </div>
-
-              {/* Special Offers Block */}
-              <div className="pd-offers-container">
-                <div className="pd-offer-card">
-                  <div className="pd-offer-head">
-                    <FontAwesomeIcon icon={faPercent} className="pd-offer-icon" />
-                    <strong>Bank Offer</strong>
-                  </div>
-                  <p>Upto ₹500 instant discount on select bank cards.</p>
                 </div>
-                <div className="pd-offer-card">
-                  <div className="pd-offer-head">
-                    <FontAwesomeIcon icon={faTag} className="pd-offer-icon" />
-                    <strong>Partner Offer</strong>
-                  </div>
-                  <p>Get GST invoice &amp; save up to 28% on business purchases.</p>
-                </div>
-                {product.couponCode && (
-                  <div className="pd-offer-card coupon-offer" style={{ border: '1px dashed #ea580c', background: '#fff7ed' }}>
-                    <div className="pd-offer-head">
-                      <FontAwesomeIcon icon={faTag} className="pd-offer-icon" style={{ color: '#ea580c' }} />
-                      <strong style={{ color: '#ea580c' }}>Promo Offer</strong>
-                    </div>
-                    <p>Use code <strong style={{ color: '#1e3a8a', background: '#e0f2fe', padding: '2px 6px', borderRadius: '4px', fontSize: '11.5px', border: '1px solid #bae6fd' }}>{product.couponCode}</strong> at checkout to save <strong>{product.couponType === 'percentage' ? `${product.couponDiscount}%` : `₹${product.couponDiscount}`}</strong> on this item!</p>
-                  </div>
-                )}
-              </div>
-
-              {/* ── DUAL SALES MODEL CTA SECTION ── */}
-              <div className="pd-cta-container">
-                {isAffiliate ? (
-                  /* AFFILIATE FLOW: Single Market Button */
-                  <>
-                    <div className="pd-cta-wrapper">
-                      <a 
-                        href={affiliateUrl} 
-                        target="_blank" 
-                        rel="nofollow sponsored noopener noreferrer"
-                        className={`pd-btn-market-primary ${product.vendor === 'amazon' ? 'amazon-theme' : 'market-theme'}`}
-                        onClick={handleBuyClick}
-                      >
-                        <span>{getAffiliateBuyLabel(product).replace('Buy on', 'Buy Now on')}</span>
-                        <FontAwesomeIcon icon={faExternalLinkAlt} className="pd-ext-link-icon" />
-                      </a>
-
-                      <button 
-                        className={`pd-wishlist-circle-btn ${isWishlisted ? 'active' : ''}`}
-                        onClick={() => setIsWishlisted(!isWishlisted)}
-                        title={isWishlisted ? 'Saved in Wishlist' : 'Add to Wishlist'}
-                      >
-                        <FontAwesomeIcon icon={faHeart} />
-                      </button>
-                    </div>
-
-                    <p className="pd-trust-microcopy">
-                      <FontAwesomeIcon icon={faLock} style={{ color: '#10b981' }} />
-                      Secure Transaction • Verified {product.vendor === 'other' ? (product.sellerName || 'Seller') : (product.vendor === 'flipkart' ? 'Flipkart' : 'Amazon')} Listing
-                    </p>
-                  </>
-                ) : (
-                  /* IN-HOUSE DIRECT FLOW */
-                  <>
-                    <div className="pd-cta-wrapper">
-                      <div className="pd-qty-box">
-                        <span className="pd-qty-lbl">Qty:</span>
-                        <select value={quantity} onChange={(e) => setQuantity(Number(e.target.value))}>
-                          <option value={1}>1</option>
-                          <option value={2}>2</option>
-                          <option value={3}>3</option>
-                          <option value={4}>4</option>
-                          <option value={5}>5</option>
-                        </select>
+              ) : (
+                <div className="pd-actions">
+                  {availability.orderable && (
+                    <div className="pd-qty" role="group" aria-label="Quantity">
+                      <span className="pd-qty-label">Quantity</span>
+                      <div className="pd-stepper">
+                        <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1} aria-label="One less">
+                          <FontAwesomeIcon icon={faMinus} />
+                        </button>
+                        <span aria-live="polite">{quantity}</span>
+                        <button type="button" onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))} disabled={quantity >= maxQty} aria-label="One more">
+                          <FontAwesomeIcon icon={faPlus} />
+                        </button>
                       </div>
-
-                      <button 
-                        className="pd-btn-primary-dark"
-                        onClick={async () => {
-                          const isAff = product.productType === 'affiliate' || Boolean(product.affiliateUrl && product.productType !== 'self');
-                          if (isAff) {
-                            // window.open() honours the javascript: scheme too.
-                            const targetBuyUrl = safeExternalUrl(
-                              getTrackedAffiliateUrl(product.buyUrl || product.affiliateUrl || '', product.slug, 'affiliate'),
-                              ''
-                            );
-                            if (targetBuyUrl) {
-                              window.open(targetBuyUrl, '_blank', 'noopener,noreferrer');
-                            }
-                            return;
-                          }
-                          try {
-                            const saved = localStorage.getItem('typegear_cart_items');
-                            let items: any[] = saved ? JSON.parse(saved) : [];
-                            const existingIdx = items.findIndex(it => (it.product._id || it.product.slug) === (product._id || product.slug));
-                            if (existingIdx > -1) {
-                              items[existingIdx].quantity = Number(items[existingIdx].quantity || 0) + Number(quantity || 0);
-                            } else {
-                              items.push({ product, quantity: Number(quantity) || 1 });
-                            }
-                            localStorage.setItem('typegear_cart_items', JSON.stringify(items));
-
-                            const token = getAccessToken();
-                            if (token) {
-                              await cartAPI.syncCart(
-                                items.map(i => ({ productId: i.product._id || i.product.id, quantity: i.quantity })),
-                                token
-                              );
-                            }
-                            alert(`🛒 Added ${quantity} x "${product.title}" to Cart!`);
-                          } catch (err) {
-                            console.error('Cart add error:', err);
-                          }
-                        }}
-                      >
-                        <FontAwesomeIcon icon={faShoppingCart} />
-                        <span>{product.productType === 'vendor' ? 'Add to Cart (Seller)' : 'Add to Cart'}</span>
-                      </button>
-
-                      <button 
-                        className="pd-btn-secondary-direct"
-                        onClick={() => alert(`⚡ Proceeding to Checkout...`)}
-                      >
-                        <FontAwesomeIcon icon={faBolt} />
-                        <span>{product.productType === 'vendor' ? 'Buy from Seller' : 'Buy Now'}</span>
-                      </button>
-
-                      <button 
-                        className={`pd-wishlist-circle-btn ${isWishlisted ? 'active' : ''}`}
-                        onClick={() => setIsWishlisted(!isWishlisted)}
-                        title={isWishlisted ? 'Saved in Wishlist' : 'Add to Wishlist'}
-                      >
-                        <FontAwesomeIcon icon={faHeart} />
-                      </button>
-                    </div>
-
-                    <p className="pd-trust-microcopy">
-                      <FontAwesomeIcon icon={faCheckCircle} style={{ color: '#10b981' }} />
-                      {product.productType === 'vendor' ? `Sold & Fulfilled by ${product.sellerName || 'Local Seller'}` : 'Official TypeGear Product'} • 7 Days Easy Return
-                    </p>
-                  </>
-                )}
-              </div>
-
-              {/* 4-Card Genuine Guarantee Grid */}
-              <div className="pd-trust-grid-cards">
-                <div className="pd-trust-card">
-                  <div className="pd-trust-card-icon"><FontAwesomeIcon icon={faUndo} /></div>
-                  <div>
-                    <strong>7 Days Replacement</strong>
-                    <span>Easy returns</span>
-                  </div>
-                </div>
-
-                <div className="pd-trust-card">
-                  <div className="pd-trust-card-icon"><FontAwesomeIcon icon={faTruck} /></div>
-                  <div>
-                    <strong>Express Delivery</strong>
-                    <span>Fast dispatch</span>
-                  </div>
-                </div>
-
-                <div className="pd-trust-card">
-                  <div className="pd-trust-card-icon"><FontAwesomeIcon icon={faShieldAlt} /></div>
-                  <div>
-                    <strong>Brand Warranty</strong>
-                    <span>Official coverage</span>
-                  </div>
-                </div>
-
-                <div className="pd-trust-card">
-                  <div className="pd-trust-card-icon"><FontAwesomeIcon icon={faCheckCircle} /></div>
-                  <div>
-                    <strong>100% Genuine</strong>
-                    <span>Verified seller product</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Accordion Section */}
-              <div className="pd-accordion-section">
-                
-                {/* Accordion 1: Overview */}
-                <div className="pd-accordion-item">
-                  <button className="pd-accordion-header" onClick={() => setOpenOverview(!openOverview)}>
-                    <span>Product Overview</span>
-                    <FontAwesomeIcon icon={openOverview ? faChevronUp : faChevronDown} className="pd-acc-arrow" />
-                  </button>
-                  {openOverview && (
-                    <div className="pd-accordion-body">
-                      <p>{product.description}</p>
+                      <span className={`pd-stock${availability.left <= 5 ? ' is-low' : ''}`}>{availability.label}</span>
                     </div>
                   )}
-                </div>
-
-                {/* Accordion 2: Key Features */}
-                <div className="pd-accordion-item">
-                  <button className="pd-accordion-header" onClick={() => setOpenFeatures(!openFeatures)}>
-                    <span>Key Features</span>
-                    <FontAwesomeIcon icon={openFeatures ? faChevronUp : faChevronDown} className="pd-acc-arrow" />
-                  </button>
-                  {openFeatures && (
-                    <div className="pd-accordion-body">
-                      <ul className="pd-acc-bullets">
-                        {product.features.map((feat, i) => (
-                          <li key={i}>{feat}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-
-                {/* Accordion 3: Specifications */}
-                {product.specs && Object.keys(product.specs).length > 0 && (
-                  <div className="pd-accordion-item">
-                    <button className="pd-accordion-header" onClick={() => setOpenSpecs(!openSpecs)}>
-                      <span>Technical Specifications</span>
-                      <FontAwesomeIcon icon={openSpecs ? faChevronUp : faChevronDown} className="pd-acc-arrow" />
+                  <div className="pd-btn-row">
+                    <button type="button" className="pd-btn pd-btn--cart" disabled={!availability.orderable} onClick={() => addToStoreCart(product, quantity, false)}>
+                      <FontAwesomeIcon icon={faShoppingCart} />
+                      <span>{availability.orderable ? 'Add to cart' : 'Out of stock'}</span>
                     </button>
-                    {openSpecs && (
-                      <div className="pd-accordion-body">
-                        <table className="pd-acc-specs-table">
-                          {<tbody>
-                            {Object.entries(product.specs).map(([k, v]) => (
-                              <tr key={k}>
-                                <td className="pd-acc-key">{k}</td>
-                                <td className="pd-acc-val">{v}</td>
-                              </tr>
-                            ))}
-                          </tbody>}
-                        </table>
-                      </div>
-                    )}
+                    <button type="button" className="pd-btn pd-btn--buy" disabled={!availability.orderable} onClick={() => addToStoreCart(product, quantity, true)}>
+                      <FontAwesomeIcon icon={faBolt} />
+                      <span>Buy now</span>
+                    </button>
                   </div>
-                )}
+                  {cartNotice && (
+                    <p className="pd-cart-notice" role="status">
+                      <FontAwesomeIcon icon={faCheckCircle} /> {cartNotice} <Link to="/typegear?cart=open">View cart</Link>
+                    </p>
+                  )}
+                </div>
+              )}
 
-              </div>
-
+              <ul className="pd-facts">
+                {facts.map((f) => (
+                  <li key={f.label}>
+                    <span className="pd-fact-icon"><FontAwesomeIcon icon={f.icon} /></span>
+                    <span className="pd-fact-text"><strong>{f.label}</strong><span>{f.value}</span></span>
+                  </li>
+                ))}
+              </ul>
             </div>
+
           </div>
+
+          {/* Second row: About (highlights and description) and Specifications
+              start on one line and stretch to the same height. */}
+          {(highlights.length > 0 || product.description) && (
+            <section className="pd-buy-card pd-highlights pd-about" aria-labelledby="pd-about-heading">
+              <h2 id="pd-about-heading">About this item</h2>
+              {highlights.length > 0 && (
+                <ul>
+                  {highlights.map((feat, i) => (
+                    <li key={i}><FontAwesomeIcon icon={faCheck} /> <span>{feat}</span></li>
+                  ))}
+                </ul>
+              )}
+              {product.description && product.description.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
+            </section>
+          )}
+
+          {specs.length > 0 && (
+            <section className="pd-buy-card pd-details-specs pd-specs" aria-labelledby="pd-specs-heading">
+              <h2 id="pd-specs-heading">Specifications</h2>
+              <dl>
+                {specs.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
 
         </div>
 
-        {/* ── BOTTOM SIMILAR PRODUCTS GRID ── */}
-        <section className="pd-similar-section">
-          <h2>Customers Also Viewed &amp; Recommended Gear</h2>
-          <div className="pd-similar-grid">
-            {relatedProducts.map((relProduct) => (
-              <Suspense fallback={<div className="pd-card-placeholder">Loading...</div>} key={relProduct.slug || relProduct._id}>
-                <ProductCard product={relProduct} />
-              </Suspense>
-            ))}
-          </div>
-        </section>
-
-        {/* ── LEGAL AFFILIATE DISCLAIMER BLOCK ── */}
-        {isAffiliate && (
-          <section className="pd-affiliate-disclaimer" style={{ borderTop: '1px solid #e2e8f0', marginTop: '48px', padding: '24px 0', color: '#64748b', fontSize: '12.5px', lineHeight: '1.6' }}>
-            <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 16px' }}>
-              <p style={{ margin: '0 0 8px 0', fontWeight: 'bold', color: '#475569' }}>Affiliate Disclosure &amp; Compliance Statement:</p>
-              <p style={{ margin: 0 }}>
-                TypingHub.in is a participant in the Amazon Services LLC Associates Program and Flipkart Affiliate Program. As an Amazon Associate, we earn commissions from qualifying purchases made through links on this website. 
-                All product prices, availability, and promotional offers are accurate at the time of check but are subject to change. Any price, warranty, or availability details displayed on the merchant site at the time of purchase will apply.
-              </p>
+        {/* ── SIMILAR PRODUCTS ── */}
+        {relatedProducts.length > 0 && (
+          <section className="pd-similar-section" aria-labelledby="pd-similar-heading">
+            <div className="pd-similar-head">
+              <h2 id="pd-similar-heading">More in {categoryName}</h2>
+              <Link to="/typegear">See all products <FontAwesomeIcon icon={faChevronRight} /></Link>
+            </div>
+            <div className="pd-similar-grid">
+              {relatedProducts.map((relProduct) => (
+                <Suspense fallback={<div className="pd-card-placeholder" />} key={relProduct.slug || relProduct._id}>
+                  <ProductCard product={relProduct} onAddToCart={(p) => addToStoreCart(p, 1, false)} />
+                </Suspense>
+              ))}
             </div>
           </section>
+        )}
+
+        {/* ── GUIDE & PRACTICE LINKS ── */}
+        <p className="pd-guide-links">
+          Before you buy:{' '}
+          <Link to="/typegear#tg-guide-heading">Which keyboard SSC typing tests use</Link>{' · '}
+          <Link to="/ssc-cgl-test">Free SSC CGL typing test</Link>{' · '}
+          <Link to="/typing-test">Typing speed test</Link>
+        </p>
+
+        {/* ── AFFILIATE DISCLOSURE ── */}
+        {isAffiliate && (
+          <section className="pd-disclosure">
+            <strong>Affiliate disclosure</strong>
+            <p>
+              As an Amazon Associate TypingHub earns from qualifying purchases, and we may earn a commission from other partners (including Flipkart through CueLinks) at no extra cost to you.
+              Prices and availability can change; the price, warranty and delivery shown on the seller&apos;s site when you buy are the ones that apply.
+            </p>
+          </section>
+        )}
+
+        {/* ── PHONE BUY BAR ── */}
+        {showMobileBar && (
+          <div className="pd-mbar">
+            <div className="pd-mbar-price">
+              <strong>{rupees(product.discountedPrice)}</strong>
+              {discountPercentage > 0 && <span>{discountPercentage}% off</span>}
+            </div>
+            {isAffiliate ? (
+              <a
+                href={affiliateUrl}
+                target="_blank"
+                rel="nofollow sponsored noopener noreferrer"
+                className={`pd-btn pd-btn--partner pd-btn--${product.vendor || 'other'}`}
+                onClick={handleBuyClick}
+              >
+                <span>{getAffiliateBuyLabel(product)}</span>
+                <FontAwesomeIcon icon={faExternalLinkAlt} />
+              </a>
+            ) : (
+              <button type="button" className="pd-btn pd-btn--buy" onClick={() => addToStoreCart(product, quantity, false)}>
+                <FontAwesomeIcon icon={faShoppingCart} />
+                <span>Add to cart</span>
+              </button>
+            )}
+          </div>
         )}
 
       </div>

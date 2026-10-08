@@ -158,6 +158,14 @@ async function runTests() {
     console.error('Transactional email tests failed with error:', err);
   }
 
+  try {
+    const { runTypeGearStoreTests } = require('./typegear_store.test');
+    await runTypeGearStoreTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('TypeGear store tests failed with error:', err);
+  }
+
   // --- 1b. Server-side typing score ---
   // These metrics decide competition prize money, so they must be derived from
   // the typed text on the server rather than trusted from the browser.

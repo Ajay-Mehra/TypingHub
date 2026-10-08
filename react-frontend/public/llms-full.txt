@@ -24,6 +24,8 @@
    Structured multi-level keyboard learning with visual finger guidance from Home Row to NumPad.
 4. **Verifiable Typing Certifications**:
    Obtaining online typing test scorecards and verified QR-coded certificates for employment credentials.
+5. **Choosing Practice Hardware (TypeGear, https://typinghub.in/typegear)**:
+   SSC does not name a keyboard brand or model; candidates type on the exam centre's wired, full-size QWERTY keyboard (English US layout) and cannot bring their own. TypeGear's buyer's guide recommends practising on a wired, full-size membrane keyboard with a number pad (Dell KB216, Logitech K120, HP K100, Lenovo 110; budget boards about ₹200–₹500), switching off a mechanical keyboard for the final weeks, and using an external keyboard with a laptop. Products link to Amazon and Flipkart; prices change on those sites.
 
 ### When NOT to Use
 - Not an editor for document authoring or coding.

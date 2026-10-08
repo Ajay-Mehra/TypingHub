@@ -27,6 +27,7 @@ const BROWSER_LAUNCH = {
 };
 let publishedArticles = [];
 let publishedCourses = [];
+let publishedProducts = [];
 
 if (!fs.existsSync(TEMPLATE_PATH)) {
   console.error(`[Prerender Error] Build template not found at ${TEMPLATE_PATH}. Please run build first.`);
@@ -102,8 +103,8 @@ const pages = {
     canonical: 'https://typinghub.in/declaration'
   },
   'typegear': {
-    title: 'TypeGear Store — Keyboards, Mice & Typing Accessories | TypingHub',
-    description: 'TypeGear Store by TypingHub: partner Amazon and Flipkart listings for full-size keyboards, mice, mouse pads, laptop stands, and exam typing accessories.',
+    title: 'Best Keyboard for SSC Typing Test — TypeGear | TypingHub',
+    description: 'Which keyboard SSC typing tests use and what to practise on: full-size keyboards, mice, laptops and study gear for SSC CGL, CHSL and RRB NTPC, budget to premium.',
     canonical: 'https://typinghub.in/typegear'
   },
   'create-test': {
@@ -194,6 +195,14 @@ const isAllowedPrerenderRequest = (url, origin) => (
 // frontend uses an absolute API URL. Never send browser mutations to production.
 const prerenderApiData = (pathname) => {
   if (pathname === '/api/courses') return publishedCourses;
+  // The store snapshot lists the live catalogue so crawlers see real products.
+  if (pathname === '/api/products') {
+    return {
+      success: true,
+      products: publishedProducts,
+      pagination: { currentPage: 1, totalPages: 1, hasNext: false, hasPrev: false, totalProducts: publishedProducts.length }
+    };
+  }
   if (pathname === '/api/blogs') return { blogs: publishedArticles, total: publishedArticles.length, totalPages: 1 };
   if (pathname.endsWith('/comments')) return { comments: [] };
   const key = pathname.replace(/^\/api\/blogs\/(?:slug\/)?/, '');
@@ -387,6 +396,24 @@ const loadPublishedCourses = async () => {
     } catch (error) { console.warn(`[Prerender] Could not load courses from ${url}: ${error.message}`); }
   }
   console.warn('[Prerender] Course catalogue unavailable; snapshots will not invent prices.');
+  return [];
+};
+
+const loadPublishedProducts = async () => {
+  for (const url of [process.env.PRODUCT_PRERENDER_API, 'http://127.0.0.1:9501/api/products?limit=100', 'https://typinghub.in/api/products?limit=100'].filter(Boolean)) {
+    try {
+      const response = await fetchWithTimeout(url);
+      if (!response.ok) continue;
+      const data = await response.json();
+      const products = (Array.isArray(data.products) ? data.products : [])
+        .filter(product => product && product.slug && product.title && product.isActive !== false);
+      if (products.length) {
+        console.log(`Loaded ${products.length} store products from ${url}`);
+        return products;
+      }
+    } catch (error) { console.warn(`[Prerender] Could not load store products from ${url}: ${error.message}`); }
+  }
+  console.warn('[Prerender] Store catalogue unavailable; the TypeGear snapshot will show the guide without products.');
   return [];
 };
 
@@ -896,7 +923,7 @@ const CONTENT_PAGES = [
     selector: '#typegear-store-page',
     ready: 'h2',
     heading: '',
-    snippet: 'Choosing the Right Keyboard'
+    snippet: 'Which keyboard is used in the SSC typing test?'
   }
 ];
 
@@ -1078,6 +1105,7 @@ const main = async () => {
   const articles = await loadPublishedArticles();
   publishedArticles = articles;
   publishedCourses = await loadPublishedCourses();
+  publishedProducts = await loadPublishedProducts();
   registerArticlePages(articles);
   registerExamPages();
   registerCoursePages();

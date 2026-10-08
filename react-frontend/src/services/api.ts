@@ -172,6 +172,16 @@ export const deleteRequestService = {
 };
 
 // Product API functions
+/** The server's validation message (`error`) when there is one. */
+const productError = async (response: Response, fallback: string) => {
+	try {
+		const body = await response.json();
+		return new Error(body?.error || body?.message || fallback);
+	} catch {
+		return new Error(fallback);
+	}
+};
+
 export const productAPI = {
 	// Get all products with search, filter, and sort
 	getAllProducts: async (params?: {
@@ -201,6 +211,30 @@ export const productAPI = {
 			queryParams.set('limit', '100');
 		}
 
+		// The store list is cached for two minutes, and each product in it seeds
+		// the slug and category caches, so opening a product from the store (or
+		// returning to the store) renders from memory instead of waiting on the
+		// network again.
+		const listKey = `products:list:${queryParams.toString()}`;
+		const cachedList = queryCache.get(listKey, 120000);
+		if (cachedList) return cachedList;
+		const remember = (result: any) => {
+			queryCache.set(listKey, result, 600000);
+			const items: any[] = Array.isArray(result?.products) ? result.products : [];
+			const byCategory = new Map<string, any[]>();
+			for (const p of items) {
+				if (p?.slug && !queryCache.get(`product:slug:${p.slug}`)) queryCache.set(`product:slug:${p.slug}`, p, 600000);
+				if (p?.category) byCategory.set(p.category, [...(byCategory.get(p.category) || []), p]);
+			}
+			if (!wantsSinglePage) {
+				byCategory.forEach((list, category) => {
+					const key = `products:category:${category}:1:10`;
+					if (!queryCache.get(key)) queryCache.set(key, { products: list.slice(0, 10) }, 600000);
+				});
+			}
+			return result;
+		};
+
 		const fetchPage = async (qs: URLSearchParams) => {
 			const response = await fetch(`${API_BASE_URL}/api/products?${qs.toString()}`);
 			if (!response.ok) throw new Error('Failed to fetch products');
@@ -209,7 +243,7 @@ export const productAPI = {
 
 		const first = await fetchPage(queryParams);
 		if (wantsSinglePage || !first.pagination?.hasNext) {
-			return first;
+			return remember(first);
 		}
 
 		const products = [...(first.products || [])];
@@ -220,7 +254,7 @@ export const productAPI = {
 			products.push(...(chunk.products || []));
 		}
 
-		return {
+		return remember({
 			...first,
 			products,
 			pagination: {
@@ -231,7 +265,7 @@ export const productAPI = {
 				hasPrev: false,
 				totalProducts: first.pagination.totalProducts ?? products.length
 			}
-		};
+		});
 	},
 
 	// Get product by slug
@@ -278,6 +312,29 @@ export const productAPI = {
 	},
 
 	// Admin functions (require authentication)
+
+	// Every product, including hidden, pending and rejected ones.
+	getAdminProducts: async (token: string) => {
+		const response = await fetch(`${API_BASE_URL}/api/products/admin/all`, {
+			headers: { 'Authorization': `Bearer ${token}` }
+		});
+		if (!response.ok) throw await productError(response, 'Failed to load products');
+		return response.json();
+	},
+
+	// Upload one product photo; resolves { url } under /uploads/product-images.
+	uploadImage: async (file: File, token: string) => {
+		const form = new FormData();
+		form.append('image', file);
+		const response = await fetch(`${API_BASE_URL}/api/products/upload-image`, {
+			method: 'POST',
+			headers: { 'Authorization': `Bearer ${token}` },
+			body: form
+		});
+		if (!response.ok) throw await productError(response, 'Photo upload failed');
+		return response.json() as Promise<{ url: string }>;
+	},
+
 	createProduct: async (productData: any, token: string) => {
 		queryCache.clear();
 		const response = await fetch(`${API_BASE_URL}/api/products`, {
@@ -288,7 +345,7 @@ export const productAPI = {
 			},
 			body: JSON.stringify(productData)
 		});
-		if (!response.ok) throw new Error('Failed to create product');
+		if (!response.ok) throw await productError(response, 'Failed to create product');
 		return response.json();
 	},
 
@@ -302,7 +359,7 @@ export const productAPI = {
 			},
 			body: JSON.stringify(productData)
 		});
-		if (!response.ok) throw new Error('Failed to update product');
+		if (!response.ok) throw await productError(response, 'Failed to update product');
 		return response.json();
 	},
 
@@ -314,7 +371,7 @@ export const productAPI = {
 				'Authorization': `Bearer ${token}`
 			}
 		});
-		if (!response.ok) throw new Error('Failed to delete product');
+		if (!response.ok) throw await productError(response, 'Failed to delete product');
 		return response.json();
 	},
 
@@ -328,11 +385,12 @@ export const productAPI = {
 			},
 			body: JSON.stringify({ products })
 		});
-		if (!response.ok) throw new Error('Failed to create products');
+		if (!response.ok) throw await productError(response, 'Failed to create products');
 		return response.json();
 	},
 
 	updateProductStatus: async (id: string, status: 'pending' | 'approved' | 'rejected', token: string) => {
+		queryCache.clear();
 		const response = await fetch(`${API_BASE_URL}/api/products/${id}/status`, {
 			method: 'PATCH',
 			headers: {
@@ -341,7 +399,7 @@ export const productAPI = {
 			},
 			body: JSON.stringify({ status })
 		});
-		if (!response.ok) throw new Error('Failed to update product status');
+		if (!response.ok) throw await productError(response, 'Failed to update product status');
 		return response.json();
 	}
 };

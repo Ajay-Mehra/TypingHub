@@ -33,7 +33,9 @@ export interface Product {
   buyUrl?: string;
   stock?: number;
   sellerName?: string;
-  sellerEmail?: string;
+  sellerEmail?: string; // admin only, never returned by the public API
+  sellerPhone?: string; // admin only, never returned by the public API
+  demoVideoUrl?: string;
   status?: 'pending' | 'approved' | 'rejected';
   brand?: string;
   // Coupon & Promotion System
@@ -44,6 +46,48 @@ export interface Product {
   updatedAt?: string;
 }
 
+/** Store categories, in the order the store shows them. */
+export const STORE_CATEGORIES: { id: string; name: string }[] = [
+  { id: 'keyboard', name: 'Keyboards' },
+  { id: 'mouse', name: 'Mouse & Pads' },
+  { id: 'laptop', name: 'Laptops' },
+  { id: 'wrist-rest', name: 'Wrist Rests' },
+  { id: 'furniture', name: 'Desks & Chairs' },
+  { id: 'electronics', name: 'Electronics' },
+  { id: 'books', name: 'Books & Guides' },
+  { id: 'accessories', name: 'Accessories' },
+  { id: 'stationery', name: 'Stationery' },
+  { id: 'cables', name: 'Cables & Hubs' },
+  { id: 'lighting', name: 'Desk Lighting' },
+  { id: 'audio', name: 'Audio' },
+  { id: 'storage', name: 'Storage' }
+];
+
+/** Partner listing bought on Amazon / Flipkart / another site through our link. */
+export const isAffiliateProduct = (p: Pick<Product, 'productType' | 'affiliateUrl'>): boolean =>
+  p.productType === 'affiliate' || (!p.productType && Boolean(p.affiliateUrl));
+
+/** Who the buyer actually buys from. */
+export const productSourceLabel = (p: Pick<Product, 'productType' | 'vendor' | 'sellerName' | 'affiliateUrl' | 'buyUrl'>): string => {
+  if (p.productType === 'self') return 'TypeGear';
+  if (p.productType === 'vendor') return p.sellerName || 'Local seller';
+  if (p.vendor === 'amazon') return 'Amazon';
+  if (p.vendor === 'flipkart') return 'Flipkart';
+  return getAffiliateBuyLabel(p as Product).replace(/^Buy on /, '');
+};
+
+/**
+ * Whether an own-stock / local-seller product can go in the cart, and how many.
+ * Partner listings always "buy on site"; their stock is the partner's.
+ */
+export const productAvailability = (p: Product): { orderable: boolean; left: number; label: string } => {
+  if (isAffiliateProduct(p)) return { orderable: false, left: 0, label: '' };
+  const left = Math.max(0, Math.floor(Number(p.stock) || 0));
+  if (p.stockStatus === 'out-of-stock' || left < 1) return { orderable: false, left: 0, label: 'Out of stock' };
+  if (left <= 5) return { orderable: true, left, label: `Only ${left} left` };
+  return { orderable: true, left, label: 'In stock' };
+};
+
 // Utility function to calculate discount percentage
 export const calculateDiscountPercent = (originalPrice: number, discountedPrice: number): number => {
   if (originalPrice <= 0) return 0;
@@ -53,6 +97,32 @@ export const calculateDiscountPercent = (originalPrice: number, discountedPrice:
 // Utility function to calculate savings amount
 export const calculateSavings = (originalPrice: number, discountedPrice: number): number => {
   return originalPrice - discountedPrice;
+};
+
+// Partner images are stored at full size (1500px on Amazon, 832px on
+// Flipkart; 90–130 KB each). Cards and thumbnails ask the same CDN for a
+// smaller rendition of the same picture (10–25 KB). Other URLs pass through.
+export const productImageAt = (url: string, px: number): string => {
+  if (!url) return url;
+  const amazon = url.match(/^(https:\/\/m\.media-amazon\.com\/images\/I\/[^./]+)(?:\.[^/]*)?\.(jpe?g|png|webp)$/i);
+  if (amazon) return `${amazon[1]}._SL${px}_.${amazon[2]}`;
+  const flipkart = url.match(/^(https:\/\/rukminim\d\.flixcart\.com\/image\/)\d+\/\d+\/([^?]+)(?:\?.*)?$/i);
+  if (flipkart) return `${flipkart[1]}${px}/${px}/${flipkart[2]}?q=80`;
+  return url;
+};
+
+// Marketplace ratings are shown rounded down ("4+", "48,000+"), so a figure
+// copied on one day does not read as a live, exact number later.
+export const formatRatingPlus = (rating: number): string => {
+  const floored = Math.floor(Number(rating || 0) * 2) / 2;
+  return `${floored % 1 === 0 ? floored.toFixed(0) : floored.toFixed(1)}+`;
+};
+
+export const formatReviewCountPlus = (count: number): string => {
+  const n = Math.floor(Number(count || 0));
+  if (n < 10) return String(n);
+  const step = n >= 1000 ? 1000 : n >= 100 ? 100 : 10;
+  return `${(Math.floor(n / step) * step).toLocaleString('en-IN')}+`;
 };
 
 // Utility function to format price with currency
@@ -74,6 +144,8 @@ export const getVendorDisplayName = (vendor: string): string => {
 
 // Utility function to get category display name
 export const getCategoryDisplayName = (category: string): string => {
+  const known = STORE_CATEGORIES.find((c) => c.id === category);
+  if (known) return known.name;
   switch (category) {
     case 'keyboard':
       return 'Keyboards';
@@ -124,11 +196,23 @@ export const getAffiliateBuyLabel = (product: Product): string => {
   if (vendor === 'amazon') return 'Buy on Amazon';
   if (vendor === 'flipkart') return 'Buy on Flipkart';
 
+  if (sellerName) return `Buy on ${sellerName}`;
+
   const targetUrl = affiliateUrl || buyUrl || '';
   if (targetUrl && targetUrl !== '#') {
     try {
-      const parsed = new URL(targetUrl);
+      let parsed = new URL(targetUrl);
+      // CueLinks wraps the merchant link (linksredirect.com/?...&url=<merchant>);
+      // name the merchant, not the redirect service.
+      const wrapped = /(^|\.)linksredirect\.com$/i.test(parsed.hostname) ? parsed.searchParams.get('url') : null;
+      if (wrapped) parsed = new URL(wrapped);
       let host = parsed.hostname.replace(/^www\./i, '');
+      const KNOWN: Record<string, string> = {
+        'pepperfry.com': 'Pepperfry', 'vijaysales.com': 'Vijay Sales', 'tatacliq.com': 'Tata CLiQ',
+        'lenovo.com': 'Lenovo', 'shopsy.in': 'Shopsy', 'jiomart.com': 'JioMart'
+      };
+      const known = Object.keys(KNOWN).find((d) => host === d || host.endsWith(`.${d}`));
+      if (known) return `Buy on ${KNOWN[known]}`;
       const parts = host.split('.');
       let name = '';
       if (parts.length === 2) {
