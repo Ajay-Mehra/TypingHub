@@ -689,8 +689,8 @@ const seedCourses = async () => {
         },
         {
           courseId: 'aiims-crc',
-          title: 'AIIMS CRC Typing Course',
-          description: 'Practice with authentic medical and clinical terminology for AIIMS CRC skill test.',
+          title: 'AIIMS CRE Typing Course',
+          description: 'Practice with authentic medical and clinical terminology for AIIMS CRE skill test.',
           originalPrice: 249,
           discountedPrice: 79,
           validityMonths: 6,
@@ -698,7 +698,7 @@ const seedCourses = async () => {
           color: '#1565c0',
           featured: false,
           features: [
-            'AIIMS CRC medical vocabulary timed passages',
+            'AIIMS CRE medical vocabulary timed passages',
             'English & Hindi Remington layouts support',
             'Error ratios details calculations reports',
             'Backspace configuration simulators',

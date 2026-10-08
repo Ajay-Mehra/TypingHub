@@ -2,7 +2,19 @@
 set -euo pipefail
 IFS=$'\n\t'
 
+DEPLOY_START=$SECONDS
+# Elapsed-time markers: a slow deploy shows which step took the time.
+step() { echo "[$(date '+%H:%M:%S') +$((SECONDS - DEPLOY_START))s] $*"; }
+
 echo "=== Auto Deployment Started ==="
+
+# Server state at the start. A busy or swapping VPS, or a build left running by
+# an earlier deploy that was cut off, makes the React build several times slower.
+uptime || true
+free -m || true
+df -h / || true
+echo "Build processes already running:"
+pgrep -af 'react-scripts|prerender.js|chrome' | head -10 || echo "  none"
 
 # SSH identity used for the git fetch below.
 #
@@ -15,28 +27,31 @@ export GIT_SSH_COMMAND="ssh -i /home/typinghub/.ssh/id_ed25519_typinghub -o Stri
 
 cd /var/www/Typinghub || { echo "Directory /var/www/Typinghub not found"; exit 1; }
 
-echo "Pulling latest code from GitHub..."
+step "Pulling latest code from GitHub..."
 git fetch --prune origin main
 git reset --hard origin/main
 
-echo "Restoring folder ownership..."
+step "Restoring folder ownership..."
 sudo chown -R sarkari:sarkari /var/www/Typinghub || true
 
-echo "Installing backend dependencies..."
+step "Installing backend dependencies..."
 cd backend
 sudo -u sarkari npm install --omit=dev --no-audit --no-fund
 
-echo "Installing frontend dependencies & building React app..."
+step "Installing frontend dependencies..."
 cd ../react-frontend
 sudo -u sarkari npm install --no-audit --no-fund
+step "Building React app and prerendering..."
 sudo -u sarkari env BUILD_PATH=build-next npm run build
+step "Build finished."
 # Ensure agent files, sitemaps, openapi specs and pricing are present in build output
 sudo -u sarkari cp public/llms.txt public/llms-full.txt public/robots.txt public/openapi.json public/openapi.yaml public/pricing.md build-next/ 2>/dev/null || true
 sudo -u sarkari mkdir -p build-next/.well-known 2>/dev/null || true
 sudo -u sarkari cp public/.well-known/api-catalog build-next/.well-known/ 2>/dev/null || true
 sudo -u sarkari node scripts/publish-build.js build-next build
+step "Build published."
 
-echo "Reloading backend server..."
+step "Reloading backend server..."
 cd ../backend
 # Reloading by process name alone reuses whatever env the process was first
 # started with, and that was NODE_ENV=development — which disables secure
@@ -113,4 +128,4 @@ if command -v nginx >/dev/null 2>&1; then
   fi
 fi
 
-echo "=== Deployment Successfully Completed! ==="
+step "=== Deployment Successfully Completed! ==="

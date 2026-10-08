@@ -131,8 +131,10 @@ const Footer: React.FC = () => {
         </div>
       </div>
 
-      {/* Disclaimer Box */}
-      <div className="disclaimer-card-wrapper">
+      {/* Disclaimer Box. data-nosnippet keeps this footer text out of Google
+          snippets: for brand searches Google showed it under every sitelink
+          instead of each page's own description. It stays visible and indexed. */}
+      <div className="disclaimer-card-wrapper" data-nosnippet>
         <div className="disclaimer-card">
           <div className="disclaimer-header">
             <FontAwesomeIcon icon={faExclamationTriangle} className="disclaimer-icon" />
