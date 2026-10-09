@@ -79,6 +79,16 @@ const RajasthanHighCourtTest = lazy(() => import('./pages/RajasthanHighCourtTest
 const PunjabHaryanaHighCourtTest = lazy(() => import('./pages/PunjabHaryanaHighCourtTest'));
 const MPHighCourtTest = lazy(() => import('./pages/MPHighCourtTest'));
 const BombayHighCourtTest = lazy(() => import('./pages/BombayHighCourtTest'));
+const CAPFHCMTest = lazy(() => import('./pages/CAPFHCMTest'));
+const DSSSBJJATest = lazy(() => import('./pages/DSSSBJJATest'));
+const DSSSBLDCTest = lazy(() => import('./pages/DSSSBLDCTest'));
+const HPRCAClerkTest = lazy(() => import('./pages/HPRCAClerkTest'));
+const HPCourtClerkTest = lazy(() => import('./pages/HPCourtClerkTest'));
+const TelanganaCourtTypistTest = lazy(() => import('./pages/TelanganaCourtTypistTest'));
+const APCourtTypistTest = lazy(() => import('./pages/APCourtTypistTest'));
+const CSIRJSATest = lazy(() => import('./pages/CSIRJSATest'));
+const EMRSJSATest = lazy(() => import('./pages/EMRSJSATest'));
+const WBPSCClerkshipTest = lazy(() => import('./pages/WBPSCClerkshipTest'));
 const ExamWiseTest = lazy(() => import('./pages/ExamWiseTest'));
 const CreateTest = lazy(() => import('./pages/CreateTest'));
 const TypingCourseLanding = lazy(() => import('./pages/TypingCourseLanding'));
@@ -122,6 +132,25 @@ const EPFOSSACourse = lazy(() => import('./pages/courses/EPFOSSACourse'));
 const KVSNVSCourse = lazy(() => import('./pages/courses/KVSNVSCourse'));
 const MPCPCTCourse = lazy(() => import('./pages/courses/MPCPCTCourse'));
 const BankingExamCourse = lazy(() => import('./pages/courses/BankingExamCourse'));
+const CAPFHCMCourse = lazy(() => import('./pages/courses/CAPFHCMCourse'));
+const DSSSBJJACourse = lazy(() => import('./pages/courses/DSSSBJJACourse'));
+const DSSSBLDCCourse = lazy(() => import('./pages/courses/DSSSBLDCCourse'));
+const HPRCAClerkCourse = lazy(() => import('./pages/courses/HPRCAClerkCourse'));
+const HPCourtClerkCourse = lazy(() => import('./pages/courses/HPCourtClerkCourse'));
+const TelanganaCourtTypistCourse = lazy(() => import('./pages/courses/TelanganaCourtTypistCourse'));
+const APCourtTypistCourse = lazy(() => import('./pages/courses/APCourtTypistCourse'));
+const CSIRJSACourse = lazy(() => import('./pages/courses/CSIRJSACourse'));
+const EMRSJSACourse = lazy(() => import('./pages/courses/EMRSJSACourse'));
+const WBPSCClerkshipCourse = lazy(() => import('./pages/courses/WBPSCClerkshipCourse'));
+const RSMSSBLDCCourse = lazy(() => import('./pages/courses/RSMSSBLDCCourse'));
+const UPSSSCJACourse = lazy(() => import('./pages/courses/UPSSSCJACourse'));
+const PSSSBClerkCourse = lazy(() => import('./pages/courses/PSSSBClerkCourse'));
+const DistrictCourtCourse = lazy(() => import('./pages/courses/DistrictCourtCourse'));
+const DelhiHighCourtCourse = lazy(() => import('./pages/courses/DelhiHighCourtCourse'));
+const PatnaHighCourtCourse = lazy(() => import('./pages/courses/PatnaHighCourtCourse'));
+const RajasthanHighCourtCourse = lazy(() => import('./pages/courses/RajasthanHighCourtCourse'));
+const PunjabHaryanaHighCourtCourse = lazy(() => import('./pages/courses/PunjabHaryanaHighCourtCourse'));
+const BombayHighCourtCourse = lazy(() => import('./pages/courses/BombayHighCourtCourse'));
 const Partners = lazy(() => import('./pages/Partners'));
 const AffiliateDashboard = lazy(() => import('./pages/AffiliateDashboard'));
 const RequestCourse = lazy(() => import('./pages/RequestCourse'));
@@ -314,6 +343,16 @@ const App = () => {
                           <Route path="/punjab-haryana-high-court-test" element={<PunjabHaryanaHighCourtTest />} />
                           <Route path="/mp-high-court-test" element={<MPHighCourtTest />} />
                           <Route path="/bombay-high-court-test" element={<BombayHighCourtTest />} />
+                          <Route path="/capf-hcm-test" element={<CAPFHCMTest />} />
+                          <Route path="/dsssb-jja-test" element={<DSSSBJJATest />} />
+                          <Route path="/dsssb-ldc-test" element={<DSSSBLDCTest />} />
+                          <Route path="/hprca-clerk-test" element={<HPRCAClerkTest />} />
+                          <Route path="/hp-court-clerk-test" element={<HPCourtClerkTest />} />
+                          <Route path="/telangana-court-typist-test" element={<TelanganaCourtTypistTest />} />
+                          <Route path="/ap-court-typist-test" element={<APCourtTypistTest />} />
+                          <Route path="/csir-jsa-test" element={<CSIRJSATest />} />
+                          <Route path="/emrs-jsa-test" element={<EMRSJSATest />} />
+                          <Route path="/wbpsc-clerkship-test" element={<WBPSCClerkshipTest />} />
                           <Route path="/exam-wise-test" element={<ExamWiseTest />} />
                           <Route path="/create-test" element={<CreateTest />} />
                           <Route path="/create-test/testing" element={<Navigate to="/create-test" replace />} />
@@ -371,6 +410,25 @@ const App = () => {
                           <Route path="/courses/mp-cpct" element={<MPCPCTCourse />} />
                           <Route path="/courses/banking-exam" element={<BankingExamCourse />} />
                           <Route path="/courses/banking-exams" element={<BankingExamCourse />} />
+                          <Route path="/courses/capf-hcm" element={<CAPFHCMCourse />} />
+                          <Route path="/courses/dsssb-jja" element={<DSSSBJJACourse />} />
+                          <Route path="/courses/dsssb-ldc" element={<DSSSBLDCCourse />} />
+                          <Route path="/courses/hprca-clerk" element={<HPRCAClerkCourse />} />
+                          <Route path="/courses/hp-court-clerk" element={<HPCourtClerkCourse />} />
+                          <Route path="/courses/telangana-court-typist" element={<TelanganaCourtTypistCourse />} />
+                          <Route path="/courses/ap-court-typist" element={<APCourtTypistCourse />} />
+                          <Route path="/courses/csir-jsa" element={<CSIRJSACourse />} />
+                          <Route path="/courses/emrs-jsa" element={<EMRSJSACourse />} />
+                          <Route path="/courses/wbpsc-clerkship" element={<WBPSCClerkshipCourse />} />
+                          <Route path="/courses/rsmssb-ldc" element={<RSMSSBLDCCourse />} />
+                          <Route path="/courses/upsssc-ja" element={<UPSSSCJACourse />} />
+                          <Route path="/courses/psssb-clerk" element={<PSSSBClerkCourse />} />
+                          <Route path="/courses/district-court" element={<DistrictCourtCourse />} />
+                          <Route path="/courses/delhi-high-court" element={<DelhiHighCourtCourse />} />
+                          <Route path="/courses/patna-high-court" element={<PatnaHighCourtCourse />} />
+                          <Route path="/courses/rajasthan-high-court" element={<RajasthanHighCourtCourse />} />
+                          <Route path="/courses/punjab-haryana-high-court" element={<PunjabHaryanaHighCourtCourse />} />
+                          <Route path="/courses/bombay-high-court" element={<BombayHighCourtCourse />} />
                           <Route path="/typing-level-practice" element={<TypingLevelPractice />} />
                           <Route path="/typing-engine-practice" element={<TypingEnginePractice />} />
                           <Route path="/live-typing-test" element={<LiveTypingTest />} />

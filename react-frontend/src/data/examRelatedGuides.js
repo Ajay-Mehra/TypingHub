@@ -122,6 +122,16 @@ const byRoute = {
   'rajasthan-high-court-test': pack('highcourt', 'mistakes', 'hindi'),
   'punjab-haryana-high-court-test': pack('highcourt', 'mistakes', 'wpm'),
   'bombay-high-court-test': pack('highcourt', 'mistakes', 'wpm'),
+  'capf-hcm-test': pack('fourWeek', 'mistakes', 'wpm'),
+  'dsssb-jja-test': pack('highcourt', 'fourWeek', 'mistakes'),
+  'dsssb-ldc-test': pack('chsl', 'fourWeek', 'routine'),
+  'hprca-clerk-test': pack('hands', 'mistakes', 'routine'),
+  'hp-court-clerk-test': pack('highcourt', 'hindi', 'mistakes'),
+  'telangana-court-typist-test': pack('highcourt', 'wpm', 'mistakes'),
+  'ap-court-typist-test': pack('backspace', 'highcourt', 'mistakes'),
+  'csir-jsa-test': pack('chsl', 'wpm', 'mistakes'),
+  'emrs-jsa-test': pack('kvs', 'fourWeek', 'routine'),
+  'wbpsc-clerkship-test': pack('beginners', 'hands', 'mistakes'),
   'typing-test': pack('cgl', 'chsl', 'mistakes', 'beginners'),
   'exam-wise-test': HUB_RELATED_GUIDES,
   'live-typing-test': pack('mistakes', 'fourWeek', 'routine')
@@ -151,7 +161,17 @@ const byExamName = {
   'Patna High Court Test': byRoute['patna-high-court-test'],
   'Rajasthan High Court Test': byRoute['rajasthan-high-court-test'],
   'Punjab & Haryana High Court Test': byRoute['punjab-haryana-high-court-test'],
-  'Bombay High Court Test': byRoute['bombay-high-court-test']
+  'Bombay High Court Test': byRoute['bombay-high-court-test'],
+  'CAPF HCM Typing Test': byRoute['capf-hcm-test'],
+  'DSSSB JJA Typing Test': byRoute['dsssb-jja-test'],
+  'DSSSB LDC Typing Test': byRoute['dsssb-ldc-test'],
+  'HPRCA JOA (IT) & Clerk Typing Test': byRoute['hprca-clerk-test'],
+  'HP District Court Clerk Typing Test': byRoute['hp-court-clerk-test'],
+  'Telangana Court Typist Test': byRoute['telangana-court-typist-test'],
+  'AP Court Typist Test': byRoute['ap-court-typist-test'],
+  'CSIR JSA Typing Test': byRoute['csir-jsa-test'],
+  'EMRS JSA Typing Test': byRoute['emrs-jsa-test'],
+  'WBPSC Clerkship Typing Test': byRoute['wbpsc-clerkship-test']
 };
 
 const relatedGuidesForExamName = (examName) => byExamName[examName] || DEFAULT_RELATED_GUIDES;

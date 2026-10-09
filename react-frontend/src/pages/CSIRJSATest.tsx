@@ -1,0 +1,56 @@
+import React from 'react';
+import { Helmet } from 'react-helmet-async';
+import TypingEngine from '../components/common/TypingEngine';
+import ExamInfoContent from '../components/common/ExamInfoContent';
+import { csirJsaData } from '../data/examData/csirJsaData';
+
+const config = {
+  testName: 'CSIR JSA',
+  timeLimit: 600,
+  passageCategory: 'CSIR JSA',
+  qualificationCriteria: {
+    minWpm: 35,
+    minAccuracy: 95
+  }
+};
+
+const PAGE_TITLE = 'CSIR JSA Typing Test — Free 35 WPM Practice | TypingHub';
+const PAGE_DESCRIPTION = 'CSIR Junior Secretariat Assistant typing practice: 35 WPM English or 30 WPM Hindi in 10 minutes, with 5% (or 7%) of mistakes ignored under CSIR rules.';
+const PAGE_URL = 'https://typinghub.in/csir-jsa-test';
+
+const CSIRJSATest: React.FC = () => (
+  <div id="csir-jsa-test-page">
+    <Helmet>
+      <title>{PAGE_TITLE}</title>
+      <meta name="description" content={PAGE_DESCRIPTION} />
+      <link rel="canonical" href={PAGE_URL} />
+      <meta property="og:title" content={PAGE_TITLE} />
+      <meta property="og:description" content={PAGE_DESCRIPTION} />
+      <meta property="og:url" content={PAGE_URL} />
+      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:type" content="website" />
+      <script type="application/ld+json">{JSON.stringify([
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: PAGE_TITLE,
+          description: 'Free CSIR Junior Secretariat Assistant typing practice',
+          url: PAGE_URL
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [...(csirJsaData.uniqueFaqs || []), ...(csirJsaData.faqs || [])].map((faq) => ({
+            '@type': 'Question',
+            name: faq.q,
+            acceptedAnswer: { '@type': 'Answer', text: faq.a }
+          }))
+        }
+      ])}</script>
+    </Helmet>
+    <TypingEngine config={config} hideDurationSelector={true} />
+    <ExamInfoContent data={csirJsaData} />
+  </div>
+);
+
+export default CSIRJSATest;

@@ -791,6 +791,368 @@ const seedCourses = async () => {
             'Progress tracker for both English & Hindi sections',
             'Dynamic practice tests certified by experts'
           ]
+        },
+        // Courses added 9 Oct 2026 (docs/exam-research-2026-10-09/courses-to-create.json)
+        {
+          courseId: 'capf-hcm',
+          title: 'CAPF HCM Typing Course',
+          description: 'Typing practice for CAPF Head Constable (Ministerial) and Assam Rifles Havildar (Clerk): 35 WPM English in 10 minutes under the 2024 notice’s 5% mistake rule.',
+          originalPrice: 299,
+          discountedPrice: 149,
+          validityMonths: 6,
+          category: 'Police',
+          color: '#33691e',
+          featured: false,
+          icon: 'faShieldAlt',
+          features: [
+            '100+ premium passages for CAPF HCM',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'dsssb-jja',
+          title: 'DSSSB JJA Typing Course',
+          description: 'Typing practice on English legal passages for Delhi District Courts Junior Judicial Assistant (DSSSB Advt 04/2026), which asks for 40 WPM on computer.',
+          originalPrice: 249,
+          discountedPrice: 129,
+          validityMonths: 6,
+          category: 'Court',
+          color: '#6a1b9a',
+          featured: false,
+          icon: 'faGavel',
+          features: [
+            '100+ premium passages for DSSSB JJA',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'dsssb-ldc',
+          title: 'DSSSB LDC Typing Course',
+          description: 'Typing practice for DSSSB LDC, Junior Assistant and Grade-IV posts: 35 WPM English in 10 minutes, as in Advt 05/2023.',
+          originalPrice: 249,
+          discountedPrice: 129,
+          validityMonths: 6,
+          category: 'SSC',
+          color: '#00838f',
+          featured: false,
+          icon: 'faKeyboard',
+          features: [
+            '100+ premium passages for DSSSB LDC',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'hprca-clerk',
+          title: 'HPRCA JOA (IT) & Clerk Typing Course',
+          description: 'Typing practice for HPRCA Himachal JOA (IT) and Clerk posts, which ask for 30 WPM English (or 25 WPM Hindi) on computer.',
+          originalPrice: 199,
+          discountedPrice: 99,
+          validityMonths: 6,
+          category: 'State',
+          color: '#2e7d32',
+          featured: false,
+          icon: 'faKeyboard',
+          features: [
+            '100+ premium passages for HPRCA JOA (IT) and Clerk',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'hp-court-clerk',
+          title: 'HP Court Clerk Typing Course',
+          description: 'English typing practice on legal passages for HP District Court Clerk: 30 WPM in 10 minutes with only 10% mistakes allowed. The Hindi test is separate.',
+          originalPrice: 199,
+          discountedPrice: 99,
+          validityMonths: 6,
+          category: 'Court',
+          color: '#5d4037',
+          featured: false,
+          icon: 'faGavel',
+          features: [
+            '100+ premium passages for HP Court Clerk',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'telangana-court-typist',
+          title: 'Telangana District Court Typing Course',
+          description: 'English typing practice on legal passages for Telangana District Court Typist: a 10-minute test at 45 WPM for 100 marks (Notification 3/2026).',
+          originalPrice: 199,
+          discountedPrice: 99,
+          validityMonths: 6,
+          category: 'Court',
+          color: '#ad1457',
+          featured: false,
+          icon: 'faGavel',
+          features: [
+            '100+ premium passages for Telangana Court Typist',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'ap-court-typist',
+          title: 'AP District Court Typing Course',
+          description: 'English typing practice on legal passages for AP District Court Typist and Copyist: 10 minutes, Backspace disabled, up to 450 words, as in the AP High Court test.',
+          originalPrice: 199,
+          discountedPrice: 99,
+          validityMonths: 6,
+          category: 'Court',
+          color: '#283593',
+          featured: false,
+          icon: 'faGavel',
+          features: [
+            '100+ premium passages for AP Court Typist',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Backspace locked off, as in the AP High Court test',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'csir-jsa',
+          title: 'CSIR JSA Typing Course',
+          description: 'Typing practice for CSIR Junior Secretariat Assistant: 35 WPM English in 10 minutes under CSIR net-speed rules (5% or 7% of mistakes ignored).',
+          originalPrice: 249,
+          discountedPrice: 129,
+          validityMonths: 6,
+          category: 'SSC',
+          color: '#00695c',
+          featured: false,
+          icon: 'faKeyboard',
+          features: [
+            '100+ premium passages for CSIR JSA',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'emrs-jsa',
+          title: 'EMRS JSA Typing Course',
+          description: 'Typing practice for EMRS (NESTS) Junior Secretariat Assistant, which asks for 35 WPM English or 30 WPM Hindi on computer.',
+          originalPrice: 199,
+          discountedPrice: 99,
+          validityMonths: 6,
+          category: 'Teaching',
+          color: '#4a148c',
+          featured: false,
+          icon: 'faGraduationCap',
+          features: [
+            '100+ premium passages for EMRS JSA',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'wbpsc-clerkship',
+          title: 'WBPSC Clerkship Typing Course',
+          description: 'Typing practice for the WBPSC Clerkship computer typing test, which asks for 20 WPM in English (Advt 12/2024).',
+          originalPrice: 199,
+          discountedPrice: 99,
+          validityMonths: 6,
+          category: 'State',
+          color: '#d84315',
+          featured: false,
+          icon: 'faKeyboard',
+          features: [
+            '100+ premium passages for WBPSC Clerkship',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'rsmssb-ldc',
+          title: 'RSMSSB LDC Typing Course',
+          description: 'English typing practice for RSSB / RSMSSB LDC (Clerk Grade-II / Junior Assistant) in 10-minute timed sessions.',
+          originalPrice: 199,
+          discountedPrice: 99,
+          validityMonths: 6,
+          category: 'State',
+          color: '#e65100',
+          featured: false,
+          icon: 'faKeyboard',
+          features: [
+            '100+ premium passages for RSMSSB LDC',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'upsssc-ja',
+          title: 'UPSSSC Junior Assistant Typing Course',
+          description: 'English typing practice for UPSSSC Junior Assistant in timed sessions. Check your advertisement for the official speed and time.',
+          originalPrice: 199,
+          discountedPrice: 99,
+          validityMonths: 6,
+          category: 'State',
+          color: '#1565c0',
+          featured: false,
+          icon: 'faKeyboard',
+          features: [
+            '100+ premium passages for UPSSSC Junior Assistant',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'psssb-clerk',
+          title: 'PSSSB Clerk Typing Course',
+          description: 'English typing practice for PSSSB Clerk in 10-minute timed sessions toward 30 WPM. Punjabi typing is tested separately.',
+          originalPrice: 199,
+          discountedPrice: 99,
+          validityMonths: 6,
+          category: 'State',
+          color: '#558b2f',
+          featured: false,
+          icon: 'faKeyboard',
+          features: [
+            '100+ premium passages for PSSSB Clerk',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'district-court',
+          title: 'District Court Typing Course',
+          description: 'English typing practice on legal passages for District and Sessions Court clerk, typist and copyist posts, in 10-minute timed sessions.',
+          originalPrice: 199,
+          discountedPrice: 99,
+          validityMonths: 6,
+          category: 'Court',
+          color: '#4e342e',
+          featured: false,
+          icon: 'faGavel',
+          features: [
+            '100+ premium passages for District Court',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'delhi-high-court',
+          title: 'Delhi High Court Typing Course',
+          description: 'English typing practice on legal passages for the Delhi High Court 10-minute typing test: 35 WPM for JJA / Restorer, 40 WPM for SPA / PA.',
+          originalPrice: 249,
+          discountedPrice: 129,
+          validityMonths: 6,
+          category: 'Court',
+          color: '#8e24aa',
+          featured: false,
+          icon: 'faGavel',
+          features: [
+            '100+ premium passages for Delhi High Court',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'patna-high-court',
+          title: 'Patna High Court Typing Course',
+          description: 'English typing practice on legal passages for Patna High Court, toward the 40 WPM English standard of the Computer Operator-cum-Typist 2026 scheme.',
+          originalPrice: 249,
+          discountedPrice: 129,
+          validityMonths: 6,
+          category: 'Court',
+          color: '#00695c',
+          featured: false,
+          icon: 'faGavel',
+          features: [
+            '100+ premium passages for Patna High Court',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'rajasthan-high-court',
+          title: 'Rajasthan High Court Typing Course',
+          description: 'English typing practice on legal passages for Rajasthan High Court clerical recruitment, in 10-minute timed sessions.',
+          originalPrice: 249,
+          discountedPrice: 129,
+          validityMonths: 6,
+          category: 'Court',
+          color: '#bf360c',
+          featured: false,
+          icon: 'faGavel',
+          features: [
+            '100+ premium passages for Rajasthan High Court',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'punjab-haryana-high-court',
+          title: 'Punjab & Haryana High Court Typing Course',
+          description: 'English typing practice on legal passages for Punjab & Haryana High Court clerk posts, toward 30 WPM net in 10 minutes.',
+          originalPrice: 249,
+          discountedPrice: 129,
+          validityMonths: 6,
+          category: 'Court',
+          color: '#1565c0',
+          featured: false,
+          icon: 'faGavel',
+          features: [
+            '100+ premium passages for Punjab & Haryana High Court',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
+        },
+        {
+          courseId: 'bombay-high-court',
+          title: 'Bombay High Court Typing Course',
+          description: 'English typing practice on legal passages for Bombay High Court clerk posts, in 10-minute timed sessions.',
+          originalPrice: 249,
+          discountedPrice: 129,
+          validityMonths: 6,
+          category: 'Court',
+          color: '#37474f',
+          featured: false,
+          icon: 'faGavel',
+          features: [
+            '100+ premium passages for Bombay High Court',
+            '10-minute exam-style timer',
+            'Speed, accuracy and mistake report after every attempt',
+            'Qualifying speed and accuracy target checked on every attempt',
+            '6 months access'
+          ]
         }
       ];
       await Course.insertMany(defaultCourses);

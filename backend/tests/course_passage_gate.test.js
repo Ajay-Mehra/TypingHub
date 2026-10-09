@@ -35,6 +35,16 @@ async function runCoursePassageGateTests(assert) {
   assert(coursePassageCourseId('Junior Court Assistant Course') === 'supreme-court', 'The JCA course category maps to the supreme-court course');
   assert(coursePassageCourseId('Level 30') === 'complete-typing-course', 'Course level aliases map to the Complete Typing Course');
   assert(coursePassageCourseId('Some New Course') === 'unknown-course', 'An unknown course-like category is treated as paid');
+  // 9 Oct 2026 courses: '<courseId>-course' keys map back to the course id.
+  assert(coursePassageCourseId('CAPF HCM Course') === 'capf-hcm', 'The CAPF HCM course category maps to the capf-hcm course');
+  assert(coursePassageCourseId('capf-hcm-course') === 'capf-hcm', 'The kebab CAPF HCM course key maps to the capf-hcm course');
+  assert(coursePassageCourseId('CAPF HCM') === null, 'The CAPF HCM test category stays free');
+  assert(coursePassageCourseId('Delhi High Court Course') === 'delhi-high-court', 'The Delhi High Court course category maps to its course');
+  assert(coursePassageCourseId('Delhi High Court') === null, 'The Delhi High Court test category stays free');
+  assert(coursePassageCourseId('Punjab & Haryana High Court Course') === 'punjab-haryana-high-court', 'The P&H High Court course category maps to its course');
+  assert(coursePassageCourseId('UPSSSC JA Course') === 'upsssc-ja', 'The UPSSSC JA course category maps to the upsssc-ja course');
+  assert(coursePassageCourseId('AP Court Typist Course') === 'ap-court-typist', 'The AP court typist course category maps to its course');
+  assert(coursePassageCourseId('AP Court Typist') === null, 'The AP court typist test category stays free');
 
   const future = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
   const buyer = { _id: 'u1', tokenVersion: 0, courseEntitlements: [{ course: 'c-cgl', expiresAt: future }], purchasedCourses: [] };

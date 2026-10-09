@@ -233,7 +233,7 @@ const examUniqueCopy = {
     description: 'District and Sessions Court clerk, copyist, and typist practice on legal office text, using 30 WPM English or 25 WPM Hindi in 10 minutes as a practice target.',
     whatDiffers: [
       'This is subordinate judiciary clerk and copyist practice, not the Supreme Court JCA test and not a High Court RO 20-minute sheet.',
-      'The 30/25 WPM, 10-minute setting is a practice target. Each district court sets its own speed and accuracy rules, so check your notification; Delhi High Court SPA/PA asks 40 WPM.',
+      'The 30/25 WPM, 10-minute setting is a practice target. Each district court sets its own speed and accuracy rules: Delhi District Courts JJA (DSSSB Advt 04/2026) needs 40 WPM in English, so use the DSSSB JJA page for that recruitment.',
       'Passages are cause lists, orders, and certified-copy language. Each district court’s advertisement can still change duration or marks, so read that PDF.'
     ],
     uniqueFaqs: [
@@ -244,14 +244,14 @@ const examUniqueCopy = {
   'supreme-court-jca-test': {
     heading: 'Supreme Court JCA Typing Test',
     pageTitle: 'Supreme Court JCA Typing Test — Free SCI Practice | TypingHub',
-    description: 'Supreme Court Junior Court Assistant typing under the Feb 2025 SCI notification: English on computer, 10 minutes, minimum 35 WPM, mistakes allowed up to 3% of the words to be typed.',
+    description: 'Supreme Court JCA typing under notice F.6/2026-SC(RC) of 30 Sep 2026: English on computer, 35 WPM in 10 minutes, 50 marks (25 to qualify), 3% mistakes.',
     whatDiffers: [
-      'The Feb 2025 SCI notification sets an English typing test on computer: 10 minutes at a minimum of 35 WPM, with mistakes allowed up to 3% of the total words to be typed.',
-      'Candidates who qualify the typing and descriptive tests are called for interview. Read the notification for anything beyond that, including any relaxation.',
+      'Notice F.6/2026-SC(RC) of 30 September 2026 sets a Typing Speed Test on computer in English: 10 minutes at a minimum of 35 WPM, with mistakes allowed up to 3% of the total words typed.',
+      'The typing test now carries 50 marks, with 25 as the minimum qualifying marks. The February 2025 notice did not state typing marks, so use the 2026 scheme for this cycle.',
       'The High Court Junior Court Assistant URL on this site is general court practice. Do not treat those two pages as the same exam.'
     ],
     uniqueFaqs: [
-      { tag: 'STANDARD', q: 'What is the Supreme Court JCA typing standard?', a: 'The Feb 2025 notification lists 35 WPM minimum in 10 minutes on a computer, in English, with mistakes up to 3% of the total words to be typed.' },
+      { tag: 'STANDARD', q: 'What is the Supreme Court JCA typing standard?', a: 'The 30 September 2026 notice lists a 10-minute English typing test on computer at a minimum of 35 WPM, for 50 marks with 25 to qualify, and mistakes allowed up to 3% of the total words typed.' },
       { tag: 'VS HIGH COURT JCA', q: 'Can I use the Junior Court Assistant page instead?', a: 'Use this page for SCI. /junior-court-assistant-test is general High Court and district JCA practice, not the SCI pattern.' }
     ]
   },
@@ -338,6 +338,148 @@ const examUniqueCopy = {
       "The practice timer and score here do not establish official marks or the order of language tests."
     ],
     "uniqueFaqs": []
+  },
+  // Pages added 9 Oct 2026. Facts come from docs/exam-research-2026-10-09
+  // (official notices); where a notice is silent, the copy says so.
+  'capf-hcm-test': {
+    heading: 'CAPF HCM Typing Test',
+    pageTitle: 'CAPF HCM Typing Test — Free 35 WPM Practice | TypingHub',
+    description: 'CAPF Head Constable (Ministerial) typing practice: 35 WPM English in 10 minutes, mistakes up to 5% allowed, per the 2024 MHA common recruitment notice.',
+    whatDiffers: [
+      'One rule set covers HC (Ministerial) in BSF, CRPF, ITBP, CISF and SSB and Havildar (Clerk) in Assam Rifles, because the 2024 recruitment is a single MHA notice with BSF as the nodal force. Older force-specific notices used different rules.',
+      'Mistakes up to 5% of the words typed are allowed. For each mistake beyond that, 10 words are taken off the total typed, so a few extra errors cost far more than a slower pace.',
+      'The speed is 35 WPM English (10,500 KDPH) or 30 WPM Hindi in Mangal, against 30 / 25 WPM for Delhi Police HCM. The test is qualifying; ranking comes from the CBT.'
+    ],
+    uniqueFaqs: [
+      { tag: 'VS DELHI POLICE', q: 'Is CAPF HCM typing the same as Delhi Police HCM?', a: 'No. CAPF HC (Ministerial) needs 35 WPM English or 30 WPM Hindi and the test is qualifying. Delhi Police HCM needs 30 / 25 WPM and its typing test carries marks. Practise the one you applied for.' },
+      { tag: 'DATE', q: 'When is the CAPF HCM typing test?', a: 'The skill test is the stage after the CBT, which was held on 2 and 3 September 2026. Its date had not been announced when this page was checked on 9 October 2026; watch the BSF recruitment portal.' }
+    ]
+  },
+  'dsssb-jja-test': {
+    heading: 'DSSSB JJA Typing Test',
+    pageTitle: 'DSSSB JJA Typing Test — Free 40 WPM Practice | TypingHub',
+    description: 'Delhi District Courts Junior Judicial Assistant typing practice for DSSSB Advt 04/2026: English on computer at 40 WPM, a qualifying test, on legal passages.',
+    whatDiffers: [
+      'DSSSB Advt 04/2026 (Post Code 806/26) asks Junior Judicial Assistants for 40 WPM on computer, in English only. That is higher than Delhi High Court JJA (35 WPM) and the 30 WPM practice target on the generic District Court page.',
+      'The typing test is qualifying. Final merit comes from the Tier-II descriptive test and the interview, so extra speed does not add marks.',
+      'Advt 04/2026 does not state the test duration, how mistakes are counted or whether Backspace works. The previous cycle’s instructions (Post Code 802/24) gave 10 minutes, so this page uses a 10-minute timer; check the instructions DSSSB issues for 806/26.'
+    ],
+    uniqueFaqs: [
+      { tag: 'SPEED', q: 'What typing speed does DSSSB JJA need?', a: 'Advt 04/2026 asks for at least 40 words per minute on computer, in English. The skill test is qualifying.' },
+      { tag: 'DURATION', q: 'How long is the DSSSB JJA typing test?', a: 'Advt 04/2026 does not state it. The previous cycle’s instructions (Post Code 802/24) gave 10 minutes. Check the instructions published for Post Code 806/26 before the test.' }
+    ]
+  },
+  'dsssb-ldc-test': {
+    heading: 'DSSSB LDC Typing Test',
+    pageTitle: 'DSSSB LDC Typing Test — Free 35 WPM Practice | TypingHub',
+    description: 'DSSSB LDC, Junior Assistant and Grade-IV typing practice: 35 WPM English or 30 WPM Hindi in 10 minutes, screen-to-screen on computer (Advt 05/2023).',
+    whatDiffers: [
+      'Advt 05/2023 (Post Code 802/23) sets 35 WPM English or 30 WPM Hindi (10,500 / 9,000 key depressions per hour). The language is chosen in the application, with English as the default.',
+      'The test runs on computer in screen-to-screen mode for 10 minutes (15 minutes for PwBD candidates). It is a pass/fail stage; merit comes from the one-tier written exam.',
+      'The cited documents do not state how mistakes are counted or whether Backspace works. Check the instructions DSSSB issues with your admit card before relying on any correction habit.'
+    ],
+    uniqueFaqs: [
+      { tag: 'SCREEN-TO-SCREEN', q: 'What does screen-to-screen mode mean?', a: 'The passage appears on the computer screen and you type it on the same computer, rather than copying from a printed sheet. DSSSB’s typing-test instructions use this mode.' },
+      { tag: 'DATE', q: 'Is a DSSSB typing test coming up?', a: 'The typing test for Advt 05/2023 was held from 27 to 31 July 2026. No new DSSSB clerical typing test had been announced when this page was checked on 9 October 2026.' }
+    ]
+  },
+  'hprca-clerk-test': {
+    heading: 'HPRCA JOA (IT) & Clerk Typing Test',
+    pageTitle: 'HPRCA JOA IT & Clerk Typing Test — Free Practice | TypingHub',
+    description: 'HPRCA Himachal JOA (IT) and Clerk typing practice: 30 WPM English or 25 WPM Hindi on computer, a qualifying skill test. Duration and error rules unstated.',
+    whatDiffers: [
+      'Both HPRCA posts ask for 30 WPM English or 25 WPM Hindi on computer: Junior Office Assistant (IT) under Advt 01/2026 and Clerk under Advt 13/2026. You type in one language, unlike the HP district court Clerk test, which needs both.',
+      'Advt 13/2026 says the skill test is of qualifying nature. The adverts read for this page do not state the duration, how mistakes are counted or whether Backspace works, so the 10-minute timer here is a practice setting.',
+      'The JOA (IT) CBT was held from 28 September to 1 October 2026, so the typing test is the next stage; its date had not been announced on 9 October 2026.'
+    ],
+    uniqueFaqs: [
+      { tag: 'VS HP COURT', q: 'Is HPRCA typing the same as the HP High Court clerk test?', a: 'No. HPRCA accepts 30 WPM English or 25 WPM Hindi. The HP district court Clerk test needs both languages, allows only 10% mistakes and lasts 10 minutes per test.' },
+      { tag: 'DURATION', q: 'How long is the HPRCA typing test?', a: 'The advertisements read for this page do not state it. Check the typing-test notice HPRCA issues for your post code; the 10-minute timer here is only a practice setting.' }
+    ]
+  },
+  'hp-court-clerk-test': {
+    heading: 'HP District Court Clerk Typing Test',
+    pageTitle: 'HP Court Clerk Typing Test — Free Practice | TypingHub',
+    description: 'HP District Judiciary Clerk typing practice: 30 WPM English and 25 WPM Hindi (Kruti Dev 10) are both required, 10 minutes each, only 10% mistakes allowed.',
+    whatDiffers: [
+      'The High Court of Himachal Pradesh requires both languages: 30 WPM in English and 25 WPM in Hindi on computer, using the Kruti Dev 10 font. This page practises the English half only.',
+      'Each typing test lasts 10 minutes and only 10% mistakes are permitted. The instructions do not say how mistakes are counted. The test is merely qualifying; merit comes from the written test.',
+      'The High Court supplies the typing software and keyboards, and candidates may not bring their own. Practise on a standard full-size keyboard rather than a laptop keyboard.'
+    ],
+    uniqueFaqs: [
+      { tag: 'HINDI', q: 'Do I need Hindi typing for HP court Clerk?', a: 'Yes. Advt DJ-ADVT./2026 (1) requires 30 WPM in English and 25 WPM in Hindi on computer, in Kruti Dev 10. Both tests must be qualified.' },
+      { tag: 'ERRORS', q: 'How many mistakes are allowed?', a: 'The typing-test instructions permit only 10% mistakes. They do not explain how mistakes are counted, so keep your practice accuracy well above 90%.' }
+    ]
+  },
+  'telangana-court-typist-test': {
+    heading: 'Telangana Court Typist Test',
+    pageTitle: 'Telangana Court Typist Test — Free Practice | TypingHub',
+    description: 'Telangana District Judiciary Typist and Copyist practice: a 10-minute English typing test on computer at 45 WPM for 100 marks, per Notification 3/2026.',
+    whatDiffers: [
+      'The skill test decides selection. Notification 3/2026 sets a 10-minute English typing test on computer at 45 WPM for 100 marks, and the method of recruitment has no written exam.',
+      'Minimum qualifying marks are 40% for OC/EWS, 35% for BC and 30% for SC/ST/PH. The score decides selection, unlike a pass/fail CAPF or SSC typing test, so treat every practice run as a scored one.',
+      'The notification does not state how mistakes are counted, whether Backspace works or the passage length. Check the hall-ticket instructions; AP’s district courts, for comparison, disable Backspace.'
+    ],
+    uniqueFaqs: [
+      { tag: 'MARKS', q: 'Is the Telangana court typing test qualifying or for marks?', a: 'For marks. Notification 3/2026 gives the English typing test 100 marks, and the minimum marks are 40% (OC/EWS), 35% (BC) and 30% (SC/ST/PH).' },
+      { tag: 'NEXT CYCLE', q: 'When is the next Telangana Typist notification?', a: 'Not announced. Notifications came in January 2025 and January 2026, and the 2026 test was held on 10 April 2026. Watch the High Court recruitment page.' }
+    ]
+  },
+  'ap-court-typist-test': {
+    heading: 'AP Court Typist Test',
+    pageTitle: 'AP Court Typist Test — Free No-Backspace Mock | TypingHub',
+    description: 'AP District Judiciary Typist and Copyist practice: 10-minute English test on computer with Backspace disabled and a 450-word cap. No WPM figure is published.',
+    whatDiffers: [
+      'Backspace, Ctrl and arrow keys do not work in the AP High Court’s typing test, so this page locks Backspace off. You cannot go back to fix a word; accuracy has to come first time.',
+      'You may type up to 450 words only, in 10 minutes. The official notices publish no WPM figure, so this page sets no speed target and reports your speed and accuracy instead.',
+      'The skill test carries 50 marks and the merit list is drawn on skill-test marks; the 80-question CBT is for shortlisting only. Minimum marks are 40% OC/EWS, 35% BC and 30% SC/ST/PwBD.'
+    ],
+    uniqueFaqs: [
+      { tag: 'BACKSPACE', q: 'Can I use Backspace in the AP court typing test?', a: 'No. The official typing instructions say the Backspace key will not work, and Ctrl and arrow keys are disabled too. This practice page locks Backspace off to match.' },
+      { tag: 'SPEED', q: 'What WPM do AP district courts require?', a: 'The 2025 notices do not publish a WPM figure. Eligibility is the AP Government Technical Examination in English Typewriting (Higher Grade), and the skill test is marked out of 50.' }
+    ]
+  },
+  'csir-jsa-test': {
+    heading: 'CSIR JSA Typing Test',
+    pageTitle: 'CSIR JSA Typing Test — Free 35 WPM Practice | TypingHub',
+    description: 'CSIR Junior Secretariat Assistant typing practice: 35 WPM English or 30 WPM Hindi in 10 minutes, with 5% (or 7%) of mistakes ignored under CSIR rules.',
+    whatDiffers: [
+      'CSIR follows SSC methodology. Words are key strokes divided by 5, and net speed is words per minute minus mistakes beyond the allowance: 5% for UR/OBC/SC/OH/VH and 7% for ST/HH/ESM candidates.',
+      'CSIR’s worked example: 1,600 strokes is 320 words, or 32 WPM. With 19 mistakes, 16 are ignored and 3 count, so the net speed is 29 WPM, short of 35.',
+      'Each lab advertises and runs its own test, and the format differs. CSIR-CDRI’s 2025 instructions disallowed Backspace, so practise with it off if your lab’s instructions say so.'
+    ],
+    uniqueFaqs: [
+      { tag: 'MISTAKES', q: 'What is a full and a half mistake in CSIR JSA typing?', a: 'CSIR-CMERI’s 2025 instructions count an omitted, substituted or added word as a full mistake, and spacing, spelling or capitalisation errors as half mistakes.' },
+      { tag: 'BACKSPACE', q: 'Is Backspace allowed in the CSIR JSA typing test?', a: 'It depends on the lab. CSIR-CDRI’s 2025 instructions said Backspace was not allowed; the other lab instructions read for this page do not say. Check your lab’s notice.' }
+    ]
+  },
+  'emrs-jsa-test': {
+    heading: 'EMRS JSA Typing Test',
+    pageTitle: 'EMRS JSA Typing Test — Free 35 WPM Practice | TypingHub',
+    description: 'EMRS (NESTS) Junior Secretariat Assistant typing practice: 35 WPM English or 30 WPM Hindi on computer, a qualifying skill test after the Tier-II result.',
+    whatDiffers: [
+      'The ESSE-2025 bulletin asks JSA candidates for 35 WPM in English or 30 WPM in Hindi, tested on computer. The skill test is qualifying.',
+      'Candidates are called at 1:3 on Tier-II marks for 228 JSA posts. NESTS’s notice of 5 September 2026 says the skill-test schedule will be notified later.',
+      'NESTS has not published the duration, how mistakes are counted or the Backspace rule, so the 10-minute timer here is a practice setting borrowed from similar 35 / 30 WPM tests.'
+    ],
+    uniqueFaqs: [
+      { tag: 'VS KVS', q: 'Is EMRS JSA typing the same as KVS JSA?', a: 'The speeds match: 35 WPM English or 30 WPM Hindi. They are separate recruitments with separate notices, so check the EMRS skill-test notice for its duration and rules.' },
+      { tag: 'DATE', q: 'When is the EMRS JSA skill test?', a: 'Not yet announced. The Tier-II JSA result notice dated 5 September 2026 says the skill-test schedule will be notified subsequently.' }
+    ]
+  },
+  'wbpsc-clerkship-test': {
+    heading: 'WBPSC Clerkship Typing Test',
+    pageTitle: 'WBPSC Clerkship Typing Test — Free Practice | TypingHub',
+    description: 'WBPSC Clerkship typing practice: the computer typing test needs 20 WPM in English or 10 WPM in Bengali (Advt 12/2024) and must be qualified before merit.',
+    whatDiffers: [
+      'Advt 12/2024 asks for typing on computer at 20 WPM in English or 10 WPM in Bengali. The speed bar is low, so accuracy and ease with a computer matter more than raw speed.',
+      'Final merit is on Part-I and Part-II marks, provided the candidate is found qualified in the computer operation and typing test. The typing test comes only after both papers.',
+      'The advertisement does not state the duration, how mistakes are counted or the Backspace rule. The 10-minute timer here is a practice setting; check the instructions WBPSC issues.'
+    ],
+    uniqueFaqs: [
+      { tag: 'SPEED', q: 'What typing speed does WBPSC Clerkship need?', a: '20 words per minute in English or 10 in Bengali, typed on computer, per Advt 12/2024. The same test also judges elementary knowledge of computer operation.' },
+      { tag: 'DATE', q: 'When is the WBPSC Clerkship typing test?', a: 'Not announced. The application window is 6 to 26 October 2026, Part-I is tentatively in December 2026, and the typing test follows Part-I and Part-II.' }
+    ]
   }
 };
 

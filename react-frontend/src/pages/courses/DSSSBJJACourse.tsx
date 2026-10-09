@@ -1,0 +1,24 @@
+import React from 'react';
+import CoursePageLayout from '../../components/common/CoursePageLayout';
+import { dsssbJjaData } from '../../data/examData/dsssbJjaData';
+
+const DSSSBJJACourse: React.FC = () => {
+  return (
+    <CoursePageLayout
+      courseId="dsssb-jja"
+      testName="DSSSB JJA Mock Test"
+      timeLimit={600}
+      passageCategory="DSSSB JJA Course"
+      qualificationCriteria={{
+        minWpm: 40,
+        minAccuracy: 95
+      }}
+      examData={dsssbJjaData}
+      seoTitle="DSSSB JJA Typing Course & Legal Passages — TypingHub"
+      seoDescription="DSSSB JJA typing course for Delhi District Courts: 100+ premium English legal passages toward the 40 WPM standard of Advt 04/2026, with timed error reports."
+      canonicalPath="/courses/dsssb-jja"
+    />
+  );
+};
+
+export default DSSSBJJACourse;

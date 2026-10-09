@@ -14,7 +14,29 @@ export const EXAM_TEST_COURSE: Record<string, string> = {
   '/junior-assistant-test': 'junior-assistant',
   '/kvs-nvs-test': 'kvs-nvs',
   '/mp-cpct-test': 'mp-cpct',
-  '/superintendent-test': 'superintendent'
+  '/superintendent-test': 'superintendent',
+  '/capf-hcm-test': 'capf-hcm',
+  '/dsssb-jja-test': 'dsssb-jja',
+  '/dsssb-ldc-test': 'dsssb-ldc',
+  '/hprca-clerk-test': 'hprca-clerk',
+  '/hp-court-clerk-test': 'hp-court-clerk',
+  '/telangana-court-typist-test': 'telangana-court-typist',
+  '/ap-court-typist-test': 'ap-court-typist',
+  '/csir-jsa-test': 'csir-jsa',
+  '/emrs-jsa-test': 'emrs-jsa',
+  '/wbpsc-clerkship-test': 'wbpsc-clerkship',
+  '/rsmssb-ldc-test': 'rsmssb-ldc',
+  '/upsssc-junior-assistant-test': 'upsssc-ja',
+  '/psssb-clerk-test': 'psssb-clerk',
+  '/district-court-test': 'district-court',
+  '/delhi-high-court-test': 'delhi-high-court',
+  '/patna-high-court-test': 'patna-high-court',
+  '/rajasthan-high-court-test': 'rajasthan-high-court',
+  '/punjab-haryana-high-court-test': 'punjab-haryana-high-court',
+  '/bombay-high-court-test': 'bombay-high-court',
+  // Generic court-assistant practice shares the Supreme Court JCA course;
+  // freeTestForCourse('supreme-court') still returns /supreme-court-jca-test.
+  '/junior-court-assistant-test': 'supreme-court'
 };
 
 /** Course id for a free exam test path, if that exam has a course. */

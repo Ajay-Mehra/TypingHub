@@ -1,0 +1,56 @@
+import React from 'react';
+import { Helmet } from 'react-helmet-async';
+import TypingEngine from '../components/common/TypingEngine';
+import ExamInfoContent from '../components/common/ExamInfoContent';
+import { hprcaClerkData } from '../data/examData/hprcaClerkData';
+
+const config = {
+  testName: 'HPRCA JOA (IT) & Clerk',
+  timeLimit: 600,
+  passageCategory: 'HPRCA Clerk',
+  qualificationCriteria: {
+    minWpm: 30,
+    minAccuracy: 90
+  }
+};
+
+const PAGE_TITLE = 'HPRCA JOA IT & Clerk Typing Test — Free Practice | TypingHub';
+const PAGE_DESCRIPTION = 'HPRCA Himachal JOA (IT) and Clerk typing practice: 30 WPM English or 25 WPM Hindi on computer, a qualifying skill test. Duration and error rules unstated.';
+const PAGE_URL = 'https://typinghub.in/hprca-clerk-test';
+
+const HPRCAClerkTest: React.FC = () => (
+  <div id="hprca-clerk-test-page">
+    <Helmet>
+      <title>{PAGE_TITLE}</title>
+      <meta name="description" content={PAGE_DESCRIPTION} />
+      <link rel="canonical" href={PAGE_URL} />
+      <meta property="og:title" content={PAGE_TITLE} />
+      <meta property="og:description" content={PAGE_DESCRIPTION} />
+      <meta property="og:url" content={PAGE_URL} />
+      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:type" content="website" />
+      <script type="application/ld+json">{JSON.stringify([
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: PAGE_TITLE,
+          description: 'Free HPRCA JOA (IT) and Clerk typing practice',
+          url: PAGE_URL
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [...(hprcaClerkData.uniqueFaqs || []), ...(hprcaClerkData.faqs || [])].map((faq) => ({
+            '@type': 'Question',
+            name: faq.q,
+            acceptedAnswer: { '@type': 'Answer', text: faq.a }
+          }))
+        }
+      ])}</script>
+    </Helmet>
+    <TypingEngine config={config} hideDurationSelector={true} />
+    <ExamInfoContent data={hprcaClerkData} />
+  </div>
+);
+
+export default HPRCAClerkTest;

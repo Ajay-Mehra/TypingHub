@@ -37,6 +37,9 @@ export interface CoursePageLayoutProps {
   storageKey?: string;
   hideDurationSelector?: boolean;
   hidePassageSelector?: boolean;
+  /** Exam rule turns Backspace off (see TypingEngineConfig). */
+  disableBackspace?: boolean;
+  lockBackspaceSetting?: boolean;
 }
 
 export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
@@ -51,7 +54,9 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   canonicalPath,
   storageKey,
   hideDurationSelector = false,
-  hidePassageSelector = false
+  hidePassageSelector = false,
+  disableBackspace,
+  lockBackspaceSetting
 }) => {
   const { user } = useAuth();
   const { isCoursePurchased, isCourseExpired, getPurchasedCourse } = useCourse();
@@ -157,6 +162,8 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
     timeLimit,
     passageCategory,
     qualificationCriteria,
+    disableBackspace,
+    lockBackspaceSetting,
     onTestComplete: handleTestComplete
   };
 

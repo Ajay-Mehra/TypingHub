@@ -1,0 +1,24 @@
+import React from 'react';
+import CoursePageLayout from '../../components/common/CoursePageLayout';
+import { capfHcmData } from '../../data/examData/capfHcmData';
+
+const CAPFHCMCourse: React.FC = () => {
+  return (
+    <CoursePageLayout
+      courseId="capf-hcm"
+      testName="CAPF HCM Mock Test"
+      timeLimit={600}
+      passageCategory="CAPF HCM Course"
+      qualificationCriteria={{
+        minWpm: 35,
+        minAccuracy: 95
+      }}
+      examData={capfHcmData}
+      seoTitle="CAPF HCM Typing Course & Mock Tests — TypingHub"
+      seoDescription="CAPF Head Constable (Ministerial) typing course with 100+ premium passages toward 35 WPM English in 10 minutes under the 5% mistake rule, with error reports."
+      canonicalPath="/courses/capf-hcm"
+    />
+  );
+};
+
+export default CAPFHCMCourse;

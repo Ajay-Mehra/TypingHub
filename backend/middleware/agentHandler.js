@@ -73,6 +73,16 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/punjab-haryana-high-court-test',
   '/mp-high-court-test',
   '/bombay-high-court-test',
+  '/capf-hcm-test',
+  '/dsssb-jja-test',
+  '/dsssb-ldc-test',
+  '/hprca-clerk-test',
+  '/hp-court-clerk-test',
+  '/telangana-court-typist-test',
+  '/ap-court-typist-test',
+  '/csir-jsa-test',
+  '/emrs-jsa-test',
+  '/wbpsc-clerkship-test',
   '/exam-wise-test',
   '/create-test',
   '/typing-course',
@@ -129,7 +139,12 @@ const COURSE_SLUGS = new Set([
   'ssc-cgl', 'ssc-chsl', 'rrb-ntpc', 'complete-typing-course',
   'junior-court-assistant', 'junior-assistant', 'superintendent',
   'up-police', 'bihar-police', 'aiims-crc', 'allahabad-high-court',
-  'delhi-police-hcm', 'epfo-ssa', 'kvs-nvs', 'mp-cpct', 'banking-exam'
+  'delhi-police-hcm', 'epfo-ssa', 'kvs-nvs', 'mp-cpct', 'banking-exam',
+  'capf-hcm', 'dsssb-jja', 'dsssb-ldc', 'hprca-clerk',
+  'hp-court-clerk', 'telangana-court-typist', 'ap-court-typist', 'csir-jsa',
+  'emrs-jsa', 'wbpsc-clerkship', 'rsmssb-ldc', 'upsssc-ja',
+  'psssb-clerk', 'district-court', 'delhi-high-court', 'patna-high-court',
+  'rajasthan-high-court', 'punjab-haryana-high-court', 'bombay-high-court'
 ]);
 
 // Helper to determine whether a requested pathname matches a known route

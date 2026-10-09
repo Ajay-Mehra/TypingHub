@@ -1,0 +1,24 @@
+import React from 'react';
+import CoursePageLayout from '../../components/common/CoursePageLayout';
+import { psssbClerkData } from '../../data/examData/psssbClerkData';
+
+const PSSSBClerkCourse: React.FC = () => {
+  return (
+    <CoursePageLayout
+      courseId="psssb-clerk"
+      testName="PSSSB Clerk Mock Test"
+      timeLimit={600}
+      passageCategory="PSSSB Clerk Course"
+      qualificationCriteria={{
+        minWpm: 30,
+        minAccuracy: 92
+      }}
+      examData={psssbClerkData}
+      seoTitle="PSSSB Clerk Typing Course & Mock Tests — TypingHub"
+      seoDescription="PSSSB Clerk typing course with 100+ premium English passages for 10-minute timed practice toward 30 WPM, with speed and error reports. Punjabi is separate."
+      canonicalPath="/courses/psssb-clerk"
+    />
+  );
+};
+
+export default PSSSBClerkCourse;

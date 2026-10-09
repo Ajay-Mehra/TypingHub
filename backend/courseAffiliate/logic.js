@@ -25,7 +25,12 @@ const COURSE_PAGE_SLUGS = new Set([
   'ssc-cgl', 'ssc-chsl', 'rrb-ntpc', 'complete-typing-course',
   'junior-court-assistant', 'junior-assistant', 'superintendent',
   'up-police', 'bihar-police', 'aiims-crc', 'allahabad-high-court',
-  'delhi-police-hcm', 'epfo-ssa', 'kvs-nvs', 'mp-cpct', 'banking-exam'
+  'delhi-police-hcm', 'epfo-ssa', 'kvs-nvs', 'mp-cpct', 'banking-exam',
+  'capf-hcm', 'dsssb-jja', 'dsssb-ldc', 'hprca-clerk',
+  'hp-court-clerk', 'telangana-court-typist', 'ap-court-typist', 'csir-jsa',
+  'emrs-jsa', 'wbpsc-clerkship', 'rsmssb-ldc', 'upsssc-ja',
+  'psssb-clerk', 'district-court', 'delhi-high-court', 'patna-high-court',
+  'rajasthan-high-court', 'punjab-haryana-high-court', 'bombay-high-court'
 ]);
 
 const DEFAULT_SETTINGS = {

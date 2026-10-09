@@ -153,11 +153,35 @@ const ExamWiseTest: React.FC = () => {
       category: 'Police',
     },
     {
+      id: 'capf-hcm',
+      icon: faShieldAlt,
+      title: 'CAPF Head Constable (Ministerial) Typing Test',
+      description: 'HC (Ministerial) in BSF, CRPF, ITBP, CISF, SSB and Assam Rifles Havildar (Clerk) — 35 WPM English in 10 minutes, up to 5% mistakes.',
+      link: '/capf-hcm-test',
+      category: 'Police',
+    },
+    {
       id: 'epfo-ssa',
       icon: faBriefcase,
       title: 'EPFO SSA Skill Test',
       description: 'Social Security Assistant qualifying skill test (2023) — 35 WPM English (10,500 KDPH) or 30 WPM Hindi (9,000 KDPH).',
       link: '/epfo-ssa-test',
+      category: 'Central',
+    },
+    {
+      id: 'csir-jsa',
+      icon: faBriefcase,
+      title: 'CSIR Junior Secretariat Assistant Typing Test',
+      description: 'CSIR lab JSA practice — 35 WPM English or 30 WPM Hindi in 10 minutes, with 5% (or 7%) of mistakes ignored.',
+      link: '/csir-jsa-test',
+      category: 'Central',
+    },
+    {
+      id: 'emrs-jsa',
+      icon: faGraduationCap,
+      title: 'EMRS Junior Secretariat Assistant Typing Test',
+      description: 'EMRS (NESTS) JSA practice per the ESSE-2025 bulletin — 35 WPM English or 30 WPM Hindi on computer; qualifying.',
+      link: '/emrs-jsa-test',
       category: 'Central',
     },
     {
@@ -193,6 +217,30 @@ const ExamWiseTest: React.FC = () => {
       category: 'State',
     },
     {
+      id: 'dsssb-ldc',
+      icon: faFileAlt,
+      title: 'DSSSB LDC / Junior Assistant Typing Test',
+      description: 'Delhi LDC, Junior Assistant & Grade-IV practice per Advt 05/2023 — 35 WPM English or 30 WPM Hindi, 10 minutes, screen-to-screen.',
+      link: '/dsssb-ldc-test',
+      category: 'State',
+    },
+    {
+      id: 'hprca-clerk',
+      icon: faFileAlt,
+      title: 'HPRCA JOA (IT) and Clerk Typing Test',
+      description: 'Himachal JOA (IT) and Clerk practice — 30 WPM English or 25 WPM Hindi on computer (Advt 01/2026, 13/2026); qualifying.',
+      link: '/hprca-clerk-test',
+      category: 'State',
+    },
+    {
+      id: 'wbpsc-clerkship',
+      icon: faFileAlt,
+      title: 'WBPSC Clerkship Typing Test',
+      description: 'West Bengal Clerkship practice per Advt 12/2024 — computer typing at 20 WPM English or 10 WPM Bengali; must be qualified.',
+      link: '/wbpsc-clerkship-test',
+      category: 'State',
+    },
+    {
       id: 'district-court',
       icon: faGavel,
       title: 'District & Sessions Court Typing Test',
@@ -204,7 +252,7 @@ const ExamWiseTest: React.FC = () => {
       id: 'supreme-court-jca',
       icon: faGavel,
       title: 'Supreme Court JCA Typing Test',
-      description: 'Supreme Court JCA practice per the Feb 2025 notice — English typing at 35 WPM in 10 minutes, mistakes up to 3%.',
+      description: 'Supreme Court JCA practice per the 30 Sep 2026 notice — English typing at 35 WPM in 10 minutes for 50 marks, mistakes up to 3%.',
       link: '/supreme-court-jca-test',
       category: 'Court',
     },
@@ -254,6 +302,38 @@ const ExamWiseTest: React.FC = () => {
       title: 'Bombay High Court Clerk Typing Test',
       description: 'High-accuracy legal passage typing practice for Bombay High Court Clerk and Stenographer aspirants.',
       link: '/bombay-high-court-test',
+      category: 'Court',
+    },
+    {
+      id: 'dsssb-jja',
+      icon: faGavel,
+      title: 'DSSSB Delhi District Courts JJA Typing Test',
+      description: 'Delhi District Courts Junior Judicial Assistant (Advt 04/2026) — qualifying English typing test at 40 WPM on computer.',
+      link: '/dsssb-jja-test',
+      category: 'Court',
+    },
+    {
+      id: 'hp-court-clerk',
+      icon: faBalanceScale,
+      title: 'HP District Court Clerk Typing Test',
+      description: 'HP District Judiciary Clerk practice — 30 WPM English and 25 WPM Hindi (Kruti Dev 10), 10 minutes each, 10% mistakes.',
+      link: '/hp-court-clerk-test',
+      category: 'Court',
+    },
+    {
+      id: 'telangana-court-typist',
+      icon: faGavel,
+      title: 'Telangana District Court Typist Test',
+      description: 'Telangana District Judiciary Typist practice per Notification 3/2026 — English, 10 minutes at 45 WPM, for 100 marks.',
+      link: '/telangana-court-typist-test',
+      category: 'Court',
+    },
+    {
+      id: 'ap-court-typist',
+      icon: faBalanceScale,
+      title: 'AP District Court Typist / Copyist Test',
+      description: 'AP District Judiciary Typist / Copyist practice — 10-minute English test with Backspace disabled and a 450-word cap; 50 marks.',
+      link: '/ap-court-typist-test',
       category: 'Court',
     },
   ];
@@ -568,7 +648,7 @@ const ExamWiseTest: React.FC = () => {
       </section>
 
       {/* Internal links out to the rest of the site — the exam grid above only
-          links to the 25 exam pages. */}
+          links to the 35 exam pages. */}
       <section className="ewt-section ewt-links" aria-labelledby="ewt-links-heading">
         <SectionHead id="ewt-links-heading" icon={faBook} title={"Where to Go Next"} sub={"Build speed first, then come back and sit the mock for your exam."} badge={'Next Steps'} />
 

@@ -1,0 +1,24 @@
+import React from 'react';
+import CoursePageLayout from '../../components/common/CoursePageLayout';
+import { dsssbLdcData } from '../../data/examData/dsssbLdcData';
+
+const DSSSBLDCCourse: React.FC = () => {
+  return (
+    <CoursePageLayout
+      courseId="dsssb-ldc"
+      testName="DSSSB LDC Mock Test"
+      timeLimit={600}
+      passageCategory="DSSSB LDC Course"
+      qualificationCriteria={{
+        minWpm: 35,
+        minAccuracy: 93
+      }}
+      examData={dsssbLdcData}
+      seoTitle="DSSSB LDC Typing Course & Mock Tests — TypingHub"
+      seoDescription="DSSSB LDC and Junior Assistant typing course with 100+ premium passages toward 35 WPM English in 10 minutes (Advt 05/2023), with speed and error reports."
+      canonicalPath="/courses/dsssb-ldc"
+    />
+  );
+};
+
+export default DSSSBLDCCourse;

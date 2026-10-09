@@ -1,0 +1,24 @@
+import React from 'react';
+import CoursePageLayout from '../../components/common/CoursePageLayout';
+import { upssscJaData } from '../../data/examData/upssscJaData';
+
+const UPSSSCJACourse: React.FC = () => {
+  return (
+    <CoursePageLayout
+      courseId="upsssc-ja"
+      testName="UPSSSC Junior Assistant Mock Test"
+      timeLimit={300}
+      passageCategory="UPSSSC JA Course"
+      qualificationCriteria={{
+        minWpm: 30,
+        minAccuracy: 85
+      }}
+      examData={upssscJaData}
+      seoTitle="UPSSSC Junior Assistant Typing Course — TypingHub"
+      seoDescription="UPSSSC Junior Assistant typing course with 100+ premium English passages for timed practice, with speed and error reports. Check your advert for the speed."
+      canonicalPath="/courses/upsssc-ja"
+    />
+  );
+};
+
+export default UPSSSCJACourse;

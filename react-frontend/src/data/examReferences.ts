@@ -139,13 +139,18 @@ export const examReferences: Record<string, ExamReference> = {
     ]
   },
   "Supreme Court JCA Test": {
-    "scope": "Supreme Court · JCA 2025",
-    "summary": "The JCA 2025 scheme specifies 35 WPM English in a 10-minute computer typing test, with the notice’s 3% mistake allowance.",
+    "scope": "Supreme Court · JCA 2026",
+    "summary": "The JCA 2026 scheme specifies a 10-minute English typing test on computer at 35 WPM, for 50 marks with 25 to qualify, and mistakes up to 3% of the total words typed.",
     "sources": [
       {
-        "title": "Supreme Court JCA 2025 advertisement (PDF)",
+        "title": "Supreme Court JCA 2026 notice (PDF)",
+        "url": "https://cdnbbsr.s3waas.gov.in/s3ec0490f1f4972d133619a60c30f3559e/uploads/2026/09/2026093036.pdf",
+        "note": "No. F.6/2026-SC(RC), 30 September 2026: 250 vacancies, applications 7–28 October 2026. Typing Speed Test on computer in English, minimum 35 WPM, 10 minutes, 50 marks (minimum qualifying 25), mistakes allowed 3% of the total words typed."
+      },
+      {
+        "title": "Previous cycle: JCA 2025 advertisement (PDF)",
         "url": "https://cdnbbsr.s3waas.gov.in/s3ec0490f1f4972d133619a60c30f3559e/uploads/2025/02/2025020434.pdf",
-        "note": "No. F.6/2025-SC (RC), 4 February 2025: English typing on computer, 10 minutes, 35 WPM, mistakes up to 3% of words."
+        "note": "No. F.6/2025-SC (RC), 4 February 2025: same speed, time and 3% allowance; typing marks were not stated."
       }
     ]
   },
@@ -345,6 +350,162 @@ export const examReferences: Record<string, ExamReference> = {
         "title": "CBSE recruitment notices",
         "url": "https://www.cbse.gov.in/cbsenew/recruitment.html",
         "note": "Choose the Superintendent advertisement and its later skill-test notice only if CBSE is your recruiter."
+      }
+    ]
+  },
+  // Added 9 Oct 2026 from docs/exam-research-2026-10-09 (official notices).
+  "CAPF HCM Typing Test": {
+    "scope": "CAPF HC (Ministerial) · 2024 common recruitment",
+    "summary": "One MHA notice, run by BSF as nodal force, covers HC (Ministerial) in BSF, CRPF, ITBP, CISF and SSB and Havildar (Clerk) in Assam Rifles. Older force-specific notices differed.",
+    "sources": [
+      {
+        "title": "BSF recruitment portal",
+        "url": "https://rectt.bsf.gov.in",
+        "note": "Detailed advertisement dated 9 June 2024 (Employment News 8 June 2024), corrigenda 6 and 13 March 2025: English 35 WPM (10,500 KDPH) on computer or Hindi 30 WPM (9,000 KDPH) in Mangal, 10 minutes, qualifying. Mistakes up to 5% of words typed are allowed; 10 words are deducted for each mistake beyond 5%. The original PDF link on the portal no longer opens, so check the portal for the current copy."
+      },
+      {
+        "title": "BSF notice on the HC (Min) / Hav (Clerk) CBT (PDF)",
+        "url": "https://d3t79nicn48uzj.cloudfront.net/bsf/post/1787218879.pdf",
+        "note": "CBT on 2–3 September 2026. The typing skill test follows; no date had been announced on 9 October 2026."
+      },
+      {
+        "title": "BSF CBT shortlisting notice (PDF)",
+        "url": "https://d3t79nicn48uzj.cloudfront.net/bsf/custom/1756724609.pdf",
+        "note": "1 September 2025: 2,67,041 HC (Min) / Hav (Clerk) candidates shortlisted for the CBT."
+      }
+    ]
+  },
+  "DSSSB JJA Typing Test": {
+    "scope": "DSSSB Advt 04/2026 · Post Code 806/26",
+    "summary": "Delhi District Courts Junior Judicial Assistant: English typing on computer at 40 WPM, qualifying. Advt 04/2026 does not state the duration, error rule or Backspace rule.",
+    "sources": [
+      {
+        "title": "DSSSB Advertisement 04/2026 (PDF)",
+        "url": "https://dsssb.delhi.gov.in/sites/default/files/DSSSB/circulars-orders/final_adv.pdf",
+        "note": "Junior Judicial Assistant, Post Code 806/26: 174 vacancies (151 District & Sessions Courts, 23 Family Courts); applications 6 October to 4 November 2026; graduate with typing speed of not less than 40 WPM on computer; skill test qualifying."
+      },
+      {
+        "title": "Previous cycle: general instructions for Post Code 802/24 (PDF)",
+        "url": "https://dsssb.delhi.gov.in/sites/default/files/DSSSB/circulars-orders/general_instructions_802-2024.pdf",
+        "note": "The earlier JJA cycle’s typing test lasted 10 minutes on printed English matter. Use it only as a guide until DSSSB issues instructions for 806/26."
+      }
+    ]
+  },
+  "DSSSB LDC Typing Test": {
+    "scope": "DSSSB Advt 05/2023 · Post Code 802/23",
+    "summary": "Grade-IV / Junior Assistant, LDC and related posts: 35 WPM English or 30 WPM Hindi, 10 minutes on computer in screen-to-screen mode, pass/fail.",
+    "sources": [
+      {
+        "title": "DSSSB Advertisement 05/2023 (PDF)",
+        "url": "https://dsssb.delhi.gov.in/sites/default/files/DSSSB/circulars-orders/final_05-23_advt_combined.pdf",
+        "note": "Dated 22 December 2023: 35 WPM English or 30 WPM Hindi (10,500 / 9,000 KDPH); the typing language is chosen in the application."
+      },
+      {
+        "title": "DSSSB typing-test notice (PDF)",
+        "url": "https://dsssb.delhi.gov.in/sites/default/files/DSSSB/circulars-orders/typing_test_1.pdf",
+        "note": "Skill test only on computers, time allowed 10 minutes (15 minutes for PwBD), screen-to-screen mode. The 802/23 typing test was held 27–31 July 2026."
+      }
+    ]
+  },
+  "HPRCA JOA (IT) & Clerk Typing Test": {
+    "scope": "HPRCA · Advt 01/2026 and 13/2026",
+    "summary": "Junior Office Assistant (IT) and Clerk: 30 WPM English or 25 WPM Hindi on computer. Duration, error rule and Backspace rule are not stated in the adverts read.",
+    "sources": [
+      {
+        "title": "HPRCA advertisements",
+        "url": "https://hprca.hp.gov.in",
+        "note": "Advt 01/2026 (21 January 2026), JOA (IT) Post Code 26001, 234 posts; Advt 13/2026 (7 August 2026), Clerk Post Code 26045, 40 posts. Advt 13/2026 states the skill test is qualifying. Check later addenda and the typing-test notice for your post code."
+      }
+    ]
+  },
+  "HP District Court Clerk Typing Test": {
+    "scope": "HP High Court · Advt DJ-ADVT./2026 (1)",
+    "summary": "District Judiciary Clerk: 30 WPM English and 25 WPM Hindi (Kruti Dev 10), both compulsory, 10 minutes each, only 10% mistakes, merely qualifying.",
+    "sources": [
+      {
+        "title": "Clerk advertisement DJ-ADVT./2026 (1) (PDF)",
+        "url": "https://highcourt.hp.gov.in/uploads/recruitment/recruitment_1786092260_7203.pdf",
+        "note": "Dated 5 August 2026: 141 Clerk posts (84 regular, 57 contract); 30 WPM in English and 25 WPM in Hindi on computers using Kruti Dev-10; applications closed 10 September 2026."
+      },
+      {
+        "title": "Instructions to candidates for the Clerk typing test (PDF)",
+        "url": "https://highcourt.hp.gov.in/pdf/Clerk-DJ-Instructions%20to%20Candidates-Typing%20Test_28032023.pdf",
+        "note": "10 minutes per test; only 10% mistakes permitted as per rules; the test is merely qualifying; the High Court provides software and keyboards."
+      }
+    ]
+  },
+  "Telangana Court Typist Test": {
+    "scope": "Telangana High Court · Notification 3/2026",
+    "summary": "District Judiciary Typist: 10-minute English typing test on computer at 45 WPM for 100 marks. Selection is on typing marks; there is no written exam.",
+    "sources": [
+      {
+        "title": "Typist Notification No. 3/2026 (PDF)",
+        "url": "https://tshc.gov.in/hcts/documents/NORMAL_Recruitment_2026_01_19T18_26_59.pdf",
+        "note": "19 January 2026: English typewriting test with computers for 10 minutes at 45 WPM for 100 marks; minimum 40% OC/EWS, 35% BC, 30% SC/ST/PH."
+      },
+      {
+        "title": "Telangana High Court recruitment documents",
+        "url": "https://tshc.gov.in/hcts/showChildDocTypes?id=95",
+        "note": "The 2026 test was held on 10 April 2026. No new notification had been issued on 9 October 2026."
+      }
+    ]
+  },
+  "AP Court Typist Test": {
+    "scope": "AP High Court · Notifications 3/2025-RC and 6/2025-RC",
+    "summary": "District Judiciary Typist and Copyist: 10-minute English test on computer, Backspace, Ctrl and arrow keys disabled, up to 450 words, 50 marks. No WPM figure is published.",
+    "sources": [
+      {
+        "title": "Typist Notification 3/2025-RC (PDF)",
+        "url": "https://aphc.gov.in/docs/06052025-3.pdf",
+        "note": "6 May 2025: skill test of 50 marks with the merit list on skill-test marks; minimum 40% OC/EWS, 35% BC, 30% SC/ST/PwBD; the CBT is for shortlisting."
+      },
+      {
+        "title": "Typing-test instructions (PDF)",
+        "url": "https://aphc.gov.in/docs/safe_notification_20012026125504.pdf",
+        "note": "Actual typing test of 10 minutes; Backspace key will not work; Ctrl and arrow keys disabled; candidates may type up to 450 words only."
+      }
+    ]
+  },
+  "CSIR JSA Typing Test": {
+    "scope": "CSIR labs · SSC methodology",
+    "summary": "35 WPM English or 30 WPM Hindi in 10 minutes. Mistakes up to 5% (UR/OBC/SC/OH/VH) or 7% (ST/HH/ESM) are ignored. Each lab issues its own instructions.",
+    "sources": [
+      {
+        "title": "CSIR-CMERI typing-test instructions, Advt 02/2025 (PDF)",
+        "url": "https://cmeri.res.in/sites/default/files/Instructions-for-Computer-Based-Typing-Test-under-CSIR-CMERI%20Advt.02_2025.pdf",
+        "note": "Annexes CSIR letters of 23 April 2014 and 13 July 2015 adopting SSC methodology: words = key strokes / 5; net speed after excess mistakes; full and half mistakes defined."
+      },
+      {
+        "title": "CSIR-CDRI proficiency-test instructions (PDF)",
+        "url": "https://www.cdri.res.in/pdf/recruitment/NoticeInstructionforProficiencytest.pdf",
+        "note": "CDRI’s 2025 instructions say Backspace is not allowed. Other labs may differ."
+      }
+    ]
+  },
+  "EMRS JSA Typing Test": {
+    "scope": "NESTS · ESSE-2025",
+    "summary": "Junior Secretariat Assistant: 35 WPM English or 30 WPM Hindi, type test through computer, qualifying. Duration and error rules are not published.",
+    "sources": [
+      {
+        "title": "ESSE-2025 Information Bulletin (PDF)",
+        "url": "https://nests.tribal.gov.in/WriteReadData/RTF1984/1758279652.pdf",
+        "note": "19 September 2025: minimum 35 WPM English or 30 WPM Hindi; the skill test (type test through computer) is of qualifying nature."
+      },
+      {
+        "title": "NESTS notices",
+        "url": "https://nests.tribal.gov.in/showfile.php?lang=1&level=1&ls_id=1028&lid=637",
+        "note": "The Tier-II JSA result notice of 5 September 2026 says the skill-test schedule will be notified subsequently."
+      }
+    ]
+  },
+  "WBPSC Clerkship Typing Test": {
+    "scope": "WBPSC · Clerkship Exam 2024, Advt 12/2024",
+    "summary": "Typing on computer at 20 WPM English or 10 WPM Bengali must be qualified before final merit. Duration and error rules are not stated.",
+    "sources": [
+      {
+        "title": "Clerkship Examination 2024 advertisement (PDF)",
+        "url": "https://psc.wb.gov.in/Download?param1=CLERKSHIP2024.pdf&param2=advertisement",
+        "note": "Advt 12/2024, published 6 October 2026, applications 6–26 October 2026: final merit on Part-I and Part-II provided the candidate qualifies in elementary computer operation and typing at 20 WPM English or 10 WPM Bengali."
       }
     ]
   }

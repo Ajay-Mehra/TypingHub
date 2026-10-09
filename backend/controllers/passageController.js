@@ -83,7 +83,7 @@ const sanitizeInput = (input) => {
 
 // Valid passage categories for both tests and courses
 const getValidCategories = () => [
-  // Test categories (Title Case & Kebab Case for all 25 exams)
+  // Test categories (Title Case & Kebab Case for all 35 exams)
   'SSC CGL', 'ssc-cgl', 'SSC CGL DEST', 'SSC CGL DEST Typing Test', 'SSC CGL Tier-II',
   'SSC CHSL', 'ssc-chsl', 'SSC CHSL Typing Test', 'SSC CHSL Tier-II',
   'RRB NTPC', 'rrb-ntpc', 'RRB NTPC Typing Skill Test', 'RRB NTPC Typing Test',
@@ -113,6 +113,16 @@ const getValidCategories = () => [
   'MP High Court', 'mp-high-court', 'MP High Court AG-III Test', 'MP High Court (MPH)',
   'Bombay High Court', 'bombay-high-court', 'Bombay High Court Clerk Test', 'Bombay High Court (BHC)',
   'Banking Exam', 'banking-exam', 'Banking Exams', 'Banking Exams Typing Test', 'Banking Exams (IBPS / SBI / RBI)',
+  'CAPF HCM', 'capf-hcm', 'CAPF HCM Typing Test',
+  'DSSSB JJA', 'dsssb-jja', 'DSSSB JJA Typing Test',
+  'DSSSB LDC', 'dsssb-ldc', 'DSSSB LDC Typing Test',
+  'HPRCA Clerk', 'hprca-clerk', 'HPRCA JOA (IT) & Clerk Typing Test',
+  'HP Court Clerk', 'hp-court-clerk', 'HP Court Clerk Typing Test',
+  'Telangana Court Typist', 'telangana-court-typist', 'Telangana Court Typist Test',
+  'AP Court Typist', 'ap-court-typist', 'AP Court Typist Test',
+  'CSIR JSA', 'csir-jsa', 'CSIR JSA Typing Test',
+  'EMRS JSA', 'emrs-jsa', 'EMRS JSA Typing Test',
+  'WBPSC Clerkship', 'wbpsc-clerkship', 'WBPSC Clerkship Typing Test',
 
   // Course categories (Strictly separate from Tests)
   'SSC CGL Course', 'ssc-cgl-course', 'SSC CGL Typing Course',
@@ -131,7 +141,26 @@ const getValidCategories = () => [
   'EPFO SSA Course', 'epfo-ssa-course', 'EPFO SSA Typing Course',
   'KVS / NVS Course', 'kvs-nvs-course', 'KVS / NVS Typing Course',
   'MP CPCT Course', 'mp-cpct-course', 'MP CPCT Typing Course',
-  'Banking Exams Course', 'banking-exam-course', 'Banking Exams Typing Course', 'Banking Exam Course'
+  'Banking Exams Course', 'banking-exam-course', 'Banking Exams Typing Course', 'Banking Exam Course',
+  'CAPF HCM Course', 'capf-hcm-course', 'CAPF HCM Typing Course',
+  'DSSSB JJA Course', 'dsssb-jja-course', 'DSSSB JJA Typing Course',
+  'DSSSB LDC Course', 'dsssb-ldc-course', 'DSSSB LDC Typing Course',
+  'HPRCA Clerk Course', 'hprca-clerk-course', 'HPRCA JOA (IT) & Clerk Typing Course',
+  'HP Court Clerk Course', 'hp-court-clerk-course', 'HP Court Clerk Typing Course',
+  'Telangana Court Typist Course', 'telangana-court-typist-course', 'Telangana District Court Typing Course',
+  'AP Court Typist Course', 'ap-court-typist-course', 'AP District Court Typing Course',
+  'CSIR JSA Course', 'csir-jsa-course', 'CSIR JSA Typing Course',
+  'EMRS JSA Course', 'emrs-jsa-course', 'EMRS JSA Typing Course',
+  'WBPSC Clerkship Course', 'wbpsc-clerkship-course', 'WBPSC Clerkship Typing Course',
+  'RSMSSB LDC Course', 'rsmssb-ldc-course', 'RSMSSB LDC Typing Course',
+  'UPSSSC JA Course', 'upsssc-ja-course', 'UPSSSC Junior Assistant Typing Course',
+  'PSSSB Clerk Course', 'psssb-clerk-course', 'PSSSB Clerk Typing Course',
+  'District Court Course', 'district-court-course', 'District Court Typing Course',
+  'Delhi High Court Course', 'delhi-high-court-course', 'Delhi High Court Typing Course',
+  'Patna High Court Course', 'patna-high-court-course', 'Patna High Court Typing Course',
+  'Rajasthan High Court Course', 'rajasthan-high-court-course', 'Rajasthan High Court Typing Course',
+  'Punjab & Haryana High Court Course', 'punjab-haryana-high-court-course', 'Punjab & Haryana High Court Typing Course',
+  'Bombay High Court Course', 'bombay-high-court-course', 'Bombay High Court Typing Course'
 ];
 
 const CATEGORY_ALIAS_MAP = {
@@ -165,6 +194,16 @@ const CATEGORY_ALIAS_MAP = {
   'typing-test': ['Typing Test', 'typing-test', 'general', 'General', 'General Typing Test'],
   'certificate-test': ['Certificate Test', 'certificate-test', 'Typing Certificate Test'],
   'create-test': ['Create Test', 'create-test', 'Custom / Create Test'],
+  'capf-hcm': ['CAPF HCM', 'capf-hcm', 'CAPF HCM Typing Test'],
+  'dsssb-jja': ['DSSSB JJA', 'dsssb-jja', 'DSSSB JJA Typing Test'],
+  'dsssb-ldc': ['DSSSB LDC', 'dsssb-ldc', 'DSSSB LDC Typing Test'],
+  'hprca-clerk': ['HPRCA Clerk', 'hprca-clerk', 'HPRCA JOA (IT) & Clerk Typing Test'],
+  'hp-court-clerk': ['HP Court Clerk', 'hp-court-clerk', 'HP Court Clerk Typing Test'],
+  'telangana-court-typist': ['Telangana Court Typist', 'telangana-court-typist', 'Telangana Court Typist Test'],
+  'ap-court-typist': ['AP Court Typist', 'ap-court-typist', 'AP Court Typist Test'],
+  'csir-jsa': ['CSIR JSA', 'csir-jsa', 'CSIR JSA Typing Test'],
+  'emrs-jsa': ['EMRS JSA', 'emrs-jsa', 'EMRS JSA Typing Test'],
+  'wbpsc-clerkship': ['WBPSC Clerkship', 'wbpsc-clerkship', 'WBPSC Clerkship Typing Test'],
 
   // Courses (Strictly separate from Tests)
   'ssc-cgl-course': ['SSC CGL Course', 'ssc-cgl-course', 'SSC CGL Typing Course'],
@@ -182,6 +221,25 @@ const CATEGORY_ALIAS_MAP = {
   'kvs-nvs-course': ['KVS / NVS Course', 'kvs-nvs-course', 'KVS / NVS Typing Course'],
   'mp-cpct-course': ['MP CPCT Course', 'mp-cpct-course', 'MP CPCT Typing Course'],
   'banking-exam-course': ['Banking Exams Course', 'banking-exam-course', 'Banking Exams Typing Course', 'Banking Exam Course'],
+  'capf-hcm-course': ['CAPF HCM Course', 'capf-hcm-course', 'CAPF HCM Typing Course'],
+  'dsssb-jja-course': ['DSSSB JJA Course', 'dsssb-jja-course', 'DSSSB JJA Typing Course'],
+  'dsssb-ldc-course': ['DSSSB LDC Course', 'dsssb-ldc-course', 'DSSSB LDC Typing Course'],
+  'hprca-clerk-course': ['HPRCA Clerk Course', 'hprca-clerk-course', 'HPRCA JOA (IT) & Clerk Typing Course'],
+  'hp-court-clerk-course': ['HP Court Clerk Course', 'hp-court-clerk-course', 'HP Court Clerk Typing Course'],
+  'telangana-court-typist-course': ['Telangana Court Typist Course', 'telangana-court-typist-course', 'Telangana District Court Typing Course'],
+  'ap-court-typist-course': ['AP Court Typist Course', 'ap-court-typist-course', 'AP District Court Typing Course'],
+  'csir-jsa-course': ['CSIR JSA Course', 'csir-jsa-course', 'CSIR JSA Typing Course'],
+  'emrs-jsa-course': ['EMRS JSA Course', 'emrs-jsa-course', 'EMRS JSA Typing Course'],
+  'wbpsc-clerkship-course': ['WBPSC Clerkship Course', 'wbpsc-clerkship-course', 'WBPSC Clerkship Typing Course'],
+  'rsmssb-ldc-course': ['RSMSSB LDC Course', 'rsmssb-ldc-course', 'RSMSSB LDC Typing Course'],
+  'upsssc-ja-course': ['UPSSSC JA Course', 'upsssc-ja-course', 'UPSSSC Junior Assistant Typing Course'],
+  'psssb-clerk-course': ['PSSSB Clerk Course', 'psssb-clerk-course', 'PSSSB Clerk Typing Course'],
+  'district-court-course': ['District Court Course', 'district-court-course', 'District Court Typing Course'],
+  'delhi-high-court-course': ['Delhi High Court Course', 'delhi-high-court-course', 'Delhi High Court Typing Course'],
+  'patna-high-court-course': ['Patna High Court Course', 'patna-high-court-course', 'Patna High Court Typing Course'],
+  'rajasthan-high-court-course': ['Rajasthan High Court Course', 'rajasthan-high-court-course', 'Rajasthan High Court Typing Course'],
+  'punjab-haryana-high-court-course': ['Punjab & Haryana High Court Course', 'punjab-haryana-high-court-course', 'Punjab & Haryana High Court Typing Course'],
+  'bombay-high-court-course': ['Bombay High Court Course', 'bombay-high-court-course', 'Bombay High Court Typing Course'],
   'complete-typing-course': [
     'Complete Typing Course',
     'complete-typing-course',
@@ -236,11 +294,11 @@ const coursePassageCourseId = (testType) => {
   if (!testType || typeof testType !== 'string') return null;
   const raw = testType.trim();
   const lower = raw.toLowerCase();
-  const norm = lower.replace(/s+/g, '-');
+  const norm = lower.replace(/\s+/g, '-');
   let key = CATEGORY_ALIAS_MAP[norm] ? norm : null;
   if (!key) {
     for (const [k, aliases] of Object.entries(CATEGORY_ALIAS_MAP)) {
-      if (aliases.some((a) => a.toLowerCase().replace(/s+/g, '-') === norm || a.toLowerCase() === lower)) {
+      if (aliases.some((a) => a.toLowerCase().replace(/\s+/g, '-') === norm || a.toLowerCase() === lower)) {
         key = k;
         break;
       }
@@ -250,7 +308,7 @@ const coursePassageCourseId = (testType) => {
     if (!key.endsWith('-course')) return null;
     return COURSE_KEY_TO_COURSE_ID[key] || key.replace(/-course$/, '');
   }
-  return /course|level[s-]*d/i.test(raw) ? 'unknown-course' : null;
+  return /course|level[\s-]*\d/i.test(raw) ? 'unknown-course' : null;
 };
 
 // Get all passages (admin only: the list includes paid course passages)

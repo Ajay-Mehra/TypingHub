@@ -1,0 +1,24 @@
+import React from 'react';
+import CoursePageLayout from '../../components/common/CoursePageLayout';
+import { rsmssbLdcData } from '../../data/examData/rsmssbLdcData';
+
+const RSMSSBLDCCourse: React.FC = () => {
+  return (
+    <CoursePageLayout
+      courseId="rsmssb-ldc"
+      testName="RSMSSB LDC Mock Test"
+      timeLimit={600}
+      passageCategory="RSMSSB LDC Course"
+      qualificationCriteria={{
+        minWpm: 28,
+        minAccuracy: 85
+      }}
+      examData={rsmssbLdcData}
+      seoTitle="RSMSSB LDC Typing Course & Mock Tests — TypingHub"
+      seoDescription="RSSB / RSMSSB LDC typing course with 100+ premium English passages for the 10-minute English speed paper, with timed practice and speed and error reports."
+      canonicalPath="/courses/rsmssb-ldc"
+    />
+  );
+};
+
+export default RSMSSBLDCCourse;

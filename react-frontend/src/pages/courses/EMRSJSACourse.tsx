@@ -1,0 +1,24 @@
+import React from 'react';
+import CoursePageLayout from '../../components/common/CoursePageLayout';
+import { emrsJsaData } from '../../data/examData/emrsJsaData';
+
+const EMRSJSACourse: React.FC = () => {
+  return (
+    <CoursePageLayout
+      courseId="emrs-jsa"
+      testName="EMRS JSA Mock Test"
+      timeLimit={600}
+      passageCategory="EMRS JSA Course"
+      qualificationCriteria={{
+        minWpm: 35,
+        minAccuracy: 95
+      }}
+      examData={emrsJsaData}
+      seoTitle="EMRS JSA Typing Course & Mock Tests — TypingHub"
+      seoDescription="EMRS (NESTS) Junior Secretariat Assistant typing course with 100+ premium passages toward 35 WPM English on computer, with timed practice and error reports."
+      canonicalPath="/courses/emrs-jsa"
+    />
+  );
+};
+
+export default EMRSJSACourse;

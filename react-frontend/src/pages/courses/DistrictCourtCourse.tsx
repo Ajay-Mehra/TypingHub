@@ -1,0 +1,24 @@
+import React from 'react';
+import CoursePageLayout from '../../components/common/CoursePageLayout';
+import { districtCourtData } from '../../data/examData/districtCourtData';
+
+const DistrictCourtCourse: React.FC = () => {
+  return (
+    <CoursePageLayout
+      courseId="district-court"
+      testName="District Court Mock Test"
+      timeLimit={600}
+      passageCategory="District Court Course"
+      qualificationCriteria={{
+        minWpm: 30,
+        minAccuracy: 90
+      }}
+      examData={districtCourtData}
+      seoTitle="District Court Typing Course & Legal Passages — TypingHub"
+      seoDescription="District and Sessions Court typing course with 100+ premium English legal passages for 10-minute timed practice at a 30 WPM target, with error reports."
+      canonicalPath="/courses/district-court"
+    />
+  );
+};
+
+export default DistrictCourtCourse;

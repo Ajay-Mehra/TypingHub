@@ -8,7 +8,7 @@ export const districtCourtData: ExamInfoData = {
   ...examUniqueCopy['district-court-test'],
   overview: [
     'This is a <strong>generic district court typing practice page</strong>, not the pattern of any one court. District and sessions court recruitments for clerks, typists and stenographers are run state by state, and often district by district, so the duration, language, speed, accuracy rule, keyboard layout and marks differ from one advertisement to the next.',
-    'This page uses a 10-minute session on legal text with a 30 WPM and 90% accuracy setting. These are TypingHub practice targets, not official qualifying standards. Check the advertisement for your state and district before choosing a practice pattern.'
+    'This page uses a 10-minute session on legal text with a 30 WPM and 90% accuracy setting. These are TypingHub practice targets, not official qualifying standards. Check the advertisement for your state and district before choosing a practice pattern. Delhi District Courts Junior Judicial Assistant (DSSSB Advt 04/2026) needs <strong>40 WPM</strong> in English, so use the DSSSB JJA page linked below for that recruitment.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -199,11 +199,11 @@ export const districtCourtData: ExamInfoData = {
     }
   ],
   relatedTests: [
+    { title: 'DSSSB JJA (Delhi courts)', sub: '40 WPM / Advt 04/2026', path: '/dsssb-jja-test' },
     { title: 'Supreme Court JCA', sub: '35 WPM / 3% errors', path: '/supreme-court-jca-test' },
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
     { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
-    { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' },
-    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' }
+    { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' }
   ],
   disclaimer: {
     text: 'Independent, generic preparation guidance. District court typing-test rules differ by state and district. Find your district court’s website and read the current advertisement before relying on any figure.',

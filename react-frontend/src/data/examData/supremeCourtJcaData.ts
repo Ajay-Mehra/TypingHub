@@ -7,18 +7,19 @@ export const supremeCourtJcaData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['supreme-court-jca-test'],
   overview: [
-    'The <strong>Supreme Court Junior Court Assistant (JCA) Typing Test</strong> is one stage of the JCA recruitment. Under the Scheme of Examination in the Supreme Court of India notification dated 4 February 2025, candidates take a <strong>Typing (English) test on computer</strong> with a minimum speed of <strong>35 WPM</strong> in <strong>10 minutes</strong>, with mistakes allowed up to <strong>3% of total words to be typed</strong>.',
-    'Candidates who qualify the typing test and the descriptive test are called for interview. The notification does not describe typing marks, so treat the typing test as a stage you must clear and check your own notification for how each stage is evaluated.'
+    'The <strong>Supreme Court Junior Court Assistant (JCA) Typing Test</strong> is one stage of the JCA recruitment. The Supreme Court of India notice F.6/2026-SC(RC) dated 30 September 2026 (250 vacancies, applications from 7 to 28 October 2026) lists a <strong>Typing Speed Test on Computer in English</strong> with a minimum speed of <strong>35 WPM</strong> in <strong>10 minutes</strong>, for <strong>50 marks</strong> with <strong>25 minimum qualifying marks</strong>, and mistakes allowed up to <strong>3% of the total words typed</strong>.',
+    'The earlier notice of 4 February 2025 set the same speed, time and 3% allowance but did not state typing marks. Read the 2026 Scheme of Examination for how the typing marks sit alongside the other stages, and check for any later corrigendum.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'As stated in the 2025 Scheme of Examination' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '35 WPM', sub: 'Typing (English) test on computer' },
-    { icon: '🌐', label: 'Language', value: 'English', sub: 'Typing (English) test' },
-    { icon: '🏆', label: 'Nature of Test', value: 'Must be qualified', sub: 'Qualifying candidates (typing + descriptive) are called for interview' },
-    { icon: '🎯', label: 'Mistakes Allowed', value: 'Up to 3%', sub: 'Of total words to be typed' },
-    { icon: '💻', label: 'Mode', value: 'On Computer', sub: 'Check your admit card / instructions for test-day details' }
+    { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'As stated in the 2026 Scheme of Examination' },
+    { icon: '⌨️', label: 'Minimum Speed', value: '35 WPM', sub: 'Typing Speed Test on computer' },
+    { icon: '🌐', label: 'Language', value: 'English', sub: 'English language typing test' },
+    { icon: '🏆', label: 'Marks', value: '50 marks', sub: 'Minimum qualifying marks: 25' },
+    { icon: '🎯', label: 'Mistakes Allowed', value: 'Up to 3%', sub: 'Of the total words typed' },
+    { icon: '💻', label: 'Mode', value: 'On Computer', sub: 'Check your admit card / instructions for test-day details' },
+    { icon: '📢', label: 'Vacancies and Applications', value: '250; 7–28 October 2026', sub: 'Notice F.6/2026-SC(RC), 30 September 2026' }
   ],
   eligiblePosts: {
     title: 'Post Covered on This Page',
@@ -28,37 +29,37 @@ export const supremeCourtJcaData: ExamInfoData = {
     footerNote: 'Other Supreme Court posts (for example Court Master, Senior Personal Assistant and Personal Assistant) are recruited through their own notices with their own schemes. Check the notice for the post you are applying for.'
   },
   qualifyingStandards: {
-    title: 'Qualifying Standard (2025 Notification)',
-    tableHeaders: ['Requirement', 'As per notification', 'Status'],
+    title: 'Qualifying Standard (2026 Notice)',
+    tableHeaders: ['Requirement', 'As per notice', 'Status'],
     tableRows: [
-      { category: 'Typing (English) on computer', requirement: 'Minimum 35 WPM in 10 minutes; mistakes allowed up to 3% of total words to be typed', statusBadge: { text: 'Check your notification', type: 'blue' } }
+      { category: 'Typing Speed Test on computer (English)', requirement: 'Minimum 35 WPM in 10 minutes; 50 marks with 25 minimum qualifying marks; mistakes allowed up to 3% of the total words typed', statusBadge: { text: 'Check your notice', type: 'blue' } }
     ],
-    tableFooter: 'Standards can change between recruitment cycles. Always confirm the speed, time and mistake allowance in the notification for your cycle.',
+    tableFooter: 'Standards can change between recruitment cycles. Always confirm the speed, time, marks and mistake allowance in the notice for your cycle.',
     notes: [
-      { text: 'Both conditions apply: reach the minimum speed and stay within the 3% mistake allowance', isWarning: false },
-      { text: 'Candidates who qualify the typing test and the descriptive test are called for interview', isWarning: false },
-      { text: 'The notification does not state typing marks or a typing score; check your notification for evaluation details', isWarning: true }
+      { text: 'The 2026 notice lists four figures for the typing test: 35 WPM minimum, 10 minutes, 50 marks with 25 to qualify, and mistakes up to 3% of the total words typed', isWarning: false },
+      { text: 'The February 2025 notice did not state typing marks; use the 2026 scheme for this cycle', isWarning: false },
+      { text: 'How mistakes are counted and how marks are awarded are set by the official evaluation instructions; check them', isWarning: true }
     ]
   },
   testPattern: {
-    title: 'Test Pattern — What the Notification Says',
+    title: 'Test Pattern — What the 2026 Notice Says',
     card1: {
       title: 'Typing Test Basics',
       items: [
-        { badge: '1', badgeType: 'info', text: 'Typing (English) test on computer' },
+        { badge: '1', badgeType: 'info', text: 'Typing Speed Test on computer, in English' },
         { badge: '2', badgeType: 'info', text: 'Duration: 10 minutes' },
         { badge: '3', badgeType: 'info', text: 'Minimum speed: 35 WPM' },
-        { badge: '4', badgeType: 'info', text: 'Mistakes allowed up to 3% of total words to be typed' },
-        { badge: '5', badgeType: 'info', text: 'Candidates qualifying the typing and descriptive tests are called for interview' }
+        { badge: '4', badgeType: 'info', text: '50 marks; minimum qualifying marks 25' },
+        { badge: '5', badgeType: 'info', text: 'Mistakes allowed: 3% of the total words typed' }
       ]
     },
     card2: {
       title: 'What to Confirm Yourself',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Passage type, on-screen layout and login procedure are not described in the notification' },
+        { badge: 'i', badgeType: 'info', text: 'Passage type, on-screen layout and login procedure are not described in the notice' },
         { badge: 'i', badgeType: 'info', text: 'Whether Backspace / Delete may be used is set by the test-day instructions' },
-        { badge: 'i', badgeType: 'info', text: 'How mistakes are counted is set by the official evaluation instructions' },
-        { badge: 'i', badgeType: 'info', text: 'Read your admit card and test-day instructions carefully' }
+        { badge: 'i', badgeType: 'info', text: 'How mistakes are counted and marks awarded is set by the official evaluation instructions' },
+        { badge: 'i', badgeType: 'info', text: 'Read the Scheme of Examination for the other stages, and your admit card' }
       ]
     }
   },
@@ -175,10 +176,10 @@ export const supremeCourtJcaData: ExamInfoData = {
     title: 'Pro Tips for Success',
     tips: [
       { num: 1, title: 'Simulate exam conditions', text: "Practice with 10-min timed legal passages — don't just do casual drills" },
-      { num: 2, title: 'Error budget', text: 'Mistakes are allowed up to 3% of total words to be typed, so keep accuracy well above 97% in practice' },
+      { num: 2, title: 'Error budget', text: 'Mistakes are allowed up to 3% of the total words typed, so keep accuracy well above 97% in practice' },
       { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
       { num: 4, title: 'Consistent WPM target', text: 'Practise a little above 35 WPM so exam nerves do not push you below the minimum' },
-      { num: 5, title: 'Broad practice', text: 'The notification does not describe the passage, so practise varied English text with punctuation and numbers' },
+      { num: 5, title: 'Broad practice', text: 'The notice does not describe the passage, so practise varied English text with punctuation and numbers' },
       { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
     ]
   },
@@ -187,17 +188,17 @@ export const supremeCourtJcaData: ExamInfoData = {
     {
       tag: 'SELECTION',
       q: 'Are Supreme Court JCA typing test marks added to final merit list?',
-      a: 'The 2025 notification does not mention typing marks. It states that candidates who qualify the typing test and the descriptive test are called for interview. Check your notification for how each stage is evaluated.'
+      a: 'The 30 September 2026 notice gives the typing test 50 marks, with 25 as the minimum qualifying marks. Read its Scheme of Examination for how those marks are used alongside the other stages; the 2025 notice did not state typing marks.'
     },
     {
       tag: 'SPEED WPM',
       q: 'What is the minimum required typing speed for Supreme Court JCA?',
-      a: 'The 2025 notification specifies a Typing (English) test on computer with a minimum speed of 35 WPM, for 10 minutes.'
+      a: 'The 2026 notice specifies a Typing Speed Test on computer in English with a minimum speed of 35 WPM, for 10 minutes.'
     },
     {
       tag: 'ERROR LIMIT',
       q: 'What is the maximum permissible error percentage for JCA test?',
-      a: 'The notification allows mistakes up to 3% of total words to be typed. Check your notification for how mistakes are counted.'
+      a: 'The 2026 notice allows mistakes up to 3% of the total words typed. Check the evaluation instructions for how mistakes are counted.'
     },
     {
       tag: 'KEYBOARD & KEYS',
@@ -207,7 +208,7 @@ export const supremeCourtJcaData: ExamInfoData = {
     {
       tag: 'PASSAGE CONTENT',
       q: 'What type of passages are given in Supreme Court JCA typing test?',
-      a: 'The notification does not describe the passage beyond an English typing test on computer. Practising varied formal English, including legal-style text, is a sensible preparation.'
+      a: 'The notice does not describe the passage beyond an English typing test on computer. Practising varied formal English, including legal-style text, is a sensible preparation.'
     },
     {
       tag: 'EVALUATION RULES',
@@ -223,8 +224,8 @@ export const supremeCourtJcaData: ExamInfoData = {
     { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' }
   ],
   disclaimer: {
-    text: 'Based on the Scheme of Examination in Supreme Court of India notification F.6/2025-SC(RC) dated 4 February 2025. Patterns can change with each recruitment cycle, so always check the notification for your cycle.',
-    officialUrl: 'https://cdnbbsr.s3waas.gov.in/s3ec0490f1f4972d133619a60c30f3559e/uploads/2025/02/2025020434.pdf',
-    officialLabel: 'SCI notification (4 Feb 2025, PDF)'
+    text: 'Based on the Scheme of Examination in Supreme Court of India notice F.6/2026-SC(RC) dated 30 September 2026, checked 9 October 2026; the previous cycle used notice F.6/2025-SC(RC) of 4 February 2025. Patterns can change with each recruitment cycle, so always check the notice and any corrigendum for your cycle.',
+    officialUrl: 'https://cdnbbsr.s3waas.gov.in/s3ec0490f1f4972d133619a60c30f3559e/uploads/2026/09/2026093036.pdf',
+    officialLabel: 'SCI notice F.6/2026-SC(RC) (30 Sep 2026, PDF)'
   }
 };

@@ -723,6 +723,9 @@ const CourseCouponDepartment: React.FC = () => {
                   <option value="Banking">Banking &amp; Insurance</option>
                   <option value="State Govt">State Govt Exams</option>
                   <option value="Police">Police ASI / Clerk</option>
+                  <option value="Court">Court (SC, HC, district courts)</option>
+                  <option value="State">State boards</option>
+                  <option value="Teaching">Teaching / school bodies</option>
                 </select>
               </div>
 
@@ -806,6 +809,9 @@ const CourseCouponDepartment: React.FC = () => {
                         <option value="Banking">Banking (IBPS, SBI, RBI)</option>
                         <option value="State Govt">State Govt (UPSSSC, BSSC, RSMSSB)</option>
                         <option value="Police">Police ASI / Head Constable</option>
+                        <option value="Court">Court (DSSSB JJA, HC, district courts)</option>
+                        <option value="State">State boards (HPRCA, WBPSC, RSSB)</option>
+                        <option value="Teaching">Teaching / school bodies (EMRS)</option>
                         <option value="General">General / All-in-One</option>
                       </select>
                     </div>

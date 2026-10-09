@@ -24,7 +24,26 @@ export const COURSE_ROUTE_MAP: Record<string, string> = {
   'kvs-nvs': '/courses/kvs-nvs',
   'mp-cpct': '/courses/mp-cpct',
   'banking-exam': '/courses/banking-exam',
-  'banking-exams': '/courses/banking-exam'
+  'banking-exams': '/courses/banking-exam',
+  'capf-hcm': '/courses/capf-hcm',
+  'dsssb-jja': '/courses/dsssb-jja',
+  'dsssb-ldc': '/courses/dsssb-ldc',
+  'hprca-clerk': '/courses/hprca-clerk',
+  'hp-court-clerk': '/courses/hp-court-clerk',
+  'telangana-court-typist': '/courses/telangana-court-typist',
+  'ap-court-typist': '/courses/ap-court-typist',
+  'csir-jsa': '/courses/csir-jsa',
+  'emrs-jsa': '/courses/emrs-jsa',
+  'wbpsc-clerkship': '/courses/wbpsc-clerkship',
+  'rsmssb-ldc': '/courses/rsmssb-ldc',
+  'upsssc-ja': '/courses/upsssc-ja',
+  'psssb-clerk': '/courses/psssb-clerk',
+  'district-court': '/courses/district-court',
+  'delhi-high-court': '/courses/delhi-high-court',
+  'patna-high-court': '/courses/patna-high-court',
+  'rajasthan-high-court': '/courses/rajasthan-high-court',
+  'punjab-haryana-high-court': '/courses/punjab-haryana-high-court',
+  'bombay-high-court': '/courses/bombay-high-court'
 };
 
 export const getCourseRoute = (courseId: string): string =>
