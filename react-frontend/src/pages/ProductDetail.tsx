@@ -34,7 +34,8 @@ import {
   getTrackedAffiliateUrl,
   productAvailability,
   productImageAt,
-  productSourceLabel
+  productSourceLabel,
+  trackAffiliateClick
 } from '../types/Product';
 import { productAPI, cartAPI } from '../services/api';
 import { getAccessToken } from '../utils/authToken';
@@ -139,6 +140,8 @@ const ProductDetail: React.FC = () => {
   const closeImageZoom = useCallback(() => setShowImageZoom(false), []);
 
   const handleBuyClick = useCallback(() => {
+    // Same event as the store cards, so partner clicks report together.
+    if (product) trackAffiliateClick(product, 'product-page');
     trackEvent('buy_button_click', {
       product_id: product?._id,
       product_name: product?.title,
@@ -603,7 +606,7 @@ const ProductDetail: React.FC = () => {
           <section className="pd-disclosure">
             <strong>Affiliate disclosure</strong>
             <p>
-              As an Amazon Associate TypingHub earns from qualifying purchases, and we may earn a commission from other partners (including Flipkart through CueLinks) at no extra cost to you.
+              As an Amazon Associate TypingHub earns from qualifying purchases, and we may earn a commission from other partners (through CueLinks) at no extra cost to you.
               Prices and availability can change; the price, warranty and delivery shown on the seller&apos;s site when you buy are the ones that apply.
             </p>
           </section>

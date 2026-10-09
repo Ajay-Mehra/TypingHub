@@ -107,6 +107,27 @@ const imageUrl = (value) => {
 
 const isPlaceholderImage = (src) => /\/images\/Main_LOGO\.webp$/i.test(String(src || ''));
 
+/**
+ * Why an affiliate link would earn nothing, or '' when it looks usable:
+ * Amazon short links drop the Associates tag, and Flipkart, Pepperfry,
+ * Vijay Sales, Tata CLiQ and Lenovo pay only through a CueLinks link.
+ */
+const affiliateLinkProblem = (link) => {
+  let url;
+  try { url = new URL(link); } catch { return ''; }
+  const host = url.hostname.replace(/^www\./i, '').toLowerCase();
+  if (host === 'amzn.to' || host === 'amzn.in' || host === 'link.amazon.in') {
+    return 'Amazon short links lose the Associates tag. Paste the SiteStripe Full Link from amazon.in.';
+  }
+  if (/(^|\.)amazon\.in$/.test(host) && !/\/(dp|gp\/product)\/[A-Z0-9]{10}/i.test(url.pathname)) {
+    return 'Amazon links must be a product page (/dp/ASIN). Use SiteStripe on the product page.';
+  }
+  if (/(^|\.)(flipkart\.com|fkrt\.it|pepperfry\.com|vijaysales\.com|tatacliq\.com|lenovo\.com|shopsy\.in)$/.test(host)) {
+    return 'This shop pays only through CueLinks. Generate the link in CueLinks Link Kit and paste the linksredirect.com URL.';
+  }
+  return '';
+};
+
 const detectVendor = (link) => {
   try {
     const url = new URL(link);
@@ -170,10 +191,13 @@ function validateProductInput(body = {}, existing = null) {
   if (!sold) {
     const link = httpsUrl(src.affiliateUrl || src.buyUrl);
     if (!link) errors.push('Affiliate link must be a full https:// URL (Amazon SiteStripe or CueLinks link).');
+    const linkProblem = link ? affiliateLinkProblem(link) : '';
+    if (linkProblem) errors.push(linkProblem);
     value.affiliateUrl = link || '';
     value.buyUrl = link || '';
-    const detected = link ? detectVendor(link) : 'other';
-    value.vendor = detected !== 'other' ? detected : (VENDORS.includes(src.vendor) ? src.vendor : 'other');
+    // The link decides the shop; a Pepperfry or Vijay Sales link left with
+    // the form's default "Amazon" vendor used to read "Buy on Amazon".
+    value.vendor = link ? detectVendor(link) : (VENDORS.includes(src.vendor) ? src.vendor : 'other');
     value.sellerName = text(src.sellerName, LIMITS.sellerName);
     value.sellerEmail = '';
     value.sellerPhone = '';
@@ -312,6 +336,7 @@ module.exports = {
   validateProductInput,
   availableQuantity,
   detectVendor,
+  affiliateLinkProblem,
   toSlug,
   isPlaceholderImage
 };

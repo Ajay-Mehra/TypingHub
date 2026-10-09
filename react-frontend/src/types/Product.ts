@@ -108,6 +108,11 @@ export const productImageAt = (url: string, px: number): string => {
   if (amazon) return `${amazon[1]}._SL${px}_.${amazon[2]}`;
   const flipkart = url.match(/^(https:\/\/rukminim\d\.flixcart\.com\/image\/)\d+\/\d+\/([^?]+)(?:\?.*)?$/i);
   if (flipkart) return `${flipkart[1]}${px}/${px}/${flipkart[2]}?q=80`;
+  // Pepperfry serves only fixed sizes (others return 403).
+  const pepperfry = url.match(/^(https:\/\/ii\d\.pepperfry\.com\/media\/catalog\/product\/[^/]+\/[^/]+\/)\d+x\d+(\/[^?]+)$/i);
+  if (pepperfry) return `${pepperfry[1]}${px <= 260 ? '236x260' : px <= 544 ? '494x544' : '800x880'}${pepperfry[2]}`;
+  const vijaySales = url.match(/^(https:\/\/vsprod\.vijaysales\.com\/media\/catalog\/product\/[^?]+\.(?:jpe?g|png|webp))(?:\?.*)?$/i);
+  if (vijaySales) return `${vijaySales[1]}?optimize=medium&fit=bounds&height=${px}&width=${px}`;
   return url;
 };
 
@@ -328,4 +333,23 @@ export const getAffiliateHref = (
 ): string => {
   const raw = product.buyUrl || product.affiliateUrl || '';
   return getTrackedAffiliateUrl(raw, product.slug || 'deal', source);
+};
+
+/** GA4 event for a click that leaves for a partner shop. */
+export const trackAffiliateClick = (product: Product, placement: string) => {
+  try {
+    const gtag = (window as any).gtag;
+    if (typeof gtag === 'function') {
+      gtag('event', 'affiliate_click', {
+        item_id: product.slug,
+        item_name: product.title,
+        item_brand: productSourceLabel(product),
+        value: product.discountedPrice,
+        currency: 'INR',
+        placement
+      });
+    }
+  } catch {
+    // Analytics never blocks the purchase link.
+  }
 };

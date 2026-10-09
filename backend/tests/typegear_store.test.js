@@ -52,6 +52,19 @@ function runValidationTests(assert) {
   r = validateProductInput({ ...goodAffiliate(), affiliateUrl: 'javascript:alert(1)' });
   assert(r.errors.some((e) => /https/.test(e)), 'A javascript: affiliate link is rejected');
 
+  r = validateProductInput({ ...goodAffiliate(), affiliateUrl: 'https://amzn.to/3abcXYZ' });
+  assert(r.errors.some((e) => /short links/.test(e)), 'An amzn.to link (no Associates tag) is rejected');
+
+  r = validateProductInput({ ...goodAffiliate(), affiliateUrl: 'https://www.flipkart.com/x/p/itm123?pid=ABC' });
+  assert(r.errors.some((e) => /CueLinks/.test(e)), 'A raw Flipkart link (earns nothing) is rejected');
+
+  r = validateProductInput({
+    ...goodAffiliate(),
+    vendor: 'amazon',
+    affiliateUrl: 'https://linksredirect.com/?cid=308011&source=linkkit&url=https%3A%2F%2Fwww.pepperfry.com%2Fproduct%2Fchair-1.html'
+  });
+  assert(r.errors.length === 0 && r.value.vendor === 'other', 'A CueLinks Pepperfry link is saved as vendor "other" even when the form said Amazon');
+
   r = validateProductInput({ ...goodAffiliate(), discountedPrice: 2000 });
   assert(r.errors.some((e) => /more than M\.R\.P/.test(e)), 'Offer price above M.R.P. is rejected');
 

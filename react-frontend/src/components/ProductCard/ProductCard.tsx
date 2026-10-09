@@ -11,7 +11,8 @@ import {
 	productImageAt,
 	isAffiliateProduct,
 	productAvailability,
-	productSourceLabel
+	productSourceLabel,
+	trackAffiliateClick
 } from '../../types/Product';
 import { safeExternalUrl } from '../../utils/safeUrl';
 import './ProductCard.css';
@@ -26,24 +27,7 @@ interface ProductCardProps {
 
 const rupees = (n: number) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
-/** GA4 event for a click that leaves for a partner shop. */
-export const trackAffiliateClick = (product: Product, placement: string) => {
-	try {
-		const gtag = (window as any).gtag;
-		if (typeof gtag === 'function') {
-			gtag('event', 'affiliate_click', {
-				item_id: product.slug,
-				item_name: product.title,
-				item_brand: productSourceLabel(product),
-				value: product.discountedPrice,
-				currency: 'INR',
-				placement
-			});
-		}
-	} catch {
-		// Analytics never blocks the purchase link.
-	}
-};
+export { trackAffiliateClick } from '../../types/Product';
 
 /**
  * Store card in the quick-commerce style (Blinkit / Zepto / Amazon Now):

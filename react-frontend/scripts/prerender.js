@@ -923,7 +923,10 @@ const CONTENT_PAGES = [
     selector: '#typegear-store-page',
     ready: 'h2',
     heading: '',
-    snippet: 'Which keyboard is used in the SSC typing test?'
+    snippet: 'Which keyboard is used in the SSC typing test?',
+    // Copy the page's FAQ and breadcrumb JSON-LD into the static head so
+    // crawlers that do not run JavaScript still read it.
+    structuredData: true
   }
 ];
 
@@ -990,6 +993,12 @@ const prerenderCrawlerPages = async (pageDefs) => {
         heading: root.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || '',
         text: (root.textContent || '').replace(/\s+/g, ' ')
       }));
+      const structuredData = pageDef.structuredData
+        ? await page.$$eval('head script[type="application/ld+json"][data-rh]', (nodes) => nodes.map((node) => node.outerHTML))
+        : [];
+      if (pageDef.structuredData && !structuredData.length) {
+        throw new Error(`/${pageDef.route} rendered no JSON-LD to copy into its static head.`);
+      }
       const assets = await page.evaluate(() => ({
         styles: Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
           .map(link => new URL(link.href)).filter(url => url.origin === location.origin).map(url => url.pathname),
@@ -1018,6 +1027,11 @@ const prerenderCrawlerPages = async (pageDefs) => {
         `<div id="root" data-prerendered="${pageDef.route}">${snapshot.markup}</div>`
       );
       html = withRouteAssets(html, assets);
+      if (structuredData.length) {
+        // Helmet keeps an identical data-rh tag instead of adding a second copy.
+        // A function replacement keeps any "$" in the JSON literal.
+        html = html.replace('</head>', () => `${structuredData.join('')}</head>`);
+      }
       fs.writeFileSync(routeFile, html, 'utf8');
       await page.close();
 
@@ -1037,12 +1051,17 @@ const prerenderCrawlerPages = async (pageDefs) => {
       const rendered = await verification.targetPage.evaluate((sel, snippet) => ({
         prerendered: document.getElementById('root')?.dataset.prerendered || '',
         heading: document.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || '',
-        hasSnippet: (document.querySelector(sel)?.textContent || '').includes(snippet)
+        hasSnippet: (document.querySelector(sel)?.textContent || '').includes(snippet),
+        jsonLdTypes: Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
+          .map((node) => { try { return JSON.parse(node.textContent)['@type']; } catch (error) { return 'invalid'; } })
       }), selector, pageDef.snippet);
+      const duplicateJsonLd = rendered.jsonLdTypes.length !== new Set(rendered.jsonLdTypes).size
+        || rendered.jsonLdTypes.includes('invalid');
       if (
         rendered.prerendered !== pageDef.route
         || !rendered.heading.includes(pageDef.heading)
         || !rendered.hasSnippet
+        || duplicateJsonLd
         || verification.errors.length > 0
       ) {
         throw new Error(

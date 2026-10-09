@@ -14,7 +14,7 @@ import StoreFront from '../components/Store/StoreFront';
 import SectionHead from '../components/common/SectionHead';
 import FaqList from '../components/common/FaqList';
 import { searchStoreProducts } from '../utils/storeSearch';
-import { productImageAt, Product, getAffiliateHref, productAvailability } from '../types/Product';
+import { productImageAt, Product, getAffiliateHref, productAvailability, trackAffiliateClick } from '../types/Product';
 import { productAPI, cartAPI, orderAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { getAccessToken } from '../utils/authToken';
@@ -411,6 +411,7 @@ const TypeGear: React.FC = () => {
 		if (isAffiliate) {
 			const trackedUrl = getAffiliateHref(product, 'store');
 			if (trackedUrl && trackedUrl !== '#') {
+				trackAffiliateClick(product, 'store');
 				window.open(trackedUrl, '_blank', 'noopener,noreferrer');
 			}
 			return;
@@ -900,7 +901,7 @@ const TypeGear: React.FC = () => {
 			<div className="affiliate-disclosure" style={{ marginTop: '16px' }}>
 				<p>
 					<strong>Affiliate Disclosure:</strong> This page contains affiliate links.
-					We may earn a commission when you purchase through these links at no extra cost to you.
+					As an Amazon Associate TypingHub earns from qualifying purchases, and we may earn a commission from other partner shops at no extra cost to you.
 				</p>
 				<p style={{ marginTop: '6px', fontSize: '12px', opacity: 0.9 }}>
 					All trademarks, logos, and brand names belong to their respective owners and are used solely for identification, educational, informational, or affiliate purposes. TypingHub is not affiliated with or endorsed by these organizations.

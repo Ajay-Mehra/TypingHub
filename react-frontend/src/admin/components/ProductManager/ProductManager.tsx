@@ -950,7 +950,8 @@ const ProductFormPage: React.FC<ProductFormPageProps> = ({ product, onSave, onCa
                               ...p,
                               affiliateUrl,
                               buyUrl: affiliateUrl,
-                              vendor: detected === 'other' ? p.vendor : detected
+                              // A full link decides the shop (Pepperfry, Vijay Sales... are "other").
+                              vendor: /^https:\/\/[^\s/]+\.[^\s/]+/i.test(affiliateUrl) ? detected : p.vendor
                             }));
                           }}
                           placeholder="Amazon SiteStripe Full Link, or CueLinks Link Kit URL"
