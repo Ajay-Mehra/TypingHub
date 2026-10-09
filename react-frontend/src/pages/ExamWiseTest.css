@@ -383,6 +383,11 @@
   text-decoration: none;
 }
 
+/* Full-colour exam cover (components/common/ExamCardArt) above the title */
+.exam-wise-test-page .exam-card.has-exam-art {
+  padding-top: calc(var(--exam-art-h) + 14px);
+}
+
 /* Soft tinted icon tile — identical to .th-icon */
 .exam-wise-test-page .exam-icon {
   display: flex;

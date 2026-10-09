@@ -62,7 +62,7 @@ const Footer: React.FC = () => {
             <Link to="/typing-test"><span className="link-arrow">›</span> Free Typing Test</Link>
             <Link to="/live-typing-test"><span className="link-arrow">›</span> Live Typing Test</Link>
             <Link to="/exam-wise-test"><span className="link-arrow">›</span> Exam Wise Test</Link>
-            <Link to="/create-test"><span className="link-arrow">›</span> Create Custom Test</Link>
+            <Link to="/create-test"><span className="link-arrow">›</span> AI Custom Test</Link>
             <Link to="/typing-course"><span className="link-arrow">›</span> Typing Courses</Link>
             <Link to="/certificate-verification"><span className="link-arrow">›</span> Verify Certificate</Link>
             <Link to="/typegear"><span className="link-arrow">›</span> TypeGear Store</Link>
@@ -98,6 +98,7 @@ const Footer: React.FC = () => {
             <Link to="/affiliate/dashboard" rel="nofollow"><span className="link-arrow">›</span> Partner Dashboard</Link>
             <Link to="/support"><span className="link-arrow">›</span> Support TypingHub</Link>
             <Link to="/faq"><span className="link-arrow">›</span> FAQs</Link>
+            <Link to="/photo-credits" rel="nofollow"><span className="link-arrow">›</span> Photo Credits</Link>
           </div>
         </div>
 

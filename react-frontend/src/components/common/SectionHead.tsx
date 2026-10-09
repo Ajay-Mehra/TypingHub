@@ -7,7 +7,7 @@ interface SectionHeadProps {
   id: string;
   icon: IconDefinition;
   title: string;
-  sub?: string;
+  sub?: React.ReactNode;
   badge?: string;
   /** Heading level; the page's main title uses h1. */
   as?: 'h1' | 'h2';

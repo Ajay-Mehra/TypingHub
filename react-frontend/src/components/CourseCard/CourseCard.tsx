@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { discountPercent, formatAccessPeriod, getCatalogPrice, getCourseRoute } from '../../utils/coursePlans';
+import ExamCardArt from '../common/ExamCardArt';
+import { artForCourse } from '../../data/examCardArt';
 import './CourseCard.css';
 
 export interface Course {
@@ -52,36 +53,30 @@ const CourseCard: React.FC<CourseCardProps> = ({
     const path = getCoursePath(course.id);
     navigate(path);
   };
-  // Calculate remaining validity text
-  const getValidityText = () => {
+  // Validity of a purchase: a short label plus the full from–to dates. The
+  // dates used to share one ellipsised pill, which cut off the end date.
+  const getValidity = (): { label: string; from?: string; to?: string } => {
     if (!expiryDate) {
-      return 'Unlocked';
+      return { label: 'Unlocked' };
     }
 
     const endDate = new Date(expiryDate);
     const startDate = enrolledDate ? new Date(enrolledDate) : null;
+    const hasStart = Boolean(startDate && !Number.isNaN(startDate.getTime()));
 
-    if (startDate && !Number.isNaN(startDate.getTime())) {
-      const diffYears = endDate.getFullYear() - startDate.getFullYear();
-      if (diffYears >= 5) {
-        return 'Lifetime Access';
-      }
+    if (hasStart && endDate.getFullYear() - startDate!.getFullYear() >= 5) {
+      return { label: 'Lifetime Access' };
     }
 
-    const formatDate = (date: Date) => {
-      return date.toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'short',
-        year: '2-digit'
-      });
-    };
+    // "6 Aug 2027". Spelled out so every browser shows "Sep", not "Sept".
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const formatDate = (date: Date) => `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 
-    if (startDate && !Number.isNaN(startDate.getTime())) {
-      return `${formatDate(startDate)} - ${formatDate(endDate)}`;
-    }
-
-    return `Expires ${formatDate(endDate)}`;
+    return hasStart
+      ? { label: 'Valid', from: formatDate(startDate!), to: formatDate(endDate) }
+      : { label: 'Valid till', to: formatDate(endDate) };
   };
+  const validity = getValidity();
 
   // Check if course is expired
   const isExpired = () => {
@@ -104,19 +99,15 @@ const CourseCard: React.FC<CourseCardProps> = ({
 
   return (
     <div
-      className={`course-card${expired ? ' course-card--expired' : ''}${showRibbon ? ' course-card--featured' : ''}`}
+      className={`course-card has-exam-art${expired ? ' course-card--expired' : ''}${showRibbon ? ' course-card--featured' : ''}`}
       style={{ '--card-color': course.color } as React.CSSProperties}
       onClick={handleCardClick}
     >
+      <ExamCardArt scene={artForCourse(course.id)} />
       {showRibbon && <span className="course-card__ribbon">⭐ Best Value</span>}
       {showPrice && !expired && accessMonths > 0 && (
         <span className="course-card__access">{formatAccessPeriod(accessMonths)} access</span>
       )}
-
-      {/* Icon */}
-      <div className="course-card__icon">
-        <FontAwesomeIcon icon={course.icon} />
-      </div>
 
       {/* Content */}
       <div className="course-card__content">
@@ -160,9 +151,16 @@ const CourseCard: React.FC<CourseCardProps> = ({
             )}
           </div>
         ) : (
-          <span className="course-card__validity" style={{ color: '#16a34a', fontWeight: 700 }}>
-            {getValidityText()}
-          </span>
+          <div className="course-card__price-block course-card__validity-block">
+            <span className="course-card__validity">{validity.label}</span>
+            {validity.to && (
+              <span className="course-card__validity-dates">
+                {validity.from && <span>{`${validity.from} –`}</span>}
+                {' '}
+                <span>{validity.to}</span>
+              </span>
+            )}
+          </div>
         )}
 
         {/* Action button */}

@@ -1460,6 +1460,11 @@
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
+/* Full-colour exam cover (components/common/ExamCardArt) above the title */
+#blog-page.individual-blog-page .ib-exam-card.has-exam-art {
+  padding-top: calc(var(--exam-art-h) + 14px);
+}
+
 #blog-page.individual-blog-page .ib-exam-card::after {
   content: '';
   position: absolute;

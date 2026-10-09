@@ -11,7 +11,6 @@ import {
   faCalendarAlt,
   faCheck,
   faChevronRight,
-  faClipboardCheck,
   faClock,
   faComments,
   faFolderOpen,
@@ -23,12 +22,10 @@ import {
   faPaperPlane,
   faSearch,
   faSpinner,
-  faStopwatch,
   faUserEdit,
   faBolt,
   faCircleQuestion
 } from '@fortawesome/free-solid-svg-icons';
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
 import { queryCache } from '../utils/queryCache';
@@ -55,6 +52,8 @@ import {
   TocItem
 } from '../data/blogArticleExtras';
 import BlogCover from '../components/common/BlogCover';
+import ExamCardArt from '../components/common/ExamCardArt';
+import { artForTestPath } from '../data/examCardArt';
 import './Blog.css';
 import './IndividualBlog.css';
 
@@ -126,12 +125,6 @@ const VIDEO_HOSTS = /^https:\/\/(www\.)?(youtube\.com\/embed\/|youtube-nocookie\
 const SITE_LINK = /^https?:\/\/(www\.)?typinghub\.in(?=\/|$|\?|#)/i;
 const TELEGRAM_CHANNEL = 'https://t.me/TypingHubOfficial';
 const CATALOG_KEY = 'blogs:catalog';
-
-const PRACTICE_ICONS: Record<string, IconDefinition> = {
-  '/typing-test': faKeyboard,
-  '/exam-wise-test': faClipboardCheck,
-  '/live-typing-test': faStopwatch
-};
 
 // Old-admin posts are stored HTML-escaped; the shared rule decodes only those.
 const decodeHtml = (html: string): string => decodeEscapedArticle(html);
@@ -914,8 +907,8 @@ const IndividualBlog: React.FC = () => {
             </div>
             <div className="ib-card-grid">
               {practice.map((item) => (
-                <Link key={item.route} to={item.route} className="ib-exam-card">
-                  <span className="ib-exam-icon" aria-hidden="true"><FontAwesomeIcon icon={PRACTICE_ICONS[item.route] || faClipboardCheck} /></span>
+                <Link key={item.route} to={item.route} className="ib-exam-card has-exam-art">
+                  <ExamCardArt scene={artForTestPath(item.route)} />
                   <h3 className="ib-exam-title">{item.label}</h3>
                   <p className="ib-exam-desc">{item.desc}</p>
                   <span className="ib-exam-start">Start Free Test</span>

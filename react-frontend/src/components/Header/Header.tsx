@@ -3,14 +3,16 @@ import { Link, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faBars,
-  faCog,
+  faChevronDown,
+  faDesktop,
   faFileAlt,
   faGraduationCap,
   faHome,
   faKeyboard,
   faShoppingBag,
   faBook,
-  faTimes
+  faTimes,
+  faWandMagicSparkles
 } from '@fortawesome/free-solid-svg-icons';
 import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 
@@ -18,6 +20,9 @@ import './Header.css';
 
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // Exam Wise Test ▾ submenu (desktop). Hover opens it with CSS; this state
+  // is for the caret button and keyboard users.
+  const [isExamMenuOpen, setIsExamMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
 
@@ -65,7 +70,7 @@ const Header: React.FC = () => {
       );
     }
 
-    // 5. Advanced Mode (Create Custom Test)
+    // 5. AI Custom Test (Create Custom Test)
     if (path === '/create-test') {
       return (
         current === '/create-test' ||
@@ -111,6 +116,9 @@ const Header: React.FC = () => {
       if (!target.closest('.mobile-menu-btn') && !target.closest('.nav-links')) {
         setIsMenuOpen(false);
       }
+      if (!target.closest('.nav-dropdown')) {
+        setIsExamMenuOpen(false);
+      }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
@@ -128,6 +136,20 @@ const Header: React.FC = () => {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  // A route change closes the submenu (hover alone keeps it open otherwise).
+  useEffect(() => {
+    setIsExamMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isExamMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsExamMenuOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isExamMenuOpen]);
 
   // Keyboard users need a way out that does not require finding the toggle again.
   useEffect(() => {
@@ -232,14 +254,38 @@ const Header: React.FC = () => {
               <span>Typing Test</span>
             </Link>
           
-            <Link to="/exam-wise-test" className={isActive('/exam-wise-test') ? 'active' : ''} aria-current={isActive('/exam-wise-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faFileAlt} className="nav-icon" aria-hidden="true" />
-              <span>Exam Wise Test</span>
-            </Link>
+            <div className={`nav-dropdown${isExamMenuOpen ? ' is-open' : ''}`}>
+              <Link to="/exam-wise-test" className={isActive('/exam-wise-test') ? 'active' : ''} aria-current={isActive('/exam-wise-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+                <FontAwesomeIcon icon={faFileAlt} className="nav-icon" aria-hidden="true" />
+                <span>Exam Wise Test</span>
+              </Link>
+              <button
+                type="button"
+                className="nav-dropdown-toggle"
+                aria-label="More exam practice"
+                aria-expanded={isExamMenuOpen}
+                aria-controls="nav-exam-menu"
+                onClick={() => setIsExamMenuOpen((open) => !open)}
+              >
+                <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" />
+              </button>
+              <div id="nav-exam-menu" className="nav-dropdown-menu">
+                <Link to="/exam-wise-test" className="nav-dropdown-item nav-dropdown-item--desktop" onClick={() => setIsMenuOpen(false)}>
+                  <FontAwesomeIcon icon={faFileAlt} className="nav-icon" aria-hidden="true" />
+                  <span>All Exam Tests</span>
+                </Link>
+                {/* Announced only: not built yet, so it is not a link. */}
+                <span className="nav-dropdown-item nav-dropdown-item--soon" aria-disabled="true">
+                  <FontAwesomeIcon icon={faDesktop} className="nav-icon" aria-hidden="true" />
+                  <span>Exam-Day Simulation</span>
+                  <span className="nav-soon-badge">Coming soon</span>
+                </span>
+              </div>
+            </div>
           
             <Link to="/create-test" className={isActive('/create-test') ? 'active' : ''} aria-current={isActive('/create-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faCog} className="nav-icon" aria-hidden="true" />
-              <span>Advanced Mode</span>
+              <FontAwesomeIcon icon={faWandMagicSparkles} className="nav-icon" aria-hidden="true" />
+              <span>AI Custom Test</span>
             </Link>
           
             <Link to="/typing-course" className={isActive('/typing-course') ? 'active' : ''} aria-current={isActive('/typing-course') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>

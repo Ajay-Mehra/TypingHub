@@ -1,0 +1,99 @@
+/* /photo-credits — attribution list for the exam card photos. */
+.photo-credits-page {
+  width: 100%;
+  min-height: 70vh;
+  padding: 16px clamp(12px, 3vw, 28px) 48px;
+  box-sizing: border-box;
+  background: var(--gov-page-bg);
+  color: var(--gov-text);
+  zoom: 0.9; /* matches header, footer and every other page */
+}
+
+.photo-credits-page .pc-panel {
+  max-width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 24px 26px;
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-section);
+  box-sizing: border-box;
+}
+
+.photo-credits-page h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.photo-credits-page .pc-intro {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--gov-subtext);
+}
+
+.photo-credits-page .pc-intro a,
+.photo-credits-page .pc-text a {
+  color: #1d4ed8;
+}
+
+.photo-credits-page .pc-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-credits-page .pc-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+  background: #ffffff;
+}
+
+.photo-credits-page .pc-item img {
+  flex-shrink: 0;
+  width: 112px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.photo-credits-page .pc-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--gov-subtext);
+}
+
+.photo-credits-page .pc-text strong {
+  font-size: 13px;
+  color: var(--gov-text);
+}
+
+@media (max-width: 900px) {
+  .photo-credits-page {
+    zoom: 1;
+  }
+}
+
+@media (max-width: 680px) {
+  .photo-credits-page .pc-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .photo-credits-page .pc-panel {
+    padding: 18px 14px;
+  }
+}

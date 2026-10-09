@@ -1926,6 +1926,11 @@
   color: inherit;
 }
 
+/* Full-colour exam cover (components/common/ExamCardArt) above the title */
+#home-page .category-card-clean.has-exam-art {
+  padding-top: calc(var(--exam-art-h) + 14px);
+}
+
 #home-page .category-title-clean {
   display: -webkit-box;
   -webkit-line-clamp: 2;

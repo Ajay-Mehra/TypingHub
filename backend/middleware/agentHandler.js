@@ -94,6 +94,7 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/terms-of-service',
   '/privacy-policy',
   '/refund-policy',
+  '/photo-credits',
   '/contact-us',
   '/support',
   '/faq',
@@ -461,8 +462,9 @@ const agentReadinessMiddleware = async (req, res, next) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Referrer-Policy', 'no-referrer');
-  } else if (pathname === '/competition-results') {
-    // Weekly results are temporary; keep them out of the index but follow links.
+  } else if (pathname === '/competition-results' || pathname === '/photo-credits') {
+    // Weekly results are temporary and the photo credits are a thin list:
+    // keep both out of the index but follow links.
     res.setHeader('X-Robots-Tag', 'noindex, follow');
   }
   let html = getFrontendHtml(pathname);

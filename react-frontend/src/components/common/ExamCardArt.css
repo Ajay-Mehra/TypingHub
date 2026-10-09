@@ -1,0 +1,53 @@
+/* Shared full-colour cover for test and course cards (ExamCardArt.tsx).
+   The picture sits in the top band of the card and the card's own CSS adds
+   `padding-top: calc(var(--exam-art-h) + gap)` so the title starts below it.
+   The card is its own stacking context, so the picture (z-index -1) paints
+   above the card background and below badges, ribbons and text. */
+.has-exam-art {
+  --exam-art-h: 100px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.exam-card-art {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--exam-art-h);
+  overflow: hidden;
+  pointer-events: none;
+  /* A short fade into the card so the cover has no hard edge. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+}
+
+.exam-card-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.35s ease;
+}
+
+.has-exam-art:hover .exam-card-art img {
+  transform: scale(1.05);
+}
+
+/* Phones: cards sit two per row, so the cover is shorter. */
+@media (max-width: 576px) {
+  .has-exam-art {
+    --exam-art-h: 76px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exam-card-art img {
+    transition: none;
+  }
+
+  .has-exam-art:hover .exam-card-art img {
+    transform: none;
+  }
+}

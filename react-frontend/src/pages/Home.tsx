@@ -45,6 +45,9 @@ import {
 import { useCompetition } from '../contexts/CompetitionContext';
 import { API_CONFIG } from '../config/api';
 import { HOME_FEATURED_GUIDES } from '../data/examRelatedGuides';
+import ExamCardArt from '../components/common/ExamCardArt';
+import { artForTestPath } from '../data/examCardArt';
+import { trendRankForTestPath } from '../data/examPopularity';
 import './Home.css';
 
 // These dialogs are sizeable and are never visible during the initial page
@@ -891,7 +894,7 @@ const PanelItem = memo(({ icon, title, description, link, linkText, accent, tag 
 }) => {
   let btnIcon = faKeyboard;
   if (title === 'Exam Wise Test') btnIcon = faFileAlt;
-  else if (title === 'Advance Mode') btnIcon = faPenToSquare;
+  else if (title === 'AI Custom Test') btnIcon = faPenToSquare;
   else if (title === 'Typing Course') btnIcon = faChalkboardTeacher;
   return (
     <Link to={link} className={`th-card modern-panel-card ${accent}`}>
@@ -1061,12 +1064,12 @@ const Home: React.FC = () => {
     {
       pill: 'Backspace',
       q: 'Should I practice with the backspace key disabled?',
-      a: 'Several government typing tests restrict or disable backspace, so correcting a mistake mid-passage is not always possible. Practising at least a few sessions per week with backspace disabled in Advance Mode trains you to keep going instead of stopping to fix errors, which is exactly the habit the real test rewards.'
+      a: 'Several government typing tests restrict or disable backspace, so correcting a mistake mid-passage is not always possible. Practising at least a few sessions per week with backspace disabled in AI Custom Test trains you to keep going instead of stopping to fix errors, which is exactly the habit the real test rewards.'
     }
   ];
 
   // Popular exam categories — internal links to the dedicated exam pages
-  const examCategories = [
+  const examCategoryList = [
     {
       accent: 'blue',
       icon: faKeyboard,
@@ -1133,6 +1136,12 @@ const Home: React.FC = () => {
     }
   ];
 
+  // Most-searched first (data/examPopularity.ts); colours keep alternating.
+  const ACCENTS = ['blue', 'green', 'orange', 'purple'];
+  const examCategories = [...examCategoryList]
+    .sort((a, b) => trendRankForTestPath(a.link) - trendRankForTestPath(b.link))
+    .map((cat, i) => ({ ...cat, accent: ACCENTS[i % ACCENTS.length] }));
+
   // Panel items data
   const panelItems = [
     {
@@ -1153,8 +1162,8 @@ const Home: React.FC = () => {
     },
     {
       icon: faPenToSquare,
-      title: 'Advance Mode',
-      description: 'Free — build your own test with your own passage, timer and rules.',
+      title: 'AI Custom Test',
+      description: 'Free — let AI write a passage or paste your own, then set the timer and rules.',
       link: '/create-test',
       linkText: 'Create Test',
       tag: 'CUSTOM'
@@ -1360,10 +1369,8 @@ const Home: React.FC = () => {
 
         <div className="category-grid-clean">
           {examCategories.map(cat => (
-            <Link key={cat.link} to={cat.link} className={`th-card category-card-clean ${cat.accent}`}>
-              <div className={`th-icon ${cat.accent}`}>
-                <FontAwesomeIcon icon={cat.icon} aria-hidden="true" />
-              </div>
+            <Link key={cat.link} to={cat.link} className={`th-card category-card-clean has-exam-art ${cat.accent}`}>
+              <ExamCardArt scene={artForTestPath(cat.link)} />
               <h3 className="category-title-clean">{cat.title}</h3>
               <p className="category-desc-clean">{cat.desc}</p>
               <span className={`th-btn th-btn--sm th-btn--soft th-btn--block ${cat.accent}`}>

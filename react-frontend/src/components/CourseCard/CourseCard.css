@@ -40,6 +40,11 @@
   font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* Full-colour exam cover (components/common/ExamCardArt) above the title */
+.course-card.has-exam-art {
+  padding-top: calc(var(--exam-art-h) + 14px);
+}
+
 /* Hairline highlight along the top edge — copied verbatim from
    .th-scope .th-card::after in th-system.css (an inset shadow over the whole
    card, not a 1px strip). */
@@ -274,11 +279,25 @@
   padding: 3px 8px;
   border-radius: var(--r-pill, 999px);
   border: 1px solid #86d3a4;
-  max-width: 135px;
-  overflow: hidden;
-  text-overflow: ellipsis;
   box-sizing: border-box;
-  flex-shrink: 1;
+  flex-shrink: 0;
+}
+
+/* Purchase dates under the "Valid" pill. Each date stays on one line, so a
+   narrow card wraps at the dash instead of cutting the end date off. */
+.course-card__validity-block {
+  flex: 1 1 auto;
+}
+
+.course-card__validity-dates {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gov-text, #0f172a);
+}
+
+.course-card__validity-dates > span {
+  white-space: nowrap;
 }
 
 .course-card__validity--expired {

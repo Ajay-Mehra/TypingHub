@@ -273,6 +273,117 @@ header .nav-links a:not(.header-telegram-chip).active .nav-icon {
   outline-offset: 1px;
 }
 
+/* Exam Wise Test ▾ — the link keeps working; the caret (or hover on a mouse)
+   opens a small menu: All Exam Tests and the announced Exam-Day Simulation. */
+.nav-dropdown {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.nav-dropdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 22px;
+  margin-left: -4px;
+  padding: 0;
+  font-size: 9px;
+  color: #64748b;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.nav-dropdown-toggle:hover,
+.nav-dropdown.is-open .nav-dropdown-toggle {
+  color: #1d4ed8;
+}
+
+.nav-dropdown.is-open .nav-dropdown-toggle svg {
+  transform: rotate(180deg);
+}
+
+.nav-dropdown-toggle:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+.nav-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 6002;
+  min-width: 250px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid #e3e9f2;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.25);
+}
+
+/* Bridges the gap so moving the mouse down does not close the menu. */
+.nav-dropdown-menu::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 0;
+  right: 0;
+  height: 8px;
+}
+
+.nav-dropdown.is-open .nav-dropdown-menu {
+  display: block;
+}
+
+@media (hover: hover) and (min-width: 901px) {
+  .nav-dropdown:hover .nav-dropdown-menu {
+    display: block;
+  }
+}
+
+header .nav-links .nav-dropdown-menu .nav-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: #0f172a;
+  white-space: nowrap;
+  border-radius: 8px;
+}
+
+header .nav-links .nav-dropdown-menu a.nav-dropdown-item:hover {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+}
+
+header .nav-links .nav-dropdown-item--soon {
+  color: #64748b;
+  cursor: default;
+}
+
+.nav-dropdown-item--soon .nav-icon {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.nav-soon-badge {
+  margin-left: auto;
+  padding: 1px 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #92400e;
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  border-radius: 999px;
+}
+
 /* Compact LIVE Typing Test Link (Normal Nav Button Style with Blinking Live Badge) */
 .live-typing-test-btn {
   display: inline-flex;
@@ -567,6 +678,41 @@ body.nav-open {
   header .nav-links a.header-telegram-chip:focus-visible {
     background: #1c8fc8 !important;
     color: #ffffff !important;
+  }
+}
+
+/* Phone drawer: no caret; the announced item sits indented under Exam Wise
+   Test (All Exam Tests would repeat the parent link, so it is hidden). */
+@media (max-width: 900px) {
+  .nav-dropdown {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .nav-dropdown-toggle,
+  header .nav-links .nav-dropdown-item--desktop {
+    display: none !important;
+  }
+
+  .nav-dropdown-menu,
+  .nav-dropdown.is-open .nav-dropdown-menu {
+    display: block;
+    position: static;
+    min-width: 0;
+    padding: 0 0 0 22px;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .nav-dropdown-menu::before {
+    display: none;
+  }
+
+  header .nav-links .nav-dropdown-menu .nav-dropdown-item {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 14px;
   }
 }
 

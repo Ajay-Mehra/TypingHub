@@ -15,6 +15,9 @@ import { faWhatsapp, faTelegramPlane } from '@fortawesome/free-brands-svg-icons'
 import { relatedGuidesForRoute } from '../data/examRelatedGuides';
 import SectionHead from '../components/common/SectionHead';
 import FaqList from '../components/common/FaqList';
+import ExamCardArt from '../components/common/ExamCardArt';
+import { artForTestPath } from '../data/examCardArt';
+import { trendRankForTestPath } from '../data/examPopularity';
 
 import '../styles/th-system.css';
 import './ExamWiseTest.css';
@@ -389,7 +392,11 @@ const ExamWiseTest: React.FC = () => {
     }))
   };
 
-  const filteredExams = examCards.filter(exam => {
+  // Most-searched exams first (data/examPopularity.ts); the category pills
+  // above keep the original grouping order.
+  const trendingExams = [...examCards].sort((a, b) => trendRankForTestPath(a.link) - trendRankForTestPath(b.link));
+
+  const filteredExams = trendingExams.filter(exam => {
     const matchesSearch =
       exam.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       exam.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -684,12 +691,10 @@ const ExamWiseTest: React.FC = () => {
                 <Link
                   key={exam.id}
                   to={exam.link}
-                  className="th-card exam-card"
+                  className="th-card exam-card has-exam-art"
                   data-exam={exam.id}
                 >
-                  <div className="exam-icon">
-                    <FontAwesomeIcon icon={exam.icon} className="exam-icon-glyph" />
-                  </div>
+                  <ExamCardArt scene={artForTestPath(exam.link)} />
                   <h3 className="exam-title">{exam.title}</h3>
                   <p className="exam-desc">{exam.description}</p>
                   <span className="exam-start">Start Mock Test</span>

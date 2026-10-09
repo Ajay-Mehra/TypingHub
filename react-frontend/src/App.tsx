@@ -99,6 +99,7 @@ const ProductDetail = lazy(() => import('./pages/ProductDetail'));
 const IndividualBlog = lazy(() => import('./pages/IndividualBlog'));
 const Declaration = lazy(() => import('./pages/Declaration'));
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
+const PhotoCredits = lazy(() => import('./pages/PhotoCredits'));
 const UserDashboard = lazy(() => import('./components/UserDashboard/UserDashboard'));
 const TypingLevelPractice = lazy(() => import('./pages/TypingLevelPractice'));
 const TypingEnginePractice = lazy(() => import('./pages/TypingEnginePractice'));
@@ -373,6 +374,7 @@ const App = () => {
                           <Route path="/terms-of-service" element={<TermsOfService />} />
                           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                           <Route path="/refund-policy" element={<RefundPolicy />} />
+                          <Route path="/photo-credits" element={<PhotoCredits />} />
                           <Route path="/contact-us" element={<ContactUs />} />
                           <Route path="/support" element={<Support />} />
                           <Route path="/faq" element={<FAQ />} />
