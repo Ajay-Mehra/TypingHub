@@ -587,16 +587,7 @@ const CreateTest = () => {
             <div className="ct-tool-head">
               <div className="ct-tool-heading">
                 <div className="ct-title-row">
-                  <div className="ct-title-icon-badge" aria-hidden="true">
-                    <FontAwesomeIcon icon={faKeyboard} />
-                  </div>
-                  <div className="ct-title-text-group">
-                    <span className="ct-tool-status-pill">
-                      <span className="live-pulse-dot" aria-hidden="true" />
-                      FREE AI &amp; CUSTOM PASSAGE BUILDER
-                    </span>
-                    <h1>Create a Custom <span className="ct-title-highlight">Typing Test</span></h1>
-                  </div>
+                  <h1>Create a Custom <span className="ct-title-highlight">Typing Test</span></h1>
                 </div>
                 <p className="ct-tool-sub">
                   Generate realistic exam text with AI on any government syllabus, or paste your own custom Hindi and English passages.

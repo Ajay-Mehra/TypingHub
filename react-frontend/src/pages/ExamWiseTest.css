@@ -12,6 +12,15 @@
    ========================================================================== */
 .exam-wise-test-page {
   --ewt-page-pad: clamp(12px, 3vw, 28px);
+  /* Desktop type scale = Home.css:75-80. th-system.css defaults are a step
+     larger (16.5 / 15 / 14 / 13), which made this page read bigger than Home.
+     Phones keep the shared scale set at 900px below. */
+  --fs-h2: 20px;
+  --fs-h3: 16px;
+  --fs-body: 13.5px;
+  --fs-card: 13px;
+  --fs-sm: 12.5px;
+  --fs-pill: 10.5px;
 
   width: 100%;
   max-width: 100%;
@@ -73,189 +82,275 @@
 
 .exam-wise-test-page .page-heading-text p {
   margin: 0;
-  max-width: 560px;
   font-size: var(--fs-body);
   line-height: 1.6;
   color: var(--gov-subtext);
 }
 
-.exam-wise-test-page .page-heading-logos {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 8px;
-  background: #f6f9ff;
-  border: 1px solid #dde7f6;
-  border-radius: var(--r-md);
-}
-
-.exam-wise-test-page .org-logo-item {
+/* ============================================================================
+   3. STORE HEADER — search + category strip
+   Same dark two-row strip as the Typing Course page (TypingCourseLanding.css
+   "AMAZON-STYLE HEADER STRIP"), minus the account box.
+   ========================================================================== */
+.exam-wise-test-page .ewt-store-header-wrap {
+  width: calc(100% + (2 * var(--ewt-page-pad)));
+  /* bleeds over the page padding so the strip sits flush under the site header */
+  margin: -16px calc(-1 * var(--ewt-page-pad)) 16px;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.exam-wise-test-page .ewt-top-bar {
+  background: #0f172a;
+  padding: 10px var(--ewt-page-pad);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Three columns with equal side tracks keep the search centred on the page
+   even though only the left track holds content (no account box here). */
+.exam-wise-test-page .ewt-top-bar-inner {
+  max-width: min(var(--home-container), 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 780px) minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 62px;
-  padding: 8px 4px;
-  background: #ffffff;
-  border: 1px solid var(--gov-border);
-  border-radius: var(--r-sm);
+  gap: 16px;
 }
 
-.exam-wise-test-page .org-logo-item img {
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
+.exam-wise-test-page .ewt-location-box {
+  justify-self: start;
 }
 
-.exam-wise-test-page .org-logo-item span {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--gov-muted);
-}
-
-.exam-wise-test-page .org-logo-placeholder {
-  background: #f8fafc;
-  border-style: dashed;
-  box-shadow: none;
-}
-
-.exam-wise-test-page .logo-placeholder-box {
-  width: 26px;
-  height: 26px;
-  background: #eef2f7;
-  border-radius: 6px;
-}
-
-/* ============================================================================
-   3. TOOLBAR — category tabs + search
-   ========================================================================== */
-.exam-wise-test-page .exam-toolbar {
+.exam-wise-test-page .ewt-location-box {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 20px;
-}
-
-.exam-wise-test-page .category-tabs {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
   gap: 8px;
-}
-
-.exam-wise-test-page .cat-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: var(--btn-h-sm);
-  padding: var(--btn-pad-sm);
-  font-family: inherit;
-  font-size: var(--btn-fs-sm);
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  line-height: 1;
-  color: var(--gov-primary);
-  background: linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%);
-  border: 1px solid #cbd7e8;
-  border-radius: var(--btn-radius);
-  cursor: pointer;
-  box-sizing: border-box;
-  transition: background 0.18s var(--ease), border-color 0.18s var(--ease),
-    color 0.18s var(--ease), box-shadow 0.18s var(--ease), transform 0.18s var(--ease);
-}
-
-.exam-wise-test-page .cat-tab:hover {
-  border-color: #5b86d6;
-  background: linear-gradient(180deg, #f4f8ff 0%, #e8f0ff 100%);
-  transform: translateY(-1px);
-}
-
-.exam-wise-test-page .cat-tab.active {
+  padding: 4px 8px;
+  flex-shrink: 0;
   color: #ffffff;
-  background: linear-gradient(180deg, #2a4ba8 0%, #1e3a8a 100%);
-  border-color: #1a327a;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-.exam-wise-test-page .cat-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 18px;
-  padding: 0 5px;
-  font-family: var(--font-numeric);
-  font-size: 11px;
+.exam-wise-test-page .ewt-location-icon {
+  font-size: 18px;
+  color: #38bdf8;
+}
+
+.exam-wise-test-page .ewt-location-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.exam-wise-test-page .ewt-subtext {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.exam-wise-test-page .ewt-maintext {
+  font-size: 12.5px;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--gov-primary);
-  background: #eef4ff;
-  border-radius: var(--r-pill);
+  color: #ffffff;
 }
 
-.exam-wise-test-page .cat-tab.active .cat-count {
-  color: #1e3a8a;
-  background: #ffffff;
-}
-
-.exam-wise-test-page .search-input-wrap {
-  position: relative;
+.exam-wise-test-page .ewt-search-container {
+  grid-column: 2;
+  width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
-  flex: 0 1 300px;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  border: 2px solid transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.exam-wise-test-page .search-icon {
-  position: absolute;
-  left: 12px;
-  font-size: 13px;
-  color: var(--gov-muted);
-  pointer-events: none;
+.exam-wise-test-page .ewt-search-container:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
 }
 
-.exam-wise-test-page .search-input-wrap input {
-  width: 100%;
-  height: var(--btn-h);
-  padding: 0 12px 0 34px;
+.exam-wise-test-page .ewt-category-dropdown {
+  align-self: stretch;
+  background: #f1f5f9;
+  border: none;
+  border-right: 1px solid var(--gov-border);
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 10px 10px 10px 12px;
+  outline: none;
+  cursor: pointer;
+  max-width: 140px;
+}
+
+.exam-wise-test-page .ewt-search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 10px 14px;
   font-family: inherit;
   font-size: 13.5px;
-  color: var(--gov-text);
-  background: #ffffff;
-  border: 1px solid #cbd7e8;
-  border-radius: var(--btn-radius);
-  box-sizing: border-box;
-  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+  color: #0f172a;
+  background: transparent;
 }
 
-.exam-wise-test-page .search-input-wrap input::placeholder {
-  color: var(--gov-muted);
+.exam-wise-test-page .ewt-search-input::placeholder {
+  color: #64748b;
 }
 
-.exam-wise-test-page .search-input-wrap input:focus {
-  outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-}
-
-.exam-wise-test-page .search-count {
-  position: absolute;
-  right: 10px;
-  padding: 3px 8px;
+.exam-wise-test-page .ewt-search-count {
+  flex-shrink: 0;
+  padding: 1px 7px;
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
   color: var(--gov-primary);
   background: #eef4ff;
-  border: 1px solid #cddcf7;
+  border: 1px solid #bfdbfe;
   border-radius: var(--r-pill);
+}
+
+.exam-wise-test-page .ewt-clear-search {
+  align-self: stretch;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0 10px;
+}
+
+.exam-wise-test-page .ewt-clear-search:hover {
+  color: #0f172a;
+}
+
+.exam-wise-test-page .ewt-search-submit-btn {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border: none;
+  color: #ffffff;
+  padding: 10px 18px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.exam-wise-test-page .ewt-search-submit-btn:hover {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+}
+
+.exam-wise-test-page .ewt-subbar-nav {
+  background: #1e293b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 6px var(--ewt-page-pad);
+}
+
+.exam-wise-test-page .ewt-subbar-inner {
+  max-width: min(var(--home-container), 100%);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.exam-wise-test-page .ewt-subbar-inner::-webkit-scrollbar {
+  display: none;
+}
+
+.exam-wise-test-page .ewt-category-pill-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.exam-wise-test-page .ewt-subbar-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #cbd5e1;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.exam-wise-test-page .ewt-subbar-pill:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.exam-wise-test-page .ewt-subbar-pill:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 1px;
+}
+
+.exam-wise-test-page .ewt-subbar-pill.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+  font-weight: 700;
+}
+
+.exam-wise-test-page .ewt-subbar-icon {
+  font-size: 11px;
+}
+
+.exam-wise-test-page .ewt-pill-count {
+  min-width: 18px;
+  padding: 0 5px;
+  font-family: var(--font-numeric);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: var(--r-pill);
+}
+
+.exam-wise-test-page .ewt-subbar-pill.active .ewt-pill-count {
+  color: #1e3a8a;
+  background: #ffffff;
+}
+
+.exam-wise-test-page .ewt-subbar-trust-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #38bdf8;
+}
+
+.exam-wise-test-page .ewt-trust-tag-text {
+  animation: ewtTrustFadeIn 0.4s ease-out;
+}
+
+@keyframes ewtTrustFadeIn {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ============================================================================
@@ -670,10 +765,6 @@
     font-size: 22px;
   }
 
-  .exam-wise-test-page .page-heading-logos {
-    width: 100%;
-  }
-
   .exam-wise-test-page .ewt-support-strip {
     flex-direction: column;
     text-align: center;
@@ -682,35 +773,56 @@
 
 @media (max-width: 768px) {
   .exam-wise-test-page .ewt-faq-grid { --cols: 1; }
+}
 
-  .exam-wise-test-page .exam-toolbar {
-    flex-direction: column;
-    align-items: stretch;
+/* Store header on phones — mirrors TypingCourseLanding.css at 600px: the
+   search drops to its own row, the dropdown above the input, 44px targets and
+   16px text so iOS does not zoom on focus. */
+@media (max-width: 600px) {
+  .exam-wise-test-page .ewt-top-bar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .exam-wise-test-page .ewt-search-container {
+    flex: 1 0 100%;
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    align-items: center;
     min-width: 0;
   }
 
-  .exam-wise-test-page .search-input-wrap {
-    flex: 1 1 auto;
+  .exam-wise-test-page .ewt-category-dropdown {
+    grid-column: 1 / -1;
     width: 100%;
-    /* min-width:auto on a flex item resolves to the content width, which let
-       the tab row push the whole toolbar past the panel edge */
-    min-width: 0;
+    max-width: none;
+    min-height: 44px;
+    font-size: 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--gov-border);
   }
 
-  /* Tabs scroll sideways rather than stacking into a tall block */
-  .exam-wise-test-page .category-tabs {
+  .exam-wise-test-page .ewt-search-input {
+    grid-column: 1;
     width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: thin;
-    -webkit-overflow-scrolling: touch;
+    min-height: 44px;
+    font-size: 16px;
   }
 
-  .exam-wise-test-page .cat-tab {
-    flex-shrink: 0;
+  .exam-wise-test-page .ewt-clear-search,
+  .exam-wise-test-page .ewt-search-submit-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .exam-wise-test-page .ewt-search-submit-btn {
+    grid-column: 4;
+  }
+
+  .exam-wise-test-page .ewt-subbar-pill {
+    min-height: 36px;
   }
 }
 
@@ -734,8 +846,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .exam-wise-test-page .ewt-trust-tag-text {
+    animation: none;
+  }
+
   .exam-wise-test-page .exam-card,
-  .exam-wise-test-page .cat-tab,
+  .exam-wise-test-page .ewt-subbar-pill,
   .exam-wise-test-page .th-card,
   .exam-wise-test-page .th-btn,
   .exam-wise-test-page .faq-item {
@@ -743,7 +859,6 @@
   }
 
   .exam-wise-test-page .exam-card:hover,
-  .exam-wise-test-page .cat-tab:hover,
   .exam-wise-test-page .th-card:hover,
   .exam-wise-test-page .th-btn:hover {
     transform: none;
@@ -903,19 +1018,3 @@
   }
 }
 
-/* Board logos in the header strip: a little larger so they read */
-.exam-wise-test-page .org-logo-item {
-  width: 72px;
-  padding: 10px 6px 8px;
-}
-
-.exam-wise-test-page .org-logo-item img {
-  width: 34px;
-  height: 34px;
-}
-
-@media (max-width: 576px) {
-  .exam-wise-test-page .page-heading-logos {
-    justify-content: center;
-  }
-}

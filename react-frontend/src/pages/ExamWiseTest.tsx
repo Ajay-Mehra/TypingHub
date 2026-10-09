@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -7,8 +7,10 @@ import {
   faBalanceScale, faHospital, faShieldAlt, faGavel, faFileAlt, faClock,
   faChartLine, faBullseye, faCertificate, faMobileAlt, faBook, faKeyboard,
   faLaptopCode, faExclamationTriangle, faLightbulb, faQuestionCircle, faUsers,
-  faClipboardCheck, faHourglassHalf
+  faClipboardCheck, faHourglassHalf, faAward, faThLarge, faLandmark,
+  faBuilding, faMapMarkedAlt
 } from '@fortawesome/free-solid-svg-icons';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faWhatsapp, faTelegramPlane } from '@fortawesome/free-brands-svg-icons';
 import { relatedGuidesForRoute } from '../data/examRelatedGuides';
 import SectionHead from '../components/common/SectionHead';
@@ -51,9 +53,37 @@ const examFaqs = [
   }
 ];
 
+// Store-header category pills (same strip as the Typing Course page).
+const CATEGORY_ICONS: Record<string, IconDefinition> = {
+  All: faThLarge,
+  SSC: faGraduationCap,
+  Railway: faTrain,
+  Government: faLandmark,
+  Court: faGavel,
+  Police: faShieldAlt,
+  Medical: faHospital,
+  Central: faBuilding,
+  State: faMapMarkedAlt
+};
+
+const TRUST_PERKS = [
+  { icon: faKeyboard, text: 'TCS iON Standard Layouts' },
+  { icon: faClock, text: 'Timing and Error Rules From Each Notice' },
+  { icon: faAward, text: 'Instant Download Certificate' }
+];
+
 const ExamWiseTest: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
+  const [trustIndex, setTrustIndex] = useState(0);
+  const examGridRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const trustTimer = setInterval(() => {
+      setTrustIndex(prev => (prev + 1) % TRUST_PERKS.length);
+    }, 3000);
+    return () => clearInterval(trustTimer);
+  }, []);
 
   const examCards = [
     {
@@ -554,71 +584,100 @@ const ExamWiseTest: React.FC = () => {
         </script>
       </Helmet>
 
+      {/* Store header — same strip as the Typing Course page, without the account box */}
+      <div className="ewt-store-header-wrap">
+        <div className="ewt-top-bar">
+          <div className="ewt-top-bar-inner">
+            <div className="ewt-location-box">
+              <FontAwesomeIcon icon={faAward} className="ewt-location-icon" aria-hidden="true" />
+              <div className="ewt-location-text">
+                <span className="ewt-subtext">Government Exam Standards</span>
+                <strong className="ewt-maintext">Exam Skills Preparation</strong>
+              </div>
+            </div>
+
+            <form
+              className="ewt-search-container"
+              role="search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                examGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+            >
+              <select
+                className="ewt-category-dropdown"
+                value={activeCategory}
+                onChange={(e) => setActiveCategory(e.target.value)}
+                aria-label="Select exam category"
+              >
+                {categories.map(cat => (
+                  <option key={cat} value={cat}>{cat === 'All' ? 'All Exams' : cat}</option>
+                ))}
+              </select>
+
+              <input
+                type="text"
+                id="examSearchInput"
+                placeholder="Search exams — SSC CGL, High Court, Delhi Police, DSSSB..."
+                aria-label="Search exam typing tests"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="ewt-search-input"
+              />
+
+              {searchTerm && (
+                <>
+                  <span className="ewt-search-count" aria-live="polite">{filteredExams.length} found</span>
+                  <button type="button" className="ewt-clear-search" onClick={() => setSearchTerm('')} aria-label="Clear search">×</button>
+                </>
+              )}
+
+              <button type="submit" className="ewt-search-submit-btn" title="Search exams" aria-label="Search exams">
+                <FontAwesomeIcon icon={faSearch} aria-hidden="true" />
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div className="ewt-subbar-nav">
+          <div className="ewt-subbar-inner">
+            <div className="ewt-category-pill-list">
+              {categories.map(cat => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`ewt-subbar-pill${activeCategory === cat ? ' active' : ''}`}
+                  aria-pressed={activeCategory === cat}
+                  onClick={() => setActiveCategory(cat)}
+                >
+                  <FontAwesomeIcon icon={CATEGORY_ICONS[cat] || faFileAlt} className="ewt-subbar-icon" aria-hidden="true" />
+                  <span>{cat}</span>
+                  <span className="ewt-pill-count">
+                    {cat === 'All' ? examCards.length : examCards.filter(e => e.category === cat).length}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div className="ewt-subbar-trust-tag">
+              <FontAwesomeIcon icon={TRUST_PERKS[trustIndex].icon} className="ewt-trust-tag-icon" aria-hidden="true" />
+              <span key={trustIndex} className="ewt-trust-tag-text">{TRUST_PERKS[trustIndex].text}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <section className="panel">
-        {/* Page heading + logos */}
+        {/* Page heading */}
         <div className="page-heading">
           <div className="page-heading-text">
             <h1>Government Exam Typing Tests</h1>
             <p>Pick your exam and practise on an exam-style mock set up from its notice: timing, language and error rules.</p>
           </div>
-          <div className="page-heading-logos" aria-label="Exam boards covered">
-            <div className="org-logo-item">
-              <img src="/images/SSC.webp" alt="" aria-hidden="true" width={44} height={44}
-                onError={(e) => { (e.target as HTMLImageElement).src = '/images/SSC.png'; }} />
-              <span>SSC</span>
-            </div>
-            <div className="org-logo-item">
-              <img src="/images/RAILWAY.webp" alt="" aria-hidden="true" width={44} height={44}
-                onError={(e) => { (e.target as HTMLImageElement).src = '/images/RAILWAY.png'; }} />
-              <span>Railway</span>
-            </div>
-            <div className="org-logo-item">
-              <img src="/images/court.webp" alt="" aria-hidden="true" width={44} height={44}
-                onError={(e) => { (e.target as HTMLImageElement).src = '/images/court.png'; }} />
-              <span>Court</span>
-            </div>
-            <div className="org-logo-item">
-              <img src="/images/Cbse.webp" alt="" aria-hidden="true" width={44} height={44}
-                onError={(e) => { (e.target as HTMLImageElement).src = '/images/Cbse.png'; }} />
-              <span>CBSE</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Toolbar: category tabs (left) + search (right) */}
-        <div className="exam-toolbar">
-          <div className="category-tabs">
-            {categories.map(cat => (
-              <button
-                key={cat}
-                className={`cat-tab${activeCategory === cat ? ' active' : ''}`}
-                onClick={() => setActiveCategory(cat)}
-              >
-                {cat}
-                <span className="cat-count">
-                  {cat === 'All' ? examCards.length : examCards.filter(e => e.category === cat).length}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <div className="search-input-wrap">
-            <FontAwesomeIcon icon={faSearch} className="search-icon" aria-hidden="true" />
-            <input
-              type="text"
-              id="examSearchInput"
-              placeholder="Search exams..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            {searchTerm && (
-              <span className="search-count">{filteredExams.length} found</span>
-            )}
-          </div>
         </div>
 
         {/* Exams Grid */}
-        <div className="exams-section">
+        <div className="exams-section" ref={examGridRef}>
           <section className="panel-container">
             {filteredExams.length > 0 ? (
               filteredExams.map(exam => (
