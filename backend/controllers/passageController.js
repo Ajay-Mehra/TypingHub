@@ -134,69 +134,71 @@ const getValidCategories = () => [
   'Banking Exams Course', 'banking-exam-course', 'Banking Exams Typing Course', 'Banking Exam Course'
 ];
 
+const CATEGORY_ALIAS_MAP = {
+  // Tests (Strictly separate from Courses)
+  'ssc-cgl': ['SSC CGL', 'ssc-cgl', 'SSC CGL Tier-II', 'SSC CGL DEST', 'SSC CGL DEST Typing Test'],
+  'ssc-chsl': ['SSC CHSL', 'ssc-chsl', 'SSC CHSL Tier-II', 'SSC CHSL Typing Test'],
+  'rrb-ntpc': ['RRB NTPC', 'rrb-ntpc', 'RRB NTPC Typing Test', 'RRB NTPC Typing Skill Test'],
+  'junior-assistant': ['Junior Assistant', 'junior-assistant', 'Junior Assistant Typing Test'],
+  'superintendent': ['Superintendent', 'superintendent', 'Superintendent Typing Test'],
+  'junior-court-assistant': ['Junior Court Assistant', 'junior-court-assistant', 'Junior Court Assistant DEST', 'Supreme Court JCA', 'supreme-court-jca'],
+  'supreme-court-jca': ['Supreme Court JCA', 'supreme-court-jca', 'Supreme Court JCA Typing Test', 'Junior Court Assistant', 'junior-court-assistant', 'supreme-court', 'Supreme Court'],
+  'up-police': ['UP Police', 'up-police', 'UP Police ASI / Clerk', 'UP Police Typing Test', 'UP Police Computer Operator'],
+  'bihar-police': ['Bihar Police', 'bihar-police', 'Bihar Police Typist', 'Bihar Police Typing Test'],
+  'aiims-crc': ['AIIMS CRC', 'aiims-crc', 'AIIMS CRC Typist', 'AIIMS CRC & DEO Typing Test'],
+  'allahabad-high-court': ['Allahabad High Court', 'allahabad-high-court', 'Allahabad High Court (AHC)', 'Allahabad High Court Typing Test'],
+  'kvs-nvs': ['KVS / NVS', 'kvs-nvs', 'KVS', 'KVS JSA', 'KVS / NVS (LDC / JSA)', 'KVS / NVS JSA Typing Test'],
+  'delhi-police-hcm': ['Delhi Police HCM', 'delhi-police-hcm', 'Delhi Police', 'Delhi Police HCM Typing Test'],
+  'epfo-ssa': ['EPFO SSA', 'epfo-ssa', 'EPFO', 'EPFO SSA Skill Test', 'EPFO SSA Typing Test'],
+  'rsmssb-ldc': ['RSMSSB LDC', 'rsmssb-ldc', 'RSSB / RSMSSB LDC (Rajasthan)', 'RSMSSB / RSSB LDC Typing Test'],
+  'upsssc-ja': ['UPSSSC Junior Assistant', 'upsssc-ja', 'UPSSSC Junior Assistant (UP)', 'UPSSSC Junior Assistant Typing Test'],
+  'mp-cpct': ['MP CPCT', 'mp-cpct', 'MP PEB / CPCT (MP)', 'MP CPCT Typing Test'],
+  'psssb-clerk': ['PSSSB Clerk', 'psssb-clerk', 'Punjab SSSC / PSSSB Clerk', 'PSSSB Clerk Typing Test'],
+  'district-court': ['District Court', 'district-court', 'District Court Legal Typing Test', 'District & Sessions Court Typing Test'],
+  'delhi-high-court': ['Delhi High Court', 'delhi-high-court', 'Delhi High Court (DHC)', 'Delhi High Court Typing Test'],
+  'patna-high-court': ['Patna High Court', 'patna-high-court', 'Patna High Court Assistant Test', 'Patna High Court Typing Test'],
+  'rajasthan-high-court': ['Rajasthan High Court', 'rajasthan-high-court', 'Rajasthan High Court (RHC)', 'Rajasthan High Court Clerk Test'],
+  'punjab-haryana-high-court': ['Punjab & Haryana High Court', 'punjab-haryana-high-court', 'Punjab & Haryana HC', 'Punjab & Haryana High Court Test'],
+  'mp-high-court': ['MP High Court', 'mp-high-court', 'MP High Court (MPH)', 'MP High Court AG-III Test'],
+  'bombay-high-court': ['Bombay High Court', 'bombay-high-court', 'Bombay High Court (BHC)', 'Bombay High Court Clerk Test'],
+  'banking-exam': ['Banking Exam', 'banking-exam', 'Banking Exams', 'Banking Exams (IBPS / SBI / RBI)', 'Banking Exams Typing Test'],
+  'typing-test': ['Typing Test', 'typing-test', 'general', 'General', 'General Typing Test'],
+  'certificate-test': ['Certificate Test', 'certificate-test', 'Typing Certificate Test'],
+  'create-test': ['Create Test', 'create-test', 'Custom / Create Test'],
+
+  // Courses (Strictly separate from Tests)
+  'ssc-cgl-course': ['SSC CGL Course', 'ssc-cgl-course', 'SSC CGL Typing Course'],
+  'ssc-chsl-course': ['SSC CHSL Course', 'ssc-chsl-course', 'SSC CHSL Typing Course'],
+  'rrb-ntpc-course': ['RRB NTPC Course', 'rrb-ntpc-course', 'RRB NTPC Typing Course'],
+  'junior-assistant-course': ['Junior Assistant Course', 'junior-assistant-course', 'Junior Assistant Typing Course'],
+  'superintendent-course': ['Superintendent Course', 'superintendent-course', 'Superintendent Typing Course'],
+  'junior-court-assistant-course': ['Junior Court Assistant Course', 'junior-court-assistant-course', 'Supreme Court JCA Typing Course', 'Supreme Court JCA Course'],
+  'up-police-course': ['UP Police Course', 'up-police-course', 'UP Police Typing Course'],
+  'bihar-police-course': ['Bihar Police Course', 'bihar-police-course', 'Bihar Police Typing Course'],
+  'aiims-crc-course': ['AIIMS CRC Course', 'aiims-crc-course', 'AIIMS CRC Typing Course'],
+  'allahabad-high-court-course': ['Allahabad High Court Course', 'allahabad-high-court-course', 'Allahabad High Court Typing Course'],
+  'delhi-police-hcm-course': ['Delhi Police HCM Course', 'delhi-police-hcm-course', 'Delhi Police HCM Typing Course'],
+  'epfo-ssa-course': ['EPFO SSA Course', 'epfo-ssa-course', 'EPFO SSA Typing Course'],
+  'kvs-nvs-course': ['KVS / NVS Course', 'kvs-nvs-course', 'KVS / NVS Typing Course'],
+  'mp-cpct-course': ['MP CPCT Course', 'mp-cpct-course', 'MP CPCT Typing Course'],
+  'banking-exam-course': ['Banking Exams Course', 'banking-exam-course', 'Banking Exams Typing Course', 'Banking Exam Course'],
+  'complete-typing-course': [
+    'Complete Typing Course',
+    'complete-typing-course',
+    'complete-typing',
+    'Complete Typing Course — Level 30',
+    'level-30',
+    'Level 30'
+  ]
+};
+
 // Helper: expand a requested category string to all matching DB variants (Title Case, kebab-case, course names, etc.)
 const getCategoryAliases = (testType) => {
   if (!testType) return [];
   const raw = testType.trim();
   const norm = raw.toLowerCase().replace(/\s+/g, '-');
   
-  const aliasMap = {
-    // Tests (Strictly separate from Courses)
-    'ssc-cgl': ['SSC CGL', 'ssc-cgl', 'SSC CGL Tier-II', 'SSC CGL DEST', 'SSC CGL DEST Typing Test'],
-    'ssc-chsl': ['SSC CHSL', 'ssc-chsl', 'SSC CHSL Tier-II', 'SSC CHSL Typing Test'],
-    'rrb-ntpc': ['RRB NTPC', 'rrb-ntpc', 'RRB NTPC Typing Test', 'RRB NTPC Typing Skill Test'],
-    'junior-assistant': ['Junior Assistant', 'junior-assistant', 'Junior Assistant Typing Test'],
-    'superintendent': ['Superintendent', 'superintendent', 'Superintendent Typing Test'],
-    'junior-court-assistant': ['Junior Court Assistant', 'junior-court-assistant', 'Junior Court Assistant DEST', 'Supreme Court JCA', 'supreme-court-jca'],
-    'supreme-court-jca': ['Supreme Court JCA', 'supreme-court-jca', 'Supreme Court JCA Typing Test', 'Junior Court Assistant', 'junior-court-assistant', 'supreme-court', 'Supreme Court'],
-    'up-police': ['UP Police', 'up-police', 'UP Police ASI / Clerk', 'UP Police Typing Test', 'UP Police Computer Operator'],
-    'bihar-police': ['Bihar Police', 'bihar-police', 'Bihar Police Typist', 'Bihar Police Typing Test'],
-    'aiims-crc': ['AIIMS CRC', 'aiims-crc', 'AIIMS CRC Typist', 'AIIMS CRC & DEO Typing Test'],
-    'allahabad-high-court': ['Allahabad High Court', 'allahabad-high-court', 'Allahabad High Court (AHC)', 'Allahabad High Court Typing Test'],
-    'kvs-nvs': ['KVS / NVS', 'kvs-nvs', 'KVS', 'KVS JSA', 'KVS / NVS (LDC / JSA)', 'KVS / NVS JSA Typing Test'],
-    'delhi-police-hcm': ['Delhi Police HCM', 'delhi-police-hcm', 'Delhi Police', 'Delhi Police HCM Typing Test'],
-    'epfo-ssa': ['EPFO SSA', 'epfo-ssa', 'EPFO', 'EPFO SSA Skill Test', 'EPFO SSA Typing Test'],
-    'rsmssb-ldc': ['RSMSSB LDC', 'rsmssb-ldc', 'RSSB / RSMSSB LDC (Rajasthan)', 'RSMSSB / RSSB LDC Typing Test'],
-    'upsssc-ja': ['UPSSSC Junior Assistant', 'upsssc-ja', 'UPSSSC Junior Assistant (UP)', 'UPSSSC Junior Assistant Typing Test'],
-    'mp-cpct': ['MP CPCT', 'mp-cpct', 'MP PEB / CPCT (MP)', 'MP CPCT Typing Test'],
-    'psssb-clerk': ['PSSSB Clerk', 'psssb-clerk', 'Punjab SSSC / PSSSB Clerk', 'PSSSB Clerk Typing Test'],
-    'district-court': ['District Court', 'district-court', 'District Court Legal Typing Test', 'District & Sessions Court Typing Test'],
-    'delhi-high-court': ['Delhi High Court', 'delhi-high-court', 'Delhi High Court (DHC)', 'Delhi High Court Typing Test'],
-    'patna-high-court': ['Patna High Court', 'patna-high-court', 'Patna High Court Assistant Test', 'Patna High Court Typing Test'],
-    'rajasthan-high-court': ['Rajasthan High Court', 'rajasthan-high-court', 'Rajasthan High Court (RHC)', 'Rajasthan High Court Clerk Test'],
-    'punjab-haryana-high-court': ['Punjab & Haryana High Court', 'punjab-haryana-high-court', 'Punjab & Haryana HC', 'Punjab & Haryana High Court Test'],
-    'mp-high-court': ['MP High Court', 'mp-high-court', 'MP High Court (MPH)', 'MP High Court AG-III Test'],
-    'bombay-high-court': ['Bombay High Court', 'bombay-high-court', 'Bombay High Court (BHC)', 'Bombay High Court Clerk Test'],
-    'banking-exam': ['Banking Exam', 'banking-exam', 'Banking Exams', 'Banking Exams (IBPS / SBI / RBI)', 'Banking Exams Typing Test'],
-    'typing-test': ['Typing Test', 'typing-test', 'general', 'General', 'General Typing Test'],
-    'certificate-test': ['Certificate Test', 'certificate-test', 'Typing Certificate Test'],
-    'create-test': ['Create Test', 'create-test', 'Custom / Create Test'],
-
-    // Courses (Strictly separate from Tests)
-    'ssc-cgl-course': ['SSC CGL Course', 'ssc-cgl-course', 'SSC CGL Typing Course'],
-    'ssc-chsl-course': ['SSC CHSL Course', 'ssc-chsl-course', 'SSC CHSL Typing Course'],
-    'rrb-ntpc-course': ['RRB NTPC Course', 'rrb-ntpc-course', 'RRB NTPC Typing Course'],
-    'junior-assistant-course': ['Junior Assistant Course', 'junior-assistant-course', 'Junior Assistant Typing Course'],
-    'superintendent-course': ['Superintendent Course', 'superintendent-course', 'Superintendent Typing Course'],
-    'junior-court-assistant-course': ['Junior Court Assistant Course', 'junior-court-assistant-course', 'Supreme Court JCA Typing Course', 'Supreme Court JCA Course'],
-    'up-police-course': ['UP Police Course', 'up-police-course', 'UP Police Typing Course'],
-    'bihar-police-course': ['Bihar Police Course', 'bihar-police-course', 'Bihar Police Typing Course'],
-    'aiims-crc-course': ['AIIMS CRC Course', 'aiims-crc-course', 'AIIMS CRC Typing Course'],
-    'allahabad-high-court-course': ['Allahabad High Court Course', 'allahabad-high-court-course', 'Allahabad High Court Typing Course'],
-    'delhi-police-hcm-course': ['Delhi Police HCM Course', 'delhi-police-hcm-course', 'Delhi Police HCM Typing Course'],
-    'epfo-ssa-course': ['EPFO SSA Course', 'epfo-ssa-course', 'EPFO SSA Typing Course'],
-    'kvs-nvs-course': ['KVS / NVS Course', 'kvs-nvs-course', 'KVS / NVS Typing Course'],
-    'mp-cpct-course': ['MP CPCT Course', 'mp-cpct-course', 'MP CPCT Typing Course'],
-    'banking-exam-course': ['Banking Exams Course', 'banking-exam-course', 'Banking Exams Typing Course', 'Banking Exam Course'],
-    'complete-typing-course': [
-      'Complete Typing Course',
-      'complete-typing-course',
-      'complete-typing',
-      'Complete Typing Course — Level 30',
-      'level-30',
-      'Level 30'
-    ]
-  };
+  const aliasMap = CATEGORY_ALIAS_MAP;
 
   let matched = aliasMap[norm] || [];
   if (matched.length === 0) {
@@ -218,7 +220,40 @@ const getCategoryAliases = (testType) => {
 };
 
 
-// Get all passages (public)
+/**
+ * The course a passage category belongs to, or null for a free test category.
+ *
+ * Course passages are the paid product; they were served to anyone who called
+ * /api/passages/test/<Course category>. Unknown categories that mention a
+ * course or a course level are treated as paid so a new alias cannot leak.
+ */
+const COURSE_KEY_TO_COURSE_ID = {
+  'junior-court-assistant-course': 'supreme-court',
+  'complete-typing-course': 'complete-typing-course'
+};
+
+const coursePassageCourseId = (testType) => {
+  if (!testType || typeof testType !== 'string') return null;
+  const raw = testType.trim();
+  const lower = raw.toLowerCase();
+  const norm = lower.replace(/s+/g, '-');
+  let key = CATEGORY_ALIAS_MAP[norm] ? norm : null;
+  if (!key) {
+    for (const [k, aliases] of Object.entries(CATEGORY_ALIAS_MAP)) {
+      if (aliases.some((a) => a.toLowerCase().replace(/s+/g, '-') === norm || a.toLowerCase() === lower)) {
+        key = k;
+        break;
+      }
+    }
+  }
+  if (key) {
+    if (!key.endsWith('-course')) return null;
+    return COURSE_KEY_TO_COURSE_ID[key] || key.replace(/-course$/, '');
+  }
+  return /course|level[s-]*d/i.test(raw) ? 'unknown-course' : null;
+};
+
+// Get all passages (admin only: the list includes paid course passages)
 const getAllPassages = async (req, res) => {
   try {
     const cacheKey = 'passages:all';
@@ -684,6 +719,7 @@ const bulkDeletePassages = async (req, res) => {
 };
 
 module.exports = {
+  coursePassageCourseId,
   getAllPassages,
   getPassageById,
   createPassage,

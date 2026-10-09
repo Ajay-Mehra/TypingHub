@@ -51,6 +51,8 @@ export interface TypingEngineProps {
   hidePauseRestart?: boolean;
   /** Starts the attempt as soon as the passage is ready. */
   autoStart?: boolean;
+  /** Called each time a run starts (Start or Restart, not resume after Pause). */
+  onStart?: () => void;
   onTestComplete?: (results: Record<string, unknown>) => void;
 }
 
@@ -64,6 +66,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   certificateStageBanner,
   hidePauseRestart,
   autoStart,
+  onStart,
   onTestComplete,
 }) => {
   const [showReportModal, setShowReportModal] = useState(false);
@@ -112,6 +115,13 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
       startTest();
     }
   }, [autoStart, passages, isRunning, isSubmitted, startTest]);
+
+  // A run starts when isRunning goes from false to true; Pause keeps it true.
+  const wasRunningRef = useRef(false);
+  useEffect(() => {
+    if (isRunning && !wasRunningRef.current && onStart) onStart();
+    wasRunningRef.current = isRunning;
+  }, [isRunning, onStart]);
 
   const completeCallback = onTestComplete || config.onTestComplete;
   const hasCalledCallbackRef = useRef(false);

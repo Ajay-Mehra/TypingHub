@@ -261,6 +261,10 @@
 
         var loaded = false;
         var events = ['pointerdown', 'keydown', 'touchstart'];
+        // No ads on paid course pages (owner's rule) or on private and
+        // near-empty pages (AdSense allows ads only beside real content).
+        var AD_FREE = /^\/(courses(\/|$)|typing-course(\/|$)|user(\/|$)|affiliate(\/|$)|request-a-course|admin|products?\/|typegear\/product\/)/;
+        window.thAdsAllowed = function (path) { return !AD_FREE.test(path || '/'); };
 
         function appendScript(src, id, crossOrigin) {
           if (document.getElementById(id)) return;
@@ -272,13 +276,22 @@
           document.head.appendChild(script);
         }
 
+        function loadAds() {
+          var path = (window.location && window.location.pathname) || '/';
+          if (!window.thAdsAllowed(path)) return;
+          appendScript('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9840881106215536', 'th-google-adsense', 'anonymous');
+        }
+        // The router calls this after each navigation, so a visit that started
+        // on an ad-free page still gets ads once it reaches an ordinary page.
+        window.thMaybeLoadAds = function () { if (loaded) loadAds(); };
+
         function load() {
           if (loaded) return;
           loaded = true;
           events.forEach(function (eventName) {
             window.removeEventListener(eventName, load, { capture: true, passive: true });
           });
-          appendScript('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9840881106215536', 'th-google-adsense', 'anonymous');
+          loadAds();
           window.cId = "308011";
           appendScript('https://cdn0.cuelinks.com/js/cuelinksv2.js', 'th-cuelinks');
         }

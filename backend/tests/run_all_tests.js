@@ -6,6 +6,12 @@ const { runCoursePurchaseAdminTests } = require('./course_purchase_admin.test');
 const { runAdminDepartmentTests } = require('./admin_departments.test');
 const { runCoursePresentationTests } = require('./course_presentation.test');
 const { runCoursePageIdTests } = require('./course_page_ids.test');
+const { runCoursePassageGateTests } = require('./course_passage_gate.test');
+const { runAccountSecurityTests } = require('./account_security.test');
+const { runTrustedProxyTests } = require('./trusted_proxies.test');
+const { runDbBackupTests } = require('./db_backup.test');
+const { runCertificateAttemptTests } = require('./certificate_attempts.test');
+const { runTypingScoringSyncTests } = require('./typing_scoring_sync.test');
 
 // Helper to make async HTTP GET requests
 const getJson = (url) => {
@@ -99,6 +105,18 @@ async function runTests() {
   } catch (err) {
     failed++;
     console.error('Course entitlement tests failed with error:', err);
+  }
+
+  try {
+    await runCoursePassageGateTests(assert);
+    await runAccountSecurityTests(assert);
+    runTrustedProxyTests(assert);
+    await runDbBackupTests(assert);
+    await runCertificateAttemptTests(assert);
+    runTypingScoringSyncTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Course passage gate tests failed with error:', err);
   }
 
   try {

@@ -33,11 +33,10 @@ export const downloadRenderedCertificate = async ({
     if (document.fonts) {
       await document.fonts.ready;
       await Promise.allSettled([
-        document.fonts.load('400 48px "Alex Brush"'),
-        document.fonts.load('500 34px "Sacramento"'),
-        document.fonts.load('800 27px "Cinzel"'),
-        document.fonts.load('600 13px "Roboto Serif"'),
-        document.fonts.load('600 11px "Montserrat"')
+        document.fonts.load('400 36px "Sacramento"'),
+        document.fonts.load('800 34px "Montserrat"'),
+        document.fonts.load('600 15px "Inter"'),
+        document.fonts.load('400 15px "Inter"')
       ]);
     }
 

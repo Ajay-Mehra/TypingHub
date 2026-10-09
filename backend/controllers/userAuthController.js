@@ -102,6 +102,8 @@ const register = async (req, res) => {
       email,
       mobile,
       password: password, // Plain password - will be hashed by pre-save hook
+      // Nobody has proved they own this email yet; see the Google sign-in path.
+      isEmailVerified: email ? false : undefined,
       registrationDate: new Date()
     });
 
@@ -353,6 +355,8 @@ const resetPasswordWithOtp = async (req, res) => {
     user.otpAttempts = 0;
     user.otpVerified = false;
     user.refreshTokenHash = null;
+    // The OTP went to this email, so its owner is the one resetting.
+    if (email) user.isEmailVerified = true;
     // Invalidate every token minted before the reset. Without bumping
     // tokenVersion, an attacker who already held an access token kept full
     // access for up to 12 hours after the victim changed their password.
@@ -730,6 +734,18 @@ const googleLogin = async (req, res) => {
       await user.save();
       createdNewUser = true;
     } else {
+      // Anyone could register a password account with someone else's email,
+      // and Google sign-in by the real owner then opened that same account
+      // while the squatter kept the password. When a password account was
+      // never verified, Google proves the owner: replace the password and end
+      // every session the squatter holds.
+      if (user.isEmailVerified === false) {
+        user.password = `${crypto.randomBytes(24).toString('base64url')}G!`;
+        user.refreshTokenHash = null;
+        user.tokenVersion = (user.tokenVersion || 0) + 1;
+        await UserSession.deleteMany({ userId: user._id });
+      }
+      user.isEmailVerified = true;
       user.lastLogin = new Date();
       await user.save();
     }

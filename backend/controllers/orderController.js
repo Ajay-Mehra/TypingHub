@@ -318,14 +318,16 @@ exports.getMyOrders = async (req, res) => {
     }
     
     const userId = req.user._id;
-    const userMobile = req.user.mobile || '';
     const userEmail = req.user.email || '';
 
+    // Orders used to be matched on the profile mobile and email too, but a
+    // user can type any mobile into their profile and sign up with any email,
+    // which exposed other people's names, phones and addresses. Guest orders
+    // are now linked by email only once the account has proved it owns it.
     const queryConditions = [{ user: userId }];
-    if (userMobile) queryConditions.push({ 'shippingAddress.mobile': userMobile });
-    if (userEmail) {
-      queryConditions.push({ 'shippingAddress.email': userEmail });
-      queryConditions.push({ guestEmail: userEmail });
+    if (userEmail && req.user.isEmailVerified === true) {
+      queryConditions.push({ user: null, guestEmail: userEmail });
+      queryConditions.push({ user: null, 'shippingAddress.email': userEmail });
     }
 
     const orders = await Order.find({ $or: queryConditions }).sort({ createdAt: -1 });

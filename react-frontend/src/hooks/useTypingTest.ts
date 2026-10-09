@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { API_CONFIG } from '../config/api';
+import { getAccessToken } from '../utils/authToken';
 import { alignTexts } from '../typing/alignText';
 import { alignmentToTypingStats, buildForensicReport } from '../typing/buildForensicReport';
 import { ForensicReport, PassageHighlight, SscTypingStats } from '../typing/alignmentTypes';
@@ -322,8 +323,11 @@ export const useTypingTest = (config: TestConfig) => {
     }
 
     try {
+      // Course passages are served only to buyers, so send the session when there is one.
+      const token = getAccessToken();
       const response = await fetch(
-        `${API_CONFIG.BASE_URL}/passages/test/${encodeURIComponent(config.passageCategory)}`
+        `${API_CONFIG.BASE_URL}/passages/test/${encodeURIComponent(config.passageCategory)}`,
+        token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
       );
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();

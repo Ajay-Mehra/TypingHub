@@ -173,6 +173,37 @@ for (const hostname of ['typinghub.in', 'localhost']) {
   assert.equal(appended[0].crossOrigin, 'anonymous');
 }
 
+// Course pages and private/near-empty pages never load AdSense; other partner
+// scripts still load, and the router can bring ads back on an ordinary page.
+for (const [pathname, wantsAds] of [['/courses/ssc-cgl', false], ['/typing-course', false], ['/user/dashboard', false], ['/ssc-cgl-test', true]]) {
+  const appended = [];
+  const timers = [];
+  const context = {
+    location: { hostname: 'typinghub.in', pathname },
+    document: {
+      readyState: 'complete',
+      createElement: () => ({}),
+      getElementById: id => appended.find(script => script.id === id),
+      head: { appendChild: script => appended.push(script) },
+      addEventListener: () => {}
+    },
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    setTimeout: (handler, delay) => timers.push({ handler, delay })
+  };
+  context.window = context;
+  vm.runInNewContext(adsBootstrap, context);
+  timers[0].handler();
+  const ids = appended.map(script => script.id);
+  assert.equal(ids.includes('th-google-adsense'), wantsAds, `${pathname} ${wantsAds ? 'loads' : 'must not load'} AdSense`);
+  assert.ok(ids.includes('th-cuelinks'), `${pathname} still loads the partner link script`);
+  if (!wantsAds) {
+    context.location.pathname = '/typing-test';
+    context.thMaybeLoadAds();
+    assert.ok(appended.some(script => script.id === 'th-google-adsense'), 'Leaving an ad-free page loads AdSense for the ordinary page');
+  }
+}
+
 // Read one Helmet directive without importing server.js or connecting to Mongo.
 // Anchoring on the closing bracket's own line keeps sibling arrays out of the match.
 const source = fs.readFileSync(path.join(frontend, '../backend/server.js'), 'utf8');

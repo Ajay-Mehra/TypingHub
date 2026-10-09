@@ -29,6 +29,19 @@ import FaqList from '../components/common/FaqList';
 import '../styles/th-system.css';
 import './TypingCertificateTest.css';
 
+// The server times and scores every stage (see backend/utils/certificateAttempts.js);
+// the certificate is issued only from the three stages it recorded.
+const ATTEMPT_KEY = 'certAttemptId';
+const postJson = async (url: string, body?: unknown) => {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  const data = await response.json().catch(() => ({}));
+  return { ok: response.ok, data };
+};
+
 interface TestResultStage {
   stage: number;
   netSpeed: number;
@@ -80,6 +93,36 @@ const TypingCertificateTest = () => {
   // Drives the banner's colour and icon. Sniffing the message text for
   // 'Disqualified' used to show a green tick on a failed stage.
   const [stageFailed, setStageFailed] = useState<boolean>(false);
+  const [scoringStage, setScoringStage] = useState<boolean>(false);
+  const attemptIdRef = useRef<string | null>(null);
+  const stageStartRef = useRef<Promise<boolean> | null>(null);
+
+  const ensureAttempt = async (): Promise<string | null> => {
+    if (attemptIdRef.current) return attemptIdRef.current;
+    const { ok, data } = await postJson('/api/certificates/attempts');
+    if (!ok || !data.attemptId) return null;
+    attemptIdRef.current = data.attemptId;
+    try { localStorage.setItem(ATTEMPT_KEY, data.attemptId); } catch { /* private mode */ }
+    return data.attemptId;
+  };
+
+  // Called by the typing engine when the stage timer starts (or restarts).
+  const handleStageStart = () => {
+    stageStartRef.current = (async () => {
+      try {
+        if (stage === 1 && stageResults.length === 0) {
+          // A fresh Stage 1 is a fresh sitting.
+          attemptIdRef.current = null;
+        }
+        const id = await ensureAttempt();
+        if (!id) return false;
+        const { ok } = await postJson(`/api/certificates/attempts/${id}/stages/${stage}/start`);
+        return ok;
+      } catch {
+        return false;
+      }
+    })();
+  };
   
   // Form modal state
   const [showCandidateModal, setShowCandidateModal] = useState<boolean>(false);
@@ -143,29 +186,35 @@ const TypingCertificateTest = () => {
     }
   };
 
-  const handleTestComplete = (results: Record<string, unknown>) => {
-    const netSpeed = Math.round((results.netSpeed as number) || 0);
-    const accuracy = Math.round((results.accuracy as number) || 0);
-    const mistakes = (results.mistakes as number) || 0;
-    const totalWords = (results.totalWords as number) || 0;
-
-    const MIN_WORDS = 150;
-    const MIN_WPM = 20;
-    const MIN_ACCURACY = 75;
-
-    if (totalWords < MIN_WORDS || netSpeed < MIN_WPM || accuracy < MIN_ACCURACY) {
-      let failReason = '';
-      if (totalWords < MIN_WORDS) {
-        failReason = `Typed ${totalWords} words (Minimum ${MIN_WORDS} words required for official certification).`;
-      } else if (netSpeed < MIN_WPM) {
-        failReason = `Net speed ${netSpeed} WPM is below minimum ${MIN_WPM} WPM benchmark.`;
+  const handleTestComplete = async (results: Record<string, unknown>) => {
+    setScoringStage(true);
+    let score: { netSpeed: number; accuracy: number; mistakes: number; passed: boolean; reason?: string } | null = null;
+    let failure = '';
+    try {
+      const started = stageStartRef.current ? await stageStartRef.current : false;
+      const id = attemptIdRef.current;
+      if (!started || !id) {
+        failure = 'This stage could not be recorded (connection problem when it started).';
       } else {
-        failReason = `Accuracy ${accuracy}% is below minimum ${MIN_ACCURACY}% threshold.`;
+        const { ok, data } = await postJson(`/api/certificates/attempts/${id}/stages/${stage}/finish`, {
+          typedText: String(results.typedText || ''),
+          backspaces: Number(results.backspaces) || 0
+        });
+        if (ok) score = data;
+        else failure = data.message || 'This stage could not be scored.';
       }
+    } catch {
+      failure = 'Network error while scoring this stage.';
+    } finally {
+      setScoringStage(false);
+    }
+
+    if (!score || !score.passed) {
       setStageFailed(true);
-      setStageNotification(`Stage ${stage} disqualified: ${failReason} Please retake Stage ${stage}.`);
+      setStageNotification(`Stage ${stage} not passed: ${score ? score.reason : failure} Please retake Stage ${stage}.`);
       return;
     }
+    const { netSpeed, accuracy, mistakes } = score;
 
     const newResult: TestResultStage = { stage, netSpeed, accuracy, mistakes };
     const updatedResults = [...stageResults, newResult];
@@ -233,21 +282,18 @@ const TypingCertificateTest = () => {
     setSubmitting(true);
 
     try {
-      const avgWpm = stageResults.length > 0
-        ? Math.round(stageResults.reduce((sum, r) => sum + r.netSpeed, 0) / stageResults.length)
-        : 30;
-      const avgAccuracy = stageResults.length > 0
-        ? Math.round(stageResults.reduce((sum, r) => sum + r.accuracy, 0) / stageResults.length)
-        : 90;
-
+      let attemptId = attemptIdRef.current;
+      if (!attemptId) {
+        try { attemptId = localStorage.getItem(ATTEMPT_KEY); } catch { attemptId = null; }
+      }
+      // Speed and accuracy are taken from the server-scored stages.
       const payload = {
         userName: fullName.trim(),
         fatherName: fatherName.trim(),
+        relationType,
         mobileNumber: isMobile(contact) ? contact : '',
         email: isEmail(contact) ? contact : '',
-        typingSpeed: avgWpm,
-        accuracy: avgAccuracy,
-        testResults: stageResults
+        attemptId
       };
 
       const response = await fetch('/api/certificates/generate', {
@@ -321,8 +367,12 @@ const TypingCertificateTest = () => {
         hideReportModal={true}
         hideSubmitButton={true}
         certificateStageBanner={`TypingHub Certificate Assessment — Stage ${stage} of 3`}
+        onStart={handleStageStart}
         onTestComplete={handleTestComplete}
       />
+      {scoringStage && (
+        <p className="cert-scoring-note" role="status">Checking your stage result…</p>
+      )}
 
       {/* ── Candidate data modal ───────────────────────────────────────────
           Rendered outside the zoomed page wrapper on purpose: the certificate

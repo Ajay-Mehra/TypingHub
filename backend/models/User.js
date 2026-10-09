@@ -152,6 +152,12 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: null
   },
+  // true once the owner has proved control of the email (Google sign-in or an
+  // emailed OTP); false for a password sign-up nobody has verified yet. No
+  // default: accounts created before this field existed stay undefined.
+  isEmailVerified: {
+    type: Boolean
+  },
   tokenVersion: {
     type: Number,
     default: 0

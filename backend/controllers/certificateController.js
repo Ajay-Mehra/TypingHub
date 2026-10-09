@@ -7,6 +7,8 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { resolveEntitlement } = require('../middleware/courseAccessMiddleware');
+const CertificateAttempt = require('../models/CertificateAttempt');
+const certificateAttempts = require('../utils/certificateAttempts');
 
 // A certificate is a credential. Everything below assumes it must be durably
 // persisted before we tell the caller it exists, must be unguessable, and must
@@ -154,7 +156,19 @@ const persistCertificate = async (payload, isCourse) => {
 
 // Generate certificate (typing test)
 const generateCertificate = async (req, res) => {
+  let claimedAttempt = null;
   try {
+    // Speed and accuracy come only from the three stages the server timed and
+    // scored on this attempt; whatever the request body claims is ignored.
+    let results = null;
+    if (req.body && req.body.certificateType !== 'course_completion') {
+      results = await certificateAttempts.certificateResults(req.body.attemptId);
+      if (results.error) return res.status(results.error.status).json(results.error.body);
+      req.body.typingSpeed = results.typingSpeed;
+      req.body.accuracy = results.accuracy;
+      req.body.testResults = results.testResults;
+    }
+
     const built = buildCertificatePayload(req);
     if (built.error) {
       return res.status(400).json({ success: false, message: built.error });
@@ -169,12 +183,29 @@ const generateCertificate = async (req, res) => {
       });
     }
 
+    // Claim the attempt only once the details are valid, so a typo in the
+    // name does not lock it; the claim stops two clicks issuing two certificates.
+    if (results) {
+      claimedAttempt = await CertificateAttempt.findOneAndUpdate(
+        { _id: results.attempt._id, certificateId: null },
+        { $set: { certificateId: 'pending' } },
+        { new: true }
+      );
+      if (!claimedAttempt) {
+        return res.status(409).json({ success: false, message: 'A certificate has already been issued for this test.' });
+      }
+    }
+
     // Bind the certificate to the signed-in account when there is one.
     const ownerId = req.user
       ? String(req.user._id)
       : 'GUEST-' + crypto.randomBytes(8).toString('hex');
 
     const savedCert = await persistCertificate({ ...built.data, userId: ownerId }, false);
+    if (claimedAttempt) {
+      await CertificateAttempt.updateOne({ _id: claimedAttempt._id }, { $set: { certificateId: savedCert.certificateId } });
+      claimedAttempt = null;
+    }
 
     res.status(201).json({
       success: true,
@@ -193,6 +224,9 @@ const generateCertificate = async (req, res) => {
       }
     });
   } catch (error) {
+    if (claimedAttempt) {
+      await CertificateAttempt.updateOne({ _id: claimedAttempt._id, certificateId: 'pending' }, { $set: { certificateId: null } }).catch(() => {});
+    }
     console.error('Error generating certificate:', error);
     res.status(500).json({
       success: false,

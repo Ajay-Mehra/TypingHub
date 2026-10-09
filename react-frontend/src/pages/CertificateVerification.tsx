@@ -25,6 +25,14 @@ import {
   faMagnifyingGlass
 } from '@fortawesome/free-solid-svg-icons';
 
+/** '9 October 2026' from the stored ISO timestamp (it used to show the raw string). */
+const formatTestDate = (value: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+};
+
 interface CertificateData {
   userName: string;
   fatherName?: string;
@@ -280,7 +288,7 @@ const CertificateVerification: React.FC = () => {
               </div>
               <div className="cv-fact">
                 <dt><FontAwesomeIcon icon={faCalendarAlt} aria-hidden="true" /> Test Date</dt>
-                <dd>{certificate.testDate}</dd>
+                <dd>{formatTestDate(certificate.testDate)}</dd>
               </div>
               <div className="cv-fact">
                 <dt><FontAwesomeIcon icon={faIdCard} aria-hidden="true" /> Certificate ID</dt>

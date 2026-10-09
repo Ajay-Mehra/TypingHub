@@ -294,7 +294,12 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
   const fetchDynamicPassages = async (baseData: any) => {
     try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}/passages/test/Complete Typing Course`);
+      // Course passages are served only to buyers.
+      const token = getAccessToken() || localStorage.getItem('accessToken');
+      const response = await fetch(
+        `${API_CONFIG.BASE_URL}/passages/test/Complete Typing Course`,
+        token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
+      );
       
       if (!response.ok) {
         throw new Error('Failed to fetch passages');

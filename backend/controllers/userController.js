@@ -4,6 +4,7 @@ const Card = require('../models/Card');
 const Course = require('../models/Course');
 
 const CourseCoupon = require('../models/CourseCoupon');
+const CoursePayment = require('../models/CoursePayment');
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const { timingSafeCompare } = require('../utils/secureCompare');
@@ -101,17 +102,22 @@ async function finalizeCoursePurchase({
         order = null;
       }
     }
-    const notes = (order && order.notes) || {};
+    if (!order) {
+      // Without our own order we cannot tell what this payment was for: a
+      // competition entry or a store order of the same amount used to unlock
+      // a course here through the re-pricing fallback.
+      return { status: 503, body: { error: 'Could not confirm this payment right now. Please try again in a minute.' } };
+    }
+    const notes = order.notes || {};
     if (notes.userId && notes.courseId
       && (String(notes.userId) !== String(userId) || String(notes.courseId) !== String(course.courseId))) {
       return { status: 400, body: { error: 'This payment was made for a different course or account.' } };
     }
-    if (!(notes.purpose === 'typinghub_course' && Object.prototype.hasOwnProperty.call(notes, 'couponCode')
-      && Number(order.amount) > 0)) {
-      order = null;
-    } else {
-      effectiveCoupon = notes.couponCode || '';
+    if (!(notes.purpose === 'typinghub_course' && notes.userId && notes.courseId
+      && Object.prototype.hasOwnProperty.call(notes, 'couponCode') && Number(order.amount) > 0)) {
+      return { status: 400, body: { error: 'This payment was not made for a TypingHub course.' } };
     }
+    effectiveCoupon = notes.couponCode || '';
 
     const redeemed = await settleRedeemedPayment({
       userId, course, razorpayPaymentId, razorpayOrderId, couponCode: effectiveCoupon,
@@ -172,6 +178,29 @@ async function finalizeCoursePurchase({
   let consumedAffiliateId = null;
   let consumedPlatform = false;
 
+  // One payment, one grant. The unique ledger row is claimed before access is
+  // given, so replaying an older payment (one a renewal already replaced on the
+  // entitlement) cannot extend access again.
+  let ledgerClaimed = false;
+  const releaseLedger = async () => {
+    if (ledgerClaimed) await CoursePayment.deleteOne({ paymentId: razorpayPaymentId });
+  };
+  if (paidCheckout && razorpayPaymentId) {
+    try {
+      await CoursePayment.create({ paymentId: razorpayPaymentId, orderId: razorpayOrderId || null, user: userId, course: course._id });
+      ledgerClaimed = true;
+    } catch (err) {
+      if (err && err.code === 11000) {
+        const row = await CoursePayment.findOne({ paymentId: razorpayPaymentId }).lean();
+        if (row && String(row.user) === String(userId) && String(row.course) === String(course._id)) {
+          return PURCHASED(course.courseId, { duplicate: true });
+        }
+        return { status: 409, body: { error: 'This payment has already been used to unlock a course.' } };
+      }
+      throw err;
+    }
+  }
+
   try {
     // Without a server order the coupon still gates the sale, as before.
     if (coupon) {
@@ -180,13 +209,17 @@ async function finalizeCoursePurchase({
         { $inc: { usedCount: 1 } },
         { new: true }
       );
-      if (!consumed) return { status: 400, body: { error: 'Coupon usage limit reached' } };
+      if (!consumed) {
+        await releaseLedger();
+        return { status: 400, body: { error: 'Coupon usage limit reached' } };
+      }
       consumedPlatform = true;
     }
     if (affiliateCoupon) {
       const consumed = await courseAffiliate.consumeAffiliateCoupon(affiliateCoupon._id, userId);
       if (!consumed) {
         if (consumedPlatform) await CourseCoupon.updateOne({ _id: coupon._id }, { $inc: { usedCount: -1 } });
+        await releaseLedger();
         return { status: 400, body: { error: 'Coupon usage limit reached' } };
       }
       consumedAffiliateId = affiliateCoupon._id;
@@ -214,6 +247,7 @@ async function finalizeCoursePurchase({
       if (!(await User.exists({ _id: userId }))) {
         if (consumedPlatform) await CourseCoupon.updateOne({ _id: coupon._id }, { $inc: { usedCount: -1 } });
         if (consumedAffiliateId) await courseAffiliate.rollbackAffiliateCoupon(consumedAffiliateId);
+        await releaseLedger();
         return { status: 404, body: { error: 'User not found' } };
       }
       if (finalPrice > 0) {
@@ -276,6 +310,7 @@ async function finalizeCoursePurchase({
   } catch (err) {
     if (consumedPlatform) await CourseCoupon.updateOne({ _id: coupon._id }, { $inc: { usedCount: -1 } });
     if (consumedAffiliateId) await courseAffiliate.rollbackAffiliateCoupon(consumedAffiliateId);
+    await releaseLedger();
     throw err;
   }
 

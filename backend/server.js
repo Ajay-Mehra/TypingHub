@@ -26,6 +26,7 @@ const liveExamsRoutes = require('./routes/liveExams');
 const { startLiveExamAnnouncer } = require('./utils/liveExamTelegram');
 const { startCompetitionOrderReconciler } = require('./utils/competitionOrders');
 const { startCourseExpiryReminder } = require('./utils/courseExpiryReminder');
+const { startDbBackupSchedule } = require('./utils/dbBackup');
 const { getRazorpayClient } = require('./utils/razorpayClient');
 const cardRoutes = require('./routes/cardRoutes');
 const certificateRoutes = require('./routes/certificates');
@@ -50,13 +51,15 @@ const { frontendRedirects, createFrontendAssets } = require('./middleware/fronte
 // Initialize express app
 const app = express();
 
-// The app runs behind nginx in production. Without this, req.ip is the proxy's
-// address, which collapses every client into a single rate-limit / brute-force
-// bucket and makes IP audit logs useless. Keep the hop count tight (default 1)
-// so X-Forwarded-For cannot be spoofed by clients.
+// The app runs behind Cloudflare and nginx in production. Without this, req.ip
+// is a proxy's address, which collapses every client into a single rate-limit /
+// brute-force bucket and makes IP audit logs useless. Only loopback (nginx) and
+// Cloudflare's published ranges are trusted, so X-Forwarded-For cannot be
+// spoofed by clients (see utils/trustedProxies.js).
+const { PRODUCTION_TRUSTED_PROXIES } = require('./utils/trustedProxies');
 const trustProxySetting = process.env.TRUST_PROXY !== undefined
   ? (/^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY)
-  : (config.NODE_ENV === 'production' ? 1 : false);
+  : (config.NODE_ENV === 'production' ? PRODUCTION_TRUSTED_PROXIES : false);
 app.set('trust proxy', trustProxySetting);
 
 const normalizeOrigin = (value) => (value || '').toString().trim().replace(/\/+$/, '');
@@ -818,6 +821,8 @@ const startServer = async () => {
       // Hourly "course access ends in 7 days" email. No-op without SMTP
       // settings; EmailLog keys stop PM2 instances sending twice.
       startCourseExpiryReminder({ User: require('./models/User'), Course: require('./models/Course') });
+      // Daily gzipped backup of every collection (Atlas M0 keeps none).
+      startDbBackupSchedule({ getDb: () => (mongoose.connection.readyState === 1 ? mongoose.connection.db : null) });
       // ecosystem.config.js sets wait_ready: true. Without this signal PM2 waits
       // for listen_timeout and then treats the boot as failed, which produces a
       // restart loop on every deploy.

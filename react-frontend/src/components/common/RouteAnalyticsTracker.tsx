@@ -23,6 +23,18 @@ const RouteAnalyticsTracker: React.FC = () => {
     }
   }, [location]);
 
+  // Ad-free pages (courses, dashboards, product pages: see AD_FREE in
+  // index.html). The AdSense script is not loaded on them, and an ad placed on
+  // the previous page (an anchor ad survives in-app navigation) is hidden with
+  // display:none, which AdSense permits for hiding ad units.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const w = window as any;
+    const adFree = typeof w.thAdsAllowed === 'function' && !w.thAdsAllowed(location.pathname);
+    document.body.classList.toggle('th-ad-free', adFree);
+    if (!adFree && typeof w.thMaybeLoadAds === 'function') w.thMaybeLoadAds();
+  }, [location.pathname]);
+
   return null;
 };
 

@@ -14,12 +14,14 @@ const {
 } = require('../controllers/passageController');
 const { verifySuperAdmin, requireDepartment } = require('../middleware/authMiddleware');
 const { DEPARTMENTS } = require('../constants/adminDepartments');
+const { gateCoursePassages } = require('../middleware/coursePassageGate');
 
 const passagesDept = DEPARTMENTS.PASSAGE_MANAGEMENT;
 
-// Public routes
-router.get('/', getAllPassages);
-router.get('/test/:testType', getPassagesByTestType);
+// The full list includes paid course passages, so only passage managers read it.
+router.get('/', requireDepartment(passagesDept), getAllPassages);
+// Free test categories are public; course categories need a buyer or an admin.
+router.get('/test/:testType', gateCoursePassages, getPassagesByTestType);
 
 router.post('/assign', requireDepartment(passagesDept), assignPassage);
 router.post('/unassign', requireDepartment(passagesDept), unassignPassage);

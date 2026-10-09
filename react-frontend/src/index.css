@@ -805,4 +805,11 @@ main {
 
 .dashboard-card-btn:hover {
   background: #475569 !important;
-} 
+}
+
+/* Ad-free pages (see AD_FREE in public/index.html and RouteAnalyticsTracker).
+   An ad placed before an in-app navigation is hidden here. */
+body.th-ad-free ins.adsbygoogle,
+body.th-ad-free .google-auto-placed {
+  display: none !important;
+}

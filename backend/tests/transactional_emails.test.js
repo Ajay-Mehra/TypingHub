@@ -34,6 +34,7 @@ const reminder = require('../utils/courseExpiryReminder');
 const User = require('../models/User');
 const UserSession = require('../models/UserSession');
 const Course = require('../models/Course');
+const CoursePayment = require('../models/CoursePayment');
 const courseAffiliate = require('../courseAffiliate/service');
 
 const tick = () => new Promise((resolve) => setImmediate(resolve));
@@ -385,6 +386,14 @@ async function runTransactionalEmailTests(assert) {
     });
     patch(User, 'findOneAndUpdate', async () => { enrolled = true; return buyer; });
     patch(User, 'findById', async () => buyer);
+    const ledger = new Map();
+    patch(CoursePayment, 'create', async (row) => {
+      if (ledger.has(row.paymentId)) { const err = new Error('dup'); err.code = 11000; throw err; }
+      ledger.set(row.paymentId, row);
+      return row;
+    });
+    patch(CoursePayment, 'findOne', (q) => ({ lean: async () => ledger.get(q.paymentId) || null }));
+    patch(CoursePayment, 'deleteOne', async (q) => { ledger.delete(q.paymentId); });
     let saleCalls = 0;
     patch(courseAffiliate, 'recordVerifiedCourseSale', async () => { saleCalls += 1; return { skipped: true }; });
     const order = { id: 'order_X', amount: 19900, notes: { purpose: 'typinghub_course', userId: buyer._id, courseId: 'ssc-cgl', couponCode: '' } };
@@ -405,6 +414,16 @@ async function runTransactionalEmailTests(assert) {
     const failBuy = await finalizeCoursePurchase({ ...args, razorpayPaymentId: 'pay_Y', trustedPayment: { ...payment, id: 'pay_Y' } });
     await settle();
     assert(failBuy.status === 200, 'An SMTP failure does not fail the purchase');
+
+    // A payment already in the ledger cannot unlock or extend anything again.
+    enrolled = false;
+    const replay = await finalizeCoursePurchase({ ...args, razorpayPaymentId: 'pay_Y', trustedPayment: { ...payment, id: 'pay_Y' } });
+    assert(replay.status === 200 && replay.body.duplicate === true && ledger.size === 2, 'Replaying a spent payment is a no-op duplicate, not a second grant');
+    ledger.set('pay_Z', { paymentId: 'pay_Z', user: '64b0000000000000000000bb', course: dbCourse._id });
+    const stolen = await finalizeCoursePurchase({ ...args, razorpayPaymentId: 'pay_Z', trustedPayment: { ...payment, id: 'pay_Z' } });
+    assert(stolen.status === 409, "Another account's spent payment is refused");
+    const otherPurpose = await finalizeCoursePurchase({ ...args, razorpayPaymentId: 'pay_W', trustedPayment: { ...payment, id: 'pay_W' }, trustedOrder: { ...order, notes: { purpose: 'competition_entry' } } });
+    assert(otherPurpose.status === 400 && !ledger.has('pay_W'), 'A payment made for something else cannot unlock a course');
   } finally {
     for (let i = patched.length - 1; i >= 0; i -= 1) {
       const [obj, name, own, value] = patched[i];

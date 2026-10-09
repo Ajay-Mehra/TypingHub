@@ -47,6 +47,36 @@ const downloadLimiter = rateLimit({
   message: { success: false, message: 'Too many downloads. Please try again shortly.' }
 });
 
+// Three-stage certificate test: the server times and scores every stage.
+const attemptLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many test sessions. Please try again later.' }
+});
+const stageLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many stage requests. Please try again later.' }
+});
+const certificateAttempts = require('../utils/certificateAttempts');
+const sendResult = (res) => (result) => res.status(result.status).json(result.body);
+const stageNumber = (req) => Number.parseInt(req.params.stage, 10);
+router.post('/attempts', attemptLimiter, attachUserIfPresent, (req, res, next) => {
+  certificateAttempts.createAttempt({ userId: req.user ? req.user._id : null }).then(sendResult(res)).catch(next);
+});
+router.post('/attempts/:attemptId/stages/:stage/start', stageLimiter, (req, res, next) => {
+  certificateAttempts.startStage({ attemptId: req.params.attemptId, stage: stageNumber(req) }).then(sendResult(res)).catch(next);
+});
+router.post('/attempts/:attemptId/stages/:stage/finish', stageLimiter, (req, res, next) => {
+  const { typedText, backspaces, idleTime } = req.body || {};
+  certificateAttempts.finishStage({ attemptId: req.params.attemptId, stage: stageNumber(req), typedText, backspaces, idleTime })
+    .then(sendResult(res)).catch(next);
+});
+
 // Generate certificate (public for test takers; bound to the account if signed in)
 router.post('/generate', issueLimiter, attachUserIfPresent, certificateController.generateCertificate);
 
