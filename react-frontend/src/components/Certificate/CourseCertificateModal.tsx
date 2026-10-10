@@ -151,8 +151,8 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
         relationType: relationType,
         mobileNumber: mobileNumber.trim() || '9876543210',
         email: email.trim() || 'student@typinghub.in',
-        typingSpeed: resultSpeed,
-        accuracy: resultAccuracy,
+        // No speed or accuracy: the server prints the learner's best Level 30
+        // attempt that it timed and scored itself, and refuses without one.
         certificateType: 'course_completion',
         courseId: courseData?.courseId || 'complete-typing-course',
         courseName: courseData?.courseName || 'Complete Touch Typing Course',

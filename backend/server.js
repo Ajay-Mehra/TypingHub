@@ -1186,7 +1186,8 @@ const startServer = async () => {
       // Hourly "course access ends in 7 days" email. No-op without SMTP
       // settings; EmailLog keys stop PM2 instances sending twice.
       startCourseExpiryReminder({ User: require('./models/User'), Course: require('./models/Course') });
-      // Daily gzipped backup of every collection (Atlas M0 keeps none).
+      // Fallback for the nightly PM2 backup job (scripts/backupDb.js): backs up
+      // only when the newest backup is older than 36 hours. Atlas M0 keeps none.
       startDbBackupSchedule({ getDb: () => (mongoose.connection.readyState === 1 ? mongoose.connection.db : null) });
       // ecosystem.config.js sets wait_ready: true. Without this signal PM2 waits
       // for listen_timeout and then treats the boot as failed, which produces a

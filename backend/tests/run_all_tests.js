@@ -11,6 +11,7 @@ const { runAccountSecurityTests } = require('./account_security.test');
 const { runTrustedProxyTests } = require('./trusted_proxies.test');
 const { runDbBackupTests } = require('./db_backup.test');
 const { runCertificateAttemptTests } = require('./certificate_attempts.test');
+const { runCourseLevelAttemptTests } = require('./course_level_attempts.test');
 const { runTypingScoringSyncTests } = require('./typing_scoring_sync.test');
 const { runSecurityParityTests } = require('./security_parity.test');
 
@@ -114,6 +115,7 @@ async function runTests() {
     runTrustedProxyTests(assert);
     await runDbBackupTests(assert);
     await runCertificateAttemptTests(assert);
+    await runCourseLevelAttemptTests(assert);
     runTypingScoringSyncTests(assert);
   } catch (err) {
     failed++;

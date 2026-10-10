@@ -139,6 +139,34 @@ fi
 # Confirm the process actually came up in production mode.
 sudo -u sarkari pm2 env typinghub-backend 2>/dev/null | grep -E '^NODE_ENV' || true
 
+# Nightly database backup (Atlas M0 keeps none; see backend/scripts/BACKUP.md).
+# A PM2 process that runs scripts/backupDb.js at 02:30 server time and exits.
+# Created once; later deploys leave it alone unless the schedule changed, so
+# a deploy does not restart it. Never fails the deploy: the API process still
+# backs up by itself when no backup is newer than 36 hours.
+step "Checking the nightly database backup job..."
+BACKUP_CRON="30 2 * * *"
+backup_cron_now=$(sudo -u sarkari pm2 jlist 2>/dev/null | node -e '
+  let s = "";
+  process.stdin.on("data", (d) => { s += d; }).on("end", () => {
+    try {
+      const app = JSON.parse(s.slice(s.indexOf("["))).find((p) => p.name === "db-backup");
+      process.stdout.write(app ? String(app.pm2_env.cron_restart || "") : "");
+    } catch (e) { /* no PM2 list */ }
+  });' 2>/dev/null || true)
+if [ "$backup_cron_now" = "$BACKUP_CRON" ]; then
+  echo "db-backup is scheduled (${BACKUP_CRON})."
+else
+  sudo -u sarkari pm2 delete db-backup >/dev/null 2>&1 || true
+  # Starting it runs one backup now, unless one is less than 6 hours old.
+  if sudo -u sarkari pm2 start scripts/backupDb.js --name db-backup --cron "$BACKUP_CRON" --no-autorestart --time; then
+    sudo -u sarkari pm2 save || true
+    echo "db-backup scheduled (${BACKUP_CRON})."
+  else
+    echo "Warning: could not schedule db-backup; the API process fallback still backs up."
+  fi
+fi
+
 # Safely verify, patch soft-404, and reload Nginx for Agent Readiness
 if command -v nginx >/dev/null 2>&1; then
   echo "Checking Nginx configuration for Agent Readiness..."

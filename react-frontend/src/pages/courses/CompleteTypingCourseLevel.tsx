@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -21,6 +21,7 @@ import { isSuperAdminRole } from '../../utils/coursePlans';
 import { coursePhaseForLevel } from '../../data/levels/courseLevels';
 import { DrillScore, drillTypingStats, isDrillPassed, scoreDrill } from '../../typing/courseLevelScoring';
 import { LEVEL30_PASS, Level30Result, evaluateLevel30 } from '../../typing/courseCompletion';
+import { finishLevel30Attempt, readCourseProgress, startLevel30Attempt, syncCourseProgress } from '../../utils/courseProgressSync';
 
 interface LevelData {
   id: number;
@@ -78,12 +79,24 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
       // Enforce sequential level progression for non-super_admin users
       const isSuperAdmin = isSuperAdminRole(user?.role);
-      const progressData = readJSON<any>('completeTypingCourseProgress', null) ?? { completedLevels: [] };
-      const isUnlocked = levelNumber === 1 || (progressData.completedLevels && progressData.completedLevels.includes(levelNumber - 1)) || isSuperAdmin;
-      
-      if (!isUnlocked) {
+      const isUnlocked = () => {
+        const progressData = readJSON<any>('completeTypingCourseProgress', null) ?? { completedLevels: [] };
+        return levelNumber === 1 || (progressData.completedLevels && progressData.completedLevels.includes(levelNumber - 1)) || isSuperAdmin;
+      };
+
+      // Progress made on another device arrives with the server copy, so a
+      // level that is locked here is checked again after the sync.
+      let cancelled = false;
+      const unlockedHere = isUnlocked();
+      syncCourseProgress().then((changed) => {
+        if (cancelled) return;
+        if (changed) loadAttemptHistory(levelNumber);
+        if (!unlockedHere && !isUnlocked()) navigate('/courses/complete-typing-course', { replace: true });
+      });
+      if (!unlockedHere && !token) {
         navigate('/courses/complete-typing-course', { replace: true });
       }
+      return () => { cancelled = true; };
     }
   }, [user, isLoading, isPurchased, levelNumber, navigate]);
 
@@ -220,6 +233,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
     const updated = [...currentList, record];
     localStorage.setItem(key, JSON.stringify(updated));
     setAttemptHistory(updated);
+    void syncCourseProgress();
   };
 
   // Helper function to parse duration string to seconds
@@ -661,8 +675,42 @@ const CompleteTypingCourseLevel: React.FC = () => {
     progressData.currentLevel = nextLevel;
     progressData.overallProgress = (progressData.completedLevels.length / 30) * 100;
     localStorage.setItem('completeTypingCourseProgress', JSON.stringify(progressData));
+    void syncCourseProgress();
     
     navigate(`/courses/complete-typing-course/level/${nextLevel}`);
+  };
+
+  // Level 30 is started and scored again on the server, which alone can issue
+  // the course certificate. The attempt starts when the engine's run does.
+  const level30AttemptRef = useRef<Promise<string | null> | null>(null);
+  const handleTypingEngineStart = useCallback(() => {
+    if (levelNumber === 30) level30AttemptRef.current = startLevel30Attempt();
+  }, [levelNumber]);
+
+  // Records the Level 30 outcome: the server's verdict, or the browser's own
+  // when the server cannot be reached (signed out, offline).
+  const settleLevel30 = async (results: any, local: Level30Result) => {
+    const pending = level30AttemptRef.current;
+    level30AttemptRef.current = null;
+    const attemptId = pending ? await pending : null;
+    const verified = attemptId ? await finishLevel30Attempt(attemptId, results) : null;
+    const level30 = verified ?? local;
+
+    const progressData = readCourseProgress();
+    if (level30.passed) {
+      if (!progressData.completedLevels.includes(30)) progressData.completedLevels.push(30);
+      progressData.overallProgress = 100;
+      progressData.currentLevel = 30;
+      // The certificate prints the best server-scored pass; this copy is for display.
+      const previous = progressData.level30Result;
+      if (!previous || !(Number(previous.wpm) >= level30.wpm)) {
+        progressData.level30Result = { wpm: level30.wpm, accuracy: level30.accuracy, passedAt: Date.now(), ...(verified ? { verified: true } : {}) };
+      }
+    }
+    writeJSON('completeTypingCourseProgress', progressData);
+    setLevel30Results(level30);
+    setShowLevel30GraduationModal(true);
+    void syncCourseProgress();
   };
 
   const handleTypingEngineComplete = (results: any) => {
@@ -691,11 +739,11 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
     // A level counts as completed only when its targets were met. Any Submit
     // used to complete it, and a failed Level 30 then unlocked the course
-    // certificate on the dashboard.
+    // certificate on the dashboard. Level 30 is settled by settleLevel30.
     const level30 = levelNumber === 30
       ? evaluateLevel30(results, parseDuration(levelData?.duration || '15 min'))
       : null;
-    const passed = level30 ? level30.passed : results.isQualified === true;
+    const passed = !level30 && results.isQualified === true;
 
     if (passed && !progressData.completedLevels.includes(levelNumber)) {
       progressData.completedLevels.push(levelNumber);
@@ -709,22 +757,6 @@ const CompleteTypingCourseLevel: React.FC = () => {
       progressData.bestAccuracy = accuracy;
     }
 
-    // Level 30 Final Assessment Qualification Check
-    if (level30) {
-      setLevel30Results(level30);
-      setShowLevel30GraduationModal(true);
-
-      if (level30.passed) {
-        progressData.overallProgress = 100;
-        progressData.currentLevel = 30;
-        // The certificate prints this result (the best pass), not a default.
-        const previous = progressData.level30Result;
-        if (!previous || !(Number(previous.wpm) >= level30.wpm)) {
-          progressData.level30Result = { wpm: level30.wpm, accuracy: level30.accuracy, passedAt: Date.now() };
-        }
-      }
-    }
-
     localStorage.setItem('completeTypingCourseProgress', JSON.stringify(progressData));
 
     // Save to attempt history
@@ -736,6 +768,9 @@ const CompleteTypingCourseLevel: React.FC = () => {
       mistakes,
       results.timeTaken ?? parseDuration(levelData?.duration || '10 min')
     );
+
+    // Level 30 Final Assessment Qualification Check
+    if (level30) void settleLevel30(results, level30);
   };
 
   // Auto-focus textarea on mount and when level changes
@@ -2092,6 +2127,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
                     <span>← Back to Course</span>
                   </button>
                 }
+                onStart={handleTypingEngineStart}
                 onTestComplete={handleTypingEngineComplete}
               />
             </div>
