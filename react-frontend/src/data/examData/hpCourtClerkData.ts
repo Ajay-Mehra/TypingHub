@@ -40,7 +40,7 @@ export const hpCourtClerkData: ExamInfoData = {
     ],
     tableFooter: 'Both tests must be qualified. The instructions permit only 10% mistakes "as per rules" but do not explain how mistakes are counted.',
     notes: [
-      { text: 'This page practises only the English half; Hindi practice in Kruti Dev-10 is also needed' },
+      { text: 'Practise both halves here: choose Hindi in the Language menu for the Hindi test, typed on the Remington keys that Kruti Dev-10 uses' },
       { text: 'The typing test follows the screening and written tests; its date had not been announced on 9 October 2026' },
       { text: 'Whether Backspace works and the passage length are not stated', isWarning: true }
     ]

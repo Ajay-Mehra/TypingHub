@@ -180,7 +180,10 @@ export const useTypingTest = (config: TestConfig) => {
       const english = allPassages.filter((p) => !isDevanagariText(p.content));
       return english.length > 0 ? english : allPassages;
     }
-    const own = allPassages.filter((p) => isDevanagariText(p.content));
+    // Numbered titles in order ("हिंदी 2" before "हिंदी 10").
+    const own = allPassages
+      .filter((p) => isDevanagariText(p.content))
+      .sort((a, b) => (a.title || '').localeCompare(b.title || '', 'hi', { numeric: true }));
     if (own.length > 0) return own;
     if (hindiFallback && hindiFallback.length > 0) return hindiFallback;
     return [DEFAULT_HINDI_PASSAGE];

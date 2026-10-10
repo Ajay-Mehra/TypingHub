@@ -25,7 +25,9 @@ const examUniqueCopy = {
       "For LDC/JSA, 35 WPM English is about 10,500 KDPH and 30 WPM Hindi is about 9,000 KDPH. The application’s chosen medium matters.",
       "DEO posts can require 8,000 or 15,000 KDPH. Choose the correct post-specific pattern instead of assuming the LDC/JSA threshold applies."
     ],
-    "uniqueFaqs": []
+    "uniqueFaqs": [
+      { tag: "HINDI", q: "Can I practise the SSC CHSL Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The SSC CHSL 2026 notice accepts Mangal font only; this test types Unicode text, which is what a Mangal console records." },
+    ]
   },
   'rrb-ntpc-test': {
     heading: 'RRB NTPC Typing Test',
@@ -37,6 +39,7 @@ const examUniqueCopy = {
       'The test is qualifying for typist posts: Junior Accounts Assistant cum Typist and Senior Clerk cum Typist (graduate, CEN 05/2024), and Accounts Clerk cum Typist and Junior Clerk cum Typist (undergraduate, CEN 06/2024). Net speed after locked keys matters more than pretty formatting.'
     ],
     uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the RRB NTPC Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. RRB notices name Kruti Dev or Mangal; the Remington layout here uses the Kruti Dev keys." },
       { tag: 'BACKSPACE', q: 'Can I correct a typo in RRB NTPC CBTST?', a: 'In the live railway skill test Backspace is disabled. Train without editing keys, not only on SSC-style engines that allow delete.' },
       { tag: 'HINDI', q: 'Which Hindi keyboard does NTPC use?', a: 'Kruti Dev or Mangal fonts are commonly listed. The keyboard layout is set by the notice for your CBTST cycle, so check it before practising.' }
     ]
@@ -51,6 +54,7 @@ const examUniqueCopy = {
       'Whether typing is qualifying or marks-bearing, and what accuracy is accepted, comes from your advertisement. Read it before treating any practice score as a pass.'
     ],
     uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the Junior Assistant Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. Check whether your notice names Kruti Dev (Remington keys) or Mangal Inscript." },
       { tag: 'SPEED', q: 'What speed should a Junior Assistant target?', a: 'TypingHub suggests 30 WPM English or 25 WPM Hindi in 10 minutes as a practice target. Your recruiting body’s advertisement sets the real figure.' },
       { tag: 'VS SUPERINTENDENT', q: 'Is this the same as the Superintendent test?', a: 'No. The Superintendent page uses a higher 35/30 WPM practice target, and many Superintendent posts have no typing test at all.' }
     ]
@@ -89,7 +93,9 @@ const examUniqueCopy = {
       "The linked historical UPPRPB Computer Operator technical document describes English and Hindi sessions. It does not establish the rules for every later police recruitment.",
       "The 85% accuracy indicator in this practice configuration is a TypingHub training target, not a universal UP Police cutoff."
     ],
-    "uniqueFaqs": []
+    "uniqueFaqs": [
+      { tag: "HINDI", q: "Can I practise the UP Police Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Inscript and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The UPPRPB notice asks for Hindi in Unicode on the Inscript keyboard, so this test opens Hindi on Inscript." },
+    ]
   },
   'bihar-police-test': {
     heading: 'Bihar Police Typing Test',
@@ -101,6 +107,7 @@ const examUniqueCopy = {
       'Steno ASI, DEO, and police clerk notices differ. Confirm whether your advertisement is qualifying only or carries skill-test marks.'
     ],
     uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the Bihar Police Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. Confirm the Hindi font and layout in your BPSSC notice." },
       { tag: 'SPEED', q: 'What is the Bihar Police typing speed?', a: 'It depends on the post and the advertisement. TypingHub uses 30 WPM as a practice target for both languages; the BPSSC or CSBC notice gives the official requirement.' },
       { tag: 'VS UP POLICE', q: 'Is this the same as UP Police typing?', a: 'No. They are separate boards with separate notices. A historical UPPRPB Computer Operator document described 15-minute sessions, but check the current notice for either force.' }
     ]
@@ -115,6 +122,7 @@ const examUniqueCopy = {
       'It is not CGL DEST (2000 keys / 15 minutes) and not a court typing paper. Stenographer posts may follow a separate shorthand pattern.'
     ],
     uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the AIIMS CRE Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. Check your skill-test instructions for the font and layout your centre offers." },
       { tag: 'VOCAB', q: 'What kind of passage should I expect?', a: 'Medical-admin English: patient IDs, OPD notes, and cash/reservation clerk wording, not railway codes or High Court judgments.' },
       { tag: 'SPEED', q: 'What speed does AIIMS CRE use?', a: 'TypingHub practises 35 WPM English or 30 WPM Hindi in 10 minutes. The official speed depends on the post, so check the CRE notice you applied under.' }
     ]
@@ -128,7 +136,9 @@ const examUniqueCopy = {
       "Legal passages need careful handling of names, dates, references and punctuation. Review skipped text as well as speed after each session.",
       "TypingHub provides practice analytics, not an official score out of 50. Do not convert its character errors into a claimed 0.1-mark court penalty."
     ],
-    "uniqueFaqs": []
+    "uniqueFaqs": [
+      { tag: "HINDI", q: "Can I practise the Allahabad High Court Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Inscript and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The 2019 notice used Mangal on Inscript only, so this test opens Hindi on Inscript." },
+    ]
   },
   'kvs-nvs-test': {
     "heading": "KVS / NVS JSA Typing Test",
@@ -140,6 +150,7 @@ const examUniqueCopy = {
       "The skill test is qualifying for JSA posts; stenographer posts take a shorthand test instead. Extra WPM does not replace the written paper."
     ],
     "uniqueFaqs": [
+      { tag: "HINDI", q: "Can I practise the KVS / NVS Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. Confirm the Hindi font and layout in the current KVS or NVS notice." },
       {
         "tag": "DURATION",
         "q": "How long should I practise for KVS JSA?",
@@ -162,6 +173,7 @@ const examUniqueCopy = {
       'Minimum speed is 30 WPM English or 25 WPM Hindi in 10 minutes, below the 35 WPM English bar used for CHSL LDC/JSA.'
     ],
     uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the Delhi Police HCM Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. In this exam Hindi speed is scored out of 25 marks, so practise above the 25 WPM minimum." },
       { tag: 'MARKS', q: 'Does HCM typing add marks?', a: 'Yes. The HCM 2025 notice scores the typing test, conducted by Delhi Police, up to 25 marks, after deducting one word per mistake.' },
       { tag: 'PASSAGE', q: 'Do I have to type all 400 words?', a: 'No. About 400 words (English) or 350 words (Hindi) is the passage length. The requirement is a minimum of 30 or 25 WPM over 10 minutes.' }
     ]
@@ -176,6 +188,7 @@ const examUniqueCopy = {
       'The 2023 skill test was qualifying for Social Security Assistant, so it did not add merit marks. Confirm this again for any new cycle.'
     ],
     uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the EPFO SSA Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. Request Hindi as your notice describes, and practise the layout you will use." },
       { tag: 'SPEED', q: 'What speed did EPFO SSA require?', a: 'The 2023 recruitment required 35 WPM English (10,500 KDPH) or 30 WPM Hindi (9,000 KDPH), and the test was qualifying. Confirm the latest EPFO notice.' },
       { tag: 'VS CHSL', q: 'Is this the same as SSC CHSL typing?', a: 'Speeds look similar (35/30 WPM), but EPFO is an NTA SSA paper, not CHSL Tier-II Section-IV, and it has no separate 15-minute DEO slot.' }
     ]
@@ -189,7 +202,9 @@ const examUniqueCopy = {
       "A WPM report measures typing practice; it does not award marks for an efficiency task.",
       "RSSB state recruitment and Rajasthan High Court recruitment are separate. Read the correct board’s instructions."
     ],
-    "uniqueFaqs": []
+    "uniqueFaqs": [
+      { tag: "HINDI", q: "Can I practise the RSMSSB LDC Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the marks per correct word Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. RSSB uses DevLys 010, which is typed on the same Remington keys; matra mistakes count as errors." },
+    ]
   },
   'upsssc-junior-assistant-test': {
     "heading": "UPSSSC Junior Assistant Test",
@@ -200,7 +215,9 @@ const examUniqueCopy = {
       "Track Hindi and English attempts separately, and verify which language tests your advertisement requires.",
       "UPSSSC recruitment-specific input and evaluation instructions take precedence over this practice report."
     ],
-    "uniqueFaqs": []
+    "uniqueFaqs": [
+      { tag: "HINDI", q: "Can I practise the UPSSSC Junior Assistant Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. Published coverage mentions Kruti Dev 010 or Mangal Inscript; switch Layout to Inscript if you chose Mangal." },
+    ]
   },
   'mp-cpct-test': {
     heading: 'MP CPCT Typing Test',
@@ -212,6 +229,7 @@ const examUniqueCopy = {
       'The CPCT rule book allows Hindi on Remington (GAIL) or Inscript, typed in Unicode. That dual-layout choice is specific to CPCT.'
     ],
     uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the MP CPCT Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 20 net WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. CPCT records Hindi in Unicode on Remington GAIL or Inscript, the one you chose when you applied; practise that layout." },
       { tag: 'VALIDITY', q: 'How long is an MP CPCT score valid?', a: 'The official scorecard is valid for 7 years from the exam date on recent MAPIT cycles.' },
       { tag: 'HINDI SPEED', q: 'Why is Hindi only 20 WPM?', a: 'CPCT’s Hindi bar is 20 WPM over 15 minutes. Other Hindi clerk exams on this site use 25 or 30 WPM in shorter slots.' }
     ]
@@ -237,6 +255,7 @@ const examUniqueCopy = {
       'Passages are cause lists, orders, and certified-copy language. Each district court’s advertisement can still change duration or marks, so read that PDF.'
     ],
     uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the District Court Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. District courts follow their own High Court's rules; check the font and layout in your notice." },
       { tag: 'VS SCI', q: 'Is district court typing the same as Supreme Court JCA?', a: 'No. The SCI JCA notice sets 35 WPM in 10 minutes with mistakes up to 3%. District clerk tests follow each court’s own advertisement.' },
       { tag: 'POSTS', q: 'Which posts use this pattern?', a: 'Clerk, copyist, typist, and similar District & Sessions Court cadres. Stenographer posts may add a separate shorthand paper.' }
     ]
@@ -279,6 +298,7 @@ const examUniqueCopy = {
       "This COT scheme does not establish the rules for Assistant or Stenographer recruitment. Check the named post."
     ],
     "uniqueFaqs": [
+      { tag: "HINDI", q: "Can I practise the Patna High Court Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM with 85% accuracy Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The PHC/02/2026 advertisement names Remington GAIL with the Mangal font." },
       {
         "tag": "SCOPE",
         "q": "Does the COT scheme apply to all Patna High Court posts?",
@@ -295,7 +315,9 @@ const examUniqueCopy = {
       "JJA, JA, Clerk and district-court advertisements need to be checked separately for languages, layout and marks.",
       "If your notice includes efficiency tasks, prepare those separately from typing speed."
     ],
-    "uniqueFaqs": []
+    "uniqueFaqs": [
+      { tag: "HINDI", q: "Can I practise the Rajasthan High Court Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The court has used Kruti Dev 010, which is typed on the same Remington keys." },
+    ]
   },
   'punjab-haryana-high-court-test': {
     heading: 'Punjab & Haryana High Court Test',
@@ -321,6 +343,7 @@ const examUniqueCopy = {
       "MP CPCT is a separate proficiency certificate; it replaces a court skill test only if the advertisement explicitly accepts it."
     ],
     "uniqueFaqs": [
+      { tag: "HINDI", q: "Can I practise the MP High Court Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the about 350 words in 10 minutes Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The Assistant Grade III test is in Hindi only on Remington GAIL, so this test opens in Hindi." },
       {
         "tag": "REFERENCE",
         "q": "Is the JJA 2022 pattern the AG-III pattern?",
@@ -351,6 +374,7 @@ const examUniqueCopy = {
       'The speed is 35 WPM English (10,500 KDPH) or 30 WPM Hindi in Mangal, against 30 / 25 WPM for Delhi Police HCM. The test is qualifying; ranking comes from the CBT.'
     ],
     uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the CAPF HCM Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The CRPF notice allows Mangal with the Remington GAIL layout only." },
       { tag: 'VS DELHI POLICE', q: 'Is CAPF HCM typing the same as Delhi Police HCM?', a: 'No. CAPF HC (Ministerial) needs 35 WPM English or 30 WPM Hindi and the test is qualifying. Delhi Police HCM needs 30 / 25 WPM and its typing test carries marks. Practise the one you applied for.' },
       { tag: 'DATE', q: 'When is the CAPF HCM typing test?', a: 'The skill test is the stage after the CBT, which was held on 2 and 3 September 2026. Its date had not been announced when this page was checked on 9 October 2026; watch the BSF recruitment portal.' }
     ]
@@ -379,6 +403,7 @@ const examUniqueCopy = {
       'The cited documents do not state how mistakes are counted or whether Backspace works. Check the instructions DSSSB issues with your admit card before relying on any correction habit.'
     ],
     uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the DSSSB LDC Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. DSSSB has named Kruti Dev for Hindi, which is typed on the same Remington keys." },
       { tag: 'SCREEN-TO-SCREEN', q: 'What does screen-to-screen mode mean?', a: 'The passage appears on the computer screen and you type it on the same computer, rather than copying from a printed sheet. DSSSB’s typing-test instructions use this mode.' },
       { tag: 'DATE', q: 'Is a DSSSB typing test coming up?', a: 'The typing test for Advt 05/2023 was held from 27 to 31 July 2026. No new DSSSB clerical typing test had been announced when this page was checked on 9 October 2026.' }
     ]
@@ -393,6 +418,7 @@ const examUniqueCopy = {
       'The JOA (IT) CBT was held from 28 September to 1 October 2026, so the typing test is the next stage; its date had not been announced on 9 October 2026.'
     ],
     uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the HPRCA Clerk Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. Confirm the Hindi font and layout in your HPRCA notice." },
       { tag: 'VS HP COURT', q: 'Is HPRCA typing the same as the HP High Court clerk test?', a: 'No. HPRCA accepts 30 WPM English or 25 WPM Hindi. The HP district court Clerk test needs both languages, allows only 10% mistakes and lasts 10 minutes per test.' },
       { tag: 'DURATION', q: 'How long is the HPRCA typing test?', a: 'The advertisements read for this page do not state it. Check the typing-test notice HPRCA issues for your post code; the 10-minute timer here is only a practice setting.' }
     ]
@@ -407,6 +433,7 @@ const examUniqueCopy = {
       'The High Court supplies the typing software and keyboards, and candidates may not bring their own. Practise on a standard full-size keyboard rather than a laptop keyboard.'
     ],
     uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the HP Court Clerk Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM, 10% mistakes allowed Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The HP High Court instructions name Kruti Dev 10, typed on the same Remington keys." },
       { tag: 'HINDI', q: 'Do I need Hindi typing for HP court Clerk?', a: 'Yes. Advt DJ-ADVT./2026 (1) requires 30 WPM in English and 25 WPM in Hindi on computer, in Kruti Dev 10. Both tests must be qualified.' },
       { tag: 'ERRORS', q: 'How many mistakes are allowed?', a: 'The typing-test instructions permit only 10% mistakes. They do not explain how mistakes are counted, so keep your practice accuracy well above 90%.' }
     ]
@@ -449,6 +476,7 @@ const examUniqueCopy = {
       'Each lab advertises and runs its own test, and the format differs. CSIR-CDRI’s 2025 instructions disallowed Backspace, so practise with it off if your lab’s instructions say so.'
     ],
     uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the CSIR JSA Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. CSIR notices have offered Mangal (Remington, GAIL, CBI) and Kruti Dev; check your laboratory's notice." },
       { tag: 'MISTAKES', q: 'What is a full and a half mistake in CSIR JSA typing?', a: 'CSIR-CMERI’s 2025 instructions count an omitted, substituted or added word as a full mistake, and spacing, spelling or capitalisation errors as half mistakes.' },
       { tag: 'BACKSPACE', q: 'Is Backspace allowed in the CSIR JSA typing test?', a: 'It depends on the lab. CSIR-CDRI’s 2025 instructions said Backspace was not allowed; the other lab instructions read for this page do not say. Check your lab’s notice.' }
     ]
@@ -463,6 +491,7 @@ const examUniqueCopy = {
       'NESTS has not published the duration, how mistakes are counted or the Backspace rule, so the 10-minute timer here is a practice setting borrowed from similar 35 / 30 WPM tests.'
     ],
     uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the EMRS JSA Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. Confirm the Hindi font and layout in the current EMRS notice." },
       { tag: 'VS KVS', q: 'Is EMRS JSA typing the same as KVS JSA?', a: 'The speeds match: 35 WPM English or 30 WPM Hindi. They are separate recruitments with separate notices, so check the EMRS skill-test notice for its duration and rules.' },
       { tag: 'DATE', q: 'When is the EMRS JSA skill test?', a: 'Not yet announced. The Tier-II JSA result notice dated 5 September 2026 says the skill-test schedule will be notified subsequently.' }
     ]

@@ -9,6 +9,7 @@ const KVSNVSCourse: React.FC = () => {
       testName="KVS / NVS JSA & LDC Mock Test"
       timeLimit={600}
       passageCategory="KVS / NVS Course"
+      hindiMinWpm={30}
       qualificationCriteria={{
         minWpm: 35,
         minAccuracy: 95

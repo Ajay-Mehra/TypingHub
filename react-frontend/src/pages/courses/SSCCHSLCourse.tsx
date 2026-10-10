@@ -9,6 +9,7 @@ const SSCCHSLCourse: React.FC = () => {
       testName="SSC-CHSL Mock Test"
       timeLimit={600}
       passageCategory="SSC CHSL Course"
+      hindiMinWpm={30}
       qualificationCriteria={{
         minWpm: 35,
         minAccuracy: 93

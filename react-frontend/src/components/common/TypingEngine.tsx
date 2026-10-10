@@ -253,7 +253,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                   </div>
                 )}
 
-                <div className="selector-group">
+                <div className="selector-group selector-group--shrink-narrow">
                   <label htmlFor="exam-mode" className="selector-label">
                     <FontAwesomeIcon icon={faKeyboard} className="icon" /> Mode
                   </label>
@@ -263,8 +263,8 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                     onChange={handleExamModeChange}
                     disabled={isRunning}
                   >
-                    <option value="Screen Typing">Screen Typing (Practice)</option>
-                    <option value="Paper Typing">Paper Typing (Exam)</option>
+                    <option value="Screen Typing">Screen Typing</option>
+                    <option value="Paper Typing">Paper Typing</option>
                   </select>
                 </div>
               </div>

@@ -9,6 +9,7 @@ const RajasthanHighCourtCourse: React.FC = () => {
       testName="Rajasthan High Court Mock Test"
       timeLimit={300}
       passageCategory="Rajasthan High Court Course"
+      hindiMinWpm={25}
       qualificationCriteria={{
         minWpm: 25,
         minAccuracy: 85

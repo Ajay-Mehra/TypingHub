@@ -9,6 +9,8 @@ const PatnaHighCourtCourse: React.FC = () => {
       testName="Patna High Court Mock Test"
       timeLimit={600}
       passageCategory="Patna High Court Course"
+      hindiMinWpm={30}
+      hindiLayout="remington"
       qualificationCriteria={{
         minWpm: 40,
         minAccuracy: 95

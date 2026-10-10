@@ -9,6 +9,8 @@ const AllahabadHighCourtCourse: React.FC = () => {
       testName="Allahabad High Court RO/ARO/Group C Mock Test"
       timeLimit={900}
       passageCategory="Allahabad High Court Course"
+      hindiMinWpm={25}
+      hindiLayout="inscript"
       qualificationCriteria={{
         minWpm: 25,
         minAccuracy: 90

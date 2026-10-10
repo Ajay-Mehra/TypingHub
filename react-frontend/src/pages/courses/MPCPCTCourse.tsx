@@ -9,6 +9,7 @@ const MPCPCTCourse: React.FC = () => {
       testName="MP CPCT Mock Test"
       timeLimit={900}
       passageCategory="MP CPCT Course"
+      hindiMinWpm={20}
       qualificationCriteria={{
         minWpm: 30,
         minAccuracy: 85

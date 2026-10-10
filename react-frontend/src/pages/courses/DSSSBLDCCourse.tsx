@@ -9,6 +9,7 @@ const DSSSBLDCCourse: React.FC = () => {
       testName="DSSSB LDC Mock Test"
       timeLimit={600}
       passageCategory="DSSSB LDC Course"
+      hindiMinWpm={30}
       qualificationCriteria={{
         minWpm: 35,
         minAccuracy: 93

@@ -1503,34 +1503,38 @@ body.feedback-open {
   }
 }
 
-/* ── Test header on desktop ─────────────────────────────────────────────────
-   Order: Language → Layout → Passage → Mode on the left, Backspace →
-   Duration → timer on the right. From 1340px (1366px laptops included) it is
-   always one row and only the long Passage menu gives up width; between 901
-   and 1339px the same order wraps cleanly instead of overlapping. Phones keep
-   the grid below 901px. (TypingTest.css's 160px grid columns wrapped it onto
-   two uneven rows once the Hindi menus were added.) */
+/* ── Test header on desktop: one horizontal row ─────────────────────────────
+   Language → Layout → Passage → Mode on the left, Backspace → Duration →
+   timer on the right, never wrapped onto a second line; labels stay beside
+   their menus. When space runs short the Passage menu shortens first, then
+   (below 1340px) Mode, and only then does the row scroll sideways. Phones
+   keep the grid below 901px. (TypingTest.css's 160px grid columns wrapped
+   this onto two uneven rows once the Hindi menus were added.) */
 @media (min-width: 901px) {
   .typing-test-container .test-header {
     display: flex !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
     align-items: center;
     gap: 6px 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
   }
 
+  /* The two wrappers step aside so every menu and the timer share the
+     header's single flex row; Backspace starts the right-hand side. */
   .typing-test-container .test-header-left,
   .typing-test-container .test-header-right {
-    flex-wrap: wrap;
-    min-width: 0;
-    gap: 6px 8px;
+    display: contents;
   }
 
-  .typing-test-container .test-header-right {
+  .typing-test-container .test-header-right > :first-child {
     margin-left: auto;
   }
 
+  /* auto (not TypingTest.css's 160px, and not 0): a group is never narrower
+     than its label plus the menu's minimum width, so nothing overlaps. */
   .typing-test-container .test-header .selector-group {
-    min-width: 0 !important;
+    min-width: auto !important;
     flex: 0 0 auto;
     gap: 4px;
   }
@@ -1546,6 +1550,10 @@ body.feedback-open {
     white-space: nowrap;
   }
 
+  .typing-test-container .test-header .selector-group--shrink {
+    flex: 0 1 auto;
+  }
+
   .typing-test-container #passage-selector {
     max-width: 185px;
     min-width: 60px;
@@ -1556,23 +1564,24 @@ body.feedback-open {
   }
 }
 
-@media (min-width: 1340px) {
-  .typing-test-container .test-header,
-  .typing-test-container .test-header-left,
-  .typing-test-container .test-header-right {
-    flex-wrap: nowrap !important;
+@media (min-width: 901px) and (max-width: 1339px) {
+  .typing-test-container .test-header {
+    gap: 4px;
   }
 
-  .typing-test-container .test-header-left {
-    flex: 1 1 auto;
+  .typing-test-container .test-header .selector-group {
+    gap: 2px;
   }
 
-  .typing-test-container .test-header-right {
-    flex: 0 0 auto;
-  }
-
-  /* Only the long Passage menu gives up width. */
-  .typing-test-container .test-header .selector-group--shrink {
+  .typing-test-container .test-header .selector-group--shrink-narrow {
     flex: 0 1 auto;
+  }
+
+  .typing-test-container #exam-mode {
+    min-width: 90px;
+  }
+
+  .typing-test-container #passage-selector {
+    min-width: 50px;
   }
 }

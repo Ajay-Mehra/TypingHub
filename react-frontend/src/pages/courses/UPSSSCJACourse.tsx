@@ -9,6 +9,7 @@ const UPSSSCJACourse: React.FC = () => {
       testName="UPSSSC Junior Assistant Mock Test"
       timeLimit={300}
       passageCategory="UPSSSC JA Course"
+      hindiMinWpm={25}
       qualificationCriteria={{
         minWpm: 30,
         minAccuracy: 85

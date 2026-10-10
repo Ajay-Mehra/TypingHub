@@ -9,6 +9,7 @@ const DelhiPoliceHCMCourse: React.FC = () => {
       testName="Delhi Police Head Constable Ministerial Mock Test"
       timeLimit={600}
       passageCategory="Delhi Police HCM Course"
+      hindiMinWpm={25}
       qualificationCriteria={{
         minWpm: 30,
         minAccuracy: 90

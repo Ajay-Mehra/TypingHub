@@ -9,6 +9,8 @@ const UPPoliceCourse: React.FC = () => {
       testName="UP Police ASI / Clerk Mock Test"
       timeLimit={900}
       passageCategory="UP Police Course"
+      hindiMinWpm={25}
+      hindiLayout="inscript"
       qualificationCriteria={{
         minWpm: 30,
         minAccuracy: 85

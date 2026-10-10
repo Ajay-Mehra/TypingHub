@@ -9,6 +9,7 @@ const CSIRJSACourse: React.FC = () => {
       testName="CSIR JSA Mock Test"
       timeLimit={600}
       passageCategory="CSIR JSA Course"
+      hindiMinWpm={30}
       qualificationCriteria={{
         minWpm: 35,
         minAccuracy: 95

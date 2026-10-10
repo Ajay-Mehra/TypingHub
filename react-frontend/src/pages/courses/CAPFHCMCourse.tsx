@@ -9,6 +9,8 @@ const CAPFHCMCourse: React.FC = () => {
       testName="CAPF HCM Mock Test"
       timeLimit={600}
       passageCategory="CAPF HCM Course"
+      hindiMinWpm={30}
+      hindiLayout="remington"
       qualificationCriteria={{
         minWpm: 35,
         minAccuracy: 95

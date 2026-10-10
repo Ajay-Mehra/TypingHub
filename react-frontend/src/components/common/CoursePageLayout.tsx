@@ -40,6 +40,10 @@ export interface CoursePageLayoutProps {
   /** Exam rule turns Backspace off (see TypingEngineConfig). */
   disableBackspace?: boolean;
   lockBackspaceSetting?: boolean;
+  /** The exam also has a Hindi typing test (see TypingEngineConfig). */
+  hindiMinWpm?: number;
+  hindiLayout?: 'remington' | 'inscript';
+  defaultLanguage?: 'english' | 'hindi';
 }
 
 export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
@@ -56,7 +60,10 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   hideDurationSelector = false,
   hidePassageSelector = false,
   disableBackspace,
-  lockBackspaceSetting
+  lockBackspaceSetting,
+  hindiMinWpm,
+  hindiLayout,
+  defaultLanguage
 }) => {
   const { user } = useAuth();
   const { isCoursePurchased, isCourseExpired, getPurchasedCourse } = useCourse();
@@ -164,6 +171,9 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
     qualificationCriteria,
     disableBackspace,
     lockBackspaceSetting,
+    hindiMinWpm,
+    hindiLayout,
+    defaultLanguage,
     onTestComplete: handleTestComplete
   };
 

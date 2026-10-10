@@ -9,6 +9,7 @@ const HPRCAClerkCourse: React.FC = () => {
       testName="HPRCA JOA (IT) & Clerk Mock Test"
       timeLimit={600}
       passageCategory="HPRCA Clerk Course"
+      hindiMinWpm={25}
       qualificationCriteria={{
         minWpm: 30,
         minAccuracy: 90

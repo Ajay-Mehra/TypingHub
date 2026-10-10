@@ -9,6 +9,7 @@ const DistrictCourtCourse: React.FC = () => {
       testName="District Court Mock Test"
       timeLimit={600}
       passageCategory="District Court Course"
+      hindiMinWpm={25}
       qualificationCriteria={{
         minWpm: 30,
         minAccuracy: 90

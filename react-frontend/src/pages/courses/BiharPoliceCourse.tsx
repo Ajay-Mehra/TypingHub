@@ -9,6 +9,7 @@ const BiharPoliceCourse: React.FC = () => {
       testName="Bihar Police Steno / Typist Mock Test"
       timeLimit={600}
       passageCategory="Bihar Police Course"
+      hindiMinWpm={30}
       qualificationCriteria={{
         minWpm: 30,
         minAccuracy: 90

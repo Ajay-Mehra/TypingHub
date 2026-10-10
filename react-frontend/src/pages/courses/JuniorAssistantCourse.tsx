@@ -9,6 +9,7 @@ const JuniorAssistantCourse: React.FC = () => {
       testName="Junior Assistant Mock Test"
       timeLimit={600}
       passageCategory="Junior Assistant Course"
+      hindiMinWpm={25}
       qualificationCriteria={{
         minWpm: 30,
         minAccuracy: 90

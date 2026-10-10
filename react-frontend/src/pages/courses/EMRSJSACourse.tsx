@@ -9,6 +9,7 @@ const EMRSJSACourse: React.FC = () => {
       testName="EMRS JSA Mock Test"
       timeLimit={600}
       passageCategory="EMRS JSA Course"
+      hindiMinWpm={30}
       qualificationCriteria={{
         minWpm: 35,
         minAccuracy: 95

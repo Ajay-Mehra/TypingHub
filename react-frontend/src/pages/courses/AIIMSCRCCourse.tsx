@@ -9,6 +9,7 @@ const AIIMSCRCCourse: React.FC = () => {
       testName="AIIMS CRE Mock Test"
       timeLimit={600}
       passageCategory="AIIMS CRC Course"
+      hindiMinWpm={30}
       qualificationCriteria={{
         minWpm: 35,
         minAccuracy: 90

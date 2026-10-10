@@ -9,6 +9,7 @@ const EPFOSSACourse: React.FC = () => {
       testName="EPFO SSA Mock Test"
       timeLimit={600}
       passageCategory="EPFO SSA Course"
+      hindiMinWpm={30}
       qualificationCriteria={{
         minWpm: 35,
         minAccuracy: 95

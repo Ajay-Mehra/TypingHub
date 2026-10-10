@@ -9,6 +9,7 @@ const RRBNTPCCourse: React.FC = () => {
       testName="RRB-NTPC CBTST Mock Test"
       timeLimit={600}
       passageCategory="RRB NTPC Course"
+      hindiMinWpm={25}
       qualificationCriteria={{
         minWpm: 30,
         minAccuracy: 95

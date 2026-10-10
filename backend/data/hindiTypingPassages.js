@@ -53,19 +53,47 @@ const HINDI_PASSAGES = [
   },
 ];
 
+// Exam-specific free passages (3 per exam that offers Hindi) and the premium
+// pool for Hindi courses, generated into JSON next to this file. Each entry
+// already carries its title and testTypes.
+const loadGroup = (file) => {
+  try {
+    return require(`./hindiPassages/${file}`);
+  } catch {
+    return [];
+  }
+};
+
+const insertGroup = async (Passage, label, docs) => {
+  if (docs.length === 0) return;
+  const titles = docs.map((p) => p.title);
+  const taken = new Set((await Passage.find({ title: { $in: titles } }).select('title').lean()).map((p) => p.title));
+  // A group is inserted once. If any of its titles already exists it was
+  // seeded before, and later admin edits or deletions must stand.
+  if (taken.size > 0) return;
+  await Passage.insertMany(
+    docs.map((p) => ({ title: p.title, content: p.content.normalize('NFC'), testTypes: p.testTypes })),
+    { ordered: false }
+  );
+  console.log(`Seeded ${docs.length} ${label} Hindi passages.`);
+};
+
 const seedHindiPassages = async (Passage) => {
   try {
     const existing = await Passage.countDocuments({ testTypes: CATEGORY });
-    if (existing > 0) return;
-    const titles = HINDI_PASSAGES.map((p) => p.title);
-    const taken = new Set((await Passage.find({ title: { $in: titles } }).select('title').lean()).map((p) => p.title));
-    const docs = HINDI_PASSAGES
-      .filter((p) => !taken.has(p.title))
-      .map((p) => ({ ...p, content: p.content.normalize('NFC'), testTypes: [CATEGORY] }));
-    if (docs.length > 0) {
-      await Passage.insertMany(docs, { ordered: false });
-      console.log(`Seeded ${docs.length} Hindi typing passages.`);
+    if (existing === 0) {
+      const titles = HINDI_PASSAGES.map((p) => p.title);
+      const taken = new Set((await Passage.find({ title: { $in: titles } }).select('title').lean()).map((p) => p.title));
+      const docs = HINDI_PASSAGES
+        .filter((p) => !taken.has(p.title))
+        .map((p) => ({ ...p, content: p.content.normalize('NFC'), testTypes: [CATEGORY] }));
+      if (docs.length > 0) {
+        await Passage.insertMany(docs, { ordered: false });
+        console.log(`Seeded ${docs.length} Hindi typing passages.`);
+      }
     }
+    await insertGroup(Passage, 'exam-test', loadGroup('examTests.json'));
+    await insertGroup(Passage, 'premium course', loadGroup('coursePool.json'));
   } catch (err) {
     console.error('Failed to seed Hindi passages:', err.message);
   }
