@@ -197,8 +197,11 @@ async function main() {
     await new Promise(r => setTimeout(r, 100));
     assert.equal(await page.$eval('.typing-area', e => e.value), 'Th');
     assert.equal(await page.$$eval('.correct-char', els => els.length), 2);
-    // Software keyboards can insert text without dispatching keydown.
-    await page.keyboard.sendCharacter(passage.slice(2, 450));
+    // Software keyboards can insert text without dispatching keydown. They
+    // commit a word at a time; one huge insert is refused like a paste.
+    for (const chunk of passage.slice(2, 450).match(/\S*\s*/g).filter(Boolean)) {
+      await page.keyboard.sendCharacter(chunk);
+    }
     await new Promise(r => setTimeout(r, 150));
     assert.ok(await page.$eval('.sample-text-container', e => e.scrollTop > 0), 'Passage pane must follow a longer attempt');
     assert.ok(Math.abs(await page.evaluate(() => scrollY) - beforeY) <= 2, 'Longer input must not move the outer page');
