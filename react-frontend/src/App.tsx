@@ -59,6 +59,8 @@ const DepartmentGate = lazy(() => import('./admin/components/Dashboard/Departmen
 // Lazy load subpages.
 const TypingTest = lazy(() => import('./pages/TypingTest'));
 const HindiTypingTest = lazy(() => import('./pages/HindiTypingTest'));
+// The exam-day run-up (login, instructions, mock, break, test, close-out).
+const ExamDaySimulation = lazy(() => import('./pages/ExamDaySimulation'));
 // One page per search intent (Hindi layout, English, test length, KDPH).
 const KeywordTestPage = lazy(() => import('./pages/KeywordTestPage'));
 const SSCCGLTest = lazy(() => import('./pages/SSCCGLTest'));
@@ -363,6 +365,7 @@ const App = () => {
                           <Route path="/emrs-jsa-test" element={<EMRSJSATest />} />
                           <Route path="/wbpsc-clerkship-test" element={<WBPSCClerkshipTest />} />
                           <Route path="/exam-wise-test" element={<ExamWiseTest />} />
+                          <Route path="/exam-day-simulation" element={<ExamDaySimulation />} />
                           <Route path="/create-test" element={<CreateTest />} />
                           <Route path="/create-test/testing" element={<Navigate to="/create-test" replace />} />
                           <Route path="/typing-course" element={<TypingCourseLanding />} />

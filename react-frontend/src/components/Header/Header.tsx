@@ -45,7 +45,7 @@ const Header: React.FC = () => {
 
     // 3. Exam Wise Test (matches /exam-wise-test and all 26+ specific exam tests like /ssc-cgl-test, /delhi-police-hcm-test, etc.)
     if (path === '/exam-wise-test') {
-      if (current === '/exam-wise-test' || current.startsWith('/exam-wise-test/') || current.startsWith('/exams')) {
+      if (current === '/exam-wise-test' || current.startsWith('/exam-wise-test/') || current.startsWith('/exams') || current === '/exam-day-simulation') {
         return true;
       }
       // Any specific government exam test ending with -test, except /create-test, /typing-test, and /live-typing-test
@@ -274,12 +274,15 @@ const Header: React.FC = () => {
                   <FontAwesomeIcon icon={faFileAlt} className="nav-icon" aria-hidden="true" />
                   <span>All Exam Tests</span>
                 </Link>
-                {/* Announced only: not built yet, so it is not a link. */}
-                <span className="nav-dropdown-item nav-dropdown-item--soon" aria-disabled="true">
+                <Link
+                  to="/exam-day-simulation"
+                  className={`nav-dropdown-item${isActive('/exam-day-simulation') ? ' active' : ''}`}
+                  aria-current={isActive('/exam-day-simulation') ? 'page' : undefined}
+                  onClick={() => { setIsMenuOpen(false); setIsExamMenuOpen(false); }}
+                >
                   <FontAwesomeIcon icon={faDesktop} className="nav-icon" aria-hidden="true" />
                   <span>Exam-Day Simulation</span>
-                  <span className="nav-soon-badge">Coming soon</span>
-                </span>
+                </Link>
               </div>
             </div>
           

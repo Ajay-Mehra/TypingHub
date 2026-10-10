@@ -1,0 +1,555 @@
+/* ============================================================================
+   Exam-Day Simulation (/exam-day-simulation)
+   Page content uses the th-system tokens and card recipe (styles/th-system.css).
+   The run itself is a plain, exam-like window (blue bar, white panes) drawn
+   over the whole viewport, so every screen fits one viewport without page
+   scroll; only the passage box scrolls inside itself.
+   ========================================================================== */
+
+.exam-day-simulation-page {
+  width: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 20px clamp(12px, 3vw, 28px) 40px;
+  background: var(--gov-page-bg);
+  color: var(--gov-text);
+}
+
+@media (min-width: 901px) {
+  /* Same 90% scale as the header, footer and the other content pages. */
+  .exam-day-simulation-page { zoom: 0.9; }
+}
+
+.exam-day-simulation-page .eds-inner {
+  width: 100%;
+  max-width: min(var(--home-container), 100%);
+  margin: 0 auto;
+}
+
+.exam-day-simulation-page .eds-section {
+  margin: var(--section-gap) 0 0;
+  padding: var(--section-pad);
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-section);
+  box-sizing: border-box;
+}
+
+.exam-day-simulation-page .eds-section:first-child { margin-top: 0; }
+
+/* --- Preset cards ------------------------------------------------------- */
+.exam-day-simulation-page .eds-preset-grid { --cols: 5; }
+
+.exam-day-simulation-page .eds-preset { align-items: stretch; text-align: left; }
+.exam-day-simulation-page .eds-preset .th-icon,
+.exam-day-simulation-page .eds-preset .th-pill { align-self: flex-start; }
+
+.exam-day-simulation-page .eds-preset h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+
+.exam-day-simulation-page .eds-preset-prov {
+  margin: 0 0 10px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--gov-subtext);
+}
+
+.exam-day-simulation-page .eds-preset-facts {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--gov-text);
+}
+
+.exam-day-simulation-page .eds-preset-choices {
+  display: grid;
+  gap: 8px;
+  margin: auto 0 12px;
+}
+
+.exam-day-simulation-page .eds-preset-choices label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--gov-subtext);
+}
+
+.exam-day-simulation-page .eds-preset-choices select {
+  height: 34px;
+  padding: 0 8px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--gov-text);
+  background: #fff;
+  border: 1px solid var(--gov-border-strong);
+  border-radius: var(--r-sm);
+}
+
+.exam-day-simulation-page .th-btn--primary { cursor: pointer; }
+
+.exam-day-simulation-page .eds-phone-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--gov-subtext);
+}
+
+.exam-day-simulation-page .eds-phone-note svg { margin-top: 3px; color: var(--gov-primary); }
+
+/* --- Provenance table --------------------------------------------------- */
+.exam-day-simulation-page .eds-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--gov-border);
+  border-radius: var(--r-md);
+}
+
+.exam-day-simulation-page .eds-rules {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.exam-day-simulation-page .eds-rules th,
+.exam-day-simulation-page .eds-rules td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--gov-border);
+}
+
+.exam-day-simulation-page .eds-rules thead th {
+  font-weight: 700;
+  color: var(--gov-primary);
+  background: var(--color-primary-light);
+}
+
+.exam-day-simulation-page .eds-rules tbody tr:last-child th,
+.exam-day-simulation-page .eds-rules tbody tr:last-child td { border-bottom: 0; }
+
+.exam-day-simulation-page .eds-rules tbody th a { font-weight: 700; color: var(--gov-primary); text-decoration: none; }
+.exam-day-simulation-page .eds-rules tbody th a:hover { color: var(--gov-primary-hover); }
+
+.exam-day-simulation-page .eds-row-prov {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  color: var(--gov-muted);
+}
+
+.exam-day-simulation-page .eds-evidence {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  border-radius: var(--r-pill);
+  border: 1px solid currentColor;
+  cursor: help;
+}
+
+.exam-day-simulation-page .eds-evidence.is-official { color: #166534; }
+.exam-day-simulation-page .eds-evidence.is-observed { color: #1d4ed8; }
+.exam-day-simulation-page .eds-evidence.is-reconstructed { color: #b45309; }
+
+.exam-day-simulation-page .eds-source-list {
+  margin: 14px 0 0;
+  padding-left: 18px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--gov-subtext);
+}
+
+.exam-day-simulation-page .eds-source-list a,
+.exam-day-simulation-page .eds-phone-note a { color: var(--gov-primary); font-weight: 600; }
+
+@media (max-width: 1199px) {
+  .exam-day-simulation-page .eds-preset-grid { --cols: 3; }
+}
+
+@media (max-width: 900px) {
+  .exam-day-simulation-page .eds-preset-grid { --cols: 2; }
+}
+
+@media (max-width: 576px) {
+  .exam-day-simulation-page { padding: 12px 12px 28px; }
+  .exam-day-simulation-page .eds-section { padding: 18px 14px; }
+  .exam-day-simulation-page .eds-preset-grid { --cols: 1; }
+}
+
+/* ============================================================================
+   The exam window (portal on <body>)
+   ========================================================================== */
+.eds-stage {
+  --eds-blue: var(--color-primary, #1e3a8a);
+  --eds-line: #c9d3e3;
+  position: fixed;
+  inset: 0;
+  z-index: 7000;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #eef1f6;
+  color: #111827;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.eds-stage *,
+.eds-stage *::before,
+.eds-stage *::after { box-sizing: border-box; }
+
+.eds-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 6px 16px;
+  color: #fff;
+  background: var(--eds-blue);
+  font-size: 13.5px;
+}
+
+.eds-bar-title { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eds-bar-who { display: inline-flex; align-items: center; gap: 8px; }
+
+.eds-time {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+}
+
+.eds-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 16px;
+  font-size: 12.5px;
+  color: #334155;
+  background: #e3e8f1;
+  border-bottom: 1px solid var(--eds-line);
+}
+
+.eds-tag {
+  padding: 1px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #92400e;
+  background: #fef3c7;
+  border-radius: 4px;
+}
+
+.eds-stage-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: auto;
+}
+
+.eds-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 16px;
+  font-size: 11.5px;
+  color: #475569;
+  background: #fff;
+  border-top: 1px solid var(--eds-line);
+}
+
+.eds-muted { margin: 6px 0 0; font-size: 12.5px; color: #64748b; }
+
+.eds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 96px;
+  height: 36px;
+  padding: 0 18px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--eds-blue);
+  border: 1px solid var(--eds-blue);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.eds-btn:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; }
+.eds-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.eds-btn--ghost { color: var(--eds-blue); background: #fff; }
+.eds-btn--ghost:hover:not(:disabled) { color: #fff; }
+.eds-btn--block { width: 100%; }
+
+.eds-link {
+  padding: 0;
+  font: inherit;
+  font-size: 12.5px;
+  color: #1d4ed8;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.eds-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+.eds-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 22px 24px;
+  background: #fff;
+  border: 1px solid var(--eds-line);
+  border-radius: 6px;
+}
+
+.eds-card--wide { max-width: 860px; }
+
+.eds-card h2,
+.eds-login-box h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--eds-blue);
+}
+
+.eds-card p { margin: 0 0 8px; }
+
+/* Login */
+.eds-login {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  gap: 24px;
+  align-items: center;
+  width: 100%;
+  max-width: 860px;
+}
+
+.eds-login-who { display: grid; justify-items: center; text-align: center; gap: 10px; }
+.eds-login-who dl { margin: 0; display: grid; gap: 6px; }
+.eds-login-who dt { font-size: 12px; color: #64748b; }
+.eds-login-who dd { margin: 0; font-weight: 700; }
+
+.eds-photo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 52px;
+  color: #94a3b8;
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+}
+
+.eds-photo--lg { width: 96px; height: 116px; font-size: 52px; }
+.eds-photo--sm { width: 22px; height: 26px; font-size: 13px; color: #64748b; }
+
+.eds-login-box {
+  padding: 22px 24px;
+  background: #fff;
+  border: 1px solid var(--eds-line);
+  border-radius: 6px;
+}
+
+.eds-login-box label { display: grid; gap: 4px; margin-bottom: 12px; font-size: 12.5px; color: #475569; }
+
+.eds-login-box input {
+  height: 36px;
+  padding: 0 10px;
+  font: inherit;
+  color: #111827;
+  background: #f8fafc;
+  border: 1px solid var(--eds-line);
+  border-radius: 4px;
+}
+
+.eds-login-box .eds-muted { margin: -4px 0 14px; }
+
+/* Tables */
+.eds-table { width: 100%; border-collapse: collapse; }
+.eds-table th,
+.eds-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+.eds-table tbody th { width: 40%; font-weight: 600; color: #475569; }
+.eds-table--grid th,
+.eds-table--grid td { border: 1px solid var(--eds-line); }
+.eds-table--grid thead th { color: #fff; background: var(--eds-blue); }
+
+/* Instructions */
+.eds-instructions { margin: 0 0 12px; padding-left: 22px; }
+.eds-instructions li { margin-bottom: 6px; }
+.eds-source { margin: 0 0 12px !important; font-size: 12.5px; color: #475569; }
+
+.eds-declare {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  font-weight: 600;
+  background: #f8fafc;
+  border: 1px solid var(--eds-line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.eds-declare input { width: 16px; height: 16px; margin-top: 3px; flex-shrink: 0; }
+
+/* Break and verification */
+.eds-break-clock {
+  margin: 4px 0 12px !important;
+  font-size: 44px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--eds-blue);
+}
+
+.eds-break-time { font-variant-numeric: tabular-nums; color: #b91c1c; }
+.eds-options { display: flex; gap: 24px; margin: 6px 0 4px; }
+.eds-options label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+/* The typing window */
+.eds-window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: #fff;
+  border: 1px solid var(--eds-line);
+}
+
+.eds-stage-body:has(.eds-window) { padding: 0; }
+
+.eds-test-body { flex: 1; min-height: 0; display: flex; }
+.eds-test-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; }
+
+.eds-passage {
+  flex: 1;
+  min-height: 80px;
+  overflow-y: auto;
+  padding: 10px 14px;
+  border: 1px solid #94a3b8;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.eds-passage p { margin: 0; }
+
+.eds-passage,
+.eds-typing {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #111827;
+}
+
+.eds-passage.is-hindi,
+.eds-typing.is-hindi {
+  font-family: 'Mangal', 'Nirmala UI', 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Segoe UI', Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.85;
+  letter-spacing: 0;
+}
+
+.eds-passage .is-current { background: #fde047; }
+.eds-passage .is-correct { color: #15803d; }
+.eds-passage .is-wrong { color: #dc2626; }
+
+.eds-typing {
+  flex: 0 0 150px;
+  width: 100%;
+  padding: 8px 12px;
+  resize: none;
+  background: #fff;
+  border: 1px solid #94a3b8;
+  border-radius: 0;
+  outline: none;
+}
+
+.eds-typing:focus { border-color: var(--eds-blue); box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.15); }
+.eds-typing[readonly] { background: #f8fafc; }
+
+.eds-test-foot { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+
+.eds-panel {
+  flex: 0 0 240px;
+  padding: 12px;
+  overflow-y: auto;
+  background: #f8fafc;
+  border-left: 1px solid var(--eds-line);
+}
+
+.eds-candidate { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-weight: 700; }
+.eds-counters { display: grid; gap: 6px; margin: 0; }
+
+.eds-counters div {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px;
+  font-size: 13px;
+  background: #fff;
+  border: 1px solid var(--eds-line);
+}
+
+.eds-counters dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* CPCT's two-step submit confirmation */
+.eds-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.35);
+}
+
+.eds-dialog {
+  width: min(420px, calc(100% - 32px));
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--eds-line);
+  border-radius: 6px;
+}
+
+.eds-dialog p { margin: 0 0 14px; font-weight: 600; }
+.eds-dialog-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* Phones: a usable fallback; the exam itself is on a physical keyboard. */
+@media (max-width: 700px) {
+  .eds-login { grid-template-columns: 1fr; gap: 14px; }
+  .eds-photo--lg { width: 64px; height: 78px; font-size: 34px; }
+  .eds-stage-body { justify-content: flex-start; padding: 10px; }
+  .eds-card { padding: 16px; }
+  .eds-test-body { flex-direction: column; }
+  .eds-test-main { padding: 8px 10px; }
+  .eds-typing { flex-basis: 110px; }
+  .eds-panel { flex: 0 0 auto; border-left: 0; border-top: 1px solid var(--eds-line); }
+  .eds-candidate { display: none; }
+  .eds-counters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .eds-counters div { flex-direction: column; font-size: 11px; }
+  .eds-foot span { display: none; }
+  .eds-break-clock { font-size: 36px; }
+}
