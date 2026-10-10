@@ -23,6 +23,7 @@ import { CourseCheckoutModal } from '../Checkout/CourseCheckoutModal';
 import { CourseCertificateModal } from '../Certificate/CourseCertificateModal';
 import CourseCard, { Course } from '../CourseCard/CourseCard';
 import { courseService } from '../../services/courseService';
+import { fetchTypingResults, SavedTypingResult } from '../../services/typingResults';
 import { trendRankForCourse } from '../../data/examPopularity';
 import { safeExternalUrl, isSafeExternalUrl } from '../../utils/safeUrl';
 import { API_CONFIG } from '../../config/api';
@@ -215,6 +216,16 @@ const Dashboard: React.FC = () => {
     };
     fetchAllCourses();
   }, []);
+
+  // Results saved from a test's report sheet ("Save this score").
+  const [savedResults, setSavedResults] = useState<SavedTypingResult[]>([]);
+  const userKey = user?.id || user?._id;
+  React.useEffect(() => {
+    if (!userKey) return undefined;
+    let cancelled = false;
+    fetchTypingResults().then((rows) => { if (!cancelled) setSavedResults(rows); });
+    return () => { cancelled = true; };
+  }, [userKey]);
 
   React.useEffect(() => {
     const fetchOrders = async () => {
@@ -699,6 +710,47 @@ const Dashboard: React.FC = () => {
                   </div>
                 )}
               </section>
+
+              {savedResults.length > 0 && (
+                <section className="udb-section" aria-labelledby="udb-results-heading">
+                  <SectionHead
+                    id="udb-results-heading"
+                    icon={faKeyboard}
+                    title="Saved Typing Results"
+                    sub="Scores you saved from a test's evaluation sheet, newest first."
+                    badge={`${savedResults.length} Saved`}
+                  />
+                  <div className="udb-results-wrap">
+                    <table className="udb-results-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Test</th>
+                          <th scope="col">Date</th>
+                          <th scope="col">Net WPM</th>
+                          <th scope="col">Accuracy</th>
+                          <th scope="col">Result</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {savedResults.map((r) => (
+                          <tr key={r.id}>
+                            <td>
+                              {/^\/[A-Za-z0-9\-_/]*$/.test(r.pagePath)
+                                ? <Link to={r.pagePath}>{r.testName}</Link>
+                                : r.testName}
+                              {r.language === 'hindi' ? ' (Hindi)' : ''}
+                            </td>
+                            <td>{new Date(r.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                            <td>{r.netWpm}</td>
+                            <td>{r.accuracy}%</td>
+                            <td className={r.qualified ? 'is-pass' : 'is-fail'}>{r.qualified ? 'Qualified' : 'Not qualified'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
 
               {/* Same sections as the Typing Course page (components/common/
                   CoursePlanSections), so prices and claims stay identical. */}

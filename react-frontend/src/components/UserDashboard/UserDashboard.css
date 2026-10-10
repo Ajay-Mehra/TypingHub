@@ -1291,3 +1291,53 @@
 .user-dashboard-landing .udb-cards-grid {
   padding-top: 12px;
 }
+
+/* Saved typing results (shown only once a score has been saved). */
+.user-dashboard-landing .udb-results-wrap {
+  overflow-x: auto;
+  background: var(--gov-surface, #ffffff);
+  border: 1px solid var(--gov-border, #e3e9f2);
+  border-radius: var(--r-md, 12px);
+}
+
+.user-dashboard-landing .udb-results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  color: var(--udb-text, #0f172a);
+}
+
+.user-dashboard-landing .udb-results-table th,
+.user-dashboard-landing .udb-results-table td {
+  padding: 9px 14px;
+  text-align: left;
+  border-bottom: 1px solid #f1f5f9;
+  white-space: nowrap;
+}
+
+.user-dashboard-landing .udb-results-table th {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--udb-subtext, #475569);
+  background: var(--udb-surface, #f8fafc);
+}
+
+.user-dashboard-landing .udb-results-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.user-dashboard-landing .udb-results-table a {
+  color: var(--udb-primary, #1e3a8a);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.user-dashboard-landing .udb-results-table .is-pass {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.user-dashboard-landing .udb-results-table .is-fail {
+  color: #b45309;
+  font-weight: 600;
+}

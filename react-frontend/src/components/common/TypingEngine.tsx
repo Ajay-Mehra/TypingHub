@@ -22,6 +22,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import UserAuthModal from '../Auth/UserAuthModal';
 import { ExamEvaluation } from '../../typing/examProfiles';
 import TypingReportModal from './TypingReportModal';
+import { accuracyBucket, currentPagePath, trackEvent, wpmBucket } from '../../utils/analytics';
 import './TypingEngine.css';
 
 // Icon elements are created once: React skips identical elements, so a
@@ -172,9 +173,39 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   // A run starts when isRunning goes from false to true; Pause keeps it true.
   const wasRunningRef = useRef(false);
   useEffect(() => {
-    if (isRunning && !wasRunningRef.current && onStart) onStart();
+    if (isRunning && !wasRunningRef.current) {
+      trackEvent('test_start', {
+        test_name: config.testName,
+        page_path: currentPagePath(),
+        language,
+        layout: language === 'hindi' ? hindiLayout : 'english',
+        duration_seconds: selectedDuration,
+      });
+      if (onStart) onStart();
+    }
     wasRunningRef.current = isRunning;
+    // Only the start transition matters; the other values are read at that moment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isRunning, onStart]);
+
+  // One test_complete per finished attempt, with coarse buckets only.
+  const trackedCompleteRef = useRef(false);
+  useEffect(() => {
+    if (!isSubmitted) {
+      trackedCompleteRef.current = false;
+      return;
+    }
+    if (trackedCompleteRef.current) return;
+    trackedCompleteRef.current = true;
+    trackEvent('test_complete', {
+      test_name: config.testName,
+      page_path: currentPagePath(),
+      language,
+      net_wpm_bucket: wpmBucket(typingStats.netSpeed),
+      accuracy_bucket: accuracyBucket(typingStats.accuracy),
+      qualified: !!typingStats.isQualified,
+    });
+  }, [isSubmitted, typingStats, language, config.testName]);
 
   const completeCallback = onTestComplete || config.onTestComplete;
   const hasCalledCallbackRef = useRef(false);
@@ -594,6 +625,8 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
         isOpen={showReportModal}
         onClose={() => setShowReportModal(false)}
         config={reportConfig}
+        language={language}
+        layout={isHindi ? hindiLayout : 'english'}
       />
     </>
   );

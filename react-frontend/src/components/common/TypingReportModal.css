@@ -463,6 +463,96 @@
   box-shadow: none;
 }
 
+/* Focus lands on the sheet itself when it opens; it is not a control. */
+.typing-report-modal:focus {
+  outline: none;
+}
+
+/* ---- Save / share actions (left of the close button) ---- */
+.typing-report-footer {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.typing-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.typing-report-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: #1e3a8a;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-sizing: border-box;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.typing-report-action-btn:hover {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: #1d4ed8;
+}
+
+.typing-report-action-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.typing-report-action-btn:focus-visible,
+.typing-report-close-btn:focus-visible,
+.typing-report-close:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.typing-report-save-status {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #15803d;
+}
+
+.typing-report-save-status:empty {
+  display: none;
+}
+
+.typing-report-save-status svg {
+  margin-right: 4px;
+}
+
+@media (max-width: 600px) {
+  .typing-report-actions {
+    width: 100%;
+  }
+
+  .typing-report-action-btn {
+    flex: 1 1 auto;
+    padding: 0 10px;
+  }
+
+  .typing-report-footer .typing-report-close-btn {
+    width: 100%;
+  }
+}
+
 /* ---- Responsive ---- */
 @media (max-width: 600px) {
   .typing-report-modal {
