@@ -88,6 +88,7 @@ export function buildForensicReport(
       minWpm,
       minAccuracy,
       passageWords: options.passageWords,
+      passageFinished: alignment.reachedEnd,
       testName: options.testName || 'Typing Skill Examination',
     },
     options.evaluation

@@ -50,6 +50,8 @@ export interface EvaluationInput {
   minAccuracy: number;
   /** Words in the passage, so finishing it early counts as a full attempt. */
   passageWords?: number;
+  /** The alignment reached the passage's last word (preferred over a count). */
+  passageFinished?: boolean;
   testName: string;
 }
 
@@ -71,7 +73,11 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 function formatDuration(seconds: number): string {
-  return seconds >= 60 ? `${Math.round(seconds / 60)} min` : `${Math.round(seconds)}s`;
+  const s = Math.round(seconds);
+  if (s < 60) return `${s}s`;
+  const rest = s % 60;
+  // 9:30 must not read as "10 min" against a 10 min window.
+  return rest === 0 ? `${s / 60} min` : `${Math.floor(s / 60)}:${String(rest).padStart(2, '0')} min`;
 }
 
 const GENERIC_NOTE =
@@ -91,7 +97,7 @@ function attemptCriterion(input: EvaluationInput, fixedWindow: boolean): Evaluat
   }
   // Two seconds of slack for the auto-submit landing a moment early.
   const fullTime = input.timeSeconds >= limit - 2;
-  const finished = !!input.passageWords && input.totalTypedWords >= input.passageWords;
+  const finished = input.passageFinished ?? (!!input.passageWords && input.totalTypedWords >= input.passageWords);
   return {
     label: 'Attempt length',
     achieved: finished && !fullTime ? 'Whole passage' : formatDuration(input.timeSeconds),
@@ -109,16 +115,19 @@ export function evaluateAttempt(input: EvaluationInput, evaluation: ExamEvaluati
   let formulaNote: string;
 
   if (profile.kind === 'allowance') {
-    // Words are key depressions ÷ 5, as in the CBTST/skill-test notices.
+    // Words are key depressions ÷ 5, as in the CBTST/skill-test notices, and
+    // speed is over the test's own minutes (CSIR: "words ÷ 10 minutes"), so
+    // finishing early does not inflate it.
     const words = input.totalTypedChars / SSC_TYPING.CHARS_PER_WORD;
     const allowed = Math.floor((profile.allowancePct / 100) * words);
     const counted = Math.max(0, input.weightedMistakes - allowed);
-    const speed = minutes > 0 ? Math.max(0, (words - profile.wordsPerMistake * counted) / minutes) : 0;
+    const window = fixedWindow && input.timeLimitSeconds ? input.timeLimitSeconds / 60 : minutes;
+    const speed = window > 0 ? Math.max(0, (words - profile.wordsPerMistake * counted) / window) : 0;
     criteria = [
       { label: 'Speed after deductions', achieved: `${round1(speed)} WPM`, required: `${input.minWpm} WPM`, met: speed >= input.minWpm },
       attempt,
     ];
-    formulaNote = `${profile.source}: words typed = key depressions ÷ 5 (${round1(words)}); ${round1(input.weightedMistakes)} mistakes, ${allowed} ignored (${profile.allowancePct}% of words), ${round1(counted)} counted × ${profile.wordsPerMistake} words deducted; speed = remaining words ÷ minutes.`;
+    formulaNote = `${profile.source}: words typed = key depressions ÷ 5 (${round1(words)}); ${round1(input.weightedMistakes)} mistakes, ${allowed} ignored (${profile.allowancePct}% of words), ${round1(counted)} counted × ${profile.wordsPerMistake} words deducted; speed = remaining words ÷ ${fixedWindow && input.timeLimitSeconds ? `${input.timeLimitSeconds / 60} minutes` : 'minutes'}.`;
   } else if (profile.kind === 'nwpm') {
     const nwpm = minutes > 0 ? input.correctWords / minutes : 0;
     criteria = [

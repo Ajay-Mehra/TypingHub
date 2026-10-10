@@ -68,4 +68,20 @@ describe('exam evaluation profiles', () => {
     expect(evaluateAttempt(base, { practiceTarget: true }).detail).toBe("This page's Test Exam practice target is met.");
     expect(evaluateAttempt({ ...base, netWpm: 20 }, { practiceTarget: true }).detail).toBe("Net speed is below this page's Test Exam practice target.");
   });
+
+  it('treats a passage finished with a skipped word as finished', () => {
+    const r = evaluateAttempt({ ...base, timeSeconds: 420, totalTypedWords: 399, passageFinished: true }, { fixedWindow: true });
+    expect(r.isQualified).toBe(true);
+  });
+
+  it('shows minutes and seconds so 9:30 never reads as the full 10 minutes', () => {
+    const r = evaluateAttempt({ ...base, timeSeconds: 570, passageFinished: false }, { fixedWindow: true });
+    expect(r.criteria[r.criteria.length - 1].achieved).toBe('9:30 min');
+  });
+
+  it('measures allowance speed over the full window on a fixed-window exam', () => {
+    const profile = { kind: 'allowance' as const, allowancePct: 5, wordsPerMistake: 10, source: 'CSIR' };
+    const r = evaluateAttempt({ ...base, timeSeconds: 300, passageFinished: true }, { profile, fixedWindow: true });
+    expect(r.criteria[0].achieved).toBe('29 WPM');
+  });
 });

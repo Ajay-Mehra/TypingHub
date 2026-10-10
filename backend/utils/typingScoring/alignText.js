@@ -2,7 +2,7 @@
 // Do not edit; change the .ts source and run the script.
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.alignTexts = void 0;
+exports.alignTextsAllowingRetype = exports.alignTexts = void 0;
 const sscFormulas_1 = require("./sscFormulas");
 // Includes the Hindi danda (।) and double danda (॥), so a missed danda is a
 // punctuation half mistake rather than a wrong word.
@@ -423,7 +423,23 @@ function findAnchors(c) {
     const chain = [];
     for (let k = tailIdx[tailIdx.length - 1]; k >= 0; k = prev[k])
         chain.push(pairs[k]);
-    return chain.reverse();
+    chain.reverse();
+    // A slip in the last word or two can form a pair that happens to occur
+    // once, much later in the passage; trusting it would charge every passage
+    // word in between as missing. A trailing run that jumps away from the
+    // previous anchor's diagonal must therefore cover three matched words.
+    let end = chain.length;
+    while (end > 0) {
+        let start = end - 1;
+        while (start > 0 && chain[start][0] - chain[start - 1][0] === 1 && chain[start][1] - chain[start - 1][1] === 1)
+            start--;
+        const prevD = start > 0 ? chain[start - 1][1] - chain[start - 1][0] : 0;
+        const d = chain[start][1] - chain[start][0];
+        if (end - start >= 3 || Math.abs(d - prevD) <= SEGMENT_SLACK)
+            break;
+        end = start;
+    }
+    return chain.slice(0, end);
 }
 function segmentTable(c, t0, t1, p0, p1, dLo, dHi, open, limit) {
     const { P, T, pId, tId, pLow, tLow, pKey, tKey, pKeyLen, tKeyLen } = c;
@@ -705,6 +721,8 @@ function alignTexts(passage, typed, lastWordIncomplete = false) {
     let charErrorWeight = 0;
     const sumWeight = (list) => list.reduce((t, o) => t + o.weight, 0);
     const steps = alignWords(passageWords, typedWords, lastWordIncomplete, passage);
+    const lastP = passageWords.length - 1;
+    const reachedEnd = steps.some((st) => 'p' in st && (st.p === lastP || ((st.kind === 'merge' || st.kind === 'swap') && st.p + 1 === lastP)));
     const lastT = typedWords.length - 1;
     // A missing word right before the word still being typed is not final yet:
     // the candidate may be about to type it.
@@ -890,6 +908,57 @@ function alignTexts(passage, typed, lastWordIncomplete = false) {
         incorrectWords,
         totalTypedWords: typedWords.length,
         breakdown,
+        reachedEnd,
     };
 }
 exports.alignTexts = alignTexts;
+/**
+ * For exams that let a candidate who finishes retype from the top (RRB
+ * CBTST): the typed text up to the passage's last word is aligned as usual,
+ * and what follows is aligned against the passage again, as a fresh pass.
+ * The highlights show the current pass.
+ */
+function alignTextsAllowingRetype(passage, typed, lastWordIncomplete = false) {
+    const whole = alignTexts(passage, typed, lastWordIncomplete);
+    if (!whole.reachedEnd)
+        return whole;
+    const lastStart = passage.trimEnd().lastIndexOf(' ') + 1;
+    let lastTyped = -1;
+    for (const op of whole.ops) {
+        if (op.passageIndex !== null && op.passageIndex >= lastStart && op.typedIndex !== null && op.typedIndex > lastTyped) {
+            lastTyped = op.typedIndex;
+        }
+    }
+    if (lastTyped < 0)
+        return whole;
+    const cut = typed.indexOf(' ', lastTyped);
+    if (cut < 0)
+        return whole;
+    let restStart = cut;
+    while (restStart < typed.length && /\s/.test(typed[restStart]))
+        restStart++;
+    if (restStart >= typed.length)
+        return whole;
+    const first = alignTexts(passage, typed.slice(0, cut), false);
+    const second = alignTexts(passage, typed.slice(restStart), lastWordIncomplete);
+    const breakdown = { ...first.breakdown };
+    Object.keys(breakdown).forEach((k) => {
+        breakdown[k] += second.breakdown[k];
+    });
+    return {
+        ops: [
+            ...first.ops,
+            ...second.ops.map((op) => (op.typedIndex === null ? op : { ...op, typedIndex: op.typedIndex + restStart })),
+        ],
+        passageHighlights: second.passageHighlights,
+        // One separator joins the two passes.
+        correctChars: first.correctChars + second.correctChars + 1,
+        totalTypedChars: first.totalTypedChars + second.totalTypedChars + 1,
+        correctWords: first.correctWords + second.correctWords,
+        incorrectWords: first.incorrectWords + second.incorrectWords,
+        totalTypedWords: first.totalTypedWords + second.totalTypedWords,
+        breakdown,
+        reachedEnd: true,
+    };
+}
+exports.alignTextsAllowingRetype = alignTextsAllowingRetype;

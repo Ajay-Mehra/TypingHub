@@ -60,6 +60,7 @@ function buildForensicReport(alignment, timeSeconds, backspaces, minWpm, minAccu
         minWpm,
         minAccuracy,
         passageWords: options.passageWords,
+        passageFinished: alignment.reachedEnd,
         testName: options.testName || 'Typing Skill Examination',
     }, options.evaluation);
     return {

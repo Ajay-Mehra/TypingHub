@@ -51,6 +51,8 @@ export interface AlignmentResult {
   incorrectWords: number;
   totalTypedWords: number;
   breakdown: ErrorBreakdown;
+  /** The attempt reached the passage's last word (finished the passage). */
+  reachedEnd?: boolean;
 }
 
 export interface ForensicErrorEntry {

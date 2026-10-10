@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { API_CONFIG } from '../config/api';
 import { getAccessToken } from '../utils/authToken';
-import { alignTexts } from '../typing/alignText';
+import { alignTexts, alignTextsAllowingRetype } from '../typing/alignText';
 import { ExamEvaluation } from '../typing/examProfiles';
 import { alignmentToTypingStats, buildForensicReport } from '../typing/buildForensicReport';
 import { ForensicReport, PassageHighlight, SscTypingStats } from '../typing/alignmentTypes';
@@ -179,8 +179,8 @@ export const useTypingTest = (config: TestConfig) => {
   const previousHighlightsRef = useRef<PassageHighlight[]>([]);
   const lastKeypressTimeRef = useRef(Date.now());
   const IDLE_THRESHOLD_SEC = 10;
-  // Set by a Backspace/Delete keydown (already counted) until its input event.
-  const deleteKeyRef = useRef(false);
+  // Characters a Backspace/Delete keydown already counted, until its input event.
+  const deleteKeyRef = useRef(0);
   // The passage of the running attempt: a passage list that arrives late
   // (the Hindi fallback, a slow course fetch) must not replace it mid-test.
   const runPassageRef = useRef<string | null>(null);
@@ -205,6 +205,8 @@ export const useTypingTest = (config: TestConfig) => {
     if (config.customPassage) return allPassages;
     if (!isHindi) {
       // A category with only Hindi passages still types English in English.
+      // While the list is still loading there is nothing to start on yet.
+      if (!allPassages.length) return [];
       const english = allPassages.filter((p) => !isDevanagariText(p.content));
       return english.length > 0 ? english : [DEFAULT_PASSAGE];
     }
@@ -404,13 +406,8 @@ export const useTypingTest = (config: TestConfig) => {
 
   const runAlignment = useCallback(
     (text: string, forSubmit = false) => {
-      const ownPassage = runPassageRef.current ?? getPassageContent();
-      if (!ownPassage) return null;
-      // Where the exam allows retyping from the top after finishing, the
-      // second pass is aligned against a second copy, not scored as extras.
-      const passage = config.evaluation?.allowRetype && text.length > ownPassage.length
-        ? `${ownPassage} ${ownPassage}`
-        : ownPassage;
+      const passage = runPassageRef.current ?? getPassageContent();
+      if (!passage) return null;
 
       let liveText = text;
       // Remington types ि first, before its consonant. Until the consonant
@@ -421,7 +418,11 @@ export const useTypingTest = (config: TestConfig) => {
         if (liveText.endsWith(HALANT_SIGN)) liveText = liveText.slice(0, -1);
       }
       const lastWordIncomplete = !forSubmit && liveText.length > 0 && !liveText.endsWith(' ');
-      const alignment = alignTexts(passage, liveText, lastWordIncomplete);
+      // Where the exam allows retyping from the top after finishing, the
+      // second pass is aligned as a fresh pass, not scored as extra words.
+      const alignment = config.evaluation?.allowRetype
+        ? alignTextsAllowingRetype(passage, liveText, lastWordIncomplete)
+        : alignTexts(passage, liveText, lastWordIncomplete);
       const elapsedSec = getElapsedSeconds();
 
       const stats = alignmentToTypingStats(
@@ -671,18 +672,22 @@ export const useTypingTest = (config: TestConfig) => {
       const native = e.nativeEvent as InputEvent;
       const inputType = native.inputType || '';
       const composing = native.isComposing || inputType === 'insertCompositionText';
-      const keyDeleted = deleteKeyRef.current;
-      deleteKeyRef.current = false;
+      const keyCounted = deleteKeyRef.current;
+      deleteKeyRef.current = 0;
       // Text that arrives without typing — a clipboard chip, drag and drop,
       // voice typing, a text expander — is refused like a paste. A phone
       // keyboard commits one word at a time, well under the limit.
       // React puts the controlled value back when the change is skipped.
       if (/^insertFrom(Paste|Drop|Yank|PasteAsQuotation)$/.test(inputType)) return;
+      // The changed span: what is left after the common start and end.
       let same = 0;
       const limit = Math.min(next.length, typedText.length);
       while (same < limit && next.charCodeAt(same) === typedText.charCodeAt(same)) same++;
-      const removed = typedText.length - same;
-      const added = next.length - same;
+      let tail = 0;
+      while (tail < limit - same &&
+        next.charCodeAt(next.length - 1 - tail) === typedText.charCodeAt(typedText.length - 1 - tail)) tail++;
+      const removed = typedText.length - same - tail;
+      const added = next.length - same - tail;
       if (!composing && added - removed > MAX_INSERT_CHARS) return;
       // With Backspace off the typed text can only grow. Typing over a
       // selection, undo, a phone keyboard's delete key (keyCode 229) or its
@@ -694,10 +699,12 @@ export const useTypingTest = (config: TestConfig) => {
       }
       // Backspace and Delete presses are counted on keydown. Deletions that
       // never send one (undo, typing over a selection, a phone keyboard's
-      // delete key) are counted here by the letters they removed.
-      if (backspaceEnabled && !keyDeleted && removed > 0 &&
+      // delete key), and the rest of a word deleted with Ctrl+Backspace, are
+      // counted here by the letters they removed.
+      const uncounted = removed - keyCounted;
+      if (backspaceEnabled && uncounted > 0 && inputType !== 'deleteCompositionText' &&
           (inputType.startsWith('delete') || inputType === 'historyUndo' || (!composing && inputType !== 'insertReplacementText'))) {
-        setBackspaceCount((prev) => prev + removed);
+        setBackspaceCount((prev) => prev + uncounted);
       }
       commitTypedText(next);
     },
@@ -762,12 +769,12 @@ export const useTypingTest = (config: TestConfig) => {
       }
 
       if (e.key === 'Backspace' || e.key === 'Delete') {
-        pendingIRef.current = false;
+        // A blocked Backspace deletes nothing, so a waiting ि stays waiting.
         if (!backspaceEnabled) {
           e.preventDefault();
           return;
         }
-        deleteKeyRef.current = true;
+        pendingIRef.current = false;
         const el = typingAreaRef.current;
         if (el) {
           const selStart = el.selectionStart ?? 0;
@@ -781,6 +788,7 @@ export const useTypingTest = (config: TestConfig) => {
             // Delete removes the character AFTER the caret.
             count = selStart < el.value.length ? 1 : 0;
           }
+          deleteKeyRef.current = count;
           if (count > 0) setBackspaceCount((prev) => prev + count);
         }
       }

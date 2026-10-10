@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import { alignTexts } from '../alignText';
+import { alignTexts, alignTextsAllowingRetype } from '../alignText';
 
 /**
  * One slip must cost one mistake. The word alignment used to look only
@@ -154,5 +154,35 @@ describe('word alignment counts each slip once', () => {
 
   it('counts two swapped words as one half mistake', () => {
     expect(alignTexts('I hope to see you soon', 'I to hope see you soon').breakdown.totalWeightedErrors).toBe(0.5);
+  });
+
+  it('does not jump to a coincidental pair formed by a slip in the last word', () => {
+    const words = Array.from({ length: 300 }, (_, i) => `w${i}`);
+    words[50] = 'the'; words[51] = 'count';
+    words[250] = 'the'; words[251] = 'court';
+    const typed = [...words.slice(0, 51), 'court'].join(' ');
+    const r = alignTexts(words.join(' '), typed);
+    expect(r.breakdown.totalWeightedErrors).toBe(1);
+    expect(r.breakdown.missingWords).toBe(0);
+  });
+
+  it('reports whether the attempt reached the passage end', () => {
+    const words = Array.from({ length: 50 }, (_, i) => `w${i}`);
+    expect(alignTexts(words.join(' '), words.slice(0, 30).join(' ')).reachedEnd).toBe(false);
+    // One skipped word still finishes the passage.
+    expect(alignTexts(words.join(' '), [...words.slice(0, 20), ...words.slice(21)].join(' ')).reachedEnd).toBe(true);
+  });
+
+  it('aligns a retype from the top as a fresh pass where the exam allows it', () => {
+    const words = Array.from({ length: 100 }, (_, i) => `w${i}`);
+    const passage = words.join(' ');
+    const r = alignTextsAllowingRetype(passage, [...words, ...words.slice(0, 30)].join(' '));
+    expect(r.breakdown.totalWeightedErrors).toBe(0);
+    expect(r.correctWords).toBe(130);
+    // A repeated block inside the first pass is still its own words.
+    const big = Array.from({ length: 360 }, (_, i) => `v${i}`);
+    const rep = alignTextsAllowingRetype(big.join(' '), [...big.slice(0, 150), ...big.slice(100)].join(' '));
+    expect(rep.breakdown.extraWords).toBe(50);
+    expect(rep.breakdown.totalWeightedErrors).toBe(50);
   });
 });

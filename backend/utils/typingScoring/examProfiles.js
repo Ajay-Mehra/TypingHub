@@ -25,12 +25,17 @@ const sscFormulas_1 = require("./sscFormulas");
 const round1 = (n) => Math.round(n * 10) / 10;
 const round2 = (n) => Math.round(n * 100) / 100;
 function formatDuration(seconds) {
-    return seconds >= 60 ? `${Math.round(seconds / 60)} min` : `${Math.round(seconds)}s`;
+    const s = Math.round(seconds);
+    if (s < 60)
+        return `${s}s`;
+    const rest = s % 60;
+    // 9:30 must not read as "10 min" against a 10 min window.
+    return rest === 0 ? `${s / 60} min` : `${Math.floor(s / 60)}:${String(rest).padStart(2, '0')} min`;
 }
 const GENERIC_NOTE = 'Practice evaluation used here: Net WPM = Gross WPM − (Weighted Error Penalties ÷ Duration Minutes). Full mistakes count as 1.0, Half mistakes count as 0.5.';
 /** The attempt-length rule: one minute for drills, the whole window for exams. */
 function attemptCriterion(input, fixedWindow) {
-    var _a;
+    var _a, _b;
     const limit = (_a = input.timeLimitSeconds) !== null && _a !== void 0 ? _a : sscFormulas_1.SSC_TYPING.MIN_TEST_SECONDS;
     if (!fixedWindow) {
         const min = Math.min(sscFormulas_1.SSC_TYPING.MIN_TEST_SECONDS, limit);
@@ -43,7 +48,7 @@ function attemptCriterion(input, fixedWindow) {
     }
     // Two seconds of slack for the auto-submit landing a moment early.
     const fullTime = input.timeSeconds >= limit - 2;
-    const finished = !!input.passageWords && input.totalTypedWords >= input.passageWords;
+    const finished = (_b = input.passageFinished) !== null && _b !== void 0 ? _b : (!!input.passageWords && input.totalTypedWords >= input.passageWords);
     return {
         label: 'Attempt length',
         achieved: finished && !fullTime ? 'Whole passage' : formatDuration(input.timeSeconds),
@@ -60,16 +65,19 @@ function evaluateAttempt(input, evaluation = {}) {
     let criteria;
     let formulaNote;
     if (profile.kind === 'allowance') {
-        // Words are key depressions ÷ 5, as in the CBTST/skill-test notices.
+        // Words are key depressions ÷ 5, as in the CBTST/skill-test notices, and
+        // speed is over the test's own minutes (CSIR: "words ÷ 10 minutes"), so
+        // finishing early does not inflate it.
         const words = input.totalTypedChars / sscFormulas_1.SSC_TYPING.CHARS_PER_WORD;
         const allowed = Math.floor((profile.allowancePct / 100) * words);
         const counted = Math.max(0, input.weightedMistakes - allowed);
-        const speed = minutes > 0 ? Math.max(0, (words - profile.wordsPerMistake * counted) / minutes) : 0;
+        const window = fixedWindow && input.timeLimitSeconds ? input.timeLimitSeconds / 60 : minutes;
+        const speed = window > 0 ? Math.max(0, (words - profile.wordsPerMistake * counted) / window) : 0;
         criteria = [
             { label: 'Speed after deductions', achieved: `${round1(speed)} WPM`, required: `${input.minWpm} WPM`, met: speed >= input.minWpm },
             attempt,
         ];
-        formulaNote = `${profile.source}: words typed = key depressions ÷ 5 (${round1(words)}); ${round1(input.weightedMistakes)} mistakes, ${allowed} ignored (${profile.allowancePct}% of words), ${round1(counted)} counted × ${profile.wordsPerMistake} words deducted; speed = remaining words ÷ minutes.`;
+        formulaNote = `${profile.source}: words typed = key depressions ÷ 5 (${round1(words)}); ${round1(input.weightedMistakes)} mistakes, ${allowed} ignored (${profile.allowancePct}% of words), ${round1(counted)} counted × ${profile.wordsPerMistake} words deducted; speed = remaining words ÷ ${fixedWindow && input.timeLimitSeconds ? `${input.timeLimitSeconds / 60} minutes` : 'minutes'}.`;
     }
     else if (profile.kind === 'nwpm') {
         const nwpm = minutes > 0 ? input.correctWords / minutes : 0;
