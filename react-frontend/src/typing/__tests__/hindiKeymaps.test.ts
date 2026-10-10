@@ -1,6 +1,6 @@
 import { applyHindiKey, isDevanagariText, typeSequence } from '../hindiKeymaps';
 
-describe('Remington (GAIL / Kruti Dev keys), typewriter order', () => {
+describe('Remington (GAIL), typewriter order', () => {
   const cases: Array<[string, string]> = [
     ['dey', 'कमल'],
     ['Hkkjr', 'भारत'],
@@ -37,6 +37,39 @@ describe('Remington (GAIL / Kruti Dev keys), typewriter order', () => {
   it('turns a half letter into the full letter with ा', () => {
     expect(typeSequence('remington', '[k')).toBe('ख');
     expect(typeSequence('remington', '.k')).toBe('ण');
+  });
+
+  // ॅ then ं makes ँ; after ए and आ the ॅ has already made ऍ and ऑ.
+  it.each([
+    [',Wa', 'एँ'],
+    [',aW', 'एँ'],
+    ['vkWa', 'आँ'],
+    ['vkWa[k', 'आँख'],
+    ['lqfo/kk,Wa', 'सुविधाएँ'],
+    ['xkWao', 'गाँव'],
+    [',W', 'ऍ'],
+    ['vkWuykbu', 'ऑनलाइन'],
+  ])('chandrabindu: %s → %s', (keys, expected) => {
+    expect(typeSequence('remington', keys)).toBe(expected);
+  });
+
+  // A halant or nukta typed after the consonant goes in front of a ि placed
+  // before it, and a halant keeps ि waiting for the next consonant.
+  it.each([
+    ['fpfg+ur', 'चिह्नित'],
+    ['o=fn+/k', 'वृद्धि'],
+    ['dsafn+jr', 'केंद्रित'],
+    ['fT`k', 'ज़ि'],
+    ['T`k', 'ज़'],
+    ['fQ`Ye', 'फ़िल्म'],
+    ['fLFkfr', 'स्थिति'],
+  ])('typewriter ि with halant or nukta: %s → %s', (keys, expected) => {
+    expect(typeSequence('remington', keys)).toBe(expected);
+  });
+
+  it('keeps ि pending after an explicit halant', () => {
+    const state = { text: 'चिहि', caret: 4, pendingI: false };
+    expect(applyHindiKey('remington', state, 'Equal', true)).toEqual({ text: 'चिह्ि', caret: 5, pendingI: true });
   });
 });
 

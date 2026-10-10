@@ -5,12 +5,17 @@
  * so a candidate practises the exam layout without installing anything and
  * with the computer's keyboard left on English.
  *
- * - Remington (GAIL): the typewriter layout that Kruti Dev / DevLys also use.
- *   Key table and contextual rules follow SIL's "Remington GAIL (SIL)" Keyman
- *   keyboard v1.1.1 (© SIL Global, MIT licence,
+ * - Remington (GAIL): the Unicode typewriter layout. Key table and contextual
+ *   rules follow SIL's "Remington GAIL (SIL)" Keyman keyboard v1.1.1
+ *   (© SIL Global, MIT licence,
  *   github.com/keymanapp/keyboards/tree/master/release/r/remington_gail),
  *   but in typewriter order: ि is typed BEFORE its consonant and the reph
  *   (Shift+Z) AFTER its syllable, as on a Remington machine and in Kruti Dev.
+ * - Kruti Dev 010 / DevLys 010: GAIL's keys for nearly every letter and matra,
+ *   with the Kruti Dev keys where the two differ (danda Shift+A, ृ `, त्र =,
+ *   nukta +, halant ~, ऋ _ and some signs). Kruti Dev is a font, so its keys
+ *   are the font's glyph codes; they were checked against Kruti Dev → Unicode
+ *   converter tables and published Kruti Dev key charts. Same typewriter order.
  * - Inscript: the Government of India standard; fully phonetic order.
  * - 'system': no emulation; the phone or the operating system's own Hindi
  *   keyboard supplies the text.
@@ -18,7 +23,7 @@
  * Output is Unicode (Mangal-compatible) in every layout.
  */
 
-export type HindiLayout = 'remington' | 'inscript' | 'system';
+export type HindiLayout = 'remington' | 'krutidev' | 'inscript' | 'system';
 
 export interface HindiKeyState {
   text: string;
@@ -76,6 +81,16 @@ const REMINGTON: Record<string, string> = {
   '%': '-', _: '.', '@': '/', '-': ';',
   '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
   '5': '5', '6': '6', '7': '7', '8': '8', '9': '9', ' ': ' ',
+};
+
+// ── Kruti Dev 010 / DevLys 010 ───────────────────────────────────────────────
+// GAIL's table with the keys where the Kruti Dev font puts a different glyph.
+// ( and ) are Alt codes in Kruti Dev (¼ ½), so they have no key here.
+const KRUTIDEV: Record<string, string> = {
+  ...REMINGTON,
+  A: '।', '`': 'ृ', '~': HALANT, '=': 'त्र', '+': NUKTA, '|': 'द्य', ')': 'द्ध',
+  _: 'ऋ', '%': 'ः', '#': 'रु', '-': '.', '&': '-', '*': '’', '(': ';',
+  '\\': '?', '!': '!', $: '+',
 };
 
 // ── Inscript ─────────────────────────────────────────────────────────────────
@@ -141,8 +156,9 @@ const replaceBefore = (state: HindiKeyState, n: number, insert: string, pendingI
 const insertAt = (state: HindiKeyState, out: string, pendingI = false) =>
   splice(state, state.caret, 0, out, pendingI);
 
-const applyRemington = (state: HindiKeyState, us: string): HindiKeyState | null => {
-  const out = REMINGTON[us];
+/** Remington GAIL and Kruti Dev: the same typewriter rules on their own key tables. */
+const applyTypewriter = (table: Record<string, string>, state: HindiKeyState, us: string): HindiKeyState | null => {
+  const out = table[us];
   if (out === undefined) return null;
   const { text, caret, pendingI } = state;
   const prev = text[caret - 1];
@@ -180,6 +196,9 @@ const applyRemington = (state: HindiKeyState, us: string): HindiKeyState | null 
   if (out === 'ं') {
     if (prev === 'ॅ') return replaceBefore(state, 1, 'ँ');
     if (prev === 'ॉ') return replaceBefore(state, 1, 'ाँ');
+    // ए/आ + ॅ became ऍ/ऑ; the ं that follows completes the chandrabindu.
+    if (prev === 'ऍ') return replaceBefore(state, 1, 'एँ');
+    if (prev === 'ऑ') return replaceBefore(state, 1, 'आँ');
     return insertAt(state, out);
   }
   if (out === 'ु' && prev === 'उ') return replaceBefore(state, 1, 'ऊ');
@@ -194,10 +213,21 @@ const applyRemington = (state: HindiKeyState, us: string): HindiKeyState | null 
     return { text: text.slice(0, start) + REPH + text.slice(start), caret: caret + 2, pendingI: false };
   }
 
-  // Rakar and nukta belong to the consonant, so they go in front of a ि
-  // already placed after it: पि + z = प्रि.
-  if ((out === RAKAR || out === NUKTA) && prev === I_MATRA && isConsonant(prev2)) {
-    return { text: text.slice(0, caret - 1) + out + text.slice(caret - 1), caret: caret + out.length, pendingI: false };
+  // Rakar, nukta and halant belong to the consonant, so they go in front of a
+  // ि already placed after it: पि + z = प्रि, हि + halant = ह्ि. A halant
+  // joins the next consonant to the cluster, so ि keeps waiting: चिह्ि + न = चिह्नि.
+  if ((out === RAKAR || out === NUKTA || out === HALANT) && prev === I_MATRA) {
+    if (isConsonant(prev2) || (prev2 === NUKTA && out !== NUKTA)) {
+      return { text: text.slice(0, caret - 1) + out + text.slice(caret - 1), caret: caret + out.length, pendingI: out === HALANT };
+    }
+    // A nukta typed after a half letter goes before its halant: ज्ि + ़ = ज़्ि.
+    if (out === NUKTA && prev2 === HALANT && isConsonant(text[caret - 3])) {
+      return { text: text.slice(0, caret - 2) + out + text.slice(caret - 2), caret: caret + 1, pendingI: true };
+    }
+  }
+  // The same without a ि, so the text stays in Unicode order: ज् + ़ = ज़्.
+  if (out === NUKTA && prev === HALANT && isConsonant(prev2)) {
+    return { text: text.slice(0, caret - 1) + out + text.slice(caret - 1), caret: caret + 1, pendingI: false };
   }
 
   // ि is typed before its consonant: keep it visible and slot the consonant
@@ -234,7 +264,9 @@ export const applyHindiKey = (
   let us = usCharForCode(code, shift);
   if (us === null && !code && key && key.length === 1 && key >= ' ' && key <= '~') us = key;
   if (us === null) return null;
-  return layout === 'remington' ? applyRemington(state, us) : applyInscript(state, us);
+  if (layout === 'remington') return applyTypewriter(REMINGTON, state, us);
+  if (layout === 'krutidev') return applyTypewriter(KRUTIDEV, state, us);
+  return applyInscript(state, us);
 };
 
 /** Types a whole US-key sequence (used by tests and the keyboard chart pages). */

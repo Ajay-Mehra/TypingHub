@@ -64,7 +64,7 @@ const faqs = [
   {
     topic: 'Layout',
     q: 'Which Hindi layout should I practise, Remington or Inscript?',
-    a: 'Practise the layout your notice names. Remington (GAIL) is the typewriter layout that Kruti Dev and DevLys typists already know; Inscript is the Government of India standard. CAPF, Patna High Court and MP High Court name Remington GAIL; Allahabad High Court and UP Police name Inscript; MP CPCT lets you choose either when you apply.',
+    a: 'Practise the layout your notice names. Remington (GAIL) keeps the Kruti Dev and DevLys typewriter layout for most letters and matras, though a few keys differ; Inscript is the Government of India standard. CAPF, Patna High Court and MP High Court name Remington GAIL; Allahabad High Court and UP Police name Inscript; MP CPCT lets you choose either when you apply.',
   },
   {
     topic: 'Kruti Dev',
@@ -74,7 +74,7 @@ const faqs = [
   {
     topic: 'Kruti Dev keys',
     q: 'I learned on Kruti Dev. Can I use the same keys here?',
-    a: 'Yes. Choose Remington GAIL in the Layout menu. The keys are the same typewriter keys, including ि before the consonant and the reph (Shift+Z) after the syllable. The text is produced in Unicode, which is what a Mangal exam records.',
+    a: 'Mostly. Choose Remington GAIL in the Layout menu. It keeps the Kruti Dev keys for most letters and matras, with ि typed before the consonant and the reph (Shift+Z) after the syllable. A few keys differ, including the danda (।), which is Shift+1 here and Shift+A in Kruti Dev; ृ, which is = here and ` (the key left of 1) in Kruti Dev; त्र, which is Shift+9 here and = in Kruti Dev; the nukta, which is ` here and Shift+= in Kruti Dev; and the halant, which is Shift+= here and Shift+` in Kruti Dev. The text is produced in Unicode, which is what a Mangal exam records.',
   },
   {
     topic: 'Keyboard',
@@ -173,7 +173,7 @@ const HindiTypingTest = () => (
               <div className="th-icon orange"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
               <span className="th-pill">Typewriter keys</span>
               <h3>Remington GAIL / Kruti Dev</h3>
-              <p>The typewriter layout Kruti Dev and DevLys typists learn: ि is typed before its consonant and the reph (Shift+Z) after the syllable. Named by CAPF, Patna and MP High Courts.</p>
+              <p>The typewriter layout Kruti Dev and DevLys typists learn, with a few keys moved: ि is typed before its consonant and the reph (Shift+Z) after the syllable. Named by CAPF, Patna and MP High Courts.</p>
             </div>
             <div className="th-card th-feature-card blue">
               <div className="th-icon blue"><FontAwesomeIcon icon={faGlobe} aria-hidden="true" /></div>
