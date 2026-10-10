@@ -1,0 +1,286 @@
+import React, { useMemo, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import {
+  faKeyboard,
+  faClock,
+  faTable,
+  faLightbulb,
+  faQuestionCircle,
+  faFont,
+  faGlobe,
+  faMobileAlt,
+  faListCheck,
+  faLink,
+  faCheckCircle,
+  faChartLine,
+  faLanguage,
+  faCog,
+  faPenToSquare,
+} from '@fortawesome/free-solid-svg-icons';
+import TypingEngine from '../components/common/TypingEngine';
+import SectionHead from '../components/common/SectionHead';
+import FaqList from '../components/common/FaqList';
+import '../styles/th-system.css';
+import './TypingTest.css';
+import '../components/common/TrustExploreLinks.css';
+import './KeywordTestPage.css';
+import { keywordPages } from '../data/keywordPages';
+
+
+const ICONS: Record<string, IconDefinition> = {
+  keyboard: faKeyboard,
+  clock: faClock,
+  table: faTable,
+  lightbulb: faLightbulb,
+  question: faQuestionCircle,
+  font: faFont,
+  globe: faGlobe,
+  mobile: faMobileAlt,
+  list: faListCheck,
+  link: faLink,
+  check: faCheckCircle,
+  chart: faChartLine,
+  language: faLanguage,
+  cog: faCog,
+  pen: faPenToSquare,
+};
+const icon = (name?: string) => ICONS[name || ''] || faKeyboard;
+
+interface Card { color?: string; icon?: string; pill?: string; title: string; text: string }
+interface Row { cells: string[]; link?: string }
+type Section =
+  | { type: 'cards'; id: string; icon?: string; title: string; sub?: string; badge?: string; cards: Card[] }
+  | { type: 'table'; id: string; icon?: string; title: string; sub?: string; badge?: string; headers: string[]; rows: Row[]; firstColumnLang?: string }
+  | { type: 'note'; strong?: string; text: string }
+  | { type: 'list'; id: string; icon?: string; title: string; sub?: string; badge?: string; items: string[] }
+  | { type: 'kdphCalculator'; id: string; icon?: string; title: string; sub?: string; badge?: string };
+
+export interface KeywordPage {
+  slug: string;
+  title: string;
+  description: string;
+  h1: string;
+  sub: string;
+  badge?: string;
+  snippet: string;
+  engine: null | {
+    testName: string;
+    timeLimit: number;
+    fixedDuration?: boolean;
+    passageCategory: string;
+    hindiMinWpm?: number;
+    defaultLanguage?: 'english' | 'hindi';
+    hindiLayout?: 'remington' | 'krutidev' | 'inscript';
+    qualificationCriteria: { minWpm: number; minAccuracy: number };
+  };
+  sections: Section[];
+  faqs: Array<{ topic: string; q: string; a: string }>;
+  related: Array<{ path: string; title: string; text: string }>;
+}
+
+const COLORS = ['blue', 'green', 'orange', 'purple'];
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Key depressions per hour ↔ words per minute, five key depressions a word. */
+const KdphCalculator: React.FC = () => {
+  const [kdph, setKdph] = useState('8000');
+  const [wpm, setWpm] = useState('35');
+  const [keys, setKeys] = useState('2000');
+  const [minutes, setMinutes] = useState('15');
+  const num = (v: string) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  const fromKeys = num(minutes) > 0 ? num(keys) / 5 / num(minutes) : 0;
+  return (
+    <div className="th-grid tt-layout-grid kw-calc">
+      <div className="th-card th-feature-card blue">
+        <label className="kw-calc-label" htmlFor="kw-kdph">Key depressions per hour</label>
+        <input id="kw-kdph" className="kw-calc-input" type="number" min="0" inputMode="numeric" value={kdph} onChange={(e) => setKdph(e.target.value)} />
+        <p className="kw-calc-result"><strong>{round2(num(kdph) / 300)} WPM</strong> (KDPH ÷ 300)</p>
+      </div>
+      <div className="th-card th-feature-card green">
+        <label className="kw-calc-label" htmlFor="kw-wpm">Words per minute</label>
+        <input id="kw-wpm" className="kw-calc-input" type="number" min="0" inputMode="numeric" value={wpm} onChange={(e) => setWpm(e.target.value)} />
+        <p className="kw-calc-result"><strong>{round2(num(wpm) * 300).toLocaleString('en-IN')} KDPH</strong> (WPM × 300)</p>
+      </div>
+      <div className="th-card th-feature-card orange">
+        <label className="kw-calc-label" htmlFor="kw-keys">Key depressions typed</label>
+        <input id="kw-keys" className="kw-calc-input" type="number" min="0" inputMode="numeric" value={keys} onChange={(e) => setKeys(e.target.value)} />
+        <label className="kw-calc-label" htmlFor="kw-min">in minutes</label>
+        <input id="kw-min" className="kw-calc-input" type="number" min="0" inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+        <p className="kw-calc-result"><strong>{round2(fromKeys)} WPM</strong> = {round2(fromKeys * 300).toLocaleString('en-IN')} KDPH</p>
+      </div>
+    </div>
+  );
+};
+
+const renderSection = (s: Section, key: number) => {
+  if (s.type === 'note') {
+    return (
+      <div className="tt-info-note" key={key}>
+        <FontAwesomeIcon icon={faLightbulb} className="tt-info-note-icon" aria-hidden="true" />
+        <p>{s.strong && <strong>{s.strong} </strong>}{s.text}</p>
+      </div>
+    );
+  }
+  const head = <SectionHead as="h2" id={s.id} icon={icon(s.icon)} title={s.title} sub={s.sub} badge={s.badge} />;
+  if (s.type === 'cards') {
+    return (
+      <section className="tt-section" aria-labelledby={s.id} key={key}>
+        {head}
+        <div className="th-grid tt-layout-grid">
+          {s.cards.map((c, i) => {
+            const color = c.color || COLORS[i % COLORS.length];
+            return (
+              <div className={`th-card th-feature-card ${color}`} key={c.title}>
+                <div className={`th-icon ${color}`}><FontAwesomeIcon icon={icon(c.icon || s.icon)} aria-hidden="true" /></div>
+                {c.pill && <span className="th-pill">{c.pill}</span>}
+                <h3>{c.title}</h3>
+                <p>{c.text}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    );
+  }
+  if (s.type === 'table') {
+    return (
+      <section className="tt-section" aria-labelledby={s.id} key={key}>
+        {head}
+        <div className="tt-req-wrap">
+          <table className="tt-req-table">
+            <thead>
+              <tr>{s.headers.map((h) => <th scope="col" key={h}>{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {s.rows.map((r) => (
+                <tr key={r.cells.join('|')}>
+                  <th scope="row" lang={s.firstColumnLang}>{r.link ? <Link to={r.link}>{r.cells[0]}</Link> : r.cells[0]}</th>
+                  {r.cells.slice(1).map((c, i) => <td key={i}>{c}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    );
+  }
+  if (s.type === 'list') {
+    return (
+      <section className="tt-section" aria-labelledby={s.id} key={key}>
+        {head}
+        <ul className="kw-list">
+          {s.items.map((item) => <li key={item}>{item}</li>)}
+        </ul>
+      </section>
+    );
+  }
+  return (
+    <section className="tt-section" aria-labelledby={s.id} key={key}>
+      {head}
+      <KdphCalculator />
+    </section>
+  );
+};
+
+const KeywordTestPage: React.FC<{ slug: string }> = ({ slug }) => {
+  const page = (keywordPages as KeywordPage[]).find((p) => p.slug === slug) as KeywordPage;
+  const url = `https://typinghub.in/${page.slug}`;
+  const config = useMemo(() => {
+    if (!page.engine) return null;
+    const { fixedDuration, ...rest } = page.engine;
+    return rest;
+  }, [page]);
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: `TypingHub ${page.h1}`,
+      url,
+      description: page.description,
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'Any',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+      publisher: { '@id': 'https://typinghub.in/#organization' },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: page.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://typinghub.in/' },
+        { '@type': 'ListItem', position: 2, name: page.h1, item: url },
+      ],
+    },
+  ];
+  // Ids start with a letter: a slug such as "1-minute-…" is not a valid CSS selector.
+  const h1Id = `kw-${page.slug}-heading`;
+  return (
+    <div id={`kw-${page.slug}-page`} className="typing-test-page th-scope">
+      <Helmet>
+        <title>{page.title}</title>
+        <meta name="description" content={page.description} />
+        <link rel="canonical" href={url} />
+        <meta property="og:title" content={page.title} />
+        <meta property="og:description" content={page.description} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={url} />
+        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta property="og:site_name" content="TypingHub" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={page.title} />
+        <meta name="twitter:description" content={page.description} />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        {structuredData.map((item) => (
+          <script key={item['@type']} type="application/ld+json">{JSON.stringify(item)}</script>
+        ))}
+      </Helmet>
+
+      {config && <TypingEngine config={config} hideDurationSelector={!!page.engine?.fixedDuration} />}
+
+      <div className="typing-test-info-section">
+        <div className="tt-inner">
+          <section className="tt-section" aria-labelledby={h1Id}>
+            <SectionHead as="h1" id={h1Id} icon={icon(page.engine ? 'keyboard' : 'chart')} title={page.h1} sub={page.sub} badge={page.badge} />
+          </section>
+
+          {page.sections.map(renderSection)}
+
+          {page.faqs.length > 0 && (
+            <section className="tt-section" aria-labelledby={`kw-${page.slug}-faq`}>
+              <SectionHead as="h2" id={`kw-${page.slug}-faq`} icon={faQuestionCircle} title={`${page.h1.split(' – ')[0]} FAQ`} badge={`${page.faqs.length} Questions`} />
+              <FaqList items={page.faqs} />
+            </section>
+          )}
+
+          {page.related.length > 0 && (
+            <section className="tt-section" aria-labelledby={`kw-${page.slug}-related`}>
+              <SectionHead as="h2" id={`kw-${page.slug}-related`} icon={faLink} title="Related Typing Tests" badge={`${page.related.length} Tests`} />
+              <div className="trust-explore-grid">
+                {page.related.map((r, i) => {
+                  const color = COLORS[i % COLORS.length];
+                  return (
+                    <Link key={r.path} to={r.path} className={`th-card th-feature-card trust-explore-card ${color}`}>
+                      <div className={`th-icon ${color}`}><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
+                      <h3>{r.title}</h3>
+                      <p>{r.text}</p>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default KeywordTestPage;

@@ -11,6 +11,7 @@ const {
   isSafeBlogSlug
 } = require(path.join(__dirname, '../../backend/utils/blogCrawlerHtml'));
 const { applyExamPageSnapshot, examUniqueCopy, examPageTitle } = require(path.join(__dirname, '../../backend/utils/examCrawlerHtml'));
+const { keywordPages } = require(path.join(__dirname, '../src/data/keywordPages'));
 
 // CRA supports BUILD_PATH. Prerender the same staging directory so a deploy
 // never has to clear the directory currently being served to visitors.
@@ -444,6 +445,17 @@ const registerExamPages = () => {
       description: copy.description,
       canonical: `https://typinghub.in/${route}`
     };
+  }
+};
+
+// Keyword landing pages carry their own title, description and h1; the
+// snapshot check waits for the page's h1 and one line of its content.
+const registerKeywordPages = () => {
+  for (const page of keywordPages) {
+    pages[page.slug] = { title: page.title, description: page.description, canonical: `https://typinghub.in/${page.slug}` };
+    if (!CONTENT_PAGES.some(def => def.route === page.slug)) {
+      CONTENT_PAGES.push({ route: page.slug, pageId: `kw-${page.slug}-page`, heading: page.h1, snippet: page.snippet, structuredData: true });
+    }
   }
 };
 
@@ -1139,6 +1151,7 @@ const main = async () => {
   registerArticlePages(articles);
   registerExamPages();
   registerCoursePages();
+  registerKeywordPages();
   // A resumed prerender must start from the recovered empty template, not the
   // previous Home snapshot with its existing Suspense/hydration markers.
   fs.writeFileSync(TEMPLATE_PATH, template, 'utf8');

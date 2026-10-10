@@ -251,7 +251,7 @@ const TypingTest = () => {
                 <div className="th-icon purple"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
                 <span className="th-pill">Duration</span>
                 <h3>Match the exam clock</h3>
-                <p>Use 1 or 2 minutes for a quick speed check, and 10 or 15 minutes to match your notification and build stamina.</p>
+                <p>Use a <Link to="/1-minute-typing-test">1 minute test</Link> for a quick speed check, and a <Link to="/10-minute-typing-test">10</Link> or <Link to="/15-minute-typing-test">15 minute test</Link> to match your notification and build stamina.</p>
               </div>
               <div className="th-card th-feature-card blue">
                 <div className="th-icon blue"><FontAwesomeIcon icon={faChartBar} aria-hidden="true" /></div>
@@ -324,7 +324,8 @@ const TypingTest = () => {
                 <strong>Which one you get depends on the exam.</strong> The MP CPCT Rule Book allows Remington (GAIL)
                 or Inscript on Unicode; published coverage of the RRB NTPC CBTST names the Kruti Dev and Mangal fonts.
                 Check your notice and practise only on that layout, because switching layouts resets your muscle memory.
-                On this page, choose Hindi in the Language menu and pick the layout, or open the <Link to="/hindi-typing-test">Hindi typing test</Link>.
+                On this page, choose Hindi in the Language menu and pick the layout, or open the <Link to="/hindi-typing-test">Hindi typing test</Link>,
+                the <Link to="/kruti-dev-typing-test">Kruti Dev</Link>, <Link to="/mangal-typing-test">Mangal</Link> or <Link to="/remington-gail-typing-test">Remington GAIL</Link> test.
               </p>
             </div>
           </section>

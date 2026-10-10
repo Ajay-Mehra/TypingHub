@@ -17,6 +17,7 @@ import CourseReferralCapture from './components/common/CourseReferralCapture';
 import { warmupGoogleGsi } from './utils/googleGsi';
 import { ADMIN_DEPARTMENTS } from './admin/constants/departments';
 import Home from './pages/Home';
+import { keywordPageSlugs } from './data/keywordPages/slugs';
 
 // Trust pages are split out of the Home bundle. When one is opened directly,
 // index.tsx awaits preloadRoute() before the first render, so the crawler HTML
@@ -58,6 +59,8 @@ const DepartmentGate = lazy(() => import('./admin/components/Dashboard/Departmen
 // Lazy load subpages.
 const TypingTest = lazy(() => import('./pages/TypingTest'));
 const HindiTypingTest = lazy(() => import('./pages/HindiTypingTest'));
+// One page per search intent (Hindi layout, English, test length, KDPH).
+const KeywordTestPage = lazy(() => import('./pages/KeywordTestPage'));
 const SSCCGLTest = lazy(() => import('./pages/SSCCGLTest'));
 const SSCCHSLTest = lazy(() => import('./pages/SSCCHSLTest'));
 const RRBNTPCTest = lazy(() => import('./pages/RRBNTPCTest'));
@@ -324,6 +327,9 @@ const App = () => {
                           <Route path="/" element={<Home />} />
                           <Route path="/typing-test" element={<TypingTest />} />
                           <Route path="/hindi-typing-test" element={<HindiTypingTest />} />
+                          {keywordPageSlugs.map((slug: string) => (
+                            <Route key={slug} path={`/${slug}`} element={<KeywordTestPage key={slug} slug={slug} />} />
+                          ))}
                           <Route path="/ssc-cgl-test" element={<SSCCGLTest />} />
                           <Route path="/ssc-chsl-test" element={<SSCCHSLTest />} />
                           <Route path="/rrb-ntpc-test" element={<RRBNTPCTest />} />

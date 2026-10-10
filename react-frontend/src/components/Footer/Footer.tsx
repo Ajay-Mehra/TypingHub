@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faWhatsapp, faInstagram, faTwitter, faYoutube, faTelegram } from '@fortawesome/free-brands-svg-icons';
+import { faWhatsapp, faInstagram, faYoutube, faTelegram } from '@fortawesome/free-brands-svg-icons';
 import { faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 
 import './Footer.css';
@@ -82,6 +82,9 @@ const Footer: React.FC = () => {
             <Link to="/bihar-police-test"><span className="link-arrow">›</span> Bihar Police Test</Link>
             <Link to="/junior-court-assistant-test"><span className="link-arrow">›</span> Junior Court Assistant</Link>
             <Link to="/aiims-crc-test"><span className="link-arrow">›</span> AIIMS CRE Test</Link>
+            <Link to="/kruti-dev-typing-test"><span className="link-arrow">›</span> Kruti Dev Typing Test</Link>
+            <Link to="/mangal-typing-test"><span className="link-arrow">›</span> Mangal Typing Test</Link>
+            <Link to="/10-minute-typing-test"><span className="link-arrow">›</span> 10 Minute Typing Test</Link>
           </div>
         </div>
 
@@ -114,9 +117,6 @@ const Footer: React.FC = () => {
               </a>
               <a href="https://www.instagram.com/typinghub.in/?hl=en" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                 <FontAwesomeIcon icon={faInstagram} className="social-icon instagram" />
-              </a>
-              <a href="https://x.com/typinghub?t=iMSzEgwq3aHVyKXyYtZ6NA&s=09" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
-                <FontAwesomeIcon icon={faTwitter} className="social-icon twitter" />
               </a>
               <a href="https://www.youtube.com/@TypingHub-TypingPracticeforSSC" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
                 <FontAwesomeIcon icon={faYoutube} className="social-icon youtube" />

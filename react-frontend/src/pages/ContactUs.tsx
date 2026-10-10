@@ -25,7 +25,6 @@ import {
 import {
   faWhatsapp,
   faInstagram,
-  faTwitter,
   faYoutube,
   faTelegram
 } from '@fortawesome/free-brands-svg-icons';
@@ -447,16 +446,6 @@ const ContactUs: React.FC = () => {
                     title="Instagram Official"
                   >
                     <FontAwesomeIcon icon={faInstagram} />
-                  </a>
-                  <a
-                    href="https://x.com/typinghub?t=iMSzEgwq3aHVyKXyYtZ6NA&s=09"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="cu-social-btn btn-tw"
-                    aria-label="Twitter X Profile"
-                    title="X (Twitter) Updates"
-                  >
-                    <FontAwesomeIcon icon={faTwitter} />
                   </a>
                 </div>
               </div>

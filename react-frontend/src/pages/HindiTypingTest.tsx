@@ -229,6 +229,9 @@ const HindiTypingTest = () => (
               addendum of 23 September 2026 say Hindi must be typed in Mangal font; another font means
               non-qualification. Mangal is Unicode, so the Remington and Inscript layouts on this page produce
               the same kind of text. SSC CGL DEST, Supreme Court JCA and Delhi High Court JJA test English only.
+              Each layout also has its own page: the <Link to="/kruti-dev-typing-test">Kruti Dev typing test</Link>,
+              the <Link to="/mangal-typing-test">Mangal (Inscript) typing test</Link> and
+              the <Link to="/remington-gail-typing-test">Remington GAIL typing test</Link>.
             </p>
           </div>
         </section>

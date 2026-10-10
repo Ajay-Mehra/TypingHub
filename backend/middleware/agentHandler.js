@@ -20,6 +20,7 @@ const { applyExamPageSnapshot } = require('../utils/examCrawlerHtml');
 const { applyProductSnapshot } = require('../utils/productCrawlerHtml');
 const { PUBLIC_PRODUCT_FILTER } = require('../utils/productCatalog');
 const { withRouteAssets } = require('../../react-frontend/scripts/route-assets');
+const { keywordPageSlugs } = require('../../react-frontend/src/data/keywordPages/slugs');
 
 const REACT_BUILD_DIR = path.resolve(__dirname, '../../react-frontend/build');
 
@@ -52,6 +53,8 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/',
   '/typing-test',
   '/hindi-typing-test',
+  // Keyword landing pages (Hindi layouts, English, test lengths, KDPH).
+  ...keywordPageSlugs.map((slug) => `/${slug}`),
   '/ssc-cgl-test',
   '/ssc-chsl-test',
   '/rrb-ntpc-test',

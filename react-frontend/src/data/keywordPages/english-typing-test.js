@@ -1,0 +1,197 @@
+// English typing test keyword page. Exam rules come from src/data/examData and
+// examUniqueCopy.js, the SSC CGL 2026 notice (paras 13.9.10, 16.2), the SSC
+// CHSL 2026 notice (para 13.9.13) and SSC's Revised Guidelines for Evaluation
+// of Typing Test/DEST Scripts (as posted by SSC Eastern Region, 20.06.2022).
+module.exports = {
+  slug: 'english-typing-test',
+  title: 'English Typing Test for Government Exams | TypingHub',
+  description: 'English typing test for government exams: SSC CGL DEST, CHSL DEO, Supreme Court JCA and court clerk rules, with SSC full and half mistakes. Free, no login.',
+  h1: 'English Typing Test for Government Exams',
+  sub: 'English passages scored with full and half mistakes. Pick 10 minutes for clerk tests or 15 for SSC DEST and DEO.',
+  badge: 'English only',
+  snippet: 'Exams That Test Typing in English Only',
+  engine: {
+    testName: 'English Typing Test',
+    timeLimit: 600,
+    fixedDuration: false,
+    passageCategory: 'Typing Test',
+    qualificationCriteria: { minWpm: 30, minAccuracy: 90 },
+  },
+  sections: [
+    {
+      type: 'table',
+      id: 'en-exams',
+      icon: 'table',
+      title: 'Exams That Test Typing in English Only',
+      sub: 'None of these has a Hindi paper. Confirm each figure in your own notice.',
+      badge: '6 Exams',
+      headers: ['Exam', 'English test', 'Time', 'Mistake rule', 'Source'],
+      rows: [
+        {
+          cells: ['SSC CGL DEST', 'About 2,000 key depressions; qualifying', '15 minutes', 'At most 20% (UR), 25% (OBC/EWS), 30% (others); stricter for some posts', 'CGL 2026 notice, 13.9.10 and 16.2'],
+          link: '/ssc-cgl-test',
+        },
+        {
+          cells: ['SSC CHSL DEO', '8,000 or 15,000 key depressions per hour, from printed matter', '15 minutes', 'SSC guidelines, errors to two decimals', 'CHSL 2026 notice, 13.9.13'],
+          link: '/ssc-chsl-test',
+        },
+        {
+          cells: ['Supreme Court JCA', '35 WPM; 50 marks, 25 to qualify', '10 minutes', 'Up to 3% of words typed', 'SCI notice, 30 Sep 2026'],
+          link: '/supreme-court-jca-test',
+        },
+        {
+          cells: ['Delhi High Court JJA, SPA, PA', '35 WPM (JJA) or 40 WPM (SPA, PA), characters with space', '10 minutes', 'Up to 3%', 'Delhi HC 2026 notices'],
+          link: '/delhi-high-court-test',
+        },
+        {
+          cells: ['DSSSB JJA', 'At least 40 WPM; qualifying', '10 minutes last cycle', 'Not stated', 'Advt 04/2026'],
+          link: '/dsssb-jja-test',
+        },
+        {
+          cells: ['Punjab and Haryana courts', '30 WPM net, passage printed on paper', '10 minutes', '(Words typed − mistakes) ÷ 10', 'SSSC clerk notice, 2019'],
+          link: '/punjab-haryana-high-court-test',
+        },
+      ],
+    },
+    {
+      type: 'note',
+      strong: 'English beside another language.',
+      text: 'SSC CHSL LDC/JSA: English at 35 WPM or Hindi at 30, fixed for good in the application form. MP CPCT tests both, 15 minutes each (English 30 NWPM). Bombay High Court may ask for English, Marathi or both.',
+    },
+    {
+      type: 'table',
+      id: 'en-ssc-mistakes',
+      icon: 'check',
+      title: 'How SSC Counts Mistakes in an English Passage',
+      sub: 'From SSC\'s revised guidelines for evaluating Typing Test and DEST scripts.',
+      badge: '11 Rules',
+      headers: ['Mistake', 'Passage → typed', 'Weight'],
+      rows: [
+        { cells: ['Word or figure left out', 'order of the court → order of court', 'Full'] },
+        { cells: ['Wrong word or figure', 'Rs. 5,000 → Rs. 5,500', 'Full'] },
+        { cells: ['Word added', 'was filed → was duly filed', 'Full'] },
+        { cells: ['Spelling error', 'government → goverment', 'Full'] },
+        { cells: ['Word repeated', 'may be → may may be', 'Full'] },
+        { cells: ['Half-typed word', 'application → applica', 'Full'] },
+        { cells: ['Space missing or added', 'New Delhi → NewDelhi', 'Half'] },
+        { cells: ['Wrong capital or small letter', 'Ministry → ministry', 'Half'] },
+        { cells: ['Punctuation left out, added or changed', 'However, → However', 'Half'] },
+        { cells: ['Two words swapped', 'it is → is it', 'Half'] },
+        { cells: ['Paragraph indented with spaces, not Tab', 'each such paragraph', 'Half'] },
+      ],
+    },
+    {
+      type: 'note',
+      strong: 'How this test marks the same slips.',
+      text: 'Here too, wrong, missing and extra words are full mistakes, and spacing, capitals, punctuation and swapped words half. Each word counts once. Paragraph indents are not checked.',
+    },
+    {
+      type: 'table',
+      id: 'en-budget',
+      icon: 'chart',
+      title: 'Mistake Budget at Each English Target',
+      sub: 'Speed alone does not pass. The room each rule leaves at exactly the target speed.',
+      badge: '5 Tests',
+      headers: ['Test', 'At the target', 'Room for mistakes'],
+      rows: [
+        { cells: ['Supreme Court JCA, 35 WPM', '350 words in 10 minutes', '3% of 350 = 10.5'] },
+        { cells: ['Delhi High Court JJA, 35 WPM', '1,750 characters with space', 'Base not stated; 3% of 350 words is 10.5'] },
+        { cells: ['Delhi High Court SPA/PA, 40 WPM', '2,000 characters with space', 'Base not stated; 3% of 400 words is 12'] },
+        { cells: ['Punjab and Haryana, 30 WPM net', '300 words after deductions', 'Each mistake costs a word: 330 typed with 30 mistakes passes'] },
+        { cells: ['SSC CGL DEST', '2,000 key depressions in 15 minutes', '20% (UR) to 30%; SSC has not named the base word count'] },
+      ],
+    },
+    {
+      type: 'cards',
+      id: 'en-habits',
+      icon: 'pen',
+      title: 'English Passage Habits: Capitals, Punctuation, Numbers',
+      sub: 'SSC asks candidates to type everything as the question paper shows it.',
+      badge: '4 Habits',
+      cards: [
+        {
+          color: 'blue',
+          icon: 'font',
+          pill: 'Capitals',
+          title: 'Copy every capital as printed',
+          text: 'Ministries, acts, courts and cities carry most capitals. Typing india or High court costs half a mistake each time.',
+        },
+        {
+          color: 'green',
+          icon: 'pen',
+          pill: 'Punctuation',
+          title: 'One space after each mark',
+          text: 'SSC asks for a single space after a comma, full stop or question mark, unless the paper shows otherwise. A dropped comma is a half mistake.',
+        },
+        {
+          color: 'orange',
+          icon: 'table',
+          pill: 'Figures',
+          title: 'Type numbers and years as given',
+          text: 'If the passage says 2026, Rs. 5,000 or 15th, type exactly that. A figure changed or left out is a full mistake.',
+        },
+        {
+          color: 'purple',
+          icon: 'keyboard',
+          pill: 'Paragraphs',
+          title: 'Start paragraphs with the Tab key',
+          text: 'SSC counts each paragraph indented with the space bar as a half mistake. Court passages add section numbers and case titles, so practise those at speed.',
+        },
+      ],
+    },
+    {
+      type: 'list',
+      id: 'en-fingers',
+      icon: 'keyboard',
+      title: 'Keyboard and Finger Tips for English Typing',
+      sub: 'SSC and DDA instructions name the English (US) keyboard.',
+      items: [
+        'Rest on A S D F and J K L ; and find home by the bumps on F and J.',
+        'Press Shift with the little finger of the other hand, and leave Caps Lock off for single capitals.',
+        'Comma, full stop and slash sit under the right middle, ring and little fingers; Shift with slash gives the question mark.',
+        'Learn the number row by touch. Years, amounts and section numbers fill exam passages.',
+        'SSC DEO and the 2019 Punjab and Haryana test give printed passages, so practise some from a printout beside the keyboard.',
+      ],
+    },
+  ],
+  faqs: [
+    {
+      topic: 'Exams',
+      q: 'Which government exams have an English typing test only?',
+      a: 'SSC CGL DEST, SSC CHSL DEO, Supreme Court JCA, Delhi High Court JJA, SPA and PA, DSSSB JJA and the 2019 Punjab and Haryana clerk test. Bombay High Court may add Marathi.',
+    },
+    {
+      topic: 'Speed',
+      q: 'What English typing speed is required for government jobs?',
+      a: 'The clerk tests here ask 30 to 40 WPM: 30 net for Punjab and Haryana, 35 for SSC CHSL LDC/JSA, Supreme Court JCA and Delhi High Court JJA, 40 for Delhi High Court SPA/PA and DSSSB JJA. Data-entry tests give key depressions, such as about 2,000 in 15 minutes for CGL DEST.',
+    },
+    {
+      topic: 'Spelling',
+      q: 'Is a spelling mistake a full or half mistake in the SSC typing test?',
+      a: 'Full. SSC counts each spelling error, whether a letter is repeated, added, dropped or changed, as one full mistake. Capitals, punctuation, spacing and swapped words are half.',
+    },
+    {
+      topic: 'Errors allowed',
+      q: 'How many errors are allowed in the SSC CHSL typing test?',
+      a: 'The CHSL 2026 notice gives no percentage: the test is qualifying, with errors worked out to two decimals. The CHSL 2018 result used 7% (UR) and 10% (others), so check your result notice.',
+    },
+    {
+      topic: 'Spacing',
+      q: 'Should I put two spaces after a full stop in the typing test?',
+      a: 'No, unless the passage shows two. SSC asks for one space after every punctuation mark, and an unwanted space is a half mistake.',
+    },
+    {
+      topic: 'Practice',
+      q: 'Can I practise a 15-minute English DEST passage here?',
+      a: 'Yes. Choose 15 minutes in the duration menu, or 10 for clerk tests. It is free, needs no login and marks each mistake full or half.',
+    },
+  ],
+  related: [
+    { path: '/kdph-to-wpm-calculator', title: 'KDPH to WPM Calculator', text: 'Turn 8,000 or 10,500 KDPH into WPM.' },
+    { path: '/15-minute-typing-test', title: '15 Minute Typing Test', text: 'The length of DEST and DEO.' },
+    { path: '/10-minute-typing-test', title: '10 Minute Typing Test', text: 'The length of the clerk tests above.' },
+    { path: '/junior-court-assistant-test', title: 'Junior Court Assistant Test', text: 'General High Court and district practice.' },
+    { path: '/mp-cpct-test', title: 'MP CPCT Typing Test', text: '15 minutes of English at 30 NWPM.' },
+    { path: '/typing-test', title: 'Free Typing Test', text: 'English or Hindi, 1 to 15 minutes.' },
+  ],
+};

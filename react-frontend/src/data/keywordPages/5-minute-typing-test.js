@@ -1,0 +1,216 @@
+// 5 minute typing test keyword page: the papers that use 5 minutes, words
+// needed in 5 minutes, accuracy over a longer sample and a stamina ladder.
+// Rajasthan High Court facts: rajasthanHighCourtData.ts (2022 advertisement)
+// and docs/reports/Exam day typing test flow.md (2026 instructions). UPSSSC
+// rests on coverage only (docs/reports/Hindi typing and traffic growth plan.md).
+module.exports = {
+  slug: '5-minute-typing-test',
+  title: '5 Minute Typing Test in English and Hindi | TypingHub',
+  description: 'Type for 5 minutes in English or Hindi. See which exams use 5-minute papers, the words needed at 25 to 40 WPM, and a stamina plan from 1 to 10 minutes.',
+  h1: '5 Minute Typing Test',
+  sub: 'Five minutes on a fixed clock, in English or Hindi: long enough for your accuracy to settle, short enough to run in both languages back to back.',
+  badge: '5 Minutes',
+  snippet: 'Exams With 5 Minute Typing Papers',
+  engine: {
+    testName: '5 Minute Typing Test',
+    timeLimit: 300,
+    fixedDuration: true,
+    passageCategory: 'Typing Test',
+    hindiMinWpm: 25,
+    qualificationCriteria: { minWpm: 30, minAccuracy: 85 },
+  },
+  sections: [
+    {
+      type: 'table',
+      id: 'five-min-exams',
+      icon: 'table',
+      title: 'Exams With 5 Minute Typing Papers',
+      sub: 'Five minutes appears as a scored paper, a reported paper and an unscored mock. Check your own advertisement before relying on any row.',
+      badge: '3 Exams',
+      headers: ['Exam', 'Where 5 minutes appears', 'Standard', 'Source'],
+      rows: [
+        {
+          cells: [
+            'Rajasthan High Court JJA / JA / Clerk Gr-II',
+            'A 5-minute Hindi and a 5-minute English speed paper, 25 marks each, then a 10-minute efficiency paper for 50 marks',
+            'At least 8,000 key depressions per hour',
+            '2022 advertisement; 2026 instructions',
+          ],
+          link: '/rajasthan-high-court-test',
+        },
+        {
+          cells: [
+            'UPSSSC Junior Assistant',
+            'Reportedly 5 minutes each in Hindi and English',
+            '25 WPM, as reported',
+            'Coverage only; check your notice',
+          ],
+          link: '/upsssc-junior-assistant-test',
+        },
+        {
+          cells: [
+            'MP CPCT',
+            'An unscored 5-minute English mock before the 15-minute English test',
+            '30 NWPM in the scored test',
+            'CPCT exam duration sheet',
+          ],
+          link: '/mp-cpct-test',
+        },
+      ],
+    },
+    {
+      type: 'cards',
+      id: 'five-min-rhc',
+      icon: 'keyboard',
+      title: 'Rajasthan High Court: Two Papers Back to Back',
+      sub: 'The court\'s 2026 instructions run the two speed papers in a fixed order.',
+      badge: '2026 Instructions',
+      cards: [
+        {
+          color: 'orange',
+          icon: 'language',
+          pill: 'Order',
+          title: 'Hindi first, then English',
+          text: 'Hindi comes first for 5 minutes, then a confirmation and a 2-minute gap with a Start button to skip it, then 5 minutes of English. The court has used Kruti Dev 010 for Hindi, which is in the Layout menu here.',
+        },
+        {
+          color: 'blue',
+          icon: 'keyboard',
+          pill: 'Editing',
+          title: 'Backspace inside the word only',
+          text: 'Backspace works only within the current word; Delete, navigation keys and spell-check are off. Fix a slip before you press Space.',
+        },
+        {
+          color: 'green',
+          icon: 'check',
+          pill: 'Passage end',
+          title: 'Retyping is allowed',
+          text: 'The passage window scrolls, you may retype after finishing, and you click a confirmation to save.',
+        },
+        {
+          color: 'purple',
+          icon: 'cog',
+          pill: 'After typing',
+          title: 'Efficiency is a separate test',
+          text: 'A 10-minute efficiency test follows the speed papers. A WPM score does not prepare you for it, so practise it on its own.',
+        },
+      ],
+    },
+    {
+      type: 'table',
+      id: 'five-min-words',
+      icon: 'chart',
+      title: 'Words Needed in 5 Minutes',
+      sub: 'Words = WPM × 5 minutes, and key depressions = words × 5. The second row is Rajasthan High Court\'s 8,000 per hour.',
+      badge: '5 Speeds',
+      headers: ['Speed', 'Words in 5 minutes', 'Key depressions in 5 minutes', 'Per hour (KDPH)'],
+      rows: [
+        { cells: ['25 WPM', '125', '625', '7,500'] },
+        { cells: ['26.7 WPM', 'About 133', 'About 667', '8,000'] },
+        { cells: ['30 WPM', '150', '750', '9,000'] },
+        { cells: ['35 WPM', '175', '875', '10,500'] },
+        { cells: ['40 WPM', '200', '1,000', '12,000'] },
+      ],
+    },
+    {
+      type: 'cards',
+      id: 'five-min-accuracy',
+      icon: 'check',
+      title: 'Accuracy Over a Longer Sample',
+      sub: 'At 30 WPM, five minutes is about 150 words, five times what one minute gives you.',
+      badge: '3 Effects',
+      cards: [
+        {
+          color: 'blue',
+          icon: 'chart',
+          pill: 'Steadier numbers',
+          title: 'One slip moves the score less',
+          text: 'In a 30-word minute, one wrong word is over 3% of your words. In 150 words it is under 1%, so a five-minute accuracy figure reads your habits, not one unlucky key.',
+        },
+        {
+          color: 'orange',
+          icon: 'list',
+          pill: 'Tracking',
+          title: 'Line changes start to count',
+          text: 'Five minutes runs through many line changes, where skipped words and repeated lines appear. Each is a full mistake that a one-minute test seldom catches.',
+        },
+        {
+          color: 'green',
+          icon: 'clock',
+          pill: 'Pace',
+          title: 'The first slowdown shows',
+          text: 'Compare this report with your one-minute result. A clear drop in speed is the first sign of the stamina a 10-minute paper will test.',
+        },
+      ],
+    },
+    {
+      type: 'table',
+      id: 'five-min-ladder',
+      icon: 'clock',
+      title: 'Building Stamina From 1 to 10 Minutes',
+      sub: 'Move up a step once you meet your exam target at the current length on fresh passages, two days running.',
+      badge: '4 Steps',
+      headers: ['Step', 'What you type', 'Goal at this step'],
+      rows: [
+        { cells: ['1 minute', 'One short run', 'Find your ceiling and your most common mistake'], link: '/1-minute-typing-test' },
+        { cells: ['5 minutes', 'One run on this page', 'Hold the target with steady accuracy'] },
+        { cells: ['5 + 5 minutes', 'Hindi, a short break, then English', 'Two papers in a row, as the Rajasthan High Court sets them'] },
+        { cells: ['10 minutes', 'One full run', 'The length of SSC CHSL LDC/JSA, RRB NTPC and many court tests'], link: '/10-minute-typing-test' },
+      ],
+    },
+    {
+      type: 'list',
+      id: 'five-min-routine',
+      icon: 'list',
+      title: 'A Daily Routine Built on 5 Minute Runs',
+      sub: 'About 20 minutes a day, on a fresh passage each time.',
+      items: [
+        'Run 1, English with Backspace enabled: type at exam pace and note net WPM and accuracy.',
+        'Read the report and pick the mistake that appears most often.',
+        'Run 2, English with Backspace disabled: keep moving past every error. The gap between runs 1 and 2 shows how much you lean on corrections.',
+        'Run 3, Hindi on your exam\'s layout, if your exam has a Hindi paper.',
+        'Once a week, swap the three runs for one 10 minute test to see whether the speed holds.',
+      ],
+    },
+    {
+      type: 'note',
+      strong: 'Scored over the full five minutes.',
+      text: 'This page stops at 5:00 and gives a verdict only for the full five minutes or a finished passage. It asks for 30 WPM net at 85% accuracy, or 25 WPM in Hindi. Rajasthan High Court and UPSSSC apply their own rules, so check your notice.',
+    },
+  ],
+  faqs: [
+    {
+      topic: 'Exams',
+      q: 'Which exams have a 5 minute typing test?',
+      a: 'The Rajasthan High Court JJA / JA / Clerk Grade-II recruitment sets a 5-minute Hindi and a 5-minute English speed paper. UPSSSC Junior Assistant is reported to use 5 minutes per language; no official PDF was found, so check your notice. Most other skill tests last 10 or 15 minutes.',
+    },
+    {
+      topic: 'Words',
+      q: 'How many words should I type in 5 minutes?',
+      a: 'Multiply your target by five: 125 words at 25 WPM, 150 at 30, 175 at 35 and 200 at 40. On this page they count after mistakes: each full mistake takes off one word and each half mistake half a word.',
+    },
+    {
+      topic: 'Rajasthan HC',
+      q: 'Is the Rajasthan High Court typing test 5 minutes?',
+      a: 'The speed papers are. The 2022 JJA / JA / Clerk Grade-II advertisement set 5 minutes in Hindi and 5 in English, 25 marks each, at no less than 8,000 key depressions per hour, plus a 10-minute efficiency paper for 50 marks. Confirm the scheme in your advertisement.',
+    },
+    {
+      topic: 'CPCT',
+      q: 'Is the CPCT typing test 5 minutes?',
+      a: 'No. Five minutes is the English mock passage, which is not scored. The scored English and Hindi tests last 15 minutes each, so practise those on the 15 minute typing test.',
+    },
+    {
+      topic: 'Backspace',
+      q: 'Can I use Backspace in a 5 minute typing test?',
+      a: 'Here, yes, unless you set Backspace to Disabled. In the Rajasthan High Court test it works only within the current word, so practise fixing slips before you press Space.',
+    },
+  ],
+  related: [
+    { path: '/rajasthan-high-court-test', title: 'Rajasthan High Court Test', text: '5-minute papers on legal text.' },
+    { path: '/upsssc-junior-assistant-test', title: 'UPSSSC Junior Assistant Test', text: 'Short Hindi and English runs.' },
+    { path: '/kruti-dev-typing-test', title: 'Kruti Dev Typing Test', text: 'The Hindi layout the High Court has used.' },
+    { path: '/1-minute-typing-test', title: '1 Minute Typing Test', text: 'A quick speed check.' },
+    { path: '/10-minute-typing-test', title: '10 Minute Typing Test', text: 'The next step up.' },
+    { path: '/15-minute-typing-test', title: '15 Minute Typing Test', text: 'CPCT and DEST length.' },
+  ],
+};

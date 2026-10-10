@@ -366,6 +366,11 @@ async function main() {
       '/mp-cpct-test': ['data-prerendered="mp-cpct-test"', 'MP CPCT Typing Test', '7 years'],
       '/junior-court-assistant-test': ['data-prerendered="junior-court-assistant-test"', 'Junior Court Assistant Typing Test', 'High Court']
     };
+    // Keyword landing pages: their own prerendered snapshot and content line.
+    const { keywordPages } = require('../../react-frontend/src/data/keywordPages');
+    for (const page of keywordPages) {
+      crawlerPages[`/${page.slug}`] = [`data-prerendered="${page.slug}"`, page.snippet];
+    }
     for (const [route, needles] of Object.entries(crawlerPages)) {
       const response = await fetch(`${origin}${route}`, { redirect: 'manual', headers: { Accept: 'text/html' } });
       assert.equal(response.status, 200, `${route} must return 200 without a directory redirect`);

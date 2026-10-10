@@ -25,6 +25,9 @@ Allow: /api/blogs/sitemap.xml
 Allow: /api/blogs/slug/
 Allow: /api/blogs$
 Allow: /api/blogs?
+# Free practice passages render each test page's real passage. Paid course
+# passages answer 401/403 without a session, so nothing paid is exposed.
+Allow: /api/passages/test/
 # Public catalog data is needed to render course pages and current offers.
 Allow: /api/courses$
 Allow: /api/courses/$
@@ -69,6 +72,9 @@ Allow: /api/blogs/sitemap.xml
 Allow: /api/blogs/slug/
 Allow: /api/blogs$
 Allow: /api/blogs?
+# Free practice passages render each test page's real passage. Paid course
+# passages answer 401/403 without a session, so nothing paid is exposed.
+Allow: /api/passages/test/
 # Public catalog only; checkout, coupons and admin endpoints stay excluded.
 Allow: /api/courses$
 Allow: /api/courses/$
