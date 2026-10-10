@@ -8,6 +8,7 @@ const config = {
   testName: 'EMRS JSA',
   timeLimit: 600,
   passageCategory: 'EMRS JSA',
+  hindiMinWpm: 30,
   qualificationCriteria: {
     minWpm: 35,
     minAccuracy: 95

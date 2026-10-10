@@ -8,6 +8,7 @@ const config = {
   testName: 'UPSSSC Junior Assistant',
   timeLimit: 300,
   passageCategory: 'UPSSSC Junior Assistant',
+  hindiMinWpm: 25,
   qualificationCriteria: {
     minWpm: 30,
     minAccuracy: 85

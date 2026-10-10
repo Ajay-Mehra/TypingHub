@@ -8,6 +8,7 @@ const config = {
   testName: 'MP CPCT',
   timeLimit: 900,
   passageCategory: 'MP CPCT',
+  hindiMinWpm: 20,
   qualificationCriteria: {
     minWpm: 30,
     minAccuracy: 85

@@ -8,6 +8,7 @@ const config = {
   testName: 'RRB NTPC Typing Test',
   timeLimit: 600,
   passageCategory: 'RRB NTPC',
+  hindiMinWpm: 25,
   qualificationCriteria: {
     minWpm: 30,
     minAccuracy: 95

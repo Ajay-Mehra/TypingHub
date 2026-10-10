@@ -355,6 +355,7 @@ async function main() {
       '/ssc-chsl-test': ['data-prerendered="ssc-chsl-test"', 'SSC CHSL Typing Test', '10,500 KDPH'],
       '/rrb-ntpc-test': ['data-prerendered="rrb-ntpc-test"', 'RRB NTPC Typing Test', 'CBTST'],
       '/typing-test': ['data-prerendered="typing-test"', 'Free Online Typing Test', 'Net WPM subtracts'],
+      '/hindi-typing-test': ['data-prerendered="hindi-typing-test"', 'Hindi Typing Test', 'Mangal font only'],
       '/exam-wise-test': ['data-prerendered="exam-wise-test"', 'Government Exam Typing Tests', 'SSC CGL DEST'],
       '/typing-course': ['data-prerendered="typing-course"', 'Our Premium Courses', '30-level interactive typing lessons'],
       '/courses/complete-typing-course': ['data-prerendered="courses/complete-typing-course"', 'Master Touch Typing', '30-level touch typing'],

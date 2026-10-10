@@ -54,6 +54,7 @@ import './TypingTest.css';
   testName: 'Free Typing Test',
   timeLimit: 600,
   passageCategory: 'Typing Test', // Updated to match backend category
+  hindiMinWpm: 25,
     qualificationCriteria: {
       minWpm: 25,
       minAccuracy: 85
@@ -104,7 +105,7 @@ const faqs = [
   {
     topic: 'Hindi Typing',
     q: 'Should I practise Hindi in Kruti Dev or Mangal?',
-    a: 'Practise the font and layout your exam names. Kruti Dev 010 is an older non-Unicode font typed on a Remington-style keyboard. Mangal is a Unicode font, typed with either the Inscript layout or a Remington layout. This test offers Kruti Dev 010 and Mangal with Remington or Inscript.'
+    a: 'Practise the font and layout your exam names. Kruti Dev 010 is an older non-Unicode font typed on a Remington-style keyboard. Mangal is a Unicode font, typed with either the Inscript layout or a Remington layout, and SSC accepts only Mangal from its 2026 notices. This test types Hindi in Unicode with Remington GAIL (the Kruti Dev keys) or Inscript.'
   },
   {
     topic: 'Free',
@@ -141,7 +142,7 @@ const structuredData = [
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
     featureList: [
       '1, 2, 5, 10 and 15 minute tests',
-      'English and Hindi (Kruti Dev 010, Mangal with Remington or Inscript)',
+      'English and Hindi (Remington GAIL / Kruti Dev keys or Inscript, in Unicode)',
       'Gross WPM, net WPM, character and word accuracy',
       'Backspace on or off',
       'Mistake-by-mistake report'
@@ -238,7 +239,7 @@ const TypingTest = () => {
                 <div className="th-icon green"><FontAwesomeIcon icon={faGlobe} aria-hidden="true" /></div>
                 <span className="th-pill">Mode</span>
                 <h3>Choose English or Hindi</h3>
-                <p>Hindi mode offers Kruti Dev 010 and Mangal with Remington or Inscript. Use the one your exam names.</p>
+                <p>Choose Hindi in the Language menu, then Remington GAIL (the Kruti Dev keys) or Inscript. Use the layout your exam names.</p>
               </div>
               <div className="th-card th-feature-card orange">
                 <div className="th-icon orange"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
@@ -323,7 +324,7 @@ const TypingTest = () => {
                 <strong>Which one you get depends on the exam.</strong> The MP CPCT Rule Book allows Remington (GAIL)
                 or Inscript on Unicode; published coverage of the RRB NTPC CBTST names the Kruti Dev and Mangal fonts.
                 Check your notice and practise only on that layout, because switching layouts resets your muscle memory.
-                On this page, set Mode to Hindi and choose the font and layout.
+                On this page, choose Hindi in the Language menu and pick the layout, or open the <Link to="/hindi-typing-test">Hindi typing test</Link>.
               </p>
             </div>
           </section>

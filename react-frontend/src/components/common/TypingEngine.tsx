@@ -14,6 +14,7 @@ import {
   faClipboardList,
   faAward,
   faShieldAlt,
+  faLanguage,
 } from '@fortawesome/free-solid-svg-icons';
 import { useTypingTest } from '../../hooks/useTypingTest';
 import TypingReportModal from './TypingReportModal';
@@ -36,6 +37,10 @@ export interface TypingEngineConfig {
    * disableBackspace). The selector is replaced by a read-only display.
    */
   lockBackspaceSetting?: boolean;
+  /** The exam also has a Hindi typing test: shows Language on the same test. */
+  hindiMinWpm?: number;
+  defaultLanguage?: 'english' | 'hindi';
+  hindiLayout?: 'remington' | 'inscript';
   onTestComplete?: (results: Record<string, unknown>) => void;
 }
 
@@ -84,6 +89,10 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
     typedText,
     examMode,
     backspaceEnabled,
+    language,
+    hindiEnabled,
+    hindiLayout,
+    criteria,
     startTime,
     typingAreaRef,
     sampleTextContainerRef,
@@ -98,6 +107,8 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
     handleDurationChange,
     handleExamModeChange,
     handleBackspaceSettingChange,
+    handleLanguageChange,
+    handleHindiLayoutChange,
     handleTypingChange,
     handleKeyDown,
     handlePaste,
@@ -172,6 +183,13 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   ];
 
   const hasConfigDuration = !durationOptions.some((o) => o.value === config.timeLimit);
+  const isHindi = language === 'hindi';
+  const reportConfig = isHindi ? { ...config, qualificationCriteria: criteria } : config;
+  const typingPrompt = !isHindi
+    ? 'Start typing here...'
+    : hindiLayout === 'system'
+      ? 'Type in Hindi with your phone or computer keyboard...'
+      : `Start typing here... (${hindiLayout === 'inscript' ? 'Inscript' : 'Remington'} keys — keep your keyboard on English)`;
 
   return (
     <>
@@ -180,8 +198,43 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
           <div className="test-main">
             <div className="test-header">
               <div className="test-header-left">
-                {!hidePassageSelector && (
+                {hindiEnabled && (
                   <div className="selector-group">
+                    <label htmlFor="typing-language" className="selector-label">
+                      <FontAwesomeIcon icon={faLanguage} className="icon" /> Language
+                    </label>
+                    <select
+                      id="typing-language"
+                      value={language}
+                      onChange={handleLanguageChange}
+                      disabled={isRunning}
+                    >
+                      <option value="english">English</option>
+                      <option value="hindi">Hindi (हिंदी)</option>
+                    </select>
+                  </div>
+                )}
+
+                {isHindi && (
+                  <div className="selector-group">
+                    <label htmlFor="hindi-layout" className="selector-label">
+                      <FontAwesomeIcon icon={faKeyboard} className="icon" /> Layout
+                    </label>
+                    <select
+                      id="hindi-layout"
+                      value={hindiLayout}
+                      onChange={handleHindiLayoutChange}
+                      disabled={isRunning}
+                    >
+                      <option value="remington">Remington GAIL</option>
+                      <option value="inscript">Inscript</option>
+                      <option value="system">Phone keyboard</option>
+                    </select>
+                  </div>
+                )}
+
+                {!hidePassageSelector && (
+                  <div className="selector-group selector-group--shrink">
                     <label htmlFor="passage-selector" className="selector-label">
                       <FontAwesomeIcon icon={faFileAlt} className="icon" /> Passage
                     </label>
@@ -299,7 +352,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
               onDragStart={handleDragStart}
               onDrop={handleDrop}
             >
-              <p ref={sampleTextRef} className="sample-text" />
+              <p ref={sampleTextRef} className={`sample-text${isHindi ? ' is-hindi' : ''}`} lang={isHindi ? 'hi' : undefined} />
             </div>
 
             <textarea
@@ -328,7 +381,8 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                 }
               }}
               readOnly={!isRunning || isPaused}
-              className="typing-area"
+              className={`typing-area${isHindi ? ' is-hindi' : ''}`}
+              lang={isHindi ? 'hi' : undefined}
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
@@ -338,8 +392,8 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                   ? isPaused
                     ? 'Paused — click Resume to continue'
                     : backspaceEnabled
-                      ? 'Start typing here...'
-                      : 'Start typing here... (Backspace disabled)'
+                      ? typingPrompt
+                      : `${typingPrompt} (Backspace disabled)`
                   : "Click here or click 'Start' to begin"
               }
               style={{
@@ -403,7 +457,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
               <div className="gov-control-badge">
                 <FontAwesomeIcon icon={faShieldAlt} className="icon-gold" />
                 <span>Evaluation Panel</span>
-                <span className="badge-benchmark">({config.qualificationCriteria.minWpm} WPM • {config.qualificationCriteria.minAccuracy}% Target)</span>
+                <span className="badge-benchmark">({criteria.minWpm} WPM • {criteria.minAccuracy}% Target)</span>
               </div>
             </div>
 
@@ -469,7 +523,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
         report={forensicReport}
         isOpen={showReportModal}
         onClose={() => setShowReportModal(false)}
-        config={config}
+        config={reportConfig}
       />
     </>
   );

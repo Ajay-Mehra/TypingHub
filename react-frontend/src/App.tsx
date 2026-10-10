@@ -57,6 +57,7 @@ const DepartmentGate = lazy(() => import('./admin/components/Dashboard/Departmen
 
 // Lazy load subpages.
 const TypingTest = lazy(() => import('./pages/TypingTest'));
+const HindiTypingTest = lazy(() => import('./pages/HindiTypingTest'));
 const SSCCGLTest = lazy(() => import('./pages/SSCCGLTest'));
 const SSCCHSLTest = lazy(() => import('./pages/SSCCHSLTest'));
 const RRBNTPCTest = lazy(() => import('./pages/RRBNTPCTest'));
@@ -322,6 +323,7 @@ const App = () => {
                         <Routes>
                           <Route path="/" element={<Home />} />
                           <Route path="/typing-test" element={<TypingTest />} />
+                          <Route path="/hindi-typing-test" element={<HindiTypingTest />} />
                           <Route path="/ssc-cgl-test" element={<SSCCGLTest />} />
                           <Route path="/ssc-chsl-test" element={<SSCCHSLTest />} />
                           <Route path="/rrb-ntpc-test" element={<RRBNTPCTest />} />

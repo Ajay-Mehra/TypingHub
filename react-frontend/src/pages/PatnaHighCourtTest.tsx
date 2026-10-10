@@ -8,6 +8,8 @@ const config = {
   testName: 'Patna High Court',
   timeLimit: 600,
   passageCategory: 'Patna High Court',
+  hindiMinWpm: 30,
+  hindiLayout: 'remington' as const,
   qualificationCriteria: { minWpm: 40, minAccuracy: 95 }
 };
 

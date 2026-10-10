@@ -152,6 +152,11 @@ const pages = {
     description: 'Free online typing test in English and Hindi (Kruti Dev, Mangal). Pick 1 to 15 minutes and get gross and net WPM, accuracy and a detailed error report.',
     canonical: 'https://typinghub.in/typing-test'
   },
+  'hindi-typing-test': {
+    title: 'Hindi Typing Test – Free Remington GAIL, Kruti Dev & Inscript Practice | TypingHub',
+    description: 'Free Hindi typing test with Remington GAIL (Kruti Dev keys) and Inscript layouts in Unicode Mangal. Exam rules for SSC, RRB, CPCT, High Court and police Hindi typing tests.',
+    canonical: 'https://typinghub.in/hindi-typing-test'
+  },
   'exam-wise-test': {
     title: 'Government Exam Typing Tests — SSC, RRB NTPC, High Court & Police | TypingHub',
     description: 'Free online typing tests for SSC CGL DEST, SSC CHSL, RRB NTPC, Supreme Court JCA, High Court, and Police exams.',
@@ -849,6 +854,12 @@ const CONTENT_PAGES = [
     pageId: 'typing-test-page',
     heading: 'Free Online Typing Test',
     snippet: 'Net WPM subtracts'
+  },
+  {
+    route: 'hindi-typing-test',
+    pageId: 'hindi-typing-test-page',
+    heading: 'Hindi Typing Test',
+    snippet: 'Hindi Typing Speed and Layout by Exam'
   },
   {
     route: 'exam-wise-test',

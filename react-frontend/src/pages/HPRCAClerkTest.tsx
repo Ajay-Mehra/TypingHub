@@ -8,6 +8,7 @@ const config = {
   testName: 'HPRCA JOA (IT) & Clerk',
   timeLimit: 600,
   passageCategory: 'HPRCA Clerk',
+  hindiMinWpm: 25,
   qualificationCriteria: {
     minWpm: 30,
     minAccuracy: 90

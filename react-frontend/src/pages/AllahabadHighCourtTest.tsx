@@ -8,6 +8,8 @@ const config = {
   testName: 'Allahabad High Court',
   timeLimit: 1200,
   passageCategory: 'Allahabad High Court',
+  hindiMinWpm: 25,
+  hindiLayout: 'inscript' as const,
   qualificationCriteria: { minWpm: 25, minAccuracy: 85 }
 };
 

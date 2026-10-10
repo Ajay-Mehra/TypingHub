@@ -8,6 +8,8 @@ const config = {
   testName: 'CAPF HCM',
   timeLimit: 600,
   passageCategory: 'CAPF HCM',
+  hindiMinWpm: 30,
+  hindiLayout: 'remington' as const,
   qualificationCriteria: {
     minWpm: 35,
     minAccuracy: 95

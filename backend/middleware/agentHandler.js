@@ -51,6 +51,7 @@ const getFrontendHtml = (pathname, buildDir = REACT_BUILD_DIR) => {
 const KNOWN_EXACT_ROUTES = new Set([
   '/',
   '/typing-test',
+  '/hindi-typing-test',
   '/ssc-cgl-test',
   '/ssc-chsl-test',
   '/rrb-ntpc-test',

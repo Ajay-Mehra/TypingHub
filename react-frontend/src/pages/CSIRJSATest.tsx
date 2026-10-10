@@ -8,6 +8,7 @@ const config = {
   testName: 'CSIR JSA',
   timeLimit: 600,
   passageCategory: 'CSIR JSA',
+  hindiMinWpm: 30,
   qualificationCriteria: {
     minWpm: 35,
     minAccuracy: 95

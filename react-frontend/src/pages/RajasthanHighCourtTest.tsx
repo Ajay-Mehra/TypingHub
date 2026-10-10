@@ -8,6 +8,7 @@ const config = {
   testName: 'Rajasthan High Court',
   timeLimit: 300,
   passageCategory: 'Rajasthan High Court',
+  hindiMinWpm: 25,
   qualificationCriteria: { minWpm: 25, minAccuracy: 85 }
 };
 

@@ -8,6 +8,7 @@ const config = {
   testName: 'EPFO SSA',
   timeLimit: 600,
   passageCategory: 'EPFO SSA',
+  hindiMinWpm: 30,
   qualificationCriteria: {
     minWpm: 35,
     minAccuracy: 95

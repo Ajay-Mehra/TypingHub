@@ -8,6 +8,7 @@ const config = {
   testName: 'DSSSB LDC',
   timeLimit: 600,
   passageCategory: 'DSSSB LDC',
+  hindiMinWpm: 30,
   qualificationCriteria: {
     minWpm: 35,
     minAccuracy: 93

@@ -8,6 +8,8 @@ const config = {
   testName: 'UP Police Typing Test',
   timeLimit: 900,
   passageCategory: 'UP Police',
+  hindiMinWpm: 25,
+  hindiLayout: 'inscript' as const,
   qualificationCriteria: {
     minWpm: 30,
     minAccuracy: 85

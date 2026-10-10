@@ -8,6 +8,7 @@ const config = {
   testName: 'AIIMS CRE Test',
   timeLimit: 600,
   passageCategory: 'AIIMS CRC',
+  hindiMinWpm: 30,
   qualificationCriteria: {
     minWpm: 35,
     minAccuracy: 95

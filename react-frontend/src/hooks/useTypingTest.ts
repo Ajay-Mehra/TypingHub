@@ -1,9 +1,12 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { API_CONFIG } from '../config/api';
 import { getAccessToken } from '../utils/authToken';
 import { alignTexts } from '../typing/alignText';
 import { alignmentToTypingStats, buildForensicReport } from '../typing/buildForensicReport';
 import { ForensicReport, PassageHighlight, SscTypingStats } from '../typing/alignmentTypes';
+import { applyHindiKey, HindiLayout, isDevanagariText } from '../typing/hindiKeymaps';
+
+export type TypingLanguage = 'english' | 'hindi';
 interface PassageItem {
   id?: number;
   title?: string;
@@ -24,13 +27,71 @@ interface TestConfig {
   disableBackspace?: boolean;
   /** The page fixes the Backspace rule; the student cannot change it. */
   lockBackspaceSetting?: boolean;
+  /**
+   * The exam also allows a Hindi typing test. Setting this shows the Language
+   * selector on the same test, and is the Hindi qualifying speed.
+   */
+  hindiMinWpm?: number;
+  /** Opens the test in Hindi (Hindi-only exams such as MP High Court AG-III). */
+  defaultLanguage?: TypingLanguage;
+  /** The layout the exam prescribes for Hindi; phones still use their own keyboard. */
+  hindiLayout?: Exclude<HindiLayout, 'system'>;
 }
+
+/** Free Hindi passages used when an exam's own category has none in Hindi. */
+const HINDI_FALLBACK_CATEGORY = 'Hindi Typing Test';
 
 const DEFAULT_PASSAGE: PassageItem = {
   id: 0,
   title: 'Practice Passage',
   content:
     'The quick brown fox jumps over the lazy dog. Practice typing regularly to improve your speed and accuracy for government examinations. Focus on correct spelling and proper spacing between words.',
+};
+
+const DEFAULT_HINDI_PASSAGE: PassageItem = {
+  id: 0,
+  title: 'अभ्यास अनुच्छेद',
+  content:
+    'भारत एक विशाल देश है। यहाँ अनेक भाषाएँ बोली जाती हैं और हर क्षेत्र की अपनी संस्कृति है। नियमित अभ्यास से टाइपिंग की गति और शुद्धता दोनों बढ़ती हैं, इसलिए प्रतिदिन कुछ समय टाइपिंग के अभ्यास के लिए अवश्य निकालें।',
+};
+
+/** Phones and tablets type Hindi through their own keyboard, not key emulation. */
+const defaultHindiLayout = (examLayout?: HindiLayout): HindiLayout => {
+  try {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches) return 'system';
+  } catch {
+    // matchMedia unavailable: fall through to the desktop default
+  }
+  return examLayout || 'remington';
+};
+
+/**
+ * Splits a passage into the units drawn as one span: a base character with its
+ * matras and signs, and a consonant joined to the next through a halant, so a
+ * Devanagari letter is never split across spans (which breaks its shaping).
+ * Latin text yields one unit per character, exactly as before.
+ */
+const clusterRanges = (text: string): Array<[number, number]> => {
+  const ranges: Array<[number, number]> = [];
+  let start = -1;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === ' ') {
+      if (start >= 0) ranges.push([start, i]);
+      start = -1;
+      continue;
+    }
+    const prev = text[i - 1];
+    const joins =
+      start >= 0 &&
+      (/\p{M}/u.test(ch) || ch === '\u200C' || ch === '\u200D' || prev === '\u094D' || prev === '\u200D');
+    if (!joins) {
+      if (start >= 0) ranges.push([start, i]);
+      start = i;
+    }
+  }
+  if (start >= 0) ranges.push([start, text.length]);
+  return ranges;
 };
 
 const INITIAL_STATS: SscTypingStats = {
@@ -70,7 +131,12 @@ const INITIAL_STATS: SscTypingStats = {
 };
 
 export const useTypingTest = (config: TestConfig) => {
-  const [passages, setPassages] = useState<PassageItem[]>([]);
+  const [allPassages, setAllPassages] = useState<PassageItem[]>([]);
+  const [hindiFallback, setHindiFallback] = useState<PassageItem[] | null>(null);
+  const [language, setLanguage] = useState<TypingLanguage>(config.defaultLanguage === 'hindi' ? 'hindi' : 'english');
+  const [hindiLayout, setHindiLayout] = useState<HindiLayout>(() => defaultHindiLayout(config.hindiLayout));
+  const hindiEnabled = typeof config.hindiMinWpm === 'number';
+  const isHindi = hindiEnabled && language === 'hindi';
   const [selectedPassageIndex, setSelectedPassageIndex] = useState(config.initialPassageIndex ?? 0);
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -92,13 +158,40 @@ export const useTypingTest = (config: TestConfig) => {
   const sampleTextContainerRef = useRef<HTMLDivElement>(null);
   const sampleTextRef = useRef<HTMLParagraphElement>(null);
   const charElementsRef = useRef<HTMLSpanElement[]>([]);
+  // Passage index range [start, end) drawn by each span in charElementsRef.
+  const spanRangesRef = useRef<Array<[number, number]>>([]);
+  const spanStatesRef = useRef<PassageHighlight[]>([]);
+  // A typewriter-order ि is waiting for its consonant (Remington layout).
+  const pendingIRef = useRef(false);
   const renderedPassageRef = useRef<string | null>(null);
   const previousHighlightsRef = useRef<PassageHighlight[]>([]);
   const lastKeypressTimeRef = useRef(Date.now());
   const IDLE_THRESHOLD_SEC = 10;
 
+  // NFC on both sides, so a precomposed nukta letter (क़) typed by an IME
+  // matches the same letter stored as consonant + nukta in a passage.
   const normalizeQuotes = (text: string) =>
-    text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
+    text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').normalize('NFC');
+
+  // English list hides Hindi passages; the Hindi list uses the exam's own Hindi
+  // passages, else the shared Hindi set, else a built-in one.
+  const passages = useMemo<PassageItem[]>(() => {
+    if (!isHindi) {
+      const english = allPassages.filter((p) => !isDevanagariText(p.content));
+      return english.length > 0 ? english : allPassages;
+    }
+    const own = allPassages.filter((p) => isDevanagariText(p.content));
+    if (own.length > 0) return own;
+    if (hindiFallback && hindiFallback.length > 0) return hindiFallback;
+    return [DEFAULT_HINDI_PASSAGE];
+  }, [allPassages, hindiFallback, isHindi]);
+
+  const criteria = useMemo(
+    () => (isHindi
+      ? { ...config.qualificationCriteria, minWpm: config.hindiMinWpm as number }
+      : config.qualificationCriteria),
+    [isHindi, config.qualificationCriteria, config.hindiMinWpm]
+  );
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
@@ -161,36 +254,39 @@ export const useTypingTest = (config: TestConfig) => {
         }
       }
       previousHighlightsRef.current = [];
+      spanStatesRef.current = [];
       return;
     }
 
     sampleTextRef.current.innerHTML = '';
     renderedPassageRef.current = text;
     previousHighlightsRef.current = [];
+    spanStatesRef.current = [];
     const fragment = document.createDocumentFragment();
     const elements: HTMLSpanElement[] = [];
-    const words = text.trim().split(/\s+/);
+    const ranges = clusterRanges(text);
 
-    words.forEach((word, wordIndex) => {
-      const wordSpan = document.createElement('span');
-      wordSpan.className = 'word';
-
-      for (let i = 0; i < word.length; i++) {
-        const charSpan = document.createElement('span');
-        charSpan.className = 'passage-char';
-        charSpan.textContent = word[i];
-        wordSpan.appendChild(charSpan);
-        elements.push(charSpan);
+    let wordSpan: HTMLSpanElement | null = null;
+    let lastEnd = -1;
+    for (const [start, end] of ranges) {
+      // A gap before this unit is the single space between two words.
+      if (!wordSpan || start !== lastEnd) {
+        if (wordSpan) fragment.appendChild(document.createTextNode(' '));
+        wordSpan = document.createElement('span');
+        wordSpan.className = 'word';
+        fragment.appendChild(wordSpan);
       }
-
-      fragment.appendChild(wordSpan);
-      if (wordIndex < words.length - 1) {
-        fragment.appendChild(document.createTextNode(' '));
-      }
-    });
+      const charSpan = document.createElement('span');
+      charSpan.className = 'passage-char';
+      charSpan.textContent = text.slice(start, end);
+      wordSpan.appendChild(charSpan);
+      elements.push(charSpan);
+      lastEnd = end;
+    }
 
     sampleTextRef.current.appendChild(fragment);
     charElementsRef.current = elements;
+    spanRangesRef.current = ranges;
   }, []);
 
   const applyHighlights = useCallback(
@@ -198,46 +294,43 @@ export const useTypingTest = (config: TestConfig) => {
       if (examMode === 'Paper Typing') return;
 
       const chars = charElementsRef.current;
+      const ranges = spanRangesRef.current;
       if (!chars.length) return;
 
-      const passage = getPassageContent();
-      let spanIdx = 0;
-
-      for (let i = 0; i < passage.length && spanIdx < chars.length; i++) {
-        if (passage[i] === ' ') continue;
-
-        const el = chars[spanIdx];
+      for (let k = 0; k < chars.length && k < ranges.length; k++) {
+        const [start, end] = ranges[k];
+        // One state per drawn letter: red if any part is wrong, green when
+        // every part is right, otherwise untouched.
+        let state: PassageHighlight = highlights[start] || 'none';
+        for (let i = start + 1; i < end && state !== 'error'; i++) {
+          const h = highlights[i] || 'none';
+          if (h === 'error') state = 'error';
+          else if (h !== state) state = 'none';
+        }
         // Most of a passage has not changed since the last key. Avoid touching
         // thousands of future character nodes on every input event.
-        if ((previousHighlightsRef.current[i] || 'none') === (highlights[i] || 'none')) {
-          spanIdx++;
-          continue;
+        if ((spanStatesRef.current[k] || 'none') === state) continue;
+        spanStatesRef.current[k] = state;
+        const el = chars[k];
+        if (state === 'correct') {
+          el.classList.remove('incorrect-char');
+          el.classList.add('correct-char');
+        } else if (state === 'error') {
+          el.classList.remove('correct-char');
+          el.classList.add('incorrect-char');
+        } else {
+          el.classList.remove('correct-char', 'incorrect-char');
         }
-        if (el) {
-          if (highlights[i] === 'correct') {
-            if (!el.classList.contains('correct-char')) {
-              el.classList.remove('incorrect-char');
-              el.classList.add('correct-char');
-            }
-          } else if (highlights[i] === 'error') {
-            if (!el.classList.contains('incorrect-char')) {
-              el.classList.remove('correct-char');
-              el.classList.add('incorrect-char');
-            }
-          } else {
-            el.classList.remove('correct-char', 'incorrect-char');
-          }
-        }
-        spanIdx++;
       }
       previousHighlightsRef.current = highlights;
     },
-    [examMode, getPassageContent]
+    [examMode]
   );
 
   const scrollToTypingPosition = useCallback((highlights: PassageHighlight[]) => {
     const container = sampleTextContainerRef.current;
     const chars = charElementsRef.current;
+    const ranges = spanRangesRef.current;
     if (!container || !chars.length) return;
 
     let lastActive = -1;
@@ -249,28 +342,22 @@ export const useTypingTest = (config: TestConfig) => {
     }
     if (lastActive < 0) return;
 
-    const passage = getPassageContent();
-    let spanIdx = 0;
-    for (let i = 0; i < passage.length && spanIdx < chars.length; i++) {
-      if (passage[i] === ' ') continue;
-      if (i >= lastActive) {
+    for (let k = 0; k < chars.length && k < ranges.length; k++) {
+      if (ranges[k][1] > lastActive) {
         // scrollIntoView also scrolls the page, pulling a phone's focused
         // keyboard/input away on every keystroke. Move only the passage pane.
-        const character = chars[spanIdx];
-        if (character) {
-          const pane = container.getBoundingClientRect();
-          const caret = character.getBoundingClientRect();
-          const scale = container.offsetHeight ? pane.height / container.offsetHeight : 1;
-          const top = pane.top + container.clientTop * scale;
-          const bottom = top + container.clientHeight * scale;
-          if (caret.top < top) container.scrollTop += (caret.top - top) / scale;
-          else if (caret.bottom > bottom) container.scrollTop += (caret.bottom - bottom) / scale;
-        }
+        const character = chars[k];
+        const pane = container.getBoundingClientRect();
+        const caret = character.getBoundingClientRect();
+        const scale = container.offsetHeight ? pane.height / container.offsetHeight : 1;
+        const top = pane.top + container.clientTop * scale;
+        const bottom = top + container.clientHeight * scale;
+        if (caret.top < top) container.scrollTop += (caret.top - top) / scale;
+        else if (caret.bottom > bottom) container.scrollTop += (caret.bottom - bottom) / scale;
         break;
       }
-      spanIdx++;
     }
-  }, [getPassageContent]);
+  }, []);
 
   const runAlignment = useCallback(
     (text: string, forSubmit = false) => {
@@ -286,14 +373,14 @@ export const useTypingTest = (config: TestConfig) => {
         elapsedSec,
         backspaceCount,
         idleTime,
-        config.qualificationCriteria.minWpm,
-        config.qualificationCriteria.minAccuracy,
+        criteria.minWpm,
+        criteria.minAccuracy,
         config.timeLimit
       );
 
       return { alignment, stats };
     },
-    [getPassageContent, getElapsedSeconds, backspaceCount, idleTime, config.qualificationCriteria]
+    [getPassageContent, getElapsedSeconds, backspaceCount, idleTime, criteria, config.timeLimit]
   );
 
   const processTyping = useCallback(
@@ -318,7 +405,7 @@ export const useTypingTest = (config: TestConfig) => {
 
   const fetchPassages = useCallback(async () => {
     if (config.customPassage) {
-      setPassages([{ id: 0, title: 'Custom Passage', content: config.customPassage }]);
+      setAllPassages([{ id: 0, title: 'Custom Passage', content: config.customPassage }]);
       return;
     }
 
@@ -331,9 +418,9 @@ export const useTypingTest = (config: TestConfig) => {
       );
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
-      setPassages(data?.length > 0 ? data : [DEFAULT_PASSAGE]);
+      setAllPassages(data?.length > 0 ? data : [DEFAULT_PASSAGE]);
     } catch {
-      setPassages([DEFAULT_PASSAGE]);
+      setAllPassages([DEFAULT_PASSAGE]);
     }
   }, [config.passageCategory, config.customPassage]);
 
@@ -423,8 +510,8 @@ export const useTypingTest = (config: TestConfig) => {
           result.alignment,
           secs,
           backspaceCount,
-          config.qualificationCriteria.minWpm,
-          config.qualificationCriteria.minAccuracy,
+          criteria.minWpm,
+          criteria.minAccuracy,
           config.timeLimit
         )
       );
@@ -434,8 +521,8 @@ export const useTypingTest = (config: TestConfig) => {
           secs,
           backspaceCount,
           idleTime,
-          config.qualificationCriteria.minWpm,
-          config.qualificationCriteria.minAccuracy,
+          criteria.minWpm,
+          criteria.minAccuracy,
           config.timeLimit
         )
       );
@@ -448,7 +535,8 @@ export const useTypingTest = (config: TestConfig) => {
     getElapsedSeconds,
     backspaceCount,
     idleTime,
-    config.qualificationCriteria,
+    criteria,
+    config.timeLimit,
   ]);
 
   // Always points at the latest submitTest, so the countdown interval can call
@@ -462,6 +550,22 @@ export const useTypingTest = (config: TestConfig) => {
       setSelectedPassageIndex(parseInt(e.target.value, 10));
       resetCounters();
     }
+  };
+
+  const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    if (isRunning || !hindiEnabled) return;
+    const next: TypingLanguage = e.target.value === 'hindi' ? 'hindi' : 'english';
+    setLanguage(next);
+    setSelectedPassageIndex(next === 'english' ? config.initialPassageIndex ?? 0 : 0);
+    pendingIRef.current = false;
+    resetCounters();
+  };
+
+  const handleHindiLayoutChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    if (isRunning) return;
+    const v = e.target.value;
+    setHindiLayout(v === 'inscript' || v === 'system' ? v : 'remington');
+    pendingIRef.current = false;
   };
 
   const handleDurationChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -478,16 +582,23 @@ export const useTypingTest = (config: TestConfig) => {
     if (!isRunning && !config.disableBackspace && !config.lockBackspaceSetting) setBackspaceEnabled(e.target.value === 'enabled');
   };
 
-  const handleTypingChange = useCallback(
-    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      if (!isRunning || isPaused) return;
-      const newText = normalizeQuotes(e.target.value);
+  const commitTypedText = useCallback(
+    (raw: string) => {
+      const newText = normalizeQuotes(raw);
       // Software keyboards/IME can dispatch input without a physical keydown.
       lastKeypressTimeRef.current = Date.now();
       setTypedText(newText);
       processTyping(newText, false);
     },
-    [isRunning, isPaused, processTyping]
+    [processTyping]
+  );
+
+  const handleTypingChange = useCallback(
+    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+      if (!isRunning || isPaused) return;
+      commitTypedText(e.target.value);
+    },
+    [isRunning, isPaused, commitTypedText]
   );
 
   const handleKeyDown = useCallback(
@@ -516,7 +627,36 @@ export const useTypingTest = (config: TestConfig) => {
       // characters. It was neither blocked when backspace is disabled — so the
       // "Backspace disabled" exam restriction was bypassable just by using
       // Delete — nor counted, so the backspace metric under-reported.
+      // Hindi layouts: the site types the Devanagari for the physical key, so
+      // the computer's keyboard can stay on English. Keys composed by a phone
+      // or OS input method (isComposing / 229) are left to that keyboard.
+      const native = e.nativeEvent as KeyboardEvent;
+      if (
+        isHindi && hindiLayout !== 'system' &&
+        !e.ctrlKey && !e.metaKey && !e.altKey &&
+        !native.isComposing && e.keyCode !== 229
+      ) {
+        const el = typingAreaRef.current;
+        const value = el ? el.value : typedText;
+        const selStart = el?.selectionStart ?? value.length;
+        const selEnd = el?.selectionEnd ?? value.length;
+        const base = value.slice(0, selStart) + value.slice(selEnd);
+        const next = applyHindiKey(hindiLayout, { text: base, caret: selStart, pendingI: pendingIRef.current }, e.code, e.shiftKey, e.key);
+        if (next) {
+          e.preventDefault();
+          pendingIRef.current = next.pendingI;
+          commitTypedText(next.text);
+          // Put the caret back after React re-renders the controlled value.
+          requestAnimationFrame(() => {
+            const area = typingAreaRef.current;
+            if (area && area.value.length >= next.caret) area.setSelectionRange(next.caret, next.caret);
+          });
+          return;
+        }
+      }
+
       if (e.key === 'Backspace' || e.key === 'Delete') {
+        pendingIRef.current = false;
         if (!backspaceEnabled) {
           e.preventDefault();
           return;
@@ -538,12 +678,39 @@ export const useTypingTest = (config: TestConfig) => {
         }
       }
     },
-    [isRunning, isPaused, backspaceEnabled]
+    [isRunning, isPaused, backspaceEnabled, isHindi, hindiLayout, typedText, commitTypedText]
   );
 
   const preventClipboard = (e: React.ClipboardEvent) => e.preventDefault();
   const preventContextMenu = (e: React.MouseEvent) => e.preventDefault();
   const preventDrag = (e: React.DragEvent) => e.preventDefault();
+
+  // Load the shared Hindi passages the first time Hindi is chosen on an exam
+  // whose own category has none in Hindi.
+  useEffect(() => {
+    if (!isHindi || hindiFallback !== null) return;
+    if (allPassages.some((p) => isDevanagariText(p.content))) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await fetch(
+          `${API_CONFIG.BASE_URL}/passages/test/${encodeURIComponent(HINDI_FALLBACK_CATEGORY)}`
+        );
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        // Numbered titles ("अभ्यास 2" before "अभ्यास 10").
+        const hindi: PassageItem[] = Array.isArray(data)
+          ? data
+            .filter((p: PassageItem) => isDevanagariText(p.content))
+            .sort((a: PassageItem, b: PassageItem) => (a.title || '').localeCompare(b.title || '', 'hi', { numeric: true }))
+          : [];
+        if (!cancelled) setHindiFallback(hindi);
+      } catch {
+        if (!cancelled) setHindiFallback([]);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [isHindi, hindiFallback, allPassages]);
 
   useEffect(() => {
     fetchPassages();
@@ -607,6 +774,7 @@ export const useTypingTest = (config: TestConfig) => {
   useEffect(() => {
     if (examMode === 'Paper Typing') {
       previousHighlightsRef.current = [];
+      spanStatesRef.current = [];
       charElementsRef.current.forEach((el) =>
         el.classList.remove('correct-char', 'incorrect-char')
       );
@@ -628,6 +796,10 @@ export const useTypingTest = (config: TestConfig) => {
     typedText,
     examMode,
     backspaceEnabled,
+    language: (isHindi ? 'hindi' : 'english') as TypingLanguage,
+    hindiEnabled,
+    hindiLayout,
+    criteria,
     startTime,
     typingAreaRef,
     sampleTextContainerRef,
@@ -642,6 +814,8 @@ export const useTypingTest = (config: TestConfig) => {
     handleDurationChange,
     handleExamModeChange,
     handleBackspaceSettingChange,
+    handleLanguageChange,
+    handleHindiLayoutChange,
     handleTypingChange,
     handleKeyDown,
     handlePaste: preventClipboard,

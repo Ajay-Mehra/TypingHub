@@ -8,6 +8,7 @@ const config = {
   testName: 'KVS / NVS',
   timeLimit: 600,
   passageCategory: 'KVS / NVS',
+  hindiMinWpm: 30,
   qualificationCriteria: {
     minWpm: 35,
     minAccuracy: 85

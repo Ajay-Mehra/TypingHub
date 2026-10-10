@@ -8,6 +8,7 @@ const config = {
   testName: 'Junior Assistant Test',
   timeLimit: 600,
   passageCategory: 'Junior Assistant',
+  hindiMinWpm: 25,
   qualificationCriteria: {
     minWpm: 30,
     minAccuracy: 90

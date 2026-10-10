@@ -7,7 +7,9 @@ import {
 } from './alignmentTypes';
 import { SSC_TYPING } from './sscFormulas';
 
-const PUNCTUATION_RE = /[.,!?;:'"()\-/]/;
+// Includes the Hindi danda (।) and double danda (॥), so a missed danda is a
+// punctuation half mistake rather than a wrong word.
+const PUNCTUATION_RE = /[.,!?;:'"()\-/।॥]/;
 const LOOKAHEAD_WORDS = 12;
 
 function isPunctuation(char: string): boolean {

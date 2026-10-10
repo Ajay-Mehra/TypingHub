@@ -8,6 +8,7 @@ const config = {
   testName: 'HP Court Clerk',
   timeLimit: 600,
   passageCategory: 'HP Court Clerk',
+  hindiMinWpm: 25,
   qualificationCriteria: {
     minWpm: 30,
     minAccuracy: 90

@@ -8,6 +8,7 @@ const config = {
   testName: 'Delhi Police HCM',
   timeLimit: 600,
   passageCategory: 'Delhi Police HCM',
+  hindiMinWpm: 25,
   qualificationCriteria: {
     minWpm: 30,
     minAccuracy: 90

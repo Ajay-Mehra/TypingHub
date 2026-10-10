@@ -8,6 +8,9 @@ const config = {
   testName: 'MP High Court',
   timeLimit: 600,
   passageCategory: 'MP High Court',
+  hindiMinWpm: 35,
+  hindiLayout: 'remington' as const,
+  defaultLanguage: 'hindi' as const,
   qualificationCriteria: { minWpm: 30, minAccuracy: 90 }
 };
 

@@ -8,6 +8,7 @@ const config = {
   testName: 'District Court',
   timeLimit: 600,
   passageCategory: 'District Court',
+  hindiMinWpm: 25,
   qualificationCriteria: {
     minWpm: 30,
     minAccuracy: 90

@@ -8,6 +8,7 @@ const config = {
   testName: 'SSC CHSL',
   timeLimit: 600, // 10 minutes (600s) for LDC/JSA
   passageCategory: 'SSC CHSL',
+  hindiMinWpm: 30,
   qualificationCriteria: {
     minWpm: 35,
     minAccuracy: 93
