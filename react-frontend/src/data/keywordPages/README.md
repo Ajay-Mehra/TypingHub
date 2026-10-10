@@ -35,6 +35,9 @@ module.exports = {
     { type: 'note', strong: '…', text: '…' },
     { type: 'list', id: 'x-tips', icon: 'list', title: '…', sub: '…', items: ['…'] },
     { type: 'kdphCalculator', id: 'x-calc', icon: 'chart', title: '…', sub: '…' },
+    // Kruti Dev ↔ Unicode converter (src/typing/krutidevConvert.ts), browser only;
+    // direction sets which box comes first: 'kruti-to-unicode' | 'unicode-to-kruti'
+    { type: 'krutiConverter', id: 'x-conv', icon: 'language', title: '…', sub: '…', direction: 'kruti-to-unicode' },
   ],
   faqs: [{ topic: '…', q: '…?', a: '…' }],
   related: [{ path: '/hindi-typing-test', title: '…', text: '…' }],

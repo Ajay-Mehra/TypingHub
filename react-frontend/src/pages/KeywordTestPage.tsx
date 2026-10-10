@@ -28,6 +28,7 @@ import './TypingTest.css';
 import '../components/common/TrustExploreLinks.css';
 import './KeywordTestPage.css';
 import { keywordPages } from '../data/keywordPages';
+import { krutiToUnicode, krutiUnsupportedChars, unicodeToKruti } from '../typing/krutidevConvert';
 
 
 const ICONS: Record<string, IconDefinition> = {
@@ -56,7 +57,10 @@ type Section =
   | { type: 'table'; id: string; icon?: string; title: string; sub?: string; badge?: string; headers: string[]; rows: Row[]; firstColumnLang?: string }
   | { type: 'note'; strong?: string; text: string }
   | { type: 'list'; id: string; icon?: string; title: string; sub?: string; badge?: string; items: string[] }
-  | { type: 'kdphCalculator'; id: string; icon?: string; title: string; sub?: string; badge?: string };
+  | { type: 'kdphCalculator'; id: string; icon?: string; title: string; sub?: string; badge?: string }
+  | { type: 'krutiConverter'; id: string; icon?: string; title: string; sub?: string; badge?: string; direction: KrutiDirection };
+
+type KrutiDirection = 'kruti-to-unicode' | 'unicode-to-kruti';
 
 export interface KeywordPage {
   slug: string;
@@ -111,6 +115,120 @@ const KdphCalculator: React.FC = () => {
         <input id="kw-min" className="kw-calc-input" type="number" min="0" inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
         <p className="kw-calc-result"><strong>{round2(fromKeys)} WPM</strong> = {round2(fromKeys * 300).toLocaleString('en-IN')} KDPH</p>
       </div>
+    </div>
+  );
+};
+
+/**
+ * Kruti Dev ↔ Unicode converter. Runs in the browser only: nothing typed here
+ * is sent anywhere. The Kruti Dev box shows raw characters, because the site
+ * does not host the Kruti Dev font (no licence); they read as Hindi only where
+ * the visitor's own Kruti Dev 010 font is applied, as in Word.
+ */
+const copyText = async (value: string) => {
+  try {
+    await navigator.clipboard.writeText(value);
+    return;
+  } catch (err) {
+    // Older mobile browsers and in-app webviews block the async clipboard.
+  }
+  const area = document.createElement('textarea');
+  area.value = value;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.select();
+  const copied = document.execCommand('copy');
+  document.body.removeChild(area);
+  if (!copied) throw new Error('Copy failed');
+};
+
+const KrutiConverter: React.FC<{ id: string; initialDirection: KrutiDirection }> = ({ id, initialDirection }) => {
+  const [direction, setDirection] = useState<KrutiDirection>(initialDirection);
+  const [kruti, setKruti] = useState('');
+  const [unicode, setUnicode] = useState('');
+  const [status, setStatus] = useState('');
+  const toUnicode = () => {
+    if (!kruti.trim()) { setStatus('Paste Kruti Dev text in the Kruti Dev box first.'); return; }
+    setUnicode(krutiToUnicode(kruti));
+    setStatus('Converted to Unicode. It reads as Hindi in any app, no font needed.');
+  };
+  const toKruti = () => {
+    if (!unicode.trim()) { setStatus('Paste Unicode Hindi in the Unicode box first.'); return; }
+    setKruti(unicodeToKruti(unicode));
+    const missing = krutiUnsupportedChars(unicode);
+    setStatus(missing.length
+      ? `Converted to Kruti Dev. Kruti Dev 010 has no glyph for ${missing.join(' ')}, so those were left as they are and will look wrong in that font.`
+      : 'Converted to Kruti Dev. Paste it into Word and set the font to Kruti Dev 010 to see Hindi.');
+  };
+  const copy = (value: string, label: string) => {
+    if (!value) { setStatus(`The ${label} box is empty.`); return; }
+    copyText(value)
+      .then(() => setStatus(`${label} text copied.`))
+      .catch(() => setStatus('Copy failed. Select the text and copy it manually.'));
+  };
+  const krutiPanel = (
+    <div className="th-card kw-conv-panel" key="kruti">
+      <label className="kw-calc-label" htmlFor={`${id}-kruti`}>Kruti Dev 010 text</label>
+      <textarea
+        id={`${id}-kruti`}
+        className="kw-conv-text"
+        rows={8}
+        value={kruti}
+        onChange={(e) => setKruti(e.target.value)}
+        placeholder={"Paste Kruti Dev text, e.g. Hkkjr ,d fo'kky ns'k gSA"}
+        spellCheck={false}
+        autoCapitalize="off"
+        autoCorrect="off"
+        aria-describedby={`${id}-kruti-note`}
+      />
+      <p className="kw-conv-note" id={`${id}-kruti-note`}>
+        Shown as raw letters. They read as Hindi only in the Kruti Dev 010 font installed on your own computer.
+      </p>
+      <div className="kw-conv-actions">
+        <button type="button" className={`th-btn th-btn--sm ${direction === 'kruti-to-unicode' ? 'th-btn--primary' : 'th-btn--secondary'}`} onClick={toUnicode}>Convert to Unicode</button>
+        <button type="button" className="th-btn th-btn--secondary th-btn--sm" onClick={() => copy(kruti, 'Kruti Dev')}>Copy</button>
+        <button type="button" className="th-btn th-btn--secondary th-btn--sm" onClick={() => { setKruti(''); setStatus('Kruti Dev box cleared.'); }}>Clear</button>
+      </div>
+    </div>
+  );
+  const unicodePanel = (
+    <div className="th-card kw-conv-panel" key="unicode">
+      <label className="kw-calc-label" htmlFor={`${id}-unicode`}>Unicode Hindi (Mangal)</label>
+      <textarea
+        id={`${id}-unicode`}
+        className="kw-conv-text kw-conv-hindi"
+        rows={8}
+        lang="hi"
+        value={unicode}
+        onChange={(e) => setUnicode(e.target.value)}
+        placeholder="यूनिकोड हिंदी यहाँ पेस्ट करें, जैसे भारत एक विशाल देश है।"
+        spellCheck={false}
+        aria-describedby={`${id}-unicode-note`}
+      />
+      <p className="kw-conv-note" id={`${id}-unicode-note`}>
+        Unicode is the text that Mangal, Nirmala UI and phone and Google Hindi keyboards produce.
+      </p>
+      <div className="kw-conv-actions">
+        <button type="button" className={`th-btn th-btn--sm ${direction === 'unicode-to-kruti' ? 'th-btn--primary' : 'th-btn--secondary'}`} onClick={toKruti}>Convert to Kruti Dev</button>
+        <button type="button" className="th-btn th-btn--secondary th-btn--sm" onClick={() => copy(unicode, 'Unicode')}>Copy</button>
+        <button type="button" className="th-btn th-btn--secondary th-btn--sm" onClick={() => { setUnicode(''); setStatus('Unicode box cleared.'); }}>Clear</button>
+      </div>
+    </div>
+  );
+  return (
+    <div className="kw-conv">
+      <div className="kw-conv-toggle" role="group" aria-label="Conversion direction">
+        <button type="button" aria-pressed={direction === 'kruti-to-unicode'} onClick={() => setDirection('kruti-to-unicode')}>Kruti Dev → Unicode</button>
+        <button type="button" aria-pressed={direction === 'unicode-to-kruti'} onClick={() => setDirection('unicode-to-kruti')}>Unicode → Kruti Dev</button>
+      </div>
+      <div className="kw-conv-grid">
+        {direction === 'kruti-to-unicode' ? [krutiPanel, unicodePanel] : [unicodePanel, krutiPanel]}
+      </div>
+      <p className="kw-conv-status" role="status" aria-live="polite">
+        {status || 'The conversion runs in your browser. Nothing you paste leaves this page.'}
+      </p>
     </div>
   );
 };
@@ -174,6 +292,14 @@ const renderSection = (s: Section, key: number) => {
         <ul className="kw-list">
           {s.items.map((item) => <li key={item}>{item}</li>)}
         </ul>
+      </section>
+    );
+  }
+  if (s.type === 'krutiConverter') {
+    return (
+      <section className="tt-section" aria-labelledby={s.id} key={key}>
+        {head}
+        <KrutiConverter id={s.id} initialDirection={s.direction} />
       </section>
     );
   }
@@ -248,7 +374,7 @@ const KeywordTestPage: React.FC<{ slug: string }> = ({ slug }) => {
       <div className="typing-test-info-section">
         <div className="tt-inner">
           <section className="tt-section" aria-labelledby={h1Id}>
-            <SectionHead as="h1" id={h1Id} icon={icon(page.engine ? 'keyboard' : 'chart')} title={page.h1} sub={page.sub} badge={page.badge} />
+            <SectionHead as="h1" id={h1Id} icon={icon(page.engine ? 'keyboard' : ('icon' in page.sections[0] && page.sections[0].icon) || 'chart')} title={page.h1} sub={page.sub} badge={page.badge} />
           </section>
 
           {page.sections.map(renderSection)}

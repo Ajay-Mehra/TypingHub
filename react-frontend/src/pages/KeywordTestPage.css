@@ -1,6 +1,7 @@
 /* Keyword landing pages reuse the typing-test page styles (th-card,
-   tt-req-table, tt-info-note). Only the bullet list and the KDPH calculator
-   need rules of their own, in the same palette and type scale. */
+   tt-req-table, tt-info-note). Only the bullet list, the KDPH calculator and
+   the Kruti Dev converter need rules of their own, in the same palette and
+   type scale. */
 
 .typing-test-page .kw-list {
   margin: 0;
@@ -60,4 +61,109 @@
 .typing-test-page .kw-calc-result strong {
   font-size: 16px;
   color: #0f172a;
+}
+
+/* Kruti Dev ↔ Unicode converter: two text panels in the calculator's palette.
+   The Kruti Dev box uses a plain monospace face on purpose: the site does not
+   host the Kruti Dev font, so its text is shown as the raw letters it stores. */
+.typing-test-page .kw-conv-toggle {
+  display: inline-flex;
+  margin: 0 0 12px;
+  padding: 3px;
+  background: #ffffff;
+  border: 1px solid #c9d9f5;
+  border-radius: 10px;
+}
+
+.typing-test-page .kw-conv-toggle button {
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.typing-test-page .kw-conv-toggle button[aria-pressed="true"] {
+  color: #ffffff;
+  background: #1e3a8a;
+}
+
+.typing-test-page .kw-conv-toggle button:focus-visible,
+.typing-test-page .kw-conv-text:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+.typing-test-page .kw-conv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.typing-test-page .kw-conv-panel {
+  text-align: left;
+}
+
+.typing-test-page .kw-conv-text {
+  display: block;
+  width: 100%;
+  height: 200px;
+  min-height: 120px;
+  box-sizing: border-box;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #c9d9f5;
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.typing-test-page .kw-conv-hindi {
+  font-family: 'Mangal', 'Nirmala UI', 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Segoe UI', Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.8;
+  letter-spacing: 0;
+}
+
+.typing-test-page .kw-conv-note {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.typing-test-page .kw-conv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.typing-test-page .kw-conv-status {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #334155;
+}
+
+@media (max-width: 760px) {
+  .typing-test-page .kw-conv-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .typing-test-page .kw-conv-toggle {
+    display: flex;
+  }
+
+  .typing-test-page .kw-conv-toggle button {
+    flex: 1 1 50%;
+    padding: 8px 6px;
+  }
 }
