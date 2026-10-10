@@ -158,11 +158,6 @@ const pages = {
     description: 'Free Hindi typing test with Remington GAIL (Kruti Dev keys) and Inscript layouts in Unicode Mangal. Exam rules for SSC, RRB, CPCT, High Court and police Hindi typing tests.',
     canonical: 'https://typinghub.in/hindi-typing-test'
   },
-  'exam-day-simulation': {
-    title: 'Exam-Day Typing Simulation — SSC, RRB, CPCT & Court Test Run-Up | TypingHub',
-    description: 'Rehearse the whole exam-day typing run-up: login, instructions, mock passage, break, timed test and close-out, with source-labelled presets for SSC CHSL, SSC CGL DEST, RRB NTPC, MP CPCT and Delhi courts.',
-    canonical: 'https://typinghub.in/exam-day-simulation'
-  },
   'exam-wise-test': {
     title: 'Government Exam Typing Tests — SSC, RRB NTPC, High Court & Police | TypingHub',
     description: 'Free online typing tests for SSC CGL DEST, SSC CHSL, RRB NTPC, Supreme Court JCA, High Court, and Police exams.',
@@ -877,13 +872,6 @@ const CONTENT_PAGES = [
     pageId: 'hindi-typing-test-page',
     heading: 'Hindi Typing Test',
     snippet: 'Hindi Typing Speed and Layout by Exam'
-  },
-  {
-    route: 'exam-day-simulation',
-    pageId: 'exam-day-simulation-page',
-    heading: 'Exam-Day Typing Simulation',
-    snippet: 'Based on the official CPCT mock (2017 build)',
-    structuredData: true
   },
   {
     route: 'exam-wise-test',

@@ -357,7 +357,6 @@ async function main() {
       '/typing-test': ['data-prerendered="typing-test"', 'Free Online Typing Test', 'Net WPM subtracts'],
       '/hindi-typing-test': ['data-prerendered="hindi-typing-test"', 'Hindi Typing Test', 'Mangal font only'],
       '/exam-wise-test': ['data-prerendered="exam-wise-test"', 'Government Exam Typing Tests', 'SSC CGL DEST'],
-      '/exam-day-simulation': ['data-prerendered="exam-day-simulation"', 'Exam-Day Typing Simulation', 'Based on the official CPCT mock (2017 build)'],
       '/typing-course': ['data-prerendered="typing-course"', 'Our Premium Courses', '30-level interactive typing lessons'],
       '/courses/complete-typing-course': ['data-prerendered="courses/complete-typing-course"', 'Master Touch Typing', '30-level touch typing'],
       '/courses/ssc-cgl': ['data-prerendered="courses/ssc-cgl"', 'SSC CGL DEST', '2000 key depressions'],

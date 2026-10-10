@@ -6,7 +6,6 @@ import { ExamEvaluation } from '../typing/examProfiles';
 import { alignmentToTypingStats, buildForensicReport } from '../typing/buildForensicReport';
 import { ForensicReport, PassageHighlight, SscTypingStats } from '../typing/alignmentTypes';
 import { applyHindiKey, HindiLayout, isDevanagariText } from '../typing/hindiKeymaps';
-import { BackspaceScope, countTypedWords, exceedsWordCap, keepsClosedWords } from '../typing/editingRules';
 
 export type TypingLanguage = 'english' | 'hindi';
 interface PassageItem {
@@ -42,12 +41,6 @@ interface TestConfig {
   hindiMinAccuracy?: number;
   /** How the exam judges an attempt (see typing/examProfiles.ts). */
   evaluation?: ExamEvaluation;
-  /** 'word': Backspace only inside the word being typed (typing/editingRules.ts). */
-  backspaceScope?: BackspaceScope;
-  /** No word can be started after the passage's last word (SSC CGL 2019 DEST). */
-  capAtPassageEnd?: boolean;
-  /** The exam allows the arrow keys for moving the caret (SSC, CPCT, DDA). */
-  allowArrowKeys?: boolean;
 }
 
 /** Free Hindi passages used when an exam's own category has none in Hindi. */
@@ -230,10 +223,6 @@ export const useTypingTest = (config: TestConfig) => {
     if (hindiFallback && hindiFallback.length > 0) return hindiFallback;
     return [DEFAULT_HINDI_PASSAGE];
   }, [allPassages, hindiFallback, isHindi, config.customPassage, passageAccess]);
-  // The passage list is final: the category has arrived and, in Hindi, so
-  // have its own Hindi passages or the shared fallback set.
-  const passagesReady = allPassages.length > 0 &&
-    (!isHindi || !!config.customPassage || hindiFallback !== null || allPassages.some((p) => isDevanagariText(p.content)));
 
   const criteria = useMemo(
     () => (isHindi
@@ -705,19 +694,6 @@ export const useTypingTest = (config: TestConfig) => {
     if (!isRunning && !config.disableBackspace && !config.lockBackspaceSetting) setBackspaceEnabled(e.target.value === 'enabled');
   };
 
-  // The exam's editing rules beyond Backspace on/off; both are off by default.
-  const breaksEditingRules = useCallback(
-    (prev: string, next: string) => {
-      if (config.backspaceScope === 'word' && !keepsClosedWords(prev, next)) return true;
-      if (config.capAtPassageEnd) {
-        const passage = runPassageRef.current ?? getPassageContent();
-        if (exceedsWordCap(prev, next, countTypedWords(passage))) return true;
-      }
-      return false;
-    },
-    [config.backspaceScope, config.capAtPassageEnd, getPassageContent]
-  );
-
   const commitTypedText = useCallback(
     (raw: string) => {
       const newText = normalizeQuotes(raw);
@@ -753,7 +729,6 @@ export const useTypingTest = (config: TestConfig) => {
       const removed = typedText.length - same - tail;
       const added = next.length - same - tail;
       if (!composing && added - removed > MAX_INSERT_CHARS) return;
-      if (breaksEditingRules(typedText, next)) return;
       // With Backspace off the typed text can only grow. Typing over a
       // selection, undo, a phone keyboard's delete key (keyCode 229) or its
       // autocorrect would otherwise remove letters without a Backspace press.
@@ -773,7 +748,7 @@ export const useTypingTest = (config: TestConfig) => {
       }
       commitTypedText(next);
     },
-    [isRunning, isPaused, backspaceEnabled, typedText, commitTypedText, breaksEditingRules]
+    [isRunning, isPaused, backspaceEnabled, typedText, commitTypedText]
   );
 
   const handleKeyDown = useCallback(
@@ -786,12 +761,10 @@ export const useTypingTest = (config: TestConfig) => {
         'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
         'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12',
       ];
-      if (blocked.includes(e.key) && !(config.allowArrowKeys && e.key.startsWith('Arrow'))) {
+      if (blocked.includes(e.key)) {
         e.preventDefault();
         return;
       }
-      // A caret moved by an arrow key leaves any waiting typewriter ि behind.
-      if (e.key.startsWith('Arrow')) pendingIRef.current = false;
       if ((e.ctrlKey || e.metaKey) && ['a', 'c', 'v', 'x', 'y', 'z'].includes(e.key.toLowerCase())) {
         e.preventDefault();
         return;
@@ -824,7 +797,6 @@ export const useTypingTest = (config: TestConfig) => {
         const next = applyHindiKey(hindiLayout, { text: base, caret: selStart, pendingI: pendingIRef.current }, e.code, e.shiftKey, e.key);
         if (next) {
           e.preventDefault();
-          if (breaksEditingRules(value, next.text)) return;
           pendingIRef.current = next.pendingI;
           commitTypedText(next.text);
           // Put the caret back after React re-renders the controlled value.
@@ -842,19 +814,8 @@ export const useTypingTest = (config: TestConfig) => {
           e.preventDefault();
           return;
         }
-        const el = typingAreaRef.current;
-        // Within-word Backspace: Delete is off, and Backspace may not reach
-        // back past the space that closed the previous word.
-        if (config.backspaceScope === 'word' && el) {
-          const s = el.selectionStart ?? el.value.length;
-          const end = el.selectionEnd ?? s;
-          const after = s !== end ? el.value.slice(0, s) + el.value.slice(end) : el.value.slice(0, Math.max(0, s - 1)) + el.value.slice(s);
-          if (e.key === 'Delete' || !keepsClosedWords(el.value, after)) {
-            e.preventDefault();
-            return;
-          }
-        }
         pendingIRef.current = false;
+        const el = typingAreaRef.current;
         if (el) {
           const selStart = el.selectionStart ?? 0;
           const selEnd = el.selectionEnd ?? 0;
@@ -872,7 +833,7 @@ export const useTypingTest = (config: TestConfig) => {
         }
       }
     },
-    [isRunning, isPaused, backspaceEnabled, isHindi, hindiLayout, typedText, commitTypedText, breaksEditingRules, config.backspaceScope, config.allowArrowKeys]
+    [isRunning, isPaused, backspaceEnabled, isHindi, hindiLayout, typedText, commitTypedText]
   );
 
   const preventClipboard = (e: React.ClipboardEvent) => e.preventDefault();
@@ -1002,7 +963,6 @@ export const useTypingTest = (config: TestConfig) => {
     passages,
     passageAccess,
     reloadPassages: fetchPassages,
-    passagesReady,
     selectedPassageIndex,
     isRunning,
     isPaused,
@@ -1019,8 +979,6 @@ export const useTypingTest = (config: TestConfig) => {
     hindiLayout,
     criteria,
     startTime,
-    /** The passage of the running attempt, else the selected one (normalised). */
-    getPassageContent: () => runPassageRef.current ?? getPassageContent(),
     typingAreaRef,
     sampleTextContainerRef,
     sampleTextRef,
