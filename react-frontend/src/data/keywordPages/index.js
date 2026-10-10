@@ -15,6 +15,8 @@ const PAGES = {
   '10-minute-typing-test': require('./10-minute-typing-test'),
   '15-minute-typing-test': require('./15-minute-typing-test'),
   'kdph-to-wpm-calculator': require('./kdph-to-wpm-calculator'),
+  'kruti-dev-to-unicode-converter': require('./kruti-dev-to-unicode-converter'),
+  'unicode-to-kruti-dev-converter': require('./unicode-to-kruti-dev-converter'),
 };
 
 const keywordPages = keywordPageSlugs.map((slug) => PAGES[slug]);

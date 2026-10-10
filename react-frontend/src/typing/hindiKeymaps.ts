@@ -93,6 +93,13 @@ const KRUTIDEV: Record<string, string> = {
   '\\': '?', '!': '!', $: '+',
 };
 
+/**
+ * The Kruti Dev 010 key table (US character → Unicode). A Kruti Dev document
+ * stores these same characters, so krutidevConvert.ts builds its glyph table
+ * on it. f (ि) and Z (reph) are in typewriter order here.
+ */
+export const KRUTIDEV_KEYS: Readonly<Record<string, string>> = KRUTIDEV;
+
 // ── Inscript ─────────────────────────────────────────────────────────────────
 const INSCRIPT: Record<string, string> = {
   '`': 'ॊ', '-': '-', '=': 'ृ', q: 'ौ', w: 'ै', e: 'ा', r: 'ी', t: 'ू', y: 'ब',

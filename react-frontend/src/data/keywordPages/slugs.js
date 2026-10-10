@@ -1,6 +1,7 @@
 /**
  * Routes of the keyword landing pages: one URL per search intent (a Hindi
- * layout, an English test, a test length, a speed conversion). The content
+ * layout, an English test, a test length, a speed conversion, the Kruti Dev
+ * ↔ Unicode converter). The content
  * of each page lives in its own file in this folder and is loaded only by the
  * page itself, so the app shell stays small. The prerender script, the
  * crawler route list and the sitemap read the same list.
@@ -15,6 +16,8 @@ const keywordPageSlugs = [
   '10-minute-typing-test',
   '15-minute-typing-test',
   'kdph-to-wpm-calculator',
+  'kruti-dev-to-unicode-converter',
+  'unicode-to-kruti-dev-converter',
 ];
 
 module.exports = { keywordPageSlugs };
