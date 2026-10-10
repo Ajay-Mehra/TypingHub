@@ -9,6 +9,8 @@ const os = require('os');
 const { resolveEntitlement } = require('../middleware/courseAccessMiddleware');
 const CertificateAttempt = require('../models/CertificateAttempt');
 const certificateAttempts = require('../utils/certificateAttempts');
+const CourseLevelAttempt = require('../models/CourseLevelAttempt');
+const courseLevelAttempts = require('../utils/courseLevelAttempts');
 
 // A certificate is a credential. Everything below assumes it must be durably
 // persisted before we tell the caller it exists, must be unguessable, and must
@@ -66,13 +68,12 @@ const sanitizeContact = ({ mobileNumber, email }) => {
 
 // ── Certificate issuance ──────────────────────────────────────────────
 //
-// NOTE ON TRUST: for anonymous typing-test certificates the speed/accuracy are
-// self-reported by the browser, so they are validated and clamped here but
-// cannot be independently proven. Competition results, where prize money is at
-// stake, are re-scored server-side from the typed text (see
-// utils/typingScore.js). Applying the same treatment here requires the test
-// page to submit its typed text per stage; until then these certificates
-// attest to a completed test, not to an independently verified score.
+// NOTE ON TRUST: the speed and accuracy on a certificate never come from the
+// request body. Typing-test certificates take them from three stages the
+// server timed and scored (utils/certificateAttempts.js); course certificates
+// from a passed, server-scored Level 30 attempt (utils/courseLevelAttempts.js).
+// The body's metrics are still clamped by buildCertificatePayload, then
+// replaced before anything is stored.
 
 const buildCertificatePayload = (req, { forceCourse = false } = {}) => {
   const {
@@ -296,12 +297,40 @@ const generateCourseCertificate = async (req, res) => {
       });
     }
 
-    const savedCert = await persistCertificate({
-      ...built.data,
-      userId: String(req.user._id),
-      // Course title comes from the catalogue, not from the request body.
-      courseName: course.title || built.data.courseName
-    }, true);
+    // Speed and accuracy come only from a Level 30 attempt the server timed
+    // and scored; whatever the request body claims is ignored. Only the
+    // Complete Typing Course has such an assessment, so no other course can
+    // be issued a new certificate (ones already issued are returned above).
+    if (built.data.courseId !== courseLevelAttempts.COURSE_ID) {
+      return res.status(400).json({ success: false, message: 'Course certificates are issued for the Complete Typing Course.' });
+    }
+    const level30 = await courseLevelAttempts.bestPassedAttempt(req.user._id);
+    if (!level30) {
+      return res.status(400).json({
+        success: false,
+        message: 'Pass the Level 30 final assessment (30 WPM, 95% accuracy) to claim your certificate.'
+      });
+    }
+
+    let savedCert;
+    try {
+      savedCert = await persistCertificate({
+        ...built.data,
+        typingSpeed: level30.netSpeed,
+        accuracy: level30.accuracy,
+        testResults: [{ testNumber: courseLevelAttempts.LEVEL, wpm: level30.netSpeed, accuracy: level30.accuracy, errors: level30.mistakes || 0 }],
+        userId: String(req.user._id),
+        // Course title comes from the catalogue, not from the request body.
+        courseName: course.title || built.data.courseName
+      }, true);
+    } catch (err) {
+      // Two clicks raced; the unique (user, course) index kept the first.
+      if (err && err.code === 11000) {
+        return res.status(409).json({ success: false, message: 'Your course certificate is already being issued. Please reopen this window.' });
+      }
+      throw err;
+    }
+    await CourseLevelAttempt.updateOne({ _id: level30._id, certificateId: null }, { $set: { certificateId: savedCert.certificateId } }).catch(() => {});
 
     res.status(201).json({
       success: true,

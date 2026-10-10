@@ -1,4 +1,5 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const courseController = require('../controllers/courseController');
 const coursePurchaseAdminController = require('../controllers/coursePurchaseAdminController');
@@ -23,6 +24,43 @@ router.post('/coupons/validate', authMiddleware.verifyUser, courseController.val
 // POST start a course payment. Amount is derived server-side from the course
 // price and a server-validated coupon.
 router.post('/create-order', authMiddleware.verifyUser, courseController.createCourseOrder);
+
+// Learner progress (Complete Typing Course). PUT merges the browser's copy
+// into the stored one and returns the result; completed levels never go back.
+const courseProgress = require('../utils/courseProgress');
+const courseLevelAttempts = require('../utils/courseLevelAttempts');
+const { verifyCourseAccess } = require('../middleware/courseAccessMiddleware');
+const sendResult = (res) => (result) => res.status(result.status).json(result.body);
+const levelAttemptLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many Level 30 attempts. Please try again later.' }
+});
+
+router.get('/progress/:courseId', authMiddleware.verifyUser, (req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  courseProgress.getProgress({ userId: req.user._id, courseId: req.params.courseId }).then(sendResult(res)).catch(next);
+});
+router.put('/progress/:courseId', authMiddleware.verifyUser, (req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  courseProgress.saveProgress({ userId: req.user._id, courseId: req.params.courseId, body: req.body }).then(sendResult(res)).catch(next);
+});
+
+// Level 30 final assessment, timed and scored here; the course certificate is
+// issued only from a passed attempt (see utils/courseLevelAttempts.js).
+router.post('/:courseId/level-30/attempts', levelAttemptLimiter, authMiddleware.verifyUser, verifyCourseAccess('courseId'), (req, res, next) => {
+  if (req.purchaseInfo.courseSlug !== courseLevelAttempts.COURSE_ID) {
+    return res.status(404).json({ success: false, message: 'This course has no Level 30 assessment.' });
+  }
+  return courseLevelAttempts.startAttempt({ userId: req.user._id }).then(sendResult(res)).catch(next);
+});
+router.post('/:courseId/level-30/attempts/:attemptId/finish', levelAttemptLimiter, authMiddleware.verifyUser, (req, res, next) => {
+  const { typedText, timeTaken, backspaces, idleTime } = req.body || {};
+  courseLevelAttempts.finishAttempt({ userId: req.user._id, attemptId: req.params.attemptId, typedText, timeTaken, backspaces, idleTime })
+    .then(sendResult(res)).catch(next);
+});
 
 // Admin-only routes (protected).
 // requireAuth and requireAdmin are both aliases of verifyAdmin, so chaining

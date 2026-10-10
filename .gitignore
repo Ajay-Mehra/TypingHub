@@ -122,6 +122,8 @@ Thumbs.db
 *.bak
 *.backup
 *.old
+# Nightly database backups (backend/scripts/backupDb.js)
+/backups/
 
 # SSL certificates
 *.pem

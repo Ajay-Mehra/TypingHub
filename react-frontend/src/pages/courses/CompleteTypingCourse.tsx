@@ -44,6 +44,7 @@ import '../AboutUs.css'; // shared unscoped trust-chip rules
 import { isPhoneViewport } from '../../utils/phoneLayout';
 import './CompleteTypingCourse.css';
 import { readJSON } from '../../utils/safeStorage';
+import { syncCourseProgress } from '../../utils/courseProgressSync';
 import { courseService } from '../../services/courseService';
 import { COMPLETE_COURSE_ID, formatAccessPeriod, isSuperAdminRole, toCheckoutCourse } from '../../utils/coursePlans';
 import {
@@ -110,6 +111,18 @@ const CompleteTypingCourse: React.FC = () => {
       setIsCheckoutModalOpen(true);
     }
   }, [user, isPurchased]);
+
+  // A signed-in buyer's progress is also kept on the server; levels finished
+  // on another device appear once the two copies are merged.
+  const [progressVersion, setProgressVersion] = useState(0);
+  useEffect(() => {
+    if (!user || !(isPurchased || isSuperAdmin)) return undefined;
+    let cancelled = false;
+    syncCourseProgress().then((changed) => {
+      if (changed && !cancelled) setProgressVersion((v) => v + 1);
+    });
+    return () => { cancelled = true; };
+  }, [user, isPurchased, isSuperAdmin]);
 
   const validityMonths = Number(catalogCourse?.validityMonths || 12);
   const priceNumeric = Number(catalogCourse?.discountedPrice || 199);
@@ -271,7 +284,9 @@ const CompleteTypingCourse: React.FC = () => {
       bestAccuracy: progressData.bestAccuracy || 0,
       dailyStreak: progressData.dailyStreak || 0
     }};
-  }, [isPurchased, isSuperAdmin]);
+    // progressVersion: re-read localStorage after a server sync changed it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPurchased, isSuperAdmin, progressVersion]);
 
   // Handle level click with locking feedback
   const handleLevelClick = (level: Level) => {

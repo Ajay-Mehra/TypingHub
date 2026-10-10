@@ -279,6 +279,29 @@ const getCategoryAliases = (testType) => {
 
 
 /**
+ * The Passage filter for one category, exactly as /api/passages/test/:testType
+ * applies it, so the server-scored Level 30 attempt sees the passages the
+ * typing engine offered.
+ *
+ * Escape the caller's value to a literal FIRST, then relax hyphen/space so
+ * "ssc-cgl" and "ssc cgl" both match. Interpolating the raw value let a
+ * request like ?testType=.* return every passage in the collection, and
+ * ?testType=( crash the endpoint with an invalid-regex 500.
+ */
+const passageFilterForCategory = (testType) => {
+  const regexPattern = new RegExp(
+    `^${escapeRegex(testType).replace(/\\?-|\s/g, '[-\\s]')}$`,
+    'i'
+  );
+  return {
+    $or: [
+      { testTypes: { $in: getCategoryAliases(testType) } },
+      { testTypes: regexPattern }
+    ]
+  };
+};
+
+/**
  * The course a passage category belongs to, or null for a free test category.
  *
  * Course passages are the paid product; they were served to anyone who called
@@ -509,24 +532,7 @@ const getPassagesByTestType = async (req, res) => {
       return res.status(200).json(cachedPassages);
     }
 
-    const aliases = getCategoryAliases(sanitizedTestType);
-    
-    // Build flexible query matching aliases or case-insensitive pattern
-    // Escape the caller's value to a literal FIRST, then relax hyphen/space so
-    // "ssc-cgl" and "ssc cgl" both match. Interpolating the raw value let a
-    // request like ?testType=.* return every passage in the collection, and
-    // ?testType=( crash the endpoint with an invalid-regex 500.
-    const regexPattern = new RegExp(
-      `^${escapeRegex(sanitizedTestType).replace(/\\?-|\s/g, '[-\\s]')}$`,
-      'i'
-    );
-    
-    let passages = await Passage.find({
-      $or: [
-        { testTypes: { $in: aliases } },
-        { testTypes: regexPattern }
-      ]
-    }).sort({ createdAt: -1 }).lean();
+    let passages = await Passage.find(passageFilterForCategory(sanitizedTestType)).sort({ createdAt: -1 }).lean();
 
     // A free category never returns a course passage, however the request was
     // spelled: MongoDB's case-insensitive regex can match a course category
@@ -806,6 +812,7 @@ const bulkDeletePassages = async (req, res) => {
 
 module.exports = {
   coursePassageCourseId,
+  passageFilterForCategory,
   sanitizeInput,
   getAllPassages,
   getPassageById,

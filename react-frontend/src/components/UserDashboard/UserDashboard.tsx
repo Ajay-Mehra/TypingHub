@@ -28,6 +28,7 @@ import { safeExternalUrl, isSafeExternalUrl } from '../../utils/safeUrl';
 import { API_CONFIG } from '../../config/api';
 import { readJSON, readJSONArray } from '../../utils/safeStorage';
 import { passedLevel30Result } from '../../typing/courseCompletion';
+import { syncCourseProgress } from '../../utils/courseProgressSync';
 import SectionHead from '../common/SectionHead';
 import {
   usePlanPricing, WhyChooseSection, PricingSection, PlanComparisonSection,
@@ -142,10 +143,24 @@ const Dashboard: React.FC = () => {
 
   // The certificate needs a real Level 30 pass. Counting 30 completed levels
   // used to include a failed Level 30, and the modal then printed 35 WPM / 98%.
+  // Course progress also lives on the server for a signed-in learner, so a
+  // pass made on another device shows up here once the sync has run.
+  const [progressVersion, setProgressVersion] = React.useState(0);
+  React.useEffect(() => {
+    if (!user) return undefined;
+    let cancelled = false;
+    syncCourseProgress().then((changed) => {
+      if (changed && !cancelled) setProgressVersion((v) => v + 1);
+    });
+    return () => { cancelled = true; };
+  }, [user]);
+
   const level30Pass = React.useMemo(() => passedLevel30Result(
     readJSON<unknown>('completeTypingCourseProgress', null),
     readJSONArray<unknown>('level_practice_history_complete_course_30')
-  ), []);
+    // progressVersion: re-read localStorage after a server sync changed it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [progressVersion]);
 
   const isCompleteCourseFinished = React.useMemo(() => {
     try {
