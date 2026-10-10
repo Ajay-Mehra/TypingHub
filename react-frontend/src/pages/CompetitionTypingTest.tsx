@@ -83,6 +83,9 @@ const CompetitionTypingTest: React.FC = () => {
   const [result, setResult] = useState<ServerResult | null>(null);
   const [submitError, setSubmitError] = useState('');
   const pendingSubmission = useRef<{ typedText: string; backspaces: number } | null>(null);
+  // Issued by /competition/start for this attempt; the server refuses a
+  // result without it. A reload gets it again from the resumed start.
+  const attemptTokenRef = useRef('');
 
   // Resolve who is entering: navigation state from the join dialog, or the
   // same tab's stored entry after a reload.
@@ -131,6 +134,7 @@ const CompetitionTypingTest: React.FC = () => {
       if (res.status === 410) storeEntrant(null);
       return;
     }
+    attemptTokenRef.current = String(res.data.attemptToken || '');
     setPassage(String(res.data.passage));
     setTimeLimit(Math.max(1, Number(res.data.remainingSeconds) || 0));
     setPhase('running');
@@ -144,7 +148,8 @@ const CompetitionTypingTest: React.FC = () => {
       secretId: entrant.secretId,
       name: entrant.name,
       typedText: pendingSubmission.current.typedText,
-      backspaces: pendingSubmission.current.backspaces
+      backspaces: pendingSubmission.current.backspaces,
+      attemptToken: attemptTokenRef.current
     });
     if (res.success) {
       pendingSubmission.current = null;
@@ -268,7 +273,8 @@ const CompetitionTypingTest: React.FC = () => {
                     Result submitted
                   </h3>
                   <p className="competition-result-note">
-                    These figures were calculated by the server from what you typed.
+                    These figures were calculated by the server from what you typed. Speed counts
+                    over the full test time unless you finished the whole passage.
                   </p>
                   <dl className="competition-result-grid">
                     <div><dt>Net speed</dt><dd>{`${result.netSpeed} WPM`}</dd></div>
@@ -348,6 +354,7 @@ const CompetitionTypingTest: React.FC = () => {
               <li><FontAwesomeIcon icon={faKeyboard} />Backspace, Delete and arrow keys are disabled; copy and paste are blocked</li>
               <li><FontAwesomeIcon icon={faHourglassEnd} />The test submits automatically when time runs out</li>
               <li><FontAwesomeIcon icon={faLock} />Your result is scored on the server and cannot be changed</li>
+              <li><FontAwesomeIcon icon={faClock} />Speed is measured over the full test time unless you finish the whole passage, so keep typing until the timer ends</li>
               <li><FontAwesomeIcon icon={faWifi} />Keep a stable internet connection until your result is shown</li>
             </ul>
             {resuming && (

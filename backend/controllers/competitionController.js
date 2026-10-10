@@ -14,7 +14,9 @@ const StatusCodes = {
   SERVICE_UNAVAILABLE: 503
 };
 const PDFDocument = require('pdfkit');
-const { computeTypingMetrics, normalizePassage } = require('../utils/typingScore');
+const crypto = require('crypto');
+const { normalizePassage } = require('../utils/typingScore');
+const { timingSafeCompare } = require('../utils/secureCompare');
 const { getRazorpayClient } = require('../utils/razorpayClient');
 const { isValidCheckoutSignature, refundEntryFee } = require('../utils/competitionPayments');
 const { claimForRegistration, settleOrder, releaseOrder } = require('../utils/competitionOrders');
@@ -29,6 +31,8 @@ const {
   prizeForRank,
   evaluateAttemptTiming,
   isImplausibleInput,
+  scoreCompetitionAttempt,
+  reviewFlagsFor,
   registrationBlocker
 } = require('../utils/competitionRules');
 
@@ -52,73 +56,8 @@ const competitionForAdmin = (req) => {
 
 const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 
-// Advanced Scoring Functions for Competition Ranking
-const calculateSpeedScore = (grossSpeed, netSpeed, timeTaken, durationSeconds = 600) => {
-  // Net speed is the primary metric — penalise heavily for errors
-  // Scale: 0 WPM = 0, 30 WPM = 37.5, 50 WPM = 62.5, 80 WPM = 100 (linear)
-  let baseScore = Math.min(100, (netSpeed / 80) * 100);
-
-  // Gross vs net ratio — measures how "clean" the typing was
-  const errorRatio = netSpeed > 0 ? (grossSpeed - netSpeed) / grossSpeed : 0;
-  const cleanlinessBonus = errorRatio <= 0.02 ? 8   // ≤2% error rate
-                         : errorRatio <= 0.05 ? 4   // ≤5%
-                         : errorRatio <= 0.10 ? 0   // ≤10%
-                         : errorRatio <= 0.20 ? -8  // ≤20%
-                         : -15;                      // >20% (heavy penalty)
-
-  // Time bonus — finishing before the time limit (max 10 pts). timeTaken is
-  // measured by the server, never reported by the browser.
-  const timeBonus = timeTaken > 0 ? Math.max(0, (durationSeconds - timeTaken) / durationSeconds * 10) : 0;
-
-  return Math.max(0, Math.min(100, baseScore + cleanlinessBonus + timeBonus));
-};
-
-const calculateAccuracyScore = (accuracy, mistakes, backspaces) => {
-  let score = accuracy;
-  const mistakePenalty = Math.min(30, mistakes * 3);
-  const backspacePenalty = Math.min(20, backspaces * 1);
-  const accuracyBonus = accuracy === 100 ? 12
-                      : accuracy >= 98  ?  8
-                      : accuracy >= 95  ?  4
-                      : 0;
-  return Math.max(0, Math.min(100, score + accuracyBonus - mistakePenalty - backspacePenalty));
-};
-
-const calculateEfficiencyScore = (mistakes, backspaces, totalWords, correctWords) => {
-  let score = 100;
-
-  if (totalWords > 0) {
-    const mistakeRate = mistakes / totalWords;
-    if      (mistakeRate > 0.15) score -= 40;
-    else if (mistakeRate > 0.10) score -= 30;
-    else if (mistakeRate > 0.05) score -= 18;
-    else if (mistakeRate > 0.02) score -= 8;
-
-    const backspaceRate = backspaces / totalWords;
-    if      (backspaceRate > 0.25) score -= 30;
-    else if (backspaceRate > 0.15) score -= 20;
-    else if (backspaceRate > 0.08) score -= 10;
-    else if (backspaceRate > 0.03) score -= 4;
-
-    const correctRatio = correctWords / totalWords;
-    if      (correctRatio >= 0.98) score += 18;
-    else if (correctRatio >= 0.95) score += 12;
-    else if (correctRatio >= 0.90) score += 6;
-  }
-
-  return Math.max(0, Math.min(100, score));
-};
-
-const calculateCompletionScore = (totalWords, timeTaken, expectedWords = 150, durationSeconds = 600) => {
-  let completionPercent = Math.min(100, (totalWords / expectedWords) * 100);
-  if (totalWords > expectedWords) {
-    completionPercent += Math.min(15, ((totalWords - expectedWords) / expectedWords) * 100);
-  }
-  if (timeTaken > 0 && timeTaken < durationSeconds) {
-    completionPercent += ((durationSeconds - timeTaken) / durationSeconds) * 8;
-  }
-  return Math.min(100, completionPercent);
-};
+// Scoring lives in utils/competitionRules.js (scoreCompetitionAttempt), so the
+// submit path and the tests apply one formula.
 
 /** Public, passage-free view of a competition document. */
 const publicCompetitionView = (competition) => ({
@@ -488,6 +427,25 @@ const attemptDuration = (registration, competition) => (
     : durationOf(competition)
 );
 
+const newAttemptToken = () => crypto.randomBytes(24).toString('hex');
+
+/**
+ * Keeps a refused or suspicious submission on the registration for an
+ * administrator to review (last 20 entries). Best effort: a failed write never
+ * changes the response the entrant receives. Typed text is never stored here.
+ */
+const recordReview = async (registration, code, detail = '') => {
+  try {
+    await CompetitionRegistration.updateOne(
+      { _id: registration._id },
+      { $push: { reviewLog: { $each: [{ code, detail: String(detail).slice(0, 200), at: new Date() }], $slice: -20 } } }
+    );
+  } catch (error) {
+    console.error('Could not record competition review entry:', error && error.message);
+  }
+  console.warn(`[competition review] ${code} secretId=${registration.secretId}${detail ? ` ${detail}` : ''}`);
+};
+
 // Join live competition: validates the entrant and reports whether their
 // attempt is running. It deliberately does NOT start the clock or return the
 // passage — that happens on /start, when the entrant presses "Start Test".
@@ -574,7 +532,7 @@ const startCompetitionAttempt = async (req, res) => {
       const duration = durationOf(competition);
       const claimed = await CompetitionRegistration.findOneAndUpdate(
         { _id: registration._id, startedAt: null, hasAttempted: { $ne: true } },
-        { $set: { startedAt: new Date(), attemptDurationSeconds: duration } },
+        { $set: { startedAt: new Date(), attemptDurationSeconds: duration, attemptToken: newAttemptToken() } },
         { new: true }
       );
       // A concurrent start may have won; either way read the stored clock.
@@ -582,6 +540,15 @@ const startCompetitionAttempt = async (req, res) => {
       if (!registration || !registration.startedAt) {
         return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'Could not start your attempt. Please try again.' });
       }
+    } else if (!registration.attemptToken) {
+      // An attempt started before attempt tokens existed: issue one now (only
+      // if still missing, so two resumes agree on the same token).
+      const issued = await CompetitionRegistration.findOneAndUpdate(
+        { _id: registration._id, attemptToken: null, hasAttempted: { $ne: true } },
+        { $set: { attemptToken: newAttemptToken() } },
+        { new: true }
+      );
+      registration = issued || await CompetitionRegistration.findById(registration._id) || registration;
     }
 
     const duration = attemptDuration(registration, competition);
@@ -603,6 +570,9 @@ const startCompetitionAttempt = async (req, res) => {
         passage: competition.passage,
         durationSeconds: duration,
         startedAt: registration.startedAt,
+        // Must be sent back with the result; it ties the submission to this
+        // server-started attempt.
+        attemptToken: registration.attemptToken || null,
         serverNow: new Date(now).toISOString(),
         remainingSeconds: timing.remainingSeconds
       }
@@ -621,7 +591,7 @@ const submitCompetitionResult = async (req, res) => {
   try {
     // Deliberately not logging req.body here: it carries the participant's
     // secret ID, name and full typed text.
-    const { typedText, backspaces } = req.body;
+    const { typedText, backspaces, attemptToken } = req.body;
 
     if (typeof typedText !== 'string') {
       return res.status(StatusCodes.BAD_REQUEST).json({
@@ -635,9 +605,22 @@ const submitCompetitionResult = async (req, res) => {
     const { competition, registration } = loaded;
 
     if (!registration.startedAt) {
+      await recordReview(registration, 'submit-without-start');
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
         message: 'Start the test before submitting a result.'
+      });
+    }
+
+    // The submission must carry the token /start issued for THIS attempt. An
+    // attempt started before tokens existed has none stored; it is accepted
+    // and flagged so an administrator can check it.
+    const hadAttemptToken = Boolean(registration.attemptToken);
+    if (hadAttemptToken && !timingSafeCompare(registration.attemptToken, typeof attemptToken === 'string' ? attemptToken : '')) {
+      await recordReview(registration, 'bad-attempt-token', attemptToken ? 'token did not match' : 'token missing');
+      return res.status(StatusCodes.FORBIDDEN).json({
+        success: false,
+        message: 'This result does not belong to your current attempt. Reload the competition page and submit again.'
       });
     }
 
@@ -652,6 +635,7 @@ const submitCompetitionResult = async (req, res) => {
       graceSeconds: SUBMIT_GRACE_SECONDS
     });
     if (!timing.ok) {
+      await recordReview(registration, 'expired-submission', `elapsed ${Math.round(timing.elapsedSeconds || 0)}s of ${duration}s`);
       return res.status(StatusCodes.GONE).json({
         success: false,
         message: 'Your time for this competition ended before the result arrived, so it could not be accepted.'
@@ -661,9 +645,13 @@ const submitCompetitionResult = async (req, res) => {
 
     const passage = competition.passage || '';
     if (typedText.length > passage.length * 2 + 200) {
+      await recordReview(registration, 'text-too-long', `${typedText.length} chars, passage ${passage.length}`);
       return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'The submitted text is too long.' });
     }
+    // Hard cap: more characters than MAX_PLAUSIBLE_GROSS_WPM allows in the
+    // server-measured time means pasted or scripted input.
     if (isImplausibleInput({ charsTyped: typedText.length, scoringSeconds })) {
+      await recordReview(registration, 'implausible-speed', `${typedText.length} chars in ${scoringSeconds}s`);
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
         message: 'This result could not be accepted: more text was received than can be typed in the time taken.'
@@ -671,31 +659,51 @@ const submitCompetitionResult = async (req, res) => {
     }
 
     // Recompute every metric server-side from the text the participant typed,
-    // measured against the passage stored in the database.
-    const metrics = computeTypingMetrics({
+    // measured against the passage stored in the database, and score it with
+    // the version 2 rules (utils/competitionRules.js).
+    const scored = scoreCompetitionAttempt({
       typedText,
       passage,
-      timeTakenSeconds: scoringSeconds,
+      elapsedSeconds: scoringSeconds,
+      durationSeconds: duration,
       backspaces
     });
-
-    const {
-      grossSpeed, netSpeed, accuracy, wordAccuracy,
-      mistakes, totalWords, correctWords, incorrectWords
-    } = metrics;
-    const verifiedBackspaces = metrics.backspaces;
-
-    const speedScore = calculateSpeedScore(grossSpeed, netSpeed, scoringSeconds, duration);
-    const accuracyScore = calculateAccuracyScore(accuracy, mistakes, verifiedBackspaces);
-    const efficiencyScore = calculateEfficiencyScore(mistakes, verifiedBackspaces, totalWords, correctWords);
-    const expectedWords = Math.max(1, passage.trim().split(/\s+/).filter(Boolean).length);
-    const completionScore = calculateCompletionScore(totalWords, scoringSeconds, expectedWords, duration);
-
-    const finalScore = Math.round(
-      (speedScore * 0.4) + (accuracyScore * 0.3) + (efficiencyScore * 0.2) + (completionScore * 0.1)
-    );
-    const round2 = (n) => Math.round(n * 100) / 100;
+    const flags = reviewFlagsFor({
+      actualGrossSpeed: scored.actualGrossSpeed,
+      accuracy: scored.accuracy,
+      totalWords: scored.totalWords,
+      elapsedSeconds: timing.elapsedSeconds,
+      durationSeconds: duration,
+      hadAttemptToken
+    });
     const submittedAt = new Date();
+
+    const stored = {
+      grossSpeed: scored.grossSpeed,
+      netSpeed: scored.netSpeed,
+      accuracy: scored.accuracy,
+      wordAccuracy: scored.wordAccuracy,
+      mistakes: scored.mistakes,
+      backspaces: scored.backspaces,
+      totalWords: scored.totalWords,
+      correctWords: scored.correctWords,
+      incorrectWords: scored.incorrectWords,
+      timeTaken: scored.timeTaken,
+      speedScore: scored.speedScore,
+      accuracyScore: scored.accuracyScore,
+      efficiencyScore: scored.efficiencyScore,
+      completionScore: scored.completionScore,
+      finalScore: scored.finalScore,
+      scoringVersion: scored.scoringVersion,
+      passageFinished: scored.passageFinished,
+      rankingSeconds: scored.rankingSeconds,
+      mistakesPer100: scored.mistakesPer100,
+      actualGrossSpeed: scored.actualGrossSpeed,
+      actualNetSpeed: scored.actualNetSpeed,
+      flags,
+      speed: scored.netSpeed, // Legacy field retained for older clients
+      submittedAt
+    };
 
     // Claim the attempt atomically so two simultaneous submissions cannot
     // both be recorded.
@@ -705,25 +713,7 @@ const submitCompetitionResult = async (req, res) => {
         $set: {
           hasAttempted: true,
           attemptedAt: submittedAt,
-          testResult: {
-            grossSpeed,
-            netSpeed,
-            accuracy,
-            wordAccuracy,
-            mistakes,
-            backspaces: verifiedBackspaces,
-            totalWords,
-            correctWords,
-            incorrectWords,
-            timeTaken: scoringSeconds,
-            speedScore: round2(speedScore),
-            accuracyScore: round2(accuracyScore),
-            efficiencyScore: round2(efficiencyScore),
-            completionScore: round2(completionScore),
-            finalScore,
-            speed: netSpeed,
-            submittedAt
-          }
+          testResult: stored
         }
       },
       { new: true }
@@ -736,27 +726,15 @@ const submitCompetitionResult = async (req, res) => {
       });
     }
 
+    if (flags.length > 0) {
+      console.warn(`[competition review] accepted with flags ${flags.join(',')} secretId=${registration.secretId}`);
+    }
+
     const resultRow = {
       secretId: registration.secretId,
       name: registration.name,
       mobile: registration.mobile,
-      grossSpeed,
-      netSpeed,
-      accuracy,
-      wordAccuracy,
-      mistakes,
-      backspaces: verifiedBackspaces,
-      totalWords,
-      correctWords,
-      incorrectWords,
-      timeTaken: scoringSeconds,
-      speed: netSpeed, // Legacy field retained for older clients
-      speedScore: round2(speedScore),
-      accuracyScore: round2(accuracyScore),
-      efficiencyScore: round2(efficiencyScore),
-      completionScore: round2(completionScore),
-      finalScore,
-      submittedAt
+      ...stored
     };
 
     // Append atomically with $push + $inc rather than re-saving the document,
@@ -781,25 +759,31 @@ const submitCompetitionResult = async (req, res) => {
 
     const userResult = ranked.find(r => r.secretId === registration.secretId);
 
+    // Review flags stay with the stored result for administrators; they are
+    // not sent back to the entrant.
     res.status(StatusCodes.OK).json({
       success: true,
       message: 'Result submitted successfully',
       data: {
-        grossSpeed,
-        netSpeed,
-        accuracy,
-        wordAccuracy,
-        mistakes,
-        backspaces: verifiedBackspaces,
-        totalWords,
-        correctWords,
-        incorrectWords,
-        timeTaken: scoringSeconds,
-        speedScore: round2(speedScore),
-        accuracyScore: round2(accuracyScore),
-        efficiencyScore: round2(efficiencyScore),
-        completionScore: round2(completionScore),
-        finalScore,
+        grossSpeed: stored.grossSpeed,
+        netSpeed: stored.netSpeed,
+        accuracy: stored.accuracy,
+        wordAccuracy: stored.wordAccuracy,
+        mistakes: stored.mistakes,
+        mistakesPer100: stored.mistakesPer100,
+        backspaces: stored.backspaces,
+        totalWords: stored.totalWords,
+        correctWords: stored.correctWords,
+        incorrectWords: stored.incorrectWords,
+        timeTaken: stored.timeTaken,
+        rankingSeconds: stored.rankingSeconds,
+        passageFinished: stored.passageFinished,
+        speedScore: stored.speedScore,
+        accuracyScore: stored.accuracyScore,
+        efficiencyScore: stored.efficiencyScore,
+        completionScore: stored.completionScore,
+        finalScore: stored.finalScore,
+        scoringVersion: stored.scoringVersion,
         // Provisional: later submissions can move it until results are published.
         provisionalRank: userResult ? userResult.rank : null,
         totalParticipants: fresh.totalParticipants
@@ -894,6 +878,12 @@ const getPublicResults = async (req, res) => {
       completionScore: result.completionScore || 0,
       finalScore: result.finalScore,
       timeTaken: result.timeTaken,
+      // Scoring version 2 only (undefined on older rows). Review flags are
+      // for administrators and are never published.
+      scoringVersion: result.scoringVersion,
+      passageFinished: result.passageFinished,
+      rankingSeconds: result.rankingSeconds,
+      mistakesPer100: result.mistakesPer100,
       prize: result.prize,
       submittedAt: result.submittedAt
     }));
@@ -1356,7 +1346,10 @@ const deleteAllResults = async (req, res) => {
           // Clear the server clock too, otherwise a re-attempt would be
           // refused as already expired.
           startedAt: 1,
-          attemptDurationSeconds: 1
+          attemptDurationSeconds: 1,
+          // A new attempt gets a new token, so a request captured from the
+          // old attempt cannot be replayed into it.
+          attemptToken: 1
         },
         $set: { hasAttempted: false }
       }

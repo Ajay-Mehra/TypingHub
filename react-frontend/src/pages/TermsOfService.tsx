@@ -479,7 +479,7 @@ const TermsOfService: React.FC = () => {
             </li>
             <li>
               <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />
-              <span><strong>Scoring:</strong> our server recalculates every result from your typed text against the passage. Final score = 40% speed + 30% accuracy + 20% efficiency + 10% completion. Ties are broken by higher net speed, then higher accuracy, then the earlier submission, so every rank is unique and prizes are not split.</span>
+              <span><strong>Scoring:</strong> our server recalculates every result from your typed text against the passage. Final score = 50% speed + 20% accuracy + 20% efficiency + 10% completion, with speed measured over the full competition time unless the whole passage was typed, and mistakes counted per 100 words. Ties are broken by higher net speed, then higher accuracy, then fewer mistakes per 100 words, then the earlier submission, so every rank is unique and prizes are not split.</span>
             </li>
             <li>
               <FontAwesomeIcon icon={faCheckCircle} className="doc-check-icon" />

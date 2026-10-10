@@ -15,7 +15,7 @@ const { __setRazorpayClientForTests } = require('../utils/razorpayClient');
 
 const STUBBED = [
   [Competition, ['findOne', 'findById', 'findOneAndUpdate', 'updateOne', 'find']],
-  [CompetitionRegistration, ['findOne', 'findById', 'findOneAndUpdate', 'updateOne', 'exists', 'create', 'find']],
+  [CompetitionRegistration, ['findOne', 'findById', 'findOneAndUpdate', 'updateOne', 'updateMany', 'exists', 'create', 'find']],
   [CompetitionOrder, ['findOne', 'findOneAndUpdate', 'updateOne', 'create']]
 ];
 const clearStubs = () => {
@@ -159,12 +159,23 @@ async function runCompetitionTests(assert) {
       await controller.startCompetitionAttempt({ body: { name: 'Asha', secretId: reg.secretId } }, startRes);
       assert(startRes.statusCode === 200 && startRes.body.data.passage === PASSAGE, 'Start returns the passage');
       assert(reg.startedAt instanceof Date && reg.attemptDurationSeconds === 600, 'Start records startedAt and the duration on the registration');
+      assert(/^[a-f0-9]{48}$/.test(String(reg.attemptToken)) && startRes.body.data.attemptToken === reg.attemptToken,
+        'Start issues a random attempt token, stores it and returns it');
+      const firstToken = reg.attemptToken;
       const firstStart = reg.startedAt.getTime();
 
       const resumeRes = makeRes();
       await controller.startCompetitionAttempt({ body: { name: 'Asha', secretId: reg.secretId } }, resumeRes);
       assert(resumeRes.statusCode === 200 && startWrites === 1 && reg.startedAt.getTime() === firstStart,
         'Starting again resumes the same clock instead of resetting it');
+      assert(resumeRes.body.data.attemptToken === firstToken, 'Resuming returns the same attempt token');
+
+      // An attempt started before tokens existed is given one on resume.
+      delete reg.attemptToken;
+      const legacyResume = makeRes();
+      await controller.startCompetitionAttempt({ body: { name: 'Asha', secretId: reg.secretId } }, legacyResume);
+      assert(legacyResume.statusCode === 200 && /^[a-f0-9]{48}$/.test(String(legacyResume.body.data.attemptToken))
+        && reg.startedAt.getTime() === firstStart, 'A started attempt without a token gets one on resume; the clock is unchanged');
 
       reg.startedAt = new Date(Date.now() - 700 * 1000);
       const lateRes = makeRes();
@@ -201,9 +212,17 @@ async function runCompetitionTests(assert) {
           return {};
         };
         Competition.findById = async () => ({ results: pushed, totalParticipants: pushed.length });
+        const reviews = [];
+        CompetitionRegistration.updateOne = async (q, update) => {
+          if (update.$push && update.$push.reviewLog) reviews.push(update.$push.reviewLog.$each[0].code);
+          return {};
+        };
         const res = makeRes();
-        await controller.submitCompetitionResult({ body: { name: reg.name, secretId: reg.secretId, ...body } }, res);
-        return { res, claimedUpdate, pushed };
+        const origWarn = console.warn; console.warn = () => {};
+        try {
+          await controller.submitCompetitionResult({ body: { name: reg.name, secretId: reg.secretId, ...body } }, res);
+        } finally { console.warn = origWarn; }
+        return { res, claimedUpdate, pushed, reviews };
       };
 
       const notStartedRun = await submitWith({
@@ -238,6 +257,51 @@ async function runCompetitionTests(assert) {
         body: { typedText: PASSAGE.repeat(2) }
       });
       assert(pasteRun.res.statusCode === 400 && pasteRun.pushed.length === 0, 'Implausibly fast input (pasted passage) is refused');
+      assert(pasteRun.reviews.includes('implausible-speed'), 'A refused implausible submission is logged for admin review');
+      assert(lateRun.reviews.includes('expired-submission') && notStartedRun.reviews.includes('submit-without-start'),
+        'Expired and never-started submissions are logged for admin review');
+
+      // Attempt token: required when the attempt was started with one.
+      const tokenReg = (id) => ({
+        _id: 'r', secretId: id, name: 'Ravi', mobile: '9876543210', hasAttempted: false,
+        startedAt: new Date(Date.now() - 120 * 1000), attemptDurationSeconds: 600, attemptToken: 'a'.repeat(48)
+      });
+      const noToken = await submitWith({ reg: tokenReg('T1'), body: { typedText: PASSAGE.slice(0, 60) } });
+      assert(noToken.res.statusCode === 403 && noToken.pushed.length === 0 && noToken.reviews.includes('bad-attempt-token'),
+        'A submission without the attempt token is refused and logged');
+      const wrongToken = await submitWith({ reg: tokenReg('T2'), body: { typedText: PASSAGE.slice(0, 60), attemptToken: 'b'.repeat(48) } });
+      assert(wrongToken.res.statusCode === 403 && wrongToken.pushed.length === 0, 'A submission with a different attempt token (replay) is refused');
+      const rightToken = await submitWith({ reg: tokenReg('T3'), body: { typedText: PASSAGE.slice(0, 60), attemptToken: 'a'.repeat(48) } });
+      assert(rightToken.res.statusCode === 200 && rightToken.pushed.length === 1 && rightToken.pushed[0].flags.length === 0,
+        'The matching attempt token is accepted with no review flags');
+      assert(rightToken.pushed[0].scoringVersion === rules.SCORING_VERSION && rightToken.pushed[0].passageFinished === false
+        && rightToken.pushed[0].rankingSeconds === 600, 'Stored rows carry the v2 fields; an unfinished run is ranked over the full duration');
+      assert(rightToken.res.body.data.flags === undefined, 'Review flags are not sent back to the entrant');
+      assert(okRun.pushed[0].flags.includes('no-attempt-token'), 'A legacy attempt without a stored token is accepted but flagged');
+
+      // Over 120 WPM but under the 150 cap: accepted and flagged, not blocked.
+      const longPassage = Array(10).fill(PASSAGE).join(' ');
+      const fastText = longPassage.slice(0, 640); // 128 WPM over 60 s
+      const fastRun = await submitWith({
+        comp: makeCompetition({ passage: longPassage }),
+        reg: { ...tokenReg('T4'), startedAt: new Date(Date.now() - 60 * 1000) },
+        body: { typedText: fastText, attemptToken: 'a'.repeat(48) }
+      });
+      assert(fastRun.res.statusCode === 200 && fastRun.pushed[0].flags.includes('speed-above-120-wpm'),
+        'A very fast but possible result is accepted and flagged for review');
+    }
+
+    // Admin reset clears the attempt token with the clock.
+    {
+      clearStubs();
+      const comp = makeCompetition({ results: [{ secretId: 'X' }] });
+      stubCurrent(comp);
+      let unset = null;
+      CompetitionRegistration.updateMany = async (q, update) => { unset = update.$unset; return {}; };
+      Competition.findById = async () => ({ results: [] });
+      const res = makeRes();
+      await controller.deleteAllResults({}, res);
+      assert(unset && unset.attemptToken === 1 && unset.startedAt === 1, 'Resetting results clears each attempt token along with its clock');
     }
 
     // create-order preconditions: nothing is charged for a seat that cannot be given.

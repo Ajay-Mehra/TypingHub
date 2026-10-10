@@ -78,7 +78,13 @@ const computeTypingMetrics = ({ typedText, passage, timeTakenSeconds, backspaces
     incorrectWords: Math.max(0, words - alignment.correctWords),
     correctChars: alignment.correctChars,
     charsTyped: chars,
-    timeTaken: Math.round(safeSeconds)
+    timeTaken: Math.round(safeSeconds),
+    // Whether the alignment reached the passage's last word, and how many
+    // passage words were skipped on the way (the competition only counts a
+    // run as finished when the passage was actually typed through).
+    reachedEnd: Boolean(alignment.reachedEnd),
+    missingWords: alignment.breakdown.missingWords || 0,
+    passageWords: source ? source.split(' ').length : 0
   };
 };
 

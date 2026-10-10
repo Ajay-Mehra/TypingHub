@@ -1129,6 +1129,15 @@ const ExamCompetition: React.FC = () => {
                                   {/* Masked here; search still matches the full number. Prize winners'
                                       full numbers are in the leaderboard and results PDF for payout. */}
                                   <span className="p-word-count">{reg.mobile ? `XXXXXX${String(reg.mobile).slice(-4)}` : 'No Mobile'}</span>
+                                  {/* Refused or suspicious submissions logged by the server for review. */}
+                                  {Array.isArray(reg.reviewLog) && reg.reviewLog.length > 0 && (
+                                    <span
+                                      className="p-word-count"
+                                      title={reg.reviewLog.map((e: any) => `${e.code}${e.detail ? ` (${e.detail})` : ''} ${e.at ? new Date(e.at).toLocaleString() : ''}`).join('; ')}
+                                    >
+                                      {`Review: ${Array.from(new Set(reg.reviewLog.map((e: any) => e.code))).join(', ')}`}
+                                    </span>
+                                  )}
                                 </div>
                               </td>
                               <td>
@@ -1325,6 +1334,10 @@ const ExamCompetition: React.FC = () => {
                                     {/* Full number only for prize winners, who must be contacted for payout. */}
                                     <span className="p-word-count">{item.mobile ? (prize > 0 ? item.mobile : `XXXXXX${String(item.mobile).slice(-4)}`) : 'No Mobile'}</span>
                                     <code className="secret-id-code" style={{ fontSize: '10px' }}>{item.secretId}</code>
+                                    {/* Accepted but flagged by the server for an admin to check. */}
+                                    {Array.isArray(item.flags) && item.flags.length > 0 && (
+                                      <span className="p-word-count" title={item.flags.join(', ')}>{`Review: ${item.flags.join(', ')}`}</span>
+                                    )}
                                   </div>
                                 </td>
                                 <td>

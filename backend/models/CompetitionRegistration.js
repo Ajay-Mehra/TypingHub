@@ -117,6 +117,14 @@ const competitionRegistrationSchema = new mongoose.Schema({
       type: Number,
       default: 0
     },
+    // Scoring version 2 fields (see utils/competitionRules.js).
+    scoringVersion: { type: Number },
+    passageFinished: { type: Boolean },
+    rankingSeconds: { type: Number },
+    mistakesPer100: { type: Number },
+    actualGrossSpeed: { type: Number },
+    actualNetSpeed: { type: Number },
+    flags: { type: [String], default: undefined },
     // Legacy field for backward compatibility
     speed: {
       type: Number,
@@ -154,6 +162,23 @@ const competitionRegistrationSchema = new mongoose.Schema({
   attemptDurationSeconds: {
     type: Number
   },
+  // Random token issued by /start for this attempt and required by
+  // /submit-result, so a submission is tied to the attempt the server
+  // started (a captured request cannot be replayed into a later attempt after
+  // an administrator resets results). Never sent in admin listings.
+  attemptToken: {
+    type: String
+  },
+  // Refused or suspicious submissions, kept for an administrator to review.
+  reviewLog: {
+    type: [{
+      _id: false,
+      code: String,
+      detail: String,
+      at: { type: Date, default: Date.now }
+    }],
+    default: undefined
+  },
   refundId: {
     type: String
   },
@@ -161,7 +186,13 @@ const competitionRegistrationSchema = new mongoose.Schema({
     type: String
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  toJSON: {
+    transform(doc, ret) {
+      delete ret.attemptToken;
+      return ret;
+    }
+  }
 });
 
 // Indexes for better query performance

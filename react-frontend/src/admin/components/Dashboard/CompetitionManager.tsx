@@ -835,7 +835,9 @@ const CompetitionManager: React.FC = () => {
                             {result.rank}
                           </span>
                         </td>
-                        <td className="comp-name-td">{result.name}</td>
+                        <td className="comp-name-td" title={Array.isArray(result.flags) && result.flags.length > 0 ? `Review: ${result.flags.join(', ')}` : undefined}>
+                          {Array.isArray(result.flags) && result.flags.length > 0 ? `${result.name} (review)` : result.name}
+                        </td>
                         <td>{result.grossSpeed?.toFixed(1) || result.speed}</td>
                         <td><strong>{result.netSpeed?.toFixed(1) || result.speed}</strong></td>
                         <td>{result.accuracy?.toFixed(1)}%</td>
