@@ -188,6 +188,7 @@ export const useTypingTest = (config: TestConfig) => {
   // (the Hindi fallback, a slow course fetch) must not replace it mid-test.
   const runPassageRef = useRef<string | null>(null);
   const isRunningRef = useRef(false);
+  const liveScoreRef = useRef({ text: '', pending: false, generation: 0 });
 
   // NFC on both sides, so a precomposed nukta letter (क़) typed by an IME
   // matches the same letter stored as consonant + nukta in a passage. Invisible
@@ -277,6 +278,9 @@ export const useTypingTest = (config: TestConfig) => {
   }, [startTime, selectedDuration]);
 
   const resetCounters = useCallback(() => {
+    // A new attempt drops any live score still waiting for the old text.
+    liveScoreRef.current.generation += 1;
+    liveScoreRef.current.pending = false;
     setTypedText('');
     setBackspaceCount(0);
     setIdleTime(0);
@@ -464,6 +468,29 @@ export const useTypingTest = (config: TestConfig) => {
     [runAlignment, examMode, applyHighlights, scrollToTypingPosition]
   );
 
+  // Live scoring runs after the keystroke has painted (rAF, then a task), and
+  // a burst of keys is scored once, so a long passage on a slow phone does not
+  // hold up the next frame (INP). Submit still scores synchronously.
+  const processTypingRef = useRef(processTyping);
+  processTypingRef.current = processTyping;
+  const scheduleLiveScore = useCallback((text: string) => {
+    const live = liveScoreRef.current;
+    live.text = text;
+    if (live.pending) return;
+    live.pending = true;
+    const generation = live.generation;
+    const run = () => {
+      live.pending = false;
+      if (generation !== live.generation) return;
+      processTypingRef.current(live.text, false);
+    };
+    if (typeof requestAnimationFrame === 'function' && typeof document !== 'undefined' && !document.hidden) {
+      requestAnimationFrame(() => setTimeout(run, 0));
+    } else {
+      setTimeout(run, 0);
+    }
+  }, []);
+
   const fetchPassages = useCallback(async () => {
     if (config.customPassage) {
       setAllPassages([{ id: 0, title: 'Custom Passage', content: config.customPassage }]);
@@ -572,6 +599,8 @@ export const useTypingTest = (config: TestConfig) => {
     setIsPaused(false);
     if (typingAreaRef.current) typingAreaRef.current.readOnly = true;
 
+    liveScoreRef.current.generation += 1;
+    liveScoreRef.current.pending = false;
     const result = processTyping(typedText, true);
     if (result) {
       const secs = getElapsedSeconds();
@@ -671,9 +700,9 @@ export const useTypingTest = (config: TestConfig) => {
       // Software keyboards/IME can dispatch input without a physical keydown.
       lastKeypressTimeRef.current = Date.now();
       setTypedText(newText);
-      processTyping(newText, false);
+      scheduleLiveScore(newText);
     },
-    [processTyping]
+    [scheduleLiveScore]
   );
 
   const handleTypingChange = useCallback(
