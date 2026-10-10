@@ -311,6 +311,12 @@ const coursePassageCourseId = (testType) => {
   return /course|level[\s-]*\d/i.test(raw) ? 'unknown-course' : null;
 };
 
+/** True when any of a passage's categories is a paid course category. */
+const isCoursePassage = (passage, memo = new Map()) => (passage.testTypes || []).some((t) => {
+  if (!memo.has(t)) memo.set(t, coursePassageCourseId(t) !== null);
+  return memo.get(t);
+});
+
 // Get all passages (admin only: the list includes paid course passages)
 const getAllPassages = async (req, res) => {
   try {
@@ -482,8 +488,22 @@ const getPassagesByTestType = async (req, res) => {
       return res.status(400).json({ message: 'Valid test type is required' });
     }
     const sanitizedTestType = sanitizeInput(testType);
-    
-    const cacheKey = `passages:test:${sanitizedTestType}`;
+
+    // Course passages are the paid product. gateCoursePassages runs first and
+    // records the course it let this request open; anything else is served as
+    // a free category.
+    const courseId = coursePassageCourseId(sanitizedTestType);
+    if (courseId) {
+      res.set('Cache-Control', 'private, no-store');
+      if (req.coursePassageAccess !== courseId) {
+        return res.status(403).json({ success: false, code: 'NOT_PURCHASED', message: 'These passages belong to a paid course.' });
+      }
+    }
+
+    // Free and paid results never share a cache entry.
+    const cacheKey = courseId
+      ? `passages:test:course:${courseId}:${sanitizedTestType}`
+      : `passages:test:free:${sanitizedTestType}`;
     const cachedPassages = cache.get(cacheKey);
     if (cachedPassages) {
       return res.status(200).json(cachedPassages);
@@ -501,13 +521,21 @@ const getPassagesByTestType = async (req, res) => {
       'i'
     );
     
-    const passages = await Passage.find({
+    let passages = await Passage.find({
       $or: [
         { testTypes: { $in: aliases } },
         { testTypes: regexPattern }
       ]
     }).sort({ createdAt: -1 }).lean();
-    
+
+    // A free category never returns a course passage, however the request was
+    // spelled: MongoDB's case-insensitive regex can match a course category
+    // that the checks above read as free.
+    if (!courseId) {
+      const memo = new Map();
+      passages = passages.filter((p) => !isCoursePassage(p, memo));
+    }
+
     cache.set(cacheKey, passages, 600); // 10 minutes cache
     res.status(200).json(passages);
   } catch (error) {
@@ -778,6 +806,7 @@ const bulkDeletePassages = async (req, res) => {
 
 module.exports = {
   coursePassageCourseId,
+  sanitizeInput,
   getAllPassages,
   getPassageById,
   createPassage,

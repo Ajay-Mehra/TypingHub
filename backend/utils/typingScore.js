@@ -11,11 +11,18 @@ const { alignTexts } = require('./typingScoring/alignText');
 
 const CHARS_PER_WORD = 5;
 
+// Zero-width space/non-joiner/joiner, word joiner, BOM and soft hyphen. Hindi
+// and phone keyboards insert them to pick a half form; the word looks the
+// same, and no passage contains them, so dropping them hides no real mistake.
+const INVISIBLE_CHARS = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+
 // The same clean-up the browser applies: curly quotes, one Unicode form for
-// Hindi matras, and one space between words.
+// Hindi matras, and one space between words. The certificate scorer
+// (certificateAttempts.js) uses these too, so both paths read text alike.
 const normalizeQuotes = (text) => String(text == null ? '' : text)
   .replace(/[‘’]/g, "'")
   .replace(/[“”]/g, '"')
+  .replace(INVISIBLE_CHARS, '')
   .normalize('NFC');
 const normalizePassage = (text) => normalizeQuotes(text).replace(/\s+/g, ' ').trim();
 
@@ -75,4 +82,4 @@ const computeTypingMetrics = ({ typedText, passage, timeTakenSeconds, backspaces
   };
 };
 
-module.exports = { computeTypingMetrics, CHARS_PER_WORD };
+module.exports = { computeTypingMetrics, normalizeQuotes, normalizePassage, CHARS_PER_WORD };

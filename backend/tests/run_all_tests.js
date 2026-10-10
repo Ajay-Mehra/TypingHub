@@ -12,6 +12,7 @@ const { runTrustedProxyTests } = require('./trusted_proxies.test');
 const { runDbBackupTests } = require('./db_backup.test');
 const { runCertificateAttemptTests } = require('./certificate_attempts.test');
 const { runTypingScoringSyncTests } = require('./typing_scoring_sync.test');
+const { runSecurityParityTests } = require('./security_parity.test');
 
 // Helper to make async HTTP GET requests
 const getJson = (url) => {
@@ -117,6 +118,13 @@ async function runTests() {
   } catch (err) {
     failed++;
     console.error('Course passage gate tests failed with error:', err);
+  }
+
+  try {
+    await runSecurityParityTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Passage gate and scorer parity tests failed with error:', err);
   }
 
   try {

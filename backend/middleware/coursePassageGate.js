@@ -4,7 +4,7 @@ const User = require('../models/User');
 const Course = require('../models/Course');
 const { verifyAdmin } = require('./authMiddleware');
 const { resolveEntitlement } = require('./courseAccessMiddleware');
-const { coursePassageCourseId } = require('../controllers/passageController');
+const { coursePassageCourseId, sanitizeInput } = require('../controllers/passageController');
 
 const ADMIN_ROLES = ['super_admin', 'sub_admin'];
 
@@ -17,13 +17,28 @@ const deny = (res, status, code, message) => res.status(status).json({ success: 
  *
  * A 401 makes the frontend's fetch wrapper refresh the session and retry with
  * a bearer token, so buyers whose request went out without one still load.
+ *
+ * The check reads the category the controller will query: sanitizeInput()
+ * deletes 'javascript:', 'on<word>=' and script blocks, so 'ssc-cgl-couonx=rse'
+ * looked free here and became 'ssc-cgl-course' there. A category the clean-up
+ * rewrites (beyond spacing) is not a real one and is refused.
  */
 const gateCoursePassages = async (req, res, next) => {
-  const courseId = coursePassageCourseId(req.params.testType);
+  const raw = typeof req.params.testType === 'string' ? req.params.testType : '';
+  const testType = sanitizeInput(raw);
+  if (testType !== raw.replace(/\s+/g, ' ').trim()) {
+    return deny(res, 400, 'INVALID_CATEGORY', 'Unknown test category.');
+  }
+  const courseId = coursePassageCourseId(testType);
   if (!courseId) return next();
 
   // Paid content must never be stored by a shared cache.
   res.set('Cache-Control', 'private, no-store');
+  // The controller serves paid passages only for the course recorded here.
+  const allow = () => {
+    req.coursePassageAccess = courseId;
+    return next();
+  };
 
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
@@ -36,7 +51,7 @@ const gateCoursePassages = async (req, res, next) => {
     return deny(res, 401, 'AUTH_REQUIRED', 'Sign in to open your course passages.');
   }
 
-  if (ADMIN_ROLES.includes(decoded.role)) return verifyAdmin(req, res, next);
+  if (ADMIN_ROLES.includes(decoded.role)) return verifyAdmin(req, res, allow);
 
   try {
     const user = await User.findById(decoded.id || decoded.userId)
@@ -60,7 +75,7 @@ const gateCoursePassages = async (req, res, next) => {
       );
     }
     req.user = user;
-    return next();
+    return allow();
   } catch (error) {
     console.error('Course passage gate error:', error.message);
     return res.status(500).json({ success: false, message: 'Could not check course access' });

@@ -14,22 +14,23 @@ const Passage = require('../models/Passage');
 const CertificateAttempt = require('../models/CertificateAttempt');
 const { alignTexts } = require('./typingScoring/alignText');
 const { alignmentToTypingStats } = require('./typingScoring/buildForensicReport');
+// One clean-up for every scorer: curly quotes, NFC (a passage stored with
+// precomposed nukta letters failed perfect stages) and invisible joiners.
+const { normalizeQuotes, normalizePassage } = require('./typingScore');
 
 const STAGES = 3;
 const STAGE_SECONDS = 600;
-// The stage has no submit button; the browser submits when its 10-minute
-// timer reaches zero. Allow for request latency at the start, and for pauses.
+// The stage has no submit or pause button; the browser submits when its
+// 10-minute timer reaches zero. Allow for request latency at either end (and
+// a throttled background-tab timer), but not for rested bursts: thirty
+// minutes of pauses let a candidate type ten fresh one-minute sprints.
 const MIN_STAGE_MS = (STAGE_SECONDS - 20) * 1000;
-const MAX_STAGE_MS = (STAGE_SECONDS + 30 * 60) * 1000;
+const MAX_STAGE_MS = (STAGE_SECONDS + 120) * 1000;
 const MAX_TYPED_CHARS = 20000;
 // Faster than any certificate candidate; a pasted or generated text.
 const MAX_PLAUSIBLE_GROSS_WPM = 150;
 const RULES = { minWords: 150, minWpm: 20, minAccuracy: 75 };
 const CERTIFICATE_CATEGORIES = ['Certificate Test', 'certificate-test', 'Typing Certificate Test'];
-
-// The same clean-up the browser applies to the passage and the typed text.
-const normalizeQuotes = (text) => String(text || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
-const normalizePassage = (content) => normalizeQuotes(content).replace(/\s+/g, ' ').trim();
 
 /** The passage the browser shows for a stage: newest first, one per stage. */
 async function passageForStage(stage) {

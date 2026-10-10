@@ -14,7 +14,7 @@ const StatusCodes = {
   SERVICE_UNAVAILABLE: 503
 };
 const PDFDocument = require('pdfkit');
-const { computeTypingMetrics } = require('../utils/typingScore');
+const { computeTypingMetrics, normalizePassage } = require('../utils/typingScore');
 const { getRazorpayClient } = require('../utils/razorpayClient');
 const { isValidCheckoutSignature, refundEntryFee } = require('../utils/competitionPayments');
 const { claimForRegistration, settleOrder, releaseOrder } = require('../utils/competitionOrders');
@@ -1055,6 +1055,28 @@ const updateCompetitionSettings = async (req, res) => {
     // loaded before its token was available would post passage:'' and wipe
     // the live competition text.
     if (typeof passage === 'string' && passage.trim().length > 0) {
+      // Results are scored against the stored passage when they arrive, so a
+      // new text while attempts are running would score entrants against words
+      // they never saw. A resave that scores the same is fine: the admin
+      // screen posts the passage with every switch, including Stop.
+      if (!competition.isNew && normalizePassage(passage) !== normalizePassage(competition.passage)) {
+        const started = await CompetitionRegistration.find({
+          competitionId: competition._id,
+          startedAt: { $ne: null },
+          hasAttempted: { $ne: true }
+        }).select('startedAt attemptDurationSeconds').lean();
+        const running = started.filter((row) => evaluateAttemptTiming({
+          startedAt: row.startedAt,
+          durationSeconds: attemptDuration(row, competition),
+          graceSeconds: SUBMIT_GRACE_SECONDS
+        }).ok).length;
+        if (running > 0) {
+          return res.status(StatusCodes.CONFLICT).json({
+            success: false,
+            message: `${running} entrant${running === 1 ? ' is' : 's are'} typing the current passage. Change it after their attempts end, or reload this page to drop the edit.`
+          });
+        }
+      }
       competition.passage = passage;
     }
 
