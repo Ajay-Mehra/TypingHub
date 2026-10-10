@@ -43,7 +43,7 @@ export interface CoursePageLayoutProps {
   lockBackspaceSetting?: boolean;
   /** The exam also has a Hindi typing test (see TypingEngineConfig). */
   hindiMinWpm?: number;
-  hindiLayout?: 'remington' | 'inscript';
+  hindiLayout?: 'remington' | 'krutidev' | 'inscript';
   defaultLanguage?: 'english' | 'hindi';
 }
 

@@ -410,10 +410,10 @@ export const useTypingTest = (config: TestConfig) => {
       if (!passage) return null;
 
       let liveText = text;
-      // Remington types ि first, before its consonant. Until the consonant
+      // Remington and Kruti Dev type ि first, before its consonant. Until the consonant
       // arrives the lone sign matches nothing, so the live count would flash
       // a mistake on every such syllable. Leave it out of the live count only.
-      if (!forSubmit && isHindi && hindiLayout === 'remington' && pendingIRef.current && liveText.endsWith(PENDING_I)) {
+      if (!forSubmit && isHindi && (hindiLayout === 'remington' || hindiLayout === 'krutidev') && pendingIRef.current && liveText.endsWith(PENDING_I)) {
         liveText = liveText.slice(0, -1);
         if (liveText.endsWith(HALANT_SIGN)) liveText = liveText.slice(0, -1);
       }
@@ -636,7 +636,7 @@ export const useTypingTest = (config: TestConfig) => {
   const handleHindiLayoutChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     if (isRunning) return;
     const v = e.target.value;
-    setHindiLayout(v === 'inscript' || v === 'system' ? v : 'remington');
+    setHindiLayout(v === 'inscript' || v === 'krutidev' || v === 'system' ? v : 'remington');
     pendingIRef.current = false;
   };
 

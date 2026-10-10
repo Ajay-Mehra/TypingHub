@@ -58,7 +58,7 @@ export interface TypingEngineConfig {
   /** The exam also has a Hindi typing test: shows Language on the same test. */
   hindiMinWpm?: number;
   defaultLanguage?: 'english' | 'hindi';
-  hindiLayout?: 'remington' | 'inscript';
+  hindiLayout?: 'remington' | 'krutidev' | 'inscript';
   /** Hindi accuracy cut-off when it differs from English. */
   hindiMinAccuracy?: number;
   /** How the exam judges an attempt (see typing/examProfiles.ts). */
@@ -217,7 +217,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
     ? 'Start typing here...'
     : hindiLayout === 'system'
       ? 'Type in Hindi with your phone or computer keyboard...'
-      : `Start typing here... (${hindiLayout === 'inscript' ? 'Inscript' : 'Remington'} keys — keep your keyboard on English)`;
+      : `Start typing here... (${hindiLayout === 'inscript' ? 'Inscript' : hindiLayout === 'krutidev' ? 'Kruti Dev' : 'Remington'} keys — keep your keyboard on English)`;
 
   return (
     <>
@@ -255,6 +255,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                       disabled={isRunning}
                     >
                       <option value="remington">Remington GAIL</option>
+                      <option value="krutidev">Kruti Dev</option>
                       <option value="inscript">Inscript</option>
                       <option value="system">Phone keyboard</option>
                     </select>

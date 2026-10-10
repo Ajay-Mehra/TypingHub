@@ -9,6 +9,8 @@ const config = {
   timeLimit: 600,
   passageCategory: 'DSSSB LDC',
   hindiMinWpm: 30,
+  // DSSSB's notice names KrutiDev for Hindi.
+  hindiLayout: 'krutidev' as const,
   qualificationCriteria: {
     minWpm: 35,
     minAccuracy: 93

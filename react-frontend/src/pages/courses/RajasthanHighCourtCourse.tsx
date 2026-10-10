@@ -10,6 +10,7 @@ const RajasthanHighCourtCourse: React.FC = () => {
       timeLimit={300}
       passageCategory="Rajasthan High Court Course"
       hindiMinWpm={25}
+      hindiLayout="krutidev"
       qualificationCriteria={{
         minWpm: 25,
         minAccuracy: 85

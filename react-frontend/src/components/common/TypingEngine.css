@@ -1559,8 +1559,15 @@ body.feedback-open {
     min-width: 60px;
   }
 
+  /* When the row is wider than the screen it scrolls; the countdown stays
+     pinned to the right edge so it is never scrolled out of view. The
+     header-coloured shadow covers the menus passing beneath it. */
   .typing-test-container .test-header .timer {
     flex: 0 0 auto;
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    box-shadow: -10px 0 6px -2px #e3f2fd, 0 1px 3px rgba(0, 0, 0, 0.1);
   }
 }
 
@@ -1581,7 +1588,10 @@ body.feedback-open {
     min-width: 90px;
   }
 
+  /* A select keeps its own width inside a flex row, so the Passage menu
+     is given a width that follows the screen instead. */
   .typing-test-container #passage-selector {
     min-width: 50px;
+    width: clamp(70px, 11vw, 185px);
   }
 }

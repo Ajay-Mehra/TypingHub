@@ -9,6 +9,8 @@ const config = {
   timeLimit: 600,
   passageCategory: 'HP Court Clerk',
   hindiMinWpm: 25,
+  // The court tests Hindi in Kruti Dev 10.
+  hindiLayout: 'krutidev' as const,
   qualificationCriteria: {
     minWpm: 30,
     minAccuracy: 90

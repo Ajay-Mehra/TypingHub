@@ -10,6 +10,7 @@ const RSMSSBLDCCourse: React.FC = () => {
       timeLimit={600}
       passageCategory="RSMSSB LDC Course"
       hindiMinWpm={25}
+      hindiLayout="krutidev"
       qualificationCriteria={{
         minWpm: 28,
         minAccuracy: 85

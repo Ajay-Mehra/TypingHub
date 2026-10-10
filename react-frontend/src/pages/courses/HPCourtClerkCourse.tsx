@@ -10,6 +10,7 @@ const HPCourtClerkCourse: React.FC = () => {
       timeLimit={600}
       passageCategory="HP Court Clerk Course"
       hindiMinWpm={25}
+      hindiLayout="krutidev"
       qualificationCriteria={{
         minWpm: 30,
         minAccuracy: 90
