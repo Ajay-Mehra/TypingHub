@@ -407,6 +407,23 @@ app.get('/.well-known/api-catalog', (req, res, next) => {
   next();
 });
 
+// Digital Asset Links for the Play Store app (Trusted Web Activity). The
+// package and the signing-key SHA-256 fingerprints come from the Play Console,
+// so they live in the environment; without them this stays a 404.
+app.get('/.well-known/assetlinks.json', (req, res, next) => {
+  const packageName = (process.env.ANDROID_TWA_PACKAGE || '').trim();
+  const fingerprints = (process.env.ANDROID_TWA_SHA256 || '')
+    .split(',')
+    .map((f) => f.trim().toUpperCase())
+    .filter((f) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(f));
+  if (!/^[a-zA-Z][\w]*(\.[a-zA-Z][\w]*)+$/.test(packageName) || !fingerprints.length) return next();
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.type('application/json').send(JSON.stringify([{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: packageName, sha256_cert_fingerprints: fingerprints }
+  }]));
+});
+
 // Plain markdown pricing specification
 app.get('/pricing.md', (req, res, next) => {
   if (sendFrontendFile('pricing.md', 'text/markdown; charset=utf-8', res)) return;

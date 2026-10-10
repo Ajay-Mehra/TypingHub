@@ -116,13 +116,13 @@ select:focus {
   font-size: 14px;
   font-weight: 500;
   color: #fff;
-  background: #ef5350;
+  background: #c62828;
   padding: 6px 10px;
   border-radius: 6px;
 }
 
 .timer.low-time {
-  background: #d32f2f;
+  background: #b71c1c;
 }
 
 .sample-text-container {

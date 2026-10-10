@@ -303,7 +303,8 @@ select:focus {
   font-size: 14px;
   font-weight: 600;
   color: #fff;
-  background: #ef5350;
+  /* #c62828 keeps white text at 5.6:1 (the old #ef5350 was 3.5:1). */
+  background: #c62828;
   padding: 4px 8px;
   /* Tighter padding */
   border-radius: 4px;
@@ -317,8 +318,18 @@ select:focus {
 }
 
 .timer.low-time {
-  background: #d32f2f;
-  animation: pulse 1s infinite;
+  background: #b71c1c;
+  /* A ring pulses around the timer; the digits themselves never fade. */
+  animation: timer-ring 1s ease-out infinite;
+}
+
+@keyframes timer-ring {
+  0% { box-shadow: 0 0 0 0 rgba(183, 28, 28, 0.55); }
+  100% { box-shadow: 0 0 0 7px rgba(183, 28, 28, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer.low-time { animation: none; }
 }
 
 /* Sample text container with improved styling - TCS iON / NTA Real Exam Layout */
@@ -1594,4 +1605,24 @@ body.feedback-open {
     min-width: 50px;
     width: clamp(70px, 11vw, 185px);
   }
+}
+
+/* Course passages that need a sign-in or a purchase (instead of a sample). */
+.passage-access-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 4px 2px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13.5px;
+  color: #1e293b;
+}
+
+.passage-access-note p {
+  margin: 0;
+}
+
+.passage-access-note .btn {
+  text-decoration: none;
 }

@@ -172,7 +172,7 @@
 
 .timer.low-time {
   background: #991b1b;
-  animation: pulse 1s infinite;
+  animation: timer-ring 1s ease-out infinite;
 }
 
 /* Typing area — size, font and colour are owned by TypingEngine.css; only the

@@ -16,7 +16,10 @@ import {
   faShieldAlt,
   faLanguage,
 } from '@fortawesome/free-solid-svg-icons';
+import { Link } from 'react-router-dom';
 import { useTypingTest } from '../../hooks/useTypingTest';
+import { useAuth } from '../../contexts/AuthContext';
+import UserAuthModal from '../Auth/UserAuthModal';
 import { ExamEvaluation } from '../../typing/examProfiles';
 import TypingReportModal from './TypingReportModal';
 import './TypingEngine.css';
@@ -106,6 +109,8 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
 
   const {
     passages,
+    passageAccess,
+    reloadPassages,
     selectedPassageIndex,
     isRunning,
     isPaused,
@@ -148,6 +153,15 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   } = useTypingTest(engineConfig);
 
   const autoStartedRef = useRef(false);
+  // Live counters stay hidden in Paper Typing until the result, as in the exam.
+  const paperHidden = examMode === 'Paper Typing' && !isSubmitted;
+  const { isAuthenticated } = useAuth();
+  const [showSignIn, setShowSignIn] = useState(false);
+  // Signing in (or a purchase in another tab) can open course passages.
+  useEffect(() => {
+    if (isAuthenticated && passageAccess !== 'ok') reloadPassages();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
   useEffect(() => {
     if (autoStart && !autoStartedRef.current && passages.length > 0 && !isRunning && !isSubmitted) {
       autoStartedRef.current = true;
@@ -381,6 +395,23 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
               onDragStart={handleDragStart}
               onDrop={handleDrop}
             >
+              {passageAccess !== 'ok' && (
+                <div className="passage-access-note" role="status">
+                  {passageAccess === 'signin' ? (
+                    <>
+                      <p>These passages are part of a paid course. Sign in with the account you bought it on to open them.</p>
+                      <button type="button" className="btn btn-primary" onClick={() => setShowSignIn(true)}>
+                        Sign in
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <p>This account does not have this course, or its access period has ended.</p>
+                      <Link to="/typing-course" className="btn btn-primary">See course plans</Link>
+                    </>
+                  )}
+                </div>
+              )}
               <p ref={sampleTextRef} className={`sample-text${isHindi ? ' is-hindi' : ''}`} lang={isHindi ? 'hi' : undefined} />
             </div>
 
@@ -495,59 +526,68 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
               <span>
                 {ICON_KEYBOARD} Gross Speed
               </span>
-              <span>{typingStats.grossSpeed} WPM</span>
+              <span>{paperHidden ? '—' : `${typingStats.grossSpeed} WPM`}</span>
             </div>
             <div className="metric-block primary-stat">
               <span>
                 {ICON_KEYBOARD} Net Speed
               </span>
-              <span>{typingStats.netSpeed} WPM</span>
+              <span>{paperHidden ? '—' : `${typingStats.netSpeed} WPM`}</span>
             </div>
             <div className="metric-block primary-stat">
               <span>
                 {ICON_CHECK_ICON} Accuracy (Char)
               </span>
-              <span>{typingStats.accuracy}%</span>
+              <span>{paperHidden ? '—' : `${typingStats.accuracy}%`}</span>
             </div>
             <div className="metric-block secondary-stat">
               <span>
                 {ICON_CHECK_ICON} Accuracy (Word)
               </span>
-              <span>{typingStats.wordAccuracy}%</span>
+              <span>{paperHidden ? '—' : `${typingStats.wordAccuracy}%`}</span>
             </div>
             <div className="metric-block">
               <span>
                 {ICON_EXCLAMATION_TRIANGLE} Total Mistakes
               </span>
-              <span>{typingStats.mistakes}</span>
+              <span>{paperHidden ? '—' : `${typingStats.mistakes}`}</span>
             </div>
             <div className="metric-block">
               <span>
                 {ICON_BACKSPACE} Backspaces
               </span>
-              <span>{typingStats.backspaces}</span>
+              <span>{paperHidden ? '—' : `${typingStats.backspaces}`}</span>
             </div>
             <div className="metric-block">
               <span>
                 {ICON_FILE_ALT} Total Words
               </span>
-              <span>{typingStats.totalWords}</span>
+              <span>{paperHidden ? '—' : `${typingStats.totalWords}`}</span>
             </div>
             <div className="metric-block">
               <span>
                 {ICON_CHECK_ICON} Correct Words
               </span>
-              <span>{typingStats.correctWords}</span>
+              <span>{paperHidden ? '—' : `${typingStats.correctWords}`}</span>
             </div>
             <div className="metric-block">
               <span>
                 {ICON_EXCLAMATION_TRIANGLE} Incorrect Words
               </span>
-              <span>{typingStats.incorrectWords}</span>
+              <span>{paperHidden ? '—' : `${typingStats.incorrectWords}`}</span>
             </div>
           </div>
         </div>
       </div>
+
+      {passageAccess === 'signin' && (
+        <UserAuthModal
+          isOpen={showSignIn}
+          onClose={() => setShowSignIn(false)}
+          modalType="login"
+          redirectOnSuccess={false}
+        />
+      )}
 
       <TypingReportModal
         report={forensicReport}

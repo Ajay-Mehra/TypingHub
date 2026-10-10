@@ -346,7 +346,7 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
       </div>
       <div className="ct-support-actions">
         <a
-          href="https://whatsapp.com/channel/0029Vb4qN6q1Hspz0VdYyC1v"
+          href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V"
           target="_blank"
           rel="noopener noreferrer"
           className="th-btn th-btn--sm th-btn--secondary"

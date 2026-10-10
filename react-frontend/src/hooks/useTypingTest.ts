@@ -163,6 +163,9 @@ export const useTypingTest = (config: TestConfig) => {
   const [idleTime, setIdleTime] = useState(0);
   const [examMode, setExamMode] = useState<'Paper Typing' | 'Screen Typing'>('Screen Typing');
   const [backspaceEnabled, setBackspaceEnabled] = useState(!config.disableBackspace);
+  // Course passages need a session (401) and a purchase (403); the page then
+  // explains that instead of offering a sample passage.
+  const [passageAccess, setPassageAccess] = useState<'ok' | 'signin' | 'locked'>('ok');
 
   const timerIntervalRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const idleIntervalRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
@@ -203,6 +206,7 @@ export const useTypingTest = (config: TestConfig) => {
     // A page's own passage (Create Test, live exams, competitions) is shown as
     // given, whatever its script.
     if (config.customPassage) return allPassages;
+    if (passageAccess !== 'ok') return [];
     if (!isHindi) {
       // A category with only Hindi passages still types English in English.
       // While the list is still loading there is nothing to start on yet.
@@ -217,7 +221,7 @@ export const useTypingTest = (config: TestConfig) => {
     if (own.length > 0) return own;
     if (hindiFallback && hindiFallback.length > 0) return hindiFallback;
     return [DEFAULT_HINDI_PASSAGE];
-  }, [allPassages, hindiFallback, isHindi, config.customPassage]);
+  }, [allPassages, hindiFallback, isHindi, config.customPassage, passageAccess]);
 
   const criteria = useMemo(
     () => (isHindi
@@ -473,10 +477,17 @@ export const useTypingTest = (config: TestConfig) => {
         `${API_CONFIG.BASE_URL}/passages/test/${encodeURIComponent(config.passageCategory)}`,
         token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
       );
+      if (response.status === 401 || response.status === 403) {
+        setPassageAccess(response.status === 401 ? 'signin' : 'locked');
+        setAllPassages([]);
+        return;
+      }
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
+      setPassageAccess('ok');
       setAllPassages(data?.length > 0 ? data : [DEFAULT_PASSAGE]);
     } catch {
+      setPassageAccess('ok');
       setAllPassages([DEFAULT_PASSAGE]);
     }
   }, [config.passageCategory, config.customPassage]);
@@ -489,7 +500,7 @@ export const useTypingTest = (config: TestConfig) => {
   }, [getPassageContent, buildPassageDom]);
 
   const startTest = useCallback(() => {
-    if (isRunning) return;
+    if (isRunning || !getPassageContent()) return;
     resetCounters();
     const now = Date.now();
     setIsRunning(true);
@@ -921,6 +932,8 @@ export const useTypingTest = (config: TestConfig) => {
 
   return {
     passages,
+    passageAccess,
+    reloadPassages: fetchPassages,
     selectedPassageIndex,
     isRunning,
     isPaused,
