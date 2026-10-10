@@ -61,7 +61,9 @@ describe('TypingHub Engine - FULL EXHAUSTIVE TEST SUITE', () => {
 
       expect(result.passageHighlights[0]).toBe('correct'); // 'f'
       expect(result.passageHighlights[1]).toBe('correct'); // 'o'
-      expect(result.passageHighlights[2]).toBe('correct'); // 'x'
+      // The extra letter has no passage letter of its own, so it marks its
+      // neighbour: the word must not look perfect while costing a mistake.
+      expect(result.passageHighlights[2]).toBe('error'); // 'x'
       expect(result.ops.some(o => o.type === 'extra_char')).toBe(true);
     });
 
@@ -72,7 +74,7 @@ describe('TypingHub Engine - FULL EXHAUSTIVE TEST SUITE', () => {
 
       expect(result.passageHighlights[0]).toBe('correct');
       expect(result.passageHighlights[1]).toBe('correct');
-      expect(result.passageHighlights[2]).toBe('correct');
+      expect(result.passageHighlights[2]).toBe('error');
       const extraOps = result.ops.filter(o => o.type === 'extra_char');
       expect(extraOps.length).toBe(4);
     });

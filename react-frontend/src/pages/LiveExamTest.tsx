@@ -79,7 +79,9 @@ const LiveExamTest: React.FC = () => {
     customPassage: attempt.passage,
     // The exam decides; the student cannot change it.
     disableBackspace: attempt.backspaceAllowed === false,
-    lockBackspaceSetting: true
+    lockBackspaceSetting: true,
+    // A Hindi live exam types through the Hindi layouts, as on the exam pages.
+    ...(attempt.language === 'Hindi' ? { hindiMinWpm: QUALIFICATION.minWpm, defaultLanguage: 'hindi' as const } : {})
   } : null), [attempt]);
 
   const head = (title: string) => (

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { API_CONFIG } from '../config/api';
 import { getAccessToken } from '../utils/authToken';
 import { alignTexts } from '../typing/alignText';
+import { ExamEvaluation } from '../typing/examProfiles';
 import { alignmentToTypingStats, buildForensicReport } from '../typing/buildForensicReport';
 import { ForensicReport, PassageHighlight, SscTypingStats } from '../typing/alignmentTypes';
 import { applyHindiKey, HindiLayout, isDevanagariText } from '../typing/hindiKeymaps';
@@ -36,10 +37,18 @@ interface TestConfig {
   defaultLanguage?: TypingLanguage;
   /** The layout the exam prescribes for Hindi; phones still use their own keyboard. */
   hindiLayout?: Exclude<HindiLayout, 'system'>;
+  /** Hindi accuracy cut-off when it differs from English (Patna HC: 85%). */
+  hindiMinAccuracy?: number;
+  /** How the exam judges an attempt (see typing/examProfiles.ts). */
+  evaluation?: ExamEvaluation;
 }
 
 /** Free Hindi passages used when an exam's own category has none in Hindi. */
 const HINDI_FALLBACK_CATEGORY = 'Hindi Typing Test';
+// More text than one keyboard commit can add in a single input event.
+const MAX_INSERT_CHARS = 30;
+const PENDING_I = 'ि';
+const HALANT_SIGN = '्';
 
 const DEFAULT_PASSAGE: PassageItem = {
   id: 0,
@@ -170,15 +179,30 @@ export const useTypingTest = (config: TestConfig) => {
   const previousHighlightsRef = useRef<PassageHighlight[]>([]);
   const lastKeypressTimeRef = useRef(Date.now());
   const IDLE_THRESHOLD_SEC = 10;
+  // Set by a Backspace/Delete keydown (already counted) until its input event.
+  const deleteKeyRef = useRef(false);
+  // The passage of the running attempt: a passage list that arrives late
+  // (the Hindi fallback, a slow course fetch) must not replace it mid-test.
+  const runPassageRef = useRef<string | null>(null);
+  const isRunningRef = useRef(false);
 
   // NFC on both sides, so a precomposed nukta letter (क़) typed by an IME
-  // matches the same letter stored as consonant + nukta in a passage.
+  // matches the same letter stored as consonant + nukta in a passage. Invisible
+  // joiners some Hindi keyboards insert (ZWJ/ZWNJ, soft hyphen) are dropped:
+  // the word looks identical on screen.
   const normalizeQuotes = (text: string) =>
-    text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').normalize('NFC');
+    text
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, '')
+      .normalize('NFC');
 
   // English list hides Hindi passages; the Hindi list uses the exam's own Hindi
   // passages, else the shared Hindi set, else a built-in one.
   const passages = useMemo<PassageItem[]>(() => {
+    // A page's own passage (Create Test, live exams, competitions) is shown as
+    // given, whatever its script.
+    if (config.customPassage) return allPassages;
     if (!isHindi) {
       // A category with only Hindi passages still types English in English.
       const english = allPassages.filter((p) => !isDevanagariText(p.content));
@@ -191,13 +215,17 @@ export const useTypingTest = (config: TestConfig) => {
     if (own.length > 0) return own;
     if (hindiFallback && hindiFallback.length > 0) return hindiFallback;
     return [DEFAULT_HINDI_PASSAGE];
-  }, [allPassages, hindiFallback, isHindi]);
+  }, [allPassages, hindiFallback, isHindi, config.customPassage]);
 
   const criteria = useMemo(
     () => (isHindi
-      ? { ...config.qualificationCriteria, minWpm: config.hindiMinWpm as number }
+      ? {
+        ...config.qualificationCriteria,
+        minWpm: config.hindiMinWpm as number,
+        minAccuracy: config.hindiMinAccuracy ?? config.qualificationCriteria.minAccuracy,
+      }
       : config.qualificationCriteria),
-    [isHindi, config.qualificationCriteria, config.hindiMinWpm]
+    [isHindi, config.qualificationCriteria, config.hindiMinWpm, config.hindiMinAccuracy]
   );
 
   const formatTime = (seconds: number) => {
@@ -254,6 +282,8 @@ export const useTypingTest = (config: TestConfig) => {
 
   const buildPassageDom = useCallback((text: string) => {
     if (!sampleTextRef.current) return;
+    // A new attempt, passage or language starts at the top of the passage.
+    if (sampleTextContainerRef.current) sampleTextContainerRef.current.scrollTop = 0;
 
     // Starting/restarting normally uses the passage already on screen. Reuse
     // its nodes: rebuilding thousands of spans during focus delayed the tap.
@@ -354,16 +384,19 @@ export const useTypingTest = (config: TestConfig) => {
 
     for (let k = 0; k < chars.length && k < ranges.length; k++) {
       if (ranges[k][1] > lastActive) {
+        // The next letter to type, so a new line is in view before its first
+        // key, plus one line of read-ahead below it.
+        const character = chars[Math.min(k + 1, chars.length - 1)];
         // scrollIntoView also scrolls the page, pulling a phone's focused
         // keyboard/input away on every keystroke. Move only the passage pane.
-        const character = chars[k];
         const pane = container.getBoundingClientRect();
         const caret = character.getBoundingClientRect();
         const scale = container.offsetHeight ? pane.height / container.offsetHeight : 1;
         const top = pane.top + container.clientTop * scale;
         const bottom = top + container.clientHeight * scale;
+        const lookahead = caret.height;
         if (caret.top < top) container.scrollTop += (caret.top - top) / scale;
-        else if (caret.bottom > bottom) container.scrollTop += (caret.bottom - bottom) / scale;
+        else if (caret.bottom + lookahead > bottom) container.scrollTop += (caret.bottom + lookahead - bottom) / scale;
         break;
       }
     }
@@ -371,11 +404,24 @@ export const useTypingTest = (config: TestConfig) => {
 
   const runAlignment = useCallback(
     (text: string, forSubmit = false) => {
-      const passage = getPassageContent();
-      if (!passage) return null;
+      const ownPassage = runPassageRef.current ?? getPassageContent();
+      if (!ownPassage) return null;
+      // Where the exam allows retyping from the top after finishing, the
+      // second pass is aligned against a second copy, not scored as extras.
+      const passage = config.evaluation?.allowRetype && text.length > ownPassage.length
+        ? `${ownPassage} ${ownPassage}`
+        : ownPassage;
 
-      const lastWordIncomplete = !forSubmit && text.length > 0 && !text.endsWith(' ');
-      const alignment = alignTexts(passage, text, lastWordIncomplete);
+      let liveText = text;
+      // Remington types ि first, before its consonant. Until the consonant
+      // arrives the lone sign matches nothing, so the live count would flash
+      // a mistake on every such syllable. Leave it out of the live count only.
+      if (!forSubmit && isHindi && hindiLayout === 'remington' && pendingIRef.current && liveText.endsWith(PENDING_I)) {
+        liveText = liveText.slice(0, -1);
+        if (liveText.endsWith(HALANT_SIGN)) liveText = liveText.slice(0, -1);
+      }
+      const lastWordIncomplete = !forSubmit && liveText.length > 0 && !liveText.endsWith(' ');
+      const alignment = alignTexts(passage, liveText, lastWordIncomplete);
       const elapsedSec = getElapsedSeconds();
 
       const stats = alignmentToTypingStats(
@@ -390,7 +436,7 @@ export const useTypingTest = (config: TestConfig) => {
 
       return { alignment, stats };
     },
-    [getPassageContent, getElapsedSeconds, backspaceCount, idleTime, criteria, config.timeLimit]
+    [getPassageContent, getElapsedSeconds, backspaceCount, idleTime, criteria, config.timeLimit, isHindi, hindiLayout, config.evaluation]
   );
 
   const processTyping = useCallback(
@@ -453,7 +499,8 @@ export const useTypingTest = (config: TestConfig) => {
     // frozen clock would carry over and elapsed time would read as 0 forever.
     pausedAtRef.current = null;
     setTimeLeft(selectedDuration);
-    buildPassageDom(getPassageContent());
+    runPassageRef.current = getPassageContent();
+    buildPassageDom(runPassageRef.current);
 
     if (typingAreaRef.current) {
       typingAreaRef.current.readOnly = false;
@@ -497,6 +544,7 @@ export const useTypingTest = (config: TestConfig) => {
     pausedAtRef.current = null;
     setTimeLeft(selectedDuration);
     resetCounters();
+    runPassageRef.current = null;
     buildPassageDom(getPassageContent());
 
     if (typingAreaRef.current) {
@@ -522,7 +570,12 @@ export const useTypingTest = (config: TestConfig) => {
           backspaceCount,
           criteria.minWpm,
           criteria.minAccuracy,
-          config.timeLimit
+          selectedDuration,
+          {
+            evaluation: config.evaluation,
+            passageWords: (runPassageRef.current ?? getPassageContent()).split(' ').filter(Boolean).length,
+            testName: config.testName,
+          }
         )
       );
       setTypingStats(
@@ -533,7 +586,12 @@ export const useTypingTest = (config: TestConfig) => {
           idleTime,
           criteria.minWpm,
           criteria.minAccuracy,
-          config.timeLimit
+          selectedDuration,
+          {
+            evaluation: config.evaluation,
+            passageWords: (runPassageRef.current ?? getPassageContent()).split(' ').filter(Boolean).length,
+            testName: config.testName,
+          }
         )
       );
     }
@@ -546,7 +604,10 @@ export const useTypingTest = (config: TestConfig) => {
     backspaceCount,
     idleTime,
     criteria,
-    config.timeLimit,
+    selectedDuration,
+    config.evaluation,
+    config.testName,
+    getPassageContent,
   ]);
 
   // Always points at the latest submitTest, so the countdown interval can call
@@ -606,17 +667,39 @@ export const useTypingTest = (config: TestConfig) => {
   const handleTypingChange = useCallback(
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       if (!isRunning || isPaused) return;
+      const next = e.target.value;
+      const native = e.nativeEvent as InputEvent;
+      const inputType = native.inputType || '';
+      const composing = native.isComposing || inputType === 'insertCompositionText';
+      const keyDeleted = deleteKeyRef.current;
+      deleteKeyRef.current = false;
+      // Text that arrives without typing — a clipboard chip, drag and drop,
+      // voice typing, a text expander — is refused like a paste. A phone
+      // keyboard commits one word at a time, well under the limit.
+      // React puts the controlled value back when the change is skipped.
+      if (/^insertFrom(Paste|Drop|Yank|PasteAsQuotation)$/.test(inputType)) return;
+      let same = 0;
+      const limit = Math.min(next.length, typedText.length);
+      while (same < limit && next.charCodeAt(same) === typedText.charCodeAt(same)) same++;
+      const removed = typedText.length - same;
+      const added = next.length - same;
+      if (!composing && added - removed > MAX_INSERT_CHARS) return;
       // With Backspace off the typed text can only grow. Typing over a
       // selection, undo, a phone keyboard's delete key (keyCode 229) or its
       // autocorrect would otherwise remove letters without a Backspace press.
-      // React puts the controlled value back when the change is skipped. A
-      // phone keyboard still composing the current word may rewrite that word.
-      if (!backspaceEnabled && !e.target.value.startsWith(typedText)) {
-        const composing = (e.nativeEvent as InputEvent).isComposing;
+      // A phone keyboard still composing the current word may rewrite that word.
+      if (!backspaceEnabled && !next.startsWith(typedText)) {
         const wordStart = typedText.lastIndexOf(' ') + 1;
-        if (!composing || !e.target.value.startsWith(typedText.slice(0, wordStart))) return;
+        if (!composing || !next.startsWith(typedText.slice(0, wordStart))) return;
       }
-      commitTypedText(e.target.value);
+      // Backspace and Delete presses are counted on keydown. Deletions that
+      // never send one (undo, typing over a selection, a phone keyboard's
+      // delete key) are counted here by the letters they removed.
+      if (backspaceEnabled && !keyDeleted && removed > 0 &&
+          (inputType.startsWith('delete') || inputType === 'historyUndo' || (!composing && inputType !== 'insertReplacementText'))) {
+        setBackspaceCount((prev) => prev + removed);
+      }
+      commitTypedText(next);
     },
     [isRunning, isPaused, backspaceEnabled, typedText, commitTypedText]
   );
@@ -635,7 +718,7 @@ export const useTypingTest = (config: TestConfig) => {
         e.preventDefault();
         return;
       }
-      if (e.ctrlKey && ['a', 'c', 'v', 'x', 'z'].includes(e.key.toLowerCase())) {
+      if ((e.ctrlKey || e.metaKey) && ['a', 'c', 'v', 'x', 'y', 'z'].includes(e.key.toLowerCase())) {
         e.preventDefault();
         return;
       }
@@ -658,13 +741,11 @@ export const useTypingTest = (config: TestConfig) => {
       ) {
         const el = typingAreaRef.current;
         const value = el ? el.value : typedText;
-        const selStart = el?.selectionStart ?? value.length;
-        const selEnd = el?.selectionEnd ?? value.length;
-        // Typing over a selection deletes it, which is a correction.
-        if (!backspaceEnabled && selStart !== selEnd) {
-          e.preventDefault();
-          return;
-        }
+        // With Backspace off a key always types at the end, as on a
+        // typewriter: a mouse-placed caret or a selection cannot be used to
+        // insert or replace letters in earlier words.
+        const selStart = backspaceEnabled ? el?.selectionStart ?? value.length : value.length;
+        const selEnd = backspaceEnabled ? el?.selectionEnd ?? value.length : value.length;
         const base = value.slice(0, selStart) + value.slice(selEnd);
         const next = applyHindiKey(hindiLayout, { text: base, caret: selStart, pendingI: pendingIRef.current }, e.code, e.shiftKey, e.key);
         if (next) {
@@ -686,6 +767,7 @@ export const useTypingTest = (config: TestConfig) => {
           e.preventDefault();
           return;
         }
+        deleteKeyRef.current = true;
         const el = typingAreaRef.current;
         if (el) {
           const selStart = el.selectionStart ?? 0;
@@ -746,6 +828,13 @@ export const useTypingTest = (config: TestConfig) => {
   }, [fetchPassages]);
 
   useEffect(() => {
+    isRunningRef.current = isRunning;
+  }, [isRunning]);
+
+  useEffect(() => {
+    // The running attempt keeps its passage until it ends.
+    if (isRunningRef.current && runPassageRef.current !== null) return;
+    runPassageRef.current = null;
     if (passages.length > 0) displayPassage();
   }, [passages, selectedPassageIndex, displayPassage]);
 
@@ -765,7 +854,7 @@ export const useTypingTest = (config: TestConfig) => {
     // interval on EVERY keystroke (submitTest is a useCallback over typedText),
     // so a candidate typing continuously never let a 500ms tick fire: the clock
     // appeared frozen and the time-up auto-submit never ran.
-    timerIntervalRef.current = setInterval(() => {
+    const tick = () => {
       if (!startTimeRef.current) return;
       const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
       const remaining = Math.max(0, selectedDuration - elapsed);
@@ -773,10 +862,24 @@ export const useTypingTest = (config: TestConfig) => {
       if (remaining <= 0) {
         submitTestRef.current?.();
       }
-    }, 500);
+    };
+    timerIntervalRef.current = setInterval(tick, 500);
+    // A phone app switch, a locked screen or a throttled background tab
+    // stops the interval; check the clock the moment the page is back.
+    const onVisible = () => { if (document.visibilityState === 'visible') tick(); };
+    document.addEventListener('visibilitychange', onVisible);
+    // The browser's own leave-page prompt, so a back gesture or a reload
+    // does not silently throw away a running attempt.
+    const onBeforeUnload = (ev: BeforeUnloadEvent) => {
+      ev.preventDefault();
+      ev.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
 
     return () => {
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('beforeunload', onBeforeUnload);
     };
   }, [isRunning, isPaused, selectedDuration]);
 

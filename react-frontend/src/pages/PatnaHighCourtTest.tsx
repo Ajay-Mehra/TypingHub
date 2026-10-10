@@ -10,7 +10,11 @@ const config = {
   passageCategory: 'Patna High Court',
   hindiMinWpm: 30,
   hindiLayout: 'remington' as const,
-  qualificationCriteria: { minWpm: 40, minAccuracy: 95 }
+  qualificationCriteria: { minWpm: 40, minAccuracy: 95 },
+  // The court's own FAQ gives 85% accuracy for the Hindi test.
+  hindiMinAccuracy: 85,
+  // The page's speed and accuracy are TypingHub practice targets.
+  evaluation: { practiceTarget: true },
 };
 
 const PatnaHighCourtTest: React.FC = () => (

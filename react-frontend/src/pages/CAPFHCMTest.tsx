@@ -13,7 +13,9 @@ const config = {
   qualificationCriteria: {
     minWpm: 35,
     minAccuracy: 95
-  }
+  },
+  // Mistakes up to 5% of words typed are allowed; 10 words off for each one beyond.
+  evaluation: { profile: { kind: 'allowance' as const, allowancePct: 5, wordsPerMistake: 10, source: 'CAPF HC (Ministerial) skill test' } },
 };
 
 const PAGE_TITLE = 'CAPF HCM Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub';

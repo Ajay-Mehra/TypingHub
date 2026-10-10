@@ -12,7 +12,9 @@ const config = {
   qualificationCriteria: {
     minWpm: 30,
     minAccuracy: 90
-  }
+  },
+  // The instructions permit only 10% mistakes.
+  evaluation: { profile: { kind: 'mistakePct' as const, maxPct: 10, source: 'HP High Court typing instructions (practice estimate)' } },
 };
 
 const PAGE_TITLE = 'HP Court Clerk Typing Test in Hindi & English — Free Practice | TypingHub';

@@ -12,7 +12,9 @@ const config = {
   qualificationCriteria: {
     minWpm: 30,
     minAccuracy: 85
-  }
+  },
+  // CPCT counts only correctly typed words: NWPM = correct words ÷ minutes.
+  evaluation: { profile: { kind: 'nwpm' as const, source: 'MP CPCT assessment formula' } },
 };
 
 const MPCPCTTest: React.FC = () => (

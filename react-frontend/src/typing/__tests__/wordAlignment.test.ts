@@ -90,4 +90,69 @@ describe('word alignment counts each slip once', () => {
     expect(r.breakdown.totalWeightedErrors).toBe(1);
     expect(r.correctWords).toBe(400);
   });
+
+  it('resyncs after skipping more than a full band of words', () => {
+    const words = Array.from({ length: 400 }, (_, i) => `w${i}`);
+    const passage = words.join(' ');
+    const typed = [...words.slice(0, 100), ...words.slice(160, 380)].join(' ');
+    const r = alignTexts(passage, typed);
+    expect(r.breakdown.missingWords).toBe(60);
+    expect(r.breakdown.totalWeightedErrors).toBe(60);
+    expect(r.correctWords).toBe(320);
+  });
+
+  it('counts a retyped block once per extra word', () => {
+    const words = Array.from({ length: 300 }, (_, i) => `w${i}`);
+    const typed = [...words.slice(0, 150), ...words.slice(100, 300)].join(' ');
+    const r = alignTexts(words.join(' '), typed);
+    expect(r.breakdown.extraWords).toBe(50);
+    expect(r.breakdown.totalWeightedErrors).toBe(50);
+    expect(r.correctWords).toBe(300);
+  });
+
+  it('settles a skipped line as omissions once two later words are typed', () => {
+    const words = Array.from({ length: 200 }, (_, i) => `w${i}`);
+    const typed = [...words.slice(0, 80), ...words.slice(96, 99)].join(' ') + ' ';
+    const r = alignTexts(words.join(' '), typed);
+    expect(r.breakdown.missingWords).toBe(16);
+    expect(r.correctWords).toBe(83);
+  });
+
+  it('keeps aligning when typing runs far past the passage end', () => {
+    const words = Array.from({ length: 60 }, (_, i) => `w${i}`);
+    const extra = Array.from({ length: 60 }, (_, i) => `x${i}`);
+    const typed = [...words.slice(0, 20), ...words.slice(30), ...extra].join(' ');
+    const r = alignTexts(words.join(' '), typed);
+    expect(r.breakdown.missingWords).toBe(10);
+    expect(r.breakdown.extraWords).toBe(60);
+    expect(r.correctWords).toBe(50);
+  });
+
+  it('counts a letter typed as a punctuation key as a full mistake', () => {
+    expect(alignTexts('hello world', 'he;lo world').breakdown.totalWeightedErrors).toBe(1);
+    expect(alignTexts('the quick brown', 'the ;;;;; brown').breakdown.totalWeightedErrors).toBe(1);
+    expect(alignTexts('The dog ran fast', 'The dog. ran fast').breakdown.totalWeightedErrors).toBe(0.5);
+  });
+
+  it('marks a word with an extra letter or a missing space in red', () => {
+    const r = alignTexts('the quick brown fox', 'the quickk brown fox');
+    expect(r.passageHighlights.slice(4, 9)).toContain('error');
+    const m = alignTexts('the note book is here', 'the notebook is here');
+    expect(m.passageHighlights.slice(4, 13)).toContain('error');
+  });
+
+  it('counts wrong words in the report breakdown', () => {
+    const b = alignTexts('the quick brown fox', 'xq zzv kkkk ppp').breakdown;
+    expect(b.wrongWords).toBe(4);
+    expect(b.totalWeightedErrors).toBe(4);
+  });
+
+  it('treats spacing slips with case or hyphen as half mistakes', () => {
+    expect(alignTexts('a well-known fact', 'a well known fact').breakdown.totalWeightedErrors).toBe(0.5);
+    expect(alignTexts('the Notebook is here', 'the note book is here').breakdown.totalWeightedErrors).toBe(1);
+  });
+
+  it('counts two swapped words as one half mistake', () => {
+    expect(alignTexts('I hope to see you soon', 'I to hope see you soon').breakdown.totalWeightedErrors).toBe(0.5);
+  });
 });

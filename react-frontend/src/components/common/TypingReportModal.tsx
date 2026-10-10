@@ -36,7 +36,10 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({ report, isOpen, o
   // Qualifying is an AND of three rules. The old sheet printed only the speed
   // and accuracy cut-offs, so an attempt that cleared both but ran under the
   // minimum duration read as "Not Qualified" with no stated reason.
-  const criteria = [
+  // The report carries the exam's own verdict rows (examProfiles.ts); the
+  // generic rows remain for a report built without one.
+  const evaluation = report.evaluation;
+  const criteria = evaluation ? evaluation.criteria : [
     {
       label: 'Net speed',
       achieved: `${summary.netWpm} WPM`,
@@ -86,11 +89,13 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({ report, isOpen, o
                   {summary.isQualified ? 'Qualified' : 'Not Qualified'}
                 </div>
                 <span className="typing-report-qualify-detail">
-                  {summary.isQualified
-                    ? `All ${testName} qualifying criteria met.`
-                    : failed.length === 1
-                      ? `${failed[0].label} is below the ${testName} cut-off.`
-                      : `${failed.length} of the ${testName} qualifying criteria were not met.`}
+                  {evaluation
+                    ? evaluation.detail
+                    : summary.isQualified
+                      ? `All ${testName} qualifying criteria met.`
+                      : failed.length === 1
+                        ? `${failed[0].label} is below the ${testName} cut-off.`
+                        : `${failed.length} of the ${testName} qualifying criteria were not met.`}
                 </span>
               </div>
             </div>
@@ -126,7 +131,9 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({ report, isOpen, o
               <div><span>Typed Characters</span><strong>{summary.totalTypedChars}</strong></div>
             </div>
             <p className="typing-report-formula-note">
-              DEST-style evaluation used here: Net WPM = Gross WPM − (Weighted Error Penalties ÷ Duration Minutes). Full mistakes count as 1.0, Half mistakes count as 0.5.
+              {evaluation
+                ? evaluation.formulaNote
+                : 'Practice evaluation used here: Net WPM = Gross WPM − (Weighted Error Penalties ÷ Duration Minutes). Full mistakes count as 1.0, Half mistakes count as 0.5.'}
             </p>
           </section>
 

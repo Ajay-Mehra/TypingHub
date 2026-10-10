@@ -1,6 +1,6 @@
 import { AlignmentResult, ForensicErrorEntry, ForensicReport } from './alignmentTypes';
+import { evaluateAttempt, ExamEvaluation } from './examProfiles';
 import {
-  checkQualification,
   computeCharacterAccuracy,
   computeGrossWpm,
   computeNetWpm,
@@ -20,6 +20,7 @@ const ERROR_LABELS: Record<string, string> = {
   extra_space: 'Extra Space',
   punctuation_error: 'Punctuation Error',
   capitalization_error: 'Capitalization Error',
+  transposition: 'Words Transposed',
 };
 
 function buildErrorLog(ops: AlignmentResult['ops']): ForensicErrorEntry[] {
@@ -46,13 +47,24 @@ function buildErrorLog(ops: AlignmentResult['ops']): ForensicErrorEntry[] {
   return log;
 }
 
+export interface ReportOptions {
+  /** The exam's evaluation profile and window rule (see examProfiles.ts). */
+  evaluation?: ExamEvaluation;
+  /** Words in the passage, so finishing it early counts as a full attempt. */
+  passageWords?: number;
+  testName?: string;
+  /** Live stats do not need the error log; it is only built for the report. */
+  withErrorLog?: boolean;
+}
+
 export function buildForensicReport(
   alignment: AlignmentResult,
   timeSeconds: number,
   backspaces: number,
   minWpm: number,
   minAccuracy: number,
-  testTimeLimitSeconds?: number
+  testTimeLimitSeconds?: number,
+  options: ReportOptions = {}
 ): ForensicReport {
   const timeMinutes = elapsedToMinutes(timeSeconds);
   const { breakdown, correctChars, totalTypedChars, correctWords, incorrectWords, totalTypedWords } =
@@ -63,6 +75,23 @@ export function buildForensicReport(
   const characterAccuracy = computeCharacterAccuracy(correctChars, totalTypedChars);
   const wordAccuracy = computeWordAccuracy(correctWords, totalTypedWords);
   const totalMistakes = Math.round(breakdown.totalWeightedErrors * 10) / 10;
+  const evaluation = evaluateAttempt(
+    {
+      timeSeconds,
+      timeLimitSeconds: testTimeLimitSeconds,
+      totalTypedChars,
+      totalTypedWords,
+      correctWords,
+      weightedMistakes: breakdown.totalWeightedErrors,
+      netWpm,
+      characterAccuracy,
+      minWpm,
+      minAccuracy,
+      passageWords: options.passageWords,
+      testName: options.testName || 'Typing Skill Examination',
+    },
+    options.evaluation
+  );
 
   return {
     summary: {
@@ -75,14 +104,7 @@ export function buildForensicReport(
       halfMistakes: breakdown.halfMistakes,
       backspaces,
       durationSeconds: timeSeconds,
-      isQualified: checkQualification(
-        netWpm,
-        characterAccuracy,
-        timeSeconds,
-        minWpm,
-        minAccuracy,
-        testTimeLimitSeconds
-      ),
+      isQualified: evaluation.isQualified,
       minDurationSeconds: getMinRequiredSeconds(testTimeLimitSeconds),
       totalTypedChars,
       correctChars,
@@ -91,7 +113,8 @@ export function buildForensicReport(
       incorrectWords,
     },
     errorBreakdown: { ...breakdown },
-    errorLog: buildErrorLog(alignment.ops),
+    errorLog: options.withErrorLog === false ? [] : buildErrorLog(alignment.ops),
+    evaluation,
   };
 }
 
@@ -102,7 +125,8 @@ export function alignmentToTypingStats(
   idleTime: number,
   minWpm: number,
   minAccuracy: number,
-  testTimeLimitSeconds?: number
+  testTimeLimitSeconds?: number,
+  options: ReportOptions = {}
 ) {
   const report = buildForensicReport(
     alignment,
@@ -110,7 +134,8 @@ export function alignmentToTypingStats(
     backspaces,
     minWpm,
     minAccuracy,
-    testTimeLimitSeconds
+    testTimeLimitSeconds,
+    { withErrorLog: false, ...options }
   );
   const { summary, errorBreakdown } = report;
 

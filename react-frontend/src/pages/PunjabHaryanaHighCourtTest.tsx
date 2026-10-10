@@ -8,7 +8,9 @@ const config = {
   testName: 'Punjab & Haryana High Court',
   timeLimit: 600,
   passageCategory: 'Punjab & Haryana High Court',
-  qualificationCriteria: { minWpm: 30, minAccuracy: 92 }
+  qualificationCriteria: { minWpm: 30, minAccuracy: 92 },
+  // The page's speed and accuracy are TypingHub practice targets.
+  evaluation: { practiceTarget: true },
 };
 
 const PunjabHaryanaHighCourtTest: React.FC = () => (

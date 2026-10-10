@@ -10,7 +10,9 @@ const config = {
   passageCategory: 'Allahabad High Court',
   hindiMinWpm: 25,
   hindiLayout: 'inscript' as const,
-  qualificationCriteria: { minWpm: 25, minAccuracy: 85 }
+  qualificationCriteria: { minWpm: 25, minAccuracy: 85 },
+  // The page's speed and accuracy are TypingHub practice targets.
+  evaluation: { practiceTarget: true },
 };
 
 const AllahabadHighCourtTest: React.FC = () => (

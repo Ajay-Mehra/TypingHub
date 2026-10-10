@@ -12,7 +12,9 @@ const config = {
   qualificationCriteria: {
     minWpm: 35,
     minAccuracy: 95
-  }
+  },
+  // The page's speed and accuracy are TypingHub practice targets.
+  evaluation: { practiceTarget: true },
 };
 
 const SuperintendentTest: React.FC = () => (

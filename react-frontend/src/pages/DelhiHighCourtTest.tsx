@@ -8,7 +8,9 @@ const config = {
   testName: 'Delhi High Court',
   timeLimit: 600,
   passageCategory: 'Delhi High Court',
-  qualificationCriteria: { minWpm: 35, minAccuracy: 97 }
+  qualificationCriteria: { minWpm: 35, minAccuracy: 97 },
+  // The 2026 notices allow mistakes up to 3%.
+  evaluation: { profile: { kind: 'mistakePct' as const, maxPct: 3, source: 'Delhi High Court notice (practice estimate)' } },
 };
 
 const DelhiHighCourtTest: React.FC = () => (

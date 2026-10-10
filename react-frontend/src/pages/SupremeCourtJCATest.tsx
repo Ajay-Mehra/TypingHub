@@ -11,7 +11,9 @@ const config = {
   qualificationCriteria: {
     minWpm: 35,
     minAccuracy: 97
-  }
+  },
+  // The notice allows mistakes up to 3% of the total words typed.
+  evaluation: { profile: { kind: 'mistakePct' as const, maxPct: 3, source: 'Supreme Court JCA notice (practice estimate)' } },
 };
 
 const SupremeCourtJCATest: React.FC = () => (

@@ -11,7 +11,8 @@ export type SscErrorType =
   | 'missing_space'
   | 'extra_space'
   | 'punctuation_error'
-  | 'capitalization_error';
+  | 'capitalization_error'
+  | 'transposition';
 
 export type PassageHighlight = 'none' | 'correct' | 'error';
 
@@ -81,6 +82,13 @@ export interface ForensicReport {
   };
   errorBreakdown: ErrorBreakdown;
   errorLog: ForensicErrorEntry[];
+  /** The exam's own verdict rows and sentences (see examProfiles.ts). */
+  evaluation?: {
+    isQualified: boolean;
+    criteria: Array<{ label: string; achieved: string; required: string; met: boolean }>;
+    detail: string;
+    formulaNote: string;
+  };
 }
 
 export interface SscTypingStats {

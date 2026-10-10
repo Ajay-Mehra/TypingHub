@@ -12,7 +12,9 @@ const config = {
   qualificationCriteria: {
     minWpm: 35,
     minAccuracy: 95
-  }
+  },
+  // CSIR's worked example: 5% (UR) of words ignored, then one word a minute per mistake.
+  evaluation: { profile: { kind: 'allowance' as const, allowancePct: 5, wordsPerMistake: 10, source: 'CSIR JSA typing test (UR allowance)' } },
 };
 
 const PAGE_TITLE = 'CSIR JSA Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub';

@@ -12,7 +12,12 @@ const config = {
   qualificationCriteria: {
     minWpm: 30,
     minAccuracy: 95
-  }
+  },
+  // CEN 06/2024 CBTST: 5% of words ignored, then 10 words per mistake;
+  // editing tools are not permitted; a candidate who finishes may retype from the top.
+  evaluation: { profile: { kind: 'allowance' as const, allowancePct: 5, wordsPerMistake: 10, source: 'RRB CBTST (CEN 06/2024)' }, allowRetype: true },
+  disableBackspace: true,
+  lockBackspaceSetting: true,
 };
 
 const RRBNTPCTest: React.FC = () => (

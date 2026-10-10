@@ -1,0 +1,164 @@
+/**
+ * Exam evaluation profiles.
+ *
+ * Every practice report used to judge an attempt the same way: net WPM (one
+ * word off per weighted mistake) plus a character-accuracy cut-off. Several
+ * recruiters judge differently, and the generic rule can tell a candidate
+ * "Qualified" when their exam would fail them:
+ *
+ * - allowance: RRB NTPC, CAPF HCM and CSIR JSA ignore mistakes up to a share
+ *   of the words typed, then deduct ten words for each further mistake.
+ * - nwpm: MP CPCT counts only correctly typed words (NWPM = correct words per
+ *   minute); a wrong word simply does not count.
+ * - mistakePct: court tests limit mistakes to a share of the words typed
+ *   (Supreme Court JCA and Delhi High Court 3%, Himachal Pradesh 10%).
+ *
+ * A profile only changes the numbers and sentences in the existing report;
+ * the alignment and the mistake weights are the same for every exam.
+ */
+import { SSC_TYPING } from './sscFormulas';
+
+export type EvaluationProfile =
+  | { kind: 'generic' }
+  | { kind: 'allowance'; allowancePct: number; wordsPerMistake: number; source: string }
+  | { kind: 'nwpm'; source: string }
+  | { kind: 'mistakePct'; maxPct: number; source: string };
+
+export interface ExamEvaluation {
+  profile?: EvaluationProfile;
+  /**
+   * The exam runs a fixed window: a verdict needs the full time or the whole
+   * passage. Defaults to on for exam pages (fixed duration), off for drills.
+   */
+  fixedWindow?: boolean;
+  /** The cut-offs are TypingHub practice targets, not the recruiter's own. */
+  practiceTarget?: boolean;
+  /** The exam lets a candidate who finishes retype from the top (RRB CBTST). */
+  allowRetype?: boolean;
+}
+
+export interface EvaluationInput {
+  timeSeconds: number;
+  timeLimitSeconds?: number;
+  totalTypedChars: number;
+  totalTypedWords: number;
+  correctWords: number;
+  weightedMistakes: number;
+  netWpm: number;
+  characterAccuracy: number;
+  minWpm: number;
+  minAccuracy: number;
+  /** Words in the passage, so finishing it early counts as a full attempt. */
+  passageWords?: number;
+  testName: string;
+}
+
+export interface EvaluationCriterion {
+  label: string;
+  achieved: string;
+  required: string;
+  met: boolean;
+}
+
+export interface EvaluationResult {
+  isQualified: boolean;
+  criteria: EvaluationCriterion[];
+  detail: string;
+  formulaNote: string;
+}
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+function formatDuration(seconds: number): string {
+  return seconds >= 60 ? `${Math.round(seconds / 60)} min` : `${Math.round(seconds)}s`;
+}
+
+const GENERIC_NOTE =
+  'Practice evaluation used here: Net WPM = Gross WPM − (Weighted Error Penalties ÷ Duration Minutes). Full mistakes count as 1.0, Half mistakes count as 0.5.';
+
+/** The attempt-length rule: one minute for drills, the whole window for exams. */
+function attemptCriterion(input: EvaluationInput, fixedWindow: boolean): EvaluationCriterion {
+  const limit = input.timeLimitSeconds ?? SSC_TYPING.MIN_TEST_SECONDS;
+  if (!fixedWindow) {
+    const min = Math.min(SSC_TYPING.MIN_TEST_SECONDS, limit);
+    return {
+      label: 'Attempt length',
+      achieved: formatDuration(input.timeSeconds),
+      required: formatDuration(min),
+      met: input.timeSeconds >= min,
+    };
+  }
+  // Two seconds of slack for the auto-submit landing a moment early.
+  const fullTime = input.timeSeconds >= limit - 2;
+  const finished = !!input.passageWords && input.totalTypedWords >= input.passageWords;
+  return {
+    label: 'Attempt length',
+    achieved: finished && !fullTime ? 'Whole passage' : formatDuration(input.timeSeconds),
+    required: formatDuration(limit),
+    met: fullTime || finished,
+  };
+}
+
+export function evaluateAttempt(input: EvaluationInput, evaluation: ExamEvaluation = {}): EvaluationResult {
+  const profile = evaluation.profile ?? { kind: 'generic' };
+  const fixedWindow = !!evaluation.fixedWindow;
+  const minutes = input.timeSeconds > 0 ? Math.max(input.timeSeconds / 60, 1 / 60) : 0;
+  const attempt = attemptCriterion(input, fixedWindow);
+  let criteria: EvaluationCriterion[];
+  let formulaNote: string;
+
+  if (profile.kind === 'allowance') {
+    // Words are key depressions ÷ 5, as in the CBTST/skill-test notices.
+    const words = input.totalTypedChars / SSC_TYPING.CHARS_PER_WORD;
+    const allowed = Math.floor((profile.allowancePct / 100) * words);
+    const counted = Math.max(0, input.weightedMistakes - allowed);
+    const speed = minutes > 0 ? Math.max(0, (words - profile.wordsPerMistake * counted) / minutes) : 0;
+    criteria = [
+      { label: 'Speed after deductions', achieved: `${round1(speed)} WPM`, required: `${input.minWpm} WPM`, met: speed >= input.minWpm },
+      attempt,
+    ];
+    formulaNote = `${profile.source}: words typed = key depressions ÷ 5 (${round1(words)}); ${round1(input.weightedMistakes)} mistakes, ${allowed} ignored (${profile.allowancePct}% of words), ${round1(counted)} counted × ${profile.wordsPerMistake} words deducted; speed = remaining words ÷ minutes.`;
+  } else if (profile.kind === 'nwpm') {
+    const nwpm = minutes > 0 ? input.correctWords / minutes : 0;
+    criteria = [
+      { label: 'Net speed (NWPM)', achieved: `${round1(nwpm)} NWPM`, required: `${input.minWpm} NWPM`, met: nwpm >= input.minWpm },
+      attempt,
+    ];
+    formulaNote = `${profile.source}: NWPM = correctly typed words ÷ minutes (${input.correctWords} correct words). A wrong word does not count; there is no separate deduction.`;
+  } else if (profile.kind === 'mistakePct') {
+    const pct = input.totalTypedWords > 0 ? (input.weightedMistakes / input.totalTypedWords) * 100 : 100;
+    criteria = [
+      { label: 'Net speed', achieved: `${input.netWpm} WPM`, required: `${input.minWpm} WPM`, met: input.netWpm >= input.minWpm },
+      { label: 'Mistakes', achieved: `${round2(pct)}% of words`, required: `${profile.maxPct}%`, met: pct <= profile.maxPct },
+      attempt,
+    ];
+    formulaNote = `${profile.source}: mistakes are counted per word (full 1.0, half 0.5) and may not exceed ${profile.maxPct}% of the words typed (${round1(input.weightedMistakes)} of ${input.totalTypedWords}). Net WPM = Gross WPM − (weighted mistakes ÷ minutes).`;
+  } else {
+    criteria = [
+      { label: 'Net speed', achieved: `${input.netWpm} WPM`, required: `${input.minWpm} WPM`, met: input.netWpm >= input.minWpm },
+      { label: 'Accuracy', achieved: `${input.characterAccuracy}%`, required: `${input.minAccuracy}%`, met: input.characterAccuracy >= input.minAccuracy },
+      attempt,
+    ];
+    formulaNote = GENERIC_NOTE;
+  }
+
+  const isQualified = criteria.every((c) => c.met);
+  const failed = criteria.filter((c) => !c.met);
+  const target = evaluation.practiceTarget ? 'practice target' : 'qualifying criteria';
+  let detail: string;
+  if (isQualified) {
+    detail = evaluation.practiceTarget
+      ? `This page's ${input.testName} practice target is met.`
+      : `All ${input.testName} qualifying criteria met.`;
+  } else if (failed.length === 1 && failed[0].label === 'Attempt length' && fixedWindow) {
+    detail = `Submitted before the ${formatDuration(input.timeLimitSeconds ?? 0)} window ended: ${input.testName} scores the full time or the whole passage.`;
+  } else if (failed.length === 1) {
+    detail = evaluation.practiceTarget
+      ? `${failed[0].label} is below this page's ${input.testName} practice target.`
+      : `${failed[0].label} is below the ${input.testName} cut-off.`;
+  } else {
+    detail = `${failed.length} of the ${input.testName} ${target} were not met.`;
+  }
+  return { isQualified, criteria, detail, formulaNote };
+}

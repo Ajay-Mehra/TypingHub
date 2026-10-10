@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faPlay,
@@ -17,8 +17,26 @@ import {
   faLanguage,
 } from '@fortawesome/free-solid-svg-icons';
 import { useTypingTest } from '../../hooks/useTypingTest';
+import { ExamEvaluation } from '../../typing/examProfiles';
 import TypingReportModal from './TypingReportModal';
 import './TypingEngine.css';
+
+// Icon elements are created once: React skips identical elements, so a
+// keystroke no longer re-renders every icon in the header and stats panel.
+const ICON_BACKSPACE = <FontAwesomeIcon icon={faBackspace} className="icon" />;
+const ICON_CHECK = <FontAwesomeIcon icon={faCheck} className="icon" />;
+const ICON_CHECK_ICON = <FontAwesomeIcon icon={faCheckIcon} className="icon" />;
+const ICON_CLIPBOARD_LIST = <FontAwesomeIcon icon={faClipboardList} className="icon" />;
+const ICON_CLOCK = <FontAwesomeIcon icon={faClock} className="icon" />;
+const ICON_EXCLAMATION_TRIANGLE = <FontAwesomeIcon icon={faExclamationTriangle} className="icon" />;
+const ICON_FILE_ALT = <FontAwesomeIcon icon={faFileAlt} className="icon" />;
+const ICON_KEYBOARD = <FontAwesomeIcon icon={faKeyboard} className="icon" />;
+const ICON_LANGUAGE = <FontAwesomeIcon icon={faLanguage} className="icon" />;
+const ICON_PAUSE = <FontAwesomeIcon icon={faPause} className="icon" />;
+const ICON_PLAY = <FontAwesomeIcon icon={faPlay} className="icon" />;
+const ICON_REDO = <FontAwesomeIcon icon={faRedo} className="icon" />;
+const ICON_SHIELD_ALT_GOLD = <FontAwesomeIcon icon={faShieldAlt} className="icon-gold" />;
+const ICON_AWARD = <FontAwesomeIcon icon={faAward} style={{ color: '#fbbf24', marginRight: '6px' }} />;
 
 export interface TypingEngineConfig {
   testName: string;
@@ -41,6 +59,10 @@ export interface TypingEngineConfig {
   hindiMinWpm?: number;
   defaultLanguage?: 'english' | 'hindi';
   hindiLayout?: 'remington' | 'inscript';
+  /** Hindi accuracy cut-off when it differs from English. */
+  hindiMinAccuracy?: number;
+  /** How the exam judges an attempt (see typing/examProfiles.ts). */
+  evaluation?: ExamEvaluation;
   onTestComplete?: (results: Record<string, unknown>) => void;
 }
 
@@ -75,6 +97,12 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   onTestComplete,
 }) => {
   const [showReportModal, setShowReportModal] = useState(false);
+  // A test with a fixed duration is an exam window: its verdict needs the full
+  // time or the whole passage, unless the page says otherwise.
+  const engineConfig = useMemo(
+    () => ({ ...config, evaluation: { fixedWindow: !!hideDurationSelector, ...config.evaluation } }),
+    [config, hideDurationSelector]
+  );
 
   const {
     passages,
@@ -117,7 +145,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
     handleContextMenu,
     handleDragStart,
     handleDrop,
-  } = useTypingTest(config);
+  } = useTypingTest(engineConfig);
 
   const autoStartedRef = useRef(false);
   useEffect(() => {
@@ -201,7 +229,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                 {hindiEnabled && (
                   <div className="selector-group">
                     <label htmlFor="typing-language" className="selector-label">
-                      <FontAwesomeIcon icon={faLanguage} className="icon" /> Language
+                      {ICON_LANGUAGE} Language
                     </label>
                     <select
                       id="typing-language"
@@ -218,7 +246,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                 {isHindi && (
                   <div className="selector-group">
                     <label htmlFor="hindi-layout" className="selector-label">
-                      <FontAwesomeIcon icon={faKeyboard} className="icon" /> Layout
+                      {ICON_KEYBOARD} Layout
                     </label>
                     <select
                       id="hindi-layout"
@@ -236,7 +264,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                 {!hidePassageSelector && (
                   <div className="selector-group selector-group--shrink">
                     <label htmlFor="passage-selector" className="selector-label">
-                      <FontAwesomeIcon icon={faFileAlt} className="icon" /> Passage
+                      {ICON_FILE_ALT} Passage
                     </label>
                     <select
                       id="passage-selector"
@@ -255,7 +283,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
 
                 <div className="selector-group selector-group--shrink-narrow">
                   <label htmlFor="exam-mode" className="selector-label">
-                    <FontAwesomeIcon icon={faKeyboard} className="icon" /> Mode
+                    {ICON_KEYBOARD} Mode
                   </label>
                   <select
                     id="exam-mode"
@@ -272,7 +300,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
               {certificateStageBanner && (
                 <div className="test-header-center">
                   <div className="certificate-header-badge">
-                    <FontAwesomeIcon icon={faAward} style={{ color: '#fbbf24', marginRight: '6px' }} />
+                    {ICON_AWARD}
                     {certificateStageBanner}
                   </div>
                 </div>
@@ -282,7 +310,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                 {config.lockBackspaceSetting && (
                 <div className="selector-group">
                   <label htmlFor="backspace-setting" className="selector-label">
-                    <FontAwesomeIcon icon={faBackspace} className="icon" /> Backspace
+                    {ICON_BACKSPACE} Backspace
                   </label>
                   <select id="backspace-setting" value="fixed" disabled title="Set by the exam">
                     <option value="fixed">{backspaceEnabled ? 'Allowed' : 'Not allowed'}</option>
@@ -293,7 +321,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                 {!config.disableBackspace && !config.lockBackspaceSetting && (
                 <div className="selector-group">
                   <label htmlFor="backspace-setting" className="selector-label">
-                    <FontAwesomeIcon icon={faBackspace} className="icon" /> Backspace
+                    {ICON_BACKSPACE} Backspace
                   </label>
                   <select
                     id="backspace-setting"
@@ -310,7 +338,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                 {!hideDurationSelector && (
                   <div className="selector-group">
                     <label htmlFor="timer-duration" className="selector-label">
-                      <FontAwesomeIcon icon={faClock} className="icon" /> Duration
+                      {ICON_CLOCK} Duration
                     </label>
                     <select
                       id="timer-duration"
@@ -340,7 +368,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                   role="timer"
                   aria-label={`Time remaining: ${formatTime(timeLeft)}`}
                 >
-                  <FontAwesomeIcon icon={faClock} className="icon" /> {formatTime(timeLeft)}
+                  {ICON_CLOCK} {formatTime(timeLeft)}
                 </div>
               </div>
             </div>
@@ -409,18 +437,18 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                 onClick={startTest}
                 disabled={isRunning}
               >
-                <FontAwesomeIcon icon={faPlay} className="icon" /> Start
+                {ICON_PLAY} Start
               </button>
 
               {isRunning && !isPaused && !hidePauseRestart && (
                 <button className="btn btn-danger" onClick={pauseTest}>
-                  <FontAwesomeIcon icon={faPause} className="icon" /> Pause
+                  {ICON_PAUSE} Pause
                 </button>
               )}
 
               {isRunning && isPaused && (
                 <button className="btn btn-primary" onClick={resumeTest}>
-                  <FontAwesomeIcon icon={faPlay} className="icon" /> Resume
+                  {ICON_PLAY} Resume
                 </button>
               )}
 
@@ -430,13 +458,13 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                   onClick={restartTest}
                   disabled={!isRunning && !startTime}
                 >
-                  <FontAwesomeIcon icon={faRedo} className="icon" /> Restart
+                  {ICON_REDO} Restart
                 </button>
               )}
 
               {isRunning && !hideSubmitButton && (
                 <button className="btn btn-danger" onClick={submitTest}>
-                  <FontAwesomeIcon icon={faCheck} className="icon" /> Submit
+                  {ICON_CHECK} Submit
                 </button>
               )}
 
@@ -445,7 +473,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                   className="btn btn-secondary"
                   onClick={() => setShowReportModal(true)}
                 >
-                  <FontAwesomeIcon icon={faClipboardList} className="icon" /> Report
+                  {ICON_CLIPBOARD_LIST} Report
                 </button>
               )}
 
@@ -456,7 +484,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
           <div className="result-section">
             <div className="stats-header">
               <div className="gov-control-badge">
-                <FontAwesomeIcon icon={faShieldAlt} className="icon-gold" />
+                {ICON_SHIELD_ALT_GOLD}
                 <span>Evaluation Panel</span>
                 <span className="badge-benchmark">({criteria.minWpm} WPM • {criteria.minAccuracy}% Target)</span>
               </div>
@@ -464,55 +492,55 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
 
             <div className="metric-block primary-stat">
               <span>
-                <FontAwesomeIcon icon={faKeyboard} className="icon" /> Gross Speed
+                {ICON_KEYBOARD} Gross Speed
               </span>
               <span>{typingStats.grossSpeed} WPM</span>
             </div>
             <div className="metric-block primary-stat">
               <span>
-                <FontAwesomeIcon icon={faKeyboard} className="icon" /> Net Speed
+                {ICON_KEYBOARD} Net Speed
               </span>
               <span>{typingStats.netSpeed} WPM</span>
             </div>
             <div className="metric-block primary-stat">
               <span>
-                <FontAwesomeIcon icon={faCheckIcon} className="icon" /> Accuracy (Char)
+                {ICON_CHECK_ICON} Accuracy (Char)
               </span>
               <span>{typingStats.accuracy}%</span>
             </div>
             <div className="metric-block secondary-stat">
               <span>
-                <FontAwesomeIcon icon={faCheckIcon} className="icon" /> Accuracy (Word)
+                {ICON_CHECK_ICON} Accuracy (Word)
               </span>
               <span>{typingStats.wordAccuracy}%</span>
             </div>
             <div className="metric-block">
               <span>
-                <FontAwesomeIcon icon={faExclamationTriangle} className="icon" /> Total Mistakes
+                {ICON_EXCLAMATION_TRIANGLE} Total Mistakes
               </span>
               <span>{typingStats.mistakes}</span>
             </div>
             <div className="metric-block">
               <span>
-                <FontAwesomeIcon icon={faBackspace} className="icon" /> Backspaces
+                {ICON_BACKSPACE} Backspaces
               </span>
               <span>{typingStats.backspaces}</span>
             </div>
             <div className="metric-block">
               <span>
-                <FontAwesomeIcon icon={faFileAlt} className="icon" /> Total Words
+                {ICON_FILE_ALT} Total Words
               </span>
               <span>{typingStats.totalWords}</span>
             </div>
             <div className="metric-block">
               <span>
-                <FontAwesomeIcon icon={faCheckIcon} className="icon" /> Correct Words
+                {ICON_CHECK_ICON} Correct Words
               </span>
               <span>{typingStats.correctWords}</span>
             </div>
             <div className="metric-block">
               <span>
-                <FontAwesomeIcon icon={faExclamationTriangle} className="icon" /> Incorrect Words
+                {ICON_EXCLAMATION_TRIANGLE} Incorrect Words
               </span>
               <span>{typingStats.incorrectWords}</span>
             </div>

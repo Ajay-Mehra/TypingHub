@@ -3,6 +3,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.alignmentToTypingStats = exports.buildForensicReport = void 0;
+const examProfiles_1 = require("./examProfiles");
 const sscFormulas_1 = require("./sscFormulas");
 const ERROR_LABELS = {
     missing_char: 'Missing Character',
@@ -15,6 +16,7 @@ const ERROR_LABELS = {
     extra_space: 'Extra Space',
     punctuation_error: 'Punctuation Error',
     capitalization_error: 'Capitalization Error',
+    transposition: 'Words Transposed',
 };
 function buildErrorLog(ops) {
     var _a, _b;
@@ -38,7 +40,7 @@ function buildErrorLog(ops) {
     }
     return log;
 }
-function buildForensicReport(alignment, timeSeconds, backspaces, minWpm, minAccuracy, testTimeLimitSeconds) {
+function buildForensicReport(alignment, timeSeconds, backspaces, minWpm, minAccuracy, testTimeLimitSeconds, options = {}) {
     const timeMinutes = (0, sscFormulas_1.elapsedToMinutes)(timeSeconds);
     const { breakdown, correctChars, totalTypedChars, correctWords, incorrectWords, totalTypedWords } = alignment;
     const grossWpm = (0, sscFormulas_1.computeGrossWpm)(totalTypedChars, timeMinutes);
@@ -46,6 +48,20 @@ function buildForensicReport(alignment, timeSeconds, backspaces, minWpm, minAccu
     const characterAccuracy = (0, sscFormulas_1.computeCharacterAccuracy)(correctChars, totalTypedChars);
     const wordAccuracy = (0, sscFormulas_1.computeWordAccuracy)(correctWords, totalTypedWords);
     const totalMistakes = Math.round(breakdown.totalWeightedErrors * 10) / 10;
+    const evaluation = (0, examProfiles_1.evaluateAttempt)({
+        timeSeconds,
+        timeLimitSeconds: testTimeLimitSeconds,
+        totalTypedChars,
+        totalTypedWords,
+        correctWords,
+        weightedMistakes: breakdown.totalWeightedErrors,
+        netWpm,
+        characterAccuracy,
+        minWpm,
+        minAccuracy,
+        passageWords: options.passageWords,
+        testName: options.testName || 'Typing Skill Examination',
+    }, options.evaluation);
     return {
         summary: {
             grossWpm,
@@ -57,7 +73,7 @@ function buildForensicReport(alignment, timeSeconds, backspaces, minWpm, minAccu
             halfMistakes: breakdown.halfMistakes,
             backspaces,
             durationSeconds: timeSeconds,
-            isQualified: (0, sscFormulas_1.checkQualification)(netWpm, characterAccuracy, timeSeconds, minWpm, minAccuracy, testTimeLimitSeconds),
+            isQualified: evaluation.isQualified,
             minDurationSeconds: (0, sscFormulas_1.getMinRequiredSeconds)(testTimeLimitSeconds),
             totalTypedChars,
             correctChars,
@@ -66,12 +82,13 @@ function buildForensicReport(alignment, timeSeconds, backspaces, minWpm, minAccu
             incorrectWords,
         },
         errorBreakdown: { ...breakdown },
-        errorLog: buildErrorLog(alignment.ops),
+        errorLog: options.withErrorLog === false ? [] : buildErrorLog(alignment.ops),
+        evaluation,
     };
 }
 exports.buildForensicReport = buildForensicReport;
-function alignmentToTypingStats(alignment, timeSeconds, backspaces, idleTime, minWpm, minAccuracy, testTimeLimitSeconds) {
-    const report = buildForensicReport(alignment, timeSeconds, backspaces, minWpm, minAccuracy, testTimeLimitSeconds);
+function alignmentToTypingStats(alignment, timeSeconds, backspaces, idleTime, minWpm, minAccuracy, testTimeLimitSeconds, options = {}) {
+    const report = buildForensicReport(alignment, timeSeconds, backspaces, minWpm, minAccuracy, testTimeLimitSeconds, { withErrorLog: false, ...options });
     const { summary, errorBreakdown } = report;
     return {
         grossSpeed: summary.grossWpm,

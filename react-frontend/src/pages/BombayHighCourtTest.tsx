@@ -8,7 +8,9 @@ const config = {
   testName: 'Bombay High Court',
   timeLimit: 600,
   passageCategory: 'Bombay High Court',
-  qualificationCriteria: { minWpm: 30, minAccuracy: 90 }
+  qualificationCriteria: { minWpm: 30, minAccuracy: 90 },
+  // The page's speed and accuracy are TypingHub practice targets.
+  evaluation: { practiceTarget: true },
 };
 
 const BombayHighCourtTest: React.FC = () => (
