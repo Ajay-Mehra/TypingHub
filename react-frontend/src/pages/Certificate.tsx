@@ -61,26 +61,37 @@ const certFaqs = [
 const CARD_COLORS = ['blue', 'green', 'orange', 'purple'];
 
 const Certificate: React.FC = () => {
-  const [testsCompleted, setTestsCompleted] = useState(0);
+  // Stages passed in the current sitting (the test page writes this after
+  // every passed stage and clears it once the certificate is issued).
+  const [sessionsPassed, setSessionsPassed] = useState(0);
+  const [hasIssuedCert, setHasIssuedCert] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     window.scrollTo(0, 0);
     try {
-      const completed = parseInt(localStorage.getItem('testsCompleted') || '0');
-      setTestsCompleted(completed);
+      const completed = parseInt(localStorage.getItem('testsCompleted') || '0', 10);
+      setSessionsPassed(Number.isFinite(completed) ? Math.max(0, Math.min(3, completed)) : 0);
+      setHasIssuedCert(!!(localStorage.getItem('lastCertVerCode') && localStorage.getItem('lastCertUserName')));
     } catch (e) {
       console.error('Error reading testsCompleted from localStorage:', e);
     }
   }, []);
 
+  // An issued certificate reads as all three cleared until a new sitting
+  // records progress of its own.
+  const testsCompleted = sessionsPassed > 0 ? sessionsPassed : hasIssuedCert ? 3 : 0;
+  const canDownload = hasIssuedCert || testsCompleted >= 3;
+
   const handleDownloadClick = () => {
     const lastCertVerCode = localStorage.getItem('lastCertVerCode');
     const lastCertUserName = localStorage.getItem('lastCertUserName');
-    if (lastCertVerCode && lastCertUserName && testsCompleted >= 3) {
+    if (lastCertVerCode && lastCertUserName) {
       navigate(`/certificate-verification?code=${encodeURIComponent(lastCertVerCode)}&name=${encodeURIComponent(lastCertUserName)}`);
     } else {
-      // No certificate generated yet — go to the test page to generate one
+      // No certificate generated yet — go to the test page to generate one,
+      // where the details form opens for a sitting with all three stages.
+      try { sessionStorage.removeItem('certModalDismissed'); } catch { /* private mode */ }
       navigate('/typing-certificate-test');
     }
   };
@@ -196,10 +207,10 @@ const Certificate: React.FC = () => {
             type="button"
             className="th-btn th-btn--secondary"
             onClick={handleDownloadClick}
-            disabled={testsCompleted < 3}
+            disabled={!canDownload}
           >
-            <FontAwesomeIcon icon={testsCompleted >= 3 ? faDownload : faLock} aria-hidden="true" />
-            {testsCompleted >= 3 ? 'Download Certificate' : `Locked — ${testsCompleted}/3 sessions`}
+            <FontAwesomeIcon icon={canDownload ? faDownload : faLock} aria-hidden="true" />
+            {canDownload ? 'Download Certificate' : `Locked — ${testsCompleted}/3 sessions`}
           </button>
         </div>
       </section>

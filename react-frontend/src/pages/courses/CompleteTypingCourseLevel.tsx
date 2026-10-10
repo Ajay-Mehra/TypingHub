@@ -19,6 +19,8 @@ import './CompleteTypingCourseLevel.css';
 import { readJSON, readJSONArray, writeJSON } from '../../utils/safeStorage';
 import { isSuperAdminRole } from '../../utils/coursePlans';
 import { coursePhaseForLevel } from '../../data/levels/courseLevels';
+import { DrillScore, drillTypingStats, isDrillPassed, scoreDrill } from '../../typing/courseLevelScoring';
+import { LEVEL30_PASS, Level30Result, evaluateLevel30 } from '../../typing/courseCompletion';
 
 interface LevelData {
   id: number;
@@ -118,7 +120,11 @@ const CompleteTypingCourseLevel: React.FC = () => {
   const [mouseClickWarning, setMouseClickWarning] = useState(false);
   const [showCourseCertModal, setShowCourseCertModal] = useState(false);
   const [showLevel30GraduationModal, setShowLevel30GraduationModal] = useState(false);
-  const [level30Results, setLevel30Results] = useState<{ wpm: number; accuracy: number; passed: boolean } | null>(null);
+  const [level30Results, setLevel30Results] = useState<Level30Result | null>(null);
+  // Levels 1-13: the latest alignment of the drill, and how a finished
+  // attempt went (a level counts only when it passed).
+  const [drill, setDrill] = useState<DrillScore | null>(null);
+  const [drillOutcome, setDrillOutcome] = useState<{ passed: boolean; finished: boolean } | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const textContainerRef = useRef<HTMLDivElement>(null);
   const currentCharRef = useRef<HTMLSpanElement>(null);
@@ -375,6 +381,36 @@ const CompleteTypingCourseLevel: React.FC = () => {
     navigate('/courses/complete-typing-course');
   };
 
+  // The targets shown on the level card; the same numbers decide completion.
+  const drillTargetWpm: number = (levelData as any)?.targetWPM || 10;
+  const drillTargetAccuracy: number = (levelData as any)?.targetAccuracy || 70;
+
+  // Ends a level 1-13 attempt, at the end of the drill or on Submit.
+  const finishDrill = (finalText: string) => {
+    const passage = (levelData?.practice || []).join(' ');
+    const end = Date.now();
+    const score = scoreDrill(passage, finalText, true);
+    const seconds = startTime ? (end - startTime) / 1000 : 0;
+    const stats = drillTypingStats(score, seconds, drillTargetWpm, drillTargetAccuracy);
+    const passed = isDrillPassed(stats, score.reachedEnd, drillTargetWpm, drillTargetAccuracy);
+
+    setDrill(score);
+    setErrors(stats.mistakes);
+    setTotalChars(score.alignment.totalTypedChars);
+    setEndTime(end);
+    setIsRunning(false);
+    setIsPaused(false);
+    setIsCompleted(true);
+    setDrillOutcome({ passed, finished: score.reachedEnd });
+
+    if (finalText.trim().length > 0) {
+      saveAttemptHistory(stats.netSpeed, stats.accuracy, consistencyScore, stats.mistakes, Math.round(seconds));
+    }
+    if (passed && soundEnabled) {
+      playSuccessChime();
+    }
+  };
+
   const updateTypedText = (newTypedText: string) => {
     setTypedText(newTypedText);
 
@@ -384,22 +420,25 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
     if (levelData?.practice && levelData.practice.length > 0) {
       const fullPracticeText = levelData.practice.join(' ');
+      // Scored with the shared alignment scorer, like levels 14-30 and the
+      // exam pages. Comparing by index made one skipped or extra letter shift
+      // every later character, so the rest of the drill counted as wrong.
+      const score = scoreDrill(fullPracticeText, newTypedText);
+      const highlights = score.alignment.passageHighlights;
       const newCharStatus: {[key: number]: 'correct' | 'wrong' | 'pending'} = {};
 
       for (let i = 0; i < fullPracticeText.length; i++) {
-        if (i < newTypedText.length) {
-          newCharStatus[i] = newTypedText[i] === fullPracticeText[i] ? 'correct' : 'wrong';
-        } else {
-          newCharStatus[i] = 'pending';
-        }
+        newCharStatus[i] = highlights[i] === 'correct' ? 'correct' : highlights[i] === 'error' ? 'wrong' : 'pending';
       }
 
-      const wrongCount = Object.values(newCharStatus).filter(status => status === 'wrong').length;
-      
+      const seconds = startTime ? (Date.now() - startTime) / 1000 : 0;
+      const mistakes = drillTypingStats(score, seconds, drillTargetWpm, drillTargetAccuracy).mistakes;
+
       // Play mechanical sound & update finger stats on key press
       if (newTypedText.length > typedText.length) {
         const lastIndex = newTypedText.length - 1;
-        const expectedChar = fullPracticeText[lastIndex];
+        // The key expected is the one highlighted before this press.
+        const expectedChar = fullPracticeText[currentCharIndex];
         const isCorrect = newTypedText[lastIndex] === expectedChar;
         const finger = getFingerForChar(expectedChar);
         
@@ -444,31 +483,16 @@ const CompleteTypingCourseLevel: React.FC = () => {
         }
       }
 
+      setDrill(score);
       setCharStatus(newCharStatus);
-      setErrors(wrongCount);
-      setCurrentCharIndex(newTypedText.length);
-      setTotalChars(newTypedText.length);
+      setErrors(mistakes);
+      setCurrentCharIndex(score.cursor);
+      setTotalChars(score.alignment.totalTypedChars);
 
-      if (newTypedText === fullPracticeText) {
-        setIsCompleted(true);
-        const end = Date.now();
-        setEndTime(end);
-        
-        const timeTakenSeconds = startTime ? Math.round((end - startTime) / 1000) : 0;
-        const timeInMinutes = timeTakenSeconds / 60;
-        const wordsTyped = newTypedText.length / 5;
-        const finalWpm = timeInMinutes > 0 ? Math.round(wordsTyped / timeInMinutes) : 0;
-        
-        const correctCharsCount = Object.values(newCharStatus).filter(status => status === 'correct').length;
-        const finalAcc = newTypedText.length > 0 ? Math.round((correctCharsCount / newTypedText.length) * 100) : 100;
-        
-        // Save to attempt history
-        saveAttemptHistory(finalWpm, finalAcc, consistencyScore, wrongCount, timeTakenSeconds);
-        
-        // Play success chime
-        if (soundEnabled) {
-          playSuccessChime();
-        }
+      // The drill ends when its last character is reached, slips included;
+      // it used to end only on a letter-perfect copy.
+      if (score.reachedEnd) {
+        finishDrill(newTypedText);
       }
     }
   };
@@ -532,19 +556,18 @@ const CompleteTypingCourseLevel: React.FC = () => {
     }, 2500);
   };
 
-  const calculateWPM = () => {
-    if (!startTime) return 0;
-    const end = endTime || Date.now();
-    const timeInMinutes = (end - startTime) / 60000;
-    if (timeInMinutes === 0) return 0;
-    const wordsTyped = totalChars / 5; // Standard: 5 chars = 1 word
-    return Math.round(wordsTyped / timeInMinutes);
+  // Net WPM and character accuracy from the shared scorer.
+  const drillStats = () => {
+    if (!drill || !startTime) return null;
+    const seconds = ((endTime || Date.now()) - startTime) / 1000;
+    return drillTypingStats(drill, seconds, drillTargetWpm, drillTargetAccuracy);
   };
+
+  const calculateWPM = () => drillStats()?.netSpeed ?? 0;
 
   const calculateAccuracy = () => {
     if (totalChars === 0) return 100;
-    const correctChars = Object.values(charStatus).filter(status => status === 'correct').length;
-    return Math.round((correctChars / totalChars) * 100);
+    return drillStats()?.accuracy ?? 100;
   };
 
   const calculateTime = () => {
@@ -570,9 +593,19 @@ const CompleteTypingCourseLevel: React.FC = () => {
     setTextOffset(0);
     setKeystrokeTimes([]);
     setConsistencyScore(100);
+    setDrill(null);
+    setDrillOutcome(null);
     if (textareaRef.current) {
       textareaRef.current.focus();
     }
+  };
+
+  // Retry from the result modal goes straight back to typing, as it did when
+  // a finished drill left the run active; the clock starts on the first key.
+  const retryLevel = () => {
+    handleRetry();
+    setIsRunning(true);
+    setIsPaused(false);
   };
 
   const startTest = () => {
@@ -602,13 +635,14 @@ const CompleteTypingCourseLevel: React.FC = () => {
     handleRetry();
   };
 
+  // Submit ends the attempt; it completes the level only if the drill was
+  // typed to the end at the level's targets.
   const submitTest = () => {
-    setIsRunning(false);
-    setIsPaused(false);
-    setIsCompleted(true);
+    finishDrill(typedText);
   };
 
   const handleNextLevel = () => {
+    if (!drillOutcome?.passed) return;
     const nextLevel = levelNumber + 1;
     // Save progress to localStorage
     const progressData = readJSON<any>('completeTypingCourseProgress', null) ?? {
@@ -635,10 +669,14 @@ const CompleteTypingCourseLevel: React.FC = () => {
     // Save results and show completion
     setIsCompleted(true);
     
+    const netSpeed = Number(results.netSpeed ?? 0) || 0;
+    const accuracy = Number(results.accuracy ?? 0) || 0;
+    const mistakes = Number(results.mistakes ?? 0) || 0;
+
     // Update stats based on TypingEngine results
-    setErrors(results.mistakes || 0);
-    setTotalChars(results.totalWords * 5 || 0); // Approximate
-    
+    setErrors(mistakes);
+    setTotalChars((Number(results.totalWords ?? 0) || 0) * 5); // Approximate
+
     // Save progress
     const progressData = readJSON<any>('completeTypingCourseProgress', null) ?? {
       completedLevels: [],
@@ -649,46 +687,54 @@ const CompleteTypingCourseLevel: React.FC = () => {
       bestAccuracy: 0,
       dailyStreak: 0
     };
-    
-    if (!progressData.completedLevels.includes(levelNumber)) {
+    if (!Array.isArray(progressData.completedLevels)) progressData.completedLevels = [];
+
+    // A level counts as completed only when its targets were met. Any Submit
+    // used to complete it, and a failed Level 30 then unlocked the course
+    // certificate on the dashboard.
+    const level30 = levelNumber === 30
+      ? evaluateLevel30(results, parseDuration(levelData?.duration || '15 min'))
+      : null;
+    const passed = level30 ? level30.passed : results.isQualified === true;
+
+    if (passed && !progressData.completedLevels.includes(levelNumber)) {
       progressData.completedLevels.push(levelNumber);
     }
-    
+
     // Update best stats
-    if (results.netSpeed > progressData.currentWPM) {
-      progressData.currentWPM = results.netSpeed;
+    if (netSpeed > (progressData.currentWPM || 0)) {
+      progressData.currentWPM = netSpeed;
     }
-    if (results.accuracy > progressData.bestAccuracy) {
-      progressData.bestAccuracy = results.accuracy;
+    if (accuracy > (progressData.bestAccuracy || 0)) {
+      progressData.bestAccuracy = accuracy;
     }
-    
-    localStorage.setItem('completeTypingCourseProgress', JSON.stringify(progressData));
 
     // Level 30 Final Assessment Qualification Check
-    if (levelNumber === 30) {
-      const netWpm = Math.round(results.netSpeed || 30);
-      const acc = Math.round(results.accuracy || 95);
-      const passed = acc >= 95 && netWpm >= 30;
-
-      setLevel30Results({ wpm: netWpm, accuracy: acc, passed });
+    if (level30) {
+      setLevel30Results(level30);
       setShowLevel30GraduationModal(true);
 
-      if (passed) {
+      if (level30.passed) {
         progressData.overallProgress = 100;
         progressData.currentLevel = 30;
+        // The certificate prints this result (the best pass), not a default.
+        const previous = progressData.level30Result;
+        if (!previous || !(Number(previous.wpm) >= level30.wpm)) {
+          progressData.level30Result = { wpm: level30.wpm, accuracy: level30.accuracy, passedAt: Date.now() };
+        }
       }
     }
 
     localStorage.setItem('completeTypingCourseProgress', JSON.stringify(progressData));
 
     // Save to attempt history
-    const estimatedConsistency = Math.max(70, Math.min(98, Math.round(results.accuracy - (results.mistakes * 1.5))));
+    const estimatedConsistency = Math.max(70, Math.min(98, Math.round(accuracy - (mistakes * 1.5))));
     saveAttemptHistory(
-      results.netSpeed,
-      results.accuracy,
+      netSpeed,
+      accuracy,
       estimatedConsistency,
-      results.mistakes,
-      results.timeTaken || parseDuration(levelData?.duration || '10 min')
+      mistakes,
+      results.timeTaken ?? parseDuration(levelData?.duration || '10 min')
     );
   };
 
@@ -1662,7 +1708,7 @@ const CompleteTypingCourseLevel: React.FC = () => {
 
   const fullPracticeText = levelData.practice ? levelData.practice.join(' ') : '';
   const progressPct = fullPracticeText.length > 0
-    ? Math.round((typedText.length / fullPracticeText.length) * 100)
+    ? Math.round((currentCharIndex / fullPracticeText.length) * 100)
     : 0;
 
   return (
@@ -1783,6 +1829,9 @@ const CompleteTypingCourseLevel: React.FC = () => {
                         className="typing-input-hidden"
                         value={typedText}
                         onChange={handleTypingChange}
+                        // Pasting the drill would now pass the level.
+                        onPaste={(e) => e.preventDefault()}
+                        onDrop={(e) => e.preventDefault()}
                         autoFocus
                       />
                     </div>
@@ -2024,10 +2073,13 @@ const CompleteTypingCourseLevel: React.FC = () => {
                   timeLimit: parseDuration(levelData.duration), // ✅ Dynamic from JSON
                   passageCategory: levelNumber === 30 ? "complete-typing-course" : "custom",
                   customPassage: levelNumber === 30 ? undefined : fullPracticeText,
-                  qualificationCriteria: {
-                    minWpm: (levelData as any)?.targetWPM || 20,
-                    minAccuracy: (levelData as any)?.targetAccuracy || 80
-                  },
+                  qualificationCriteria: levelNumber === 30
+                    // The report's verdict must match the graduation bar.
+                    ? { minWpm: LEVEL30_PASS.minWpm, minAccuracy: LEVEL30_PASS.minAccuracy }
+                    : {
+                        minWpm: (levelData as any)?.targetWPM || 20,
+                        minAccuracy: (levelData as any)?.targetAccuracy || 80
+                      },
                   onTestComplete: handleTypingEngineComplete
                 }}
                 hideDurationSelector={true}
@@ -2062,7 +2114,11 @@ const CompleteTypingCourseLevel: React.FC = () => {
               </button>
               <div className="result-header">
                 <div className="completion-badge">
-                  Level Complete!
+                  {drillOutcome?.passed
+                    ? 'Level Complete!'
+                    : drillOutcome?.finished
+                      ? `Target Not Met: ${drillTargetWpm} WPM & ${drillTargetAccuracy}% Accuracy`
+                      : 'Not Complete: Type the Drill to the End'}
                 </div>
                 <h2>{levelData.title}</h2>
               </div>
@@ -2085,10 +2141,10 @@ const CompleteTypingCourseLevel: React.FC = () => {
                 </div>
               </div>
               <div className="result-actions">
-                <button className="btn-retry" onClick={handleRetry}>
+                <button className="btn-retry" onClick={retryLevel}>
                   Retry Level
                 </button>
-                {levelNumber < 30 && (
+                {levelNumber < 30 && drillOutcome?.passed && (
                   <button className="btn-next" onClick={handleNextLevel}>
                     Next Level
                   </button>
@@ -2192,10 +2248,19 @@ const CompleteTypingCourseLevel: React.FC = () => {
                   </h2>
                   <p style={{ color: '#64748b', fontSize: '14px', margin: '0 0 18px 0' }}>
                     To unlock your official Graduation Certificate, Level 30 requires at least <strong>95% accuracy</strong> and <strong>30 WPM</strong>. You scored {level30Results.accuracy}% accuracy at {level30Results.wpm} WPM.
+                    {level30Results.tooShort ? ` A result counts only after at least ${level30Results.minSeconds} seconds of typing.` : ''}
                   </p>
 
                   <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-                    <button className="btn-retry" onClick={handleRetry} style={{ padding: '10px 20px', fontWeight: 700 }}>
+                    <button
+                      className="btn-retry"
+                      onClick={() => {
+                        // Press Start in the test to sit it again.
+                        handleRetry();
+                        setShowLevel30GraduationModal(false);
+                      }}
+                      style={{ padding: '10px 20px', fontWeight: 700 }}
+                    >
                       Retry Final Test
                     </button>
                     <button 
@@ -2219,8 +2284,9 @@ const CompleteTypingCourseLevel: React.FC = () => {
             courseId: 'complete-typing-course',
             courseName: 'Complete Touch Typing Course',
             totalModules: 30,
-            typingSpeed: level30Results?.wpm || 35,
-            accuracy: level30Results?.accuracy || 98
+            // Only a passed Level 30 result; the modal refuses to issue without one.
+            typingSpeed: level30Results?.passed ? level30Results.wpm : undefined,
+            accuracy: level30Results?.passed ? level30Results.accuracy : undefined
           }}
         />
 

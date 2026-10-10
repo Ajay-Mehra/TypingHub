@@ -67,6 +67,7 @@ const TypingLevelPractice: React.FC = () => {
   const [startTime, setStartTime] = useState<number | null>(null);
   const [timeLeft, setTimeLeft] = useState(60); // 1 min default
   const editableRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   // Countdown driven by the wall clock rather than a chained setTimeout.
   // Each `setTimeout(..., 1000)` link added its own scheduling latency, so the
@@ -129,11 +130,11 @@ const TypingLevelPractice: React.FC = () => {
   // Handle user typing
   const handleInput = (nextValue: string) => {
     if (!isRunning) return;
-    let value = nextValue;
-    // Prevent adding/removing chars: always keep length same as passage
-    if (value.length > level.content.length) value = value.slice(0, level.content.length);
-    if (value.length < level.content.length) value = value.padEnd(level.content.length, ' ');
-    setUserInput(value);
+    // The box holds only what was typed, capped at the passage length. It used
+    // to be padded with spaces to the full length, so after the first key the
+    // caret jumped to the end, every later key was cut off, and the untyped
+    // rest of the passage was painted as typed (letters red, spaces green).
+    setUserInput(nextValue.slice(0, level.content.length));
   };
 
   // Control handlers
@@ -144,7 +145,8 @@ const TypingLevelPractice: React.FC = () => {
     setStartTime(Date.now());
     setIsRunning(true);
     setTimeLeft(60);
-    setTimeout(() => editableRef.current?.focus(), 100);
+    // Keys go to the textarea; focusing the display box above it dropped them.
+    setTimeout(() => (inputRef.current || editableRef.current)?.focus(), 100);
   };
   const handlePause = () => setIsRunning(false);
   const handleResume = () => {
@@ -152,6 +154,7 @@ const TypingLevelPractice: React.FC = () => {
     // does not silently consume the break.
     setStartTime((prev) => (prev === null ? Date.now() : Date.now() - (60 - timeLeft) * 1000));
     setIsRunning(true);
+    setTimeout(() => inputRef.current?.focus(), 100);
   };
   const handleRestart = () => {
     setUserInput('');
@@ -206,6 +209,7 @@ const TypingLevelPractice: React.FC = () => {
             {getHighlightedChars()}
           </div>
           <textarea
+            ref={inputRef}
             value={userInput}
             onChange={(e) => handleInput(e.target.value)}
             disabled={!isRunning}

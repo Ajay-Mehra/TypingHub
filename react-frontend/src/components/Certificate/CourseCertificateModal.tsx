@@ -69,6 +69,13 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
   const [mobileNumber, setMobileNumber] = useState('');
   const [email, setEmail] = useState('');
 
+  // The real Level 30 result, or nothing. There are no default figures.
+  const resultSpeed = Number(courseData?.typingSpeed);
+  const resultAccuracy = Number(courseData?.accuracy);
+  const hasResult =
+    Number.isFinite(resultSpeed) && resultSpeed > 0 &&
+    Number.isFinite(resultAccuracy) && resultAccuracy > 0 && resultAccuracy <= 100;
+
   useEffect(() => {
     if (isOpen) {
       if (courseData?.userName) {
@@ -126,6 +133,12 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
       setError("Please enter Father's / Guardian's name.");
       return;
     }
+    // The certificate prints the Level 30 result. Without one it used to send
+    // 35 WPM / 98%, so a failed Level 30 still produced a certificate.
+    if (!hasResult) {
+      setError('Pass the Level 30 final assessment (30 WPM, 95% accuracy) to claim your certificate.');
+      return;
+    }
 
     setGenerating(true);
     setError(null);
@@ -138,8 +151,8 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
         relationType: relationType,
         mobileNumber: mobileNumber.trim() || '9876543210',
         email: email.trim() || 'student@typinghub.in',
-        typingSpeed: courseData?.typingSpeed || 35,
-        accuracy: courseData?.accuracy || 98,
+        typingSpeed: resultSpeed,
+        accuracy: resultAccuracy,
         certificateType: 'course_completion',
         courseId: courseData?.courseId || 'complete-typing-course',
         courseName: courseData?.courseName || 'Complete Touch Typing Course',
@@ -491,7 +504,7 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
                     </svg>
                     <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
                       <span style={{ fontSize: '9px', fontWeight: 500, color: '#64748b' }}>Graduation Speed:</span>
-                      <span style={{ fontSize: '14px', fontWeight: 800, color: '#0a192f' }}>{courseData?.typingSpeed || 45} WPM</span>
+                      <span style={{ fontSize: '14px', fontWeight: 800, color: '#0a192f' }}>{hasResult ? `${resultSpeed} WPM` : '—'}</span>
                     </div>
                   </div>
 
@@ -522,7 +535,7 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
                     </svg>
                     <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
                       <span style={{ fontSize: '9px', fontWeight: 500, color: '#64748b' }}>Overall Accuracy:</span>
-                      <span style={{ fontSize: '14px', fontWeight: 800, color: '#0a192f' }}>{courseData?.accuracy || 98}%</span>
+                      <span style={{ fontSize: '14px', fontWeight: 800, color: '#0a192f' }}>{hasResult ? `${resultAccuracy}%` : '—'}</span>
                     </div>
                   </div>
                 </div>

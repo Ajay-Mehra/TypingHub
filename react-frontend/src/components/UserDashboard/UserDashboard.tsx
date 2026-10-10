@@ -26,6 +26,8 @@ import { courseService } from '../../services/courseService';
 import { trendRankForCourse } from '../../data/examPopularity';
 import { safeExternalUrl, isSafeExternalUrl } from '../../utils/safeUrl';
 import { API_CONFIG } from '../../config/api';
+import { readJSON, readJSONArray } from '../../utils/safeStorage';
+import { passedLevel30Result } from '../../typing/courseCompletion';
 import SectionHead from '../common/SectionHead';
 import {
   usePlanPricing, WhyChooseSection, PricingSection, PlanComparisonSection,
@@ -138,18 +140,20 @@ const Dashboard: React.FC = () => {
     }
   }, [user, isLoading, navigate]);
 
+  // The certificate needs a real Level 30 pass. Counting 30 completed levels
+  // used to include a failed Level 30, and the modal then printed 35 WPM / 98%.
+  const level30Pass = React.useMemo(() => passedLevel30Result(
+    readJSON<unknown>('completeTypingCourseProgress', null),
+    readJSONArray<unknown>('level_practice_history_complete_course_30')
+  ), []);
+
   const isCompleteCourseFinished = React.useMemo(() => {
     try {
       const savedCert = localStorage.getItem('typinghub_course_cert');
       if (savedCert) return true;
-      const savedProgress = localStorage.getItem('completeTypingCourseProgress');
-      if (savedProgress) {
-        const parsed = JSON.parse(savedProgress);
-        return parsed.overallProgress >= 100 || (parsed.completedLevels && parsed.completedLevels.length >= 30);
-      }
     } catch (e) {}
-    return false;
-  }, []);
+    return level30Pass !== null;
+  }, [level30Pass]);
 
   React.useEffect(() => {
     const fetchAllCourses = async () => {
@@ -874,6 +878,8 @@ const Dashboard: React.FC = () => {
             courseId: 'complete-typing-course',
             courseName: 'Complete Touch Typing Course',
             totalModules: 30,
+            typingSpeed: level30Pass?.wpm,
+            accuracy: level30Pass?.accuracy,
             userName: user?.name || ''
           }}
         />

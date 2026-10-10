@@ -39,7 +39,7 @@ const postJson = async (url: string, body?: unknown) => {
     body: body === undefined ? undefined : JSON.stringify(body)
   });
   const data = await response.json().catch(() => ({}));
-  return { ok: response.ok, data };
+  return { ok: response.ok, status: response.status, data };
 };
 
 interface TestResultStage {
@@ -48,6 +48,51 @@ interface TestResultStage {
   accuracy: number;
   mistakes: number;
 }
+
+// The passed stages of the current sitting, so a reload or a discarded tab
+// does not throw away up to 20 minutes of passed stages. The server checks
+// every stage itself; this only points back to its attempt, which it keeps
+// for three days (CertificateAttempt TTL).
+const PROGRESS_KEY = 'certAttemptProgress';
+const ATTEMPT_LIFETIME_MS = (3 * 24 - 1) * 60 * 60 * 1000;
+// Kept only to re-show an issued certificate, which this page no longer does.
+const LEGACY_CERT_KEYS = ['lastCertFatherName', 'lastCertSpeed', 'lastCertAccuracy'];
+interface SittingProgress {
+  attemptId: string;
+  createdAt: number;
+  stages: TestResultStage[];
+}
+
+const readSitting = (): SittingProgress | null => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
+    if (!parsed || typeof parsed.attemptId !== 'string' || !Array.isArray(parsed.stages)) return null;
+    if (!(Date.now() - Number(parsed.createdAt) < ATTEMPT_LIFETIME_MS)) return null;
+    // Stages are passed in order, so keep the unbroken run from Stage 1.
+    const stages: TestResultStage[] = [];
+    for (let s = 1; s <= 3; s += 1) {
+      const row = parsed.stages.find((r: TestResultStage) => r && r.stage === s);
+      if (!row) break;
+      stages.push({
+        stage: s,
+        netSpeed: Number(row.netSpeed) || 0,
+        accuracy: Number(row.accuracy) || 0,
+        mistakes: Number(row.mistakes) || 0
+      });
+    }
+    return { attemptId: parsed.attemptId, createdAt: Number(parsed.createdAt), stages };
+  } catch {
+    return null;
+  }
+};
+
+const writeSitting = (sitting: SittingProgress) => {
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(sitting));
+    // The /certificate tracker reads this count.
+    localStorage.setItem('testsCompleted', String(sitting.stages.length));
+  } catch { /* private mode */ }
+};
 
 // FAQ specific to the certificate test itself — the rules a candidate hits while
 // sitting it. The certificate page answers the "what is the certificate" side.
@@ -95,6 +140,9 @@ const TypingCertificateTest = () => {
   const [stageFailed, setStageFailed] = useState<boolean>(false);
   const [scoringStage, setScoringStage] = useState<boolean>(false);
   const attemptIdRef = useRef<string | null>(null);
+  const attemptCreatedAtRef = useRef<number>(0);
+  // True until the server accepts a stage on a sitting restored from storage.
+  const resumedRef = useRef<boolean>(false);
   const stageStartRef = useRef<Promise<boolean> | null>(null);
 
   const ensureAttempt = async (): Promise<string | null> => {
@@ -102,7 +150,10 @@ const TypingCertificateTest = () => {
     const { ok, data } = await postJson('/api/certificates/attempts');
     if (!ok || !data.attemptId) return null;
     attemptIdRef.current = data.attemptId;
+    attemptCreatedAtRef.current = Date.now();
     try { localStorage.setItem(ATTEMPT_KEY, data.attemptId); } catch { /* private mode */ }
+    // A fresh sitting starts with no passed stages.
+    writeSitting({ attemptId: data.attemptId, createdAt: attemptCreatedAtRef.current, stages: [] });
     return data.attemptId;
   };
 
@@ -116,7 +167,24 @@ const TypingCertificateTest = () => {
         }
         const id = await ensureAttempt();
         if (!id) return false;
-        const { ok } = await postJson(`/api/certificates/attempts/${id}/stages/${stage}/start`);
+        const { ok, status } = await postJson(`/api/certificates/attempts/${id}/stages/${stage}/start`);
+        if (ok) {
+          resumedRef.current = false;
+        } else if (resumedRef.current && (status === 404 || status === 409)) {
+          // The resumed sitting is gone on the server (expired, or already
+          // used), so this stage can never be recorded on it. Begin again
+          // instead of failing the same stage on every retake.
+          resumedRef.current = false;
+          attemptIdRef.current = null;
+          try {
+            localStorage.removeItem(PROGRESS_KEY);
+            localStorage.removeItem('testsCompleted');
+          } catch { /* private mode */ }
+          setStageResults([]);
+          setStage(1);
+          setStageFailed(true);
+          setStageNotification('Your saved progress could not be found. Please start again from Stage 1.');
+        }
         return ok;
       } catch {
         return false;
@@ -144,34 +212,48 @@ const TypingCertificateTest = () => {
     relationType?: 'S/o' | 'D/o' | 'W/o' | 'C/o';
     typingSpeed: number;
     accuracy: number;
+    /** Issue date recorded by the server; the verification page shows this one. */
+    testDate?: string;
   } | null>(null);
 
-  // If candidate has completed 3 tests, auto-open candidate modal on mount unless user dismissed it in this session
+  // Resume this browser's unfinished sitting, and offer the details form when
+  // all three stages are passed and no certificate was issued for them yet.
+  //
+  // A certificate issued earlier is never shown again on its own: it used to
+  // pop up on every visit with the previous candidate's name and father's
+  // name, which on a shared or cyber-café computer is the next person's view.
   useEffect(() => {
     window.scrollTo(0, 0);
-    const completed = parseInt(localStorage.getItem('testsCompleted') || '0', 10);
-    const isDismissed = sessionStorage.getItem('certModalDismissed') === 'true';
-    if (completed >= 3 && !isDismissed) {
-      setShowCandidateModal(true);
-      const savedId = localStorage.getItem('lastCertId');
-      const savedVerCode = localStorage.getItem('lastCertVerCode');
-      const savedUserName = localStorage.getItem('lastCertUserName');
-      const savedFatherName = localStorage.getItem('lastCertFatherName');
-      const savedSpeed = localStorage.getItem('lastCertSpeed');
-      const savedAccuracy = localStorage.getItem('lastCertAccuracy');
+    let isDismissed = false;
+    try {
+      isDismissed = sessionStorage.getItem('certModalDismissed') === 'true';
+      LEGACY_CERT_KEYS.forEach((key) => localStorage.removeItem(key));
+    } catch { /* private mode */ }
 
-      if (savedId && savedVerCode && savedUserName) {
-        setGeneratedCertificate({
-          id: savedId,
-          verificationCode: savedVerCode,
-          userName: savedUserName,
-          fatherName: savedFatherName || '',
-          typingSpeed: parseInt(savedSpeed || '0', 10),
-          accuracy: parseInt(savedAccuracy || '0', 10),
-          downloadUrl: `/api/certificates/download/${savedId}`
-        });
+    const sitting = readSitting();
+    if (sitting) {
+      if (sitting.stages.length > 0 && sitting.stages.length < 3) {
+        attemptIdRef.current = sitting.attemptId;
+        attemptCreatedAtRef.current = sitting.createdAt;
+        resumedRef.current = true;
+        setStageResults(sitting.stages);
+        setStage(sitting.stages.length + 1);
+      } else if (sitting.stages.length === 3 && !isDismissed) {
+        // Starting Stage 1 again begins a fresh sitting, as it always did.
+        setShowCandidateModal(true);
       }
+      return;
     }
+
+    // Saved by older versions of this page: three stages passed, no record of
+    // the attempt's progress, and no certificate issued in this browser.
+    try {
+      const completed = parseInt(localStorage.getItem('testsCompleted') || '0', 10);
+      const issued = localStorage.getItem('lastCertVerCode');
+      if (completed >= 3 && !issued && localStorage.getItem(ATTEMPT_KEY) && !isDismissed) {
+        setShowCandidateModal(true);
+      }
+    } catch { /* private mode */ }
   }, []);
 
   // Build config per stage — initialPassageIndex ensures each stage uses its own passage
@@ -219,6 +301,13 @@ const TypingCertificateTest = () => {
     const newResult: TestResultStage = { stage, netSpeed, accuracy, mistakes };
     const updatedResults = [...stageResults, newResult];
     setStageResults(updatedResults);
+    if (attemptIdRef.current) {
+      writeSitting({
+        attemptId: attemptIdRef.current,
+        createdAt: attemptCreatedAtRef.current || Date.now(),
+        stages: updatedResults
+      });
+    }
 
     if (stage === 1) {
       setStageFailed(false);
@@ -235,8 +324,7 @@ const TypingCertificateTest = () => {
         setStageNotification(null);
       }, 2500);
     } else if (stage === 3) {
-      localStorage.setItem('testsCompleted', '3');
-      sessionStorage.removeItem('certModalDismissed');
+      try { sessionStorage.removeItem('certModalDismissed'); } catch { /* private mode */ }
       setShowCandidateModal(true);
     }
   };
@@ -282,7 +370,7 @@ const TypingCertificateTest = () => {
     setSubmitting(true);
 
     try {
-      let attemptId = attemptIdRef.current;
+      let attemptId = attemptIdRef.current || readSitting()?.attemptId || null;
       if (!attemptId) {
         try { attemptId = localStorage.getItem(ATTEMPT_KEY); } catch { attemptId = null; }
       }
@@ -305,13 +393,19 @@ const TypingCertificateTest = () => {
       const data = await response.json();
 
       if (data.success) {
-        // Persist so Certificate.tsx download button can use it
-        localStorage.setItem('lastCertId', data.certificate.id);
-        localStorage.setItem('lastCertVerCode', data.certificate.verificationCode);
-        localStorage.setItem('lastCertUserName', data.certificate.userName);
-        localStorage.setItem('lastCertFatherName', data.certificate.fatherName);
-        localStorage.setItem('lastCertSpeed', String(data.certificate.typingSpeed));
-        localStorage.setItem('lastCertAccuracy', String(data.certificate.accuracy));
+        try {
+          // Persist so Certificate.tsx download button can use it (it opens
+          // the public verification page, which needs only the code and name).
+          localStorage.setItem('lastCertId', data.certificate.id);
+          localStorage.setItem('lastCertVerCode', data.certificate.verificationCode);
+          localStorage.setItem('lastCertUserName', data.certificate.userName);
+          LEGACY_CERT_KEYS.forEach((key) => localStorage.removeItem(key));
+          // This sitting is used up; the next visit starts a new one.
+          localStorage.removeItem(ATTEMPT_KEY);
+          localStorage.removeItem(PROGRESS_KEY);
+          localStorage.removeItem('testsCompleted');
+        } catch { /* private mode */ }
+        attemptIdRef.current = null;
         setGeneratedCertificate(data.certificate);
       } else {
         setFormError(data.message || 'Failed to generate certificate');
@@ -367,6 +461,10 @@ const TypingCertificateTest = () => {
         hideReportModal={true}
         hideSubmitButton={true}
         certificateStageBanner={`TypingHub Certificate Assessment — Stage ${stage} of 3`}
+        // No Pause during a stage: paused time does not count, so ten rested
+        // one-minute sprints with the passage on screen could be certified as
+        // a sustained 10-minute speed.
+        hidePauseRestart={true}
         onStart={handleStageStart}
         onTestComplete={handleTestComplete}
       />
@@ -500,7 +598,7 @@ const TypingCertificateTest = () => {
                     relationType={generatedCertificate?.relationType || relationType}
                     typingSpeed={generatedCertificate?.typingSpeed || 0}
                     accuracy={generatedCertificate?.accuracy || 0}
-                    testDate={new Date()}
+                    testDate={generatedCertificate?.testDate || new Date()}
                     certificateId={generatedCertificate?.id || 'CERT-PREVIEW'}
                     verificationCode={generatedCertificate?.verificationCode || 'VC-PREVIEW'}
                   />
