@@ -6,6 +6,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/api';
 import { getGoogleGsi, loadGoogleGsi } from '../../utils/googleGsi';
 import { capsLockFrom, useDialogFocus } from '../../hooks/useDialogFocus';
+import { trackEvent } from '../../utils/analytics';
 
 interface UserAuthModalProps {
   isOpen: boolean;
@@ -135,6 +136,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
               const res = await authService.googleLogin({ token: jwtToken });
               if (res.success) {
                 loginRef.current(res.accessToken || res.token, res.user);
+                trackEvent('login_success', { method: 'google' });
                 onCloseRef.current();
                 if (redirectOnSuccessRef.current) navigateRef.current('/user/dashboard');
               } else {
@@ -269,6 +271,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
         // Set auth state first, then close — closing first left one frame
         // with the modal gone and the app still logged out.
         login(data.accessToken || data.token || '', data.user);
+        trackEvent('login_success', { method: 'password' });
         onClose();
         if (redirectOnSuccess) navigate('/user/dashboard');
       } else {
@@ -302,6 +305,7 @@ const UserAuthModal: React.FC<UserAuthModalProps> = ({ isOpen, onClose, modalTyp
       const data = await readJson(res);
       if (res.ok && data.success) {
         login(data.accessToken || data.token || '', data.user);
+        trackEvent('login_success', { method: 'signup' });
         onClose();
         if (redirectOnSuccess) navigate('/user/dashboard');
       } else {

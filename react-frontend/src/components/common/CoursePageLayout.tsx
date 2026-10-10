@@ -19,6 +19,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import SectionHead from './SectionHead';
 import { coursePassageSummary } from '../../utils/coursePassages';
+import { trackEvent } from '../../utils/analytics';
 import '../../styles/th-system.css';
 import './CoursePageLayout.css';
 
@@ -112,6 +113,25 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
       .finally(() => { if (!cancelled) setCatalogLoading(false); });
     return () => { cancelled = true; };
   }, [courseId]);
+
+  // view_item once the live catalog price is known (never a fallback price).
+  useEffect(() => {
+    if (!catalogCourse) return;
+    const price = Number(catalogCourse.discountedPrice ?? 0);
+    trackEvent('view_item', {
+      currency: 'INR',
+      value: price,
+      items: [{
+        item_id: courseId,
+        item_name: String(catalogCourse.title || testName),
+        item_category: catalogCourse.category ? String(catalogCourse.category) : undefined,
+        price,
+        quantity: 1
+      }]
+    });
+    // One view per loaded course.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalogCourse]);
 
   // If user just logged in and intended this course, open checkout immediately
   useEffect(() => {

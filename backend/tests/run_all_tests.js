@@ -128,6 +128,14 @@ async function runTests() {
   }
 
   try {
+    const { runTypingResultTests } = require('./typing_results.test');
+    await runTypingResultTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Saved typing result tests failed with error:', err);
+  }
+
+  try {
     runCoursePurchaseAdminTests(assert);
   } catch (err) {
     failed++;

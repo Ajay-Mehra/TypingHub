@@ -8,7 +8,16 @@ import { useCourse } from '../../contexts/CourseContext';
 import { getAccessToken } from '../../utils/authToken';
 import { API_CONFIG } from '../../config/api';
 import { accessUntilLabel, formatMonthsLabel } from '../../utils/coursePlans';
+import { trackEvent } from '../../utils/analytics';
 import './CourseCheckoutModal.css';
+
+const checkoutItem = (course: any, price: number) => ({
+  item_id: String(course.id || ''),
+  item_name: String(course.title || course.id || ''),
+  item_category: course.category ? String(course.category) : undefined,
+  price,
+  quantity: 1
+});
 
 interface CourseCheckoutModalProps {
   isOpen: boolean;
@@ -53,6 +62,21 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
       fetchActiveCoupons();
     }
   }, [isOpen, course]);
+
+  // begin_checkout once per opening, at the catalog price shown.
+  const courseKey = course?.id;
+  useEffect(() => {
+    if (!isOpen || !course) return;
+    const price = Number(course.priceNumeric) || 0;
+    trackEvent('begin_checkout', {
+      currency: 'INR',
+      value: price,
+      course_id: String(course.id || ''),
+      items: [checkoutItem(course, price)]
+    });
+    // Keyed on the course id so a re-render with a new object is not a new checkout.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, courseKey]);
 
   if (!isOpen || !course) return null;
 
@@ -158,6 +182,15 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
       });
 
       if (success) {
+        // Only now: the server has verified the Razorpay signature and amount.
+        const paid = Number(order.amountInPaise) / 100;
+        trackEvent('purchase', {
+          transaction_id: response.razorpay_payment_id,
+          value: paid,
+          currency: order.currency || 'INR',
+          coupon: appliedCoupon?.code,
+          items: [checkoutItem(course, paid)]
+        });
         onSuccess();
       } else {
         throw new Error('Enrollment registration verification failed');

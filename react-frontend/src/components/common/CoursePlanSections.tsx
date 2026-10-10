@@ -7,6 +7,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import SectionHead from './SectionHead';
 import FaqList from './FaqList';
+import { trackEvent } from '../../utils/analytics';
 import {
   ALL_ACCESS_COURSE_ID,
   COMPLETE_COURSE_ID,
@@ -103,8 +104,42 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ idPrefix, pricin
     examPlan, completePrice, completeOriginal, completeMonths,
     allAccessPrice, allAccessOriginal, allAccessMonths
   } = pricing;
+  const sectionRef = React.useRef<HTMLElement>(null);
+  const viewedRef = React.useRef(false);
+  // view_item for the three plans once the cards are actually on screen and
+  // the live catalog has loaded (never the fallback prices).
+  const catalogReady = !!(pricing.completePlan && pricing.allAccessPlan);
+  const completeName = String(pricing.completePlan?.title || 'Complete Typing Course');
+  const allAccessName = String(pricing.allAccessPlan?.title || 'All Courses Access');
+  React.useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || !catalogReady || viewedRef.current) return undefined;
+    const send = () => {
+      if (viewedRef.current) return;
+      viewedRef.current = true;
+      trackEvent('view_item', {
+        currency: 'INR',
+        value: examPlan.minPrice,
+        item_list_name: 'Pricing plans',
+        items: [
+          { item_id: 'individual-exam', item_name: 'Individual Exam Plan', price: examPlan.minPrice, quantity: 1 },
+          { item_id: COMPLETE_COURSE_ID, item_name: completeName, price: completePrice, quantity: 1 },
+          { item_id: ALL_ACCESS_COURSE_ID, item_name: allAccessName, price: allAccessPrice, quantity: 1 }
+        ]
+      });
+    };
+    if (typeof IntersectionObserver !== 'function') { send(); return undefined; }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        send();
+      }
+    }, { threshold: 0.3 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [catalogReady, examPlan.minPrice, completePrice, allAccessPrice, completeName, allAccessName]);
   return (
-    <section className="resources-section-clean" style={{ marginTop: '16px' }}>
+    <section ref={sectionRef} className="resources-section-clean" style={{ marginTop: '16px' }}>
       <SectionHead id={`${idPrefix}-pricing-heading`} icon={faRocket} title="Simple Pricing / मूल्य" sub="Pick one exam, the touch typing course, or everything together." badge="3 Plans" />
 
       <div className="tcl-pricing-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', width: '100%' }}>
