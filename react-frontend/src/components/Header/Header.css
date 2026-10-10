@@ -274,7 +274,7 @@ header .nav-links a:not(.header-telegram-chip).active .nav-icon {
 }
 
 /* Exam Wise Test ▾ — the link keeps working; the caret (or hover on a mouse)
-   opens a small menu: All Exam Tests and the announced Exam-Day Simulation. */
+   opens a small menu: All Exam Tests and the Exam-Day Simulation. */
 .nav-dropdown {
   position: relative;
   display: flex;
@@ -359,29 +359,6 @@ header .nav-links .nav-dropdown-menu .nav-dropdown-item {
 header .nav-links .nav-dropdown-menu a.nav-dropdown-item:hover {
   background: #eff6ff !important;
   color: #1d4ed8 !important;
-}
-
-header .nav-links .nav-dropdown-item--soon {
-  color: #64748b;
-  cursor: default;
-}
-
-.nav-dropdown-item--soon .nav-icon {
-  font-size: 12px;
-  color: #94a3b8;
-}
-
-.nav-soon-badge {
-  margin-left: auto;
-  padding: 1px 6px;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  color: #92400e;
-  background: #fef3c7;
-  border: 1px solid #fde68a;
-  border-radius: 999px;
 }
 
 /* Compact LIVE Typing Test Link (Normal Nav Button Style with Blinking Live Badge) */

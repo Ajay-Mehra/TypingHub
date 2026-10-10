@@ -88,6 +88,7 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/emrs-jsa-test',
   '/wbpsc-clerkship-test',
   '/exam-wise-test',
+  '/exam-day-simulation',
   '/create-test',
   '/typing-course',
   '/certificate',
