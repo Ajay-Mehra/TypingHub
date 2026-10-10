@@ -16,7 +16,7 @@ const CSIRJSACourse: React.FC = () => {
       }}
       examData={csirJsaData}
       seoTitle="CSIR JSA Typing Course & Mock Tests — TypingHub"
-      seoDescription="CSIR Junior Secretariat Assistant typing course with 100+ premium passages toward 35 WPM English in 10 minutes under CSIR net-speed rules, with error reports."
+      seoDescription="CSIR Junior Secretariat Assistant typing course with 250+ premium English and Hindi passages toward 35 WPM English in 10 minutes under CSIR net-speed rules, with error reports."
       canonicalPath="/courses/csir-jsa"
     />
   );

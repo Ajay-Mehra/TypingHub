@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useCourse } from '../../contexts/CourseContext';
 import { courseForTestPath } from '../../utils/examCourseMap';
 import { getCourseRoute } from '../../utils/coursePlans';
+import { coursePassageSummary } from '../../utils/coursePassages';
 import './CourseNudge.css';
 
 interface CourseNudgeProps {
@@ -34,8 +35,8 @@ const CourseNudge: React.FC<CourseNudgeProps> = ({ netSpeed, targetWpm }) => {
       </p>
       <p className="course-nudge-text">
         {reached
-          ? 'Now hold it on passages you have not seen before. The course for this exam adds 100+ premium passages, so every attempt is fresh text.'
-          : 'Speed comes from typing new text every day. The course for this exam adds 100+ premium passages, so you never repeat the same paragraph.'}
+          ? `Now hold it on passages you have not seen before. The course for this exam adds ${coursePassageSummary(courseId)}, so every attempt is fresh text.`
+          : `Speed comes from typing new text every day. The course for this exam adds ${coursePassageSummary(courseId)}, so you never repeat the same paragraph.`}
       </p>
       <Link to={getCourseRoute(courseId)} className="course-nudge-link">
         See the course and price

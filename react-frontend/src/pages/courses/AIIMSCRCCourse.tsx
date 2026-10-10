@@ -16,7 +16,7 @@ const AIIMSCRCCourse: React.FC = () => {
       }}
       examData={aiimsCrcData}
       seoTitle="AIIMS CRE Typing Course & Medical Terminology Passages — TypingHub"
-      seoDescription="AIIMS typing course with 100+ premium medical and office passages, timed English and Hindi sessions and error reports. Check your AIIMS notice for the rules."
+      seoDescription="AIIMS typing course with 250+ premium English and Hindi medical and office passages, timed English and Hindi sessions and error reports. Check your AIIMS notice for the rules."
       canonicalPath="/courses/aiims-crc"
     />
   );

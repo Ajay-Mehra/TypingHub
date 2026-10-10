@@ -18,11 +18,11 @@ const config = {
 const MPCPCTTest: React.FC = () => (
   <div id="mp-cpct-test-page">
     <Helmet>
-      <title>MP CPCT Typing Test — Free Hindi &amp; English Practice | TypingHub</title>
+      <title>MP CPCT Typing Test in Hindi &amp; English — Free 15-Minute Practice | TypingHub</title>
       <meta name="description" content="Free MP CPCT typing practice: 15-minute English and Hindi sessions toward the 30 WPM English / 20 WPM Hindi standard, Hindi on Remington (GAIL) or Inscript." />
       <meta name="keywords" content="MP CPCT typing test, CPCT practice online free, Madhya Pradesh CPCT typing test software, MP CPCT Hindi English speed test" />
       <link rel="canonical" href="https://typinghub.in/mp-cpct-test" />
-      <meta property="og:title" content="MP CPCT Typing Test — Free Hindi &amp; English Practice | TypingHub" />
+      <meta property="og:title" content="MP CPCT Typing Test in Hindi &amp; English — Free 15-Minute Practice | TypingHub" />
       <meta property="og:description" content="Practise MP CPCT-style English and Hindi typing online with a 15-minute timer and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/mp-cpct-test" />
       <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />

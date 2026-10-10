@@ -16,7 +16,7 @@ const config = {
   }
 };
 
-const PAGE_TITLE = 'CAPF HCM Typing Test — Free 35 WPM Practice | TypingHub';
+const PAGE_TITLE = 'CAPF HCM Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub';
 const PAGE_DESCRIPTION = 'CAPF Head Constable (Ministerial) typing practice: 35 WPM English in 10 minutes, mistakes up to 5% allowed, per the 2024 MHA common recruitment notice.';
 const PAGE_URL = 'https://typinghub.in/capf-hcm-test';
 

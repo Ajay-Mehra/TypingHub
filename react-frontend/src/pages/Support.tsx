@@ -21,6 +21,7 @@ import {
 import '../styles/th-system.css';
 import './AboutUs.css'; // shared unscoped hero/chip/KPI rules
 import './Support.css';
+import TrustExploreLinks from '../components/common/TrustExploreLinks';
 
 const Support: React.FC = () => {
   useEffect(() => {
@@ -437,6 +438,9 @@ const Support: React.FC = () => {
             </Link>
           </div>
         </aside>
+
+        <TrustExploreLinks id="support-explore-heading" />
+
 
         {/* 6. Review & Compliance Footer */}
         <div className="about-review-footer">

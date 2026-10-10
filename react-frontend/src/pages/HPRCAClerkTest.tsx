@@ -15,7 +15,7 @@ const config = {
   }
 };
 
-const PAGE_TITLE = 'HPRCA JOA IT & Clerk Typing Test — Free Practice | TypingHub';
+const PAGE_TITLE = 'HPRCA JOA IT & Clerk Typing Test in Hindi & English — Free Practice | TypingHub';
 const PAGE_DESCRIPTION = 'HPRCA Himachal JOA (IT) and Clerk typing practice: 30 WPM English or 25 WPM Hindi on computer, a qualifying skill test. Duration and error rules unstated.';
 const PAGE_URL = 'https://typinghub.in/hprca-clerk-test';
 

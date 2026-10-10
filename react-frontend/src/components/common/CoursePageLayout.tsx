@@ -18,6 +18,7 @@ import {
   faCalendarCheck, faScaleBalanced, faInfoCircle, faListCheck
 } from '@fortawesome/free-solid-svg-icons';
 import SectionHead from './SectionHead';
+import { coursePassageSummary } from '../../utils/coursePassages';
 import '../../styles/th-system.css';
 import './CoursePageLayout.css';
 
@@ -271,7 +272,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
                   <tr>
                     <th scope="row">Passages</th>
                     <td>Free practice passages</td>
-                    <td><strong>100+ premium passages</strong> for this exam</td>
+                    <td><strong>{coursePassageSummary(courseId)}</strong> for this exam</td>
                   </tr>
                   <tr>
                     <th scope="row">Timer and settings</th>

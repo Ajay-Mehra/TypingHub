@@ -16,7 +16,7 @@ const KVSNVSCourse: React.FC = () => {
       }}
       examData={kvsData}
       seoTitle="KVS / NVS Typing Course & JSA Mock Tests — TypingHub"
-      seoDescription="KVS / NVS JSA typing course with 100+ premium passages toward 35 WPM English or 30 WPM Hindi (Corrigendum-2, Dec 2025), timed practice and error reports."
+      seoDescription="KVS / NVS JSA typing course with 250+ premium English and Hindi passages toward 35 WPM English or 30 WPM Hindi (Corrigendum-2, Dec 2025), timed practice and error reports."
       canonicalPath="/courses/kvs-nvs"
     />
   );

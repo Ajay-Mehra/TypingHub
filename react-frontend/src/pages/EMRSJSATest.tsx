@@ -15,7 +15,7 @@ const config = {
   }
 };
 
-const PAGE_TITLE = 'EMRS JSA Typing Test — Free 35 WPM Practice | TypingHub';
+const PAGE_TITLE = 'EMRS JSA Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub';
 const PAGE_DESCRIPTION = 'EMRS (NESTS) Junior Secretariat Assistant typing practice: 35 WPM English or 30 WPM Hindi on computer, a qualifying skill test after the Tier-II result.';
 const PAGE_URL = 'https://typinghub.in/emrs-jsa-test';
 

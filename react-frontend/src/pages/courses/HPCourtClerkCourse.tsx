@@ -16,7 +16,7 @@ const HPCourtClerkCourse: React.FC = () => {
       }}
       examData={hpCourtClerkData}
       seoTitle="HP Court Clerk Typing Course & Mock Tests — TypingHub"
-      seoDescription="HP District Court Clerk typing course with 100+ premium English legal passages toward 30 WPM in 10 minutes within the 10% mistake limit, with error reports."
+      seoDescription="HP District Court Clerk typing course with 250+ premium English and Hindi legal passages toward 30 WPM in 10 minutes within the 10% mistake limit, with error reports."
       canonicalPath="/courses/hp-court-clerk"
     />
   );

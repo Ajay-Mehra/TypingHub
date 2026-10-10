@@ -10,7 +10,11 @@ import { SSC_TYPING } from './sscFormulas';
 // Includes the Hindi danda (।) and double danda (॥), so a missed danda is a
 // punctuation half mistake rather than a wrong word.
 const PUNCTUATION_RE = /[.,!?;:'"()\-/।॥]/;
-const LOOKAHEAD_WORDS = 12;
+// Word alignment band: how far the typed position may drift from the passage
+// position (skipped lines, extra words) before alignment stops looking.
+const ALIGN_BAND = 48;
+// A first, narrow pass whose cost lets the wide pass skip hopeless cells.
+const ALIGN_PROBE_BAND = 8;
 
 function isPunctuation(char: string): boolean {
   return PUNCTUATION_RE.test(char);
@@ -106,47 +110,6 @@ function wordStartIndices(text: string, words: string[]): number[] {
   });
 }
 
-/** Score how well typed prefix matches expected word (for re-sync) using LCS with length penalty */
-function wordPrefixScore(typedWord: string, expectedWord: string): number {
-  if (!typedWord || !expectedWord) return 0;
-  
-  const t = typedWord.toLowerCase();
-  const e = expectedWord.toLowerCase();
-  
-  if (t === e) return 100;
-
-  const m = e.length;
-  const n = t.length;
-  
-  // Standard LCS (Longest Common Subsequence)
-  const dp: number[][] = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
-
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      if (e[i - 1] === t[j - 1]) {
-        dp[i][j] = dp[i - 1][j - 1] + 1;
-      } else {
-        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
-      }
-    }
-  }
-
-  const lcs = dp[m][n];
-  if (lcs === 0) return 0;
-
-  const expectedMatchRatio = lcs / m;
-  const typedMatchRatio = lcs / n;
-  
-  // Combine matching ratios
-  const similarity = (expectedMatchRatio * 0.7 + typedMatchRatio * 0.3) * 100;
-  
-  // Penalize massive length differences to prevent matching completely different short/long words
-  const lengthDiff = Math.abs(m - n);
-  const penalty = lengthDiff > 0 ? (lengthDiff / Math.max(m, n)) * 25 : 0;
-
-  return Math.max(0, similarity - penalty);
-}
-
 function alignWordChars(
   expectedWord: string,
   typedWord: string,
@@ -240,23 +203,28 @@ function alignWordChars(
       i--;
       j--;
     } else if (i > 0 && (j === 0 || bt[i][j] === 'del')) {
+      const ec = expectedWord[i - 1];
+      const punct = isPunctuation(ec);
+      // A missing full stop or danda is a punctuation (half) mistake.
       rawOps.unshift({
-        type: 'missing_char',
+        type: punct ? 'punctuation_error' : 'missing_char',
         passageIndex: pi,
         typedIndex: null,
-        expected: expectedWord[i - 1],
+        expected: ec,
         typed: '',
-        weight: wordIncomplete ? 0 : SSC_TYPING.FULL_MISTAKE_WEIGHT,
+        weight: wordIncomplete ? 0 : punct ? SSC_TYPING.HALF_MISTAKE_WEIGHT : SSC_TYPING.FULL_MISTAKE_WEIGHT,
       });
       i--;
     } else if (j > 0 && (i === 0 || bt[i][j] === 'ins')) {
+      const tc = typedWord[j - 1];
+      const punct = isPunctuation(tc);
       rawOps.unshift({
-        type: 'extra_char',
+        type: punct ? 'punctuation_error' : 'extra_char',
         passageIndex: passageStartIndex + Math.min(m - 1, i),
         typedIndex: ti,
         expected: '',
-        typed: typedWord[j - 1],
-        weight: SSC_TYPING.FULL_MISTAKE_WEIGHT,
+        typed: tc,
+        weight: punct ? SSC_TYPING.HALF_MISTAKE_WEIGHT : SSC_TYPING.FULL_MISTAKE_WEIGHT,
       });
       j--;
     }
@@ -311,6 +279,199 @@ function markMissingWord(
   }
 }
 
+type WordStep =
+  | { kind: 'match' | 'sub'; p: number; t: number }
+  | { kind: 'del'; p: number }
+  | { kind: 'ins'; t: number }
+  | { kind: 'split'; p: number; t: number }
+  | { kind: 'merge'; p: number; t: number };
+
+/**
+ * SSC counts a wrong word once: a full mistake if any letter is wrong, a half
+ * mistake if only its capitals or punctuation are. Every character op stays
+ * for highlighting and the error log, but only one carries the weight.
+ */
+function capWordWeight(charOps: AlignmentOp[]): AlignmentOp[] {
+  let keep = -1;
+  charOps.forEach((op, k) => {
+    if (op.weight > 0 && (keep < 0 || op.weight > charOps[keep].weight)) keep = k;
+  });
+  if (keep < 0) return charOps;
+  return charOps.map((op, k) => (k === keep || op.weight === 0 ? op : { ...op, weight: 0 }));
+}
+
+interface WordCodes {
+  P: string[];
+  T: string[];
+  pId: Int32Array;
+  tId: Int32Array;
+  pLow: Int32Array;
+  tLow: Int32Array;
+  pLen: Int32Array;
+  tLen: Int32Array;
+  lastWordIncomplete: boolean;
+}
+
+interface BandTable {
+  band: number;
+  width: number;
+  back: Int8Array;
+  endJ: number;
+  cost: number;
+}
+
+// Slightly different costs break ties sensibly: a skipped word is preferred
+// over a substitution, and a substitution over an extra word at the edge.
+const COST_CASE_ONLY = 0.5;
+const COST_SUB = 1.05;
+const COST_DEL = 1;
+const COST_INS = 1.1;
+const COST_SPACE = 0.5;
+
+/**
+ * Banded edit distance over words. Cells costing more than `limit` cannot be
+ * on the best path (costs only grow along a path), so each row is computed
+ * only where its cells stay under the limit.
+ */
+function bandTable(c: WordCodes, band: number, limit: number): BandTable {
+  const { P, T, pId, tId, pLow, tLow, pLen, tLen } = c;
+  const n = P.length;
+  const m = T.length;
+  // One padding cell on each side of the band: it is never written, so a
+  // neighbour just outside the band reads as Infinity.
+  const W = 2 * band + 3;
+  const dp = new Float64Array((m + 1) * W).fill(Infinity);
+  const back = new Int8Array((m + 1) * W).fill(-1);
+  // Live column range of the previous two rows.
+  let lo1 = 0;
+  let hi1 = 0;
+  let lo2 = 0;
+  let hi2 = 0;
+
+  for (let i = 0; i <= m; i++) {
+    // Cell (i, j) lives at row + j.
+    const row = i * (W - 1) + band + 1;
+    const up = row - W + 1;
+    const up2 = up - W + 1;
+    const tw = i > 0 ? T[i - 1] : '';
+    const tid = i > 0 ? tId[i - 1] : -1;
+    const tl = i > 0 ? tLen[i - 1] : 0;
+    const typingLast = c.lastWordIncomplete && i === m;
+    let jStart = 0;
+    let reach = 0;
+    if (i === 1) { jStart = lo1; reach = hi1 + 2; }
+    else if (i > 1) { jStart = Math.min(lo1, lo2 + 1); reach = Math.max(hi1 + 2, hi2 + 1); }
+    jStart = Math.max(jStart, i - band);
+    const jEnd = Math.min(n, i + band);
+    let lo = -1;
+    let hi = -1;
+
+    for (let j = jStart; j <= jEnd; j++) {
+      let best = Infinity;
+      let move = -1;
+      if (i === 0 && j === 0) best = 0;
+      if (j > 0) {
+        const d = dp[row + j - 1] + COST_DEL;
+        if (d < best) { best = d; move = 1; }
+      }
+      if (i > 0) {
+        const d = dp[up + j] + COST_INS;
+        if (d < best) { best = d; move = 2; }
+        if (j > 0) {
+          let sub = COST_SUB;
+          if (tid === pId[j - 1] || (typingLast && P[j - 1].startsWith(tw))) sub = 0;
+          else if (tLow[i - 1] === pLow[j - 1]) sub = COST_CASE_ONLY;
+          const s = dp[up + j - 1] + sub;
+          if (s <= best) { best = s; move = 0; }
+          const pl = pLen[j - 1];
+          // One passage word typed as two.
+          if (i > 1 && tLen[i - 2] + tl === pl && P[j - 1].startsWith(T[i - 2]) && P[j - 1].endsWith(tw)) {
+            const v = dp[up2 + j - 1] + COST_SPACE;
+            if (v < best) { best = v; move = 3; }
+          }
+          // Two passage words typed as one.
+          if (j > 1 && pLen[j - 2] + pl === tl && tw.startsWith(P[j - 2]) && tw.endsWith(P[j - 1])) {
+            const v = dp[up + j - 2] + COST_SPACE;
+            if (v < best) { best = v; move = 4; }
+          }
+        }
+      }
+      if (best > limit) {
+        // Past the cells the previous rows can reach, only this row's own
+        // chain continues, and it is already over the limit.
+        if (j >= reach) break;
+        continue;
+      }
+      dp[row + j] = best;
+      back[row + j] = move;
+      if (lo < 0) lo = j;
+      hi = j;
+    }
+    if (lo < 0) return { band, width: W, back, endJ: -1, cost: Infinity };
+    lo2 = lo1; hi2 = hi1;
+    lo1 = lo; hi1 = hi;
+  }
+
+  // Free end on the passage side: stop at the cheapest passage position.
+  let endJ = -1;
+  let cost = Infinity;
+  const last = m * (W - 1) + band + 1;
+  for (let j = Math.max(0, m - band); j <= Math.min(n, m + band); j++) {
+    if (dp[last + j] < cost) { cost = dp[last + j]; endJ = j; }
+  }
+  return { band, width: W, back, endJ, cost };
+}
+
+/**
+ * Word-level alignment of the typed words against the passage (a banded edit
+ * distance). An extra word, a skipped word or one wrong word costs about one
+ * mistake each, and a word split in two or two words run together costs
+ * half, so one slip no longer shifts every later word out of line. Passage
+ * words after the last typed word are free: they have not been typed yet.
+ */
+function alignWords(P: string[], T: string[], lastWordIncomplete: boolean): WordStep[] {
+  const n = P.length;
+  const m = T.length;
+  // Compare words as small integers inside the loop, not as strings.
+  const ids = new Map<string, number>();
+  const idOf = (w: string) => {
+    let v = ids.get(w);
+    if (v === undefined) { v = ids.size; ids.set(w, v); }
+    return v;
+  };
+  const codes: WordCodes = {
+    P,
+    T,
+    pId: Int32Array.from(P, idOf),
+    tId: Int32Array.from(T, idOf),
+    pLow: Int32Array.from(P, (w) => idOf(w.toLowerCase())),
+    tLow: Int32Array.from(T, (w) => idOf(w.toLowerCase())),
+    pLen: Int32Array.from(P, (w) => w.length),
+    tLen: Int32Array.from(T, (w) => w.length),
+    lastWordIncomplete,
+  };
+  // A narrow pass finds a good alignment cheaply. Its cost bounds the best
+  // one, so the wide pass skips every cell that already costs more.
+  const probe = bandTable(codes, ALIGN_PROBE_BAND, Infinity);
+  const wide = bandTable(codes, ALIGN_BAND, probe.cost + 1e-9);
+  const t = wide.endJ >= 0 ? wide : probe;
+
+  const steps: WordStep[] = [];
+  let i = m;
+  let j = t.endJ >= 0 ? t.endJ : Math.min(n, m);
+  while (i > 0 || j > 0) {
+    const mv = j <= n && Math.abs(j - i) <= t.band ? t.back[i * (t.width - 1) + t.band + 1 + j] : -1;
+    if (mv === 0) { steps.push({ kind: T[i - 1] === P[j - 1] ? 'match' : 'sub', p: j - 1, t: i - 1 }); i--; j--; }
+    else if (mv === 1) { steps.push({ kind: 'del', p: j - 1 }); j--; }
+    else if (mv === 2) { steps.push({ kind: 'ins', t: i - 1 }); i--; }
+    else if (mv === 3) { steps.push({ kind: 'split', p: j - 1, t: i - 2 }); i -= 2; j--; }
+    else if (mv === 4) { steps.push({ kind: 'merge', p: j - 2, t: i - 1 }); i--; j -= 2; }
+    else if (i > 0) { steps.push({ kind: 'ins', t: i - 1 }); i--; }
+    else { steps.push({ kind: 'del', p: j - 1 }); j--; }
+  }
+  return steps.reverse();
+}
+
 /**
  * Sequential alignment — only compares typed content against passage.
  * NEVER marks un-typed future passage words as errors (fixes full-passage-red bug).
@@ -358,69 +519,94 @@ export function alignTexts(
     };
   }
 
-  let passageIdx = 0;
   let correctWords = 0;
   let incorrectWords = 0;
+  // Mistakes are counted per word (SSC), but character accuracy still counts
+  // every wrong keystroke, so a page of wrong words cannot keep accuracy high.
+  let charErrorWeight = 0;
+  const sumWeight = (list: AlignmentOp[]) => list.reduce((t, o) => t + o.weight, 0);
+  const steps = alignWords(passageWords, typedWords, lastWordIncomplete);
+  const lastT = typedWords.length - 1;
 
-  for (let tIdx = 0; tIdx < typedWords.length; tIdx++) {
-    const typedWord = typedWords[tIdx];
-    const isLastTyped = tIdx === typedWords.length - 1;
-    const wordIncomplete = lastWordIncomplete && isLastTyped;
-    const tStart = typedStarts[tIdx];
+  // A missing word right before the word still being typed is not final yet:
+  // the candidate may be about to type it.
+  const pendingDel = new Set<number>();
+  if (lastWordIncomplete) {
+    for (let k = steps.length - 1; k >= 0; k--) {
+      const st = steps[k];
+      if (st.kind === 'del') pendingDel.add(k);
+      else if ('t' in st && st.t === lastT) continue;
+      else break;
+    }
+  }
 
-    if (passageIdx >= passageWords.length) {
-      ops.push({
-        type: 'extra_word',
-        passageIndex: null,
-        typedIndex: tStart,
-        expected: '[None]',
-        typed: typedWord,
-        weight: SSC_TYPING.FULL_MISTAKE_WEIGHT,
-      });
+  steps.forEach((st, k) => {
+    if (st.kind === 'del') {
+      if (pendingDel.has(k)) return;
+      markMissingWord(passageWords[st.p], passageStarts[st.p], passageHighlights, ops);
+      charErrorWeight += SSC_TYPING.FULL_MISTAKE_WEIGHT;
       incorrectWords++;
+      return;
+    }
+    if (st.kind === 'ins') {
+      const typedWord = typedWords[st.t];
+      const tStart = typedStarts[st.t];
+      const incomplete = lastWordIncomplete && st.t === lastT;
+      ops.push({
+        type: 'extra_word', passageIndex: null, typedIndex: tStart, expected: '[None]',
+        typed: typedWord, weight: incomplete ? 0 : SSC_TYPING.FULL_MISTAKE_WEIGHT,
+      });
+      // The word is the mistake, not each of its letters.
       for (let c = 0; c < typedWord.length; c++) {
-        ops.push({
-          type: 'extra_char',
-          passageIndex: null,
-          typedIndex: tStart + c,
-          expected: '',
-          typed: typedWord[c],
-          weight: SSC_TYPING.FULL_MISTAKE_WEIGHT,
-        });
+        ops.push({ type: 'extra_char', passageIndex: null, typedIndex: tStart + c, expected: '', typed: typedWord[c], weight: 0 });
       }
-      continue;
-    }
-
-    // Re-sync: find best matching passage word within lookahead window
-    let bestPIdx = passageIdx;
-    let bestScore = wordPrefixScore(typedWord, passageWords[passageIdx]);
-
-    // ONLY jump ahead to a future passage word if:
-    // 1) The current passage word is a POOR match (bestScore < 40)
-    // 2) AND a future word has a significantly higher match (score >= 75 AND score > bestScore + 30)
-    if (bestScore < 40) {
-      const searchEnd = Math.min(passageIdx + LOOKAHEAD_WORDS, passageWords.length);
-      for (let p = passageIdx + 1; p < searchEnd; p++) {
-        const score = wordPrefixScore(typedWord, passageWords[p]);
-        if (score >= 75 && score > bestScore + 30) {
-          bestScore = score;
-          bestPIdx = p;
-        }
-      }
-    }
-
-    // Missing words skipped during re-sync (only between current position and match)
-    if (!wordIncomplete && bestPIdx > passageIdx) {
-      for (let p = passageIdx; p < bestPIdx; p++) {
-        const start = passageStarts[p];
-        markMissingWord(passageWords[p], start, passageHighlights, ops);
+      if (!incomplete) {
+        charErrorWeight += typedWord.length;
         incorrectWords++;
       }
+      return;
     }
-
-    const expectedWord = passageWords[bestPIdx];
-    const pStart = passageStarts[bestPIdx];
-    const charOps = alignWordChars(expectedWord, typedWord, pStart, tStart, wordIncomplete);
+    if (st.kind === 'split') {
+      // One passage word typed as two: letters right, one extra space (half).
+      const word = passageWords[st.p];
+      const first = typedWords[st.t];
+      const pStart = passageStarts[st.p];
+      const charOps = [
+        ...alignWordChars(word.slice(0, first.length), first, pStart, typedStarts[st.t], false),
+        ...alignWordChars(word.slice(first.length), typedWords[st.t + 1], pStart + first.length, typedStarts[st.t + 1], false),
+      ];
+      applyCharOps(charOps, passageHighlights, ops);
+      charErrorWeight += sumWeight(charOps) + SSC_TYPING.HALF_MISTAKE_WEIGHT;
+      ops.push({ type: 'extra_space', passageIndex: pStart + first.length, typedIndex: typedStarts[st.t] + first.length, expected: '', typed: ' ', weight: SSC_TYPING.HALF_MISTAKE_WEIGHT });
+      passageHighlights[pStart + first.length] = 'error';
+      incorrectWords++;
+      return;
+    }
+    if (st.kind === 'merge') {
+      // Two passage words typed as one: letters right, one missing space (half).
+      const w1 = passageWords[st.p];
+      const w2 = passageWords[st.p + 1];
+      const typedWord = typedWords[st.t];
+      const tStart = typedStarts[st.t];
+      const charOps = [
+        ...alignWordChars(w1, typedWord.slice(0, w1.length), passageStarts[st.p], tStart, false),
+        ...alignWordChars(w2, typedWord.slice(w1.length), passageStarts[st.p + 1], tStart + w1.length, false),
+      ];
+      applyCharOps(charOps, passageHighlights, ops);
+      charErrorWeight += sumWeight(charOps) + SSC_TYPING.HALF_MISTAKE_WEIGHT;
+      ops.push({ type: 'missing_space', passageIndex: passageStarts[st.p + 1] - 1, typedIndex: tStart + w1.length, expected: ' ', typed: '', weight: SSC_TYPING.HALF_MISTAKE_WEIGHT });
+      incorrectWords++;
+      return;
+    }
+    // match / sub
+    const typedWord = typedWords[st.t];
+    const expectedWord = passageWords[st.p];
+    const pStart = passageStarts[st.p];
+    const tStart = typedStarts[st.t];
+    const wordIncomplete = lastWordIncomplete && st.t === lastT;
+    const rawOps = alignWordChars(expectedWord, typedWord, pStart, tStart, wordIncomplete);
+    charErrorWeight += sumWeight(rawOps);
+    const charOps = capWordWeight(rawOps);
     applyCharOps(charOps, passageHighlights, ops);
 
     if (!wordIncomplete) {
@@ -437,9 +623,8 @@ export function alignTexts(
           weight: 0,
         });
       }
-      passageIdx = bestPIdx + 1;
     }
-  }
+  });
 
   // Build SSC-weighted breakdown from ops
   const breakdown = emptyBreakdown();
@@ -465,7 +650,7 @@ export function alignTexts(
   }
 
   const correctWordChars = ops.filter((o) => o.type === 'correct').length;
-  const totalErrors = Math.ceil(breakdown.totalWeightedErrors);
+  const totalErrors = Math.ceil(charErrorWeight);
 
   // Measure against the text that was actually ALIGNED, not the raw string.
   //

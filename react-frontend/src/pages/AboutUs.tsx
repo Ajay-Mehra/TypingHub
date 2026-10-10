@@ -22,6 +22,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import '../styles/th-system.css';
 import './AboutUs.css';
+import TrustExploreLinks from '../components/common/TrustExploreLinks';
 
 const REVIEWED_ON = '1 October 2026';
 const REVIEWED_ISO = '2026-10-01';
@@ -414,6 +415,9 @@ const AboutUs: React.FC = () => {
             </Link>
           </div>
         </section>
+
+        <TrustExploreLinks id="au-explore-heading" />
+
 
         {/* Review Footer Note */}
         <div className="about-review-footer">

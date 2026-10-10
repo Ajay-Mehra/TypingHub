@@ -16,7 +16,7 @@ const RSMSSBLDCCourse: React.FC = () => {
       }}
       examData={rsmssbLdcData}
       seoTitle="RSMSSB LDC Typing Course & Mock Tests — TypingHub"
-      seoDescription="RSSB / RSMSSB LDC typing course with 100+ premium English passages for the 10-minute English speed paper, with timed practice and speed and error reports."
+      seoDescription="RSSB / RSMSSB LDC typing course with 250+ premium English and Hindi passages for the 10-minute English speed paper, with timed practice and speed and error reports."
       canonicalPath="/courses/rsmssb-ldc"
     />
   );

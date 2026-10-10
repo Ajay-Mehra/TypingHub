@@ -1049,7 +1049,7 @@ const Home: React.FC = () => {
     {
       pill: 'Hindi Typing',
       q: 'Can I practice Hindi typing on your platform?',
-      a: 'Yes. TypingHub provides full Hindi typing support in both Krutidev 010 and Mangal (Inscript and Remington) fonts, aligned with SSC and RRB NTPC exam specifications.'
+      a: 'Yes. Every exam test that has a Hindi typing test offers Hindi in its Language menu, typed on Remington GAIL (the Krutidev 010 keys) or Mangal Inscript in Unicode, the Mangal font SSC requires from its 2026 notices. The Hindi Typing Test page lists the Hindi rules for each exam.'
     },
     {
       pill: 'Pricing',

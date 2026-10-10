@@ -17,7 +17,7 @@ const config = {
 const MPHighCourtTest: React.FC = () => (
   <div id="mp-high-court-test-page">
     <Helmet>
-      <title>MP High Court AG3 Typing Test — Free Practice | TypingHub</title>
+      <title>MP High Court AG3 Hindi Typing Test — Free Practice | TypingHub</title>
       <meta name="description" content="Free MP High Court Assistant Grade-3 and Steno-Typist typing practice: 10-minute legal-text sessions with WPM and accuracy reports. Check your notice." />
       <link rel="canonical" href="https://typinghub.in/mp-high-court-test" />
     </Helmet>

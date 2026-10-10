@@ -32,6 +32,7 @@ import {
 import { API_CONFIG } from '../config/api';
 import '../styles/th-system.css';
 import './ContactUs.css';
+import TrustExploreLinks from '../components/common/TrustExploreLinks';
 
 interface ContactForm {
   name: string;
@@ -659,6 +660,9 @@ const ContactUs: React.FC = () => {
             </Link>
           </div>
         </aside>
+
+        <TrustExploreLinks id="contact-explore-heading" />
+
 
         {/* 5. Review & Compliance Footer */}
         <div className="about-review-footer">

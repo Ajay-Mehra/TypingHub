@@ -15,7 +15,7 @@ const DSSSBJJACourse: React.FC = () => {
       }}
       examData={dsssbJjaData}
       seoTitle="DSSSB JJA Typing Course & Legal Passages — TypingHub"
-      seoDescription="DSSSB JJA typing course for Delhi District Courts: 100+ premium English legal passages toward the 40 WPM standard of Advt 04/2026, with timed error reports."
+      seoDescription="DSSSB JJA typing course for Delhi District Courts: 150+ premium English legal passages toward the 40 WPM standard of Advt 04/2026, with timed error reports."
       canonicalPath="/courses/dsssb-jja"
     />
   );

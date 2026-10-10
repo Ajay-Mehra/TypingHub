@@ -29,6 +29,7 @@ import {
 import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import '../styles/th-system.css';
 import './RefundPolicy.css';
+import TrustExploreLinks from '../components/common/TrustExploreLinks';
 
 const RefundPolicy: React.FC = () => {
   useEffect(() => {
@@ -535,6 +536,9 @@ const RefundPolicy: React.FC = () => {
             </a>
           </div>
         </div>
+
+        <TrustExploreLinks id="refund-explore-heading" />
+
 
         {/* Review Footer Note */}
         <div className="about-review-footer">

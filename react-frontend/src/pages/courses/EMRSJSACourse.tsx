@@ -16,7 +16,7 @@ const EMRSJSACourse: React.FC = () => {
       }}
       examData={emrsJsaData}
       seoTitle="EMRS JSA Typing Course & Mock Tests — TypingHub"
-      seoDescription="EMRS (NESTS) Junior Secretariat Assistant typing course with 100+ premium passages toward 35 WPM English on computer, with timed practice and error reports."
+      seoDescription="EMRS (NESTS) Junior Secretariat Assistant typing course with 250+ premium English and Hindi passages toward 35 WPM English on computer, with timed practice and error reports."
       canonicalPath="/courses/emrs-jsa"
     />
   );

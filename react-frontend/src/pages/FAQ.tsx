@@ -28,6 +28,7 @@ import {
 import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import '../styles/th-system.css';
 import './FAQ.css';
+import TrustExploreLinks from '../components/common/TrustExploreLinks';
 
 interface FaqData {
   id: string;
@@ -187,7 +188,7 @@ const faqList: FaqData[] = [
     question: 'Can I practice Hindi typing on Krutidev 010 and Mangal Inscript layouts?',
     answer: (
       <p>
-        Yes! TypingHub features integrated browser-level layout engines for Krutidev 010, Mangal Inscript, and Remington GAIL. You can practice directly in your web browser without downloading external font packs or modifying system language drivers.
+        Yes! Choose Hindi in the Language menu of any exam test that has a Hindi typing test, then pick Remington GAIL (the same keys Krutidev 010 and DevLys typists use) or Mangal Inscript. The site types the Hindi for you in Unicode, the Mangal font SSC requires from its 2026 notices, so you can practice directly in your web browser without downloading external font packs or modifying system language drivers. Start on the <Link to="/hindi-typing-test">Hindi typing test</Link>, which also lists the Hindi rules for each exam.
       </p>
     ),
     tip: {
@@ -630,6 +631,9 @@ const FAQ: React.FC = () => {
             </a>
           </div>
         </div>
+
+        <TrustExploreLinks id="faq-explore-heading" />
+
 
         {/* Review Footer Note */}
         <div className="about-review-footer">

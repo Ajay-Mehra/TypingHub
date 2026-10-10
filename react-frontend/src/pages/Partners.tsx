@@ -27,6 +27,7 @@ import { PARTNER_TYPES, courseAffiliateApi, formatInr, formatRate } from '../ser
 import '../styles/th-system.css';
 import './AboutUs.css'; // shared unscoped hero/chip/KPI rules
 import './Partners.css';
+import TrustExploreLinks from '../components/common/TrustExploreLinks';
 
 const empty = {
   fullName: '',
@@ -786,6 +787,9 @@ const Partners: React.FC = () => {
             </Link>
           </div>
         </aside>
+
+        <TrustExploreLinks id="partners-explore-heading" />
+
 
         {/* 6. Review & Compliance Footer */}
         <div className="about-review-footer">

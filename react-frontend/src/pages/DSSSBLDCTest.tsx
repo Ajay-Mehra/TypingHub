@@ -15,7 +15,7 @@ const config = {
   }
 };
 
-const PAGE_TITLE = 'DSSSB LDC Typing Test — Free 35 WPM Practice | TypingHub';
+const PAGE_TITLE = 'DSSSB LDC Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub';
 const PAGE_DESCRIPTION = 'DSSSB LDC, Junior Assistant and Grade-IV typing practice: 35 WPM English or 30 WPM Hindi in 10 minutes, screen-to-screen on computer (Advt 05/2023).';
 const PAGE_URL = 'https://typinghub.in/dsssb-ldc-test';
 

@@ -9,13 +9,14 @@ const SuperintendentCourse: React.FC = () => {
       testName="Superintendent Mock Test"
       timeLimit={600}
       passageCategory="Superintendent Course"
+      hindiMinWpm={30}
       qualificationCriteria={{
         minWpm: 35,
         minAccuracy: 90
       }}
       examData={superintendentData}
       seoTitle="Superintendent Typing Course & Mock Tests — TypingHub"
-      seoDescription="Superintendent typing course with 100+ premium administrative passages, 10-minute timed practice and accuracy reports. Requirements depend on the department."
+      seoDescription="Superintendent typing course with 250+ premium English and Hindi administrative passages, 10-minute timed practice and accuracy reports. Requirements depend on the department."
       canonicalPath="/courses/superintendent"
     />
   );

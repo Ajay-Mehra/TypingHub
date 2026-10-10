@@ -55,10 +55,13 @@ const DEFAULT_HINDI_PASSAGE: PassageItem = {
     'भारत एक विशाल देश है। यहाँ अनेक भाषाएँ बोली जाती हैं और हर क्षेत्र की अपनी संस्कृति है। नियमित अभ्यास से टाइपिंग की गति और शुद्धता दोनों बढ़ती हैं, इसलिए प्रतिदिन कुछ समय टाइपिंग के अभ्यास के लिए अवश्य निकालें।',
 };
 
-/** Phones and tablets type Hindi through their own keyboard, not key emulation. */
+/**
+ * Phones and tablets type Hindi through their own keyboard, not key emulation.
+ * A touchscreen laptop can still hover with its touchpad, so it keeps the keys.
+ */
 const defaultHindiLayout = (examLayout?: HindiLayout): HindiLayout => {
   try {
-    if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches) return 'system';
+    if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse) and (hover: none)').matches) return 'system';
   } catch {
     // matchMedia unavailable: fall through to the desktop default
   }
@@ -177,8 +180,9 @@ export const useTypingTest = (config: TestConfig) => {
   // passages, else the shared Hindi set, else a built-in one.
   const passages = useMemo<PassageItem[]>(() => {
     if (!isHindi) {
+      // A category with only Hindi passages still types English in English.
       const english = allPassages.filter((p) => !isDevanagariText(p.content));
-      return english.length > 0 ? english : allPassages;
+      return english.length > 0 ? english : [DEFAULT_PASSAGE];
     }
     // Numbered titles in order ("हिंदी 2" before "हिंदी 10").
     const own = allPassages
@@ -232,8 +236,11 @@ export const useTypingTest = (config: TestConfig) => {
     // typing time: it deflated WPM and silently burned the countdown, and a
     // long enough pause made the timer expire the instant the test resumed.
     const now = pausedAtRef.current ?? Date.now();
-    return Math.max(0, Math.round((now - refStart) / 1000));
-  }, [startTime]);
+    const elapsed = Math.max(0, Math.round((now - refStart) / 1000));
+    // A submit that lands a moment after the countdown (a throttled
+    // background tab, a slow device) must not count the extra seconds.
+    return selectedDuration > 0 ? Math.min(elapsed, selectedDuration) : elapsed;
+  }, [startTime, selectedDuration]);
 
   const resetCounters = useCallback(() => {
     setTypedText('');
@@ -599,9 +606,19 @@ export const useTypingTest = (config: TestConfig) => {
   const handleTypingChange = useCallback(
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       if (!isRunning || isPaused) return;
+      // With Backspace off the typed text can only grow. Typing over a
+      // selection, undo, a phone keyboard's delete key (keyCode 229) or its
+      // autocorrect would otherwise remove letters without a Backspace press.
+      // React puts the controlled value back when the change is skipped. A
+      // phone keyboard still composing the current word may rewrite that word.
+      if (!backspaceEnabled && !e.target.value.startsWith(typedText)) {
+        const composing = (e.nativeEvent as InputEvent).isComposing;
+        const wordStart = typedText.lastIndexOf(' ') + 1;
+        if (!composing || !e.target.value.startsWith(typedText.slice(0, wordStart))) return;
+      }
       commitTypedText(e.target.value);
     },
-    [isRunning, isPaused, commitTypedText]
+    [isRunning, isPaused, backspaceEnabled, typedText, commitTypedText]
   );
 
   const handleKeyDown = useCallback(
@@ -643,6 +660,11 @@ export const useTypingTest = (config: TestConfig) => {
         const value = el ? el.value : typedText;
         const selStart = el?.selectionStart ?? value.length;
         const selEnd = el?.selectionEnd ?? value.length;
+        // Typing over a selection deletes it, which is a correction.
+        if (!backspaceEnabled && selStart !== selEnd) {
+          e.preventDefault();
+          return;
+        }
         const base = value.slice(0, selStart) + value.slice(selEnd);
         const next = applyHindiKey(hindiLayout, { text: base, caret: selStart, pendingI: pendingIRef.current }, e.code, e.shiftKey, e.key);
         if (next) {

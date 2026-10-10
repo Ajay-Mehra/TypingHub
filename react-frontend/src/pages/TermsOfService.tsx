@@ -32,6 +32,7 @@ import {
 import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import '../styles/th-system.css';
 import './TermsOfService.css';
+import TrustExploreLinks from '../components/common/TrustExploreLinks';
 
 const TermsOfService: React.FC = () => {
   useEffect(() => {
@@ -568,6 +569,9 @@ const TermsOfService: React.FC = () => {
             </a>
           </div>
         </div>
+
+        <TrustExploreLinks id="terms-explore-heading" />
+
 
         {/* Review Footer Note */}
         <div className="about-review-footer">

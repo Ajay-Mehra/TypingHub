@@ -17,7 +17,7 @@ const AllahabadHighCourtCourse: React.FC = () => {
       }}
       examData={allahabadHighCourtData}
       seoTitle="Allahabad High Court Typing Course & Legal Passages — TypingHub"
-      seoDescription="Allahabad High Court typing course: 100+ premium legal passages, 20-minute timed practice and speed reports. Confirm the pattern for your post in the notice."
+      seoDescription="Allahabad High Court typing course: 250+ premium English and Hindi legal passages, 20-minute timed practice and speed reports. Confirm the pattern for your post in the notice."
       canonicalPath="/courses/allahabad-high-court"
     />
   );

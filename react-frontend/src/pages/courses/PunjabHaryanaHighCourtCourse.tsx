@@ -15,7 +15,7 @@ const PunjabHaryanaHighCourtCourse: React.FC = () => {
       }}
       examData={punjabHaryanaHighCourtData}
       seoTitle="Punjab & Haryana High Court Typing Course — TypingHub"
-      seoDescription="Punjab & Haryana High Court clerk typing course with 100+ premium English legal passages toward 30 WPM net in 10 minutes, with timed error reports."
+      seoDescription="Punjab & Haryana High Court clerk typing course with 150+ premium English legal passages toward 30 WPM net in 10 minutes, with timed error reports."
       canonicalPath="/courses/punjab-haryana-high-court"
     />
   );

@@ -16,7 +16,7 @@ const DelhiPoliceHCMCourse: React.FC = () => {
       }}
       examData={delhiPoliceHcmData}
       seoTitle="Delhi Police HCM Typing Course & Mock Tests — TypingHub"
-      seoDescription="Delhi Police HCM typing course: 100+ premium passages for the 10-minute test (30 WPM English / 25 WPM Hindi, SSC 2025 notice) with speed and error reports."
+      seoDescription="Delhi Police HCM typing course: 250+ premium English and Hindi passages for the 10-minute test (30 WPM English / 25 WPM Hindi, SSC 2025 notice) with speed and error reports."
       canonicalPath="/courses/delhi-police-hcm"
     />
   );

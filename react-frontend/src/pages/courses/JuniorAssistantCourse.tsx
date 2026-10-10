@@ -16,7 +16,7 @@ const JuniorAssistantCourse: React.FC = () => {
       }}
       examData={juniorAssistantData}
       seoTitle="Junior Assistant Typing Course & Mock Tests — TypingHub"
-      seoDescription="Junior Assistant typing course with 100+ premium office-letter passages, 10-minute timed practice and speed reports. Requirements vary by state and department."
+      seoDescription="Junior Assistant typing course with 250+ premium English and Hindi office-letter passages, 10-minute timed practice and speed reports. Requirements vary by state and department."
       canonicalPath="/courses/junior-assistant"
     />
   );

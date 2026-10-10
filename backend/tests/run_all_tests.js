@@ -234,8 +234,28 @@ async function runTests() {
       timeTakenSeconds: 60,
       backspaces: 0
     });
-    assert(overrun.mistakes >= 30, 'Characters typed past the end of the passage should count as mistakes');
-    assert(overrun.accuracy < 100, 'Overrunning the passage should reduce accuracy');
+    assert(overrun.mistakes >= 1, 'A word typed past the end of the passage should count as a mistake');
+    assert(overrun.accuracy < 70, 'Every character typed past the passage should reduce accuracy');
+
+    // One repeated word is one mistake; it must not shift every later word
+    // out of line (the old positional comparison marked the rest wrong).
+    const repeated = computeTypingMetrics({
+      typedText: 'the quick quick brown fox jumps over the lazy dog',
+      passage,
+      timeTakenSeconds: 60,
+      backspaces: 0
+    });
+    assert(repeated.mistakes === 1, 'A repeated word should cost exactly one mistake');
+    assert(repeated.correctWords === 9, 'Words after a repeated word should still be correct');
+
+    // Text that matches nothing must not keep a high accuracy.
+    const garbage = computeTypingMetrics({
+      typedText: 'xyz abc def ghi jkl mno pqr stu vwx',
+      passage,
+      timeTakenSeconds: 60,
+      backspaces: 0
+    });
+    assert(garbage.accuracy < 20 && garbage.netSpeed === 0, 'Unrelated text should score near zero');
 
     // Backspaces are client-reported and must be clamped to something sane.
     const absurdBackspaces = computeTypingMetrics({

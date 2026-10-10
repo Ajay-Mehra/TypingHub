@@ -16,7 +16,7 @@ const UPSSSCJACourse: React.FC = () => {
       }}
       examData={upssscJaData}
       seoTitle="UPSSSC Junior Assistant Typing Course — TypingHub"
-      seoDescription="UPSSSC Junior Assistant typing course with 100+ premium English passages for timed practice, with speed and error reports. Check your advert for the speed."
+      seoDescription="UPSSSC Junior Assistant typing course with 250+ premium English and Hindi passages for timed practice, with speed and error reports. Check your advert for the speed."
       canonicalPath="/courses/upsssc-ja"
     />
   );

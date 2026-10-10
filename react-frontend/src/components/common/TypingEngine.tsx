@@ -384,6 +384,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
               className={`typing-area${isHindi ? ' is-hindi' : ''}`}
               lang={isHindi ? 'hi' : undefined}
               autoCapitalize="off"
+              autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
               aria-label="Typing area: retype the passage shown above"

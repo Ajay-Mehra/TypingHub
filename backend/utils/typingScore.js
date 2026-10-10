@@ -7,15 +7,23 @@
  * passage held in the database.
  */
 
+const { alignTexts } = require('./typingScoring/alignText');
+
 const CHARS_PER_WORD = 5;
 
-/** Collapses whitespace so a stray double space is not scored as a mistake. */
-const normalize = (text) => String(text == null ? '' : text).replace(/\r\n/g, '\n');
-
-const toWords = (text) => normalize(text).trim().split(/\s+/).filter(Boolean);
+// The same clean-up the browser applies: curly quotes, one Unicode form for
+// Hindi matras, and one space between words.
+const normalizeQuotes = (text) => String(text == null ? '' : text)
+  .replace(/[‘’]/g, "'")
+  .replace(/[“”]/g, '"')
+  .normalize('NFC');
+const normalizePassage = (text) => normalizeQuotes(text).replace(/\s+/g, ' ').trim();
 
 /**
- * Recomputes every metric from the typed text.
+ * Recomputes every metric from the typed text with the scorer the practice
+ * tests use (utils/typingScoring, compiled from react-frontend/src/typing),
+ * so an extra or skipped word costs one mistake instead of shifting every
+ * later character out of line.
  *
  * @param {object} params
  * @param {string} params.typedText   what the participant actually typed
@@ -26,63 +34,43 @@ const toWords = (text) => normalize(text).trim().split(/\s+/).filter(Boolean);
  *   accepted but clamped)
  */
 const computeTypingMetrics = ({ typedText, passage, timeTakenSeconds, backspaces = 0 }) => {
-  const typed = normalize(typedText);
-  const source = normalize(passage);
-
-  const charsTyped = typed.length;
-  const comparableLength = Math.min(charsTyped, source.length);
-
-  let correctChars = 0;
-  for (let i = 0; i < comparableLength; i++) {
-    if (typed[i] === source[i]) correctChars++;
-  }
-
-  // Anything typed beyond the end of the passage counts as an error.
-  const overrun = Math.max(0, charsTyped - source.length);
-  const mistakes = (comparableLength - correctChars) + overrun;
+  const source = normalizePassage(passage);
+  const typed = normalizeQuotes(typedText);
 
   // Guard against a zero/absurd duration producing Infinity or NaN.
   const safeSeconds = Number.isFinite(timeTakenSeconds) && timeTakenSeconds > 0
     ? timeTakenSeconds
     : 1;
+  // A participant cannot press backspace more times than the passage is long.
+  const verifiedBackspaces = Math.min(
+    Math.max(0, Math.floor(Number(backspaces) || 0)),
+    Math.max(source.length, 1) * 2
+  );
+
+  const alignment = alignTexts(source, typed, false);
+  const chars = alignment.totalTypedChars;
+  const words = alignment.totalTypedWords;
+  const mistakes = alignment.breakdown.totalWeightedErrors;
   const minutes = safeSeconds / 60;
-
-  const grossSpeed = (charsTyped / CHARS_PER_WORD) / minutes;
-  // Classic net WPM: gross minus one word per uncorrected error, never negative.
-  const netSpeed = Math.max(0, grossSpeed - (mistakes / minutes));
-
-  const accuracy = charsTyped > 0
-    ? (correctChars / charsTyped) * 100
-    : 0;
-
-  const typedWords = toWords(typed);
-  const sourceWords = toWords(source);
-  let correctWords = 0;
-  for (let i = 0; i < typedWords.length; i++) {
-    if (typedWords[i] === sourceWords[i]) correctWords++;
-  }
-  const totalWords = typedWords.length;
-  const incorrectWords = totalWords - correctWords;
-  const wordAccuracy = totalWords > 0 ? (correctWords / totalWords) * 100 : 0;
-
   const round2 = (n) => Math.round(n * 100) / 100;
+  const pct = (part, whole) => (whole > 0 ? round2(Math.min(100, Math.max(0, (part / whole) * 100))) : 0);
+
+  const grossSpeed = (chars / CHARS_PER_WORD) / minutes;
+  // SSC net speed: gross minus one word per weighted mistake, never negative.
+  const netSpeed = Math.max(0, grossSpeed - mistakes / minutes);
 
   return {
     grossSpeed: round2(grossSpeed),
     netSpeed: round2(netSpeed),
-    accuracy: round2(Math.min(100, Math.max(0, accuracy))),
-    wordAccuracy: round2(Math.min(100, Math.max(0, wordAccuracy))),
+    accuracy: pct(alignment.correctChars, chars),
+    wordAccuracy: pct(alignment.correctWords, words),
     mistakes,
-    // A participant cannot press backspace more times than the passage is long.
-    backspaces: Math.min(
-      Math.max(0, Math.floor(Number(backspaces) || 0)),
-      Math.max(source.length, 1) * 2
-    ),
-    totalWords,
-    correctWords,
-    incorrectWords,
-    correctChars,
-    charsTyped,
+    backspaces: verifiedBackspaces,
+    totalWords: words,
+    correctWords: alignment.correctWords,
+    incorrectWords: Math.max(0, words - alignment.correctWords),
+    correctChars: alignment.correctChars,
+    charsTyped: chars,
     timeTaken: Math.round(safeSeconds)
   };
 };

@@ -18,11 +18,11 @@ const config = {
 const JuniorAssistantTest: React.FC = () => (
   <div id="junior-assistant-test-page">
     <Helmet>
-      <title>Junior Assistant Typing Test — Free Practice | TypingHub</title>
+      <title>Junior Assistant Typing Test in Hindi & English — Free Practice | TypingHub</title>
       <meta name="description" content="Free Junior Assistant typing practice for state and central clerical posts. Practise at 30 WPM English or 25 WPM Hindi in 10 minutes; check your advertisement." />
       <meta name="keywords" content="Junior Assistant Typing Test, Junior Clerk Typing Practice, State Junior Assistant typing online free" />
       <link rel="canonical" href="https://typinghub.in/junior-assistant-test" />
-      <meta property="og:title" content="Junior Assistant Typing Test — Free Practice | TypingHub" />
+      <meta property="og:title" content="Junior Assistant Typing Test in Hindi & English — Free Practice | TypingHub" />
       <meta property="og:description" content="Practice Junior Assistant typing test online with administrative passages, 10-minute timer, and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/junior-assistant-test" />
       <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />

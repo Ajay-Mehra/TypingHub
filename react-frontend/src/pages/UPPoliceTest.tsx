@@ -19,11 +19,11 @@ const config = {
 const UPPoliceTest: React.FC = () => (
   <div id="up-police-test-page">
     <Helmet>
-      <title>UP Police Typing Test — Free Computer Operator Practice | TypingHub</title>
+      <title>UP Police Typing Test in Hindi & English — Free Computer Operator Practice | TypingHub</title>
       <meta name="description" content="Free UP Police Computer Operator and ASI Clerk typing practice: English and Hindi sessions with speed and accuracy reports. Confirm rules in your UPPRPB notice." />
       <meta name="keywords" content="UP Police Typing Test, UP Police Computer Operator Typing Practice, Mangal Inscript typing online free, UPPRPB typing test" />
       <link rel="canonical" href="https://typinghub.in/up-police-test" />
-      <meta property="og:title" content="UP Police Typing Test — Free Computer Operator Practice | TypingHub" />
+      <meta property="og:title" content="UP Police Typing Test in Hindi & English — Free Computer Operator Practice | TypingHub" />
       <meta property="og:description" content="Practise UP Police-style typing online with English and Hindi passages, a 15-minute timer and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/up-police-test" />
       <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />

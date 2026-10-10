@@ -28,6 +28,7 @@ import {
 import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import '../styles/th-system.css';
 import './PrivacyPolicy.css';
+import TrustExploreLinks from '../components/common/TrustExploreLinks';
 
 const PrivacyPolicy: React.FC = () => {
   useEffect(() => {
@@ -523,6 +524,9 @@ const PrivacyPolicy: React.FC = () => {
             </a>
           </div>
         </div>
+
+        <TrustExploreLinks id="privacy-explore-heading" />
+
 
         {/* Review Footer Note */}
         <div className="about-review-footer">

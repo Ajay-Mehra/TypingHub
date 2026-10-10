@@ -138,12 +138,12 @@ const pages = {
     canonical: 'https://typinghub.in/ssc-cgl-test'
   },
   'ssc-chsl-test': {
-    title: 'SSC CHSL Typing Test — Free Skill Test Practice | TypingHub',
+    title: 'SSC CHSL Typing Test in Hindi & English — Free Skill Test Practice | TypingHub',
     description: 'Practice SSC CHSL typing mock test with actual layout, evaluation rules, and standard speed parameters.',
     canonical: 'https://typinghub.in/ssc-chsl-test'
   },
   'rrb-ntpc-test': {
-    title: 'RRB NTPC Typing Test — Free Railway Skill Test Practice | TypingHub',
+    title: 'RRB NTPC Typing Test in Hindi & English — Free Railway Skill Test Practice | TypingHub',
     description: 'Prepare for RRB NTPC typing skill test with simulated exam keyboard engine and high-standard practice passages.',
     canonical: 'https://typinghub.in/rrb-ntpc-test'
   },
