@@ -51,22 +51,22 @@ type Tone = 'blue' | 'green' | 'orange' | 'purple';
 const MEDALS = ['🥇', '🥈', '🥉'];
 
 // What each published column means. Mirrors the result fields the server
-// recomputes from the typed text (backend/utils/typingScore.js).
+// recomputes from the typed text (backend/utils/competitionRules.js, scoring v2).
 const READ_GUIDE: Array<{ icon: IconDefinition; tone: Tone; tag: string; title: string; desc: string }> = [
   { icon: faListOl, tone: 'blue', tag: 'Rank', title: 'Rank', desc: 'Your position by final score. Rank 1 is the highest final score in that competition.' },
-  { icon: faKeyboard, tone: 'green', tag: 'Gross WPM', title: 'Gross speed', desc: 'Every character you typed, divided by five, per minute. It shows pace before mistakes are counted.' },
-  { icon: faStopwatch, tone: 'orange', tag: 'Net WPM', title: 'Net speed', desc: 'Gross speed minus the mistakes made per minute. This is the speed that reflects usable typing.' },
+  { icon: faKeyboard, tone: 'green', tag: 'Gross WPM', title: 'Gross speed', desc: 'Every character you typed, divided by five, per minute of the full competition time (or of the time you took, if you typed the whole passage). It shows pace before mistakes are counted.' },
+  { icon: faStopwatch, tone: 'orange', tag: 'Net WPM', title: 'Net speed', desc: 'Gross speed minus the mistakes made per minute, over the same time. This is the speed that reflects usable typing.' },
   { icon: faBullseye, tone: 'purple', tag: 'Accuracy', title: 'Accuracy', desc: 'Correct characters as a share of everything you typed. Word accuracy is listed separately.' },
-  { icon: faChartBar, tone: 'blue', tag: 'Final score', title: 'Final score', desc: 'The weighted score used for ranking. It combines speed, accuracy, efficiency and completion.' },
+  { icon: faChartBar, tone: 'blue', tag: 'Final score', title: 'Final score', desc: 'The weighted score used for ranking. It combines speed, accuracy, mistake rate and completion.' },
   { icon: faAward, tone: 'green', tag: 'Prize', title: 'Prize', desc: 'Shown only for the top three ranks, as announced before the competition, and only when the minimum number of registrations was reached.' }
 ];
 
 // Weights used by the server when it calculates the final score.
 const SCORE_WEIGHTS: Array<{ tone: Tone; weight: string; title: string; desc: string }> = [
-  { tone: 'blue', weight: '40%', title: 'Speed score', desc: 'Built from your gross and net typing speed over the time you took.' },
-  { tone: 'green', weight: '30%', title: 'Accuracy score', desc: 'Built from accuracy, the number of mistakes and how often Backspace was used.' },
-  { tone: 'orange', weight: '20%', title: 'Efficiency score', desc: 'Rewards correct words typed with few mistakes and few corrections.' },
-  { tone: 'purple', weight: '10%', title: 'Completion score', desc: 'Reflects how much of the passage you completed in the time allowed.' }
+  { tone: 'blue', weight: '50%', title: 'Speed score', desc: 'Your net speed over the full competition time, or over the time you took if you typed the whole passage. Stopping early does not raise it.' },
+  { tone: 'green', weight: '20%', title: 'Accuracy score', desc: 'Your character accuracy. It counts in full once you have averaged 30 WPM over that time; a shorter attempt earns a matching share.' },
+  { tone: 'orange', weight: '20%', title: 'Efficiency score', desc: 'Mistakes per 100 words typed, not the total, so typing more never costs points. Each mistake per 100 words takes off 10 points.' },
+  { tone: 'purple', weight: '10%', title: 'Completion score', desc: 'Given only when the whole passage was typed: half for finishing, plus up to half for the time left on the clock.' }
 ];
 
 const FAQS: Array<{ topic: string; q: string; a: React.ReactNode }> = [
@@ -78,12 +78,12 @@ const FAQS: Array<{ topic: string; q: string; a: React.ReactNode }> = [
   {
     topic: 'Ties',
     q: 'What happens if two participants have the same final score?',
-    a: 'The participant with the higher net speed is ranked first. If net speed is also equal, the higher accuracy is ranked first, and if that is equal too, the earlier submission is ranked first. Every participant gets a separate rank, so prize places are never shared.'
+    a: 'The participant with the higher net speed is ranked first. If net speed is also equal, the higher accuracy is ranked first, then the one with fewer mistakes per 100 words, and if that is equal too, the earlier submission is ranked first. Every participant gets a separate rank, so prize places are never shared.'
   },
   {
     topic: 'Fairness',
     q: 'Can a participant send their own score?',
-    a: 'No. The server times each attempt from the moment the participant starts it, and recalculates speed, accuracy, word counts and mistakes from the text that was actually typed, checked against the competition passage.'
+    a: 'No. The server times each attempt from the moment the participant starts it, accepts a result only for the attempt it started, and recalculates speed, accuracy, word counts and mistakes from the text that was actually typed, checked against the competition passage. More text than 150 WPM allows in the measured time is refused.'
   },
   {
     topic: 'Privacy',
@@ -342,8 +342,9 @@ const CompetitionResults: React.FC = () => {
         <p className="cr-note">
           <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
           <span>
-            Final score = 40% speed + 30% accuracy + 20% efficiency + 10% completion. Equal scores are
-            separated by net speed, then by accuracy, then by the earlier submission. A competition rank is not a government result and
+            Final score = 50% speed + 20% accuracy + 20% efficiency + 10% completion. Equal scores are
+            separated by net speed, then by accuracy, then by fewer mistakes per 100 words, then by the earlier submission.
+            Competitions held before October 2026 keep the scores they were ranked with. A competition rank is not a government result and
             does not predict any recruitment outcome.
           </span>
         </p>

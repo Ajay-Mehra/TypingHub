@@ -58,6 +58,14 @@ interface CompetitionRegistration {
     efficiencyScore: number;
     completionScore: number;
     finalScore: number;
+    // Scoring version 2 (absent on older results)
+    scoringVersion?: number;
+    passageFinished?: boolean;
+    rankingSeconds?: number;
+    mistakesPer100?: number;
+    actualGrossSpeed?: number;
+    actualNetSpeed?: number;
+    flags?: string[];
     // Legacy field
     speed: number;
     submittedAt?: Date;
@@ -89,6 +97,14 @@ interface CompetitionResult {
   efficiencyScore: number;
   completionScore: number;
   finalScore: number;
+  // Scoring version 2 (absent on older results)
+  scoringVersion?: number;
+  passageFinished?: boolean;
+  rankingSeconds?: number;
+  mistakesPer100?: number;
+  actualGrossSpeed?: number;
+  actualNetSpeed?: number;
+  flags?: string[];
   // Legacy field
   speed: number;
   rank: number;
@@ -118,6 +134,8 @@ interface CompetitionContextType {
     /** Raw text the participant typed — the server re-scores from this. */
     typedText: string;
     backspaces: number;
+    /** Token from /competition/start; ties the result to this attempt. */
+    attemptToken?: string;
   }) => Promise<{ success: boolean; data?: any; message?: string }>;
   getAllRegistrations: () => Promise<{ success: boolean; data?: any; message?: string }>;
   getCompetitionResults: () => Promise<{ success: boolean; data?: any; message?: string }>;
@@ -241,6 +259,7 @@ export const CompetitionProvider: React.FC<CompetitionProviderProps> = ({ childr
     name: string;
     typedText: string;
     backspaces: number;
+    attemptToken?: string;
   }) => {
     try {
       setIsLoading(true);

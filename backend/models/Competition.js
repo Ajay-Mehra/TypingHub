@@ -185,6 +185,17 @@ const competitionSchema = new mongoose.Schema({
       type: Number,
       default: 0
     },
+    // Scoring version 2 (Oct 2026). Absent on older rows, which keep the
+    // scores they were ranked with. grossSpeed/netSpeed above are over the
+    // ranking window: the full duration unless the passage was finished.
+    scoringVersion: { type: Number },
+    passageFinished: { type: Boolean },
+    rankingSeconds: { type: Number },
+    mistakesPer100: { type: Number },
+    actualGrossSpeed: { type: Number },
+    actualNetSpeed: { type: Number },
+    // Soft review signals (never shown publicly), e.g. 'speed-above-120-wpm'.
+    flags: { type: [String], default: undefined },
     // Legacy field for backward compatibility
     speed: {
       type: Number,

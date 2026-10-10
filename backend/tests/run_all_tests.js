@@ -161,6 +161,14 @@ async function runTests() {
   }
 
   try {
+    const { runCompetitionRankingTests } = require('./competition_ranking.test');
+    await runCompetitionRankingTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Competition ranking tests failed with error:', err);
+  }
+
+  try {
     const { runCompetitionOrderTests } = require('./competition_orders.test');
     await runCompetitionOrderTests(assert);
   } catch (err) {
