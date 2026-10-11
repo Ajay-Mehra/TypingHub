@@ -160,20 +160,13 @@ async function main() {
     await customTab[1].click();
     await fits('.ct-textarea');
 
-    // A below-fold demo must not continuously render while visitors read the
-    // course details; it resumes when they actually scroll to the simulator.
+    // The course home (v2) dropped the auto-playing finger demo; on a phone the
+    // sales hero must render with its actions inside the viewport.
     await go('/courses/complete-typing-course');
-    await page.waitForSelector('.text-typed');
-    const initialDemo = await page.$eval('.text-typed', e => e.textContent);
-    await new Promise(r => setTimeout(r, 800));
-    assert.equal(await page.$eval('.text-typed', e => e.textContent), initialDemo, 'Off-screen simulator stays idle');
-    await page.$eval('.typing-simulator-container', e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await page.waitForFunction(value => document.querySelector('.text-typed').textContent !== value, {}, initialDemo);
-    await page.click('button[title="Pause Demo"]');
-    const pausedDemo = await page.$eval('.text-typed', e => e.textContent);
-    await new Promise(r => setTimeout(r, 800));
-    assert.equal(await page.$eval('.text-typed', e => e.textContent), pausedDemo, 'Explicit pause still works');
-    console.log('Blog sharing controls and visible-only simulator passed.');
+    await page.waitForSelector('#complete-typing-course-page .ctc-title');
+    await fits('#complete-typing-course-page .ctc-hero-actions .th-btn');
+    assert.equal(await page.$('.text-typed'), null, 'The old auto-playing demo is gone from the course page');
+    console.log('Blog sharing controls and course page on phones passed.');
 
     // Simulate the shortened viewport while typing with a software keyboard.
     await page.setViewport({ width: 390, height: 420, isMobile: true, hasTouch: true });
