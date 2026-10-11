@@ -316,7 +316,7 @@ const CertificateVerification: React.FC = () => {
                     ? 'course_completion'
                     : 'typing_test'
                 }
-                courseName={certificate.courseName || (certificate.certificateType === 'course_completion' ? 'Complete Touch Typing Course' : undefined)}
+                courseName={certificate.courseName || (certificate.certificateType === 'course_completion' ? 'Complete Typing Course' : undefined)}
                 totalModules={certificate.totalModules || (certificate.certificateType === 'course_completion' ? 30 : undefined)}
               />
             </div>

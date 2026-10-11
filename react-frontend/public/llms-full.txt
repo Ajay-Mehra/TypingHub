@@ -21,7 +21,7 @@
 2. **Speed & Error Auditing**:
    Precise calculation of Gross Words Per Minute, Net Words Per Minute, Accuracy Percentage, and Key Depressions Per Hour (KDPH) for TypingHub practice attempts; recruiting authorities apply their own formulas.
 3. **Touch Typing Progression**:
-   Structured multi-level keyboard learning with visual finger guidance from Home Row to NumPad.
+   Structured keyboard learning with visual finger guidance from the home row to a full exam mock, in English and Hindi (Remington GAIL / Kruti Dev, Inscript).
 4. **Verifiable Typing Certifications**:
    Obtaining online typing test scorecards and verified QR-coded certificates for employment credentials.
 5. **Choosing Practice Hardware (TypeGear, https://typinghub.in/typegear)**:
