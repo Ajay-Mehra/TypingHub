@@ -268,12 +268,18 @@
   border-color: var(--gov-border-strong);
 }
 
-#complete-typing-course-page .ctc-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3px;
-  background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 40%, #60a5fa 60%, #1e3a8a 100%);
+/* Tracks and the two buttons share one row; they wrap on narrow screens. */
+#complete-typing-course-page .ctc-hero-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+}
+
+#complete-typing-course-page .ctc-hero-row .ctc-chip-row,
+#complete-typing-course-page .ctc-hero-row .ctc-hero-actions {
+  margin: 0;
 }
 
 #complete-typing-course-page .ctc-hero-main {
@@ -285,7 +291,7 @@
 
 #complete-typing-course-page .ctc-hero-copy {
   min-width: 0;
-  max-width: 820px;
+  flex: 1;
 }
 
 #complete-typing-course-page .ctc-eyebrow-pill {

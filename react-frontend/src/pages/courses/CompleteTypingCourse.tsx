@@ -356,13 +356,13 @@ const SalesView: React.FC<SalesViewProps> = ({ isExpired, priceLabel, validityMo
       <section className="ctc-section ctc-hero" aria-labelledby="ctc-title">
         <div className="ctc-hero-main">
           <div className="ctc-hero-copy">
-            <span className="ctc-eyebrow-pill">TypingHub course · {TRACKS.length} tracks · {totalLevels} levels</span>
             <h1 id="ctc-title" className="ctc-title">{COURSE_NAME}</h1>
             <p className="ctc-tagline">{TAGLINE}</p>
             <p className="ctc-lead">
               Learn to type without looking, one small step at a time: the home row first, then every key exams use, then
               long passages under real exam rules. English and Hindi (Remington GAIL, Kruti Dev and Inscript) are in one purchase.
             </p>
+            <div className="ctc-hero-row">
             <ul className="ctc-chip-row" aria-label="Course at a glance">
               {TRACKS.map((t) => (
                 <li key={t.track}><FontAwesomeIcon icon={t.track === 'english' ? faKeyboard : faLanguage} aria-hidden="true" />{t.label} · {TRACK_LEVELS[t.track]?.length || 0} levels</li>
@@ -371,6 +371,7 @@ const SalesView: React.FC<SalesViewProps> = ({ isExpired, priceLabel, validityMo
             <div className="ctc-hero-actions">
               <button type="button" className="th-btn th-btn--primary th-btn--lg" onClick={onEnroll}>{enrollText}</button>
               <Link to="/typing-test" className="th-btn th-btn--secondary th-btn--lg">Try a free typing test</Link>
+            </div>
             </div>
             <p className="ctc-validity">
               <FontAwesomeIcon icon={faCalendarCheck} aria-hidden="true" />
