@@ -8,16 +8,32 @@
  * server merges it with what it holds (union of completed levels, best
  * results, attempt histories by timestamp) and returns the result, which is
  * folded back into localStorage. Call it on load and after each completion.
+ *
+ * Course v2 fields (src/course/progressStore.ts) travel in the same object:
+ * tracks (per track: completedLevels, stars, best, keyStats), practiceDays,
+ * practiceMsByDay, dailyGoalMinutes, targetExam and settingsAt. Folding the
+ * server copy in uses the server's rules (backend/utils/courseProgress.js):
+ * union of levels and days, best stars and best speed/accuracy per level,
+ * the larger practice time per day, per key the side with more hits, and the
+ * side whose settings changed last. When the fold-in changes anything, the
+ * PROGRESS_CHANGED_EVENT ('th-course-progress') is dispatched.
  */
 import { API_CONFIG } from '../config/api';
 import { getAccessToken } from './authToken';
 import { readJSON, readJSONArray, writeJSON } from './safeStorage';
 import type { Level30Result } from '../typing/courseCompletion';
+import type { CourseTrack, KeyStat, KeyStats } from '../course/types';
+import { mergePracticeDays, mergePracticeMs } from '../course/streak';
 
 export const COMPLETE_COURSE_ID = 'complete-typing-course';
 export const COURSE_PROGRESS_KEY = 'completeTypingCourseProgress';
 const COURSE_LEVELS = 30;
 export const levelHistoryKey = (level: number) => `level_practice_history_complete_course_${level}`;
+
+/** Levels per track (backend/utils/courseProgress.js TRACK_LEVELS). */
+export const TRACK_LEVEL_COUNTS: Record<CourseTrack, number> = { english: 30, 'hindi-remington': 20, 'hindi-inscript': 16 };
+/** Same value as progressStore's PROGRESS_CHANGED_EVENT (that module imports this one). */
+const PROGRESS_EVENT = 'th-course-progress';
 
 interface AttemptRecord {
   timestamp: number;
@@ -84,17 +100,85 @@ const betterLevel30 = (a?: Level30Stored | null, b?: Level30Stored | null): Leve
   return a;
 };
 
-/** Folds the server's merged progress into localStorage. True when it changed anything. */
-function foldIntoLocal(server: Partial<CourseProgressData> & { history?: Record<string, AttemptRecord[]> }): boolean {
-  let changed = false;
-  // Read again: a level may have been completed while the request was out.
-  const local = readCourseProgress();
-  const completed = Array.from(new Set([
-    ...local.completedLevels.map(Number),
-    ...(Array.isArray(server.completedLevels) ? server.completedLevels.map(Number) : []),
-  ]))
-    .filter((n) => Number.isInteger(n) && n >= 1 && n <= COURSE_LEVELS)
+// ── Course v2 merge (same rules as the server) ─────────────────────────
+
+interface TrackCopy {
+  completedLevels: number[];
+  stars: Record<string, number>;
+  best: Record<string, { wpm: number; acc: number }>;
+  keyStats: KeyStats;
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+
+const levelUnion = (levels: number, ...lists: unknown[]): number[] =>
+  Array.from(new Set(lists.flatMap((l) => (Array.isArray(l) ? l.map(Number) : []))))
+    .filter((n) => Number.isInteger(n) && n >= 1 && n <= levels)
     .sort((x, y) => x - y);
+
+const asStat = (v: unknown): KeyStat | null => {
+  if (!isObject(v)) return null;
+  const hits = num(v.hits);
+  return hits > 0 ? { hits, errors: num(v.errors), totalMs: num(v.totalMs) } : null;
+};
+
+/** Per key, the side that has seen the key more often (ties keep `a`). */
+export function mergeKeyStatsByHits(a: unknown, b: unknown): KeyStats {
+  const out: KeyStats = {};
+  for (const side of [a, b]) {
+    if (!isObject(side)) continue;
+    for (const [id, raw] of Object.entries(side)) {
+      const stat = asStat(raw);
+      if (stat && (!Object.prototype.hasOwnProperty.call(out, id) || stat.hits > out[id].hits)) out[id] = stat;
+    }
+  }
+  return out;
+}
+
+function mergeTrackCopies(a: unknown, b: unknown, levels: number): TrackCopy {
+  const x = isObject(a) ? a : {};
+  const y = isObject(b) ? b : {};
+  const stars: Record<string, number> = {};
+  const best: Record<string, { wpm: number; acc: number }> = {};
+  for (const side of [x.stars, y.stars]) {
+    if (!isObject(side)) continue;
+    for (const [id, n] of Object.entries(side)) stars[id] = Math.max(stars[id] || 0, Math.min(3, num(n)));
+  }
+  for (const side of [x.best, y.best]) {
+    if (!isObject(side)) continue;
+    for (const [id, row] of Object.entries(side)) {
+      if (!isObject(row)) continue;
+      const cur = best[id] || { wpm: 0, acc: 0 };
+      best[id] = { wpm: Math.max(cur.wpm, num(row.wpm)), acc: Math.max(cur.acc, num(row.acc)) };
+    }
+  }
+  return {
+    completedLevels: levelUnion(levels, x.completedLevels, y.completedLevels),
+    stars,
+    best,
+    keyStats: mergeKeyStatsByHits(x.keyStats, y.keyStats),
+  };
+}
+
+const dayList = (v: unknown): string[] => (Array.isArray(v) ? v.filter((d): d is string => typeof d === 'string') : []);
+const msMap = (v: unknown): Record<string, number> => {
+  const out: Record<string, number> = {};
+  if (isObject(v)) for (const [k, ms] of Object.entries(v)) if (/^\d{4}-\d{2}-\d{2}$/.test(k)) out[k] = num(ms);
+  return out;
+};
+
+/**
+ * Pure: the local copy with the server's copy folded in (legacy fields and
+ * the v2 fields). The legacy completedLevels and tracks.english end up equal.
+ */
+export function mergeProgressCopies(local: CourseProgressData, server: Partial<CourseProgressData>): CourseProgressData {
+  const completed = levelUnion(
+    COURSE_LEVELS,
+    local.completedLevels,
+    server.completedLevels,
+    isObject(local.tracks) && isObject(local.tracks.english) ? local.tracks.english.completedLevels : [],
+    isObject(server.tracks) && isObject(server.tracks.english) ? server.tracks.english.completedLevels : []
+  );
   const merged: CourseProgressData = {
     ...local,
     completedLevels: completed,
@@ -107,6 +191,44 @@ function foldIntoLocal(server: Partial<CourseProgressData> & { history?: Record<
   merged.overallProgress = Math.max(num(local.overallProgress), (completed.length / COURSE_LEVELS) * 100);
   const level30 = betterLevel30(local.level30Result, server.level30Result);
   if (level30) merged.level30Result = level30;
+
+  // v2: tracks.
+  const localTracks = isObject(local.tracks) ? local.tracks : {};
+  const serverTracks = isObject(server.tracks) ? server.tracks : {};
+  const tracks: Partial<Record<CourseTrack, TrackCopy>> = {};
+  for (const [track, levels] of Object.entries(TRACK_LEVEL_COUNTS) as Array<[CourseTrack, number]>) {
+    if (track !== 'english' && !localTracks[track] && !serverTracks[track]) continue;
+    tracks[track] = mergeTrackCopies(localTracks[track], serverTracks[track], levels);
+  }
+  if (tracks.english) tracks.english.completedLevels = completed;
+  if (Object.keys(localTracks).length || Object.keys(serverTracks).length) merged.tracks = tracks;
+
+  // v2: practice days and time.
+  const days = mergePracticeDays(dayList(local.practiceDays), dayList(server.practiceDays));
+  if (days.length || Array.isArray(local.practiceDays)) merged.practiceDays = days;
+  const ms = mergePracticeMs(msMap(local.practiceMsByDay), msMap(server.practiceMsByDay));
+  if (Object.keys(ms).length || isObject(local.practiceMsByDay)) merged.practiceMsByDay = ms;
+
+  // v2: daily goal and target exam from the side changed last.
+  const localAt = num(local.settingsAt);
+  const serverAt = num(server.settingsAt);
+  const [newer, older] = serverAt > localAt ? [server, local] : [local, server];
+  const goal = (v: unknown) => ([10, 15, 20, 30].includes(Number(v)) ? Number(v) : null);
+  const exam = (v: unknown) => (typeof v === 'string' && v.trim() ? v : null);
+  const dailyGoal = goal(newer.dailyGoalMinutes) ?? goal(older.dailyGoalMinutes);
+  if (dailyGoal !== null) merged.dailyGoalMinutes = dailyGoal;
+  const targetExam = exam(newer.targetExam) ?? exam(older.targetExam);
+  if (targetExam !== null) merged.targetExam = targetExam;
+  if (localAt || serverAt) merged.settingsAt = Math.max(localAt, serverAt);
+  return merged;
+}
+
+/** Folds the server's merged progress into localStorage. True when it changed anything. */
+function foldIntoLocal(server: Partial<CourseProgressData> & { history?: Record<string, AttemptRecord[]> }): boolean {
+  let changed = false;
+  // Read again: a level may have been completed while the request was out.
+  const local = readCourseProgress();
+  const merged = mergeProgressCopies(local, server);
   if (JSON.stringify(merged) !== JSON.stringify(local)) {
     writeJSON(COURSE_PROGRESS_KEY, merged);
     changed = true;
@@ -123,7 +245,26 @@ function foldIntoLocal(server: Partial<CourseProgressData> & { history?: Record<
       changed = true;
     }
   }
+  if (changed) {
+    try {
+      window.dispatchEvent(new CustomEvent(PROGRESS_EVENT));
+    } catch {
+      /* no window */
+    }
+  }
   return changed;
+}
+
+/** True when the local copy holds anything worth uploading (legacy or v2). */
+function hasLocalProgress(progress: CourseProgressData, history: Record<string, AttemptRecord[]>): boolean {
+  if (progress.completedLevels.length > 0 || Object.keys(history).length > 0) return true;
+  if (num(progress.settingsAt) > 0 || (Array.isArray(progress.practiceDays) && progress.practiceDays.length > 0)) return true;
+  const tracks = isObject(progress.tracks) ? progress.tracks : {};
+  return Object.values(tracks).some((t) => isObject(t) && (
+    (Array.isArray(t.completedLevels) && t.completedLevels.length > 0)
+    || (isObject(t.stars) && Object.keys(t.stars).length > 0)
+    || (isObject(t.keyStats) && Object.keys(t.keyStats).length > 0)
+  ));
 }
 
 async function runSync(token: string): Promise<boolean> {
@@ -132,7 +273,7 @@ async function runSync(token: string): Promise<boolean> {
   const url = `${API_CONFIG.BASE_URL}/courses/progress/${COMPLETE_COURSE_ID}`;
   const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
   // Nothing local to add: only read, so a visit does not create a server row.
-  const hasLocal = progress.completedLevels.length > 0 || Object.keys(history).length > 0;
+  const hasLocal = hasLocalProgress(progress, history);
   const response = hasLocal
     ? await fetch(url, {
       method: 'PUT',

@@ -23,6 +23,7 @@ const { alignmentToTypingStats } = require('./typingScoring/buildForensicReport'
 const { checkQualification, getMinRequiredSeconds } = require('./typingScoring/sscFormulas');
 const { normalizeQuotes, normalizePassage } = require('./typingScore');
 const { recordLevel30Pass } = require('./courseProgress');
+const { upgradeAfterPass } = require('./courseCertificate');
 
 const COURSE_ID = 'complete-typing-course';
 const LEVEL = 30;
@@ -173,8 +174,12 @@ async function finishAttempt({ userId, attemptId, typedText, timeTaken, backspac
     ...(score.passed ? { expiresAt: null } : {})
   });
   await attempt.save();
+  let certificateUpdated = false;
   if (score.passed) {
     await recordLevel30Pass({ userId, courseId: COURSE_ID, wpm: score.netSpeed, accuracy: score.accuracy, attemptId: attempt.attemptId, passedAt: now });
+    // A faster pass re-issues an already-claimed certificate (same id and
+    // verification code, see utils/courseCertificate.js); never throws.
+    certificateUpdated = Boolean(await upgradeAfterPass({ userId, attempt, now }));
   }
   return {
     status: 200,
@@ -189,7 +194,8 @@ async function finishAttempt({ userId, attemptId, typedText, timeTaken, backspac
       durationSeconds: score.durationSeconds,
       passed: score.passed,
       tooShort: score.tooShort,
-      minSeconds: score.minSeconds
+      minSeconds: score.minSeconds,
+      certificateUpdated
     }
   };
 }
