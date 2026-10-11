@@ -473,18 +473,38 @@
   display: none;
 }
 
-/* Live coupon beside the course list heading (Coupon Manager). */
+/* Live coupon beside the course list heading (Coupon Manager): offer,
+   countdown to its real end date, its real usage limit, copyable code. */
 .typing-course-landing .tcl-offer-badge {
+  --offer-ink: #9a3412;
+  --offer-strong: #c2410c;
+  --offer-accent: #ea580c;
+  --offer-line: #fdba74;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   flex-shrink: 0;
   max-width: 100%;
   padding: 8px 10px 8px 12px;
   background: linear-gradient(135deg, #fff7ed 0%, #fffbeb 100%);
-  border: 1px solid #fdba74;
+  border: 1px solid var(--offer-line);
   border-radius: var(--tcl-radius);
   box-shadow: 0 1px 3px rgba(154, 52, 18, 0.08);
+}
+
+.typing-course-landing .tcl-offer-badge.is-ending {
+  --offer-ink: #991b1b;
+  --offer-strong: #b91c1c;
+  --offer-accent: #dc2626;
+  --offer-line: #fca5a5;
+  background: linear-gradient(135deg, #fef2f2 0%, #fff7ed 100%);
+}
+
+.typing-course-landing .tcl-offer-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
 .typing-course-landing .tcl-offer-icon {
@@ -494,7 +514,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #ea580c;
+  background: var(--offer-accent);
   color: #ffffff;
   font-size: 13px;
   flex-shrink: 0;
@@ -508,19 +528,86 @@
 }
 
 .typing-course-landing .tcl-offer-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 14px;
   font-weight: 700;
-  color: #9a3412;
+  color: var(--offer-ink);
+}
+
+.typing-course-landing .tcl-offer-soon {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--offer-accent);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .typing-course-landing .tcl-offer-line {
   font-size: 12.5px;
-  color: #7c2d12;
+  color: var(--offer-ink);
   white-space: nowrap;
 }
 
 .typing-course-landing .tcl-offer-line strong {
-  color: #c2410c;
+  color: var(--offer-strong);
+}
+
+.typing-course-landing .tcl-offer-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 12px;
+  border-inline: 1px dashed var(--offer-line);
+}
+
+.typing-course-landing .tcl-offer-timer-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--offer-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.typing-course-landing .tcl-offer-timer-units {
+  display: flex;
+  gap: 4px;
+}
+
+.typing-course-landing .tcl-offer-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 30px;
+  padding: 2px 3px;
+  border-radius: 5px;
+  background: #ffffff;
+  border: 1px solid var(--offer-line);
+  line-height: 1.1;
+}
+
+.typing-course-landing .tcl-offer-unit b {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--offer-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.typing-course-landing .tcl-offer-unit small {
+  font-size: 9px;
+  color: var(--offer-ink);
+}
+
+.typing-course-landing .tcl-offer-claim {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
 }
 
 .typing-course-landing .tcl-offer-code {
@@ -529,9 +616,9 @@
   gap: 6px;
   padding: 6px 10px;
   background: #ffffff;
-  border: 1.5px dashed #ea580c;
+  border: 1.5px dashed var(--offer-accent);
   border-radius: 6px;
-  color: #9a3412;
+  color: var(--offer-ink);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -544,8 +631,15 @@
 }
 
 .typing-course-landing .tcl-offer-code:focus-visible {
-  outline: 2px solid #c2410c;
+  outline: 2px solid var(--offer-strong);
   outline-offset: 2px;
+}
+
+.typing-course-landing .tcl-offer-note {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--offer-ink);
+  white-space: nowrap;
 }
 
 /* Courses were a horizontal scroller of fixed 312px cards, so cards in view
@@ -1396,9 +1490,10 @@
   .typing-course-landing .tcl-faq-grid           { grid-template-columns: 1fr; }
   .typing-course-landing .tcl-courses-header-row { flex-direction: column; align-items: flex-start; }
   .typing-course-landing .tcl-course-search-item { width: 100%; }
-  .typing-course-landing .tcl-offer-badge        { width: 100%; }
-  .typing-course-landing .tcl-offer-copy         { flex: 1; }
+  .typing-course-landing .tcl-offer-badge        { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  .typing-course-landing .tcl-offer-main         { flex: 1 1 100%; }
   .typing-course-landing .tcl-offer-line         { white-space: normal; }
+  .typing-course-landing .tcl-offer-timer        { padding-inline: 0; border-inline: 0; align-items: flex-start; }
 }
 
 @media (max-width: 480px) {

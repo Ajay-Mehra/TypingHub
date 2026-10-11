@@ -459,14 +459,14 @@ exports.getActiveCoupons = async (req, res) => {
       query.appliesTo = { $in: ['all', courseId] };
     }
     
-    // Coupons still under their usage limit, with only what visitors need
-    // (not usage counts).
+    // Coupons still under their usage limit, with only what visitors need:
+    // the limit itself is shown ("Only 500 coupons"), how many were used is not.
     const coupons = (await CourseCoupon.find(query)
       .select('code title discountType discountValue validTo appliesTo maxUses usedCount')
       .sort({ createdAt: -1 })
       .lean())
       .filter((c) => !(c.maxUses > 0) || (c.usedCount || 0) < c.maxUses)
-      .map(({ maxUses, usedCount, ...visible }) => visible);
+      .map(({ usedCount, ...visible }) => visible);
     cache.set(cacheKey, coupons, 600); // 10 minutes cache
     res.json(coupons);
   } catch (err) {

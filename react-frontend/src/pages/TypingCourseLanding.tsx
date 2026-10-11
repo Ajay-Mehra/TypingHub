@@ -70,23 +70,37 @@ type PublicCoupon = {
   discountValue: number;
   validTo: string;
   appliesTo?: string[];
+  maxUses?: number;
 };
 
-const formatOfferEnd = (iso: string) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+const OFFER_ENDING_SOON_MS = 48 * 60 * 60 * 1000;
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** Days, hours, minutes and seconds left until `endMs`. */
+const timeLeftParts = (endMs: number, nowMs: number) => {
+  const left = Math.max(0, endMs - nowMs);
+  const sec = Math.floor(left / 1000);
+  return {
+    left,
+    days: Math.floor(sec / 86400),
+    hours: Math.floor((sec % 86400) / 3600),
+    minutes: Math.floor((sec % 3600) / 60),
+    seconds: sec % 60,
+  };
 };
 
 /**
  * The live coupons from the admin Coupon Manager, beside the course list
- * heading. One at a time (they rotate when there are several); nothing shows
- * when no coupon is active, and nothing in the prerendered snapshot, because
- * an offer ends and crawler HTML would keep it.
+ * heading: offer name, discount, a countdown to the coupon's real end date,
+ * its real usage limit and a copyable code. Several rotate; nothing shows when
+ * none is active or once it ends, and nothing in the prerendered snapshot,
+ * because an offer ends and crawler HTML would keep it.
  */
 const CourseOfferBadge: React.FC = () => {
   const [coupons, setCoupons] = useState<PublicCoupon[]>([]);
   const [index, setIndex] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.webdriver) return;
@@ -97,21 +111,31 @@ const CourseOfferBadge: React.FC = () => {
     return () => { cancelled = true; };
   }, []);
 
+  const live = coupons.filter((c) => new Date(c.validTo).getTime() > now);
+
   useEffect(() => {
-    if (coupons.length < 2) return undefined;
-    const t = window.setInterval(() => {
-      setIndex((i) => (i + 1) % coupons.length);
-      setCopied(false);
-    }, 5000);
+    if (!coupons.length) return undefined;
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(t);
   }, [coupons.length]);
 
-  const coupon = coupons[index % Math.max(coupons.length, 1)];
+  useEffect(() => {
+    if (live.length < 2) return undefined;
+    const t = window.setInterval(() => {
+      setIndex((i) => i + 1);
+      setCopied(false);
+    }, 6000);
+    return () => window.clearInterval(t);
+  }, [live.length]);
+
+  const coupon = live.length ? live[index % live.length] : null;
   if (!coupon) return null;
 
   const off = coupon.discountType === 'percentage' ? `${coupon.discountValue}% OFF` : `₹${coupon.discountValue} OFF`;
   const scope = (coupon.appliesTo || ['all']).includes('all') ? 'on all courses' : 'on selected courses';
-  const ends = formatOfferEnd(coupon.validTo);
+  const t = timeLeftParts(new Date(coupon.validTo).getTime(), now);
+  const endingSoon = t.left < OFFER_ENDING_SOON_MS;
+  const endDate = new Date(coupon.validTo).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
   const copyCode = () => {
     const done = () => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); };
@@ -120,25 +144,50 @@ const CourseOfferBadge: React.FC = () => {
     }
   };
 
+  const units: Array<[number, string]> = [
+    [t.days, 'Days'], [t.hours, 'Hrs'], [t.minutes, 'Min'], [t.seconds, 'Sec'],
+  ];
+
   return (
-    <div className="tcl-offer-badge" role="note" aria-label="Current course offer">
-      <span className="tcl-offer-icon" aria-hidden="true"><FontAwesomeIcon icon={faTag} /></span>
-      <div className="tcl-offer-copy">
-        <span className="tcl-offer-title">{coupon.title || 'Special Offer'}</span>
-        <span className="tcl-offer-line">
-          <strong>{off}</strong> {scope}{ends ? ` · till ${ends}` : ''}
+    <div className={`tcl-offer-badge${endingSoon ? ' is-ending' : ''}`} role="note" aria-label="Current course offer">
+      <div className="tcl-offer-main">
+        <span className="tcl-offer-icon" aria-hidden="true"><FontAwesomeIcon icon={faTag} /></span>
+        <div className="tcl-offer-copy">
+          <span className="tcl-offer-title">
+            {coupon.title || 'Special Offer'}
+            {endingSoon && <span className="tcl-offer-soon">Ending soon</span>}
+          </span>
+          <span className="tcl-offer-line"><strong>{off}</strong> {scope}</span>
+        </div>
+      </div>
+
+      <div className="tcl-offer-timer" aria-label={`Offer ends ${endDate}`}>
+        <span className="tcl-offer-timer-label">Ends in</span>
+        <span className="tcl-offer-timer-units" aria-hidden="true">
+          {units.map(([value, label]) => (
+            <span key={label} className="tcl-offer-unit">
+              <b>{pad2(value)}</b>
+              <small>{label}</small>
+            </span>
+          ))}
         </span>
       </div>
-      <button
-        type="button"
-        className="tcl-offer-code"
-        onClick={copyCode}
-        title="Copy coupon code"
-        aria-label={copied ? `Copied ${coupon.code}` : `Copy coupon code ${coupon.code}`}
-      >
-        <span>{coupon.code}</span>
-        <FontAwesomeIcon icon={copied ? faCheck : faCopy} aria-hidden="true" />
-      </button>
+
+      <div className="tcl-offer-claim">
+        <button
+          type="button"
+          className="tcl-offer-code"
+          onClick={copyCode}
+          title="Copy coupon code"
+          aria-label={copied ? `Copied ${coupon.code}` : `Copy coupon code ${coupon.code}`}
+        >
+          <span>{coupon.code}</span>
+          <FontAwesomeIcon icon={copied ? faCheck : faCopy} aria-hidden="true" />
+        </button>
+        <span className="tcl-offer-note">
+          {copied ? 'Copied! Apply at checkout' : coupon.maxUses ? `Only ${coupon.maxUses} coupons` : 'Apply at checkout'}
+        </span>
+      </div>
     </div>
   );
 };
