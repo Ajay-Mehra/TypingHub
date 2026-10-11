@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faUser, faSignOutAlt, faChevronDown, faKey,
@@ -20,6 +20,7 @@ import { useCourse } from '../../contexts/CourseContext';
 import { orderAPI } from '../../services/api';
 import { getAccessToken, setAccessToken, getCsrfToken } from '../../utils/authToken';
 import { CourseCheckoutModal } from '../Checkout/CourseCheckoutModal';
+import UserAuthModal from '../Auth/UserAuthModal';
 import { CourseCertificateModal } from '../Certificate/CourseCertificateModal';
 import CourseCard, { Course } from '../CourseCard/CourseCard';
 import { courseService } from '../../services/courseService';
@@ -40,8 +41,25 @@ import '../../pages/TypingCourseLanding.css';
 import {
   ALL_ACCESS_COURSE_ID,
   COMPLETE_COURSE_ID,
-  getCourseRoute
+  MY_COURSES_PATH,
+  formatLongDate,
+  getCourseRoute,
+  getOwnedCourseRoute
 } from '../../utils/coursePlans';
+
+type DashboardView = 'home' | 'my-courses' | 'my-orders';
+
+/** ?view=my-courses (links from checkout, emails, "Go to dashboard") or router state. */
+const viewFromLocation = (search: string, state: unknown): DashboardView | null => {
+  let view: string | null = null;
+  try {
+    view = new URLSearchParams(search).get('view');
+  } catch {
+    view = null;
+  }
+  if (!view && state && typeof state === 'object') view = String((state as { view?: unknown }).view || '');
+  return view === 'my-courses' || view === 'my-orders' || view === 'home' ? view : null;
+};
 
 const iconMap: Record<string, any> = {
   faKeyboard,
@@ -107,12 +125,24 @@ const DashModal: React.FC<{
 
 const Dashboard: React.FC = () => {
   const navigate = useNavigate();
-  const { user, logout, isLoading } = useAuth();
-  const { purchasedCourses, isCoursePurchased, isCourseExpired, getPurchasedCourse } = useCourse();
+  const location = useLocation();
+  const { user, logout, isLoading, isAdmin } = useAuth();
+  const { purchasedCourses, isCoursePurchased, isCourseExpired, getPurchasedCourse, getCourseAccess, purchasesLoaded } = useCourse();
+  // Student endpoints need a student session; an admin (signed in to the admin
+  // panel) is shown a short notice instead and nothing is requested for them.
+  const isStudent = !!user && !isAdmin;
 
   const [courses, setCourses] = useState<any[]>([]);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
-  const [currentView, setCurrentView] = useState<'home' | 'my-courses' | 'my-orders'>('home');
+  const [currentView, setCurrentView] = useState<DashboardView>(() => viewFromLocation(location.search, location.state) || 'home');
+  // A link to My Courses opens that view, also when the dashboard is already open.
+  React.useEffect(() => {
+    const view = viewFromLocation(location.search, location.state);
+    if (view) setCurrentView(view);
+    // location.key changes on every navigation, including to the same URL.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
+  const [showSignIn, setShowSignIn] = useState(false);
   const [userOrders, setUserOrders] = useState<any[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [showCourseCertModal, setShowCourseCertModal] = useState(false);
@@ -133,14 +163,12 @@ const Dashboard: React.FC = () => {
     };
   }, [showProfileDropdown]);
 
+  // Signed out: offer sign-in here and stay on the dashboard afterwards (it
+  // used to render nothing and silently replace the page with the sales page).
   React.useEffect(() => {
-    if (!isLoading) {
-      const token = getAccessToken() || localStorage.getItem('accessToken');
-      if (!token && !user) {
-        navigate('/typing-course', { replace: true });
-      }
-    }
-  }, [user, isLoading, navigate]);
+    if (!isLoading && !user) setShowSignIn(true);
+    if (user) setShowSignIn(false);
+  }, [user, isLoading]);
 
   // The certificate needs a real Level 30 pass. Counting 30 completed levels
   // used to include a failed Level 30, and the modal then printed 35 WPM / 98%.
@@ -148,13 +176,13 @@ const Dashboard: React.FC = () => {
   // pass made on another device shows up here once the sync has run.
   const [progressVersion, setProgressVersion] = React.useState(0);
   React.useEffect(() => {
-    if (!user) return undefined;
+    if (!isStudent) return undefined;
     let cancelled = false;
     syncCourseProgress().then((changed) => {
       if (changed && !cancelled) setProgressVersion((v) => v + 1);
     });
     return () => { cancelled = true; };
-  }, [user]);
+  }, [isStudent]);
 
   const level30Pass = React.useMemo(() => passedLevel30Result(
     readJSON<unknown>('completeTypingCourseProgress', null),
@@ -221,15 +249,17 @@ const Dashboard: React.FC = () => {
   const [savedResults, setSavedResults] = useState<SavedTypingResult[]>([]);
   const userKey = user?.id || user?._id;
   React.useEffect(() => {
-    if (!userKey) return undefined;
+    // Saved results belong to a student session; without one the request
+    // could only fail.
+    if (!userKey || !isStudent || !getAccessToken()) return undefined;
     let cancelled = false;
     fetchTypingResults().then((rows) => { if (!cancelled) setSavedResults(rows); });
     return () => { cancelled = true; };
-  }, [userKey]);
+  }, [userKey, isStudent]);
 
   React.useEffect(() => {
     const fetchOrders = async () => {
-      if (currentView === 'my-orders') {
+      if (currentView === 'my-orders' && isStudent) {
         setOrdersLoading(true);
         try {
           const token = getAccessToken() || localStorage.getItem('accessToken') || '';
@@ -245,7 +275,7 @@ const Dashboard: React.FC = () => {
       }
     };
     fetchOrders();
-  }, [currentView]);
+  }, [currentView, isStudent]);
 
   // Guards against a second "Pay Now" click while a checkout is being opened.
   // Each click created a NEW Razorpay order, which invalidates the one already
@@ -357,27 +387,56 @@ const Dashboard: React.FC = () => {
     c.description.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const filteredEnrolled = purchasedCourses.map((c: any) => {
+  // With a live All Courses Access pass every catalog course is open, so My
+  // Courses lists each of them with the pass's dates (getPurchasedCourse).
+  const hasAllAccess = purchasedCourses.some((c: any) => c.id === ALL_ACCESS_COURSE_ID) && !isCourseExpired(ALL_ACCESS_COURSE_ID);
+  const enrolledList: any[] = hasAllAccess
+    ? [
+      ...purchasedCourses.filter((c: any) => c.id === ALL_ACCESS_COURSE_ID),
+      ...courses
+        .filter((x: any) => x.id !== ALL_ACCESS_COURSE_ID)
+        .map((x: any) => ({ ...x, ...(getPurchasedCourse(x.id) || {}), title: x.title, category: x.category, description: x.description })),
+    ]
+    : purchasedCourses;
+  const filteredEnrolled = enrolledList.map((c: any) => {
     const refCourse = courses.find((x: any) => x.id === c.id);
+    const access = getCourseAccess(c.id);
     return {
       ...c,
-      icon: refCourse ? refCourse.icon : faKeyboard
+      icon: refCourse ? refCourse.icon : faKeyboard,
+      viaPass: access.status === 'live' && access.source === 'pass'
     };
   }).filter((c: any) =>
     c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     c.category.toLowerCase().includes(searchTerm.toLowerCase())
   ).sort((a: any, b: any) => trendRankForCourse(a.id) - trendRankForCourse(b.id));
 
+  // Purchase history: the buyer's own entitlements (not the courses a pass opens).
+  const purchaseHistory = isStudent
+    ? [...purchasedCourses]
+      .filter((c: any) => c.purchaseDate || c.expiryDate || typeof c.amountPaid === 'number')
+      .sort((a: any, b: any) => new Date(b.purchaseDate || 0).getTime() - new Date(a.purchaseDate || 0).getTime())
+    : [];
+
   const pricing = usePlanPricing(courses);
   const { completePlan, allAccessPlan } = pricing;
 
+  // A course that the (now expired) pass used to open is renewed as the pass.
+  const renewalCourseFor = (course: any) => {
+    const access = getCourseAccess(course.id);
+    if (access.status === 'expired' && access.source === 'pass') {
+      return courses.find((c: any) => c.id === ALL_ACCESS_COURSE_ID) || course;
+    }
+    return course;
+  };
+
   const handleCourseAction = (course: any) => {
     if (isCoursePurchased(course.id)) {
-      navigate(getCourseRoute(course.id));
+      navigate(getOwnedCourseRoute(course.id));
       return;
     }
     if (isCourseExpired(course.id)) {
-      handleEnrollNow(course);
+      handleEnrollNow(renewalCourseFor(course));
       return;
     }
     navigate(getCourseRoute(course.id));
@@ -395,13 +454,14 @@ const Dashboard: React.FC = () => {
       return;
     }
     if (!allAccessPlan) return;
-    if (isCoursePurchased(ALL_ACCESS_COURSE_ID)) navigate(getCourseRoute(ALL_ACCESS_COURSE_ID));
+    if (isCoursePurchased(ALL_ACCESS_COURSE_ID)) navigate(MY_COURSES_PATH);
     else handleEnrollNow(allAccessPlan);
   };
 
   const handleEnrollNow = (course: any) => {
+    if (!purchasesLoaded) return;
     if (isCoursePurchased(course.id)) {
-      alert("You are already enrolled in this course.");
+      navigate(getOwnedCourseRoute(course.id));
       return;
     }
     setSelectedCourse(course);
@@ -483,9 +543,51 @@ const Dashboard: React.FC = () => {
     );
   }
 
-  const hasToken = getAccessToken() || localStorage.getItem('accessToken');
-  if (!hasToken && !user) {
-    return null;
+  if (!user) {
+    return (
+      <>
+        <Helmet><title>Dashboard — TypingHub</title></Helmet>
+        <div className="user-dashboard-landing">
+          <main className="udb-main">
+            <section className="udb-section">
+              <div className="udb-no-results">
+                <span className="udb-empty-icon"><FontAwesomeIcon icon={faUserCircle} /></span>
+                <h3 className="udb-empty-title">Sign in to open your dashboard</h3>
+                <p>Your courses, their validity and your saved typing results appear here after you sign in.</p>
+                <button className="udb-action-btn" onClick={() => setShowSignIn(true)}>
+                  <FontAwesomeIcon icon={faUser} />
+                  Sign in
+                </button>
+              </div>
+            </section>
+          </main>
+        </div>
+        <UserAuthModal isOpen={showSignIn} onClose={() => setShowSignIn(false)} modalType="login" redirectOnSuccess={false} />
+      </>
+    );
+  }
+
+  if (isAdmin) {
+    return (
+      <>
+        <Helmet><title>Dashboard — TypingHub</title></Helmet>
+        <div className="user-dashboard-landing">
+          <main className="udb-main">
+            <section className="udb-section" aria-labelledby="udb-admin-heading">
+              <div className="udb-no-results">
+                <span className="udb-empty-icon"><FontAwesomeIcon icon={faShieldAlt} /></span>
+                <h3 className="udb-empty-title" id="udb-admin-heading">You are signed in as an admin</h3>
+                <p>This dashboard is for student accounts. Admin preview: progress, certificates and purchases are saved only for student accounts.</p>
+                <Link className="udb-action-btn" to="/admin/dashboard">
+                  <FontAwesomeIcon icon={faShieldAlt} />
+                  Open the admin dashboard
+                </Link>
+              </div>
+            </section>
+          </main>
+        </div>
+      </>
+    );
   }
 
   return (
@@ -690,16 +792,21 @@ const Dashboard: React.FC = () => {
                 />
 
                 <div className="udb-cards-grid">
-                  {filteredCourses.map((course) => (
-                    <CourseCard
-                      key={course.id}
-                      course={course}
-                      isPurchased={isCoursePurchased(course.id) || isCourseExpired(course.id)}
-                      expiryDate={getPurchasedCourse(course.id)?.expiryDate}
-                      enrolledDate={getPurchasedCourse(course.id)?.enrolledDate}
-                      onAction={handleCourseAction}
-                    />
-                  ))}
+                  {filteredCourses.map((course) => {
+                    const access = getCourseAccess(course.id);
+                    return (
+                      <CourseCard
+                        key={course.id}
+                        course={course}
+                        isPurchased={access.status !== 'none'}
+                        expiryDate={access.expiryDate}
+                        enrolledDate={access.enrolledDate || undefined}
+                        viaPass={access.status === 'live' && access.source === 'pass'}
+                        loading={!purchasesLoaded}
+                        onAction={handleCourseAction}
+                      />
+                    );
+                  })}
                 </div>
 
                 {filteredCourses.length === 0 && (
@@ -809,13 +916,40 @@ const Dashboard: React.FC = () => {
                     enrolledDate={course.enrolledDate}
                     validityMonths={course.validityMonths}
                     expiryDate={course.expiryDate}
+                    viaPass={course.viaPass}
                     onAction={(selected) => {
-                      if (isCourseExpired(selected.id)) handleEnrollNow(selected);
-                      else navigate(getCourseRoute(selected.id));
+                      if (isCourseExpired(selected.id)) handleEnrollNow(renewalCourseFor(selected));
+                      else navigate(getOwnedCourseRoute(selected.id));
                     }}
                   />
                 ))}
               </div>
+
+              {purchaseHistory.length > 0 && (
+                <div className="udb-results-wrap udb-purchase-history" aria-labelledby="udb-history-heading">
+                  <h3 id="udb-history-heading" className="udb-history-title">Purchase history</h3>
+                  <table className="udb-results-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Course</th>
+                        <th scope="col">Purchased</th>
+                        <th scope="col">Last amount paid</th>
+                        <th scope="col">Valid until</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {purchaseHistory.map((c: any) => (
+                        <tr key={c.id}>
+                          <td>{c.title}</td>
+                          <td>{c.purchaseDate ? formatLongDate(c.purchaseDate) : '—'}</td>
+                          <td>{typeof c.amountPaid === 'number' ? `₹${c.amountPaid.toLocaleString('en-IN')}` : '—'}</td>
+                          <td>{c.expiryDate ? formatLongDate(c.expiryDate) : 'No end date'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
 
               {filteredEnrolled.length === 0 && (
                 <div className="udb-no-results">
@@ -931,9 +1065,9 @@ const Dashboard: React.FC = () => {
           onClose={handleClosePaymentModal}
           course={selectedCourse}
           onSuccess={() => {
+            // The shared purchase message (CourseContext) confirms it.
             setShowPaymentModal(false);
             setSelectedCourse(null);
-            alert('🎉 Enrollment Successful!');
           }}
         />
 

@@ -18,9 +18,14 @@ jest.mock('../../../contexts/AuthContext', () => ({
 jest.mock('../../../contexts/CourseContext', () => ({
   __esModule: true,
   useCourse: () => ({
+    purchasesLoaded: true,
+    purchasedCourses: state.purchased ? [{ id: 'complete-typing-course', expiryDate: '2027-10-11T00:00:00.000Z' }] : [],
     isCoursePurchased: () => state.purchased,
     isCourseExpired: () => false,
     getPurchasedCourse: () => (state.purchased ? { id: 'complete-typing-course', expiryDate: '2027-10-11T00:00:00.000Z' } : null),
+    getCourseAccess: () => (state.purchased
+      ? { status: 'live', source: 'direct', expiryDate: '2027-10-11T00:00:00.000Z', enrolledDate: null }
+      : { status: 'none', source: null, expiryDate: null, enrolledDate: null }),
   }),
 }));
 

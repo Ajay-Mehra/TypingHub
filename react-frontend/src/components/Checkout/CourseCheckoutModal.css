@@ -105,6 +105,19 @@
 }
 
 /* Error Box */
+/* Access the buyer already has (renewal / covered by the pass / admin). */
+.checkout-info-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
 .checkout-error-box {
   background: #fef2f2;
   border: 1px solid #fecaca;

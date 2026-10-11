@@ -35,6 +35,8 @@ interface Department {
   accentColor: string;
   tag: string;
   route: string;
+  /** Super Admin only; shown to nobody else (not as a locked card). */
+  ownerOnly?: boolean;
 }
 
 const DepartmentHome: React.FC = () => {
@@ -127,6 +129,17 @@ const DepartmentHome: React.FC = () => {
       route: '/admin/department/ads-news'
     },
     {
+      id: 'affiliate-business',
+      title: 'Affiliate Business',
+      description: 'Course partners, verified sales, commission, payouts, and course demand.',
+      icon: faHandshake,
+      btnIcon: faHandshake,
+      accentColor: '#7e22ce',
+      tag: 'OWNER',
+      route: '/admin/affiliate-business',
+      ownerOnly: true
+    },
+    {
       id: 'admin-control',
       title: 'Admin & Security',
                   description: 'Create operator logins, assign one department, see who is online, and restore or remove access.',
@@ -137,6 +150,8 @@ const DepartmentHome: React.FC = () => {
       route: '/admin/department/admin-control'
     }
   ];
+
+  const visibleDepartments = departments.filter((dept) => !dept.ownerOnly || isSuperAdminUser(user));
 
   const handleDepartmentClick = (route: string, locked: boolean) => {
     if (locked) return;
@@ -225,7 +240,7 @@ const DepartmentHome: React.FC = () => {
           <section className="master-dept-section">
             <div className="master-section-head">
               <h2>Operational Departments</h2>
-              <span className="master-count-badge">6 Interconnected Divisions</span>
+              <span className="master-count-badge">{visibleDepartments.length} Interconnected Divisions</span>
             </div>
 
             <div className="departments-network-container">
@@ -238,8 +253,8 @@ const DepartmentHome: React.FC = () => {
               <div className="network-junction junction-2" aria-hidden="true"></div>
 
               <div className="master-departments-grid">
-                {departments.map((dept, idx) => {
-                  const locked = !canAccessDepartment(user, dept.id);
+                {visibleDepartments.map((dept, idx) => {
+                  const locked = dept.ownerOnly ? false : !canAccessDepartment(user, dept.id);
                   return (
                   <div key={dept.id} className={`dept-wrapper-column dept-item-${idx + 1}`}>
                     <div 
@@ -284,43 +299,6 @@ const DepartmentHome: React.FC = () => {
               </div>
             </div>
           </section>
-
-          {isSuperAdminUser(user) && (
-            <section className="master-dept-section">
-              <div className="master-section-head">
-                <h2>Owner Tools</h2>
-                <span className="master-count-badge">Super Admin only</span>
-              </div>
-              <div className="master-departments-grid">
-                <div className="dept-wrapper-column">
-                  <div
-                    className="th-card dept-panel-card"
-                    style={{ '--accent': '#7e22ce' } as React.CSSProperties}
-                    onClick={() => navigate('/admin/affiliate-business')}
-                  >
-                    <div className="dept-panel-icon-wrapper">
-                      <FontAwesomeIcon icon={faHandshake} className="dept-panel-icon" aria-hidden="true" />
-                    </div>
-                    <h3 className="dept-panel-title">
-                      <Link to="/admin/affiliate-business">Affiliate Business</Link>
-                    </h3>
-                    <p className="dept-panel-desc">Course partners, verified sales, commission, payouts, and course demand.</p>
-                    <div className="dept-panel-footer">
-                      <span className="dept-panel-tag">OWNER</span>
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); navigate('/admin/affiliate-business'); }}
-                        className="th-btn th-btn--sm dept-panel-btn"
-                      >
-                        <FontAwesomeIcon icon={faHandshake} aria-hidden="true" />
-                        Open
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-          )}
 
           {/* 4. Secondary Split Section: Audit Feed & Staff Directory */}
           <section className="master-split-grid">

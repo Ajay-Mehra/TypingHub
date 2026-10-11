@@ -18,9 +18,10 @@ interface CourseNudgeProps {
  */
 const CourseNudge: React.FC<CourseNudgeProps> = ({ netSpeed, targetWpm }) => {
   const { pathname } = useLocation();
-  const { isCoursePurchased } = useCourse();
+  const { isCoursePurchased, purchasesLoaded } = useCourse();
   const courseId = courseForTestPath(pathname);
-  if (!courseId || isCoursePurchased(courseId)) return null;
+  // Until purchases load, an owner would be shown the price of their own course.
+  if (!courseId || !purchasesLoaded || isCoursePurchased(courseId)) return null;
 
   const net = Math.round(Number(netSpeed) || 0);
   const gap = Math.max(0, Math.round(targetWpm - net));

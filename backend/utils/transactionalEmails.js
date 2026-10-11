@@ -206,7 +206,9 @@ function coursePurchaseMail({ name, courseTitle, amountPaise, originalPaise, cou
     blocks: [
       hello(who),
       renewal
-        ? ['We received your renewal payment for ', { b: courseTitle }, '. Your access has been extended.']
+        ? (free
+          ? ['Your access to ', { b: courseTitle }, ' has been extended with your coupon.']
+          : ['We received your renewal payment for ', { b: courseTitle }, '. Your access has been extended.'])
         : ['Your access to ', { b: courseTitle }, ' is active. You can start from your dashboard right away.'],
       { chips: [
         { text: renewal ? 'Renewed' : (free ? 'Enrolled' : 'Paid'), tone: 'green' },
@@ -214,7 +216,7 @@ function coursePurchaseMail({ name, courseTitle, amountPaise, originalPaise, cou
       ] },
       { rows }
     ],
-    button: { label: 'Start learning', url: `${origin}/user/dashboard` },
+    button: { label: 'Start learning', url: `${origin}/user/dashboard?view=my-courses` },
     after: [{ small: 'Please keep this email as your receipt. Sign in with the same account you used to pay.' }],
     reason: 'You received this email because of a course order on your TypingHub account.'
   });
@@ -292,7 +294,7 @@ function courseExpiryMail({ name, courseTitle, expiresAt }) {
         ['Access ends', formatDate(expiresAt)]
       ] }
     ],
-    button: { label: 'Open my dashboard', url: `${origin}/user/dashboard` },
+    button: { label: 'Open my courses', url: `${origin}/user/dashboard?view=my-courses` },
     reason: 'You received this email because you have a course on your TypingHub account.'
   });
   return { subject, ...body };
@@ -308,9 +310,12 @@ function sendWelcomeEmail(user, { method = 'password' } = {}) {
 
 function sendCoursePurchaseEmail({ user, course, amountPaise, originalPaise, couponCode, paymentId, expiresAt, renewal = false }) {
   if (!user || !user.email || !course) return Promise.resolve({ sent: false, skipped: 'no_recipient' });
+  // A free renewal has no payment id; its new end date keys it, so it is not
+  // swallowed by the first enrolment's email.
+  const renewalDay = renewal && expiresAt ? new Date(expiresAt).toISOString().slice(0, 10) : '';
   const key = paymentId
     ? `course_receipt:${paymentId}`
-    : `course_enrol:${user._id}:${course._id}`;
+    : (renewalDay ? `course_renewal:${user._id}:${course._id}:${renewalDay}` : `course_enrol:${user._id}:${course._id}`);
   return sendOnce(key, renewal ? 'course_renewal' : 'course_receipt', user.email, coursePurchaseMail({
     name: user.name,
     courseTitle: course.title,

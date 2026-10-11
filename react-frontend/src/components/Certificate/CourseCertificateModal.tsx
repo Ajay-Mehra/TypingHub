@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './CertificateModal.css';
-import { getAccessToken } from '../../utils/authToken';
+import { getAccessToken, getAdminAccessToken } from '../../utils/authToken';
 import { OfficialCertificate } from './OfficialCertificate';
 import { downloadRenderedCertificate } from '../../utils/certificateDownloader';
 import { API_CONFIG } from '../../config/api';
@@ -137,6 +137,15 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
     // 35 WPM / 98%, so a failed Level 30 still produced a certificate.
     if (!hasResult) {
       setError('Pass the Level 30 final assessment (30 WPM, 95% accuracy) to claim your certificate.');
+      return;
+    }
+
+    // Certificates are issued to student accounts (the server prints the
+    // student's own server-scored Level 30). An admin preview has none.
+    if (!getAccessToken()) {
+      setError(getAdminAccessToken()
+        ? 'Admin preview: progress and certificates are saved only for student accounts.'
+        : 'Sign in with your student account to claim the certificate.');
       return;
     }
 

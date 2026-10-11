@@ -125,6 +125,7 @@ const SSCCHSLCourse = lazy(() => import('./pages/courses/SSCCHSLCourse'));
 const RRBNTPCCourse = lazy(() => import('./pages/courses/RRBNTPCCourse'));
 const CompleteTypingCourse = lazy(() => import('./pages/courses/CompleteTypingCourse'));
 const CompleteTypingCourseLevel = lazy(() => import('./pages/courses/CompleteTypingCourseLevel'));
+const CoursePractice = lazy(() => import('./pages/courses/CoursePractice'));
 const JuniorCourtAssistantCourse = lazy(() => import('./pages/courses/JuniorCourtAssistantCourse'));
 const JuniorAssistantCourse = lazy(() => import('./pages/courses/JuniorAssistantCourse'));
 const SuperintendentCourse = lazy(() => import('./pages/courses/SuperintendentCourse'));
@@ -407,6 +408,8 @@ const App = () => {
                           <Route path="/courses/rrb-ntpc" element={<RRBNTPCCourse />} />
                           <Route path="/courses/complete-typing-course" element={<CompleteTypingCourse />} />
                           <Route path="/courses/complete-typing-course/level/:levelId" element={<CompleteTypingCourseLevel />} />
+                          <Route path="/courses/complete-typing-course/:track/level/:levelId" element={<CompleteTypingCourseLevel />} />
+                          <Route path="/courses/complete-typing-course/practice/:track" element={<CoursePractice />} />
                           <Route path="/courses/junior-court-assistant" element={<JuniorCourtAssistantCourse />} />
                           <Route path="/courses/junior-assistant" element={<JuniorAssistantCourse />} />
                           <Route path="/courses/superintendent" element={<SuperintendentCourse />} />

@@ -568,6 +568,9 @@
 
 #complete-typing-course-page .ctc-cta-band .th-btn--primary {
   flex-shrink: 0;
+  height: 34px;
+  padding: 0 18px;
+  font-size: 12.5px;
   color: var(--gov-primary);
   background: #ffffff;
   border-color: #ffffff;
@@ -682,24 +685,14 @@
   margin-top: var(--section-gap);
 }
 
-/* Desktop: weak keys, progress and certificate sit in one row above the
-   full-width lesson map, so no tall side column leaves empty space beside the
-   lower units. Up to 1024px the map comes first and the cards follow. */
+/* Lesson map on the left, weak keys / progress / certificate / target exam
+   in the right column (one column below 1024px). */
 #complete-typing-course-page .ctc-main-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 340px;
   align-items: start;
   gap: var(--grid-gap);
   margin-top: var(--section-gap);
-}
-
-@media (min-width: 1025px) {
-  #complete-typing-course-page .ctc-main-grid > .ctc-side {
-    order: -1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: stretch;
-  }
 }
 
 #complete-typing-course-page .ctc-top-grid > .ctc-section,
@@ -818,11 +811,39 @@
 #complete-typing-course-page .ctc-continue-btn {
   align-self: flex-start;
   margin-top: auto;
+  height: 34px;
+  padding: 0 16px;
+  font-size: 12.5px;
 }
 
-#complete-typing-course-page .ctc-continue .ctc-keycaps + .ctc-continue-facts,
-#complete-typing-course-page .ctc-continue-facts + .ctc-continue-btn {
+#complete-typing-course-page .ctc-map--preview .ctc-tiles {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 1280px) and (min-width: 1025px) {
+  #complete-typing-course-page .ctc-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) and (min-width: 721px) {
+  #complete-typing-course-page .ctc-tiles,
+  #complete-typing-course-page .ctc-map--preview .ctc-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+#complete-typing-course-page .ctc-continue .ctc-keycaps + .ctc-continue-facts {
   margin-top: 6px;
+}
+
+/* The button sits at the bottom of the card, level with the cards beside it. */
+#complete-typing-course-page .ctc-continue .ctc-continue-btn {
+  margin-top: auto;
+}
+
+#complete-typing-course-page .ctc-continue .ctc-continue-facts {
+  margin-bottom: 10px;
 }
 
 /* Today */
@@ -1037,7 +1058,9 @@
 
 #complete-typing-course-page .ctc-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  /* Four level cards per row; a unit with one or two levels keeps the same
+     card size instead of stretching. The sales preview (full width) has five. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   margin: 0;
   padding: 0;
@@ -1339,15 +1362,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 150px;
-  padding: 6px;
-  background: #f8fafc;
+  height: 170px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--gov-border);
   border-radius: var(--r-sm);
 }
 
 #complete-typing-course-page .ctc-ergo-img img {
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
@@ -1374,11 +1398,56 @@
 
 #complete-typing-course-page .ctc-faq summary {
   display: flex;
-  flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 12px;
   list-style: none;
   cursor: pointer;
+}
+
+#complete-typing-course-page .ctc-faq summary h3 {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--gov-text);
+}
+
+/* Plus that turns into a minus when the answer is open. */
+#complete-typing-course-page .ctc-faq-toggle {
+  position: relative;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: #eef4ff;
+}
+
+#complete-typing-course-page .ctc-faq-toggle::before,
+#complete-typing-course-page .ctc-faq-toggle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 2px;
+  margin: -1px 0 0 -5px;
+  border-radius: 1px;
+  background: var(--gov-primary);
+  transition: transform 0.2s ease;
+}
+
+#complete-typing-course-page .ctc-faq-toggle::after {
+  transform: rotate(90deg);
+}
+
+#complete-typing-course-page .ctc-faq[open] .ctc-faq-toggle::after {
+  transform: rotate(0deg);
+}
+
+#complete-typing-course-page .ctc-faq[open] {
+  border-color: var(--gov-border-strong);
 }
 
 #complete-typing-course-page .ctc-faq summary::-webkit-details-marker {
@@ -1665,5 +1734,11 @@
     min-height: 38px;
     padding: 6px 8px;
     font-size: 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  #complete-typing-course-page .ctc-map--preview .ctc-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

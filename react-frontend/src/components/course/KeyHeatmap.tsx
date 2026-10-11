@@ -1,57 +1,57 @@
-/**
- * PLACEHOLDER so the course overview compiles before the lesson-runner task
- * lands. The real KeyHeatmap (same path, same props) replaces this file; keep
- * the props `{ stats: KeyStats; size?: 'sm' | 'md' }`.
- */
-import React from 'react';
+import React, { useMemo } from 'react';
+import type { HindiLayout } from '../../typing/hindiKeymaps';
 import type { KeyStats } from '../../course/types';
-import { weaknessScores } from '../../course/keyStats';
+import { errorRate, meanMs, MIN_SAMPLES, weaknessScores } from '../../course/keyStats';
+import OnScreenKeyboard from './OnScreenKeyboard';
 
-interface KeyHeatmapProps {
+export interface KeyHeatmapProps {
   stats: KeyStats;
-  size?: 'sm' | 'md';
+  /** Samples a key needs before it is coloured (lower for one short screen). */
+  minSamples?: number;
+  hindiLayout?: HindiLayout;
+  size?: 'md' | 'sm';
+  /** Show the colour legend. */
+  legend?: boolean;
+  className?: string;
+  /** Accessible name; defaults to a summary of the weakest keys. */
+  label?: string;
 }
 
-const ROWS = ['1234567890', 'qwertyuiop', "asdfghjkl;", 'zxcvbnm,./'];
+const keyName = (id: string) => (id === 'space' ? 'Space' : id.toUpperCase());
 
-const shade = (score: number | undefined): string => {
-  if (score === undefined) return '#f1f5f9';
-  if (score < 0.08) return '#dcfce7';
-  if (score < 0.25) return '#fef9c3';
-  if (score < 0.5) return '#fed7aa';
-  return '#fecaca';
-};
+/**
+ * The keyboard coloured by weakness (keyStats.weaknessScores): green keys are
+ * fine, amber to red are slow or often missed, grey keys have too few samples.
+ */
+const KeyHeatmap: React.FC<KeyHeatmapProps> = ({ stats, minSamples = MIN_SAMPLES, hindiLayout, size = 'md', legend = true, className, label }) => {
+  const scores = useMemo(() => weaknessScores(stats || {}, minSamples), [stats, minSamples]);
+  const weakest = useMemo(
+    () => Object.entries(scores).filter(([, s]) => s >= 0.3).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id]) => keyName(id)),
+    [scores]
+  );
+  const title = (id: string) => {
+    const s = stats?.[id];
+    if (!s || !s.hits) return `${keyName(id)}: not typed yet`;
+    const tail = s.hits < minSamples ? ' (few samples)' : '';
+    return `${keyName(id)}: ${Math.round(errorRate(s) * 100)}% missed, ${Math.round(meanMs(s))} ms per press, ${s.hits} presses${tail}`;
+  };
+  const summary = label || (Object.keys(scores).length
+    ? weakest.length ? `Key heatmap. Weakest keys: ${weakest.join(', ')}.` : 'Key heatmap. No weak keys.'
+    : 'Key heatmap. Not enough typing yet to colour the keys.');
 
-const KeyHeatmap: React.FC<KeyHeatmapProps> = ({ stats, size = 'md' }) => {
-  const scores = weaknessScores(stats || {});
-  const cap = size === 'sm' ? 22 : 30;
   return (
-    <div role="img" aria-label="Key heatmap: red keys need the most practice, green keys are fine, grey keys have too few samples">
-      {ROWS.map((row, r) => (
-        <div key={row} style={{ display: 'flex', gap: 3, marginBottom: 3, paddingLeft: r * (cap / 3) }}>
-          {row.split('').map((k) => (
-            <span
-              key={k}
-              style={{
-                width: cap,
-                height: cap,
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: 5,
-                border: '1px solid #e2e8f0',
-                background: shade(scores[k]),
-                fontSize: size === 'sm' ? 10.5 : 12,
-                fontWeight: 700,
-                color: '#334155',
-              }}
-            >
-              {k.toUpperCase()}
-            </span>
-          ))}
-        </div>
-      ))}
-    </div>
+    <figure className={`ck-heatmap${className ? ` ${className}` : ''}`}>
+      <OnScreenKeyboard heat={scores} heatTitle={title} hindiLayout={hindiLayout} size={size} showZones={false} ariaLabel={summary} />
+      {legend && (
+        <figcaption className="ck-legend" aria-hidden="true">
+          <span><i className="heat-good" />Strong</span>
+          <span><i className="heat-fair" />Okay</span>
+          <span><i className="heat-weak" />Weak</span>
+          <span><i className="heat-poor" />Needs work</span>
+          <span><i className="heat-none" />Too few presses</span>
+        </figcaption>
+      )}
+    </figure>
   );
 };
 

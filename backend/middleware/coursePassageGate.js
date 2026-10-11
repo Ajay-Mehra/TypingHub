@@ -3,7 +3,7 @@ const config = require('../config');
 const User = require('../models/User');
 const Course = require('../models/Course');
 const { verifyAdmin } = require('./authMiddleware');
-const { resolveEntitlement } = require('./courseAccessMiddleware');
+const { ALL_ACCESS_COURSE_ID, evaluateEntitlement, resolveEntitlement } = require('./courseAccessMiddleware');
 const { coursePassageCourseId, sanitizeInput } = require('../controllers/passageController');
 
 const ADMIN_ROLES = ['super_admin', 'sub_admin'];
@@ -61,7 +61,20 @@ const gateCoursePassages = async (req, res, next) => {
     }
 
     const course = courseId === 'unknown-course' ? null : await Course.findOne({ courseId });
-    if (!course) return deny(res, 403, 'NOT_PURCHASED', 'These passages belong to a paid course.');
+    if (!course) {
+      // The course row is missing (not yet in the catalog, or removed). A
+      // live All Courses Access pass still opens every course category.
+      const pass = await Course.findOne({ courseId: ALL_ACCESS_COURSE_ID }).select('_id').lean();
+      const viaPass = pass ? evaluateEntitlement(user, pass, null) : null;
+      if (viaPass && viaPass.hasAccess) {
+        req.user = user;
+        return allow();
+      }
+      if (viaPass && viaPass.expired) {
+        return deny(res, 403, 'ACCESS_EXPIRED', 'Your access to this course has expired. Please renew to continue.');
+      }
+      return deny(res, 403, 'NOT_PURCHASED', 'These passages belong to a paid course.');
+    }
 
     const entitlement = await resolveEntitlement(user, course);
     if (!entitlement.hasAccess) {

@@ -6,6 +6,7 @@ const cache = require('../utils/cache');
 const { presentCourse } = require('../utils/coursePresentation');
 const courseAffiliate = require('../courseAffiliate/service');
 const { collectAttributionTokens } = require('../courseAffiliate/logic');
+const { ALL_ACCESS_COURSE_ID, describeExistingAccess } = require('../utils/courseAccessState');
 
 // Public: Get all active courses
 exports.getAllCourses = async (req, res) => {
@@ -356,6 +357,28 @@ const priceCourseForPurchase = async (course, couponCode, userId) => {
  * its amount check. The amount here is derived server-side from the course and
  * a server-validated coupon; nothing about the price comes from the client.
  */
+const formatAccessDate = (date) => new Date(date).toLocaleDateString('en-IN', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata'
+});
+
+/** The buyer's current access to `course` (see utils/courseAccessState). */
+const existingAccessFor = async (user, course) => {
+  let passObjectId = null;
+  if (course.courseId === ALL_ACCESS_COURSE_ID) {
+    passObjectId = course._id;
+  } else {
+    const pass = await Course.findOne({ courseId: ALL_ACCESS_COURSE_ID }).select('_id').lean();
+    passObjectId = pass ? pass._id : null;
+  }
+  return describeExistingAccess({
+    entitlements: user.courseEntitlements || [],
+    purchasedCourses: user.purchasedCourses || [],
+    courseObjectId: course._id,
+    passObjectId,
+    validityMonths: course.validityMonths
+  });
+};
+
 exports.createCourseOrder = async (req, res) => {
   try {
     if (!req.user) {
@@ -374,6 +397,28 @@ exports.createCourseOrder = async (req, res) => {
       return res.status(404).json({ error: 'Course not found' });
     }
 
+    // What the buyer already holds. A live All Courses Access pass (or a
+    // lifetime grant) already opens this course, so there is nothing to pay
+    // for; a live single course is an early renewal that adds the new period
+    // after the current end date.
+    const access = await existingAccessFor(req.user, course);
+    const accessBody = {
+      alreadyOwned: access.alreadyOwned,
+      coveredByPass: access.coveredByPass,
+      currentExpiry: access.currentExpiry,
+      accessUntil: access.accessUntil
+    };
+    if (access.blocked) {
+      const until = access.currentExpiry ? ` until ${formatAccessDate(access.currentExpiry)}` : '';
+      return res.status(409).json({
+        error: access.coveredByPass
+          ? `You already have access to this course${until} via All Courses Access.`
+          : `You already have access to this course${until}.`,
+        code: 'ALREADY_OWNED',
+        ...accessBody
+      });
+    }
+
     const priced = await priceCourseForPurchase(course, couponCode, req.user._id);
     if (priced.error) return res.status(400).json({ error: priced.error });
 
@@ -390,7 +435,7 @@ exports.createCourseOrder = async (req, res) => {
 
     // A fully discounted course needs no payment; the caller enrols directly.
     if (priced.finalPrice <= 0) {
-      return res.json({ success: true, free: true, amountInPaise: 0, finalPrice: 0 });
+      return res.json({ success: true, free: true, amountInPaise: 0, finalPrice: 0, ...accessBody });
     }
 
     const keyId = process.env.RAZORPAY_KEY_ID;
@@ -424,7 +469,8 @@ exports.createCourseOrder = async (req, res) => {
       razorpayOrderId: rzpOrder.id,
       amountInPaise,
       finalPrice: priced.finalPrice,
-      currency: 'INR'
+      currency: 'INR',
+      ...accessBody
     });
   } catch (err) {
     console.error('createCourseOrder error:', err);
@@ -433,6 +479,7 @@ exports.createCourseOrder = async (req, res) => {
 };
 
 exports.priceCourseForPurchase = priceCourseForPurchase;
+exports.existingAccessFor = existingAccessFor;
 
 // Public/User: Get active coupons
 exports.getActiveCoupons = async (req, res) => {

@@ -30,9 +30,11 @@ import '../styles/th-system.css';
 import './TypingCourseLanding.css';
 import { Helmet } from 'react-helmet-async';
 import {
+  ALL_ACCESS_COURSE_ID,
   COMPLETE_COURSE_ID,
-  getCourseRoute
+  getOwnedCourseRoute
 } from '../utils/coursePlans';
+import { useDashboardPath } from '../components/common/DashboardLink';
 
 const iconMap: Record<string, any> = {
   faKeyboard,
@@ -224,8 +226,12 @@ const TypingCourseLanding: React.FC = () => {
   const [loadingCourses, setLoadingCourses] = useState(true);
   
   const { user, logout } = useAuth();
-  const { isCoursePurchased, isCourseExpired, getPurchasedCourse } = useCourse();
+  const { isCoursePurchased, getCourseAccess, purchasesLoaded } = useCourse();
   const navigate = useNavigate();
+  const dashboardPath = useDashboardPath();
+  const isAdminUser = user?.role === 'super_admin' || user?.role === 'sub_admin';
+  // Signed in and still loading purchases: cards show neither prices nor "Enroll Now".
+  const cardsLoading = !!user && !purchasesLoaded;
 
   const handleAuthClose = useCallback(() => setIsAuthModalOpen(false), []);
   const handleSignUpClick = useCallback(() => { setAuthMode('register'); setIsAuthModalOpen(true); }, []);
@@ -375,9 +381,18 @@ const TypingCourseLanding: React.FC = () => {
     }
   };
 
+  // An expired All Courses Access pass is renewed as the pass.
+  const checkoutCourseFor = (course: any) => {
+    const access = getCourseAccess(course.id);
+    if (access.status === 'expired' && access.source === 'pass') {
+      return courses.find((c) => c.id === ALL_ACCESS_COURSE_ID) || course;
+    }
+    return course;
+  };
+
   const handleCourseAction = (course: any) => {
     if (isCoursePurchased(course.id)) {
-      navigate(getCourseRoute(course.id));
+      navigate(getOwnedCourseRoute(course.id));
       return;
     }
 
@@ -387,13 +402,16 @@ const TypingCourseLanding: React.FC = () => {
       sessionStorage.setItem('intendedCourseId', course.id);
       return;
     }
-    setSelectedCheckoutCourse(course);
+    if (!purchasesLoaded) return;
+    setSelectedCheckoutCourse(checkoutCourseFor(course));
     setIsCheckoutModalOpen(true);
   };
 
   const handlePricingPlanPurchase = (planId: string) => {
-    if (user?.role === 'super_admin') {
-      navigate('/user/dashboard');
+    // Admins do not buy plans: a super admin already has every course open
+    // (the Complete Course opens directly), anything else shows the list.
+    if (isAdminUser && !(user?.role === 'super_admin' && planId !== 'individual-exam' && planId !== ALL_ACCESS_COURSE_ID)) {
+      document.getElementById('courses-list-section')?.scrollIntoView({ behavior: 'smooth' });
       return;
     }
 
@@ -408,7 +426,7 @@ const TypingCourseLanding: React.FC = () => {
     const targetId = planId === 'complete-typing' ? COMPLETE_COURSE_ID : planId;
 
     if (isCoursePurchased(targetId)) {
-      navigate(getCourseRoute(targetId));
+      navigate(getOwnedCourseRoute(targetId));
       return;
     }
 
@@ -419,6 +437,7 @@ const TypingCourseLanding: React.FC = () => {
       return;
     }
 
+    if (!purchasesLoaded) return;
     const selected = courses.find((course) => course.id === targetId);
     if (selected) {
       setSelectedCheckoutCourse(selected);
@@ -427,7 +446,9 @@ const TypingCourseLanding: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!user || courses.length === 0) return;
+    // Wait for this user's purchases: right after sign-in the list is still
+    // loading and an owner would be offered their own course again.
+    if (!user || courses.length === 0 || !purchasesLoaded) return;
     const intended = sessionStorage.getItem('intendedCourseId');
     if (!intended) return;
 
@@ -446,10 +467,12 @@ const TypingCourseLanding: React.FC = () => {
     const selected = courses.find((course) => course.id === targetId);
     if (selected) {
       sessionStorage.removeItem('intendedCourseId');
-      setSelectedCheckoutCourse(selected);
+      setSelectedCheckoutCourse(checkoutCourseFor(selected));
       setIsCheckoutModalOpen(true);
     }
-  }, [user, courses, isCoursePurchased]);
+    // checkoutCourseFor reads the same purchase state as isCoursePurchased.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, courses, isCoursePurchased, purchasesLoaded]);
 
   return (
     <>
@@ -491,9 +514,8 @@ const TypingCourseLanding: React.FC = () => {
         onClose={() => setIsCheckoutModalOpen(false)}
         course={selectedCheckoutCourse}
         onSuccess={() => {
+          // The shared purchase message (CourseContext) links to My Courses.
           setIsCheckoutModalOpen(false);
-          alert('🎉 Enrollment Successful! Redirecting to your Dashboard...');
-          navigate('/user/dashboard');
         }}
       />
 
@@ -567,7 +589,7 @@ const TypingCourseLanding: React.FC = () => {
                         </div>
                         <div className="dropdown-divider" />
 
-                        <button type="button" className="dropdown-item" onClick={() => { setIsAccountDropdownOpen(false); navigate('/user/dashboard'); }}>
+                        <button type="button" className="dropdown-item" onClick={() => { setIsAccountDropdownOpen(false); navigate(dashboardPath || '/user/dashboard'); }}>
                           <FontAwesomeIcon icon={faUser} /> Go to Dashboard
                         </button>
 
@@ -660,9 +682,11 @@ const TypingCourseLanding: React.FC = () => {
               <div key={course.id} className="tcl-slider-card-item">
                 <CourseCard
                   course={course}
-                  isPurchased={isCoursePurchased(course.id) || isCourseExpired(course.id)}
-                  expiryDate={getPurchasedCourse(course.id)?.expiryDate}
-                  enrolledDate={getPurchasedCourse(course.id)?.enrolledDate}
+                  isPurchased={getCourseAccess(course.id).status !== 'none'}
+                  expiryDate={getCourseAccess(course.id).expiryDate}
+                  enrolledDate={getCourseAccess(course.id).enrolledDate || undefined}
+                  viaPass={getCourseAccess(course.id).status === 'live' && getCourseAccess(course.id).source === 'pass'}
+                  loading={cardsLoading}
                   onAction={handleCourseAction}
                 />
               </div>

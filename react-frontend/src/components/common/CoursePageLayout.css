@@ -276,6 +276,24 @@
   }
 }
 
+/* "Access until ..." line above a purchased course's test, and the short
+   loading state shown while a signed-in visitor's purchases load. */
+.course-enroll-scope .course-access-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #166534;
+}
+
+.course-enroll-scope .course-access-loading {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
 /* Early extension prompt for candidates whose access ends within 15 days */
 .course-enroll-scope .course-extend {
   text-align: left;

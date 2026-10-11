@@ -1,4 +1,4 @@
-import { getAccessToken, setAccessToken, clearAccessToken, getCsrfToken, getStoredUser, clearStoredUser } from './authToken';
+import { getAccessToken, setAccessToken, clearAccessToken, getCsrfToken, getStoredUser, clearStoredUser, getAdminAccessToken } from './authToken';
 
 const originalFetch = window.fetch;
 
@@ -123,6 +123,26 @@ function isOwnApiRequest(urlString: string): boolean {
   }
 }
 
+/**
+ * The bearer token this request was sent with, or '' when it carried none.
+ * Callers that build `Bearer ${token}` from a missing token send the literal
+ * strings "null"/"undefined"; those count as no token.
+ */
+export function sentBearerToken(input: RequestInfo | URL, init?: RequestInit): string {
+  let value: string | null = null;
+  try {
+    const source = init && init.headers !== undefined
+      ? init.headers
+      : (input instanceof Request ? input.headers : undefined);
+    if (source) value = new Headers(source).get('Authorization');
+  } catch {
+    value = null;
+  }
+  const match = /^Bearer\s+(.+)$/i.exec(String(value || '').trim());
+  const token = match ? match[1].trim() : '';
+  return token && token !== 'null' && token !== 'undefined' ? token : '';
+}
+
 /** Re-issues the original request with a fresh bearer token. */
 function retryWithToken(input: RequestInfo | URL, init: RequestInit | undefined, token: string) {
   const newInit: RequestInit = { ...init };
@@ -160,6 +180,19 @@ window.fetch = async function (input: RequestInfo | URL, init?: RequestInit) {
   // cannot safely replay it, so surface the 401 as-is.
   if (input instanceof Request && input.bodyUsed) return response;
 
+  const sentToken = sentBearerToken(input, init);
+  // An admin token used from a public page (course passages for an admin
+  // preview) cannot be renewed by the student refresh endpoint, and its 401
+  // must not sign anybody out: the admin panel refreshes its own session.
+  if (sentToken && !isAdminContext() && sentToken === getAdminAccessToken() && sentToken !== getAccessToken()) {
+    return response;
+  }
+  // A request that went out without a session only learns that it needs one.
+  // A refresh may still find a session cookie (then the request is retried),
+  // but a failed refresh must never clear storage or navigate away: a signed-
+  // out visitor, or an admin browsing public pages, has nothing to lose here.
+  const hadSession = Boolean(sentToken);
+
   // Another request is already refreshing — queue behind it. Previously the
   // request that STARTED the refresh also queued, but it did so after the
   // queue had already been flushed, so its promise never settled and the call
@@ -182,7 +215,7 @@ window.fetch = async function (input: RequestInfo | URL, init?: RequestInit) {
   }
 
   if (!newToken) {
-    handleRefreshFailure();
+    if (hadSession) handleRefreshFailure();
     return response;
   }
 

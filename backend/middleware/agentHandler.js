@@ -152,6 +152,10 @@ const COURSE_SLUGS = new Set([
   'rajasthan-high-court', 'punjab-haryana-high-court', 'bombay-high-court'
 ]);
 
+// Private Complete Typing Course app pages (levels of every track and the
+// weak-key practice page): known routes, always noindex.
+const COURSE_APP_PAGE = /^\/courses\/complete-typing-course\/(?:(?:hindi-remington|hindi-inscript)\/)?level\/[^/]+$|^\/courses\/complete-typing-course\/practice\/(?:english|hindi-remington|hindi-inscript)$/;
+
 // Helper to determine whether a requested pathname matches a known route
 const isKnownRoute = async (pathname) => {
   const cleanPath = pathname.replace(/\/+$/, '') || '/';
@@ -168,7 +172,7 @@ const isKnownRoute = async (pathname) => {
 
   if (cleanPath.startsWith('/courses/')) {
     return COURSE_SLUGS.has(cleanPath.slice('/courses/'.length))
-      || /^\/courses\/complete-typing-course\/level\/[^/]+$/.test(cleanPath);
+      || COURSE_APP_PAGE.test(cleanPath);
   }
   // Daily live tests are database records: a malformed, deleted or switched-off
   // id is a real 404, not a soft-200 shell. Lookup errors become 503 upstream.
@@ -454,7 +458,7 @@ const agentReadinessMiddleware = async (req, res, next) => {
   // 3. Known routes for browsers (HTML)
   res.setHeader('Vary', 'Accept, Accept-Encoding');
   if (/^\/(admin-secret-9382xj|user\/|blog\/preview$|typing-level-practice$|typing-engine-practice$|competition-test$)/.test(pathname)
-      || /^\/courses\/complete-typing-course\/level\//.test(pathname)
+      || COURSE_APP_PAGE.test(pathname.replace(/\/+$/, ''))
       || /^\/affiliate(\/|$)/.test(pathname)
       // Per-exam live test pages are temporary; /live-typing-test stays indexable.
       || /^\/live-exam\//.test(pathname)

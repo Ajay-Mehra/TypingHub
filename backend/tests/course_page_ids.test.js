@@ -5,9 +5,11 @@ const path = require('path');
 // A mismatch shows "Course currently unavailable" and hides a buyer's
 // entitlement (the Supreme Court JCA page used 'junior-court-assistant').
 function runCoursePageIdTests(assert) {
+  // The seed catalog moved from server.js to data/defaultCourses.js.
+  const catalogueIds = new Set(require('../data/defaultCourses').map((c) => c.courseId));
+  assert(catalogueIds.size >= 10, 'Course seed ids are readable from data/defaultCourses.js');
   const serverSource = fs.readFileSync(path.join(__dirname, '../server.js'), 'utf8');
-  const catalogueIds = new Set([...serverSource.matchAll(/courseId:\s*'([a-z0-9-]+)'/g)].map((m) => m[1]));
-  assert(catalogueIds.size >= 10, 'Course seed ids are readable from server.js');
+  assert(/require\('\.\/data\/defaultCourses'\)/.test(serverSource), 'server.js seeds an empty catalog from data/defaultCourses.js');
 
   const pagesDir = path.join(__dirname, '../../react-frontend/src/pages/courses');
   const pages = fs.readdirSync(pagesDir).filter((file) => file.endsWith('.tsx'));

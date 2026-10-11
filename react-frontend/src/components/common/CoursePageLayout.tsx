@@ -10,7 +10,7 @@ import { CourseCheckoutModal } from '../Checkout/CourseCheckoutModal';
 import { ExamInfoData } from '../../types/examInfo';
 import { readJSONArray } from '../../utils/safeStorage';
 import { courseService } from '../../services/courseService';
-import { formatAccessPeriod, toCheckoutCourse } from '../../utils/coursePlans';
+import { ALL_ACCESS_COURSE_ID, formatAccessPeriod, formatLongDate, toCheckoutCourse } from '../../utils/coursePlans';
 import { freeTestForCourse } from '../../utils/examCourseMap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -68,21 +68,34 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   defaultLanguage
 }) => {
   const { user } = useAuth();
-  const { isCoursePurchased, isCourseExpired, getPurchasedCourse } = useCourse();
+  const { isCoursePurchased, isCourseExpired, getCourseAccess, purchasesLoaded } = useCourse();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
+  // Which product the checkout sells: this course, or the All Courses Access
+  // pass when the pass is what opened (or used to open) this course.
+  const [checkoutTarget, setCheckoutTarget] = useState<'course' | 'pass'>('course');
   const [catalogCourse, setCatalogCourse] = useState<any>(null);
+  const [passCatalog, setPassCatalog] = useState<any>(null);
   const [catalogLoading, setCatalogLoading] = useState(true);
 
   const isPurchased = isCoursePurchased(courseId);
   const isExpired = isCourseExpired(courseId);
-  // Own entitlement close to its end: offer an early extension. The backend
-  // adds the new period after the current end date, so no days are lost.
-  const ownEntitlement = getPurchasedCourse(courseId);
-  const ownExpiry = ownEntitlement?.expiryDate ? new Date(ownEntitlement.expiryDate) : null;
+  const isSuperAdmin = user?.role === 'super_admin';
+  // A signed-in visitor waits for their purchases: the sales hero and the
+  // locked test must not flash at a buyer.
+  const awaitingPurchases = !!user && !purchasesLoaded && !isSuperAdmin;
+  const access = getCourseAccess(courseId);
+  const viaPass = access.source === 'pass';
+  // Entitlement close to its end: offer an early extension. The backend adds
+  // the new period after the current end date, so no days are lost. When the
+  // pass opens this course, the pass is what gets renewed.
+  const ownExpiry = access.status === 'live' && access.expiryDate ? new Date(access.expiryDate) : null;
   const daysLeft = ownExpiry ? Math.ceil((ownExpiry.getTime() - Date.now()) / 86400000) : null;
-  const showExtend = isPurchased && daysLeft !== null && daysLeft >= 0 && daysLeft <= 15;
+  const showExtend = isPurchased && !isSuperAdmin && daysLeft !== null && daysLeft >= 0 && daysLeft <= 15
+    && (!viaPass || !!passCatalog);
   const validityMonths = Number(catalogCourse?.validityMonths || 6);
+  const passPrice = Number(passCatalog?.discountedPrice ?? 0);
+  const passMonths = Number(passCatalog?.validityMonths || 12);
   const priceNumeric = Number(catalogCourse?.discountedPrice ?? 0);
   const timerMinutes = Math.max(1, Math.round(timeLimit / 60));
   const freeTestPath = freeTestForCourse(courseId);
@@ -99,6 +112,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   useEffect(() => {
     let cancelled = false;
     setCatalogCourse(null);
+    setPassCatalog(null);
     setCatalogLoading(true);
     setIsCheckoutModalOpen(false);
     courseService.getAllCourses()
@@ -106,6 +120,8 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
         if (cancelled) return;
         const found = list.find((item) => item.courseId === courseId);
         if (found) setCatalogCourse(found);
+        const pass = list.find((item) => item.courseId === ALL_ACCESS_COURSE_ID);
+        if (pass) setPassCatalog(pass);
       })
       .catch(() => {
         /* Do not advertise a fallback price when the catalog is unavailable. */
@@ -133,13 +149,17 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [catalogCourse]);
 
-  // If user just logged in and intended this course, open checkout immediately
+  // If the user just signed in and intended this course, open checkout once
+  // their purchases have loaded, so an owner is never offered the course again.
   useEffect(() => {
-    if (user && catalogCourse && sessionStorage.getItem('intendedCourseId') === courseId && !isPurchased) {
-      sessionStorage.removeItem('intendedCourseId');
+    if (!user || !purchasesLoaded || !catalogCourse) return;
+    if (sessionStorage.getItem('intendedCourseId') !== courseId) return;
+    sessionStorage.removeItem('intendedCourseId');
+    if (!isPurchased) {
+      setCheckoutTarget(isExpired && viaPass && passCatalog ? 'pass' : 'course');
       setIsCheckoutModalOpen(true);
     }
-  }, [user, courseId, isPurchased, catalogCourse]);
+  }, [user, courseId, isPurchased, isExpired, viaPass, purchasesLoaded, catalogCourse, passCatalog]);
 
   const courseCheckoutData = toCheckoutCourse({
     ...(catalogCourse || {}),
@@ -160,12 +180,28 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
         ]
   });
 
+  const passCheckoutData = passCatalog ? toCheckoutCourse({ ...passCatalog, id: ALL_ACCESS_COURSE_ID }) : null;
+  // An expired pass is renewed as the pass, not sold as this single course.
+  const renewPass = isExpired && viaPass && !!passCatalog;
+
   const handleEnrollClick = () => {
     if (!catalogCourse) return;
     if (!user) {
       sessionStorage.setItem('intendedCourseId', courseId);
       setIsAuthModalOpen(true);
       return;
+    }
+    setCheckoutTarget(renewPass ? 'pass' : 'course');
+    setIsCheckoutModalOpen(true);
+  };
+
+  const handleExtendClick = () => {
+    if (viaPass) {
+      if (!passCatalog) return;
+      setCheckoutTarget('pass');
+    } else {
+      if (!catalogCourse) return;
+      setCheckoutTarget('course');
     }
     setIsCheckoutModalOpen(true);
   };
@@ -224,7 +260,13 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
         })}</script>
       </Helmet>
 
-      {!isPurchased ? (
+      {awaitingPurchases ? (
+        <div className="th-scope course-enroll-scope">
+          <section className="course-enroll-panel course-access-loading" role="status" aria-live="polite">
+            Loading your course…
+          </section>
+        </div>
+      ) : !isPurchased ? (
         <div className="th-scope course-enroll-scope">
           <section className="course-enroll-panel course-enroll-hero" aria-label={`${examData.examName || testName} enrollment`}>
             {/* Same layout as the About / Support / Partners heroes: content on the
@@ -249,7 +291,13 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
                 </div>
                 <div className="course-enroll-actions">
                   <button type="button" className="th-btn th-btn--primary" onClick={handleEnrollClick} disabled={!catalogCourse}>
-                    {catalogLoading ? 'Loading course price…' : !catalogCourse ? 'Course currently unavailable' : isExpired ? `Renew • ₹${priceNumeric}` : `Enroll Now • ₹${priceNumeric}`}
+                    {catalogLoading
+                      ? 'Loading course price…'
+                      : !catalogCourse
+                        ? 'Course currently unavailable'
+                        : renewPass
+                          ? `Renew All Courses Access • ₹${passPrice}`
+                          : isExpired ? `Renew • ₹${priceNumeric}` : `Enroll Now • ₹${priceNumeric}`}
                   </button>
                   {/* A real link, not a navigate() button: crawlers follow it, so each
                       course page links to its own free test page. */}
@@ -257,7 +305,13 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
                     {freeTestPath ? 'Try the Free Test First' : 'Try Free General Test'}
                   </Link>
                 </div>
-                {catalogCourse && (
+                {catalogCourse && renewPass && access.expiryDate && (
+                  <p className="course-enroll-validity">
+                    <FontAwesomeIcon icon={faCalendarCheck} aria-hidden="true" />
+                    {`Your All Courses Access ended on ${formatLongDate(access.expiryDate)}. Renewing it opens every course again for ${formatAccessPeriod(passMonths)}.`}
+                  </p>
+                )}
+                {catalogCourse && !renewPass && (
                   <p className="course-enroll-validity">
                     <FontAwesomeIcon icon={faCalendarCheck} aria-hidden="true" />
                     {accessUntil
@@ -323,16 +377,31 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
         </div>
       ) : (
         <>
-        {showExtend && ownExpiry && (
+        {showExtend && ownExpiry ? (
           <div className="th-scope course-enroll-scope">
             <section className="course-enroll-panel course-extend" aria-label="Extend course access">
               <p className="course-extend-text">
-                {`Your access ends on ${ownExpiry.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })} (${daysLeft === 0 ? 'today' : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`}). Extend now: the new ${formatAccessPeriod(validityMonths)} start after your current end date.`}
+                {viaPass
+                  ? `Your All Courses Access ends on ${formatLongDate(ownExpiry)} (${daysLeft === 0 ? 'today' : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`}). Renew the pass now: the new ${formatAccessPeriod(passMonths)} start after its current end date.`
+                  : `Your access ends on ${formatLongDate(ownExpiry)} (${daysLeft === 0 ? 'today' : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`}). Extend now: the new ${formatAccessPeriod(validityMonths)} start after your current end date.`}
               </p>
-              <button type="button" className="th-btn th-btn--primary" onClick={handleEnrollClick} disabled={!catalogCourse}>
-                {catalogCourse ? `Extend access • ₹${priceNumeric}` : 'Loading price…'}
+              <button type="button" className="th-btn th-btn--primary" onClick={handleExtendClick} disabled={viaPass ? !passCatalog : !catalogCourse}>
+                {viaPass
+                  ? `Renew All Courses Access • ₹${passPrice}`
+                  : catalogCourse ? `Extend access • ₹${priceNumeric}` : 'Loading price…'}
               </button>
             </section>
+          </div>
+        ) : (
+          <div className="th-scope course-enroll-scope">
+            <p className="course-access-line" role="note">
+              <FontAwesomeIcon icon={faCalendarCheck} aria-hidden="true" />
+              {isSuperAdmin
+                ? 'Admin preview: progress and certificates are saved only for student accounts.'
+                : ownExpiry
+                  ? `Access until ${formatLongDate(ownExpiry)}${viaPass ? ' · via All Courses Access' : ''}`
+                  : `Access unlocked${viaPass ? ' · via All Courses Access' : ''}`}
+            </p>
           </div>
         )}
         <TypingEngine
@@ -377,7 +446,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
       <CourseCheckoutModal
         isOpen={isCheckoutModalOpen}
         onClose={() => setIsCheckoutModalOpen(false)}
-        course={courseCheckoutData}
+        course={checkoutTarget === 'pass' && passCheckoutData ? passCheckoutData : courseCheckoutData}
         onSuccess={() => {
           setIsCheckoutModalOpen(false);
         }}

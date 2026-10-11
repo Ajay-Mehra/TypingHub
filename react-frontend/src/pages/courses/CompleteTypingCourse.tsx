@@ -43,6 +43,7 @@ import UserAuthModal from '../../components/Auth/UserAuthModal';
 import { CourseCheckoutModal } from '../../components/Checkout/CourseCheckoutModal';
 import { CourseCertificateModal } from '../../components/Certificate/CourseCertificateModal';
 import SectionHead from '../../components/common/SectionHead';
+import DashboardLink from '../../components/common/DashboardLink';
 import KeyHeatmap from '../../components/course/KeyHeatmap';
 import typingPostureImg from '../../assets/typing-posture-guide.png';
 import fingerStretchesImg from '../../assets/finger-stretches-guide.png';
@@ -281,7 +282,6 @@ const LowerSections: React.FC<{ faqOpen: boolean }> = ({ faqOpen }) => (
       <div className="ctc-ergo-grid">
         {ERGO_CARDS.map((card) => (
           <article className="ctc-ergo-card" key={card.title}>
-            <span className="ctc-pill">{card.tag}</span>
             <h3>{card.title}</h3>
             <div className="ctc-ergo-img"><img src={card.img} alt={card.alt} loading="lazy" decoding="async" /></div>
             <ul>{card.tips.map((tip) => <li key={tip}>{tip}</li>)}</ul>
@@ -296,8 +296,8 @@ const LowerSections: React.FC<{ faqOpen: boolean }> = ({ faqOpen }) => (
         {FAQS.map((faq) => (
           <details className="ctc-faq" key={faq.q} open={faqOpen}>
             <summary>
-              <span className="ctc-pill">{faq.topic}</span>
               <h3>{faq.q}</h3>
+              <span className="ctc-faq-toggle" aria-hidden="true" />
             </summary>
             <p>{faq.a}</p>
           </details>
@@ -312,13 +312,12 @@ const LowerSections: React.FC<{ faqOpen: boolean }> = ({ faqOpen }) => (
     <section className="ctc-section ctc-support" aria-labelledby="ctc-support-heading">
       <div className="ctc-support-icon" aria-hidden="true"><FontAwesomeIcon icon={faHeadset} /></div>
       <div className="ctc-support-copy">
-        <span className="ctc-eyebrow">Support</span>
         <h2 id="ctc-support-heading">Need help with a level or your certificate?</h2>
         <p>Write to the TypingHub support team and we will reply by email.</p>
       </div>
       <div className="ctc-support-actions">
         <Link to="/contact-us" className="th-btn th-btn--primary th-btn--sm">Contact support</Link>
-        <Link to="/user/dashboard" className="th-btn th-btn--secondary th-btn--sm">Go to dashboard</Link>
+        <DashboardLink className="th-btn th-btn--secondary th-btn--sm" />
       </div>
     </section>
   </>
@@ -342,14 +341,18 @@ interface SalesViewProps {
   priceLabel: string | null;
   validityMonths: number;
   onEnroll: () => void;
+  /** What a renewal buys when the access came from the pass ("All Courses Access"). */
+  renewName?: string;
+  /** Checkout waits for the live catalog price (no hard-coded fallback). */
+  enrollDisabled?: boolean;
 }
 
-const SalesView: React.FC<SalesViewProps> = ({ isExpired, priceLabel, validityMonths, onEnroll }) => {
+const SalesView: React.FC<SalesViewProps> = ({ isExpired, priceLabel, validityMonths, onEnroll, renewName, enrollDisabled = false }) => {
   const english = TRACKS.find((t) => t.track === 'english') || TRACKS[0];
   const sampleUnits = unitsForTrack(english, TRACK_LEVELS[english.track]).slice(0, 2);
   const totalLevels = TRACKS.reduce((sum, t) => sum + (TRACK_LEVELS[t.track]?.length || 0), 0);
   const enrollText = isExpired
-    ? `Renew${priceLabel ? ` • ${priceLabel}` : ''}`
+    ? `Renew${renewName ? ` ${renewName}` : ''}${priceLabel ? ` • ${priceLabel}` : ''}`
     : `Enroll now${priceLabel ? ` • ${priceLabel} for ${formatAccessPeriod(validityMonths)}` : ''}`;
 
   return (
@@ -370,7 +373,7 @@ const SalesView: React.FC<SalesViewProps> = ({ isExpired, priceLabel, validityMo
               ))}
             </ul>
             <div className="ctc-hero-actions">
-              <button type="button" className="th-btn th-btn--primary" onClick={onEnroll}>{enrollText}</button>
+              <button type="button" className="th-btn th-btn--primary" onClick={onEnroll} disabled={enrollDisabled}>{enrollText}</button>
               <Link to="/typing-test" className="th-btn th-btn--secondary">Try a free typing test</Link>
             </div>
             </div>
@@ -392,7 +395,6 @@ const SalesView: React.FC<SalesViewProps> = ({ isExpired, priceLabel, validityMo
             <article key={item.title} className={`ctc-include ${item.color}`}>
               <div className="ctc-include-head">
                 <span className="ctc-include-icon" aria-hidden="true"><FontAwesomeIcon icon={item.icon} /></span>
-                <span className="ctc-pill">{item.pill}</span>
               </div>
               <h3>{item.title}</h3>
               <p>{item.text}</p>
@@ -475,7 +477,7 @@ const SalesView: React.FC<SalesViewProps> = ({ isExpired, priceLabel, validityMo
           <h2 id="ctc-cta-heading">Start with Level 1 today</h2>
           <p>{TRACKS.length} tracks, {totalLevels} levels and the certificate level in one purchase{priceLabel ? ` for ${priceLabel}` : ''}.</p>
         </div>
-        <button type="button" className="th-btn th-btn--primary th-btn--lg" onClick={onEnroll}>{isExpired ? 'Renew access' : 'Enroll now'}</button>
+        <button type="button" className="th-btn th-btn--primary" onClick={onEnroll} disabled={enrollDisabled}>{isExpired ? 'Renew access' : 'Enroll now'}</button>
       </section>
     </>
   );
@@ -486,11 +488,13 @@ const SalesView: React.FC<SalesViewProps> = ({ isExpired, priceLabel, validityMo
 interface DashboardProps {
   isSuperAdmin: boolean;
   accessUntil: string | null;
+  /** Access comes from the All Courses Access pass. */
+  viaPass?: boolean;
   progressVersion: number;
   onOpenCertificate: (result: { wpm: number; accuracy: number } | null) => void;
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ isSuperAdmin, accessUntil, progressVersion, onOpenCertificate }) => {
+const Dashboard: React.FC<DashboardProps> = ({ isSuperAdmin, accessUntil, viaPass = false, progressVersion, onOpenCertificate }) => {
   const [track, setTrack] = useState<CourseTrack>(readStoredTrack);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
@@ -594,7 +598,8 @@ const Dashboard: React.FC<DashboardProps> = ({ isSuperAdmin, accessUntil, progre
           <p className="ctc-tagline">{TAGLINE}</p>
         </div>
         <div className="ctc-dash-head-meta">
-          {accessUntil && <span className="ctc-meta-chip"><FontAwesomeIcon icon={faCalendarCheck} aria-hidden="true" /> Access until {accessUntil}</span>}
+          {accessUntil && <span className="ctc-meta-chip"><FontAwesomeIcon icon={faCalendarCheck} aria-hidden="true" /> Access until {accessUntil}{viaPass ? ' · via All Courses Access' : ''}</span>}
+          {isSuperAdmin && <span className="ctc-meta-chip">Admin preview: progress and certificates are saved only for student accounts</span>}
           <span className="ctc-meta-chip"><FontAwesomeIcon icon={faStar} aria-hidden="true" /> {views.reduce((s, v) => s + v.stars.got, 0)} stars earned</span>
         </div>
         <div className="ctc-tabs" role="tablist" aria-label="Course track">
@@ -643,7 +648,7 @@ const Dashboard: React.FC<DashboardProps> = ({ isSuperAdmin, accessUntil, progre
                   <li><FontAwesomeIcon icon={faBullseye} aria-hidden="true" /> Clear: {next.pass.minAccuracy}% first-try, {next.pass.minWpm} WPM</li>
                   {nextBest && <li><FontAwesomeIcon icon={faChartLine} aria-hidden="true" /> Best so far: {nextBest.wpm} WPM · {nextBest.acc}%{nextStars ? ` · ★ ${nextStars}` : ''}</li>}
                 </ul>
-                <Link to={levelPath(view.meta.track, next.id)} className="th-btn th-btn--primary th-btn--lg ctc-continue-btn">
+                <Link to={levelPath(view.meta.track, next.id)} className="th-btn th-btn--primary ctc-continue-btn">
                   <FontAwesomeIcon icon={faPlay} aria-hidden="true" />
                   {isFreshTrack ? `Start Level ${next.id}` : `Continue Level ${next.id}`}
                 </Link>
@@ -652,7 +657,7 @@ const Dashboard: React.FC<DashboardProps> = ({ isSuperAdmin, accessUntil, progre
               <>
                 <h2 id="ctc-continue-heading">All {view.levels.length} levels cleared</h2>
                 <p className="ctc-continue-unit">★ {view.stars.got} of {view.stars.max}. Replay any level to raise its stars, or drill your weak keys.</p>
-                <Link to={practicePath(view.meta.track)} className="th-btn th-btn--primary th-btn--lg ctc-continue-btn">
+                <Link to={practicePath(view.meta.track)} className="th-btn th-btn--primary ctc-continue-btn">
                   <FontAwesomeIcon icon={faCrosshairs} aria-hidden="true" /> Practise weak keys
                 </Link>
               </>
@@ -862,10 +867,10 @@ const CompleteTypingCourse: React.FC = () => {
   // FAQ answers start collapsed on phones only; desktop and crawlers see them open.
   const [faqOpen] = useState(() => !isPhoneViewport());
   const { user } = useAuth();
-  const { isCoursePurchased, isCourseExpired, getPurchasedCourse, purchasesLoaded } = useCourse();
+  const { isCoursePurchased, isCourseExpired, getCourseAccess, purchasesLoaded } = useCourse();
   // A signed-in browser waits for its purchases instead of flashing the sales
   // view at a buyer; visitors and crawlers (no session) get the sales view at once.
-  const awaitingPurchases = !!getAccessToken() && !purchasesLoaded && !isSuperAdminRole(user?.role);
+  const awaitingPurchases = (!!user || !!getAccessToken()) && !purchasesLoaded && !isSuperAdminRole(user?.role);
   const isSuperAdmin = isSuperAdminRole(user?.role);
   const isPurchased = isCoursePurchased(COMPLETE_COURSE_ID);
   const isExpired = isCourseExpired(COMPLETE_COURSE_ID);
@@ -874,6 +879,8 @@ const CompleteTypingCourse: React.FC = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
   const [catalogCourse, setCatalogCourse] = useState<any>(null);
+  // The pass, for a renewal when the course was opened by All Courses Access.
+  const [passCatalog, setPassCatalog] = useState<any>(null);
   const [certificateResult, setCertificateResult] = useState<{ wpm: number; accuracy: number } | null>(null);
   const [isCertificateOpen, setIsCertificateOpen] = useState(false);
 
@@ -884,19 +891,23 @@ const CompleteTypingCourse: React.FC = () => {
         if (cancelled) return;
         const found = list.find((item: any) => item.courseId === COMPLETE_COURSE_ID);
         if (found) setCatalogCourse(found);
+        const pass = list.find((item: any) => item.courseId === ALL_ACCESS_COURSE_ID);
+        if (pass) setPassCatalog(pass);
       })
       .catch(() => {});
     return () => { cancelled = true; };
   }, []);
 
-  // If the user just signed in and intended this course, open checkout immediately.
+  // If the user just signed in and intended this course, open checkout once
+  // their purchases (and the live price) have loaded, so an owner is never
+  // offered a course they already have.
   useEffect(() => {
+    if (!user || !purchasesLoaded || !catalogCourse) return;
     const intended = sessionStorage.getItem('intendedCourseId');
-    if (user && (intended === COMPLETE_COURSE_ID || intended === 'complete-typing') && !isPurchased) {
-      sessionStorage.removeItem('intendedCourseId');
-      setIsCheckoutModalOpen(true);
-    }
-  }, [user, isPurchased]);
+    if (intended !== COMPLETE_COURSE_ID && intended !== 'complete-typing') return;
+    sessionStorage.removeItem('intendedCourseId');
+    if (!isPurchased) setIsCheckoutModalOpen(true);
+  }, [user, isPurchased, purchasesLoaded, catalogCourse]);
 
   // A signed-in buyer's progress is also kept on the server; levels finished
   // on another device appear once the two copies are merged. Local writes
@@ -922,8 +933,13 @@ const CompleteTypingCourse: React.FC = () => {
   }, []);
 
   const validityMonths = Number(catalogCourse?.validityMonths || 12);
-  const priceNumeric = Number(catalogCourse?.discountedPrice || 199);
-  const priceLabel = catalogCourse ? `₹${priceNumeric}` : null;
+  // Renew the pass when it was the pass that opened this course.
+  const access = getCourseAccess(COMPLETE_COURSE_ID);
+  const renewPass = isExpired && access.source === 'pass';
+  const priceNumeric = Number(catalogCourse?.discountedPrice ?? 0);
+  const priceLabel = renewPass
+    ? (passCatalog ? `₹${Number(passCatalog.discountedPrice ?? 0)}` : null)
+    : (catalogCourse ? `₹${priceNumeric}` : null);
 
   const completeCourseCheckoutData = toCheckoutCourse({
     ...(catalogCourse || {}),
@@ -950,11 +966,12 @@ const CompleteTypingCourse: React.FC = () => {
       setIsAuthModalOpen(true);
       return;
     }
+    // Never a checkout at a hard-coded price: wait for the live catalog.
+    if (renewPass ? !passCatalog : !catalogCourse) return;
     setIsCheckoutModalOpen(true);
   };
 
-  const entitlement = getPurchasedCourse(COMPLETE_COURSE_ID) || getPurchasedCourse(ALL_ACCESS_COURSE_ID);
-  const expiry = entitlement?.expiryDate ? new Date(entitlement.expiryDate) : null;
+  const expiry = access.status === 'live' && access.expiryDate ? new Date(access.expiryDate) : null;
   const accessUntil = !isSuperAdmin && expiry && Number.isFinite(expiry.getTime())
     ? expiry.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
     : null;
@@ -980,11 +997,19 @@ const CompleteTypingCourse: React.FC = () => {
           <Dashboard
             isSuperAdmin={isSuperAdmin}
             accessUntil={accessUntil}
+            viaPass={access.source === 'pass'}
             progressVersion={progressVersion}
             onOpenCertificate={(result) => { setCertificateResult(result); setIsCertificateOpen(true); }}
           />
         ) : (
-          <SalesView isExpired={isExpired} priceLabel={priceLabel} validityMonths={validityMonths} onEnroll={handleEnrollClick} />
+          <SalesView
+            isExpired={isExpired}
+            priceLabel={priceLabel}
+            validityMonths={renewPass ? Number(passCatalog?.validityMonths || 12) : validityMonths}
+            onEnroll={handleEnrollClick}
+            renewName={renewPass ? 'All Courses Access' : undefined}
+            enrollDisabled={!!user && !priceLabel}
+          />
         )}
         <LowerSections faqOpen={faqOpen} />
       </div>
@@ -999,7 +1024,7 @@ const CompleteTypingCourse: React.FC = () => {
       <CourseCheckoutModal
         isOpen={isCheckoutModalOpen}
         onClose={() => setIsCheckoutModalOpen(false)}
-        course={completeCourseCheckoutData}
+        course={renewPass && passCatalog ? toCheckoutCourse({ ...passCatalog, id: ALL_ACCESS_COURSE_ID }) : completeCourseCheckoutData}
         onSuccess={() => {
           setIsCheckoutModalOpen(false);
         }}

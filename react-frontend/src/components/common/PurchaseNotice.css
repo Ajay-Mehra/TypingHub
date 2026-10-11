@@ -1,0 +1,88 @@
+/* Post-purchase message (components/common/PurchaseNotice.tsx). Inherits the
+   page font; sizes follow the Home type scale (13.5 / 12.5). */
+.purchase-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 10050;
+  width: min(560px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #2e7d32;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+.purchase-notice.is-pending {
+  border-left-color: #1976d2;
+}
+
+.purchase-notice-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.purchase-notice-copy strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.purchase-notice-copy p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #475569;
+}
+
+.purchase-notice-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.purchase-notice-link {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #1e3a8a;
+  border-radius: 6px;
+  padding: 7px 10px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.purchase-notice-link:hover,
+.purchase-notice-link:focus-visible {
+  background: #1e40af;
+  color: #ffffff;
+}
+
+.purchase-notice-close {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .purchase-notice {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .purchase-notice-actions {
+    justify-content: flex-end;
+  }
+}

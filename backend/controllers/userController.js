@@ -12,6 +12,14 @@ const { priceCourseForPurchase } = require('./courseController');
 const courseAffiliate = require('../courseAffiliate/service');
 const { collectAttributionTokens } = require('../courseAffiliate/logic');
 const transactionalEmails = require('../utils/transactionalEmails');
+const cache = require('../utils/cache');
+const { ALL_ACCESS_COURSE_ID, describeExistingAccess, extendExpiry } = require('../utils/courseAccessState');
+
+// Used-up coupons must drop out of the public "available coupons" list now,
+// not when its 10-minute cache entry runs out.
+const invalidateCouponCache = () => {
+  try { cache.invalidatePattern(/^courses:coupons/); } catch { /* cache is best effort */ }
+};
 
 const PURCHASED = (courseId, extra = {}) => ({
   status: 200,
@@ -144,6 +152,39 @@ async function finalizeCoursePurchase({
     affiliateCoupon = priced.affiliateCoupon;
   }
 
+  if (!paidCheckout && finalPrice <= 0) {
+    // A free (100% coupon) enrolment for a course the buyer can already open
+    // through a live All Courses Access pass, or for life, would only use up
+    // the coupon. Refuse it before the coupon is touched.
+    const holder = await User.findById(userId).select('courseEntitlements purchasedCourses').lean();
+    if (holder) {
+      const pass = course.courseId === ALL_ACCESS_COURSE_ID
+        ? course
+        : await Course.findOne({ courseId: ALL_ACCESS_COURSE_ID }).select('_id').lean();
+      const access = describeExistingAccess({
+        entitlements: holder.courseEntitlements || [],
+        purchasedCourses: holder.purchasedCourses || [],
+        courseObjectId: course._id,
+        passObjectId: pass ? pass._id : null,
+        validityMonths: course.validityMonths
+      });
+      if (access.blocked) {
+        return {
+          status: 409,
+          body: {
+            error: access.coveredByPass
+              ? 'You already have access to this course via All Courses Access.'
+              : 'You already have access to this course.',
+            code: 'ALREADY_OWNED',
+            alreadyOwned: true,
+            coveredByPass: access.coveredByPass,
+            currentExpiry: access.currentExpiry
+          }
+        };
+      }
+    }
+  }
+
   if (finalPrice > 0) {
     if (!paidCheckout) {
       return { status: 400, body: { error: 'Payment details are required to purchase this course' } };
@@ -214,6 +255,7 @@ async function finalizeCoursePurchase({
         return { status: 400, body: { error: 'Coupon usage limit reached' } };
       }
       consumedPlatform = true;
+      invalidateCouponCache();
     }
     if (affiliateCoupon) {
       const consumed = await courseAffiliate.consumeAffiliateCoupon(affiliateCoupon._id, userId);
@@ -258,11 +300,7 @@ async function finalizeCoursePurchase({
           { 'courseEntitlements.$': 1 }
         ).lean();
         const currentExpiry = existing?.courseEntitlements?.[0]?.expiresAt;
-        let renewalExpiresAt = expiresAt;
-        if (currentExpiry && new Date(currentExpiry).getTime() > Date.now()) {
-          renewalExpiresAt = new Date(currentExpiry);
-          renewalExpiresAt.setMonth(renewalExpiresAt.getMonth() + validityMonths);
-        }
+        const renewalExpiresAt = extendExpiry(currentExpiry, validityMonths);
         grantedExpiresAt = renewalExpiresAt;
         // The payment-id condition makes a second callback for the same
         // payment a no-op instead of a second renewal.
@@ -281,6 +319,35 @@ async function finalizeCoursePurchase({
         );
         duplicate = renewed.modifiedCount === 0;
         renewal = !duplicate;
+      } else {
+        // Free renewal (100% coupon) of an existing row, usually an expired
+        // one. It used to consume the coupon, save nothing and email an
+        // invented end date. Now the new end date is saved; the condition on
+        // the current end date makes a racing second request a no-op.
+        const existing = await User.findOne(
+          { _id: userId, 'courseEntitlements.course': course._id },
+          { 'courseEntitlements.$': 1 }
+        ).lean();
+        const row = existing?.courseEntitlements?.[0] || null;
+        const currentExpiry = row ? (row.expiresAt || null) : null;
+        if (!row || !currentExpiry) {
+          // No dated row: lifetime access, nothing to renew.
+          if (consumedPlatform) { await CourseCoupon.updateOne({ _id: coupon._id }, { $inc: { usedCount: -1 } }); invalidateCouponCache(); }
+          if (consumedAffiliateId) await courseAffiliate.rollbackAffiliateCoupon(consumedAffiliateId);
+          return { status: 409, body: { error: 'You already have access to this course.', code: 'ALREADY_OWNED', alreadyOwned: true } };
+        }
+        const renewalExpiresAt = extendExpiry(currentExpiry, validityMonths);
+        const renewed = await User.updateOne(
+          { _id: userId, courseEntitlements: { $elemMatch: { course: course._id, expiresAt: currentExpiry } } },
+          { $set: { 'courseEntitlements.$.expiresAt': renewalExpiresAt, 'courseEntitlements.$.amountPaid': 0 } }
+        );
+        if (!renewed || renewed.modifiedCount === 0) {
+          if (consumedPlatform) { await CourseCoupon.updateOne({ _id: coupon._id }, { $inc: { usedCount: -1 } }); invalidateCouponCache(); }
+          if (consumedAffiliateId) await courseAffiliate.rollbackAffiliateCoupon(consumedAffiliateId);
+          return { status: 409, body: { error: 'Your access was just updated. Please refresh the page and check your courses.' } };
+        }
+        grantedExpiresAt = renewalExpiresAt;
+        renewal = true;
       }
     }
 
@@ -302,6 +369,7 @@ async function finalizeCoursePurchase({
         { code, isActive: true, $expr: { $lt: ['$usedCount', '$maxUses'] } },
         { $inc: { usedCount: 1 } }
       );
+      if (platform) invalidateCouponCache();
       if (!platform) {
         const partnerCoupon = await courseAffiliate.affiliateCouponByCode(effectiveCoupon);
         if (partnerCoupon) await courseAffiliate.consumeAffiliateCoupon(partnerCoupon._id, userId);

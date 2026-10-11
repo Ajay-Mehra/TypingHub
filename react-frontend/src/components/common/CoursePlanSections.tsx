@@ -210,7 +210,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ idPrefix, pricin
             <li><FontAwesomeIcon icon={faCheck} /> TypingHub certificate with QR verification</li>
             <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(completeMonths)} unlimited access to course</li>
           </ul>
-          <button type="button" className="tcl-btn btn-primary" onClick={() => onPlanPurchase(COMPLETE_COURSE_ID)}>
+          {/* Checkout opens only at the live catalog price, never the fallback above. */}
+          <button type="button" className="tcl-btn btn-primary" onClick={() => onPlanPurchase(COMPLETE_COURSE_ID)} disabled={!pricing.completePlan}>
             {isCoursePurchased(COMPLETE_COURSE_ID) ? 'Go to Course' : 'Start Learning Now'}
           </button>
         </div>
@@ -243,7 +244,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ idPrefix, pricin
             <li><FontAwesomeIcon icon={faCheck} /> TypingHub certificate with QR verification</li>
             <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(allAccessMonths)} full unlimited access &amp; support</li>
           </ul>
-          <button type="button" className="tcl-btn btn-outline" style={{ borderColor: '#8e24aa', color: '#8e24aa' }} onClick={() => onPlanPurchase(ALL_ACCESS_COURSE_ID)}>
+          <button type="button" className="tcl-btn btn-outline" style={{ borderColor: '#8e24aa', color: '#8e24aa' }} onClick={() => onPlanPurchase(ALL_ACCESS_COURSE_ID)} disabled={!pricing.allAccessPlan}>
             {isCoursePurchased(ALL_ACCESS_COURSE_ID) ? 'Go to Courses' : 'Get All Access'}
           </button>
         </div>

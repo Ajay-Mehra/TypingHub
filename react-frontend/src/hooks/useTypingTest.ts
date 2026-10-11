@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { API_CONFIG } from '../config/api';
-import { getAccessToken } from '../utils/authToken';
+import { getPassageAccessToken } from '../utils/authToken';
 import { alignTexts, alignTextsAllowingRetype } from '../typing/alignText';
 import { ExamEvaluation } from '../typing/examProfiles';
 import { alignmentToTypingStats, buildForensicReport } from '../typing/buildForensicReport';
@@ -498,8 +498,9 @@ export const useTypingTest = (config: TestConfig) => {
     }
 
     try {
-      // Course passages are served only to buyers, so send the session when there is one.
-      const token = getAccessToken();
+      // Course passages are served only to buyers (and admins), so send the
+      // session when there is one: the student's, else the admin panel's.
+      const token = getPassageAccessToken();
       const response = await fetch(
         `${API_CONFIG.BASE_URL}/passages/test/${encodeURIComponent(config.passageCategory)}`,
         token ? { headers: { Authorization: `Bearer ${token}` } } : undefined

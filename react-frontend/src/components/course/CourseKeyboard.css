@@ -1,0 +1,199 @@
+/* Course on-screen keyboard and key heatmap (components/course). */
+
+.ck-keyboard {
+  --u: clamp(15px, calc((100vw - 120px) / 15), 38px);
+  --gap: 4px;
+  --key-h: calc(var(--u) * 0.92);
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+  border: 1px solid #e3e9f2;
+  box-shadow: inset 0 1px 0 #ffffff;
+  user-select: none;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.ck-keyboard.ck-sm {
+  --u: clamp(14px, 2.6vw, 22px);
+  --gap: 3px;
+  --key-h: calc(var(--u) * 0.9);
+  padding: 7px;
+  border-radius: 10px;
+}
+
+.ck-row {
+  display: flex;
+  gap: var(--gap);
+}
+
+.ck-key {
+  --zone: transparent;
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(var(--u) * var(--w, 1) + var(--gap) * (var(--w, 1) - 1));
+  height: var(--key-h);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid #dfe6ef;
+  box-shadow: 0 1px 0 #cfd8e3;
+  color: #334155;
+  font-size: calc(var(--u) * 0.36);
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+.ck-sm .ck-key {
+  border-radius: 4px;
+  font-size: calc(var(--u) * 0.42);
+  box-shadow: none;
+}
+.ck-sm .ck-sub {
+  display: none;
+}
+
+.ck-key.is-mod {
+  background: #f1f5f9;
+  color: #94a3b8;
+  font-size: calc(var(--u) * 0.27);
+  font-weight: 600;
+}
+.ck-sm .ck-key.is-mod {
+  color: transparent;
+}
+
+.ck-sub {
+  font-size: 0.72em;
+  color: #94a3b8;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.ck-key.is-hindi .ck-main {
+  font-family: 'Mangal', 'Nirmala UI', 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Segoe UI', Arial, sans-serif;
+  font-size: 1.28em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.ck-key.is-hindi .ck-sub {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  margin: 0;
+  font-size: 0.66em;
+}
+
+/* Finger zones: a quiet colour bar at the bottom of each key. */
+.ck-keyboard.show-zones .ck-key:not(.is-mod) {
+  border-bottom: 3px solid var(--zone);
+}
+.ck-key.f-pinkyL, .ck-key.f-pinkyR { --zone: #c4b5fd; }
+.ck-key.f-ringL, .ck-key.f-ringR { --zone: #93c5fd; }
+.ck-key.f-midL, .ck-key.f-midR { --zone: #86efac; }
+.ck-key.f-indexL, .ck-key.f-indexR { --zone: #fcd34d; }
+.ck-key.f-thumb { --zone: #cbd5e1; }
+
+/* F and J bumps */
+.ck-key.has-bump::after {
+  content: '';
+  position: absolute;
+  bottom: 18%;
+  left: 50%;
+  width: 26%;
+  height: 2px;
+  margin-left: -13%;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.ck-key.is-focus {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 2px #dbeafe;
+}
+
+.ck-key.is-next {
+  background: #2563eb;
+  border-color: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22), 0 6px 14px -6px rgba(37, 99, 235, 0.7);
+  transform: translateY(-1px);
+}
+.ck-key.is-next .ck-sub {
+  color: rgba(255, 255, 255, 0.78);
+}
+.ck-key.is-shift {
+  background: #7c3aed;
+  border-color: #6d28d9;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+  color: #ffffff;
+}
+
+/* Heatmap */
+.ck-keyboard.is-heat .ck-key:not(.is-mod) { color: #1e293b; }
+.ck-key.heat-none { background: #f8fafc; color: #94a3b8 !important; }
+.ck-key.heat-good { background: #dcfce7; border-color: #bbf7d0; }
+.ck-key.heat-fair { background: #fef3c7; border-color: #fde68a; }
+.ck-key.heat-weak { background: #fed7aa; border-color: #fdba74; }
+.ck-key.heat-poor { background: #fca5a5; border-color: #f87171; }
+
+/* The heatmap sizes its keys to the box it is placed in (result card, course
+   overview sidebar, practice page). */
+.ck-heatmap {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  container-type: inline-size;
+}
+.ck-heatmap .ck-keyboard.ck-sm {
+  --u: clamp(11px, calc((100cqw - 58px) / 15), 22px);
+}
+.ck-heatmap .ck-keyboard:not(.ck-sm) {
+  --u: clamp(13px, calc((100cqw - 80px) / 15), 38px);
+}
+.ck-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: #576578;
+}
+.ck-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ck-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+.ck-legend .heat-none { background: #f1f5f9; }
+.ck-legend .heat-good { background: #dcfce7; }
+.ck-legend .heat-fair { background: #fef3c7; }
+.ck-legend .heat-weak { background: #fed7aa; }
+.ck-legend .heat-poor { background: #fca5a5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-key { transition: none; }
+  .ck-key.is-next { transform: none; }
+}
+
+/* Laptop screens (1366x768): a slightly smaller keyboard keeps a lesson screen in one view. */
+@media (max-height: 820px) and (min-width: 901px) {
+  .ck-keyboard:not(.ck-sm) {
+    --u: clamp(15px, calc((100vw - 120px) / 15), 33px);
+    padding: 8px;
+  }
+}

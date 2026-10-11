@@ -62,10 +62,11 @@ export const meanMs = (s: KeyStat) => (s.hits ? s.totalMs / s.hits : 0);
 
 /**
  * A 0–1 weakness score: errors weigh most, slowness relative to the learner's
- * own median key time adds the rest.
+ * own median key time adds the rest. `minSamples` can be lowered to score a
+ * single short attempt (result cards); running totals keep the default.
  */
-export function weaknessScores(stats: KeyStats): Record<string, number> {
-  const sampled = Object.entries(stats).filter(([, s]) => s.hits >= MIN_SAMPLES);
+export function weaknessScores(stats: KeyStats, minSamples: number = MIN_SAMPLES): Record<string, number> {
+  const sampled = Object.entries(stats).filter(([, s]) => s.hits >= minSamples);
   if (!sampled.length) return {};
   const times = sampled.map(([, s]) => meanMs(s)).sort((a, b) => a - b);
   const median = times[Math.floor(times.length / 2)] || 1;

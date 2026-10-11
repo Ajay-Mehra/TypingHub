@@ -203,3 +203,49 @@ export const toCheckoutCourse = (course: CatalogLike & {
     color: course.color
   };
 };
+
+/**
+ * Where an owner's "Go to course" leads. The All Courses Access pass has no
+ * page of its own (its catalog link is the sales page), so its owners go to
+ * My Courses, which lists every course the pass opens.
+ */
+export const MY_COURSES_PATH = '/user/dashboard?view=my-courses';
+export const getOwnedCourseRoute = (courseId: string): string =>
+  courseId === ALL_ACCESS_COURSE_ID ? MY_COURSES_PATH : getCourseRoute(courseId);
+
+/**
+ * "Go to dashboard" by who is signed in: admins to the admin panel, buyers
+ * to My Courses, other students to their dashboard; null when signed out
+ * (show "Sign in" instead).
+ */
+export const dashboardPathFor = (role: string | null | undefined, signedIn: boolean, ownsACourse: boolean): string | null => {
+  if (!signedIn) return null;
+  if (role === 'super_admin' || role === 'sub_admin') return '/admin/dashboard';
+  return ownsACourse ? MY_COURSES_PATH : '/user/dashboard';
+};
+
+/**
+ * End date of a purchase made now, as the server grants it: an early
+ * renewal adds the period after the current end date (userController).
+ */
+export const accessEndAfterPurchase = (months: number, currentExpiry?: string | null, from: Date = new Date()): Date => {
+  const current = currentExpiry ? new Date(currentExpiry).getTime() : NaN;
+  const base = Number.isFinite(current) && current > from.getTime() ? new Date(current) : new Date(from.getTime());
+  base.setMonth(base.getMonth() + (Number(months) > 0 ? Number(months) : 12));
+  return base;
+};
+
+export const formatLongDate = (value: string | number | Date): string =>
+  new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** A readable name for a course id with no catalog row ("ssc-cgl" -> "SSC CGL Course"). */
+export const readableCourseTitle = (courseId: string): string => {
+  const words = String(courseId || '').split(/[-_\s]+/).filter(Boolean);
+  if (!words.length) return 'Course';
+  const name = words
+    .map((w) => (w.length <= 4 && /^[a-z]+$/i.test(w) && !/^(of|and|the|test|exam|high|court|clerk)$/i.test(w)
+      ? w.toUpperCase()
+      : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(' ');
+  return /course$/i.test(name) ? name : `${name} Course`;
+};

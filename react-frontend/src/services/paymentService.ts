@@ -31,6 +31,12 @@ export interface CourseOrder {
   amountInPaise: number;
   finalPrice: number;
   currency?: string;
+  /** The buyer already has access (a live course: this purchase extends it). */
+  alreadyOwned?: boolean;
+  coveredByPass?: boolean;
+  currentExpiry?: string | null;
+  /** End date this purchase gives, as the server will save it. */
+  accessUntil?: string | null;
 }
 
 class PaymentService {
@@ -86,7 +92,14 @@ class PaymentService {
       );
       return response.data as CourseOrder;
     } catch (error: any) {
-      throw new Error(error.response?.data?.error || error.response?.data?.message || 'Error starting course payment');
+      const data = error.response?.data || {};
+      // Keep the server's reason (e.g. ALREADY_OWNED with the current end
+      // date) so the checkout can show it instead of a generic failure.
+      throw Object.assign(new Error(data.error || data.message || 'Error starting course payment'), {
+        code: data.code,
+        status: error.response?.status,
+        data
+      });
     }
   }
 

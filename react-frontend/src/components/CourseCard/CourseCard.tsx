@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { discountPercent, formatAccessPeriod, getCatalogPrice, getCourseRoute } from '../../utils/coursePlans';
+import { discountPercent, formatAccessPeriod, getCatalogPrice, getCourseRoute, getOwnedCourseRoute } from '../../utils/coursePlans';
 import ExamCardArt from '../common/ExamCardArt';
 import { artForCourse } from '../../data/examCardArt';
 import './CourseCard.css';
@@ -35,6 +35,10 @@ interface CourseCardProps {
   expiryDate?: string | null;
   /** called when the action button is clicked */
   onAction: (course: Course) => void;
+  /** Purchases are still loading: show neither a price nor "Enroll Now". */
+  loading?: boolean;
+  /** Access comes from the All Courses Access pass (expiryDate is the pass's). */
+  viaPass?: boolean;
 }
 
 const CourseCard: React.FC<CourseCardProps> = ({
@@ -44,10 +48,13 @@ const CourseCard: React.FC<CourseCardProps> = ({
   enrolledDate,
   expiryDate,
   onAction,
+  loading = false,
+  viaPass = false,
 }) => {
   const navigate = useNavigate();
 
-  const getCoursePath = (courseId: string) => getCourseRoute(courseId);
+  // Owners of the pass go to My Courses (the pass's catalog link is the sales page).
+  const getCoursePath = (courseId: string) => (isPurchased && !isExpired() ? getOwnedCourseRoute(courseId) : getCourseRoute(courseId));
 
   const handleCardClick = () => {
     const path = getCoursePath(course.id);
@@ -79,12 +86,12 @@ const CourseCard: React.FC<CourseCardProps> = ({
   const validity = getValidity();
 
   // Check if course is expired
-  const isExpired = () => {
+  function isExpired() {
     if (!expiryDate) return false;
     const expiry = new Date(expiryDate);
     const today = new Date();
     return expiry < today;
-  };
+  }
 
   const expired = isExpired();
   const catalogSell = getCatalogPrice(course);
@@ -93,9 +100,9 @@ const CourseCard: React.FC<CourseCardProps> = ({
   const mrp = Number(course.originalPrice ?? sellPrice);
   const off = discountPercent(mrp, sellPrice);
   const saved = mrp > sellPrice ? mrp - sellPrice : 0;
-  const showPrice = !isPurchased || expired;
+  const showPrice = !loading && (!isPurchased || expired);
   const accessMonths = Number(course.validityMonths) || 0;
-  const showRibbon = Boolean(course.featured) && !isPurchased;
+  const showRibbon = Boolean(course.featured) && !isPurchased && !loading;
 
   return (
     <div
@@ -137,7 +144,9 @@ const CourseCard: React.FC<CourseCardProps> = ({
       {/* Footer */}
       <div className="course-card__footer">
         {/* Validity OR price */}
-        {showPrice ? (
+        {loading ? (
+          <div className="course-card__price-block course-card__validity-block" aria-hidden="true" />
+        ) : showPrice ? (
           <div className="course-card__price-block">
             <div className="course-card__price-row">
               <span className="course-card__price">₹{sellPrice.toLocaleString('en-IN')}</span>
@@ -152,8 +161,10 @@ const CourseCard: React.FC<CourseCardProps> = ({
           </div>
         ) : (
           <div className="course-card__price-block course-card__validity-block">
-            <span className="course-card__validity">{validity.label}</span>
-            {validity.to && (
+            <span className="course-card__validity">{viaPass ? 'Included in All Access' : validity.label}</span>
+            {viaPass && validity.to ? (
+              <span className="course-card__validity-dates"><span>{`until ${validity.to}`}</span></span>
+            ) : validity.to && (
               <span className="course-card__validity-dates">
                 {validity.from && <span>{`${validity.from} –`}</span>}
                 {' '}
@@ -166,12 +177,14 @@ const CourseCard: React.FC<CourseCardProps> = ({
         {/* Action button */}
         <button
           className={`course-card__btn${isPurchased && !expired ? ' course-card__btn--purchased' : ''}${expired ? ' course-card__btn--renew' : ''}`}
+          disabled={loading}
           onClick={e => {
             e.stopPropagation();
+            if (loading) return;
             onAction(course);
           }}
         >
-          {expired ? '🔄 Renew' : isPurchased ? '▶ Go to Course' : 'Enroll Now'}
+          {loading ? 'Loading…' : expired ? '🔄 Renew' : isPurchased ? '▶ Go to Course' : 'Enroll Now'}
         </button>
       </div>
     </div>

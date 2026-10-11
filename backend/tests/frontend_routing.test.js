@@ -463,6 +463,24 @@ async function main() {
     assert.equal(runner.status, 200, 'Existing participants must retain their test route');
     assert.match(runner.headers.get('x-robots-tag') || '', /noindex/);
     await runner.text();
+    // Complete Typing Course app pages: every track's levels and the practice page are private.
+    for (const route of [
+      '/courses/complete-typing-course/level/5',
+      '/courses/complete-typing-course/hindi-remington/level/3',
+      '/courses/complete-typing-course/hindi-inscript/level/16',
+      '/courses/complete-typing-course/practice/english',
+      '/courses/complete-typing-course/practice/hindi-inscript',
+    ]) {
+      const page = await fetch(`${origin}${route}`, { headers: { Accept: 'text/html' } });
+      assert.equal(page.status, 200, `${route} is a course app page`);
+      assert.match(page.headers.get('x-robots-tag') || '', /noindex/, `${route} stays out of the index`);
+      await page.text();
+    }
+    for (const route of ['/courses/complete-typing-course/hindi/level/3', '/courses/complete-typing-course/practice/french']) {
+      const page = await fetch(`${origin}${route}`, { headers: { Accept: 'text/html' } });
+      assert.equal(page.status, 404, `${route} is not a course page`);
+      await page.text();
+    }
     for (const route of ['/missing-page', '/spa-shell.html']) {
       const response = await fetch(`${origin}${route}`, { headers: { Accept: 'text/html' } });
       assert.equal(response.status, 404);

@@ -161,6 +161,14 @@ async function runTests() {
   }
 
   try {
+    const { runCoursePurchaseFlowTests } = require('./course_purchase_flow.test');
+    await runCoursePurchaseFlowTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Course purchase flow tests failed with error:', err);
+  }
+
+  try {
     const { runCourseAffiliateTests } = require('./course_affiliate.test');
     runCourseAffiliateTests(assert);
   } catch (err) {

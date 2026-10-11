@@ -1,7 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
-import { clearAccessToken, getAccessToken, getCsrfToken, setAccessToken, getStoredUser, setStoredUser, clearStoredUser } from '../utils/authToken';
+import {
+  clearAccessToken, getAccessToken, getCsrfToken, setAccessToken, getStoredUser, setStoredUser, clearStoredUser,
+  getAdminAccessToken, getAdminStoredUser, clearAdminSession, isAdminPath, isAdminRole
+} from '../utils/authToken';
 
 const isDev = process.env.NODE_ENV === 'development';
 
@@ -35,8 +38,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  // True when a public page shows the admin panel's session (no student
+  // session in this browser). Such a session is read-only here: it is never
+  // refreshed or cleared from a public page except by an explicit logout.
+  const [adminFromPanel, setAdminFromPanel] = useState(false);
 
   const refreshToken = async (): Promise<string | null> => {
+    // setAccessToken() on a public page writes the student key, so an admin
+    // token must not be refreshed from here.
+    if (adminFromPanel && !isAdminPath()) return null;
     try {
       const isAdmin = user?.role === 'super_admin' || user?.role === 'sub_admin';
       const endpoint = isAdmin ? '/admin/auth/refresh-token' : '/auth/refresh-token';
@@ -67,8 +77,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const checkAuth = async () => {
       setIsLoading(true);
       try {
-        const token = getAccessToken();
-        const storedUser = getStoredUser();
+        let token = getAccessToken();
+        let storedUser = getStoredUser();
+        // No student session on a public page: an admin signed in to the
+        // admin panel in this browser is shown as that admin (super admins see
+        // every course unlocked), after the server confirms the admin token.
+        let viaAdminPanel = false;
+        if (!(storedUser && token) && !isAdminPath()) {
+          const adminToken = getAdminAccessToken();
+          const adminUser = getAdminStoredUser();
+          if (adminToken && adminUser) {
+            token = adminToken;
+            storedUser = adminUser;
+            viaAdminPanel = true;
+          }
+        }
+        // Clears the session this check was about. An admin session seen from
+        // a public page is only hidden here, never deleted.
+        const dropSession = () => {
+          if (!viaAdminPanel) {
+            clearAccessToken();
+            clearStoredUser();
+          }
+          setAdminFromPanel(false);
+          setIsAuthenticated(false);
+          setUser(null);
+        };
 
         if (storedUser && token) {
           // localStorage is attacker-writable, so the cached role is used ONLY
@@ -82,16 +116,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             clearStoredUser();
           }
 
-          if (!parsedUser) {
-            clearAccessToken();
-            setIsAuthenticated(false);
-            setUser(null);
+          if (!parsedUser || (viaAdminPanel && !isAdminRole(parsedUser.role))) {
+            dropSession();
             return;
           }
 
           // Optimistically restore so a refresh does not flash the logged-out UI.
           setIsAuthenticated(true);
           setUser(parsedUser);
+          setAdminFromPanel(viaAdminPanel);
 
           const isAdmin = parsedUser.role === 'super_admin' || parsedUser.role === 'sub_admin';
           const endpoint = isAdmin ? '/admin/auth/check-auth' : '/auth/check-auth';
@@ -108,16 +141,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               if (response.data.success && response.data.user) {
                 // Server-confirmed identity replaces the cached copy, so an
                 // edited localStorage role cannot survive this point.
-                setUser(response.data.user);
-                setStoredUser(JSON.stringify(response.data.user));
+                if (viaAdminPanel && !isAdminRole(response.data.user.role)) {
+                  dropSession();
+                } else {
+                  setUser(response.data.user);
+                  // The admin panel owns its cached copy; a public page
+                  // would write it under the student key.
+                  if (!viaAdminPanel) setStoredUser(JSON.stringify(response.data.user));
+                }
               } else {
                 // A 200 that does not confirm the session is still a failed
                 // verification; it previously left the optimistic (cached)
                 // admin identity in place.
-                clearAccessToken();
-                clearStoredUser();
-                setIsAuthenticated(false);
-                setUser(null);
+                dropSession();
               }
             } catch (error) {
               console.warn('Background auth check failed:', error);
@@ -130,10 +166,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               // identity, and previously anything except 401/403 left a
               // localStorage-supplied admin role active in the UI.
               if (!isNetworkError && status !== undefined) {
-                clearAccessToken();
-                clearStoredUser();
-                setIsAuthenticated(false);
-                setUser(null);
+                dropSession();
               }
             }
           }
@@ -155,6 +188,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = (token: string, userData: User) => {
     if (isDev) console.log('AuthContext: login called');
+    setAdminFromPanel(false);
 
     setAccessToken(token);
     setStoredUser(JSON.stringify(userData));
@@ -163,9 +197,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = async () => {
+    // Signing out of an admin session shown on a public page ends that admin
+    // session (the token is read from the admin keys, not the page's keys).
+    const panelSession = adminFromPanel && !isAdminPath();
     try {
       const isAdmin = user?.role === 'super_admin' || user?.role === 'sub_admin';
       const endpoint = isAdmin ? '/admin/auth/logout' : '/auth/logout';
+      const bearer = panelSession ? getAdminAccessToken() : getAccessToken();
 
       await axios.post(
         `${API_CONFIG.BASE_URL}${endpoint}`,
@@ -173,7 +211,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         {
           withCredentials: true,
           headers: {
-            'Authorization': `Bearer ${getAccessToken() || ''}`,
+            'Authorization': `Bearer ${bearer || ''}`,
             'X-CSRF-Token': getCsrfToken() || ''
           }
         }
@@ -181,8 +219,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
+      if (panelSession) clearAdminSession();
       clearAccessToken();
       clearStoredUser();
+      setAdminFromPanel(false);
       setIsAuthenticated(false);
       setUser(null);
     }
