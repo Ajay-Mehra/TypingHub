@@ -81,7 +81,7 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
   certificateId,
   verificationCode,
   certificateType = 'typing_test',
-  courseName = 'Complete Touch Typing Course',
+  courseName = 'Complete Typing Course',
   totalModules = 30
 }, ref) => {
   // Only the signature uses a decorative (handwriting) font.

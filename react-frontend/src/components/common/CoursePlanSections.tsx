@@ -53,7 +53,7 @@ export const buildCourseFaqs = ({ examPlan, completePlan, allAccessPlan }: PlanP
   { topic: 'Mobile', q: 'Kya phone par practice ho sakti hai?', a: 'Alag app nahi hai; TypingHub browser mein chalta hai, phone aur tablet par bhi. Asli exam full-size keyboard par hota hai, isliye USB ya OTG keyboard lagakar practice karein.' },
   { topic: 'Payment', q: 'Payment options kya hain?', a: 'Aap UPI (GPay, PhonePe, Paytm), Credit Card, Debit Card ya Net Banking se secure payment kar sakte hain.' },
   { topic: 'Target Speed', q: 'Speed target kitna hai?', a: 'Speed target aapke notice pe depend karta hai (jaise CHSL 35/30 WPM, CGL DEST 2,000 key depressions / 15 min). Hum guarantee nahi dete — practice aur us exam ke rules matter karte hain.' },
-  { topic: 'Certificate', q: 'Certificate kaise milta hai?', a: 'Course test complete hone par downloadable PDF certificate milta hai, unique verification QR code ke saath. Ye government certificate nahi hai.' },
+  { topic: 'Certificate', q: 'Certificate kaise milta hai?', a: 'Complete Typing Course mein Level 30 (30 WPM, 95% accuracy, server par score) pass karne par downloadable PDF certificate milta hai, unique verification QR code ke saath. Ye TypingHub certificate hai, government certificate nahi.' },
 ];
 
 /** Prefix keeps heading ids unique per page (`tcl` on the Typing Course page). */
@@ -74,7 +74,7 @@ export const WhyChooseSection: React.FC<SectionProps> = ({ idPrefix }) => (
         <div className="th-icon green"><FontAwesomeIcon icon={faChartLine} aria-hidden="true" /></div>
         <span className="th-pill">Analytics</span>
         <h3>Progress Tracking</h3>
-        <p>Gross and Net WPM, accuracy and key-wise error trends after every attempt, so you know what to drill next.</p>
+        <p>Gross and Net WPM and accuracy after every attempt; the Complete Typing Course also shows your weakest keys on a heatmap, so you know what to drill next.</p>
       </div>
       <div className="th-card th-feature-card why-feature-pill-card orange">
         <div className="th-icon orange"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></div>
@@ -140,7 +140,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ idPrefix, pricin
   }, [catalogReady, examPlan.minPrice, completePrice, allAccessPrice, completeName, allAccessName]);
   return (
     <section ref={sectionRef} className="resources-section-clean" style={{ marginTop: '16px' }}>
-      <SectionHead id={`${idPrefix}-pricing-heading`} icon={faRocket} title="Simple Pricing / मूल्य" sub="Pick one exam, the touch typing course, or everything together." badge="3 Plans" />
+      <SectionHead id={`${idPrefix}-pricing-heading`} icon={faRocket} title="Simple Pricing / मूल्य" sub="Pick one exam, the Complete Typing Course, or everything together." badge="3 Plans" />
 
       <div className="tcl-pricing-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', width: '100%' }}>
         {/* Plan 1: Individual Exam Mock Course */}
@@ -181,7 +181,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ idPrefix, pricin
           </button>
         </div>
 
-        {/* Plan 2: Complete 30-Level Typing Course - Popular */}
+        {/* Plan 2: Complete Typing Course - Popular */}
         <div className="tcl-pricing-card tcl-popular">
           <div className="tcl-popular-badge">⭐ BEST VALUE</div>
           {completeOriginal > completePrice && (
@@ -190,7 +190,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ idPrefix, pricin
           <div className="tcl-plan-header">
             <span className="faq-pill" style={{ marginBottom: '6px' }}>TYPING COURSE</span>
             <h3>Complete Typing Course</h3>
-            <p className="tcl-plan-desc">Full access to the 30-level interactive typing lessons</p>
+            <p className="tcl-plan-desc">Full access to the 30-level interactive typing lessons, plus two Hindi tracks</p>
           </div>
           <div className="tcl-price-display">
             <span className="tcl-mrp">M.R.P. <span>₹{completeOriginal}</span></span>
@@ -204,9 +204,9 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ idPrefix, pricin
             )}
           </div>
           <ul className="tcl-plan-features">
-            <li><FontAwesomeIcon icon={faCheck} /> Full Access to all 30 Interactive Practice Levels</li>
-            <li><FontAwesomeIcon icon={faCheck} /> Interactive Hands Guide overlays</li>
-            <li><FontAwesomeIcon icon={faCheck} /> Key sound feedback while you type</li>
+            <li><FontAwesomeIcon icon={faCheck} /> 30 English levels, home row to a full exam mock</li>
+            <li><FontAwesomeIcon icon={faCheck} /> Hindi tracks: Remington GAIL / Kruti Dev and Inscript</li>
+            <li><FontAwesomeIcon icon={faCheck} /> Accuracy-first stars and weak-key practice</li>
             <li><FontAwesomeIcon icon={faCheck} /> TypingHub certificate with QR verification</li>
             <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(completeMonths)} unlimited access to course</li>
           </ul>
@@ -238,7 +238,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ idPrefix, pricin
           </div>
           <ul className="tcl-plan-features">
             <li><FontAwesomeIcon icon={faCheck} /> Access to ALL 20+ Govt Exam Mock Test Courses</li>
-            <li><FontAwesomeIcon icon={faCheck} /> Complete 30-Level Touch Typing Course Pass</li>
+            <li><FontAwesomeIcon icon={faCheck} /> Complete Typing Course (English + Hindi tracks)</li>
             <li><FontAwesomeIcon icon={faCheck} /> Advanced Speed &amp; Error Diagnostic Engine</li>
             <li><FontAwesomeIcon icon={faCheck} /> TypingHub certificate with QR verification</li>
             <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(allAccessMonths)} full unlimited access &amp; support</li>
@@ -282,15 +282,15 @@ export const PlanComparisonSection: React.FC<SectionProps & { pricing: PlanPrici
               <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> All 20+ Exams</span></td>
             </tr>
             <tr>
-              <td>Touch Typing Course</td>
+              <td>Complete Typing Course</td>
               <td><span className="tcl-cell-no">—</span></td>
-              <td><span className="tcl-cell-yes"><FontAwesomeIcon icon={faCheck} /> 30-Level Course</span></td>
-              <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> 30-Level Course</span></td>
+              <td><span className="tcl-cell-yes"><FontAwesomeIcon icon={faCheck} /> English + Hindi tracks</span></td>
+              <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> English + Hindi tracks</span></td>
             </tr>
             <tr>
               <td>Accuracy Diagnostics</td>
               <td><span className="tcl-cell-yes">Basic Stats Report</span></td>
-              <td><span className="tcl-cell-yes"><FontAwesomeIcon icon={faCheck} /> Key-wise Reports</span></td>
+              <td><span className="tcl-cell-yes"><FontAwesomeIcon icon={faCheck} /> Weak-key heatmap</span></td>
               <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> Full Diagnostic Suite</span></td>
             </tr>
             <tr>

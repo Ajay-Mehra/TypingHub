@@ -784,7 +784,7 @@ const Dashboard: React.FC = () => {
                     </div>
                     <div>
                       <span className="udb-cert-claim-eyebrow">Course completed</span>
-                      <h3>Complete Touch Typing Course</h3>
+                      <h3>Complete Typing Course</h3>
                       <p>Your TypingHub course completion certificate is ready. Download it as a PDF or PNG anytime.</p>
                     </div>
                   </div>
@@ -943,7 +943,7 @@ const Dashboard: React.FC = () => {
           onClose={() => setShowCourseCertModal(false)}
           courseData={{
             courseId: 'complete-typing-course',
-            courseName: 'Complete Touch Typing Course',
+            courseName: 'Complete Typing Course',
             totalModules: 30,
             typingSpeed: level30Pass?.wpm,
             accuracy: level30Pass?.accuracy,

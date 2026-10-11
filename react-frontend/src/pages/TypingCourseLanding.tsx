@@ -528,7 +528,7 @@ const TypingCourseLanding: React.FC = () => {
 
                 <input
                   type="text"
-                  placeholder="Search premium courses — SSC CGL, RRB NTPC Mock Tests, Complete Masterclass..."
+                  placeholder="Search premium courses — SSC CGL, RRB NTPC Mock Tests, Complete Typing Course..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="tcl-search-input"
@@ -681,51 +681,51 @@ const TypingCourseLanding: React.FC = () => {
 
         {/* ── Curriculum Timeline ── */}
         <section className="tcl-section tcl-curriculum-section th-scope" style={{ marginTop: '16px' }}>
-          <SectionHead id="tcl-roadmap-heading" icon={faAward} title="30-Day Exam-Ready Speed Roadmap" sub="The order the Complete Typing Course follows, from first lesson to full-length mocks." badge="4 Stages" />
+          <SectionHead id="tcl-roadmap-heading" icon={faAward} title="Complete Typing Course Roadmap" sub="The order the Complete Typing Course follows, from the first key to the final exam-style level. Go at your own pace." badge="4 Stages" />
 
           <div className="tcl-roadmap-grid">
             <div className="th-card th-feature-card blue">
               <div className="th-icon blue"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
-              <span className="th-pill">Days 1 – 7</span>
-              <h3>Foundation &amp; Muscle Memory</h3>
-              <p>Learn touch typing without looking at the keys: home row first, then the top and bottom rows.</p>
+              <span className="th-pill">English · Units 1 – 3</span>
+              <h3>Letter Keys Without Looking</h3>
+              <p>Home row first (F, J and space), then the top and bottom rows, one or two new keys per level, with finger cues that fade as you learn.</p>
               <ul className="tcl-roadmap-points">
-                <li>Home row muscle memory</li>
-                <li>Finger reach for top and bottom rows</li>
-                <li>Typing without looking at the keys</li>
+                <li>Home, top and bottom rows</li>
+                <li>Finger cue for every new key</li>
+                <li>Check screens with hints off</li>
               </ul>
             </div>
             <div className="th-card th-feature-card green">
-              <div className="th-icon green"><FontAwesomeIcon icon={faGlobe} aria-hidden="true" /></div>
-              <span className="th-pill">Days 8 – 15</span>
-              <h3>Rhythm &amp; Layout</h3>
-              <p>Build rhythm with capitals, double letters and common word pairs, then settle on your English or Hindi layout.</p>
+              <div className="th-icon green"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
+              <span className="th-pill">English · Units 4 – 7</span>
+              <h3>Every Key Exams Use</h3>
+              <p>Shift and capitals, punctuation, the number row and exam symbols, then common words and drills built from your own weakest keys.</p>
               <ul className="tcl-roadmap-points">
-                <li>Capitals and Shift timing</li>
-                <li>Hindi Kruti Dev / Mangal characters</li>
-                <li>Common word combination drills</li>
+                <li>Left and right Shift timing</li>
+                <li>Punctuation, numbers and symbols</li>
+                <li>Weak-key practice from your stats</li>
               </ul>
             </div>
             <div className="th-card th-feature-card orange">
-              <div className="th-icon orange"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
-              <span className="th-pill">Days 16 – 25</span>
-              <h3>Exam Simulation &amp; Errors</h3>
-              <p>Practise full passages under exam-style backspace, speed and error rules on TCS iON Standard layouts.</p>
+              <div className="th-icon orange"><FontAwesomeIcon icon={faAward} aria-hidden="true" /></div>
+              <span className="th-pill">English · Unit 8 + Level 30</span>
+              <h3>Exam Rules &amp; Final Level</h3>
+              <p>Backspace-off typing, KDPH/DEST counting, SSC full and half mistakes, RRB and CPCT rules and 10 / 15-minute passages, then the server-scored Level 30.</p>
               <ul className="tcl-roadmap-points">
                 <li>Backspace-off practice</li>
                 <li>Key depressions (SSC CGL DEST: 2,000 in 15 minutes)</li>
-                <li>Self-correction pacing</li>
+                <li>Level 30: 30 WPM at 95% for the certificate</li>
               </ul>
             </div>
             <div className="th-card th-feature-card purple">
-              <div className="th-icon purple"><FontAwesomeIcon icon={faAward} aria-hidden="true" /></div>
-              <span className="th-pill">Days 26 – 30</span>
-              <h3>Mock Drills &amp; Stability</h3>
-              <p>Hold accuracy above 95% on full 10 and 15-minute mocks that follow your exam’s timing.</p>
+              <div className="th-icon purple"><FontAwesomeIcon icon={faGlobe} aria-hidden="true" /></div>
+              <span className="th-pill">Hindi Tracks</span>
+              <h3>Remington GAIL / Kruti Dev &amp; Inscript</h3>
+              <p>Two Hindi tracks in the same course: Remington GAIL in typewriter order (Kruti Dev selectable) and Inscript. What you type is Unicode, so it is Mangal-compatible.</p>
               <ul className="tcl-roadmap-points">
-                <li>Full 10 / 15-minute mocks</li>
-                <li>Qualifying margin practice</li>
-                <li>Cutting full and half mistakes</li>
+                <li>Typewriter order: ि before the consonant</li>
+                <li>Inscript phonetic layout</li>
+                <li>Unicode output, Mangal-compatible</li>
               </ul>
             </div>
           </div>
@@ -743,8 +743,8 @@ const TypingCourseLanding: React.FC = () => {
             <div className="th-card th-feature-card blue">
               <div className="th-icon blue"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
               <span className="th-pill">Typing Course</span>
-              <h3>30-level English path</h3>
-              <p>Home row through exam-speed drills with timed mocks. Core exam tests on the site stay free; this path is the structured syllabus.</p>
+              <h3>30 English levels + Hindi tracks</h3>
+              <p>Home row to a full exam mock, with stars for first-try accuracy and weak-key drills; Hindi Remington GAIL / Kruti Dev and Inscript tracks come with it. Core exam tests on the site stay free.</p>
             </div>
             <div className="th-card th-feature-card green">
               <div className="th-icon green"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
@@ -775,7 +775,7 @@ const TypingCourseLanding: React.FC = () => {
         <footer className="tcl-simple-footer">
           <div className="tcl-footer-content">
             <p>© {new Date().getFullYear()} TypingHub — Made with ❤️ in India 🇮🇳</p>
-            <p>Master typing for government exams with expert-led training.</p>
+            <p>Practise typing for government exams with structured lessons and exam-style mocks.</p>
           </div>
         </footer>
       </div>
