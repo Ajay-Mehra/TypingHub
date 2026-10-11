@@ -155,7 +155,7 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
         // attempt that it timed and scored itself, and refuses without one.
         certificateType: 'course_completion',
         courseId: courseData?.courseId || 'complete-typing-course',
-        courseName: courseData?.courseName || 'Complete Touch Typing Course',
+        courseName: courseData?.courseName || 'Complete Typing Course',
         totalModules: courseData?.totalModules || 30
       };
 
@@ -190,7 +190,7 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
           accuracy: data.certificate.accuracy,
           testDate: data.certificate.testDate || new Date().toISOString(),
           certificateType: 'course_completion',
-          courseName: data.certificate.courseName || 'Complete Touch Typing Course',
+          courseName: data.certificate.courseName || 'Complete Typing Course',
           totalModules: data.certificate.totalModules || 30
         };
 
@@ -319,8 +319,8 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
               <FontAwesomeIcon icon={faGraduationCap} />
             </div>
             <div>
-              <h2 style={{ color: '#ffffff', margin: 0, fontSize: '17px', fontWeight: 800, fontFamily: "'Roboto Serif', 'Georgia', serif" }}>Official Course Completion Certificate</h2>
-              <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#93c5fd', fontFamily: "'Roboto Serif', 'Georgia', serif" }}>Complete Touch Typing Masterclass • 30/30 Milestone Modules</p>
+              <h2 style={{ color: '#ffffff', margin: 0, fontSize: '17px', fontWeight: 800, fontFamily: "'Roboto Serif', 'Georgia', serif" }}>TypingHub Course Completion Certificate</h2>
+              <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#93c5fd', fontFamily: "'Roboto Serif', 'Georgia', serif" }}>Complete Typing Course • Level 30 passed</p>
             </div>
           </div>
           <button 
@@ -562,7 +562,7 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
                   }}
                 >
                   <FontAwesomeIcon icon={faAward} />
-                  {generating ? 'Generating Official Certificate...' : 'Generate Official Graduation Certificate ➔'}
+                  {generating ? 'Generating Certificate...' : 'Generate Course Certificate ➔'}
                 </button>
               </form>
             </div>
@@ -581,7 +581,7 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
                   certificateId={certificate.certificateId || certificate.id}
                   verificationCode={certificate.verificationCode}
                   certificateType="course_completion"
-                  courseName={certificate.courseName || 'Complete Touch Typing Course'}
+                  courseName={certificate.courseName || 'Complete Typing Course'}
                   totalModules={certificate.totalModules || 30}
                 />
               </div>
@@ -609,7 +609,7 @@ export const CourseCertificateModal: React.FC<CourseCertificateModalProps> = ({
                   }}
                 >
                   <FontAwesomeIcon icon={faFilePdf} />
-                  {downloading ? downloadStatus || 'Generating PDF...' : 'Download Official PDF Copy'}
+                  {downloading ? downloadStatus || 'Generating PDF...' : 'Download PDF Copy'}
                 </button>
 
                 <button

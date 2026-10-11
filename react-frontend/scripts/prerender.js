@@ -169,8 +169,8 @@ const pages = {
     canonical: 'https://typinghub.in/blog'
   },
   'courses/complete-typing-course': {
-    title: 'Complete Touch Typing Course | TypingHub.in',
-    description: 'Master touch typing in 30 days. Level-by-level typing course with real-time accuracy and speed tracking.',
+    title: 'Complete Typing Course — English & Hindi, Zero to Exam-Ready | TypingHub',
+    description: 'Learn touch typing from the home row to exam-style mocks: 30 English levels plus Hindi Remington GAIL / Kruti Dev and Inscript tracks, accuracy-first stars, weak-key practice and a TypingHub certificate from a server-scored final level.',
     canonical: 'https://typinghub.in/courses/complete-typing-course'
   },
   'courses/ssc-cgl': {
@@ -888,8 +888,8 @@ const CONTENT_PAGES = [
   {
     route: 'courses/complete-typing-course',
     pageId: 'complete-typing-course-page',
-    heading: 'Master Touch Typing',
-    snippet: '30-level touch typing'
+    heading: 'Complete Typing Course',
+    snippet: 'Zero to exam-ready'
   },
   {
     route: 'courses/ssc-cgl',

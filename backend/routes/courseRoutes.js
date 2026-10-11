@@ -62,6 +62,32 @@ router.post('/:courseId/level-30/attempts/:attemptId/finish', levelAttemptLimite
     .then(sendResult(res)).catch(next);
 });
 
+// AI coach (beta) and AI drill text for Complete Typing Course buyers. The
+// body is numbers/enums (coach) or a character set (drill) only; each account
+// has a daily quota of model calls and the answers fall back to a template /
+// { text: null }. See utils/courseCoach.js.
+const courseCoach = require('../utils/courseCoach');
+const coachIpLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many coach requests. Please try again later.' }
+});
+const onlyCompleteCourse = (req, res, next) => {
+  if (req.purchaseInfo.courseSlug !== courseCoach.COURSE_ID) {
+    return res.status(404).json({ success: false, message: 'This course has no AI coach.' });
+  }
+  res.set('Cache-Control', 'private, no-store');
+  return next();
+};
+router.post('/:courseId/coach', coachIpLimiter, authMiddleware.verifyUser, verifyCourseAccess('courseId'), onlyCompleteCourse, (req, res, next) => {
+  courseCoach.coachTip({ userId: req.user._id, body: req.body }).then(sendResult(res)).catch(next);
+});
+router.post('/:courseId/drill-text', coachIpLimiter, authMiddleware.verifyUser, verifyCourseAccess('courseId'), onlyCompleteCourse, (req, res, next) => {
+  courseCoach.drillText({ userId: req.user._id, body: req.body }).then(sendResult(res)).catch(next);
+});
+
 // Admin-only routes (protected).
 // requireAuth and requireAdmin are both aliases of verifyAdmin, so chaining
 // them ran the same check twice. verifyAdmin is stated once, explicitly.

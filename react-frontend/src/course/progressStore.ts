@@ -33,6 +33,8 @@ export interface CourseProgressV2 extends CourseProgressData {
   practiceMsByDay: Record<string, number>;
   dailyGoalMinutes: number;
   targetExam?: string;
+  /** When dailyGoalMinutes/targetExam were last changed (epoch ms); the newer side wins a sync. */
+  settingsAt?: number;
 }
 
 export const DAILY_GOAL_OPTIONS = [10, 15, 20, 30];
@@ -130,14 +132,14 @@ export function recordPractice(track: CourseTrack, keyStats: KeyStats, durationM
 
 export function setDailyGoal(minutes: number): CourseProgressV2 {
   const p = readProgressV2();
-  const next = { ...p, dailyGoalMinutes: DAILY_GOAL_OPTIONS.includes(minutes) ? minutes : 15 };
+  const next = { ...p, dailyGoalMinutes: DAILY_GOAL_OPTIONS.includes(minutes) ? minutes : 15, settingsAt: Date.now() };
   write(next);
   return next;
 }
 
 export function setTargetExam(exam: string): CourseProgressV2 {
   const p = readProgressV2();
-  const next = { ...p, targetExam: String(exam).slice(0, 40) };
+  const next = { ...p, targetExam: String(exam).slice(0, 40), settingsAt: Date.now() };
   write(next);
   return next;
 }

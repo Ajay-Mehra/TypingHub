@@ -57,13 +57,14 @@
   - Practice scorecard against the selected speed and accuracy targets; not an official exam result
   - Diagnostic speed and keystroke metrics
 
-### 3. Complete Touch Typing Course (₹199)
+### 3. Complete Typing Course (₹199)
 - **Price**: ₹199 (discounted from ₹599)
 - **Example validity**: 12 calendar months; the live catalog can specify a different term
 - **Included Features**:
-  - Complete 30-Level Touch Typing Program (Home Row to Advanced Symbols)
-  - Side-by-side on-screen finger positioning illustrations
-  - Audio click sound feedback options
+  - 30 English levels: home row, capitals, punctuation, numbers and symbols, then exam rules (Backspace-off, KDPH, SSC full/half mistakes) and a full mock
+  - Hindi tracks: Remington GAIL / Kruti Dev and Inscript (Unicode output)
+  - On-screen keyboard and finger guide, accuracy-first stars, weak-key practice
+  - TypingHub certificate after a server-scored 15-minute final test (30 WPM, 95%)
   - Progress tracking across all 30 levels
   - TypingHub completion certificate with online QR verification
   - Access for the validity shown in the current catalog and checkout
@@ -73,7 +74,7 @@
 - **Example validity**: 12 calendar months; the live catalog can specify a different term
 - **Included Features**:
   - Unlimited access to **ALL 20+ Government Exam Mocks** (SSC, Railway, Court, Police, Banking, MP CPCT)
-  - Complete 30-Level Touch Typing Course included
+  - Complete Typing Course included (30 English levels + Hindi tracks)
   - Verifiable QR Certificate included
   - Access to the included courses during the purchased validity period
   - Course support through the published contact channels

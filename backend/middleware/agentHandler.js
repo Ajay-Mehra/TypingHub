@@ -280,8 +280,8 @@ TypingHub.in is an independent touch typing practice and examination CBT simulat
   if (cleanPath.startsWith('/courses')) {
     return `# TypingHub Government Exam Courses
 
-Browse official courses with full 30-level touch typing and exam-specific mock series:
-- **Complete Typing Course**: 30 levels from home row to numpad with verifiable QR certificate.
+Browse TypingHub courses: the Complete Typing Course and exam-specific mock series:
+- **Complete Typing Course**: zero to exam-ready in English (30 levels, home row to a full exam mock) plus Hindi Remington GAIL / Kruti Dev and Inscript tracks; accuracy-first stars, weak-key practice and a TypingHub certificate with QR verification after the server-scored Level 30.
 - **All Courses Access Pass**: Full access to all 20+ govt exam test engines.
 - **SSC CGL / CHSL Typing Course**: Exact 15-min and 10-min exam replicas.
 - **RRB NTPC Typing Course**: Railway Hindi/English skill tests.
@@ -407,7 +407,7 @@ const agentReadinessMiddleware = async (req, res, next) => {
         'Hindi Remington GAIL and Inscript keyboard layouts',
         'Practice Gross WPM, Net WPM, and KDPH speed metrics',
         'Verifiable digital certificates with tamper-proof QR code',
-        '30-level touch typing step-by-step curriculum'
+        'Complete Typing Course: 30 English levels plus Hindi Remington GAIL / Kruti Dev and Inscript tracks'
       ]
     });
   }

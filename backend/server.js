@@ -482,7 +482,7 @@ const seedCourses = async () => {
         {
           courseId: 'complete-typing-course',
           title: 'Complete Typing Course',
-          description: 'Master typing from basics to advanced. 30 levels course with certificate.',
+          description: 'Zero to exam-ready touch typing in English and Hindi: 30 English levels from the home row to a full exam mock, plus Hindi Remington GAIL / Kruti Dev and Inscript tracks.',
           originalPrice: 599,
           discountedPrice: 199,
           validityMonths: 12,
@@ -490,11 +490,11 @@ const seedCourses = async () => {
           color: '#1976d2',
           featured: true,
           features: [
-            'Unlock the Complete 30-Level Touch Typing Program',
-            '12 Months Full Unlimited Course Access',
-            'Tactile Finger Positions & Side-by-side Illustrated Guides',
-            'Instant Downloadable Verified QR Certificate',
-            'Sound Click Feedback Options & Progress Indicators'
+            '30 English levels, home row to a full exam mock',
+            'Hindi tracks: Remington GAIL / Kruti Dev and Inscript (Unicode output)',
+            'Accuracy-first stars and weak-key practice from your own key stats',
+            'Practice under exam rules: Backspace-off, KDPH/DEST, SSC full/half mistakes',
+            'TypingHub certificate with QR verification after the server-scored Level 30'
           ]
         },
         {
