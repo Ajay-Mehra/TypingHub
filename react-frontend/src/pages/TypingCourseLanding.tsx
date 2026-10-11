@@ -70,7 +70,17 @@ type PublicCoupon = {
   discountValue: number;
   validTo: string;
   appliesTo?: string[];
-  maxUses?: number;
+};
+
+/** A live catalog course the offer can price (id, title, current price). */
+type OfferCourse = { id: string; title: string; priceNumeric: number };
+
+/** The checkout price with this coupon, rounded exactly as the server does. */
+const offerPrice = (coupon: PublicCoupon, price: number) => {
+  const off = coupon.discountType === 'percentage'
+    ? Math.round((price * coupon.discountValue) / 100)
+    : coupon.discountValue;
+  return Math.max(0, price - Math.min(off, price));
 };
 
 const OFFER_ENDING_SOON_MS = 48 * 60 * 60 * 1000;
@@ -92,11 +102,11 @@ const timeLeftParts = (endMs: number, nowMs: number) => {
 /**
  * The live coupons from the admin Coupon Manager, beside the course list
  * heading: offer name, discount, a countdown to the coupon's real end date,
- * its real usage limit and a copyable code. Several rotate; nothing shows when
+ * the offer price of one course (computed as checkout does) and a copyable code. Several rotate; nothing shows when
  * none is active or once it ends, and nothing in the prerendered snapshot,
  * because an offer ends and crawler HTML would keep it.
  */
-const CourseOfferBadge: React.FC = () => {
+const CourseOfferBadge: React.FC<{ courses: OfferCourse[] }> = ({ courses }) => {
   const [coupons, setCoupons] = useState<PublicCoupon[]>([]);
   const [index, setIndex] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -136,6 +146,14 @@ const CourseOfferBadge: React.FC = () => {
   const t = timeLeftParts(new Date(coupon.validTo).getTime(), now);
   const endingSoon = t.left < OFFER_ENDING_SOON_MS;
   const endDate = new Date(coupon.validTo).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  // Price example: the Complete Typing Course when the coupon covers it, else
+  // the first course it covers.
+  const applies = (id: string) => (coupon.appliesTo || ['all']).includes('all') || (coupon.appliesTo || []).includes(id);
+  const example = courses.find((c) => c.id === 'complete-typing-course' && applies(c.id) && c.priceNumeric > 0)
+    || courses.find((c) => applies(c.id) && c.priceNumeric > 0);
+  const exampleLabel = example
+    ? `${example.id === 'complete-typing-course' ? 'Complete Course' : example.title}: ₹${example.priceNumeric} → ₹${offerPrice(coupon, example.priceNumeric)}`
+    : '';
 
   const copyCode = () => {
     const done = () => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); };
@@ -185,7 +203,7 @@ const CourseOfferBadge: React.FC = () => {
           <FontAwesomeIcon icon={copied ? faCheck : faCopy} aria-hidden="true" />
         </button>
         <span className="tcl-offer-note">
-          {copied ? 'Copied! Apply at checkout' : coupon.maxUses ? `Only ${coupon.maxUses} coupons` : 'Apply at checkout'}
+          {copied ? 'Copied! Apply at checkout' : exampleLabel || 'Apply at checkout'}
         </span>
       </div>
     </div>
@@ -618,7 +636,7 @@ const TypingCourseLanding: React.FC = () => {
                 </p>
               </div>
 
-              <CourseOfferBadge />
+              <CourseOfferBadge courses={courses} />
 
               {/* Slider Left/Right Navigation Buttons */}
               <div className="tcl-slider-nav-buttons">
