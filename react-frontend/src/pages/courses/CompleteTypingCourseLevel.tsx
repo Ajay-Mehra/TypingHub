@@ -30,6 +30,7 @@ import { useCourseProgress } from '../../course/useCourseProgress';
 import { fetchCoachTip } from '../../course/coachClient';
 import { missedKeys } from '../../components/course/lessonEngine';
 import { starsFor } from '../../course/stars';
+import { playKey, readSoundPref, writeSoundPref } from '../../components/course/keySound';
 import './CompleteTypingCourseLevel.css';
 
 export const COURSE_HOME = '/courses/complete-typing-course';
@@ -86,32 +87,22 @@ const GUIDE_IMAGES = [
   { src: wristPostureImg, alt: 'Wrists level and floating, not resting on the desk edge', caption: 'Keep wrists level' },
 ];
 
-/** Posture and finger pictures as small thumbnails; one opens large on request. */
-const PostureGuide: React.FC<{ defaultOpen: boolean }> = ({ defaultOpen }) => {
-  const [open, setOpen] = useState(defaultOpen);
+/** Posture and finger pictures as small thumbnails (below the fold, lazy); one opens large on request. */
+const PostureThumbs: React.FC = () => {
   const [zoom, setZoom] = useState<number | null>(null);
   const shown = zoom === null ? null : GUIDE_IMAGES[zoom];
   return (
     <>
-      <details className="ctl-card ctl-posture" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-        <summary>
-          <span>Posture and finger guide</span>
-          <span className="ctl-summary-hint" aria-hidden="true">{open ? 'Hide' : 'Show'}</span>
-        </summary>
-        {/* The pictures load only once the panel is opened. */}
-        {open ? (
-          <ul className="ctl-thumbs">
-            {GUIDE_IMAGES.map((img, i) => (
-              <li key={i}>
-                <button type="button" onClick={() => setZoom(i)} aria-label={`Enlarge: ${img.caption}`}>
-                  <img src={img.src} alt={img.alt} loading="lazy" decoding="async" width={160} height={104} />
-                  <span>{img.caption}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </details>
+      <ul className="theory-thumbs">
+        {GUIDE_IMAGES.map((img, i) => (
+          <li key={i}>
+            <button type="button" onClick={() => setZoom(i)} aria-label={`Enlarge: ${img.caption}`}>
+              <img src={img.src} alt={img.alt} loading="lazy" decoding="async" width={160} height={104} />
+              <span>{img.caption}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
       {shown ? (
         <div
           className="ctl-modal-overlay"
@@ -197,6 +188,15 @@ const CompleteTypingCourseLevel: React.FC = () => {
     : track === 'hindi-inscript'
       ? 'inscript'
       : level?.layout === 'krutidev' ? 'krutidev' : remingtonLayout;
+
+  // Key sound: the toggle sits in the level info card, as on the old page.
+  const [sound, setSound] = useState<boolean>(() => readSoundPref());
+  const toggleSound = () => {
+    const next = !sound;
+    setSound(next);
+    writeSoundPref(next);
+    if (next) playKey(false);
+  };
 
   const tp = track ? trackProgress(progress, track) : null;
   const completedHere = !!tp && tp.completedLevels.includes(levelNumber);
@@ -481,200 +481,246 @@ const CompleteTypingCourseLevel: React.FC = () => {
   const mode: 'lesson' | 'engine' | 'final' = isFinal ? 'final' : level.engine && level.mode !== 'lesson' ? 'engine' : 'lesson';
   const unitMeta = trackMeta.units.find((u) => u.unit === level.unit);
   const unitName = (level.unitTitle || unitMeta?.title || '').replace(/^Unit\s*\d+\s*[:·.-]?\s*/i, '');
+  const showLayoutToggle = track === 'hindi-remington' && level.layout !== 'krutidev';
+  const minutes = mode === 'engine' && engine?.timeLimit ? fmtMinutes(engine.timeLimit) : mode === 'final' ? fmtMinutes(LEVEL30_SECONDS) : `~${level.minutes || 5} min`;
 
   return (
-    <div className={`ctl-page${hindi ? ' is-hindi' : ''}`}>
+    <div className={`typing-course-level ctl-page${hindi ? ' is-hindi' : ''}`}>
       <Helmet>
         <title>{`Level ${level.id}: ${level.title} — ${trackMeta.label} — Complete Typing Course | TypingHub`}</title>
         <meta name="description" content={level.subtitle || `Level ${level.id} of the TypingHub Complete Typing Course.`} />
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
-      <div className="ctl-shell">
-        <div className="ctl-head">
-          <div className="ctl-head-main">
-            <img className="ctl-logo" src={LOGO_SRC} alt="" width={40} height={37} aria-hidden="true" />
-            <div className="ctl-head-text">
-            <div role="navigation" className="ctl-crumbs" aria-label="Breadcrumb">
-              <Link to={COURSE_HOME}>Complete Typing Course</Link>
-              <span aria-hidden="true">/</span>
-              <span>{trackMeta.label}</span>
-              <span aria-hidden="true">/</span>
-              <span>Unit {level.unit}{unitName ? ` · ${unitName}` : ''}</span>
-            </div>
-            <h1 className="ctl-title">
-              <span className="ctl-level-no">Level {level.id}</span>
-              {level.title}
-            </h1>
-            {level.subtitle ? <p className="ctl-subtitle">{level.subtitle}</p> : null}
-            {isSuperAdmin ? <p className="ctl-subtitle">Admin preview: progress and certificates are saved only for student accounts.</p> : null}
-            </div>
-          </div>
-          <div className="ctl-head-side">
-            {track === 'hindi-remington' && level.layout !== 'krutidev' ? (
-              <div className="ctl-layout" role="group" aria-label="Hindi keyboard layout">
-                <button type="button" className={hindiLayout === 'remington' ? 'is-on' : ''} aria-pressed={hindiLayout === 'remington'} onClick={() => chooseLayout('remington')}>Remington GAIL</button>
-                <button type="button" className={hindiLayout === 'krutidev' ? 'is-on' : ''} aria-pressed={hindiLayout === 'krutidev'} onClick={() => chooseLayout('krutidev')}>Kruti Dev</button>
-              </div>
+      {/* ── Top nav ── */}
+      <nav className="level-nav level-card" aria-label="Level">
+        <div className="level-nav-left">
+          <button type="button" className="level-back-btn" onClick={goBack}>← Back to Course</button>
+          <img className="level-nav-logo" src={LOGO_SRC} alt="" width={26} height={24} aria-hidden="true" />
+          <div className="level-breadcrumb">
+            <Link to={COURSE_HOME}>Complete Typing</Link>
+            {hindi ? (
+              <>
+                <span aria-hidden="true">›</span>
+                <span>{trackMeta.label}</span>
+              </>
             ) : null}
-            <div className="ctl-best" title={best ? `Best: ${best.wpm} WPM, ${best.acc}% first-try accuracy` : 'Not passed yet'}>
-              <Stars value={bestStars} size={18} label={`Best: ${bestStars} of 3 stars`} />
-              <span>{level.id} / {trackLevels.length}</span>
-            </div>
-            <button type="button" className="ctl-btn is-ghost" onClick={goBack}>← Back to course</button>
+            <span aria-hidden="true">›</span>
+            <strong>Level {level.id} — {level.title}</strong>
           </div>
         </div>
+        <div className="level-nav-right">
+          {showLayoutToggle ? (
+            <div className="level-layout-toggle" role="group" aria-label="Hindi keyboard layout">
+              <button type="button" className={hindiLayout === 'remington' ? 'is-on' : ''} aria-pressed={hindiLayout === 'remington'} onClick={() => chooseLayout('remington')}>Remington GAIL</button>
+              <button type="button" className={hindiLayout === 'krutidev' ? 'is-on' : ''} aria-pressed={hindiLayout === 'krutidev'} onClick={() => chooseLayout('krutidev')}>Kruti Dev</button>
+            </div>
+          ) : null}
+          <span className="level-phase-badge">Unit {level.unit}{unitName ? ` — ${unitName}` : ''}</span>
+          <span className="level-counter-pill">Level {level.id} / {trackLevels.length}</span>
+        </div>
+      </nav>
 
-        <div className="ctl-grid">
-          <section className="ctl-main" aria-label={`Level ${level.id}`}>
-            {mode === 'lesson' ? (
-              screens.length ? (
-                <LessonRunner
-                  key={`${track}-${level.id}-${hindiLayout || 'en'}`}
-                  track={track}
-                  level={level}
-                  screens={screens}
-                  hindiLayout={hindiLayout}
-                  onLevelComplete={onLessonComplete}
-                  onNext={goNext}
-                  nextLabel={nextLevel ? `Next: Level ${nextLevel.id}` : 'Back to course'}
-                  onBack={goBack}
-                  allScreensOpen={completedHere || isSuperAdmin}
-                  coachNote={coachNote}
-                />
-              ) : (
-                <div className="ctl-card ctl-missing"><p>This level has no screens yet.</p></div>
-              )
-            ) : null}
+      {/* ── Level info card ── */}
+      <div className="level-info-card level-card">
+        <div className="level-info-title-group">
+          <div className="level-info-number">Level {level.id}</div>
+          <h1 className="level-info-title">{level.title}</h1>
+          {level.subtitle ? (
+            <>
+              <span className="level-info-divider" aria-hidden="true">—</span>
+              <p className="level-info-subtitle" title={level.subtitle}>{level.subtitle}</p>
+            </>
+          ) : null}
+        </div>
+        <div className="level-info-stats">
+          <span className="level-stat-badge">{minutes}</span>
+          <span className="level-stat-badge">Target {level.pass.minWpm} WPM</span>
+          <span className="level-stat-badge">{level.pass.minAccuracy}% first try</span>
+          <span
+            className="level-stat-badge is-stars"
+            title={best ? `Best: ${best.wpm} WPM, ${best.acc}% first-try accuracy` : 'Not passed yet'}
+          >
+            <Stars value={bestStars} size={14} label={`Best: ${bestStars} of 3 stars`} />
+          </span>
+          {mode === 'lesson' ? (
+            <button
+              type="button"
+              className={`level-sound-toggle-badge${sound ? ' active' : ''}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={toggleSound}
+              aria-pressed={sound}
+              title="Key sound"
+            >
+              Sound: {sound ? 'ON' : 'OFF'}
+            </button>
+          ) : null}
+        </div>
+      </div>
+      {isSuperAdmin ? <p className="level-admin-note">Admin preview: progress and certificates are saved only for student accounts.</p> : null}
 
-            {mode === 'engine' && engineConfig ? (
-              <div className="ctl-engine">
-                <section className={`ctl-card ctl-rule${engineRunning ? ' is-collapsed' : ''}`} aria-labelledby="ctl-rule-title">
-                  <div className="ctl-rule-head">
-                    <span className="ctl-chip">Exam skill</span>
-                    <h2 id="ctl-rule-title">How {rule.exam} judges this attempt</h2>
-                  </div>
-                  {!engineRunning ? (
-                    <>
-                      {engine?.ruleNote ? <p className="ctl-rule-note">{engine.ruleNote}</p> : null}
-                      <ul className="ctl-rule-list">
-                        {rule.explain.map((line, i) => <li key={i}>{line}</li>)}
-                      </ul>
-                      <dl className="ctl-rule-facts">
-                        <div><dt>Time</dt><dd>{fmtMinutes(engine?.timeLimit || 0)}</dd></div>
-                        <div><dt>Backspace</dt><dd>{engine?.disableBackspace ? 'Off (append only)' : 'On'}</dd></div>
-                        <div><dt>Exam cut-off</dt><dd>{engineConfig?.qualificationCriteria.minWpm} WPM · {engineConfig?.qualificationCriteria.minAccuracy}%</dd></div>
-                        <div><dt>Three stars</dt><dd>{level.goal.wpm} WPM · {level.goal.accuracy}%</dd></div>
-                      </dl>
-                      <p className="ctl-rule-start">Press <strong>Start</strong> in the test below when you are ready. The clock runs the full time, as in the exam.</p>
-                    </>
-                  ) : null}
-                </section>
+      {/* ── Typing area ── */}
+      {mode === 'lesson' ? (
+        screens.length ? (
+          <LessonRunner
+            key={`${track}-${level.id}-${hindiLayout || 'en'}`}
+            variant="classic"
+            track={track}
+            level={level}
+            screens={screens}
+            hindiLayout={hindiLayout}
+            onLevelComplete={onLessonComplete}
+            onNext={goNext}
+            nextLabel={nextLevel ? `Next: Level ${nextLevel.id}` : 'Back to course'}
+            onBack={goBack}
+            allScreensOpen={completedHere || isSuperAdmin}
+            coachNote={coachNote}
+            sound={sound}
+            onSoundChange={setSound}
+          />
+        ) : (
+          <div className="ctl-card ctl-missing"><p>This level has no screens yet.</p></div>
+        )
+      ) : null}
 
-                {engineResult ? (
-                  <div className={`ctl-card ctl-engine-result${engineResult.passed ? ' is-pass' : ' is-fail'}`} ref={engineResultRef} tabIndex={-1} role="status" aria-live="polite">
-                    <Stars value={engineResult.stars} />
-                    <div className="ctl-engine-result-text">
-                      <strong>{engineResult.passed ? 'Level passed' : 'Not passed yet'}</strong>
-                      <span>
-                        {Math.round(engineResult.netWpm)} WPM net · {Math.round(engineResult.accuracy)}% accuracy
-                        {engineResult.passed ? '' : ` · needs the ${rule.exam} cut-off and ${level.pass.minAccuracy}% accuracy`}
-                      </span>
-                    </div>
-                    {coachNote ? <p className="ctl-coach"><span className="lr-note-tag">Coach (beta)</span>{coachNote}</p> : null}
-                    {engineResult.passed ? (
-                      <button type="button" className="ctl-btn is-primary" onClick={goNext}>{nextLevel ? `Next: Level ${nextLevel.id}` : 'Back to course'} →</button>
-                    ) : (
-                      <span className="ctl-engine-retry">Restart the test below to try again.</span>
-                    )}
-                  </div>
-                ) : null}
-
-                <div className="ctl-engine-box">
-                  <TypingEngine
-                    config={engineConfig}
-                    hideDurationSelector
-                    hidePassageSelector={false}
-                    onStart={onEngineStart}
-                    onTestComplete={onEngineComplete}
-                  />
-                </div>
+      {mode === 'engine' && engineConfig ? (
+        <div className="level-body typing-engine-mode">
+          <div className="ctl-engine">
+            <section className={`ctl-card ctl-rule${engineRunning ? ' is-collapsed' : ''}`} aria-labelledby="ctl-rule-title">
+              <div className="ctl-rule-head">
+                <span className="ctl-chip">Exam skill</span>
+                <h2 id="ctl-rule-title">How {rule.exam} judges this attempt</h2>
               </div>
-            ) : null}
-
-            {mode === 'engine' && !engineConfig ? (
-              <div className="ctl-card ctl-missing"><p>This exam level is not set up yet.</p></div>
-            ) : null}
-
-            {mode === 'final' && level30Config ? (
-              <div className="ctl-engine">
-                <section className="ctl-card ctl-rule" aria-labelledby="ctl-final-title">
-                  <div className="ctl-rule-head">
-                    <span className="ctl-chip is-final">Final assessment</span>
-                    <h2 id="ctl-final-title">Certificate attempt: {LEVEL30_PASS.minWpm} WPM at {LEVEL30_PASS.minAccuracy}% accuracy</h2>
-                  </div>
-                  <p className="ctl-rule-note">
-                    A {LEVEL30_SECONDS / 60}-minute test on a course passage. The server times and scores the attempt again; a pass unlocks your TypingHub course certificate.
-                  </p>
-                </section>
-                <div className="ctl-engine-box">
-                  <TypingEngine
-                    config={{ ...level30Config, onTestComplete: handleTypingEngineComplete }}
-                    hideDurationSelector={true}
-                    hidePassageSelector={false}
-                    backButton={
-                      <button className="btn btn-secondary level-back-to-course" onClick={() => navigate(COURSE_HOME)}>
-                        <span>← Back to Course</span>
-                      </button>
-                    }
-                    onStart={handleTypingEngineStart}
-                    onTestComplete={handleTypingEngineComplete}
-                  />
-                </div>
-              </div>
-            ) : null}
-          </section>
-
-          <aside className="ctl-aside" aria-label="Level guide">
-            <section className="ctl-card ctl-targets" aria-labelledby="ctl-targets-title">
-              <h2 id="ctl-targets-title">Targets</h2>
-              <ul>
-                <li><Stars value={1} size={14} label="One star" /> <span>Pass: {level.pass.minAccuracy}% first try · {level.pass.minWpm} WPM</span></li>
-                <li><Stars value={2} size={14} label="Two stars" /> <span>{level.goal.accuracy}% first try</span></li>
-                <li><Stars value={3} size={14} label="Three stars" /> <span>{level.goal.accuracy}% and {level.goal.wpm} WPM</span></li>
-              </ul>
-              {best ? <p className="ctl-best-line">Your best: {best.wpm} WPM · {best.acc}% first try</p> : null}
-              <p className="ctl-fine">First-try accuracy counts a key that was wrong and then fixed with Backspace as a mistake.</p>
+              {!engineRunning ? (
+                <>
+                  {engine?.ruleNote ? <p className="ctl-rule-note">{engine.ruleNote}</p> : null}
+                  <ul className="ctl-rule-list">
+                    {rule.explain.map((line, i) => <li key={i}>{line}</li>)}
+                  </ul>
+                  <dl className="ctl-rule-facts">
+                    <div><dt>Time</dt><dd>{fmtMinutes(engine?.timeLimit || 0)}</dd></div>
+                    <div><dt>Backspace</dt><dd>{engine?.disableBackspace ? 'Off (append only)' : 'On'}</dd></div>
+                    <div><dt>Exam cut-off</dt><dd>{engineConfig?.qualificationCriteria.minWpm} WPM · {engineConfig?.qualificationCriteria.minAccuracy}%</dd></div>
+                    <div><dt>Three stars</dt><dd>{level.goal.wpm} WPM · {level.goal.accuracy}%</dd></div>
+                  </dl>
+                  <p className="ctl-rule-start">Press <strong>Start</strong> in the test below when you are ready. The clock runs the full time, as in the exam.</p>
+                </>
+              ) : null}
             </section>
 
-            {level.newKeys.length ? (
-              <section className="ctl-card ctl-newkeys" aria-labelledby="ctl-newkeys-title">
-                <h2 id="ctl-newkeys-title">New keys</h2>
-                <p>{level.newKeys.map((k) => <kbd key={k}>{k === ' ' || k === 'space' ? 'Space' : k}</kbd>)}</p>
-              </section>
+            {engineResult ? (
+              <div className={`ctl-card ctl-engine-result${engineResult.passed ? ' is-pass' : ' is-fail'}`} ref={engineResultRef} tabIndex={-1} role="status" aria-live="polite">
+                <Stars value={engineResult.stars} />
+                <div className="ctl-engine-result-text">
+                  <strong>{engineResult.passed ? 'Level passed' : 'Not passed yet'}</strong>
+                  <span>
+                    {Math.round(engineResult.netWpm)} WPM net · {Math.round(engineResult.accuracy)}% accuracy
+                    {engineResult.passed ? '' : ` · needs the ${rule.exam} cut-off and ${level.pass.minAccuracy}% accuracy`}
+                  </span>
+                </div>
+                {coachNote ? <p className="ctl-coach"><span className="lr-note-tag">Coach (beta)</span>{coachNote}</p> : null}
+                {engineResult.passed ? (
+                  <button type="button" className="ctl-btn is-primary" onClick={goNext}>{nextLevel ? `Next: Level ${nextLevel.id}` : 'Back to course'} →</button>
+                ) : (
+                  <span className="ctl-engine-retry">Restart the test below to try again.</span>
+                )}
+              </div>
             ) : null}
 
+            <div className="ctl-engine-box typing-engine-wrapper">
+              <TypingEngine
+                config={engineConfig}
+                hideDurationSelector
+                hidePassageSelector={false}
+                onStart={onEngineStart}
+                onTestComplete={onEngineComplete}
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {mode === 'engine' && !engineConfig ? (
+        <div className="ctl-card ctl-missing"><p>This exam level is not set up yet.</p></div>
+      ) : null}
+
+      {mode === 'final' && level30Config ? (
+        <div className="level-body typing-engine-mode">
+          <div className="ctl-engine">
+            <section className="ctl-card ctl-rule" aria-labelledby="ctl-final-title">
+              <div className="ctl-rule-head">
+                <span className="ctl-chip is-final">Final assessment</span>
+                <h2 id="ctl-final-title">Certificate attempt: {LEVEL30_PASS.minWpm} WPM at {LEVEL30_PASS.minAccuracy}% accuracy</h2>
+              </div>
+              <p className="ctl-rule-note">
+                A {LEVEL30_SECONDS / 60}-minute test on a course passage. The server times and scores the attempt again; a pass unlocks your TypingHub course certificate.
+              </p>
+            </section>
+            <div className="ctl-engine-box typing-engine-wrapper">
+              <TypingEngine
+                config={{ ...level30Config, onTestComplete: handleTypingEngineComplete }}
+                hideDurationSelector={true}
+                hidePassageSelector={false}
+                backButton={
+                  <button className="btn btn-secondary level-back-to-course" onClick={() => navigate(COURSE_HOME)}>
+                    <span>← Back to Course</span>
+                  </button>
+                }
+                onStart={handleTypingEngineStart}
+                onTestComplete={handleTypingEngineComplete}
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* ── Lesson guide (below the typing area) ── */}
+      <section className="level-theory-section level-card" aria-labelledby="level-theory-title">
+        <h2 id="level-theory-title" className="level-theory-heading">Level {level.id} guide</h2>
+        <div className="theory-grid">
+          <div className="theory-card is-targets">
+            <h3>Targets</h3>
+            <ul className="theory-stars">
+              <li><Stars value={1} size={13} label="One star" /> <span>Pass: {level.pass.minAccuracy}% first try · {level.pass.minWpm} WPM</span></li>
+              <li><Stars value={2} size={13} label="Two stars" /> <span>{level.goal.accuracy}% first try</span></li>
+              <li><Stars value={3} size={13} label="Three stars" /> <span>{level.goal.accuracy}% and {level.goal.wpm} WPM</span></li>
+            </ul>
+            {best ? <p className="theory-best">Your best: {best.wpm} WPM · {best.acc}% first try</p> : null}
+            <p className="theory-fine">First-try accuracy counts a key that was wrong and then fixed with Backspace as a mistake.</p>
+          </div>
+
+          <div className="theory-card is-tips">
+            {level.newKeys.length ? (
+              <>
+                <h3>New keys</h3>
+                <p className="theory-keys">
+                  {level.newKeys.map((k) => <kbd key={k}>{k === ' ' || k === 'space' ? 'Space' : k}</kbd>)}
+                </p>
+              </>
+            ) : null}
             {level.tips.length ? (
-              <section className="ctl-card ctl-tips" aria-labelledby="ctl-tips-title">
-                <h2 id="ctl-tips-title">Tips</h2>
-                <ul>
+              <>
+                <h3>Tips</h3>
+                <ul className="theory-tips">
                   {level.tips.map((tip, i) => <li key={i}>{tip}</li>)}
                 </ul>
-              </section>
+              </>
             ) : null}
+          </div>
 
-            <PostureGuide defaultOpen={level.id === 1 && mode === 'lesson'} />
-
-            <Link className="ctl-card ctl-practice-link" to={practicePath(track)}>
+          <div className="theory-card is-posture">
+            <h3>Posture and fingers</h3>
+            <PostureThumbs />
+            <Link className="theory-practice-link" to={practicePath(track)}>
               <span>
                 <strong>Weak-key practice</strong>
                 <small>A short drill built from the keys you miss most</small>
               </span>
               <span aria-hidden="true">→</span>
             </Link>
-          </aside>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* ── Level 30 Graduation Modal ── */}
       {showLevel30GraduationModal && level30Results && (

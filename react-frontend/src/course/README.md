@@ -22,6 +22,8 @@ Weak-key practice: `/courses/complete-typing-course/practice/:track`.
 ### Lessons
 A lesson level is 3–6 short screens (`newkey` → `drill` → `words` → `sentence` → `check`). Each screen shows a small result card; the level result is the **check** screen. Hints fade: units 1–2 full keyboard + finger cue, units 3–5 hints on error, then off; every check screen from unit 3 has hints off.
 
+Level page layout (owner's choice, 11 Oct 2026): the level page keeps the owner's earlier layout — top `level-nav` + `level-info-card`, then a 70/30 `level-body`: left the single-line text strip (`components/course/StripText.tsx`), the owner's `components/typing/KeyboardFingerChart.tsx` (next key, Shift to hold, `hindiLayout` Devanagari caps) and Start/Pause/Restart; right four live boxes (WPM, first-try accuracy, errors, time) and `HandsGuide.tsx` (hands picture with the active finger, weak-finger tracker). The screen result opens as the `result-modal-overlay`; tips, posture thumbnails and the weak-key link sit in the guide card below. This is `LessonRunner variant="classic"`; weak-key practice still uses the default `panel` runner. The typing area must fit a 1366×768 laptop without scrolling (keys 34px, 31px under 680px height).
+
 ### Pass and stars (src/course/stars.ts)
 First-try accuracy (a wrong key fixed with Backspace still counts) and net WPM on the check screen. ★ = pass floor (≥90% from L1; see level JSON), ★★ = goal accuracy (97%), ★★★ = goal accuracy + goal speed. Engine levels with an exam rule also need the rule to qualify. Levels already completed before v2 stay completed.
 

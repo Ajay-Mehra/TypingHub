@@ -1,4 +1,7 @@
 /* Complete Typing Course v2: level page and weak-key practice page.
+   The level page (.typing-course-level) uses the owner's earlier layout,
+   restored at the end of this file; .ctl-* rules serve the practice page,
+   the exam-skill and final levels, and the modals.
    Type scale, spacing, radii and shadows follow Home.css (#home-page tokens)
    so the course reads as the same website. The page does not use .th-scope,
    whose `*` font rule would override the passage fonts. */
@@ -98,19 +101,6 @@
   letter-spacing: -0.2px;
   color: var(--gov-text);
 }
-.ctl-level-no {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 9px;
-  border-radius: 999px;
-  background: var(--gov-primary);
-  color: #ffffff;
-  font-size: var(--fs-pill);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
 .ctl-subtitle {
   margin: 1px 0 0;
   font-size: var(--fs-body);
@@ -122,44 +112,6 @@
   gap: 8px;
   flex-wrap: wrap;
 }
-.ctl-best {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: var(--btn-h-sm);
-  padding: 0 12px;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 1px solid var(--gov-border);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--gov-muted);
-  font-variant-numeric: tabular-nums;
-}
-.ctl-layout {
-  display: inline-flex;
-  padding: 2px;
-  border-radius: var(--r-sm);
-  background: #ffffff;
-  border: 1px solid var(--gov-border);
-}
-.ctl-layout button {
-  height: 28px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--gov-muted);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  cursor: pointer;
-}
-.ctl-layout button.is-on {
-  background: var(--accent-soft);
-  color: var(--gov-primary);
-  box-shadow: inset 0 0 0 1px var(--accent-line);
-}
-
 /* ── Buttons (Home: 38px, 8px radius, 13.5px) ───────────────────────── */
 .ctl-btn {
   display: inline-flex;
@@ -197,11 +149,7 @@
   padding: 0 20px;
   font-size: var(--fs-body);
 }
-.ctl-btn:focus-visible,
-.ctl-layout button:focus-visible,
-.ctl-posture summary:focus-visible,
-.ctl-thumbs button:focus-visible,
-.ctl-practice-link:focus-visible {
+.ctl-btn:focus-visible {
   outline: 3px solid rgba(37, 99, 235, 0.45);
   outline-offset: 2px;
 }
@@ -243,140 +191,11 @@
   line-height: 1.35;
   color: var(--gov-text);
 }
-.ctl-targets ul,
-.ctl-tips ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.ctl-targets li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fs-card);
-  color: var(--gov-text);
-}
-.ctl-targets li .lr-stars {
-  flex: 0 0 auto;
-}
 .ctl-best-line {
   margin: 8px 0 0;
   font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--gov-primary);
-}
-.ctl-fine {
-  margin: 6px 0 0;
-  font-size: var(--fs-sm);
-  line-height: 1.45;
-  color: #64748b;
-}
-.ctl-tips li {
-  position: relative;
-  padding-left: 14px;
-  font-size: var(--fs-card);
-  line-height: 1.5;
-  color: var(--gov-subtext);
-}
-.ctl-tips li::before {
-  content: '';
-  position: absolute;
-  left: 1px;
-  top: 0.62em;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #93c5fd;
-}
-.ctl-newkeys p {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin: 0;
-}
-.ctl-newkeys kbd {
-  display: inline-grid;
-  place-items: center;
-  min-width: 30px;
-  height: 30px;
-  padding: 0 8px;
-  box-sizing: border-box;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--accent-line);
-  border-bottom-width: 3px;
-  background: var(--accent-soft);
-  color: var(--gov-primary);
-  font-family: 'TH Exam Arial', Arial, sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-}
-.ctl-page.is-hindi .ctl-newkeys kbd {
-  font-family: 'Mangal', 'Nirmala UI', 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Segoe UI', Arial, sans-serif;
-  font-weight: 500;
-}
-
-/* Posture guide: small thumbnails, one opens large on request. */
-.ctl-posture {
-  padding: 0;
-}
-.ctl-posture summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  list-style: none;
-  cursor: pointer;
-  font-size: var(--fs-body);
-  font-weight: 750;
-  color: var(--gov-text);
-  border-radius: var(--r-md);
-}
-.ctl-posture summary::-webkit-details-marker {
-  display: none;
-}
-.ctl-summary-hint {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: #2563eb;
-}
-.ctl-thumbs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0 14px 14px;
-  list-style: none;
-}
-.ctl-thumbs button {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  cursor: zoom-in;
-}
-.ctl-thumbs img {
-  display: block;
-  width: 100%;
-  max-width: 180px;
-  height: auto;
-  aspect-ratio: 160 / 104;
-  object-fit: cover;
-  border-radius: var(--r-sm);
-  border: 1px solid #edf1f6;
-  background: #f8fafc;
-}
-.ctl-thumbs span {
-  font-size: var(--fs-pill);
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--gov-subtext);
 }
 .ctl-zoom {
   position: relative;
@@ -400,34 +219,6 @@
   margin-top: 8px;
   font-size: var(--fs-card);
   color: var(--gov-subtext);
-}
-
-.ctl-practice-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--gov-text);
-  transition: border-color 150ms ease;
-}
-.ctl-practice-link:hover {
-  border-color: var(--gov-border-strong);
-}
-.ctl-practice-link strong {
-  display: block;
-  font-size: var(--fs-body);
-  font-weight: 750;
-}
-.ctl-practice-link small {
-  display: block;
-  margin-top: 2px;
-  font-size: var(--fs-sm);
-  color: var(--gov-muted);
-}
-.ctl-practice-link > span[aria-hidden='true'] {
-  color: #2563eb;
-  font-weight: 700;
 }
 
 /* ── Engine levels ───────────────────────────────────────────────────── */
@@ -798,4 +589,1242 @@
   .ctl-aside {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* ============================================================
+   Level page: the owner's layout (restored from d8d8f8f: top nav,
+   level info card, 70/30 body with the single-line text strip, finger
+   chart keyboard and controls on the left, live stats and the hands
+   guide on the right, the lesson guide below). Scoped to
+   .typing-course-level; sizes follow Home.css (20/16/13.5/13/12.5/10.5)
+   and the typing area fits a 1366×768 laptop screen.
+   ============================================================ */
+.typing-course-level {
+  --gov-bg: #ffffff;
+  --gov-surface: #f8fafc;
+  --gov-border: #cbd5e1;
+  --gov-text: #0f172a;
+  --gov-subtext: #475569;
+  --gov-primary: #1e3a8a;
+  --gov-primary-hover: #1e40af;
+  --gov-primary-lt: #eff6ff;
+  --gov-radius: 8px;
+  --gov-gap: 6px;
+  --icon-green: #2e7d32;
+  --lc-text-size: 22px;
+  --lc-hindi-size: 25px;
+  --lc-key-h: 36px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--gov-gap);
+  padding: 8px clamp(12px, 2vw, 24px) 24px;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+.typing-course-level > .level-nav,
+.typing-course-level > .level-info-card,
+.typing-course-level > .level-admin-note,
+.typing-course-level > .lr-classic,
+.typing-course-level > .level-body,
+.typing-course-level > .level-theory-section,
+.typing-course-level > .ctl-missing {
+  width: 100%;
+  max-width: 1480px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+/* ── Shared card base ── */
+.typing-course-level .level-card {
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(203, 213, 225, 0.95);
+  border-radius: var(--gov-radius);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+/* ── Top nav ── */
+.typing-course-level .level-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px clamp(12px, 2vw, 18px);
+  flex-wrap: wrap;
+}
+.typing-course-level .level-nav-left,
+.typing-course-level .level-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.typing-course-level .level-nav-right {
+  flex-wrap: wrap;
+}
+.typing-course-level .level-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--gov-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--gov-subtext);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.typing-course-level .level-back-btn:hover {
+  border-color: var(--gov-primary);
+  color: var(--gov-primary);
+}
+.typing-course-level .level-nav-logo {
+  flex: 0 0 auto;
+  width: 26px;
+  height: auto;
+  border-radius: 6px;
+}
+.typing-course-level .level-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  color: var(--gov-subtext);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.typing-course-level .level-breadcrumb a {
+  color: var(--gov-subtext);
+  text-decoration: none;
+}
+.typing-course-level .level-breadcrumb a:hover {
+  color: var(--gov-primary);
+}
+.typing-course-level .level-breadcrumb strong {
+  color: var(--gov-text);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.typing-course-level .level-counter-pill,
+.typing-course-level .level-phase-badge {
+  font-size: var(--fs-pill);
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 12px;
+  white-space: nowrap;
+}
+.typing-course-level .level-counter-pill {
+  color: var(--gov-primary);
+  background: var(--gov-primary-lt);
+  border: 1px solid #bfdbfe;
+}
+.typing-course-level .level-phase-badge {
+  color: var(--icon-green);
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+.typing-course-level .level-layout-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+}
+.typing-course-level .level-layout-toggle button {
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--gov-subtext);
+  font-size: var(--fs-pill);
+  font-weight: 700;
+  cursor: pointer;
+}
+.typing-course-level .level-layout-toggle button.is-on {
+  background: #fff;
+  color: var(--gov-primary);
+  box-shadow: 0 0 0 1px #bfdbfe;
+}
+
+/* ── Level info card ── */
+.typing-course-level .level-info-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px clamp(12px, 2vw, 18px);
+  border-top: 3px solid var(--gov-primary);
+  flex-wrap: wrap;
+}
+.typing-course-level .level-info-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.typing-course-level .level-info-number {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--gov-primary-lt);
+  border: 1px solid #bfdbfe;
+  color: var(--gov-primary);
+  font-size: var(--fs-pill);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.typing-course-level .level-info-title {
+  margin: 0;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--gov-text);
+  white-space: nowrap;
+}
+.typing-course-level .level-info-divider {
+  flex-shrink: 0;
+  color: var(--gov-border);
+}
+.typing-course-level .level-info-subtitle {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--fs-card);
+  color: var(--gov-subtext);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.typing-course-level .level-info-stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.typing-course-level .level-stat-badge,
+.typing-course-level .level-sound-toggle-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  color: var(--gov-text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.typing-course-level .level-stat-badge.is-stars {
+  padding: 0 8px;
+}
+.typing-course-level .level-sound-toggle-badge {
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.typing-course-level .level-sound-toggle-badge:hover,
+.typing-course-level .level-sound-toggle-badge.active {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #1e3a8a;
+}
+.typing-course-level .level-admin-note {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--gov-subtext);
+}
+
+/* ── 70 / 30 body ── */
+.typing-course-level .level-body {
+  display: grid;
+  grid-template-columns: minmax(0, 70fr) minmax(300px, 30fr);
+  gap: var(--gov-gap);
+  align-items: stretch;
+  min-width: 0;
+}
+.typing-course-level .level-body.typing-engine-mode {
+  display: block;
+}
+.typing-course-level .typing-engine-wrapper {
+  width: 100%;
+  min-width: 0;
+}
+.typing-course-level .typing-test-container {
+  width: 100% !important;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.typing-course-level .btn.level-back-to-course {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.typing-course-level .level-left,
+.typing-course-level .level-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gov-gap);
+  min-width: 0;
+}
+/* The keyboard and the hands guide take the rest of their column, so both columns end together. */
+.typing-course-level .level-left > .keyboard-section,
+.typing-course-level .level-right > .level-hands-card {
+  flex: 1 1 auto;
+}
+
+/* ── Typing section ── */
+.typing-course-level .typing-section {
+  overflow: hidden;
+}
+.typing-course-level .level-typing-area {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px 10px;
+  box-sizing: border-box;
+}
+.typing-course-level .level-typing-area > * {
+  flex-shrink: 0;
+}
+.typing-course-level .lc-steprow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  /* One line whatever the number of screens: the title shortens, nothing
+     drops to a second line and pushes the strip and keyboard down. */
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.typing-course-level .lc-steprow > * {
+  flex-shrink: 0;
+}
+.typing-course-level .lc-steprow .lc-screen-title,
+.typing-course-level .lc-steprow .lc-target {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Five or six screens: only the current step keeps its label. */
+.typing-course-level .lc-steps.is-many .lr-step:not(.is-now) .lr-step-label {
+  display: none;
+}
+.typing-course-level .lc-steps.is-many .lr-step:not(.is-now) {
+  padding: 0 3px;
+}
+.typing-course-level .lc-steps {
+  gap: 2px;
+  padding-right: 8px;
+  margin-right: 2px;
+  border-right: 1px solid #e2e8f0;
+}
+.typing-course-level .lc-steps .lr-step {
+  height: 26px;
+  gap: 5px;
+  padding: 0 8px 0 3px;
+}
+.typing-course-level .lc-steps .lr-step-dot {
+  width: 20px;
+  height: 20px;
+}
+.typing-course-level .lc-screen-title {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--gov-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.typing-course-level .lc-target {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--gov-subtext);
+  white-space: nowrap;
+}
+.typing-course-level .lc-start {
+  margin-left: auto;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--gov-primary);
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  animation: lr-fade-in 240ms ease both;
+}
+
+.typing-course-level .typing-container {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.typing-course-level .text-display {
+  position: relative;
+  height: 54px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  background: var(--gov-surface);
+  border: 1px solid var(--gov-border);
+  border-radius: var(--gov-radius);
+  overflow: hidden;
+  cursor: text;
+}
+.typing-course-level .typing-section:focus-within .text-display {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+.typing-course-level .text-content-wrapper {
+  position: relative;
+  white-space: nowrap;
+  width: max-content;
+  min-width: 100%;
+  transition: transform 0.15s ease-out;
+}
+.typing-course-level .text-flow {
+  display: inline;
+  white-space: nowrap;
+}
+.typing-course-level .char {
+  position: relative;
+  display: inline-block;
+  font-family: 'TH Exam Arial', Arial, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  font-size: var(--lc-text-size);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.5px;
+  border-radius: 3px;
+}
+.typing-course-level .text-display.is-hindi .char {
+  font-family: 'Mangal', 'Nirmala UI', 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Segoe UI', Arial, sans-serif;
+  font-size: var(--lc-hindi-size);
+  line-height: 1.45;
+}
+.typing-course-level .char.pending { color: var(--gov-text); }
+.typing-course-level .char.correct { color: var(--icon-green); font-weight: 600; }
+.typing-course-level .char.correct.fixed {
+  color: #b45309;
+  text-decoration: underline dotted rgba(180, 83, 9, 0.6);
+  text-underline-offset: 5px;
+}
+.typing-course-level .char.wrong { color: #dc2626; background: #fee2e2; }
+.typing-course-level .char.wrong.is-space { background: #fca5a5; }
+.typing-course-level .char.current {
+  background: var(--gov-primary);
+  color: #fff;
+}
+.typing-course-level .lr-classic[data-phase='ready'] .char.current {
+  animation: lc-current 1.4s ease-in-out infinite;
+}
+@keyframes lc-current {
+  50% { background: #3b5bb5; }
+}
+/* Newkey screens: boxed characters, a little larger */
+.typing-course-level .text-display.is-block {
+  height: 64px;
+}
+.typing-course-level .text-display.is-block .char {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 50px;
+  margin-right: 6px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 26px;
+  line-height: 1;
+  vertical-align: middle;
+}
+.typing-course-level .text-display.is-block .char.is-space {
+  min-width: 30px;
+  color: #cbd5e1;
+  font-size: 18px;
+}
+.typing-course-level .text-display.is-block .char.correct { background: #f0fdf4; border-color: #bbf7d0; }
+.typing-course-level .text-display.is-block .char.wrong { background: #fef2f2; border-color: #fca5a5; }
+.typing-course-level .text-display.is-block .char.current { border-color: var(--gov-primary); background: var(--gov-primary); }
+.typing-course-level .char-keys {
+  margin-top: 2px;
+  font-family: 'TH Exam Arial', Arial, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+}
+.typing-course-level .lc-refocus {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  border: 0;
+  border-radius: var(--gov-radius);
+  background: rgba(255, 251, 235, 0.92);
+  color: #92400e;
+  font-size: var(--fs-card);
+  font-weight: 700;
+  cursor: pointer;
+}
+.typing-course-level .typing-input-hidden {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  resize: none;
+  overflow: hidden;
+  font-size: 16px;
+  caret-color: transparent;
+}
+.typing-course-level .lc-hindi-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 26px;
+}
+.typing-course-level .lc-keypath {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--gov-subtext);
+  white-space: nowrap;
+}
+.typing-course-level .lc-keypath-char {
+  margin-right: 2px;
+  font-family: 'Mangal', 'Nirmala UI', 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Segoe UI', Arial, sans-serif;
+  font-size: 19px;
+  color: var(--gov-text);
+}
+.typing-course-level .lc-keypath kbd,
+.typing-course-level .level-hands-cue kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  border: 1px solid #cbd5e1;
+  border-bottom-width: 2px;
+  background: #fff;
+  font-family: 'TH Exam Arial', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gov-text);
+}
+.typing-course-level .lc-keypath kbd.is-now {
+  background: var(--gov-primary);
+  border-color: var(--gov-primary);
+  color: #fff;
+}
+.typing-course-level .lc-keypath kbd.is-done {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: var(--icon-green);
+}
+.typing-course-level .lc-arrow { color: #cbd5e1; }
+.typing-course-level .lc-keypath-quiet { color: #94a3b8; }
+.typing-course-level .lc-typed {
+  margin: 0;
+  min-height: 0;
+  min-width: 0;
+}
+.typing-course-level .lc-typed .lr-typed-text {
+  font-size: 16px;
+}
+.typing-course-level .level-progress-track {
+  height: 5px;
+  background: #e2e8f0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.typing-course-level .level-progress-fill {
+  height: 100%;
+  background: var(--gov-primary);
+  border-radius: 3px;
+  transition: width 0.2s ease;
+}
+.typing-course-level .lc-notice,
+.typing-course-level .lc-touch-note {
+  padding: 5px 10px;
+  font-size: var(--fs-sm);
+}
+
+/* ── Keyboard section (compact: the whole typing area fits a 1366×768 laptop) ── */
+.typing-course-level .keyboard-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  background: #f0f2f5;
+  padding: 5px;
+}
+.typing-course-level .keyboard-finger-chart-container {
+  gap: 0;
+  margin-bottom: 0;
+}
+.typing-course-level .chart-wrapper {
+  padding: 6px;
+  border-radius: var(--gov-radius);
+  box-shadow: none;
+}
+.typing-course-level .keyboard-chart {
+  gap: 4px;
+  margin-bottom: 0;
+}
+.typing-course-level .chart-row {
+  height: var(--lc-key-h);
+  gap: 4px;
+}
+.typing-course-level .chart-key {
+  border-radius: 6px;
+}
+.typing-course-level .chart-key,
+.typing-course-level .key-label {
+  font-size: 12px;
+}
+.typing-course-level .chart-key.has-bump::after {
+  bottom: 3px;
+  width: 12px;
+  height: 2px;
+}
+.typing-course-level .control-buttons-section {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 5px 4px 0;
+}
+.typing-course-level .control-btn {
+  flex: 0 1 120px;
+  min-width: 88px;
+  height: 28px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.typing-course-level .control-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.typing-course-level .control-btn-start { background: #16a34a; }
+.typing-course-level .control-btn-start:hover:not(:disabled) { background: #15803d; }
+.typing-course-level .control-btn-pause { background: #2563eb; }
+.typing-course-level .control-btn-pause:hover { background: #1e40af; }
+.typing-course-level .control-btn-resume { background: #ca8a04; }
+.typing-course-level .control-btn-resume:hover { background: #a16207; }
+.typing-course-level .control-btn-restart { background: #dc2626; }
+.typing-course-level .control-btn-restart:hover:not(:disabled) { background: #b91c1c; }
+.typing-course-level .control-btn-sound { background: #64748b; }
+.typing-course-level .control-btn-sound.is-on { background: #1e3a8a; }
+.typing-course-level .control-btn:focus-visible,
+.typing-course-level .level-back-btn:focus-visible,
+.typing-course-level .level-sound-toggle-badge:focus-visible,
+.typing-course-level .level-layout-toggle button:focus-visible,
+.typing-course-level .lc-refocus:focus-visible,
+.typing-course-level .theory-thumbs button:focus-visible,
+.typing-course-level .theory-practice-link:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.45);
+  outline-offset: 2px;
+}
+
+/* ── Right column: live stats ── */
+.typing-course-level .level-live-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.typing-course-level .level-live-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 5px 4px;
+  background: #fff;
+  border: 1px solid var(--gov-border);
+  border-radius: var(--gov-radius);
+  text-align: center;
+}
+.typing-course-level .level-live-stat.is-key {
+  background: var(--gov-primary-lt);
+  border-color: #bfdbfe;
+}
+.typing-course-level .level-live-stat-label {
+  font-size: var(--fs-pill);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--gov-subtext);
+}
+.typing-course-level .level-live-stat-value {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--gov-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Right column: hands guide (compact) ── */
+.typing-course-level .level-hands-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 6px 10px 8px;
+}
+.typing-course-level .level-hands-title {
+  width: 100%;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+.typing-course-level .hands-image-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 236px;
+  margin: 0 auto;
+}
+.typing-course-level .hands-overlay-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0.9;
+  pointer-events: none;
+}
+.typing-course-level .finger-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.typing-course-level .finger-dot.active {
+  opacity: 0.95;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 10px var(--pulse-color);
+  animation: lc-finger-pulse 1.8s infinite ease-in-out;
+}
+@keyframes lc-finger-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.8; }
+  50% { transform: translate(-50%, -50%) scale(1.35); opacity: 1; box-shadow: 0 0 18px var(--pulse-color); }
+}
+.typing-course-level .level-hands-cue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 22px;
+  margin: 0;
+  font-size: var(--fs-card);
+  font-weight: 600;
+  color: var(--gov-text);
+}
+.typing-course-level .level-hands-shift {
+  color: #6d28d9;
+  font-weight: 700;
+}
+.typing-course-level .level-hands-off {
+  color: var(--gov-subtext);
+  font-weight: 500;
+}
+.typing-course-level .finger-heatmap-tracker {
+  width: 100%;
+  padding-top: 5px;
+  border-top: 1px solid #e2e8f0;
+}
+.typing-course-level .finger-tracker-title {
+  margin-bottom: 4px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--gov-text);
+}
+.typing-course-level .finger-tracker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 4px;
+}
+.typing-course-level .finger-tracker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: var(--fs-pill);
+  line-height: 1;
+}
+.typing-course-level .finger-tracker-row.is-thumb {
+  grid-column: 1 / -1;
+}
+.typing-course-level .finger-tracker-row.is-active {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+.typing-course-level .finger-tracker-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.typing-course-level .finger-tracker-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.typing-course-level .finger-tracker-nums {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+.typing-course-level .finger-tracker-pill {
+  min-width: 30px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  text-align: center;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #64748b;
+}
+.typing-course-level .finger-tracker-pill.is-good { background: #f0fdf4; color: #166534; }
+.typing-course-level .finger-tracker-pill.is-fair { background: #fefce8; color: #854d0e; }
+.typing-course-level .finger-tracker-pill.is-weak { background: #fef2f2; color: #991b1b; }
+
+/* ── Screen result: the old result modal overlay ── */
+.typing-course-level .result-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(3px);
+}
+.typing-course-level .lc-result-modal {
+  width: min(860px, 100%);
+  margin: auto;
+  overflow: hidden;
+  border-radius: 12px;
+  border-top: 3px solid var(--icon-green);
+  background: #fff;
+  box-shadow: 0 30px 60px -20px rgba(15, 23, 42, 0.45);
+}
+.typing-course-level .lc-result-modal .lr-result {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ── Lesson guide below the typing area: one card, three equal panels (Home sections) ── */
+.typing-course-level .level-theory-section {
+  margin-top: 6px;
+  padding: 16px 18px 18px;
+  border-radius: var(--r-lg);
+  border: 1px solid #e3e9f2;
+  box-shadow: var(--e-card);
+}
+.typing-course-level .level-theory-heading {
+  margin: 0 0 12px;
+  font-size: var(--fs-h3);
+  font-weight: 750;
+  line-height: 1.35;
+  color: var(--gov-text);
+}
+.typing-course-level .theory-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr) minmax(0, 1.55fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.typing-course-level .theory-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px;
+  border-radius: var(--r-md);
+  border: 1px solid #e3e9f2;
+  background: #ffffff;
+}
+.typing-course-level .theory-card h3 {
+  margin: 0 0 8px;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gov-text);
+}
+.typing-course-level .theory-card * + h3 {
+  margin-top: 12px;
+}
+.typing-course-level .theory-stars,
+.typing-course-level .theory-tips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.typing-course-level .theory-stars li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-card);
+  line-height: 1.5;
+  color: var(--gov-subtext);
+}
+.typing-course-level .theory-stars {
+  margin-bottom: 12px;
+}
+.typing-course-level .theory-stars + .theory-best {
+  margin-top: -2px;
+}
+.typing-course-level .theory-stars .lr-stars {
+  flex: 0 0 auto;
+}
+.typing-course-level .theory-best {
+  margin: 10px 0 12px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--gov-primary);
+}
+.typing-course-level .theory-fine {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #edf1f6;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: #64748b;
+}
+.typing-course-level .theory-tips li {
+  position: relative;
+  padding-left: 14px;
+  font-size: var(--fs-card);
+  line-height: 1.5;
+  color: var(--gov-subtext);
+}
+.typing-course-level .theory-tips li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #93c5fd;
+}
+.typing-course-level .theory-keys {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.typing-course-level .theory-keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  border: 1px solid #bfdbfe;
+  border-bottom-width: 3px;
+  background: var(--gov-primary-lt);
+  color: var(--gov-primary);
+  font-family: 'TH Exam Arial', Arial, sans-serif;
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+.typing-course-level.is-hindi .theory-keys kbd {
+  font-family: 'Mangal', 'Nirmala UI', 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Segoe UI', Arial, sans-serif;
+  font-weight: 500;
+}
+.typing-course-level .theory-thumbs {
+  display: grid;
+  /* Four in a row in the widest column: large enough to read, and the three
+     guide cards stay about the same height. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.typing-course-level .theory-thumbs button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: zoom-in;
+}
+.typing-course-level .theory-thumbs img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 6px;
+  border: 1px solid #e3e9f2;
+  background: #f8fafc;
+}
+.typing-course-level .theory-thumbs span {
+  font-size: var(--fs-pill);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--gov-subtext);
+}
+.typing-course-level .theory-practice-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding: 10px 12px;
+  border-radius: var(--gov-radius);
+  border: 1px solid #e3e9f2;
+  background: #f8fafc;
+  color: var(--gov-text);
+  text-decoration: none;
+  transition: border-color 150ms ease;
+}
+.typing-course-level .theory-thumbs + .theory-practice-link {
+  margin-top: auto;
+}
+.typing-course-level .theory-thumbs {
+  margin-bottom: 12px;
+}
+.typing-course-level .theory-practice-link:hover {
+  border-color: #bfdbfe;
+}
+.typing-course-level .theory-practice-link strong {
+  display: block;
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+.typing-course-level .theory-practice-link small {
+  display: block;
+  margin-top: 1px;
+  font-size: var(--fs-sm);
+  color: var(--gov-subtext);
+}
+.typing-course-level .theory-practice-link > span[aria-hidden='true'] {
+  color: #2563eb;
+  font-weight: 700;
+}
+
+/* ── Short laptop screens (1366×768 with browser bars and the taskbar) ── */
+@media (min-width: 901px) and (max-height: 680px) {
+  .typing-course-level { --lc-key-h: 33px; --lc-text-size: 21px; padding-top: 6px; }
+  .typing-course-level .text-display { height: 50px; }
+  .typing-course-level .text-display.is-block { height: 58px; }
+  .typing-course-level .text-display.is-block .char { height: 46px; }
+  .typing-course-level .hands-image-wrapper { max-width: 210px; }
+}
+@media (min-width: 901px) and (max-height: 600px) {
+  .typing-course-level { --lc-key-h: 30px; }
+  .typing-course-level .hands-image-wrapper { max-width: 180px; }
+}
+
+/* ── Tablets and phones: stacked ── */
+@media (max-width: 1100px) {
+  .typing-course-level .theory-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .typing-course-level .theory-card.is-posture {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 900px) {
+  .typing-course-level {
+    --lc-key-h: 34px;
+    --lc-text-size: 20px;
+    --lc-hindi-size: 23px;
+  }
+  .typing-course-level .level-body:not(.typing-engine-mode) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  /* Typing first, then the numbers, the keyboard and the hands guide. */
+  .typing-course-level .level-left,
+  .typing-course-level .level-right {
+    display: contents;
+  }
+  .typing-course-level .typing-section,
+  .typing-course-level .level-live-stats,
+  .typing-course-level .keyboard-section,
+  .typing-course-level .level-hands-card {
+    flex-shrink: 0;
+  }
+  .typing-course-level .typing-section { order: 1; }
+  .typing-course-level .level-live-stats { order: 2; }
+  .typing-course-level .keyboard-section { order: 3; }
+  .typing-course-level .level-hands-card { order: 4; }
+  .typing-course-level .level-info-title,
+  .typing-course-level .level-info-subtitle {
+    white-space: normal;
+  }
+  .typing-course-level .level-info-title-group {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+}
+@media (max-width: 600px) {
+  .typing-course-level {
+    --lc-key-h: 30px;
+    --lc-text-size: 19px;
+    --lc-hindi-size: 22px;
+    padding: 6px 16px 20px;
+  }
+  .typing-course-level .level-nav {
+    padding: 6px 10px;
+  }
+  .typing-course-level .level-nav-logo,
+  .typing-course-level .level-breadcrumb a,
+  .typing-course-level .level-breadcrumb > span {
+    display: none;
+  }
+  .typing-course-level .level-info-card {
+    padding: 6px 10px;
+  }
+  .typing-course-level .level-info-subtitle {
+    flex-basis: 100%;
+  }
+  .typing-course-level .level-info-divider {
+    display: none;
+  }
+  .typing-course-level .level-typing-area {
+    padding: 8px;
+  }
+  .typing-course-level .lc-steps {
+    border-right: 0;
+    padding-right: 0;
+  }
+  .typing-course-level .lc-steps .lr-step-label {
+    display: none;
+  }
+  .typing-course-level .lc-steps .lr-step {
+    padding: 0 3px;
+  }
+  .typing-course-level .lc-start {
+    margin-left: 0;
+  }
+  .typing-course-level .lc-screen-title {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+  .typing-course-level .lc-hindi-row {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .typing-course-level .keyboard-section {
+    padding: 4px;
+  }
+  .typing-course-level .chart-wrapper {
+    padding: 5px;
+  }
+  .typing-course-level .keyboard-chart,
+  .typing-course-level .chart-row {
+    gap: 3px;
+  }
+  .typing-course-level .chart-key,
+  .typing-course-level .key-label {
+    font-size: 9px;
+    border-radius: 4px;
+  }
+  .typing-course-level .key-us,
+  .typing-course-level .key-hi-shift,
+  .typing-course-level .key-top {
+    display: none;
+  }
+  .typing-course-level .control-btn {
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 0 8px;
+  }
+  .typing-course-level .level-live-stat-value {
+    font-size: 17px;
+  }
+  .typing-course-level .level-live-stat-label {
+    font-size: 10px;
+  }
+  .typing-course-level .theory-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .typing-course-level .theory-thumbs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .typing-course-level .result-modal-overlay {
+    align-items: flex-end;
+    padding: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-course-level .text-content-wrapper { transition: none; }
+  .typing-course-level .finger-dot.active,
+  .typing-course-level .lr-classic[data-phase='ready'] .char.current { animation: none; }
 }

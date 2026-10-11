@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 import React from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import LessonRunner, { hintFor, RunnerLevel } from '../LessonRunner';
 import type { LessonScreen, LevelResult, ScreenResult } from '../../../course/types';
 import { initRun, planChars, planKeys, pressBackspace, pressKey, resultOf } from '../lessonEngine';
@@ -16,6 +16,7 @@ function setup(opts: {
   level?: Partial<RunnerLevel>;
   track?: 'english' | 'hindi-remington';
   stepMs?: number;
+  variant?: 'panel' | 'classic';
 }) {
   let t = 1000;
   const step = opts.stepMs ?? 200;
@@ -39,6 +40,7 @@ function setup(opts: {
       onLevelComplete={onLevelComplete}
       onNext={onNext}
       now={now}
+      variant={opts.variant}
     />
   );
   const input = () => screen.getByRole('textbox') as HTMLTextAreaElement;
@@ -52,14 +54,19 @@ function setup(opts: {
   return { press, type, onLevelComplete, onNext, input };
 }
 
+// The screen result card (the classic layout also shows live boxes named WPM / Time).
 const metric = (label: string) => {
-  const dt = screen.getByText(label);
+  const card = document.querySelector('.lr-result') as HTMLElement;
+  const dt = within(card).getByText(label);
   return (dt.parentElement?.querySelector('dd')?.textContent || '').replace(/\s+/g, ' ').trim();
 };
 
-describe('LessonRunner', () => {
+const VARIANTS: Array<'panel' | 'classic'> = ['panel', 'classic'];
+const okChars = (variant: 'panel' | 'classic') => document.querySelectorAll(variant === 'classic' ? '.char.correct' : '.lr-ch.is-ok');
+
+describe.each(VARIANTS)('LessonRunner (%s)', (variant) => {
   it('starts the clock on the first key and shows a result card after the screen', () => {
-    const { type } = setup({ screens: [{ kind: 'drill', title: 'Drill: F J', text: 'fj jf' }, { kind: 'check', title: 'Check', text: 'jf' }] });
+    const { type } = setup({ variant, screens: [{ kind: 'drill', title: 'Drill: F J', text: 'fj jf' }, { kind: 'check', title: 'Check', text: 'jf' }] });
     expect(screen.getByText(/Start typing/i)).toBeTruthy();
     type('fj jf');
     expect(screen.getByText('Drill done')).toBeTruthy();
@@ -76,7 +83,7 @@ describe('LessonRunner', () => {
   });
 
   it('counts a corrected mistake against first-try accuracy but not final accuracy', () => {
-    const { press, onLevelComplete } = setup({ screens: [{ kind: 'check', title: 'Check', text: 'fjfj' }] });
+    const { press, onLevelComplete } = setup({ variant, screens: [{ kind: 'check', title: 'Check', text: 'fjfj' }] });
     press('f');
     press('k'); // wrong
     press('Backspace');
@@ -98,7 +105,7 @@ describe('LessonRunner', () => {
   });
 
   it('gives stars from first-try accuracy and net speed on the check screen', () => {
-    const fast = setup({ screens: [{ kind: 'check', title: 'Check', text: 'fjfj fjfj' }], stepMs: 200 });
+    const fast = setup({ variant, screens: [{ kind: 'check', title: 'Check', text: 'fjfj fjfj' }], stepMs: 200 });
     fast.type('fjfj fjfj');
     const r1 = fast.onLevelComplete.mock.calls[0][0];
     expect(r1.passed).toBe(true);
@@ -110,7 +117,7 @@ describe('LessonRunner', () => {
   });
 
   it('gives two stars at goal accuracy below goal speed', () => {
-    const slow = setup({ screens: [{ kind: 'check', title: 'Check', text: 'fjfj fjfj' }], stepMs: 2000 });
+    const slow = setup({ variant, screens: [{ kind: 'check', title: 'Check', text: 'fjfj fjfj' }], stepMs: 2000 });
     slow.type('fjfj fjfj');
     const r = slow.onLevelComplete.mock.calls[0][0];
     // 9 keys over 16 s = 6.75 WPM: above the 5 WPM floor, below the 15 WPM goal.
@@ -119,7 +126,7 @@ describe('LessonRunner', () => {
   });
 
   it('blocks paste and bulk inserts', () => {
-    const { input } = setup({ screens: [{ kind: 'check', title: 'Check', text: 'fjfj' }] });
+    const { input } = setup({ variant, screens: [{ kind: 'check', title: 'Check', text: 'fjfj' }] });
     const el = input();
     act(() => {
       el.value = `${el.value}fjfj`;
@@ -135,23 +142,23 @@ describe('LessonRunner', () => {
   });
 
   it('takes phone-keyboard input events, including Backspace', () => {
-    const { input } = setup({ screens: [{ kind: 'check', title: 'Check', text: 'fjfj' }] });
+    const { input } = setup({ variant, screens: [{ kind: 'check', title: 'Check', text: 'fjfj' }] });
     const el = input();
     act(() => {
       el.value = `${el.value}f`;
       fireEvent.input(el, { inputType: 'insertText' });
     });
-    expect(document.querySelectorAll('.lr-ch.is-ok')).toHaveLength(1);
+    expect(okChars(variant)).toHaveLength(1);
     act(() => {
       el.value = '';
       fireEvent.input(el, { inputType: 'deleteContentBackward' });
     });
-    expect(document.querySelectorAll('.lr-ch.is-ok')).toHaveLength(0);
+    expect(okChars(variant)).toHaveLength(0);
     expect(el.value).toBe('​');
   });
 
   it('types Hindi through the Remington emulation and judges the keys', () => {
-    const { press, onLevelComplete } = setup({
+    const { press, onLevelComplete } = setup({ variant,
       track: 'hindi-remington',
       level: { layout: 'remington' },
       screens: [{ kind: 'check', title: 'जाँच', text: 'कि कर' }],
@@ -173,6 +180,45 @@ describe('LessonRunner', () => {
     // Stats are per US key, so the heatmap works for Hindi too.
     expect(r.keyStats.d).toEqual(expect.objectContaining({ hits: 2, errors: 1 }));
     expect(r.keyStats.f).toEqual(expect.objectContaining({ hits: 1, errors: 0 }));
+  });
+});
+
+describe('LessonRunner classic layout (level page)', () => {
+  const statValue = (label: string) => {
+    const box = Array.from(document.querySelectorAll('.level-live-stat')).find((el) => el.querySelector('.level-live-stat-label')?.textContent === label);
+    return box?.querySelector('.level-live-stat-value')?.textContent;
+  };
+
+  it('lights the next key on the finger chart, counts errors live and shows the result as a modal', () => {
+    const { press } = setup({ variant: 'classic', screens: [{ kind: 'drill', title: 'Drill', text: 'f;f' }, { kind: 'check', title: 'Check', text: 'jf' }] });
+    expect(screen.getByRole('list', { name: 'Screens in this level' })).toBeTruthy();
+    expect(document.querySelector('.chart-key.active')?.getAttribute('data-key')).toBe('f');
+    expect(document.querySelectorAll('.finger-dot.active')).toHaveLength(1);
+    press('f');
+    // The ';' key lights up (its id used to be looked up as a name).
+    expect(document.querySelector('.chart-key.active')?.getAttribute('data-key')).toBe(';');
+    expect(document.querySelector('.level-hands-cue')?.textContent).toContain('Right little finger');
+    expect(statValue('Errors')).toBe('0');
+    press('k'); // wrong
+    expect(statValue('Errors')).toBe('1');
+    expect(statValue('First-try accuracy')).toBe('50%');
+    press('Backspace');
+    press(';');
+    press('f');
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('Drill done')).toBeTruthy();
+    // The finger tracker keeps the finished screen: right pinky 0 of 1 first time.
+    const pinky = Array.from(document.querySelectorAll('.finger-tracker-row')).find((el) => el.textContent?.includes('Right pinky'));
+    expect(pinky?.textContent).toContain('0/1');
+  });
+
+  it('labels the keys with Devanagari and shows the key path on Hindi tracks', () => {
+    setup({ variant: 'classic', track: 'hindi-remington', level: { layout: 'remington' }, screens: [{ kind: 'check', title: 'जाँच', text: 'कि' }] });
+    expect(document.querySelector('[data-key="d"] .key-hi-base')?.textContent).toBe('क');
+    const path = document.querySelector('.lc-keypath')?.textContent || '';
+    expect(path).toContain('कि');
+    expect(path).toMatch(/f.*d/);
+    expect(document.querySelector('.chart-key.active')?.getAttribute('data-key')).toBe('f');
   });
 });
 

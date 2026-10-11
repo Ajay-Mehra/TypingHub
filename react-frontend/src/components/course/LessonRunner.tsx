@@ -1,16 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HindiLayout, usCharForCode } from '../../typing/hindiKeymaps';
-import { keyIdForChar, needsShift, shiftSideFor } from '../../course/fingers';
+import { Finger, fingerForKeyId, keyIdForChar, needsShift, shiftSideFor } from '../../course/fingers';
 import { mergeKeyStats } from '../../course/keyStats';
 import { starsFor } from '../../course/stars';
 import type { CourseLevelV2, CourseTrack, HintLevel, KeyStats, LessonScreen, LevelResult, ScreenKind, ScreenResult } from '../../course/types';
 import BlockText from './BlockText';
 import FingerCue from './FingerCue';
+import HandsGuide, { FingerTally } from './HandsGuide';
 import OnScreenKeyboard from './OnScreenKeyboard';
 import ScreenResultCard from './ScreenResultCard';
+import StripText from './StripText';
+import KeyboardFingerChart from '../typing/KeyboardFingerChart';
 import { strokesForText as defaultStrokesFor } from './courseContent';
 import type { HindiStroke, StrokeOptions } from './courseContent';
-import { groupStatuses, initRun, isDone, LessonPlan, liveStats, planChars, planKeys, pressBackspace, pressKey, resultOf, RunState } from './lessonEngine';
+import { groupStatuses, initRun, isDone, LessonPlan, liveStats, planChars, planKeys, pressBackspace, pressKey, resultOf, RunState, unitKeyId } from './lessonEngine';
 import { playKey, readSoundPref, writeSoundPref } from './keySound';
 import './LessonRunner.css';
 
@@ -45,6 +48,16 @@ export interface LessonRunnerProps {
   strokesFor?: (text: string, layout: HindiLayout, options?: StrokeOptions) => HindiStroke[];
   /** Test hook: clock. */
   now?: () => number;
+  /**
+   * 'classic': the owner's level layout (single-line text strip, finger chart
+   * keyboard and controls on the left; live stats and the hands guide on the
+   * right; the screen result as a modal). 'panel' (default): the compact
+   * runner used by weak-key practice.
+   */
+  variant?: 'panel' | 'classic';
+  /** Key sound, when the page owns the toggle (classic: in the level info card). */
+  sound?: boolean;
+  onSoundChange?: (on: boolean) => void;
 }
 
 const KIND_LABEL: Record<ScreenKind, string> = {
@@ -92,6 +105,9 @@ const LessonRunner: React.FC<LessonRunnerProps> = ({
   coachNote,
   strokesFor = defaultStrokesFor,
   now: clock = Date.now,
+  variant = 'panel',
+  sound: soundProp,
+  onSoundChange,
 }) => {
   const hindi = isHindiTrack(track);
   const layout: HindiLayout = hindiLayout || level.layout || 'remington';
@@ -117,7 +133,10 @@ const LessonRunner: React.FC<LessonRunnerProps> = ({
   const [check, setCheck] = useState<{ stars: 0 | 1 | 2 | 3; passed: boolean } | null>(null);
   const [focused, setFocused] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [sound, setSound] = useState<boolean>(() => readSoundPref());
+  const [soundState, setSound] = useState<boolean>(() => readSoundPref());
+  const sound = soundProp ?? soundState;
+  // Classic: this level's first-try keys so far (finished screens), for the finger tracker.
+  const [levelStats, setLevelStats] = useState<KeyStats>({});
   const [, setTick] = useState(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const lastValueRef = useRef(SENTINEL);
@@ -172,6 +191,7 @@ const LessonRunner: React.FC<LessonRunnerProps> = ({
     setFurthest(0);
     sessionStatsRef.current = {};
     sessionMsRef.current = 0;
+    setLevelStats({});
   }, [screens]);
 
   // The clock display ticks while typing.
@@ -187,6 +207,7 @@ const LessonRunner: React.FC<LessonRunnerProps> = ({
     setPhase('done');
     sessionStatsRef.current = mergeKeyStats(sessionStatsRef.current, r.keyStats);
     sessionMsRef.current += r.durationMs;
+    setLevelStats((prev) => mergeKeyStats(prev, r.keyStats));
     if (practice) {
       onPracticeDone?.(r);
       return;
@@ -374,8 +395,14 @@ const LessonRunner: React.FC<LessonRunnerProps> = ({
     const next = !sound;
     setSound(next);
     writeSoundPref(next);
+    onSoundChange?.(next);
     if (next) playKey(false);
     focusInput();
+  };
+
+  /** Pause: focus leaves the typing box, and time away is not typing time. */
+  const pause = () => {
+    inputRef.current?.blur();
   };
 
   const goTo = (i: number) => {
@@ -399,6 +426,214 @@ const LessonRunner: React.FC<LessonRunnerProps> = ({
   const keyPath = hindi && group && group.keys ? { keys: group.keys, index: pos - group.from, text: group.text } : null;
   const isCheck = !practice && index === checkIndex;
   const screenLabel = practice ? 'Practice' : KIND_LABEL[screen.kind];
+
+  const resultCard = phase === 'done' && result ? (
+    <ScreenResultCard
+      result={result}
+      title={practice ? 'Drill done' : isCheck ? (check?.passed ? 'Level check passed' : 'Level check') : `${KIND_LABEL[screen.kind]} done`}
+      check={isCheck && check ? { ...check, pass: level.pass, goal: level.goal } : null}
+      continueLabel={practice ? 'New drill' : isCheck ? nextLabel : 'Continue'}
+      canContinue={canContinue}
+      onRetry={resetScreen}
+      onContinue={continueOn}
+      secondary={(isCheck || practice) && onBack ? { label: backLabel, onClick: onBack } : null}
+      hindiLayout={hindi ? layout : undefined}
+      note={isCheck ? coachNote : null}
+    />
+  ) : null;
+
+  if (variant === 'classic') {
+    const errors = run.firstTry.filter((v) => v === false).length;
+    // First-try hits per finger: finished screens of this level plus the screen being typed.
+    const tally: FingerTally = {};
+    const add = (id: string | null, total: number, correct: number) => {
+      const f: Finger | null = id ? fingerForKeyId(id) : null;
+      if (!f) return;
+      const t = tally[f] || (tally[f] = { total: 0, correct: 0 });
+      t.total += total;
+      t.correct += correct;
+    };
+    for (const [id, st] of Object.entries(levelStats)) add(id, st.hits, st.hits - st.errors);
+    if (phase !== 'done') {
+      run.firstTry.forEach((v, i) => {
+        if (v !== null) add(unitKeyId(plan.units[i]), 1, v ? 1 : 0);
+      });
+    }
+    const stripKeys = hindi && !!screen.block && hint !== 'off';
+    const keepFocus = (e: React.MouseEvent) => e.preventDefault();
+
+    return (
+      <div className={`lr-runner lr-classic${hindi ? ' is-hindi-track' : ''}`} data-phase={phase}>
+        <div className="level-body">
+          <div className="level-left">
+            <section className="typing-section level-card" aria-label={`Screen ${index + 1}: ${screen.title}`}>
+              <div className="level-typing-area">
+                <div className="lc-steprow">
+                  {!practice && screens.length > 1 ? (
+                    <ol className={`lr-steps lc-steps${screens.length > 4 ? ' is-many' : ''}`} aria-label="Screens in this level">
+                      {screens.map((s, i) => {
+                        const open = allScreensOpen || i <= furthest;
+                        const state = i === index ? 'is-now' : i < furthest || (allScreensOpen && i !== index) ? 'is-seen' : '';
+                        return (
+                          <li key={i}>
+                            <button
+                              type="button"
+                              className={`lr-step ${state}${s.kind === 'check' ? ' is-check' : ''}`}
+                              onClick={() => goTo(i)}
+                              disabled={!open}
+                              aria-current={i === index ? 'step' : undefined}
+                              aria-label={`Screen ${i + 1} of ${screens.length}: ${KIND_LABEL[s.kind]}${open ? '' : ' (locked)'}`}
+                            >
+                              <span className="lr-step-dot" aria-hidden="true">{i + 1}</span>
+                              <span className="lr-step-label">{KIND_LABEL[s.kind]}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  ) : null}
+                  <span className={`lr-kind${isCheck ? ' is-check' : ''}`}>{screenLabel}</span>
+                  <h2 className="lc-screen-title">{practice ? 'Type the drill' : screen.title}</h2>
+                  {isCheck ? <span className="lc-target">Pass: {level.pass.minAccuracy}% first try · {level.pass.minWpm} WPM</span> : null}
+                  {phase === 'ready' && focused ? <span className="lc-start">Start typing — press any key</span> : null}
+                </div>
+
+                <div
+                  className="typing-container"
+                  onMouseDown={(e) => { if (phase !== 'done') { e.preventDefault(); focusInput(); } }}
+                >
+                  <StripText plan={plan} statuses={statuses} hindi={hindi} block={!!screen.block} showKeys={stripKeys}>
+                    {phase !== 'done' && !focused ? (
+                      <button type="button" className="lc-refocus" onClick={focusInput}>
+                        {phase === 'typing' ? 'Paused. Click here or press any key to carry on' : 'Click here, then start typing'}
+                      </button>
+                    ) : null}
+                  </StripText>
+                  <textarea
+                    ref={inputRef}
+                    className="typing-input-hidden lr-input"
+                    aria-label={`Typing area. Type: ${plan.text}`}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    autoComplete="off"
+                    spellCheck={false}
+                    rows={1}
+                    defaultValue={SENTINEL}
+                    onKeyDown={onKeyDown}
+                    onInput={onInput}
+                    onCompositionStart={() => { composingRef.current = true; }}
+                    onCompositionEnd={(e) => {
+                      composingRef.current = false;
+                      e.currentTarget.value = SENTINEL;
+                      lastValueRef.current = SENTINEL;
+                    }}
+                    onPaste={(e) => { e.preventDefault(); flash('Pasting is off here. Type the text yourself.'); }}
+                    onDrop={(e) => e.preventDefault()}
+                    onCut={(e) => e.preventDefault()}
+                    onFocus={onFocus}
+                    onBlur={onBlur}
+                  />
+                </div>
+
+                {hindi ? (
+                  <div className="lc-hindi-row">
+                    <p className="lc-keypath">
+                      {showHint && keyPath && keyPath.keys.length > 1 ? (
+                        <>
+                          <span className="lc-keypath-char" lang="hi">{keyPath.text}</span>
+                          {keyPath.keys.map((key, i) => (
+                            <React.Fragment key={i}>
+                              {i > 0 ? <span className="lc-arrow" aria-hidden="true">→</span> : null}
+                              <kbd className={i === keyPath.index ? 'is-now' : i < keyPath.index ? 'is-done' : ''}>{key === ' ' ? 'Space' : key}</kbd>
+                            </React.Fragment>
+                          ))}
+                        </>
+                      ) : (
+                        <span className="lc-keypath-quiet">{showHint && nextUnit ? `Next key: ${nextUnit === ' ' ? 'Space' : nextUnit}` : ' '}</span>
+                      )}
+                    </p>
+                    <p className="lr-typed lc-typed" lang="hi">
+                      <span className="lr-typed-label">Your typing</span>
+                      <span className="lr-typed-text">{run.emu.text.length > 40 ? `…${run.emu.text.slice(-40)}` : run.emu.text || ' '}</span>
+                    </p>
+                  </div>
+                ) : null}
+
+                <div className="level-progress-track" aria-hidden="true">
+                  <div className="level-progress-fill" style={{ width: `${Math.round(live.progress * 100)}%` }} />
+                </div>
+                {notice ? <p className="lr-notice lc-notice" role="status">{notice}</p> : null}
+                {coarse ? (
+                  <p className="lr-touch-note lc-touch-note">
+                    Touch typing needs a physical keyboard. Connect one (USB or Bluetooth) for the real lesson; you can still type here with the phone keyboard.
+                  </p>
+                ) : null}
+              </div>
+            </section>
+
+            <div className="keyboard-section level-card">
+              <KeyboardFingerChart
+                highlightedKey={showHint ? nextKeyId : null}
+                shiftSide={showHint ? shiftSide : null}
+                hindiLayout={hindi ? layout : undefined}
+                focusKeys={screen.kind === 'newkey' && screen.keys ? screen.keys.map((key) => keyIdForChar(key) || key) : undefined}
+                quiet={!showHint && phase !== 'done'}
+              />
+              <div className="control-buttons-section">
+                <button type="button" className="control-btn control-btn-start" onMouseDown={keepFocus} onClick={focusInput} disabled={phase !== 'ready'}>
+                  Start
+                </button>
+                {phase === 'typing' && focused ? (
+                  <button type="button" className="control-btn control-btn-pause" onMouseDown={keepFocus} onClick={pause}>Pause</button>
+                ) : null}
+                {phase === 'typing' && !focused ? (
+                  <button type="button" className="control-btn control-btn-resume" onMouseDown={keepFocus} onClick={focusInput}>Resume</button>
+                ) : null}
+                <button type="button" className="control-btn control-btn-restart" onMouseDown={keepFocus} onClick={resetScreen} disabled={phase === 'ready' && pos === 0}>
+                  Restart
+                </button>
+                {!onSoundChange ? (
+                  <button type="button" className={`control-btn control-btn-sound${sound ? ' is-on' : ''}`} onMouseDown={keepFocus} onClick={toggleSound} aria-pressed={sound}>
+                    Sound {sound ? 'on' : 'off'}
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </div>
+
+          <div className="level-right">
+            <div className="level-live-stats" aria-hidden="true">
+              <div className="level-live-stat">
+                <div className="level-live-stat-label">WPM</div>
+                <div className="level-live-stat-value">{live.wpm}</div>
+              </div>
+              <div className="level-live-stat is-key">
+                <div className="level-live-stat-label">First-try accuracy</div>
+                <div className="level-live-stat-value">{live.firstTry}%</div>
+              </div>
+              <div className="level-live-stat">
+                <div className="level-live-stat-label">Errors</div>
+                <div className="level-live-stat-value">{errors}</div>
+              </div>
+              <div className="level-live-stat">
+                <div className="level-live-stat-label">Time</div>
+                <div className="level-live-stat-value">{fmtClock(live.elapsedMs)}</div>
+              </div>
+            </div>
+            <HandsGuide keyId={nextKeyId} shiftSide={shiftSide} visible={showHint} tally={tally} />
+          </div>
+        </div>
+
+        {resultCard ? (
+          <div className="result-modal-overlay" role="presentation">
+            <div className="result-modal lc-result-modal" role="dialog" aria-modal="true" aria-labelledby="lr-result-title">
+              {resultCard}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className={`lr-runner${hindi ? ' is-hindi-track' : ''}`} data-phase={phase}>
@@ -499,19 +734,8 @@ const LessonRunner: React.FC<LessonRunnerProps> = ({
       ) : null}
 
       <div className="lr-bottom">
-        {phase === 'done' && result ? (
-          <ScreenResultCard
-            result={result}
-            title={practice ? 'Drill done' : isCheck ? (check?.passed ? 'Level check passed' : 'Level check') : `${KIND_LABEL[screen.kind]} done`}
-            check={isCheck && check ? { ...check, pass: level.pass, goal: level.goal } : null}
-            continueLabel={practice ? 'New drill' : isCheck ? nextLabel : 'Continue'}
-            canContinue={canContinue}
-            onRetry={resetScreen}
-            onContinue={continueOn}
-            secondary={(isCheck || practice) && onBack ? { label: backLabel, onClick: onBack } : null}
-            hindiLayout={hindi ? layout : undefined}
-            note={isCheck ? coachNote : null}
-          />
+        {resultCard ? (
+          resultCard
         ) : (
           <div className={`lr-help${showHint ? '' : ' is-quiet'}`}>
             <OnScreenKeyboard
