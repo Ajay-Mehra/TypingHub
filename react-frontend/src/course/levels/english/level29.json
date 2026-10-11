@@ -1,0 +1,124 @@
+{
+  "id": 29,
+  "track": "english",
+  "unit": 8,
+  "unitTitle": "Exam skills",
+  "title": "Full mock for your exam",
+  "subtitle": "Your chosen exam, its own rule",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "engine",
+  "engine": {
+    "examProfile": "ssc-chsl",
+    "testName": "SSC CHSL",
+    "timeLimit": 600,
+    "passageCategory": "SSC CHSL",
+    "qualificationCriteria": {
+      "minWpm": 35,
+      "minAccuracy": 93
+    },
+    "evaluation": {
+      "fixedWindow": true
+    },
+    "ruleNote": "A full mock in the format of the exam you chose (SSC CHSL if you have not chosen one): its time, its passage category and its own scoring rule. The level counts as passed when the exam rule qualifies.",
+    "byExam": {
+      "ssc-chsl": {
+        "label": "SSC CHSL (LDC/JSA)",
+        "examProfile": "ssc-chsl",
+        "testName": "SSC CHSL",
+        "timeLimit": 600,
+        "passageCategory": "SSC CHSL",
+        "qualificationCriteria": {
+          "minWpm": 35,
+          "minAccuracy": 93
+        },
+        "evaluation": {
+          "fixedWindow": true
+        }
+      },
+      "ssc-cgl-dest": {
+        "label": "SSC CGL DEST",
+        "examProfile": "ssc-cgl-dest",
+        "testName": "SSC CGL",
+        "timeLimit": 900,
+        "passageCategory": "SSC CGL",
+        "qualificationCriteria": {
+          "minWpm": 27,
+          "minAccuracy": 85
+        },
+        "evaluation": {
+          "fixedWindow": true
+        }
+      },
+      "rrb-ntpc": {
+        "label": "RRB NTPC",
+        "examProfile": "rrb-ntpc",
+        "testName": "RRB NTPC Typing Test",
+        "timeLimit": 600,
+        "passageCategory": "RRB NTPC",
+        "disableBackspace": true,
+        "qualificationCriteria": {
+          "minWpm": 30,
+          "minAccuracy": 95
+        },
+        "evaluation": {
+          "profile": {
+            "kind": "allowance",
+            "allowancePct": 5,
+            "wordsPerMistake": 10,
+            "source": "RRB CBTST (CEN 06/2024)"
+          },
+          "allowRetype": true,
+          "fixedWindow": true
+        }
+      },
+      "mp-cpct": {
+        "label": "MP CPCT",
+        "examProfile": "mp-cpct",
+        "testName": "MP CPCT",
+        "timeLimit": 900,
+        "passageCategory": "MP CPCT",
+        "qualificationCriteria": {
+          "minWpm": 30,
+          "minAccuracy": 85
+        },
+        "evaluation": {
+          "profile": {
+            "kind": "nwpm",
+            "source": "MP CPCT assessment formula"
+          },
+          "fixedWindow": true
+        }
+      },
+      "court": {
+        "label": "Court typing (District Court)",
+        "examProfile": "court",
+        "testName": "District Court",
+        "timeLimit": 600,
+        "passageCategory": "District Court",
+        "qualificationCriteria": {
+          "minWpm": 30,
+          "minAccuracy": 90
+        },
+        "evaluation": {
+          "practiceTarget": true,
+          "fixedWindow": true
+        }
+      }
+    }
+  },
+  "pass": {
+    "minWpm": 30,
+    "minAccuracy": 93
+  },
+  "goal": {
+    "wpm": 38,
+    "accuracy": 97
+  },
+  "tips": [
+    "Treat this like the real exam: sit as you will on the day, start when ready, and do not pause.",
+    "Read the rule note first. Each exam scores mistakes differently, and the report shows your attempt under its rule.",
+    "If you miss the bar, repeat Levels 24 to 28 on your weakest skill (accuracy, speed or stamina) before trying again."
+  ],
+  "minutes": 15
+}

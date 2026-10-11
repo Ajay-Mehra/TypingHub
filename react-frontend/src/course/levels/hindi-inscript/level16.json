@@ -1,0 +1,41 @@
+{
+  "id": 16,
+  "track": "hindi-inscript",
+  "unit": 8,
+  "unitTitle": "Exam skills",
+  "title": "10-minute Hindi mock",
+  "subtitle": "The full test length",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "engine",
+  "engine": {
+    "timeLimit": 600,
+    "passageCategory": "Hindi Typing Test",
+    "defaultLanguage": "hindi",
+    "testName": "Hindi typing mock (10 min)",
+    "qualificationCriteria": {
+      "minWpm": 25,
+      "minAccuracy": 90
+    },
+    "evaluation": {
+      "practiceTarget": true,
+      "fixedWindow": true
+    },
+    "ruleNote": "A 10-minute Hindi mock on a free exam-style passage. As a reference, RRB NTPC asks for 25 WPM in Hindi and SSC CHSL LDC/JSA for 30 WPM over 10 minutes; check your own notice. The text you type is Unicode, the form exams need for Mangal."
+  },
+  "pass": {
+    "minWpm": 25,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 30,
+    "accuracy": 97
+  },
+  "tips": [
+    "Sit as you will in the exam and type the full ten minutes without stopping.",
+    "Glance at the timer once or twice only; watching it makes most people rush.",
+    "If you miss the target, repeat Level 13 on your weakest keys before the next mock."
+  ],
+  "layout": "inscript",
+  "minutes": 13
+}

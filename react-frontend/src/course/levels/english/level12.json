@@ -1,0 +1,103 @@
+{
+  "id": 12,
+  "track": "english",
+  "unit": 3,
+  "unitTitle": "Bottom row",
+  "title": "B and N",
+  "subtitle": "The middle of the bottom row",
+  "newKeys": [
+    "b",
+    "n"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l",
+    "a",
+    ";",
+    "g",
+    "h",
+    "r",
+    "u",
+    "e",
+    "i",
+    "t",
+    "y",
+    "w",
+    "o",
+    "q",
+    "p",
+    "v",
+    "m",
+    "b",
+    "n"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: B and N",
+      "text": "b b b b n n n n b n b n bb nn bb nn bn nb bn nb b n b n bn nb",
+      "keys": [
+        "b",
+        "n"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Reach for B and N",
+      "text": "fb fb jn jn bf bf nj nj fbf jnj an an in in on on be be by by and and",
+      "keys": [
+        "b",
+        "n"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Frequent words",
+      "text": "and in on no not an been begin bank number between both but by best book board nation into new",
+      "keys": [
+        "b",
+        "n"
+      ],
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "the bank is open from nine to five; both of them think the new board is better; turn the page and begin",
+      "keys": [
+        "b",
+        "n"
+      ],
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: B and N",
+      "text": "the new bank opens at nine and shuts at five; both of them want to learn to type better; begin with the home row and then move to the top line; a good typist knows when to slow down and breathe",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 13,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 20,
+    "accuracy": 97
+  },
+  "tips": [
+    "B is a long reach down and right with the left index finger. N is down and slightly left with the right index finger.",
+    "B is often pressed by the wrong hand. It belongs to the left hand; check this on the first screen.",
+    "With N you can now type \"and\", \"in\" and \"on\", some of the most frequent words. Make them automatic."
+  ],
+  "minutes": 10
+}

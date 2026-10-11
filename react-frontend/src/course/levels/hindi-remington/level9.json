@@ -1,0 +1,115 @@
+{
+  "id": 9,
+  "track": "hindi-remington",
+  "unit": 4,
+  "unitTitle": "Typewriter rules",
+  "title": "ि before the letter; थ भ घ",
+  "subtitle": "Typewriter order and half letters",
+  "newKeys": [
+    "F",
+    "H",
+    "?"
+  ],
+  "allowedKeys": [
+    "space",
+    "d",
+    "k",
+    "j",
+    "f",
+    "l",
+    "s",
+    ";",
+    "a",
+    "g",
+    "h",
+    "S",
+    "!",
+    "u",
+    "i",
+    "o",
+    "y",
+    "e",
+    "r",
+    "t",
+    "q",
+    "w",
+    "p",
+    "[",
+    "]",
+    "v",
+    "b",
+    "m",
+    ",",
+    "n",
+    "c",
+    "x",
+    "z",
+    ".",
+    "/",
+    "'",
+    "\"",
+    "F",
+    "H",
+    "?"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: थ भ घ",
+      "text": "थ थ था था भ भ भा भा घ घ घा घा थि भि घि थी भी घी थ भ घ थे भे घे",
+      "keys": [
+        "F",
+        "H",
+        "?"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "ि comes first",
+      "text": "था थी थे भा भी भे घा घी घे कि कि नि नि वि वि शि शि षि धि भि थि",
+      "keys": [
+        "f",
+        "F",
+        "H",
+        "?"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "भारत थाना घर किताब भी घी घास साथ हाथ भूमि भवन भाषा भाग कथा तथा विभाग सभी अभी सभा लाभ शिखर विधि विषय दिशा",
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "भारत एक विशाल देश है। घर के पास एक थाना है। सभी विभाग साथ मिलकर काम करें।",
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: typewriter order",
+      "text": "भारत एक विशाल देश है। भविष्य के लिए अभी से तैयारी करो। सभी विभाग साथ मिलकर काम करें। किताब हाथ में लेकर भाषा सीखो। घर के पास एक थाना है। इस विषय की घोषणा सभा में की जाएगी।",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 10,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 16,
+    "accuracy": 97
+  },
+  "tips": [
+    "Shift + F = थ्, Shift + H = भ् and Shift + / = घ्. Each becomes a full letter with K: भारत = Shift+H K K J R.",
+    "ि always comes first, even before a half letter: शि = F ' K, थि = F Shift+F K.",
+    "If a word with ि comes out wrong, the usual cause is typing the letter before F. Say \"ि, then the letter\" in your head."
+  ],
+  "layout": "remington",
+  "minutes": 12
+}

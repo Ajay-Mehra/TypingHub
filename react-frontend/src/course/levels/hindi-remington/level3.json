@@ -1,0 +1,98 @@
+{
+  "id": 3,
+  "track": "hindi-remington",
+  "unit": 1,
+  "unitTitle": "Home row",
+  "title": "ह ी ै and the danda",
+  "subtitle": "G, H, Shift+S and Shift+1",
+  "newKeys": [
+    "g",
+    "h",
+    "S",
+    "!"
+  ],
+  "allowedKeys": [
+    "space",
+    "d",
+    "k",
+    "j",
+    "f",
+    "l",
+    "s",
+    ";",
+    "a",
+    "g",
+    "h",
+    "S",
+    "!"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: ह ी ै ।",
+      "text": "ह ह ही ही है है हैं हैं ह ही है हैं हा हि हे हं हीरा है ही है। है।",
+      "keys": [
+        "g",
+        "h",
+        "S",
+        "!"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Syllables",
+      "text": "ही ही है है हैं हैं की की कै कै सी सी सै सै री री रै रै यी यै है। ही।",
+      "keys": [
+        "g",
+        "h",
+        "S"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "ही है हैं सही राही हीरा कहीं कहा कहे यही रही रहे रहा कैसे कैसा हीरे सारी हार सैर कैसी सरकारी",
+      "keys": [
+        "g",
+        "h",
+        "S"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "First sentences",
+      "text": "यह सही है। यह हीरा है। यह सही राह है। यही सही है। सारे कर सरकारी हैं।",
+      "keys": [
+        "!"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: unit 1 review",
+      "text": "यह सही राह है। यह राही की राह है। सारे कर सरकारी हैं। यह हीरा सही है। सारे हीरे सही हैं। यही सही है। यह सरकारी कार है। सीकर की सैर कैसी रही। यह कैसा हीरा है।",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 6,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 12,
+    "accuracy": 97
+  },
+  "tips": [
+    "G = ह and H = ी, reached with the index fingers. Shift + S = ै, so है = G then Shift + S.",
+    "The danda । is Shift + 1 on Remington GAIL. In Kruti Dev it is Shift + A instead.",
+    "Hold Shift with the opposite hand: right Shift for S and 1, which are left-hand keys.",
+    "One space after the danda, as after a full stop in English."
+  ],
+  "layout": "remington",
+  "minutes": 11
+}

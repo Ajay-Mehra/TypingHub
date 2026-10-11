@@ -1,0 +1,106 @@
+{
+  "id": 4,
+  "track": "hindi-inscript",
+  "unit": 2,
+  "unitTitle": "Top row and danda",
+  "title": "ह ग द ज ब ड",
+  "subtitle": "U I O P Y [ on the top row",
+  "newKeys": [
+    "u",
+    "i",
+    "o",
+    "p",
+    "y",
+    "["
+  ],
+  "allowedKeys": [
+    "space",
+    "k",
+    "j",
+    "l",
+    "h",
+    "s",
+    "a",
+    ";",
+    "'",
+    "f",
+    "g",
+    "e",
+    "r",
+    "t",
+    "w",
+    "q",
+    ">",
+    "u",
+    "i",
+    "o",
+    "p",
+    "y",
+    "["
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: ह ग द ज ब ड",
+      "text": "ह ह ग ग द द ज ज ब ब ड ड हा गा दा जा बा डा है है जब तब हा गा दा",
+      "keys": [
+        "u",
+        "i",
+        "o",
+        "p",
+        "y",
+        "["
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Syllables",
+      "text": "हा ही हू गा गी गू दा दी दू जा जी जू बा बी बू डा डी डू है जब तब",
+      "keys": [
+        "u",
+        "i",
+        "o",
+        "p",
+        "y",
+        "["
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "है जब तब दादा बहुत जगह गाजर हरा बाग बीज डाक डर जाग बुरा देता देती हाजिर दरबार जहाज गति जगत डगर बात",
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "बाग हरा है। गाजर बहुत ताजी है। दादा जी का बाग हरा है। डाक का पता दो।",
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: the top row",
+      "text": "राजा का बाग हरा है। गाजर बहुत ताजी है। डाक का पता दो। दादा जी का बाग हरा है। बात पूरी हो जाती है। गुरु की बात पूरी करो। दूत का पता दो। गुरु जी का पता दो।",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 6,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 14,
+    "accuracy": 97
+  },
+  "tips": [
+    "The right hand reaches up: U = ह, I = ग, O = द, P = ज, Y = ब and [ = ड.",
+    "है = U then W. It is the most frequent verb, so make it one quick movement.",
+    "Keep the wrists still; only the fingers reach up."
+  ],
+  "layout": "inscript",
+  "minutes": 11
+}

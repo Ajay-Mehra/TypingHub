@@ -1,0 +1,41 @@
+{
+  "id": 15,
+  "track": "hindi-inscript",
+  "unit": 8,
+  "unitTitle": "Exam skills",
+  "title": "Hindi mistake rules",
+  "subtitle": "5 minutes, judged word by word",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "engine",
+  "engine": {
+    "timeLimit": 300,
+    "passageCategory": "Hindi Typing Test",
+    "defaultLanguage": "hindi",
+    "testName": "Hindi typing: mistake rules",
+    "qualificationCriteria": {
+      "minWpm": 20,
+      "minAccuracy": 90
+    },
+    "evaluation": {
+      "practiceTarget": true,
+      "fixedWindow": true
+    },
+    "ruleNote": "Five minutes on a Hindi passage. Hindi tests count mistakes word by word, as English tests do, but there are no capital letters in Hindi: a wrong matra, a missing ं or a wrong half letter changes the word, and that word counts as a mistake. Your report lists each one."
+  },
+  "pass": {
+    "minWpm": 20,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 25,
+    "accuracy": 97
+  },
+  "tips": [
+    "A wrong matra or a missing halant makes the whole word wrong. Slow down on conjuncts.",
+    "If a syllable comes out wrong and Backspace is allowed, delete back to the start of the syllable and retype it.",
+    "Capital-letter mistakes do not exist in Hindi, but spacing and punctuation (। and ,) still count."
+  ],
+  "layout": "inscript",
+  "minutes": 8
+}

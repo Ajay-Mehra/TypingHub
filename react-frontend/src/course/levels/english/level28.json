@@ -1,0 +1,40 @@
+{
+  "id": 28,
+  "track": "english",
+  "unit": 8,
+  "unitTitle": "Exam skills",
+  "title": "15-minute endurance",
+  "subtitle": "The DEST and DEO test length",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "engine",
+  "engine": {
+    "timeLimit": 900,
+    "passageCategory": "SSC CGL",
+    "examProfile": "ssc-cgl-dest",
+    "testName": "SSC CGL DEST (15 min)",
+    "qualificationCriteria": {
+      "minWpm": 30,
+      "minAccuracy": 93
+    },
+    "evaluation": {
+      "practiceTarget": true,
+      "fixedWindow": true
+    },
+    "ruleNote": "Fifteen minutes, the length of the SSC CGL DEST and the SSC CHSL DEO test. The target here, 30 WPM, is a TypingHub practice target; your exam's own figure is in its notice."
+  },
+  "pass": {
+    "minWpm": 30,
+    "minAccuracy": 93
+  },
+  "goal": {
+    "wpm": 33,
+    "accuracy": 97
+  },
+  "tips": [
+    "Split the fifteen minutes into three blocks of five in your head and aim for the same pace in each.",
+    "Breathe out slowly when you notice tension; it relaxes the shoulders and the fingers follow.",
+    "If you finish the passage early, the result still counts as a full attempt."
+  ],
+  "minutes": 18
+}

@@ -1,0 +1,142 @@
+{
+  "id": 17,
+  "track": "english",
+  "unit": 5,
+  "unitTitle": "Punctuation",
+  "title": "Colon, apostrophe and quotes",
+  "subtitle": "; : ' \"",
+  "newKeys": [
+    ":",
+    "'",
+    "\""
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l",
+    "a",
+    ";",
+    "g",
+    "h",
+    "r",
+    "u",
+    "e",
+    "i",
+    "t",
+    "y",
+    "w",
+    "o",
+    "q",
+    "p",
+    "v",
+    "m",
+    "b",
+    "n",
+    "c",
+    "x",
+    ",",
+    ".",
+    "z",
+    "Y",
+    "U",
+    "I",
+    "O",
+    "P",
+    "H",
+    "J",
+    "K",
+    "L",
+    "N",
+    "M",
+    "Q",
+    "W",
+    "E",
+    "R",
+    "T",
+    "A",
+    "S",
+    "D",
+    "F",
+    "G",
+    "Z",
+    "X",
+    "C",
+    "V",
+    "B",
+    ":",
+    "'",
+    "\""
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: colon, apostrophe, quote",
+      "text": "; ; : : ' ' \" \" ;: :; '' \"\" ; : ' \" ;; :: '' \"\" : ; \" ' : ; \" '",
+      "keys": [
+        ":",
+        "'",
+        "\""
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Short forms and labels",
+      "text": "it's don't can't I'm you're we'll she's India's Note: Time: Date: \"yes\" \"no\" \"OK\" a; b; c;",
+      "keys": [
+        ":",
+        "'",
+        "\""
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Lists and speech",
+      "text": "Bring three things: a pen, a pad and your admit card. The officer said, \"Please sit down.\" Don't be late.",
+      "keys": [
+        ":",
+        "'",
+        "\""
+      ],
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Semicolons and colons",
+      "text": "The hall is ready; the candidates are waiting. Note: phones are not allowed. Here's the rule: one seat, one person.",
+      "keys": [
+        ";",
+        ":",
+        "'"
+      ],
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: colon, apostrophe, quotes",
+      "text": "Note: the test starts at ten sharp. Bring two things: your admit card and a photo ID. Don't be late; the gate closes early. The invigilator said, \"Keep your eyes on the screen.\" It's a rule that every candidate's phone stays outside.",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 15,
+    "minAccuracy": 93
+  },
+  "goal": {
+    "wpm": 22,
+    "accuracy": 97
+  },
+  "tips": [
+    "The colon is Shift + ; and the double quote is Shift + '. Both use the right little finger with the left Shift.",
+    "An apostrophe has no spaces around it: it's, don't, India's.",
+    "A colon introduces a list or a note and is followed by one space: \"Bring two things: a pen and a form.\""
+  ],
+  "minutes": 11
+}

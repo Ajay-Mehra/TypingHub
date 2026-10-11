@@ -1,0 +1,57 @@
+{
+  "id": 21,
+  "track": "english",
+  "unit": 7,
+  "unitTitle": "Fluency",
+  "title": "Common patterns",
+  "subtitle": "th, he, in, er, an, ing, tion, ment",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "drill",
+      "title": "th, he, in, er",
+      "text": "the then there other either within rather father three thin earth these their thinking another weather",
+      "hint": "full"
+    },
+    {
+      "kind": "drill",
+      "title": "an and ing",
+      "text": "and plan thank change hand living typing reading writing during morning evening standing training planning",
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "tion and ment",
+      "text": "nation station action section mention position government department development payment statement agreement",
+      "hint": "off"
+    },
+    {
+      "kind": "sentence",
+      "title": "Patterns in a sentence",
+      "text": "The government will mention the development of every station in the next statement. Training begins in the morning.",
+      "hint": "off"
+    },
+    {
+      "kind": "check",
+      "title": "Check: common patterns",
+      "text": "Typing is a skill that grows with steady practice. In the morning, the department sends a statement on the development of each station. The mention of a new payment rule is important, so read the whole section with attention before you begin writing.",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 20,
+    "minAccuracy": 94
+  },
+  "goal": {
+    "wpm": 30,
+    "accuracy": 98
+  },
+  "tips": [
+    "Frequent letter groups like th, ing and tion should run as one quick burst. Repeat a slow group until your fingers know it.",
+    "Read a word or two ahead of the one you are typing so there is no pause between words.",
+    "From now on the keyboard picture is off. If you need it often, go back to the unit that taught the key."
+  ],
+  "minutes": 11
+}

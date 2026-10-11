@@ -1,0 +1,57 @@
+{
+  "id": 22,
+  "track": "english",
+  "unit": 7,
+  "unitTitle": "Fluency",
+  "title": "Frequent and official words",
+  "subtitle": "The words exam passages use most",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "words",
+      "title": "The most frequent words",
+      "text": "the of and to in is it that for was on are as with his they at be this have from or one had by but not what all",
+      "hint": "off"
+    },
+    {
+      "kind": "words",
+      "title": "Official vocabulary",
+      "text": "administration development committee government ministry department public policy scheme programme commission",
+      "hint": "off"
+    },
+    {
+      "kind": "words",
+      "title": "More official words",
+      "text": "notification implementation expenditure eligibility verification infrastructure accountability recruitment",
+      "hint": "off"
+    },
+    {
+      "kind": "sentence",
+      "title": "Official sentences",
+      "text": "The committee will review the scheme and submit its report to the ministry within a month. The notice is on the website.",
+      "hint": "off"
+    },
+    {
+      "kind": "check",
+      "title": "Check: official writing",
+      "text": "The Ministry of Rural Development runs several programmes for villages. A committee reviews each scheme and sends its report to the department. Public money must be spent with care, so every officer keeps a clear record of the funds received and the work completed.",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 22,
+    "minAccuracy": 94
+  },
+  "goal": {
+    "wpm": 30,
+    "accuracy": 98
+  },
+  "tips": [
+    "A small set of words (the, of, and, to, in, is) makes up a large share of any passage. Make them effortless.",
+    "Long official words such as administration and development are easier in syllables: ad-min-is-tra-tion.",
+    "Keep the same rhythm on long words and short words; do not speed up on the easy ones."
+  ],
+  "minutes": 11
+}

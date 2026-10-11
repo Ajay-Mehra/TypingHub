@@ -1,0 +1,100 @@
+{
+  "id": 4,
+  "track": "hindi-remington",
+  "unit": 2,
+  "unitTitle": "Top row",
+  "title": "न प व ल",
+  "subtitle": "U I O Y on the top row",
+  "newKeys": [
+    "u",
+    "i",
+    "o",
+    "y"
+  ],
+  "allowedKeys": [
+    "space",
+    "d",
+    "k",
+    "j",
+    "f",
+    "l",
+    "s",
+    ";",
+    "a",
+    "g",
+    "h",
+    "S",
+    "!",
+    "u",
+    "i",
+    "o",
+    "y"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: न प व ल",
+      "text": "न न ना ना प प पा पा व व वा वा ल ल ला ला न प व ल नी पी वी ली नि पि",
+      "keys": [
+        "u",
+        "i",
+        "o",
+        "y"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Syllables",
+      "text": "ना नी ने पा पी पे वा वी वे ला ली ले नि पि वि लि नया पानी वन लाल नल पल हल",
+      "keys": [
+        "u",
+        "i",
+        "o",
+        "y"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "नया पानी वन लाल पर पास पैसा नहीं लिया वह वे वहीं विकास नीला पीला किनारा निवास लेकिन पहले सेवा वापस सरल किसान सपना",
+      "keys": [
+        "u",
+        "i",
+        "o",
+        "y"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "वह पानी पी रहा है। यह नया सपना है। किसान के पास नया हल है। लेकिन यह सरल नहीं है।",
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: न प व ल",
+      "text": "किसान के पास नया हल है। वह पानी पी रहा है। यह विकास की सही राह है। लेकिन यह सरल नहीं है। वन के पास नीला पानी है। पहला सपना सरकारी सेवा का है। वह किनारे पर रहा।",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 6,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 14,
+    "accuracy": 97
+  },
+  "tips": [
+    "U = न, I = प, O = व and Y = ल. Reach up with the right-hand fingers and come back to J K L.",
+    "Y is a reach up and left with the right index finger, like T and Y in English typing.",
+    "With ि you still type the matra first: नि = F then U, पि = F then I."
+  ],
+  "layout": "remington",
+  "minutes": 11
+}

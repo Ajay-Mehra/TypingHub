@@ -1,0 +1,117 @@
+{
+  "id": 8,
+  "track": "hindi-remington",
+  "unit": 3,
+  "unitTitle": "Bottom row",
+  "title": "Rakar, ण ध श ष",
+  "subtitle": "Z, . / ' \"",
+  "newKeys": [
+    "z",
+    ".",
+    "/",
+    "'",
+    "\""
+  ],
+  "allowedKeys": [
+    "space",
+    "d",
+    "k",
+    "j",
+    "f",
+    "l",
+    "s",
+    ";",
+    "a",
+    "g",
+    "h",
+    "S",
+    "!",
+    "u",
+    "i",
+    "o",
+    "y",
+    "e",
+    "r",
+    "t",
+    "q",
+    "w",
+    "p",
+    "[",
+    "]",
+    "v",
+    "b",
+    "m",
+    ",",
+    "n",
+    "c",
+    "x",
+    "z",
+    ".",
+    "/",
+    "'",
+    "\""
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: ्र ण ध श ष",
+      "text": "प्र प्र क्र क्र ण ण ध ध श श ष ष प्रा क्रा णा धा शा षा ध्या श्या",
+      "keys": [
+        "z",
+        ".",
+        "/",
+        "'",
+        "\""
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Syllables",
+      "text": "प्र प्रा प्रि प्रे ग्र ग्रा क्र क्रम धा धी धे शा शी शे षा षी णा णी शेष दोष",
+      "keys": [
+        "z",
+        ".",
+        "/",
+        "'",
+        "\""
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "प्रकार धन शाम देश विशेष प्रदेश प्रधान प्रमाण गुण कारण धरती धारा ध्यान शासन शहर ग्राम क्रम प्रयास प्रश्न",
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "इस प्रदेश में शासन का प्रकार अलग है। धन का सही उपयोग करना चाहिए। ध्यान से प्रश्न सुनो।",
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: rakar and half letters",
+      "text": "प्रशासन ने ग्राम के विकास का प्रयास शुरू किया। इस प्रदेश में शासन का प्रकार अलग है। धन का सही उपयोग करना चाहिए। शाम को श्याम शहर गया। ध्यान से प्रश्न सुनो, शांत रहो।",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 9,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 15,
+    "accuracy": 97
+  },
+  "tips": [
+    "Z adds the rakar ्र to the letter before it: प्र = I then Z, ग्र = X then Z.",
+    "The full stop key gives ण्, / gives ध्, ' gives श् and Shift + ' gives ष्. Add K for the full letter: श = ' K.",
+    "ध्यान = / ; K U: the half ध् joins the य that follows without any extra key."
+  ],
+  "layout": "remington",
+  "minutes": 12
+}

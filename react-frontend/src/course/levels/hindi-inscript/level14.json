@@ -1,0 +1,52 @@
+{
+  "id": 14,
+  "track": "hindi-inscript",
+  "unit": 8,
+  "unitTitle": "Exam skills",
+  "title": "Exam passages in Unicode",
+  "subtitle": "Mangal output and exam-style text",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "sentence",
+      "title": "Unicode output",
+      "text": "आप जो भी टाइप करते हैं वह यूनिकोड में बनता है, यानी वही अक्षर जो मंगल फ़ॉन्ट दिखाता है। परीक्षा में भी यही रूप माँगा जाता है।",
+      "hint": "off"
+    },
+    {
+      "kind": "sentence",
+      "title": "Exam passage 1",
+      "text": "डिजिटल सेवाओं ने सरकारी कामकाज को सरल बनाया है। अब अनेक प्रमाणपत्र और आवेदन ऑनलाइन उपलब्ध हैं, जिससे नागरिकों का समय और धन दोनों बचते हैं।",
+      "hint": "off"
+    },
+    {
+      "kind": "sentence",
+      "title": "Exam passage 2",
+      "text": "न्यायालयों में लिपिक और टाइपिस्ट आदेशों को शुद्ध रूप में टाइप करते हैं। एक भी गलत शब्द आदेश का अर्थ बदल सकता है, इसलिए शुद्धता सबसे ज़रूरी है।",
+      "hint": "off"
+    },
+    {
+      "kind": "check",
+      "title": "Check: exam-style passage",
+      "text": "पर्यावरण की रक्षा हम सबका कर्तव्य है। पेड़ लगाना, पानी और बिजली की बचत करना तथा कचरे को अलग अलग करके फेंकना छोटे कदम हैं, पर इनका असर बड़ा होता है। यदि हर नागरिक अपने घर से शुरुआत करे तो आने वाली पीढ़ियों को स्वच्छ वातावरण मिल सकता है।",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 20,
+    "minAccuracy": 94
+  },
+  "goal": {
+    "wpm": 25,
+    "accuracy": 98
+  },
+  "tips": [
+    "Inscript is the Government of India standard layout, and the text it types is Unicode, the form Mangal displays. SSC CHSL 2026 asks for Hindi typing in Mangal.",
+    "Exam notices usually let you choose a keyboard layout. Check your notice and practise the one you will use.",
+    "Long passages reward an even pace. Do not speed up on easy lines and stall on hard ones."
+  ],
+  "layout": "inscript",
+  "minutes": 12
+}

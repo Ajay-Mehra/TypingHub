@@ -1,0 +1,109 @@
+{
+  "id": 5,
+  "track": "hindi-remington",
+  "unit": 2,
+  "unitTitle": "Top row",
+  "title": "म त ज ु ू",
+  "subtitle": "E R T Q W on the top row",
+  "newKeys": [
+    "e",
+    "r",
+    "t",
+    "q",
+    "w"
+  ],
+  "allowedKeys": [
+    "space",
+    "d",
+    "k",
+    "j",
+    "f",
+    "l",
+    "s",
+    ";",
+    "a",
+    "g",
+    "h",
+    "S",
+    "!",
+    "u",
+    "i",
+    "o",
+    "y",
+    "e",
+    "r",
+    "t",
+    "q",
+    "w"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: म त ज ु ू",
+      "text": "म म मा मा त त ता ता ज ज जा जा कु कु कू कू तु तु तू तू मु मू जु जू",
+      "keys": [
+        "e",
+        "r",
+        "t",
+        "q",
+        "w"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Syllables",
+      "text": "मा मी मे ता ती ते जा जी जे कु कू सु सू नु नू मत तुम जल मन जून",
+      "keys": [
+        "e",
+        "r",
+        "t",
+        "q",
+        "w"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "मत तुम जल जूता मन माता पिता जीवन समय मेरा काम नाम सूरज पूजा जनता समाज मकान मेहनत जीत तीन सात पूरा नियम कानून",
+      "keys": [
+        "e",
+        "r",
+        "t",
+        "q",
+        "w"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "तुम मेहनत से काम करो। समय पर काम पूरा करना जरूरी है। सूरज रोज समय पर निकलता है।",
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: the top row so far",
+      "text": "माता पिता की सेवा करो। समय पर काम पूरा करना जरूरी है। जनता मेहनत से जीवन जीती है। यह जानकारी सही है। सूरज रोज समय पर निकलता है। समाज के नियम सरल हों। तुम मेहनत से काम करो।",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 7,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 14,
+    "accuracy": 97
+  },
+  "tips": [
+    "E = म, R = त, T = ज: left-hand reaches up from D and F. Q = ु and W = ू use the left little and ring fingers.",
+    "ु and ू come after their letter: तु = R then Q, जू = T then W.",
+    "Keep the left little finger light on Q; it is a stretch, so return it to A after each press."
+  ],
+  "layout": "remington",
+  "minutes": 11
+}

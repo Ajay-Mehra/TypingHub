@@ -1,0 +1,118 @@
+{
+  "id": 7,
+  "track": "hindi-remington",
+  "unit": 3,
+  "unitTitle": "Bottom row",
+  "title": "अ इ उ ए द ब ग",
+  "subtitle": "The bottom row",
+  "newKeys": [
+    "v",
+    "b",
+    "m",
+    ",",
+    "n",
+    "c",
+    "x"
+  ],
+  "allowedKeys": [
+    "space",
+    "d",
+    "k",
+    "j",
+    "f",
+    "l",
+    "s",
+    ";",
+    "a",
+    "g",
+    "h",
+    "S",
+    "!",
+    "u",
+    "i",
+    "o",
+    "y",
+    "e",
+    "r",
+    "t",
+    "q",
+    "w",
+    "p",
+    "[",
+    "]",
+    "v",
+    "b",
+    "m",
+    ",",
+    "n",
+    "c",
+    "x"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: अ इ उ ए द ब ग",
+      "text": "अ अ इ इ उ उ ए ए द द ब ब ग ग अब इस उस एक दस बस गया अगर दिन बात",
+      "keys": [
+        "v",
+        "b",
+        "m",
+        ",",
+        "n",
+        "c",
+        "x"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Short words",
+      "text": "अब अब इस इस उस उस एक एक दस दस बस बस गया गया दिन दिल बात बार बाद",
+      "keys": [
+        "v",
+        "b",
+        "m",
+        ",",
+        "n",
+        "c",
+        "x"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "अब इस उस एक दस बस गया अपना इसका उसका दिन दिल बात बहुत गए गीत बार बाद सब अगर इसलिए दवा बिजली",
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "अब हम एक नया काम करेंगे। उस दिन बहुत पानी बरसा। एकता में बल है।",
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: the bottom row",
+      "text": "अदालत ने इस मामले पर बात की। बिजली का सही उपयोग करो। अगर दवा समय पर लो, तो इलाज सरल है। एकता में बल है। अब हम एक नया काम करेंगे। उस दिन बहुत पानी बरसा। इसका इतिहास अलग है।",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 8,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 15,
+    "accuracy": 97
+  },
+  "tips": [
+    "V = अ, B = इ, M = उ and , = ए are independent vowels. N = द, C = ब, X = ग.",
+    "Curl the fingers down to the bottom row; keep the wrists still.",
+    "From this unit the keyboard picture appears only after a mistake. Look at the screen, not the keys."
+  ],
+  "layout": "remington",
+  "minutes": 12
+}

@@ -1,0 +1,52 @@
+{
+  "id": 12,
+  "track": "hindi-inscript",
+  "unit": 7,
+  "unitTitle": "Numbers and words",
+  "title": "Frequent words",
+  "subtitle": "का की के है में और से को",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "words",
+      "title": "The most frequent words",
+      "text": "का की के है में और से को पर यह एक ने भी हैं था थी थे कि जो तो हो कर ही नहीं लिए कुछ साथ बहुत",
+      "hint": "off"
+    },
+    {
+      "kind": "words",
+      "title": "Official words",
+      "text": "सरकार विभाग कार्यालय अधिकारी कर्मचारी योजना कार्यक्रम आवेदन प्रमाणपत्र सूचना आदेश नियम न्यायालय",
+      "hint": "off"
+    },
+    {
+      "kind": "sentence",
+      "title": "Official sentences",
+      "text": "किसी भी योजना का लाभ लेने के लिए पहले उसकी पात्रता पढ़ें। आवेदन के साथ आवश्यक दस्तावेज़ लगाएँ।",
+      "hint": "off"
+    },
+    {
+      "kind": "check",
+      "title": "Check: official writing",
+      "text": "सरकारी कार्यालयों में हर दिन अनेक पत्र आते हैं। कर्मचारी उन्हें पढ़कर संबंधित विभाग को भेजते हैं। किसी भी आवेदन पर निर्णय नियम के अनुसार लिया जाता है। इसलिए हर पत्र साफ़ और शुद्ध भाषा में टाइप होना चाहिए।",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 16,
+    "minAccuracy": 93
+  },
+  "goal": {
+    "wpm": 22,
+    "accuracy": 98
+  },
+  "tips": [
+    "A few short words (का, की, के, है, में, और) fill a large part of every Hindi passage. Make them automatic.",
+    "Long official words are easier in syllables: कर्म-चा-री, न्या-या-लय.",
+    "Keep one steady rhythm for short and long words alike."
+  ],
+  "layout": "inscript",
+  "minutes": 11
+}

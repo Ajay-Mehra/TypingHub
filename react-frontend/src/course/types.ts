@@ -3,6 +3,7 @@
  * See ./README.md for the design and the pass/star rules.
  */
 import type { HindiLayout } from '../typing/hindiKeymaps';
+import type { ExamEvaluation } from '../typing/examProfiles';
 
 /** A course track. English is the original 30-level course; Hindi tracks sit beside it. */
 export type CourseTrack = 'english' | 'hindi-remington' | 'hindi-inscript';
@@ -47,6 +48,22 @@ export interface EngineLevelConfig {
   disableBackspace?: boolean;
   /** Short explanation shown before the attempt. */
   ruleNote?: string;
+  // Added by the content task: the rest of the TypingEngine config, copied
+  // from the matching exam page so the level page needs no exam table.
+  /** TypingEngine config.testName (report heading). */
+  testName?: string;
+  /** TypingEngine config.qualificationCriteria: the exam's own cut-off (Hindi levels: the Hindi cut-off). Stars still use the level's pass/goal. Defaults to pass. */
+  qualificationCriteria?: { minWpm: number; minAccuracy: number };
+  /** TypingEngine config.evaluation, same shape as on the exam pages. */
+  evaluation?: ExamEvaluation;
+  /** TypingEngine config.defaultLanguage ('hindi' on the Hindi tracks; hindiLayout comes from the level's layout). */
+  defaultLanguage?: 'english' | 'hindi';
+  /**
+   * Mock levels: one full engine config per target exam id (progress.targetExam:
+   * ssc-chsl, ssc-cgl-dest, rrb-ntpc, mp-cpct, court). The level page uses
+   * byExam[targetExam] when present, else the fields above (the default).
+   */
+  byExam?: Record<string, Omit<EngineLevelConfig, 'byExam'> & { label: string }>;
 }
 
 export type LevelMode = 'lesson' | 'engine' | 'final';
@@ -61,7 +78,11 @@ export interface CourseLevelV2 {
   subtitle: string;
   /** Keys introduced in this level (empty for review/exam levels). */
   newKeys: string[];
-  /** Every key a lesson text may use ('all' from the fluency unit on). */
+  /**
+   * Every key a lesson text may use ('all' from the fluency unit on). English:
+   * the literal characters (capitals once Shift is taught); Hindi: the US key
+   * characters of the layout ('A' = Shift+A). The space bar is 'space'.
+   */
   allowedKeys: string[] | 'all';
   mode: LevelMode;
   /** Lesson levels: 3–6 screens; the last one is the 'check'. */

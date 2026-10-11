@@ -1,0 +1,90 @@
+{
+  "id": 1,
+  "track": "hindi-inscript",
+  "unit": 1,
+  "unitTitle": "Home row",
+  "title": "क र त प े ो",
+  "subtitle": "K J L H with S and A",
+  "newKeys": [
+    "k",
+    "j",
+    "l",
+    "h",
+    "s",
+    "a"
+  ],
+  "allowedKeys": [
+    "space",
+    "k",
+    "j",
+    "l",
+    "h",
+    "s",
+    "a"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: क र त प े ो",
+      "text": "क क र र त त प प के के रे रे तो तो पो पो क र त प के रे तो पो को",
+      "keys": [
+        "k",
+        "j",
+        "l",
+        "h",
+        "s",
+        "a"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Syllables",
+      "text": "कर कर पर पर तर तर के के को को रे रे रो रो ते ते तो तो पे पे पो पो",
+      "keys": [
+        "k",
+        "j",
+        "l",
+        "h",
+        "s",
+        "a"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "First words",
+      "text": "कर पर तर करो को तो रोक तोप पोत रेत करते पोते रोते कपोत कर पर तर करो को तो",
+      "keys": [
+        "k",
+        "j",
+        "l",
+        "h"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: first keys",
+      "text": "को तो पर कर करो रोक तोप पोत रेत करते पोते रोते कपोत को तो पर कर करो रोक तोप पोत रेत करते पोते रोते कपोत को तो पर कर करो रोक तोप पोत रेत करते पोते रोते",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 5,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 12,
+    "accuracy": 97
+  },
+  "tips": [
+    "Keep the computer keyboard on English; the course types Inscript for you. Right hand: K = क, J = र, L = त, H = प. Left hand: S = े, A = ो.",
+    "Inscript is phonetic: you type in reading order. के = K then S.",
+    "Consonants sit mostly under the right hand and vowel signs under the left, so the two hands take turns."
+  ],
+  "layout": "inscript",
+  "minutes": 10
+}

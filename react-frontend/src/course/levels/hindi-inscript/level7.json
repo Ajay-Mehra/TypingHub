@@ -1,0 +1,122 @@
+{
+  "id": 7,
+  "track": "hindi-inscript",
+  "unit": 4,
+  "unitTitle": "Shift consonants",
+  "title": "ख थ छ ठ फ भ",
+  "subtitle": "Shift with K L ; ' H Y",
+  "newKeys": [
+    "K",
+    "L",
+    ":",
+    "\"",
+    "H",
+    "Y"
+  ],
+  "allowedKeys": [
+    "space",
+    "k",
+    "j",
+    "l",
+    "h",
+    "s",
+    "a",
+    ";",
+    "'",
+    "f",
+    "g",
+    "e",
+    "r",
+    "t",
+    "w",
+    "q",
+    ">",
+    "u",
+    "i",
+    "o",
+    "p",
+    "y",
+    "[",
+    "c",
+    "v",
+    "b",
+    "n",
+    "m",
+    "/",
+    "x",
+    "d",
+    "]",
+    ",",
+    "K",
+    "L",
+    ":",
+    "\"",
+    "H",
+    "Y"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: ख थ छ ठ फ भ",
+      "text": "ख ख थ थ छ छ ठ ठ फ फ भ भ खा था छा ठा फा भा खि थि छि ठि फि भि खु थु",
+      "keys": [
+        "K",
+        "L",
+        ":",
+        "\"",
+        "H",
+        "Y"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Syllables",
+      "text": "खा खी खे था थी थे छा छी छे ठा ठी ठे फा फी फे भा भी भे सुख साथ",
+      "keys": [
+        "K",
+        "L",
+        ":",
+        "\"",
+        "H",
+        "Y"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "खाना खेल सुख लेख लिखना थाना साथ हाथ कथा छात्र छोटा ठीक पाठ फल फूल भारत भवन भाग सभा लाभ फिर बच्चे",
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "बच्चे खेल के मैदान में खेलते हैं। हाथ साफ रखो। फल तथा फूल बाग में हैं।",
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: aspirated letters",
+      "text": "बच्चे खेल के मैदान में खेलते हैं। छात्र ठीक समय पर बैठक में थे। हाथ साफ रखो, फिर भोजन करो। फल तथा फूल बाग में हैं। भवन का भाग खुला है। कठिन पाठ भी लिखना सीखो।",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 10,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 16,
+    "accuracy": 97
+  },
+  "tips": [
+    "Shift gives the aspirated letter on the same key: K = क, Shift+K = ख; L = त, Shift+L = थ; H = प, Shift+H = फ; Y = ब, Shift+Y = भ.",
+    "Shift + ; = छ and Shift + ' = ठ. Hold the left Shift for these right-hand keys.",
+    "Learning the pairs (क ख, त थ, प फ, ब भ, च छ, ट ठ) halves what you have to remember."
+  ],
+  "layout": "inscript",
+  "minutes": 12
+}

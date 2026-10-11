@@ -1,0 +1,100 @@
+{
+  "id": 14,
+  "track": "english",
+  "unit": 3,
+  "unitTitle": "Bottom row",
+  "title": "Z and the whole alphabet",
+  "subtitle": "Every letter, every finger",
+  "newKeys": [
+    "z"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l",
+    "a",
+    ";",
+    "g",
+    "h",
+    "r",
+    "u",
+    "e",
+    "i",
+    "t",
+    "y",
+    "w",
+    "o",
+    "q",
+    "p",
+    "v",
+    "m",
+    "b",
+    "n",
+    "c",
+    "x",
+    ",",
+    ".",
+    "z"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New key: Z",
+      "text": "z z z z a z a z za az za az zz aa z a z a za az zone zero size",
+      "keys": [
+        "z"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Z with the bottom row",
+      "text": "az az za za zx zx xz xz zone zero size lazy prize dozen zeal maze quiz zip",
+      "keys": [
+        "z"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words from the whole alphabet",
+      "text": "zero zone size prize dozen citizen quiz puzzle breeze freeze amaze lazy zeal zebra jump quick brown fox wizard",
+      "keys": [
+        "z"
+      ],
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Pangrams",
+      "text": "the quick brown fox jumps over the lazy dog. the five boxing wizards jump quickly.",
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: the whole alphabet",
+      "text": "every citizen has a vote. the quick brown fox jumps over the lazy dog. a dozen students joined the quiz, and the prize went to the one who typed with zero errors. keep your wrists relaxed and your eyes on the screen.",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 14,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 20,
+    "accuracy": 97
+  },
+  "tips": [
+    "Z is below A, pressed by the left little finger. Keep the rest of the left hand on the home row.",
+    "A pangram uses every letter of the alphabet. If one letter is slow, note which finger types it and repeat the line.",
+    "Relax your hands between lines: shake them out gently, then return to F and J."
+  ],
+  "minutes": 11
+}

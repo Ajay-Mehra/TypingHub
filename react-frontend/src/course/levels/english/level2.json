@@ -1,0 +1,75 @@
+{
+  "id": 2,
+  "track": "english",
+  "unit": 1,
+  "unitTitle": "Home row",
+  "title": "D and K",
+  "subtitle": "Middle fingers join the home row",
+  "newKeys": [
+    "d",
+    "k"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: D and K",
+      "text": "d d d d k k k k d k d k dd kk dd kk dk kd dk kd d k d k dk kd",
+      "keys": [
+        "d",
+        "k"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "D and K with F and J",
+      "text": "fd fd jk jk df df kj kj fdf jkj dfd kjk fd jk df kj ffd jjk ddf kkj",
+      "keys": [
+        "d",
+        "k"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "drill",
+      "title": "Mixed groups",
+      "text": "dk fj kd jf dfk jkd fdk kjd dkf jfk ddk kkd ffj jjf dfj kjf fkd djk",
+      "keys": [
+        "d",
+        "k",
+        "f",
+        "j"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: F J D K",
+      "text": "fd jk df kj dk kd fj jf fdk jkd dfj kjf ddk kkd fdf jkj dfd kjk fd jk df kj dk kd fj jf dkf jfk fkd djk kdj dkj fjd jfd dd kk ff jj fd jk df kj fdk jkd",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 6,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 15,
+    "accuracy": 97
+  },
+  "tips": [
+    "D is under your left middle finger and K under your right middle finger, one key in from F and J.",
+    "Return each finger to its home key after every press; the next key is always found from home.",
+    "Tap the keys lightly. A soft, even rhythm is faster in the long run than hard, uneven presses."
+  ],
+  "minutes": 9
+}

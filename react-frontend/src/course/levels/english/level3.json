@@ -1,0 +1,79 @@
+{
+  "id": 3,
+  "track": "english",
+  "unit": 1,
+  "unitTitle": "Home row",
+  "title": "S and L",
+  "subtitle": "Ring fingers take their place",
+  "newKeys": [
+    "s",
+    "l"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: S and L",
+      "text": "s s s s l l l l s l s l ss ll ss ll sl ls sl ls s l s l sl ls",
+      "keys": [
+        "s",
+        "l"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "S and L with the home keys",
+      "text": "sd sd lk lk ds ds kl kl sds lkl dsd klk sf sf lj lj fs fs jl jl",
+      "keys": [
+        "s",
+        "l"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "drill",
+      "title": "Three-key rolls",
+      "text": "sdf jkl sdf jkl fds lkj fds lkj sdf jkl dfs klj sfd ljk dsf kjl sdf jkl",
+      "keys": [
+        "s",
+        "d",
+        "f",
+        "j",
+        "k",
+        "l"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: S D F J K L",
+      "text": "sdf jkl fds lkj sl ls dk kd fj jf sdf jkl dsf kjl sfd ljk sls lsl dkd kdk fjf jfj sd lk df kj sdf jkl fds lkj ss ll dd kk ff jj sdf jkl fds lkj dsl kls fl sj",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 7,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 15,
+    "accuracy": 97
+  },
+  "tips": [
+    "S belongs to the left ring finger and L to the right ring finger. Keep the little fingers resting on A and ;.",
+    "If a finger feels weak, slow down rather than letting a stronger finger press its key; that habit is hard to undo later.",
+    "Breathe and keep your shoulders loose. Tension makes the ring fingers slower."
+  ],
+  "minutes": 9
+}

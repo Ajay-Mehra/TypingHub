@@ -1,0 +1,153 @@
+{
+  "id": 18,
+  "track": "english",
+  "unit": 5,
+  "unitTitle": "Punctuation",
+  "title": "Hyphen, slash, brackets and more",
+  "subtitle": "- / ? ! ( ) &",
+  "newKeys": [
+    "-",
+    "/",
+    "?",
+    "!",
+    "(",
+    ")",
+    "&"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l",
+    "a",
+    ";",
+    "g",
+    "h",
+    "r",
+    "u",
+    "e",
+    "i",
+    "t",
+    "y",
+    "w",
+    "o",
+    "q",
+    "p",
+    "v",
+    "m",
+    "b",
+    "n",
+    "c",
+    "x",
+    ",",
+    ".",
+    "z",
+    "Y",
+    "U",
+    "I",
+    "O",
+    "P",
+    "H",
+    "J",
+    "K",
+    "L",
+    "N",
+    "M",
+    "Q",
+    "W",
+    "E",
+    "R",
+    "T",
+    "A",
+    "S",
+    "D",
+    "F",
+    "G",
+    "Z",
+    "X",
+    "C",
+    "V",
+    "B",
+    ":",
+    "'",
+    "\"",
+    "-",
+    "/",
+    "?",
+    "!",
+    "(",
+    ")",
+    "&"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: - / ? ! ( ) &",
+      "text": "- - / / ? ? ! ! ( ) ( ) & & -/ ?! () & - / ? ! ( ) & -- // ?? !! &&",
+      "keys": [
+        "-",
+        "/",
+        "?",
+        "!",
+        "(",
+        ")",
+        "&"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Words that use them",
+      "text": "well-known up-to-date and/or yes/no Why? Stop! (a) (b) (c) R&D Q&A S&T full-time part-time",
+      "keys": [
+        "-",
+        "/",
+        "?",
+        "!",
+        "(",
+        ")",
+        "&"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Questions and brackets",
+      "text": "Is the hall ready? Yes! The well-known speaker (a retired judge) will talk about rights and/or duties.",
+      "keys": [
+        "?",
+        "!",
+        "(",
+        ")",
+        "-",
+        "/"
+      ],
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: all punctuation so far",
+      "text": "Who can apply? Any Indian citizen who meets the age limit (see the notice) can apply online. Read the terms and conditions first! Part-time and full-time posts are listed separately. Mark each answer in the yes/no column. Q&A sessions are held every week.",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 15,
+    "minAccuracy": 93
+  },
+  "goal": {
+    "wpm": 22,
+    "accuracy": 97
+  },
+  "tips": [
+    "The hyphen is on the number row next to 0, pressed by the right little finger. A hyphenated word has no spaces: full-time.",
+    "? is Shift + /, ! is Shift + 1, ( and ) are Shift + 9 and Shift + 0, & is Shift + 7. Use the opposite Shift each time.",
+    "There is no space after an opening bracket or before a closing one: (see the notice)."
+  ],
+  "minutes": 11
+}

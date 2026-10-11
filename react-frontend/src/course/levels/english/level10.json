@@ -1,0 +1,99 @@
+{
+  "id": 10,
+  "track": "english",
+  "unit": 2,
+  "unitTitle": "Top row",
+  "title": "Q and P",
+  "subtitle": "Little fingers reach up, top row review",
+  "newKeys": [
+    "q",
+    "p"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l",
+    "a",
+    ";",
+    "g",
+    "h",
+    "r",
+    "u",
+    "e",
+    "i",
+    "t",
+    "y",
+    "w",
+    "o",
+    "q",
+    "p"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: Q and P",
+      "text": "q q q q p p p p q p q p qq pp qq pp qp pq qp pq q p q p qp pq",
+      "keys": [
+        "q",
+        "p"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Reach up from A and ;",
+      "text": "aq aq ;p ;p qa qa p; p; qu qu pe pe up up pa pa qui qui pro pro",
+      "keys": [
+        "q",
+        "p"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words with Q and P",
+      "text": "type quite quiet quote equal paper page people plate post report support speed keep help happy upper square",
+      "keys": [
+        "q",
+        "p"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "the typist kept her speed steady; quite a few people wait for the paper; type the quote",
+      "keys": [
+        "q",
+        "p"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: the top row",
+      "text": "the typist kept a steady speed; quite a few people sat quietly; we type the report at the desk; she paid for the paper; the quality of her work is equal to the speed; keep your eyes off the keys; write it right",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 12,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 18,
+    "accuracy": 97
+  },
+  "tips": [
+    "Q is above A (left little finger) and P is above ; (right little finger). Keep the other fingers near home while the little finger reaches.",
+    "Q is almost always followed by U in English, so practise the pair \"qu\" as one movement.",
+    "You now know the whole top row. Review words like the, they, type, write and quite until they feel automatic."
+  ],
+  "minutes": 11
+}

@@ -1,0 +1,106 @@
+{
+  "id": 6,
+  "track": "hindi-remington",
+  "unit": 2,
+  "unitTitle": "Top row",
+  "title": "च, ख and the comma",
+  "subtitle": "P, [ and ]",
+  "newKeys": [
+    "p",
+    "[",
+    "]"
+  ],
+  "allowedKeys": [
+    "space",
+    "d",
+    "k",
+    "j",
+    "f",
+    "l",
+    "s",
+    ";",
+    "a",
+    "g",
+    "h",
+    "S",
+    "!",
+    "u",
+    "i",
+    "o",
+    "y",
+    "e",
+    "r",
+    "t",
+    "q",
+    "w",
+    "p",
+    "[",
+    "]"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: च ख ,",
+      "text": "च च चा चा ख ख खा खा चि खि चे खे चु खु च, ख, चल, खेल, चार, खाना",
+      "keys": [
+        "p",
+        "[",
+        "]"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Syllables",
+      "text": "चा ची चे खा खी खे चल चल खत खत चार चाय खेल सुख मुख लेख, रख, चख,",
+      "keys": [
+        "p",
+        "[",
+        "]"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "चल चार चाय चुनाव खेल सुख मुख लेख लिखना सीखना रखना खुला विचार मुख्य चीज चालक खास खाना चेहरा",
+      "keys": [
+        "p",
+        "["
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "चलो, खाना खा लें। किसान खेत में काम करता है, पानी लाता है। लिखना सीखना जरूरी है।",
+      "keys": [
+        "]"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: unit 2 review",
+      "text": "किसान खेत में काम करता है, पानी लाता है। मेरा मुख्य विचार यह है, समय पर काम करो। चलो, खाना खा लें। चालक ने कार रोकी। खेल से तन, मन सही रहता है। लिखना सीखना जरूरी है।",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 8,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 14,
+    "accuracy": 97
+  },
+  "tips": [
+    "P = च. The [ key gives the half letter ख्; add K (ा) to make the full ख, so खा = [ K K.",
+    "The comma is the ] key on Remington GAIL and Kruti Dev, pressed by the right little finger.",
+    "Many Remington letters exist only as half letters on their key. The rule \"half letter + K = full letter\" comes back often."
+  ],
+  "layout": "remington",
+  "minutes": 11
+}

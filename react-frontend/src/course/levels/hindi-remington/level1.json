@@ -1,0 +1,82 @@
+{
+  "id": 1,
+  "track": "hindi-remington",
+  "unit": 1,
+  "unitTitle": "Home row",
+  "title": "क ा र ि on D K J F",
+  "subtitle": "Home keys and the typewriter ि",
+  "newKeys": [
+    "d",
+    "k",
+    "j",
+    "f"
+  ],
+  "allowedKeys": [
+    "space",
+    "d",
+    "k",
+    "j",
+    "f"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: क ा र ि",
+      "text": "क क क का का का र र र रा रा रा कि कि कि रि रि रि क का र रा कि रि",
+      "keys": [
+        "d",
+        "k",
+        "j",
+        "f"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Syllables",
+      "text": "का का रा रा कि कि रि रि कर कर कार कार रिक रिक किर किर करा करा राक राक",
+      "keys": [
+        "d",
+        "k",
+        "j",
+        "f"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "First words",
+      "text": "कर कार करार काका कारक करारा किरकिरा कर कार करार काका कारक करारा किरकिरा",
+      "keys": [
+        "d",
+        "k",
+        "j"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: क ा र ि",
+      "text": "कर कार करार काका कारक करारा कर कार किरकिरा करार काका कारक कर कार करारा किरकिरा कर करार कारक काका कार कर करारा किरकिरा कार करार कारक काका कर कार किरकिरा करार",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 5,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 12,
+    "accuracy": 97
+  },
+  "tips": [
+    "Keep your computer keyboard on English. The course turns each key into Hindi: D = क, K = ा, J = र, F = ि.",
+    "Your fingers rest on A S D F and J K L ; exactly as in English typing. Find the bumps on F and J first.",
+    "On a Remington typewriter the ि matra is typed BEFORE its letter: कि = F then D. It looks backwards at first and soon becomes natural.",
+    "Kruti Dev 010 uses the same keys for every letter in this level."
+  ],
+  "layout": "remington",
+  "minutes": 10
+}

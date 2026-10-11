@@ -1,0 +1,39 @@
+{
+  "id": 25,
+  "track": "english",
+  "unit": 8,
+  "unitTitle": "Exam skills",
+  "title": "Key depressions: KDPH and DEST",
+  "subtitle": "15 minutes, counted in keystrokes",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "engine",
+  "engine": {
+    "timeLimit": 900,
+    "passageCategory": "SSC CGL",
+    "examProfile": "ssc-cgl-dest",
+    "testName": "SSC CGL DEST practice",
+    "qualificationCriteria": {
+      "minWpm": 27,
+      "minAccuracy": 85
+    },
+    "evaluation": {
+      "fixedWindow": true
+    },
+    "ruleNote": "Data entry tests count key depressions: every letter, space and punctuation mark is one, and 5 key depressions make one word. The SSC CGL notice describes DEST as about 2,000 key depressions in 15 minutes; check your own notice for the exact figure."
+  },
+  "pass": {
+    "minWpm": 27,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 30,
+    "accuracy": 97
+  },
+  "tips": [
+    "KDPH means key depressions per hour. Speed in WPM times 5 times 60 gives KDPH: 27 WPM is about 8,100 KDPH.",
+    "Spaces and punctuation count as key depressions too, so type them as carefully as letters.",
+    "Fifteen minutes is long. Settle into a pace you can hold to the end rather than starting fast and fading."
+  ],
+  "minutes": 18
+}

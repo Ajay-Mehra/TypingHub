@@ -1,0 +1,89 @@
+{
+  "id": 5,
+  "track": "english",
+  "unit": 1,
+  "unitTitle": "Home row",
+  "title": "G and H",
+  "subtitle": "Index fingers reach inward",
+  "newKeys": [
+    "g",
+    "h"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l",
+    "a",
+    ";",
+    "g",
+    "h"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: G and H",
+      "text": "g g g g h h h h g h g h gg hh gg hh gh hg gh hg g h g h gh hg",
+      "keys": [
+        "g",
+        "h"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Reach in and come back",
+      "text": "fg fg jh jh gf gf hj hj fgf jhj gfg hjh fg jh ag ah ga ha gas has",
+      "keys": [
+        "g",
+        "h"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Home-row words",
+      "text": "glad flash half dash shall has had hash flag flags glass hall lash gash sash ash gas lag sag",
+      "keys": [
+        "g",
+        "h"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Short phrases",
+      "text": "a glad lad has a flag; dad had half a salad; shall a lass dash; a flash; a glass falls",
+      "keys": [
+        "g",
+        "h"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: unit 1 review",
+      "text": "a glad lass has a flag; dad had half a glass; shall a lad dash; ask dad; a flash; all lads had salad; a lass has a flask; dad has a sash; a glass flask falls; shall all lads dash; half a salad; a glad dad",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 10,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 15,
+    "accuracy": 97
+  },
+  "tips": [
+    "G is a short reach inward with the left index finger, H the same with the right index finger. Slide, press, and come straight back to F or J.",
+    "The other fingers stay anchored on their home keys while the index finger reaches.",
+    "One space between words, never two. Your thumb should tap Space once and lift."
+  ],
+  "minutes": 10
+}

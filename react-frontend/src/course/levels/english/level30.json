@@ -1,0 +1,25 @@
+{
+  "id": 30,
+  "track": "english",
+  "unit": 9,
+  "unitTitle": "Final certificate test",
+  "title": "Final certificate test",
+  "subtitle": "30 WPM and 95% accuracy, scored on the server",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "final",
+  "pass": {
+    "minWpm": 30,
+    "minAccuracy": 95
+  },
+  "goal": {
+    "wpm": 35,
+    "accuracy": 98
+  },
+  "tips": [
+    "This attempt is scored on the server: at least 30 WPM and 95% accuracy over at least 60 seconds earns the TypingHub certificate.",
+    "Warm up with a short paragraph first, then take the test with fresh hands.",
+    "You can retry; your best passed attempt is the one printed on the certificate."
+  ],
+  "minutes": 5
+}

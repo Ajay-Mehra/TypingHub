@@ -1,0 +1,95 @@
+{
+  "id": 8,
+  "track": "english",
+  "unit": 2,
+  "unitTitle": "Top row",
+  "title": "T and Y",
+  "subtitle": "Index fingers reach up and in",
+  "newKeys": [
+    "t",
+    "y"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l",
+    "a",
+    ";",
+    "g",
+    "h",
+    "r",
+    "u",
+    "e",
+    "i",
+    "t",
+    "y"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: T and Y",
+      "text": "t t t t y y y y t y t y tt yy tt yy ty yt ty yt t y t y ty yt",
+      "keys": [
+        "t",
+        "y"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Reach for T and Y",
+      "text": "ft ft jy jy tf tf yj yj ftf jyj th th ty ty yt yt at at ye ye the they",
+      "keys": [
+        "t",
+        "y"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Common words",
+      "text": "the they that this it at yet yes try day say stay easy early ready study duty light right first",
+      "keys": [
+        "t",
+        "y"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "they try hard at the first test; it is a great day; the staff is ready at eight; stay steady",
+      "keys": [
+        "t",
+        "y"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: T and Y",
+      "text": "the first test is at eight; they said it is a great day; the staff is ready; her first task is easy; he tried his test at a steady rate; stay tidy at the desk; a light study is a fair start; the kite is high",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 11,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 18,
+    "accuracy": 97
+  },
+  "tips": [
+    "T is a reach up and to the right from F; Y is a reach up and to the left from J. These are the longest index-finger reaches on the top row.",
+    "Type common words like \"the\" as one quick movement: t, h, e should flow without a pause.",
+    "Look at the next word while you finish the current one. Reading ahead keeps your rhythm even."
+  ],
+  "minutes": 10
+}

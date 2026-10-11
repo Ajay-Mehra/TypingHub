@@ -1,0 +1,97 @@
+{
+  "id": 2,
+  "track": "hindi-remington",
+  "unit": 1,
+  "unitTitle": "Home row",
+  "title": "स े य ं on L S ; A",
+  "subtitle": "The rest of the home row",
+  "newKeys": [
+    "l",
+    "s",
+    ";",
+    "a"
+  ],
+  "allowedKeys": [
+    "space",
+    "d",
+    "k",
+    "j",
+    "f",
+    "l",
+    "s",
+    ";",
+    "a"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: स े य ं",
+      "text": "स स स से से से य य ये ये सं सं कं कं स से य ये सं कं सा से या के",
+      "keys": [
+        "l",
+        "s",
+        ";",
+        "a"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Syllables",
+      "text": "सा से सि सं या ये यि यं का के कि कं रा रे रि रं सर सरा सेर सार",
+      "keys": [
+        "l",
+        "s",
+        ";",
+        "a"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "से के सर सार रस सरस संसार सरकार किराया केसर राय सराय कसर करके सारे सके किसके",
+      "keys": [
+        "l",
+        "s",
+        ";",
+        "a"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "More words",
+      "text": "सरकार के कर सारे संसार से किसके सिर केसर के रस किराया करके सके किसे करें सकें",
+      "keys": [
+        "l",
+        "s",
+        "a"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: the home row",
+      "text": "सरकार के कर सारे संसार से किराया करके सके सार रस सरस केसर राय सराय कसर किसके किसे सारे सरकार करें सकें संसार के सार से किराया सरकार के कर केसर रस सराय",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 5,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 12,
+    "accuracy": 97
+  },
+  "tips": [
+    "L = स, S = े, ; = य and A = ं (anusvara). The little fingers press ; and A.",
+    "Matras such as े and ं are typed after their letter: से = L then S, सं = L then A.",
+    "Say each syllable in your head as you type it: स, से, सं. It keeps the order of keys clear."
+  ],
+  "layout": "remington",
+  "minutes": 10
+}

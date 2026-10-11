@@ -1,0 +1,86 @@
+{
+  "id": 4,
+  "track": "english",
+  "unit": 1,
+  "unitTitle": "Home row",
+  "title": "A and ;",
+  "subtitle": "Little fingers complete the home row",
+  "newKeys": [
+    "a",
+    ";"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l",
+    "a",
+    ";"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: A and ;",
+      "text": "a a a a ; ; ; ; a ; a ; aa ;; aa ;; a; ;a a; ;a a ; a ; a; ;a",
+      "keys": [
+        "a",
+        ";"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "A and ; with the home row",
+      "text": "as as ad ad fa fa ja ja ka ka la la sa sa da da a; a; l; l; k; k;",
+      "keys": [
+        "a",
+        ";"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "First words",
+      "text": "a as ad add all ask dad fad fall lad lass sad salad flask alas adds asks falls lads",
+      "keys": [
+        "a"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Words in a row",
+      "text": "a sad lad; a sad dad; all fall; ask a lad; add a salad; a lass asks dad; all lads ask",
+      "keys": [
+        "a",
+        ";"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: the whole home row",
+      "text": "a lad asks dad; dad asks a lass; all lads fall; a sad lad adds a salad; dad asks all; a flask falls; alas a lad falls; dad adds a salad; a lass asks a lad; all ask dad",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 8,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 15,
+    "accuracy": 97
+  },
+  "tips": [
+    "A is the left little finger and ; the right little finger. They are the weakest fingers, so give them a little extra time.",
+    "Now every finger has a home key: A S D F for the left hand, J K L ; for the right.",
+    "Your first real words appear here. Read a whole word before typing it, then type it in one smooth movement."
+  ],
+  "minutes": 10
+}

@@ -1,0 +1,101 @@
+{
+  "id": 11,
+  "track": "english",
+  "unit": 3,
+  "unitTitle": "Bottom row",
+  "title": "V and M",
+  "subtitle": "Index fingers reach down",
+  "newKeys": [
+    "v",
+    "m"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l",
+    "a",
+    ";",
+    "g",
+    "h",
+    "r",
+    "u",
+    "e",
+    "i",
+    "t",
+    "y",
+    "w",
+    "o",
+    "q",
+    "p",
+    "v",
+    "m"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: V and M",
+      "text": "v v v v m m m m v m v m vv mm vv mm vm mv vm mv v m v m vm mv",
+      "keys": [
+        "v",
+        "m"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Reach down from F and J",
+      "text": "fv fv jm jm vf vf mj mj fvf jmj ve ve me me ov ov mo mo vim vim",
+      "keys": [
+        "v",
+        "m"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words with V and M",
+      "text": "move more most make made time home five give have very over every visit village vote value movie save drive",
+      "keys": [
+        "v",
+        "m"
+      ],
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "my mother made time to visit the village; we have five more days of summer; move your eyes over the words",
+      "keys": [
+        "v",
+        "m"
+      ],
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: V and M",
+      "text": "my mother made time to visit the village; the team voted for a simple system; we have five more days of summer; give every word equal value; move your eyes over the page; a steady typist makes few errors",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 12,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 20,
+    "accuracy": 97
+  },
+  "tips": [
+    "V is down and to the right of F; M is down and to the right of J. Curl the index finger down; do not move the wrist.",
+    "From this unit the keyboard picture appears only after a mistake. Trust your fingers and look at the screen.",
+    "If you have to look down, find F and J by feel, then look back up before typing again."
+  ],
+  "minutes": 10
+}

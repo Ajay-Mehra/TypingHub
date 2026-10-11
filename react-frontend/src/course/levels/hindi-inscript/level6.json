@@ -1,0 +1,107 @@
+{
+  "id": 6,
+  "track": "hindi-inscript",
+  "unit": 3,
+  "unitTitle": "Bottom row and halant",
+  "title": "Halant, nukta and comma",
+  "subtitle": "D, ] and ,",
+  "newKeys": [
+    "d",
+    "]",
+    ","
+  ],
+  "allowedKeys": [
+    "space",
+    "k",
+    "j",
+    "l",
+    "h",
+    "s",
+    "a",
+    ";",
+    "'",
+    "f",
+    "g",
+    "e",
+    "r",
+    "t",
+    "w",
+    "q",
+    ">",
+    "u",
+    "i",
+    "o",
+    "p",
+    "y",
+    "[",
+    "c",
+    "v",
+    "b",
+    "n",
+    "m",
+    "/",
+    "x",
+    "d",
+    "]",
+    ","
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: ् ़ ,",
+      "text": "क्य क्य स्क स्क न्य न्य प्र प्र र्य र्य ड़ ड़ ज़ ज़ स्त स्त ल्द ल्द, ,",
+      "keys": [
+        "d",
+        "]",
+        ","
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Joined letters",
+      "text": "क्या स्का न्या त्ता प्ता म्मा ल्दी व्य स्त प्र क्र ग्र र्य र्म ड़ा ज़रा, ,",
+      "keys": [
+        "d",
+        "]",
+        ","
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "क्या स्कूल न्याय सप्ताह सम्मान व्यक्ति जल्दी कल्पना नमस्ते रास्ता सस्ता पुस्तक हिन्दी प्रकार कार्य पूर्व सर्दी गर्मी",
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "हर व्यक्ति का सम्मान करो। बड़ा लड़का सड़क पर पेड़ के पास है। सर्दी में गर्म कपड़े पहनो।",
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: halant and nukta",
+      "text": "हर व्यक्ति का सम्मान करो। तुम्हारा कार्य जल्दी पूरा हो। बड़ा लड़का सड़क पर पेड़ के पास है। सर्दी में गर्म कपड़े पहनो, गर्मी में पानी पीते रहो। हिन्दी की पुस्तक सस्ती है।",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 9,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 15,
+    "accuracy": 97
+  },
+  "tips": [
+    "D = halant ्. Type it between two consonants to join them: क्य = K D /, स्त = M D L. प्र = H D J and the reph र्य = J D /.",
+    "] = nukta ़, typed after its letter: ड़ = [ ], ज़ = P ].",
+    "The comma is the comma key, as in English."
+  ],
+  "layout": "inscript",
+  "minutes": 12
+}

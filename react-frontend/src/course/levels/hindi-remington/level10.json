@@ -1,0 +1,93 @@
+{
+  "id": 10,
+  "track": "hindi-remington",
+  "unit": 4,
+  "unitTitle": "Typewriter rules",
+  "title": "Composed vowels",
+  "subtitle": "ो ौ आ ओ औ ऊ ऐ from keys you know",
+  "newKeys": [],
+  "allowedKeys": [
+    "space",
+    "d",
+    "k",
+    "j",
+    "f",
+    "l",
+    "s",
+    ";",
+    "a",
+    "g",
+    "h",
+    "S",
+    "!",
+    "u",
+    "i",
+    "o",
+    "y",
+    "e",
+    "r",
+    "t",
+    "q",
+    "w",
+    "p",
+    "[",
+    "]",
+    "v",
+    "b",
+    "m",
+    ",",
+    "n",
+    "c",
+    "x",
+    "z",
+    ".",
+    "/",
+    "'",
+    "\"",
+    "F",
+    "H",
+    "?"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "drill",
+      "title": "Building vowels",
+      "text": "को कौ आ ओ औ ऊ ऐ लो लौ सो सौ नो नौ मो मौ आप आज ओर और ऊपर ऐसा औसत",
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "कौन और ओर ऊपर आज आप ऐसा औसत आवश्यक आधार औषधि आशा आकाश आदेश आयोग लोग दोनों मौसम पौधा",
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "आज मौसम बहुत सुहावना है। आयोग ने नया आदेश दिया है। आप और हम दोनों साथ चलें।",
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: composed vowels",
+      "text": "आज मौसम बहुत सुहावना है। ऊपर आकाश में बादल हैं। आयोग ने नया आदेश दिया है। ऐसा कौन सा काम है जो मेहनत से न हो। लोगों की औसत आय पर ध्यान आवश्यक है। आप और हम दोनों साथ चलें।",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 10,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 16,
+    "accuracy": 97
+  },
+  "tips": [
+    "No new keys: ो = K S, ौ = K Shift+S, आ = V K, ओ = V K S, औ = V K Shift+S, ऊ = M Q and ऐ = , S.",
+    "Type the parts in reading order and the screen joins them: और = V K Shift+S J.",
+    "Read the whole word before you start it, so you know which vowel shape is coming."
+  ],
+  "layout": "remington",
+  "minutes": 11
+}

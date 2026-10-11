@@ -1,0 +1,97 @@
+{
+  "id": 9,
+  "track": "english",
+  "unit": 2,
+  "unitTitle": "Top row",
+  "title": "W and O",
+  "subtitle": "Ring fingers reach up",
+  "newKeys": [
+    "w",
+    "o"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l",
+    "a",
+    ";",
+    "g",
+    "h",
+    "r",
+    "u",
+    "e",
+    "i",
+    "t",
+    "y",
+    "w",
+    "o"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: W and O",
+      "text": "w w w w o o o o w o w o ww oo ww oo wo ow wo ow w o w o wo ow",
+      "keys": [
+        "w",
+        "o"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Reach up from S and L",
+      "text": "sw sw lo lo ws ws ol ol sws lol we we of of ow ow wo wo to to",
+      "keys": [
+        "w",
+        "o"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words with W and O",
+      "text": "we to of or for who how what work word world would two slow show follow good look flower water",
+      "keys": [
+        "w",
+        "o"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "we look at the words; good work is slow at first; who would like to work at the hostel",
+      "keys": [
+        "w",
+        "o"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: W and O",
+      "text": "we work slowly at first; it is good to look at the words; a good worker is steady; the old hostel has a large hall; follow the hostel rules; we would like hot food; who told you the way to the world fair",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 11,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 18,
+    "accuracy": 97
+  },
+  "tips": [
+    "W is above S (left ring finger) and O is above L (right ring finger).",
+    "The ring fingers are slower than the index fingers. Let them work: never swap in a middle finger for W or O.",
+    "Keep a steady pace across the whole line instead of rushing easy words and stopping at hard ones."
+  ],
+  "minutes": 10
+}

@@ -1,0 +1,113 @@
+{
+  "id": 13,
+  "track": "english",
+  "unit": 3,
+  "unitTitle": "Bottom row",
+  "title": "C, X, comma and full stop",
+  "subtitle": "Punctuation that ends a sentence",
+  "newKeys": [
+    "c",
+    "x",
+    ",",
+    "."
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l",
+    "a",
+    ";",
+    "g",
+    "h",
+    "r",
+    "u",
+    "e",
+    "i",
+    "t",
+    "y",
+    "w",
+    "o",
+    "q",
+    "p",
+    "v",
+    "m",
+    "b",
+    "n",
+    "c",
+    "x",
+    ",",
+    "."
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: C, X, comma, full stop",
+      "text": "c c c x x x , , , . . . c x c x , . , . cx xc c, x. c x , . cc xx",
+      "keys": [
+        "c",
+        "x",
+        ",",
+        "."
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Reach down with the middle and ring fingers",
+      "text": "dc dc sx sx k, k, l. l. cd cd xs xs ce ce ex ex ic ic ix ix, ok. ok.",
+      "keys": [
+        "c",
+        "x",
+        ",",
+        "."
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words with C and X",
+      "text": "can come cost city office class clerk check each much since notice service choice six next text box tax exam exact extra fix",
+      "keys": [
+        "c",
+        "x"
+      ],
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Commas and full stops",
+      "text": "the clerk checks each box, then signs the form. next, she types the text. the tax office is in the city.",
+      "keys": [
+        ",",
+        "."
+      ],
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: bottom row and punctuation",
+      "text": "the exam has six sections, and each one counts. check the notice, fix any mistake, and type the next line. a clerk in the tax office can expect extra work at the end of the year. practise daily, and your speed will climb.",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 13,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 20,
+    "accuracy": 97
+  },
+  "tips": [
+    "C is below D (left middle finger), X is below S (left ring finger), the comma is below K (right middle finger) and the full stop is below L (right ring finger).",
+    "Type one space after a comma and one space after a full stop. Exams count a missing or extra space as a mistake.",
+    "Capital letters come in the next unit, so these sentences start in lower case for now."
+  ],
+  "minutes": 11
+}

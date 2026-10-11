@@ -1,0 +1,52 @@
+{
+  "id": 13,
+  "track": "hindi-inscript",
+  "unit": 7,
+  "unitTitle": "Numbers and words",
+  "title": "Weak keys and paragraphs",
+  "subtitle": "Your problem keys, then real paragraphs",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "drill",
+      "title": "Matras and conjuncts",
+      "text": "कि की कु कू के कै को कौ कं प्र क्र त्र र्य र्म क्ष ज्ञ श्र द्ध स्थ कि की कु कू के कै को कौ",
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Paragraph: practice",
+      "text": "नियमित अभ्यास से टाइपिंग की गति बढ़ती है। प्रतिदिन दस मिनट का ध्यान से किया गया अभ्यास सप्ताह में एक लंबे अभ्यास से अक्सर अधिक लाभ देता है।",
+      "hint": "off"
+    },
+    {
+      "kind": "sentence",
+      "title": "Paragraph: the layout",
+      "text": "इनस्क्रिप्ट में ज़्यादातर मात्राएँ बाएँ हाथ के नीचे और व्यंजन दाएँ हाथ के नीचे हैं। इसलिए दोनों हाथ बारी बारी से चलते हैं और गति अपने आप बनती है।",
+      "hint": "off"
+    },
+    {
+      "kind": "check",
+      "title": "Check: a full paragraph",
+      "text": "किसी भी परीक्षा में गति और शुद्धता दोनों का महत्व है। जो उम्मीदवार तेज़ टाइप करता है पर बहुत गलतियाँ करता है, वह कौशल परीक्षा में पीछे रह सकता है। स्क्रीन पर नज़र रखें, उँगलियाँ अपनी जगह पर रखें और गलती के बाद भी लिखना जारी रखें।",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 18,
+    "minAccuracy": 93
+  },
+  "goal": {
+    "wpm": 25,
+    "accuracy": 98
+  },
+  "tips": [
+    "The drill on this level can use your own slowest keys from earlier levels. Short, focused repeats fix them fastest.",
+    "In a paragraph, keep going after a mistake; exams judge the whole passage.",
+    "Most Inscript errors are a missing halant in a conjunct or Shift held a moment too long. Watch for those two first."
+  ],
+  "layout": "inscript",
+  "minutes": 12
+}

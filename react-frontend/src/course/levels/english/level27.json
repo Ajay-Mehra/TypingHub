@@ -1,0 +1,47 @@
+{
+  "id": 27,
+  "track": "english",
+  "unit": 8,
+  "unitTitle": "Exam skills",
+  "title": "10-minute endurance",
+  "subtitle": "The CHSL and RRB test length",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "engine",
+  "engine": {
+    "timeLimit": 600,
+    "passageCategory": "RRB NTPC",
+    "examProfile": "rrb-ntpc",
+    "testName": "RRB NTPC Typing Test",
+    "disableBackspace": true,
+    "qualificationCriteria": {
+      "minWpm": 30,
+      "minAccuracy": 95
+    },
+    "evaluation": {
+      "profile": {
+        "kind": "allowance",
+        "allowancePct": 5,
+        "wordsPerMistake": 10,
+        "source": "RRB CBTST (CEN 06/2024)"
+      },
+      "allowRetype": true,
+      "fixedWindow": true
+    },
+    "ruleNote": "Ten minutes with Backspace off, scored the RRB way: mistakes up to 5% of the words typed are ignored, then 10 words are deducted for each further mistake. 30 WPM in English is the RRB NTPC bar in CEN 06/2024."
+  },
+  "pass": {
+    "minWpm": 30,
+    "minAccuracy": 93
+  },
+  "goal": {
+    "wpm": 33,
+    "accuracy": 97
+  },
+  "tips": [
+    "Check your posture before you start; ten minutes of tense shoulders slows the last third of the test.",
+    "Glance at the timer only once or twice. Watching it makes most people rush and make mistakes.",
+    "If your hands tire, keep the rhythm and lighten the key presses instead of stopping."
+  ],
+  "minutes": 13
+}

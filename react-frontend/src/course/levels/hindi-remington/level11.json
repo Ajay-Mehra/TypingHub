@@ -1,0 +1,117 @@
+{
+  "id": 11,
+  "track": "hindi-remington",
+  "unit": 5,
+  "unitTitle": "Shift layer",
+  "title": "Reph, chandrabindu and halant",
+  "subtitle": "Shift+Z, Shift+W and Shift+=",
+  "newKeys": [
+    "Z",
+    "W",
+    "+"
+  ],
+  "allowedKeys": [
+    "space",
+    "d",
+    "k",
+    "j",
+    "f",
+    "l",
+    "s",
+    ";",
+    "a",
+    "g",
+    "h",
+    "S",
+    "!",
+    "u",
+    "i",
+    "o",
+    "y",
+    "e",
+    "r",
+    "t",
+    "q",
+    "w",
+    "p",
+    "[",
+    "]",
+    "v",
+    "b",
+    "m",
+    ",",
+    "n",
+    "c",
+    "x",
+    "z",
+    ".",
+    "/",
+    "'",
+    "\"",
+    "F",
+    "H",
+    "?",
+    "Z",
+    "W",
+    "+"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: reph, ॅ, halant",
+      "text": "कार्य कार्य धर्म धर्म वर्ष वर्ष ई ई माँ माँ गाँव गाँव कॉलेज चिह्न चिह्न",
+      "keys": [
+        "Z",
+        "W",
+        "+"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Reph and signs",
+      "text": "र्य र्म र्ष र्ग र्च र्द ई ईश माँ हाँ गाँ पहुँ कॉ ह्न द्द द्व र्य र्म ई माँ",
+      "keys": [
+        "Z",
+        "W",
+        "+"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "कार्य धर्म वर्ष सर्दी गर्मी दर्शन पूर्व निर्णय ईमानदार भाई गाँव आँख माँ हाँ कॉलेज चिह्न आर्थिक कर्मचारी",
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "इस वर्ष गर्मी बहुत अधिक थी। ईमानदार कर्मचारी समय पर कार्य करते हैं। माँ गाँव पहुँच गई।",
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: reph and signs",
+      "text": "सूर्य पूर्व से निकलता है। इस कार्य का उद्देश्य आर्थिक विकास है। ईमानदार कर्मचारी समय पर कार्य करते हैं। इस वर्ष गर्मी बहुत अधिक थी। माँ गाँव पहुँच गई। कॉलेज में सद्भाव का माहौल है।",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 10,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 18,
+    "accuracy": 97
+  },
+  "tips": [
+    "Shift + Z is the reph (र् on top). Type it AFTER the syllable it sits on: कार्य = D K ; Shift+Z, धर्म = / K E Shift+Z. ई is इ + reph: B Shift+Z.",
+    "Shift + W is ॅ: ॉ = K Shift+W (कॉलेज), and ॅ followed by A makes the chandrabindu ँ: माँ = E K Shift+W A.",
+    "Shift + = is the halant ् on Remington GAIL, for letters with no half key: चिह्न = F P F G Shift+= U. In Kruti Dev the halant is Shift + ` (~)."
+  ],
+  "layout": "remington",
+  "minutes": 12
+}

@@ -1,0 +1,40 @@
+{
+  "id": 24,
+  "track": "english",
+  "unit": 8,
+  "unitTitle": "Exam skills",
+  "title": "Typing with Backspace off",
+  "subtitle": "Keep going after a mistake",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "engine",
+  "engine": {
+    "timeLimit": 300,
+    "passageCategory": "RRB NTPC",
+    "disableBackspace": true,
+    "testName": "Backspace-off practice",
+    "qualificationCriteria": {
+      "minWpm": 25,
+      "minAccuracy": 92
+    },
+    "evaluation": {
+      "practiceTarget": true,
+      "fixedWindow": true
+    },
+    "ruleNote": "Backspace is switched off for these five minutes, as in exams that do not allow editing (for example the RRB typing test). A wrong word stays wrong, so do not stop: carry on with the next word."
+  },
+  "pass": {
+    "minWpm": 25,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 30,
+    "accuracy": 97
+  },
+  "tips": [
+    "When a word goes wrong, finish it or skip to the next space and carry on. Stopping to stare costs more time than the mistake.",
+    "Never retype a word twice to \"fix\" it: with Backspace off, the extra word becomes another mistake.",
+    "Slow down by about 10% from your normal speed. With no corrections, accuracy pays more than speed."
+  ],
+  "minutes": 8
+}

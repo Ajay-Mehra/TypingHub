@@ -1,0 +1,132 @@
+{
+  "id": 8,
+  "track": "hindi-inscript",
+  "unit": 4,
+  "unitTitle": "Shift consonants",
+  "title": "घ ध झ ढ ण श ष",
+  "subtitle": "Shift with I O P [ C M ,",
+  "newKeys": [
+    "I",
+    "O",
+    "P",
+    "{",
+    "C",
+    "M",
+    "<"
+  ],
+  "allowedKeys": [
+    "space",
+    "k",
+    "j",
+    "l",
+    "h",
+    "s",
+    "a",
+    ";",
+    "'",
+    "f",
+    "g",
+    "e",
+    "r",
+    "t",
+    "w",
+    "q",
+    ">",
+    "u",
+    "i",
+    "o",
+    "p",
+    "y",
+    "[",
+    "c",
+    "v",
+    "b",
+    "n",
+    "m",
+    "/",
+    "x",
+    "d",
+    "]",
+    ",",
+    "K",
+    "L",
+    ":",
+    "\"",
+    "H",
+    "Y",
+    "I",
+    "O",
+    "P",
+    "{",
+    "C",
+    "M",
+    "<"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: घ ध झ ढ ण श ष",
+      "text": "घ घ ध ध झ झ ढ ढ ण ण श श ष ष घा धा झा ढा णा शा षा शि षि घी धी शी",
+      "keys": [
+        "I",
+        "O",
+        "P",
+        "{",
+        "C",
+        "M",
+        "<"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Syllables",
+      "text": "घा घी धा धी झा झी ढा ढी णा णी शा शी षा षी घर धन शाम देश शेष दोष",
+      "keys": [
+        "I",
+        "O",
+        "P",
+        "{",
+        "C",
+        "M",
+        "<"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "घर घास धन धारा ध्यान झील झंडा ढोल गुण कारण शाम देश विशेष शहर शासन भाषा विषय दोष पुरुष घोषणा भविष्य प्रश्न",
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "भारत विशाल देश है। घर के पास झील है। ध्यान से प्रश्न सुनो। शाम को घर लौटो।",
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: the Shift consonants",
+      "text": "भारत विशाल देश है। शहर का प्रशासन घोषणा करता है। ध्यान से प्रश्न सुनो, फिर जवाब दो। घर के पास झील है। भाषा का सही प्रयोग विशेष गुण है। राष्ट्रीय झंडा हमारा गौरव है।",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 10,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 16,
+    "accuracy": 97
+  },
+  "tips": [
+    "More pairs on one key: ग घ (I), द ध (O), ज झ (P), ड ढ ([), म ण (C), स श (M). Shift + , = ष.",
+    "ढ़ = Shift+[ then ]: the nukta always follows its letter.",
+    "If a Shift letter is slow, say the pair aloud (\"द, ध\") while typing it a few times."
+  ],
+  "layout": "inscript",
+  "minutes": 12
+}

@@ -1,0 +1,91 @@
+{
+  "id": 6,
+  "track": "english",
+  "unit": 2,
+  "unitTitle": "Top row",
+  "title": "R and U",
+  "subtitle": "Index fingers reach up",
+  "newKeys": [
+    "r",
+    "u"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l",
+    "a",
+    ";",
+    "g",
+    "h",
+    "r",
+    "u"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: R and U",
+      "text": "r r r r u u u u r u r u rr uu rr uu ru ur ru ur r u r u ru ur",
+      "keys": [
+        "r",
+        "u"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Reach up from F and J",
+      "text": "fr fr ju ju rf rf uj uj frf juj ra ra ur ur ar ar us us ru ru",
+      "keys": [
+        "r",
+        "u"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words with R and U",
+      "text": "rug hug jug dug sugar guru rush hush hard dark far jar fur surf shark rural full dull usual harsh",
+      "keys": [
+        "r",
+        "u"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Short phrases",
+      "text": "a guru has a dark rug; dad has a full jug; rush hard; a rural lad has sugar; ask a guru",
+      "keys": [
+        "r",
+        "u"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: R and U",
+      "text": "a guru has a dark rug; dad has a full jug; a rural lad has sugar; rush far; ask a guru; a lark has a hush; dull dusk; a usual rush; hug dad; a jar has sugar; a hard rusk; a lass has a full jar",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 10,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 18,
+    "accuracy": 97
+  },
+  "tips": [
+    "R is up and slightly left of F; U is up and slightly left of J. Reach with the index finger only and return home.",
+    "Do not lift the whole hand to reach the top row. Only the finger moves.",
+    "If you make a mistake, keep going calmly. Accuracy on the first try is what earns stars."
+  ],
+  "minutes": 10
+}

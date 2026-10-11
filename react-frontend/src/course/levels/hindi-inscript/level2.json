@@ -1,0 +1,88 @@
+{
+  "id": 2,
+  "track": "hindi-inscript",
+  "unit": 1,
+  "unitTitle": "Home row",
+  "title": "च ट ि ु",
+  "subtitle": "; ' F G",
+  "newKeys": [
+    ";",
+    "'",
+    "f",
+    "g"
+  ],
+  "allowedKeys": [
+    "space",
+    "k",
+    "j",
+    "l",
+    "h",
+    "s",
+    "a",
+    ";",
+    "'",
+    "f",
+    "g"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: च ट ि ु",
+      "text": "च च ट ट कि कि रि रि कु कु रु रु चि टि तु पु चु टु चो टो चे टे",
+      "keys": [
+        ";",
+        "'",
+        "f",
+        "g"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Syllables",
+      "text": "कि पि ति रि चि टि कु पु तु रु चु टु चोर चोट कोट पेट टोक चुप रुक",
+      "keys": [
+        ";",
+        "'",
+        "f",
+        "g"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "चोर चोट कोट पेट टोक कि पुर चित टिकट चुप रुक रुको कपट रपट चतुर चरित पिरो चिट",
+      "keys": [
+        ";",
+        "'",
+        "f",
+        "g"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: the home row",
+      "text": "चोर को रोको चतुर चोर कपट करते पुर पोत टिकट चुप रुको चोट कोट पेट टोक कि चित चरित पिरो रपट चोर को रोको चतुर चोर कपट करते टिकट चुप रुको कोट पेट चोट चतुर चोर",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 5,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 12,
+    "accuracy": 97
+  },
+  "tips": [
+    "; = च and ' = ट under the right little finger; F = ि and G = ु under the left index finger.",
+    "In Inscript ि is typed after its letter, as you read it: कि = K then F. (Remington is the opposite.)",
+    "Return each finger to its home key after every press."
+  ],
+  "layout": "inscript",
+  "minutes": 10
+}

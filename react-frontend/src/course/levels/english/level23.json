@@ -1,0 +1,51 @@
+{
+  "id": 23,
+  "track": "english",
+  "unit": 7,
+  "unitTitle": "Fluency",
+  "title": "Weak keys and paragraphs",
+  "subtitle": "Your own problem keys, then real paragraphs",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "drill",
+      "title": "Rare letters review",
+      "text": "quiz jazz fizz buzz jack join just quote equal exam extra zone size vivid bevy wax oxygen squeeze puzzle jump",
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Paragraph: practice",
+      "text": "Regular practice builds speed. Ten focused minutes a day are worth more than one long session a week, because the fingers learn through repetition.",
+      "hint": "off"
+    },
+    {
+      "kind": "sentence",
+      "title": "Paragraph: the office",
+      "text": "Every office depends on clear records. A letter typed without mistakes saves time for the officer who reads it and for the clerk who files it.",
+      "hint": "off"
+    },
+    {
+      "kind": "check",
+      "title": "Check: a full paragraph",
+      "text": "Good typing is a mix of speed and accuracy. A candidate who types fast but makes many mistakes may still fail the skill test, while a steady typist who checks each word often clears it. Keep your eyes on the passage, keep your fingers on the home row, and keep going after an error.",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 25,
+    "minAccuracy": 94
+  },
+  "goal": {
+    "wpm": 30,
+    "accuracy": 98
+  },
+  "tips": [
+    "The drill on this level can use your own slowest and least accurate keys from earlier levels. Short, focused repeats fix them fastest.",
+    "In a paragraph, keep going after a mistake. Exams judge the whole passage, not one word.",
+    "Take a short break every 15 to 20 minutes of practice: stretch the fingers, roll the shoulders and look at something far away."
+  ],
+  "minutes": 12
+}

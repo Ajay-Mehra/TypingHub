@@ -1,0 +1,40 @@
+{
+  "id": 26,
+  "track": "english",
+  "unit": 8,
+  "unitTitle": "Exam skills",
+  "title": "Mistake rules: full and half mistakes",
+  "subtitle": "How SSC, RRB and CPCT judge an attempt",
+  "newKeys": [],
+  "allowedKeys": "all",
+  "mode": "engine",
+  "engine": {
+    "timeLimit": 600,
+    "passageCategory": "SSC CHSL",
+    "examProfile": "ssc-chsl",
+    "testName": "SSC CHSL (mistake rules)",
+    "qualificationCriteria": {
+      "minWpm": 30,
+      "minAccuracy": 93
+    },
+    "evaluation": {
+      "practiceTarget": true,
+      "fixedWindow": true
+    },
+    "ruleNote": "SSC counts an omitted, substituted or extra word as a full mistake, and a spacing, capital-letter or punctuation error as a half mistake. RRB ignores mistakes up to 5% of the words and deducts 10 words for each one beyond; MP CPCT counts only correctly typed words. Your report shows each mistake by type."
+  },
+  "pass": {
+    "minWpm": 30,
+    "minAccuracy": 93
+  },
+  "goal": {
+    "wpm": 35,
+    "accuracy": 97
+  },
+  "tips": [
+    "A missing or extra word costs a full mistake under SSC rules; a wrong capital or a missing comma costs half. Never skip a line.",
+    "If you lose your place, find the last word you typed in the passage and continue from there; do not retype the line.",
+    "This level uses a practice target of 30 WPM. SSC CHSL LDC/JSA asks for 35 WPM in English; Level 29 checks your exam's own bar."
+  ],
+  "minutes": 13
+}

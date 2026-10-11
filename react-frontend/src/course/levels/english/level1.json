@@ -1,0 +1,72 @@
+{
+  "id": 1,
+  "track": "english",
+  "unit": 1,
+  "unitTitle": "Home row",
+  "title": "F, J and Space",
+  "subtitle": "Find the home keys by touch",
+  "newKeys": [
+    "f",
+    "j",
+    "space"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: F and J",
+      "text": "f f f f j j j j f j f j ff jj ff jj fj fj jf jf f j f j fj jf",
+      "keys": [
+        "f",
+        "j"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "F and J together",
+      "text": "fj fj jf jf ffj jjf fjf jfj ff jj fj jf fff jjj fjj jff fj jf ffjj jjff",
+      "keys": [
+        "f",
+        "j"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "drill",
+      "title": "One tap of Space between groups",
+      "text": "f j ff jj fff jjj f j ff jj fff jjj fj jf fjf jfj jjf ffj fj jf f j",
+      "keys": [
+        "space"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: F, J and Space",
+      "text": "fj jf ff jj fjf jfj ffj jjf fj jf fff jjj fj jf jjf ffj fjj jff ff jj fj jf fjf jfj f j ff jj fff jjj fj jf ffj jjf fjf jfj ff jj fj jf jf fj ffjj jjff fj jf",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 6,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 15,
+    "accuracy": 97
+  },
+  "tips": [
+    "Feel for the small bumps on F and J: your index fingers rest there, and every other finger finds its key from them.",
+    "Sit up straight, feet flat, wrists floating just above the keyboard; the screen should be about an arm's length away.",
+    "Press Space with the side of your right or left thumb and keep the other fingers resting on the home row.",
+    "Keep your eyes on the screen, not your hands. Slow and correct beats fast and wrong at this stage."
+  ],
+  "minutes": 9
+}

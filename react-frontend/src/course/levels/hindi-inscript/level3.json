@@ -1,0 +1,103 @@
+{
+  "id": 3,
+  "track": "hindi-inscript",
+  "unit": 2,
+  "unitTitle": "Top row and danda",
+  "title": "ा ी ू ै ौ and the danda",
+  "subtitle": "E R T W Q and Shift+.",
+  "newKeys": [
+    "e",
+    "r",
+    "t",
+    "w",
+    "q",
+    ">"
+  ],
+  "allowedKeys": [
+    "space",
+    "k",
+    "j",
+    "l",
+    "h",
+    "s",
+    "a",
+    ";",
+    "'",
+    "f",
+    "g",
+    "e",
+    "r",
+    "t",
+    "w",
+    "q",
+    ">"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: ा ी ू ै ौ ।",
+      "text": "का का की की कू कू कै कै कौ कौ । । ता ती तू तै तौ पा पी पू पै पौ",
+      "keys": [
+        "e",
+        "r",
+        "t",
+        "w",
+        "q",
+        ">"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Syllables",
+      "text": "का की कू कै कौ ता ती तू तै तौ रा री रू रै रौ चा ची चू चै चौ । ।",
+      "keys": [
+        "e",
+        "r",
+        "t",
+        "w",
+        "q",
+        ">"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "रात पता ताकत चाकू पीता टीका पूरा चौक तौर पैर तैराक चीता कपूर रूप पिता काटा तारा कटोरा चौकी टोपी",
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Short phrases",
+      "text": "रात का तारा। पिता की टोपी। चौक पर चाट। कटोरा पूरा। ताकत का रूप। तैराक का पैर।",
+      "keys": [
+        ">"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: vowel signs",
+      "text": "पिता की टोपी। रात का तारा। चौक पर चाट। कटोरा पूरा। ताकत का रूप। तैराक का पैर। पिता का पता। चौकी पर चाकू। कपूर का टीका। चीते का पैर। रात की रीत। पिता का कोट।",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 6,
+    "minAccuracy": 90
+  },
+  "goal": {
+    "wpm": 14,
+    "accuracy": 97
+  },
+  "tips": [
+    "The left hand reaches up for the long vowel signs: E = ा, R = ी, T = ू, W = ै, Q = ौ.",
+    "The danda । is Shift + . (full stop key). Hold the left Shift.",
+    "One space after the danda, as after a full stop in English."
+  ],
+  "layout": "inscript",
+  "minutes": 11
+}

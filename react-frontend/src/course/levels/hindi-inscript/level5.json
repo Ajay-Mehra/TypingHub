@@ -1,0 +1,116 @@
+{
+  "id": 5,
+  "track": "hindi-inscript",
+  "unit": 3,
+  "unitTitle": "Bottom row and halant",
+  "title": "म न व ल स य ं",
+  "subtitle": "The bottom row",
+  "newKeys": [
+    "c",
+    "v",
+    "b",
+    "n",
+    "m",
+    "/",
+    "x"
+  ],
+  "allowedKeys": [
+    "space",
+    "k",
+    "j",
+    "l",
+    "h",
+    "s",
+    "a",
+    ";",
+    "'",
+    "f",
+    "g",
+    "e",
+    "r",
+    "t",
+    "w",
+    "q",
+    ">",
+    "u",
+    "i",
+    "o",
+    "p",
+    "y",
+    "[",
+    "c",
+    "v",
+    "b",
+    "n",
+    "m",
+    "/",
+    "x"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: म न व ल स य ं",
+      "text": "म म न न व व ल ल स स य य मं मं नं सं मा ना वा ला सा या यह वह मन",
+      "keys": [
+        "c",
+        "v",
+        "b",
+        "n",
+        "m",
+        "/",
+        "x"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Syllables",
+      "text": "मा मी मे ना नी ने वा वी वे ला ली ले सा सी से या यी ये मं सं नं",
+      "keys": [
+        "c",
+        "v",
+        "b",
+        "n",
+        "m",
+        "/",
+        "x"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Words",
+      "text": "नया पानी वन लाल मन माता समय नाम काम सेवा सरल विकास किसान समाज नियम कानून जनता जीवन मकान लोग समाचार",
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "यह नया मकान है। किसान समय पर काम करता है। माता पिता की सेवा करो।",
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: the bottom row",
+      "text": "किसान समय पर काम करता है। माता पिता की सेवा करो। जनता का जीवन सरल हो। समाज के नियम सब पर लागू होते हैं। मंगलवार को हम मेले में जाते हैं। यह नया मकान बहुत सुंदर है।",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 8,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 15,
+    "accuracy": 97
+  },
+  "tips": [
+    "C = म, V = न, B = व, N = ल, M = स and / = य. X = ं (anusvara) for the left ring finger.",
+    "From this unit the keyboard picture appears only after a mistake. Look at the screen.",
+    "हैं = U W X: the anusvara comes last, after the matra."
+  ],
+  "layout": "inscript",
+  "minutes": 12
+}

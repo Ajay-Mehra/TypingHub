@@ -1,0 +1,93 @@
+{
+  "id": 7,
+  "track": "english",
+  "unit": 2,
+  "unitTitle": "Top row",
+  "title": "E and I",
+  "subtitle": "Middle fingers reach up",
+  "newKeys": [
+    "e",
+    "i"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l",
+    "a",
+    ";",
+    "g",
+    "h",
+    "r",
+    "u",
+    "e",
+    "i"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "New keys: E and I",
+      "text": "e e e e i i i i e i e i ee ii ee ii ei ie ei ie e i e i ei ie",
+      "keys": [
+        "e",
+        "i"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Reach up from D and K",
+      "text": "de de ki ki ed ed ik ik ded kik fe fe ji ji ef ef ij ij die lie",
+      "keys": [
+        "e",
+        "i"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Everyday words",
+      "text": "she he is his her if fire life like side ride said head red real idea fresh desk risk rise share",
+      "keys": [
+        "e",
+        "i"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "she said he is here; his idea is fresh; a red desk is free; he likes a fresh salad",
+      "keys": [
+        "e",
+        "i"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "check",
+      "title": "Check: E and I",
+      "text": "she said her idea is real; he likes a fresh salad; his desk is red; a guide is here; if she rides far she is safe; a fresh fish is a fair deal; he said he is sure; his lake is dark; she hides a file",
+      "hint": "onError"
+    }
+  ],
+  "pass": {
+    "minWpm": 10,
+    "minAccuracy": 92
+  },
+  "goal": {
+    "wpm": 18,
+    "accuracy": 97
+  },
+  "tips": [
+    "E is above D (left middle finger) and I is above K (right middle finger).",
+    "E is the most common letter in English, so this level unlocks many words. Say each word in your head as you type it.",
+    "Keep your wrists off the desk edge while typing; rest them only during pauses."
+  ],
+  "minutes": 10
+}

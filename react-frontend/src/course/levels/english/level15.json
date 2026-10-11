@@ -1,0 +1,164 @@
+{
+  "id": 15,
+  "track": "english",
+  "unit": 4,
+  "unitTitle": "Shift and capitals",
+  "title": "Left Shift: right-hand capitals",
+  "subtitle": "J K L H U I O P N M Y",
+  "newKeys": [
+    "Y",
+    "U",
+    "I",
+    "O",
+    "P",
+    "H",
+    "J",
+    "K",
+    "L",
+    "N",
+    "M"
+  ],
+  "allowedKeys": [
+    "f",
+    "j",
+    "space",
+    "d",
+    "k",
+    "s",
+    "l",
+    "a",
+    ";",
+    "g",
+    "h",
+    "r",
+    "u",
+    "e",
+    "i",
+    "t",
+    "y",
+    "w",
+    "o",
+    "q",
+    "p",
+    "v",
+    "m",
+    "b",
+    "n",
+    "c",
+    "x",
+    ",",
+    ".",
+    "z",
+    "Y",
+    "U",
+    "I",
+    "O",
+    "P",
+    "H",
+    "J",
+    "K",
+    "L",
+    "N",
+    "M"
+  ],
+  "mode": "lesson",
+  "screens": [
+    {
+      "kind": "newkey",
+      "title": "Left Shift with the right hand",
+      "text": "Jj Kk Ll Hh Uu Ii Oo Pp Nn Mm Yy Jj Kk Ll Hh Uu Ii Oo Pp Nn Mm Yy",
+      "keys": [
+        "Y",
+        "U",
+        "I",
+        "O",
+        "P",
+        "H",
+        "J",
+        "K",
+        "L",
+        "N",
+        "M"
+      ],
+      "hint": "full",
+      "block": true
+    },
+    {
+      "kind": "drill",
+      "title": "Capital at the start",
+      "text": "Jam Kit Lot Hat Up In On Pen No Map Yes Jug Kite Lamp Hill Unit Ink Oil Pot Nut Mat Yak",
+      "keys": [
+        "Y",
+        "U",
+        "I",
+        "O",
+        "P",
+        "H",
+        "J",
+        "K",
+        "L",
+        "N",
+        "M"
+      ],
+      "hint": "full"
+    },
+    {
+      "kind": "words",
+      "title": "Cities and names",
+      "text": "India Mumbai Kolkata Lucknow Patna Jaipur Nagpur Kanpur Indore Hyderabad Ludhiana Jammu Kochi Imphal Pune",
+      "keys": [
+        "Y",
+        "U",
+        "I",
+        "O",
+        "P",
+        "H",
+        "J",
+        "K",
+        "L",
+        "N",
+        "M"
+      ],
+      "hint": "onError"
+    },
+    {
+      "kind": "sentence",
+      "title": "Sentences",
+      "text": "I live in Jaipur. My uncle works in Lucknow. Our office is in Kolkata, near the river. Please call me.",
+      "keys": [
+        "Y",
+        "U",
+        "I",
+        "O",
+        "P",
+        "H",
+        "J",
+        "K",
+        "L",
+        "N",
+        "M"
+      ],
+      "hint": "onError"
+    },
+    {
+      "kind": "check",
+      "title": "Check: right-hand capitals",
+      "text": "India has many large cities. Mumbai, Kolkata, Lucknow and Patna are among them. Pune and Indore are growing fast. My friend lives in Kochi. Use the left shift key for capitals typed with the right hand. Keep the other fingers on the home row.",
+      "hint": "off"
+    }
+  ],
+  "pass": {
+    "minWpm": 15,
+    "minAccuracy": 93
+  },
+  "goal": {
+    "wpm": 22,
+    "accuracy": 97
+  },
+  "tips": [
+    "For a capital typed with the right hand, hold the left Shift key with the left little finger, press the letter, then release Shift.",
+    "The opposite hand always holds Shift, so the typing hand stays on its home keys.",
+    "Never use Caps Lock for one capital letter: it costs two extra key presses and is easy to leave on."
+  ],
+  "minutes": 11
+}
