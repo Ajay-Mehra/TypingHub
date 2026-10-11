@@ -20,6 +20,8 @@ export interface Course {
 export interface Coupon {
   _id: string;
   code: string;
+  /** Offer name shown to visitors, e.g. "Diwali Offer". */
+  title?: string;
   discountType: 'percentage' | 'flat';
   discountValue: number;
   validFrom: string;

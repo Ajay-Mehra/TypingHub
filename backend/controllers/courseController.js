@@ -139,7 +139,7 @@ exports.getAllCoupons = async (req, res) => {
 // Admin: Create new coupon
 exports.createCoupon = async (req, res) => {
   try {
-    const { code, discountType, discountValue, validFrom, validTo, isActive, appliesTo, maxUses } = req.body;
+    const { code, title, discountType, discountValue, validFrom, validTo, isActive, appliesTo, maxUses } = req.body;
 
     // `code.toUpperCase()` threw a TypeError (surfacing as a 500) whenever code
     // was missing or not a string.
@@ -175,8 +175,14 @@ exports.createCoupon = async (req, res) => {
       return res.status(400).json({ error: 'Coupon code already exists' });
     }
 
+    // Offer name shown on the site (plain text, one short line).
+    const offerTitle = typeof title === 'string'
+      ? title.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40)
+      : '';
+
     const coupon = new CourseCoupon({
       code: code.trim().toUpperCase(),
+      title: offerTitle,
       discountType,
       discountValue: value,
       validFrom: from,
@@ -453,7 +459,14 @@ exports.getActiveCoupons = async (req, res) => {
       query.appliesTo = { $in: ['all', courseId] };
     }
     
-    const coupons = await CourseCoupon.find(query).sort({ createdAt: -1 }).lean();
+    // Coupons still under their usage limit, with only what visitors need
+    // (not usage counts).
+    const coupons = (await CourseCoupon.find(query)
+      .select('code title discountType discountValue validTo appliesTo maxUses usedCount')
+      .sort({ createdAt: -1 })
+      .lean())
+      .filter((c) => !(c.maxUses > 0) || (c.usedCount || 0) < c.maxUses)
+      .map(({ maxUses, usedCount, ...visible }) => visible);
     cache.set(cacheKey, coupons, 600); // 10 minutes cache
     res.json(coupons);
   } catch (err) {

@@ -10,7 +10,8 @@ import {
   faClock, faFileAlt, faTrain, faGavel, faBookOpen,
   faGraduationCap, faUniversity, faUserTie, faBriefcase, faHospital, faBox,
   faStar, faGlobe, faDesktop, faDatabase, faCode, faPercent,
-  faTasks, faCalculator, faLightbulb, faLock, faBell, faHeart, faFlag
+  faTasks, faCalculator, faLightbulb, faLock, faBell, faHeart, faFlag,
+  faTag, faCopy, faCheck
 } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import UserAuthModal from '../components/Auth/UserAuthModal';
@@ -60,6 +61,86 @@ const iconMap: Record<string, any> = {
   faBell,
   faHeart,
   faFlag
+};
+
+type PublicCoupon = {
+  code: string;
+  title?: string;
+  discountType: 'percentage' | 'flat';
+  discountValue: number;
+  validTo: string;
+  appliesTo?: string[];
+};
+
+const formatOfferEnd = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+};
+
+/**
+ * The live coupons from the admin Coupon Manager, beside the course list
+ * heading. One at a time (they rotate when there are several); nothing shows
+ * when no coupon is active, and nothing in the prerendered snapshot, because
+ * an offer ends and crawler HTML would keep it.
+ */
+const CourseOfferBadge: React.FC = () => {
+  const [coupons, setCoupons] = useState<PublicCoupon[]>([]);
+  const [index, setIndex] = useState(0);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
+    let cancelled = false;
+    courseService.getActiveCoupons()
+      .then((list) => { if (!cancelled && Array.isArray(list)) setCoupons(list as PublicCoupon[]); })
+      .catch(() => { /* no offer shown */ });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (coupons.length < 2) return undefined;
+    const t = window.setInterval(() => {
+      setIndex((i) => (i + 1) % coupons.length);
+      setCopied(false);
+    }, 5000);
+    return () => window.clearInterval(t);
+  }, [coupons.length]);
+
+  const coupon = coupons[index % Math.max(coupons.length, 1)];
+  if (!coupon) return null;
+
+  const off = coupon.discountType === 'percentage' ? `${coupon.discountValue}% OFF` : `₹${coupon.discountValue} OFF`;
+  const scope = (coupon.appliesTo || ['all']).includes('all') ? 'on all courses' : 'on selected courses';
+  const ends = formatOfferEnd(coupon.validTo);
+
+  const copyCode = () => {
+    const done = () => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(coupon.code).then(done).catch(() => undefined);
+    }
+  };
+
+  return (
+    <div className="tcl-offer-badge" role="note" aria-label="Current course offer">
+      <span className="tcl-offer-icon" aria-hidden="true"><FontAwesomeIcon icon={faTag} /></span>
+      <div className="tcl-offer-copy">
+        <span className="tcl-offer-title">{coupon.title || 'Special Offer'}</span>
+        <span className="tcl-offer-line">
+          <strong>{off}</strong> {scope}{ends ? ` · till ${ends}` : ''}
+        </span>
+      </div>
+      <button
+        type="button"
+        className="tcl-offer-code"
+        onClick={copyCode}
+        title="Copy coupon code"
+        aria-label={copied ? `Copied ${coupon.code}` : `Copy coupon code ${coupon.code}`}
+      >
+        <span>{coupon.code}</span>
+        <FontAwesomeIcon icon={copied ? faCheck : faCopy} aria-hidden="true" />
+      </button>
+    </div>
+  );
 };
 
 const TypingCourseLanding: React.FC = () => {
@@ -487,6 +568,8 @@ const TypingCourseLanding: React.FC = () => {
                   Paid exam-pattern courses. Core mocks on the site stay free.
                 </p>
               </div>
+
+              <CourseOfferBadge />
 
               {/* Slider Left/Right Navigation Buttons */}
               <div className="tcl-slider-nav-buttons">

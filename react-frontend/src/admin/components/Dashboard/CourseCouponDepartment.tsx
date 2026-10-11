@@ -110,6 +110,7 @@ const CourseCouponDepartment: React.FC = () => {
   const [showCouponForm, setShowCouponForm] = useState(false);
   const [couponForm, setCouponForm] = useState<Partial<Coupon>>({
     code: '',
+    title: '',
     discountType: 'percentage',
     discountValue: 10,
     validFrom: new Date().toISOString().split('T')[0],
@@ -339,6 +340,7 @@ const CourseCouponDepartment: React.FC = () => {
   const resetCouponForm = () => {
     setCouponForm({
       code: '',
+      title: '',
       discountType: 'percentage',
       discountValue: 10,
       validFrom: new Date().toISOString().split('T')[0],
@@ -661,7 +663,7 @@ const CourseCouponDepartment: React.FC = () => {
                   <tbody>
                     {coupons.slice(0, 5).map(coupon => (
                       <tr key={coupon._id}>
-                        <td><span className="cc-ticket-badge"><FontAwesomeIcon icon={faTicketAlt} /> {coupon.code}</span></td>
+                        <td><span className="cc-ticket-badge"><FontAwesomeIcon icon={faTicketAlt} /> {coupon.code}</span>{coupon.title ? <small style={{ display: 'block', marginTop: '4px', color: '#64748b' }}>{coupon.title}</small> : null}</td>
                         <td><strong>{coupon.discountValue}{coupon.discountType === 'percentage' ? '%' : ' ₹'} OFF</strong></td>
                         <td><code>{coupon.appliesTo?.join(', ')}</code></td>
                         <td>
@@ -1134,6 +1136,18 @@ const CourseCouponDepartment: React.FC = () => {
                         value={couponForm.code || ''} 
                         onChange={handleCouponFormChange}
                         required 
+                      />
+                    </div>
+
+                    <div className="cc-form-group">
+                      <label>Offer Name (shown on the site)</label>
+                      <input
+                        type="text"
+                        name="title"
+                        placeholder="e.g. Diwali Offer"
+                        maxLength={40}
+                        value={couponForm.title || ''}
+                        onChange={handleCouponFormChange}
                       />
                     </div>
 

@@ -473,6 +473,81 @@
   display: none;
 }
 
+/* Live coupon beside the course list heading (Coupon Manager). */
+.typing-course-landing .tcl-offer-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  max-width: 100%;
+  padding: 8px 10px 8px 12px;
+  background: linear-gradient(135deg, #fff7ed 0%, #fffbeb 100%);
+  border: 1px solid #fdba74;
+  border-radius: var(--tcl-radius);
+  box-shadow: 0 1px 3px rgba(154, 52, 18, 0.08);
+}
+
+.typing-course-landing .tcl-offer-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ea580c;
+  color: #ffffff;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.typing-course-landing .tcl-offer-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.typing-course-landing .tcl-offer-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #9a3412;
+}
+
+.typing-course-landing .tcl-offer-line {
+  font-size: 12.5px;
+  color: #7c2d12;
+  white-space: nowrap;
+}
+
+.typing-course-landing .tcl-offer-line strong {
+  color: #c2410c;
+}
+
+.typing-course-landing .tcl-offer-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #ffffff;
+  border: 1.5px dashed #ea580c;
+  border-radius: 6px;
+  color: #9a3412;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.typing-course-landing .tcl-offer-code:hover {
+  background: #fff7ed;
+}
+
+.typing-course-landing .tcl-offer-code:focus-visible {
+  outline: 2px solid #c2410c;
+  outline-offset: 2px;
+}
+
 /* Courses were a horizontal scroller of fixed 312px cards, so cards in view
    had different heights and 16 courses sat behind a scrollbar. Now the same
    grid Home uses for .services-grid — which is the card these are modelled on
@@ -1321,6 +1396,9 @@
   .typing-course-landing .tcl-faq-grid           { grid-template-columns: 1fr; }
   .typing-course-landing .tcl-courses-header-row { flex-direction: column; align-items: flex-start; }
   .typing-course-landing .tcl-course-search-item { width: 100%; }
+  .typing-course-landing .tcl-offer-badge        { width: 100%; }
+  .typing-course-landing .tcl-offer-copy         { flex: 1; }
+  .typing-course-landing .tcl-offer-line         { white-space: normal; }
 }
 
 @media (max-width: 480px) {

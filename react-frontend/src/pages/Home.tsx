@@ -81,6 +81,7 @@ interface HeroSlide {
 
 interface ActiveCoupon {
   code: string;
+  title?: string;
   discountType: 'percentage' | 'flat';
   discountValue: number;
 }
@@ -756,7 +757,7 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
         ? `${coupon.discountValue}%`
         : `₹${coupon.discountValue}`;
       items.push({
-        text: `Special Offer: Get ${discountText} discount on Typing Courses! Use promo code **${coupon.code}** at checkout.`,
+        text: `${coupon.title || 'Special Offer'}: Get ${discountText} discount on Typing Courses! Use promo code **${coupon.code}** at checkout.`,
         link: '/typing-course',
         linkText: 'Claim Coupon',
         tag: 'OFFER',
