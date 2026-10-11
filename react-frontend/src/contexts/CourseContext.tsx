@@ -1,10 +1,27 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { useAuth } from './AuthContext';
 import { getAccessToken } from '../utils/authToken';
 import { getCourseRefToken } from '../utils/courseReferral';
 import { API_CONFIG } from '../config/api';
 import { courseService } from '../services/courseService';
 import { ALL_ACCESS_COURSE_ID } from '../utils/coursePlans';
+import { COMPLETE_COURSE_ID, TRACK_LEVEL_COUNTS } from '../utils/courseProgressSync';
+import { PROGRESS_CHANGED_EVENT, readProgressV2 } from '../course/progressStore';
+
+/**
+ * Complete Typing Course progress for "My Courses": English levels completed
+ * out of 30, from the course progress this browser holds (synced with the
+ * server for a signed-in learner). Other courses keep their own value.
+ */
+const completeCourseProgressPercent = (): number => {
+  try {
+    const levels = TRACK_LEVEL_COUNTS.english;
+    const done = (readProgressV2().tracks.english?.completedLevels || []).filter((n) => Number.isInteger(n) && n >= 1 && n <= levels);
+    return Math.round((new Set(done).size / levels) * 100);
+  } catch {
+    return 0;
+  }
+};
 
 interface Course {
   id: string;
@@ -51,7 +68,27 @@ const CourseContext = createContext<CourseContextType | undefined>(undefined);
 
 export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
-  const [purchasedCourses, setPurchasedCourses] = useState<PurchasedCourse[]>([]);
+  const [storedCourses, setPurchasedCourses] = useState<PurchasedCourse[]>([]);
+  const [completeCoursePercent, setCompleteCoursePercent] = useState<number>(completeCourseProgressPercent);
+
+  // Re-read when a level is recorded or a server sync changes the progress.
+  useEffect(() => {
+    const refresh = () => setCompleteCoursePercent(completeCourseProgressPercent());
+    refresh();
+    window.addEventListener(PROGRESS_CHANGED_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(PROGRESS_CHANGED_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, [user]);
+
+  const purchasedCourses = useMemo(
+    () => storedCourses.map((course) => (course.id === COMPLETE_COURSE_ID
+      ? { ...course, progress: Math.max(course.progress || 0, completeCoursePercent) }
+      : course)),
+    [storedCourses, completeCoursePercent]
+  );
 
   // Load purchased courses from database on mount or user change
   useEffect(() => {

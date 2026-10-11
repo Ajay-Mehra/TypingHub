@@ -11,6 +11,7 @@ const CertificateAttempt = require('../models/CertificateAttempt');
 const certificateAttempts = require('../utils/certificateAttempts');
 const CourseLevelAttempt = require('../models/CourseLevelAttempt');
 const courseLevelAttempts = require('../utils/courseLevelAttempts');
+const courseCertificate = require('../utils/courseCertificate');
 
 // A certificate is a credential. Everything below assumes it must be durably
 // persisted before we tell the caller it exists, must be unguessable, and must
@@ -236,6 +237,34 @@ const generateCertificate = async (req, res) => {
   }
 };
 
+/** What the course-certificate endpoint returns for a stored certificate. */
+const courseCertificateBody = (cert) => ({
+  id: cert.certificateId,
+  certificateId: cert.certificateId,
+  verificationCode: cert.verificationCode,
+  userName: cert.userName,
+  fatherName: cert.fatherName,
+  relationType: cert.relationType,
+  typingSpeed: cert.typingSpeed,
+  accuracy: cert.accuracy,
+  certificateType: cert.certificateType,
+  courseName: cert.courseName,
+  totalModules: cert.totalModules,
+  testDate: cert.testDate
+});
+
+/**
+ * Re-issues an existing Complete Typing Course certificate from the learner's
+ * best server-scored Level 30 pass when that is faster (utils/courseCertificate.js:
+ * same id and verification code, new numbers and issue date, old numbers kept
+ * in `revisions`). Resolves the updated certificate or null.
+ */
+const upgradeCourseCertificate = async (existing, userId) => {
+  if (!existing || existing.courseId !== courseLevelAttempts.COURSE_ID || existing.isActive === false) return null;
+  const best = await courseLevelAttempts.bestPassedAttempt(userId);
+  return courseCertificate.upgradeCourseCertificate(existing, best);
+};
+
 // Generate course completion certificate.
 // Requires an authenticated user who actually owns the course — previously any
 // anonymous caller could name any course and be issued a completion credential.
@@ -270,30 +299,30 @@ const generateCourseCertificate = async (req, res) => {
       });
     }
 
-    // One certificate per user per course; re-requesting returns the original.
+    // One certificate per user per course; re-requesting returns it. When a
+    // newer server-scored Level 30 pass is faster, the same certificate (same
+    // id and verification code) is re-issued with the better numbers and a
+    // new issue date; the old numbers stay in `revisions`, so a copy printed
+    // earlier still verifies.
     const existing = await Certificate.findOne({
       userId: String(req.user._id),
       certificateType: 'course_completion',
       courseId: built.data.courseId
     });
     if (existing) {
+      const upgraded = await upgradeCourseCertificate(existing, req.user._id);
+      if (upgraded) {
+        return res.status(200).json({
+          success: true,
+          upgraded: true,
+          message: 'Course certificate updated with your better Level 30 result',
+          certificate: courseCertificateBody(upgraded)
+        });
+      }
       return res.status(200).json({
         success: true,
         message: 'Course completion certificate already issued',
-        certificate: {
-          id: existing.certificateId,
-          certificateId: existing.certificateId,
-          verificationCode: existing.verificationCode,
-          userName: existing.userName,
-          fatherName: existing.fatherName,
-          relationType: existing.relationType,
-          typingSpeed: existing.typingSpeed,
-          accuracy: existing.accuracy,
-          certificateType: existing.certificateType,
-          courseName: existing.courseName,
-          totalModules: existing.totalModules,
-          testDate: existing.testDate
-        }
+        certificate: courseCertificateBody(existing)
       });
     }
 
@@ -335,20 +364,7 @@ const generateCourseCertificate = async (req, res) => {
     res.status(201).json({
       success: true,
       message: 'Course completion certificate generated successfully',
-      certificate: {
-        id: savedCert.certificateId,
-        certificateId: savedCert.certificateId,
-        verificationCode: savedCert.verificationCode,
-        userName: savedCert.userName,
-        fatherName: savedCert.fatherName,
-        relationType: savedCert.relationType,
-        typingSpeed: savedCert.typingSpeed,
-        accuracy: savedCert.accuracy,
-        certificateType: savedCert.certificateType,
-        courseName: savedCert.courseName,
-        totalModules: savedCert.totalModules,
-        testDate: savedCert.testDate
-      }
+      certificate: courseCertificateBody(savedCert)
     });
   } catch (error) {
     console.error('Error generating course certificate:', error);
@@ -476,7 +492,12 @@ const verifyCertificate = async (req, res) => {
         verificationCode: certificate.verificationCode,
         certificateType: isCourse ? 'course_completion' : 'typing_test',
         courseName: isCourse ? (certificate.courseName || 'Complete Touch Typing Course') : undefined,
-        totalModules: isCourse ? (certificate.totalModules || 30) : undefined
+        totalModules: isCourse ? (certificate.totalModules || 30) : undefined,
+        // A re-issued course certificate keeps its code; the numbers printed
+        // on earlier copies are listed so those copies still verify.
+        previousResults: isCourse && Array.isArray(certificate.revisions) && certificate.revisions.length
+          ? certificate.revisions.map((r) => ({ typingSpeed: r.typingSpeed, accuracy: r.accuracy, testDate: r.testDate }))
+          : undefined
       }
     });
   } catch (error) {

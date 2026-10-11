@@ -123,6 +123,22 @@ async function runTests() {
   }
 
   try {
+    const { runCourseV2Tests } = require('./course_v2.test');
+    await runCourseV2Tests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Course v2 tests failed with error:', err);
+  }
+
+  try {
+    const { runAiOpenRouterTests } = require('./ai_openrouter.test');
+    await runAiOpenRouterTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Create Test AI / OpenRouter tests failed with error:', err);
+  }
+
+  try {
     await runSecurityParityTests(assert);
   } catch (err) {
     failed++;

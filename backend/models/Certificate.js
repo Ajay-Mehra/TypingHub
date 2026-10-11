@@ -83,6 +83,19 @@ const certificateSchema = new mongoose.Schema({
   certificateUrl: {
     type: String
   },
+  // Course certificates only: when a better server-scored Level 30 pass
+  // re-issues the certificate, its id and verification code stay the same and
+  // the numbers it carried before are kept here (newest last), so a copy
+  // printed earlier still verifies.
+  revisions: {
+    type: [new mongoose.Schema({
+      typingSpeed: Number,
+      accuracy: Number,
+      testDate: Date,
+      replacedAt: Date
+    }, { _id: false })],
+    default: undefined
+  },
   isActive: {
     type: Boolean,
     default: true

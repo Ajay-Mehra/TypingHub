@@ -1,4 +1,5 @@
 const config = require('../config');
+const openRouter = require('../utils/openRouter');
 
 // AI Text Generation Controller (100% Free Models + Zero Downtime Fallback)
 const generateText = async (req, res) => {
@@ -59,78 +60,32 @@ STRICT RULES:
 Target Length: ${min} to ${max} words.
 Write an informative, continuous English passage on this topic suitable for government typing examinations (SSC CGL, CHSL, RRB, High Court).`;
 
-    // 100% Free Instruct Models (clean direct output without thinking preambles)
-    const freeModels = [
-      'google/gemini-2.0-flash-exp:free',
-      'deepseek/deepseek-chat:free',
-      'meta-llama/llama-3.2-3b-instruct:free',
-      'mistralai/mistral-7b-instruct:free',
-      'qwen/qwen-2.5-coder-32b-instruct:free',
-      'meta-llama/llama-3.2-1b-instruct:free',
-      'openrouter/free'
-    ];
-
-    if (OPENROUTER_API_KEY) {
-      for (const model of freeModels) {
-        try {
-          const controller = new AbortController();
-          const timeoutMs = Number(process.env.AI_TIMEOUT_MS || 6000);
-          const timeout = setTimeout(() => controller.abort(), timeoutMs);
-
-          const tokenBudget = Math.max(800, Math.round(max * 3));
-
-          const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-            method: 'POST',
-            signal: controller.signal,
-            headers: {
-              'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-              'Content-Type': 'application/json',
-              'HTTP-Referer': 'https://typinghub.in',
-              'X-Title': 'TypingHub'
-            },
-            body: JSON.stringify({
-              model: model,
-              messages: [
-                { role: 'system', content: systemPrompt },
-                { role: 'user', content: userPrompt }
-              ],
-              max_tokens: tokenBudget,
-              temperature: 0.5,
-              top_p: 0.9
-            })
-          });
-
-          clearTimeout(timeout);
-
-          if (!response.ok) {
-            continue;
-          }
-
-          const data = await response.json();
-          if (!data.choices?.[0]?.message?.content) {
-            continue;
-          }
-
-          let rawContent = data.choices[0].message.content;
-          const cleaned = extractCleanPassage(rawContent, topic);
-
-          if (!cleaned) {
-            continue;
-          }
-
-          const words = cleaned.split(/\s+/).filter(w => w.length > 0);
-          if (words.length >= 40) {
-            const trimmed = trimToMaxWords(cleaned, max);
-            return res.status(200).json({ 
-              text: trimmed,
-              wordCount: trimmed.split(/\s+/).filter(w => w.length > 0).length,
-              model: model
-            });
-          }
-        } catch (err) {
-          continue;
-        }
+    // 100% free instruct models, tried in order (utils/openRouter.js); a
+    // failed request, an empty answer or a passage under 40 words moves on to
+    // the next model.
+    const found = await openRouter.firstUseful({
+      apiKey: OPENROUTER_API_KEY,
+      models: openRouter.FREE_MODELS,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ],
+      maxTokens: Math.max(800, Math.round(max * 3)),
+      temperature: 0.5,
+      topP: 0.9,
+      accept: (rawContent) => {
+        const cleaned = extractCleanPassage(rawContent, topic);
+        if (!cleaned) return null;
+        const words = cleaned.split(/\s+/).filter(w => w.length > 0);
+        return words.length >= 40 ? trimToMaxWords(cleaned, max) : null;
       }
+    });
+    if (found) {
+      return res.status(200).json({
+        text: found.result,
+        wordCount: found.result.split(/\s+/).filter(w => w.length > 0).length,
+        model: found.model
+      });
     }
 
     // Zero-Downtime Smart Fallback Engine:
