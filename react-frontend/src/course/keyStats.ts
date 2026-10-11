@@ -80,12 +80,13 @@ export function weaknessScores(stats: KeyStats): Record<string, number> {
 
 /**
  * The n weakest keys among `allowed` (all keys when omitted), weakest first.
- * Keys scoring below 0.08 are fine and are not returned.
+ * Keys scoring below 0.15 (about 4% missed, or clearly slower than the
+ * learner's usual key) are fine and are not returned.
  */
 export function weakestKeys(stats: KeyStats, n = 5, allowed?: Iterable<string>): string[] {
   const allow = allowed ? new Set(allowed) : null;
   return Object.entries(weaknessScores(stats))
-    .filter(([id, score]) => score >= 0.08 && (!allow || allow.has(id)) && id !== 'space')
+    .filter(([id, score]) => score >= 0.15 && (!allow || allow.has(id)) && id !== 'space')
     .sort((a, b) => b[1] - a[1])
     .slice(0, n)
     .map(([id]) => id);

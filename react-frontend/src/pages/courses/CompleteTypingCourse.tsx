@@ -37,6 +37,7 @@ import {
   faStopwatch,
 } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../contexts/AuthContext';
+import { getAccessToken } from '../../utils/authToken';
 import { useCourse } from '../../contexts/CourseContext';
 import UserAuthModal from '../../components/Auth/UserAuthModal';
 import { CourseCheckoutModal } from '../../components/Checkout/CourseCheckoutModal';
@@ -369,8 +370,8 @@ const SalesView: React.FC<SalesViewProps> = ({ isExpired, priceLabel, validityMo
               ))}
             </ul>
             <div className="ctc-hero-actions">
-              <button type="button" className="th-btn th-btn--primary th-btn--lg" onClick={onEnroll}>{enrollText}</button>
-              <Link to="/typing-test" className="th-btn th-btn--secondary th-btn--lg">Try a free typing test</Link>
+              <button type="button" className="th-btn th-btn--primary" onClick={onEnroll}>{enrollText}</button>
+              <Link to="/typing-test" className="th-btn th-btn--secondary">Try a free typing test</Link>
             </div>
             </div>
             <p className="ctc-validity">
@@ -861,7 +862,10 @@ const CompleteTypingCourse: React.FC = () => {
   // FAQ answers start collapsed on phones only; desktop and crawlers see them open.
   const [faqOpen] = useState(() => !isPhoneViewport());
   const { user } = useAuth();
-  const { isCoursePurchased, isCourseExpired, getPurchasedCourse } = useCourse();
+  const { isCoursePurchased, isCourseExpired, getPurchasedCourse, purchasesLoaded } = useCourse();
+  // A signed-in browser waits for its purchases instead of flashing the sales
+  // view at a buyer; visitors and crawlers (no session) get the sales view at once.
+  const awaitingPurchases = !!getAccessToken() && !purchasesLoaded && !isSuperAdminRole(user?.role);
   const isSuperAdmin = isSuperAdminRole(user?.role);
   const isPurchased = isCoursePurchased(COMPLETE_COURSE_ID);
   const isExpired = isCourseExpired(COMPLETE_COURSE_ID);
@@ -970,7 +974,9 @@ const CompleteTypingCourse: React.FC = () => {
       </Helmet>
 
       <div id="complete-typing-course-page" className={`complete-typing-course ${canUseProgress ? 'is-dashboard' : 'is-sales'}`}>
-        {canUseProgress ? (
+        {awaitingPurchases && !canUseProgress ? (
+          <div className="ctc-section ctc-loading" role="status" aria-live="polite">Loading your course…</div>
+        ) : canUseProgress ? (
           <Dashboard
             isSuperAdmin={isSuperAdmin}
             accessUntil={accessUntil}

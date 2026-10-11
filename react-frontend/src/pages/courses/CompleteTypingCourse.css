@@ -682,12 +682,24 @@
   margin-top: var(--section-gap);
 }
 
+/* Desktop: weak keys, progress and certificate sit in one row above the
+   full-width lesson map, so no tall side column leaves empty space beside the
+   lower units. Up to 1024px the map comes first and the cards follow. */
 #complete-typing-course-page .ctc-main-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--grid-gap);
   margin-top: var(--section-gap);
+}
+
+@media (min-width: 1025px) {
+  #complete-typing-course-page .ctc-main-grid > .ctc-side {
+    order: -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
 }
 
 #complete-typing-course-page .ctc-top-grid > .ctc-section,
@@ -1591,5 +1603,67 @@
 @media (prefers-reduced-motion: reduce) {
   #complete-typing-course-page * {
     transition: none !important;
+  }
+}
+
+/* Shown for a moment while a signed-in browser loads its purchases. */
+#complete-typing-course-page .ctc-loading {
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-body);
+  color: var(--gov-muted);
+}
+
+/* Sales hero sized like the other course pages (CoursePageLayout hero):
+   21–28px title, 13.5px lead, 12px chips, 34px buttons. */
+#complete-typing-course-page .ctc-hero .ctc-title {
+  font-size: clamp(21px, 2.8vw, 28px);
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+}
+
+#complete-typing-course-page .ctc-hero .ctc-tagline {
+  font-size: 14px;
+}
+
+#complete-typing-course-page .ctc-hero .ctc-lead {
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+#complete-typing-course-page .ctc-hero .ctc-chip-row {
+  gap: 7px;
+}
+
+#complete-typing-course-page .ctc-hero .ctc-chip-row li {
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #334155;
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+#complete-typing-course-page .ctc-hero .ctc-hero-actions .th-btn {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+
+#complete-typing-course-page .ctc-hero .ctc-validity {
+  margin-top: 12px;
+  font-size: 12.5px;
+}
+
+@media (max-width: 480px) {
+  #complete-typing-course-page .ctc-hero .ctc-hero-actions .th-btn {
+    height: auto;
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: 12px;
   }
 }

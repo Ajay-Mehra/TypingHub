@@ -48,6 +48,8 @@ interface PurchasedCourse extends Course {
 
 interface CourseContextType {
   purchasedCourses: PurchasedCourse[];
+  /** False while the signed-in user's purchases are still being fetched. */
+  purchasesLoaded: boolean;
   isCoursePurchased: (courseId: string) => boolean;
   isCourseExpired: (courseId: string) => boolean;
   purchaseCourse: (
@@ -69,6 +71,7 @@ const CourseContext = createContext<CourseContextType | undefined>(undefined);
 export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   const [storedCourses, setPurchasedCourses] = useState<PurchasedCourse[]>([]);
+  const [purchasesLoaded, setPurchasesLoaded] = useState(false);
   const [completeCoursePercent, setCompleteCoursePercent] = useState<number>(completeCourseProgressPercent);
 
   // Re-read when a level is recorded or a server sync changes the progress.
@@ -170,7 +173,10 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         console.error('Error fetching purchased courses from DB:', err);
       }
     };
-    fetchUserPurchased();
+    setPurchasesLoaded(false);
+    let cancelled = false;
+    fetchUserPurchased().finally(() => { if (!cancelled) setPurchasesLoaded(true); });
+    return () => { cancelled = true; };
   }, [user]);
 
   const isEntitlementLive = (course: PurchasedCourse | undefined): boolean => {
@@ -274,6 +280,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     <CourseContext.Provider
       value={{
         purchasedCourses,
+        purchasesLoaded,
         isCoursePurchased,
         isCourseExpired,
         purchaseCourse,
