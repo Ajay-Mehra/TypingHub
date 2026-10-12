@@ -195,8 +195,7 @@ const LiveTypingTest: React.FC = () => {
 
             {loading ? (
               <div className="lt-skeleton-list" aria-busy="true" aria-live="polite">
-                <div className="lt-skeleton-row" />
-                <div className="lt-skeleton-row" />
+                {Array.from({ length: 5 }, (_, i) => <div key={i} className="lt-skeleton-row" />)}
               </div>
             ) : exams.length === 0 ? (
               <div className="lt-empty">

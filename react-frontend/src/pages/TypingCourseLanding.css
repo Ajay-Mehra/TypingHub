@@ -2060,3 +2060,19 @@
     padding-top: 16px !important;
   }
 }
+
+/* Loading placeholder with roughly a course card's height. */
+.typing-course-landing .tcl-card-skeleton {
+  min-height: 300px;
+  border-radius: var(--tcl-radius);
+  border: 1px solid #e2e8f0;
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+/* Room for the offer box beside the heading, so its arrival after the coupon
+   request does not push the course cards down. */
+@media (min-width: 769px) {
+  .typing-course-landing .tcl-courses-header-row {
+    min-height: 64px;
+  }
+}

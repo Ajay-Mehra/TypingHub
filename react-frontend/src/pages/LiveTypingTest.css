@@ -338,6 +338,16 @@
 .live-typing-test-page .lt-skeleton-list {
   display: grid;
   gap: 10px;
+  /* About the height of the usual schedule (header + five tests), so the
+     sections below do not jump when it loads. */
+  min-height: 440px;
+  align-content: start;
+}
+
+@media (max-width: 768px) {
+  .live-typing-test-page .lt-skeleton-list {
+    min-height: 680px;
+  }
 }
 
 .live-typing-test-page .lt-skeleton-row {

@@ -55,7 +55,8 @@ const Blog: React.FC = () => {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [filteredBlogs, setFilteredBlogs] = useState<Blog[]>([]);
   const [featuredBlogs, setFeaturedBlogs] = useState<Blog[]>([]);
-  const [loading, setLoading] = useState(false);
+  // Starts true: the first page is always being fetched on arrival.
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expandedBlogs, setExpandedBlogs] = useState<Set<string>>(new Set());
   const [currentPage, setCurrentPage] = useState(1);
@@ -559,7 +560,7 @@ const Blog: React.FC = () => {
         </div>
 
         {/* Blog Article Cards List */}
-        <div className="blog-list-section">
+        <div className={`blog-list-section${loading && currentPage === 1 ? ' is-loading' : ''}`}>
           {loading && currentPage === 1 && <p className="blog-loading-text">Loading articles...</p>}
           {error && (
             <div className="blog-error-message">

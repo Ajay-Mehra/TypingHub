@@ -678,6 +678,11 @@ const TypingCourseLanding: React.FC = () => {
             onMouseEnter={() => setIsHoveringCourses(true)}
             onMouseLeave={() => setIsHoveringCourses(false)}
           >
+            {/* Placeholder cards while the catalog loads, so the sections below
+                do not jump when the real cards arrive. */}
+            {loadingCourses && filteredCourses.length === 0 && Array.from({ length: 4 }, (_, i) => (
+              <div key={`skeleton-${i}`} className="tcl-slider-card-item tcl-card-skeleton" aria-hidden="true" />
+            ))}
             {filteredCourses.map((course) => (
               <div key={course.id} className="tcl-slider-card-item">
                 <CourseCard
@@ -693,7 +698,7 @@ const TypingCourseLanding: React.FC = () => {
             ))}
           </div>
 
-          {filteredCourses.length === 0 && (
+          {!loadingCourses && filteredCourses.length === 0 && (
             <div className="tcl-no-results">
               <FontAwesomeIcon icon={faSearch} style={{ fontSize: 24, color: '#cbd5e1', display: 'block', margin: '0 auto 10px' }} />
               <p>No courses found matching your search.</p>

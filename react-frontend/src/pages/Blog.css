@@ -550,6 +550,12 @@
   gap: var(--grid-gap);
 }
 
+/* Holds the space of the first page of articles while it loads, so the
+   footer and sidebar do not jump. */
+.blog-list-section.is-loading {
+  min-height: 1200px;
+}
+
 .blog-card {
   background: var(--gov-surface);
   border: 1px solid var(--gov-border);

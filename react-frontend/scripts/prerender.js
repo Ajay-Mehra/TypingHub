@@ -626,7 +626,7 @@ const prerenderHomepage = async () => {
         heading: root.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || ''
       };
     });
-    const rootMarkup = snapshot.markup;
+    const rootMarkup = snapshot.markup.split(origin).join('');
     if (!snapshot.heading.includes('Free Typing Test Practice for Government Exams')) {
       throw new Error('Homepage LCP heading was not found in the prerendered markup.');
     }
@@ -1016,9 +1016,14 @@ const prerenderCrawlerPages = async (pageDefs) => {
         heading: root.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || '',
         text: (root.textContent || '').replace(/\s+/g, ' ')
       }));
+      // Images and links built from location.origin point at this temporary
+      // prerender server (http://127.0.0.1:<port>); the live page must use
+      // its own origin, so keep them relative.
+      snapshot.markup = snapshot.markup.split(origin).join('');
       const structuredData = pageDef.structuredData
         ? await page.$$eval('head script[type="application/ld+json"][data-rh]', (nodes) => nodes.map((node) => node.outerHTML))
         : [];
+      for (let i = 0; i < structuredData.length; i += 1) structuredData[i] = structuredData[i].split(origin).join('https://typinghub.in');
       if (pageDef.structuredData && !structuredData.length) {
         throw new Error(`/${pageDef.route} rendered no JSON-LD to copy into its static head.`);
       }
