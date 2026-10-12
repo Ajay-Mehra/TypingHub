@@ -624,3 +624,25 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Phones: the header controls (page size, category, sort, Add, Delete) wrap
+   into the card instead of running past its right edge. */
+@media (max-width: 900px) {
+  .product-manager-header-right {
+    flex-wrap: wrap !important;
+    flex-shrink: 1 !important;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .product-manager-header-right > .header-control-item {
+    flex: 1 1 calc(50% - 10px);
+    min-width: 0;
+  }
+
+  .product-manager-header-right > .header-control-item select,
+  .product-manager-header-right > .header-control-item button {
+    width: 100%;
+    min-width: 0;
+  }
+}

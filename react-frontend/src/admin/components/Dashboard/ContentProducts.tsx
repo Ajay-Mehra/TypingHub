@@ -317,7 +317,7 @@ const ContentProducts: React.FC = () => {
 
                 </div>
 
-                {/* Quick Products Preview Feed — Exact 1:1 Matching ProductManager Layout */}
+                {/* Quick Products Preview Feed */}
                 <div className="recent-passages-card">
                   <div className="recent-passages-head">
                     <div className="head-title-group">
@@ -329,20 +329,21 @@ const ContentProducts: React.FC = () => {
                     </button>
                   </div>
 
-                  <div className="pm-table-wrapper" style={{ border: '1px solid #cbd5e1', borderRadius: '8px', overflow: 'hidden', background: '#ffffff' }}>
-                    <table className="pm-table" style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+                  <div className="cp-latest-table-wrap">
+                    <table className="cp-latest-table">
                       <thead>
-                        <tr style={{ background: '#f8fafc', borderBottom: '1px solid #cbd5e1' }}>
-                          <th style={{ textAlign: 'left', padding: '12px 16px' }}>
-                            <span style={{ fontWeight: 700, fontSize: '13px', color: '#0f172a' }}>Product Title &amp; Details</span>
-                          </th>
-                          <th style={{ width: '90px', textAlign: 'center', padding: '12px 16px' }}>Action</th>
+                        <tr>
+                          <th className="cp-col-product">Product</th>
+                          <th className="cp-col-price">Price</th>
+                          <th className="cp-col-status">Status</th>
+                          <th className="cp-col-desc">Description</th>
+                          <th className="cp-col-action">Action</th>
                         </tr>
                       </thead>
                       <tbody>
                         {recentProducts.length === 0 ? (
                           <tr>
-                            <td colSpan={2} style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
+                            <td colSpan={5} className="cp-latest-empty">
                               No products listed yet. Click "2. Products &amp; Inventory" to add your first product.
                             </td>
                           </tr>
@@ -351,40 +352,27 @@ const ContentProducts: React.FC = () => {
                             const productTitle = product.title || product.name || 'TypeGear Product';
                             const productPrice = product.discountedPrice || product.originalPrice || product.price || 0;
                             const isProductActive = product.isActive !== false;
+                            const productDesc = product.description || `Category: ${product.category || 'gear'}`;
 
                             return (
                               <tr key={product._id || product.id}>
-                                <td style={{ textAlign: 'left', padding: '10px 16px', overflow: 'hidden' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', width: '100%' }}>
-                                    <span style={{ fontWeight: 650, fontSize: '13.5px', color: '#0f172a', flexShrink: 0 }}>
-                                      {productTitle}
-                                    </span>
-                                    <span
-                                      style={{
-                                        fontSize: '11px',
-                                        padding: '2px 7px',
-                                        borderRadius: '4px',
-                                        background: isProductActive ? '#f0fdf4' : '#fef2f2',
-                                        color: isProductActive ? '#166534' : '#dc2626',
-                                        border: isProductActive ? '1px solid #bbf7d0' : '1px solid #fecaca',
-                                        fontWeight: 650,
-                                        flexShrink: 0
-                                      }}
-                                    >
-                                      {isProductActive ? '✅ Active' : '❌ Inactive'}
-                                    </span>
-                                    <span style={{ color: '#94a3b8', fontSize: '13px', flexShrink: 0 }}>—</span>
-                                    <span style={{ color: '#059669', fontWeight: 700, fontSize: '13px', flexShrink: 0 }}>
-                                      ₹{productPrice}
-                                    </span>
-                                    <span style={{ color: '#94a3b8', fontSize: '13px', flexShrink: 0 }}>—</span>
-                                    <span style={{ color: '#64748b', fontSize: '12.5px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>
-                                      {product.description || `Category: ${product.category || 'gear'}`}
-                                    </span>
-                                  </div>
+                                <td className="cp-col-product">
+                                  <span className="cp-cell-title" title={productTitle}>{productTitle}</span>
                                 </td>
-                                <td className="pm-actions-cell" style={{ textAlign: 'center', padding: '10px 16px', width: '90px' }}>
+                                <td className="cp-col-price">
+                                  <span className="cp-cell-price">₹{productPrice}</span>
+                                </td>
+                                <td className="cp-col-status">
+                                  <span className={`cp-cell-status ${isProductActive ? 'is-active' : 'is-inactive'}`}>
+                                    {isProductActive ? '✅ Active' : '❌ Inactive'}
+                                  </span>
+                                </td>
+                                <td className="cp-col-desc">
+                                  <span className="cp-cell-desc" title={productDesc}>{productDesc}</span>
+                                </td>
+                                <td className="cp-col-action">
                                   <button
+                                    type="button"
                                     className="edit-btn"
                                     onClick={() => setActiveTab('products')}
                                     title="Manage Product"

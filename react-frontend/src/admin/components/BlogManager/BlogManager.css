@@ -749,7 +749,9 @@
   cursor: pointer;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 8px;
+  text-align: left;
   transition: background 0.2s ease;
 }
 
@@ -2150,12 +2152,15 @@ a.edit-btn {
   margin-top: 19px;
 }
 
-/* Settings tabs + SEO checklist */
+/* Settings tabs + SEO checklist.
+   The checklist column takes the height of the settings column (at least
+   360px) and scrolls inside itself, so a short tab such as Details no longer
+   leaves a large blank area beside a tall checklist. */
 .bm-form-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
   margin-top: 4px;
 }
 
@@ -2399,12 +2404,33 @@ a.edit-btn {
 
 /* SEO checklist panel */
 .bm-seo-panel {
-  position: sticky;
-  top: 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 360px;
+  /* Size from the grid row, not from the list: the list scrolls instead. */
+  contain: size;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   padding: 12px;
+}
+
+.bm-seo-panel .bm-seo-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.bm-seo-panel > .bm-hint {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+/* Details tab: Tags and Author share the row in two equal halves. */
+.bm-meta-pane .cc-form-grid.bm-details-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .bm-seo-panel-head {
@@ -2433,14 +2459,14 @@ a.edit-btn {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .bm-seo-item {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  padding: 7px 8px;
+  padding: 6px 8px;
   border-radius: 6px;
   background: #f8fafc;
 }
@@ -2522,14 +2548,21 @@ a.edit-btn {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Stacked under the form: show the whole list again. */
   .bm-seo-panel {
-    position: static;
+    contain: none;
+    min-height: 0;
+  }
+
+  .bm-seo-panel .bm-seo-list {
+    overflow: visible;
   }
 }
 
 @media (max-width: 720px) {
   .bm-title-row,
-  .bm-cover-row {
+  .bm-cover-row,
+  .bm-meta-pane .cc-form-grid.bm-details-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -2566,5 +2599,22 @@ a.edit-btn {
 
   .bm-form-actions-buttons .cc-primary-btn {
     flex: 1;
+  }
+}
+
+/* Phones: post cards stack (checkbox + cover on top, details below) so the
+   title, meta and action buttons get the full card width. */
+@media (max-width: 600px) {
+  .bm-blog-card {
+    flex-wrap: wrap;
+  }
+
+  .bm-card-img-box {
+    width: calc(100% - 30px);
+    height: 140px;
+  }
+
+  .bm-card-body {
+    flex: 1 1 100%;
   }
 }

@@ -1950,7 +1950,7 @@ const BlogManager: React.FC = () => {
 
                   {formTab === 'basic' && (
                     <div className="bm-meta-pane">
-                      <div className="cc-form-grid">
+                      <div className="cc-form-grid bm-details-grid">
                         <div className="cc-form-group cc-form-span">
                           <label htmlFor="bm-summary">Summary</label>
                           <textarea

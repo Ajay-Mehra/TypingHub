@@ -329,7 +329,7 @@ const LiveExamsPanel: React.FC<Props> = ({
           )}
         </div>
 
-        <div className="exam-horizontal-fields-row">
+        <div className="live-exam-form-grid">
           <div className="exam-h-field-item field-name">
             <label className="creator-field-label" htmlFor="le-name">Exam name <span className="req-star">*</span></label>
             <input id="le-name" type="text" maxLength={120} placeholder="e.g. SSC CGL" value={form.name}
@@ -354,7 +354,7 @@ const LiveExamsPanel: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="exam-horizontal-fields-row">
+        <div className="live-exam-form-grid">
           <div className="exam-h-field-item field-date">
             <label className="creator-field-label" htmlFor="le-start-date">Start date (IST) <span className="req-star">*</span></label>
             <input id="le-start-date" type="date" value={form.startDate}
@@ -375,21 +375,22 @@ const LiveExamsPanel: React.FC<Props> = ({
             <input id="le-end-time" type="time" value={form.endTime}
               onChange={e => setField('endTime', e.target.value)} className="creator-text-input" required />
           </div>
-          <div className="exam-h-field-item field-time">
-            <span className="creator-field-label">Options</span>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
-              <input type="checkbox" checked={form.isLive} onChange={e => setField('isLive', e.target.checked)} /> Active
-            </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
-              <input type="checkbox" checked={form.announceOnTelegram} onChange={e => setField('announceOnTelegram', e.target.checked)} /> Announce on Telegram
-            </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
-              <input type="checkbox" checked={form.backspaceAllowed} onChange={e => setField('backspaceAllowed', e.target.checked)} /> Backspace allowed
-            </label>
-          </div>
         </div>
 
-        <div className="creator-field-group" style={{ marginTop: '12px' }}>
+        <div className="live-exam-options-row" role="group" aria-label="Options">
+          <span className="creator-field-label">Options</span>
+          <label className="live-exam-option">
+            <input type="checkbox" checked={form.isLive} onChange={e => setField('isLive', e.target.checked)} /> Active
+          </label>
+          <label className="live-exam-option">
+            <input type="checkbox" checked={form.announceOnTelegram} onChange={e => setField('announceOnTelegram', e.target.checked)} /> Announce on Telegram
+          </label>
+          <label className="live-exam-option">
+            <input type="checkbox" checked={form.backspaceAllowed} onChange={e => setField('backspaceAllowed', e.target.checked)} /> Backspace allowed
+          </label>
+        </div>
+
+        <div className="creator-field-group">
           <div className="creator-field-label-row">
             <label className="creator-field-label">
               Passages <span className="req-star">*</span>
@@ -459,14 +460,14 @@ const LiveExamsPanel: React.FC<Props> = ({
           </div>
         </div>
         <div className="passages-table-wrapper">
-          <table className="passages-table">
+          <table className="passages-table exam-ops-table">
             <thead>
               <tr>
-                <th style={{ width: '26%' }}>Exam</th>
-                <th style={{ width: '20%' }}>Dates (IST)</th>
-                <th style={{ width: '14%' }}>Daily Window</th>
-                <th style={{ width: '12%' }}>Status</th>
-                <th style={{ width: '28%', textAlign: 'center' }}>Actions</th>
+                <th>Exam</th>
+                <th className="col-dates">Dates (IST)</th>
+                <th className="col-window">Daily Window</th>
+                <th className="col-status">Status</th>
+                <th className="col-actions col-actions-wide">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -480,7 +481,7 @@ const LiveExamsPanel: React.FC<Props> = ({
                 return (
                   <tr key={exam._id}>
                     <td className="title-td">
-                      <strong className="p-title">{exam.name}</strong>
+                      <strong className="p-title" title={exam.name}>{exam.name}</strong>
                       <div className="p-meta-tags">
                         <span className="p-word-count">{exam.language || 'English'} · {exam.timeLimit} min</span>
                         <span className="p-word-count">{passageCount} passage{passageCount === 1 ? '' : 's'}</span>
@@ -504,24 +505,24 @@ const LiveExamsPanel: React.FC<Props> = ({
                       </span>
                     </td>
                     <td className="passage-actions">
-                      <div className="quick-actions-row" style={{ flexWrap: 'wrap' }}>
+                      <div className="quick-actions-row">
                         <button type="button" disabled={busyId === exam._id}
                           className={`exam-live-toggle-btn ${exam.isLive ? 'stop-mode' : 'start-mode'}`}
                           onClick={() => toggleActive(exam)} title={exam.isLive ? 'Switch off' : 'Activate'}>
                           <FontAwesomeIcon icon={exam.isLive ? faStopCircle : faBroadcastTower} />
                           <span>{exam.isLive ? 'Switch off' : 'Activate'}</span>
                         </button>
-                        <button type="button" className="directory-edit-btn" onClick={() => copyLink(exam._id)} title="Copy candidate link">
-                          <FontAwesomeIcon icon={faCopy} /><span>Link</span>
+                        <button type="button" className="directory-edit-btn is-icon" onClick={() => copyLink(exam._id)} title="Copy candidate link" aria-label={`Copy candidate link for ${exam.name}`}>
+                          <FontAwesomeIcon icon={faCopy} />
                         </button>
                         <button type="button" className="directory-edit-btn" disabled={busyId === exam._id || !exam.isLive || status === 'ended'}
                           onClick={() => announce(exam)} title="Post to Telegram now">
                           <FontAwesomeIcon icon={faPaperPlane} /><span>Announce now</span>
                         </button>
-                        <button type="button" className="directory-edit-btn" onClick={() => startEdit(exam)} title="Edit">
-                          <FontAwesomeIcon icon={faEdit} /><span>Edit</span>
+                        <button type="button" className="directory-edit-btn is-icon" onClick={() => startEdit(exam)} title="Edit" aria-label={`Edit ${exam.name}`}>
+                          <FontAwesomeIcon icon={faEdit} />
                         </button>
-                        <button type="button" className="directory-edit-btn danger-btn" onClick={() => deleteExam(exam)} title="Delete">
+                        <button type="button" className="directory-edit-btn danger-btn is-icon" onClick={() => deleteExam(exam)} title="Delete" aria-label={`Delete ${exam.name}`}>
                           <FontAwesomeIcon icon={faTrash} />
                         </button>
                       </div>
@@ -545,14 +546,14 @@ const LiveExamsPanel: React.FC<Props> = ({
           </label>
         </div>
         <div className="passages-table-wrapper">
-          <table className="passages-table">
+          <table className="passages-table exam-ops-table">
             <thead>
               <tr>
-                <th style={{ width: '24%' }}>Exam</th>
-                <th style={{ width: '14%' }}>Expected date</th>
-                <th style={{ width: '24%' }}>Notification / email</th>
-                <th style={{ width: '14%' }}>Received</th>
-                <th style={{ width: '24%', textAlign: 'center' }}>Actions</th>
+                <th>Exam</th>
+                <th className="col-date">Expected date</th>
+                <th className="col-contact">Notification / email</th>
+                <th className="col-date">Received</th>
+                <th className="col-actions">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -572,11 +573,11 @@ const LiveExamsPanel: React.FC<Props> = ({
                     <tr key={row._id} style={row.handled ? { opacity: 0.55 } : undefined}>
                       <td>{row.examName}</td>
                       <td>{formatDay(row.expectedDate)}</td>
-                      <td style={{ wordBreak: 'break-all', fontSize: '12px' }}>
+                      <td className="contact-td">
                         {row.notificationUrl && (
-                          <div><a href={row.notificationUrl} target="_blank" rel="noopener noreferrer nofollow">{row.notificationUrl}</a></div>
+                          <div><a href={row.notificationUrl} target="_blank" rel="noopener noreferrer nofollow" title={row.notificationUrl}>{row.notificationUrl}</a></div>
                         )}
-                        {row.email && <div>{row.email}</div>}
+                        {row.email && <div title={row.email}>{row.email}</div>}
                         {!row.notificationUrl && !row.email && '—'}
                       </td>
                       <td>{new Date(row.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })}</td>
@@ -586,7 +587,7 @@ const LiveExamsPanel: React.FC<Props> = ({
                             <FontAwesomeIcon icon={row.handled ? faUndo : faCheck} /><span>{row.handled ? 'Reopen' : 'Mark handled'}</span>
                           </button>
                           {superAdmin && (
-                            <button type="button" className="directory-edit-btn danger-btn" onClick={() => deleteRequest(row)} title="Delete request">
+                            <button type="button" className="directory-edit-btn danger-btn is-icon" onClick={() => deleteRequest(row)} title="Delete request" aria-label="Delete request">
                               <FontAwesomeIcon icon={faTrash} />
                             </button>
                           )}

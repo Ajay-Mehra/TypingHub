@@ -725,14 +725,14 @@ const ExamCompetition: React.FC = () => {
                   </div>
 
                   <div className="passages-table-wrapper">
-                    <table className="passages-table">
+                    <table className="passages-table exam-ops-table">
                       <thead>
                         <tr>
-                          <th style={{ width: '28%' }}>Exam &amp; Last Day</th>
-                          <th style={{ width: '18%' }}>Daily Window (IST)</th>
-                          <th style={{ width: '14%' }}>Duration</th>
-                          <th style={{ width: '16%' }}>Status</th>
-                          <th style={{ width: '24%', textAlign: 'center' }}>Quick Actions</th>
+                          <th>Exam &amp; Last Day</th>
+                          <th className="col-window">Daily Window (IST)</th>
+                          <th className="col-duration">Duration</th>
+                          <th className="col-status">Status</th>
+                          <th className="col-actions">Quick Actions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -746,7 +746,7 @@ const ExamCompetition: React.FC = () => {
                           exams.slice(0, 5).map((exam) => (
                             <tr key={exam._id}>
                               <td className="title-td">
-                                <strong className="p-title">{exam.name}</strong>
+                                <strong className="p-title" title={exam.name}>{exam.name}</strong>
                                 <div className="p-meta-tags">
                                   <span className="p-word-count"><FontAwesomeIcon icon={faCalendarAlt} /> {exam.endDate || '—'}</span>
                                 </div>
@@ -780,21 +780,21 @@ const ExamCompetition: React.FC = () => {
                                   </button>
                                   <button 
                                     type="button" 
-                                    className="directory-edit-btn" 
+                                    className="directory-edit-btn is-icon"
                                     onClick={() => copyExamLink(exam._id)}
                                     title="Copy Candidate Link"
+                                    aria-label={`Copy candidate link for ${exam.name}`}
                                   >
                                     <FontAwesomeIcon icon={faCopy} />
-                                    <span>Link</span>
                                   </button>
-                                  <button 
-                                    type="button" 
-                                    className="directory-edit-btn" 
+                                  <button
+                                    type="button"
+                                    className="directory-edit-btn is-icon"
                                     onClick={() => handleEditExam(exam)}
                                     title="Edit Exam"
+                                    aria-label={`Edit ${exam.name}`}
                                   >
                                     <FontAwesomeIcon icon={faEdit} />
-                                    <span>Edit</span>
                                   </button>
                                 </div>
                               </td>
@@ -1103,7 +1103,7 @@ const ExamCompetition: React.FC = () => {
                   </div>
 
                   <div className="passages-table-wrapper">
-                    <table className="passages-table">
+                    <table className="passages-table exam-ops-table">
                       <thead>
                         <tr>
                           <th style={{ width: '28%' }}>Candidate &amp; Mobile</th>
@@ -1179,7 +1179,7 @@ const ExamCompetition: React.FC = () => {
                       </div>
                     </div>
                     <div className="passages-table-wrapper">
-                      <table className="passages-table">
+                      <table className="passages-table exam-ops-table">
                         <thead>
                           <tr>
                             <th style={{ width: '24%' }}>Candidate &amp; Payment</th>
@@ -1293,7 +1293,7 @@ const ExamCompetition: React.FC = () => {
                   </div>
 
                   <div className="passages-table-wrapper">
-                    <table className="passages-table">
+                    <table className="passages-table exam-ops-table">
                       <thead>
                         <tr>
                           <th style={{ width: '10%' }}>Rank</th>

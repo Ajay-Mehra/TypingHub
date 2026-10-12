@@ -517,3 +517,11 @@
   color: #cbd5e1;
   margin-bottom: 10px;
 }
+
+/* Phones: the COD switch and Refresh wrap inside the header card. */
+@media (max-width: 600px) {
+  .om-header-right-actions {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+}
