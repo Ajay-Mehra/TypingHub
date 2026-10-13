@@ -14,6 +14,9 @@ const RRBNTPCCourse: React.FC = () => {
         minWpm: 30,
         minAccuracy: 95
       }}
+      // The CBTST disables Backspace (CEN 06/2024), as on the free RRB NTPC test.
+      disableBackspace
+      lockBackspaceSetting
       examData={rrbNtpcData}
       seoTitle="RRB NTPC Typing Course & CBTST Mock Tests — TypingHub"
       seoDescription="RRB NTPC typing course: 250+ premium English and Hindi passages for the 10-minute CBTST (30 WPM English / 25 WPM Hindi, CEN 06/2024) with Backspace-off practice and reports."
