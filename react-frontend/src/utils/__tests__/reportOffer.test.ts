@@ -1,0 +1,49 @@
+/// <reference types="jest" />
+import { couponDiscount, isCoursePath, loadReportOffer, offerCourseFor, resetReportOfferCache } from '../reportOffer';
+import { courseService } from '../../services/courseService';
+
+jest.mock('../../services/courseService', () => ({
+  __esModule: true,
+  courseService: { getAllCourses: jest.fn(), getActiveCoupons: jest.fn() },
+}));
+
+const svc = courseService as unknown as { getAllCourses: jest.Mock; getActiveCoupons: jest.Mock };
+const NOW = new Date('2026-10-13T10:00:00Z').getTime();
+
+beforeEach(() => {
+  resetReportOfferCache();
+  svc.getAllCourses.mockResolvedValue([
+    { courseId: 'ssc-chsl', title: 'SSC CHSL Typing Course', discountedPrice: 149, isActive: true },
+    { courseId: 'complete-typing-course', title: 'Complete Typing Course', discountedPrice: 199, isActive: true },
+  ]);
+  svc.getActiveCoupons.mockResolvedValue([]);
+});
+
+test('rounds a percentage coupon like the server order', () => {
+  expect(couponDiscount(149, { discountType: 'percentage', discountValue: 50 })).toBe(75);
+  expect(couponDiscount(199, { discountType: 'percentage', discountValue: 50 })).toBe(100);
+  expect(couponDiscount(99, { discountType: 'flat', discountValue: 500 })).toBe(99);
+});
+
+test('free exam tests suggest their course; other pages the Complete Typing Course; course pages none', () => {
+  expect(offerCourseFor('/ssc-chsl-test')).toBe('ssc-chsl');
+  expect(offerCourseFor('/kruti-dev-typing-test')).toBe('complete-typing-course');
+  expect(isCoursePath('/courses/ssc-chsl')).toBe(true);
+  expect(isCoursePath('/typing-course')).toBe(true);
+  expect(isCoursePath('/ssc-chsl-test')).toBe(false);
+});
+
+test('applies the best live coupon and ignores expired ones', async () => {
+  svc.getActiveCoupons.mockResolvedValue([
+    { code: 'OLD90', title: 'Old', discountType: 'percentage', discountValue: 90, validTo: '2026-10-01T00:00:00Z' },
+    { code: 'DIWALI50', title: 'Diwali Offer', discountType: 'percentage', discountValue: 50, validTo: '2026-11-15T18:29:59Z' },
+    { code: 'FLAT10', title: 'Flat', discountType: 'flat', discountValue: 10, validTo: '2026-12-01T00:00:00Z' },
+  ]);
+  const offer = await loadReportOffer('ssc-chsl', NOW);
+  expect(offer).toMatchObject({ price: 149, finalPrice: 74, coupon: { code: 'DIWALI50', label: '50% off' } });
+});
+
+test('no coupon: plain price; unknown course: no card', async () => {
+  expect(await loadReportOffer('complete-typing-course', NOW)).toMatchObject({ price: 199, finalPrice: 199, coupon: null });
+  expect(await loadReportOffer('nope', NOW)).toBeNull();
+});

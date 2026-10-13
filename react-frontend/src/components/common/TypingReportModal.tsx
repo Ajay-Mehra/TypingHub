@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faTimes, faCheckCircle, faTimesCircle, faShieldAlt, faAward,
-  faFloppyDisk, faShareNodes, faDownload
+  faFloppyDisk, faShareNodes, faDownload, faArrowRight
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 import { ForensicReport } from '../../typing/alignmentTypes';
@@ -13,6 +13,12 @@ import UserAuthModal from '../Auth/UserAuthModal';
 import { currentPagePath, trackEvent } from '../../utils/analytics';
 import { newAttemptId, saveTypingResult } from '../../services/typingResults';
 import { canShareImage, downloadBlob, drawShareCard } from '../../utils/shareCard';
+import { useOptionalCourse } from '../../contexts/CourseContext';
+import { COMPLETE_COURSE_ID, getCourseRoute } from '../../utils/coursePlans';
+import { coursePassageSummary } from '../../utils/coursePassages';
+import {
+  ReportOffer, isCoursePath, loadReportOffer, offerCourseFor, shortDate
+} from '../../utils/reportOffer';
 import './TypingReportModal.css';
 
 interface TypingReportModalProps {
@@ -56,6 +62,10 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [saveAsked, setSaveAsked] = useState(false);
   const [shareBusy, setShareBusy] = useState(false);
+  const [stripHidden, setStripHidden] = useState(false);
+  const [offer, setOffer] = useState<ReportOffer | null>(null);
+  const { pathname } = useLocation();
+  const course = useOptionalCourse();
   const open = isOpen && !!report;
   const testName = config?.testName || 'Typing Skill Examination';
 
@@ -69,6 +79,7 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
   useEffect(() => {
     setSaveState('idle');
     setSaveAsked(false);
+    setStripHidden(false);
   }, [report]);
 
   useEffect(() => {
@@ -76,6 +87,36 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
     // Once per opening.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  // --- Course suggestion: the exam's course (or the Complete Typing Course)
+  // with the best live coupon. Never on course pages, for admins, or for
+  // anyone who already has the course or the All Access pass.
+  const offerCourseId = offerCourseFor(pathname);
+  const offerAccess = course?.purchasesLoaded ? course.getCourseAccess(offerCourseId).status : null;
+  const offerAllowed = open && !!course && !authLoading && !isAdmin && !isCoursePath(pathname)
+    && (offerAccess === 'none' || offerAccess === 'expired');
+
+  useEffect(() => {
+    if (!offerAllowed) { setOffer(null); return undefined; }
+    let cancelled = false;
+    loadReportOffer(offerCourseId)
+      .then((o) => { if (!cancelled) setOffer(o); })
+      .catch(() => { if (!cancelled) setOffer(null); });
+    return () => { cancelled = true; };
+  }, [offerAllowed, offerCourseId]);
+
+  const offerShownRef = useRef('');
+  useEffect(() => {
+    if (!offer || !attemptId || offerShownRef.current === attemptId) return;
+    offerShownRef.current = attemptId;
+    trackEvent('view_promotion', {
+      promotion_id: offer.coupon?.code || 'none',
+      promotion_name: offer.coupon?.title || 'Course suggestion',
+      creative_slot: 'report_sheet',
+      item_id: offer.courseId,
+      page_path: currentPagePath(),
+    });
+  }, [offer, attemptId]);
 
   // --- Dialog behaviour: focus moves in on open and back to the opener on
   // close; meanwhile the page behind is inert (not reachable by Tab or a
@@ -170,8 +211,8 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
     if (saveState === 'idle') save();
   }, [open, authLoading, isAuthenticated, isAdmin, saveState, save]);
 
-  const handleSaveClick = () => {
-    trackEvent('save_score_click', { test_name: testName, page_path: currentPagePath() });
+  const handleSaveClick = (placement: 'strip' | 'footer') => {
+    trackEvent('save_score_click', { test_name: testName, page_path: currentPagePath(), placement });
     setSaveAsked(true);
     if (isAuthenticated) {
       save();
@@ -275,6 +316,26 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
     <div className={value === 0 ? 'is-zero' : 'has-errors'}><span>{label}</span><strong>{value}</strong></div>
   );
 
+  const showStrip = !authLoading && !isAdmin && !isAuthenticated && !stripHidden;
+  const requiredWpm = Number(config?.qualificationCriteria?.minWpm) || 0;
+  const gapPct = requiredWpm > 0 ? Math.max(4, Math.min(100, Math.round((summary.netWpm / requiredWpm) * 100))) : 0;
+  const offerReached = !!summary.isQualified || (requiredWpm > 0 && summary.netWpm >= requiredWpm);
+  const offerText = !offer ? '' : offer.courseId === COMPLETE_COURSE_ID
+    ? '66 guided levels in English, Hindi Remington and Hindi Inscript, from the home row to the certificate test.'
+    : `Fresh exam-pattern text every day: ${coursePassageSummary(offer.courseId)}, each scored on a sheet like this one.`;
+
+  const handleOfferClick = () => {
+    if (!offer) return;
+    trackEvent('select_promotion', {
+      promotion_id: offer.coupon?.code || 'none',
+      promotion_name: offer.coupon?.title || 'Course suggestion',
+      creative_slot: 'report_sheet',
+      item_id: offer.courseId,
+      page_path: currentPagePath(),
+    });
+    onClose();
+  };
+
   // Rendered on document.body so page-level rules (.th-scope type, page zoom)
   // cannot resize it: the sheet looks the same on every test page.
   return createPortal(
@@ -334,6 +395,24 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
         </div>
 
         <div className="typing-report-scrollable-content">
+          {showStrip && (
+            <div className="typing-report-save-strip">
+              <span className="save-strip-icon" aria-hidden="true"><FontAwesomeIcon icon={faFloppyDisk} /></span>
+              <span className="save-strip-text">
+                <strong>Save this score free</strong>
+                <span>Sign in to keep every test on your dashboard and see whether your speed is improving.</span>
+              </span>
+              <span className="save-strip-actions">
+                <button type="button" className="typing-report-action-btn is-primary" onClick={() => handleSaveClick('strip')}>
+                  Sign in &amp; save
+                </button>
+                <button type="button" className="save-strip-dismiss" onClick={() => setStripHidden(true)}>
+                  Not now
+                </button>
+              </span>
+            </div>
+          )}
+
           <section className="typing-report-section">
             <h3>
               <FontAwesomeIcon icon={faAward} style={{ marginRight: '8px', color: '#1a365d' }} />
@@ -357,6 +436,41 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
                 : 'Practice evaluation used here: Net WPM = Gross WPM − (Weighted Error Penalties ÷ Duration Minutes). Full mistakes count as 1.0, Half mistakes count as 0.5.'}
             </p>
           </section>
+
+          {offer && (
+            <aside className="typing-report-offer" aria-label="Suggested course">
+              <img className="report-offer-logo" src="/logo192.png" alt="" width={44} height={44} />
+              <div className="report-offer-body">
+                <span className="report-offer-kicker">Your next step for {testName}</span>
+                <strong className="report-offer-title">{offer.title}</strong>
+                <p className="report-offer-text">
+                  {offerReached
+                    ? `You cleared this test. Keep the speed on passages you have not seen yet. ${offerText}`
+                    : offerText}
+                </p>
+                {!offerReached && requiredWpm > 0 && (
+                  <div className="report-offer-gap">
+                    <span>{summary.netWpm} WPM</span>
+                    <span className="report-offer-bar" aria-hidden="true"><i style={{ width: `${gapPct}%` }} /></span>
+                    <span><strong>{requiredWpm} WPM</strong> needed</span>
+                  </div>
+                )}
+              </div>
+              <div className="report-offer-price">
+                {offer.finalPrice < offer.price && <s>₹{offer.price}</s>}
+                <span className="report-offer-now">₹{offer.finalPrice}</span>
+                {offer.coupon && (
+                  <span className="report-offer-code">{offer.coupon.code} · {offer.coupon.label}</span>
+                )}
+                <Link to={getCourseRoute(offer.courseId)} className="report-offer-btn" onClick={handleOfferClick}>
+                  View course <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+                </Link>
+                {offer.coupon && (
+                  <span className="report-offer-ends">{offer.coupon.title} ends {shortDate(offer.coupon.validTo)}</span>
+                )}
+              </div>
+            </aside>
+          )}
 
           <section className="typing-report-section">
             <h3>Error Breakdown</h3>
@@ -411,7 +525,7 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
             <div className="typing-report-actions">
               {/* Signed out: opens sign-in. Signed in: shown only to retry a failed save. */}
               {!authLoading && !isAdmin && (!isAuthenticated || saveState === 'error') && (
-                <button type="button" className="typing-report-action-btn" onClick={handleSaveClick}>
+                <button type="button" className="typing-report-action-btn is-primary" onClick={() => handleSaveClick('footer')}>
                   <FontAwesomeIcon icon={faFloppyDisk} aria-hidden="true" /> Save this score
                 </button>
               )}

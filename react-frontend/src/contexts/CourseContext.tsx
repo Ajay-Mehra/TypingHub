@@ -464,3 +464,6 @@ export const useCourse = () => {
   }
   return context;
 };
+
+/** Like useCourse, but undefined outside a CourseProvider (e.g. isolated tests). */
+export const useOptionalCourse = () => useContext(CourseContext);

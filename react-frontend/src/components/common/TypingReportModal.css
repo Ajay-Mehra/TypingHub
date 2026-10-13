@@ -856,3 +856,262 @@
   text-decoration: none;
   background: #dbeafe;
 }
+
+/* ---- Primary action (Save this score) ---- */
+.typing-report-action-btn.is-primary {
+  color: #ffffff;
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+}
+
+.typing-report-action-btn.is-primary:hover {
+  color: #ffffff;
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+/* ---- Save strip: signed-out visitors, right under the verdict ---- */
+.typing-report-save-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 20px 0;
+  padding: 12px 14px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+}
+
+.save-strip-icon {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #1e3a8a;
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.save-strip-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.save-strip-text strong {
+  font-size: 13.5px;
+  color: var(--rep-ink);
+}
+
+.save-strip-text span {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--rep-sub);
+}
+
+.save-strip-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.save-strip-dismiss {
+  padding: 4px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rep-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.save-strip-dismiss:hover { color: var(--rep-ink); }
+
+.save-strip-dismiss:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* ---- Course suggestion + live offer ---- */
+.typing-report-offer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  margin: 14px 20px 0;
+  padding: 14px;
+  border: 1px solid #fed7aa;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #fff7ed 0%, #ffffff 70%);
+}
+
+.report-offer-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: #ffffff;
+  border: 1px solid #e3e9f2;
+}
+
+.report-offer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.report-offer-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #c2410c;
+}
+
+.report-offer-title {
+  font-size: 15px;
+  color: var(--rep-ink);
+}
+
+.report-offer-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--rep-sub);
+}
+
+.report-offer-gap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--rep-sub);
+}
+
+.report-offer-gap > span { white-space: nowrap; }
+
+.report-offer-gap strong { color: var(--rep-ink); }
+
+.report-offer-bar {
+  flex: 0 1 200px;
+  height: 7px;
+  border-radius: 99px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.report-offer-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: #f97316;
+}
+
+.report-offer-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+
+.report-offer-price s {
+  font-size: 12.5px;
+  color: var(--rep-muted);
+}
+
+.report-offer-now {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--rep-ink);
+}
+
+.report-offer-code {
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #9a3412;
+  background: #ffedd5;
+  border: 1px dashed #fb923c;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.report-offer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  margin-top: 2px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #ea580c;
+  border-radius: 8px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.18s ease;
+}
+
+.report-offer-btn:hover { background: #c2410c; color: #ffffff; }
+
+.report-offer-btn:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.report-offer-ends {
+  font-size: 11px;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+@media (max-width: 640px) {
+  .typing-report-save-strip {
+    flex-wrap: wrap;
+    margin: 12px 12px 0;
+  }
+
+  .save-strip-actions {
+    width: 100%;
+  }
+
+  .save-strip-actions .typing-report-action-btn {
+    flex: 1 1 auto;
+  }
+
+  .typing-report-offer {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 12px;
+    margin: 12px 12px 0;
+  }
+
+  .report-offer-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+  }
+
+  .report-offer-price {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    text-align: left;
+  }
+
+  .report-offer-btn { margin-left: auto; }
+
+  .report-offer-ends { width: 100%; }
+}

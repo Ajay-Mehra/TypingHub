@@ -29,7 +29,19 @@ jest.mock('../../../services/typingResults', () => ({
   saveTypingResult: jest.fn(async () => true),
 }));
 
+// Course access comes from a global so each test can set ownership.
+jest.mock('../../../contexts/CourseContext', () => ({
+  __esModule: true,
+  useOptionalCourse: () => (globalThis as any).__course,
+}));
+
+jest.mock('../../../services/courseService', () => ({
+  __esModule: true,
+  courseService: { getAllCourses: jest.fn(), getActiveCoupons: jest.fn() },
+}));
+
 const { MockAuthCtx } = jest.requireMock('../../../contexts/AuthContext');
+const { courseService: mockCourses } = jest.requireMock('../../../services/courseService');
 
 const report: any = {
   summary: {
@@ -175,4 +187,65 @@ test('no analytics is queued while the local opt-out is set', () => {
   } finally {
     delete (window as any)['ga-disable-G-815F7YF0FN'];
   }
+});
+
+const courseAccess = (status: string) => ({ purchasesLoaded: true, getCourseAccess: () => ({ status }) });
+
+describe('save strip and course offer', () => {
+  beforeEach(() => {
+    mockCourses.getAllCourses.mockResolvedValue([
+      { courseId: 'complete-typing-course', title: 'Complete Typing Course', discountedPrice: 199, isActive: true },
+    ]);
+    mockCourses.getActiveCoupons.mockResolvedValue([
+      { code: 'DIWALI50', title: 'Diwali Offer', discountType: 'percentage', discountValue: 50, validTo: '2099-11-15T18:29:59Z' },
+    ]);
+  });
+
+  afterEach(() => { delete (globalThis as any).__course; });
+
+  test('signed out: the strip under the verdict opens sign-in; Not now hides it', async () => {
+    render(<Harness signedIn={false} />);
+    openSheet();
+    fireEvent.click(screen.getByRole('button', { name: /Sign in & save/ }));
+    expect(screen.getByRole('dialog', { name: 'Sign in' })).toBeTruthy();
+    const click = gtag.mock.calls.find((c) => c[1] === 'save_score_click');
+    expect(click[2].placement).toBe('strip');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Fake sign in' }));
+    });
+    await waitFor(() => expect(screen.getByText(/Saved to your dashboard/)).toBeTruthy());
+    expect(screen.queryByRole('button', { name: /Sign in & save/ })).toBeNull();
+  });
+
+  test('Not now hides the strip; the bottom Save button stays', () => {
+    render(<Harness signedIn={false} />);
+    openSheet();
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(screen.queryByRole('button', { name: /Sign in & save/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Save this score/ })).toBeTruthy();
+  });
+
+  test('a visitor without the course sees it with the live coupon price', async () => {
+    (globalThis as any).__course = courseAccess('none');
+    render(<Harness signedIn={false} />);
+    openSheet();
+    const card = await screen.findByRole('complementary', { name: 'Suggested course' });
+    expect(card.textContent).toContain('Complete Typing Course');
+    expect(card.textContent).toContain('₹199');
+    expect(card.textContent).toContain('₹99');
+    expect(card.textContent).toContain('DIWALI50');
+    expect(card.textContent).not.toMatch(/500|uses left/);
+    await waitFor(() => expect(events()).toContain('view_promotion'));
+    fireEvent.click(screen.getByRole('link', { name: /View course/ }));
+    expect(events()).toContain('select_promotion');
+  });
+
+  test('owners (direct or pass) and admins never see the card', async () => {
+    (globalThis as any).__course = courseAccess('live');
+    render(<Harness signedIn />);
+    openSheet();
+    await waitFor(() => expect(screen.getByText(/Saved to your dashboard/)).toBeTruthy());
+    expect(screen.queryByRole('complementary', { name: 'Suggested course' })).toBeNull();
+    expect(mockCourses.getAllCourses).not.toHaveBeenCalled();
+  });
 });
