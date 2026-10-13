@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { recheckAutoAds, startAdPlacementGuard } from '../../utils/adPlacementGuard';
 
 const GA_MEASUREMENT_ID = 'G-815F7YF0FN';
 
@@ -33,6 +34,12 @@ const RouteAnalyticsTracker: React.FC = () => {
     const adFree = typeof w.thAdsAllowed === 'function' && !w.thAdsAllowed(location.pathname);
     document.body.classList.toggle('th-ad-free', adFree);
     if (!adFree && typeof w.thMaybeLoadAds === 'function') w.thMaybeLoadAds();
+    // Keep Auto ads out of card grids, the typing test and the header
+    // (utils/adPlacementGuard). The new page renders after this effect, so
+    // look again once it has painted.
+    startAdPlacementGuard();
+    const t = window.setTimeout(recheckAutoAds, 600);
+    return () => window.clearTimeout(t);
   }, [location.pathname]);
 
   return null;
