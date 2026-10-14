@@ -48,6 +48,7 @@ import { HOME_FEATURED_GUIDES } from '../data/examRelatedGuides';
 import ExamCardArt from '../components/common/ExamCardArt';
 import { artForTestPath } from '../data/examCardArt';
 import { trendRankForTestPath } from '../data/examPopularity';
+import AdSlot from '../components/common/AdSlot';
 import './Home.css';
 
 // These dialogs are sizeable and are never visible during the initial page
@@ -1349,6 +1350,9 @@ const Home: React.FC = () => {
         </div>
       </section>
 
+      {/* Fixed ad slots sit between sections only (AdSlot). */}
+      <AdSlot kind="display" />
+
       {!renderDeferredContent && (
         <div ref={deferredContentMarkerRef} className="home-deferred-content-marker" aria-hidden="true" />
       )}
@@ -1534,6 +1538,8 @@ const Home: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <AdSlot kind="display" />
 
       {/* 6. Expert Preparation Tips */}
       <section className="home-section expert-tips-section" aria-labelledby="home-tips-heading">
@@ -1824,6 +1830,8 @@ const Home: React.FC = () => {
           {`Counts on this page are what the platform actually offers today, not unverified user totals. Last reviewed: ${contentReviewedLabel}.`}
         </p>
       </section>
+
+      <AdSlot kind="display" />
 
       {/* 11. FAQ */}
       <section className="home-section faq-section-clean" aria-labelledby="home-faq-heading">

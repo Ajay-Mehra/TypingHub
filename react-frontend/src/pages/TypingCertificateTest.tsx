@@ -27,6 +27,7 @@ import CertProgressPanel from '../components/Certificate/CertProgressPanel';
 import SectionHead from '../components/common/SectionHead';
 import FaqList from '../components/common/FaqList';
 import '../styles/th-system.css';
+import AdSlot from '../components/common/AdSlot';
 import './TypingCertificateTest.css';
 
 // The server times and scores every stage (see backend/utils/certificateAttempts.js);
@@ -760,6 +761,8 @@ const TypingCertificateTest = () => {
         </section>
 
         {/* 4. FAQ */}
+        <AdSlot kind="display" />
+
         <section className="tct-section" aria-labelledby="tct-faq-heading">
           <SectionHead id="tct-faq-heading" icon={faQuestionCircle} title={"Certificate Test Questions"} sub={"What candidates ask while sitting the three stages."} badge={`${testFaqs.length} Questions`} />
 

@@ -35,6 +35,7 @@ import {
   formatWindow
 } from '../utils/liveExamTime';
 import '../styles/th-system.css';
+import AdSlot from '../components/common/AdSlot';
 import './LiveTypingTest.css';
 
 const TELEGRAM_URL = 'https://t.me/TypingHubOfficial';
@@ -346,6 +347,8 @@ const LiveTypingTest: React.FC = () => {
           </section>
 
           {/* 4. How live differs from practice */}
+          <AdSlot kind="display" />
+
           <section className="lt-section" aria-labelledby="lt-diff-heading">
             <SectionHead as="h2" id="lt-diff-heading" icon={faClipboardCheck} title="Live Test vs Practice Test" sub="Same engine and same scoring. What changes is the fixed time window and the exam's own settings." badge="Live vs Practice" />
 
@@ -403,6 +406,8 @@ const LiveTypingTest: React.FC = () => {
           </section>
 
           {/* 6. FAQ */}
+          <AdSlot kind="display" />
+
           <section className="lt-section" aria-labelledby="lt-faq-heading">
             <SectionHead as="h2" id="lt-faq-heading" icon={faFileAlt} title="Live Test Questions" sub="What candidates ask before their first live test." badge={`${liveFaqs.length} Questions`} />
 

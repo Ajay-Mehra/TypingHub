@@ -48,6 +48,7 @@ import SectionHead from '../components/common/SectionHead';
 import FaqList from '../components/common/FaqList';
 import { relatedGuidesForRoute } from '../data/examRelatedGuides';
 import '../styles/th-system.css';
+import AdSlot from '../components/common/AdSlot';
 import './TypingTest.css';
 
   const config = {
@@ -220,6 +221,8 @@ const TypingTest = () => {
           and behaviour are owned by that component and the useTypingTest hook —
           nothing below restyles it. */}
       <TypingEngine config={config} />
+      {/* Desktop-only ad below the test, clear of its buttons (AdSlot). */}
+      <AdSlot kind="below-test" />
 
       <div className="typing-test-info-section">
         <div className="tt-inner">
@@ -296,6 +299,8 @@ const TypingTest = () => {
           </section>
 
           {/* 1c. Hindi fonts and layouts */}
+          <AdSlot kind="display" />
+
           <section className="tt-section" aria-labelledby="tt-hindi-heading">
             <SectionHead as="h2" id="tt-hindi-heading" icon={faKeyboard} title={"Hindi Typing Test: Kruti Dev 010, Mangal, Remington and Inscript"} badge={'Kruti Dev · Mangal'} />
             <div className="th-grid tt-layout-grid">
@@ -432,6 +437,8 @@ const TypingTest = () => {
           </section>
 
           {/* 4. FAQ — schema below is generated from this same array */}
+          <AdSlot kind="display" />
+
           <section className="tt-section" aria-labelledby="tt-faq-heading">
             <SectionHead as="h2" id="tt-faq-heading" icon={faQuestionCircle} title={"Typing Test Questions"} sub={"What aspirants ask most about this test and how it is scored."} badge={`${faqs.length} Questions`} />
 

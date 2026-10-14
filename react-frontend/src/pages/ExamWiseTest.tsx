@@ -20,6 +20,7 @@ import { artForTestPath } from '../data/examCardArt';
 import { trendRankForTestPath } from '../data/examPopularity';
 
 import '../styles/th-system.css';
+import AdSlot from '../components/common/AdSlot';
 import './ExamWiseTest.css';
 
 // FAQ content — one source for the visible cards and the FAQPage schema.
@@ -721,6 +722,9 @@ const ExamWiseTest: React.FC = () => {
 
       {/* Internal links out to the rest of the site — the exam grid above only
           links to the 35 exam pages. */}
+      {/* Fixed ad slots: after the exam list and before the FAQ, never among cards (AdSlot). */}
+      <AdSlot kind="display" />
+
       <section className="ewt-section ewt-links" aria-labelledby="ewt-links-heading">
         <SectionHead id="ewt-links-heading" icon={faBook} title={"Where to Go Next"} sub={"Build speed first, then come back and sit the mock for your exam."} badge={'Next Steps'} />
 
@@ -796,6 +800,7 @@ const ExamWiseTest: React.FC = () => {
       <KeyFeaturesSection />
       <WhyExamSpecificSection />
       <PreparationTipsSection />
+      <AdSlot kind="display" />
       <FAQSection />
       <StudyGroupsSection />
     </div>

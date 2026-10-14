@@ -1,0 +1,92 @@
+import React, { useEffect, useRef } from 'react';
+import './AdSlot.css';
+
+// Fixed AdSense units placed by hand (owner's plan, 14 Oct 2026), next to
+// Auto ads. Placement rules: only between sections or between guide cards,
+// never inside the typing test, the result sheet, a card grid or the header.
+//
+// The wrapper is always rendered, so a prerendered snapshot and the first
+// client render match (Home hydrates its snapshot). The <ins> unit is added
+// after mount, and only on pages where ads are allowed (index.html's
+// AD_FREE list), never on localhost or in automated browsers. A slot that
+// gets no ad collapses (AdSlot.css), so no empty box is left behind.
+
+const CLIENT = 'ca-pub-9840881106215536';
+
+export type AdSlotKind = 'display' | 'below-test' | 'in-article' | 'multiplex';
+
+const UNITS: Record<AdSlotKind, { slot: string; attrs: Record<string, string> }> = {
+  display: { slot: '6234241941', attrs: { 'data-ad-format': 'auto', 'data-full-width-responsive': 'true' } },
+  'below-test': { slot: '2170873855', attrs: { 'data-ad-format': 'horizontal', 'data-full-width-responsive': 'true' } },
+  'in-article': { slot: '9857792181', attrs: { 'data-ad-layout': 'in-article', 'data-ad-format': 'fluid' } },
+  multiplex: { slot: '6972608540', attrs: { 'data-ad-format': 'autorelaxed' } },
+};
+
+// Below-test units are desktop only: on phones the test's buttons are right
+// above, and an ad there invites accidental taps.
+const DESKTOP_MIN = 1024;
+
+type AdsWindow = Window & { adsbygoogle?: unknown[]; thAdsAllowed?: (path: string) => boolean };
+
+const adsAllowedHere = (win: AdsWindow): boolean => {
+  const host = win.location.hostname;
+  if (host === 'localhost' || host === '127.0.0.1') return false;
+  if (win.navigator.webdriver) return false;
+  return typeof win.thAdsAllowed === 'function' ? win.thAdsAllowed(win.location.pathname) : false;
+};
+
+interface AdSlotProps {
+  kind: AdSlotKind;
+  className?: string;
+}
+
+/** Adds one AdSense unit inside `host` (an empty .th-ad-slot box). Used by
+ *  <AdSlot> and by pages that place slots inside HTML they do not render
+ *  with React (blog article bodies). Does nothing where ads are not allowed. */
+export const mountAdUnit = (host: HTMLElement, kind: AdSlotKind): void => {
+  const win = window as AdsWindow;
+  if (host.querySelector('ins.adsbygoogle')) return;
+  if (!adsAllowedHere(win)) return;
+  if (kind === 'below-test' && win.innerWidth < DESKTOP_MIN) return;
+  const unit = UNITS[kind];
+
+  const ins = document.createElement('ins');
+  ins.className = 'adsbygoogle';
+  ins.style.display = 'block';
+  if (kind === 'in-article') ins.style.textAlign = 'center';
+  ins.setAttribute('data-ad-client', CLIENT);
+  ins.setAttribute('data-ad-slot', unit.slot);
+  Object.entries(unit.attrs).forEach(([k, v]) => ins.setAttribute(k, v));
+  host.appendChild(ins);
+  try {
+    (win.adsbygoogle = win.adsbygoogle || []).push({});
+  } catch {
+    /* Ads must never break the page. */
+  }
+};
+
+/** An empty slot box for HTML built outside React. */
+export const createAdSlotBox = (kind: AdSlotKind): HTMLDivElement => {
+  const box = document.createElement('div');
+  box.className = `th-ad-slot th-ad-slot--${kind}`;
+  box.setAttribute('data-ad-label', 'Advertisement');
+  return box;
+};
+
+const AdSlot: React.FC<AdSlotProps> = ({ kind, className }) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (ref.current) mountAdUnit(ref.current, kind);
+  }, [kind]);
+
+  return (
+    <div
+      ref={ref}
+      className={`th-ad-slot th-ad-slot--${kind}${className ? ` ${className}` : ''}`}
+      data-ad-label="Advertisement"
+    />
+  );
+};
+
+export default AdSlot;

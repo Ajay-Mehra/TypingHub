@@ -55,6 +55,7 @@ import BlogCover from '../components/common/BlogCover';
 import ExamCardArt from '../components/common/ExamCardArt';
 import { artForTestPath } from '../data/examCardArt';
 import './Blog.css';
+import AdSlot, { createAdSlotBox, mountAdUnit } from '../components/common/AdSlot';
 import './IndividualBlog.css';
 
 interface BlogComment {
@@ -474,6 +475,24 @@ const IndividualBlog: React.FC = () => {
     () => (blog ? processArticle(blog) : { html: '', prepared: '', toc: [] }),
     [blog?.content, blog?.title, blog?.slug, blog?.image] // eslint-disable-line react-hooks/exhaustive-deps
   );
+  // Two in-article ad slots inside the article text (after the 3rd paragraph
+  // and at about 60%). The body is HTML set outside React, so the slot boxes
+  // are added to it after each render of a new article.
+  const articleBodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const body = articleBodyRef.current;
+    if (!body || !article.html) return;
+    const paragraphs = Array.from(body.children).filter((el) => el.tagName === 'P' && (el.textContent || '').trim().length > 80);
+    if (paragraphs.length < 6) return;
+    const spots = [paragraphs[2], paragraphs[Math.floor(paragraphs.length * 0.6)]];
+    spots.forEach((p) => {
+      if (!p || (p.nextElementSibling && p.nextElementSibling.classList.contains('th-ad-slot'))) return;
+      const box = createAdSlotBox('in-article');
+      p.after(box);
+      mountAdUnit(box, 'in-article');
+    });
+  }, [article.html]);
+
   const faqInfo = useMemo(
     () => (blog ? articleFaqs(blog, article.prepared) : { faqs: [], separate: false }),
     [blog, article.prepared]
@@ -839,6 +858,7 @@ const IndividualBlog: React.FC = () => {
               )}
 
               <div
+                ref={articleBodyRef}
                 className="ind-article-body prevent-copy-select"
                 dangerouslySetInnerHTML={{ __html: article.html }}
                 onClick={onBodyClick}
@@ -917,6 +937,8 @@ const IndividualBlog: React.FC = () => {
             </div>
           </section>
         )}
+
+        <AdSlot kind="multiplex" />
 
         {related.length > 0 && (
           <section className="ib-card ib-section" aria-labelledby="ib-related-title">

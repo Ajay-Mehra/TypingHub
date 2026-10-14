@@ -1,4 +1,5 @@
 import React from 'react';
+import AdSlot from './AdSlot';
 import { Link, useLocation } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -234,6 +235,9 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
   let sectionCounter = 0;
 
   return (
+    <>
+    {/* Desktop-only ad below the typing test, clear of its buttons (AdSlot). */}
+    <AdSlot kind="below-test" />
     <div className="exam-info-container th-scope">
       <div className="exam-info-panel">
         <div className="exam-guide-masthead">
@@ -315,6 +319,8 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
             </div>
           </div>
         )}
+
+        <AdSlot kind="in-article" />
 
         {/* 3. Eligible Posts: one list box */}
         {data.eligiblePosts && (
@@ -412,6 +418,8 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
             </div>
           </div>
         )}
+
+        <AdSlot kind="in-article" />
 
         {/* 7. Preparation Tips */}
         {data.preparationTips && (
@@ -521,6 +529,8 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
           </div>
         )}
 
+        <AdSlot kind="multiplex" />
+
         {/* 14. Related guides — send test traffic to unique articles */}
         {relatedGuides.length > 0 && (
           <div className="info-subsection">
@@ -598,6 +608,7 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
         <p className="exam-guide-reviewed">Last reviewed {LAST_REVIEWED} · TypingHub, New Delhi</p>
       </div>
     </div>
+    </>
   );
 };
 

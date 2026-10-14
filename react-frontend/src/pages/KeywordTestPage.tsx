@@ -26,6 +26,7 @@ import FaqList from '../components/common/FaqList';
 import '../styles/th-system.css';
 import './TypingTest.css';
 import '../components/common/TrustExploreLinks.css';
+import AdSlot from '../components/common/AdSlot';
 import './KeywordTestPage.css';
 import { keywordPages } from '../data/keywordPages';
 import { krutiToUnicode, krutiUnsupportedChars, unicodeToKruti } from '../typing/krutidevConvert';
@@ -370,6 +371,8 @@ const KeywordTestPage: React.FC<{ slug: string }> = ({ slug }) => {
       </Helmet>
 
       {config && <TypingEngine config={config} hideDurationSelector={!!page.engine?.fixedDuration} />}
+      {/* Desktop-only ad below the test, clear of its buttons (AdSlot). */}
+      {config && <AdSlot kind="below-test" />}
 
       <div className="typing-test-info-section">
         <div className="tt-inner">
@@ -377,8 +380,11 @@ const KeywordTestPage: React.FC<{ slug: string }> = ({ slug }) => {
             <SectionHead as="h1" id={h1Id} icon={icon(page.engine ? 'keyboard' : ('icon' in page.sections[0] && page.sections[0].icon) || 'chart')} title={page.h1} sub={page.sub} badge={page.badge} />
           </section>
 
-          {page.sections.map(renderSection)}
+          {page.sections.map((s, i) => (i === 1
+            ? <React.Fragment key="ad-1"><AdSlot kind="display" />{renderSection(s, i)}</React.Fragment>
+            : renderSection(s, i)))}
 
+          {page.faqs.length > 0 && <AdSlot kind="display" />}
           {page.faqs.length > 0 && (
             <section className="tt-section" aria-labelledby={`kw-${page.slug}-faq`}>
               <SectionHead as="h2" id={`kw-${page.slug}-faq`} icon={faQuestionCircle} title={`${page.h1.split(' – ')[0]} FAQ`} badge={`${page.faqs.length} Questions`} />
