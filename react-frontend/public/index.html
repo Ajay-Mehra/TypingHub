@@ -276,10 +276,23 @@
           document.head.appendChild(script);
         }
 
+        // AdSense ad blocking recovery tag (Privacy and messaging): the message
+        // script looks for a hidden frame named googlefcPresent.
+        function signalGooglefcPresent() {
+          if ((window.frames || {}).googlefcPresent) return;
+          if (!document.body) { window.setTimeout(signalGooglefcPresent, 0); return; }
+          var iframe = document.createElement('iframe');
+          iframe.style.cssText = 'width:0;height:0;border:none;z-index:-1000;left:-1000px;top:-1000px;display:none';
+          iframe.name = 'googlefcPresent';
+          document.body.appendChild(iframe);
+        }
+
         function loadAds() {
           var path = (window.location && window.location.pathname) || '/';
           if (!window.thAdsAllowed(path)) return;
           appendScript('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9840881106215536', 'th-google-adsense', 'anonymous');
+          appendScript('https://fundingchoicesmessages.google.com/i/pub-9840881106215536?ers=1', 'th-google-fc');
+          signalGooglefcPresent();
         }
         // The router calls this after each navigation, so a visit that started
         // on an ad-free page still gets ads once it reaches an ordinary page.

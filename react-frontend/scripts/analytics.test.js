@@ -167,7 +167,7 @@ for (const hostname of ['typinghub.in', 'localhost']) {
     `Ad fallback delay ${timers[0].delay}ms is too long for a review crawler to observe`);
 
   timers[0].handler();
-  assert.deepEqual(appended.map(script => script.id), ['th-google-adsense', 'th-cuelinks']);
+  assert.deepEqual(appended.map(script => script.id), ['th-google-adsense', 'th-google-fc', 'th-cuelinks']);
   assert.equal(context.cId, '308011');
   assert.ok(appended[0].src.includes('ca-pub-9840881106215536'));
   assert.equal(appended[0].crossOrigin, 'anonymous');
@@ -196,6 +196,7 @@ for (const [pathname, wantsAds] of [['/courses/ssc-cgl', false], ['/typing-cours
   timers[0].handler();
   const ids = appended.map(script => script.id);
   assert.equal(ids.includes('th-google-adsense'), wantsAds, `${pathname} ${wantsAds ? 'loads' : 'must not load'} AdSense`);
+  assert.equal(ids.includes('th-google-fc'), wantsAds, `${pathname} ${wantsAds ? 'loads' : 'must not load'} the ad blocking recovery tag`);
   assert.ok(ids.includes('th-cuelinks'), `${pathname} still loads the partner link script`);
   if (!wantsAds) {
     context.location.pathname = '/typing-test';
@@ -264,7 +265,8 @@ const permits = (page, tag, url) => page.evaluate((tag, url) => new Promise(reso
       'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',
       'https://www.googletagmanager.com/gtag/js?id=G-815F7YF0FN',
       'https://accounts.google.com/gsi/client',
-      'https://fundingchoicesmessages.google.com/i/ca-pub-9840881106215536?ers=2']) {
+      'https://fundingchoicesmessages.google.com/i/ca-pub-9840881106215536?ers=2',
+      'https://fundingchoicesmessages.google.com/i/pub-9840881106215536?ers=1']) {
       assert.equal(await permits(page, 'script', url), true, `CSP blocked script ${url}`);
     }
     for (const url of ['https://untrusted.invalid/x.js', 'https://adtrafficquality.google.untrusted.invalid/x.js']) {
