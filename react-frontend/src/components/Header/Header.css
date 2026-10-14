@@ -208,6 +208,11 @@ header .header-telegram-mobile {
     padding: 5px 8px;
     margin-left: 10px;
   }
+
+  .nav-more-btn {
+    padding: 5px 5px;
+    font-size: 12px;
+  }
 }
 
 /* Desktop Navigation Links Wrapper */
@@ -384,6 +389,67 @@ header .nav-links .nav-dropdown-item--soon {
   border-radius: 999px;
 }
 
+/* More ▾ — a button styled like the nav links; its menu opens to the left so
+   it stays on screen at the end of the row. */
+.nav-more-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  font-family: var(--font-family-primary);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #475569;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.nav-more-caret {
+  font-size: 9px;
+  color: #64748b;
+  transition: transform 0.2s ease;
+}
+
+.nav-more-btn:hover,
+.nav-more-btn.active,
+.nav-dropdown.is-open .nav-more-btn {
+  color: #1d4ed8;
+}
+
+.nav-more-btn.active {
+  font-weight: 600;
+}
+
+.nav-more-btn:hover .nav-more-caret,
+.nav-dropdown.is-open .nav-more-caret {
+  color: #1d4ed8;
+}
+
+.nav-dropdown.is-open .nav-more-caret {
+  transform: rotate(180deg);
+}
+
+.nav-more-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+.nav-dropdown--more .nav-dropdown-menu {
+  left: auto;
+  right: 0;
+  min-width: 210px;
+}
+
+header .nav-links .nav-dropdown-item--youtube .nav-icon,
+header .nav-links a.nav-dropdown-item--youtube:hover .nav-icon {
+  color: #cc0000;
+}
+
 /* Compact LIVE Typing Test Link (Normal Nav Button Style with Blinking Live Badge) */
 .live-typing-test-btn {
   display: inline-flex;
@@ -470,7 +536,8 @@ header .nav-links .nav-dropdown-item--soon {
     padding: 10px 18px;
   }
 
-  .nav-links a {
+  .nav-links a,
+  .nav-more-btn {
     font-size: 12px;
     padding: 5px 5px;
   }
@@ -713,6 +780,22 @@ body.nav-open {
     min-height: 44px;
     padding: 10px 14px;
     font-size: 14px;
+  }
+
+  /* More's items are ordinary drawer links on phones (no heading, no indent). */
+  .nav-more-btn {
+    display: none !important;
+  }
+
+  header .nav-links .nav-dropdown--more .nav-dropdown-menu {
+    padding-left: 0;
+  }
+
+  header .nav-links .nav-dropdown--more .nav-dropdown-menu .nav-dropdown-item {
+    min-height: 48px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-weight: 600;
   }
 }
 

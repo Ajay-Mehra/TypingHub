@@ -7,6 +7,7 @@ import {
   faDesktop,
   faFileAlt,
   faGraduationCap,
+  faHandshake,
   faHome,
   faKeyboard,
   faShoppingBag,
@@ -14,15 +15,17 @@ import {
   faTimes,
   faWandMagicSparkles
 } from '@fortawesome/free-solid-svg-icons';
-import { faTelegram } from '@fortawesome/free-brands-svg-icons';
+import { faTelegram, faYoutube } from '@fortawesome/free-brands-svg-icons';
 
 import './Header.css';
 
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  // Exam Wise Test ▾ submenu (desktop). Hover opens it with CSS; this state
-  // is for the caret button and keyboard users.
-  const [isExamMenuOpen, setIsExamMenuOpen] = useState(false);
+  // Desktop submenus (Exam Wise Test ▾, More ▾). Hover opens them with CSS;
+  // this state is for the caret/More buttons and keyboard users.
+  const [openDropdown, setOpenDropdown] = useState<'exam' | 'more' | null>(null);
+  const isExamMenuOpen = openDropdown === 'exam';
+  const isMoreMenuOpen = openDropdown === 'more';
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
 
@@ -106,6 +109,11 @@ const Header: React.FC = () => {
       return current === '/blog' || current.startsWith('/blog/');
     }
 
+    // 9. Partner program
+    if (path === '/partners') {
+      return current === '/partners';
+    }
+
     return current.startsWith(path);
   };
 
@@ -116,9 +124,9 @@ const Header: React.FC = () => {
       if (!target.closest('.mobile-menu-btn') && !target.closest('.nav-links')) {
         setIsMenuOpen(false);
       }
-      if (!target.closest('.nav-dropdown')) {
-        setIsExamMenuOpen(false);
-      }
+      // Clicking inside one submenu leaves it open and closes the other.
+      const inside = target.closest('.nav-dropdown')?.getAttribute('data-menu');
+      setOpenDropdown((open) => (open && open === inside ? open : null));
     };
 
     document.addEventListener('mousedown', handleClickOutside);
@@ -137,19 +145,19 @@ const Header: React.FC = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // A route change closes the submenu (hover alone keeps it open otherwise).
+  // A route change closes the submenus (hover alone keeps them open otherwise).
   useEffect(() => {
-    setIsExamMenuOpen(false);
+    setOpenDropdown(null);
   }, [location.pathname]);
 
   useEffect(() => {
-    if (!isExamMenuOpen) return;
+    if (!openDropdown) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsExamMenuOpen(false);
+      if (event.key === 'Escape') setOpenDropdown(null);
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isExamMenuOpen]);
+  }, [openDropdown]);
 
   // Keyboard users need a way out that does not require finding the toggle again.
   useEffect(() => {
@@ -254,7 +262,7 @@ const Header: React.FC = () => {
               <span>Typing Test</span>
             </Link>
           
-            <div className={`nav-dropdown${isExamMenuOpen ? ' is-open' : ''}`}>
+            <div className={`nav-dropdown${isExamMenuOpen ? ' is-open' : ''}`} data-menu="exam">
               <Link to="/exam-wise-test" className={isActive('/exam-wise-test') ? 'active' : ''} aria-current={isActive('/exam-wise-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
                 <FontAwesomeIcon icon={faFileAlt} className="nav-icon" aria-hidden="true" />
                 <span>Exam Wise Test</span>
@@ -265,7 +273,7 @@ const Header: React.FC = () => {
                 aria-label="More exam practice"
                 aria-expanded={isExamMenuOpen}
                 aria-controls="nav-exam-menu"
-                onClick={() => setIsExamMenuOpen((open) => !open)}
+                onClick={() => setOpenDropdown((open) => (open === 'exam' ? null : 'exam'))}
               >
                 <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" />
               </button>
@@ -298,10 +306,40 @@ const Header: React.FC = () => {
               <span>TypeGear</span>
             </Link>
 
-            <Link to="/blog" className={isActive('/blog') ? 'active' : ''} aria-current={isActive('/blog') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faBook} className="nav-icon" aria-hidden="true" />
-              <span>Blog</span>
-            </Link>
+            {/* More ▾ keeps the header row short: Blog, the YouTube channel and the
+                partner program. On phones its items read as ordinary drawer links. */}
+            <div className={`nav-dropdown nav-dropdown--more${isMoreMenuOpen ? ' is-open' : ''}`} data-menu="more">
+              <button
+                type="button"
+                className={`nav-more-btn${isActive('/blog') || isActive('/partners') ? ' active' : ''}`}
+                aria-expanded={isMoreMenuOpen}
+                aria-controls="nav-more-menu"
+                onClick={() => setOpenDropdown((open) => (open === 'more' ? null : 'more'))}
+              >
+                <span>More</span>
+                <FontAwesomeIcon icon={faChevronDown} className="nav-more-caret" aria-hidden="true" />
+              </button>
+              <div id="nav-more-menu" className="nav-dropdown-menu">
+                <Link to="/blog" className={`nav-dropdown-item${isActive('/blog') ? ' active' : ''}`} aria-current={isActive('/blog') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+                  <FontAwesomeIcon icon={faBook} className="nav-icon" aria-hidden="true" />
+                  <span>Blog</span>
+                </Link>
+                <a
+                  href="https://www.youtube.com/@TypingHub-TypingPracticeforSSC/videos"
+                  className="nav-dropdown-item nav-dropdown-item--youtube"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <FontAwesomeIcon icon={faYoutube} className="nav-icon" aria-hidden="true" />
+                  <span>YouTube Videos</span>
+                </a>
+                <Link to="/partners" className={`nav-dropdown-item${isActive('/partners') ? ' active' : ''}`} aria-current={isActive('/partners') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+                  <FontAwesomeIcon icon={faHandshake} className="nav-icon" aria-hidden="true" />
+                  <span>Become a Partner</span>
+                </Link>
+              </div>
+            </div>
 
             <a
               href="https://t.me/TypingHubOfficial"
