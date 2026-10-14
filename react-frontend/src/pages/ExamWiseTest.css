@@ -843,6 +843,7 @@
 
   .exam-wise-test-page .ewt-support-actions {
     width: 100%;
+    flex-wrap: wrap;
   }
 
   .exam-wise-test-page .ewt-support-actions .th-btn {

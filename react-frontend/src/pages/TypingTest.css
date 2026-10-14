@@ -689,6 +689,7 @@
 
   .typing-test-page .tt-support-actions {
     width: 100%;
+    flex-wrap: wrap;
   }
 
   .typing-test-page .tt-support-actions .th-btn {

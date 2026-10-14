@@ -11,7 +11,7 @@ import {
   faBuilding, faMapMarkedAlt
 } from '@fortawesome/free-solid-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { faWhatsapp, faTelegramPlane } from '@fortawesome/free-brands-svg-icons';
+import { faWhatsapp, faTelegramPlane, faYoutube } from '@fortawesome/free-brands-svg-icons';
 import { relatedGuidesForRoute } from '../data/examRelatedGuides';
 import SectionHead from '../components/common/SectionHead';
 import FaqList from '../components/common/FaqList';
@@ -554,6 +554,14 @@ const ExamWiseTest: React.FC = () => {
           className="th-btn th-btn--sm th-btn--secondary"
         >
           <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" /> WhatsApp
+        </a>
+        <a
+          href="https://www.youtube.com/@TypingHub-TypingPracticeforSSC/videos"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="th-btn th-btn--sm th-btn--secondary"
+        >
+          <FontAwesomeIcon icon={faYoutube} aria-hidden="true" /> YouTube
         </a>
       </div>
     </section>
