@@ -18,22 +18,9 @@ let loadPromise: Promise<void> | null = null;
 
 const hasGsi = () => Boolean((window as GsiWindow).google?.accounts?.id);
 
-const ensurePreconnect = () => {
-  if (document.querySelector('link[data-gsi-preconnect]')) return;
-  const link = document.createElement('link');
-  link.rel = 'preconnect';
-  link.href = 'https://accounts.google.com';
-  // No crossorigin: the GSI <script> is a no-cors request, and a CORS
-  // preconnect sits in a separate connection pool it never uses.
-  link.setAttribute('data-gsi-preconnect', '1');
-  document.head.appendChild(link);
-};
-
 export const loadGoogleGsi = (options?: { urgent?: boolean }): Promise<void> => {
   if (hasGsi()) return Promise.resolve();
   if (loadPromise) return loadPromise;
-
-  ensurePreconnect();
 
   loadPromise = new Promise((resolve, reject) => {
     if (hasGsi()) {
