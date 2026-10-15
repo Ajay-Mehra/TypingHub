@@ -371,8 +371,6 @@ const KeywordTestPage: React.FC<{ slug: string }> = ({ slug }) => {
       </Helmet>
 
       {config && <TypingEngine config={config} hideDurationSelector={!!page.engine?.fixedDuration} />}
-      {/* Desktop-only ad below the test, clear of its buttons (AdSlot). */}
-      {config && <AdSlot kind="below-test" />}
 
       <div className="typing-test-info-section">
         <div className="tt-inner">
@@ -409,6 +407,7 @@ const KeywordTestPage: React.FC<{ slug: string }> = ({ slug }) => {
               </div>
             </section>
           )}
+          <AdSlot kind="multiplex" />
         </div>
       </div>
     </div>

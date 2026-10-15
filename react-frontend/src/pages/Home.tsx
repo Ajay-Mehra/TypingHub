@@ -1679,6 +1679,7 @@ const Home: React.FC = () => {
           </Link>
         </div>
       </section>
+      <AdSlot kind="in-article" />
 
       {/* 8. Latest Government Exam Updates */}
       <section className="home-section exam-updates-section" aria-labelledby="home-updates-heading">
@@ -1897,6 +1898,7 @@ const Home: React.FC = () => {
           </Link>
         </div>
       </section>
+      <AdSlot kind="multiplex" />
 
       {/* Reserved ad slot 3 — hidden until AdSense approval; see Home.css §6.10 */}
       <div className="home-ad-slot" aria-hidden="true" />

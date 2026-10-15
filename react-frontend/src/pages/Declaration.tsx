@@ -33,6 +33,7 @@ import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import '../styles/th-system.css';
 import './Declaration.css';
 import TrustExploreLinks from '../components/common/TrustExploreLinks';
+import AdSlot from '../components/common/AdSlot';
 
 const Declaration: React.FC = () => {
   useEffect(() => {
@@ -205,6 +206,7 @@ const Declaration: React.FC = () => {
             ))}
           </div>
         </section>
+        <AdSlot kind="display" />
 
         {/* 3. Purpose & Educational Mission */}
         <section className="about-section">
@@ -325,6 +327,7 @@ const Declaration: React.FC = () => {
             </div>
           </div>
         </section>
+        <AdSlot kind="in-article" />
 
         {/* 5. Fair Practice & Anti-Cheating Framework */}
         <section className="about-section">
@@ -553,6 +556,7 @@ const Declaration: React.FC = () => {
             </div>
           </div>
         </section>
+        <AdSlot kind="multiplex" />
 
         {/* 9. Support Hand-off Strip */}
         <div className="home-support-strip">

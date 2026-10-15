@@ -22,6 +22,7 @@ import '../styles/th-system.css';
 import './AboutUs.css'; // shared unscoped hero/chip/KPI rules
 import './Support.css';
 import TrustExploreLinks from '../components/common/TrustExploreLinks';
+import AdSlot from '../components/common/AdSlot';
 
 const Support: React.FC = () => {
   useEffect(() => {
@@ -216,6 +217,7 @@ const Support: React.FC = () => {
             ))}
           </div>
         </section>
+        <AdSlot kind="display" />
 
         {/* 3. Razorpay UPI QR & Payment Verification Breakdown */}
         <section className="about-section" id="sp-qr-section">
@@ -414,6 +416,7 @@ const Support: React.FC = () => {
             </div>
           </div>
         </section>
+        <AdSlot kind="multiplex" />
 
         {/* 5. Support Guarantee Strip */}
         <aside className="home-support-strip" aria-label="Candidate support banner">

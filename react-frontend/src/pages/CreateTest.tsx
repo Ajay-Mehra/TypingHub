@@ -15,6 +15,7 @@ import TypingEngine from '../components/common/TypingEngine';
 import '../styles/th-system.css';
 import './CreateTest.css';
 import { isPhoneViewport } from '../utils/phoneLayout';
+import AdSlot from '../components/common/AdSlot';
 
 const getBackendUrl = () => {
   const hostname = window.location.hostname;
@@ -211,6 +212,7 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
         </div>
       </div>
     </section>
+    <AdSlot kind="display" />
 
     {/* 4. Exam Benchmarks Reference Table */}
     <section className="ct-section" aria-labelledby="ct-benchmarks-heading">
@@ -277,6 +279,7 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
         </div>
       </div>
     </section>
+    <AdSlot kind="in-article" />
 
     {/* 6. FAQ Section */}
     <section className="ct-section" aria-labelledby="ct-faq-heading">
@@ -330,6 +333,7 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
         </Link>
       </div>
     </section>
+    <AdSlot kind="multiplex" />
 
     {/* 8. Disclaimer & Support */}
     <section className="ct-section ct-support-strip" aria-labelledby="ct-support-heading">

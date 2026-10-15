@@ -22,6 +22,7 @@ import UserAuthModal from '../components/Auth/UserAuthModal';
 import ExpressCheckoutModal from '../components/Checkout/ExpressCheckoutModal';
 import '../styles/th-system.css';
 import './TypeGear.css';
+import AdSlot from '../components/common/AdSlot';
 
 interface CartItem {
 	product: Product;
@@ -134,6 +135,15 @@ const TypeGear: React.FC = () => {
 	const [userOrders, setUserOrders] = useState<any[]>([]);
 	const [ordersLoading, setOrdersLoading] = useState(false);
 	const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+	// No ads while the buyer is in the cart, checkout or their orders (owner's
+	// rule): placed ads are hidden with display:none (index.css), which AdSense
+	// permits, and come back when the panel closes.
+	const adsPaused = isCartModalOpen || isCheckoutModalOpen || isUserOrdersModalOpen;
+	useEffect(() => {
+		document.body.classList.toggle('th-ads-paused', adsPaused);
+		return () => document.body.classList.remove('th-ads-paused');
+	}, [adsPaused]);
 
 	// Fetch user orders when drawer opens
 	useEffect(() => {
@@ -782,6 +792,7 @@ const TypeGear: React.FC = () => {
 					onOpenCart={() => setIsCartModalOpen(true)}
 				/>
 			</div>
+			<AdSlot kind="display" />
 
 			{/* How buying works */}
 			<section className="why-typinghub-section th-scope" style={{ marginTop: '16px' }}>
@@ -826,6 +837,7 @@ const TypeGear: React.FC = () => {
 					<Link to="/typing-test">Free typing test</Link>
 				</p>
 			</section>
+			<AdSlot kind="in-article" />
 			{/* Why Choose TypeGear */}
 			<section className="why-typinghub-section th-scope" style={{ marginTop: '16px' }}>
 				<SectionHead id="tg-why-heading" icon={faShieldAlt} title="Why Choose TypeGear Products?" sub="Hardware and study gear picked for government typing exam candidates." badge="4 Reasons" />
@@ -863,6 +875,7 @@ const TypeGear: React.FC = () => {
 				<SectionHead id="tg-faq-heading" icon={faQuestionCircle} title="Frequently Asked Questions" sub="Quick answers on TypeGear orders, shipping and affiliate links." badge={`${typeGearFaqs.length} Questions`} />
 				<FaqList items={typeGearFaqs} />
 			</section>
+			<AdSlot kind="multiplex" />
 
 			{/* Aspirants Community */}
 			<section className="achievements-section-clean" style={{ marginTop: '16px' }}>

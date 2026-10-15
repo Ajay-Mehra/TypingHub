@@ -33,6 +33,7 @@ import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import '../styles/th-system.css';
 import './TermsOfService.css';
 import TrustExploreLinks from '../components/common/TrustExploreLinks';
+import AdSlot from '../components/common/AdSlot';
 
 const TermsOfService: React.FC = () => {
   useEffect(() => {
@@ -205,6 +206,7 @@ const TermsOfService: React.FC = () => {
             ))}
           </div>
         </section>
+        <AdSlot kind="display" />
 
         {/* 3. Clause 01: Acceptance of Terms & Eligibility */}
         <section className="about-section">
@@ -334,6 +336,7 @@ const TermsOfService: React.FC = () => {
             </li>
           </ul>
         </section>
+        <AdSlot kind="in-article" />
 
         {/* 6. Clause 04: Intellectual Property */}
         <section className="about-section">
@@ -450,6 +453,7 @@ const TermsOfService: React.FC = () => {
             </div>
           </div>
         </section>
+        <AdSlot kind="display" />
 
         {/* 8b. Competition Rules */}
         <section className="about-section" id="competition">
@@ -539,6 +543,7 @@ const TermsOfService: React.FC = () => {
             </div>
           </div>
         </section>
+        <AdSlot kind="multiplex" />
 
         {/* 10. Legal Support Hand-off Strip */}
         <div className="home-support-strip">

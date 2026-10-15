@@ -798,10 +798,12 @@ const ExamWiseTest: React.FC = () => {
       </section>
 
       <KeyFeaturesSection />
+      <AdSlot kind="in-article" />
       <WhyExamSpecificSection />
       <PreparationTipsSection />
       <AdSlot kind="display" />
       <FAQSection />
+      <AdSlot kind="multiplex" />
       <StudyGroupsSection />
     </div>
   );

@@ -2,7 +2,7 @@
 // choose their own slots; this keeps them out of places that hurt the page:
 // - inside a card grid or a row of cards (an ad would sit among the cards),
 // - inside the typing engine or the result sheet,
-// - in or above the site header, or directly above the typing test.
+// - in or above the site header, or directly above or below the typing test.
 // Ads between sections, in article text and above the footer stay.
 // A hidden container has no width, so AdSense does not fill it: nothing is
 // shown or counted there. AdSense page/area exclusions do the coarse work;
@@ -59,6 +59,11 @@ export const shouldHideAutoAd = (el: Element, win: Window = window): boolean => 
   // the typing engine.
   const next = el.nextElementSibling;
   if (next && (next.matches(TEST_ROOT) || next.querySelector(TEST_ROOT))) return true;
+
+  // Directly below the test either: nothing should move or flash next to the
+  // passage while someone types (owner, 15 Oct: selection before earnings).
+  const prev = el.previousElementSibling;
+  if (prev && (prev.matches(TEST_ROOT) || prev.querySelector(TEST_ROOT))) return true;
 
   // Above the header.
   const header = document.querySelector('header');

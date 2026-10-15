@@ -29,6 +29,7 @@ import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import '../styles/th-system.css';
 import './FAQ.css';
 import TrustExploreLinks from '../components/common/TrustExploreLinks';
+import AdSlot from '../components/common/AdSlot';
 
 interface FaqData {
   id: string;
@@ -480,6 +481,7 @@ const FAQ: React.FC = () => {
             ))}
           </div>
         </section>
+        <AdSlot kind="display" />
 
         {/* 3. Category Filter Tabs & Accordion */}
         <section className="about-section">
@@ -601,6 +603,7 @@ const FAQ: React.FC = () => {
             })}
           </div>
         </section>
+        <AdSlot kind="multiplex" />
 
         {/* 4. Support Hand-off Strip */}
         <div className="home-support-strip">

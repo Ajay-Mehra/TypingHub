@@ -23,6 +23,7 @@ import {
 import '../styles/th-system.css';
 import './AboutUs.css';
 import TrustExploreLinks from '../components/common/TrustExploreLinks';
+import AdSlot from '../components/common/AdSlot';
 
 const REVIEWED_ON = '1 October 2026';
 const REVIEWED_ISO = '2026-10-01';
@@ -272,6 +273,7 @@ const AboutUs: React.FC = () => {
             ))}
           </div>
         </section>
+        <AdSlot kind="display" />
 
         {/* 3. Origin & Operating Principles (Sleek 2-Column Institutional Layout matching Registry) */}
         <section className="about-section about-story-section">
@@ -333,6 +335,7 @@ const AboutUs: React.FC = () => {
             </div>
           </div>
         </section>
+        <AdSlot kind="in-article" />
 
         {/* 4. Technical Registry & Compliance Console (8 Verified Specifications) */}
         <section className="about-section about-registry-section">
@@ -391,6 +394,7 @@ const AboutUs: React.FC = () => {
             </div>
           </div>
         </section>
+        <AdSlot kind="multiplex" />
 
         {/* 6. Support Strip (Matching Home page .home-support-strip layout exactly) */}
         <section className="about-section home-support-strip" aria-labelledby="about-support-heading">

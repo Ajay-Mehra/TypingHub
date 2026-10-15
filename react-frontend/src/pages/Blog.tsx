@@ -34,6 +34,7 @@ import '../styles/th-system.css';
 import './Blog.css';
 import { API_CONFIG } from '../config/api';
 import BlogCover from '../components/common/BlogCover';
+import AdSlot from '../components/common/AdSlot';
 
 interface Blog {
   _id: string;
@@ -538,6 +539,8 @@ const Blog: React.FC = () => {
           </section>
         )}
 
+        <AdSlot kind="display" />
+
         {/* Toolbar for Article Counter & Sorting */}
         <div className="blog-toolbar">
           <div className="blog-results-info">
@@ -711,6 +714,8 @@ const Blog: React.FC = () => {
             {loading && <p className="blog-loading-text">Loading more articles...</p>}
           </div>
         )}
+        {/* Only once the list has stopped growing, so the unit does not jump. */}
+        {!hasMore && <AdSlot kind="multiplex" />}
       </div>
     </main>
   );

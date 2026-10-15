@@ -723,6 +723,7 @@ const TypingCertificateTest = () => {
             </div>
           </div>
         </section>
+        <AdSlot kind="in-article" />
 
         {/* 3. The formula — the page's most specific content */}
         <section className="tct-section" aria-labelledby="tct-formula-heading">
@@ -768,6 +769,7 @@ const TypingCertificateTest = () => {
 
           <FaqList items={testFaqs} />
         </section>
+        <AdSlot kind="multiplex" />
 
         {/* 5. Hand-off */}
         <section className="tct-section tct-support-strip" aria-labelledby="tct-support-heading">

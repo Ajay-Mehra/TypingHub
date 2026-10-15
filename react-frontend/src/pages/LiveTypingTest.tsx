@@ -313,6 +313,7 @@ const LiveTypingTest: React.FC = () => {
               </div>
             </div>
           </section>
+          <AdSlot kind="in-article" />
 
           {/* 3. Pre-test checklist */}
           <section className="lt-section" aria-labelledby="lt-check-heading">
@@ -463,6 +464,7 @@ const LiveTypingTest: React.FC = () => {
               </div>
             </div>
           </section>
+          <AdSlot kind="multiplex" />
 
           {/* 8. Telegram announcements */}
           <section className="lt-section lt-support-strip" aria-labelledby="lt-community-heading">

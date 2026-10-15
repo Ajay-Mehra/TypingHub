@@ -30,6 +30,7 @@ import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import '../styles/th-system.css';
 import './RefundPolicy.css';
 import TrustExploreLinks from '../components/common/TrustExploreLinks';
+import AdSlot from '../components/common/AdSlot';
 
 const RefundPolicy: React.FC = () => {
   useEffect(() => {
@@ -233,6 +234,7 @@ const RefundPolicy: React.FC = () => {
             ))}
           </div>
         </section>
+        <AdSlot kind="display" />
 
         {/* 3. Step-by-Step Refund Workflow */}
         <section className="about-section">
@@ -320,6 +322,7 @@ const RefundPolicy: React.FC = () => {
             </div>
           </div>
         </section>
+        <AdSlot kind="in-article" />
 
         {/* 5. Non-Refundable Circumstances */}
         <section className="about-section">
@@ -506,6 +509,7 @@ const RefundPolicy: React.FC = () => {
             </div>
           </div>
         </section>
+        <AdSlot kind="multiplex" />
 
         {/* 8. Billing Hand-off Strip */}
         <div className="home-support-strip">

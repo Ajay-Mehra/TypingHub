@@ -24,6 +24,7 @@ import {
   faAward,
   faMagnifyingGlass
 } from '@fortawesome/free-solid-svg-icons';
+import AdSlot from '../components/common/AdSlot';
 
 /** '9 October 2026' from the stored ISO timestamp (it used to show the raw string). */
 const formatTestDate = (value: string) => {
@@ -378,6 +379,7 @@ const CertificateVerification: React.FC = () => {
           </div>
         )}
       </section>
+      <AdSlot kind="display" />
 
       {/* 2. What the record actually guarantees */}
       <section className="cv-section" aria-labelledby="cv-trust-heading">
@@ -455,6 +457,7 @@ const CertificateVerification: React.FC = () => {
 
         <FaqList items={verifyFaqs} />
       </section>
+      <AdSlot kind="multiplex" />
 
       {/* 5. Hand-off for candidates who landed here by mistake */}
       <section className="cv-section cv-support-strip" aria-labelledby="cv-support-heading">

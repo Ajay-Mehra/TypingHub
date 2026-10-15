@@ -32,6 +32,7 @@ import { API_CONFIG } from '../config/api';
 import '../styles/th-system.css';
 import './ContactUs.css';
 import TrustExploreLinks from '../components/common/TrustExploreLinks';
+import AdSlot from '../components/common/AdSlot';
 
 interface ContactForm {
   name: string;
@@ -619,6 +620,7 @@ const ContactUs: React.FC = () => {
             </div>
           </div>
         </section>
+        <AdSlot kind="display" />
 
         {/* 4. Support Guarantee Strip */}
         <aside className="home-support-strip" aria-label="Support guarantee banner">

@@ -18,6 +18,7 @@ import SectionHead from '../components/common/SectionHead';
 import FaqList from '../components/common/FaqList';
 import '../styles/th-system.css';
 import './TypingTest.css';
+import AdSlot from '../components/common/AdSlot';
 
 // Same engine as /typing-test, opened in Hindi. English passages stay one
 // Language switch away, as in the exams that offer both.
@@ -235,6 +236,7 @@ const HindiTypingTest = () => (
             </p>
           </div>
         </section>
+        <AdSlot kind="display" />
 
         {/* 3. Kruti Dev vs Mangal */}
         <section className="tt-section" aria-labelledby="htt-fonts-heading">
@@ -254,6 +256,7 @@ const HindiTypingTest = () => (
             </div>
           </div>
         </section>
+        <AdSlot kind="in-article" />
 
         {/* 4. Remington key sequences */}
         <section className="tt-section" aria-labelledby="htt-keys-heading">
@@ -290,6 +293,7 @@ const HindiTypingTest = () => (
           <SectionHead as="h2" id="htt-faq-heading" icon={faQuestionCircle} title="Hindi Typing Test FAQ" sub="What aspirants ask about Hindi layouts, fonts and scoring." badge={`${faqs.length} Questions`} />
           <FaqList items={faqs} />
         </section>
+        <AdSlot kind="multiplex" />
       </div>
     </div>
   </div>

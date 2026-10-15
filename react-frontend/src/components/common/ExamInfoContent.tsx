@@ -236,8 +236,6 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
 
   return (
     <>
-    {/* Desktop-only ad below the typing test, clear of its buttons (AdSlot). */}
-    <AdSlot kind="below-test" />
     <div className="exam-info-container th-scope">
       <div className="exam-info-panel">
         <div className="exam-guide-masthead">

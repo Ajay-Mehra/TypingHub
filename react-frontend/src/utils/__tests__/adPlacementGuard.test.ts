@@ -60,9 +60,12 @@ test('never directly above the test or above the header', () => {
   expect(shouldHideAutoAd(aboveTest)).toBe(true);
 });
 
-test('an ad below the test stays', () => {
-  mount('<header>nav</header><main id="m"><div class="typing-test-container"></div></main>');
-  const ad = autoAd();
-  document.getElementById('m')!.appendChild(ad);
-  expect(shouldHideAutoAd(ad)).toBe(false);
+test('directly below the test is hidden; a section further down stays', () => {
+  mount('<header>nav</header><main id="m"><div id="w"><div class="typing-test-container"></div></div><section id="s">guide</section></main>');
+  const belowTest = autoAd();
+  document.getElementById('m')!.insertBefore(belowTest, document.getElementById('s'));
+  expect(shouldHideAutoAd(belowTest)).toBe(true);
+  const laterAd = autoAd();
+  document.getElementById('m')!.appendChild(laterAd);
+  expect(shouldHideAutoAd(laterAd)).toBe(false);
 });

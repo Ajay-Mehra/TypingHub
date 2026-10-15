@@ -41,6 +41,7 @@ import { productAPI, cartAPI } from '../services/api';
 import { getAccessToken } from '../utils/authToken';
 import './ProductDetail.css';
 import { safeExternalUrl } from '../utils/safeUrl';
+import AdSlot from '../components/common/AdSlot';
 
 const ProductCard = lazy(() => import('../components/ProductCard/ProductCard'));
 
@@ -576,6 +577,8 @@ const ProductDetail: React.FC = () => {
 
         </div>
 
+        <AdSlot kind="display" />
+
         {/* ── SIMILAR PRODUCTS ── */}
         {relatedProducts.length > 0 && (
           <section className="pd-similar-section" aria-labelledby="pd-similar-heading">
@@ -592,6 +595,8 @@ const ProductDetail: React.FC = () => {
             </div>
           </section>
         )}
+
+        <AdSlot kind="multiplex" />
 
         {/* ── GUIDE & PRACTICE LINKS ── */}
         <p className="pd-guide-links">

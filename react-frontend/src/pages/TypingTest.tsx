@@ -226,8 +226,6 @@ const TypingTest = () => {
           and behaviour are owned by that component and the useTypingTest hook —
           nothing below restyles it. */}
       <TypingEngine config={config} />
-      {/* Desktop-only ad below the test, clear of its buttons (AdSlot). */}
-      <AdSlot kind="below-test" />
 
       <div className="typing-test-info-section">
         <div className="tt-inner">
@@ -367,6 +365,7 @@ const TypingTest = () => {
               </div>
             </div>
           </section>
+          <AdSlot kind="in-article" />
 
           {/* 2. What the engine measures */}
           <section className="tt-section" aria-labelledby="tt-features-heading">
@@ -502,6 +501,7 @@ const TypingTest = () => {
               ))}
             </div>
           </section>
+          <AdSlot kind="multiplex" />
 
           {/* 6. Community strip */}
           <section className="tt-section tt-support-strip" aria-labelledby="tt-community-heading">

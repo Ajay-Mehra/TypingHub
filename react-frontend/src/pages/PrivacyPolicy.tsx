@@ -29,6 +29,7 @@ import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import '../styles/th-system.css';
 import './PrivacyPolicy.css';
 import TrustExploreLinks from '../components/common/TrustExploreLinks';
+import AdSlot from '../components/common/AdSlot';
 
 const PrivacyPolicy: React.FC = () => {
   useEffect(() => {
@@ -201,6 +202,7 @@ const PrivacyPolicy: React.FC = () => {
             ))}
           </div>
         </section>
+        <AdSlot kind="display" />
 
         {/* 3. Information We Collect */}
         <section className="about-section">
@@ -321,6 +323,7 @@ const PrivacyPolicy: React.FC = () => {
             </div>
           </div>
         </section>
+        <AdSlot kind="in-article" />
 
         {/* 5. Google AdSense & Third-Party Advertising Disclosure */}
         <section className="about-section">
@@ -494,6 +497,7 @@ const PrivacyPolicy: React.FC = () => {
             </div>
           </div>
         </section>
+        <AdSlot kind="multiplex" />
 
         {/* 8. Data Protection Hand-off Strip */}
         <div className="home-support-strip">

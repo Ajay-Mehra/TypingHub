@@ -896,6 +896,8 @@ const IndividualBlog: React.FC = () => {
               </div>
         </article>
 
+        <AdSlot kind="display" />
+
         {faqInfo.separate && (
           <section className="ib-card ib-section ib-faq" aria-labelledby="ib-faq-title">
             <div className="ib-section-head">

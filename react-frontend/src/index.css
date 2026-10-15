@@ -810,6 +810,8 @@ main {
 /* Ad-free pages (see AD_FREE in public/index.html and RouteAnalyticsTracker).
    An ad placed before an in-app navigation is hidden here. */
 body.th-ad-free ins.adsbygoogle,
-body.th-ad-free .google-auto-placed {
+body.th-ad-free .google-auto-placed,
+body.th-ads-paused ins.adsbygoogle,
+body.th-ads-paused .google-auto-placed {
   display: none !important;
 }

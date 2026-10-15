@@ -263,7 +263,7 @@
         var events = ['pointerdown', 'keydown', 'touchstart'];
         // No ads on paid course pages (owner's rule) or on private and
         // near-empty pages (AdSense allows ads only beside real content).
-        var AD_FREE = /^\/(courses(\/|$)|typing-course(\/|$)|user(\/|$)|affiliate(\/|$)|request-a-course|admin|products?\/|typegear\/product\/)/;
+        var AD_FREE = /^\/(courses(\/|$)|typing-course(\/|$)|user(\/|$)|affiliate(\/|$)|partners(\/|$)|request-a-course|admin)/;
         window.thAdsAllowed = function (path) { return !AD_FREE.test(path || '/'); };
 
         function appendScript(src, id, crossOrigin) {
