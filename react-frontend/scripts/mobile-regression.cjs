@@ -103,7 +103,12 @@ async function main() {
       // the wide-screen typing mascot must stay hidden on phones, and a stray
       // key press must not move the slides.
       assert.equal(await page.$eval('#home-page .hero-slide.is-active h1', e => Boolean(e.textContent.trim())), true, 'Hero must show the h1 slide');
-      assert.equal(await page.$('#home-page .hero-mascot'), null, 'Typing mascot must not be built on phones');
+      // The mascot is in the Home snapshot (desktop LCP), so phones carry its
+      // markup; it must take no box there.
+      assert.equal(await page.$eval('#home-page .hero-mascot', e => {
+        const r = e.getBoundingClientRect();
+        return getComputedStyle(e).display === 'none' && r.width === 0 && r.height === 0;
+      }), true, 'Typing mascot must stay hidden on phones');
       // The hero keeps zoom: 0.9 on phones, so compare the buttons with the
       // hero's own box (same coordinate space) rather than the viewport.
       const heroButtons = await page.evaluate(() => {
