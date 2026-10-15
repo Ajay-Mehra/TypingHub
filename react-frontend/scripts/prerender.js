@@ -956,11 +956,16 @@ const CONTENT_PAGES = [
 const attachPageHooks = async (browser, origin, viewport) => {
   const targetPage = await browser.newPage();
   const errors = [];
+  const passageFetches = [];
   targetPage.on('pageerror', (error) => errors.push(error.message));
   await targetPage.setRequestInterception(true);
-  targetPage.on('request', (request) => interceptPrerenderRequest(request, origin));
+  targetPage.on('request', (request) => {
+    const { pathname } = new URL(request.url());
+    if (request.method() === 'GET' && pathname.startsWith('/api/passages/test/')) passageFetches.push(pathname);
+    interceptPrerenderRequest(request, origin);
+  });
   await targetPage.setViewport(viewport);
-  return { targetPage, errors };
+  return { targetPage, errors, passageFetches };
 };
 
 const prerenderCrawlerPages = async (pageDefs) => {
@@ -1034,6 +1039,9 @@ const prerenderCrawlerPages = async (pageDefs) => {
           .filter(entry => entry.initiatorType === 'script')
           .map(entry => new URL(entry.name)).filter(url => url.origin === location.origin).map(url => url.pathname)
       }));
+      // The page's first passage request (its own category). Course passages
+      // are paid, so their pages get no hint.
+      if (!pageDef.route.startsWith('courses/')) assets.fetches = capture.passageFetches.slice(0, 1);
       if (!snapshot.heading.includes(pageDef.heading)) {
         throw new Error(`/${pageDef.route} heading mismatch: ${snapshot.heading}`);
       }

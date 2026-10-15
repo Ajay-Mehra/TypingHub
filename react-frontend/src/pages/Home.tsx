@@ -575,24 +575,11 @@ const HERO_FLYING_KEYS: Array<{ key: string; x: number; dx: number; r: number; d
   { key: 'L', x: 36, dx: 28, r: 14, delay: 2.25 }
 ];
 
-// Mounted only on wide screens after hydration: phones never build or hydrate
-// the hidden scene, and the snapshot (automated browser) never contains it, so
-// the first client render still matches. It is absolutely positioned, so
-// appearing after mount moves nothing.
+// Part of the snapshot and of the first client render, so on desktop the logo
+// paints with the hero instead of after the bundle (it was the desktop LCP
+// element, ~0.9 s after first paint). CSS hides it at <=1200px; the logo is the
+// header's preloaded file. Only the typed line waits for mount (below).
 const HeroTypingMascot = memo(() => {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    if (typeof window === 'undefined' || navigator.webdriver) return undefined;
-    const wide = window.matchMedia('(min-width: 1201px)');
-    const sync = () => setShow(wide.matches);
-    sync();
-    wide.addEventListener?.('change', sync);
-    return () => wide.removeEventListener?.('change', sync);
-  }, []);
-  return show ? <HeroTypingMascotScene /> : null;
-});
-
-const HeroTypingMascotScene = memo(() => {
   const typedRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
