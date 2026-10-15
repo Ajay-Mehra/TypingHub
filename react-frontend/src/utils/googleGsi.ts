@@ -23,7 +23,8 @@ const ensurePreconnect = () => {
   const link = document.createElement('link');
   link.rel = 'preconnect';
   link.href = 'https://accounts.google.com';
-  link.crossOrigin = 'anonymous';
+  // No crossorigin: the GSI <script> is a no-cors request, and a CORS
+  // preconnect sits in a separate connection pool it never uses.
   link.setAttribute('data-gsi-preconnect', '1');
   document.head.appendChild(link);
 };

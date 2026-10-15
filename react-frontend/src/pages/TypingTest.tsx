@@ -125,6 +125,11 @@ const faqs = [
   }
 ];
 
+const VISUALLY_HIDDEN: React.CSSProperties = {
+  position: 'absolute', width: 1, height: 1, padding: 0, margin: -1,
+  overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0
+};
+
 const PAGE_URL = 'https://typinghub.in/typing-test';
 const PAGE_TITLE = 'Typing Test Online – Free Hindi & English Speed Test | TypingHub';
 const PAGE_DESCRIPTION = 'Free online typing test in English and Hindi (Kruti Dev, Mangal). Pick 1 to 15 minutes and get gross and net WPM, accuracy and a detailed error report.';
@@ -231,6 +236,9 @@ const TypingTest = () => {
           <section className="tt-section" aria-labelledby="tt-howto-heading">
             <SectionHead as="h1" id="tt-howto-heading" icon={faCog} title={"Free Online Typing Test – English & Hindi"} sub={"Check your typing speed in 1 or 2 minutes, or practise a full 10 or 15 minute run for SSC, RRB, court and police skill tests. Set the test up in the panel above."} badge={'6 Test Settings'} />
 
+            {/* Screen-reader heading so the outline goes h1 > h2 > h3 (the
+                cards below are h3); takes no space on screen. */}
+            <h2 style={VISUALLY_HIDDEN}>How to set up the test</h2>
             <div className="th-grid cert-steps-grid-clean">
               <div className="th-card th-feature-card blue">
                 <div className="th-icon blue"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
