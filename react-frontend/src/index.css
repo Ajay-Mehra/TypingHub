@@ -812,6 +812,8 @@ main {
 body.th-ad-free ins.adsbygoogle,
 body.th-ad-free .google-auto-placed,
 body.th-ads-paused ins.adsbygoogle,
-body.th-ads-paused .google-auto-placed {
+body.th-ads-paused .google-auto-placed,
+body.th-anchor-hold ins.adsbygoogle[data-anchor-status],
+body.th-anchor-hold .adsbygoogle-noablate[data-anchor-status] {
   display: none !important;
 }

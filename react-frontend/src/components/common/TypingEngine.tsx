@@ -23,6 +23,7 @@ import UserAuthModal from '../Auth/UserAuthModal';
 import { ExamEvaluation } from '../../typing/examProfiles';
 import TypingReportModal from './TypingReportModal';
 import { accuracyBucket, currentPagePath, trackEvent, wpmBucket } from '../../utils/analytics';
+import { useAnchorAdHold } from '../../utils/anchorAdHold';
 import './TypingEngine.css';
 
 // Icon elements are created once: React skips identical elements, so a
@@ -170,6 +171,11 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
     }
   }, [autoStart, passages, isRunning, isSubmitted, startTest]);
 
+  // No AdSense anchor bar while the test is on screen, running or showing its
+  // report (utils/anchorAdHold).
+  const testRootRef = useRef<HTMLDivElement>(null);
+  useAnchorAdHold(testRootRef, isRunning, showReportModal);
+
   // A run starts when isRunning goes from false to true; Pause keeps it true.
   const wasRunningRef = useRef(false);
   useEffect(() => {
@@ -266,7 +272,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
 
   return (
     <>
-      <div className="typing-test-container">
+      <div className="typing-test-container" ref={testRootRef}>
         <div className="test-container">
           <div className="test-main">
             <div className="test-header">
