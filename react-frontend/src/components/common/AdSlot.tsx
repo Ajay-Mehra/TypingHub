@@ -69,7 +69,7 @@ export const mountAdUnit = (host: HTMLElement, kind: AdSlotKind): void => {
 export const createAdSlotBox = (kind: AdSlotKind): HTMLDivElement => {
   const box = document.createElement('div');
   box.className = `th-ad-slot th-ad-slot--${kind}`;
-  box.setAttribute('data-ad-label', 'Advertisement');
+  box.setAttribute('data-ad-label', 'Advertisements');
   return box;
 };
 
@@ -84,7 +84,7 @@ const AdSlot: React.FC<AdSlotProps> = ({ kind, className }) => {
     <div
       ref={ref}
       className={`th-ad-slot th-ad-slot--${kind}${className ? ` ${className}` : ''}`}
-      data-ad-label="Advertisement"
+      data-ad-label="Advertisements"
     />
   );
 };

@@ -1,0 +1,45 @@
+// AdSense and in-app navigation (owner, 16 Oct 2026).
+//
+// Ads that Google placed on one page (the anchor bar above all, also side
+// rails and Auto ads) stay on screen when the router swaps the page without a
+// reload. AdSense policy does not allow hiding a placed or filled ad
+// (display:none and the like; support.google.com/adsense/answer/1354736), so
+// pages that must not carry them start with a fresh page load instead:
+// - ad-free pages (AD_FREE in public/index.html: courses, dashboards...),
+// - pages with a typing test, where anchor ads are switched off in AdSense
+//   (a URL group; list in docs/ADSENSE_ANCHOR_OFF_URLS_2026-10-16.md).
+// After the reload AdSense starts again with that page's own settings, so
+// nothing is hidden and nothing from the previous page remains.
+
+// Every page that runs the typing engine. /exam-wise-test only lists tests.
+// Keyword pages: the typing-test, paragraph and number pages have the engine;
+// the calculators and converters do not (adFreshLoad.test.ts checks both).
+const TYPING_TEST_PAGE =
+  /^\/(?:live-exam\/[^/]+|create-test|typing-level-practice|typing-engine-practice|(?!exam-wise-test$)[a-z0-9-]+-test|[a-z0-9-]+-paragraph)$/;
+
+export const normalizePath = (path: string): string => (path.length > 1 ? path.replace(/\/+$/, '') : path);
+
+export const isTypingTestPage = (path: string): boolean => TYPING_TEST_PAGE.test(normalizePath(path));
+
+type AdsWindow = Window & {
+  thAdsAllowed?: (path: string) => boolean;
+  /** Path on which index.html started the AdSense script. */
+  thAdsLoadedPath?: string;
+};
+
+/**
+ * True when the AdSense script was started on another page and this page must
+ * not keep that page's ads: an ad-free page, or a page with a typing test.
+ * After a reload the script is not loaded yet, so this cannot loop.
+ */
+export const needsFreshAdPage = (
+  path: string,
+  win: AdsWindow = window as AdsWindow,
+  doc: Pick<Document, 'getElementById'> = document,
+): boolean => {
+  if (!doc.getElementById('th-google-adsense')) return false;
+  const loadedAt = win.thAdsLoadedPath;
+  if (typeof loadedAt === 'string' && normalizePath(loadedAt) === normalizePath(path)) return false;
+  const adFree = typeof win.thAdsAllowed === 'function' && !win.thAdsAllowed(path);
+  return adFree || isTypingTestPage(path);
+};

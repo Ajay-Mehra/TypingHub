@@ -136,14 +136,9 @@ const TypeGear: React.FC = () => {
 	const [ordersLoading, setOrdersLoading] = useState(false);
 	const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-	// No ads while the buyer is in the cart, checkout or their orders (owner's
-	// rule): placed ads are hidden with display:none (index.css), which AdSense
-	// permits, and come back when the panel closes.
-	const adsPaused = isCartModalOpen || isCheckoutModalOpen || isUserOrdersModalOpen;
-	useEffect(() => {
-		document.body.classList.toggle('th-ads-paused', adsPaused);
-		return () => document.body.classList.remove('th-ads-paused');
-	}, [adsPaused]);
+	// The cart, checkout and orders panels open on top of the page like any
+	// dialog. Ads underneath are not hidden: AdSense does not allow hiding a
+	// placed ad (support.google.com/adsense/answer/1354736).
 
 	// Fetch user orders when drawer opens
 	useEffect(() => {

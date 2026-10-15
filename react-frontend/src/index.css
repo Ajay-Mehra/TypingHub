@@ -807,13 +807,7 @@ main {
   background: #475569 !important;
 }
 
-/* Ad-free pages (see AD_FREE in public/index.html and RouteAnalyticsTracker).
-   An ad placed before an in-app navigation is hidden here. */
-body.th-ad-free ins.adsbygoogle,
-body.th-ad-free .google-auto-placed,
-body.th-ads-paused ins.adsbygoogle,
-body.th-ads-paused .google-auto-placed,
-body.th-anchor-hold ins.adsbygoogle[data-anchor-status],
-body.th-anchor-hold .adsbygoogle-noablate[data-anchor-status] {
-  display: none !important;
-}
+/* No CSS here hides a placed or filled AdSense ad: the policy forbids it
+   (support.google.com/adsense/answer/1354736). Ad-free and typing-test pages
+   reached in-app load afresh instead (utils/adFreshLoad.ts); only unfilled
+   fixed slots collapse (AdSlot.css), which AdSense documents as allowed. */

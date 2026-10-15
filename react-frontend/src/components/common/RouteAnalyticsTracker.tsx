@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { recheckAutoAds, startAdPlacementGuard } from '../../utils/adPlacementGuard';
+import { needsFreshAdPage } from '../../utils/adFreshLoad';
 
 const GA_MEASUREMENT_ID = 'G-815F7YF0FN';
 
@@ -15,7 +15,15 @@ const RouteAnalyticsTracker: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
+    if (typeof window === 'undefined') return;
+    // Ads from the previous page must not follow the visitor onto an
+    // ad-free page or a typing test, and AdSense does not allow hiding them
+    // (utils/adFreshLoad). Load the page afresh; it reports its own view.
+    if (needsFreshAdPage(location.pathname)) {
+      window.location.reload();
+      return;
+    }
+    if (typeof (window as any).gtag === 'function') {
       (window as any).gtag('event', 'page_view', {
         send_to: GA_MEASUREMENT_ID,
         page_location: window.location.href,
@@ -24,22 +32,13 @@ const RouteAnalyticsTracker: React.FC = () => {
     }
   }, [location]);
 
-  // Ad-free pages (courses, dashboards, product pages: see AD_FREE in
-  // index.html). The AdSense script is not loaded on them, and an ad placed on
-  // the previous page (an anchor ad survives in-app navigation) is hidden with
-  // display:none, which AdSense permits for hiding ad units.
+  // A visit that started on an ad-free page gets ads once it reaches an
+  // ordinary page (index.html checks AD_FREE again before loading).
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    if (needsFreshAdPage(location.pathname)) return; // the page is reloading
     const w = window as any;
-    const adFree = typeof w.thAdsAllowed === 'function' && !w.thAdsAllowed(location.pathname);
-    document.body.classList.toggle('th-ad-free', adFree);
-    if (!adFree && typeof w.thMaybeLoadAds === 'function') w.thMaybeLoadAds();
-    // Keep Auto ads out of card grids, the typing test and the header
-    // (utils/adPlacementGuard). The new page renders after this effect, so
-    // look again once it has painted.
-    startAdPlacementGuard();
-    const t = window.setTimeout(recheckAutoAds, 600);
-    return () => window.clearTimeout(t);
+    if (typeof w.thMaybeLoadAds === 'function') w.thMaybeLoadAds();
   }, [location.pathname]);
 
   return null;

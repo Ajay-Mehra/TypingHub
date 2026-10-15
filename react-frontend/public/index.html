@@ -290,6 +290,10 @@
         function loadAds() {
           var path = (window.location && window.location.pathname) || '/';
           if (!window.thAdsAllowed(path)) return;
+          // The page that started AdSense: utils/adFreshLoad reloads a test or
+          // ad-free page reached in-app from another page, so that page's
+          // ads (an anchor bar) do not follow; hiding them is not allowed.
+          if (!document.getElementById('th-google-adsense')) window.thAdsLoadedPath = path;
           appendScript('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9840881106215536', 'th-google-adsense', 'anonymous');
           appendScript('https://fundingchoicesmessages.google.com/i/pub-9840881106215536?ers=1', 'th-google-fc');
           signalGooglefcPresent();
