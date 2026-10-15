@@ -113,7 +113,8 @@ export const dsssbJjaData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / 50 marks', path: '/supreme-court-jca-test' },
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' },
     { title: 'DSSSB LDC Test', sub: '35 WPM / Delhi', path: '/dsssb-ldc-test' },
-    { title: 'HP Court Clerk Test', sub: '30 + 25 WPM / 10% errors', path: '/hp-court-clerk-test' }
+    { title: 'HP Court Clerk Test', sub: '30 + 25 WPM / 10% errors', path: '/hp-court-clerk-test' },
+    { title: 'Typing Test Paragraphs', sub: '6 English passages', path: '/typing-test-paragraph' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance based on DSSSB Advertisement No. 04/2026 (Post Code 806/26) and the general instructions for Post Code 802/24, checked 9 October 2026. Confirm the duration, error rule and Backspace rule in the skill-test instructions DSSSB issues for this post.',

@@ -110,7 +110,8 @@ export const hprcaClerkData: ExamInfoData = {
     { title: 'Junior Assistant Test', sub: '30 WPM / State', path: '/junior-assistant-test' },
     { title: 'PSSSB Clerk Test', sub: '30 WPM / Punjab', path: '/psssb-clerk-test' },
     { title: 'RSMSSB LDC Test', sub: 'Speed + efficiency / Rajasthan', path: '/rsmssb-ldc-test' },
-    { title: 'WBPSC Clerkship Test', sub: '20 WPM / West Bengal', path: '/wbpsc-clerkship-test' }
+    { title: 'WBPSC Clerkship Test', sub: '20 WPM / West Bengal', path: '/wbpsc-clerkship-test' },
+    { title: 'WPM Calculator', sub: 'Net WPM with mistakes', path: '/wpm-calculator' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance based on HPRCA Advertisements 01/2026 and 13/2026, checked 9 October 2026. The JOA (IT) qualifying clause and the 30 March 2026 addendum were not read. Confirm duration, error rule and Backspace rule in the HPRCA typing-test notice.',

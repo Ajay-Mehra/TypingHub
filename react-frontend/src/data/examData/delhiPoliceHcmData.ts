@@ -232,7 +232,8 @@ export const delhiPoliceHcmData: ExamInfoData = {
     { title: 'RRB NTPC Test', sub: '30 WPM / Railway', path: '/rrb-ntpc-test' },
     { title: 'SSC CGL DEST', sub: '2000 keys / 15 min', path: '/ssc-cgl-test' },
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
-    { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
+    { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' },
+    { title: 'Typing Test Paragraphs', sub: '6 English passages', path: '/typing-test-paragraph' }
   ],
   disclaimer: {
     text: 'Speed slabs and marks on this page follow the SSC notice for the Head Constable (Ministerial) in Delhi Police Examination, 2025. Patterns can change with each recruitment cycle, so always check the notice for your exam.',

@@ -156,5 +156,9 @@ module.exports = {
     { path: '/junior-court-assistant-test', title: 'Junior Court Assistant Test', text: '10 minutes on legal text.' },
     { path: '/5-minute-typing-test', title: '5 Minute Typing Test', text: 'Build up to ten minutes.' },
     { path: '/15-minute-typing-test', title: '15 Minute Typing Test', text: 'CPCT, SSC DEST and DEO length.' },
+    { path: '/35-wpm-typing-test', title: '35 WPM Typing Test', text: 'The exams that ask for 35 WPM.' },
+    { path: '/10-minute-hindi-typing-test', title: '10 Minute Hindi Typing Test', text: 'The fixed exam length in Hindi.' },
+    { path: '/typing-test-paragraph', title: 'Typing Test Paragraphs', text: 'Six English passages in full.' },
+    { path: '/wpm-calculator', title: 'WPM Calculator', text: 'Net WPM from words, minutes and mistakes.' },
   ],
 };

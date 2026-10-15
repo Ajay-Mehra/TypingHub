@@ -236,7 +236,8 @@ export const mpCpctData: ExamInfoData = {
     { title: 'SSC CGL DEST', sub: '2000 keys / 15 min', path: '/ssc-cgl-test' },
     { title: 'RSMSSB LDC Test', sub: 'Hindi + English / Rajasthan', path: '/rsmssb-ldc-test' },
     { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-junior-assistant-test' },
-    { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
+    { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' },
+    { title: 'Hindi Typing Paragraphs', sub: '10 passages in full', path: '/hindi-typing-paragraph' }
   ],
   disclaimer: {
     text: 'Exam rules, validity terms, and software layouts are subject to change. This page summarises the official MP CPCT Rule Book; check cpct.mp.gov.in and your recruitment notice for current rules.',

@@ -253,7 +253,8 @@ export const rsmssbLdcData: ExamInfoData = {
     { title: 'MP CPCT Test', sub: '7 Yrs Valid / MAP_IT', path: '/mp-cpct-test' },
     { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-junior-assistant-test' },
     { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
-    { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' }
+    { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
+    { title: 'Hindi Typing Paragraphs', sub: '10 passages in full', path: '/hindi-typing-paragraph' }
   ],
   disclaimer: {
     "text": "Independent typing preparation. RSSB's 2024 Phase-II instructions (12 December 2024) set four 10-minute papers of 25 marks each (Hindi and English speed, Hindi and English efficiency in MS Word/Excel 2013), with a minimum of 9 marks in each. Confirm the scheme for your own cycle.",

@@ -167,5 +167,9 @@ module.exports = {
     { path: '/remington-gail-typing-test', title: 'Remington GAIL Typing Test', text: 'Typewriter keys, Unicode output.' },
     { path: '/hindi-typing-test', title: 'Hindi Typing Test', text: 'All Hindi layouts on one test card.' },
     { path: '/rsmssb-ldc-test', title: 'RSSB LDC Typing Test', text: 'DevLys 010 Hindi paper.' },
+    { path: '/hindi-typing-paragraph', title: 'Hindi Typing Paragraphs', text: 'Ten Devanagari passages in full.' },
+    { path: '/10-minute-hindi-typing-test', title: '10 Minute Hindi Typing Test', text: 'The fixed exam length in Hindi.' },
+    { path: '/rrb-ntpc-test', title: 'RRB NTPC Typing Test', text: '30 WPM English, 25 Hindi, no Backspace.' },
+    { path: '/ssc-chsl-test', title: 'SSC CHSL Typing Test', text: '35 WPM English, 30 WPM Hindi.' },
   ],
 };

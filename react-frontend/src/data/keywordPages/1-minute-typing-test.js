@@ -208,5 +208,10 @@ module.exports = {
     { path: '/15-minute-typing-test', title: '15 Minute Typing Test', text: 'For MP CPCT and SSC data entry.' },
     { path: '/typing-test', title: 'Free Typing Test', text: 'Pick your own duration.' },
     { path: '/kdph-to-wpm-calculator', title: 'KDPH to WPM Calculator', text: 'Key depressions to WPM.' },
+    { path: '/2-minute-typing-test', title: '2 Minute Typing Test', text: 'A speed you can hold, in two minutes.' },
+    { path: '/35-wpm-typing-test', title: '35 WPM Typing Test', text: 'The exams that ask for 35 WPM.' },
+    { path: '/wpm-calculator', title: 'WPM Calculator', text: 'Net WPM from words, minutes and mistakes.' },
+    { path: '/typing-test-paragraph', title: 'Typing Test Paragraphs', text: 'Six English passages in full.' },
+    { path: '/2000-key-depressions-typing-test', title: '2000 Key Depressions Test', text: 'SSC CGL DEST in words and WPM.' },
   ],
 };

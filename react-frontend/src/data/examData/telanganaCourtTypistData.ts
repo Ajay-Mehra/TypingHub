@@ -109,7 +109,8 @@ export const telanganaCourtTypistData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / 50 marks', path: '/supreme-court-jca-test' },
     { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' },
-    { title: 'DSSSB JJA Test', sub: '40 WPM / Delhi courts', path: '/dsssb-jja-test' }
+    { title: 'DSSSB JJA Test', sub: '40 WPM / Delhi courts', path: '/dsssb-jja-test' },
+    { title: 'WPM Calculator', sub: 'Net WPM with mistakes', path: '/wpm-calculator' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance based on Telangana High Court Typist Notification No. 3/2026 and Copyist Notification No. 6/2026, both dated 19 January 2026, checked 9 October 2026. Confirm the rules in the notification and hall-ticket instructions for your cycle.',

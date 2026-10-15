@@ -247,7 +247,8 @@ export const upssscJaData: ExamInfoData = {
     { title: 'RSMSSB LDC Test', sub: 'Hindi + English / Rajasthan', path: '/rsmssb-ldc-test' },
     { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' },
-    { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' }
+    { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
+    { title: 'Hindi Typing Paragraphs', sub: '10 passages in full', path: '/hindi-typing-paragraph' }
   ],
   disclaimer: {
     "text": "Independent preparation guidance. Current UPSSSC notice text could not be independently retrieved during this update. The typing-test start date is reported, not confirmed from an official notice; no free-error allowance, word-deduction rule, per-language duration or Hindi font is asserted here.",

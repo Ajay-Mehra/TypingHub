@@ -218,7 +218,8 @@ export const kvsData: ExamInfoData = {
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
     { title: 'SSC CGL DEST', sub: '2000 keys / 15 min', path: '/ssc-cgl-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
-    { title: 'Junior Assistant Test', sub: '30 WPM / 10 Min', path: '/junior-assistant-test' }
+    { title: 'Junior Assistant Test', sub: '30 WPM / 10 Min', path: '/junior-assistant-test' },
+    { title: '35 WPM Typing Test', sub: '350 words / 10 min', path: '/35-wpm-typing-test' }
   ],
   disclaimer: {
     text: 'The typing speed on this page follows Corrigendum-2 (04-12-2025) to KVS/NVS Recruitment Notification 01/2025. Patterns can change with each recruitment, so always check the notice for your exam.',

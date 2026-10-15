@@ -105,7 +105,8 @@ export const wbpscClerkshipData: ExamInfoData = {
     { title: 'HPRCA JOA & Clerk', sub: '30 or 25 WPM / Himachal', path: '/hprca-clerk-test' },
     { title: 'DSSSB LDC Test', sub: '35 WPM / Delhi', path: '/dsssb-ldc-test' },
     { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
-    { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-junior-assistant-test' }
+    { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-junior-assistant-test' },
+    { title: 'Number Typing Test', sub: 'Figures and amounts', path: '/number-typing-test' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance based on WBPSC Clerkship Examination 2024, Advertisement No. 12/2024 (published 6 October 2026), checked 9 October 2026. Duration and error rules are not stated; read WBPSC’s typing-test instructions when they are issued.',

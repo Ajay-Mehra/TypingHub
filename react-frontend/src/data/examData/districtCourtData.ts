@@ -203,7 +203,8 @@ export const districtCourtData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / 3% errors', path: '/supreme-court-jca-test' },
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
     { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
-    { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' }
+    { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' },
+    { title: 'Hindi Typing Paragraphs', sub: '10 passages in full', path: '/hindi-typing-paragraph' }
   ],
   disclaimer: {
     text: 'Independent, generic preparation guidance. District court typing-test rules differ by state and district. Find your district court’s website and read the current advertisement before relying on any figure.',

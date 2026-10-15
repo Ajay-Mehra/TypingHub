@@ -108,7 +108,8 @@ export const csirJsaData: ExamInfoData = {
     { title: 'KVS / NVS JSA', sub: '35 / 30 WPM / JSA', path: '/kvs-nvs-test' },
     { title: 'EMRS JSA Test', sub: '35 WPM / NESTS', path: '/emrs-jsa-test' },
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
-    { title: 'CAPF HCM Test', sub: '35 WPM / 5% rule', path: '/capf-hcm-test' }
+    { title: 'CAPF HCM Test', sub: '35 WPM / 5% rule', path: '/capf-hcm-test' },
+    { title: '35 WPM Typing Test', sub: '350 words / 10 min', path: '/35-wpm-typing-test' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance based on the CSIR-CMERI typing-test instructions under Advt 02/2025 (with the CSIR letters of 23 April 2014 and 13 July 2015) and CSIR-CDRI’s 2025 instructions, checked 9 October 2026. Each lab issues its own notice; read yours.',

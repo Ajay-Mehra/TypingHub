@@ -112,7 +112,8 @@ export const dsssbLdcData: ExamInfoData = {
     { title: 'DSSSB JJA Test', sub: '40 WPM / Delhi courts', path: '/dsssb-jja-test' },
     { title: 'KVS / NVS JSA', sub: '35 / 30 WPM / JSA', path: '/kvs-nvs-test' },
     { title: 'CAPF HCM Test', sub: '35 WPM / 5% rule', path: '/capf-hcm-test' },
-    { title: 'EMRS JSA Test', sub: '35 WPM / NESTS', path: '/emrs-jsa-test' }
+    { title: 'EMRS JSA Test', sub: '35 WPM / NESTS', path: '/emrs-jsa-test' },
+    { title: '35 WPM Typing Test', sub: '350 words / 10 min', path: '/35-wpm-typing-test' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance based on DSSSB Advertisement No. 05/2023 (Post Code 802/23, dated 22 December 2023) and the DSSSB typing-test notice, checked 9 October 2026. Each later advertisement sets its own posts and rules; read yours.',

@@ -232,7 +232,8 @@ export const rrbNtpcData: ExamInfoData = {
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
     { title: 'UP Police Operator', sub: '30 WPM Eng / 25 WPM Hin', path: '/up-police-test' },
-    { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' }
+    { title: 'Supreme Court JCA', sub: '35 WPM / Legal', path: '/supreme-court-jca-test' },
+    { title: '10 Minute Hindi Test', sub: '25 / 30 WPM Hindi', path: '/10-minute-hindi-typing-test' }
   ],
   disclaimer: {
     text: 'Rules on this page follow reported CBTST instructions for CEN 06/2024. Speed, editing and evaluation rules can change with each CEN, so always check the CEN notice and CBTST instructions on your RRB’s website.',

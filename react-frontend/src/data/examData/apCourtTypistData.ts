@@ -113,7 +113,8 @@ export const apCourtTypistData: ExamInfoData = {
     { title: 'RRB NTPC Test', sub: '30 WPM / Railway', path: '/rrb-ntpc-test' },
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' },
     { title: 'Supreme Court JCA', sub: '35 WPM / 50 marks', path: '/supreme-court-jca-test' },
-    { title: 'Bombay High Court', sub: 'Legal text practice', path: '/bombay-high-court-test' }
+    { title: 'Bombay High Court', sub: 'Legal text practice', path: '/bombay-high-court-test' },
+    { title: 'Number Typing Test', sub: 'Figures and amounts', path: '/number-typing-test' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance based on AP High Court Notifications 3/2025-RC and 6/2025-RC (6 May 2025) and the High Court’s typing-test instructions, checked 9 October 2026. No WPM figure is published; confirm the rules in the notice for your cycle.',

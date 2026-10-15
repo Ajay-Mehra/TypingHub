@@ -211,7 +211,8 @@ export const epfoSsaData: ExamInfoData = {
     { title: 'RRB NTPC Test', sub: '30 WPM / Railway', path: '/rrb-ntpc-test' },
     { title: 'SSC CGL DEST', sub: '2000 keys / 15 min', path: '/ssc-cgl-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
-    { title: 'Superintendent Test', sub: '35 WPM / 10 Min', path: '/superintendent-test' }
+    { title: 'Superintendent Test', sub: '35 WPM / 10 Min', path: '/superintendent-test' },
+    { title: '35 WPM Typing Test', sub: '350 words / 10 min', path: '/35-wpm-typing-test' }
   ],
   disclaimer: {
     text: 'Speed requirements on this page come from the 2023 EPFO SSA recruitment notice. Patterns can change with each recruitment, so always check the next EPFO notice.',

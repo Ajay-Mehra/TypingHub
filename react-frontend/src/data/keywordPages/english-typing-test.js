@@ -193,5 +193,9 @@ module.exports = {
     { path: '/junior-court-assistant-test', title: 'Junior Court Assistant Test', text: 'General High Court and district practice.' },
     { path: '/mp-cpct-test', title: 'MP CPCT Typing Test', text: '15 minutes of English at 30 NWPM.' },
     { path: '/typing-test', title: 'Free Typing Test', text: 'English or Hindi, 1 to 15 minutes.' },
+    { path: '/typing-test-paragraph', title: 'Typing Test Paragraphs', text: 'Six English passages in full.' },
+    { path: '/35-wpm-typing-test', title: '35 WPM Typing Test', text: 'The exams that ask for 35 WPM.' },
+    { path: '/wpm-calculator', title: 'WPM Calculator', text: 'Net WPM from words, minutes and mistakes.' },
+    { path: '/2000-key-depressions-typing-test', title: '2000 Key Depressions Test', text: 'SSC CGL DEST in words and WPM.' },
   ],
 };

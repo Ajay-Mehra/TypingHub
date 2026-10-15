@@ -154,7 +154,7 @@ const pages = {
     canonical: 'https://typinghub.in/typing-test'
   },
   'hindi-typing-test': {
-    title: 'Hindi Typing Test – Free Remington GAIL, Kruti Dev & Inscript Practice | TypingHub',
+    title: 'Hindi Typing Test – हिंदी टाइपिंग टेस्ट (Kruti Dev, Mangal, Remington) | TypingHub',
     description: 'Free Hindi typing test with Remington GAIL (Kruti Dev keys) and Inscript layouts in Unicode Mangal. Exam rules for SSC, RRB, CPCT, High Court and police Hindi typing tests.',
     canonical: 'https://typinghub.in/hindi-typing-test'
   },

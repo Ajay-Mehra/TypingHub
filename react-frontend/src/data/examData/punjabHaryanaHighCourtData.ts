@@ -203,7 +203,8 @@ export const punjabHaryanaHighCourtData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / 3% errors', path: '/supreme-court-jca-test' },
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
     { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
-    { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' }
+    { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' },
+    { title: 'Typing Test Paragraphs', sub: '6 English passages', path: '/typing-test-paragraph' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance. The recruiting body, duration, language, speed, error allowance and marks are set by each advertisement for High Court or subordinate-court posts. Check the recruiting body named in your advertisement and its current instructions before relying on any figure.',

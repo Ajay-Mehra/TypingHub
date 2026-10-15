@@ -308,5 +308,9 @@ module.exports = {
       text: 'Unicode Hindi on the standard layout.',
     },
     { path: '/hindi-typing-test', title: 'Hindi Typing Test', text: 'All Hindi layouts on one test card.' },
+    { path: '/hindi-typing-paragraph', title: 'Hindi Typing Paragraphs', text: 'Ten Devanagari passages in full.' },
+    { path: '/10-minute-hindi-typing-test', title: '10 Minute Hindi Typing Test', text: 'The fixed exam length in Hindi.' },
+    { path: '/kruti-dev-to-unicode-converter', title: 'Kruti Dev to Unicode Converter', text: 'Turn Kruti Dev text into Unicode Hindi.' },
+    { path: '/unicode-to-kruti-dev-converter', title: 'Unicode to Kruti Dev Converter', text: 'Turn Unicode Hindi into Kruti Dev text.' },
   ],
 };

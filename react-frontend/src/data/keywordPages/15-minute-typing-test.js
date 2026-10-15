@@ -176,5 +176,9 @@ module.exports = {
     { path: '/remington-gail-typing-test', title: 'Remington GAIL Typing Test', text: 'A CPCT Hindi layout.' },
     { path: '/kdph-to-wpm-calculator', title: 'KDPH to WPM Calculator', text: 'Convert any key target.' },
     { path: '/10-minute-typing-test', title: '10 Minute Typing Test', text: 'The step before 15.' },
+    { path: '/2000-key-depressions-typing-test', title: '2000 Key Depressions Test', text: 'SSC CGL DEST in words and WPM.' },
+    { path: '/number-typing-test', title: 'Number Typing Test', text: 'Figures, dates and amounts only.' },
+    { path: '/typing-test-paragraph', title: 'Typing Test Paragraphs', text: 'Six English passages in full.' },
+    { path: '/wpm-calculator', title: 'WPM Calculator', text: 'Net WPM from words, minutes and mistakes.' },
   ],
 };

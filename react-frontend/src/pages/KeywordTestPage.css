@@ -167,3 +167,83 @@
     padding: 8px 6px;
   }
 }
+
+/* Net WPM calculator: four inputs in one card, results and verdicts beside it. */
+.typing-test-page .kw-net-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+
+.typing-test-page .kw-net-verdicts {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.typing-test-page .kw-net-verdicts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 13.5px;
+  color: #334155;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.typing-test-page .kw-net-verdicts .is-pass {
+  color: #15803d;
+}
+
+.typing-test-page .kw-net-verdicts .is-fail {
+  color: #b91c1c;
+}
+
+/* Passage library: full passages as readable text, one card each. */
+.typing-test-page .kw-passages {
+  display: grid;
+  gap: 14px;
+}
+
+.typing-test-page .kw-passage {
+  padding: 18px 20px;
+  text-align: left;
+}
+
+.typing-test-page .kw-passage h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: #0f172a;
+}
+
+.typing-test-page .kw-passage-meta {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.typing-test-page .kw-passage-text {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: #334155;
+  white-space: pre-wrap;
+}
+
+.typing-test-page .kw-passage[lang="hi"] .kw-passage-text {
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+/* On phones the shared card grid becomes a swipe row; the calculator stacks
+   instead so its inputs and results stay on one screen. */
+@media (max-width: 576px) {
+  .typing-test-page .tt-layout-grid.kw-net {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-columns: auto;
+    overflow: visible;
+    margin-inline: 0;
+    padding: 0;
+  }
+}

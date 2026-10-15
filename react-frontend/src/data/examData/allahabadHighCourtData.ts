@@ -251,7 +251,8 @@ export const allahabadHighCourtData: ExamInfoData = {
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
     { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
     { title: 'UPSSSC JA Test', sub: '25 WPM Hindi / UP', path: '/upsssc-junior-assistant-test' },
-    { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' }
+    { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' },
+    { title: 'Hindi Typing Paragraphs', sub: '10 passages in full', path: '/hindi-typing-paragraph' }
   ],
   disclaimer: {
     "text": "Independent preparation guidance. The linked document is a historical 2021 RO/ARO/Computer Assistant FAQ, checked 30 September 2026. Confirm current post-specific instructions in the notice.",

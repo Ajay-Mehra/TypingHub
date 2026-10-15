@@ -203,7 +203,8 @@ export const mpHighCourtData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / 3% errors', path: '/supreme-court-jca-test' },
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
     { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
-    { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' }
+    { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' },
+    { title: '10 Minute Hindi Test', sub: '25 / 30 WPM Hindi', path: '/10-minute-hindi-typing-test' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance. Duration, language, font and marking rules are set by each MP High Court advertisement. Confirm current post-specific instructions on the official website before relying on any figure.',

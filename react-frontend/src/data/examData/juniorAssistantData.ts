@@ -206,7 +206,8 @@ export const juniorAssistantData: ExamInfoData = {
     { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'KVS JSA Test', sub: '35 WPM / 10 Min', path: '/kvs-nvs-test' },
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
-    { title: 'Superintendent Test', sub: '35 WPM / 10 Min', path: '/superintendent-test' }
+    { title: 'Superintendent Test', sub: '35 WPM / 10 Min', path: '/superintendent-test' },
+    { title: 'WPM Calculator', sub: 'Net WPM with mistakes', path: '/wpm-calculator' }
   ],
   disclaimer: {
     text: 'There is no single official source for Junior Assistant typing rules. Speeds, durations and evaluation differ by state, commission and recruitment cycle, so use your own advertisement and later official notices.'

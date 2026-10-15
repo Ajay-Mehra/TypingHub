@@ -174,7 +174,9 @@ export const juniorCourtAssistantData: ExamInfoData = {
     { title: 'Supreme Court JCA', sub: '35 WPM / 3% errors', path: '/supreme-court-jca-test' },
     { title: 'District Court Clerk', sub: '30/25 WPM', path: '/district-court-test' },
     { title: 'Delhi High Court SPA', sub: '40 WPM English', path: '/delhi-high-court-test' },
-    { title: 'Patna High Court', sub: '95% accuracy', path: '/patna-high-court-test' }
+    { title: 'Patna High Court', sub: '95% accuracy', path: '/patna-high-court-test' },
+    { title: 'Typing Test Paragraphs', sub: '6 English passages', path: '/typing-test-paragraph' },
+    { title: 'WPM Calculator', sub: 'Net WPM with mistakes', path: '/wpm-calculator' }
   ],
   disclaimer: {
     "text": "Independent court-assistant practice. Use the recruiting court’s own advertisement and subsequent instructions for eligibility, timing, language, scoring and accommodations."

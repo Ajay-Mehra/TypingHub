@@ -226,7 +226,8 @@ export const delhiHighCourtData: ExamInfoData = {
     { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
     { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' },
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' },
-    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' }
+    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
+    { title: '35 WPM Typing Test', sub: '350 words / 10 min', path: '/35-wpm-typing-test' }
   ],
   disclaimer: {
     text: 'Based on the Delhi High Court JJA/Restorer (Open) Exam 2026 notice (https://delhihighcourt.nic.in/files/2026-01/recuritment/vacancy_notice_jja_0.pdf) and the SPA & PA (Open) Exams 2026 circular. Patterns can change with each recruitment cycle, so always refer to the official notice for your post.',

@@ -209,5 +209,9 @@ module.exports = {
     { path: '/english-typing-test', title: 'English Typing Test', text: 'SSC full and half mistake rules.' },
     { path: '/rajasthan-high-court-test', title: 'Rajasthan High Court Test', text: '8,000 KDPH speed papers (2022).' },
     { path: '/epfo-ssa-test', title: 'EPFO SSA Typing Test', text: '10,500 or 9,000 KDPH (2023).' },
+    { path: '/wpm-calculator', title: 'WPM Calculator', text: 'Net WPM from words, minutes and mistakes.' },
+    { path: '/2000-key-depressions-typing-test', title: '2000 Key Depressions Test', text: 'SSC CGL DEST in words and WPM.' },
+    { path: '/35-wpm-typing-test', title: '35 WPM Typing Test', text: 'The exams that ask for 35 WPM.' },
+    { path: '/number-typing-test', title: 'Number Typing Test', text: 'Figures, dates and amounts only.' },
   ],
 };

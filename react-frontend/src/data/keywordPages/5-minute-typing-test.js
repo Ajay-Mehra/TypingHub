@@ -212,5 +212,9 @@ module.exports = {
     { path: '/1-minute-typing-test', title: '1 Minute Typing Test', text: 'A quick speed check.' },
     { path: '/10-minute-typing-test', title: '10 Minute Typing Test', text: 'The next step up.' },
     { path: '/15-minute-typing-test', title: '15 Minute Typing Test', text: 'CPCT and DEST length.' },
+    { path: '/2-minute-typing-test', title: '2 Minute Typing Test', text: 'A speed you can hold, in two minutes.' },
+    { path: '/number-typing-test', title: 'Number Typing Test', text: 'Figures, dates and amounts only.' },
+    { path: '/typing-test-paragraph', title: 'Typing Test Paragraphs', text: 'Six English passages in full.' },
+    { path: '/wpm-calculator', title: 'WPM Calculator', text: 'Net WPM from words, minutes and mistakes.' },
   ],
 };

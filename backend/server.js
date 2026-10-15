@@ -497,6 +497,8 @@ const startServer = async () => {
     // Free Hindi passages for the engine's Hindi mode; only while the
     // "Hindi Typing Test" category is empty.
     await require('./data/hindiTypingPassages').seedHindiPassages(require('./models/Passage'));
+    // Figure-only passages for /number-typing-test; only while that category is empty.
+    await require('./data/numberTypingPassages').seedNumberPassages(require('./models/Passage'));
     
     const PORT = Number(config.PORT || 5000);
     server = app.listen(PORT, () => {

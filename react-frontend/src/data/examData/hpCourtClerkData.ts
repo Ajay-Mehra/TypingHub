@@ -110,7 +110,8 @@ export const hpCourtClerkData: ExamInfoData = {
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' },
     { title: 'Punjab & Haryana HC', sub: '30 WPM net / Clerk', path: '/punjab-haryana-high-court-test' },
     { title: 'Delhi High Court Test', sub: '35 / 40 WPM / Legal', path: '/delhi-high-court-test' },
-    { title: 'DSSSB JJA Test', sub: '40 WPM / Delhi courts', path: '/dsssb-jja-test' }
+    { title: 'DSSSB JJA Test', sub: '40 WPM / Delhi courts', path: '/dsssb-jja-test' },
+    { title: '10 Minute Hindi Test', sub: '25 / 30 WPM Hindi', path: '/10-minute-hindi-typing-test' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance based on High Court of Himachal Pradesh Advt DJ-ADVT./2026 (1) dated 5 August 2026 and the Clerk typing-test instructions dated 28 March 2023, checked 9 October 2026. Confirm the rules in the instructions for your test.',

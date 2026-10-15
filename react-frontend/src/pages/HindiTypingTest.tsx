@@ -95,7 +95,7 @@ const faqs = [
 ];
 
 const PAGE_URL = 'https://typinghub.in/hindi-typing-test';
-const PAGE_TITLE = 'Hindi Typing Test – Free Remington GAIL, Kruti Dev & Inscript Practice | TypingHub';
+const PAGE_TITLE = 'Hindi Typing Test – हिंदी टाइपिंग टेस्ट (Kruti Dev, Mangal, Remington) | TypingHub';
 const PAGE_DESCRIPTION = 'Free Hindi typing test with Remington GAIL (Kruti Dev keys) and Inscript layouts in Unicode Mangal. Exam rules for SSC, RRB, CPCT, High Court and police Hindi typing tests.';
 
 const structuredData = [
@@ -232,7 +232,9 @@ const HindiTypingTest = () => (
               the same kind of text. SSC CGL DEST, Supreme Court JCA and Delhi High Court JJA test English only.
               Each layout also has its own page: the <Link to="/kruti-dev-typing-test">Kruti Dev typing test</Link>,
               the <Link to="/mangal-typing-test">Mangal (Inscript) typing test</Link> and
-              the <Link to="/remington-gail-typing-test">Remington GAIL typing test</Link>.
+              the <Link to="/remington-gail-typing-test">Remington GAIL typing test</Link>. All ten practice
+              passages are printed in full on the <Link to="/hindi-typing-paragraph">Hindi typing paragraph</Link> page,
+              and the <Link to="/10-minute-hindi-typing-test">10 minute Hindi typing test</Link> runs the usual exam length.
             </p>
           </div>
         </section>

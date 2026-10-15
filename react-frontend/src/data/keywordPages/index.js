@@ -17,6 +17,14 @@ const PAGES = {
   'kdph-to-wpm-calculator': require('./kdph-to-wpm-calculator'),
   'kruti-dev-to-unicode-converter': require('./kruti-dev-to-unicode-converter'),
   'unicode-to-kruti-dev-converter': require('./unicode-to-kruti-dev-converter'),
+  '2-minute-typing-test': require('./2-minute-typing-test'),
+  '35-wpm-typing-test': require('./35-wpm-typing-test'),
+  '2000-key-depressions-typing-test': require('./2000-key-depressions-typing-test'),
+  'wpm-calculator': require('./wpm-calculator'),
+  'typing-test-paragraph': require('./typing-test-paragraph'),
+  'hindi-typing-paragraph': require('./hindi-typing-paragraph'),
+  '10-minute-hindi-typing-test': require('./10-minute-hindi-typing-test'),
+  'number-typing-test': require('./number-typing-test'),
 };
 
 const keywordPages = keywordPageSlugs.map((slug) => PAGES[slug]);

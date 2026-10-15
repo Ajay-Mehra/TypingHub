@@ -18,6 +18,14 @@ const keywordPageSlugs = [
   'kdph-to-wpm-calculator',
   'kruti-dev-to-unicode-converter',
   'unicode-to-kruti-dev-converter',
+  '2-minute-typing-test',
+  '35-wpm-typing-test',
+  '2000-key-depressions-typing-test',
+  'wpm-calculator',
+  'typing-test-paragraph',
+  'hindi-typing-paragraph',
+  '10-minute-hindi-typing-test',
+  'number-typing-test',
 ];
 
 module.exports = { keywordPageSlugs };

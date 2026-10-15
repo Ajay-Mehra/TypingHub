@@ -203,7 +203,8 @@ export const patnaHighCourtData: ExamInfoData = {
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
     { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' },
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' },
-    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' }
+    { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
+    { title: '10 Minute Hindi Test', sub: '25 / 30 WPM Hindi', path: '/10-minute-hindi-typing-test' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance. Duration, language, speed, accuracy rules and marks are set by each Patna High Court advertisement. Confirm current post-specific instructions on the official website before relying on any figure.',

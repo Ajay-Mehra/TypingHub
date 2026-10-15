@@ -93,6 +93,7 @@ const getValidCategories = () => [
   'Certificate Test', 'certificate-test', 'Typing Certificate Test',
   'Create Test', 'create-test', 'Custom / Create Test',
   'Typing Test', 'typing-test', 'General Typing Test',
+  'Number Typing Test', 'number-typing-test',
   'UP Police', 'up-police', 'UP Police Typing Test', 'UP Police ASI / Clerk', 'UP Police Computer Operator',
   'Bihar Police', 'bihar-police', 'Bihar Police Typing Test', 'Bihar Police Typist',
   'AIIMS CRC', 'aiims-crc', 'AIIMS CRC & DEO Typing Test', 'AIIMS CRC Typist',

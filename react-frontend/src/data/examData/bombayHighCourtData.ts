@@ -203,7 +203,8 @@ export const bombayHighCourtData: ExamInfoData = {
     { title: 'Delhi High Court SPA', sub: '40 WPM / Legal', path: '/delhi-high-court-test' },
     { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
     { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' },
-    { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' }
+    { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' },
+    { title: 'Typing Test Paragraphs', sub: '6 English passages', path: '/typing-test-paragraph' }
   ],
   disclaimer: {
     "text": "Independent preparation guidance. Duration, language, keyboard layout and marks are set by each Bombay High Court or district court advertisement. Confirm current post-specific instructions on the official website before relying on any figure.",

@@ -30,6 +30,7 @@ import AdSlot from '../components/common/AdSlot';
 import './KeywordTestPage.css';
 import { keywordPages } from '../data/keywordPages';
 import { krutiToUnicode, krutiUnsupportedChars, unicodeToKruti } from '../typing/krutidevConvert';
+import { SSC_TYPING, computeGrossWpm, computeNetWpm } from '../typing/sscFormulas';
 
 
 const ICONS: Record<string, IconDefinition> = {
@@ -59,7 +60,11 @@ type Section =
   | { type: 'note'; strong?: string; text: string }
   | { type: 'list'; id: string; icon?: string; title: string; sub?: string; badge?: string; items: string[] }
   | { type: 'kdphCalculator'; id: string; icon?: string; title: string; sub?: string; badge?: string }
+  | { type: 'netWpmCalculator'; id: string; icon?: string; title: string; sub?: string; badge?: string }
+  | { type: 'passages'; id: string; icon?: string; title: string; sub?: string; badge?: string; lang?: string; practiceLabel?: string; items: PassageItem[] }
   | { type: 'krutiConverter'; id: string; icon?: string; title: string; sub?: string; badge?: string; direction: KrutiDirection };
+
+interface PassageItem { title: string; content: string }
 
 type KrutiDirection = 'kruti-to-unicode' | 'unicode-to-kruti';
 
@@ -119,6 +124,77 @@ const KdphCalculator: React.FC = () => {
     </div>
   );
 };
+
+/**
+ * Net WPM from words typed, minutes and SSC-style full and half mistakes,
+ * with the same formulas the test report uses (typing/sscFormulas.ts).
+ */
+const NetWpmCalculator: React.FC<{ id: string }> = ({ id }) => {
+  const [words, setWords] = useState('350');
+  const [minutes, setMinutes] = useState('10');
+  const [full, setFull] = useState('5');
+  const [half, setHalf] = useState('4');
+  const num = (v: string) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
+  const chars = num(words) * SSC_TYPING.CHARS_PER_WORD;
+  const weighted = num(full) * SSC_TYPING.FULL_MISTAKE_WEIGHT + num(half) * SSC_TYPING.HALF_MISTAKE_WEIGHT;
+  const gross = computeGrossWpm(chars, num(minutes));
+  const net = computeNetWpm(gross, weighted, num(minutes), chars);
+  const mistakePct = num(words) > 0 ? round2((weighted / num(words)) * 100) : 0;
+  const kdph = num(minutes) > 0 ? Math.round((chars / num(minutes)) * 60) : 0;
+  const targets = [25, 30, 35, 40];
+  const field = (label: string, key: string, value: string, set: (v: string) => void) => (
+    <div className="kw-net-field">
+      <label className="kw-calc-label" htmlFor={`${id}-${key}`}>{label}</label>
+      <input id={`${id}-${key}`} className="kw-calc-input" type="number" min="0" inputMode="numeric" value={value} onChange={(e) => set(e.target.value)} />
+    </div>
+  );
+  return (
+    <div className="th-grid tt-layout-grid kw-calc kw-net">
+      <div className="th-card th-feature-card blue kw-net-inputs">
+        {field('Words typed', 'words', words, setWords)}
+        {field('Minutes', 'min', minutes, setMinutes)}
+        {field('Full mistakes', 'full', full, setFull)}
+        {field('Half mistakes', 'half', half, setHalf)}
+      </div>
+      <div className="th-card th-feature-card green">
+        <p className="kw-calc-result"><strong>{gross} gross WPM</strong> = {chars.toLocaleString('en-IN')} characters ÷ 5 ÷ {num(minutes) || 0} min</p>
+        <p className="kw-calc-result"><strong>{net} net WPM</strong> = gross − ({num(full)} full + {num(half)} × 0.5 half) ÷ {num(minutes) || 0} min</p>
+        <p className="kw-calc-result"><strong>{mistakePct}% mistakes</strong> = {weighted} weighted mistakes ÷ {num(words) || 0} words</p>
+        <p className="kw-calc-result"><strong>{kdph.toLocaleString('en-IN')} KDPH</strong> over the whole run</p>
+      </div>
+      <div className="th-card th-feature-card orange">
+        <p className="kw-calc-label">Against common targets</p>
+        <ul className="kw-net-verdicts">
+          {targets.map((t) => (
+            <li key={t}>
+              <span>{t} WPM net</span>
+              <strong className={net >= t ? 'is-pass' : 'is-fail'}>{net >= t ? 'Reached' : `${t - net} short`}</strong>
+            </li>
+          ))}
+        </ul>
+        <p className="kw-calc-result">Exams that ignore a share of mistakes (RRB, CAPF, CSIR) or cap the mistake percentage (court tests) judge differently; see each exam page.</p>
+      </div>
+    </div>
+  );
+};
+
+/** Practice passages shown in full so each can be read, printed or copied. */
+const PassageLibrary: React.FC<{ items: PassageItem[]; lang?: string; practiceLabel?: string }> = ({ items, lang, practiceLabel }) => (
+  <div className="kw-passages">
+    {items.map((p, i) => {
+      const wordCount = p.content.trim().split(/\s+/).length;
+      const minutesAt30 = Math.round((wordCount / 30) * 10) / 10;
+      return (
+        <article className="th-card kw-passage" key={p.title} lang={lang}>
+          <h3>{`${i + 1}. ${p.title}`}</h3>
+          <p className="kw-passage-meta" lang="en">{`${wordCount} words · ${p.content.length.toLocaleString('en-IN')} characters · about ${minutesAt30} min at 30 WPM`}</p>
+          <p className="kw-passage-text">{p.content}</p>
+          <a className="th-btn th-btn--secondary th-btn--sm" href="#top" lang="en">{practiceLabel || 'Type it in the test above'}</a>
+        </article>
+      );
+    })}
+  </div>
+);
 
 /**
  * Kruti Dev ↔ Unicode converter. Runs in the browser only: nothing typed here
@@ -301,6 +377,22 @@ const renderSection = (s: Section, key: number) => {
       <section className="tt-section" aria-labelledby={s.id} key={key}>
         {head}
         <KrutiConverter id={s.id} initialDirection={s.direction} />
+      </section>
+    );
+  }
+  if (s.type === 'netWpmCalculator') {
+    return (
+      <section className="tt-section" aria-labelledby={s.id} key={key}>
+        {head}
+        <NetWpmCalculator id={s.id} />
+      </section>
+    );
+  }
+  if (s.type === 'passages') {
+    return (
+      <section className="tt-section" aria-labelledby={s.id} key={key}>
+        {head}
+        <PassageLibrary items={s.items} lang={s.lang} practiceLabel={s.practiceLabel} />
       </section>
     );
   }

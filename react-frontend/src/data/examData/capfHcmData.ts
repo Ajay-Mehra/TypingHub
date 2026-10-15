@@ -117,7 +117,8 @@ export const capfHcmData: ExamInfoData = {
     { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'CSIR JSA Test', sub: '35 WPM / 5% rule', path: '/csir-jsa-test' },
     { title: 'DSSSB LDC Test', sub: '35 WPM / Delhi', path: '/dsssb-ldc-test' },
-    { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' }
+    { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
+    { title: '35 WPM Typing Test', sub: '350 words / 10 min', path: '/35-wpm-typing-test' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance based on the CAPF HC (Ministerial) and Assam Rifles Havildar (Clerk) detailed advertisement dated 9 June 2024 and its corrigenda of 6 and 13 March 2025, checked 9 October 2026. Confirm the rules in the skill-test instructions for your cycle.',

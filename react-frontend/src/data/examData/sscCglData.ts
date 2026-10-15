@@ -364,7 +364,8 @@ export const sscCglData: ExamInfoData = {
     { title: 'RRB NTPC Test', sub: '30 WPM / Railway', path: '/rrb-ntpc-test' },
     { title: 'Delhi Police HCM', sub: '25 Marks / Head Constable', path: '/delhi-police-hcm-test' },
     { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
-    { title: 'Supreme Court JCA', sub: '35 WPM / Legal Judgments', path: '/supreme-court-jca-test' }
+    { title: 'Supreme Court JCA', sub: '35 WPM / Legal Judgments', path: '/supreme-court-jca-test' },
+    { title: '2000 Key Depressions Test', sub: 'DEST standard in WPM', path: '/2000-key-depressions-typing-test' }
   ],
   disclaimer: {
     "text": "Independent preparation guidance. Source checked 30 September 2026: the SSC URL below currently serves the CGL 2026 notice, despite its filename. Read paragraphs 13.9.9–13.9.10 and the applicable regional instructions. Later notices and corrigenda take precedence.",

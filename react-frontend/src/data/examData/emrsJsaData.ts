@@ -104,7 +104,8 @@ export const emrsJsaData: ExamInfoData = {
     { title: 'CSIR JSA Test', sub: '35 WPM / 5% rule', path: '/csir-jsa-test' },
     { title: 'SSC CHSL Test', sub: '35 WPM / LDC, JSA', path: '/ssc-chsl-test' },
     { title: 'DSSSB LDC Test', sub: '35 WPM / Delhi', path: '/dsssb-ldc-test' },
-    { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' }
+    { title: 'EPFO SSA Test', sub: '10,500 KDPH / NTA', path: '/epfo-ssa-test' },
+    { title: '35 WPM Typing Test', sub: '350 words / 10 min', path: '/35-wpm-typing-test' }
   ],
   disclaimer: {
     text: 'Independent preparation guidance based on the NESTS ESSE-2025 Information Bulletin (19 September 2025) and the Tier-II JSA result notice of 5 September 2026, checked 9 October 2026. Duration and error rules are not published; read the skill-test notice when it is issued.',

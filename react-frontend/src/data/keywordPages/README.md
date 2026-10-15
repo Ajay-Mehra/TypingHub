@@ -35,6 +35,10 @@ module.exports = {
     { type: 'note', strong: '…', text: '…' },
     { type: 'list', id: 'x-tips', icon: 'list', title: '…', sub: '…', items: ['…'] },
     { type: 'kdphCalculator', id: 'x-calc', icon: 'chart', title: '…', sub: '…' },
+    // Net WPM from words, minutes and full/half mistakes (src/typing/sscFormulas.ts)
+    { type: 'netWpmCalculator', id: 'x-net', icon: 'chart', title: '…', sub: '…' },
+    // Passages shown in full; items come from passages/*.json (copies of a free category)
+    { type: 'passages', id: 'x-list', icon: 'pen', title: '…', sub: '…', lang: 'hi', practiceLabel: '…', items: [{ title: '…', content: '…' }] },
     // Kruti Dev ↔ Unicode converter (src/typing/krutidevConvert.ts), browser only;
     // direction sets which box comes first: 'kruti-to-unicode' | 'unicode-to-kruti'
     { type: 'krutiConverter', id: 'x-conv', icon: 'language', title: '…', sub: '…', direction: 'kruti-to-unicode' },
@@ -48,3 +52,7 @@ Facts must come from the repo's research and exam data
 (`docs/reports/*.md`, `src/data/examData/*`, `src/data/examUniqueCopy.js`,
 `src/pages/HindiTypingTest.tsx`). Say "check your notice" where a rule rests
 on coaching coverage. No user counts, testimonials or invented statistics.
+
+Keep `related` at 10 cards: the grid is 5 columns on desktop, so 10 fills two
+rows. Exam pages link here through the 6th chip of `relatedTests` in
+`src/data/examData/*` (two rows of 3).

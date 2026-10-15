@@ -221,7 +221,8 @@ export const supremeCourtJcaData: ExamInfoData = {
     { title: 'Patna High Court Test', sub: '40/30 WPM (reported)', path: '/patna-high-court-test' },
     { title: 'SSC CGL DEST', sub: '2000 keys / 15 min', path: '/ssc-cgl-test' },
     { title: 'District Court Clerk', sub: '30 WPM / Judicial', path: '/district-court-test' },
-    { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' }
+    { title: 'Allahabad High Court', sub: 'Legal text practice', path: '/allahabad-high-court-test' },
+    { title: '35 WPM Typing Test', sub: '350 words / 10 min', path: '/35-wpm-typing-test' }
   ],
   disclaimer: {
     text: 'Based on the Scheme of Examination in Supreme Court of India notice F.6/2026-SC(RC) dated 30 September 2026, checked 9 October 2026; the previous cycle used notice F.6/2025-SC(RC) of 4 February 2025. Patterns can change with each recruitment cycle, so always check the notice and any corrigendum for your cycle.',
