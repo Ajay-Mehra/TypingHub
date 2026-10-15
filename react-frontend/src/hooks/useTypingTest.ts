@@ -189,6 +189,8 @@ export const useTypingTest = (config: TestConfig) => {
   const runPassageRef = useRef<string | null>(null);
   const isRunningRef = useRef(false);
   const liveScoreRef = useRef({ text: '', pending: false, generation: 0 });
+  // Set while a submitted attempt waits for its scoring (see submitTest).
+  const submittingRef = useRef(false);
 
   // NFC on both sides, so a precomposed nukta letter (क़) typed by an IME
   // matches the same letter stored as consonant + nukta in a passage. Invisible
@@ -528,7 +530,7 @@ export const useTypingTest = (config: TestConfig) => {
   }, [getPassageContent, buildPassageDom]);
 
   const startTest = useCallback(() => {
-    if (isRunning || !getPassageContent()) return;
+    if (isRunning || submittingRef.current || !getPassageContent()) return;
     resetCounters();
     const now = Date.now();
     setIsRunning(true);
@@ -594,7 +596,7 @@ export const useTypingTest = (config: TestConfig) => {
   }, [selectedDuration, resetCounters, buildPassageDom, getPassageContent]);
 
   const submitTest = useCallback(() => {
-    if (isSubmitted) return;
+    if (isSubmitted || submittingRef.current) return;
 
     setIsRunning(false);
     setIsPaused(false);
@@ -602,42 +604,61 @@ export const useTypingTest = (config: TestConfig) => {
 
     liveScoreRef.current.generation += 1;
     liveScoreRef.current.pending = false;
-    const result = processTyping(typedText, true);
-    if (result) {
-      const secs = getElapsedSeconds();
-      setForensicReport(
-        buildForensicReport(
-          result.alignment,
-          secs,
-          backspaceCount,
-          criteria.minWpm,
-          criteria.minAccuracy,
-          selectedDuration,
-          {
-            evaluation: config.evaluation,
-            passageWords: (runPassageRef.current ?? getPassageContent()).split(' ').filter(Boolean).length,
-            testName: config.testName,
-          }
-        )
-      );
-      setTypingStats(
-        alignmentToTypingStats(
-          result.alignment,
-          secs,
-          backspaceCount,
-          idleTime,
-          criteria.minWpm,
-          criteria.minAccuracy,
-          selectedDuration,
-          {
-            evaluation: config.evaluation,
-            passageWords: (runPassageRef.current ?? getPassageContent()).split(' ').filter(Boolean).length,
-            testName: config.testName,
-          }
-        )
-      );
+    // The clock stops at the tap; the scoring below runs a frame later.
+    if (pausedAtRef.current === null) pausedAtRef.current = Date.now();
+    const generation = liveScoreRef.current.generation;
+    const text = typedText;
+    submittingRef.current = true;
+
+    // Scoring a long passage and opening the report sheet took up to 0.7 s on
+    // a slow phone, all before the Submit tap could paint (INP). The tap now
+    // paints the stopped test first; the result follows in the next task.
+    const finish = () => {
+      submittingRef.current = false;
+      // Restart was pressed in between: that attempt is gone.
+      if (generation !== liveScoreRef.current.generation) return;
+      const result = processTyping(text, true);
+      if (result) {
+        const secs = getElapsedSeconds();
+        setForensicReport(
+          buildForensicReport(
+            result.alignment,
+            secs,
+            backspaceCount,
+            criteria.minWpm,
+            criteria.minAccuracy,
+            selectedDuration,
+            {
+              evaluation: config.evaluation,
+              passageWords: (runPassageRef.current ?? getPassageContent()).split(' ').filter(Boolean).length,
+              testName: config.testName,
+            }
+          )
+        );
+        setTypingStats(
+          alignmentToTypingStats(
+            result.alignment,
+            secs,
+            backspaceCount,
+            idleTime,
+            criteria.minWpm,
+            criteria.minAccuracy,
+            selectedDuration,
+            {
+              evaluation: config.evaluation,
+              passageWords: (runPassageRef.current ?? getPassageContent()).split(' ').filter(Boolean).length,
+              testName: config.testName,
+            }
+          )
+        );
+      }
+      setIsSubmitted(true);
+    };
+    if (typeof requestAnimationFrame === 'function' && typeof document !== 'undefined' && !document.hidden) {
+      requestAnimationFrame(() => setTimeout(finish, 0));
+    } else {
+      setTimeout(finish, 0);
     }
-    setIsSubmitted(true);
   }, [
     isSubmitted,
     typedText,

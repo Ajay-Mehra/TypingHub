@@ -19,8 +19,30 @@ import { faTelegram, faYoutube } from '@fortawesome/free-brands-svg-icons';
 
 import './Header.css';
 
+// Built once: re-creating these SVG icons on every menu toggle was most of
+// the tap's script time on a slow phone (INP, 15 Oct 2026).
+const ICON_TELEGRAM_BUTTON = <FontAwesomeIcon icon={faTelegram} aria-hidden="true" />;
+const ICON_HOME = <FontAwesomeIcon icon={faHome} className="nav-icon" aria-hidden="true" />;
+const ICON_KEYBOARD = <FontAwesomeIcon icon={faKeyboard} className="nav-icon" aria-hidden="true" />;
+const ICON_FILE = <FontAwesomeIcon icon={faFileAlt} className="nav-icon" aria-hidden="true" />;
+const ICON_CARET = <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" />;
+const ICON_DESKTOP = <FontAwesomeIcon icon={faDesktop} className="nav-icon" aria-hidden="true" />;
+const ICON_WAND = <FontAwesomeIcon icon={faWandMagicSparkles} className="nav-icon" aria-hidden="true" />;
+const ICON_COURSE = <FontAwesomeIcon icon={faGraduationCap} className="nav-icon" aria-hidden="true" />;
+const ICON_STORE = <FontAwesomeIcon icon={faShoppingBag} className="nav-icon" aria-hidden="true" />;
+const ICON_MORE_CARET = <FontAwesomeIcon icon={faChevronDown} className="nav-more-caret" aria-hidden="true" />;
+const ICON_BLOG = <FontAwesomeIcon icon={faBook} className="nav-icon" aria-hidden="true" />;
+const ICON_YOUTUBE = <FontAwesomeIcon icon={faYoutube} className="nav-icon" aria-hidden="true" />;
+const ICON_PARTNER = <FontAwesomeIcon icon={faHandshake} className="nav-icon" aria-hidden="true" />;
+const ICON_TELEGRAM = <FontAwesomeIcon icon={faTelegram} className="nav-icon" aria-hidden="true" />;
+const ICON_MENU = <FontAwesomeIcon icon={faBars} className="hamburger-icon" aria-hidden="true" />;
+const ICON_CLOSE = <FontAwesomeIcon icon={faTimes} className="hamburger-icon" aria-hidden="true" />;
+
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // Phones: the closed drawer is laid out (hidden) once the page is idle, so
+  // the first tap on the menu button does not pay for its first layout.
+  const [navPrepared, setNavPrepared] = useState(false);
   // Desktop submenus (Exam Wise Test ▾, More ▾). Hover opens them with CSS;
   // this state is for the caret/More buttons and keyboard users.
   const [openDropdown, setOpenDropdown] = useState<'exam' | 'more' | null>(null);
@@ -133,6 +155,19 @@ const Header: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (win.requestIdleCallback) {
+      const id = win.requestIdleCallback(() => setNavPrepared(true), { timeout: 3000 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const id = window.setTimeout(() => setNavPrepared(true), 1500);
+    return () => window.clearTimeout(id);
+  }, []);
+
   // Close menu on window resize
   useEffect(() => {
     const handleResize = () => {
@@ -224,7 +259,7 @@ const Header: React.FC = () => {
             rel="noopener noreferrer"
             aria-label="Join Telegram for daily passages"
           >
-            <FontAwesomeIcon icon={faTelegram} aria-hidden="true" />
+            {ICON_TELEGRAM_BUTTON}
           </a>
 
           <button 
@@ -236,16 +271,12 @@ const Header: React.FC = () => {
             ref={menuButtonRef}
             type="button"
           >
-            <FontAwesomeIcon 
-              icon={isMenuOpen ? faTimes : faBars}
-              className="hamburger-icon"
-              aria-hidden="true"
-            />
+            {isMenuOpen ? ICON_CLOSE : ICON_MENU}
           </button>
 
-          <div id="primary-navigation" className={`nav-links ${isMenuOpen ? 'active' : ''}`}> 
+          <div id="primary-navigation" className={`nav-links ${isMenuOpen ? 'active' : ''}${navPrepared ? ' nav-prepared' : ''}`}> 
             <Link to="/" className={isActive('/') ? 'active' : ''} aria-current={isActive('/') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faHome} className="nav-icon" aria-hidden="true" />
+              {ICON_HOME}
               <span>Home</span>
             </Link>
 
@@ -258,13 +289,13 @@ const Header: React.FC = () => {
             </Link>
 
             <Link to="/typing-test" className={isActive('/typing-test') ? 'active' : ''} aria-current={isActive('/typing-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faKeyboard} className="nav-icon" aria-hidden="true" />
+              {ICON_KEYBOARD}
               <span>Typing Test</span>
             </Link>
           
             <div className={`nav-dropdown${isExamMenuOpen ? ' is-open' : ''}`} data-menu="exam">
               <Link to="/exam-wise-test" className={isActive('/exam-wise-test') ? 'active' : ''} aria-current={isActive('/exam-wise-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-                <FontAwesomeIcon icon={faFileAlt} className="nav-icon" aria-hidden="true" />
+                {ICON_FILE}
                 <span>Exam Wise Test</span>
               </Link>
               <button
@@ -275,16 +306,16 @@ const Header: React.FC = () => {
                 aria-controls="nav-exam-menu"
                 onClick={() => setOpenDropdown((open) => (open === 'exam' ? null : 'exam'))}
               >
-                <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" />
+                {ICON_CARET}
               </button>
               <div id="nav-exam-menu" className="nav-dropdown-menu">
                 <Link to="/exam-wise-test" className="nav-dropdown-item nav-dropdown-item--desktop" onClick={() => setIsMenuOpen(false)}>
-                  <FontAwesomeIcon icon={faFileAlt} className="nav-icon" aria-hidden="true" />
+                  {ICON_FILE}
                   <span>All Exam Tests</span>
                 </Link>
                 {/* Announced only: not built yet, so it is not a link. */}
                 <span className="nav-dropdown-item nav-dropdown-item--soon" aria-disabled="true">
-                  <FontAwesomeIcon icon={faDesktop} className="nav-icon" aria-hidden="true" />
+                  {ICON_DESKTOP}
                   <span>Exam-Day Simulation</span>
                   <span className="nav-soon-badge">Coming soon</span>
                 </span>
@@ -292,17 +323,17 @@ const Header: React.FC = () => {
             </div>
           
             <Link to="/create-test" className={isActive('/create-test') ? 'active' : ''} aria-current={isActive('/create-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faWandMagicSparkles} className="nav-icon" aria-hidden="true" />
+              {ICON_WAND}
               <span>AI Custom Test</span>
             </Link>
           
             <Link to="/typing-course" className={isActive('/typing-course') ? 'active' : ''} aria-current={isActive('/typing-course') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faGraduationCap} className="nav-icon" aria-hidden="true" />
+              {ICON_COURSE}
               <span>Typing Course</span>
             </Link>
 
             <Link to="/typegear" className={isActive('/typegear') ? 'active' : ''} aria-current={isActive('/typegear') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-              <FontAwesomeIcon icon={faShoppingBag} className="nav-icon" aria-hidden="true" />
+              {ICON_STORE}
               <span>TypeGear</span>
             </Link>
 
@@ -317,11 +348,11 @@ const Header: React.FC = () => {
                 onClick={() => setOpenDropdown((open) => (open === 'more' ? null : 'more'))}
               >
                 <span>More</span>
-                <FontAwesomeIcon icon={faChevronDown} className="nav-more-caret" aria-hidden="true" />
+                {ICON_MORE_CARET}
               </button>
               <div id="nav-more-menu" className="nav-dropdown-menu">
                 <Link to="/blog" className={`nav-dropdown-item${isActive('/blog') ? ' active' : ''}`} aria-current={isActive('/blog') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-                  <FontAwesomeIcon icon={faBook} className="nav-icon" aria-hidden="true" />
+                  {ICON_BLOG}
                   <span>Blog</span>
                 </Link>
                 <a
@@ -331,11 +362,11 @@ const Header: React.FC = () => {
                   rel="noopener noreferrer"
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  <FontAwesomeIcon icon={faYoutube} className="nav-icon" aria-hidden="true" />
+                  {ICON_YOUTUBE}
                   <span>YouTube Videos</span>
                 </a>
                 <Link to="/partners" className={`nav-dropdown-item${isActive('/partners') ? ' active' : ''}`} aria-current={isActive('/partners') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
-                  <FontAwesomeIcon icon={faHandshake} className="nav-icon" aria-hidden="true" />
+                  {ICON_PARTNER}
                   <span>Become a Partner</span>
                 </Link>
               </div>
@@ -349,7 +380,7 @@ const Header: React.FC = () => {
               aria-label="Join Telegram for daily passages"
               onClick={() => setIsMenuOpen(false)}
             >
-              <FontAwesomeIcon icon={faTelegram} className="nav-icon" aria-hidden="true" />
+              {ICON_TELEGRAM}
               <span className="header-telegram-chip-short">Telegram</span>
               <span className="header-telegram-chip-full">Join Telegram</span>
             </a>

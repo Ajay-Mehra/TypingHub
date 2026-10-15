@@ -58,6 +58,8 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
   const { isAuthenticated, isAdmin, isLoading: authLoading } = useAuth();
   const overlayRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
+  // Gives the page back after the sheet closes (see the dialog effect).
+  const restorePageRef = useRef<(() => void) | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [saveAsked, setSaveAsked] = useState(false);
@@ -123,6 +125,9 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
   // screen reader).
   useEffect(() => {
     if (!open) return undefined;
+    // A restore still waiting from the last close must land before this
+    // opening marks the page inert again.
+    restorePageRef.current?.();
     const opener = document.activeElement as HTMLElement | null;
     const overlay = overlayRef.current;
     modalRef.current?.focus();
@@ -136,8 +141,21 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
       });
     }
     return () => {
-      made.forEach((el) => { el.removeAttribute('inert'); el.removeAttribute('aria-hidden'); });
-      if (opener && opener !== document.body && document.contains(opener)) opener.focus();
+      const restore = () => {
+        if (restorePageRef.current !== restore) return;
+        restorePageRef.current = null;
+        made.forEach((el) => { el.removeAttribute('inert'); el.removeAttribute('aria-hidden'); });
+        if (opener && opener !== document.body && document.contains(opener)) opener.focus();
+      };
+      restorePageRef.current = restore;
+      // Lifting inert restyles and lays out the whole page (about 0.4 s on a
+      // slow phone, measured 15 Oct 2026). Let the closing tap paint the
+      // sheet away first, then give the page back in the next task.
+      if (typeof requestAnimationFrame === 'function' && !document.hidden) {
+        requestAnimationFrame(() => setTimeout(restore, 0));
+      } else {
+        restore();
+      }
     };
   }, [open]);
 

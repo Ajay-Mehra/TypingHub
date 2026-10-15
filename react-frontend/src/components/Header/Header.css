@@ -648,6 +648,16 @@ body.nav-open {
     animation: headerDrawerSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
+  /* INP: once the page is idle the closed drawer is laid out but hidden
+     (Header.tsx adds nav-prepared), so opening it is a class change instead
+     of a first layout of every link (226 ms on a slow phone, 15 Oct 2026).
+     Hidden keeps it out of the tab order, taps and screen readers. */
+  header .nav-links.nav-prepared:not(.active) {
+    display: flex !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   @keyframes headerDrawerSlide {
     from {
       opacity: 0;

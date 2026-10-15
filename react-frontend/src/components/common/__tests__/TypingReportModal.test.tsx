@@ -99,7 +99,7 @@ const openSheet = () => {
   return opener;
 };
 
-test('is a labelled modal dialog that takes focus, traps Tab, closes on Escape and restores focus', () => {
+test('is a labelled modal dialog that takes focus, traps Tab, closes on Escape and restores focus', async () => {
   const { container } = render(<Harness signedIn={false} />);
   const opener = openSheet();
   const dialog = screen.getByRole('dialog');
@@ -122,8 +122,10 @@ test('is a labelled modal dialog that takes focus, traps Tab, closes on Escape a
 
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(screen.queryByRole('dialog')).toBeNull();
+  // The page is given back right after the closing paint.
+  await waitFor(() => expect(container.hasAttribute('inert')).toBe(false));
+  expect(container.hasAttribute('aria-hidden')).toBe(false);
   expect(document.activeElement).toBe(opener);
-  expect(container.hasAttribute('inert')).toBe(false);
   expect(events().some((e) => e === 'report_view')).toBe(true);
 });
 
@@ -156,6 +158,8 @@ test('signed in: saves quietly once, even when the sheet is reopened', async () 
   await waitFor(() => expect(screen.getByText(/Saved to your dashboard/)).toBeTruthy());
   expect(screen.queryByRole('button', { name: /Save this score/ })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Close Evaluation Sheet' }));
+  // The page behind stays inert until the frame after the close.
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Open report' })).toBeTruthy());
   openSheet();
   await waitFor(() => expect(screen.getByText(/Saved to your dashboard/)).toBeTruthy());
   expect(saveTypingResult).toHaveBeenCalledTimes(1);
