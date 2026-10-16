@@ -363,7 +363,7 @@ async function main() {
       '/courses/ssc-chsl': ['data-prerendered="courses/ssc-chsl"', 'SSC CHSL Typing Test', '10,500 KDPH'],
       '/courses/rrb-ntpc': ['data-prerendered="courses/rrb-ntpc"', 'RRB NTPC Typing Test', 'CBTST'],
       '/blog': ['data-prerendered="blog"', 'Exam Guides & Speed Hacks', 'TypingHub Knowledge Hub'],
-      '/mp-cpct-test': ['data-prerendered="mp-cpct-test"', 'MP CPCT Typing Test', '7 years'],
+      '/mp-cpct-test': ['data-prerendered="mp-cpct-test"', 'CPCT Typing Test', '7 years'],
       '/junior-court-assistant-test': ['data-prerendered="junior-court-assistant-test"', 'Junior Court Assistant Typing Test', 'High Court']
     };
     // Keyword landing pages: their own prerendered snapshot and content line.
