@@ -41,12 +41,14 @@
   box-sizing: border-box;
 }
 
-/* Schedule page on desktop: a narrower column with free space on both sides,
-   where AdSense side rail ads can sit (owner, 16 Oct 2026). The live exam's
-   own test page keeps the full width. */
+/* Schedule section on desktop: only the live exams table narrows, leaving
+   free space at its sides (owner, 16 Oct 2026). The rest of the page and the
+   live exam's own test page keep the full width. */
 @media (min-width: 1024px) {
-  .live-typing-test-page.lt-page--list .lt-inner {
+  .live-typing-test-page.lt-page--list .lt-inner > .lt-section:first-child {
     max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .live-typing-test-page.lt-page--list .gov-exam-details-table th,
