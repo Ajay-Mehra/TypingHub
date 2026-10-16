@@ -154,6 +154,25 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   } = useTypingTest(engineConfig);
 
   const autoStartedRef = useRef(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Passage and typed text render at 19.5px on desktop, as on the TCS iON
+  // typing screen (TypingEngine.css, --th-exam-text). Pages place the engine
+  // under different CSS zooms (0.9 on the page wrapper, on the engine itself,
+  // or none), so the declared size is divided by the zoom actually applied.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return undefined;
+    const apply = () => {
+      const measured = (el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom
+        ?? (el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1);
+      const zoom = measured > 0.5 && measured < 2 ? measured : 1;
+      el.style.setProperty('--th-exam-text', `${(19.5 / zoom).toFixed(2)}px`);
+    };
+    apply();
+    window.addEventListener('resize', apply);
+    return () => window.removeEventListener('resize', apply);
+  }, []);
   // Live counters stay hidden in Paper Typing until the result, as in the exam.
   const paperHidden = examMode === 'Paper Typing' && !isSubmitted;
   const { isAuthenticated } = useAuth();
@@ -266,7 +285,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
 
   return (
     <>
-      <div className="typing-test-container">
+      <div className="typing-test-container" ref={containerRef}>
         <div className="test-container">
           <div className="test-main">
             <div className="test-header">

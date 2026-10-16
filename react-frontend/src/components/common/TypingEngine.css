@@ -1561,13 +1561,16 @@ body.feedback-open {
     white-space: nowrap;
   }
 
+  /* Fixed width (owner, 17 Oct 2026): the Passage menu is 150px in English
+     and Hindi alike; longer names end in an ellipsis. */
   .typing-test-container .test-header .selector-group--shrink {
-    flex: 0 1 auto;
+    flex: 0 0 auto;
   }
 
   .typing-test-container #passage-selector {
-    max-width: 185px;
-    min-width: 60px;
+    width: 150px;
+    max-width: 150px;
+    min-width: 150px;
   }
 
   /* When the row is wider than the screen it scrolls; the countdown stays
@@ -1596,14 +1599,46 @@ body.feedback-open {
   }
 
   .typing-test-container #exam-mode {
-    min-width: 90px;
+    min-width: 0;
+    width: 96px;
+  }
+}
+
+/* Half a step smaller (labels and menus 12 -> 11.5px, timer 14 -> 13px)
+   with the menus closer together, so all six controls and the timer fit one
+   row from 1327px with Hindi's extra Layout menu. Below that the row wraps
+   onto a second line instead of scrolling. */
+@media (min-width: 901px) {
+  .typing-test-container .test-header {
+    gap: 3px !important;
   }
 
-  /* A select keeps its own width inside a flex row, so the Passage menu
-     is given a width that follows the screen instead. */
-  .typing-test-container #passage-selector {
-    min-width: 50px;
-    width: clamp(70px, 11vw, 185px);
+  .typing-test-container .test-header .selector-group {
+    gap: 3px !important;
+  }
+
+  .typing-test-container .test-header .selector-label,
+  .typing-test-container .test-header .selector-group select {
+    font-size: 11.5px !important;
+  }
+
+  .typing-test-container .test-header .selector-group select {
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+  }
+
+  /* TypingTest.css and the exam pages give the timer min-width: 80px. */
+  .typing-test-container .test-header .timer {
+    min-width: 66px !important;
+    font-size: 13px !important;
+    padding: 4px 5px !important;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1326px) {
+  .typing-test-container .test-header {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
   }
 }
 
@@ -1638,5 +1673,37 @@ body.feedback-open {
   .typing-test-container .typing-area,
   .typing-test-container .result-section {
     will-change: transform;
+  }
+}
+
+/* Passage and typing-box size on desktop (owner, 17 Oct 2026; research in
+   docs/reports/Govt typing exam font sizes.md). TCS iON sets both boxes to
+   Arial 1.3em of 15px = 19.5px, the same in English and Hindi. TypingEngine
+   measures the zoom the page applies and sets --th-exam-text to 19.5px
+   divided by it; 21.67px (19.5px under the usual 0.9 zoom) is the fallback.
+   English keeps 1.5 line spacing; Devanagari matras need 1.7. Box heights
+   and phones (below 901px) are unchanged. */
+@media (min-width: 901px) {
+  .typing-test-container {
+    --th-exam-text: 21.67px;
+  }
+
+  .typing-test-container .sample-text-container,
+  .typing-test-container .sample-text,
+  .typing-test-container .sample-text span,
+  .typing-test-container .sample-text span span,
+  .typing-test-container .typing-area {
+    font-size: var(--th-exam-text) !important;
+    line-height: 1.5 !important;
+  }
+
+  .typing-test-container .sample-text:lang(hi),
+  .typing-test-container .sample-text:lang(hi) span,
+  .typing-test-container .sample-text:lang(hi) span span,
+  .typing-test-container .typing-area:lang(hi),
+  .typing-test-container .hindi-text,
+  .typing-test-container [data-lang="hi"] {
+    font-size: var(--th-exam-text) !important;
+    line-height: 1.7 !important;
   }
 }

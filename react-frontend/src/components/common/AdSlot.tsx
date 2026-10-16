@@ -87,7 +87,17 @@ const AdSlot: React.FC<AdSlotProps> = ({ kind, className }) => {
     // The top banner keeps its height reserved (AdSlot.css) so the page does
     // not jump when the ad arrives. If AdSense never answers (ad blocker,
     // blocked script), release that space instead of leaving a blank band.
-    if (kind !== 'top-banner' || !host.querySelector('ins.adsbygoogle')) return undefined;
+    if (kind !== 'top-banner') return undefined;
+    if (!host.querySelector('ins.adsbygoogle')) {
+      // Local dev never requests an ad, so the reserved band would stay
+      // blank. Prerender also runs on 127.0.0.1 but under webdriver, and its
+      // snapshot must keep the reservation, so it is left alone.
+      const { hostname } = window.location;
+      if ((hostname === 'localhost' || hostname === '127.0.0.1') && !window.navigator.webdriver) {
+        host.classList.add('is-released');
+      }
+      return undefined;
+    }
     const timer = window.setTimeout(() => {
       if (!host.querySelector('ins[data-ad-status]')) host.classList.add('is-released');
     }, 10000);
