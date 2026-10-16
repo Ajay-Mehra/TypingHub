@@ -60,13 +60,19 @@
 
   .live-typing-test-page.lt-page--list .gov-exam-details-table th,
   .live-typing-test-page.lt-page--list .gov-exam-details-table td {
-    padding-left: 12px;
-    padding-right: 12px;
+    padding: 9px 12px;
   }
 
+  /* Shorter rows: smaller exam name and status line. */
   .live-typing-test-page.lt-page--list .exam-name-td .gov-table-link-btn,
   .live-typing-test-page.lt-page--list .exam-name-td .gov-table-text-disabled {
-    font-size: 13.5px;
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  .live-typing-test-page.lt-page--list .exam-name-td .lt-status {
+    margin-top: 2px;
+    font-size: 11.5px;
   }
 
   /* Compact Share: text only, smaller box. */

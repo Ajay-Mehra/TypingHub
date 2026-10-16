@@ -190,7 +190,6 @@ const LiveTypingTest: React.FC = () => {
               icon={faAward}
               title="Live Typing Test"
               sub="A free timed test for exams whose typing test is coming up. Each one opens every day in a fixed window until its last day. Attempt it and see your report straight away."
-              badge="Times in IST"
             />
 
             {loading ? (
