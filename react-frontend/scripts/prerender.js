@@ -216,14 +216,40 @@ const prerenderApiData = (pathname) => {
     || { blogs: [], success: true, data: [] };
 };
 
-const interceptPrerenderRequest = (request, origin) => {
+// A test page's snapshot shows its real first free passage, so the passage (the
+// mobile LCP element) paints with the HTML instead of after main.js; the client
+// later renders the same passage at the same size. Course categories answer
+// 401/403 and stay empty, as before (the page then shows its built-in passage).
+const passageLists = new Map();
+const loadFreePassages = (pathname) => {
+  if (!passageLists.has(pathname)) {
+    passageLists.set(pathname, (async () => {
+      for (const origin of [process.env.PASSAGE_PRERENDER_API, 'http://127.0.0.1:9501', 'https://typinghub.in'].filter(Boolean)) {
+        try {
+          const response = await fetchWithTimeout(`${origin}${pathname}`);
+          if (response.status === 401 || response.status === 403) return [];
+          if (!response.ok) continue;
+          const data = await response.json();
+          if (Array.isArray(data)) return data;
+        } catch (error) { console.warn(`[Prerender] Could not load passages ${pathname} from ${origin}: ${error.message}`); }
+      }
+      return [];
+    })());
+  }
+  return passageLists.get(pathname);
+};
+
+const interceptPrerenderRequest = async (request, origin) => {
   const url = new URL(request.url());
   if (url.pathname.startsWith('/api/')) {
     const headers = { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true',
       'Access-Control-Allow-Headers': request.headers()['access-control-request-headers'] || 'content-type',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
     if (request.method() === 'OPTIONS') return request.respond({ status: 204, headers });
-    return request.respond({ status: 200, headers, contentType: 'application/json', body: JSON.stringify(prerenderApiData(url.pathname)) });
+    const body = request.method() === 'GET' && url.pathname.startsWith('/api/passages/test/')
+      ? await loadFreePassages(url.pathname)
+      : prerenderApiData(url.pathname);
+    return request.respond({ status: 200, headers, contentType: 'application/json', body: JSON.stringify(body) });
   }
   return isAllowedPrerenderRequest(request.url(), origin) ? request.continue() : request.abort();
 };
@@ -1016,10 +1042,26 @@ const prerenderCrawlerPages = async (pageDefs) => {
         // value rather than relying on child/attribute mutation notifications.
         await page.waitForFunction(() => !document.querySelector('.course-enroll-actions')?.textContent.includes('Loading course price'), { timeout: 30000, polling: 100 });
       }
+      if (capture.passageFetches.length) {
+        // Passages now come from the API: let the list (and a Hindi fallback
+        // list, fetched after it) arrive and render before the capture.
+        await Promise.all(capture.passageFetches.map(loadFreePassages));
+        await page.waitForNetworkIdle({ idleTime: 500, timeout: 20000 }).catch(() => {});
+        await page.waitForFunction(() => {
+          const passage = document.querySelector('.sample-text');
+          return !passage || (passage.textContent || '').trim().length > 0;
+        }, { timeout: 20000, polling: 100 });
+      }
       const snapshot = await page.$eval('#root', (root) => ({
         markup: root.innerHTML,
         heading: root.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || '',
-        text: (root.textContent || '').replace(/\s+/g, ' ')
+        text: (root.textContent || '').replace(/\s+/g, ' '),
+        // Copy checks below skip the typing passage (exam text, not site claims).
+        textWithoutPassage: Array.from(root.childNodes).map((node) => {
+          const copy = node.cloneNode(true);
+          if (copy.querySelectorAll) copy.querySelectorAll('.sample-text').forEach((p) => p.remove());
+          return copy.textContent || '';
+        }).join(' ').replace(/\s+/g, ' ')
       }));
       // Images and links built from location.origin point at this temporary
       // prerender server (http://127.0.0.1:<port>); the live page must use
@@ -1048,7 +1090,7 @@ const prerenderCrawlerPages = async (pageDefs) => {
       if (!snapshot.text.includes(pageDef.snippet)) {
         throw new Error(`/${pageDef.route} is missing crawler text: ${pageDef.snippet}`);
       }
-      if (snapshot.text.includes('50,000')) {
+      if (snapshot.textWithoutPassage.includes('50,000')) {
         throw new Error(`/${pageDef.route} still contains unverifiable 50,000 copy.`);
       }
 

@@ -379,7 +379,9 @@ async function main() {
       for (const needle of needles) {
         assert.ok(html.includes(needle), `${route} must include crawler text: ${needle}`);
       }
-      assert.ok(!html.includes('50,000'), `${route} must not revive unverifiable user counts`);
+      // The typing passage in a test page's snapshot is exam text, not a site claim.
+      const siteCopy = html.replace(/<p class="sample-text">[\s\S]*?<\/p>/g, '');
+      assert.ok(!siteCopy.includes('50,000'), `${route} must not revive unverifiable user counts`);
       assert.match(html, /<link\b[^>]*href="\/static\/css\/main\.[^"]+\.css"/, `${route} keeps the main stylesheet`);
       if (!['/about-us', '/contact-us', '/support', '/privacy-policy', '/terms-of-service', '/faq'].includes(route)) {
         assert.ok(html.includes('data-route-asset'), `${route} must discover its lazy CSS/chunks before JavaScript`);
