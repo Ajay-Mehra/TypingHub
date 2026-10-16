@@ -113,6 +113,7 @@ async function runTests() {
     await runCoursePassageGateTests(assert);
     await runAccountSecurityTests(assert);
     runTrustedProxyTests(assert);
+    await require('./gone_urls.test').runGoneUrlTests(assert);
     await runDbBackupTests(assert);
     await runCertificateAttemptTests(assert);
     await runCourseLevelAttemptTests(assert);

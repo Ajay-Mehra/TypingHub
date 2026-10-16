@@ -38,8 +38,8 @@ import AdSlot from '../components/common/AdSlot';
 import './LiveTypingTest.css';
 
 const TELEGRAM_URL = 'https://t.me/TypingHubOfficial';
-const PAGE_TITLE = 'Live Typing Test — Free Daily Test for Upcoming Exams | TypingHub';
-const PAGE_DESCRIPTION = 'A free timed typing test opens every day in a fixed IST window for exams whose typing test is coming up. Attempt it and see your speed and accuracy report straight away.';
+const PAGE_TITLE = 'Live Typing Test Today – Free Daily Mock for SSC, Court & Police';
+const PAGE_DESCRIPTION = 'Free live typing test every day in a fixed IST window for exams whose skill test is coming up. Same passage for everyone, instant speed and accuracy report.';
 
 // Live-test FAQ — one source for the visible list and the FAQPage schema.
 const liveFaqs = [
@@ -164,7 +164,7 @@ const LiveTypingTest: React.FC = () => {
         <meta property="og:url" content="https://typinghub.in/live-typing-test" />
         <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Live Typing Test — Free Daily Test for Upcoming Exams" />
+        <meta name="twitter:title" content="Live Typing Test Today – Free Daily Mock for SSC, Court &amp; Police" />
         <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
         <script type="application/ld+json">
           {JSON.stringify({

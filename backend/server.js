@@ -434,6 +434,8 @@ app.get('/pricing.md', (req, res, next) => {
 app.use(frontendRedirects);
 // /blog/<renamed-slug> -> 301 to the post's current slug.
 app.use(require('./middleware/blogSlugRedirects').blogSlugRedirects);
+// Old URLs removed on purpose (old Next.js assets, /hi, deleted posts/products) -> 410.
+app.use(require('./middleware/goneUrls').goneUrls);
 
 // Serve static frontend build assets if available
 if (fs.existsSync(BUILD_FRONTEND_DIR)) {

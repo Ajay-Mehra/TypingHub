@@ -124,8 +124,8 @@ const pages = {
     canonical: 'https://typinghub.in/certificate-verification'
   },
   'live-typing-test': {
-    title: 'Live Typing Test — Free Daily Test for Upcoming Exams | TypingHub',
-    description: 'A free timed typing test opens every day in a fixed IST window for exams whose typing test is coming up. Attempt it and see your speed and accuracy report straight away.',
+    title: 'Live Typing Test Today – Free Daily Mock for SSC, Court & Police',
+    description: 'Free live typing test every day in a fixed IST window for exams whose skill test is coming up. Same passage for everyone, instant speed and accuracy report.',
     canonical: 'https://typinghub.in/live-typing-test'
   },
   'partners': {
@@ -139,13 +139,13 @@ const pages = {
     canonical: 'https://typinghub.in/ssc-cgl-test'
   },
   'ssc-chsl-test': {
-    title: 'SSC CHSL Typing Test in Hindi & English — Free Skill Test Practice | TypingHub',
-    description: 'Practice SSC CHSL typing mock test with actual layout, evaluation rules, and standard speed parameters.',
+    title: 'SSC CHSL Typing Test 2026 – Free LDC/JSA Mock, 10 Min',
+    description: 'Free SSC CHSL typing test for LDC/JSA: 10 minutes at 35 WPM English or 30 WPM Hindi in Mangal. DEO data-entry practice too. Instant WPM, accuracy and mistakes report.',
     canonical: 'https://typinghub.in/ssc-chsl-test'
   },
   'rrb-ntpc-test': {
-    title: 'RRB NTPC Typing Test in Hindi & English — Free Railway Skill Test Practice | TypingHub',
-    description: 'Prepare for RRB NTPC typing skill test with simulated exam keyboard engine and high-standard practice passages.',
+    title: 'RRB NTPC Typing Test 2026 – Free CBTST Mock, 10 Min',
+    description: "Free RRB NTPC typing test (CBTST): 10 minutes at 30 WPM English or 25 WPM Hindi in Kruti Dev or Mangal, Backspace off, scored by RRB's 5% rule. Instant report.",
     canonical: 'https://typinghub.in/rrb-ntpc-test'
   },
   'typing-test': {

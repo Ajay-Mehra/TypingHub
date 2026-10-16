@@ -18,8 +18,8 @@ const examUniqueCopy = {
   },
   'ssc-chsl-test': {
     "heading": "SSC CHSL Typing Test",
-    "pageTitle": "SSC CHSL Typing Test in Hindi & English — Free Skill Test Practice | TypingHub",
-    "description": "Free SSC CHSL typing practice for LDC/JSA and DEO preparation, with speed targets, timed practice, error feedback and official notice references.",
+    "pageTitle": "SSC CHSL Typing Test 2026 – Free LDC/JSA Mock, 10 Min",
+    "description": "Free SSC CHSL typing test for LDC/JSA: 10 minutes at 35 WPM English or 30 WPM Hindi in Mangal. DEO data-entry practice too. Instant WPM, accuracy and mistakes report.",
     "whatDiffers": [
       "LDC/JSA and DEO have different patterns: the cited CHSL 2026 notice gives LDC/JSA a 10-minute typing task and DEO a 15-minute skill test.",
       "For LDC/JSA, 35 WPM English is about 10,500 KDPH and 30 WPM Hindi is about 9,000 KDPH. The application’s chosen medium matters.",
@@ -31,8 +31,8 @@ const examUniqueCopy = {
   },
   'rrb-ntpc-test': {
     heading: 'RRB NTPC Typing Test',
-    pageTitle: 'RRB NTPC Typing Test in Hindi & English — Free Railway Skill Test Practice | TypingHub',
-    description: 'RRB NTPC CBTST practice: 10 minutes at 30 WPM English or 25 WPM Hindi in Kruti Dev or Mangal. Check your CEN for the exact editing-key and layout rules.',
+    pageTitle: 'RRB NTPC Typing Test 2026 – Free CBTST Mock, 10 Min',
+    description: "Free RRB NTPC typing test (CBTST): 10 minutes at 30 WPM English or 25 WPM Hindi in Kruti Dev or Mangal, Backspace off, scored by RRB's 5% rule. Instant report.",
     whatDiffers: [
       'Railway CBTST turns Backspace and most editing keys off. SSC and most court pages still allow correction. If you practise only with Backspace, the railway hall feels like a different exam.',
       'Hindi practice here uses Kruti Dev or Mangal fonts; confirm the keyboard layout in your CEN. Speed is 30 WPM English or 25 WPM Hindi over 10 minutes for clerk-typist posts.',
@@ -221,8 +221,8 @@ const examUniqueCopy = {
   },
   'mp-cpct-test': {
     heading: 'MP CPCT Typing Test',
-    pageTitle: 'MP CPCT Typing Test in Hindi & English — Free 15-Minute Practice | TypingHub',
-    description: 'MP CPCT is a 7-year computer-proficiency certificate: 15 minutes English at 30 WPM and 15 minutes Hindi at 20 WPM on Mangal Inscript or Remington.',
+    pageTitle: 'CPCT Typing Test 2026 – Free Hindi & English Mock, 15 Min',
+    description: 'Free CPCT typing test: 15 minutes English (30 WPM) and Hindi (20 WPM) in Mangal Inscript or Remington. Instant net WPM, accuracy and mistakes report. No sign-up.',
     whatDiffers: [
       'CPCT is a reusable state certificate, not a one-post skill test. The scorecard stays valid for 7 years and is reused across MP assistant, steno-typist, and DEO recruitments.',
       'Hindi minimum is 20 WPM, lower than the 25–30 WPM practice targets on other Hindi pages here, but each language lasts 15 minutes and sits beside a computer-proficiency paper.',
