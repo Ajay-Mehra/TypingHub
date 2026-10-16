@@ -221,7 +221,7 @@ const examUniqueCopy = {
   },
   'mp-cpct-test': {
     heading: 'MP CPCT Typing Test',
-    pageTitle: 'CPCT Typing Test 2026 – Free Hindi & English Mock, 15 Min',
+    pageTitle: 'MP CPCT Typing Test 2026 – Free Hindi & English Mock, 15 Min',
     description: 'Free CPCT typing test: 15 minutes English (30 WPM) and Hindi (20 WPM) in Mangal Inscript or Remington. Instant net WPM, accuracy and mistakes report. No sign-up.',
     whatDiffers: [
       'CPCT is a reusable state certificate, not a one-post skill test. The scorecard stays valid for 7 years and is reused across MP assistant, steno-typist, and DEO recruitments.',

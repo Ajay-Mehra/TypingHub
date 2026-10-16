@@ -470,9 +470,11 @@ const agentReadinessMiddleware = async (req, res, next) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Referrer-Policy', 'no-referrer');
-  } else if (pathname === '/competition-results' || pathname === '/photo-credits') {
-    // Weekly results are temporary and the photo credits are a thin list:
-    // keep both out of the index but follow links.
+  } else if (pathname === '/competition-results' || pathname === '/photo-credits'
+    || /^\/(docs|developers|api-docs)\/?$/.test(pathname)) {
+    // Weekly results are temporary, the photo credits are a thin list and the
+    // API docs (three aliases of one page) are for developers and agents, not
+    // search: keep them out of the index but follow links.
     res.setHeader('X-Robots-Tag', 'noindex, follow');
   }
   let html = getFrontendHtml(pathname);
