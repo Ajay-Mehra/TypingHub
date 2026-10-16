@@ -1317,6 +1317,9 @@ const Home: React.FC = () => {
         competitionStatus={competitionStatus}
       />
 
+      {/* Desktop banner under the hero ticker (phones get an Auto ad here). */}
+      <AdSlot kind="top-banner" />
+
       {/* 1. Practice tools — primary entry points */}
       <section className="home-section services-section" aria-labelledby="home-tools-heading">
         <div className="about-section-head">

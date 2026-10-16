@@ -29,6 +29,26 @@
   color: #94a3b8;
 }
 
+/* Home top banner, right under the hero ticker (desktop only). Its height is
+   reserved from the first paint so the sections below do not jump when the
+   ad loads; an unfilled or unanswered unit gives the space back. */
+.th-ad-slot.th-ad-slot--top-banner {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .th-ad-slot.th-ad-slot--top-banner {
+    display: block;
+    min-height: 116px;
+    margin: 20px auto 6px;
+  }
+
+  .th-ad-slot.th-ad-slot--top-banner:has(ins[data-ad-status='unfilled']),
+  .th-ad-slot.th-ad-slot--top-banner.is-released {
+    display: none;
+  }
+}
+
 /* Below the typing test (desktop only): a clear gap from the test's buttons,
    and room reserved while the unit loads so the guide below does not jump. */
 .th-ad-slot--below-test {

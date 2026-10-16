@@ -46,6 +46,11 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
+  // Other origins (AdSense, Analytics, fonts, CDNs): leave them to the browser.
+  // Passing them through respondWith(fetch()) only added a hop to every ad
+  // request and hid them from the page's own network handling.
+  if (url.origin !== self.location.origin) return;
+
   // Hashed CRA assets under /static/ — safe to cache; filenames change each build.
   if (url.pathname.startsWith('/static/')) {
     event.respondWith(

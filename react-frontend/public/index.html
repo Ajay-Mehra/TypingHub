@@ -253,6 +253,11 @@
     
     <!-- Google AdSense - Deferred off the critical path, bounded so crawlers still see it -->
     <meta name="google-adsense-account" content="ca-pub-9840881106215536">
+    <!-- Resolve the ad servers early (DNS only, no open connection), so the
+         deferred AdSense script and its first ads start sooner. -->
+    <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
+    <link rel="dns-prefetch" href="https://googleads.g.doubleclick.net">
+    <link rel="dns-prefetch" href="https://tpc.googlesyndication.com">
     <meta name="google-site-verification" content="GeWuv075z7opeZWBYOkalRgVJGvObc4RWitRmHxf_ws">
     <script>
       (function deferThirdParties() {
