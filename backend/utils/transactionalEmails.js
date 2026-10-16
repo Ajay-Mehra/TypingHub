@@ -200,8 +200,8 @@ function coursePurchaseMail({ name, courseTitle, amountPaise, originalPaise, cou
     ['Access valid until', expiresAt ? formatDate(expiresAt) : 'No expiry date']
   ];
   const body = renderEmail({
-    eyebrow: renewal ? 'Course renewal' : (free ? 'Course enrolment' : 'Course purchase'),
-    context: renewal ? 'Renewal receipt' : (free ? 'Enrolment confirmation' : 'Payment receipt'),
+    eyebrow: renewal ? 'Course renewal' : (free ? 'Course enrollment' : 'Course purchase'),
+    context: renewal ? 'Renewal receipt' : (free ? 'Enrollment confirmation' : 'Payment receipt'),
     title: renewal ? 'Your course access has been extended' : (free ? 'Your course is ready' : 'Thank you for your purchase'),
     blocks: [
       hello(who),

@@ -315,8 +315,8 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
                   <p className="course-enroll-validity">
                     <FontAwesomeIcon icon={faCalendarCheck} aria-hidden="true" />
                     {accessUntil
-                      ? `Access for ${formatAccessPeriod(validityMonths)}: enrol today and it stays open until ${accessUntil}.`
-                      : `Access for ${formatAccessPeriod(validityMonths)} from the day you enrol.`}
+                      ? `Access for ${formatAccessPeriod(validityMonths)}: enroll today and it stays open until ${accessUntil}.`
+                      : `Access for ${formatAccessPeriod(validityMonths)} from the day you enroll.`}
                   </p>
                 )}
               </div>
@@ -392,18 +392,16 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
               </button>
             </section>
           </div>
-        ) : (
+        ) : isSuperAdmin ? (
+          // Students see no "Access until" line above the test: the validity is
+          // already on their course card (owner, 16 Oct 2026).
           <div className="th-scope course-enroll-scope">
             <p className="course-access-line" role="note">
               <FontAwesomeIcon icon={faCalendarCheck} aria-hidden="true" />
-              {isSuperAdmin
-                ? 'Admin preview: progress and certificates are saved only for student accounts.'
-                : ownExpiry
-                  ? `Access until ${formatLongDate(ownExpiry)}${viaPass ? ' · via All Courses Access' : ''}`
-                  : `Access unlocked${viaPass ? ' · via All Courses Access' : ''}`}
+              Admin preview: progress and certificates are saved only for student accounts.
             </p>
           </div>
-        )}
+        ) : null}
         <TypingEngine
           config={config}
           onTestComplete={handleTestComplete}
@@ -429,7 +427,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
               <li>Use a short custom drill for those words, punctuation marks or key combinations.</li>
               <li>Return to a new full passage and compare completion and accuracy before increasing your pace.</li>
             </ol>
-            <p>The course provides practice access, not an official SSC assessment or a guarantee of qualification. Enrolment details come from the current catalogue; an unavailable price means checkout is unavailable until that information loads.</p>
+            <p>The course provides practice access, not an official SSC assessment or a guarantee of qualification. Enrollment details come from the current catalogue; an unavailable price means checkout is unavailable until that information loads.</p>
             <p><Link to={`/${courseId}-test`}>Try the free {courseId === 'ssc-cgl' ? 'CGL DEST' : 'CHSL'} test first</Link>{' · '}<Link to="/refund-policy">Read the refund policy</Link></p>
           </section>
         </div>

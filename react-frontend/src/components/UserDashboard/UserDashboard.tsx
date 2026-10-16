@@ -955,7 +955,7 @@ const Dashboard: React.FC = () => {
                 <div className="udb-no-results">
                   <span className="udb-empty-icon"><FontAwesomeIcon icon={faGraduationCap} /></span>
                   <h3 className="udb-empty-title">No enrolled courses yet</h3>
-                  <p>Enrol in a course and it will appear here with your progress and validity.</p>
+                  <p>Enroll in a course and it will appear here with your progress and validity.</p>
                   <button className="udb-action-btn" onClick={() => setCurrentView('home')}>
                     <FontAwesomeIcon icon={faGraduationCap} />
                     Browse Courses

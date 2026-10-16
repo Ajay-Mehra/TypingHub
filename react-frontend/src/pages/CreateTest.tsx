@@ -522,6 +522,9 @@ const CreateTest = () => {
               </button>
             }
           />
+          {/* Right under the running test (owner, 16 Oct 2026). Desktop only,
+              with a clear gap from the test's buttons (AdSlot below-test). */}
+          <AdSlot kind="below-test" />
           <div className="create-test-page th-scope" style={{ minHeight: 'auto', paddingTop: '28px' }}>
             <div className="lt-container">
               <InfoSections
@@ -857,6 +860,10 @@ const CreateTest = () => {
               </div>
             </div>
           </div>
+
+          {/* Right under the passage generator (owner, 16 Oct 2026), spaced
+              away from the Start button. */}
+          <AdSlot kind="display" className="th-ad-slot--spaced" />
 
           {/* ── 2. Information & Reference Sections Below Tool ── */}
           <InfoSections

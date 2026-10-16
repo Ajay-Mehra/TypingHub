@@ -49,6 +49,12 @@
   }
 }
 
+/* A unit right under a tool's main button: keep a wider gap above it so a
+   tap on the button never lands on the ad. */
+.th-ad-slot.th-ad-slot--spaced:has(ins[data-ad-status='filled']) {
+  margin-top: 32px;
+}
+
 /* Below the typing test (desktop only): a clear gap from the test's buttons,
    and room reserved while the unit loads so the guide below does not jump. */
 .th-ad-slot--below-test {

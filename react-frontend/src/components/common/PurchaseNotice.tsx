@@ -38,7 +38,7 @@ const PurchaseNotice: React.FC<{ notice: PurchaseNoticeData; onClose: () => void
     title = 'All Courses Access is active';
     text = `Every course is now open${until}: the Complete Typing Course and all exam courses.`;
   } else {
-    title = 'Enrolment successful';
+    title = 'Enrollment successful';
     text = `${notice.title || 'Your course'} is open${until}.`;
   }
 

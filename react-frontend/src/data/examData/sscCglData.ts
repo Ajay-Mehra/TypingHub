@@ -356,7 +356,7 @@ export const sscCglData: ExamInfoData = {
     },
     {
       "q": "Is there a separate course for CGL practice?",
-      "a": "The SSC CGL course offers additional practice through the course page. You can use this free test before deciding whether to enrol."
+      "a": "The SSC CGL course offers additional practice through the course page. You can use this free test before deciding whether to enroll."
     }
   ],
   relatedTests: [

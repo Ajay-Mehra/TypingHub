@@ -17,8 +17,7 @@ import {
   faHourglassHalf,
   faKeyboard,
   faPaperPlane,
-  faPlay,
-  faShareFromSquare
+  faPlay
 } from '@fortawesome/free-solid-svg-icons';
 import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import SectionHead from '../components/common/SectionHead';
@@ -180,7 +179,7 @@ const LiveTypingTest: React.FC = () => {
         </script>
       </Helmet>
 
-      <div className="live-typing-test-page th-scope">
+      <div className="live-typing-test-page lt-page--list th-scope">
         <div className="lt-inner">
 
           {/* 1. Today's and upcoming live tests. Carries the page's only h1. */}
@@ -275,7 +274,7 @@ const LiveTypingTest: React.FC = () => {
                                 onClick={() => handleShare(exam)}
                                 aria-label={`Share the ${exam.name} live typing test`}
                               >
-                                <FontAwesomeIcon icon={faShareFromSquare} aria-hidden="true" /> Share
+                                Share
                               </button>
                             </div>
                           </td>

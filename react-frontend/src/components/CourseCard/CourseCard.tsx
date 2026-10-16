@@ -37,7 +37,8 @@ interface CourseCardProps {
   onAction: (course: Course) => void;
   /** Purchases are still loading: show neither a price nor "Enroll Now". */
   loading?: boolean;
-  /** Access comes from the All Courses Access pass (expiryDate is the pass's). */
+  /** Access comes from the All Courses Access pass (expiryDate is the pass's).
+   *  The card shows the same validity either way (owner, 16 Oct 2026). */
   viaPass?: boolean;
 }
 
@@ -49,7 +50,6 @@ const CourseCard: React.FC<CourseCardProps> = ({
   expiryDate,
   onAction,
   loading = false,
-  viaPass = false,
 }) => {
   const navigate = useNavigate();
 
@@ -161,10 +161,8 @@ const CourseCard: React.FC<CourseCardProps> = ({
           </div>
         ) : (
           <div className="course-card__price-block course-card__validity-block">
-            <span className="course-card__validity">{viaPass ? 'Included in All Access' : validity.label}</span>
-            {viaPass && validity.to ? (
-              <span className="course-card__validity-dates"><span>{`until ${validity.to}`}</span></span>
-            ) : validity.to && (
+            <span className="course-card__validity">{validity.label}</span>
+            {validity.to && (
               <span className="course-card__validity-dates">
                 {validity.from && <span>{`${validity.from} –`}</span>}
                 {' '}

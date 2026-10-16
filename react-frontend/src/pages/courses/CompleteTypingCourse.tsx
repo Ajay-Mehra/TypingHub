@@ -379,7 +379,7 @@ const SalesView: React.FC<SalesViewProps> = ({ isExpired, priceLabel, validityMo
             </div>
             <p className="ctc-validity">
               <FontAwesomeIcon icon={faCalendarCheck} aria-hidden="true" />
-              {priceLabel ? `Access for ${formatAccessPeriod(validityMonths)} from the day you enrol.` : 'Loading the current price…'}
+              {priceLabel ? `Access for ${formatAccessPeriod(validityMonths)} from the day you enroll.` : 'Loading the current price…'}
             </p>
           </div>
           <div className="ctc-hero-logo" aria-hidden="true">
@@ -487,6 +487,7 @@ const SalesView: React.FC<SalesViewProps> = ({ isExpired, priceLabel, validityMo
 
 interface DashboardProps {
   isSuperAdmin: boolean;
+  /** Not shown any more: the validity is on the course card (owner, 16 Oct 2026). */
   accessUntil: string | null;
   /** Access comes from the All Courses Access pass. */
   viaPass?: boolean;
@@ -494,7 +495,7 @@ interface DashboardProps {
   onOpenCertificate: (result: { wpm: number; accuracy: number } | null) => void;
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ isSuperAdmin, accessUntil, viaPass = false, progressVersion, onOpenCertificate }) => {
+const Dashboard: React.FC<DashboardProps> = ({ isSuperAdmin, progressVersion, onOpenCertificate }) => {
   const [track, setTrack] = useState<CourseTrack>(readStoredTrack);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
@@ -598,7 +599,6 @@ const Dashboard: React.FC<DashboardProps> = ({ isSuperAdmin, accessUntil, viaPas
           <p className="ctc-tagline">{TAGLINE}</p>
         </div>
         <div className="ctc-dash-head-meta">
-          {accessUntil && <span className="ctc-meta-chip"><FontAwesomeIcon icon={faCalendarCheck} aria-hidden="true" /> Access until {accessUntil}{viaPass ? ' · via All Courses Access' : ''}</span>}
           {isSuperAdmin && <span className="ctc-meta-chip">Admin preview: progress and certificates are saved only for student accounts</span>}
           <span className="ctc-meta-chip"><FontAwesomeIcon icon={faStar} aria-hidden="true" /> {views.reduce((s, v) => s + v.stars.got, 0)} stars earned</span>
         </div>

@@ -41,6 +41,40 @@
   box-sizing: border-box;
 }
 
+/* Schedule page on desktop: a narrower column with free space on both sides,
+   where AdSense side rail ads can sit (owner, 16 Oct 2026). The live exam's
+   own test page keeps the full width. */
+@media (min-width: 1024px) {
+  .live-typing-test-page.lt-page--list .lt-inner {
+    max-width: 1100px;
+  }
+
+  .live-typing-test-page.lt-page--list .gov-exam-details-table th,
+  .live-typing-test-page.lt-page--list .gov-table-time,
+  .live-typing-test-page.lt-page--list .gov-table-date,
+  .live-typing-test-page.lt-page--list .gov-table-duration {
+    white-space: nowrap;
+  }
+
+  .live-typing-test-page.lt-page--list .gov-exam-details-table th,
+  .live-typing-test-page.lt-page--list .gov-exam-details-table td {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .live-typing-test-page.lt-page--list .exam-name-td .gov-table-link-btn,
+  .live-typing-test-page.lt-page--list .exam-name-td .gov-table-text-disabled {
+    font-size: 13.5px;
+  }
+
+  /* Compact Share: text only, smaller box. */
+  .live-typing-test-page.lt-page--list .gov-table-btn-share {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}
+
 /* Section shell — identical recipe to the home page */
 .live-typing-test-page .lt-section {
   width: 100%;
