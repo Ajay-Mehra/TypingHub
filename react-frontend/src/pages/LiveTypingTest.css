@@ -41,14 +41,13 @@
   box-sizing: border-box;
 }
 
-/* Schedule section on desktop: only the live exams table narrows, leaving
-   free space at its sides (owner, 16 Oct 2026). The rest of the page and the
-   live exam's own test page keep the full width. */
+/* Schedule page on desktop: every section shares one 1100px column, so the
+   free space on both sides runs the whole page and AdSense side rail ads,
+   which scroll with the page, never overlap a section (owner, 16 Oct 2026).
+   The live exam's own test page keeps the full width. */
 @media (min-width: 1024px) {
-  .live-typing-test-page.lt-page--list .lt-inner > .lt-section:first-child {
+  .live-typing-test-page.lt-page--list .lt-inner {
     max-width: 1100px;
-    margin-left: auto;
-    margin-right: auto;
   }
 
   .live-typing-test-page.lt-page--list .gov-exam-details-table th,
@@ -73,6 +72,64 @@
   .live-typing-test-page.lt-page--list .exam-name-td .lt-status {
     margin-top: 2px;
     font-size: 11.5px;
+  }
+
+  /* Compact page in the narrower column (owner, 16 Oct 2026): slightly
+     smaller card titles and copy, tighter cards and sections, so the
+     sections are not taller than before. */
+  .live-typing-test-page.lt-page--list {
+    --fs-h3: 15px;
+    --fs-card: 13px;
+  }
+
+  .live-typing-test-page.lt-page--list .lt-section {
+    padding: 20px 24px;
+  }
+
+  .live-typing-test-page.lt-page--list .th-card {
+    padding: 16px 16px 14px;
+  }
+
+  .live-typing-test-page.lt-page--list .th-card .th-icon {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 8px;
+    font-size: 16px;
+  }
+
+  .live-typing-test-page.lt-page--list .th-card .th-pill {
+    margin-bottom: 6px;
+  }
+
+  .live-typing-test-page.lt-page--list .th-card p {
+    line-height: 1.5;
+  }
+
+  .live-typing-test-page.lt-page--list .th-card .th-btn {
+    margin-top: 12px;
+  }
+
+  /* Check Before You Start: four narrow cards, so a touch smaller copy. */
+  .live-typing-test-page.lt-page--list .lt-check-grid .th-card h3 {
+    font-size: 14px;
+  }
+
+  .live-typing-test-page.lt-page--list .lt-check-grid .th-card p {
+    font-size: 12.5px;
+  }
+
+  /* FAQ cards: tighter padding and answer copy. */
+  .live-typing-test-page.lt-page--list .th-faq-item {
+    padding: 13px 16px;
+  }
+
+  .live-typing-test-page.lt-page--list .th-faq-summary h3 {
+    font-size: 14px;
+  }
+
+  .live-typing-test-page.lt-page--list .th-faq-answer {
+    font-size: 12.5px;
+    line-height: 1.5;
   }
 
   /* Compact Share: text only, smaller box. */
