@@ -701,7 +701,7 @@ const defaultCourses = [
   {
     courseId: 'uksssc-ja',
     title: 'UKSSSC Junior Assistant Typing Course',
-    description: 'Hindi typing practice for UKSSSC Junior Assistant on the Kruti Dev 010 keys in 10-minute timed sessions toward the 4,000 KDPH minimum, with English practice too.',
+    description: 'Hindi typing practice for UKSSSC Junior Assistant on the Kruti Dev 010 keys in 10-minute timed sessions toward the 4,000 KDPH minimum.',
     originalPrice: 199,
     discountedPrice: 99,
     validityMonths: 6,
@@ -710,7 +710,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faKeyboard',
     features: [
-      '250+ premium passages (150+ English, 100+ Hindi)',
+      '100+ premium Hindi passages sized to the test',
       'Hindi on the Kruti Dev 010 keys, typed as Unicode',
       '10-minute exam-style timer with a 14 WPM (about 4,200 KDPH) target',
       'Speed, accuracy and mistake report after every attempt',
@@ -729,7 +729,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faShieldAlt',
     features: [
-      '250+ premium passages (150+ English, 100+ Hindi)',
+      '100+ premium Hindi passages sized to the test',
       '30-minute Hindi sessions with a 20 WPM target',
       'Remington GAIL or Inscript, as in CPCT',
       'Speed, accuracy and mistake report after every attempt',
@@ -748,7 +748,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faKeyboard',
     features: [
-      '250+ premium passages (150+ English, 100+ Hindi)',
+      '300+ premium passages (200+ English, 100+ Hindi)',
       '10-minute exam-style timer',
       'Reported targets: 30 WPM Hindi, 40 WPM English (Unicode Hindi)',
       'Speed, accuracy and mistake report after every attempt',
@@ -767,7 +767,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faShieldAlt',
     features: [
-      '150+ premium English passages',
+      '200+ premium English passages',
       '10-minute exam-style timer with a 30 WPM target',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
