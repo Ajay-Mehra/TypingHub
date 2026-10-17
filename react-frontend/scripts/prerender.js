@@ -487,11 +487,26 @@ const registerKeywordPages = () => {
 
 // Read the same explicit metadata used by the course components, so crawler
 // shells do not retain stale descriptions or omit newly added public courses.
+const COURSE_PASSAGE_COUNTS = (() => {
+  const source = fs.readFileSync(path.join(FRONTEND_DIR, 'src/utils/coursePassages.ts'), 'utf8');
+  const counts = {};
+  for (const [, id, en, hi] of source.matchAll(/'([a-z0-9-]+)': \{ en: (\d+), hi: (\d+) \}/g)) counts[id] = Number(en) + Number(hi);
+  return counts;
+})();
+const coursePassageTotal = id => {
+  if (!(id in COURSE_PASSAGE_COUNTS)) throw new Error(`prerender: no COURSE_PASSAGES row for ${id}`);
+  return `${Math.floor(COURSE_PASSAGE_COUNTS[id] / 10) * 10}+`;
+};
+
 const registerCoursePages = () => {
   const directory = path.join(FRONTEND_DIR, 'src/pages/courses');
   for (const filename of fs.readdirSync(directory).filter(name => name.endsWith('Course.tsx'))) {
     const source = fs.readFileSync(path.join(directory, filename), 'utf8');
-    const prop = name => source.match(new RegExp(`${name}="([^"]+)"`))?.[1];
+    // seoDescription may be a template using coursePassageTotal('id'); fill it
+    // from the same COURSE_PASSAGES counts the component renders.
+    const prop = name => source.match(new RegExp(`${name}="([^"]+)"`))?.[1]
+      ?? source.match(new RegExp(`${name}=\\{\`([^\`]+)\`\\}`))?.[1]
+        ?.replace(/\$\{coursePassageTotal\('([^']+)'\)\}/g, (_, id) => coursePassageTotal(id));
     const canonicalPath = prop('canonicalPath');
     const courseId = prop('courseId');
     if (!canonicalPath || !courseId || !prop('seoTitle') || !prop('seoDescription')) continue;
