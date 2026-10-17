@@ -16,7 +16,9 @@ const LANGUAGES = ['English', 'Hindi'];
 const LIMITS = {
   name: 120,
   passage: 20000,
-  passages: 20,
+  // One passage a day: up to 150 lets a live test run about five months
+  // without repeating (owner, 17 Oct 2026: at least 50 per test).
+  passages: 150,
   minDuration: 1,
   maxDuration: 60
 };

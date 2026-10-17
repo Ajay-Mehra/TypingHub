@@ -400,7 +400,7 @@ const LiveExamsPanel: React.FC<Props> = ({
               <button type="button" onClick={cleanPassages} className="quick-tool-btn" title="Remove double spaces and extra line breaks">
                 <FontAwesomeIcon icon={faMagic} /> Clean Spaces
               </button>
-              {form.passages.length < 10 && (
+              {form.passages.length < 150 && (
                 <button type="button" onClick={() => setField('passages', [...form.passages, ''])} className="quick-tool-btn">
                   <FontAwesomeIcon icon={faPlus} /> Add Passage
                 </button>
