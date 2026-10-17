@@ -51,10 +51,14 @@ describe('needsFreshAdPage', () => {
   const withScript = { getElementById: (id: string) => (id === 'th-google-adsense' ? ({} as HTMLElement) : null) };
   const noScript = { getElementById: () => null };
 
-  test('a test or ad-free page reached in-app after ads started elsewhere reloads', () => {
-    expect(needsFreshAdPage('/ssc-cgl-test', win('/'), withScript)).toBe(true);
-    expect(needsFreshAdPage('/typing-test', win('/blog'), withScript)).toBe(true);
+  test('an ad-free page reached in-app after ads started elsewhere reloads', () => {
     expect(needsFreshAdPage('/courses/ssc-cgl', win('/'), withScript)).toBe(true);
+    expect(needsFreshAdPage('/typing-course', win('/blog'), withScript)).toBe(true);
+  });
+
+  test('a typing test opens in-app without a reload (anchor ads are off site-wide)', () => {
+    expect(needsFreshAdPage('/ssc-cgl-test', win('/'), withScript)).toBe(false);
+    expect(needsFreshAdPage('/typing-test', win('/blog'), withScript)).toBe(false);
   });
 
   test('no reload before ads load, on the page that loaded them, or on ordinary pages', () => {

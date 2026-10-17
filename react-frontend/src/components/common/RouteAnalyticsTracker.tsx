@@ -17,7 +17,7 @@ const RouteAnalyticsTracker: React.FC = () => {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     // Ads from the previous page must not follow the visitor onto an
-    // ad-free page or a typing test, and AdSense does not allow hiding them
+    // ad-free page, and AdSense does not allow hiding them
     // (utils/adFreshLoad). Load the page afresh; it reports its own view.
     if (needsFreshAdPage(location.pathname)) {
       window.location.reload();
