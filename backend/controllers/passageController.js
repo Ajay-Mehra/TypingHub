@@ -874,10 +874,13 @@ const bulkRenamePassages = async (req, res) => {
       return res.status(409).json({ message: 'Some titles already belong to other passages', clashes });
     }
 
-    // A new title may still be another batch item's current title (a swap),
-    // which the unique index refuses mid-write. Park those items first.
-    const currentTitles = new Set(found.map(p => String(p.title).toLowerCase()));
-    const parked = items.filter(item => currentTitles.has(item.title.toLowerCase()));
+    // A new title may still be another batch item's current title (a swap or
+    // a hand-over), which the unique index refuses mid-write. Park the items
+    // that currently hold a wanted title first, so the title is free.
+    const wanted = new Set(items.map(item => item.title.toLowerCase()));
+    const parked = found
+      .filter(p => wanted.has(String(p.title).toLowerCase()))
+      .map(p => ({ id: String(p._id) }));
     if (parked.length) {
       await Passage.bulkWrite(parked.map(item => ({
         updateOne: { filter: { _id: item.id }, update: { $set: { title: `__renaming__ ${item.id}` } } }

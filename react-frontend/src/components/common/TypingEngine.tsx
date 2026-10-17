@@ -369,7 +369,9 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                     >
                       {passages.map((passage, index) => (
                         <option key={index} value={index}>
-                          {passage.title || `Passage ${index + 1}`}
+                          {/* A passage shared by several courses cannot carry each course's
+                              number in its title, so the menu numbers by position. */}
+                          {`${index + 1}. ${(passage.title || 'Passage').replace(/^\d+\.\s*/, '')}`}
                         </option>
                       ))}
                     </select>

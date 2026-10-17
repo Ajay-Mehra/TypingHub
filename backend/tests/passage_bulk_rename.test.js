@@ -72,6 +72,12 @@ async function runPassageBulkRenameTests() {
     assert.strictEqual(a.title, '2. Rural Roads');
     assert.strictEqual(b.title, '1. Digital India');
 
+    // Hand-over: a takes b's title while b moves on, a listed first.
+    res = await call([{ id: a._id, title: '1. Digital India' }, { id: b._id, title: '1. Digital India II' }]);
+    assert.strictEqual(res.statusCode, 200, 'a title can pass from one batch item to another');
+    assert.strictEqual(a.title, '1. Digital India');
+    assert.strictEqual(b.title, '1. Digital India II');
+
     res = await call([{ id: id(), title: 'Ghost' }]);
     assert.strictEqual(res.statusCode, 404);
     res = await call([]);
