@@ -8,7 +8,9 @@ const config = {
   testName: 'Bombay High Court',
   timeLimit: 600,
   passageCategory: 'Bombay High Court',
-  qualificationCriteria: { minWpm: 30, minAccuracy: 90 },
+  // Clerk applicants must already hold a 40 w.p.m. English certificate
+  // (advertisement dated 8 Dec 2025: 400 words in 10 minutes).
+  qualificationCriteria: { minWpm: 40, minAccuracy: 90 },
   // The page's speed and accuracy are TypingHub practice targets.
   evaluation: { practiceTarget: true },
 };

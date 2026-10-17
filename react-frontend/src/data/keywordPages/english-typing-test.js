@@ -56,7 +56,7 @@ module.exports = {
     {
       type: 'note',
       strong: 'English beside another language.',
-      text: 'SSC CHSL LDC/JSA: English at 35 WPM or Hindi at 30, fixed for good in the application form. MP CPCT tests both, 15 minutes each (English 30 NWPM). Bombay High Court may ask for English, Marathi or both.',
+      text: 'SSC CHSL LDC/JSA: English at 35 WPM or Hindi at 30, fixed for good in the application form. MP CPCT tests both, 15 minutes each (English 30 NWPM). Bombay High Court Clerk: English only, 400 words in 10 minutes.',
     },
     {
       type: 'table',
@@ -158,7 +158,7 @@ module.exports = {
     {
       topic: 'Exams',
       q: 'Which government exams have an English typing test only?',
-      a: 'SSC CGL DEST, SSC CHSL DEO, Supreme Court JCA, Delhi High Court JJA, SPA and PA, DSSSB JJA and the 2019 Punjab and Haryana clerk test. Bombay High Court may add Marathi.',
+      a: 'SSC CGL DEST, SSC CHSL DEO, Supreme Court JCA, Delhi High Court JJA, SPA and PA, DSSSB JJA the 2019 Punjab and Haryana clerk test and the Bombay High Court Clerk test (December 2025 advertisement).',
     },
     {
       topic: 'Speed',

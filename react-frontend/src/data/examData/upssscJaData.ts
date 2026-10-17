@@ -7,7 +7,7 @@ export const upssscJaData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'pwdAccommodations'],
   ...examUniqueCopy['upsssc-junior-assistant-test'],
   overview: [
-    "<strong>UPSSSC Junior Assistant typing practice</strong> provides short Hindi and English sessions for building speed and accuracy. Use the advertisement number on your application to find the correct skill-test instructions.",
+    "<strong>UPSSSC Junior Assistant typing practice</strong> provides short Hindi and English sessions for building speed and accuracy. For Advertisement 12-Exam/2024, the typing test is reported to start on <strong>13 November 2026</strong> (moved from 30 October), with admit cards issued separately; confirm on upsssc.gov.in. Use the advertisement number on your application to find the correct skill-test instructions.",
     "This tool uses a 5-minute timer with a 30 WPM and 85% accuracy practice target. Hindi preparation at 25 WPM is a useful separate drill. These settings are not a verified cutoff for every UPSSSC recruitment; confirm the required languages, duration, fonts and error penalties in the original notice."
   ],
   basicDetailsTitle: 'Basic Details',

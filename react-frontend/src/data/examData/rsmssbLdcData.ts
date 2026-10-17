@@ -7,8 +7,8 @@ export const rsmssbLdcData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['rsmssb-ldc-test'],
   overview: [
-    "<strong>RSSB (formerly RSMSSB) Clerk Grade-II / Junior Assistant typing practice</strong> helps build Hindi and English speed. Prepare for the separate efficiency component according to the scheme for your recruitment.",
-    "The practice tool here runs one 10-minute typing attempt with a 28 WPM and 85% accuracy target. It does not run or mark a complete RSSB Phase-II examination. The official archive lists the 2024 typing instructions; confirm marks, paper durations, correction rules and efficiency tasks in the relevant notice."
+    "<strong>RSSB (formerly RSMSSB) Clerk Grade-II / Junior Assistant typing practice</strong> helps build Hindi and English speed. Under RSSB’s Phase-II instructions of 12 December 2024, there are four 10-minute papers of 25 marks each: Hindi speed, English speed, Hindi efficiency and English efficiency. Each needs a minimum of 9 marks, and the candidate must clear all four.",
+    "The speed papers use a 500-word English and a 400-word Hindi passage. Each correct word earns 0.05 marks in English and 0.0625 in Hindi. Hindi is typed in DevLys 010, and Backspace works only until Space or Enter is pressed for the next word. The efficiency papers are in MS Word 2013 and MS Excel 2013. The practice tool here runs one 10-minute typing attempt with a 28 WPM and 85% accuracy target; it does not run or mark a complete Phase-II examination. Published coverage gives the 2026 written result as 28 September 2026; RSSB has not announced the typing test date."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -40,14 +40,26 @@ export const rsmssbLdcData: ExamInfoData = {
     {
       "icon": "⌨️",
       "label": "Efficiency component",
-      "value": "Separate preparation",
-      "sub": "Check the official task and software"
+      "value": "MS Word / Excel 2013",
+      "sub": "Two 10-minute papers, 15 questions per language"
     },
     {
       "icon": "⌨️",
       "label": "Official marks",
-      "value": "See the recruitment scheme",
+      "value": "25 per paper, minimum 9",
       "sub": "This tool does not award RSSB marks"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Speed passages",
+      "value": "500 words (Eng) / 400 words (Hin)",
+      "sub": "0.05 / 0.0625 marks per correct word"
+    },
+    {
+      "icon": "⌨️",
+      "label": "Hindi font and Backspace",
+      "value": "DevLys 010",
+      "sub": "Backspace stops once Space or Enter is pressed"
     }
   ],
   eligiblePosts: {
@@ -62,7 +74,7 @@ export const rsmssbLdcData: ExamInfoData = {
     "title": "Practice Scores and Recruitment Marks",
     "notes": [
       {
-        "text": "Confirm the speed and efficiency papers, minimum marks and final-merit calculation in your recruitment scheme."
+        "text": "The 2024 instructions require at least 9 of 25 marks in each of the four papers: about 180 correct English words or 144 correct Hindi words in a speed paper. SC/ST candidates get up to 5% relaxation in the minimum."
       },
       {
         "text": "Prepare for any Hindi and English components separately."
@@ -85,7 +97,7 @@ export const rsmssbLdcData: ExamInfoData = {
           "text": "Record clean speed and recurring errors across several passages."
         },
         {
-          "text": "Follow the permitted correction rules once confirmed in the instructions."
+          "text": "In the speed paper, correct a word before pressing Space or Enter; Backspace stops working after that."
         }
       ]
     },
@@ -93,10 +105,10 @@ export const rsmssbLdcData: ExamInfoData = {
       "title": "Efficiency preparation",
       "items": [
         {
-          "text": "Read the exact efficiency tasks listed for your recruitment."
+          "text": "The 2024 tasks covered paragraph formatting, paging, header, footer, font, background, table border, spacing and word replace."
         },
         {
-          "text": "Practise those tasks in the specified software or official mock where available."
+          "text": "Practise them in MS Word 2013 and MS Excel 2013; Ctrl+Z works, but copy-paste, right-click and Select All are disabled."
         },
         {
           "text": "Do not assume an ordinary WPM test covers the efficiency component."
@@ -137,7 +149,7 @@ export const rsmssbLdcData: ExamInfoData = {
       {
         "num": 2,
         "title": "Confirm Hindi input",
-        "text": "Check the font and keyboard layout; practise difficult combinations on that layout."
+        "text": "RSSB uses DevLys 010 on the standard typewriter keyboard; practise difficult combinations on the Kruti Dev keys here."
       },
       {
         "num": 3,

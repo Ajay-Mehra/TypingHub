@@ -7,25 +7,25 @@ export const bombayHighCourtData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['bombay-high-court-test'],
   overview: [
-    "<strong>Bombay High Court typing practice</strong> on this page uses a 10-minute session on legal text. Clerical and stenographer recruitments for the Bombay High Court and district courts in Maharashtra have included typing or skill tests, but each advertisement sets its own duration, language (English and/or Marathi), keyboard layout and marking.",
-    "The 30 WPM and 90% accuracy figures on this tool are TypingHub practice targets, not official qualifying standards. Confirm your post and recruitment year before choosing a practice pattern; TypingHub does not reproduce the official marking system."
+    "<strong>Bombay High Court Clerk typing practice</strong> on this page uses a 10-minute session on legal text. Under the Clerk advertisement dated 8 December 2025 (1,332 posts across the Principal Seat and the Nagpur and Aurangabad Benches), the typing test is in English on computer only: a 400-word passage in 10 minutes, 20 marks, with a minimum of 10. It comes after a 90-mark screening test and before a 40-mark viva-voce.",
+    "Applicants must already hold a 40 w.p.m. English typing certificate, so this page sets a 40 WPM practice target with 90% accuracy. News reports say the 16 August 2026 typing test was cancelled by a notice dated 29 August 2026; no re-test date had been announced by 17 October 2026. Stenographer and district-court posts publish their own skill rules. TypingHub does not reproduce the official marking system."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Practice duration', value: '10 minutes', sub: 'Default timer on this page' },
-    { icon: '⌨️', label: 'Practice speed', value: '30 WPM', sub: 'Tool target; check your recruitment notice' },
-    { icon: '🌐', label: 'Language preparation', value: 'English / Marathi', sub: 'Confirm the required language and keyboard layout' },
-    { icon: '🎯', label: 'Practice accuracy', value: '90%', sub: 'TypingHub target, not a universal recruitment cutoff' },
-    { icon: '📄', label: 'Report', value: 'Speed and error analysis', sub: 'Does not establish official marks' },
-    { icon: '🏛️', label: 'Recruitment scope', value: 'Post-specific', sub: 'Avoid mixing different advertisements' },
+    { icon: '⏱️', label: 'Clerk typing test', value: '10 minutes', sub: '400-word passage, typed on computer' },
+    { icon: '⌨️', label: 'Practice speed', value: '40 WPM', sub: 'Applicants must already hold a 40 w.p.m. English certificate' },
+    { icon: '🌐', label: 'Typing language', value: 'English only', sub: 'Marathi is a screening-test section, not a typing test' },
+    { icon: '🏆', label: 'Typing marks', value: '20 (minimum 10)', sub: 'Failing the typing test ends candidature' },
+    { icon: '🎯', label: 'Practice accuracy', value: '90%', sub: 'TypingHub target, not an official cutoff' },
+    { icon: '🏛️', label: 'Selection stages', value: 'Screening 90 / Typing 20 / Viva 40', sub: 'Clerk advertisement dated 8 December 2025' },
     { icon: '⚙️', label: 'Speed measure', value: 'Practice net WPM', sub: 'TypingHub calculation, not the official formula' },
-    { icon: '📢', label: 'Latest instructions', value: 'Authority and admit card', sub: 'Later instructions take precedence' }
+    { icon: '📢', label: 'Test status', value: 'Re-test date awaited', sub: '16 Aug 2026 test reported cancelled; check bombayhighcourt.nic.in' }
   ],
   eligiblePosts: {
     title: 'Check the Post Before Practising',
     posts: [
-      'Junior Clerk: consult the advertisement for your recruitment year',
+      'Clerk (Principal Seat, Nagpur and Aurangabad Benches): English typing test, 400 words in 10 minutes',
       'Stenographer (Higher / Lower Grade): separate skill-test instructions apply',
       'District court clerical posts in Maharashtra: check their own notice'
     ],
@@ -34,27 +34,27 @@ export const bombayHighCourtData: ExamInfoData = {
   qualifyingStandards: {
     title: 'Practice Scores and Official Qualification',
     notes: [
+      { text: 'The Clerk typing test is 20 marks with a minimum of 10, counted with the screening test (90 marks, minimum 45) and viva-voce (40 marks).' },
       { text: 'Use this page’s speed and accuracy report to find weaknesses in your typing.' },
-      { text: 'Use the High Court’s advertisement for qualifying speed, marks, how the typing score is used in selection, error allowance and accommodation conditions.' },
       { text: 'Do not convert practice error counts into an official examination score.', isWarning: true }
     ]
   },
   testPattern: {
     title: 'How to Use This Practice Page',
     card1: {
-      title: 'What to confirm in your advertisement',
+      title: 'What the Clerk advertisement sets',
       items: [
-        { text: 'The duration and approximate length of the typing passage.' },
-        { text: 'Whether English, Marathi or both are required, and which Marathi keyboard layout is used.' },
-        { text: 'Whether the typing test is qualifying only or carries marks, and how errors are treated.' }
+        { text: 'A 400-word English passage typed on computer in 10 minutes.' },
+        { text: 'The typing test carries 20 marks with a minimum of 10; failing it ends candidature.' },
+        { text: 'Check later notices for the re-test schedule and venue instructions.' }
       ]
     },
     card2: {
       title: 'How to use the 10-minute timer here',
       items: [
         { text: 'Treat finishing the passage inside the timer as the first goal, then reduce errors.' },
-        { text: 'At the 5-minute mark you should be past the halfway point of your target word count.' },
-        { text: 'If you need both languages, practise each separately before combining them.' }
+        { text: 'At the 5-minute mark you should be past 200 words to finish a 400-word passage.' },
+        { text: 'Practise names, dates and section numbers, which slow most candidates down.' }
       ]
     }
   },
@@ -81,14 +81,14 @@ export const bombayHighCourtData: ExamInfoData = {
     col1Tips: [
       { num: 1, title: 'Accuracy first', text: 'Hold your accuracy steady before pushing speed.' },
       { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions.' },
-      { num: 3, title: 'Touch typing', text: 'Learn home-row positions for English and for the Marathi layout named in your notice.' },
-      { num: 4, title: 'Build a margin', text: 'Practise a little above the speed your notice requires so exam-day nerves do not push you below it.' },
+      { num: 3, title: 'Touch typing', text: 'Learn home-row positions so you can read the passage without looking at the keys.' },
+      { num: 4, title: 'Build a margin', text: 'Practise a little above 40 WPM so exam-day nerves do not push you below it.' },
       { num: 5, title: 'Mock tests', text: 'Practise full 10-minute timed sessions regularly.' }
     ],
     col2Title: 'Content & Keyboard Tips',
     col2Tips: [
       { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing.' },
-      { num: 2, title: 'Marathi practice', text: 'Practise Marathi matras and compound letters if your notice requires Marathi typing.' },
+      { num: 2, title: 'Legal punctuation', text: 'Practise commas, brackets, full stops and capital letters as they appear in court orders.' },
       { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses.' },
       { num: 4, title: 'Familiar content', text: 'Practise with court orders, judgments and petitions.' },
       { num: 5, title: 'Error correction', text: 'Practise using Backspace efficiently without breaking rhythm, if your instructions permit it.' }
@@ -135,7 +135,7 @@ export const bombayHighCourtData: ExamInfoData = {
       items: [
         { badge: '✗', badgeType: 'warn', text: 'Practising only for speed without focusing on accuracy' },
         { badge: '✗', badgeType: 'warn', text: 'Looking at keyboard instead of screen/passage' },
-        { badge: '✗', badgeType: 'warn', text: 'Skipping Marathi matras and special characters during practice' }
+        { badge: '✗', badgeType: 'warn', text: 'Skipping punctuation and special characters during practice' }
       ]
     },
     card2: {
@@ -158,7 +158,7 @@ export const bombayHighCourtData: ExamInfoData = {
   proTips: {
     title: 'Reading Your 10-Minute Report',
     tips: [
-      { num: 1, title: 'Simulate your notice', text: 'Once your advertisement is out, practise the exact duration and language it describes.' },
+      { num: 1, title: 'Simulate the Clerk test', text: 'Practise full 10-minute English sessions and check whether you finish about 400 words.' },
       { num: 2, title: 'Split the session in two', text: 'Compare the words typed in the first and second five minutes. A large drop means you should train stamina before speed.' },
       { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors as you go and keep the rest of the run steady.' },
       { num: 4, title: 'Know the passage type', text: 'Practise court orders, petitions and judgments, which contain long words, names and section numbers.' },
@@ -168,19 +168,9 @@ export const bombayHighCourtData: ExamInfoData = {
   errorEvaluationRules: practiceErrorEvaluation,
   faqs: [
     {
-      tag: 'MARKS & MERIT',
-      q: 'Does the Bombay High Court typing test carry marks?',
-      a: 'Whether the typing test is qualifying or marks-bearing, its minimum score and how it is used in selection are set by the advertisement for your post and year. TypingHub reports practice speed and accuracy only.'
-    },
-    {
-      tag: 'SPEED WPM',
-      q: 'Which speed should I practise for?',
-      a: '30 WPM is the TypingHub practice target on this page. Use the speed stated in your advertisement as the real requirement and practise a little above it.'
-    },
-    {
-      tag: 'MARATHI FONT',
-      q: 'Which Marathi font and layout should I practise?',
-      a: 'Use the font and keyboard layout named in your advertisement or skill-test instructions. Do not assume a layout from a previous cycle or another website.'
+      tag: 'MARATHI',
+      q: 'Is there a Marathi typing test for Bombay High Court Clerk?',
+      a: 'No. Under the advertisement dated 8 December 2025 the Clerk typing test is in English on computer only. Marathi is a 10-mark section of the screening test, and candidates must be able to speak, read and write Marathi. Stenographer and district-court posts publish their own skill rules.'
     },
     {
       tag: 'KEYBOARD & KEYS',
@@ -207,7 +197,7 @@ export const bombayHighCourtData: ExamInfoData = {
     { title: 'Typing Test Paragraphs', sub: '6 English passages', path: '/typing-test-paragraph' }
   ],
   disclaimer: {
-    "text": "Independent preparation guidance. Duration, language, keyboard layout and marks are set by each Bombay High Court or district court advertisement. Confirm current post-specific instructions on the official website before relying on any figure.",
+    "text": "Independent preparation guidance. Clerk figures follow the High Court of Judicature at Bombay advertisement for the post of Clerk dated 8 December 2025. The cancellation of the 16 August 2026 typing test is from news reports. Stenographer and district court posts publish their own rules. Confirm current instructions on the official website before relying on any figure.",
     "officialUrl": "https://bombayhighcourt.nic.in",
     "officialLabel": "bombayhighcourt.nic.in — check the current recruitment notice"
   }

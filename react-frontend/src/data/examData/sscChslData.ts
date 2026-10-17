@@ -4,6 +4,8 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 export const sscChslData: ExamInfoData = {
   examName: 'SSC CHSL Typing Test',
+  // testDayInstructions repeated the guidelines block word for word.
+  sharedSectionsHidden: ['testDayInstructions'],
   ...examUniqueCopy['ssc-chsl-test'],
   overview: [
     "<strong>SSC CHSL typing practice</strong> needs to match your post. The cited CHSL 2026 notice separates the LDC/JSA typing test from the DEO skill test. LDC/JSA uses a 10-minute test at 35 WPM in English or 30 WPM in Hindi; DEO uses a separate 15-minute data-entry task.",
@@ -242,34 +244,34 @@ export const sscChslData: ExamInfoData = {
     }
   },
   pwdAccommodations: {
-    "title": "Practice and Recruitment Instructions",
+    "title": "PwBD Provisions in the CHSL 2026 Notice",
     "card1": {
-      "title": "Prepare accurately",
+      "title": "LDC / JSA typing test",
       "items": [
         {
           "badge": "i",
           "badgeType": "info",
-          "text": "Use the duration and language appropriate to your post."
+          "text": "Scribe-eligible candidates get 15 minutes instead of 10."
         },
         {
           "badge": "i",
           "badgeType": "info",
-          "text": "Review the latest regional skill-test instructions before the examination."
+          "text": "VH candidates with a scribe get a passage dictator. Candidates certified as unable to type may be exempted."
         }
       ]
     },
     "card2": {
-      "title": "Avoid assumptions",
+      "title": "DEO skill test",
       "items": [
         {
           "badge": "i",
           "badgeType": "info",
-          "text": "Software, allowed keys and accommodation conditions must be confirmed from the official instructions."
+          "text": "Scribe-eligible candidates get 20 minutes instead of 15."
         },
         {
           "badge": "i",
           "badgeType": "info",
-          "text": "The TypingHub report is practice feedback and does not establish an SSC cutoff."
+          "text": "No DEO candidate is exempted from the skill test (notice para 13.9.13.6)."
         }
       ]
     }

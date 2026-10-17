@@ -8,18 +8,19 @@ export const delhiPoliceHcmData: ExamInfoData = {
   ...examUniqueCopy['delhi-police-hcm-test'],
   overview: [
     'The <strong>Delhi Police Head Constable (Ministerial) Typing Test</strong> is conducted by Delhi Police (SSC conducts the computer-based exam) and is marks-bearing: up to <strong>25 marks</strong> from the typing test are counted in the final result. Higher typing speed moves you into a higher marks slab.',
-    'According to the SSC notice for the 2025 examination, the test lasts <strong>10 minutes</strong> on computer, typed from a printed passage. The minimum speed is <strong>30 w.p.m.</strong> in English or <strong>25 w.p.m.</strong> in Hindi, and one word is deducted for each mistake. A separate Computer (Formatting) Test is qualifying in nature. Check your own notice for the current cycle.'
+    'According to the SSC notice for the 2025 examination (<strong>509 vacancies</strong>), the test lasts <strong>10 minutes</strong> on computer, typed from a printed passage. The minimum speed is <strong>30 w.p.m.</strong> in English or <strong>25 w.p.m.</strong> in Hindi; below it the candidate is disqualified. One word is deducted for each mistake. A separate Computer (Formatting) Test is qualifying in nature. Check your own notice for the current cycle.',
+    'The stages run in this order: CBT (SSC, 100 marks), PE&amp;MT (qualifying), the typing test (Delhi Police, 25 marks) and the Computer (Formatting) Test (qualifying). SSC (NR) scheduled the PE&amp;MT for 31 July to 1 August 2026. No typing-test date had been published by 17 October 2026; check delhipolice.gov.in.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
     { icon: '⏱️', label: 'Time Duration', value: '10 Minutes', sub: 'Typing from a printed passage' },
-    { icon: '⌨️', label: 'Minimum Speed', value: '30 WPM (Eng) / 25 WPM (Hin)', sub: 'Below the minimum earns no typing marks slab' },
+    { icon: '⌨️', label: 'Minimum Speed', value: '30 WPM (Eng) / 25 WPM (Hin)', sub: 'Below the minimum is disqualified' },
     { icon: '📄', label: 'Passage Length', value: '400 words (Eng) / 350 words (Hin)', sub: 'At least 2000 / 1750 strokes — passage size, not required output' },
     { icon: '🏆', label: 'Nature of Test', value: 'Marks-Bearing (up to 25)', sub: 'Slabs from 10 to 25 marks; counted in final result' },
-    { icon: '❌', label: 'Mistakes', value: 'One word per mistake', sub: 'One word deducted from typed words for each mistake' },
+    { icon: '❌', label: 'Mistakes', value: 'One word per mistake', sub: 'Omissions, substitutions, added punctuation, case, spacing and paragraph errors' },
     { icon: '🌐', label: 'Language Options', value: 'English or Hindi', sub: 'Separate speed slabs for each language' },
-    { icon: '💻', label: 'Computer (Formatting) Test', value: 'Qualifying', sub: 'A separate test; check the notice for its details' },
+    { icon: '💻', label: 'Computer (Formatting) Test', value: 'Qualifying', sub: 'MS Word, PowerPoint and Excel, 10 minutes each' },
     { icon: '⚙️', label: 'Marks Slabs', value: 'Speed-based Marks', sub: 'English and Hindi have different slabs' }
   ],
   eligiblePosts: {
@@ -212,9 +213,9 @@ export const delhiPoliceHcmData: ExamInfoData = {
       a: 'Whether Backspace and Delete may be used is set by your recruitment’s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
     },
     {
-      tag: 'MISTAKES',
-      q: 'How are mistakes counted in the Delhi Police HCM typing test?',
-      a: 'According to the SSC notice, one word is deducted for each mistake. Your speed after deductions decides your marks slab.'
+      tag: 'SPEED CALCULATION',
+      q: 'How is typing speed worked out in the Delhi Police HCM test?',
+      a: 'According to the SSC notice, speed is strokes ÷ 5 ÷ 10, minus one word per mistake. The notice’s example: 2,000 strokes is 400 words, or 40 w.p.m.; 10 mistakes bring it to 30 w.p.m. Your speed after deductions decides your marks slab.'
     },
     {
       tag: 'EVALUATION RULES',
@@ -224,7 +225,7 @@ export const delhiPoliceHcmData: ExamInfoData = {
     {
       tag: 'OTHER TESTS',
       q: 'Is there a computer test besides typing?',
-      a: 'Yes. The notice also lists a Computer (Formatting) Test, which is qualifying in nature. Check the notice for its details.'
+      a: 'Yes. The notice also lists a Computer (Formatting) Test, which is qualifying in nature: 10 minutes each in MS Word, MS PowerPoint and MS Excel, reproducing a printed handout and printing it.'
     }
   ],
   relatedTests: [

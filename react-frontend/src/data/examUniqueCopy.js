@@ -22,11 +22,14 @@ const examUniqueCopy = {
     "description": "Free SSC CHSL typing test for LDC/JSA: 10 minutes at 35 WPM English or 30 WPM Hindi in Mangal. DEO data-entry practice too. Instant WPM, accuracy and mistakes report.",
     "whatDiffers": [
       "LDC/JSA and DEO have different patterns: the cited CHSL 2026 notice gives LDC/JSA a 10-minute typing task and DEO a 15-minute skill test.",
-      "For LDC/JSA, 35 WPM English is about 10,500 KDPH and 30 WPM Hindi is about 9,000 KDPH. The application’s chosen medium matters.",
-      "DEO posts can require 8,000 or 15,000 KDPH. Choose the correct post-specific pattern instead of assuming the LDC/JSA threshold applies."
+      "From CHSL 2026, Hindi-medium LDC/JSA candidates must type in Mangal font only; using any other font means non-qualification (notice para 13.9.13.7(viii)). TypingHub’s Hindi output is Unicode, which is what a Mangal console records.",
+      "The typing test is Session-II of Tier-II, held on the same day as the Tier-II written sections after a re-registration break. DEO posts need 8,000 or 15,000 KDPH, so choose the post-specific pattern instead of the LDC/JSA threshold."
     ],
     "uniqueFaqs": [
       { tag: "HINDI", q: "Can I practise the SSC CHSL Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The SSC CHSL 2026 notice accepts Mangal font only; this test types Unicode text, which is what a Mangal console records." },
+      { tag: "SCHEDULE", q: "When is the CHSL 2026 typing test?", a: "It is held as Session-II of Tier-II, on the same day as the Tier-II written sections. The CHSL 2026 notice lists both the Tier-I and Tier-II schedules as “to be notified later”." },
+      { tag: "PwBD", q: "How much time do scribe-eligible candidates get?", a: "15 minutes for the LDC/JSA typing test instead of 10, and 20 minutes for the DEO skill test instead of 15. Candidates certified as unable to type may be exempted from the LDC/JSA test, but no DEO candidate is exempted (CHSL 2026 notice, para 13.9.13.6–7)." },
+      { tag: "QUALIFYING", q: "Is the CHSL typing test scored or only qualifying?", a: "Qualifying. SSC evaluates it under its published evaluation guidelines and calculates errors to two decimal places (CHSL 2026 notice, para 13.9.13.2–4)." },
     ]
   },
   'rrb-ntpc-test': {
@@ -170,12 +173,15 @@ const examUniqueCopy = {
     whatDiffers: [
       'HCM typing carries up to 25 marks under the HCM 2025 notice. SSC conducts the computer-based exam, while Delhi Police conducts the typing and computer formatting tests. Faster clean speed can raise the ministerial rank; SSC DEST never does that.',
       'One word is deducted for each mistake, so net words matter more than raw speed. The 400-word English and 350-word Hindi figures are passage lengths, not words you must finish.',
-      'Minimum speed is 30 WPM English or 25 WPM Hindi in 10 minutes, below the 35 WPM English bar used for CHSL LDC/JSA.'
+      'Minimum speed is 30 WPM English or 25 WPM Hindi in 10 minutes, below the 35 WPM English bar used for CHSL LDC/JSA. Below the minimum the notice says the candidate is disqualified, not just unmarked.'
     ],
     uniqueFaqs: [
       { tag: "HINDI", q: "Can I practise the Delhi Police HCM Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. In this exam Hindi speed is scored out of 25 marks, so practise above the 25 WPM minimum." },
       { tag: 'MARKS', q: 'Does HCM typing add marks?', a: 'Yes. The HCM 2025 notice scores the typing test, conducted by Delhi Police, up to 25 marks, after deducting one word per mistake.' },
-      { tag: 'PASSAGE', q: 'Do I have to type all 400 words?', a: 'No. About 400 words (English) or 350 words (Hindi) is the passage length. The requirement is a minimum of 30 or 25 WPM over 10 minutes.' }
+      { tag: 'PASSAGE', q: 'Do I have to type all 400 words?', a: 'No. About 400 words (English) or 350 words (Hindi) is the passage length. The requirement is a minimum of 30 or 25 WPM over 10 minutes.' },
+      { tag: 'MISTAKES', q: 'What counts as a mistake in the Delhi Police HCM typing test?', a: 'The HCM 2025 notice lists omission, substitution, added punctuation, a wrong capital or small letter, a gap inside a word, extra gaps between words and not making paragraphs. Each mistake deducts one word.' },
+      { tag: 'DATE', q: 'When is the Delhi Police HCM 2025 typing test?', a: 'Delhi Police conducts it after the PE&MT, which SSC (NR) scheduled for 31 July to 1 August 2026. No typing-test date had been published by 17 October 2026; check delhipolice.gov.in and sscnr.nic.in.' },
+      { tag: 'VACANCIES', q: 'How many posts are there in HCM 2025?', a: '509: 341 for men (including 46 for ex-servicemen) and 168 for women, according to the HCM 2025 notice.' }
     ]
   },
   'epfo-ssa-test': {
@@ -196,27 +202,32 @@ const examUniqueCopy = {
   'rsmssb-ldc-test': {
     "heading": "RSMSSB LDC Test",
     "pageTitle": "RSMSSB LDC Typing Test in Hindi & English — Free Rajasthan Practice | TypingHub",
-    "description": "RSSB Clerk Grade-II / Junior Assistant typing practice, with separate guidance for typing speed and the recruitment’s efficiency component.",
+    "description": "RSSB Clerk Grade-II / Junior Assistant typing practice in Hindi and English. The 2024 rules set four 10-minute papers of 25 marks each, with a minimum of 9 marks in each.",
     "whatDiffers": [
-      "This page runs one typing attempt. An RSSB recruitment scheme can include separate speed and efficiency components.",
-      "A WPM report measures typing practice; it does not award marks for an efficiency task.",
-      "RSSB state recruitment and Rajasthan High Court recruitment are separate. Read the correct board’s instructions."
+      "RSSB scores words, not WPM: each correct word earns 0.05 marks in English (500-word passage) and 0.0625 in Hindi (400 words), and each 10-minute paper needs 9 of 25 marks, about 180 correct English or 144 correct Hindi words.",
+      "Hindi is typed in DevLys 010 on the standard typewriter keyboard, the font is locked, and Backspace stops working once you press Space or Enter for the next word.",
+      "Half of Phase-II is not typing: two 10-minute efficiency papers in MS Word 2013 and MS Excel 2013 (15 questions per language). RSSB recruitment is separate from the Rajasthan High Court’s."
     ],
     "uniqueFaqs": [
-      { tag: "HINDI", q: "Can I practise the RSMSSB LDC Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the marks per correct word Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. RSSB uses DevLys 010, which is typed on the same Remington keys; matra mistakes count as errors." },
+      { tag: "HINDI", q: "Can I practise the RSMSSB LDC Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets a 25 WPM Hindi practice target, opens on the Kruti Dev 010 layout, which uses the same typewriter keys as DevLys 010, and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. RSSB uses DevLys 010; wrong matras earn no marks." },
+      { tag: "SPEED", q: "What typing speed do I need for RSSB LDC?", a: "The RSSB instructions of 12 December 2024 set no WPM bar. Each correct word earns 0.05 marks in English or 0.0625 in Hindi, and each paper needs at least 9 of 25 marks: about 180 correct English words or 144 correct Hindi words in 10 minutes. SC/ST candidates get up to 5% relaxation in the minimum." },
+      { tag: "BACKSPACE", q: "Can I use Backspace in the RSSB typing test?", a: "In the speed test, only until you press Space or Enter for the next word; after that the word is locked. In the efficiency test Backspace and Ctrl+Z work (RSSB instructions, 12 December 2024)." },
+      { tag: "DATE", q: "When is the RSSB LDC 2026 typing test?", a: "Published coverage gives the written exam as 5 July 2026 and the result as 28 September 2026. RSSB has not announced the Phase-II typing test date; check rssb.rajasthan.gov.in." },
     ]
   },
   'upsssc-junior-assistant-test': {
     "heading": "UPSSSC Junior Assistant Test",
     "pageTitle": "UPSSSC Junior Assistant Typing Test in Hindi & English — Free UP Practice | TypingHub",
-    "description": "UPSSSC Junior Assistant typing practice with a short timer, Hindi and English preparation guidance and practice error analysis.",
+    "description": "UPSSSC Junior Assistant typing practice in Hindi and English. Coverage of Advt 12-Exam/2024 gives 30 WPM English and 25 WPM Hindi; the typing test is reported to start on 13 November 2026.",
     "whatDiffers": [
-      "Short 5-minute attempts help you practise a controlled pace. The timer here is a practice setting; check the allotted time for your recruitment.",
-      "Track Hindi and English attempts separately, and verify which language tests your advertisement requires.",
+      "Advertisement 12-Exam/2024 shortlisted 46,282 candidates for 3,284 posts. The typing test is reported to start on 13 November 2026 (moved from 30 October), with admit cards issued separately; confirm on upsssc.gov.in.",
+      "Coverage of this advertisement gives 25 WPM Hindi and 30 WPM English, and calls the typing test qualifying (merit comes from the written exam). Practise both languages until your admit card confirms which applies.",
       "UPSSSC recruitment-specific input and evaluation instructions take precedence over this practice report."
     ],
     "uniqueFaqs": [
       { tag: "HINDI", q: "Can I practise the UPSSSC Junior Assistant Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. Published coverage mentions Kruti Dev 010 or Mangal Inscript; switch Layout to Inscript if you chose Mangal." },
+      { tag: "ADMIT CARD", q: "When will the UPSSSC Junior Assistant typing admit card come?", a: "Published coverage says UPSSSC will issue the typing-test admit card separately; no release date had been announced by 17 October 2026. Check upsssc.gov.in with your registration number." },
+      { tag: "MERIT", q: "Do typing marks count in the final merit?", a: "Coverage of Advt 12-Exam/2024 describes the typing test as qualifying, with merit from the written exam. Confirm this in your admit-card instructions on upsssc.gov.in." },
     ]
   },
   'mp-cpct-test': {
@@ -354,13 +365,17 @@ const examUniqueCopy = {
   'bombay-high-court-test': {
     "heading": "Bombay High Court Test",
     "pageTitle": "Bombay High Court Clerk Typing Test — Free Legal Practice | TypingHub",
-    "description": "Bombay High Court typing preparation on legal text. Check the recruiting establishment’s notice for English or Marathi requirements.",
+    "description": "Bombay High Court Clerk typing practice on legal text. The Clerk typing test is in English on computer only: a 400-word passage in 10 minutes, 20 marks, minimum 10.",
     "whatDiffers": [
-      "The High Court and Maharashtra district courts publish separate recruitment instructions; do not combine their standards.",
-      "Confirm whether the post requires English, Marathi or both before choosing keyboard drills.",
-      "The practice timer and score here do not establish official marks or the order of language tests."
+      "The Clerk typing test is in English on computer only: a 400-word passage in 10 minutes, so finishing it means typing at 40 WPM, the same speed your eligibility certificate must show.",
+      "Typing carries 20 marks with a minimum of 10 and sits between a 90-mark screening test and a 40-mark viva-voce; failing it ends candidature for Clerk.",
+      "Marathi is tested in the screening paper (10 marks) and as a language requirement, not in the typing test. Stenographer and district-court posts publish their own skill rules."
     ],
-    "uniqueFaqs": []
+    "uniqueFaqs": [
+      { tag: "RE-TEST", q: "What happened to the 16 August 2026 Clerk typing test?", a: "News reports say the High Court cancelled it by a notice dated 29 August 2026 after technical failures at several centres. No re-test date had been announced by 17 October 2026; the schedule will be posted on bombayhighcourt.nic.in." },
+      { tag: "SPEED", q: "What speed do I need for the Bombay High Court Clerk typing test?", a: "The passage is 400 words in 10 minutes, and applicants must already hold a 40 w.p.m. English typing certificate (GCC, ITI or GCC-TBC). Practise at 40 WPM or above." },
+      { tag: "MARKS", q: "Does the typing test add marks?", a: "Yes. It is 20 marks (minimum 10), counted with the screening test (90) and viva-voce (40) for the select list, under the Clerk advertisement dated 8 December 2025." }
+    ]
   },
   // Pages added 9 Oct 2026. Facts come from docs/exam-research-2026-10-09
   // (official notices); where a notice is silent, the copy says so.
