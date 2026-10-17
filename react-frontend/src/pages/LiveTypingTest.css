@@ -140,6 +140,15 @@
   }
 }
 
+/* Wide screens: a slightly narrower column, so each side keeps about 320px
+   for AdSense side rails, which showed no impressions with the 1100px column
+   (owner, 17 Oct 2026). 1366px screens keep 1100px. */
+@media (min-width: 1536px) {
+  .live-typing-test-page.lt-page--list .lt-inner {
+    max-width: 1000px;
+  }
+}
+
 /* Section shell — identical recipe to the home page */
 .live-typing-test-page .lt-section {
   width: 100%;
