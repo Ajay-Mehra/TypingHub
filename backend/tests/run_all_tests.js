@@ -155,6 +155,14 @@ async function runTests() {
   }
 
   try {
+    const { runPassageBulkRenameTests } = require('./passage_bulk_rename.test');
+    await runPassageBulkRenameTests(assert);
+  } catch (err) {
+    failed++;
+    console.error('Passage bulk rename tests failed with error:', err);
+  }
+
+  try {
     runCoursePurchaseAdminTests(assert);
   } catch (err) {
     failed++;

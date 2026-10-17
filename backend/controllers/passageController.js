@@ -827,6 +827,74 @@ const bulkDeletePassages = async (req, res) => {
   }
 };
 
+// Rename many passages at once without touching their content. PUT /:id
+// re-sanitizes the content (collapsing its line breaks) and costs one request
+// per passage against the API limit, so a site-wide title change goes here.
+const bulkRenamePassages = async (req, res) => {
+  try {
+    const { renames } = req.body;
+    if (!Array.isArray(renames) || renames.length === 0 || renames.length > 1000) {
+      return res.status(400).json({ message: 'renames must be an array of 1 to 1000 { id, title } items' });
+    }
+
+    const items = [];
+    const seenIds = new Set();
+    const seenTitles = new Set();
+    for (const [index, item] of renames.entries()) {
+      const id = item && item.id;
+      if (typeof id !== 'string' || !mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ message: `Item ${index}: valid id is required` });
+      }
+      const titleValidation = validateTitle(item.title);
+      if (!titleValidation.isValid) {
+        return res.status(400).json({ message: `Item ${index}: ${titleValidation.message}` });
+      }
+      const title = sanitizeInput(titleValidation.value);
+      const key = title.toLowerCase();
+      if (seenIds.has(id)) return res.status(400).json({ message: `Item ${index}: duplicate id` });
+      if (seenTitles.has(key)) return res.status(400).json({ message: `Item ${index}: duplicate title "${title}"` });
+      seenIds.add(id);
+      seenTitles.add(key);
+      items.push({ id, title });
+    }
+
+    const ids = items.map(item => item.id);
+    const found = await Passage.find({ _id: { $in: ids } }).select('_id title').lean();
+    if (found.length !== items.length) {
+      const known = new Set(found.map(p => String(p._id)));
+      return res.status(404).json({ message: 'Passages not found', missing: ids.filter(id => !known.has(id)) });
+    }
+
+    // Titles are unique (case-insensitive in the admin checks): no new title
+    // may belong to a passage outside this batch.
+    const others = await Passage.find({ _id: { $nin: ids } }).select('title').lean();
+    const taken = new Set(others.map(p => String(p.title).toLowerCase()));
+    const clashes = items.filter(item => taken.has(item.title.toLowerCase())).map(item => item.title);
+    if (clashes.length) {
+      return res.status(409).json({ message: 'Some titles already belong to other passages', clashes });
+    }
+
+    // A new title may still be another batch item's current title (a swap),
+    // which the unique index refuses mid-write. Park those items first.
+    const currentTitles = new Set(found.map(p => String(p.title).toLowerCase()));
+    const parked = items.filter(item => currentTitles.has(item.title.toLowerCase()));
+    if (parked.length) {
+      await Passage.bulkWrite(parked.map(item => ({
+        updateOne: { filter: { _id: item.id }, update: { $set: { title: `__renaming__ ${item.id}` } } }
+      })), { ordered: false });
+    }
+    const result = await Passage.bulkWrite(items.map(item => ({
+      updateOne: { filter: { _id: item.id }, update: { $set: { title: item.title } } }
+    })), { ordered: false });
+
+    cache.invalidatePattern(/^passages:/);
+    res.status(200).json({ message: `${result.modifiedCount} passage(s) renamed`, renamed: result.modifiedCount });
+  } catch (error) {
+    console.error('Error bulk renaming passages:', error.message);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
 module.exports = {
   coursePassageCourseId,
   passageFilterForCategory,
@@ -840,5 +908,6 @@ module.exports = {
   assignPassage,
   unassignPassage,
   bulkImportPassages,
-  bulkDeletePassages
+  bulkDeletePassages,
+  bulkRenamePassages
 };
