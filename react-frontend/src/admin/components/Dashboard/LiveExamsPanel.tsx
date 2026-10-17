@@ -37,6 +37,7 @@ export interface AdminLiveExam {
   endDate?: string | null;
   announceOnTelegram?: boolean;
   backspaceAllowed?: boolean;
+  priority?: number;
   lastAnnouncedOn?: string;
   status?: AdminLiveExamStatus;
   createdAt?: string;
@@ -64,6 +65,7 @@ interface ExamFormState {
   practicePath: string;
   announceOnTelegram: boolean;
   backspaceAllowed: boolean;
+  priority: string;
   isLive: boolean;
 }
 
@@ -92,6 +94,7 @@ const emptyForm = (): ExamFormState => ({
   practicePath: '',
   announceOnTelegram: true,
   backspaceAllowed: true,
+  priority: '',
   isLive: true
 });
 
@@ -142,6 +145,7 @@ const LiveExamsPanel: React.FC<Props> = ({
       practicePath: exam.practicePath || '',
       announceOnTelegram: exam.announceOnTelegram !== false,
       backspaceAllowed: exam.backspaceAllowed !== false,
+      priority: exam.priority && exam.priority < 999 ? String(exam.priority) : '',
       isLive: exam.isLive
     });
     setEditingId(exam._id);
@@ -202,7 +206,14 @@ const LiveExamsPanel: React.FC<Props> = ({
         {
           method: editingId ? 'PUT' : 'POST',
           headers: authHeaders(),
-          body: JSON.stringify({ ...form, name: form.name.trim(), timeLimit: Number(form.timeLimit), passages })
+          body: JSON.stringify({
+            ...form,
+            name: form.name.trim(),
+            timeLimit: Number(form.timeLimit),
+            // Blank = no number (listed after the numbered exams).
+            priority: form.priority.trim() ? Number(form.priority) : 999,
+            passages
+          })
         }
       );
       const data = await res.json().catch(() => ({}));
@@ -346,6 +357,11 @@ const LiveExamsPanel: React.FC<Props> = ({
             <label className="creator-field-label" htmlFor="le-dur">Duration (min) <span className="req-star">*</span></label>
             <input id="le-dur" type="number" min={1} max={60} value={form.timeLimit}
               onChange={e => setField('timeLimit', e.target.value)} className="creator-text-input" required />
+          </div>
+          <div className="exam-h-field-item field-timelimit">
+            <label className="creator-field-label" htmlFor="le-priority">Page order (1 = first)</label>
+            <input id="le-priority" type="number" min={1} max={999} placeholder="—" value={form.priority}
+              onChange={e => setField('priority', e.target.value)} className="creator-text-input" />
           </div>
           <div className="exam-h-field-item field-path">
             <label className="creator-field-label" htmlFor="le-practice">Practice page (optional)</label>

@@ -102,6 +102,15 @@ function runPassageExposureTests(assert) {
     { ...exam, _id: 'n', name: 'Now' }
   ], at('2026-10-04T05:00:00Z')).map(e => e.status);
   assert(ordered.join(',') === 'live,later-today,upcoming', 'Public list is ordered live, later today, upcoming');
+
+  const byPriority = publicExamList([
+    { ...exam, _id: 'z', name: 'A unnumbered' },
+    { ...exam, _id: 'p2', name: 'B second', priority: 2 },
+    { ...exam, _id: 'p1', name: 'C first', priority: 1 }
+  ], at('2026-10-04T05:00:00Z')).map(e => e.name);
+  assert(byPriority.join(',') === 'C first,B second,A unnumbered', 'Within a status, page order (priority) comes before the name');
+  assert(validateExamInput({ ...exam, priority: 3 }).value.priority === 3, 'Priority is accepted from admin input');
+  assert(!('priority' in validateExamInput({ ...exam, priority: 0 }).value), 'Out-of-range priority is ignored');
 }
 
 function runValidationTests(assert) {

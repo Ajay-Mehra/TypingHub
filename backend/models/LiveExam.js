@@ -25,6 +25,9 @@ const liveExamSchema = new mongoose.Schema({
   endDate: { type: String, required: false },   // 'YYYY-MM-DD' IST
   // Admin rule for the attempt: false locks Backspace/Delete for students.
   backspaceAllowed: { type: Boolean, default: true },
+  // Order on the Live Typing Test page: 1 first (most followed exam). Exams
+  // without a number come after the numbered ones.
+  priority: { type: Number, default: 999 },
   announceOnTelegram: { type: Boolean, default: true },
   // IST date of the last automatic Telegram post; claimed atomically.
   lastAnnouncedOn: { type: String, default: '' }

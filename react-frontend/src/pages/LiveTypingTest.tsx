@@ -228,15 +228,15 @@ const LiveTypingTest: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {exams.map((exam) => {
+                    {exams.map((exam, index) => {
                       const open = exam.status === 'live';
                       return (
                         <tr key={exam._id} className={open ? 'live-row' : 'closed-row'}>
                           <td data-label="Exam" className="exam-name-td">
                             {open ? (
-                              <Link to={`/live-exam/${exam._id}`} className="gov-table-link-btn">{exam.name}</Link>
+                              <Link to={`/live-exam/${exam._id}`} className="gov-table-link-btn">{`${index + 1}. ${exam.name}`}</Link>
                             ) : (
-                              <span className="gov-table-text-disabled">{exam.name}</span>
+                              <span className="gov-table-text-disabled">{`${index + 1}. ${exam.name}`}</span>
                             )}
                             <span className={`lt-status lt-status--${exam.status}`}>
                               {`${exam.language}${exam.backspaceAllowed === false ? ' · Backspace off' : ''} · ${describeStatus(exam, serverNow)}`}

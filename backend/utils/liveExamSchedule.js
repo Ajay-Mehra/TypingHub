@@ -156,6 +156,7 @@ const publicExamView = (exam, now = new Date()) => {
     practicePath: PRACTICE_PATH_RE.test(exam.practicePath || '') ? exam.practicePath : '',
     // Older documents have no field: they keep the old behaviour (allowed).
     backspaceAllowed: exam.backspaceAllowed !== false,
+    priority: Number.isInteger(exam.priority) ? exam.priority : 999,
     status,
     opensAt: opensAt ? opensAt.toISOString() : null,
     closesAt: closesAt ? closesAt.toISOString() : null
@@ -177,6 +178,7 @@ const publicExamList = (exams, now = new Date()) => (Array.isArray(exams) ? exam
   .map(exam => publicExamView(exam, now))
   .filter(view => view.status in STATUS_ORDER)
   .sort((a, b) => (STATUS_ORDER[a.status] - STATUS_ORDER[b.status])
+    || (a.priority - b.priority)
     || String(a.opensAt).localeCompare(String(b.opensAt))
     || String(a.name).localeCompare(String(b.name)));
 
@@ -244,6 +246,9 @@ const validateExamInput = (body = {}) => {
       // Set only when sent, so an edit that omits it keeps the stored rule;
       // new exams fall back to the schema default (allowed).
       ...(typeof body.backspaceAllowed === 'boolean' ? { backspaceAllowed: body.backspaceAllowed } : {}),
+      // Page order (1 = first); sent only when the admin sets it.
+      ...(Number.isInteger(Number(body.priority)) && Number(body.priority) >= 1 && Number(body.priority) <= 999
+        ? { priority: Number(body.priority) } : {}),
       // Only an explicit boolean changes the active switch, so an edit that
       // omits it does not take a running exam offline.
       ...(typeof body.isLive === 'boolean' ? { isLive: body.isLive } : {})
