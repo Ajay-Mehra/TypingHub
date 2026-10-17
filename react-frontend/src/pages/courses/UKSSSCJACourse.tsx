@@ -18,7 +18,7 @@ const UKSSSCJACourse: React.FC = () => {
       }}
       examData={ukssscJaData}
       seoTitle="UKSSSC Junior Assistant Hindi Typing Course — TypingHub"
-      seoDescription="UKSSSC Junior Assistant typing course with 250+ premium Hindi and English passages for the 10-minute Kruti Dev 010 Hindi test (4,000 KDPH), with speed and error reports."
+      seoDescription="UKSSSC Junior Assistant typing course with 100+ premium Hindi passages for the 10-minute Kruti Dev 010 Hindi test (4,000 KDPH), with speed and error reports."
       canonicalPath="/courses/uksssc-ja"
     />
   );

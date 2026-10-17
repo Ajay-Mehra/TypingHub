@@ -18,7 +18,7 @@ const MPPoliceASICourse: React.FC = () => {
       }}
       examData={mpPoliceAsiData}
       seoTitle="MP Police ASI Hindi Typing Course — TypingHub"
-      seoDescription="MP Police ASI (Ministerial) typing course with 250+ premium Hindi and English passages for 30-minute Hindi sessions, with speed and error reports. Check the MPESB notice for the rules."
+      seoDescription="MP Police ASI (Ministerial) typing course with 100+ premium Hindi passages for 30-minute Hindi sessions, with speed and error reports. Check the MPESB notice for the rules."
       canonicalPath="/courses/mp-police-asi"
     />
   );
