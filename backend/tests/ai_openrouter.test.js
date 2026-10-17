@@ -100,6 +100,27 @@ async function runAiOpenRouterTests(assert) {
     res = await call({ searchText: 'Forests', textLength: '150-200' });
     assert(!/think|plan the passage/.test(res.body.text) && res.body.wordCount === 200, 'Create Test still strips thinking blocks');
 
+    // 6. Hindi: Devanagari prompt and budget, purna viram ending, longer timeout.
+    const HINDI_PASSAGE = Array.from({ length: 220 }, (_, i) => (i % 12 === 11 ? 'है।' : 'रेलवे')).join(' ');
+    calls.length = 0;
+    script = [okResponse(`Here is your passage:\n\n${HINDI_PASSAGE}`)];
+    res = await call({ searchText: 'भारतीय रेलवे', textLength: '150-200', language: 'hindi' });
+    assert(calls.length === 1 && calls[0].body.max_tokens === 1600
+      && /Devanagari/.test(calls[0].body.messages[0].content) && /Hindi \(Devanagari script only\)/.test(calls[0].body.messages[1].content),
+    'Create Test asks for a Devanagari passage with a larger token budget in Hindi');
+    assert(res.statusCode === 200 && res.body.wordCount <= 200 && !/[A-Za-z]/.test(res.body.text) && res.body.text.endsWith('।'),
+      'Create Test returns a Hindi passage without the English preamble, ending with a purna viram');
+
+    // 7. Hindi answers in English, or with numbered words, are refused; the
+    // fallback is Hindi and does not weave in an English topic.
+    calls.length = 0;
+    script = [okResponse(LONG_PASSAGE), okResponse(HINDI_PASSAGE.split(' ').map((w, i) => `${w} ${i + 1}`).join(' '))]
+      .concat(Array.from({ length: 5 }, () => okResponse('Too short to use.')));
+    res = await call({ searchText: 'Indian Railways', textLength: '100-150', language: 'hindi' });
+    assert(res.body.model === 'TypingHub Intelligence Engine' && !/[A-Za-z]/.test(res.body.text)
+      && res.body.wordCount >= 100 && res.body.wordCount <= 151,
+    'Create Test refuses English or numbered Hindi answers and falls back to a Hindi passage');
+
     // The helper itself.
     assert(openRouter.FREE_MODELS.length === 7 && openRouter.FREE_MODELS[6] === 'openrouter/free', 'The shared helper keeps the free model list');
     calls.length = 0;

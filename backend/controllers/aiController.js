@@ -5,6 +5,9 @@ const openRouter = require('../utils/openRouter');
 const generateText = async (req, res) => {
   try {
     const { prompt, textLength = '150-200', searchText } = req.body;
+    // 'hindi' writes the passage in Devanagari (Unicode, as SSC's Mangal
+    // requirement); anything else keeps the English passage.
+    const isHindi = req.body.language === 'hindi';
 
     if (!prompt && !searchText) {
       return res.status(400).json({ 
@@ -47,7 +50,17 @@ Follow these strict rules:
       });
     }
 
-    const systemPrompt = `You are a professional government typing exam passage generator for TypingHub.
+    const systemPrompt = isHindi
+      ? `You are a professional government typing exam passage generator for TypingHub.
+Your sole job is to output a SINGLE continuous paragraph of clean, formal Hindi text in Devanagari script for Hindi typing practice.
+STRICT RULES:
+- Output ONLY the final passage text, written entirely in Devanagari (Unicode Hindi).
+- Never use Latin (English) letters. Write English names and terms in Devanagari, for example रेलवे, बजट, डिजिटल.
+- End sentences with the purna viram (।). Use commas where natural.
+- NEVER include thinking process, reasoning, planning, scratchpad, or markdown.
+- NEVER include titles, headings, bullet points, numbers, or quotes.
+- Start directly with the first word of the passage.`
+      : `You are a professional government typing exam passage generator for TypingHub.
 Your sole job is to output a SINGLE continuous paragraph of clean, formal English text for typing practice.
 STRICT RULES:
 - Output ONLY the final passage text.
@@ -56,7 +69,11 @@ STRICT RULES:
 - No contractions (write "do not", "cannot", "will not").
 - Start directly with the first word of the passage.`;
 
-    const userPrompt = `Topic: "${topic}"
+    const userPrompt = isHindi
+      ? `Topic: "${topic}"
+Target Length: ${min} to ${max} words.
+Write an informative, continuous passage in formal, simple Hindi (Devanagari script only) on this topic, suitable for Hindi typing tests in government examinations (SSC CHSL, RRB NTPC, High Court, State Police). If the topic is written in English, still write the passage in Hindi.`
+      : `Topic: "${topic}"
 Target Length: ${min} to ${max} words.
 Write an informative, continuous English passage on this topic suitable for government typing examinations (SSC CGL, CHSL, RRB, High Court).`;
 
@@ -70,14 +87,21 @@ Write an informative, continuous English passage on this topic suitable for gove
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt }
       ],
-      maxTokens: Math.max(800, Math.round(max * 3)),
+      // Devanagari costs several tokens per word, so Hindi gets more room.
+      maxTokens: Math.max(800, Math.round(max * (isHindi ? 8 : 3))),
+      // and takes far longer to write than the 6 s default allows (about 30 s
+      // on openrouter/free, the only free model answering on 17 Oct 2026);
+      // the whole search stays under 52 s so it ends before the proxy's 60 s.
+      ...(isHindi ? { timeoutMs: 45000, budgetMs: 52000 } : {}),
       temperature: 0.5,
       topP: 0.9,
       accept: (rawContent) => {
-        const cleaned = extractCleanPassage(rawContent, topic);
+        const cleaned = isHindi ? extractCleanHindiPassage(rawContent) : extractCleanPassage(rawContent, topic);
         if (!cleaned) return null;
-        const words = cleaned.split(/\s+/).filter(w => w.length > 0);
-        return words.length >= 40 ? trimToMaxWords(cleaned, max) : null;
+        // An answer cut off mid-sentence ends at its last complete sentence.
+        const complete = dropUnfinishedSentence(cleaned);
+        const words = complete.split(/\s+/).filter(w => w.length > 0);
+        return words.length >= Math.max(40, Math.round(min * 0.6)) ? trimToMaxWords(complete, max) : null;
       }
     });
     if (found) {
@@ -90,7 +114,9 @@ Write an informative, continuous English passage on this topic suitable for gove
 
     // Zero-Downtime Smart Fallback Engine:
     // Generates an authentic, topic-rich, grammatically flawless exam passage
-    const fallbackPassage = generateTopicPassage(topic, min, max);
+    const fallbackPassage = isHindi
+      ? generateHindiTopicPassage(topic, min, max)
+      : generateTopicPassage(topic, min, max);
     const finalWords = fallbackPassage.split(/\s+/).filter(w => w.length > 0).length;
 
     return res.status(200).json({
@@ -101,7 +127,9 @@ Write an informative, continuous English passage on this topic suitable for gove
     
   } catch (error) {
     console.error('AI generation error:', error);
-    const fallback = generateTopicPassage('Typing Practice and Skill Development', 150, 200);
+    const fallback = req.body && req.body.language === 'hindi'
+      ? generateHindiTopicPassage('', 150, 200)
+      : generateTopicPassage('Typing Practice and Skill Development', 150, 200);
     res.status(200).json({ 
       text: fallback,
       wordCount: fallback.split(/\s+/).filter(w => w.length > 0).length,
@@ -127,7 +155,9 @@ const getWordRange = (length) => {
 const trimToMaxWords = (text, max) => {
   const words = text.trim().split(/\s+/);
   if (words.length > max) {
-    return words.slice(0, max).join(' ') + '.';
+    // A Hindi passage closes with a purna viram, not a full stop.
+    const stop = /[ऀ-ॿ]/.test(text) ? '।' : '.';
+    return words.slice(0, max).join(' ').replace(/[,;:।.]+$/, '') + stop;
   }
   return text.trim();
 };
@@ -188,6 +218,72 @@ const extractCleanPassage = (rawText, topic) => {
   }
 
   return cleaned;
+};
+
+const dropUnfinishedSentence = (text) => {
+  if (/[.।?!]$/.test(text)) return text;
+  const cut = Math.max(text.lastIndexOf('. '), text.lastIndexOf('। '), text.lastIndexOf('? '), text.lastIndexOf('! '));
+  return cut > 0 ? text.slice(0, cut + 1) : text;
+};
+
+// Hindi answers: same clean-up, then the passage must be Devanagari. Latin
+// words cannot be typed on a Hindi layout, so an answer with more than a few
+// of them (over 5%) is refused and the next model is tried.
+const extractCleanHindiPassage = (rawText) => {
+  if (!rawText) return '';
+  const text = String(rawText)
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/<thought>[\s\S]*?<\/thought>/gi, '')
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/<[^>]+>/g, '');
+  // The longest Devanagari paragraph (drops an English preamble or note).
+  const parts = text.split(/\n\s*\n+/).filter((p) => /[ऀ-ॿ]/.test(p));
+  if (!parts.length) return '';
+  let cleaned = parts.sort((a, b) => b.length - a.length)[0]
+    .replace(/\r?\n|\r/g, ' ')
+    .replace(/[*_#"“”‘’`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^[^ऀ-ॿ]+/, '')
+    // A full stop after Hindi words is a purna viram.
+    .replace(/([ऀ-ॿ])\s*\.(?=\s|$)/g, '$1।')
+    .replace(/\s+([,।?!])/g, '$1');
+  const latinWords = (cleaned.match(/[A-Za-z]+/g) || []).length;
+  const allWords = cleaned.split(/\s+/).length;
+  if (latinWords > Math.max(3, allWords * 0.05)) return '';
+  // Some models number every word ("डिजिटल 2 इंडिया 3 ...").
+  const numberWords = (cleaned.match(/(^|\s)[0-9०-९]+(?=\s|$)/g) || []).length;
+  if (numberWords > Math.max(3, allWords * 0.05)) return '';
+  // Non-breaking and other dashes become the plain hyphen a keyboard types.
+  cleaned = cleaned.replace(/[‐-―]/g, '-');
+  // The few left (an acronym) are dropped rather than shown untypeable.
+  cleaned = cleaned.replace(/[A-Za-z]+/g, ' ').replace(/\s+([,।?!])/g, '$1').replace(/\s+/g, ' ').trim();
+  return cleaned;
+};
+
+// Hindi fallback when no model answers: a general passage on typing practice
+// for government exams. A Devanagari topic is woven in; an English topic is
+// not, because Latin letters cannot be typed on a Hindi layout.
+const generateHindiTopicPassage = (topic, min, max) => {
+  const t = /^[ऀ-ॿ\s]+$/.test(topic || '') && topic.trim().length >= 2 ? topic.trim() : '';
+  const subject = t ? `${t} जैसे विषयों` : 'सामान्य प्रशासनिक विषयों';
+  const sentences = [
+    `सरकारी नौकरी की तैयारी कर रहे अभ्यर्थियों के लिए ${subject} पर टाइपिंग का अभ्यास बहुत उपयोगी होता है।`,
+    'कौशल परीक्षा में गति के साथ शुद्धता भी उतनी ही आवश्यक है, क्योंकि हर गलती अंतिम परिणाम को प्रभावित करती है।',
+    'अभ्यर्थी को प्रतिदिन निश्चित समय पर अभ्यास करना चाहिए और अपनी गलतियों को ध्यान से देखकर उन्हें सुधारना चाहिए।',
+    'हिंदी टाइपिंग में मात्राओं, संयुक्त अक्षरों और विराम चिह्नों पर विशेष ध्यान देना पड़ता है।',
+    'नियमित अभ्यास से उंगलियाँ सही कुंजियों पर अपने आप पहुँचने लगती हैं और टाइपिंग की लय स्थिर हो जाती है।',
+    'परीक्षा से पहले पूरे समय का अभ्यास करने से धैर्य बढ़ता है और अंतिम मिनटों में घबराहट नहीं होती।',
+    'सरकारी कार्यालयों में पत्र, आदेश और रिपोर्ट तैयार करने के लिए शुद्ध और तेज टाइपिंग की लगातार आवश्यकता रहती है।',
+    'इसलिए हर अभ्यर्थी को धैर्य, अनुशासन और निरंतर प्रयास के साथ अपनी टाइपिंग क्षमता को मजबूत बनाना चाहिए।'
+  ];
+  let passage = sentences.join(' ');
+  let i = 0;
+  while (passage.split(/\s+/).length < min) {
+    passage += ` ${sentences[i % sentences.length]}`;
+    i += 1;
+  }
+  return trimToMaxWords(passage, max);
 };
 
 // Topic-aware intelligent passage synthesizer

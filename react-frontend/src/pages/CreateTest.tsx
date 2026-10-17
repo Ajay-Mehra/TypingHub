@@ -16,6 +16,7 @@ import '../styles/th-system.css';
 import './CreateTest.css';
 import { isPhoneViewport } from '../utils/phoneLayout';
 import AdSlot from '../components/common/AdSlot';
+import { isDevanagariText } from '../typing/hindiKeymaps';
 
 const getBackendUrl = () => {
   const hostname = window.location.hostname;
@@ -30,11 +31,35 @@ const TARGET_WORDS = 150;
 // Curated quick topics to inspire candidates
 const quickTopics = [
   'SSC CGL DEST 2026',
-  'Indian Railways NTPC',
+  'RRB NTPC Railways',
   'Digital India Initiatives',
   'Judicial Reforms & Law',
-  'Union Budget Highlights',
-  'Cyber Security in India'
+  'Union Budget 2026',
+  'Cyber Security'
+];
+
+// Hindi topics are written in Hindi; picking one switches the passage to Hindi.
+const quickTopicsHindi = [
+  'भारतीय रेलवे',
+  'डिजिटल इंडिया',
+  'न्यायिक सुधार',
+  'स्वच्छ भारत अभियान'
+];
+
+// Two topics per row; a long name takes the whole row.
+const allQuickTopics = [
+  ...quickTopics.filter((t) => t !== 'Digital India Initiatives' && t !== 'Judicial Reforms & Law'),
+  ...quickTopicsHindi
+];
+const isWideTopic = (topic: string) => topic.length > 20;
+
+type PassageLanguage = 'english' | 'hindi';
+type HindiKeyboard = 'remington' | 'krutidev' | 'inscript';
+
+const hindiKeyboards: { value: HindiKeyboard; label: string }[] = [
+  { value: 'remington', label: 'Remington GAIL' },
+  { value: 'krutidev', label: 'Kruti Dev' },
+  { value: 'inscript', label: 'Inscript' },
 ];
 
 // Custom Test FAQs for candidate guidance and FAQPage Schema
@@ -42,50 +67,47 @@ const customTestFaqs = [
   {
     topic: 'AI Passage Generator',
     q: 'How does the AI passage generator create realistic exam text?',
-    a: 'Our AI engine is trained on official SSC, RRB, High Court, and State Commission DEST passages. When you specify a topic (e.g. "Indian Space Program" or "Judicial Reforms"), it synthesizes text with authentic vocabulary, punctuation density, and sentence complexity matching real government typing exam papers.',
-    tip: 'Try topic variations like "Judicial System Reforms" or "Indian Railways Freight Corridors" to practice domain-specific vocabularies.'
+    a: 'Type a topic (e.g. "Indian Space Program" or "Judicial Reforms") and the generator asks an AI model to write one continuous passage in the formal style of government typing exam papers: plain sentences, full stops and commas, no headings, lists or contractions. You can edit the passage before you start.'
+  },
+  {
+    topic: 'Hindi AI Passage',
+    q: 'Can the AI generate Hindi typing passages too?',
+    a: 'Yes. Choose हिंदी as the passage language and the generator writes the passage in Unicode Hindi (Devanagari), the text SSC and most boards use. Write the topic in Hindi (for example "भारतीय रेलवे" or "डिजिटल इंडिया") for a passage on that subject. Then pick your Hindi keyboard, Remington GAIL, Kruti Dev or Inscript, and type it with the same scoring as our Hindi exam mocks. A Hindi passage takes longer to write, often 20 to 40 seconds.'
   },
   {
     topic: 'Passage Length & Clock',
     q: 'What is the recommended passage length for 10-minute and 15-minute tests?',
-    a: 'For 10-minute exams (like SSC CHSL or RRB NTPC requiring 30–35 WPM), choose 300–400 words. For 15-minute exams (like SSC CGL DEST requiring 2000 KDPH / 27 WPM), select 400–450 words. Practicing slightly longer passages ensures you never run out of words before time expires.',
-    tip: 'If your goal is SSC CGL DEST, aim for at least 400 words in 15 minutes to match the 2,000 key depressions requirement.'
+    a: 'For 10-minute exams (like SSC CHSL or RRB NTPC requiring 30–35 WPM), choose 300–400 words. For 15-minute exams (like SSC CGL DEST requiring 2000 KDPH / 27 WPM), select 400–450 words. Practicing slightly longer passages ensures you never run out of words before time expires.'
   },
   {
     topic: 'Custom Text & Hindi',
     q: 'Can I paste my own Hindi passages or legal court judgments?',
-    a: 'Yes! Select "Paste Custom Text" and paste any English or Hindi (Mangal Inscript, Remington CBI, Krutidev) text. You can paste newspaper editorials, legal court judgments, official circulars, or specific technical terms you want to master.',
-    tip: 'Our typing engine supports native Unicode Hindi (Mangal) as well as legacy font Krutidev 010.'
+    a: 'Yes. Select "Paste Custom Text" and paste any English or Unicode Hindi text, such as newspaper editorials, court judgments, official circulars or technical terms you want to master. Hindi text is recognised on its own, and you type it on the Remington GAIL, Kruti Dev or Inscript keyboard you choose. Text copied from a Kruti Dev document looks like English letters; convert it to Unicode with our Kruti Dev to Unicode converter first.'
   },
   {
     topic: 'DEST Evaluation Formula',
     q: 'How are Gross WPM, Net WPM, and errors evaluated on custom tests?',
-    a: 'This practice tool calculates Gross WPM as (typed characters ÷ 5) ÷ elapsed minutes. Net WPM subtracts weighted mistakes per minute. For example, 1,500 characters in 10 minutes is 30 gross WPM; 10 weighted mistakes reduce it to 29 net WPM. Use the detailed report to review mistakes. Recruitment authorities can use different evaluation rules; this result is a practice estimate, not an official exam score.',
-    tip: 'Focus on keeping accuracy above 95% before pushing for speed, as error penalties significantly impact Net WPM.'
+    a: 'This practice tool calculates Gross WPM as (typed characters ÷ 5) ÷ elapsed minutes. Net WPM subtracts weighted mistakes per minute. For example, 1,500 characters in 10 minutes is 30 gross WPM; 10 weighted mistakes reduce it to 29 net WPM. Use the detailed report to review mistakes. Recruitment authorities can use different evaluation rules; this result is a practice estimate, not an official exam score.'
   },
   {
     topic: 'Save & Load Passages',
     q: 'Can I save custom passages for repeated practice drills?',
-    a: 'Yes. After generating or pasting your text, click the "Save" button in the toolbar. It stores the passage in your browser local storage so you can easily click "Load" to practice the same challenging drill tomorrow.',
-    tip: 'Saved passages persist in your browser across sessions without requiring an account.'
+    a: 'Yes. After generating or pasting your text, click the "Save" button in the toolbar. It stores the passage in your browser local storage so you can easily click "Load" to practice the same challenging drill tomorrow.'
   },
   {
     topic: 'Backspace Rule',
     q: 'Is backspace enabled during custom typing tests?',
-    a: 'Yes, backspace is enabled by default in custom tests to let you practice correcting mistakes smoothly. If you want to prepare for backspace-restricted exams like RRB NTPC or Allahabad High Court, you can also practice on our dedicated Exam-Wise Test modules where backspace rules are strictly simulated.',
-    tip: 'Practicing with backspace enabled helps build muscle memory for clean editing without panic.'
+    a: 'Yes, backspace is enabled by default in custom tests to let you practice correcting mistakes smoothly. If you want to prepare for backspace-restricted exams like RRB NTPC or Allahabad High Court, you can also practice on our dedicated Exam-Wise Test modules where backspace rules are strictly simulated.'
   },
   {
     topic: 'Typing Certificate',
     q: 'Can I get a verified typing certificate from a custom test?',
-    a: 'Custom tests are for personalized practice, error drills and stamina building. To earn a TypingHub practice certificate with QR verification, complete the three stages on our Typing Certificate Test page. It is not a government-issued qualification.',
-    tip: 'Visit the Typing Certificate page to take the standardized 3-stage assessment for a verified certificate.'
+    a: 'Custom tests are for personalized practice, error drills and stamina building. To earn a TypingHub practice certificate with QR verification, complete the three stages on our Typing Certificate Test page. It is not a government-issued qualification.'
   },
   {
     topic: 'Free Practice',
     q: 'Is the Custom Typing Test generator completely free to use?',
-    a: 'Creating and practising a custom typing test is free. AI passage generation has usage limits to keep the service available; if you reach a limit, wait and try again or paste your own passage. Paid structured courses are separate from this free tool.',
-    tip: 'There are no charges or subscription requirements to create custom passages or run tests.'
+    a: 'Creating and practising a custom typing test is free. AI passage generation has usage limits to keep the service available; if you reach a limit, wait and try again or paste your own passage. Paid structured courses are separate from this free tool.'
   }
 ];
 
@@ -115,8 +137,8 @@ const SectionHead: React.FC<{ id: string; icon: any; title: string; sub: string;
 );
 
 /* ── Shared info sections, rendered under both the builder and the test ── */
-const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; useAiText: boolean }> = ({
-  durationSeconds, activeWords, useAiText
+const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; useAiText: boolean; isHindi: boolean }> = ({
+  durationSeconds, activeWords, useAiText, isHindi
 }) => {
   const [faqOpen] = useState(() => !isPhoneViewport());
   return (
@@ -129,13 +151,13 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
         <div className="th-card ct-step-card">
           <span className="th-pill">Step 01</span>
           <h3>Choose your passage source</h3>
-          <p>A passage is written for you from the topic you give, or paste any custom text you want to practise on.</p>
+          <p>Pick English or हिंदी. AI writes a passage on the topic you give, or paste any text you want to practise on.</p>
         </div>
 
         <div className="th-card ct-step-card">
           <span className="th-pill">Step 02</span>
           <h3>Set it up</h3>
-          <p>Match the duration to the exam you are preparing for (5, 10, or 15 minutes) along with your desired passage length.</p>
+          <p>Match the duration to your exam (5, 10 or 15 minutes), choose the passage length and, for Hindi, your keyboard: Remington GAIL, Kruti Dev or Inscript.</p>
         </div>
 
         <div className="th-card ct-step-card">
@@ -177,7 +199,7 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
         </div>
         <div className="ct-param">
           <span className="ct-param-label">Language</span>
-          <span className="ct-param-value">Any</span>
+          <span className="ct-param-value">{isHindi ? 'Hindi (Unicode)' : 'English'}</span>
         </div>
         <div className="ct-param">
           <span className="ct-param-label">Scoring</span>
@@ -188,27 +210,31 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
 
     {/* 3. DEST Evaluation & Scoring Rules */}
     <section className="ct-section" aria-labelledby="ct-eval-heading">
-      <SectionHead id="ct-eval-heading" icon={faScaleUnbalanced} title="DEST Evaluation & Scoring Rules" sub="Every custom test is evaluated using official Staff Selection Commission & Railway recruitment formulas." badge="4 Scoring Rules" />
+      <SectionHead id="ct-eval-heading" icon={faScaleUnbalanced} title="DEST Evaluation & Scoring Rules" sub="How your practice score is worked out, the same SSC-style rules our exam mocks use, for English and Hindi." badge="4 Scoring Rules" />
 
       <div className="th-grid ct-eval-grid">
-        <div className="th-card ct-eval-card">
+        <div className="th-card ct-eval-card purple">
+          <div className="th-icon purple"><FontAwesomeIcon icon={faTimesCircle} aria-hidden="true" /></div>
           <h3>Full Mistakes</h3>
-          <p>Omission of words, substitution of wrong words, and additional words typed count as full mistakes (1.0 error penalty).</p>
+          <p>A skipped word, a wrong word or an extra word typed counts as one full mistake (1.0).</p>
         </div>
 
-        <div className="th-card ct-eval-card">
+        <div className="th-card ct-eval-card orange">
+          <div className="th-icon orange"><FontAwesomeIcon icon={faExclamationTriangle} aria-hidden="true" /></div>
           <h3>Half Mistakes</h3>
-          <p>Spacing errors (double spaces or missing spaces), capitalisation slips, and minor punctuation errors count as half mistakes (0.5 error penalty).</p>
+          <p>Split or joined words, swapped words, and capital-letter or punctuation slips (a missing full stop or danda too) count as half (0.5).</p>
         </div>
 
-        <div className="th-card ct-eval-card">
+        <div className="th-card ct-eval-card blue">
+          <div className="th-icon blue"><FontAwesomeIcon icon={faCalculator} aria-hidden="true" /></div>
           <h3>Net Speed Formula</h3>
-          <p>Net WPM = Gross WPM − (Total Error Penalties ÷ Test Duration in Minutes). Net speed determines your qualification status.</p>
+          <p>Net WPM = Gross WPM − (mistakes ÷ minutes). Net speed decides whether you qualify.</p>
         </div>
 
-        <div className="th-card ct-eval-card">
+        <div className="th-card ct-eval-card green">
+          <div className="th-icon green"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
           <h3>Keystroke Counting</h3>
-          <p>Calculated at 5 key depressions per word standard. A 15-minute passage with 2000 key depressions equals ~27 WPM.</p>
+          <p>5 key depressions make one word, so 2,000 key depressions in 15 minutes is about 27 WPM.</p>
         </div>
       </div>
     </section>
@@ -253,28 +279,28 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
           <div className="th-icon blue"><FontAwesomeIcon icon={faRobot} aria-hidden="true" /></div>
           <h3>Government Exam Topics</h3>
           <p>
-            Generate passages on Indian Polity, Economics, Railways, Budget, and Governance to master domain-specific vocabulary.
+            English or Hindi passages on Polity, Economy, Railways and the Budget, in exam vocabulary.
           </p>
         </div>
         <div className="th-card green">
           <div className="th-icon green"><FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" /></div>
           <h3>Legal Judgments &amp; Law Texts</h3>
           <p>
-            Paste High Court / Supreme Court case law, constitutional acts, and legal petitions to prepare for Court DEST exams.
+            Paste case law, acts and petitions to prepare for court typing tests.
           </p>
         </div>
         <div className="th-card orange">
           <div className="th-icon orange"><FontAwesomeIcon icon={faBullhorn} aria-hidden="true" /></div>
           <h3>Newspaper Editorials</h3>
           <p>
-            Paste columns from The Hindu or Indian Express to practice complex sentence structures, punctuation, and capitalisation.
+            English or Hindi editorials for long sentences, punctuation, capitals and matras.
           </p>
         </div>
         <div className="th-card purple">
           <div className="th-icon purple"><FontAwesomeIcon icon={faGraduationCap} aria-hidden="true" /></div>
           <h3>Personal Weak-Word Drills</h3>
           <p>
-            Paste words and character combinations you frequently mistype in regular tests to build focused muscle memory.
+            Paste the words you often mistype and drill them until they are automatic.
           </p>
         </div>
       </div>
@@ -292,15 +318,7 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
               <span className="faq-item-topic">{faq.topic}</span>
               <h3>{faq.q}</h3>
             </summary>
-            <div className="faq-item-answer-wrap">
-              <p className="faq-item-answer">{faq.a}</p>
-              {faq.tip && (
-                <div className="faq-item-tip">
-                  <FontAwesomeIcon icon={faLightbulb} className="faq-tip-icon" aria-hidden="true" />
-                  <p><strong>Candidate Tip:</strong> {faq.tip}</p>
-                </div>
-              )}
-            </div>
+            <p className="faq-item-answer">{faq.a}</p>
           </details>
         ))}
       </div>
@@ -321,10 +339,10 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
           <span className="ct-link-title">Exam-Wise Mocks</span>
           <span className="ct-link-note">Built to each exam&rsquo;s own pattern</span>
         </Link>
-        <Link to="/typing-certificate-test" className="ct-link-card">
-          <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
-          <span className="ct-link-title">Typing Certificate</span>
-          <span className="ct-link-note">Clear 3 stages for a verified PDF</span>
+        <Link to="/hindi-typing-test" className="ct-link-card">
+          <FontAwesomeIcon icon={faLanguage} aria-hidden="true" />
+          <span className="ct-link-title">Hindi Typing Test</span>
+          <span className="ct-link-note">Remington GAIL, Kruti Dev, Inscript</span>
         </Link>
         <Link to="/live-typing-test" className="ct-link-card">
           <FontAwesomeIcon icon={faClock} aria-hidden="true" />
@@ -383,6 +401,9 @@ const CreateTest = () => {
   const [useAiText, setUseAiText] = useState(true);
   const [searchText, setSearchText] = useState('');
   const [copied, setCopied] = useState(false);
+  // Language of the AI passage; a pasted passage sets it from its own script.
+  const [language, setLanguage] = useState<PassageLanguage>('english');
+  const [hindiKeyboard, setHindiKeyboard] = useState<HindiKeyboard>('remington');
 
   const lengthOptions = [
     { value: '100-150', label: '100–150 words (Short Sprint)' },
@@ -400,9 +421,21 @@ const CreateTest = () => {
 
   const activeWords = getWordCount(getActiveText());
   const isReady = activeWords >= MIN_WORDS;
+  // The test types Hindi whenever the passage itself is Devanagari.
+  const isHindiPassage = isDevanagariText(getActiveText());
+  const showHindiKeyboard = language === 'hindi' || isHindiPassage;
 
-  // Estimated reading/typing time at 35 WPM
-  const estMinutes = activeWords > 0 ? (activeWords / 35).toFixed(1) : '0';
+  // A pasted passage switches the language to its own script.
+  const handleCustomTextChange = (value: string) => {
+    setCustomText(value);
+    if (/[A-Za-zऀ-ॿ]/.test(value)) setLanguage(isDevanagariText(value) ? 'hindi' : 'english');
+  };
+
+  // A Hindi quick topic writes a Hindi passage, an English one an English passage.
+  const pickTopic = (topic: string) => {
+    setSearchText(topic);
+    setLanguage(isDevanagariText(topic) ? 'hindi' : 'english');
+  };
 
   const handleCopy = async () => {
     const text = getActiveText().trim();
@@ -440,7 +473,7 @@ const CreateTest = () => {
     const fixed = text
       .replace(/[ \t]+/g, ' ')
       .replace(/\n{3,}/g, '\n\n')
-      .replace(/\s+([.,!?;:])/g, '$1')
+      .replace(/\s+([.,!?;:।])/g, '$1')
       .trim();
     if (useAiText) setAiGeneratedText(fixed);
     else setCustomText(fixed);
@@ -461,7 +494,7 @@ const CreateTest = () => {
       const res = await fetch(`${API_BASE_URL}/api/ai/generate-text`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ searchText: searchText.trim(), prompt: searchText.trim(), textLength }),
+        body: JSON.stringify({ searchText: searchText.trim(), prompt: searchText.trim(), textLength, language }),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -469,6 +502,11 @@ const CreateTest = () => {
       }
       const data = await res.json();
       const generated = data.text || data.passage || '';
+      // A server without Hindi support (an older build, mid-deploy) answers
+      // in English; that passage cannot be typed as Hindi, so it is not used.
+      if (language === 'hindi' && !isDevanagariText(generated)) {
+        throw new Error('The Hindi passage could not be written right now. Please try again in a minute, or paste your own Hindi text.');
+      }
       setAiGeneratedText(generated);
     } catch (err: any) {
       alert(`AI generation failed: ${err.message || 'Please try again.'}`);
@@ -495,6 +533,7 @@ const CreateTest = () => {
   /* ── Test runner view ── */
   if (!showSetup) {
     const text = getActiveText().trim();
+    const hindiRun = isDevanagariText(text);
     return (
       <>
         <Helmet>
@@ -509,7 +548,11 @@ const CreateTest = () => {
               passageCategory: 'Create Test',
               qualificationCriteria: { minWpm: 25, minAccuracy: 85 },
               customPassage: text,
+              // A Hindi passage is typed in Hindi on the keyboard chosen in
+              // the builder (the Layout menu can still change it).
+              ...(hindiRun ? { hindiMinWpm: 25, defaultLanguage: 'hindi' as const, hindiLayout: hindiKeyboard } : {}),
             }}
+            headerTitle={hindiRun ? 'AI Custom Typing Test · हिंदी' : 'AI Custom Typing Test'}
             hideDurationSelector={true}
             hidePassageSelector={true}
             backButton={
@@ -531,6 +574,7 @@ const CreateTest = () => {
                 durationSeconds={durationSeconds}
                 activeWords={activeWords}
                 useAiText={useAiText}
+                isHindi={hindiRun}
               />
             </div>
           </div>
@@ -543,18 +587,18 @@ const CreateTest = () => {
   return (
     <>
       <Helmet>
-        <title>Create Custom Typing Test — AI Passage Generator | TypingHub</title>
-        <meta name="description" content="Create your own typing test with AI-generated passages or custom text. Practice for SSC, RRB, Police and other government exams on TypingHub." />
+        <title>Create Custom Typing Test — AI Hindi &amp; English Passage Generator | TypingHub</title>
+        <meta name="description" content="Create your own Hindi or English typing test. Generate an AI passage on any exam topic or paste your own text, then type it in English or in Hindi on Remington GAIL, Kruti Dev or Inscript, with exam-style scoring." />
         <link rel="canonical" href="https://typinghub.in/create-test" />
         <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="TypingHub" />
-        <meta property="og:title" content="Create Custom Typing Test — AI Passage Generator | TypingHub" />
-        <meta property="og:description" content="Build your own typing test from an AI-generated passage or your own text, scored exactly like the exam mocks." />
+        <meta property="og:title" content="Create Custom Typing Test — AI Hindi &amp; English Passage Generator | TypingHub" />
+        <meta property="og:description" content="Build your own Hindi or English typing test from an AI-generated passage or your own text, scored like the exam mocks." />
         <meta property="og:url" content="https://typinghub.in/create-test" />
         <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Create Custom Typing Test — AI Passage Generator" />
+        <meta name="twitter:title" content="Create Custom Typing Test — AI Hindi &amp; English Passage Generator" />
         <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
 
         {/* Structured Data: WebApplication & FAQPage */}
@@ -562,11 +606,12 @@ const CreateTest = () => {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "WebApplication",
-            "name": "Custom Typing Test & AI Passage Generator",
+            "name": "Custom Typing Test & AI Hindi and English Passage Generator",
+            "inLanguage": ["en", "hi"],
             "applicationCategory": "EducationalApplication",
             "operatingSystem": "Web",
             "url": "https://typinghub.in/create-test",
-            "description": "Create custom typing tests with AI-generated passages or custom text for SSC, RRB, and government exams.",
+            "description": "Create custom Hindi or English typing tests with AI-generated passages or your own text for SSC, RRB, court and other government exams. Hindi is typed on Remington GAIL, Kruti Dev or Inscript.",
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -597,7 +642,7 @@ const CreateTest = () => {
                   <h1>Create a Custom <span className="ct-title-highlight">Typing Test</span></h1>
                 </div>
                 <p className="ct-tool-sub">
-                  Generate realistic exam text with AI on any government syllabus, or paste your own custom Hindi and English passages.
+                  Generate a Hindi or English exam passage with AI on any syllabus topic, or paste your own text.
                 </p>
               </div>
 
@@ -634,6 +679,60 @@ const CreateTest = () => {
             <div className="ct-tool-split">
               {/* Left Column: Settings (~35%) */}
               <div className="ct-tool-settings">
+                <div className="ct-settings-row">
+                <div className="ct-control ct-control--half">
+                  <span className="ct-control-label" id="ct-language-label">
+                    <FontAwesomeIcon icon={faLanguage} className="ct-ctrl-icon" />
+                    Language
+                  </span>
+                  <div className="ct-lang-switch" role="radiogroup" aria-labelledby="ct-language-label">
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={language === 'english'}
+                      className={`ct-lang-option${language === 'english' ? ' active' : ''}`}
+                      onClick={() => setLanguage('english')}
+                    >
+                      English
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={language === 'hindi'}
+                      className={`ct-lang-option${language === 'hindi' ? ' active' : ''}`}
+                      onClick={() => setLanguage('hindi')}
+                      lang="hi"
+                    >
+                      हिंदी
+                    </button>
+                  </div>
+                </div>
+
+                <div className={`ct-control ct-control--half${showHindiKeyboard ? '' : ' ct-control--muted'}`}>
+                  <label className="ct-control-label" htmlFor="ct-hindi-keyboard">
+                    <FontAwesomeIcon icon={faKeyboard} className="ct-ctrl-icon" />
+                    Keyboard
+                  </label>
+                  <div className="ct-select-wrap">
+                    {showHindiKeyboard ? (
+                      <select
+                        id="ct-hindi-keyboard"
+                        className="ct-control-field ct-select-field"
+                        value={hindiKeyboard}
+                        onChange={(e) => setHindiKeyboard(e.target.value as HindiKeyboard)}
+                      >
+                        {hindiKeyboards.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+                      </select>
+                    ) : (
+                      <select id="ct-hindi-keyboard" className="ct-control-field ct-select-field" value="english" disabled>
+                        <option value="english">English</option>
+                      </select>
+                    )}
+                    <FontAwesomeIcon icon={faChevronDown} className="ct-select-arrow" aria-hidden="true" />
+                  </div>
+                </div>
+                </div>
+
                 {useAiText ? (
                   <>
                     <div className="ct-control ct-control--full">
@@ -645,7 +744,9 @@ const CreateTest = () => {
                         id="ct-topic"
                         type="text"
                         className="ct-control-field"
-                        placeholder="e.g. Indian Railways NTPC, Digital India, Judicial Reforms"
+                        placeholder={language === 'hindi'
+                          ? 'e.g. भारतीय रेलवे, डिजिटल इंडिया, केंद्रीय बजट'
+                          : 'e.g. Indian Railways NTPC, Digital India, Judicial Reforms'}
                         value={searchText}
                         onChange={(e) => setSearchText(e.target.value)}
                         onKeyDown={handleKeyDown}
@@ -658,12 +759,13 @@ const CreateTest = () => {
                         Quick Topics:
                       </span>
                       <div className="ct-topics-list">
-                        {quickTopics.map((topic) => (
+                        {allQuickTopics.map((topic) => (
                           <button
                             key={topic}
                             type="button"
-                            className={`ct-topic-pill${searchText === topic ? ' active' : ''}`}
-                            onClick={() => setSearchText(topic)}
+                            className={`ct-topic-pill${isWideTopic(topic) ? ' ct-topic-pill--wide' : ''}${searchText === topic ? ' active' : ''}`}
+                            onClick={() => pickTopic(topic)}
+                            lang={isDevanagariText(topic) ? 'hi' : undefined}
                           >
                             {topic}
                           </button>
@@ -722,7 +824,9 @@ const CreateTest = () => {
                         spin={isGenerating}
                         className="ct-btn-icon"
                       />
-                      {isGenerating ? 'Generating…' : 'Generate Passage'}
+                      {isGenerating
+                        ? (language === 'hindi' ? 'Writing Hindi passage (up to 40 s)…' : 'Generating…')
+                        : (language === 'hindi' ? 'Generate Hindi Passage' : 'Generate Passage')}
                     </button>
                   </>
                 ) : (
@@ -730,7 +834,7 @@ const CreateTest = () => {
                     <div className="ct-custom-guide-bar">
                       <FontAwesomeIcon icon={faLightbulb} className="ct-guide-icon" aria-hidden="true" />
                       <span>
-                        <strong>Candidate Pro-Tip:</strong> Paste court judgments, editorials, or Hindi passages in Mangal Inscript, Remington CBI, or Krutidev 010.
+                        <strong>Candidate Pro-Tip:</strong> Paste court judgments, editorials or Unicode Hindi (Mangal) text. Hindi is detected on its own; convert Kruti Dev text with our <Link to="/kruti-dev-to-unicode-converter">Kruti Dev to Unicode converter</Link> first.
                       </span>
                     </div>
 
@@ -746,9 +850,9 @@ const CreateTest = () => {
                           value={durationSeconds}
                           onChange={(e) => setDurationSeconds(Number(e.target.value))}
                         >
-                          <option value={300}>5 minutes (Sprint / Quick Drill)</option>
-                          <option value={600}>10 minutes (Standard SSC CHSL / RRB NTPC)</option>
-                          <option value={900}>15 minutes (SSC CGL DEST / High Court)</option>
+                          <option value={300}>5 min (Quick drill)</option>
+                          <option value={600}>10 min (SSC CHSL / RRB NTPC)</option>
+                          <option value={900}>15 min (SSC CGL DEST)</option>
                         </select>
                         <FontAwesomeIcon icon={faChevronDown} className="ct-select-arrow" aria-hidden="true" />
                       </div>
@@ -783,9 +887,6 @@ const CreateTest = () => {
                       <span className="ct-stat">
                         Chars: <span className="ct-stat-num">{useAiText ? aiGeneratedText.length : customText.length}</span>
                       </span>
-                      <span className="ct-stat ct-stat--time">
-                        <FontAwesomeIcon icon={faClock} /> ~{estMinutes}m @ 35 WPM
-                      </span>
                     </div>
 
                     <div className="ct-passage-actions">
@@ -819,14 +920,16 @@ const CreateTest = () => {
                       className="ct-textarea"
                       value={aiGeneratedText}
                       onChange={(e) => setAiGeneratedText(e.target.value)}
-                      placeholder="Your generated passage will appear here. Enter an exam topic on the left and click 'Generate Passage' or choose from quick topics."
+                      lang={isHindiPassage ? 'hi' : undefined}
+                      placeholder="Your generated passage will appear here, in English or Hindi. Enter an exam topic on the left and click 'Generate Passage' or choose from quick topics."
                     />
                   ) : (
                     <textarea
                       className="ct-textarea"
                       value={customText}
-                      onChange={(e) => setCustomText(e.target.value)}
-                      placeholder="Write or paste your custom text here. Minimum 10 words required; around 150–350 gives a realistic exam-length run.&#10;Paste court case laws, newspaper editorials, or Hindi texts (Mangal Inscript, Remington CBI, or Krutidev 010)."
+                      onChange={(e) => handleCustomTextChange(e.target.value)}
+                      lang={isHindiPassage ? 'hi' : undefined}
+                      placeholder="Write or paste your custom text here, in English or Unicode Hindi. Minimum 10 words required; around 150–350 gives a realistic exam-length run.&#10;Paste court case laws, newspaper editorials or Hindi passages."
                     />
                   )}
                 </div>
@@ -852,7 +955,7 @@ const CreateTest = () => {
                     ) : (
                       <p className="ct-start-hint ready">
                         <FontAwesomeIcon icon={faCheckCircle} />
-                        Ready: {durationSeconds / 60}-minute test · {activeWords} words · DEST scoring
+                        Ready: {durationSeconds / 60}-minute test · {activeWords} words · {isHindiPassage ? `Hindi, ${hindiKeyboards.find((k) => k.value === hindiKeyboard)?.label}` : 'English'}
                       </p>
                     )}
                   </div>
@@ -870,6 +973,7 @@ const CreateTest = () => {
             durationSeconds={durationSeconds}
             activeWords={activeWords}
             useAiText={useAiText}
+            isHindi={isHindiPassage}
           />
 
         </div>

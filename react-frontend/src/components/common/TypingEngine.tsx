@@ -78,6 +78,8 @@ export interface TypingEngineProps {
   hideReportModal?: boolean;
   hideSubmitButton?: boolean;
   certificateStageBanner?: string;
+  /** Test name shown in the middle of the header (Create Test). */
+  headerTitle?: string;
   /** Hides Pause and Restart (for attempts timed by the server). */
   hidePauseRestart?: boolean;
   /** Starts the attempt as soon as the passage is ready. */
@@ -95,6 +97,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   hideReportModal,
   hideSubmitButton,
   certificateStageBanner,
+  headerTitle,
   hidePauseRestart,
   autoStart,
   onStart,
@@ -368,6 +371,12 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                     {ICON_AWARD}
                     {certificateStageBanner}
                   </div>
+                </div>
+              )}
+
+              {headerTitle && !certificateStageBanner && (
+                <div className="test-header-center test-header-center--flow">
+                  <div className="certificate-header-badge test-header-title" title={headerTitle}>{headerTitle}</div>
                 </div>
               )}
 

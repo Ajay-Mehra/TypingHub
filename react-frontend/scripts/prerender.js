@@ -109,8 +109,8 @@ const pages = {
     canonical: 'https://typinghub.in/typegear'
   },
   'create-test': {
-    title: 'Create Custom Typing Test — AI Passage Generator | TypingHub',
-    description: 'Create your own typing test with AI-generated passages or custom text. Practice for SSC, RRB, Police and other government exams on TypingHub.',
+    title: 'Create Custom Typing Test — AI Hindi & English Passage Generator | TypingHub',
+    description: 'Create your own Hindi or English typing test. Generate an AI passage on any exam topic or paste your own text, then type it in English or in Hindi on Remington GAIL, Kruti Dev or Inscript, with exam-style scoring.',
     canonical: 'https://typinghub.in/create-test'
   },
   'certificate': {
