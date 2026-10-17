@@ -50,6 +50,26 @@ const MAX_INSERT_CHARS = 30;
 const PENDING_I = 'ि';
 const HALANT_SIGN = '्';
 
+// Passages titled "1. ...", "2. ..." (owner, 17 Oct 2026) list in that order;
+// the API returns newest first. Untitled-number passages keep the API order
+// after the numbered ones.
+const titleNumber = (title?: string): number | null => {
+  const m = /^(\d+)\.\s/.exec(title || '');
+  return m ? Number(m[1]) : null;
+};
+const byTitleNumber = (list: PassageItem[]): PassageItem[] => {
+  if (!list.some((p) => titleNumber(p.title) !== null)) return list;
+  return list
+    .map((p, i) => ({ p, i, n: titleNumber(p.title) }))
+    .sort((a, b) => {
+      if (a.n === null && b.n === null) return a.i - b.i;
+      if (a.n === null) return 1;
+      if (b.n === null) return -1;
+      return a.n - b.n || a.i - b.i;
+    })
+    .map((x) => x.p);
+};
+
 const DEFAULT_PASSAGE: PassageItem = {
   id: 0,
   title: 'Practice Passage',
@@ -214,7 +234,7 @@ export const useTypingTest = (config: TestConfig) => {
       // A category with only Hindi passages still types English in English.
       // While the list is still loading there is nothing to start on yet.
       if (!allPassages.length) return [];
-      const english = allPassages.filter((p) => !isDevanagariText(p.content));
+      const english = byTitleNumber(allPassages.filter((p) => !isDevanagariText(p.content)));
       return english.length > 0 ? english : [DEFAULT_PASSAGE];
     }
     // Numbered titles in order ("हिंदी 2" before "हिंदी 10").
