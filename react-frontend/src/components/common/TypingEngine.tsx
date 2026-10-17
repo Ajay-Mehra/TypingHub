@@ -192,6 +192,33 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
     }
   }, [autoStart, passages, isRunning, isSubmitted, startTest]);
 
+  // Type to start (17 Oct 2026): about two in three visitors on exam pages
+  // never clicked into the typing box (GA4 test_start vs users), and a key
+  // pressed elsewhere on the page did nothing. A letter, digit or symbol key
+  // pressed while the test is in view now starts the test exactly as the
+  // Start button does. That key is not typed (in a Hindi layout it would land
+  // as a Latin letter); the cursor waits in the box. Space still scrolls, and
+  // keys meant for a field, button, link or open dialog are left alone.
+  useEffect(() => {
+    if (isRunning || isSubmitted) return undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.length !== 1 || e.key === ' ') return;
+      const target = e.target as HTMLElement | null;
+      if (target && target !== document.body
+        && target.closest('input, textarea, select, button, a, [contenteditable="true"], [role="dialog"]')) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      const box = typingAreaRef.current;
+      if (!box) return;
+      const rect = box.getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
+      e.preventDefault();
+      startTest();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isRunning, isSubmitted, startTest, typingAreaRef]);
+
   // A run starts when isRunning goes from false to true; Pause keeps it true.
   const wasRunningRef = useRef(false);
   useEffect(() => {
@@ -514,7 +541,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                     : backspaceEnabled
                       ? typingPrompt
                       : `${typingPrompt} (Backspace disabled)`
-                  : "Click here or click 'Start' to begin"
+                  : "Click here or just start typing to begin"
               }
               style={{
                 cursor: isRunning && !isPaused ? 'text' : 'pointer',
