@@ -5,25 +5,25 @@
  * exam has an English test, 100+ Hindi where it has a Hindi test).
  *
  * COURSE_PASSAGES holds the counts actually in each course's passage category
- * (admin database, read 17 Oct 2026). Update a row whenever passages are
+ * (admin database, read 17 Oct 2026; batch 3 courses 18 Oct). Update a row whenever passages are
  * added to or removed from a course, so the pages never promise more than
  * the course holds. Counts are shown rounded down to the nearest ten, with a
  * "+".
  */
 export const COURSE_PASSAGES: Record<string, { en: number; hi: number }> = {
-  'ssc-cgl': { en: 60, hi: 0 },
+  'ssc-cgl': { en: 200, hi: 0 },
   'ssc-chsl': { en: 160, hi: 100 },
   'rrb-ntpc': { en: 160, hi: 100 },
-  'supreme-court': { en: 80, hi: 0 },
-  'up-police': { en: 60, hi: 100 },
+  'supreme-court': { en: 200, hi: 0 },
+  'up-police': { en: 200, hi: 100 },
   'banking-exam': { en: 160, hi: 0 },
   'junior-assistant': { en: 160, hi: 100 },
   'superintendent': { en: 160, hi: 100 },
-  'allahabad-high-court': { en: 80, hi: 140 },
+  'allahabad-high-court': { en: 200, hi: 100 },
   'bihar-police': { en: 160, hi: 100 },
   'aiims-crc': { en: 160, hi: 100 },
   'delhi-police-hcm': { en: 160, hi: 100 },
-  'epfo-ssa': { en: 60, hi: 100 },
+  'epfo-ssa': { en: 200, hi: 100 },
   'kvs-nvs': { en: 160, hi: 100 },
   'mp-cpct': { en: 160, hi: 100 },
   'capf-hcm': { en: 160, hi: 100 },
