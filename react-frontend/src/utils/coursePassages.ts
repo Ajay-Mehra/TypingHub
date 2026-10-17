@@ -10,6 +10,7 @@ export const HINDI_COURSE_IDS = new Set([
   'hp-court-clerk', 'hprca-clerk', 'junior-assistant', 'kvs-nvs', 'mp-cpct',
   'patna-high-court', 'rajasthan-high-court', 'rrb-ntpc', 'rsmssb-ldc',
   'ssc-chsl', 'superintendent', 'up-police', 'upsssc-ja',
+  'uksssc-ja', 'mp-police-asi', 'bssc-inter-level',
 ]);
 
 export const ENGLISH_PASSAGES = '150+';

@@ -43,7 +43,11 @@ export const COURSE_ROUTE_MAP: Record<string, string> = {
   'patna-high-court': '/courses/patna-high-court',
   'rajasthan-high-court': '/courses/rajasthan-high-court',
   'punjab-haryana-high-court': '/courses/punjab-haryana-high-court',
-  'bombay-high-court': '/courses/bombay-high-court'
+  'bombay-high-court': '/courses/bombay-high-court',
+  'uksssc-ja': '/courses/uksssc-ja',
+  'mp-police-asi': '/courses/mp-police-asi',
+  'bssc-inter-level': '/courses/bssc-inter-level',
+  'agniveer-clerk': '/courses/agniveer-clerk'
 };
 
 export const getCourseRoute = (courseId: string): string =>

@@ -34,6 +34,10 @@ export const EXAM_TEST_COURSE: Record<string, string> = {
   '/rajasthan-high-court-test': 'rajasthan-high-court',
   '/punjab-haryana-high-court-test': 'punjab-haryana-high-court',
   '/bombay-high-court-test': 'bombay-high-court',
+  '/uksssc-junior-assistant-test': 'uksssc-ja',
+  '/mp-police-asi-test': 'mp-police-asi',
+  '/bssc-inter-level-test': 'bssc-inter-level',
+  '/agniveer-clerk-test': 'agniveer-clerk',
   // Generic court-assistant practice shares the Supreme Court JCA course;
   // freeTestForCourse('supreme-court') still returns /supreme-court-jca-test.
   '/junior-court-assistant-test': 'supreme-court'

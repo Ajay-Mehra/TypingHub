@@ -132,6 +132,10 @@ const byRoute = {
   'csir-jsa-test': pack('chsl', 'wpm', 'mistakes'),
   'emrs-jsa-test': pack('kvs', 'fourWeek', 'routine'),
   'wbpsc-clerkship-test': pack('beginners', 'hands', 'mistakes'),
+  'uksssc-junior-assistant-test': pack('hindi', 'mistakes', 'routine'),
+  'mp-police-asi-test': pack('cpct', 'hindi', 'routine'),
+  'bssc-inter-level-test': pack('hindi', 'fourWeek', 'routine'),
+  'agniveer-clerk-test': pack('beginners', 'hands', 'wpm'),
   'typing-test': pack('cgl', 'chsl', 'mistakes', 'beginners'),
   'exam-wise-test': HUB_RELATED_GUIDES,
   'live-typing-test': pack('mistakes', 'fourWeek', 'routine')
@@ -171,7 +175,11 @@ const byExamName = {
   'AP Court Typist Test': byRoute['ap-court-typist-test'],
   'CSIR JSA Typing Test': byRoute['csir-jsa-test'],
   'EMRS JSA Typing Test': byRoute['emrs-jsa-test'],
-  'WBPSC Clerkship Typing Test': byRoute['wbpsc-clerkship-test']
+  'WBPSC Clerkship Typing Test': byRoute['wbpsc-clerkship-test'],
+  'UKSSSC Junior Assistant Typing Test': byRoute['uksssc-junior-assistant-test'],
+  'MP Police ASI Typing Test': byRoute['mp-police-asi-test'],
+  'BSSC Inter Level Typing Test': byRoute['bssc-inter-level-test'],
+  'Agniveer Clerk Typing Test': byRoute['agniveer-clerk-test']
 };
 
 const relatedGuidesForExamName = (examName) => byExamName[examName] || DEFAULT_RELATED_GUIDES;

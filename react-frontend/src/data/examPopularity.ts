@@ -3,6 +3,10 @@
 // 12 months and past 3 months, for "<exam> typing" searches (10 Oct 2026),
 // with candidate volume only as a tie-break among near-zero terms.
 // Re-check every few months; an exam missing here sorts after the listed ones.
+// 17 Oct 2026 (owner): high-vacancy exams with a typing test coming up are
+// placed high: BSSC Inter Level (about 24,000 posts reported) and UPSSSC JA
+// (typing test reported from 13 Nov 2026) right after the four national
+// exams, then UKSSSC JA, Agniveer Clerk and MP Police ASI (new pages).
 import { EXAM_TEST_COURSE } from '../utils/examCourseMap';
 
 export const TRENDING_EXAMS: string[] = [
@@ -10,10 +14,14 @@ export const TRENDING_EXAMS: string[] = [
   'ssc-cgl',
   'rrb-ntpc',
   'ssc-chsl',
+  'bssc-inter-level',
+  'upsssc-ja',
   'psssb-clerk',
   'delhi-police-hcm',
   'capf-hcm',
-  'upsssc-ja',
+  'uksssc-ja',
+  'agniveer-clerk',
+  'mp-police-asi',
   'junior-court-assistant',
   'junior-assistant',
   'epfo-ssa',

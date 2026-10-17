@@ -87,6 +87,10 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/csir-jsa-test',
   '/emrs-jsa-test',
   '/wbpsc-clerkship-test',
+  '/uksssc-junior-assistant-test',
+  '/mp-police-asi-test',
+  '/bssc-inter-level-test',
+  '/agniveer-clerk-test',
   '/exam-wise-test',
   '/create-test',
   '/typing-course',
@@ -149,7 +153,8 @@ const COURSE_SLUGS = new Set([
   'hp-court-clerk', 'telangana-court-typist', 'ap-court-typist', 'csir-jsa',
   'emrs-jsa', 'wbpsc-clerkship', 'rsmssb-ldc', 'upsssc-ja',
   'psssb-clerk', 'district-court', 'delhi-high-court', 'patna-high-court',
-  'rajasthan-high-court', 'punjab-haryana-high-court', 'bombay-high-court'
+  'rajasthan-high-court', 'punjab-haryana-high-court', 'bombay-high-court',
+  'uksssc-ja', 'mp-police-asi', 'bssc-inter-level', 'agniveer-clerk'
 ]);
 
 // Private Complete Typing Course app pages (levels of every track and the

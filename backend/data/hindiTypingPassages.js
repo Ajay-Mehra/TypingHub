@@ -79,7 +79,8 @@ const insertGroup = async (Passage, label, docs) => {
 };
 
 // A course added to a pool after that pool was first seeded (Superintendent
-// joined on 10 Oct 2026). Adds the category to the pool's passages once; if
+// joined on 10 Oct 2026; UKSSSC JA, MP Police ASI, BSSC Inter Level and
+// Agniveer Clerk on 17 Oct 2026). Adds the category to the pool's passages once; if
 // any of them already carries it, an administrator's later removals stand.
 const linkCategory = async (Passage, docs, category) => {
   const titles = docs.filter((p) => (p.testTypes || []).includes(category)).map((p) => p.title);
@@ -108,7 +109,15 @@ const seedHindiPassages = async (Passage) => {
     const coursePool = loadGroup('coursePool.json');
     await insertGroup(Passage, 'Hindi premium course', coursePool);
     await linkCategory(Passage, coursePool, 'Superintendent Course');
-    await insertGroup(Passage, 'premium English course', loadGroup('courseEnglishPool.json'));
+    const englishPool = loadGroup('courseEnglishPool.json');
+    await insertGroup(Passage, 'premium English course', englishPool);
+    // Courses added 17 Oct 2026 share the general pools (100 Hindi, 60 English).
+    for (const category of ['UKSSSC JA Course', 'MP Police ASI Course', 'BSSC Inter Level Course']) {
+      await linkCategory(Passage, coursePool, category);
+    }
+    for (const category of ['UKSSSC JA Course', 'MP Police ASI Course', 'BSSC Inter Level Course', 'Agniveer Clerk Course']) {
+      await linkCategory(Passage, englishPool, category);
+    }
   } catch (err) {
     console.error('Failed to seed Hindi passages:', err.message);
   }

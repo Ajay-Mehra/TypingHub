@@ -56,13 +56,17 @@ export const TEST_CATEGORIES: TestCategory[] = [
   { id: 'dsssb-ldc', name: 'DSSSB LDC Typing Test', group: 'State / Police' },
   { id: 'hprca-clerk', name: 'HPRCA JOA (IT) & Clerk Typing Test', group: 'State / Police' },
   { id: 'wbpsc-clerkship', name: 'WBPSC Clerkship Typing Test', group: 'State / Police' },
+  { id: 'uksssc-ja', name: 'UKSSSC Junior Assistant Typing Test', group: 'State / Police' },
+  { id: 'mp-police-asi', name: 'MP Police ASI Typing Test', group: 'State / Police' },
+  { id: 'bssc-inter-level', name: 'BSSC Inter Level Typing Test', group: 'State / Police' },
 
   // General & Certificate
   { id: 'banking-exam', name: 'Banking Exams Typing Test (IBPS / SBI)', group: 'Other' },
   { id: 'aiims-crc', name: 'AIIMS CRC & DEO Typing Test', group: 'Other' },
   { id: 'typing-test', name: 'General Typing Test', group: 'Other' },
   { id: 'certificate-test', name: 'Typing Certificate Test', group: 'Other' },
-  { id: 'create-test', name: 'Custom / Create Test', group: 'Other' }
+  { id: 'create-test', name: 'Custom / Create Test', group: 'Other' },
+  { id: 'agniveer-clerk', name: 'Agniveer Clerk Typing Test', group: 'Other' }
 ];
 
 export const COURSE_CATEGORIES: CourseCategory[] = [
@@ -100,7 +104,11 @@ export const COURSE_CATEGORIES: CourseCategory[] = [
   { id: 'patna-high-court-course', name: 'Patna High Court Typing Course' },
   { id: 'rajasthan-high-court-course', name: 'Rajasthan High Court Typing Course' },
   { id: 'punjab-haryana-high-court-course', name: 'Punjab & Haryana High Court Typing Course' },
-  { id: 'bombay-high-court-course', name: 'Bombay High Court Typing Course' }
+  { id: 'bombay-high-court-course', name: 'Bombay High Court Typing Course' },
+  { id: 'uksssc-ja-course', name: 'UKSSSC Junior Assistant Typing Course' },
+  { id: 'mp-police-asi-course', name: 'MP Police ASI Typing Course' },
+  { id: 'bssc-inter-level-course', name: 'BSSC Inter Level Typing Course' },
+  { id: 'agniveer-clerk-course', name: 'Agniveer Clerk Typing Course' }
 ];
 
 export const CATEGORY_DISPLAY_NAMES: { [key: string]: string } = {
@@ -244,6 +252,18 @@ export const CATEGORY_DISPLAY_NAMES: { [key: string]: string } = {
   'wbpsc-clerkship': 'WBPSC Clerkship Typing Test',
   'WBPSC Clerkship': 'WBPSC Clerkship Typing Test',
   'WBPSC Clerkship Typing Test': 'WBPSC Clerkship Typing Test',
+  'uksssc-ja': 'UKSSSC Junior Assistant Typing Test',
+  'UKSSSC Junior Assistant': 'UKSSSC Junior Assistant Typing Test',
+  'UKSSSC Junior Assistant Typing Test': 'UKSSSC Junior Assistant Typing Test',
+  'mp-police-asi': 'MP Police ASI Typing Test',
+  'MP Police ASI': 'MP Police ASI Typing Test',
+  'MP Police ASI Typing Test': 'MP Police ASI Typing Test',
+  'bssc-inter-level': 'BSSC Inter Level Typing Test',
+  'BSSC Inter Level': 'BSSC Inter Level Typing Test',
+  'BSSC Inter Level Typing Test': 'BSSC Inter Level Typing Test',
+  'agniveer-clerk': 'Agniveer Clerk Typing Test',
+  'Agniveer Clerk': 'Agniveer Clerk Typing Test',
+  'Agniveer Clerk Typing Test': 'Agniveer Clerk Typing Test',
 
   // Course categories
   'ssc-cgl-course': 'SSC CGL Typing Course',
@@ -355,7 +375,19 @@ export const CATEGORY_DISPLAY_NAMES: { [key: string]: string } = {
   'Punjab & Haryana High Court Typing Course': 'Punjab & Haryana High Court Typing Course',
   'bombay-high-court-course': 'Bombay High Court Typing Course',
   'Bombay High Court Course': 'Bombay High Court Typing Course',
-  'Bombay High Court Typing Course': 'Bombay High Court Typing Course'
+  'Bombay High Court Typing Course': 'Bombay High Court Typing Course',
+  'uksssc-ja-course': 'UKSSSC Junior Assistant Typing Course',
+  'UKSSSC JA Course': 'UKSSSC Junior Assistant Typing Course',
+  'UKSSSC Junior Assistant Typing Course': 'UKSSSC Junior Assistant Typing Course',
+  'mp-police-asi-course': 'MP Police ASI Typing Course',
+  'MP Police ASI Course': 'MP Police ASI Typing Course',
+  'MP Police ASI Typing Course': 'MP Police ASI Typing Course',
+  'bssc-inter-level-course': 'BSSC Inter Level Typing Course',
+  'BSSC Inter Level Course': 'BSSC Inter Level Typing Course',
+  'BSSC Inter Level Typing Course': 'BSSC Inter Level Typing Course',
+  'agniveer-clerk-course': 'Agniveer Clerk Typing Course',
+  'Agniveer Clerk Course': 'Agniveer Clerk Typing Course',
+  'Agniveer Clerk Typing Course': 'Agniveer Clerk Typing Course'
 };
 
 export const COURSE_MAPPING: { [courseId: string]: string } = {
@@ -394,7 +426,11 @@ export const COURSE_MAPPING: { [courseId: string]: string } = {
   'patna-high-court-course': 'patna-high-court',
   'rajasthan-high-court-course': 'rajasthan-high-court',
   'punjab-haryana-high-court-course': 'punjab-haryana-high-court',
-  'bombay-high-court-course': 'bombay-high-court'
+  'bombay-high-court-course': 'bombay-high-court',
+  'uksssc-ja-course': 'uksssc-ja',
+  'mp-police-asi-course': 'mp-police-asi',
+  'bssc-inter-level-course': 'bssc-inter-level',
+  'agniveer-clerk-course': 'agniveer-clerk'
 };
 
 export const getUniqueDisplayCategories = (testTypes: string[] | undefined): string[] => {
@@ -450,6 +486,10 @@ export const CATEGORY_ALIASES: Record<string, string[]> = {
   'csir-jsa': ['csir-jsa', 'CSIR JSA', 'CSIR JSA Typing Test'],
   'emrs-jsa': ['emrs-jsa', 'EMRS JSA', 'EMRS JSA Typing Test'],
   'wbpsc-clerkship': ['wbpsc-clerkship', 'WBPSC Clerkship', 'WBPSC Clerkship Typing Test'],
+  'uksssc-ja': ['uksssc-ja', 'UKSSSC Junior Assistant', 'UKSSSC Junior Assistant Typing Test'],
+  'mp-police-asi': ['mp-police-asi', 'MP Police ASI', 'MP Police ASI Typing Test'],
+  'bssc-inter-level': ['bssc-inter-level', 'BSSC Inter Level', 'BSSC Inter Level Typing Test'],
+  'agniveer-clerk': ['agniveer-clerk', 'Agniveer Clerk', 'Agniveer Clerk Typing Test'],
 
   // Courses (Strictly separate from Tests - only match course tags)
   'ssc-cgl-course': ['ssc-cgl-course', 'SSC CGL Course', 'SSC CGL Typing Course'],
@@ -486,6 +526,10 @@ export const CATEGORY_ALIASES: Record<string, string[]> = {
   'rajasthan-high-court-course': ['rajasthan-high-court-course', 'Rajasthan High Court Course', 'Rajasthan High Court Typing Course'],
   'punjab-haryana-high-court-course': ['punjab-haryana-high-court-course', 'Punjab & Haryana High Court Course', 'Punjab & Haryana High Court Typing Course'],
   'bombay-high-court-course': ['bombay-high-court-course', 'Bombay High Court Course', 'Bombay High Court Typing Course'],
+  'uksssc-ja-course': ['uksssc-ja-course', 'UKSSSC JA Course', 'UKSSSC Junior Assistant Typing Course'],
+  'mp-police-asi-course': ['mp-police-asi-course', 'MP Police ASI Course', 'MP Police ASI Typing Course'],
+  'bssc-inter-level-course': ['bssc-inter-level-course', 'BSSC Inter Level Course', 'BSSC Inter Level Typing Course'],
+  'agniveer-clerk-course': ['agniveer-clerk-course', 'Agniveer Clerk Course', 'Agniveer Clerk Typing Course'],
   'complete-typing-course': [
     'complete-typing-course',
     'Complete Typing Course',

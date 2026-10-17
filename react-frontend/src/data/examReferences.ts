@@ -508,6 +508,60 @@ export const examReferences: Record<string, ExamReference> = {
         "note": "Advt 12/2024, published 6 October 2026, applications 6–26 October 2026: final merit on Part-I and Part-II provided the candidate qualifies in elementary computer operation and typing at 20 WPM English or 10 WPM Bengali."
       }
     ]
+  },
+  "UKSSSC Junior Assistant Typing Test": {
+    "scope": "UKSSSC · Junior Assistant, Inter Level Group C (Advt 80/UKSSSC/2026)",
+    "summary": "The Commission's standing instructions set a 10-minute Hindi typing test in Kruti Dev 010 with a minimum of 4,000 KDPH; errors up to 5% of key depressions are ignored. Qualified / Not Qualified only.",
+    "sources": [
+      {
+        "title": "UKSSSC typing-test instructions (PDF)",
+        "url": "https://cdnbbsr.s3waas.gov.in/s34ffd0e19d2069412274bd3025b0e176c/uploads/2025/06/202506061578669666.pdf",
+        "note": "Scanned Hindi instructions (uploaded June 2025, read 17 October 2026): Kruti Dev 010 font, 2-minute trial, 10 minutes, minimum 4,000 KDPH, 5% error allowance then 5 correct KD cut per wrong KD."
+      },
+      {
+        "title": "UKSSSC official website",
+        "url": "https://sssc.uk.gov.in",
+        "note": "Advt 80/UKSSSC/2026 and later typing-test notices. The post count and the 15 November 2026 written-exam date on this page are from published coverage."
+      }
+    ]
+  },
+  "MP Police ASI Typing Test": {
+    "scope": "MPESB · ASI (Ministerial) and Subedar (Stenographer) 2026",
+    "summary": "The notice gives applications 24 September to 8 October 2026 and the exam from 3 November 2026. The CPCT requirement and the practical-test pattern are reported by coaching coverage only.",
+    "sources": [
+      {
+        "title": "MPESB official website",
+        "url": "https://esb.mp.gov.in",
+        "note": "Notice and rule book for the 2026 recruitment. The Hindi body of the notice uses a legacy font; read the practical-test rules there."
+      },
+      {
+        "title": "Published coverage (PW)",
+        "url": "https://www.pw.live/state-psc/exams/mpesb-subedar-steno-asi-recruitment-2026",
+        "note": "Reports a CPCT Hindi requirement and an ASI practical of two Hindi paragraphs, about 600 words and 30 minutes each, 100 marks, 30% to qualify. Not confirmed from the official text."
+      }
+    ]
+  },
+  "BSSC Inter Level Typing Test": {
+    "scope": "BSSC · 2nd Inter Level Combined Competitive Exam (Advt 02/23(A))",
+    "summary": "The advertisement is live on the BSSC notice board. BSSC has not published the typing standard; 30 WPM Hindi and 40 WPM English (Mangal) are reported by one source.",
+    "sources": [
+      {
+        "title": "BSSC notice board",
+        "url": "https://bssc.bihar.gov.in/NoticeBoard.htm",
+        "note": "Date-extension notice of 13.01.2026 and corrigenda of 29.01.2026 and 13.02.2026 for Advt 02/23(A). No prelims date by 16 October 2026."
+      }
+    ]
+  },
+  "Agniveer Clerk Typing Test": {
+    "scope": "Indian Army · Agniveer Clerk / Store Keeper Technical, Recruiting Year 2027",
+    "summary": "The typing test is held during the online Common Entrance Exam; 30 WPM in English is desirable, and only those who qualify are called for Phase-II.",
+    "sources": [
+      {
+        "title": "Join Indian Army",
+        "url": "https://joinindianarmy.nic.in",
+        "note": "Agniveer notifications by Army Recruiting Office. The Recruiting Office (HQ) Jaipur notification for Recruiting Year 2027 (registration 13 February to 1 April 2026), para 21.9, states the typing rule; duration and error rule are not stated."
+      }
+    ]
   }
 };
 

@@ -524,6 +524,62 @@ const examUniqueCopy = {
       { tag: 'SPEED', q: 'What typing speed does WBPSC Clerkship need?', a: '20 words per minute in English or 10 in Bengali, typed on computer, per Advt 12/2024. The same test also judges elementary knowledge of computer operation.' },
       { tag: 'DATE', q: 'When is the WBPSC Clerkship typing test?', a: 'Not announced. The application window is 6 to 26 October 2026, Part-I is tentatively in December 2026, and the typing test follows Part-I and Part-II.' }
     ]
+  },
+  'uksssc-junior-assistant-test': {
+    heading: 'UKSSSC Junior Assistant Typing Test',
+    pageTitle: 'UKSSSC Junior Assistant Typing Test — Free Hindi Kruti Dev Practice | TypingHub',
+    description: 'UKSSSC Junior Assistant Hindi typing practice: 10 minutes, Kruti Dev 010 keys and a 4,000 KDPH minimum (about 13 WPM), as in the UKSSSC typing-test instructions.',
+    whatDiffers: [
+      'UKSSSC measures speed in key depressions, not words: the minimum is 4,000 key depressions per hour over a 10-minute test, about 13 WPM. The test closes on its own and the result is only Qualified or Not Qualified.',
+      'Errors up to 5% of all key depressions are ignored. Above that, 5 correct key depressions are cut for every wrong one, and a wrong Space also counts against you, so accuracy decides the result more than raw speed.',
+      'The test is typed in the Kruti Dev 010 font, in typewriter key order. This page opens on the Kruti Dev keys and types Unicode text. Advt 80/UKSSSC/2026 has its written exam reported for 15 November 2026; the typing date is not announced.'
+    ],
+    uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the UKSSSC Junior Assistant Hindi typing test here?", a: "Yes. This test opens in Hindi on the Kruti Dev 010 layout, which uses the same typewriter keys as the Kruti Dev 010 font UKSSSC names, with a 14 WPM target (about 4,200 KDPH). Keep your keyboard on English; the test types the Hindi letters for the layout you pick." },
+      { tag: "KDPH", q: "What is the UKSSSC typing speed in KDPH?", a: "The UKSSSC typing-test instructions set a minimum of 4,000 key depressions per hour in a 10-minute test. Errors up to 5% of key depressions are ignored; above that, 5 correct key depressions are cut for each wrong one." },
+      { tag: "DATE", q: "When is the UKSSSC Junior Assistant typing test?", a: "Not announced. Published coverage of Advt 80/UKSSSC/2026 reports the written exam on 15 November 2026, and the typing test follows it. Check sssc.uk.gov.in." },
+    ]
+  },
+  'mp-police-asi-test': {
+    heading: 'MP Police ASI Typing Test',
+    pageTitle: 'MP Police ASI Typing Test — Free Hindi Practice (MPESB 2026) | TypingHub',
+    description: 'MP Police ASI (Ministerial) Hindi typing practice for MPESB 2026. Coverage reports a CPCT Hindi requirement and two 600-word paragraphs of 30 minutes; confirm in the notice.',
+    whatDiffers: [
+      'The MPESB 2026 notice for ASI (Ministerial) and Subedar (Stenographer) gives applications from 24 September to 8 October 2026 and the written exam from 3 November 2026.',
+      'Published coverage, not the official text we could read, says a CPCT score card with Hindi typing is needed to apply, and that ASI candidates later type two Hindi paragraphs of about 600 words, 30 minutes each, for 100 marks with 30% to qualify.',
+      'Because the practical may run 30 minutes a paragraph, this page uses a 30-minute Hindi session with a 20 WPM target. Subedar (Stenographer) is reported to be tested on Hindi shorthand instead.'
+    ],
+    uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the MP Police ASI Hindi typing test here?", a: "Yes. This test opens in Hindi on Remington GAIL (the Kruti Dev keys) with a 30-minute timer and a 20 WPM target. Switch Layout to Inscript if that is your CPCT layout. Keep your keyboard on English; the test types the Hindi letters for the layout you pick." },
+      { tag: "DATE", q: "When is the MP Police ASI practical test?", a: "Not announced. The written exam starts on 3 November 2026; coverage says the practical follows document verification. Check esb.mp.gov.in." },
+    ]
+  },
+  'bssc-inter-level-test': {
+    heading: 'BSSC Inter Level Typing Test',
+    pageTitle: 'BSSC Inter Level Typing Test — Free Hindi & English Practice | TypingHub',
+    description: 'BSSC 2nd Inter Level typing practice for LDC and clerk posts: Hindi 30 WPM and English 40 WPM as reported, 10-minute sessions. BSSC has not published the typing rules.',
+    whatDiffers: [
+      'BSSC Advt 02/23(A) is one of the largest state recruitments, with about 24,000 posts reported, but only posts such as LDC, Clerk and Clerk-cum-Typist are reported to need a typing test.',
+      'BSSC has not published the typing standard. One published source gives 30 WPM in Hindi and 40 WPM in English, typed in Unicode (Mangal), so this page uses those as practice targets.',
+      'The prelims had not been dated by 16 October 2026, so the typing test is likely in 2027. That leaves time to build the reported 40 WPM English speed, which is higher than most state clerk tests.'
+    ],
+    uniqueFaqs: [
+      { tag: "HINDI", q: "Can I practise the BSSC Inter Level Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the reported 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Switch Layout to Inscript if you prefer it. Keep your keyboard on English; the test types Unicode Hindi, which is what a Mangal console records." },
+      { tag: "MANGAL", q: "Is BSSC Inter Level typing in Mangal or Kruti Dev?", a: "One published source says Unicode (Mangal). BSSC has not published its skill-test rules yet, so confirm the font and layout in the notice." },
+    ]
+  },
+  'agniveer-clerk-test': {
+    heading: 'Agniveer Clerk Typing Test',
+    pageTitle: 'Agniveer Clerk Typing Test — Free 30 WPM English Practice | TypingHub',
+    description: 'Indian Army Agniveer Clerk / Store Keeper Technical typing practice: the notification asks for 30 WPM in English, tested during the online CEE.',
+    whatDiffers: [
+      'For Agniveer Clerk / Store Keeper Technical the typing test is held during the online Common Entrance Exam itself, not at the rally. The Army notification says 30 words per minute in English is desirable.',
+      'Only candidates who qualify the typing test are called for Phase-II, the recruitment rally, so the typing test decides who goes on to the physical tests.',
+      'Clerk / SKT candidates can choose only exam centres with typing-test facilities. The notification does not state the duration or error rule; the 10-minute timer here is a practice setting.'
+    ],
+    uniqueFaqs: [
+      { tag: "PHASE-II", q: "What happens if I do not qualify the Agniveer Clerk typing test?", a: "The notification says only candidates who qualify the typing test will be called for Phase-II of recruitment, so you would not go on to the rally in the Clerk / Store Keeper Technical category." },
+    ]
   }
 };
 

@@ -124,6 +124,10 @@ const getValidCategories = () => [
   'CSIR JSA', 'csir-jsa', 'CSIR JSA Typing Test',
   'EMRS JSA', 'emrs-jsa', 'EMRS JSA Typing Test',
   'WBPSC Clerkship', 'wbpsc-clerkship', 'WBPSC Clerkship Typing Test',
+  'UKSSSC Junior Assistant', 'uksssc-ja', 'UKSSSC Junior Assistant Typing Test',
+  'MP Police ASI', 'mp-police-asi', 'MP Police ASI Typing Test',
+  'BSSC Inter Level', 'bssc-inter-level', 'BSSC Inter Level Typing Test',
+  'Agniveer Clerk', 'agniveer-clerk', 'Agniveer Clerk Typing Test',
 
   // Course categories (Strictly separate from Tests)
   'SSC CGL Course', 'ssc-cgl-course', 'SSC CGL Typing Course',
@@ -161,7 +165,11 @@ const getValidCategories = () => [
   'Patna High Court Course', 'patna-high-court-course', 'Patna High Court Typing Course',
   'Rajasthan High Court Course', 'rajasthan-high-court-course', 'Rajasthan High Court Typing Course',
   'Punjab & Haryana High Court Course', 'punjab-haryana-high-court-course', 'Punjab & Haryana High Court Typing Course',
-  'Bombay High Court Course', 'bombay-high-court-course', 'Bombay High Court Typing Course'
+  'Bombay High Court Course', 'bombay-high-court-course', 'Bombay High Court Typing Course',
+  'UKSSSC JA Course', 'uksssc-ja-course', 'UKSSSC Junior Assistant Typing Course',
+  'MP Police ASI Course', 'mp-police-asi-course', 'MP Police ASI Typing Course',
+  'BSSC Inter Level Course', 'bssc-inter-level-course', 'BSSC Inter Level Typing Course',
+  'Agniveer Clerk Course', 'agniveer-clerk-course', 'Agniveer Clerk Typing Course'
 ];
 
 const CATEGORY_ALIAS_MAP = {
@@ -205,6 +213,10 @@ const CATEGORY_ALIAS_MAP = {
   'csir-jsa': ['CSIR JSA', 'csir-jsa', 'CSIR JSA Typing Test'],
   'emrs-jsa': ['EMRS JSA', 'emrs-jsa', 'EMRS JSA Typing Test'],
   'wbpsc-clerkship': ['WBPSC Clerkship', 'wbpsc-clerkship', 'WBPSC Clerkship Typing Test'],
+  'uksssc-ja': ['UKSSSC Junior Assistant', 'uksssc-ja', 'UKSSSC Junior Assistant Typing Test'],
+  'mp-police-asi': ['MP Police ASI', 'mp-police-asi', 'MP Police ASI Typing Test'],
+  'bssc-inter-level': ['BSSC Inter Level', 'bssc-inter-level', 'BSSC Inter Level Typing Test'],
+  'agniveer-clerk': ['Agniveer Clerk', 'agniveer-clerk', 'Agniveer Clerk Typing Test'],
 
   // Courses (Strictly separate from Tests)
   'ssc-cgl-course': ['SSC CGL Course', 'ssc-cgl-course', 'SSC CGL Typing Course'],
@@ -241,6 +253,10 @@ const CATEGORY_ALIAS_MAP = {
   'rajasthan-high-court-course': ['Rajasthan High Court Course', 'rajasthan-high-court-course', 'Rajasthan High Court Typing Course'],
   'punjab-haryana-high-court-course': ['Punjab & Haryana High Court Course', 'punjab-haryana-high-court-course', 'Punjab & Haryana High Court Typing Course'],
   'bombay-high-court-course': ['Bombay High Court Course', 'bombay-high-court-course', 'Bombay High Court Typing Course'],
+  'uksssc-ja-course': ['UKSSSC JA Course', 'uksssc-ja-course', 'UKSSSC Junior Assistant Typing Course'],
+  'mp-police-asi-course': ['MP Police ASI Course', 'mp-police-asi-course', 'MP Police ASI Typing Course'],
+  'bssc-inter-level-course': ['BSSC Inter Level Course', 'bssc-inter-level-course', 'BSSC Inter Level Typing Course'],
+  'agniveer-clerk-course': ['Agniveer Clerk Course', 'agniveer-clerk-course', 'Agniveer Clerk Typing Course'],
   'complete-typing-course': [
     'Complete Typing Course',
     'complete-typing-course',

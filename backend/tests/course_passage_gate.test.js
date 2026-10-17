@@ -45,6 +45,17 @@ async function runCoursePassageGateTests(assert) {
   assert(coursePassageCourseId('UPSSSC JA Course') === 'upsssc-ja', 'The UPSSSC JA course category maps to the upsssc-ja course');
   assert(coursePassageCourseId('AP Court Typist Course') === 'ap-court-typist', 'The AP court typist course category maps to its course');
   assert(coursePassageCourseId('AP Court Typist') === null, 'The AP court typist test category stays free');
+  // 17 Oct 2026 courses and their free test categories.
+  for (const [category, courseId] of [
+    ['UKSSSC JA Course', 'uksssc-ja'], ['uksssc-ja-course', 'uksssc-ja'],
+    ['MP Police ASI Course', 'mp-police-asi'], ['BSSC Inter Level Course', 'bssc-inter-level'],
+    ['Agniveer Clerk Course', 'agniveer-clerk'], ['agniveer-clerk-course', 'agniveer-clerk'],
+  ]) {
+    assert(coursePassageCourseId(category) === courseId, `The ${category} category maps to the ${courseId} course`);
+  }
+  for (const category of ['UKSSSC Junior Assistant', 'MP Police ASI', 'BSSC Inter Level', 'Agniveer Clerk']) {
+    assert(coursePassageCourseId(category) === null, `The ${category} test category stays free`);
+  }
 
   const future = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
   const buyer = { _id: 'u1', tokenVersion: 0, courseEntitlements: [{ course: 'c-cgl', expiresAt: future }], purchasedCourses: [] };

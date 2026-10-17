@@ -696,6 +696,83 @@ const defaultCourses = [
       'Qualifying speed and accuracy target checked on every attempt',
       '6 months access'
     ]
+  },
+  // Courses added 17 Oct 2026 (docs/new-courses/catalog.json)
+  {
+    courseId: 'uksssc-ja',
+    title: 'UKSSSC Junior Assistant Typing Course',
+    description: 'Hindi typing practice for UKSSSC Junior Assistant on the Kruti Dev 010 keys in 10-minute timed sessions toward the 4,000 KDPH minimum, with English practice too.',
+    originalPrice: 199,
+    discountedPrice: 99,
+    validityMonths: 6,
+    category: 'State',
+    color: '#00796b',
+    featured: false,
+    icon: 'faKeyboard',
+    features: [
+      '250+ premium passages (150+ English, 100+ Hindi)',
+      'Hindi on the Kruti Dev 010 keys, typed as Unicode',
+      '10-minute exam-style timer with a 14 WPM (about 4,200 KDPH) target',
+      'Speed, accuracy and mistake report after every attempt',
+      '6 months access'
+    ]
+  },
+  {
+    courseId: 'mp-police-asi',
+    title: 'MP Police ASI Typing Course',
+    description: 'Hindi typing practice for MP Police ASI (Ministerial) in 30-minute sessions on Remington GAIL or Inscript. Practical-test rules are reported; check the MPESB notice.',
+    originalPrice: 249,
+    discountedPrice: 129,
+    validityMonths: 6,
+    category: 'Police',
+    color: '#4e342e',
+    featured: false,
+    icon: 'faShieldAlt',
+    features: [
+      '250+ premium passages (150+ English, 100+ Hindi)',
+      '30-minute Hindi sessions with a 20 WPM target',
+      'Remington GAIL or Inscript, as in CPCT',
+      'Speed, accuracy and mistake report after every attempt',
+      '6 months access'
+    ]
+  },
+  {
+    courseId: 'bssc-inter-level',
+    title: 'BSSC Inter Level Typing Course',
+    description: 'Hindi and English typing practice for BSSC 2nd Inter Level LDC and clerk posts in 10-minute sessions toward the reported 30 WPM Hindi and 40 WPM English.',
+    originalPrice: 249,
+    discountedPrice: 129,
+    validityMonths: 6,
+    category: 'State',
+    color: '#ad1457',
+    featured: false,
+    icon: 'faKeyboard',
+    features: [
+      '250+ premium passages (150+ English, 100+ Hindi)',
+      '10-minute exam-style timer',
+      'Reported targets: 30 WPM Hindi, 40 WPM English (Unicode Hindi)',
+      'Speed, accuracy and mistake report after every attempt',
+      '6 months access'
+    ]
+  },
+  {
+    courseId: 'agniveer-clerk',
+    title: 'Agniveer Clerk Typing Course',
+    description: 'English typing practice for Indian Army Agniveer Clerk / Store Keeper Technical toward the 30 WPM typing test held during the online CEE.',
+    originalPrice: 199,
+    discountedPrice: 99,
+    validityMonths: 6,
+    category: 'Govt',
+    color: '#33691e',
+    featured: false,
+    icon: 'faShieldAlt',
+    features: [
+      '150+ premium English passages',
+      '10-minute exam-style timer with a 30 WPM target',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
+    ]
   }
 ];
 
