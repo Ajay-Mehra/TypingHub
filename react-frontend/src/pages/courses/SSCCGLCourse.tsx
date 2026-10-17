@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { sscCglData } from '../../data/examData/sscCglData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const SSCCGLCourse: React.FC = () => {
   return (
@@ -15,7 +16,7 @@ const SSCCGLCourse: React.FC = () => {
       }}
       examData={sscCglData}
       seoTitle="SSC-CGL Typing Course & DEST Mock Tests — TypingHub"
-      seoDescription="SSC CGL DEST typing course: 150+ premium passages for the 15-minute, ~2,000 key-depression test, with completion, speed and error reports on every attempt."
+      seoDescription={`SSC CGL DEST typing course: ${coursePassageTotal('ssc-cgl')} premium passages for the 15-minute, ~2,000 key-depression test, with completion, speed and error reports on every attempt.`}
       canonicalPath="/courses/ssc-cgl"
     />
   );

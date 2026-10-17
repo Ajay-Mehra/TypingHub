@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { emrsJsaData } from '../../data/examData/emrsJsaData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const EMRSJSACourse: React.FC = () => {
   return (
@@ -16,7 +17,7 @@ const EMRSJSACourse: React.FC = () => {
       }}
       examData={emrsJsaData}
       seoTitle="EMRS JSA Typing Course & Mock Tests — TypingHub"
-      seoDescription="EMRS (NESTS) Junior Secretariat Assistant typing course with 250+ premium English and Hindi passages toward 35 WPM English on computer, with timed practice and error reports."
+      seoDescription={`EMRS (NESTS) Junior Secretariat Assistant typing course with ${coursePassageTotal('emrs-jsa')} premium English and Hindi passages toward 35 WPM English on computer, with timed practice and error reports.`}
       canonicalPath="/courses/emrs-jsa"
     />
   );

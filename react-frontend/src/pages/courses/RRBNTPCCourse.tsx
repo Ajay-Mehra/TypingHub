@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { rrbNtpcData } from '../../data/examData/rrbNtpcData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const RRBNTPCCourse: React.FC = () => {
   return (
@@ -19,7 +20,7 @@ const RRBNTPCCourse: React.FC = () => {
       lockBackspaceSetting
       examData={rrbNtpcData}
       seoTitle="RRB NTPC Typing Course & CBTST Mock Tests — TypingHub"
-      seoDescription="RRB NTPC typing course: 250+ premium English and Hindi passages for the 10-minute CBTST (30 WPM English / 25 WPM Hindi, CEN 06/2024) with Backspace-off practice and reports."
+      seoDescription={`RRB NTPC typing course: ${coursePassageTotal('rrb-ntpc')} premium English and Hindi passages for the 10-minute CBTST (30 WPM English / 25 WPM Hindi, CEN 06/2024) with Backspace-off practice and reports.`}
       canonicalPath="/courses/rrb-ntpc"
     />
   );

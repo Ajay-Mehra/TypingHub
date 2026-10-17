@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { patnaHighCourtData } from '../../data/examData/patnaHighCourtData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const PatnaHighCourtCourse: React.FC = () => {
   return (
@@ -17,7 +18,7 @@ const PatnaHighCourtCourse: React.FC = () => {
       }}
       examData={patnaHighCourtData}
       seoTitle="Patna High Court Typing Course & Mock Tests — TypingHub"
-      seoDescription="Patna High Court typing course with 250+ premium English and Hindi legal passages toward 40 WPM in 10 minutes, the COT 2026 English standard, with error reports."
+      seoDescription={`Patna High Court typing course with ${coursePassageTotal('patna-high-court')} premium English and Hindi legal passages toward 40 WPM in 10 minutes, the COT 2026 English standard, with error reports.`}
       canonicalPath="/courses/patna-high-court"
     />
   );

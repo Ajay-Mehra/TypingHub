@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { dsssbLdcData } from '../../data/examData/dsssbLdcData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const DSSSBLDCCourse: React.FC = () => {
   return (
@@ -17,7 +18,7 @@ const DSSSBLDCCourse: React.FC = () => {
       }}
       examData={dsssbLdcData}
       seoTitle="DSSSB LDC Typing Course & Mock Tests — TypingHub"
-      seoDescription="DSSSB LDC and Junior Assistant typing course with 250+ premium English and Hindi passages toward 35 WPM English in 10 minutes (Advt 05/2023), with speed and error reports."
+      seoDescription={`DSSSB LDC and Junior Assistant typing course with ${coursePassageTotal('dsssb-ldc')} premium English and Hindi passages toward 35 WPM English in 10 minutes (Advt 05/2023), with speed and error reports.`}
       canonicalPath="/courses/dsssb-ldc"
     />
   );

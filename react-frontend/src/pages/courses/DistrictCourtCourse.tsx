@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { districtCourtData } from '../../data/examData/districtCourtData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const DistrictCourtCourse: React.FC = () => {
   return (
@@ -16,7 +17,7 @@ const DistrictCourtCourse: React.FC = () => {
       }}
       examData={districtCourtData}
       seoTitle="District Court Typing Course & Legal Passages — TypingHub"
-      seoDescription="District and Sessions Court typing course with 250+ premium English and Hindi legal passages for 10-minute timed practice at a 30 WPM target, with error reports."
+      seoDescription={`District and Sessions Court typing course with ${coursePassageTotal('district-court')} premium English and Hindi legal passages for 10-minute timed practice at a 30 WPM target, with error reports.`}
       canonicalPath="/courses/district-court"
     />
   );

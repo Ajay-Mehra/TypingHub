@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { hprcaClerkData } from '../../data/examData/hprcaClerkData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const HPRCAClerkCourse: React.FC = () => {
   return (
@@ -16,7 +17,7 @@ const HPRCAClerkCourse: React.FC = () => {
       }}
       examData={hprcaClerkData}
       seoTitle="HPRCA JOA (IT) & Clerk Typing Course — TypingHub"
-      seoDescription="HPRCA Himachal JOA (IT) and Clerk typing course with 250+ premium English and Hindi passages toward 30 WPM English on computer, with timed practice and error reports."
+      seoDescription={`HPRCA Himachal JOA (IT) and Clerk typing course with ${coursePassageTotal('hprca-clerk')} premium English and Hindi passages toward 30 WPM English on computer, with timed practice and error reports.`}
       canonicalPath="/courses/hprca-clerk"
     />
   );

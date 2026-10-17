@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { telanganaCourtTypistData } from '../../data/examData/telanganaCourtTypistData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const TelanganaCourtTypistCourse: React.FC = () => {
   return (
@@ -15,7 +16,7 @@ const TelanganaCourtTypistCourse: React.FC = () => {
       }}
       examData={telanganaCourtTypistData}
       seoTitle="Telangana Court Typist Course & Mock Tests — TypingHub"
-      seoDescription="Telangana district court Typist course with 150+ premium English legal passages toward 45 WPM in the 10-minute, 100-mark test of Notification 3/2026."
+      seoDescription={`Telangana district court Typist course with ${coursePassageTotal('telangana-court-typist')} premium English legal passages toward 45 WPM in the 10-minute, 100-mark test of Notification 3/2026.`}
       canonicalPath="/courses/telangana-court-typist"
     />
   );

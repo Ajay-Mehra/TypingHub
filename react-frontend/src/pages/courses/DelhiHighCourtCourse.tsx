@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { delhiHighCourtData } from '../../data/examData/delhiHighCourtData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const DelhiHighCourtCourse: React.FC = () => {
   return (
@@ -15,7 +16,7 @@ const DelhiHighCourtCourse: React.FC = () => {
       }}
       examData={delhiHighCourtData}
       seoTitle="Delhi High Court Typing Course & JJA Mocks — TypingHub"
-      seoDescription="Delhi High Court typing course with 150+ premium English legal passages for the 10-minute test: 35 WPM for JJA, 40 WPM for SPA/PA, up to 3% mistakes."
+      seoDescription={`Delhi High Court typing course with ${coursePassageTotal('delhi-high-court')} premium English legal passages for the 10-minute test: 35 WPM for JJA, 40 WPM for SPA/PA, up to 3% mistakes.`}
       canonicalPath="/courses/delhi-high-court"
     />
   );

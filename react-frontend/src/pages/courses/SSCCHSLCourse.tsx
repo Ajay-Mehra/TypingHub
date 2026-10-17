@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { sscChslData } from '../../data/examData/sscChslData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const SSCCHSLCourse: React.FC = () => {
   return (
@@ -16,7 +17,7 @@ const SSCCHSLCourse: React.FC = () => {
       }}
       examData={sscChslData}
       seoTitle="SSC CHSL LDC/DEO Typing Course & Mock Tests — TypingHub"
-      seoDescription="SSC CHSL typing course: 250+ premium English and Hindi passages for LDC/JSA (35 WPM English / 30 WPM Hindi, 10 min) and DEO practice, with speed and error reports."
+      seoDescription={`SSC CHSL typing course: ${coursePassageTotal('ssc-chsl')} premium English and Hindi passages for LDC/JSA (35 WPM English / 30 WPM Hindi, 10 min) and DEO practice, with speed and error reports.`}
       canonicalPath="/courses/ssc-chsl"
     />
   );

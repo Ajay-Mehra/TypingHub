@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { upPoliceData } from '../../data/examData/upPoliceData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const UPPoliceCourse: React.FC = () => {
   return (
@@ -17,7 +18,7 @@ const UPPoliceCourse: React.FC = () => {
       }}
       examData={upPoliceData}
       seoTitle="UP Police ASI / Clerk Typing Course & Mock Tests — TypingHub"
-      seoDescription="UP Police typing course with 250+ premium English and Hindi passages, timed sessions and error reports. Computer Operator and Clerk rules differ; check the notice."
+      seoDescription={`UP Police typing course with ${coursePassageTotal('up-police')} premium English and Hindi passages, timed sessions and error reports. Computer Operator and Clerk rules differ; check the notice.`}
       canonicalPath="/courses/up-police"
     />
   );

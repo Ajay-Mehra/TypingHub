@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { epfoSsaData } from '../../data/examData/epfoSsaData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const EPFOSSACourse: React.FC = () => {
   return (
@@ -16,7 +17,7 @@ const EPFOSSACourse: React.FC = () => {
       }}
       examData={epfoSsaData}
       seoTitle="EPFO SSA Typing Course & Mock Tests — TypingHub"
-      seoDescription="EPFO SSA typing course with 250+ premium English and Hindi passages toward the 2023 standard of 35 WPM English / 30 WPM Hindi, with error reports."
+      seoDescription={`EPFO SSA typing course with ${coursePassageTotal('epfo-ssa')} premium English and Hindi passages toward the 2023 standard of 35 WPM English / 30 WPM Hindi, with error reports.`}
       canonicalPath="/courses/epfo-ssa"
     />
   );

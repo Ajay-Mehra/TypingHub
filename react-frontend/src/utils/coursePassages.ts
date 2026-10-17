@@ -1,26 +1,77 @@
 /**
- * Premium passage counts shown on course pages, free exam pages and the
- * Typing Course page. Every exam course carries 150+ English passages; the
- * courses whose exam also has a Hindi typing test carry 100+ Hindi passages
- * on top (seeded from backend/data/hindiPassages/coursePool.json).
+ * Premium passage counts shown on course pages, free exam pages, the report
+ * sheet and the Typing Course page. Each exam course carries its own passages
+ * in the languages its exam uses (owner, 17 Oct 2026: 200+ English where the
+ * exam has an English test, 100+ Hindi where it has a Hindi test).
+ *
+ * COURSE_PASSAGES holds the counts actually in each course's passage category
+ * (admin database, read 17 Oct 2026). Update a row whenever passages are
+ * added to or removed from a course, so the pages never promise more than
+ * the course holds. Counts are shown rounded down to the nearest ten, with a
+ * "+".
  */
-export const HINDI_COURSE_IDS = new Set([
-  'aiims-crc', 'allahabad-high-court', 'bihar-police', 'capf-hcm', 'csir-jsa',
-  'delhi-police-hcm', 'district-court', 'dsssb-ldc', 'emrs-jsa', 'epfo-ssa',
-  'hp-court-clerk', 'hprca-clerk', 'junior-assistant', 'kvs-nvs', 'mp-cpct',
-  'patna-high-court', 'rajasthan-high-court', 'rrb-ntpc', 'rsmssb-ldc',
-  'ssc-chsl', 'superintendent', 'up-police', 'upsssc-ja',
-  'uksssc-ja', 'mp-police-asi', 'bssc-inter-level',
-]);
+export const COURSE_PASSAGES: Record<string, { en: number; hi: number }> = {
+  'ssc-cgl': { en: 60, hi: 0 },
+  'ssc-chsl': { en: 160, hi: 100 },
+  'rrb-ntpc': { en: 160, hi: 100 },
+  'supreme-court': { en: 80, hi: 0 },
+  'up-police': { en: 60, hi: 100 },
+  'banking-exam': { en: 160, hi: 0 },
+  'junior-assistant': { en: 160, hi: 100 },
+  'superintendent': { en: 160, hi: 100 },
+  'allahabad-high-court': { en: 80, hi: 140 },
+  'bihar-police': { en: 160, hi: 100 },
+  'aiims-crc': { en: 160, hi: 100 },
+  'delhi-police-hcm': { en: 160, hi: 100 },
+  'epfo-ssa': { en: 60, hi: 100 },
+  'kvs-nvs': { en: 160, hi: 100 },
+  'mp-cpct': { en: 160, hi: 100 },
+  'capf-hcm': { en: 160, hi: 100 },
+  'dsssb-jja': { en: 180, hi: 0 },
+  'dsssb-ldc': { en: 160, hi: 100 },
+  'hprca-clerk': { en: 160, hi: 100 },
+  'hp-court-clerk': { en: 180, hi: 140 },
+  'telangana-court-typist': { en: 180, hi: 0 },
+  'ap-court-typist': { en: 180, hi: 0 },
+  'csir-jsa': { en: 160, hi: 100 },
+  'emrs-jsa': { en: 160, hi: 100 },
+  'wbpsc-clerkship': { en: 160, hi: 0 },
+  'rsmssb-ldc': { en: 160, hi: 100 },
+  'upsssc-ja': { en: 160, hi: 100 },
+  'psssb-clerk': { en: 160, hi: 0 },
+  'district-court': { en: 180, hi: 140 },
+  'delhi-high-court': { en: 180, hi: 0 },
+  'patna-high-court': { en: 180, hi: 140 },
+  'rajasthan-high-court': { en: 180, hi: 140 },
+  'punjab-haryana-high-court': { en: 180, hi: 0 },
+  'bombay-high-court': { en: 180, hi: 0 },
+  'uksssc-ja': { en: 0, hi: 100 },
+  'mp-police-asi': { en: 0, hi: 100 },
+  'bssc-inter-level': { en: 200, hi: 100 },
+  'agniveer-clerk': { en: 200, hi: 0 },
+};
 
-export const ENGLISH_PASSAGES = '150+';
-export const HINDI_PASSAGES = '100+';
-export const TOTAL_WITH_HINDI = '250+';
+/** Courses whose exam also has a Hindi typing test. */
+export const HINDI_COURSE_IDS = new Set(
+  Object.entries(COURSE_PASSAGES).filter(([, c]) => c.hi > 0).map(([id]) => id),
+);
+
+const plus = (n: number) => `${Math.floor(n / 10) * 10}+`;
 
 export const courseHasHindi = (courseId?: string | null) => !!courseId && HINDI_COURSE_IDS.has(courseId);
 
-/** "250+ premium passages (150+ English, 100+ Hindi)" or "150+ premium English passages". */
-export const coursePassageSummary = (courseId?: string | null) =>
-  courseHasHindi(courseId)
-    ? `${TOTAL_WITH_HINDI} premium passages (${ENGLISH_PASSAGES} English, ${HINDI_PASSAGES} Hindi)`
-    : `${ENGLISH_PASSAGES} premium English passages`;
+/** "260+ premium passages (160+ English, 100+ Hindi)", "200+ premium English
+ *  passages" or "100+ premium Hindi passages", from the course's real counts. */
+export const coursePassageSummary = (courseId?: string | null) => {
+  const c = courseId ? COURSE_PASSAGES[courseId] : undefined;
+  if (!c) return 'premium exam-length passages';
+  if (c.en && c.hi) return `${plus(c.en + c.hi)} premium passages (${plus(c.en)} English, ${plus(c.hi)} Hindi)`;
+  if (c.hi) return `${plus(c.hi)} premium Hindi passages`;
+  return `${plus(c.en)} premium English passages`;
+};
+
+/** "260+": all of a course's premium passages, rounded down to ten. */
+export const coursePassageTotal = (courseId?: string | null) => {
+  const c = courseId ? COURSE_PASSAGES[courseId] : undefined;
+  return c ? plus(c.en + c.hi) : '';
+};

@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { aiimsCrcData } from '../../data/examData/aiimsCrcData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const AIIMSCRCCourse: React.FC = () => {
   return (
@@ -16,7 +17,7 @@ const AIIMSCRCCourse: React.FC = () => {
       }}
       examData={aiimsCrcData}
       seoTitle="AIIMS CRE Typing Course & Medical Terminology Passages — TypingHub"
-      seoDescription="AIIMS typing course with 250+ premium English and Hindi medical and office passages, timed English and Hindi sessions and error reports. Check your AIIMS notice for the rules."
+      seoDescription={`AIIMS typing course with ${coursePassageTotal('aiims-crc')} premium English and Hindi medical and office passages, timed English and Hindi sessions and error reports. Check your AIIMS notice for the rules.`}
       canonicalPath="/courses/aiims-crc"
     />
   );

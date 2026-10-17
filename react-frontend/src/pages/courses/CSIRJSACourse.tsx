@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { csirJsaData } from '../../data/examData/csirJsaData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const CSIRJSACourse: React.FC = () => {
   return (
@@ -16,7 +17,7 @@ const CSIRJSACourse: React.FC = () => {
       }}
       examData={csirJsaData}
       seoTitle="CSIR JSA Typing Course & Mock Tests — TypingHub"
-      seoDescription="CSIR Junior Secretariat Assistant typing course with 250+ premium English and Hindi passages toward 35 WPM English in 10 minutes under CSIR net-speed rules, with error reports."
+      seoDescription={`CSIR Junior Secretariat Assistant typing course with ${coursePassageTotal('csir-jsa')} premium English and Hindi passages toward 35 WPM English in 10 minutes under CSIR net-speed rules, with error reports.`}
       canonicalPath="/courses/csir-jsa"
     />
   );

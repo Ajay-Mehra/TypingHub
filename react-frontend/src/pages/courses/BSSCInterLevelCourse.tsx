@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { bsscInterLevelData } from '../../data/examData/bsscInterLevelData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const BSSCInterLevelCourse: React.FC = () => {
   return (
@@ -16,7 +17,7 @@ const BSSCInterLevelCourse: React.FC = () => {
       }}
       examData={bsscInterLevelData}
       seoTitle="BSSC Inter Level Typing Course — TypingHub"
-      seoDescription="BSSC 2nd Inter Level typing course for LDC and clerk posts with 250+ premium Hindi and English passages in 10-minute sessions, with speed and error reports."
+      seoDescription={`BSSC 2nd Inter Level typing course for LDC and clerk posts with ${coursePassageTotal('bssc-inter-level')} premium Hindi and English passages in 10-minute sessions, with speed and error reports.`}
       canonicalPath="/courses/bssc-inter-level"
     />
   );

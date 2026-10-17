@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { superintendentData } from '../../data/examData/superintendentData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const SuperintendentCourse: React.FC = () => {
   return (
@@ -16,7 +17,7 @@ const SuperintendentCourse: React.FC = () => {
       }}
       examData={superintendentData}
       seoTitle="Superintendent Typing Course & Mock Tests — TypingHub"
-      seoDescription="Superintendent typing course with 250+ premium English and Hindi administrative passages, 10-minute timed practice and accuracy reports. Requirements depend on the department."
+      seoDescription={`Superintendent typing course with ${coursePassageTotal('superintendent')} premium English and Hindi administrative passages, 10-minute timed practice and accuracy reports. Requirements depend on the department.`}
       canonicalPath="/courses/superintendent"
     />
   );

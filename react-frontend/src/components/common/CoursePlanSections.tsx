@@ -49,7 +49,7 @@ export type PlanPricing = ReturnType<typeof usePlanPricing>;
 
 export const buildCourseFaqs = ({ examPlan, completePlan, allAccessPlan }: PlanPricing) => [
   { topic: 'Validity', q: 'Course validity kitni hai?', a: validityFaqCopy(examPlan, completePlan, allAccessPlan) },
-  { topic: 'Mock Tests', q: 'Mock tests kitne hain?', a: 'Har exam course mein us exam ke pattern par 150+ premium English passages aur timed mocks milte hain. Jin exams mein Hindi typing test hota hai, unke course mein 100+ Hindi passages bhi hain, yani kul 250+. Dashboard par jo list hai wahi live set hai.' },
+  { topic: 'Mock Tests', q: 'Mock tests kitne hain?', a: 'Har exam course ke apne premium passages hain, us exam ki length aur us exam ki bhasha mein: English test wale exam mein English, Hindi test wale mein Hindi, dono wale mein dono. Har course page par exact ginti likhi hai. Dashboard par jo list hai wahi live set hai.' },
   { topic: 'Mobile', q: 'Kya phone par practice ho sakti hai?', a: 'Alag app nahi hai; TypingHub browser mein chalta hai, phone aur tablet par bhi. Asli exam full-size keyboard par hota hai, isliye USB ya OTG keyboard lagakar practice karein.' },
   { topic: 'Payment', q: 'Payment options kya hain?', a: 'Aap UPI (GPay, PhonePe, Paytm), Credit Card, Debit Card ya Net Banking se secure payment kar sakte hain.' },
   { topic: 'Target Speed', q: 'Speed target kitna hai?', a: 'Speed target aapke notice pe depend karta hai (jaise CHSL 35/30 WPM, CGL DEST 2,000 key depressions / 15 min). Hum guarantee nahi dete — practice aur us exam ke rules matter karte hain.' },
@@ -170,7 +170,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ idPrefix, pricin
           </div>
           <ul className="tcl-plan-features">
             <li><FontAwesomeIcon icon={faCheck} /> 1 Specific Exam Course (SSC / RRB / Court / Police)</li>
-            <li><FontAwesomeIcon icon={faCheck} /> 150+ English premium passages, plus 100+ Hindi where the exam has a Hindi test</li>
+            <li><FontAwesomeIcon icon={faCheck} /> Exam-length premium passages in the exam's own language (count on each course page)</li>
             <li><FontAwesomeIcon icon={faCheck} /> Detailed Speed &amp; Accuracy Diagnostic Reports</li>
             <li><FontAwesomeIcon icon={faCheck} /> {examPlan.sameMonths
               ? `${formatAccessPeriod(examPlan.minMonths)} access to chosen course`

@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { biharPoliceData } from '../../data/examData/biharPoliceData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const BiharPoliceCourse: React.FC = () => {
   return (
@@ -16,7 +17,7 @@ const BiharPoliceCourse: React.FC = () => {
       }}
       examData={biharPoliceData}
       seoTitle="Bihar Police Typing Course & Mock Tests — TypingHub"
-      seoDescription="Bihar Police typing course with 250+ premium English and Hindi passages, timed sessions and error reports. Check font, language and speed in your notice."
+      seoDescription={`Bihar Police typing course with ${coursePassageTotal('bihar-police')} premium English and Hindi passages, timed sessions and error reports. Check font, language and speed in your notice.`}
       canonicalPath="/courses/bihar-police"
     />
   );

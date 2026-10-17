@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { bankingExamData } from '../../data/examData/bankingExamData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const BankingExamCourse: React.FC = () => {
   return (
@@ -15,7 +16,7 @@ const BankingExamCourse: React.FC = () => {
       }}
       examData={bankingExamData}
       seoTitle="Banking Exams Typing Course & Clerk Mock Tests — TypingHub"
-      seoDescription="Banking clerk typing course with 150+ premium passages on financial vocabulary, timed English practice and accuracy reports. Practice targets, not IBPS/SBI rules."
+      seoDescription={`Banking clerk typing course with ${coursePassageTotal('banking-exam')} premium passages on financial vocabulary, timed English practice and accuracy reports. Practice targets, not IBPS/SBI rules.`}
       canonicalPath="/courses/banking-exam"
     />
   );

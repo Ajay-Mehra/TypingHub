@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { wbpscClerkshipData } from '../../data/examData/wbpscClerkshipData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const WBPSCClerkshipCourse: React.FC = () => {
   return (
@@ -15,7 +16,7 @@ const WBPSCClerkshipCourse: React.FC = () => {
       }}
       examData={wbpscClerkshipData}
       seoTitle="WBPSC Clerkship Typing Course & Mock Tests — TypingHub"
-      seoDescription="WBPSC Clerkship typing course with 150+ premium passages to clear the 20 WPM English computer typing test of Advt 12/2024 accurately, with error reports."
+      seoDescription={`WBPSC Clerkship typing course with ${coursePassageTotal('wbpsc-clerkship')} premium passages to clear the 20 WPM English computer typing test of Advt 12/2024 accurately, with error reports.`}
       canonicalPath="/courses/wbpsc-clerkship"
     />
   );

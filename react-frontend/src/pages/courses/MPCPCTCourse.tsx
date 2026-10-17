@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { mpCpctData } from '../../data/examData/mpCpctData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const MPCPCTCourse: React.FC = () => {
   return (
@@ -16,7 +17,7 @@ const MPCPCTCourse: React.FC = () => {
       }}
       examData={mpCpctData}
       seoTitle="MP CPCT Typing Course & Score Card Practice — TypingHub"
-      seoDescription="MP CPCT typing course: 250+ premium English and Hindi passages for the 15-minute tests (30/20 net WPM), Hindi on Remington (GAIL) or Inscript."
+      seoDescription={`MP CPCT typing course: ${coursePassageTotal('mp-cpct')} premium English and Hindi passages for the 15-minute tests (30/20 net WPM), Hindi on Remington (GAIL) or Inscript.`}
       canonicalPath="/courses/mp-cpct"
     />
   );

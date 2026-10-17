@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { capfHcmData } from '../../data/examData/capfHcmData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const CAPFHCMCourse: React.FC = () => {
   return (
@@ -17,7 +18,7 @@ const CAPFHCMCourse: React.FC = () => {
       }}
       examData={capfHcmData}
       seoTitle="CAPF HCM Typing Course & Mock Tests — TypingHub"
-      seoDescription="CAPF Head Constable (Ministerial) typing course with 250+ premium English and Hindi passages toward 35 WPM English in 10 minutes under the 5% mistake rule, with error reports."
+      seoDescription={`CAPF Head Constable (Ministerial) typing course with ${coursePassageTotal('capf-hcm')} premium English and Hindi passages toward 35 WPM English in 10 minutes under the 5% mistake rule, with error reports.`}
       canonicalPath="/courses/capf-hcm"
     />
   );

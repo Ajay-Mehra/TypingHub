@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { rajasthanHighCourtData } from '../../data/examData/rajasthanHighCourtData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const RajasthanHighCourtCourse: React.FC = () => {
   return (
@@ -17,7 +18,7 @@ const RajasthanHighCourtCourse: React.FC = () => {
       }}
       examData={rajasthanHighCourtData}
       seoTitle="Rajasthan High Court Typing Course — TypingHub"
-      seoDescription="Rajasthan High Court typing course with 250+ premium English and Hindi legal passages for 10-minute timed practice, with speed and error reports. Check your RHC notice."
+      seoDescription={`Rajasthan High Court typing course with ${coursePassageTotal('rajasthan-high-court')} premium English and Hindi legal passages for 10-minute timed practice, with speed and error reports. Check your RHC notice.`}
       canonicalPath="/courses/rajasthan-high-court"
     />
   );

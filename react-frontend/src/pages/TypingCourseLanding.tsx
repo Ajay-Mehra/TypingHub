@@ -778,8 +778,8 @@ const TypingCourseLanding: React.FC = () => {
             <div className="th-card th-feature-card green">
               <div className="th-icon green"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
               <span className="th-pill">Exam Courses</span>
-              <h3>150+ English, 100+ Hindi passages</h3>
-              <p>Every exam mock course carries 150+ premium English passages in that exam’s pattern. Courses for exams with a Hindi typing test add 100+ Hindi passages, 250+ in all, on top of the free mocks.</p>
+              <h3>Exam-length passages, per course</h3>
+              <p>Every exam mock course has its own premium passages, written to that exam’s length and in the languages its typing test uses: English, Hindi or both. Each course page shows its exact count, on top of the free mocks.</p>
             </div>
             <div className="th-card th-feature-card orange">
               <div className="th-icon orange"><FontAwesomeIcon icon={faGlobe} aria-hidden="true" /></div>

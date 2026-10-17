@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { agniveerClerkData } from '../../data/examData/agniveerClerkData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const AgniveerClerkCourse: React.FC = () => {
   return (
@@ -15,7 +16,7 @@ const AgniveerClerkCourse: React.FC = () => {
       }}
       examData={agniveerClerkData}
       seoTitle="Agniveer Clerk Typing Course — TypingHub"
-      seoDescription="Indian Army Agniveer Clerk / Store Keeper Technical typing course with 150+ premium English passages for 30 WPM practice, with speed and error reports."
+      seoDescription={`Indian Army Agniveer Clerk / Store Keeper Technical typing course with ${coursePassageTotal('agniveer-clerk')} premium English passages for 30 WPM practice, with speed and error reports.`}
       canonicalPath="/courses/agniveer-clerk"
     />
   );

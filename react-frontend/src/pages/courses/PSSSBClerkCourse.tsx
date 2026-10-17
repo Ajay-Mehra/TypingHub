@@ -1,6 +1,7 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { psssbClerkData } from '../../data/examData/psssbClerkData';
+import { coursePassageTotal } from '../../utils/coursePassages';
 
 const PSSSBClerkCourse: React.FC = () => {
   return (
@@ -15,7 +16,7 @@ const PSSSBClerkCourse: React.FC = () => {
       }}
       examData={psssbClerkData}
       seoTitle="PSSSB Clerk Typing Course & Mock Tests — TypingHub"
-      seoDescription="PSSSB Clerk typing course with 150+ premium English passages for 10-minute timed practice toward 30 WPM, with speed and error reports. Punjabi is separate."
+      seoDescription={`PSSSB Clerk typing course with ${coursePassageTotal('psssb-clerk')} premium English passages for 10-minute timed practice toward 30 WPM, with speed and error reports. Punjabi is separate.`}
       canonicalPath="/courses/psssb-clerk"
     />
   );
