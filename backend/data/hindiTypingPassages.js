@@ -67,10 +67,15 @@ const loadGroup = (file) => {
 const insertGroup = async (Passage, label, docs) => {
   if (docs.length === 0) return;
   const titles = docs.map((p) => p.title);
-  const taken = new Set((await Passage.find({ title: { $in: titles } }).select('title').lean()).map((p) => p.title));
-  // A group is inserted once. If any of its titles already exists it was
-  // seeded before, and later admin edits or deletions must stand.
-  if (taken.size > 0) return;
+  // A group is inserted once. If any of its titles or texts already exists it
+  // was seeded before, and later admin edits, renames or deletions must stand.
+  // (Checking titles alone re-seeded 289 copies after the 18 Oct 2026 rename.)
+  if (await Passage.exists({ title: { $in: titles } })) return;
+  const texts = docs.flatMap((p) => {
+    const nfc = p.content.normalize('NFC');
+    return [nfc, nfc.replace(/\s+/g, ' ').trim()];
+  });
+  if (await Passage.exists({ content: { $in: texts } })) return;
   await Passage.insertMany(
     docs.map((p) => ({ title: p.title, content: p.content.normalize('NFC'), testTypes: p.testTypes })),
     { ordered: false }

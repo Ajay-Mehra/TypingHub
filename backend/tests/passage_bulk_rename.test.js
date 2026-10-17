@@ -106,6 +106,24 @@ async function runPassageBulkRenameTests() {
     assert.strictEqual(res.statusCode, 400);
     res = await unassign({ passageIds: ['bad'], categories: ['SSC CGL Course'] });
     assert.strictEqual(res.statusCode, 400);
+    // Renaming seeded passages must not make the server seed them again.
+    const { seedHindiPassages } = require('../data/hindiTypingPassages');
+    const seeded = [];
+    const SeedModel = {
+      countDocuments: async () => 1,
+      find: () => ({ select: () => ({ lean: async () => [] }) }),
+      exists: async (q) => (q.title
+        ? seeded.some(r => q.title.$in.includes(r.title))
+        : seeded.some(r => q.content.$in.includes(r.content))),
+      insertMany: async (docs) => { seeded.push(...docs); },
+      updateMany: async () => ({ modifiedCount: 0 })
+    };
+    await seedHindiPassages(SeedModel);
+    const firstSeed = seeded.length;
+    assert.ok(firstSeed > 0);
+    seeded.forEach((r, i) => { r.title = `${i + 1}. Renamed`; });
+    await seedHindiPassages(SeedModel);
+    assert.strictEqual(seeded.length, firstSeed, 'renamed seed passages are not inserted again');
     console.log('Passage bulk rename tests passed.');
   } finally {
     if (savedModel) require.cache[modelPath] = savedModel; else delete require.cache[modelPath];
