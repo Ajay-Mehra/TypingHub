@@ -55,7 +55,6 @@ const PAGES = [
   { name: 'exam-wbpsc-clerkship', title: 'WBPSC Clerkship Typing Test', sub: EXAM_SUB, chips: EXAM_CHIPS },
   { name: 'exam-junior-assistant', title: 'Junior Assistant Typing Test', sub: EXAM_SUB, chips: EXAM_CHIPS },
   { name: 'exam-superintendent', title: 'Superintendent Typing Test', sub: EXAM_SUB, chips: EXAM_CHIPS },
-  { name: 'exam-junior-court-assistant', title: 'Junior Court Assistant Typing Test', sub: 'Legal passage practice for court exams', chips: EXAM_CHIPS },
   { name: 'exam-supreme-court-jca', title: 'Supreme Court JCA Typing Test', sub: 'Legal passage practice in the SCI format', chips: EXAM_CHIPS },
   { name: 'exam-hp-court-clerk', title: 'HP High Court Clerk Typing Test', sub: EXAM_SUB, chips: EXAM_CHIPS },
   { name: 'exam-hprca-clerk', title: 'HPRCA JOA IT & Clerk Typing Test', sub: EXAM_SUB, chips: EXAM_CHIPS },

@@ -19,7 +19,8 @@ async function main() {
     '/blogs/example/': '/blog/example', '/courses': '/typing-course',
     '/product/keyboard': '/products/keyboard',
     '/typegear/product/keyboard/': '/products/keyboard',
-    '/upsssc-ja-test': '/upsssc-junior-assistant-test'
+    '/upsssc-ja-test': '/upsssc-junior-assistant-test',
+    '/junior-court-assistant-test': '/supreme-court-jca-test'
   };
   for (const [source, target] of Object.entries(targets)) {
     assert.equal(canonicalPath(source), target);
@@ -40,6 +41,7 @@ async function main() {
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
   assert.equal(new Set(urls).size, urls.length, 'Sitemap URLs must be unique');
   assert.ok(!urls.some(url => url.includes('/admin')), 'Private admin page is not an indexable sitemap entry');
+  assert.ok(!urls.includes('https://typinghub.in/junior-court-assistant-test'), 'The retired JCA page redirects to /supreme-court-jca-test and must not be in the sitemap');
   assert.ok(!urls.includes('https://typinghub.in/competition-test'), 'The participant-only runner requires router state and must not be submitted for indexing');
   const originalProductExists = Product.exists;
   const listedProducts = new Set(urls.filter(url => url.includes('/products/')).map(url => new URL(url).pathname.split('/').pop()));
@@ -172,9 +174,10 @@ async function main() {
     examHtml,
     'Existing exam snapshots must not be rewritten'
   );
-  const jcaHtml = applyExamPageSnapshot(articleShell, '/junior-court-assistant-test');
-  assert.match(jcaHtml, /general court-assistant practice/);
-  assert.match(jcaHtml, /use the separate Supreme Court page/);
+  const jcaHtml = applyExamPageSnapshot(articleShell, '/supreme-court-jca-test');
+  assert.match(jcaHtml, /data-prerendered="supreme-court-jca-test"/);
+  assert.match(jcaHtml, /F\.6\/2026-SC\(RC\)/);
+  assert.ok(!jcaHtml.includes('/junior-court-assistant-test'), 'SCI JCA copy must not link the retired JCA page');
 
   const productHtml = applyProductSnapshot(articleShell, {
     slug: 'test-keyboard', title: 'Keyboard <Test> $&',
@@ -363,8 +366,7 @@ async function main() {
       '/courses/ssc-chsl': ['data-prerendered="courses/ssc-chsl"', 'SSC CHSL Typing Test', '10,500 KDPH'],
       '/courses/rrb-ntpc': ['data-prerendered="courses/rrb-ntpc"', 'RRB NTPC Typing Test', 'CBTST'],
       '/blog': ['data-prerendered="blog"', 'Exam Guides & Speed Hacks', 'TypingHub Knowledge Hub'],
-      '/mp-cpct-test': ['data-prerendered="mp-cpct-test"', 'CPCT Typing Test', '7 years'],
-      '/junior-court-assistant-test': ['data-prerendered="junior-court-assistant-test"', 'Junior Court Assistant Typing Test', 'High Court']
+      '/mp-cpct-test': ['data-prerendered="mp-cpct-test"', 'CPCT Typing Test', '7 years']
     };
     // Keyword landing pages: their own prerendered snapshot and content line.
     const { keywordPages } = require('../../react-frontend/src/data/keywordPages');

@@ -42,7 +42,6 @@ const ogImageNames = {
   'wbpsc-clerkship-test': 'exam-wbpsc-clerkship',
   'junior-assistant-test': 'exam-junior-assistant',
   'superintendent-test': 'exam-superintendent',
-  'junior-court-assistant-test': 'exam-junior-court-assistant',
   'supreme-court-jca-test': 'exam-supreme-court-jca',
   'hp-court-clerk-test': 'exam-hp-court-clerk',
   'hprca-clerk-test': 'exam-hprca-clerk',

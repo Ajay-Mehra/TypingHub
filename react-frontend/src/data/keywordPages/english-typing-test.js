@@ -190,7 +190,7 @@ module.exports = {
     { path: '/kdph-to-wpm-calculator', title: 'KDPH to WPM Calculator', text: 'Turn 8,000 or 10,500 KDPH into WPM.' },
     { path: '/15-minute-typing-test', title: '15 Minute Typing Test', text: 'The length of DEST and DEO.' },
     { path: '/10-minute-typing-test', title: '10 Minute Typing Test', text: 'The length of the clerk tests above.' },
-    { path: '/junior-court-assistant-test', title: 'Junior Court Assistant Test', text: 'General High Court and district practice.' },
+    { path: '/supreme-court-jca-test', title: 'Supreme Court JCA Test', text: '35 WPM in English, 3% mistakes.' },
     { path: '/mp-cpct-test', title: 'MP CPCT Typing Test', text: '15 minutes of English at 30 NWPM.' },
     { path: '/typing-test', title: 'Free Typing Test', text: 'English or Hindi, 1 to 15 minutes.' },
     { path: '/typing-test-paragraph', title: 'Typing Test Paragraphs', text: 'Six English passages in full.' },

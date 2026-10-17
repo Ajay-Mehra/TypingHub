@@ -277,7 +277,7 @@ const HERO_SLIDES: HeroSlideData[] = [
     eyebrowText: 'Legal & Ministerial Typing Tests',
     titleLead: 'Court & Police ',
     titleHighlight: 'Typing Test Practice',
-    lead: 'TypingHub offers free mocks on legal passages for Supreme Court JCA, High Court JCA, Delhi Police HCM and UP Police tests.',
+    lead: 'TypingHub offers free mocks on legal passages for Supreme Court JCA, High Court, Delhi Police HCM and UP Police tests.',
     hindi: 'न्यायालय एवं पुलिस भर्ती टाइपिंग अभ्यास',
     facts: [
       { label: 'Legal Passages', icon: faLandmark },
@@ -285,7 +285,7 @@ const HERO_SLIDES: HeroSlideData[] = [
       { label: 'Police Ministerial', icon: faUserShield }
     ],
     freeLabel: 'Free Court Mocks',
-    primary: { to: '/junior-court-assistant-test', label: 'High Court JCA', icon: faLandmark },
+    primary: { to: '/supreme-court-jca-test', label: 'Supreme Court JCA', icon: faLandmark },
     secondary: { to: '/delhi-police-hcm-test', label: 'Delhi Police HCM', icon: faShieldAlt }
   },
   {
@@ -1086,10 +1086,10 @@ const Home: React.FC = () => {
     {
       accent: 'purple',
       icon: faLandmark,
-      title: 'Court Assistant Typing',
-      desc: 'High-accuracy legal passage typing test for High Court and District Court clerks.',
-      link: '/junior-court-assistant-test',
-      cta: 'Start Court Typing Mock'
+      title: 'Supreme Court JCA Typing',
+      desc: 'English legal passage typing at 35 WPM in 10 minutes, mistakes up to 3%, per the SCI notice.',
+      link: '/supreme-court-jca-test',
+      cta: 'Start Supreme Court JCA Mock'
     },
     {
       accent: 'blue',

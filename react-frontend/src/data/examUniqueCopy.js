@@ -76,17 +76,6 @@ const examUniqueCopy = {
       { tag: 'PASSAGE', q: 'Will I get a legal judgment on this test?', a: 'Unlikely. Practise file language and office English, not Supreme Court orders.' }
     ]
   },
-  'junior-court-assistant-test': {
-    "heading": "Junior Court Assistant Typing Test",
-    "pageTitle": "Junior Court Assistant Typing Test — Free Legal Practice | TypingHub",
-    "description": "Junior Court Assistant typing practice on legal text, with a 10-minute timer and error analysis. Confirm the court-specific recruitment requirements.",
-    "whatDiffers": [
-      "This page offers general court-assistant practice. It does not assert a single recruitment pattern for all High Courts or district courts.",
-      "Use the 10-minute, 35 WPM setting as a practice target. Duration, language, marks and cutoffs must come from the court’s current advertisement.",
-      "For Supreme Court preparation, use the separate Supreme Court page and check the Supreme Court’s own recruitment instructions."
-    ],
-    "uniqueFaqs": []
-  },
   'up-police-test': {
     "heading": "UP Police Typing Test",
     "pageTitle": "UP Police Typing Test in Hindi & English — Free Computer Operator Practice | TypingHub",
@@ -273,16 +262,16 @@ const examUniqueCopy = {
   },
   'supreme-court-jca-test': {
     heading: 'Supreme Court JCA Typing Test',
-    pageTitle: 'Supreme Court JCA Typing Test — Free SCI Practice | TypingHub',
+    pageTitle: 'Supreme Court Junior Court Assistant (JCA) Typing Test — Free Practice | TypingHub',
     description: 'Supreme Court JCA typing under notice F.6/2026-SC(RC) of 30 Sep 2026: English on computer, 35 WPM in 10 minutes, 50 marks (25 to qualify), 3% mistakes.',
     whatDiffers: [
       'Notice F.6/2026-SC(RC) of 30 September 2026 sets a Typing Speed Test on computer in English: 10 minutes at a minimum of 35 WPM, with mistakes allowed up to 3% of the total words typed.',
       'The typing test now carries 50 marks, with 25 as the minimum qualifying marks. The February 2025 notice did not state typing marks, so use the 2026 scheme for this cycle.',
-      'The High Court Junior Court Assistant URL on this site is general court practice. Do not treat those two pages as the same exam.'
+      'High Court and district court Junior Court Assistant posts follow each court’s own advertisement. This page follows the SCI notice, so check your court’s rules before using its numbers.'
     ],
     uniqueFaqs: [
       { tag: 'STANDARD', q: 'What is the Supreme Court JCA typing standard?', a: 'The 30 September 2026 notice lists a 10-minute English typing test on computer at a minimum of 35 WPM, for 50 marks with 25 to qualify, and mistakes allowed up to 3% of the total words typed.' },
-      { tag: 'VS HIGH COURT JCA', q: 'Can I use the Junior Court Assistant page instead?', a: 'Use this page for SCI. /junior-court-assistant-test is general High Court and district JCA practice, not the SCI pattern.' }
+      { tag: 'VS HIGH COURT JCA', q: 'Is a High Court Junior Court Assistant test the same as SCI JCA?', a: 'Not always. Each High Court sets its own speed, time and mistake rule. Use this page for SCI, and the Delhi, Allahabad or other High Court page on TypingHub for that court.' }
     ]
   },
   'delhi-high-court-test': {

@@ -16,6 +16,8 @@ const LEGACY_PATHS = {
   '/blogs': '/blog',
   '/kvs-test': '/kvs-nvs-test',
   '/upsssc-ja-test': '/upsssc-junior-assistant-test',
+  // One card per exam (18 Oct 2026): the general JCA page merged into SCI JCA.
+  '/junior-court-assistant-test': '/supreme-court-jca-test',
   '/faqs': '/faq'
 };
 

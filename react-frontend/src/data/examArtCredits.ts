@@ -35,7 +35,6 @@ export const PHOTO_CREDITS: PhotoCredit[] = [
   { key: 'rrb-ntpc', card: 'RRB NTPC', by: 'Zoshua Colah', ...UNSPLASH, page: 'https://unsplash.com/photos/u1nHKumzgEM' },
   { key: 'junior-assistant', card: 'Junior Assistant', by: 'Viktor Talashuk', ...UNSPLASH, page: 'https://unsplash.com/photos/05HLFQu8bFw' },
   { key: 'superintendent', card: 'Superintendent', by: 'Scott Graham', ...UNSPLASH, page: 'https://unsplash.com/photos/OQMZwNd3ThU' },
-  { key: 'junior-court-assistant', card: 'Junior Court Assistant', by: 'David Veksler', ...UNSPLASH, page: 'https://unsplash.com/photos/HpmDAS1Dozs' },
   { key: 'up-police', card: 'UP Police', by: 'Miha Meglic', ...UNSPLASH, page: 'https://unsplash.com/photos/p7Bfwn_VKRQ' },
   { key: 'bihar-police', card: 'Bihar Police', by: 'Thought Catalog', ...UNSPLASH, page: 'https://unsplash.com/photos/RdmLSJR-tq8' },
   { key: 'aiims-crc', card: 'AIIMS CRE', by: 'Hush Naidoo Jade Photography', ...UNSPLASH, page: 'https://unsplash.com/photos/ZCO_5Y29s8k' },

@@ -80,7 +80,7 @@ const Footer: React.FC = () => {
             <Link to="/rrb-ntpc-test"><span className="link-arrow">›</span> RRB NTPC Typing Test</Link>
             <Link to="/up-police-test"><span className="link-arrow">›</span> UP Police Typing</Link>
             <Link to="/bihar-police-test"><span className="link-arrow">›</span> Bihar Police Test</Link>
-            <Link to="/junior-court-assistant-test"><span className="link-arrow">›</span> Junior Court Assistant</Link>
+            <Link to="/supreme-court-jca-test"><span className="link-arrow">›</span> Supreme Court JCA</Link>
             <Link to="/aiims-crc-test"><span className="link-arrow">›</span> AIIMS CRE Test</Link>
             <Link to="/kruti-dev-typing-test"><span className="link-arrow">›</span> Kruti Dev Typing Test</Link>
             <Link to="/mangal-typing-test"><span className="link-arrow">›</span> Mangal Typing Test</Link>

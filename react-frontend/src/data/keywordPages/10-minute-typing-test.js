@@ -153,7 +153,7 @@ module.exports = {
     { path: '/ssc-chsl-test', title: 'SSC CHSL Typing Test', text: '35 WPM English, 30 WPM Hindi.' },
     { path: '/rrb-ntpc-test', title: 'RRB NTPC Typing Test', text: 'No editing keys, retype allowed.' },
     { path: '/delhi-police-hcm-test', title: 'Delhi Police HCM Test', text: 'Printed passage, 30 / 25 WPM.' },
-    { path: '/junior-court-assistant-test', title: 'Junior Court Assistant Test', text: '10 minutes on legal text.' },
+    { path: '/supreme-court-jca-test', title: 'Supreme Court JCA Test', text: '10 minutes on legal text.' },
     { path: '/5-minute-typing-test', title: '5 Minute Typing Test', text: 'Build up to ten minutes.' },
     { path: '/15-minute-typing-test', title: '15 Minute Typing Test', text: 'CPCT, SSC DEST and DEO length.' },
     { path: '/35-wpm-typing-test', title: '35 WPM Typing Test', text: 'The exams that ask for 35 WPM.' },

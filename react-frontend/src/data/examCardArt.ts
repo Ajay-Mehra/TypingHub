@@ -14,7 +14,6 @@ const COURSE_PHOTO: Record<string, string> = {
   'ssc-chsl': 'ssc-chsl',
   'rrb-ntpc': 'rrb-ntpc',
   'supreme-court': 'supreme-court',
-  'junior-court-assistant': 'junior-court-assistant',
   'junior-assistant': 'junior-assistant',
   'superintendent': 'superintendent',
   'up-police': 'up-police',
@@ -54,8 +53,7 @@ const COURSE_PHOTO: Record<string, string> = {
 /** Free tests whose route is not in the exam/course map, or that should not
  *  share their course's photo. */
 const PATH_PHOTO: Record<string, string> = {
-  '/mp-high-court-test': 'mp-high-court',
-  '/junior-court-assistant-test': 'junior-court-assistant'
+  '/mp-high-court-test': 'mp-high-court'
 };
 
 const FALLBACK = 'complete-typing-course';

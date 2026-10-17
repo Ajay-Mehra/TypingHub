@@ -65,7 +65,6 @@ const SSCCGLTest = lazy(() => import('./pages/SSCCGLTest'));
 const SSCCHSLTest = lazy(() => import('./pages/SSCCHSLTest'));
 const RRBNTPCTest = lazy(() => import('./pages/RRBNTPCTest'));
 const TypingCertificateTest = lazy(() => import('./pages/TypingCertificateTest'));
-const JuniorCourtAssistantTest = lazy(() => import('./pages/JuniorCourtAssistantTest'));
 const JuniorAssistantTest = lazy(() => import('./pages/JuniorAssistantTest'));
 const SuperintendentTest = lazy(() => import('./pages/SuperintendentTest'));
 const KVSTest = lazy(() => import('./pages/KVSTest'));
@@ -343,7 +342,7 @@ const App = () => {
                           <Route path="/ssc-chsl-test" element={<SSCCHSLTest />} />
                           <Route path="/rrb-ntpc-test" element={<RRBNTPCTest />} />
                           <Route path="/typing-certificate-test" element={<TypingCertificateTest />} />
-                          <Route path="/junior-court-assistant-test" element={<JuniorCourtAssistantTest />} />
+                          <Route path="/junior-court-assistant-test" element={<Navigate to="/supreme-court-jca-test" replace />} />
                           <Route path="/junior-assistant-test" element={<JuniorAssistantTest />} />
                           <Route path="/superintendent-test" element={<SuperintendentTest />} />
                           <Route path="/kvs-nvs-test" element={<KVSTest />} />

@@ -54,9 +54,9 @@
 - **Exam URL**: https://typinghub.in/rrb-ntpc-test
 
 ### Supreme Court Junior Court Assistant (JCA)
-- **Target**: Timed legal-passage practice; check the applicable court notification.
-- **Error Tolerance**: Strict maximum 3% error limit. Passages feature dense legal terminology.
-- **Exam URL**: https://typinghub.in/junior-court-assistant-test
+- **Target**: English typing on computer, 35 WPM in 10 minutes (notice of 30 Sep 2026; 50 marks, 25 to qualify).
+- **Error Tolerance**: Mistakes allowed up to 3% of the total words typed. Passages feature dense legal terminology.
+- **Exam URL**: https://typinghub.in/supreme-court-jca-test
 
 ### Allahabad High Court (RO / ARO / Computer Assistant)
 - **Target**: 25 WPM English / 25 WPM Hindi with zero-tolerance backspace options.

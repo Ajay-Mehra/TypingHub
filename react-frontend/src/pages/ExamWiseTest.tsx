@@ -131,14 +131,6 @@ const ExamWiseTest: React.FC = () => {
       category: 'Government',
     },
     {
-      id: 'junior-court-assistant',
-      icon: faGavel,
-      title: 'Junior Court Assistant Typing Test',
-      description: 'Legal passage typing practice with judicial terminology for High Court and subordinate court clerical posts.',
-      link: '/junior-court-assistant-test',
-      category: 'Court',
-    },
-    {
       id: 'up-police',
       icon: faShieldAlt,
       title: 'UP Police Computer Operator / Clerk Test',

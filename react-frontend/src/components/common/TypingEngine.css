@@ -392,8 +392,8 @@ select:focus {
   display: inline;
 }
 
-/* Scoped to the engine on purpose. Five sibling page stylesheets
-   (SSCCHSLTest, RRBNTPCTest, JuniorAssistantTest, JuniorCourtAssistantTest,
+/* Scoped to the engine on purpose. Sibling page stylesheets
+   (SSCCHSLTest, RRBNTPCTest, JuniorAssistantTest,
    SuperintendentTest) also declare bare .correct-char / .incorrect-char. Once
    any of those pages has been visited, its CSS stays in the document, and at
    equal specificity the winner comes down to load order — so the highlight
