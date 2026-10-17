@@ -16,6 +16,15 @@ const makeFakePassage = (rows) => {
   };
   const chain = (list) => ({ select: () => chain(list), lean: async () => list.map(r => ({ ...r })) });
   return {
+    updateMany: async (filter, update) => {
+      const drop = update.$pull.testTypes.$in;
+      let modifiedCount = 0;
+      for (const row of rows.filter(r => matches(r, filter))) {
+        const next = (row.testTypes || []).filter(c => !drop.includes(c));
+        if (next.length !== (row.testTypes || []).length) { row.testTypes = next; modifiedCount++; }
+      }
+      return { modifiedCount };
+    },
     find: (filter) => chain(rows.filter(r => matches(r, filter))),
     bulkWrite: async (ops) => {
       let modifiedCount = 0;
@@ -83,6 +92,19 @@ async function runPassageBulkRenameTests() {
     res = await call([]);
     assert.strictEqual(res.statusCode, 400);
     res = await call([{ id: 'nope', title: 'Valid title' }]);
+    assert.strictEqual(res.statusCode, 400);
+    const { bulkUnassignPassages } = require('../controllers/passageController');
+    a.testTypes = ['SSC CGL Course', 'SSC CHSL Course'];
+    b.testTypes = ['SSC CGL Course'];
+    const unassign = async (body) => { const r = fakeRes(); await bulkUnassignPassages({ body }, r); return r; };
+    res = await unassign({ passageIds: [a._id, b._id], categories: ['SSC CGL Course'] });
+    assert.strictEqual(res.statusCode, 200);
+    assert.deepStrictEqual(a.testTypes, ['SSC CHSL Course'], 'only the named category is taken off');
+    assert.deepStrictEqual(b.testTypes, []);
+    assert.ok(rows.includes(b), 'the passage itself is kept');
+    res = await unassign({ passageIds: [a._id], categories: ['Not A Category'] });
+    assert.strictEqual(res.statusCode, 400);
+    res = await unassign({ passageIds: ['bad'], categories: ['SSC CGL Course'] });
     assert.strictEqual(res.statusCode, 400);
     console.log('Passage bulk rename tests passed.');
   } finally {

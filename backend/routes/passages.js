@@ -11,7 +11,8 @@ const {
   unassignPassage,
   bulkImportPassages,
   bulkDeletePassages,
-  bulkRenamePassages
+  bulkRenamePassages,
+  bulkUnassignPassages
 } = require('../controllers/passageController');
 const { verifySuperAdmin, requireDepartment } = require('../middleware/authMiddleware');
 const { DEPARTMENTS } = require('../constants/adminDepartments');
@@ -27,6 +28,7 @@ router.get('/test/:testType', gateCoursePassages, getPassagesByTestType);
 router.post('/assign', requireDepartment(passagesDept), assignPassage);
 router.post('/unassign', requireDepartment(passagesDept), unassignPassage);
 router.post('/bulk-import', requireDepartment(passagesDept), bulkImportPassages);
+router.post('/bulk-unassign', requireDepartment(passagesDept), bulkUnassignPassages);
 router.post('/bulk-rename', requireDepartment(passagesDept), bulkRenamePassages);
 router.post('/bulk-delete', verifySuperAdmin, bulkDeletePassages);
 router.post('/', requireDepartment(passagesDept), createPassage);

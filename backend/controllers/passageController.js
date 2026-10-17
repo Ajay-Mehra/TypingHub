@@ -830,6 +830,37 @@ const bulkDeletePassages = async (req, res) => {
 // Rename many passages at once without touching their content. PUT /:id
 // re-sanitizes the content (collapsing its line breaks) and costs one request
 // per passage against the API limit, so a site-wide title change goes here.
+// Take categories off many passages at once (the passages stay in the
+// database and in their other categories). /unassign is one request per
+// passage against the 600/15 min API limit.
+const bulkUnassignPassages = async (req, res) => {
+  try {
+    const { passageIds, categories } = req.body;
+    if (!Array.isArray(passageIds) || passageIds.length === 0 || passageIds.length > 1000) {
+      return res.status(400).json({ message: 'passageIds must be an array of 1 to 1000 ids' });
+    }
+    if (!Array.isArray(categories) || categories.length === 0 || categories.length > 20) {
+      return res.status(400).json({ message: 'categories must be an array of 1 to 20 names' });
+    }
+    const ids = passageIds.filter(id => typeof id === 'string' && mongoose.Types.ObjectId.isValid(id));
+    if (ids.length !== passageIds.length) {
+      return res.status(400).json({ message: 'Every passage id must be valid' });
+    }
+    const validCategories = getValidCategories();
+    const cats = categories.map(cat => sanitizeInput(cat));
+    const invalid = cats.filter(cat => !validCategories.includes(cat));
+    if (invalid.length) {
+      return res.status(400).json({ message: 'Invalid categories', invalid });
+    }
+    const result = await Passage.updateMany({ _id: { $in: ids } }, { $pull: { testTypes: { $in: cats } } });
+    cache.invalidatePattern(/^passages:/);
+    res.status(200).json({ message: `${result.modifiedCount} passage(s) updated`, updated: result.modifiedCount });
+  } catch (error) {
+    console.error('Error bulk unassigning passages:', error.message);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
 const bulkRenamePassages = async (req, res) => {
   try {
     const { renames } = req.body;
@@ -912,5 +943,6 @@ module.exports = {
   unassignPassage,
   bulkImportPassages,
   bulkDeletePassages,
-  bulkRenamePassages
+  bulkRenamePassages,
+  bulkUnassignPassages
 };
