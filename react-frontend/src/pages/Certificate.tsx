@@ -174,7 +174,7 @@ const Certificate: React.FC = () => {
         <meta property="og:title" content="Free Typing Certificate — Earn &amp; Download Verified Certificate | TypingHub" />
         <meta property="og:description" content="Earn a free, verifiable typing certificate on TypingHub. Complete 3 tests and download your personalized certificate." />
         <meta property="og:url" content="https://typinghub.in/certificate" />
-        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta property="og:image" content="https://typinghub.in/images/og/certificate.jpg" />
       </Helmet>
 
       {/* 1. Page header + qualification status — the two things a returning

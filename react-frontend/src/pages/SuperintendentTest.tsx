@@ -27,7 +27,7 @@ const SuperintendentTest: React.FC = () => (
       <meta property="og:title" content="Superintendent Typing Test in Hindi & English — Free Clerical Practice | TypingHub" />
       <meta property="og:description" content="Practice Superintendent typing test online with administrative passages, 10-minute timer, and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/superintendent-test" />
-      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:image" content="https://typinghub.in/images/og/exam-superintendent.jpg" />
       <meta property="og:type" content="website" />
       <script type="application/ld+json">{JSON.stringify({
         "@context": "https://schema.org",

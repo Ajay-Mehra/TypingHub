@@ -25,7 +25,7 @@ const JuniorAssistantTest: React.FC = () => (
       <meta property="og:title" content="Junior Assistant Typing Test in Hindi & English — Free Practice | TypingHub" />
       <meta property="og:description" content="Practice Junior Assistant typing test online with administrative passages, 10-minute timer, and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/junior-assistant-test" />
-      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:image" content="https://typinghub.in/images/og/exam-junior-assistant.jpg" />
       <meta property="og:type" content="website" />
       <script type="application/ld+json">{JSON.stringify({
         "@context": "https://schema.org",

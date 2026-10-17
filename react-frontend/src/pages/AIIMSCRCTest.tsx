@@ -27,7 +27,7 @@ const AIIMSCRCTest: React.FC = () => (
       <meta property="og:title" content="AIIMS CRE Typing Test in Hindi & English — Free Medical Staff Practice | TypingHub" />
       <meta property="og:description" content="Practice AIIMS CRE typing test online with medical administrative passages, 10-minute timer, and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/aiims-crc-test" />
-      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:image" content="https://typinghub.in/images/og/exam-aiims-cre.jpg" />
       <meta property="og:type" content="website" />
       <script type="application/ld+json">{JSON.stringify({
         "@context": "https://schema.org",

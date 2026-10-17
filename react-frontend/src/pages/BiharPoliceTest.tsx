@@ -27,7 +27,7 @@ const BiharPoliceTest: React.FC = () => (
       <meta property="og:title" content="Bihar Police Typing Test in Hindi & English — Free Steno & DEO Practice | TypingHub" />
       <meta property="og:description" content="Practise Bihar Police-style typing online with English and Hindi passages, a 10-minute timer and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/bihar-police-test" />
-      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:image" content="https://typinghub.in/images/og/exam-bihar-police.jpg" />
       <meta property="og:type" content="website" />
       <script type="application/ld+json">{JSON.stringify({
         "@context": "https://schema.org",

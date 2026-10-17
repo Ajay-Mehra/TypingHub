@@ -30,7 +30,7 @@ const RRBNTPCTest: React.FC = () => (
       <meta property="og:title" content="RRB NTPC Typing Test 2026 – Free CBTST Mock, 10 Min" />
       <meta property="og:description" content="Practise RRB NTPC-style typing online with English and Hindi passages, a 10-minute timer and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/rrb-ntpc-test" />
-      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:image" content="https://typinghub.in/images/og/exam-rrb-ntpc.jpg" />
       <meta property="og:type" content="website" />
       <script type="application/ld+json">{JSON.stringify({
         "@context": "https://schema.org",

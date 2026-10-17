@@ -451,7 +451,7 @@ const KeywordTestPage: React.FC<{ slug: string }> = ({ slug }) => {
         <meta property="og:description" content={page.description} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={url} />
-        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta property="og:image" content={`https://typinghub.in/images/og/kw-${page.slug}.jpg`} />
         <meta property="og:site_name" content="TypingHub" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={page.title} />

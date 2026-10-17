@@ -162,10 +162,10 @@ const LiveTypingTest: React.FC = () => {
         <meta property="og:title" content={PAGE_TITLE} />
         <meta property="og:description" content={PAGE_DESCRIPTION} />
         <meta property="og:url" content="https://typinghub.in/live-typing-test" />
-        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta property="og:image" content="https://typinghub.in/images/og/live-typing-test.jpg" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Live Typing Test Today – Free Daily Mock for SSC, Court &amp; Police" />
-        <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta name="twitter:image" content="https://typinghub.in/images/og/live-typing-test.jpg" />
         <script type="application/ld+json">
           {JSON.stringify({
             '@context': 'https://schema.org',

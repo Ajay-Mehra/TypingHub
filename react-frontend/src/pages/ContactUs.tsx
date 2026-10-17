@@ -190,13 +190,13 @@ const ContactUs: React.FC = () => {
           content="Get in touch with TypingHub support and billing via email, form, or Telegram. We usually reply within one working day."
         />
         <meta property="og:url" content="https://typinghub.in/contact-us" />
-        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta property="og:image" content="https://typinghub.in/images/og/contact.jpg" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="TypingHub" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Contact Us — TypingHub.in" />
         <meta name="twitter:description" content="Reach our support and evaluation teams directly." />
-        <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta name="twitter:image" content="https://typinghub.in/images/og/contact.jpg" />
       </Helmet>
 
       {/* 0. Top Operational Strip */}

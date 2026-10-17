@@ -28,7 +28,7 @@ const UPPoliceTest: React.FC = () => (
       <meta property="og:title" content="UP Police Typing Test in Hindi & English — Free Computer Operator Practice | TypingHub" />
       <meta property="og:description" content="Practise UP Police-style typing online with English and Hindi passages, a 15-minute timer and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/up-police-test" />
-      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:image" content="https://typinghub.in/images/og/exam-up-police.jpg" />
       <meta property="og:type" content="website" />
       <script type="application/ld+json">{JSON.stringify({
         "@context": "https://schema.org",

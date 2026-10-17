@@ -86,7 +86,7 @@ const Support: React.FC = () => {
           content="Optional support via Razorpay UPI. Tests stay free. This is not an SSC or RRB fee."
         />
         <meta property="og:url" content="https://typinghub.in/support" />
-        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta property="og:image" content="https://typinghub.in/images/og/support.jpg" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="TypingHub" />
         <meta name="twitter:card" content="summary" />

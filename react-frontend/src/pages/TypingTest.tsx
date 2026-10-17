@@ -189,7 +189,7 @@ const TypingTest = () => {
         <meta property="og:description" content={PAGE_DESCRIPTION} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://typinghub.in/typing-test" />
-        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta property="og:image" content="https://typinghub.in/images/og/typing-test.jpg" />
         <meta property="og:site_name" content="TypingHub" />
         <meta property="og:locale" content="en_US" />
         
@@ -197,7 +197,7 @@ const TypingTest = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={PAGE_TITLE} />
         <meta name="twitter:description" content={PAGE_DESCRIPTION} />
-        <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta name="twitter:image" content="https://typinghub.in/images/og/typing-test.jpg" />
         <meta name="twitter:site" content="@typinghub" />
         
         {/* Additional Meta Tags */}

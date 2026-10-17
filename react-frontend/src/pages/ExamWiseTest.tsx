@@ -611,11 +611,11 @@ const ExamWiseTest: React.FC = () => {
         <meta property="og:description" content="Exam-style typing practice for SSC CGL, SSC CHSL, RRB NTPC, Supreme Court JCA, High Courts and Police exams. Independent and free to use." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://typinghub.in/exam-wise-test" />
-        <meta property="og:image" content="https://typinghub.in/images/exam-wise-test-og.webp" />
+        <meta property="og:image" content="https://typinghub.in/images/og/exam-wise-test.jpg" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Government Exam Typing Tests — SSC, RRB NTPC, High Court & Police" />
         <meta name="twitter:description" content="Exam-style typing practice for SSC CGL, SSC CHSL, RRB NTPC, Supreme Court JCA, High Courts and Police exams. Independent and free to use." />
-        <meta name="twitter:image" content="https://typinghub.in/images/exam-wise-test-og.webp" />
+        <meta name="twitter:image" content="https://typinghub.in/images/og/exam-wise-test.jpg" />
         <meta name="robots" content="index, follow" />
         <meta name="author" content="TypingHub" />
         <script type="application/ld+json">{JSON.stringify(structuredData)}</script>

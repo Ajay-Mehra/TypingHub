@@ -26,7 +26,7 @@ const SupremeCourtJCATest: React.FC = () => (
       <meta property="og:title" content="Supreme Court JCA Typing Test — Free SCI Practice | TypingHub" />
       <meta property="og:description" content="Practise Supreme Court JCA-style typing online with English legal passages, a 10-minute timer and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/supreme-court-jca-test" />
-      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:image" content="https://typinghub.in/images/og/exam-supreme-court-jca.jpg" />
       <meta property="og:type" content="website" />
       <script type="application/ld+json">{JSON.stringify({
         "@context": "https://schema.org",

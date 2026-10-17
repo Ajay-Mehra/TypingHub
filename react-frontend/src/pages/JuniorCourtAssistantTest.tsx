@@ -26,7 +26,7 @@ const JuniorCourtAssistantTest: React.FC = () => (
       <meta property="og:title" content="Junior Court Assistant Typing Test — Free Legal Practice | TypingHub" />
       <meta property="og:description" content="Practice Junior Court Assistant typing test online with legal judgment passages, 10-minute timer, and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/junior-court-assistant-test" />
-      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:image" content="https://typinghub.in/images/og/exam-junior-court-assistant.jpg" />
       <meta property="og:type" content="website" />
       <script type="application/ld+json">{JSON.stringify({
         "@context": "https://schema.org",

@@ -25,7 +25,7 @@ const SSCCGLTest: React.FC = () => {
         <meta property="og:title" content="SSC CGL Typing Test — Free DEST Practice | TypingHub" />
         <meta property="og:description" content="Independent SSC CGL DEST practice: 15-minute sessions, error analysis and official notice references." />
         <meta property="og:url" content="https://typinghub.in/ssc-cgl-test" />
-        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta property="og:image" content="https://typinghub.in/images/og/exam-ssc-cgl.jpg" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="TypingHub" />
         <script type="application/ld+json">{JSON.stringify([

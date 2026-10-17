@@ -26,7 +26,7 @@ const SSCCHSLTest: React.FC = () => {
         <meta property="og:title" content="SSC CHSL Typing Test 2026 – Free LDC/JSA Mock, 10 Min" />
         <meta property="og:description" content="Independent SSC CHSL typing practice, error analysis and post-specific preparation guidance." />
         <meta property="og:url" content="https://typinghub.in/ssc-chsl-test" />
-        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta property="og:image" content="https://typinghub.in/images/og/exam-ssc-chsl.jpg" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="TypingHub" />
         <script type="application/ld+json">{JSON.stringify([

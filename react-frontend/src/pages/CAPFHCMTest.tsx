@@ -31,7 +31,7 @@ const CAPFHCMTest: React.FC = () => (
       <meta property="og:title" content={PAGE_TITLE} />
       <meta property="og:description" content={PAGE_DESCRIPTION} />
       <meta property="og:url" content={PAGE_URL} />
-      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:image" content="https://typinghub.in/images/og/exam-capf-hcm.jpg" />
       <meta property="og:type" content="website" />
       <script type="application/ld+json">{JSON.stringify([
         {

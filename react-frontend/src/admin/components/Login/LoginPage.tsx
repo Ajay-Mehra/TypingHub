@@ -196,7 +196,7 @@ const LoginPage: React.FC = () => {
         <meta property="og:title" content="Admin Portal & Careers — TypingHub" />
         <meta property="og:description" content="Open roles at TypingHub and secure access for platform administrators." />
         <meta property="og:url" content={`${SITE_URL}${ADMIN_PATH}`} />
-        <meta property="og:image" content={`${SITE_URL}/images/Main_LOGO.webp`} />
+        <meta property="og:image" content={`${SITE_URL}/images/og/home.jpg`} />
         <meta property="og:type" content="website" />
         <script type="application/ld+json">{JSON.stringify({
           '@context': 'https://schema.org',

@@ -27,7 +27,7 @@ const MPCPCTTest: React.FC = () => (
       <meta property="og:title" content="MP CPCT Typing Test 2026 – Free Hindi &amp; English Mock, 15 Min" />
       <meta property="og:description" content="Practise MP CPCT-style English and Hindi typing online with a 15-minute timer and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/mp-cpct-test" />
-      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:image" content="https://typinghub.in/images/og/exam-mp-cpct.jpg" />
       <meta property="og:type" content="website" />
       <script type="application/ld+json">{JSON.stringify({
         "@context": "https://schema.org",

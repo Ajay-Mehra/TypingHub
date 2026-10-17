@@ -205,7 +205,7 @@ const Partners: React.FC = () => {
           content="Earn commission on every verified course sale by sharing TypingHub's exam-pattern typing practice with your students."
         />
         <meta property="og:url" content="https://typinghub.in/partners" />
-        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta property="og:image" content="https://typinghub.in/images/og/partners.jpg" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="TypingHub" />
       </Helmet>

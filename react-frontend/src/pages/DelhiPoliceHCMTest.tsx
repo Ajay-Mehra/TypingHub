@@ -25,7 +25,7 @@ const DelhiPoliceHCMTest: React.FC = () => (
       <meta property="og:title" content="Delhi Police Head Constable Typing Test in Hindi & English — Free Practice | TypingHub" />
       <meta property="og:description" content="Practise Delhi Police HCM typing online in exam-style 10-minute sessions with English and Hindi passages and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/delhi-police-hcm-test" />
-      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:image" content="https://typinghub.in/images/og/exam-delhi-police-hcm.jpg" />
       <meta property="og:type" content="website" />
       <script type="application/ld+json">{JSON.stringify({
         "@context": "https://schema.org",

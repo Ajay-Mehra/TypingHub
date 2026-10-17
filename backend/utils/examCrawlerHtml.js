@@ -1,4 +1,5 @@
 const { examUniqueCopy } = require('../../react-frontend/src/data/examUniqueCopy');
+const { ogImageFor } = require('../../react-frontend/src/data/ogImages');
 
 const escapeHtml = (value) => String(value ?? '')
   .replace(/&/g, '&amp;')
@@ -66,6 +67,9 @@ const applyExamPageSnapshot = (html, pathname) => {
   next = replaceMeta(next, 'property', 'og:url', `https://typinghub.in/${route}`);
   next = replaceMeta(next, 'name', 'twitter:title', copy.heading);
   next = replaceMeta(next, 'name', 'twitter:description', copy.description);
+  // The page's own link-preview image (WhatsApp and Telegram read only this HTML).
+  next = replaceMeta(next, 'property', 'og:image', ogImageFor(route));
+  next = replaceMeta(next, 'name', 'twitter:image', ogImageFor(route));
   return next.replace(
     /<div id="root"><\/div>/,
     `<div id="root" data-prerendered="${escapeHtml(route)}">${buildExamPageMarkup(route, copy)}</div>`

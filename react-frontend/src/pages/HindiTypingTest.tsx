@@ -143,7 +143,7 @@ const HindiTypingTest = () => (
       <meta property="og:description" content={PAGE_DESCRIPTION} />
       <meta property="og:type" content="website" />
       <meta property="og:url" content={PAGE_URL} />
-      <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+      <meta property="og:image" content="https://typinghub.in/images/og/hindi-typing-test.jpg" />
       <meta property="og:site_name" content="TypingHub" />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={PAGE_TITLE} />

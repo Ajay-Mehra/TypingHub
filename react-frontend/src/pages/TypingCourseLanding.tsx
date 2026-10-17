@@ -486,12 +486,12 @@ const TypingCourseLanding: React.FC = () => {
         <meta property="og:description" content="Structured typing practice for government exams. Real exam patterns, comprehensive practice, and certification." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://typinghub.in/typing-course" />
-        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta property="og:image" content="https://typinghub.in/images/og/typing-course.jpg" />
         
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Government Exam Typing Course" />
         <meta name="twitter:description" content="Expert-led typing training for government exams. SSC, RRB patterns." />
-        <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta name="twitter:image" content="https://typinghub.in/images/og/typing-course.jpg" />
         
         <meta name="robots" content="index, follow" />
         <meta name="language" content="English" />

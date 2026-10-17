@@ -12,6 +12,7 @@ const {
 } = require(path.join(__dirname, '../../backend/utils/blogCrawlerHtml'));
 const { applyExamPageSnapshot, examUniqueCopy, examPageTitle } = require(path.join(__dirname, '../../backend/utils/examCrawlerHtml'));
 const { keywordPages } = require(path.join(__dirname, '../src/data/keywordPages'));
+const { ogImageFor } = require(path.join(__dirname, '../src/data/ogImages'));
 
 // CRA supports BUILD_PATH. Prerender the same staging directory so a deploy
 // never has to clear the directory currently being served to visitors.
@@ -568,7 +569,10 @@ const generateRouteMetadata = () => {
       ['property', 'og:url', meta.canonical],
       ['name', 'twitter:title', meta.title],
       ['name', 'twitter:description', meta.description],
-      ['name', 'twitter:url', meta.canonical]
+      ['name', 'twitter:url', meta.canonical],
+      // The route's own link-preview image (src/data/ogImages.js).
+      ['property', 'og:image', ogImageFor(route)],
+      ['name', 'twitter:image', ogImageFor(route)]
     ]) {
       const escaped = value.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
       const pattern = new RegExp(`<meta\\b(?=[^>]*\\b${attribute}="${name}")[^>]*>`, 'gi');
