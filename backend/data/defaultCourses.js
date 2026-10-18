@@ -34,11 +34,10 @@ const defaultCourses = [
     color: '#8e24aa',
     featured: true,
     features: [
-      'Access to ALL 20+ Govt Exam Mock Test Formats (SSC, Railway, Court, Police)',
-      'Unlock the complete 30-Level Typing Course',
-      'Advanced Speed & Error Diagnostic Dashboard Reports',
-      'Instant Downloadable Verified QR Certificate Included',
-      '1 Year Full Unlimited Access & Mentorship Support'
+      'Every exam course on TypingHub in one pass',
+      'Complete 30-level typing course included',
+      'Speed, accuracy and mistake report after every attempt',
+      '12 months access'
     ]
   },
   {
@@ -52,13 +51,11 @@ const defaultCourses = [
     color: '#2e7d32',
     featured: true,
     features: [
-      'Accurate 15-Minute Exam Ticking Timer',
-      'Exact 2000 Key Depression Target Evaluation',
-      'Real-Time Backspace Limit Configurations',
-      'Full Error/Half Error Grading Calculations',
-      '100+ Exam Layout Specific Paragraphs',
-      'Instant Grading scorecards matching SSC standards',
-      'Interactive Diagnostic Speed Metrics'
+      '200+ premium English passages for SSC CGL DEST',
+      '15-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   {
@@ -72,13 +69,11 @@ const defaultCourses = [
     color: '#2e7d32',
     featured: false,
     features: [
-      'Accurate 10-Minute Exam Ticking Timer',
-      'Exact 1750 Key Depression Target Evaluation',
-      'Real-Time Backspace Limit Configurations',
-      'Full Error/Half Error Grading Calculations',
-      '100+ Exam Layout Paragraphs',
-      'Instant Grading scorecards matching SSC standards',
-      'Interactive Diagnostic Speed Metrics'
+      '300+ premium passages for SSC CHSL (200+ English, 100+ Hindi)',
+      '10-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   {
@@ -92,13 +87,11 @@ const defaultCourses = [
     color: '#e65100',
     featured: true,
     features: [
-      'Railway Specific Timed Mocks',
-      'Hindi Remington GAIL / Inscript Option',
-      '1500 Key Depression 10-Minute Constraints',
-      'Auto Backspace Disable Simulator Toggle',
-      'Official RRB speed calculation metrics',
-      'Scorecard summary with net speed & accuracy',
-      'Live analytics detailing key error ratios'
+      '300+ premium passages for RRB NTPC (200+ English, 100+ Hindi)',
+      '10-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   {
@@ -112,13 +105,11 @@ const defaultCourses = [
     color: '#8e24aa',
     featured: true,
     features: [
-      'High Accuracy Grading Standards Mock',
-      'Legal terminology dense paragraph mock database',
-      'No Backspace Practice Mode Available',
-      'Supreme Court JCA Pattern Specific Mocks',
-      'Detailed passage results analysis engine',
-      'Aspirant leaderboard rankings',
-      'Printable layout grading scorecard summaries'
+      '200+ premium English passages for Supreme Court JCA',
+      '10-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   {
@@ -132,13 +123,11 @@ const defaultCourses = [
     color: '#c62828',
     featured: true,
     features: [
-      'UP Police Specific Timed Mocks',
-      'Remington GAIL Hindi & English layouts support',
-      'Error calculation metrics matching official UP Police rules',
-      '100+ Police Exam Specific Mock Passages',
-      'Auto-save and track previous practice scorecards',
-      'Finger positioning analytics',
-      'Instant results grading report cards'
+      '300+ premium passages for UP Police (200+ English, 100+ Hindi)',
+      '15-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   {
@@ -152,12 +141,11 @@ const defaultCourses = [
     color: '#1565c0',
     featured: false,
     features: [
-      'IBPS & SBI Exam Replica Dashboard',
-      'High-speed banking-related paragraphs',
-      'Live errors & diagnostic logs',
-      'Timer based multiplier practice tests',
-      'Detailed scorecards with error percentages',
-      "Mock tests verified by banking mentors"
+      '200+ premium English passages for Banking Exams',
+      '10-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   {
@@ -171,12 +159,11 @@ const defaultCourses = [
     color: '#2e7d32',
     featured: false,
     features: [
-      'State level Junior Assistant replica mocks',
-      'English & Hindi (Remington/Inscript) support',
-      'Accuracy-first evaluation metrics',
-      'Detailed key-stroke logging features',
-      'History scorecard logs tracking daily speed growth',
-      'Unlimited mock tests practice runs'
+      '300+ premium passages for Junior Assistant (200+ English, 100+ Hindi)',
+      '10-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   {
@@ -190,12 +177,11 @@ const defaultCourses = [
     color: '#e65100',
     featured: false,
     features: [
-      'Superintendent level paragraph test databases',
-      'Strict error calculations replica simulator',
-      'Timed practice configurations with instant reports',
-      'Accuracy diagnostics logging',
-      'Mentorial mock support',
-      'Detailed score report card prints'
+      '300+ premium passages for Superintendent (200+ English, 100+ Hindi)',
+      '10-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   {
@@ -209,12 +195,11 @@ const defaultCourses = [
     color: '#8e24aa',
     featured: false,
     features: [
-      'High Court specific legal terminology passages',
-      'Exact backspace limit configurations matching official rules',
-      'Hindi Remington Gail & Inscript mock databases',
-      'Score calculation according to AHC rules',
-      'Detailed result analytics dashboards',
-      'Interactive candidate mock simulations'
+      '300+ premium passages for Allahabad High Court (200+ English, 100+ Hindi)',
+      '15-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   {
@@ -228,12 +213,11 @@ const defaultCourses = [
     color: '#ad1457',
     featured: false,
     features: [
-      'Bihar Police exam replica interface',
-      'Hindi & English mock timed passages',
-      'Auto-backspace lock simulation controls',
-      'Accuracy & speed metrics matching Bihar Police directives',
-      'Instantly generated printable scorecard reviews',
-      'Comprehensive errors diagnostics analysis'
+      '300+ premium passages for Bihar Police (200+ English, 100+ Hindi)',
+      '10-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   {
@@ -247,12 +231,11 @@ const defaultCourses = [
     color: '#1565c0',
     featured: false,
     features: [
-      'AIIMS CRE medical vocabulary timed passages',
-      'English & Hindi Remington layouts support',
-      'Error ratios details calculations reports',
-      'Backspace configuration simulators',
-      'Interactive leaderboard score summaries',
-      'Verified QR PDF certificate included'
+      '300+ premium passages for AIIMS CRE (200+ English, 100+ Hindi)',
+      '10-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   {
@@ -267,12 +250,11 @@ const defaultCourses = [
     featured: false,
     icon: 'faShieldAlt',
     features: [
-      'Delhi Police HCM replica user interface',
-      'Full 25-marks grading rules evaluation',
-      'English (30 WPM) & Hindi (25 WPM) mock timed passages',
-      'Official error penalty deductions grading',
-      'Instant performance diagnostics scorecards',
-      'Keystroke tracking logs'
+      '300+ premium passages for Delhi Police HCM (200+ English, 100+ Hindi)',
+      '10-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   {
@@ -287,12 +269,11 @@ const defaultCourses = [
     featured: false,
     icon: 'faBriefcase',
     features: [
-      'NTA EPFO SSA pattern timed mock tests',
-      'Exact 35 WPM (English) and 30 WPM (Hindi) layouts',
-      'TCS-style on-screen passage scroll box simulator',
-      'Detailed error rate percentage calculations',
-      'Practice history progress log tracking',
-      'Unlimited practice runs on 50+ mock passages'
+      '300+ premium passages for EPFO SSA (200+ English, 100+ Hindi)',
+      '10-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   {
@@ -307,12 +288,11 @@ const defaultCourses = [
     featured: false,
     icon: 'faGraduationCap',
     features: [
-      'KVS & NVS JSA official exam replica tests',
-      '35 WPM English and 30 WPM Hindi standard mocks',
-      'Backspace key and navigation cursor settings support',
-      'Instant results reporting qualifying status',
-      'Detailed gross/net speed and error statistics',
-      'Offline keyboard connection OTG compatibility'
+      '300+ premium passages for KVS / NVS (200+ English, 100+ Hindi)',
+      '10-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   {
@@ -327,12 +307,11 @@ const defaultCourses = [
     featured: false,
     icon: 'faDesktop',
     features: [
-      'MP CPCT exam layout mock paragraphs',
-      'English speed & Hindi Remington Gail/Inscript layouts',
-      'Exact qualifying scorecards grading criteria',
-      'Live analytics with net WPM and error logs',
-      'Progress tracker for both English & Hindi sections',
-      'Dynamic practice tests certified by experts'
+      '300+ premium passages for MP CPCT (200+ English, 100+ Hindi)',
+      '15-minute exam-style timer',
+      'Speed, accuracy and mistake report after every attempt',
+      'Qualifying speed and accuracy target checked on every attempt',
+      '6 months access'
     ]
   },
   // Courses added 9 Oct 2026 (docs/exam-research-2026-10-09/courses-to-create.json)
@@ -348,7 +327,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faShieldAlt',
     features: [
-      '100+ premium passages for CAPF HCM',
+      '300+ premium passages for CAPF HCM (200+ English, 100+ Hindi)',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -367,7 +346,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faGavel',
     features: [
-      '100+ premium passages for DSSSB JJA',
+      '200+ premium English passages for DSSSB JJA',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -386,7 +365,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faKeyboard',
     features: [
-      '100+ premium passages for DSSSB LDC',
+      '300+ premium passages for DSSSB LDC (200+ English, 100+ Hindi)',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -405,7 +384,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faKeyboard',
     features: [
-      '100+ premium passages for HPRCA JOA (IT) and Clerk',
+      '300+ premium passages for HPRCA Clerk (200+ English, 100+ Hindi)',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -424,7 +403,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faGavel',
     features: [
-      '100+ premium passages for HP Court Clerk',
+      '300+ premium passages for HP Court Clerk (200+ English, 100+ Hindi)',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -443,7 +422,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faGavel',
     features: [
-      '100+ premium passages for Telangana Court Typist',
+      '200+ premium English passages for Telangana Court Typist',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -462,7 +441,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faGavel',
     features: [
-      '100+ premium passages for AP Court Typist',
+      '200+ premium English passages for AP Court Typist',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Backspace locked off, as in the AP High Court test',
@@ -481,7 +460,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faKeyboard',
     features: [
-      '100+ premium passages for CSIR JSA',
+      '300+ premium passages for CSIR JSA (200+ English, 100+ Hindi)',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -500,7 +479,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faGraduationCap',
     features: [
-      '100+ premium passages for EMRS JSA',
+      '300+ premium passages for EMRS JSA (200+ English, 100+ Hindi)',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -519,7 +498,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faKeyboard',
     features: [
-      '100+ premium passages for WBPSC Clerkship',
+      '200+ premium English passages for WBPSC Clerkship',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -538,7 +517,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faKeyboard',
     features: [
-      '100+ premium passages for RSMSSB LDC',
+      '300+ premium passages for RSMSSB LDC (200+ English, 100+ Hindi)',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -557,8 +536,8 @@ const defaultCourses = [
     featured: false,
     icon: 'faKeyboard',
     features: [
-      '100+ premium passages for UPSSSC Junior Assistant',
-      '10-minute exam-style timer',
+      '300+ premium passages for UPSSSC Junior Assistant (200+ English, 100+ Hindi)',
+      '5-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
       '6 months access'
@@ -576,7 +555,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faKeyboard',
     features: [
-      '100+ premium passages for PSSSB Clerk',
+      '200+ premium English passages for PSSSB Clerk',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -595,7 +574,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faGavel',
     features: [
-      '100+ premium passages for District Court',
+      '300+ premium passages for District Court (200+ English, 100+ Hindi)',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -614,7 +593,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faGavel',
     features: [
-      '100+ premium passages for Delhi High Court',
+      '200+ premium English passages for Delhi High Court',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -633,7 +612,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faGavel',
     features: [
-      '100+ premium passages for Patna High Court',
+      '300+ premium passages for Patna High Court (200+ English, 100+ Hindi)',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -652,8 +631,8 @@ const defaultCourses = [
     featured: false,
     icon: 'faGavel',
     features: [
-      '100+ premium passages for Rajasthan High Court',
-      '10-minute exam-style timer',
+      '300+ premium passages for Rajasthan High Court (200+ English, 100+ Hindi)',
+      '5-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
       '6 months access'
@@ -671,7 +650,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faGavel',
     features: [
-      '100+ premium passages for Punjab & Haryana High Court',
+      '200+ premium English passages for Punjab & Haryana High Court',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
@@ -690,7 +669,7 @@ const defaultCourses = [
     featured: false,
     icon: 'faGavel',
     features: [
-      '100+ premium passages for Bombay High Court',
+      '200+ premium English passages for Bombay High Court',
       '10-minute exam-style timer',
       'Speed, accuracy and mistake report after every attempt',
       'Qualifying speed and accuracy target checked on every attempt',
