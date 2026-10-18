@@ -83,17 +83,9 @@ const insertGroup = async (Passage, label, docs) => {
   console.log(`Seeded ${docs.length} ${label} passages.`);
 };
 
-// A course added to a pool after that pool was first seeded (Superintendent
-// joined on 10 Oct 2026). Adds the category to the pool's passages once; if
-// any of them already carries it, an administrator's later removals stand.
-const linkCategory = async (Passage, docs, category) => {
-  const titles = docs.filter((p) => (p.testTypes || []).includes(category)).map((p) => p.title);
-  if (titles.length === 0) return;
-  const already = await Passage.countDocuments({ title: { $in: titles }, testTypes: category });
-  if (already > 0) return;
-  const res = await Passage.updateMany({ title: { $in: titles } }, { $addToSet: { testTypes: category } });
-  if (res.modifiedCount) console.log(`Linked ${res.modifiedCount} Hindi passages to ${category}.`);
-};
+// The one-time Superintendent link (10 Oct 2026) is gone: it matched the pool
+// by title, and after the 18 Oct rename those titles belong to unused seed
+// copies, so every restart re-linked 100 copies to Superintendent Course.
 
 const seedHindiPassages = async (Passage) => {
   try {
@@ -112,7 +104,6 @@ const seedHindiPassages = async (Passage) => {
     await insertGroup(Passage, 'Hindi exam-test', loadGroup('examTests.json'));
     const coursePool = loadGroup('coursePool.json');
     await insertGroup(Passage, 'Hindi premium course', coursePool);
-    await linkCategory(Passage, coursePool, 'Superintendent Course');
     await insertGroup(Passage, 'premium English course', loadGroup('courseEnglishPool.json'));
   } catch (err) {
     console.error('Failed to seed Hindi passages:', err.message);
