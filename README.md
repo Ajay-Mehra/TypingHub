@@ -8,12 +8,14 @@
 
 ### Exam-pattern typing practice for Indian government skill tests
 
-Free timed tests for SSC, Railways, courts and police recruitment, an instant speed and mistake report after every attempt,<br />
-optional structured courses, QR-verified practice certificates and daily live tests.
+Free timed tests in English and Hindi for SSC, Railways, courts and police recruitment, an instant speed and mistake report<br />
+after every attempt, exam courses, QR-verified practice certificates and daily live tests.
 
 <p>
   <a href="https://typinghub.in"><img src="https://img.shields.io/badge/Live-typinghub.in-1e3a8a?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live site" /></a>
   <a href="https://t.me/TypingHubOfficial"><img src="https://img.shields.io/badge/Telegram-TypingHubOfficial-229ED9?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram channel" /></a>
+  <a href="https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V"><img src="https://img.shields.io/badge/WhatsApp-Channel-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp channel" /></a>
+  <a href="https://www.youtube.com/@TypingHub-TypingPracticeforSSC"><img src="https://img.shields.io/badge/YouTube-TypingHub-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube channel" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-Proprietary-B91C1C?style=for-the-badge" alt="Proprietary licence" /></a>
 </p>
 
@@ -31,6 +33,7 @@ optional structured courses, QR-verified practice certificates and daily live te
 **[Typing test](https://typinghub.in/typing-test)** ·
 **[Exam-wise tests](https://typinghub.in/exam-wise-test)** ·
 **[Live test](https://typinghub.in/live-typing-test)** ·
+**[Hindi typing](https://typinghub.in/hindi-typing-test)** ·
 **[Courses](https://typinghub.in/typing-course)** ·
 **[Blog](https://typinghub.in/blog)** ·
 **[Partners](https://typinghub.in/partners)**
@@ -73,7 +76,7 @@ optional structured courses, QR-verified practice certificates and daily live te
   <tr>
     <td width="33%" valign="top">
       <h3>⌨️ Exam-pattern tests</h3>
-      Timed English passages shaped to each exam's skill test, with the exam's own duration and backspace rules.
+      Timed English and Hindi passages shaped to each exam's skill test, with the exam's own duration, backspace rule and scoring (SSC, RRB, CPCT, court and KDPH methods).
     </td>
     <td width="33%" valign="top">
       <h3>📊 Instant report</h3>
@@ -81,13 +84,13 @@ optional structured courses, QR-verified practice certificates and daily live te
     </td>
     <td width="33%" valign="top">
       <h3>🔴 Daily live tests</h3>
-      Admin-scheduled tests open in a fixed IST window every day until the exam, with automatic Telegram announcements.
+      Separate English and Hindi live tests open in a fixed IST window every day until the exam, with a new passage each day.
     </td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎓 Structured courses</h3>
-      A 30-level touch-typing course plus exam courses, sold through Razorpay with access periods stored at purchase.
+      A 30-level touch-typing course plus exam courses with 200+ English (and 100+ Hindi where the exam has Hindi) passages at the exam's length, sold through Razorpay.
     </td>
     <td valign="top">
       <h3>🏅 Verified certificates</h3>
@@ -100,12 +103,12 @@ optional structured courses, QR-verified practice certificates and daily live te
   </tr>
   <tr>
     <td valign="top">
-      <h3>🛠️ Custom tests</h3>
-      Build your own practice test with your own passage, timer and backspace rule.
+      <h3>🇮🇳 Hindi typing</h3>
+      Unicode (Mangal) output from Remington GAIL, Inscript, Kruti Dev and phone keyboards, plus Kruti Dev converters and a KDPH calculator.
     </td>
     <td valign="top">
-      <h3>✉️ Branded emails</h3>
-      Receipts, renewals, refunds, expiry reminders and partner updates in one site-matched layout, each sent once.
+      <h3>🛠️ Custom tests</h3>
+      Build your own practice test with your own passage, timer and backspace rule, or let the AI custom test write one.
     </td>
     <td valign="top">
       <h3>🔎 Crawler-ready pages</h3>
@@ -138,8 +141,9 @@ optional structured courses, QR-verified practice certificates and daily live te
 | :--- | :--- |
 | **Central** | [SSC CGL DEST](https://typinghub.in/ssc-cgl-test) · [SSC CHSL](https://typinghub.in/ssc-chsl-test) · [RRB NTPC](https://typinghub.in/rrb-ntpc-test) · [EPFO SSA](https://typinghub.in/epfo-ssa-test) · [CSIR JSA](https://typinghub.in/csir-jsa-test) · [EMRS JSA](https://typinghub.in/emrs-jsa-test) · [Agniveer Clerk](https://typinghub.in/agniveer-clerk-test) |
 | **Courts** | [Supreme Court JCA](https://typinghub.in/supreme-court-jca-test) · [Allahabad HC](https://typinghub.in/allahabad-high-court-test) · [Delhi HC](https://typinghub.in/delhi-high-court-test) · [Patna HC](https://typinghub.in/patna-high-court-test) · [Rajasthan HC](https://typinghub.in/rajasthan-high-court-test) · [Bombay HC](https://typinghub.in/bombay-high-court-test) · [Punjab & Haryana HC](https://typinghub.in/punjab-haryana-high-court-test) · [MP HC](https://typinghub.in/mp-high-court-test) · [District court](https://typinghub.in/district-court-test) · [DSSSB JJA (Delhi courts)](https://typinghub.in/dsssb-jja-test) · [HP court Clerk](https://typinghub.in/hp-court-clerk-test) · [Telangana court Typist](https://typinghub.in/telangana-court-typist-test) · [AP court Typist](https://typinghub.in/ap-court-typist-test) |
-| **Police and state** | [Delhi Police HCM](https://typinghub.in/delhi-police-hcm-test) · [UP Police](https://typinghub.in/up-police-test) · [Bihar Police](https://typinghub.in/bihar-police-test) · [MP CPCT](https://typinghub.in/mp-cpct-test) · [RSMSSB LDC](https://typinghub.in/rsmssb-ldc-test) · [UPSSSC JA](https://typinghub.in/upsssc-junior-assistant-test) · [PSSSB Clerk](https://typinghub.in/psssb-clerk-test) · [AIIMS CRC](https://typinghub.in/aiims-crc-test) · [KVS / NVS](https://typinghub.in/kvs-nvs-test) · [CAPF HCM](https://typinghub.in/capf-hcm-test) · [DSSSB LDC](https://typinghub.in/dsssb-ldc-test) · [HPRCA JOA & Clerk](https://typinghub.in/hprca-clerk-test) · [WBPSC Clerkship](https://typinghub.in/wbpsc-clerkship-test) · [MP Police ASI](https://typinghub.in/mp-police-asi-test) · [UKSSSC JA](https://typinghub.in/uksssc-junior-assistant-test) · [BSSC Inter Level](https://typinghub.in/bssc-inter-level-test) |
+| **Police and state** | [Delhi Police HCM](https://typinghub.in/delhi-police-hcm-test) · [UP Police](https://typinghub.in/up-police-test) · [Bihar Police](https://typinghub.in/bihar-police-test) · [MP CPCT](https://typinghub.in/mp-cpct-test) · [RSMSSB LDC](https://typinghub.in/rsmssb-ldc-test) · [UPSSSC JA](https://typinghub.in/upsssc-junior-assistant-test) · [PSSSB Clerk](https://typinghub.in/psssb-clerk-test) · [AIIMS CRE](https://typinghub.in/aiims-crc-test) · [KVS / NVS](https://typinghub.in/kvs-nvs-test) · [CAPF HCM](https://typinghub.in/capf-hcm-test) · [DSSSB LDC](https://typinghub.in/dsssb-ldc-test) · [HPRCA JOA & Clerk](https://typinghub.in/hprca-clerk-test) · [WBPSC Clerkship](https://typinghub.in/wbpsc-clerkship-test) · [MP Police ASI](https://typinghub.in/mp-police-asi-test) · [UKSSSC JA](https://typinghub.in/uksssc-junior-assistant-test) · [BSSC Inter Level](https://typinghub.in/bssc-inter-level-test) |
 | **General** | [Typing test](https://typinghub.in/typing-test) · [Custom test](https://typinghub.in/create-test) · [Certificate test](https://typinghub.in/typing-certificate-test) · [Live typing test](https://typinghub.in/live-typing-test) |
+| **Hindi and tools** | [Hindi typing test](https://typinghub.in/hindi-typing-test) · [Kruti Dev](https://typinghub.in/kruti-dev-typing-test) · [Mangal](https://typinghub.in/mangal-typing-test) · [Remington GAIL](https://typinghub.in/remington-gail-typing-test) · [WPM calculator](https://typinghub.in/wpm-calculator) · [KDPH to WPM](https://typinghub.in/kdph-to-wpm-calculator) · [Typing paragraphs](https://typinghub.in/typing-test-paragraph) |
 
 Exam facts on each page are checked against the official notification and link to their source. Rules change with every notice; candidates should read the latest one.
 
@@ -268,7 +272,9 @@ Money-path integration tests (partner programme) run only against a local MongoD
 
 ## Deployment
 
-A push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): build and prerender, the quality gates above, then SSH to the VPS. The server builds into a staging directory and `publish-build.js` copies assets before atomically replacing HTML, so a deploy never serves a half-written site. Every generated page carries a `build-revision` meta tag for rollout checks.
+A push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): build and prerender on GitHub's runner, the quality gates above, then the tested build is copied to the VPS and [`deploy.sh`](deploy.sh) unpacks it (it builds on the server only if that archive is missing). `publish-build.js` copies assets before atomically replacing HTML, so a deploy never serves a half-written site. Every generated page carries a `build-revision` meta tag for rollout checks.
+
+The VPS also hosts other websites, so a deploy reloads only the `typinghub-backend` PM2 process and touches Nginx only when the `typinghub.in` site file itself needs a change.
 
 ---
 
@@ -303,7 +309,7 @@ Third-party packages and the self-hosted fonts (SIL Open Font License) keep thei
 
 **TypingHub.in** · New Delhi, India
 
-[Website](https://typinghub.in) · [Telegram](https://t.me/TypingHubOfficial) · [Support](mailto:support@typinghub.in) · [Licence](LICENSE)
+[Website](https://typinghub.in) · [Telegram](https://t.me/TypingHubOfficial) · [WhatsApp](https://whatsapp.com/channel/0029VbB5BgZIHphQNvybGU3V) · [YouTube](https://www.youtube.com/@TypingHub-TypingPracticeforSSC) · [Support](mailto:support@typinghub.in) · [Licence](LICENSE)
 
 <sub>© 2025–2026 TypingHub.in. All rights reserved.</sub>
 
