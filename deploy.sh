@@ -170,9 +170,17 @@ fi
 # Safely verify, patch soft-404, and reload Nginx for Agent Readiness
 if command -v nginx >/dev/null 2>&1; then
   echo "Checking Nginx configuration for Agent Readiness..."
+  # Other websites share this VPS and its Nginx. Only a file whose server_name
+  # lines all name typinghub.in is ours to patch: the old pattern
+  # (typinghub|react-frontend|9501) could pick another site's config, and the
+  # sed below rewrites every try_files in the file it picks. Nginx is reloaded
+  # only when this script changed something, never on a plain deploy.
   NGINX_CONF=""
-  for conf in /etc/nginx/sites-enabled/* /etc/nginx/conf.d/* /etc/nginx/sites-available/*; do
-    if [ -f "$conf" ] && grep -qiE "typinghub|react-frontend|9501" "$conf" 2>/dev/null; then
+  for conf in /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*; do
+    [ -f "$conf" ] || continue
+    names=$(grep -E '^[[:space:]]*server_name[[:space:]]' "$conf" 2>/dev/null || true)
+    [ -n "$names" ] || continue
+    if echo "$names" | grep -qi 'typinghub\.in' && ! echo "$names" | grep -vqi 'typinghub\.in'; then
       NGINX_CONF="$conf"
       break
     fi
@@ -196,12 +204,10 @@ if command -v nginx >/dev/null 2>&1; then
         nginx -t >/dev/null 2>&1 && systemctl reload nginx 2>/dev/null || true
       fi
     else
-      echo "Nginx is already configured without try_files index.html."
-      nginx -t >/dev/null 2>&1 && systemctl reload nginx 2>/dev/null || true
+      echo "Nginx is already configured without try_files index.html; no reload needed."
     fi
   else
-    echo "Nginx site config not found by pattern; verifying syntax and reloading."
-    nginx -t >/dev/null 2>&1 && systemctl reload nginx 2>/dev/null || true
+    echo "No Nginx file serves only typinghub.in; leaving Nginx untouched."
   fi
 fi
 
