@@ -14,6 +14,14 @@
 // site-wide and Auto optimise (which re-enabled them as an experiment) is
 // off, so a test page opens in-app without the reload and its flash. Side
 // rails and vignettes that may carry over never cover the typing box.
+//
+// Side rail pages (owner, 18 Oct 2026): Auto ads choose side rails once, on
+// the page where the script started. A visitor who lands on Home (no free
+// gutter) and clicks through to one of these one-column pages never gets a
+// rail, so on desktops wide enough for one (AdSense: 1200px+) they open with
+// a fresh page load. Phones and narrow windows keep the in-app switch.
+const SIDE_RAIL_PAGE = /^\/(?:live-typing-test|create-test)$/;
+const SIDE_RAIL_MIN_WIDTH = 1200;
 
 // Every page that runs the typing engine. /exam-wise-test only lists tests.
 // Keyword pages: the typing-test, paragraph and number pages have the engine;
@@ -25,7 +33,7 @@ export const normalizePath = (path: string): string => (path.length > 1 ? path.r
 
 export const isTypingTestPage = (path: string): boolean => TYPING_TEST_PAGE.test(normalizePath(path));
 
-type AdsWindow = Window & {
+type AdsWindow = Partial<Pick<Window, 'innerWidth'>> & {
   thAdsAllowed?: (path: string) => boolean;
   /** Path on which index.html started the AdSense script. */
   thAdsLoadedPath?: string;
@@ -44,5 +52,6 @@ export const needsFreshAdPage = (
   if (!doc.getElementById('th-google-adsense')) return false;
   const loadedAt = win.thAdsLoadedPath;
   if (typeof loadedAt === 'string' && normalizePath(loadedAt) === normalizePath(path)) return false;
+  if (SIDE_RAIL_PAGE.test(normalizePath(path)) && (win.innerWidth || 0) >= SIDE_RAIL_MIN_WIDTH) return true;
   return typeof win.thAdsAllowed === 'function' && !win.thAdsAllowed(path);
 };

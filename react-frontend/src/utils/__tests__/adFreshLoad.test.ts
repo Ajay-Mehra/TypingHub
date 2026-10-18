@@ -61,6 +61,15 @@ describe('needsFreshAdPage', () => {
     expect(needsFreshAdPage('/typing-test', win('/blog'), withScript)).toBe(false);
   });
 
+  test('side rail pages reload on wide desktops only', () => {
+    const wide = (loadedAt: string, innerWidth: number) => ({ ...win(loadedAt), innerWidth }) as unknown as Window;
+    expect(needsFreshAdPage('/live-typing-test', wide('/', 1920), withScript)).toBe(true);
+    expect(needsFreshAdPage('/create-test/', wide('/blog', 1280), withScript)).toBe(true);
+    expect(needsFreshAdPage('/create-test', wide('/', 1100), withScript)).toBe(false);
+    expect(needsFreshAdPage('/live-typing-test', wide('/live-typing-test', 1920), withScript)).toBe(false);
+    expect(needsFreshAdPage('/live-exam/abc', wide('/', 1920), withScript)).toBe(false);
+  });
+
   test('no reload before ads load, on the page that loaded them, or on ordinary pages', () => {
     expect(needsFreshAdPage('/ssc-cgl-test', win(undefined), noScript)).toBe(false);
     expect(needsFreshAdPage('/ssc-cgl-test', win('/ssc-cgl-test'), withScript)).toBe(false);
