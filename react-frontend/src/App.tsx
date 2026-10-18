@@ -497,7 +497,7 @@ const App = () => {
                                     <Route path="admin-requests" element={<DepartmentGate department={ADMIN_DEPARTMENTS.ADMIN_CONTROL}><AdminRequests /></DepartmentGate>} />
                                     <Route path="delete-requests" element={<DepartmentGate department={ADMIN_DEPARTMENTS.ADMIN_CONTROL}><DeleteRequests /></DepartmentGate>} />
                                     <Route path="assigned-passages" element={<DepartmentGate department={ADMIN_DEPARTMENTS.PASSAGE_MANAGEMENT}><AssignedPassagesPage /></DepartmentGate>} />
-                                    <Route path="*" element={<Navigate to="dashboard" replace />} />
+                                    <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
                                   </Routes>
                                 </ProtectedRoute>
                               </Suspense>

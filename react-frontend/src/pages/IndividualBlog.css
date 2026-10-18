@@ -951,7 +951,7 @@
 }
 
 /* ─── YouTube / Video Embeds ─────────────────────────────────────────────── */
-#blog-page .ind-article-body iframe,
+#blog-page .ind-article-body iframe:not(ins iframe),
 #blog-page .ind-article-body .ql-video {
   display: block !important;
   max-width: 100% !important;
@@ -1127,8 +1127,10 @@
   color: #e2e8f0 !important;
 }
 
-/* ── Video embeds: responsive 16:9 instead of a fixed height ── */
-#blog-page .ind-article-body iframe,
+/* ── Video embeds: responsive 16:9 instead of a fixed height ──
+   Ad iframes sit inside <ins class="adsbygoogle"> and keep the size AdSense
+   gives them; stretching one to 16:9 made it spill over the article text. */
+#blog-page .ind-article-body iframe:not(ins iframe),
 #blog-page .ind-article-body .ql-video {
   display: block;
   width: 100% !important;
