@@ -32,12 +32,35 @@ const MAX_PLAUSIBLE_GROSS_WPM = 150;
 const RULES = { minWords: 150, minWpm: 20, minAccuracy: 75 };
 const CERTIFICATE_CATEGORIES = ['Certificate Test', 'certificate-test', 'Typing Certificate Test'];
 
-/** The passage the browser shows for a stage: newest first, one per stage. */
+// Same order as useTypingTest's English list: the API order (newest first),
+// Hindi passages dropped, then titles numbered "1. ", "2. " … ascending.
+// Since 19 Oct 2026 the certificate passages carry numbered titles, so plain
+// newest-first no longer matched the passage the browser shows for a stage.
+const titleNumber = (title) => {
+  const m = /^(\d+)\.\s/.exec(title || '');
+  return m ? Number(m[1]) : null;
+};
+const isDevanagari = (text) => /[ऀ-ॿ]/.test(text || '');
+function inBrowserOrder(passages) {
+  const english = passages.filter((p) => !isDevanagari(p.content));
+  if (!english.some((p) => titleNumber(p.title) !== null)) return english;
+  return english
+    .map((p, i) => ({ p, i, n: titleNumber(p.title) }))
+    .sort((a, b) => {
+      if (a.n === null && b.n === null) return a.i - b.i;
+      if (a.n === null) return 1;
+      if (b.n === null) return -1;
+      return a.n - b.n || a.i - b.i;
+    })
+    .map((x) => x.p);
+}
+
+/** The passage the browser shows for a stage, one per stage. */
 async function passageForStage(stage) {
-  const passages = await Passage.find({ testTypes: { $in: CERTIFICATE_CATEGORIES } })
-    .sort({ createdAt: -1 })
-    .select('_id content')
-    .lean();
+  const passages = inBrowserOrder(await Passage.find({ testTypes: { $in: CERTIFICATE_CATEGORIES } })
+    .sort({ _id: -1 })
+    .select('_id content title')
+    .lean());
   return passages[stage - 1] || passages[0] || null;
 }
 

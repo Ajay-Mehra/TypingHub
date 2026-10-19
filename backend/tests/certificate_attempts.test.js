@@ -79,6 +79,22 @@ async function runCertificateAttemptTests(assert) {
     store.get(id).certificateId = 'CERT-1';
     const again = await attempts.certificateResults(id);
     assert(again.error && again.error.status === 409, 'One test session issues at most one certificate');
+
+    // Numbered titles (19 Oct 2026): the API lists newest first, but the
+    // browser shows "1. …" first, so Stage 1 must be scored on "1. …".
+    passages.length = 0;
+    passages.push(
+      { _id: 'n3', title: '3. Third', content: passageText },
+      { _id: 'n2', title: '2. Second', content: passageText },
+      { _id: 'h1', title: '1. हिंदी', content: 'यह हिंदी अनुच्छेद है।' },
+      { _id: 'n1', title: '1. First', content: passageText }
+    );
+    const ordered = (await attempts.createAttempt()).body.attemptId;
+    await attempts.startStage({ attemptId: ordered, stage: 1, now: t0 });
+    assert(store.get(ordered).stages[0].passageId === 'n1', 'Stage 1 uses the passage the browser lists first ("1. ", English only)');
+    await attempts.finishStage({ attemptId: ordered, stage: 1, typedText: typedWords(400), now: at(601) });
+    await attempts.startStage({ attemptId: ordered, stage: 2, now: at(700) });
+    assert(store.get(ordered).stages.find((s) => s.stage === 2).passageId === 'n2', 'Stage 2 uses "2. "');
   } finally {
     CertificateAttempt.create = orig.create;
     CertificateAttempt.findOne = orig.findOne;
