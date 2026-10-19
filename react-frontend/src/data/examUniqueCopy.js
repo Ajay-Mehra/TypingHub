@@ -27,7 +27,7 @@ const examUniqueCopy = {
     ],
     "uniqueFaqs": [
       { tag: "HINDI", q: "Can I practise the SSC CHSL Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The SSC CHSL 2026 notice accepts Mangal font only; this test types Unicode text, which is what a Mangal console records." },
-      { tag: "SCHEDULE", q: "When is the CHSL 2026 typing test?", a: "It is held as Session-II of Tier-II, on the same day as the Tier-II written sections. The CHSL 2026 notice lists both the Tier-I and Tier-II schedules as “to be notified later”." },
+      { tag: "SCHEDULE", q: "When is the CHSL 2026 typing test?", a: "It is held as Session-II of Tier-II, on the same day as the Tier-II written sections. SSC's Important Notice of 01.10.2026 (F. No. HQ-EC033/7/2025-EC) schedules CHSL 2026 Tier-I from 30 November to 31 December 2026; as of October 2026 the Tier-II date, and so the typing test date, is still to be notified." },
       { tag: "PwBD", q: "How much time do scribe-eligible candidates get?", a: "15 minutes for the LDC/JSA typing test instead of 10, and 20 minutes for the DEO skill test instead of 15. Candidates certified as unable to type may be exempted from the LDC/JSA test, but no DEO candidate is exempted (CHSL 2026 notice, para 13.9.13.6–7)." },
       { tag: "QUALIFYING", q: "Is the CHSL typing test scored or only qualifying?", a: "Qualifying. SSC evaluates it under its published evaluation guidelines and calculates errors to two decimal places (CHSL 2026 notice, para 13.9.13.2–4)." },
     ]
@@ -44,7 +44,8 @@ const examUniqueCopy = {
     uniqueFaqs: [
       { tag: "HINDI", q: "Can I practise the RRB NTPC Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. RRB notices name Kruti Dev or Mangal; the Remington layout here uses the Kruti Dev keys." },
       { tag: 'BACKSPACE', q: 'Can I correct a typo in RRB NTPC CBTST?', a: 'In the live railway skill test Backspace is disabled. Train without editing keys, not only on SSC-style engines that allow delete.' },
-      { tag: 'HINDI', q: 'Which Hindi keyboard does NTPC use?', a: 'Kruti Dev or Mangal fonts are commonly listed. The keyboard layout is set by the notice for your CBTST cycle, so check it before practising.' }
+      { tag: 'HINDI', q: 'Which Hindi keyboard does NTPC use?', a: 'Kruti Dev or Mangal fonts are commonly listed. The keyboard layout is set by the notice for your CBTST cycle, so check it before practising.' },
+      { tag: "2026 STATUS", q: "Which RRB NTPC typing test cycle is current?", a: "For graduate posts under CEN 06/2025, the RRBs' notice of 27.08.2026 published the CBT-II result and scheduled the typing skill test (CBTST) tentatively on 24.09.2026 for shortlisted candidates. As of October 2026, check your own RRB website for the next update on that stage." }
     ]
   },
   'junior-assistant-test': {
@@ -152,7 +153,8 @@ const examUniqueCopy = {
         "tag": "NVS",
         "q": "Can I use the same notice for KVS and NVS?",
         "a": "Recruitment 01/2025 is a joint notice with later corrigenda. Select the correct organisation and post, and read the applicable skill-test syllabus and instructions."
-      }
+      },
+      { tag: "2026 STATUS", q: "Has the KVS / NVS JSA Tier-II result been declared?", a: "Yes. As of October 2026, CBSE has published the Tier-II results for Recruitment 01/2025 in phases from mid-August 2026, and the result for Primary Teacher and Junior Secretariat Assistant posts was released on 14 September 2026. No JSA skill test schedule had been published by mid-October 2026, so watch cbse.gov.in, kvsangathan.nic.in and navodaya.gov.in." }
     ]
   },
   'delhi-police-hcm-test': {
@@ -271,7 +273,8 @@ const examUniqueCopy = {
     ],
     uniqueFaqs: [
       { tag: 'STANDARD', q: 'What is the Supreme Court JCA typing standard?', a: 'The 30 September 2026 notice lists a 10-minute English typing test on computer at a minimum of 35 WPM, for 50 marks with 25 to qualify, and mistakes allowed up to 3% of the total words typed.' },
-      { tag: 'VS HIGH COURT JCA', q: 'Is a High Court Junior Court Assistant test the same as SCI JCA?', a: 'Not always. Each High Court sets its own speed, time and mistake rule. Use this page for SCI, and the Delhi, Allahabad or other High Court page on TypingHub for that court.' }
+      { tag: 'VS HIGH COURT JCA', q: 'Is a High Court Junior Court Assistant test the same as SCI JCA?', a: 'Not always. Each High Court sets its own speed, time and mistake rule. Use this page for SCI, and the Delhi, Allahabad or other High Court page on TypingHub for that court.' },
+      { tag: "2026 STATUS", q: "When is the Supreme Court JCA 2026 exam?", a: "As of October 2026, notice F.6/2026-SC(RC) of 30 September 2026 lists 250 tentative JCA posts, with online applications from 7 October to 28 October 2026 (11:55 PM). The objective test is tentatively set for 20 November 2026, and the typing test date has not been announced; check sci.gov.in." }
     ]
   },
   'delhi-high-court-test': {
@@ -285,7 +288,8 @@ const examUniqueCopy = {
     ],
     uniqueFaqs: [
       { tag: 'SPA SPEED', q: 'What speed does Delhi High Court SPA need?', a: 'The 2026 notices use 40 WPM English in 10 minutes for SPA/PA and 35 WPM for JJA and Restorer. The typing test is qualifying.' },
-      { tag: 'ERRORS', q: 'How tight is the error limit?', a: '3% mistakes under the 2026 notices, similar to the Supreme Court JCA rule.' }
+      { tag: 'ERRORS', q: 'How tight is the error limit?', a: '3% mistakes under the 2026 notices, similar to the Supreme Court JCA rule.' },
+      { tag: "2026 STATUS", q: "Is a Delhi High Court SPA/PA recruitment open in 2026?", a: "The SPA and PA Examination 2026 (117 SPA and 33 PA posts) took online applications from 15 September to 5 October 2026, with a correction window on 12 to 14 October 2026. As of October 2026 the typing test date has not been announced; it will be posted on delhihighcourt.nic.in." }
     ]
   },
   'patna-high-court-test': {
@@ -303,7 +307,8 @@ const examUniqueCopy = {
         "tag": "SCOPE",
         "q": "Does the COT scheme apply to all Patna High Court posts?",
         "a": "No. It is the Computer Operator-cum-Typist 2026 scheme. Other posts require their own advertisements."
-      }
+      },
+      { tag: "2026 STATUS", q: "When was the Patna High Court COT 2026 typing test held?", a: "The High Court notice No. 40/R&A dated 14 July 2026 scheduled the Computer Based Written Test, with the MCQ paper and the English and Hindi typing tests, for 22 July 2026 at Patna and Muzaffarpur. As of October 2026, check patnahighcourt.gov.in for the result." }
     ]
   },
   'rajasthan-high-court-test': {
@@ -330,7 +335,8 @@ const examUniqueCopy = {
     ],
     uniqueFaqs: [
       { tag: 'LANGUAGE', q: 'Do I need Punjabi for this High Court clerk test?', a: 'The 2019 SSSC clerk pattern practised here is English 30 WPM. Punjabi Raavi belongs on the PSSSB clerk page unless your notice says otherwise.' },
-      { tag: 'ERRORS', q: 'How are mistakes counted?', a: 'The 2019 SSSC notice deducted mistakes from words typed: speed = (words − mistakes) / 10, with 30 WPM net to qualify. Confirm the method printed in your own clerk notice.' }
+      { tag: 'ERRORS', q: 'How are mistakes counted?', a: 'The 2019 SSSC notice deducted mistakes from words typed: speed = (words − mistakes) / 10, with 30 WPM net to qualify. Confirm the method printed in your own clerk notice.' },
+      { tag: "2026 STATUS", q: "Is there a new SSSC clerk notice in 2026?", a: "Yes. Advertisement No. 37C/SSSC/PB/2026 dated 3 October 2026 is for 1,270 Clerk posts in the District Courts of Punjab, with online applications from 7 October to 4 November 2026 at sssc.gov.in. As of October 2026 reports list a qualifying Computer Proficiency Test with English typing at 30 WPM and a spreadsheet test; check the notice for the timing and the Punjabi requirement." }
     ]
   },
   'mp-high-court-test': {
@@ -348,7 +354,8 @@ const examUniqueCopy = {
         "tag": "REFERENCE",
         "q": "Is the JJA 2022 pattern the AG-III pattern?",
         "a": "No. AG-III 2026 is a Hindi-only 50-mark skill test. JJA 2022 tested Hindi and English separately. Use the notice for your post."
-      }
+      },
+      { tag: "2026 STATUS", q: "When is the MP High Court Assistant Grade-III 2026 exam?", a: "Notice No. 676/Exam/26 dated 9 October 2026, under Advertisement No. 614/Exam/2026, schedules the online preliminary examination for 23 and 25 November 2026 at seven centres in Madhya Pradesh. As of October 2026 the Hindi typing skill test date has not been announced." }
     ]
   },
   'bombay-high-court-test': {
@@ -394,7 +401,8 @@ const examUniqueCopy = {
     ],
     uniqueFaqs: [
       { tag: 'SPEED', q: 'What typing speed does DSSSB JJA need?', a: 'Advt 04/2026 asks for at least 40 words per minute on computer, in English. The skill test is qualifying.' },
-      { tag: 'DURATION', q: 'How long is the DSSSB JJA typing test?', a: 'Advt 04/2026 does not state it. The previous cycle’s instructions (Post Code 802/24) gave 10 minutes. Check the instructions published for Post Code 806/26 before the test.' }
+      { tag: 'DURATION', q: 'How long is the DSSSB JJA typing test?', a: 'Advt 04/2026 does not state it. The previous cycle’s instructions (Post Code 802/24) gave 10 minutes. Check the instructions published for Post Code 806/26 before the test.' },
+      { tag: "2026 STATUS", q: "Can I still apply for DSSSB JJA under Post Code 806/26?", a: "Yes. As of October 2026, online applications for the 174 JJA posts under Post Code 806/26 run on dsssbonline.nic.in from 6 October to 4 November 2026. The written exam and typing test dates have not been announced yet." }
     ]
   },
   'dsssb-ldc-test': {
@@ -568,6 +576,7 @@ const examUniqueCopy = {
     ],
     uniqueFaqs: [
       { tag: "PHASE-II", q: "What happens if I do not qualify the Agniveer Clerk typing test?", a: "The notification says only candidates who qualify the typing test will be called for Phase-II of recruitment, so you would not go on to the rally in the Clerk / Store Keeper Technical category." },
+      { tag: "2026 STATUS", q: "When was the Agniveer 2026 online CEE held?", a: "As of October 2026, the Army held the 2026 online Common Entrance Exam from 1 to 16 June 2026, and the results were out by 12 July 2026 on joinindianarmy.nic.in. Clerk / Store Keeper Technical candidates took the typing test in that CEE, so this practice now suits the next recruitment cycle." }
     ]
   }
 };
