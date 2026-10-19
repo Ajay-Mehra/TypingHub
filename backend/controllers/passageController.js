@@ -366,7 +366,10 @@ const getAllPassages = async (req, res) => {
       return res.status(200).json(cachedPassages);
     }
 
-    const passages = await Passage.find().sort({ createdAt: -1 }).lean();
+    // Sort on the indexed _id (same order as createdAt). Sorting ~9,000
+    // passages on the unindexed createdAt ran past MongoDB's in-memory sort
+    // limit and the admin list answered 500 (19 Oct 2026).
+    const passages = await Passage.find().sort({ _id: -1 }).lean();
     cache.set(cacheKey, passages, 1800); // 30 minutes cache
     res.status(200).json(passages);
   } catch (error) {
@@ -549,7 +552,7 @@ const getPassagesByTestType = async (req, res) => {
       return res.status(200).json(cachedPassages);
     }
 
-    let passages = await Passage.find(passageFilterForCategory(sanitizedTestType)).sort({ createdAt: -1 }).lean();
+    let passages = await Passage.find(passageFilterForCategory(sanitizedTestType)).sort({ _id: -1 }).lean();
 
     // A free category never returns a course passage, however the request was
     // spelled: MongoDB's case-insensitive regex can match a course category
