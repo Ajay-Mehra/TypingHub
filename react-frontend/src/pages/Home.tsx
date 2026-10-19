@@ -268,7 +268,7 @@ const HERO_SLIDES: HeroSlideData[] = [
     ],
     freeLabel: 'Free NTPC Mock',
     primary: { to: '/rrb-ntpc-test', label: 'RRB NTPC Test', icon: faKeyboard },
-    secondary: { to: '/exam-wise-test', label: 'All Exam Mocks', icon: faClipboardCheck }
+    secondary: { to: '/hindi-typing-test', label: 'Hindi Typing Test', icon: faLanguage }
   },
   {
     name: 'Court and police exams',
@@ -305,6 +305,24 @@ const HERO_SLIDES: HeroSlideData[] = [
     freeLabel: 'Free PDF',
     primary: { to: '/typing-certificate-test', label: 'Certificate Test', icon: faAward },
     secondary: { to: '/certificate-verification', label: 'Verify Certificate', icon: faQrcode }
+  },
+  {
+    name: 'Exam typing courses',
+    tone: 'blue',
+    eyebrowAccent: 'Courses',
+    eyebrowText: '200+ Passages per Exam',
+    titleLead: 'Exam Typing Courses with ',
+    titleHighlight: 'Your Own Passages',
+    lead: 'Every exam course has its own 200+ English passages, and 100+ Hindi where the exam has a Hindi test, sized to that exam’s real passage length.',
+    hindi: 'हर परीक्षा के लिए अलग टाइपिंग कोर्स',
+    facts: [
+      { label: '200+ English Passages', icon: faFileAlt },
+      { label: '100+ Hindi Passages', icon: faLanguage },
+      { label: 'Exam-Length Timers', icon: faStopwatch }
+    ],
+    freeLabel: 'Free Mocks Stay Free',
+    primary: { to: '/typing-course', label: 'View Courses', icon: faChalkboardTeacher },
+    secondary: { to: '/live-typing-test', label: 'Live Typing Test', icon: faClock }
   }
 ];
 

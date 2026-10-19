@@ -86,31 +86,22 @@ const offerPrice = (coupon: PublicCoupon, price: number) => {
 };
 
 const OFFER_ENDING_SOON_MS = 48 * 60 * 60 * 1000;
-const pad2 = (n: number) => String(n).padStart(2, '0');
+const FESTIVE_RE = /diwali|deepawali|dussehra|dussera|festive|navratri|holi/i;
 
-/** Days, hours, minutes and seconds left until `endMs`. */
-const timeLeftParts = (endMs: number, nowMs: number) => {
-  const left = Math.max(0, endMs - nowMs);
-  const sec = Math.floor(left / 1000);
-  return {
-    left,
-    days: Math.floor(sec / 86400),
-    hours: Math.floor((sec % 86400) / 3600),
-    minutes: Math.floor((sec % 3600) / 60),
-    seconds: sec % 60,
-  };
-};
+/** Courses whose before/after price the banner shows, in this order. */
+const OFFER_EXAMPLE_IDS = ['complete-typing-course', 'all-courses-access', 'ssc-cgl', 'ssc-chsl', 'rrb-ntpc'];
 
 /**
- * The live coupons from the admin Coupon Manager, beside the course list
- * heading: offer name, discount, a countdown to the coupon's real end date,
- * the offer price of one course (computed as checkout does) and a copyable code. Several rotate; nothing shows when
- * none is active or once it ends, and nothing in the prerendered snapshot,
- * because an offer ends and crawler HTML would keep it.
+ * The live coupon from the admin Coupon Manager as a full-width banner above
+ * the course list: offer name, discount, the real end date (an "Ends in …"
+ * line only in the last 48 hours), up to three real before/after prices
+ * (computed as checkout does) and a copyable code. A festive coupon (Diwali,
+ * Dussehra …) gets the festive skin. Nothing shows when no coupon is active,
+ * and nothing in the prerendered snapshot, because an offer ends and crawler
+ * HTML would keep it.
  */
-const CourseOfferBadge: React.FC<{ courses: OfferCourse[] }> = ({ courses }) => {
+const FestiveOfferBanner: React.FC<{ courses: OfferCourse[] }> = ({ courses }) => {
   const [coupons, setCoupons] = useState<PublicCoupon[]>([]);
-  const [index, setIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
@@ -123,39 +114,42 @@ const CourseOfferBadge: React.FC<{ courses: OfferCourse[] }> = ({ courses }) => 
     return () => { cancelled = true; };
   }, []);
 
-  const live = coupons.filter((c) => new Date(c.validTo).getTime() > now);
-
   useEffect(() => {
     if (!coupons.length) return undefined;
-    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    const t = window.setInterval(() => setNow(Date.now()), 60 * 1000);
     return () => window.clearInterval(t);
   }, [coupons.length]);
 
-  useEffect(() => {
-    if (live.length < 2) return undefined;
-    const t = window.setInterval(() => {
-      setIndex((i) => i + 1);
-      setCopied(false);
-    }, 6000);
-    return () => window.clearInterval(t);
-  }, [live.length]);
-
-  const coupon = live.length ? live[index % live.length] : null;
+  // The biggest live discount leads when several coupons run at once.
+  const coupon = coupons
+    .filter((c) => new Date(c.validTo).getTime() > now)
+    .sort((a, b) => (b.discountType === 'percentage' ? b.discountValue : 0) - (a.discountType === 'percentage' ? a.discountValue : 0))[0];
   if (!coupon) return null;
 
+  const festive = FESTIVE_RE.test(`${coupon.title || ''} ${coupon.code}`);
   const off = coupon.discountType === 'percentage' ? `${coupon.discountValue}% OFF` : `₹${coupon.discountValue} OFF`;
-  const scope = (coupon.appliesTo || ['all']).includes('all') ? 'on all courses' : 'on selected courses';
-  const t = timeLeftParts(new Date(coupon.validTo).getTime(), now);
-  const endingSoon = t.left < OFFER_ENDING_SOON_MS;
+  const allCourses = (coupon.appliesTo || ['all']).includes('all');
+  const applies = (id: string) => allCourses || (coupon.appliesTo || []).includes(id);
+  const endMs = new Date(coupon.validTo).getTime();
+  const left = endMs - now;
+  const endingSoon = left < OFFER_ENDING_SOON_MS;
   const endDate = new Date(coupon.validTo).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-  // Price example: the Complete Typing Course when the coupon covers it, else
-  // the first course it covers.
-  const applies = (id: string) => (coupon.appliesTo || ['all']).includes('all') || (coupon.appliesTo || []).includes(id);
-  const example = courses.find((c) => c.id === 'complete-typing-course' && applies(c.id) && c.priceNumeric > 0)
-    || courses.find((c) => applies(c.id) && c.priceNumeric > 0);
-  const exampleLabel = example
-    ? `${example.id === 'complete-typing-course' ? 'Complete Course' : example.title}: ₹${example.priceNumeric} → ₹${offerPrice(coupon, example.priceNumeric)}`
-    : '';
+  const hoursLeft = Math.max(1, Math.ceil(left / 3600000));
+  const endLine = endingSoon
+    ? `Ends in ${hoursLeft >= 24 ? `${Math.floor(hoursLeft / 24)} day ${hoursLeft % 24} hrs` : `${hoursLeft} hrs`}`
+    : `Offer ends ${endDate}`;
+
+  const byId = new Map(courses.map((c) => [c.id, c]));
+  const examples = [
+    ...OFFER_EXAMPLE_IDS.map((id) => byId.get(id)),
+    ...courses,
+  ]
+    .filter((c): c is OfferCourse => !!c && c.priceNumeric > 0 && applies(c.id))
+    .filter((c, i, list) => list.findIndex((x) => x.id === c.id) === i)
+    .slice(0, 3);
+  const shortName = (c: OfferCourse) => (c.id === 'complete-typing-course'
+    ? 'Complete Typing Course'
+    : c.id === 'all-courses-access' ? 'All Courses Access' : c.title.replace(/\s*Typing Course$/i, ' Course'));
 
   const copyCode = () => {
     const done = () => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); };
@@ -163,52 +157,58 @@ const CourseOfferBadge: React.FC<{ courses: OfferCourse[] }> = ({ courses }) => 
       navigator.clipboard.writeText(coupon.code).then(done).catch(() => undefined);
     }
   };
-
-  const units: Array<[number, string]> = [
-    [t.days, 'Days'], [t.hours, 'Hrs'], [t.minutes, 'Min'], [t.seconds, 'Sec'],
-  ];
+  const goToCourses = () => {
+    document.getElementById('tcl-course-cards')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
-    <div className={`tcl-offer-badge${endingSoon ? ' is-ending' : ''}`} role="note" aria-label="Current course offer">
-      <div className="tcl-offer-main">
-        <span className="tcl-offer-icon" aria-hidden="true"><FontAwesomeIcon icon={faTag} /></span>
-        <div className="tcl-offer-copy">
-          <span className="tcl-offer-title">
-            {coupon.title || 'Special Offer'}
-            {endingSoon && <span className="tcl-offer-soon">Ending soon</span>}
-          </span>
-          <span className="tcl-offer-line"><strong>{off}</strong> {scope}</span>
-        </div>
-      </div>
-
-      <div className="tcl-offer-timer" aria-label={`Offer ends ${endDate}`}>
-        <span className="tcl-offer-timer-label">Ends in</span>
-        <span className="tcl-offer-timer-units" aria-hidden="true">
-          {units.map(([value, label]) => (
-            <span key={label} className="tcl-offer-unit">
-              <b>{pad2(value)}</b>
-              <small>{label}</small>
-            </span>
-          ))}
+    <aside
+      className={`tcl-festive${festive ? ' is-festive' : ''}${endingSoon ? ' is-ending' : ''}`}
+      aria-label={`${coupon.title || 'Course offer'}: ${off} ${allCourses ? 'on all courses' : 'on selected courses'}, ${endLine}`}
+    >
+      {festive && <span className="tcl-festive-lights" aria-hidden="true" />}
+      <div className="tcl-festive-copy">
+        <span className="tcl-festive-eyebrow">
+          {festive ? <><span aria-hidden="true">🪔</span> Dussehra to Diwali · Festive Offer</> : (coupon.title || 'Special Offer')}
         </span>
+        <p className="tcl-festive-headline">
+          <strong>{off}</strong> {allCourses ? 'on every typing course' : 'on selected courses'}
+        </p>
+        <p className="tcl-festive-sub">
+          Exam courses with 200+ English and 100+ Hindi passages, timed like the real test. <b>{endLine}.</b>
+        </p>
       </div>
 
-      <div className="tcl-offer-claim">
+      {examples.length > 0 && (
+        <ul className="tcl-festive-prices" aria-label="Offer prices">
+          {examples.map((c) => (
+            <li key={c.id}>
+              <span className="tcl-festive-course">{shortName(c)}</span>
+              <span className="tcl-festive-price">
+                <s>₹{c.priceNumeric}</s> <b>₹{offerPrice(coupon, c.priceNumeric)}</b>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="tcl-festive-claim">
         <button
           type="button"
-          className="tcl-offer-code"
+          className="tcl-festive-code"
           onClick={copyCode}
-          title="Copy coupon code"
           aria-label={copied ? `Copied ${coupon.code}` : `Copy coupon code ${coupon.code}`}
         >
-          <span>{coupon.code}</span>
+          <span className="tcl-festive-code-label">Code</span>
+          <span className="tcl-festive-code-value">{coupon.code}</span>
           <FontAwesomeIcon icon={copied ? faCheck : faCopy} aria-hidden="true" />
         </button>
-        <span className="tcl-offer-note">
-          {copied ? 'Copied! Apply at checkout' : exampleLabel || 'Apply at checkout'}
-        </span>
+        <span className="tcl-festive-note">{copied ? 'Copied! Apply it at checkout.' : 'Apply the code at checkout'}</span>
+        <button type="button" className="tcl-festive-cta" onClick={goToCourses}>
+          <FontAwesomeIcon icon={faTag} aria-hidden="true" /> Choose your course
+        </button>
       </div>
-    </div>
+    </aside>
   );
 };
 
@@ -658,8 +658,6 @@ const TypingCourseLanding: React.FC = () => {
                 </p>
               </div>
 
-              <CourseOfferBadge courses={courses} />
-
               {/* Slider Left/Right Navigation Buttons */}
               <div className="tcl-slider-nav-buttons">
                 <button type="button" className="tcl-slider-arrow-btn" onClick={() => scrollSlider(coursesSliderRef, 'left')} title="Scroll Left">
@@ -672,7 +670,10 @@ const TypingCourseLanding: React.FC = () => {
             </div>
           </div>
 
+          <FestiveOfferBanner courses={courses} />
+
           <div 
+            id="tcl-course-cards"
             className="tcl-horizontal-courses-row" 
             ref={coursesSliderRef}
             onMouseEnter={() => setIsHoveringCourses(true)}
