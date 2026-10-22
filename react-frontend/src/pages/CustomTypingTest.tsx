@@ -112,7 +112,7 @@ const CustomTypingTest: React.FC = () => {
           content="Practice typing on your own custom passage or AI-generated text. Exam-accurate net WPM, mistake calculation, and forensic analysis."
         />
         <link rel="canonical" href="https://typinghub.in/custom-typing-test" />
-        <meta name="robots" content="noindex, follow" />
+        <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
       </Helmet>
 
       {/* Test Runner */}
