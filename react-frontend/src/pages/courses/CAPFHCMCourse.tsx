@@ -17,7 +17,7 @@ const CAPFHCMCourse: React.FC = () => {
         minAccuracy: 95
       }}
       examData={capfHcmData}
-      seoTitle="CAPF HCM Typing Course & Mock Tests — TypingHub"
+      seoTitle="CAPF HCM Typing Course 2026 — 35 WPM English & 30 WPM Hindi (300+ Tests) | TypingHub"
       seoDescription={`CAPF Head Constable (Ministerial) typing course with ${coursePassageTotal('capf-hcm')} premium English and Hindi passages toward 35 WPM English in 10 minutes under the 5% mistake rule, with error reports.`}
       canonicalPath="/courses/capf-hcm"
     />

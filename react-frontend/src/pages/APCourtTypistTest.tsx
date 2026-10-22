@@ -24,7 +24,7 @@ const PAGE_URL = 'https://typinghub.in/ap-court-typist-test';
 const APCourtTypistTest: React.FC = () => (
   <div id="ap-court-typist-test-page">
     <Helmet>
-      <title>{PAGE_TITLE}</title>
+      <title>AP Court Typist Test 2026 — Free No-Backspace Legal Mock | TypingHub</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

@@ -16,7 +16,7 @@ const AIIMSCRCCourse: React.FC = () => {
         minAccuracy: 90
       }}
       examData={aiimsCrcData}
-      seoTitle="AIIMS CRE Typing Course & Medical Terminology Passages — TypingHub"
+      seoTitle="AIIMS CRE Typing Course 2026 — Hindi & English 300+ Medical Passages | TypingHub"
       seoDescription={`AIIMS typing course with ${coursePassageTotal('aiims-crc')} premium English and Hindi medical and office passages, timed English and Hindi sessions and error reports. Check your AIIMS notice for the rules.`}
       canonicalPath="/courses/aiims-crc"
     />

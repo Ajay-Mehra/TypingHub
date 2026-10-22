@@ -18,7 +18,7 @@ const config = {
 const AllahabadHighCourtTest: React.FC = () => (
   <div id="allahabad-high-court-test-page">
     <Helmet>
-      <title>Allahabad High Court Typing Test in Hindi & English — Free Civil Court Practice | TypingHub</title>
+      <title>Allahabad High Court Typing Test 2026 — Free 25 WPM RO/ARO &amp; Clerk Mock | TypingHub</title>
       <meta name="description" content="Free Allahabad High Court typing practice for RO / ARO and clerical aspirants: 20-minute sessions on English legal text with speed and accuracy reports." />
       <link rel="canonical" href="https://typinghub.in/allahabad-high-court-test" />
     </Helmet>

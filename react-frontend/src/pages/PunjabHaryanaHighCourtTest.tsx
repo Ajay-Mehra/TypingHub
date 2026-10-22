@@ -16,7 +16,7 @@ const config = {
 const PunjabHaryanaHighCourtTest: React.FC = () => (
   <div id="punjab-haryana-high-court-test-page">
     <Helmet>
-      <title>Punjab &amp; Haryana High Court Clerk Typing Test — Free Practice | TypingHub</title>
+      <title>Punjab &amp; Haryana High Court Clerk Typing Test 2026 — Free 30 WPM Practice | TypingHub</title>
       <meta name="description" content="Free Punjab &amp; Haryana High Court clerk typing practice: 10-minute sessions on English legal passages with WPM and accuracy reports. Check your advertisement." />
       <link rel="canonical" href="https://typinghub.in/punjab-haryana-high-court-test" />
     </Helmet>

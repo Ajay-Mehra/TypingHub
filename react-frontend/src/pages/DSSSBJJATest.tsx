@@ -21,7 +21,7 @@ const PAGE_URL = 'https://typinghub.in/dsssb-jja-test';
 const DSSSBJJATest: React.FC = () => (
   <div id="dsssb-jja-test-page">
     <Helmet>
-      <title>{PAGE_TITLE}</title>
+      <title>DSSSB JJA Typing Test 2026 — Free 40 WPM Legal Practice Mock | TypingHub</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

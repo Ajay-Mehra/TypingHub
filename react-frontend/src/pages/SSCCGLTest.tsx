@@ -18,11 +18,11 @@ const SSCCGLTest: React.FC = () => {
   return (
     <div id="ssc-cgl-test-page">
       <Helmet>
-        <title>SSC CGL Typing Test — Free DEST Practice | TypingHub</title>
-        <meta name="description" content="Free SSC CGL DEST practice with a 15-minute timer, English passages, speed and error analysis. Check official notice references and build a repeatable practice routine." />
+        <title>SSC CGL Typing Test 2026 (DEST) — Free 2000 Keystrokes Mock Test | TypingHub</title>
+        <meta name="description" content="Free SSC CGL DEST typing test practice 2026: 15-minute 2,000 key depressions (27 WPM). Real TCS iON layout, gross/net speed and official SSC error calculation." />
         <meta name="keywords" content="SSC CGL typing test, DEST practice, SSC CGL DEST online, free typing test SSC, Tax Assistant typing, SSC CGL typing speed" />
         <link rel="canonical" href="https://typinghub.in/ssc-cgl-test" />
-        <meta property="og:title" content="SSC CGL Typing Test — Free DEST Practice | TypingHub" />
+        <meta property="og:title" content="SSC CGL Typing Test 2026 (DEST) — Free 2000 Keystrokes Mock Test | TypingHub" />
         <meta property="og:description" content="Independent SSC CGL DEST practice: 15-minute sessions, error analysis and official notice references." />
         <meta property="og:url" content="https://typinghub.in/ssc-cgl-test" />
         <meta property="og:image" content="https://typinghub.in/images/og/exam-ssc-cgl.jpg" />

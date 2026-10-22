@@ -16,6 +16,7 @@ const ogImageNames = {
   'live-typing-test': 'live-typing-test',
   'typing-test': 'typing-test',
   'exam-wise-test': 'exam-wise-test',
+  'create-test': 'create-test',
   'hindi-typing-test': 'hindi-typing-test',
   'typing-course': 'typing-course',
   certificate: 'certificate',

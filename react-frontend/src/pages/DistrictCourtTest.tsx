@@ -20,7 +20,7 @@ const config = {
 const DistrictCourtTest: React.FC = () => (
   <div id="district-court-test-page">
     <Helmet>
-      <title>District Court Legal Typing Test in Hindi & English — Free Practice | TypingHub</title>
+      <title>District Court Legal Typing Test 2026 — Free 30 WPM Clerk Practice | TypingHub</title>
       <meta name="description" content="Free district and sessions court typing practice for clerk, typist and copyist aspirants: 10-minute legal-text sessions. Check your court’s notice." />
       <link rel="canonical" href="https://typinghub.in/district-court-test" />
     </Helmet>

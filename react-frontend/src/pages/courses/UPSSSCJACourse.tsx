@@ -16,7 +16,7 @@ const UPSSSCJACourse: React.FC = () => {
         minAccuracy: 85
       }}
       examData={upssscJaData}
-      seoTitle="UPSSSC Junior Assistant Typing Course — TypingHub"
+      seoTitle="UPSSSC Junior Assistant Typing Course 2026 — 25 WPM Hindi & 30 WPM English (300+ Mocks) | TypingHub"
       seoDescription={`UPSSSC Junior Assistant typing course with ${coursePassageTotal('upsssc-ja')} premium English and Hindi passages for timed practice, with speed and error reports. Check your advert for the speed.`}
       canonicalPath="/courses/upsssc-ja"
     />

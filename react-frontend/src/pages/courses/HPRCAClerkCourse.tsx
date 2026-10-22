@@ -16,7 +16,7 @@ const HPRCAClerkCourse: React.FC = () => {
         minAccuracy: 90
       }}
       examData={hprcaClerkData}
-      seoTitle="HPRCA JOA (IT) & Clerk Typing Course — TypingHub"
+      seoTitle="HPRCA JOA (IT) & Clerk Typing Course 2026 — 300+ Practice Passages | TypingHub"
       seoDescription={`HPRCA Himachal JOA (IT) and Clerk typing course with ${coursePassageTotal('hprca-clerk')} premium English and Hindi passages toward 30 WPM English on computer, with timed practice and error reports.`}
       canonicalPath="/courses/hprca-clerk"
     />

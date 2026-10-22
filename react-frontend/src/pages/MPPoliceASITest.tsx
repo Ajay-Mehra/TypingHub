@@ -28,7 +28,7 @@ const PAGE_URL = 'https://typinghub.in/mp-police-asi-test';
 const MPPoliceASITest: React.FC = () => (
   <div id="mp-police-asi-test-page">
     <Helmet>
-      <title>{PAGE_TITLE}</title>
+      <title>MP Police ASI Typing Test 2026 — Free Hindi Practice (MPESB) | TypingHub</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

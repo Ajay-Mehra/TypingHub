@@ -20,7 +20,7 @@ const config = {
 const UPSSSCJATest: React.FC = () => (
   <div id="upsssc-junior-assistant-test-page">
     <Helmet>
-      <title>UPSSSC Junior Assistant Typing Test in Hindi & English — Free UP Practice | TypingHub</title>
+      <title>UPSSSC Junior Assistant Typing Test 2026 — 25 WPM Hindi &amp; 30 WPM English Mock | TypingHub</title>
       <meta name="description" content="Free UPSSSC Junior Assistant typing practice. Per coverage of Advt 12-Exam/2024: 30 WPM English and 25 WPM Hindi, 5 minutes each. Confirm in your notice." />
       <link rel="canonical" href="https://typinghub.in/upsssc-junior-assistant-test" />
     </Helmet>

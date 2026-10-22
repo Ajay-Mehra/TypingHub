@@ -403,6 +403,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
           </div>
         ) : null}
         <TypingEngine
+          hideBelowTestAd={true}
           config={config}
           onTestComplete={handleTestComplete}
           hideDurationSelector={hideDurationSelector}

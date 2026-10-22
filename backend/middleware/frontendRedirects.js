@@ -18,6 +18,11 @@ const LEGACY_PATHS = {
   '/upsssc-ja-test': '/upsssc-junior-assistant-test',
   // One card per exam (18 Oct 2026): the general JCA page merged into SCI JCA.
   '/junior-court-assistant-test': '/supreme-court-jca-test',
+  '/cpct-typing-test': '/mp-cpct-test',
+  '/mangal-to-kruti-dev-converter': '/unicode-to-kruti-dev-converter',
+  '/mangal-to-kruti': '/unicode-to-kruti-dev-converter',
+  '/kruti-dev-to-mangal-converter': '/kruti-dev-to-unicode-converter',
+  '/kruti-to-mangal': '/kruti-dev-to-unicode-converter',
   '/faqs': '/faq'
 };
 
@@ -46,7 +51,14 @@ const frontendRedirects = (req, res, next) => {
 
 const createFrontendAssets = (buildDir) => {
   const assets = require('express').static(buildDir, {
-    maxAge: '1d', index: false, redirect: false
+    maxAge: '1d', index: false, redirect: false,
+    // Files named with a content hash (fonts/ui/inter-latin.3100e775e8.woff2)
+    // never change in place, so browsers may keep them for a year.
+    setHeaders: (res, filePath) => {
+      if (/\.[0-9a-f]{8,}\.(woff2?|ttf|webp|png|jpe?g|svg)$/i.test(filePath)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    }
   });
   return (req, res, next) => {
     // HTML must go through route recognition, canonical handling and real 404s.

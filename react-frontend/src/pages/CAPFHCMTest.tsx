@@ -25,7 +25,7 @@ const PAGE_URL = 'https://typinghub.in/capf-hcm-test';
 const CAPFHCMTest: React.FC = () => (
   <div id="capf-hcm-test-page">
     <Helmet>
-      <title>{PAGE_TITLE}</title>
+      <title>CAPF HCM Typing Test 2026 — Free 35 WPM English &amp; 30 WPM Hindi Mock | TypingHub</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

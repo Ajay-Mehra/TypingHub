@@ -422,7 +422,7 @@ const TypingCertificateTest = () => {
   return (
     <>
       <Helmet>
-        <title>{`Typing Certificate Test (Stage ${stage} of 3) | TypingHub`}</title>
+        <title>{`Free Typing Certificate Test Online 2026 (Stage ${stage} of 3) | TypingHub`}</title>
         <meta name="description" content="Take three timed TypingHub assessments and record your practice speed and accuracy with a free, verifiable platform certificate." />
         <link rel="canonical" href="https://typinghub.in/typing-certificate-test" />
         <script type="application/ld+json">

@@ -21,7 +21,7 @@ const PAGE_URL = 'https://typinghub.in/telangana-court-typist-test';
 const TelanganaCourtTypistTest: React.FC = () => (
   <div id="telangana-court-typist-test-page">
     <Helmet>
-      <title>{PAGE_TITLE}</title>
+      <title>Telangana Court Typist Test 2026 — Free No-Backspace Legal Practice | TypingHub</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

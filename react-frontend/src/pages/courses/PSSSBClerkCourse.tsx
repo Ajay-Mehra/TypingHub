@@ -15,7 +15,7 @@ const PSSSBClerkCourse: React.FC = () => {
         minAccuracy: 92
       }}
       examData={psssbClerkData}
-      seoTitle="PSSSB Clerk Typing Course & Mock Tests — TypingHub"
+      seoTitle="PSSSB Clerk Typing Course 2026 — 200+ Speed Practice Passages | TypingHub"
       seoDescription={`PSSSB Clerk typing course with ${coursePassageTotal('psssb-clerk')} premium English passages for 10-minute timed practice toward 30 WPM, with speed and error reports. Punjabi is separate.`}
       canonicalPath="/courses/psssb-clerk"
     />

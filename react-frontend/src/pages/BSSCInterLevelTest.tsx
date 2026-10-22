@@ -25,7 +25,7 @@ const PAGE_URL = 'https://typinghub.in/bssc-inter-level-test';
 const BSSCInterLevelTest: React.FC = () => (
   <div id="bssc-inter-level-test-page">
     <Helmet>
-      <title>{PAGE_TITLE}</title>
+      <title>BSSC Inter Level Typing Test 2026 — Free Hindi &amp; English 30 WPM Practice | TypingHub</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

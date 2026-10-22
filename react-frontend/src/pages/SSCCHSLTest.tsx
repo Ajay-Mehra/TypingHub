@@ -19,11 +19,11 @@ const SSCCHSLTest: React.FC = () => {
   return (
     <div id="ssc-chsl-test-page">
       <Helmet>
-        <title>SSC CHSL Typing Test 2026 – Free LDC/JSA Mock, 10 Min</title>
-        <meta name="description" content="Free SSC CHSL typing test for LDC/JSA: 10 minutes at 35 WPM English or 30 WPM Hindi in Mangal. DEO data-entry practice too. Instant WPM, accuracy and mistakes report." />
+        <title>SSC CHSL Typing Test 2026 — Free 10-Min Mock Practice (35 WPM LDC &amp; JSA) | TypingHub</title>
+        <meta name="description" content="Free SSC CHSL typing test practice for LDC/JSA: 10 minutes at 35 WPM English or 30 WPM Hindi in Mangal. Instant net speed, accuracy & official mistake evaluation." />
         <meta name="keywords" content="SSC CHSL typing test, SSC CHSL skill test, LDC typing test 35 wpm, JSA typing practice, DEO skill test, SSC CHSL error evaluation rules" />
         <link rel="canonical" href="https://typinghub.in/ssc-chsl-test" />
-        <meta property="og:title" content="SSC CHSL Typing Test 2026 – Free LDC/JSA Mock, 10 Min" />
+        <meta property="og:title" content="SSC CHSL Typing Test 2026 — Free 10-Min Mock Practice (35 WPM LDC &amp; JSA) | TypingHub" />
         <meta property="og:description" content="Independent SSC CHSL typing practice, error analysis and post-specific preparation guidance." />
         <meta property="og:url" content="https://typinghub.in/ssc-chsl-test" />
         <meta property="og:image" content="https://typinghub.in/images/og/exam-ssc-chsl.jpg" />

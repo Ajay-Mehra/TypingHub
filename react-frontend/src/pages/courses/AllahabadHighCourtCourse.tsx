@@ -17,7 +17,7 @@ const AllahabadHighCourtCourse: React.FC = () => {
         minAccuracy: 90
       }}
       examData={allahabadHighCourtData}
-      seoTitle="Allahabad High Court Typing Course & Legal Passages — TypingHub"
+      seoTitle="Allahabad High Court Typing Course 2026 — RO/ARO Legal Passages (300+ Tests) | TypingHub"
       seoDescription={`Allahabad High Court typing course: ${coursePassageTotal('allahabad-high-court')} premium English and Hindi legal passages, 20-minute timed practice and speed reports. Confirm the pattern for your post in the notice.`}
       canonicalPath="/courses/allahabad-high-court"
     />

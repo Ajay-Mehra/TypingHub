@@ -16,7 +16,7 @@ const SSCCHSLCourse: React.FC = () => {
         minAccuracy: 93
       }}
       examData={sscChslData}
-      seoTitle="SSC CHSL LDC/DEO Typing Course & Mock Tests — TypingHub"
+      seoTitle="SSC CHSL Typing Course 2026 — 35 WPM English & 30 WPM Hindi (300+ Tests) | TypingHub"
       seoDescription={`SSC CHSL typing course: ${coursePassageTotal('ssc-chsl')} premium English and Hindi passages for LDC/JSA (35 WPM English / 30 WPM Hindi, 10 min) and DEO practice, with speed and error reports.`}
       canonicalPath="/courses/ssc-chsl"
     />

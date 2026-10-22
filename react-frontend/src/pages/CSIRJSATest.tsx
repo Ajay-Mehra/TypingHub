@@ -24,7 +24,7 @@ const PAGE_URL = 'https://typinghub.in/csir-jsa-test';
 const CSIRJSATest: React.FC = () => (
   <div id="csir-jsa-test-page">
     <Helmet>
-      <title>{PAGE_TITLE}</title>
+      <title>CSIR JSA Typing Test 2026 — Free 35 WPM Hindi &amp; English Practice | TypingHub</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

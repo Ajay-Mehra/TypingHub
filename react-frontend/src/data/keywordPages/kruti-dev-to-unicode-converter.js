@@ -7,7 +7,7 @@
 // 2017/2022, HP HC 2023) and src/pages/HindiTypingTest.tsx.
 module.exports = {
   slug: 'kruti-dev-to-unicode-converter',
-  title: 'Kruti Dev to Unicode Converter – कृतिदेव से यूनिकोड | TypingHub',
+  title: 'Kruti Dev to Mangal Converter (Kruti 010 to Unicode) — Free Online | TypingHub',
   description: 'Free Kruti Dev 010 to Unicode (Mangal) converter. Paste Kruti Dev text and get Hindi that reads on any device. Runs in your browser; nothing is uploaded.',
   h1: 'Kruti Dev to Unicode Converter – कृतिदेव से यूनिकोड',
   sub: 'Turns text typed in the Kruti Dev 010 font into Unicode Hindi, the text Mangal and Nirmala UI show, and back. Nothing you paste leaves your browser.',

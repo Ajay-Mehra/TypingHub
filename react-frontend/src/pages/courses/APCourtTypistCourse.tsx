@@ -18,7 +18,7 @@ const APCourtTypistCourse: React.FC = () => {
       disableBackspace
       lockBackspaceSetting
       examData={apCourtTypistData}
-      seoTitle="AP Court Typist Course & No-Backspace Mocks — TypingHub"
+      seoTitle="AP Court Typist Course 2026 — 200+ No-Backspace Mock Tests | TypingHub"
       seoDescription={`AP district court Typist course with ${coursePassageTotal('ap-court-typist')} premium English legal passages of up to 450 words, typed in 10 minutes with Backspace locked off, as in the AP test.`}
       canonicalPath="/courses/ap-court-typist"
     />

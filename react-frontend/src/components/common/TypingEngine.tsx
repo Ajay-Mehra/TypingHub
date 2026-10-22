@@ -23,6 +23,7 @@ import UserAuthModal from '../Auth/UserAuthModal';
 import { ExamEvaluation } from '../../typing/examProfiles';
 import TypingReportModal from './TypingReportModal';
 import { accuracyBucket, currentPagePath, trackEvent, wpmBucket } from '../../utils/analytics';
+import AdSlot from './AdSlot';
 import './TypingEngine.css';
 
 // Icon elements are created once: React skips identical elements, so a
@@ -87,6 +88,8 @@ export interface TypingEngineProps {
   /** Called each time a run starts (Start or Restart, not resume after Pause). */
   onStart?: () => void;
   onTestComplete?: (results: Record<string, unknown>) => void;
+  /** Hides the ad banner below the test (courses, competition). */
+  hideBelowTestAd?: boolean;
 }
 
 const TypingEngine: React.FC<TypingEngineProps> = ({
@@ -102,6 +105,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   autoStart,
   onStart,
   onTestComplete,
+  hideBelowTestAd,
 }) => {
   const [showReportModal, setShowReportModal] = useState(false);
   // A test with a fixed duration is an exam window: its verdict needs the full
@@ -666,6 +670,8 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
             </div>
           </div>
         </div>
+
+        {!hideBelowTestAd && <AdSlot kind="below-test" />}
       </div>
 
       {passageAccess === 'signin' && (

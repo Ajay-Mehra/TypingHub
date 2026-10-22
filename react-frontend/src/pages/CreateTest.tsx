@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faInfoCircle, faClipboardList, faBookOpen, faGraduationCap,
@@ -392,6 +392,7 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
 };
 
 const CreateTest = () => {
+  const navigate = useNavigate();
   const [showSetup, setShowSetup] = useState(true);
   const [customText, setCustomText] = useState('');
   const [aiGeneratedText, setAiGeneratedText] = useState('');
@@ -527,7 +528,20 @@ const CreateTest = () => {
       alert(`Please add at least ${MIN_WORDS} words to start the test (currently ${activeWords}).`);
       return;
     }
-    setShowSetup(false);
+    const text = getActiveText().trim();
+    const hindiRun = isDevanagariText(text);
+    const payload = {
+      passage: text,
+      duration: durationSeconds,
+      isHindi: hindiRun,
+      hindiKeyboard: hindiKeyboard,
+    };
+    try {
+      sessionStorage.setItem('th_custom_test', JSON.stringify(payload));
+    } catch {
+      /* ignore */
+    }
+    navigate('/custom-typing-test', { state: payload });
   };
 
   /* ── Test runner view ── */
@@ -565,9 +579,7 @@ const CreateTest = () => {
               </button>
             }
           />
-          {/* Right under the running test (owner, 16 Oct 2026). Desktop only,
-              with a clear gap from the test's buttons (AdSlot below-test). */}
-          <AdSlot kind="below-test" />
+
           <div className="create-test-page th-scope" style={{ minHeight: 'auto', paddingTop: '28px' }}>
             <div className="lt-container">
               <InfoSections
@@ -596,10 +608,10 @@ const CreateTest = () => {
         <meta property="og:title" content="Create Custom Typing Test — AI Hindi &amp; English Passage Generator | TypingHub" />
         <meta property="og:description" content="Build your own Hindi or English typing test from an AI-generated passage or your own text, scored like the exam mocks." />
         <meta property="og:url" content="https://typinghub.in/create-test" />
-        <meta property="og:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta property="og:image" content="https://typinghub.in/images/og/create-test.jpg" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Create Custom Typing Test — AI Hindi &amp; English Passage Generator" />
-        <meta name="twitter:image" content="https://typinghub.in/images/Main_LOGO.webp" />
+        <meta name="twitter:image" content="https://typinghub.in/images/og/create-test.jpg" />
 
         {/* Structured Data: WebApplication & FAQPage */}
         <script type="application/ld+json">

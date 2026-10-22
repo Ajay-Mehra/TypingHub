@@ -15,7 +15,7 @@ const AgniveerClerkCourse: React.FC = () => {
         minAccuracy: 90
       }}
       examData={agniveerClerkData}
-      seoTitle="Agniveer Clerk Typing Course — TypingHub"
+      seoTitle="Agniveer Clerk Typing Course 2026 — 200+ Mock Tests & Speed Practice | TypingHub"
       seoDescription={`Indian Army Agniveer Clerk / Store Keeper Technical typing course with ${coursePassageTotal('agniveer-clerk')} premium English passages for 30 WPM practice, with speed and error reports.`}
       canonicalPath="/courses/agniveer-clerk"
     />

@@ -22,7 +22,7 @@ const PAGE_URL = 'https://typinghub.in/hprca-clerk-test';
 const HPRCAClerkTest: React.FC = () => (
   <div id="hprca-clerk-test-page">
     <Helmet>
-      <title>{PAGE_TITLE}</title>
+      <title>HPRCA JOA IT &amp; Clerk Typing Test 2026 — Free 30 WPM Speed Practice | TypingHub</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

@@ -16,7 +16,7 @@ const EPFOSSACourse: React.FC = () => {
         minAccuracy: 95
       }}
       examData={epfoSsaData}
-      seoTitle="EPFO SSA Typing Course & Mock Tests — TypingHub"
+      seoTitle="EPFO SSA Typing Course 2026 — 35 WPM English & 30 WPM Hindi (300+ Mocks) | TypingHub"
       seoDescription={`EPFO SSA typing course with ${coursePassageTotal('epfo-ssa')} premium English and Hindi passages toward the 2023 standard of 35 WPM English / 30 WPM Hindi, with error reports.`}
       canonicalPath="/courses/epfo-ssa"
     />

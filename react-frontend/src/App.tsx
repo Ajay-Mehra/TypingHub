@@ -98,6 +98,7 @@ const BSSCInterLevelTest = lazy(() => import('./pages/BSSCInterLevelTest'));
 const AgniveerClerkTest = lazy(() => import('./pages/AgniveerClerkTest'));
 const ExamWiseTest = lazy(() => import('./pages/ExamWiseTest'));
 const CreateTest = lazy(() => import('./pages/CreateTest'));
+const CustomTypingTest = lazy(() => import('./pages/CustomTypingTest'));
 const TypingCourseLanding = lazy(() => import('./pages/TypingCourseLanding'));
 const Certificate = lazy(() => import('./pages/Certificate'));
 const Blog = lazy(() => import('./pages/Blog'));
@@ -351,6 +352,11 @@ const App = () => {
                           <Route path="/rsmssb-ldc-test" element={<RSMSSBLDCTest />} />
                           <Route path="/upsssc-junior-assistant-test" element={<UPSSSCJATest />} />
                           <Route path="/mp-cpct-test" element={<MPCPCTTest />} />
+                          <Route path="/cpct-typing-test" element={<Navigate to="/mp-cpct-test" replace />} />
+                          <Route path="/mangal-to-kruti-dev-converter" element={<Navigate to="/unicode-to-kruti-dev-converter" replace />} />
+                          <Route path="/mangal-to-kruti" element={<Navigate to="/unicode-to-kruti-dev-converter" replace />} />
+                          <Route path="/kruti-dev-to-mangal-converter" element={<Navigate to="/kruti-dev-to-unicode-converter" replace />} />
+                          <Route path="/kruti-to-mangal" element={<Navigate to="/kruti-dev-to-unicode-converter" replace />} />
                           <Route path="/psssb-clerk-test" element={<PSSSBClerkTest />} />
                           <Route path="/district-court-test" element={<DistrictCourtTest />} />
                           <Route path="/supreme-court-jca-test" element={<SupremeCourtJCATest />} />
@@ -377,6 +383,7 @@ const App = () => {
                           <Route path="/exam-wise-test" element={<ExamWiseTest />} />
                           <Route path="/create-test" element={<CreateTest />} />
                           <Route path="/create-test/testing" element={<Navigate to="/create-test" replace />} />
+                          <Route path="/custom-typing-test" element={<CustomTypingTest />} />
                           <Route path="/typing-course" element={<TypingCourseLanding />} />
                           <Route path="/certificate" element={<Certificate />} />
                           <Route path="/certificate-verification" element={<CertificateVerification />} />

@@ -75,7 +75,7 @@ import './CompleteTypingCourse.css';
 const COURSE_NAME = 'Complete Typing Course';
 const TAGLINE = 'Zero to exam-ready — English + Hindi';
 const CANONICAL = 'https://typinghub.in/courses/complete-typing-course';
-const SEO_TITLE = 'Complete Typing Course — English & Hindi, Zero to Exam-Ready | TypingHub';
+const SEO_TITLE = 'Complete Typing Course 2026 — Learn English & Hindi Typing Online (Zero to 40+ WPM) | TypingHub';
 const SEO_DESCRIPTION =
   'Learn touch typing from the home row to exam-style mocks: 30 English levels plus Hindi Remington GAIL / Kruti Dev and Inscript tracks, accuracy-first stars, weak-key practice and a TypingHub certificate from a server-scored final level.';
 

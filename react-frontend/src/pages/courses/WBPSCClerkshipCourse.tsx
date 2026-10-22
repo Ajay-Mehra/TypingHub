@@ -15,7 +15,7 @@ const WBPSCClerkshipCourse: React.FC = () => {
         minAccuracy: 90
       }}
       examData={wbpscClerkshipData}
-      seoTitle="WBPSC Clerkship Typing Course & Mock Tests — TypingHub"
+      seoTitle="WBPSC Clerkship Typing Course 2026 — 200+ Practice Passages & Mock Tests | TypingHub"
       seoDescription={`WBPSC Clerkship typing course with ${coursePassageTotal('wbpsc-clerkship')} premium passages to clear the 20 WPM English computer typing test of Advt 12/2024 accurately, with error reports.`}
       canonicalPath="/courses/wbpsc-clerkship"
     />

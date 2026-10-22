@@ -38,7 +38,7 @@ import AdSlot from '../components/common/AdSlot';
 import './LiveTypingTest.css';
 
 const TELEGRAM_URL = 'https://t.me/TypingHubOfficial';
-const PAGE_TITLE = 'Live Typing Test Today – Free Daily Mock for SSC, Court & Police';
+const PAGE_TITLE = 'Live Typing Test 2026 — Free Daily Speed Test with Rank & Certificate | TypingHub';
 const PAGE_DESCRIPTION = 'Free live typing test every day in a fixed IST window for exams whose skill test is coming up. Same passage for everyone, instant speed and accuracy report.';
 
 // Live-test FAQ — one source for the visible list and the FAQPage schema.

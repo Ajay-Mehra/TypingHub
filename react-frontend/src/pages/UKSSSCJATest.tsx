@@ -28,7 +28,7 @@ const PAGE_URL = 'https://typinghub.in/uksssc-junior-assistant-test';
 const UKSSSCJATest: React.FC = () => (
   <div id="uksssc-junior-assistant-test-page">
     <Helmet>
-      <title>{PAGE_TITLE}</title>
+      <title>UKSSSC Junior Assistant Typing Test 2026 — Free Hindi Kruti Dev Practice | TypingHub</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

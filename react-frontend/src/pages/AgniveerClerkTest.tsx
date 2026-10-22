@@ -25,7 +25,7 @@ const PAGE_URL = 'https://typinghub.in/agniveer-clerk-test';
 const AgniveerClerkTest: React.FC = () => (
   <div id="agniveer-clerk-test-page">
     <Helmet>
-      <title>{PAGE_TITLE}</title>
+      <title>Agniveer Clerk Typing Test 2026 — Free 30 WPM English Practice | TypingHub</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

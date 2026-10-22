@@ -4,7 +4,7 @@
 // Kruti Dev 010 font.
 module.exports = {
   slug: 'unicode-to-kruti-dev-converter',
-  title: 'Unicode to Kruti Dev Converter – Mangal to Kruti Dev | TypingHub',
+  title: 'Mangal to Kruti Dev Converter (Unicode to Kruti 010) — Free Online | TypingHub',
   description: 'Free Unicode and Mangal to Kruti Dev 010 converter. Paste Hindi, copy the Kruti Dev text and set the Kruti Dev font in Word. Runs in your browser only.',
   h1: 'Unicode to Kruti Dev Converter – मंगल से कृतिदेव',
   sub: 'Turns Unicode Hindi (Mangal, Nirmala UI, Google or phone typing) into Kruti Dev 010 text for documents and offices that still use the Kruti Dev font. Nothing is uploaded.',

@@ -21,7 +21,7 @@ const PAGE_URL = 'https://typinghub.in/wbpsc-clerkship-test';
 const WBPSCClerkshipTest: React.FC = () => (
   <div id="wbpsc-clerkship-test-page">
     <Helmet>
-      <title>{PAGE_TITLE}</title>
+      <title>WBPSC Clerkship Typing Test 2026 — Free 20 WPM Practice Mock | TypingHub</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

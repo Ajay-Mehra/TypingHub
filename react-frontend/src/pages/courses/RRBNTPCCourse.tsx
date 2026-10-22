@@ -19,7 +19,7 @@ const RRBNTPCCourse: React.FC = () => {
       disableBackspace
       lockBackspaceSetting
       examData={rrbNtpcData}
-      seoTitle="RRB NTPC Typing Course & CBTST Mock Tests — TypingHub"
+      seoTitle="RRB NTPC Typing Course 2026 — CBTST No-Backspace Practice (300+ Tests) | TypingHub"
       seoDescription={`RRB NTPC typing course: ${coursePassageTotal('rrb-ntpc')} premium English and Hindi passages for the 10-minute CBTST (30 WPM English / 25 WPM Hindi, CEN 06/2024) with Backspace-off practice and reports.`}
       canonicalPath="/courses/rrb-ntpc"
     />

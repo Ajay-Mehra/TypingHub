@@ -16,7 +16,7 @@ const DistrictCourtCourse: React.FC = () => {
         minAccuracy: 90
       }}
       examData={districtCourtData}
-      seoTitle="District Court Typing Course & Legal Passages — TypingHub"
+      seoTitle="District Court Typing Course 2026 — Legal Passages & Clerk Tests (300+ Mocks) | TypingHub"
       seoDescription={`District and Sessions Court typing course with ${coursePassageTotal('district-court')} premium English and Hindi legal passages for 10-minute timed practice at a 30 WPM target, with error reports.`}
       canonicalPath="/courses/district-court"
     />

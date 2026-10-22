@@ -18,7 +18,7 @@ const JuniorCourtAssistantCourse: React.FC = () => {
         minAccuracy: 97
       }}
       examData={supremeCourtJcaData}
-      seoTitle="Supreme Court JCA Typing Course & Legal Passages — TypingHub"
+      seoTitle="Supreme Court JCA Typing Course 2026 — 35 WPM Legal Passages (200+ Tests) | TypingHub"
       seoDescription={`Supreme Court JCA typing course: ${coursePassageTotal('supreme-court')} premium English legal passages for the 10-minute, 35 WPM test (mistakes up to 3%, Sep 2026 notice) with error reports.`}
       canonicalPath="/courses/junior-court-assistant"
     />

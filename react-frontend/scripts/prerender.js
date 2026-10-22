@@ -114,6 +114,11 @@ const pages = {
     description: 'Create your own Hindi or English typing test. Generate an AI passage on any exam topic or paste your own text, then type it in English or in Hindi on Remington GAIL, Kruti Dev or Inscript, with exam-style scoring.',
     canonical: 'https://typinghub.in/create-test'
   },
+  'custom-typing-test': {
+    title: 'AI Custom Typing Test Practice | TypingHub',
+    description: 'Practice typing on your own custom passage or AI-generated text. Exam-accurate net WPM, mistake calculation, and forensic analysis.',
+    canonical: 'https://typinghub.in/custom-typing-test'
+  },
   'certificate': {
     title: 'Free Typing Certificate — Earn & Download Verified Certificate | TypingHub',
     description: 'Earn a free typing speed certificate on TypingHub. Complete three qualified tests to unlock a personalised PDF certificate with a QR verification code.',

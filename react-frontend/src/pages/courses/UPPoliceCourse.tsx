@@ -17,7 +17,7 @@ const UPPoliceCourse: React.FC = () => {
         minAccuracy: 85
       }}
       examData={upPoliceData}
-      seoTitle="UP Police ASI / Clerk Typing Course & Mock Tests — TypingHub"
+      seoTitle="UP Police ASI / Clerk Typing Course 2026 — 300+ Hindi (Inscript) & English Tests | TypingHub"
       seoDescription={`UP Police typing course with ${coursePassageTotal('up-police')} premium English and Hindi passages, timed sessions and error reports. Computer Operator and Clerk rules differ; check the notice.`}
       canonicalPath="/courses/up-police"
     />

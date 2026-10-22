@@ -16,7 +16,7 @@ const BSSCInterLevelCourse: React.FC = () => {
         minAccuracy: 90
       }}
       examData={bsscInterLevelData}
-      seoTitle="BSSC Inter Level Typing Course — TypingHub"
+      seoTitle="BSSC Inter Level Typing Course 2026 — Hindi & English 300+ Practice Mocks | TypingHub"
       seoDescription={`BSSC 2nd Inter Level typing course for LDC and clerk posts with ${coursePassageTotal('bssc-inter-level')} premium Hindi and English passages in 10-minute sessions, with speed and error reports.`}
       canonicalPath="/courses/bssc-inter-level"
     />

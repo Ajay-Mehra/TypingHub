@@ -477,7 +477,7 @@ const TypingCourseLanding: React.FC = () => {
   return (
     <>
       <Helmet>
-        <title>Government Exam Typing Course | SSC, RRB Typing Training</title>
+        <title>Government Exam Typing Courses 2026 — Hindi &amp; English Speed Training | TypingHub</title>
         <meta name="description" content="Master typing for government exams with our comprehensive course. Expert-led training for SSC-CGL, CHSL, RRB-NTPC with real exam patterns in Hindi & English." />
         <meta name="keywords" content="typing course, government exam typing, SSC typing training, RRB typing course, Hindi typing course, English typing course, typing certification" />
         <link rel="canonical" href="https://typinghub.in/typing-course" />

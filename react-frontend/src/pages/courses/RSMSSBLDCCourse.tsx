@@ -17,7 +17,7 @@ const RSMSSBLDCCourse: React.FC = () => {
         minAccuracy: 85
       }}
       examData={rsmssbLdcData}
-      seoTitle="RSMSSB LDC Typing Course & Mock Tests — TypingHub"
+      seoTitle="RSMSSB LDC Typing Course 2026 — Hindi (DevLys/Kruti) & English 300+ Mocks | TypingHub"
       seoDescription={`RSSB / RSMSSB LDC typing course with ${coursePassageTotal('rsmssb-ldc')} premium English and Hindi passages for the 10-minute English speed paper, with timed practice and speed and error reports.`}
       canonicalPath="/courses/rsmssb-ldc"
     />

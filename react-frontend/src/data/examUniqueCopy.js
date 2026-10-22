@@ -7,8 +7,8 @@
 const examUniqueCopy = {
   'ssc-cgl-test': {
     "heading": "SSC CGL DEST",
-    "pageTitle": "SSC CGL Typing Test — Free DEST Practice | TypingHub",
-    "description": "Free SSC CGL DEST practice: 15-minute typing sessions, speed and error analysis, official notice references and a preparation routine.",
+    "pageTitle": "SSC CGL Typing Test 2026 (DEST) — Free 2000 Keystrokes Mock Test | TypingHub",
+    "description": "Free SSC CGL DEST typing test practice 2026: 15-minute 2,000 key depressions (27 WPM). Real TCS iON layout, gross/net speed and official SSC error calculation.",
     "whatDiffers": [
       "DEST is a longer data-entry task than CHSL LDC/JSA typing: the cited CGL notice specifies about 2000 key depressions over 15 minutes.",
       "DEST is qualifying and applies to all CGL posts under the cited notice, with specific exemption conditions. Higher standards apply to some posts.",
@@ -18,8 +18,8 @@ const examUniqueCopy = {
   },
   'ssc-chsl-test': {
     "heading": "SSC CHSL Typing Test",
-    "pageTitle": "SSC CHSL Typing Test 2026 – Free LDC/JSA Mock, 10 Min",
-    "description": "Free SSC CHSL typing test for LDC/JSA: 10 minutes at 35 WPM English or 30 WPM Hindi in Mangal. DEO data-entry practice too. Instant WPM, accuracy and mistakes report.",
+    "pageTitle": "SSC CHSL Typing Test 2026 — Free 10-Min Mock Practice (35 WPM LDC & JSA) | TypingHub",
+    "description": "Free SSC CHSL typing test practice for LDC/JSA: 10 minutes at 35 WPM English or 30 WPM Hindi in Mangal. Instant net speed, accuracy & official mistake evaluation.",
     "whatDiffers": [
       "LDC/JSA and DEO have different patterns: the cited CHSL 2026 notice gives LDC/JSA a 10-minute typing task and DEO a 15-minute skill test.",
       "From CHSL 2026, Hindi-medium LDC/JSA candidates must type in Mangal font only; using any other font means non-qualification (notice para 13.9.13.7(viii)). TypingHub’s Hindi output is Unicode, which is what a Mangal console records.",
@@ -34,8 +34,8 @@ const examUniqueCopy = {
   },
   'rrb-ntpc-test': {
     heading: 'RRB NTPC Typing Test',
-    pageTitle: 'RRB NTPC Typing Test 2026 – Free CBTST Mock, 10 Min',
-    description: "Free RRB NTPC typing test (CBTST): 10 minutes at 30 WPM English or 25 WPM Hindi in Kruti Dev or Mangal, Backspace off, scored by RRB's 5% rule. Instant report.",
+    pageTitle: 'RRB NTPC Typing Test 2026 — Free 10-Min CBTST Mock (30 WPM / 5% Mistake Rule) | TypingHub',
+    description: "Free RRB NTPC typing test practice 2026 (CBTST): 10-minute 30 WPM English / 25 WPM Hindi in Kruti Dev & Mangal, Backspace disabled, scored strictly by RRB 5% error rule.",
     whatDiffers: [
       'Railway CBTST turns Backspace and most editing keys off. SSC and most court pages still allow correction. If you practise only with Backspace, the railway hall feels like a different exam.',
       'Hindi practice here uses Kruti Dev or Mangal fonts; confirm the keyboard layout in your CEN. Speed is 30 WPM English or 25 WPM Hindi over 10 minutes for clerk-typist posts.',
@@ -50,7 +50,7 @@ const examUniqueCopy = {
   },
   'junior-assistant-test': {
     heading: 'Junior Assistant Typing Test',
-    pageTitle: 'Junior Assistant Typing Test in Hindi & English — Free Practice | TypingHub',
+    pageTitle: 'Junior Assistant Typing Test 2026 — 30 WPM English & 25 WPM Hindi Practice | TypingHub',
     description: 'General Junior Assistant and junior clerk typing practice. Rules differ by state and recruiting body; TypingHub uses 30 WPM English or 25 WPM Hindi in 10 minutes as a practice target.',
     whatDiffers: [
       'Junior Assistant typing rules differ by state and recruiting body. This page uses 30 WPM English or 25 WPM Hindi in 10 minutes as a TypingHub practice target, not as an official bar.',
@@ -65,7 +65,7 @@ const examUniqueCopy = {
   },
   'superintendent-test': {
     heading: 'Superintendent Typing Test',
-    pageTitle: 'Superintendent Typing Test in Hindi & English — Free Clerical Practice | TypingHub',
+    pageTitle: 'Superintendent Typing Test 2026 — 35 WPM English & 30 WPM Hindi Practice | TypingHub',
     description: 'Superintendent typing practice on office English. Many Superintendent posts are filled by promotion or have no typing test; 35 WPM English or 30 WPM Hindi in 10 minutes is a practice target.',
     whatDiffers: [
       'Many Superintendent posts are filled by promotion or have no typing test. Where a direct-recruitment notice does include one, use 35 WPM English or 30 WPM Hindi here as a practice target.',
@@ -92,7 +92,7 @@ const examUniqueCopy = {
   },
   'bihar-police-test': {
     heading: 'Bihar Police Typing Test',
-    pageTitle: 'Bihar Police Typing Test in Hindi & English — Free Steno & DEO Practice | TypingHub',
+    pageTitle: 'Bihar Police Typing Test 2026 — Free Steno & DEO Mock (30 WPM) | TypingHub',
     description: 'Bihar Police typing practice for BPSSC/CSBC typist and clerk posts: 10-minute English and Hindi sessions in Mangal or Kruti Dev. Check your advertisement for the official speed.',
     whatDiffers: [
       'Bihar Police practice here runs 10-minute English and Hindi sessions. BPSSC and CSBC advertisements set their own speed and accuracy, so take the official figure from your notice.',
@@ -107,7 +107,7 @@ const examUniqueCopy = {
   },
   'aiims-crc-test': {
     heading: 'AIIMS CRE Test',
-    pageTitle: 'AIIMS CRE Typing Test in Hindi & English — Free Medical Staff Practice | TypingHub',
+    pageTitle: 'AIIMS CRE Typing Test 2026 — Free 35 WPM Medical Staff Practice | TypingHub',
     description: 'AIIMS CRE typing practice for JAA, LDC and DEO-style posts: 10 minutes with a 35 WPM English / 30 WPM Hindi practice target. Check your CRE notice for the official standard.',
     whatDiffers: [
       'AIIMS CRE practice uses a 35/30 WPM practice target in 10 minutes, with passages built around hospital, reservation, and cash-counter vocabulary.',
@@ -122,7 +122,7 @@ const examUniqueCopy = {
   },
   'allahabad-high-court-test': {
     "heading": "Allahabad High Court Test",
-    "pageTitle": "Allahabad High Court Typing Test in Hindi & English — Free Civil Court Practice | TypingHub",
+    "pageTitle": "Allahabad High Court Typing Test 2026 — Free 25 WPM RO/ARO & Clerk Mock | TypingHub",
     "description": "Practise Allahabad High Court typing with a 20-minute timer and legal passages. Compare dated RO/ARO guidance with the current recruitment notice.",
     "whatDiffers": [
       "This practice uses a 20-minute session. Coverage of the RO/ARO/Computer Assistant 2026 syllabus describes the same pattern as the linked 2021 material; confirm it in the notice. It does not apply automatically to APS.",
@@ -159,7 +159,7 @@ const examUniqueCopy = {
   },
   'delhi-police-hcm-test': {
     heading: 'Delhi Police HCM Test',
-    pageTitle: 'Delhi Police Head Constable Typing Test in Hindi & English — Free Practice | TypingHub',
+    pageTitle: 'KVS & NVS JSA Typing Test 2026 — Free 35 WPM LDC & JSA Mock | TypingHub',
     description: 'Delhi Police Head Constable (Ministerial) typing under the HCM 2025 notice: 10 minutes, minimum 30 WPM English or 25 WPM Hindi, scored up to 25 marks.',
     whatDiffers: [
       'HCM typing carries up to 25 marks under the HCM 2025 notice. SSC conducts the computer-based exam, while Delhi Police conducts the typing and computer formatting tests. Faster clean speed can raise the ministerial rank; SSC DEST never does that.',
@@ -177,7 +177,7 @@ const examUniqueCopy = {
   },
   'epfo-ssa-test': {
     heading: 'EPFO SSA Test',
-    pageTitle: 'EPFO SSA Typing Test in Hindi & English — Free Practice | TypingHub',
+    pageTitle: 'EPFO SSA Typing Test 2026 — Free 35 WPM English & 30 WPM Hindi Mock | TypingHub',
     description: 'EPFO Social Security Assistant typing practice. The 2023 recruitment required 35 WPM English or 30 WPM Hindi (10,500 / 9,000 KDPH) as a qualifying skill test.',
     whatDiffers: [
       'EPFO SSA 2023 asked for 35 WPM English or 30 WPM Hindi (10,500 / 9,000 KDPH). The pair matches CHSL LDC numbers, but the recruitment and conducting arrangements differ.',
@@ -192,7 +192,7 @@ const examUniqueCopy = {
   },
   'rsmssb-ldc-test': {
     "heading": "RSMSSB LDC Test",
-    "pageTitle": "RSMSSB LDC Typing Test in Hindi & English — Free Rajasthan Practice | TypingHub",
+    "pageTitle": "RSMSSB LDC Typing Test 2026 — Free Hindi (Kruti Dev) & English Speed Mock | TypingHub",
     "description": "RSSB Clerk Grade-II / Junior Assistant typing practice in Hindi and English. The 2024 rules set four 10-minute papers of 25 marks each, with a minimum of 9 marks in each.",
     "whatDiffers": [
       "RSSB scores words, not WPM: each correct word earns 0.05 marks in English (500-word passage) and 0.0625 in Hindi (400 words), and each 10-minute paper needs 9 of 25 marks, about 180 correct English or 144 correct Hindi words.",
@@ -208,7 +208,7 @@ const examUniqueCopy = {
   },
   'upsssc-junior-assistant-test': {
     "heading": "UPSSSC Junior Assistant Test",
-    "pageTitle": "UPSSSC Junior Assistant Typing Test in Hindi & English — Free UP Practice | TypingHub",
+    "pageTitle": "UPSSSC Junior Assistant Typing Test 2026 — 25 WPM Hindi & 30 WPM English Mock | TypingHub",
     "description": "UPSSSC Junior Assistant typing practice in Hindi and English. Coverage of Advt 12-Exam/2024 gives 30 WPM English and 25 WPM Hindi; the typing test is reported to start on 13 November 2026.",
     "whatDiffers": [
       "Advertisement 12-Exam/2024 shortlisted 46,282 candidates for 3,284 posts. The typing test is reported to start on 13 November 2026 (moved from 30 October), with admit cards issued separately; confirm on upsssc.gov.in.",
@@ -222,9 +222,9 @@ const examUniqueCopy = {
     ]
   },
   'mp-cpct-test': {
-    heading: 'MP CPCT Typing Test',
-    pageTitle: 'MP CPCT Typing Test 2026 – Free Hindi & English Mock, 15 Min',
-    description: 'Free CPCT typing test: 15 minutes English (30 WPM) and Hindi (20 WPM) in Mangal Inscript or Remington. Instant net WPM, accuracy and mistakes report. No sign-up.',
+    heading: 'CPCT Typing Test',
+    pageTitle: 'CPCT Typing Test 2026 (MP) — Free Hindi & English 15-Min Mock (30 WPM) | TypingHub',
+    description: 'Free MP CPCT typing test practice 2026: 15-minute English (30 WPM) and Hindi (20 WPM in Remington GAIL & Inscript). Instant NWPM score, net speed & error report.',
     whatDiffers: [
       'CPCT is a reusable state certificate, not a one-post skill test. The scorecard stays valid for 7 years and is reused across MP assistant, steno-typist, and DEO recruitments.',
       'Hindi minimum is 20 WPM, lower than the 25–30 WPM practice targets on other Hindi pages here, but each language lasts 15 minutes and sits beside a computer-proficiency paper.',
@@ -249,7 +249,7 @@ const examUniqueCopy = {
   },
   'district-court-test': {
     heading: 'District & Sessions Court Typing Test',
-    pageTitle: 'District Court Legal Typing Test in Hindi & English — Free Practice | TypingHub',
+    pageTitle: 'District Court Legal Typing Test 2026 — Free 30 WPM Clerk Practice | TypingHub',
     description: 'District and Sessions Court clerk, copyist, and typist practice on legal office text, using 30 WPM English or 25 WPM Hindi in 10 minutes as a practice target.',
     whatDiffers: [
       'This is subordinate judiciary clerk and copyist practice, not the Supreme Court JCA test and not a High Court RO 20-minute sheet.',
@@ -264,7 +264,7 @@ const examUniqueCopy = {
   },
   'supreme-court-jca-test': {
     heading: 'Supreme Court JCA Typing Test',
-    pageTitle: 'Supreme Court Junior Court Assistant (JCA) Typing Test — Free Practice | TypingHub',
+    pageTitle: 'Supreme Court JCA Typing Test 2026 — 35 WPM / 10-Min Mock (3% Mistake Rule) | TypingHub',
     description: 'Supreme Court JCA typing under notice F.6/2026-SC(RC) of 30 Sep 2026: English on computer, 35 WPM in 10 minutes, 50 marks (25 to qualify), 3% mistakes.',
     whatDiffers: [
       'Notice F.6/2026-SC(RC) of 30 September 2026 sets a Typing Speed Test on computer in English: 10 minutes at a minimum of 35 WPM, with mistakes allowed up to 3% of the total words typed.',
@@ -279,7 +279,7 @@ const examUniqueCopy = {
   },
   'delhi-high-court-test': {
     heading: 'Delhi High Court SPA & JJA Typing Test',
-    pageTitle: 'Delhi High Court Typing Test — Free JJA Practice | TypingHub',
+    pageTitle: 'Delhi High Court Typing Test 2026 — Free 40 WPM JJA & SPA Practice | TypingHub',
     description: 'Delhi High Court 2026 notices use a qualifying 10-minute English typing test: 40 WPM for SPA/PA and 35 WPM for Junior Judicial Assistant or Restorer, with 3% mistakes allowed.',
     whatDiffers: [
       'The 2026 Delhi High Court notices make the 10-minute English typing test qualifying. SPA and PA need 40 WPM; Junior Judicial Assistant and Restorer need 35 WPM. Speed is counted as characters with space for SPA/PA as well as JJA.',
@@ -326,7 +326,7 @@ const examUniqueCopy = {
   },
   'punjab-haryana-high-court-test': {
     heading: 'Punjab & Haryana High Court Test',
-    pageTitle: 'Punjab & Haryana High Court Clerk Typing Test — Free Practice | TypingHub',
+    pageTitle: 'Punjab & Haryana High Court Clerk Typing Test 2026 — Free 30 WPM Practice | TypingHub',
     description: 'Punjab & Haryana High Court (SSSC) clerk typing practice: a 2019 SSSC notice set 10 minutes at 30 WPM net in English on a 600–700 word passage. Confirm your own notice. Not the PSSSB Punjabi clerk test.',
     whatDiffers: [
       'A 2019 SSSC notice for subordinate-court clerks (U.T. Chandigarh) set English 30 WPM net in 10 minutes, worked out as (words typed − mistakes) / 10 on a 600–700 word passage. That test was qualifying and also had an Excel part. Later notices can differ, so confirm yours. There is no Punjabi Raavi paper on this page.',
@@ -377,7 +377,7 @@ const examUniqueCopy = {
   // (official notices); where a notice is silent, the copy says so.
   'capf-hcm-test': {
     heading: 'CAPF HCM Typing Test',
-    pageTitle: 'CAPF HCM Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub',
+    pageTitle: 'CAPF HCM Typing Test 2026 — Free 35 WPM English & 30 WPM Hindi Mock | TypingHub',
     description: 'CAPF Head Constable (Ministerial) typing practice: 35 WPM English in 10 minutes, mistakes up to 5% allowed, per the 2024 MHA common recruitment notice.',
     whatDiffers: [
       'One rule set covers HC (Ministerial) in BSF, CRPF, ITBP, CISF and SSB and Havildar (Clerk) in Assam Rifles, because the 2024 recruitment is a single MHA notice with BSF as the nodal force. Older force-specific notices used different rules.',
@@ -392,7 +392,7 @@ const examUniqueCopy = {
   },
   'dsssb-jja-test': {
     heading: 'DSSSB JJA Typing Test',
-    pageTitle: 'DSSSB JJA Typing Test — Free 40 WPM Practice | TypingHub',
+    pageTitle: 'DSSSB JJA Typing Test 2026 — Free 40 WPM Legal Practice Mock | TypingHub',
     description: 'Delhi District Courts Junior Judicial Assistant typing practice for DSSSB Advt 04/2026: English on computer at 40 WPM, a qualifying test, on legal passages.',
     whatDiffers: [
       'DSSSB Advt 04/2026 (Post Code 806/26) asks Junior Judicial Assistants for 40 WPM on computer, in English only. That is higher than Delhi High Court JJA (35 WPM) and the 30 WPM practice target on the generic District Court page.',
@@ -407,7 +407,7 @@ const examUniqueCopy = {
   },
   'dsssb-ldc-test': {
     heading: 'DSSSB LDC Typing Test',
-    pageTitle: 'DSSSB LDC Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub',
+    pageTitle: 'DSSSB LDC Typing Test 2026 — Free 35 WPM Hindi & English Practice | TypingHub',
     description: 'DSSSB LDC, Junior Assistant and Grade-IV typing practice: 35 WPM English or 30 WPM Hindi in 10 minutes, screen-to-screen on computer (Advt 05/2023).',
     whatDiffers: [
       'Advt 05/2023 (Post Code 802/23) sets 35 WPM English or 30 WPM Hindi (10,500 / 9,000 key depressions per hour). The language is chosen in the application, with English as the default.',
@@ -422,7 +422,7 @@ const examUniqueCopy = {
   },
   'hprca-clerk-test': {
     heading: 'HPRCA JOA (IT) & Clerk Typing Test',
-    pageTitle: 'HPRCA JOA IT & Clerk Typing Test in Hindi & English — Free Practice | TypingHub',
+    pageTitle: 'HPRCA JOA IT & Clerk Typing Test 2026 — Free 30 WPM Speed Practice | TypingHub',
     description: 'HPRCA Himachal JOA (IT) and Clerk typing practice: 30 WPM English or 25 WPM Hindi on computer, a qualifying skill test. Duration and error rules unstated.',
     whatDiffers: [
       'Both HPRCA posts ask for 30 WPM English or 25 WPM Hindi on computer: Junior Office Assistant (IT) under Advt 01/2026 and Clerk under Advt 13/2026. You type in one language, unlike the HP district court Clerk test, which needs both.',
@@ -437,7 +437,7 @@ const examUniqueCopy = {
   },
   'hp-court-clerk-test': {
     heading: 'HP District Court Clerk Typing Test',
-    pageTitle: 'HP Court Clerk Typing Test in Hindi & English — Free Practice | TypingHub',
+    pageTitle: 'HP Court Clerk Typing Test 2026 — Free 30 WPM Hindi & English Practice | TypingHub',
     description: 'HP District Judiciary Clerk typing practice: 30 WPM English and 25 WPM Hindi (Kruti Dev 10) are both required, 10 minutes each, only 10% mistakes allowed.',
     whatDiffers: [
       'The High Court of Himachal Pradesh requires both languages: 30 WPM in English and 25 WPM in Hindi on computer, using the Kruti Dev 10 font. This page practises the English half only.',
@@ -452,7 +452,7 @@ const examUniqueCopy = {
   },
   'telangana-court-typist-test': {
     heading: 'Telangana Court Typist Test',
-    pageTitle: 'Telangana Court Typist Test — Free Practice | TypingHub',
+    pageTitle: 'Telangana Court Typist Test 2026 — Free No-Backspace Legal Practice | TypingHub',
     description: 'Telangana District Judiciary Typist and Copyist practice: a 10-minute English typing test on computer at 45 WPM for 100 marks, per Notification 3/2026.',
     whatDiffers: [
       'The skill test decides selection. Notification 3/2026 sets a 10-minute English typing test on computer at 45 WPM for 100 marks, and the method of recruitment has no written exam.',
@@ -466,7 +466,7 @@ const examUniqueCopy = {
   },
   'ap-court-typist-test': {
     heading: 'AP Court Typist Test',
-    pageTitle: 'AP Court Typist Test — Free No-Backspace Mock | TypingHub',
+    pageTitle: 'AP Court Typist Test 2026 — Free No-Backspace Legal Mock | TypingHub',
     description: 'AP District Judiciary Typist and Copyist practice: 10-minute English test on computer with Backspace disabled and a 450-word cap. No WPM figure is published.',
     whatDiffers: [
       'Backspace, Ctrl and arrow keys do not work in the AP High Court’s typing test, so this page locks Backspace off. You cannot go back to fix a word; accuracy has to come first time.',
@@ -480,7 +480,7 @@ const examUniqueCopy = {
   },
   'csir-jsa-test': {
     heading: 'CSIR JSA Typing Test',
-    pageTitle: 'CSIR JSA Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub',
+    pageTitle: 'CSIR JSA Typing Test 2026 — Free 35 WPM Hindi & English Practice | TypingHub',
     description: 'CSIR Junior Secretariat Assistant typing practice: 35 WPM English or 30 WPM Hindi in 10 minutes, with 5% (or 7%) of mistakes ignored under CSIR rules.',
     whatDiffers: [
       'CSIR follows SSC methodology. Words are key strokes divided by 5, and net speed is words per minute minus mistakes beyond the allowance: 5% for UR/OBC/SC/OH/VH and 7% for ST/HH/ESM candidates.',
@@ -495,7 +495,7 @@ const examUniqueCopy = {
   },
   'emrs-jsa-test': {
     heading: 'EMRS JSA Typing Test',
-    pageTitle: 'EMRS JSA Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub',
+    pageTitle: 'EMRS JSA Typing Test 2026 — Free 35 WPM English & 30 WPM Hindi Mock | TypingHub',
     description: 'EMRS (NESTS) Junior Secretariat Assistant typing practice: 35 WPM English or 30 WPM Hindi on computer, a qualifying skill test after the Tier-II result.',
     whatDiffers: [
       'The ESSE-2025 bulletin asks JSA candidates for 35 WPM in English or 30 WPM in Hindi, tested on computer. The skill test is qualifying.',
@@ -510,7 +510,7 @@ const examUniqueCopy = {
   },
   'wbpsc-clerkship-test': {
     heading: 'WBPSC Clerkship Typing Test',
-    pageTitle: 'WBPSC Clerkship Typing Test — Free Practice | TypingHub',
+    pageTitle: 'WBPSC Clerkship Typing Test 2026 — Free 20 WPM Practice Mock | TypingHub',
     description: 'WBPSC Clerkship typing practice: the computer typing test needs 20 WPM in English or 10 WPM in Bengali (Advt 12/2024) and must be qualified before merit.',
     whatDiffers: [
       'Advt 12/2024 asks for typing on computer at 20 WPM in English or 10 WPM in Bengali. The speed bar is low, so accuracy and ease with a computer matter more than raw speed.',
@@ -524,7 +524,7 @@ const examUniqueCopy = {
   },
   'uksssc-junior-assistant-test': {
     heading: 'UKSSSC Junior Assistant Typing Test',
-    pageTitle: 'UKSSSC Junior Assistant Typing Test — Free Hindi Kruti Dev Practice | TypingHub',
+    pageTitle: 'UKSSSC Junior Assistant Typing Test 2026 — Free Hindi Kruti Dev Practice | TypingHub',
     description: 'UKSSSC Junior Assistant Hindi typing practice: 10 minutes, Kruti Dev 010 keys and a 4,000 KDPH minimum (about 13 WPM), as in the UKSSSC typing-test instructions.',
     whatDiffers: [
       'UKSSSC measures speed in key depressions, not words: the minimum is 4,000 key depressions per hour over a 10-minute test, about 13 WPM. The test closes on its own and the result is only Qualified or Not Qualified.',
@@ -539,7 +539,7 @@ const examUniqueCopy = {
   },
   'mp-police-asi-test': {
     heading: 'MP Police ASI Typing Test',
-    pageTitle: 'MP Police ASI Typing Test — Free Hindi Practice (MPESB 2026) | TypingHub',
+    pageTitle: 'MP Police ASI Typing Test 2026 — Free Hindi Practice (MPESB) | TypingHub',
     description: 'MP Police ASI (Ministerial) Hindi typing practice for MPESB 2026. Coverage reports a CPCT Hindi requirement and two 600-word paragraphs of 30 minutes; confirm in the notice.',
     whatDiffers: [
       'The MPESB 2026 notice for ASI (Ministerial) and Subedar (Stenographer) gives applications from 24 September to 8 October 2026 and the written exam from 3 November 2026.',
@@ -553,7 +553,7 @@ const examUniqueCopy = {
   },
   'bssc-inter-level-test': {
     heading: 'BSSC Inter Level Typing Test',
-    pageTitle: 'BSSC Inter Level Typing Test — Free Hindi & English Practice | TypingHub',
+    pageTitle: 'BSSC Inter Level Typing Test 2026 — Free Hindi & English 30 WPM Practice | TypingHub',
     description: 'BSSC 2nd Inter Level typing practice for LDC and clerk posts: Hindi 30 WPM and English 40 WPM as reported, 10-minute sessions. BSSC has not published the typing rules.',
     whatDiffers: [
       'BSSC Advt 02/23(A) is one of the largest state recruitments, with about 24,000 posts reported, but only posts such as LDC, Clerk and Clerk-cum-Typist are reported to need a typing test.',
@@ -567,7 +567,7 @@ const examUniqueCopy = {
   },
   'agniveer-clerk-test': {
     heading: 'Agniveer Clerk Typing Test',
-    pageTitle: 'Agniveer Clerk Typing Test — Free 30 WPM English Practice | TypingHub',
+    pageTitle: 'Agniveer Clerk Typing Test 2026 — Free 30 WPM English Practice | TypingHub',
     description: 'Indian Army Agniveer Clerk / Store Keeper Technical typing practice: the notification asks for 30 WPM in English, tested during the online CEE.',
     whatDiffers: [
       'For Agniveer Clerk / Store Keeper Technical the typing test is held during the online Common Entrance Exam itself, not at the rally. The Army notification says 30 words per minute in English is desirable.',

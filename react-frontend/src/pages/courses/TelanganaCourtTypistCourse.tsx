@@ -15,7 +15,7 @@ const TelanganaCourtTypistCourse: React.FC = () => {
         minAccuracy: 95
       }}
       examData={telanganaCourtTypistData}
-      seoTitle="Telangana Court Typist Course & Mock Tests — TypingHub"
+      seoTitle="Telangana Court Typist Course 2026 — 200+ No-Backspace Legal Mocks | TypingHub"
       seoDescription={`Telangana district court Typist course with ${coursePassageTotal('telangana-court-typist')} premium English legal passages toward 45 WPM in the 10-minute, 100-mark test of Notification 3/2026.`}
       canonicalPath="/courses/telangana-court-typist"
     />

@@ -17,7 +17,7 @@ const RajasthanHighCourtCourse: React.FC = () => {
         minAccuracy: 85
       }}
       examData={rajasthanHighCourtData}
-      seoTitle="Rajasthan High Court Typing Course — TypingHub"
+      seoTitle="Rajasthan High Court Typing Course 2026 — Hindi (Kruti Dev) & English (300+ Tests) | TypingHub"
       seoDescription={`Rajasthan High Court typing course with ${coursePassageTotal('rajasthan-high-court')} premium English and Hindi legal passages for 10-minute timed practice, with speed and error reports. Check your RHC notice.`}
       canonicalPath="/courses/rajasthan-high-court"
     />

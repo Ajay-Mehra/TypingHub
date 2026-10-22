@@ -92,6 +92,7 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/agniveer-clerk-test',
   '/exam-wise-test',
   '/create-test',
+  '/custom-typing-test',
   '/typing-course',
   '/certificate',
   '/certificate-verification',

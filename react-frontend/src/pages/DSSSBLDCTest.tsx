@@ -24,7 +24,7 @@ const PAGE_URL = 'https://typinghub.in/dsssb-ldc-test';
 const DSSSBLDCTest: React.FC = () => (
   <div id="dsssb-ldc-test-page">
     <Helmet>
-      <title>{PAGE_TITLE}</title>
+      <title>DSSSB LDC Typing Test 2026 — Free 35 WPM Hindi &amp; English Practice | TypingHub</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

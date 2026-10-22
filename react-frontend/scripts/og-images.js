@@ -27,6 +27,7 @@ const PAGES = [
   { name: 'live-typing-test', title: 'Live Typing Test Today', sub: 'A new free mock every day for SSC, Court and Police exams', chips: ['Daily test', 'Exam pattern', 'Free'] },
   { name: 'typing-test', title: 'Free Typing Test Online', sub: 'Check your speed and accuracy in English and Hindi', chips: ['English & Hindi', '1 to 15 minutes', 'Instant result'] },
   { name: 'exam-wise-test', title: 'Exam-wise Typing Tests', sub: 'SSC, RRB NTPC, High Court, Police and state exams', chips: ['Real exam rules', 'English & Hindi', 'Free'] },
+  { name: 'create-test', title: 'Create Custom Typing Test', sub: 'AI Hindi & English passage generator with exam scoring', chips: ['AI passage', 'Custom text', 'English & Hindi'] },
   { name: 'hindi-typing-test', title: 'Hindi Typing Test', sub: 'हिंदी टाइपिंग टेस्ट: Remington GAIL, Inscript and Kruti Dev', chips: ['Mangal Unicode', 'Kruti Dev', 'Free'] },
   { name: 'typing-course', title: 'Government Exam Typing Course', sub: 'Level-by-level training for SSC, RRB and Court exams', chips: ['English & Hindi', 'Certificate', 'Mock tests'] },
   { name: 'certificate', title: 'Free Typing Certificate', sub: 'Pass the test and download a certificate you can verify online', chips: ['QR verified', 'Free', 'Instant'] },

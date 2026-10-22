@@ -15,7 +15,7 @@ const BombayHighCourtCourse: React.FC = () => {
         minAccuracy: 90
       }}
       examData={bombayHighCourtData}
-      seoTitle="Bombay High Court Typing Course & Mock Tests — TypingHub"
+      seoTitle="Bombay High Court Typing Course 2026 — 200+ Legal Clerk Mock Tests | TypingHub"
       seoDescription={`Bombay High Court clerk typing course with ${coursePassageTotal('bombay-high-court')} premium English legal passages for 10-minute timed practice, with speed and error reports. Check your notice.`}
       canonicalPath="/courses/bombay-high-court"
     />
