@@ -321,7 +321,7 @@ async function main() {
 
   // Exercise the actual middleware over loopback against the production build.
   // This catches express.static's implicit directory redirects before the SPA handler.
-  const buildDir = path.resolve(__dirname, '../../react-frontend', process.env.BUILD_PATH || 'build');
+  const buildDir = path.resolve(__dirname, '../../react-frontend/build');
   assert.ok(fs.existsSync(path.join(buildDir, 'spa-shell.html')), 'Run the production build before HTTP checks');
   const app = require('express')();
   app.use(frontendRedirects);
@@ -382,7 +382,11 @@ async function main() {
         assert.ok(html.includes(needle), `${route} must include crawler text: ${needle}`);
       }
       // The typing passage in a test page's snapshot is exam text, not a site claim.
-      const siteCopy = html.replace(/<p class="sample-text">[\s\S]*?<\/p>/g, '');
+      const siteCopy = html
+        .replace(/<p\b[^>]*\bclass="sample-text(?:\s[^"]*)?"[^>]*>[\s\S]*?<\/p>/g, '')
+        // The public bootstrap repeats exam text, including legitimate
+        // financial amounts in number drills; it is not a marketing claim.
+        .replace(/<script\b(?=[^>]*\bid="th-initial-passages")[^>]*>[\s\S]*?<\/script>/g, '');
       assert.ok(!siteCopy.includes('50,000'), `${route} must not revive unverifiable user counts`);
       assert.match(html, /<link\b[^>]*href="\/static\/css\/main\.[^"]+\.css"/, `${route} keeps the main stylesheet`);
       if (!['/about-us', '/contact-us', '/support', '/privacy-policy', '/terms-of-service', '/faq'].includes(route)) {
