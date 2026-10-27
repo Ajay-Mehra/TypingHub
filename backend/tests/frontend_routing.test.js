@@ -321,7 +321,7 @@ async function main() {
 
   // Exercise the actual middleware over loopback against the production build.
   // This catches express.static's implicit directory redirects before the SPA handler.
-  const buildDir = path.resolve(__dirname, '../../react-frontend/build');
+  const buildDir = path.resolve(__dirname, '../../react-frontend', process.env.BUILD_PATH || 'build');
   assert.ok(fs.existsSync(path.join(buildDir, 'spa-shell.html')), 'Run the production build before HTTP checks');
   const app = require('express')();
   app.use(frontendRedirects);

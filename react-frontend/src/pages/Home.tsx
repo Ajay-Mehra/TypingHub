@@ -1351,7 +1351,9 @@ const Home: React.FC = () => {
           <span className="about-count-badge">4 Core Practice Modules</span>
         </div>
 
-        <div className="services-grid">
+        {/* Exclude ad-intent annotations from card layouts. In-page Auto ad
+            placement exclusions are managed separately in AdSense. */}
+        <div className="services-grid google-anno-skip">
           {panelItems.map((item, idx) => (
             <PanelItem key={item.title} {...item} accent={panelAccents[idx % panelAccents.length]} />
           ))}
@@ -1380,7 +1382,7 @@ const Home: React.FC = () => {
           <span className="about-count-badge">8 Official Exam Patterns</span>
         </div>
 
-        <div className="category-grid-clean">
+        <div className="category-grid-clean google-anno-skip">
           {examCategories.map(cat => (
             <Link key={cat.link} to={cat.link} className={`th-card category-card-clean has-exam-art ${cat.accent}`}>
               <ExamCardArt scene={artForTestPath(cat.link)} />
@@ -1410,7 +1412,7 @@ const Home: React.FC = () => {
           <span className="about-count-badge">6 Platform Advantages</span>
         </div>
 
-        <div className="why-grid-container">
+        <div className="why-grid-container google-anno-skip">
           <div className="th-card why-feature-card">
             <div className="why-feature-top">
               <div className="why-icon-tile icon-blue">
@@ -1878,7 +1880,7 @@ const Home: React.FC = () => {
           <span className="about-count-badge">4 Featured Guides</span>
         </div>
 
-        <div className="home-guides-grid">
+        <div className="home-guides-grid google-anno-skip">
           {HOME_FEATURED_GUIDES.map((guide, idx) => {
             const guideMeta = [
               { label: 'SSC CGL DEST', time: '5 min read', tone: 'pill-blue' },

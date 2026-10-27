@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { API_CONFIG } from '../config/api';
 import { getPassageAccessToken } from '../utils/authToken';
 import { alignTexts, alignTextsAllowingRetype } from '../typing/alignText';
@@ -6,6 +6,7 @@ import { ExamEvaluation } from '../typing/examProfiles';
 import { alignmentToTypingStats, buildForensicReport } from '../typing/buildForensicReport';
 import { ForensicReport, PassageHighlight, SscTypingStats } from '../typing/alignmentTypes';
 import { applyHindiKey, HindiLayout, isDevanagariText } from '../typing/hindiKeymaps';
+import { readInitialPassages } from '../utils/initialPassages';
 
 export type TypingLanguage = 'english' | 'hindi';
 interface PassageItem {
@@ -163,8 +164,13 @@ const INITIAL_STATS: SscTypingStats = {
 };
 
 export const useTypingTest = (config: TestConfig) => {
-  const [allPassages, setAllPassages] = useState<PassageItem[]>([]);
-  const [hindiFallback, setHindiFallback] = useState<PassageItem[] | null>(null);
+  const [allPassages, setAllPassages] = useState<PassageItem[]>(() => config.customPassage
+    ? [{ id: 0, title: 'Custom Passage', content: config.customPassage }]
+    : readInitialPassages(config.passageCategory));
+  const [hindiFallback, setHindiFallback] = useState<PassageItem[] | null>(() => {
+    const initial = readInitialPassages(HINDI_FALLBACK_CATEGORY);
+    return initial.length ? initial : null;
+  });
   const [language, setLanguage] = useState<TypingLanguage>(config.defaultLanguage === 'hindi' ? 'hindi' : 'english');
   const [hindiLayout, setHindiLayout] = useState<HindiLayout>(() => defaultHindiLayout(config.hindiLayout));
   const hindiEnabled = typeof config.hindiMinWpm === 'number';
@@ -480,8 +486,11 @@ export const useTypingTest = (config: TestConfig) => {
 
       if (examMode === 'Screen Typing') {
         requestAnimationFrame(() => {
-          applyHighlights(alignment.passageHighlights);
+          // Highlight colours/underlines do not change geometry. Read the
+          // caret position before those class writes, so this frame does not
+          // force a synchronous style/layout flush for thousands of spans.
           scrollToTypingPosition(alignment.passageHighlights);
+          applyHighlights(alignment.passageHighlights);
         });
       }
 
@@ -513,7 +522,7 @@ export const useTypingTest = (config: TestConfig) => {
     }
   }, []);
 
-  const fetchPassages = useCallback(async () => {
+  const fetchPassages = useCallback(async (signal?: AbortSignal) => {
     if (config.customPassage) {
       setAllPassages([{ id: 0, title: 'Custom Passage', content: config.customPassage }]);
       return;
@@ -525,7 +534,7 @@ export const useTypingTest = (config: TestConfig) => {
       const token = getPassageAccessToken();
       const response = await fetch(
         `${API_CONFIG.BASE_URL}/passages/test/${encodeURIComponent(config.passageCategory)}`,
-        token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
+        { signal, ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}) }
       );
       if (response.status === 401 || response.status === 403) {
         setPassageAccess(response.status === 401 ? 'signin' : 'locked');
@@ -537,8 +546,10 @@ export const useTypingTest = (config: TestConfig) => {
       setPassageAccess('ok');
       setAllPassages(data?.length > 0 ? data : [DEFAULT_PASSAGE]);
     } catch {
+      if (signal?.aborted) return;
       setPassageAccess('ok');
-      setAllPassages([DEFAULT_PASSAGE]);
+      const initial = readInitialPassages(config.passageCategory);
+      setAllPassages(initial.length ? initial : [DEFAULT_PASSAGE]);
     }
   }, [config.passageCategory, config.customPassage]);
 
@@ -910,23 +921,26 @@ export const useTypingTest = (config: TestConfig) => {
   }, [isHindi, hindiFallback, allPassages]);
 
   useEffect(() => {
-    fetchPassages();
+    const controller = new AbortController();
+    fetchPassages(controller.signal);
     return () => {
+      controller.abort();
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
       if (idleIntervalRef.current) clearInterval(idleIntervalRef.current);
     };
   }, [fetchPassages]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     isRunningRef.current = isRunning;
   }, [isRunning]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     // The running attempt keeps its passage until it ends.
     if (isRunningRef.current && runPassageRef.current !== null) return;
     runPassageRef.current = null;
     if (passages.length > 0) displayPassage();
-  }, [passages, selectedPassageIndex, displayPassage]);
+    else buildPassageDom('');
+  }, [passages, selectedPassageIndex, displayPassage, buildPassageDom]);
 
   useEffect(() => {
     if (!isRunning || isPaused) {

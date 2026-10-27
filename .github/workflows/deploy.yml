@@ -42,6 +42,8 @@ jobs:
         run: node react-frontend/scripts/analytics.test.js
       - name: Check mobile layouts and typing interactions
         run: node react-frontend/scripts/mobile-regression.cjs
+      - name: Check passage visibility during production startup
+        run: node react-frontend/scripts/passage-startup.test.cjs
       # Ship the build that just passed every check, so the VPS does not spend
       # ~19 minutes building the same thing again.
       - name: Package the tested frontend build

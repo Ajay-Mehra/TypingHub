@@ -115,8 +115,8 @@ const pages = {
     canonical: 'https://typinghub.in/create-test'
   },
   'custom-typing-test': {
-    title: 'AI Custom Typing Test Practice | TypingHub',
-    description: 'Practice typing on your own custom passage or AI-generated text. Exam-accurate net WPM, mistake calculation, and forensic analysis.',
+    title: 'AI Custom Typing Test Practice — Hindi & English Exam Mock | TypingHub',
+    description: 'Practice typing your own Hindi or English passage with a timer, gross and net WPM, detailed mistake analysis, and optional backspace control.',
     canonical: 'https://typinghub.in/custom-typing-test'
   },
   'certificate': {
@@ -665,10 +665,16 @@ const prerenderHomepage = async () => {
 
       // A browser-created React tree does not contain the comment markers
       // emitted by ReactDOMServer for successful Suspense boundaries. Restore
-      // those standard markers for the outer App boundary and Home's empty
-      // lazy-modal boundary so hydrateRoot can attach without replacing DOM.
+      // those standard markers for the App, navigation, Home, footer and
+      // Home's empty lazy-modal boundaries. The smaller boundaries let React
+      // hydrate a tapped menu without blocking on the entire homepage.
       root.prepend(document.createComment('$'));
       root.append(document.createComment('/$'));
+      for (const island of [root.querySelector('header'), home, root.querySelector('footer')]) {
+        if (!island) throw new Error('Missing homepage hydration boundary');
+        island.before(document.createComment('$'));
+        island.after(document.createComment('/$'));
+      }
       home.append(document.createComment('$'), document.createComment('/$'));
 
       return {
@@ -980,6 +986,13 @@ const CONTENT_PAGES = [
     snippet: 'Anyone can check a certificate is genuine'
   },
   {
+    route: 'custom-typing-test',
+    selector: '.custom-test-page-wrap',
+    heading: 'Custom Typing Test Practice Guide',
+    snippet: 'A Practical Guide to Your Custom Typing Session',
+    structuredData: true
+  },
+  {
     route: 'certificate-verification',
     selector: '.certificate-verification-page',
     heading: 'TypingHub Certificate Verification',
@@ -1129,6 +1142,23 @@ const prerenderCrawlerPages = async (pageDefs) => {
         `<div id="root" data-prerendered="${pageDef.route}">${snapshot.markup}</div>`
       );
       html = withRouteAssets(html, assets);
+      // Keep the public passage available when React replaces the crawler
+      // snapshot. Otherwise the visible text disappears until a second API
+      // request finishes, making that later paint the mobile LCP again.
+      // Anonymous requests only; paid courses and custom input are excluded.
+      if (!pageDef.route.startsWith('courses/') && pageDef.route !== 'custom-typing-test' && capture.passageFetches.length) {
+        const categories = await Promise.all([...new Set(capture.passageFetches)].map(async pathname => ({
+          category: decodeURIComponent(pathname.slice('/api/passages/test/'.length)),
+          passages: (await loadFreePassages(pathname)).slice(0, 100).map(p => ({
+            content: p.content,
+            ...(typeof p.title === 'string' ? { title: p.title } : {}),
+            ...(typeof p.id === 'number' ? { id: p.id } : {})
+          }))
+        })));
+        const json = JSON.stringify({ route: `/${pageDef.route}`, categories })
+          .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+        html = html.replace('</body>', () => `<script id="th-initial-passages" type="application/json">${json}</script></body>`);
+      }
       if (structuredData.length) {
         // Helmet keeps an identical data-rh tag instead of adding a second copy.
         // A function replacement keeps any "$" in the JSON literal.

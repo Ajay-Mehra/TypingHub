@@ -22,11 +22,11 @@ import { keywordPageSlugs } from './data/keywordPages/slugs';
 // Trust pages are split out of the Home bundle. When one is opened directly,
 // index.tsx awaits preloadRoute() before the first render, so the crawler HTML
 // is replaced by the real page rather than a spinner.
-type PreloadablePage = React.FC & { preload: () => Promise<void> };
-const lazyWithPreload = (factory: () => Promise<{ default: React.ComponentType }>): PreloadablePage => {
-  let Loaded: React.ComponentType | null = null;
+type PreloadablePage = { preload: () => Promise<void> };
+const lazyWithPreload = <P extends object,>(factory: () => Promise<{ default: React.ComponentType<P> }>) => {
+  let Loaded: React.ComponentType<P> | null = null;
   const LazyPage = lazy(factory);
-  const Page: React.FC = () => (Loaded ? <Loaded /> : <LazyPage />);
+  const Page: React.FC<P> = (props) => (Loaded ? <Loaded {...props} /> : <LazyPage {...props} />);
   return Object.assign(Page, {
     preload: () => factory().then((module) => { Loaded = module.default; })
   });
@@ -51,77 +51,78 @@ const PRELOAD_ROUTES: Record<string, PreloadablePage> = {
 /** Resolves once the page for `pathname` can render without suspending; null when no preload applies. */
 export const preloadRoute = (pathname: string): Promise<void> | null => {
   const page = PRELOAD_ROUTES[pathname.replace(/\/+$/, '') || '/'];
-  return page ? page.preload().catch(() => undefined) : null;
+  const keywordPage = keywordPageSlugs.includes(pathname.replace(/^\/|\/+$/g, '')) ? KeywordTestPage : null;
+  return (page || keywordPage)?.preload().catch(() => undefined) || null;
 };
 
 const DepartmentGate = lazy(() => import('./admin/components/Dashboard/DepartmentGate'));
 
-// Lazy load subpages.
-const TypingTest = lazy(() => import('./pages/TypingTest'));
-const HindiTypingTest = lazy(() => import('./pages/HindiTypingTest'));
+// Public pages retain their crawler snapshot until their route chunk is ready.
+const TypingTest = lazyWithPreload(() => import('./pages/TypingTest'));
+const HindiTypingTest = lazyWithPreload(() => import('./pages/HindiTypingTest'));
 // One page per search intent (Hindi layout, English, test length, KDPH).
-const KeywordTestPage = lazy(() => import('./pages/KeywordTestPage'));
-const SSCCGLTest = lazy(() => import('./pages/SSCCGLTest'));
-const SSCCHSLTest = lazy(() => import('./pages/SSCCHSLTest'));
-const RRBNTPCTest = lazy(() => import('./pages/RRBNTPCTest'));
-const TypingCertificateTest = lazy(() => import('./pages/TypingCertificateTest'));
-const JuniorAssistantTest = lazy(() => import('./pages/JuniorAssistantTest'));
-const SuperintendentTest = lazy(() => import('./pages/SuperintendentTest'));
-const KVSTest = lazy(() => import('./pages/KVSTest'));
-const DelhiPoliceHCMTest = lazy(() => import('./pages/DelhiPoliceHCMTest'));
-const EPFOSSATest = lazy(() => import('./pages/EPFOSSATest'));
-const RSMSSBLDCTest = lazy(() => import('./pages/RSMSSBLDCTest'));
-const UPSSSCJATest = lazy(() => import('./pages/UPSSSCJATest'));
-const MPCPCTTest = lazy(() => import('./pages/MPCPCTTest'));
-const PSSSBClerkTest = lazy(() => import('./pages/PSSSBClerkTest'));
-const DistrictCourtTest = lazy(() => import('./pages/DistrictCourtTest'));
-const SupremeCourtJCATest = lazy(() => import('./pages/SupremeCourtJCATest'));
-const DelhiHighCourtTest = lazy(() => import('./pages/DelhiHighCourtTest'));
-const PatnaHighCourtTest = lazy(() => import('./pages/PatnaHighCourtTest'));
-const RajasthanHighCourtTest = lazy(() => import('./pages/RajasthanHighCourtTest'));
-const PunjabHaryanaHighCourtTest = lazy(() => import('./pages/PunjabHaryanaHighCourtTest'));
-const MPHighCourtTest = lazy(() => import('./pages/MPHighCourtTest'));
-const BombayHighCourtTest = lazy(() => import('./pages/BombayHighCourtTest'));
-const CAPFHCMTest = lazy(() => import('./pages/CAPFHCMTest'));
-const DSSSBJJATest = lazy(() => import('./pages/DSSSBJJATest'));
-const DSSSBLDCTest = lazy(() => import('./pages/DSSSBLDCTest'));
-const HPRCAClerkTest = lazy(() => import('./pages/HPRCAClerkTest'));
-const HPCourtClerkTest = lazy(() => import('./pages/HPCourtClerkTest'));
-const TelanganaCourtTypistTest = lazy(() => import('./pages/TelanganaCourtTypistTest'));
-const APCourtTypistTest = lazy(() => import('./pages/APCourtTypistTest'));
-const CSIRJSATest = lazy(() => import('./pages/CSIRJSATest'));
-const EMRSJSATest = lazy(() => import('./pages/EMRSJSATest'));
-const WBPSCClerkshipTest = lazy(() => import('./pages/WBPSCClerkshipTest'));
-const UKSSSCJATest = lazy(() => import('./pages/UKSSSCJATest'));
-const MPPoliceASITest = lazy(() => import('./pages/MPPoliceASITest'));
-const BSSCInterLevelTest = lazy(() => import('./pages/BSSCInterLevelTest'));
-const AgniveerClerkTest = lazy(() => import('./pages/AgniveerClerkTest'));
-const ExamWiseTest = lazy(() => import('./pages/ExamWiseTest'));
-const CreateTest = lazy(() => import('./pages/CreateTest'));
-const CustomTypingTest = lazy(() => import('./pages/CustomTypingTest'));
-const TypingCourseLanding = lazy(() => import('./pages/TypingCourseLanding'));
-const Certificate = lazy(() => import('./pages/Certificate'));
-const Blog = lazy(() => import('./pages/Blog'));
-const TypeGear = lazy(() => import('./pages/TypeGear'));
+const KeywordTestPage = lazyWithPreload(() => import('./pages/KeywordTestPage'));
+const SSCCGLTest = lazyWithPreload(() => import('./pages/SSCCGLTest'));
+const SSCCHSLTest = lazyWithPreload(() => import('./pages/SSCCHSLTest'));
+const RRBNTPCTest = lazyWithPreload(() => import('./pages/RRBNTPCTest'));
+const TypingCertificateTest = lazyWithPreload(() => import('./pages/TypingCertificateTest'));
+const JuniorAssistantTest = lazyWithPreload(() => import('./pages/JuniorAssistantTest'));
+const SuperintendentTest = lazyWithPreload(() => import('./pages/SuperintendentTest'));
+const KVSTest = lazyWithPreload(() => import('./pages/KVSTest'));
+const DelhiPoliceHCMTest = lazyWithPreload(() => import('./pages/DelhiPoliceHCMTest'));
+const EPFOSSATest = lazyWithPreload(() => import('./pages/EPFOSSATest'));
+const RSMSSBLDCTest = lazyWithPreload(() => import('./pages/RSMSSBLDCTest'));
+const UPSSSCJATest = lazyWithPreload(() => import('./pages/UPSSSCJATest'));
+const MPCPCTTest = lazyWithPreload(() => import('./pages/MPCPCTTest'));
+const PSSSBClerkTest = lazyWithPreload(() => import('./pages/PSSSBClerkTest'));
+const DistrictCourtTest = lazyWithPreload(() => import('./pages/DistrictCourtTest'));
+const SupremeCourtJCATest = lazyWithPreload(() => import('./pages/SupremeCourtJCATest'));
+const DelhiHighCourtTest = lazyWithPreload(() => import('./pages/DelhiHighCourtTest'));
+const PatnaHighCourtTest = lazyWithPreload(() => import('./pages/PatnaHighCourtTest'));
+const RajasthanHighCourtTest = lazyWithPreload(() => import('./pages/RajasthanHighCourtTest'));
+const PunjabHaryanaHighCourtTest = lazyWithPreload(() => import('./pages/PunjabHaryanaHighCourtTest'));
+const MPHighCourtTest = lazyWithPreload(() => import('./pages/MPHighCourtTest'));
+const BombayHighCourtTest = lazyWithPreload(() => import('./pages/BombayHighCourtTest'));
+const CAPFHCMTest = lazyWithPreload(() => import('./pages/CAPFHCMTest'));
+const DSSSBJJATest = lazyWithPreload(() => import('./pages/DSSSBJJATest'));
+const DSSSBLDCTest = lazyWithPreload(() => import('./pages/DSSSBLDCTest'));
+const HPRCAClerkTest = lazyWithPreload(() => import('./pages/HPRCAClerkTest'));
+const HPCourtClerkTest = lazyWithPreload(() => import('./pages/HPCourtClerkTest'));
+const TelanganaCourtTypistTest = lazyWithPreload(() => import('./pages/TelanganaCourtTypistTest'));
+const APCourtTypistTest = lazyWithPreload(() => import('./pages/APCourtTypistTest'));
+const CSIRJSATest = lazyWithPreload(() => import('./pages/CSIRJSATest'));
+const EMRSJSATest = lazyWithPreload(() => import('./pages/EMRSJSATest'));
+const WBPSCClerkshipTest = lazyWithPreload(() => import('./pages/WBPSCClerkshipTest'));
+const UKSSSCJATest = lazyWithPreload(() => import('./pages/UKSSSCJATest'));
+const MPPoliceASITest = lazyWithPreload(() => import('./pages/MPPoliceASITest'));
+const BSSCInterLevelTest = lazyWithPreload(() => import('./pages/BSSCInterLevelTest'));
+const AgniveerClerkTest = lazyWithPreload(() => import('./pages/AgniveerClerkTest'));
+const ExamWiseTest = lazyWithPreload(() => import('./pages/ExamWiseTest'));
+const CreateTest = lazyWithPreload(() => import('./pages/CreateTest'));
+const CustomTypingTest = lazyWithPreload(() => import('./pages/CustomTypingTest'));
+const TypingCourseLanding = lazyWithPreload(() => import('./pages/TypingCourseLanding'));
+const Certificate = lazyWithPreload(() => import('./pages/Certificate'));
+const Blog = lazyWithPreload(() => import('./pages/Blog'));
+const TypeGear = lazyWithPreload(() => import('./pages/TypeGear'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail'));
 const IndividualBlog = lazy(() => import('./pages/IndividualBlog'));
-const Declaration = lazy(() => import('./pages/Declaration'));
-const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
-const PhotoCredits = lazy(() => import('./pages/PhotoCredits'));
+const Declaration = lazyWithPreload(() => import('./pages/Declaration'));
+const RefundPolicy = lazyWithPreload(() => import('./pages/RefundPolicy'));
+const PhotoCredits = lazyWithPreload(() => import('./pages/PhotoCredits'));
 const UserDashboard = lazy(() => import('./components/UserDashboard/UserDashboard'));
-const TypingLevelPractice = lazy(() => import('./pages/TypingLevelPractice'));
-const TypingEnginePractice = lazy(() => import('./pages/TypingEnginePractice'));
-const LiveTypingTest = lazy(() => import('./pages/LiveTypingTest'));
+const TypingLevelPractice = lazyWithPreload(() => import('./pages/TypingLevelPractice'));
+const TypingEnginePractice = lazyWithPreload(() => import('./pages/TypingEnginePractice'));
+const LiveTypingTest = lazyWithPreload(() => import('./pages/LiveTypingTest'));
 const NotFound = lazy(() => import('./pages/NotFound'));
-const ApiDocs = lazy(() => import('./pages/ApiDocs'));
-const UPPoliceTest = lazy(() => import('./pages/UPPoliceTest'));
-const BiharPoliceTest = lazy(() => import('./pages/BiharPoliceTest'));
-const AIIMSCRCTest = lazy(() => import('./pages/AIIMSCRCTest'));
-const AllahabadHighCourtTest = lazy(() => import('./pages/AllahabadHighCourtTest'));
+const ApiDocs = lazyWithPreload(() => import('./pages/ApiDocs'));
+const UPPoliceTest = lazyWithPreload(() => import('./pages/UPPoliceTest'));
+const BiharPoliceTest = lazyWithPreload(() => import('./pages/BiharPoliceTest'));
+const AIIMSCRCTest = lazyWithPreload(() => import('./pages/AIIMSCRCTest'));
+const AllahabadHighCourtTest = lazyWithPreload(() => import('./pages/AllahabadHighCourtTest'));
 const LiveExamTest = lazy(() => import('./pages/LiveExamTest'));
-const CertificateVerification = lazy(() => import('./pages/CertificateVerification'));
-const CompetitionTypingTest = lazy(() => import('./pages/CompetitionTypingTest'));
-const CompetitionResults = lazy(() => import('./pages/CompetitionResults'));
+const CertificateVerification = lazyWithPreload(() => import('./pages/CertificateVerification'));
+const CompetitionTypingTest = lazyWithPreload(() => import('./pages/CompetitionTypingTest'));
+const CompetitionResults = lazyWithPreload(() => import('./pages/CompetitionResults'));
 
 // Course Pages
 const SSCCGLCourse = lazy(() => import('./pages/courses/SSCCGLCourse'));
@@ -165,10 +166,74 @@ const UKSSSCJACourse = lazy(() => import('./pages/courses/UKSSSCJACourse'));
 const MPPoliceASICourse = lazy(() => import('./pages/courses/MPPoliceASICourse'));
 const BSSCInterLevelCourse = lazy(() => import('./pages/courses/BSSCInterLevelCourse'));
 const AgniveerClerkCourse = lazy(() => import('./pages/courses/AgniveerClerkCourse'));
-const Partners = lazy(() => import('./pages/Partners'));
+const Partners = lazyWithPreload(() => import('./pages/Partners'));
 const AffiliateDashboard = lazy(() => import('./pages/AffiliateDashboard'));
 const RequestCourse = lazy(() => import('./pages/RequestCourse'));
 
+
+
+// No extra route is downloaded: index.tsx asks for only the directly opened page.
+Object.assign(PRELOAD_ROUTES, {
+  '/agniveer-clerk-test': AgniveerClerkTest,
+  '/aiims-crc-test': AIIMSCRCTest,
+  '/allahabad-high-court-test': AllahabadHighCourtTest,
+  '/ap-court-typist-test': APCourtTypistTest,
+  '/api-docs': ApiDocs,
+  '/bihar-police-test': BiharPoliceTest,
+  '/blog': Blog,
+  '/bombay-high-court-test': BombayHighCourtTest,
+  '/bssc-inter-level-test': BSSCInterLevelTest,
+  '/capf-hcm-test': CAPFHCMTest,
+  '/certificate': Certificate,
+  '/certificate-verification': CertificateVerification,
+  '/competition-results': CompetitionResults,
+  '/competition-test': CompetitionTypingTest,
+  '/create-test': CreateTest,
+  '/csir-jsa-test': CSIRJSATest,
+  '/custom-typing-test': CustomTypingTest,
+  '/declaration': Declaration,
+  '/delhi-high-court-test': DelhiHighCourtTest,
+  '/delhi-police-hcm-test': DelhiPoliceHCMTest,
+  '/district-court-test': DistrictCourtTest,
+  '/dsssb-jja-test': DSSSBJJATest,
+  '/dsssb-ldc-test': DSSSBLDCTest,
+  '/emrs-jsa-test': EMRSJSATest,
+  '/epfo-ssa-test': EPFOSSATest,
+  '/exam-wise-test': ExamWiseTest,
+  '/hindi-typing-test': HindiTypingTest,
+  '/hp-court-clerk-test': HPCourtClerkTest,
+  '/hprca-clerk-test': HPRCAClerkTest,
+  '/junior-assistant-test': JuniorAssistantTest,
+  '/kvs-nvs-test': KVSTest,
+  '/live-typing-test': LiveTypingTest,
+  '/mp-cpct-test': MPCPCTTest,
+  '/mp-high-court-test': MPHighCourtTest,
+  '/mp-police-asi-test': MPPoliceASITest,
+  '/partners': Partners,
+  '/patna-high-court-test': PatnaHighCourtTest,
+  '/photo-credits': PhotoCredits,
+  '/psssb-clerk-test': PSSSBClerkTest,
+  '/punjab-haryana-high-court-test': PunjabHaryanaHighCourtTest,
+  '/rajasthan-high-court-test': RajasthanHighCourtTest,
+  '/refund-policy': RefundPolicy,
+  '/rrb-ntpc-test': RRBNTPCTest,
+  '/rsmssb-ldc-test': RSMSSBLDCTest,
+  '/ssc-cgl-test': SSCCGLTest,
+  '/ssc-chsl-test': SSCCHSLTest,
+  '/superintendent-test': SuperintendentTest,
+  '/supreme-court-jca-test': SupremeCourtJCATest,
+  '/telangana-court-typist-test': TelanganaCourtTypistTest,
+  '/typegear': TypeGear,
+  '/typing-certificate-test': TypingCertificateTest,
+  '/typing-course': TypingCourseLanding,
+  '/typing-engine-practice': TypingEnginePractice,
+  '/typing-level-practice': TypingLevelPractice,
+  '/typing-test': TypingTest,
+  '/uksssc-junior-assistant-test': UKSSSCJATest,
+  '/up-police-test': UPPoliceTest,
+  '/upsssc-junior-assistant-test': UPSSSCJATest,
+  '/wbpsc-clerkship-test': WBPSCClerkshipTest,
+});
 
 // Admin Components
 const AdminLoginPage = lazy(() => import('./admin/components/Login/LoginPage'));
@@ -326,14 +391,16 @@ const App = () => {
                   <TypingProvider>
                     <CompetitionProvider>
                     <div className="app">
-                      <Header />
+                      {/* A first menu tap hydrates navigation on its own,
+                          rather than synchronously hydrating the whole Home. */}
+                      <Suspense fallback={null}><Header /></Suspense>
                       <main>
                         <TrailingSlashNormalizer />
                         <ScrollToTop />
                         <RouteAnalyticsTracker />
                         <CourseReferralCapture />
                         <Routes>
-                          <Route path="/" element={<Home />} />
+                          <Route path="/" element={<Suspense fallback={null}><Home /></Suspense>} />
                           <Route path="/typing-test" element={<TypingTest />} />
                           <Route path="/hindi-typing-test" element={<HindiTypingTest />} />
                           {keywordPageSlugs.map((slug: string) => (
@@ -517,7 +584,7 @@ const App = () => {
                           <Route path="*" element={<NotFound />} />
                         </Routes>
                       </main>
-                      <Footer />
+                      <Suspense fallback={null}><Footer /></Suspense>
                       <ScrollToTopButton />
                     </div>
                   </CompetitionProvider>
@@ -532,4 +599,4 @@ const App = () => {
   );
 };
 
-export default App; 
+export default App;

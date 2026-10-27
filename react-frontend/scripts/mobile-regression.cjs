@@ -57,16 +57,25 @@ async function main() {
       }
       return url.origin === origin || ['data:', 'blob:'].includes(url.protocol) ? req.continue() : req.abort();
     });
+    const pending = new Set();
+    page.on('request', request => pending.add(request));
+    page.on('requestfinished', request => pending.delete(request));
+    page.on('requestfailed', request => pending.delete(request));
     const go = async route => {
-      await page.goto(origin + route, { waitUntil: 'networkidle0' });
-      // Home starts its bundle only after the first contentful paint, which can
-      // follow network idle in headless runs; test the page React controls.
-      await page.waitForFunction(() => {
-        const root = document.getElementById('root');
-        return !root || Object.keys(root).some(key => key.startsWith('__reactContainer'));
-      });
-      await page.waitForNetworkIdle({ idleTime: 300 });
-      await page.evaluate(async () => { document.documentElement.style.scrollBehavior = 'auto'; await document.fonts.ready; });
+      try {
+        await page.goto(origin + route, { waitUntil: 'networkidle0' });
+        // Home starts its bundle only after the first contentful paint, which can
+        // follow network idle in headless runs; test the page React controls.
+        await page.waitForFunction(() => {
+          const root = document.getElementById('root');
+          return !root || Object.keys(root).some(key => key.startsWith('__reactContainer'));
+        });
+        await page.waitForNetworkIdle({ idleTime: 300 });
+        await page.evaluate(async () => { document.documentElement.style.scrollBehavior = 'auto'; await document.fonts.ready; });
+      } catch (error) {
+        console.error('Navigation diagnostic:', { route, url: page.url(), pending: [...pending].map(request => request.url()) });
+        throw error;
+      }
     };
     const fits = async selector => {
       try { await page.waitForSelector(selector); }
