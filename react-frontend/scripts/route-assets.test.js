@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { withRouteAssets } = require('./route-assets');
+const { withRouteAssets, deferSnapshotMain } = require('./route-assets');
 const shell = '<head><script defer src="/static/js/main.abc.js"></script><link rel="stylesheet" href="/static/css/main.abc.css"></head><body>Page</body>';
 const assets = {
   styles: ['/static/css/main.abc.css', '/static/css/123.abc.chunk.css', '/static/css/123.abc.chunk.css', 'https://other.test/external.css', '/static/css/../../private.css'],
@@ -14,4 +14,10 @@ assert.equal((html.match(/data-route-asset/g) || []).length, 3);
 assert.ok(html.includes('<link rel="stylesheet" href="/static/css/main.abc.css">'));
 assert.ok(!html.includes('other.test') && !html.includes('private') && !html.includes('bad"') && !html.includes('x"y') && !html.includes('/api/passages/1234'));
 assert.equal(withRouteAssets(html, assets), html, 'Route hints must be idempotent');
+const deferred = deferSnapshotMain(html);
+assert.ok(!deferred.includes('<script defer src="/static/js/main.abc.js">'));
+assert.ok(deferred.includes('window.thAfterPaint(g)') && deferred.includes('setTimeout(g,1500)'));
+assert.ok(deferred.includes('<link rel="stylesheet" href="/static/css/main.abc.css">'), 'Snapshot CSS must remain render blocking and available without JS');
+assert.equal(deferSnapshotMain(deferred), deferred, 'Only one runtime loader');
+assert.equal(deferSnapshotMain('<head></head><body>Missing bundle</body>'), '<head></head><body>Missing bundle</body>');
 console.log('Route stylesheet, script and passage discovery checks passed.');

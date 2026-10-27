@@ -3,7 +3,7 @@ const http = require('http');
 const path = require('path');
 const puppeteer = require('puppeteer');
 const { execFileSync } = require('child_process');
-const { withRouteAssets } = require('./route-assets');
+const { withRouteAssets, deferSnapshotMain } = require('./route-assets');
 const {
   applyBlogArticleSnapshot,
   articleSeo,
@@ -1164,6 +1164,7 @@ const prerenderCrawlerPages = async (pageDefs) => {
         // A function replacement keeps any "$" in the JSON literal.
         html = html.replace('</head>', () => `${structuredData.join('')}</head>`);
       }
+      html = deferSnapshotMain(html);
       fs.writeFileSync(routeFile, html, 'utf8');
       await page.close();
 
@@ -1177,7 +1178,12 @@ const prerenderCrawlerPages = async (pageDefs) => {
         timeout: 60000
       });
       await verification.targetPage.waitForFunction((sel, readySel) => (
-        document.querySelector(sel)?.querySelector(readySel)
+        // A snapshot already has this heading. Wait for React ownership,
+        // otherwise a delayed runtime could make the static HTML pass alone.
+        (() => {
+          const node = document.querySelector(sel)?.querySelector(readySel);
+          return node && Object.keys(node).some(key => key.startsWith('__reactFiber'));
+        })()
       ), { timeout: 60000, polling: 200 }, selector, ready);
       await new Promise((resolve) => setTimeout(resolve, 250));
       const rendered = await verification.targetPage.evaluate((sel, snippet) => ({

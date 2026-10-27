@@ -29,4 +29,14 @@ function withRouteAssets(html, assets) {
   return html.replace('</head>', () => `${tags.join('')}</head>`);
 }
 
-module.exports = { withRouteAssets };
+// These pages already contain their full visible HTML and external CSS. Let
+// that content paint before evaluating the main React bundle, as Home does.
+// The bounded fallback also starts the app in hidden/background tabs.
+function deferSnapshotMain(html) {
+  const script = html.match(/<script defer(?:="defer")? src="(\/static\/js\/main\.[^"]+\.js)"><\/script>/);
+  if (!script || !safeAsset(script[1]) || !html.includes('</body>')) return html;
+  const loader = `<script data-snapshot-runtime>!function(){var d=!1;function g(){if(d)return;d=!0;var s=document.createElement("script");s.src=${JSON.stringify(script[1])};document.head.appendChild(s)}window.thAfterPaint?window.thAfterPaint(g):window.requestAnimationFrame&&requestAnimationFrame(function(){setTimeout(g,0)});setTimeout(g,1500)}()</script>`;
+  return html.replace(script[0], '').replace('</body>', () => `${loader}</body>`);
+}
+
+module.exports = { withRouteAssets, deferSnapshotMain };
