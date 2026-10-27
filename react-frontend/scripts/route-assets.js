@@ -39,4 +39,14 @@ function deferSnapshotMain(html) {
   return html.replace(script[0], '').replace('</body>', () => `${loader}</body>`);
 }
 
-module.exports = { withRouteAssets, deferSnapshotMain };
+// Character highlight spans are useful only once the engine runs. Keep the
+// word wrappers (and therefore identical wrapping), encoded text and paragraph
+// styling, but avoid parsing/layout of thousands of per-character elements
+// before paint. The client builds them when it takes over; these routes do not
+// hydrate their crawler snapshot.
+function compactPassageMarkup(html) {
+  return html.replace(/<p(\s[^>]*\bclass="[^"]*\bsample-text\b[^"]*"[^>]*)>([\s\S]*?)<\/p>/g,
+    (_, attrs, content) => `<p${attrs}>${content.replace(/<span class="passage-char(?: [^"]*)?">([\s\S]*?)<\/span>/g, '$1')}</p>`);
+}
+
+module.exports = { withRouteAssets, deferSnapshotMain, compactPassageMarkup };

@@ -3,7 +3,7 @@ const http = require('http');
 const path = require('path');
 const puppeteer = require('puppeteer');
 const { execFileSync } = require('child_process');
-const { withRouteAssets, deferSnapshotMain } = require('./route-assets');
+const { withRouteAssets, deferSnapshotMain, compactPassageMarkup } = require('./route-assets');
 const {
   applyBlogArticleSnapshot,
   articleSeo,
@@ -1164,7 +1164,7 @@ const prerenderCrawlerPages = async (pageDefs) => {
         // A function replacement keeps any "$" in the JSON literal.
         html = html.replace('</head>', () => `${structuredData.join('')}</head>`);
       }
-      html = deferSnapshotMain(html);
+      html = deferSnapshotMain(compactPassageMarkup(html));
       fs.writeFileSync(routeFile, html, 'utf8');
       await page.close();
 
