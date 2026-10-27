@@ -7,7 +7,7 @@
 const examUniqueCopy = {
   'ssc-cgl-test': {
     "heading": "SSC CGL DEST",
-    "pageTitle": "SSC CGL Typing Test 2026 (DEST) — Free 2000 Keystrokes Mock Test | TypingHub",
+    "pageTitle": "SSC CGL DEST Typing Test 2026 [TCS iON Pattern] — Free 2000 Keys Mock | TypingHub",
     "description": "Free SSC CGL DEST typing test practice 2026: 15-minute 2,000 key depressions (27 WPM). Real TCS iON layout, gross/net speed and official SSC error calculation.",
     "whatDiffers": [
       "DEST is a longer data-entry task than CHSL LDC/JSA typing: the cited CGL notice specifies about 2000 key depressions over 15 minutes.",
@@ -18,7 +18,7 @@ const examUniqueCopy = {
   },
   'ssc-chsl-test': {
     "heading": "SSC CHSL Typing Test",
-    "pageTitle": "SSC CHSL Typing Test 2026 — Free 10-Min Mock Practice (35 WPM LDC & JSA) | TypingHub",
+    "pageTitle": "SSC CHSL Typing Test 2026 [TCS iON Pattern] — Free 10-Min Mock (35 WPM Mangal) | TypingHub",
     "description": "Free SSC CHSL typing test practice for LDC/JSA: 10 minutes at 35 WPM English or 30 WPM Hindi in Mangal. Instant net speed, accuracy & official mistake evaluation.",
     "whatDiffers": [
       "LDC/JSA and DEO have different patterns: the cited CHSL 2026 notice gives LDC/JSA a 10-minute typing task and DEO a 15-minute skill test.",
@@ -34,7 +34,7 @@ const examUniqueCopy = {
   },
   'rrb-ntpc-test': {
     heading: 'RRB NTPC Typing Test',
-    pageTitle: 'RRB NTPC Typing Test 2026 — Free 10-Min CBTST Mock (30 WPM / 5% Mistake Rule) | TypingHub',
+    pageTitle: 'RRB NTPC Typing Test 2026 [TCS CBTST Pattern] — Free 10-Min Mock (5% Mistake Rule) | TypingHub',
     description: "Free RRB NTPC typing test practice 2026 (CBTST): 10-minute 30 WPM English / 25 WPM Hindi in Kruti Dev & Mangal, Backspace disabled, scored strictly by RRB 5% error rule.",
     whatDiffers: [
       'Railway CBTST turns Backspace and most editing keys off. SSC and most court pages still allow correction. If you practise only with Backspace, the railway hall feels like a different exam.',
@@ -223,7 +223,7 @@ const examUniqueCopy = {
   },
   'mp-cpct-test': {
     heading: 'MP CPCT Typing Test',
-    pageTitle: 'MP CPCT Typing Test 2026 — Free Hindi & English 15-Min Mock (30 WPM) | TypingHub',
+    pageTitle: 'MP CPCT Typing Test 2026 [TCS Pattern] — Free 15-Min Hindi & English Mock (30 WPM) | TypingHub',
     description: 'Free MP CPCT typing test practice 2026: 15-minute English (30 WPM) and Hindi (20 WPM in Remington GAIL & Inscript). Instant NWPM score, net speed & error report.',
     whatDiffers: [
       'CPCT is a reusable state certificate, not a one-post skill test. The scorecard stays valid for 7 years and is reused across MP assistant, steno-typist, and DEO recruitments.',

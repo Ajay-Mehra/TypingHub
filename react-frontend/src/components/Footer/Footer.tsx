@@ -65,6 +65,7 @@ const Footer: React.FC = () => {
             <Link to="/exam-wise-test"><span className="link-arrow">›</span> Exam Wise Test</Link>
             <Link to="/create-test"><span className="link-arrow">›</span> AI Custom Test</Link>
             <Link to="/typing-course"><span className="link-arrow">›</span> Typing Courses</Link>
+            <Link to="/courses/complete-typing-course"><span className="link-arrow">›</span> Complete Course (30 Levels)</Link>
             <Link to="/certificate-verification"><span className="link-arrow">›</span> Verify Certificate</Link>
             <Link to="/typegear"><span className="link-arrow">›</span> TypeGear Store</Link>
             <Link to="/blog"><span className="link-arrow">›</span> Blog</Link>
@@ -79,9 +80,9 @@ const Footer: React.FC = () => {
             <Link to="/ssc-chsl-test"><span className="link-arrow">›</span> SSC CHSL Test</Link>
             <Link to="/rrb-ntpc-test"><span className="link-arrow">›</span> RRB NTPC Typing Test</Link>
             <Link to="/up-police-test"><span className="link-arrow">›</span> UP Police Typing</Link>
-            <Link to="/bihar-police-test"><span className="link-arrow">›</span> Bihar Police Test</Link>
+            <Link to="/mp-cpct-test"><span className="link-arrow">›</span> MP CPCT Typing Test</Link>
+            <Link to="/bssc-inter-level-test"><span className="link-arrow">›</span> BSSC Inter Level Test</Link>
             <Link to="/supreme-court-jca-test"><span className="link-arrow">›</span> Supreme Court JCA</Link>
-            <Link to="/aiims-crc-test"><span className="link-arrow">›</span> AIIMS CRE Test</Link>
             <Link to="/kruti-dev-typing-test"><span className="link-arrow">›</span> Kruti Dev Typing Test</Link>
             <Link to="/mangal-typing-test"><span className="link-arrow">›</span> Mangal Typing Test</Link>
             <Link to="/10-minute-typing-test"><span className="link-arrow">›</span> 10 Minute Typing Test</Link>
