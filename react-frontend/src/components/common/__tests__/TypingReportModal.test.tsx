@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom';
 import TypingReportModal from '../TypingReportModal';
 import { saveTypingResult } from '../../../services/typingResults';
+import { resetReportOfferCache } from '../../../utils/reportOffer';
 
 // Auth comes from a test context so a sign-in can flip it while the sheet is open.
 jest.mock('../../../contexts/AuthContext', () => {
@@ -58,15 +59,22 @@ const report: any = {
 };
 const config = { testName: 'SSC CHSL', timeLimit: 600, passageCategory: 'SSC', qualificationCriteria: { minWpm: 35, minAccuracy: 90 } };
 
-const Harness: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
+const Harness: React.FC<{
+  signedIn: boolean;
+  path?: string;
+  result?: typeof report;
+  testConfig?: typeof config;
+  language?: 'english' | 'hindi';
+  admin?: boolean;
+}> = ({ signedIn, path = '/', result = report, testConfig = config, language = 'english', admin = false }) => {
   const [auth, setAuth] = useState(signedIn);
   const [open, setOpen] = useState(false);
   (globalThis as any).__signIn = () => setAuth(true);
   return (
-    <MockAuthCtx.Provider value={{ isAuthenticated: auth, isAdmin: false, isLoading: false }}>
-      <MemoryRouter>
+    <MockAuthCtx.Provider value={{ isAuthenticated: auth, isAdmin: admin, isLoading: false }}>
+      <MemoryRouter initialEntries={[path]}>
         <button type="button" onClick={() => setOpen(true)}>Open report</button>
-        <TypingReportModal report={report} isOpen={open} onClose={() => setOpen(false)} config={config} language="english" layout="english" />
+        <TypingReportModal report={result} isOpen={open} onClose={() => setOpen(false)} config={testConfig} language={language} layout={language} />
       </MemoryRouter>
     </MockAuthCtx.Provider>
   );
@@ -76,6 +84,7 @@ const gtag = jest.fn();
 const originalRects = Element.prototype.getClientRects;
 
 beforeEach(() => {
+  resetReportOfferCache();
   gtag.mockClear();
   // CRA's jest config resets mock implementations before every test.
   (saveTypingResult as jest.Mock).mockReset();
@@ -240,7 +249,7 @@ describe('save strip and course offer', () => {
     expect(card.textContent).toContain('DIWALI50');
     expect(card.textContent).not.toMatch(/500|uses left/);
     await waitFor(() => expect(events()).toContain('view_promotion'));
-    fireEvent.click(screen.getByRole('link', { name: /View course/ }));
+    fireEvent.click(screen.getByRole('link', { name: /View Course & Passages/ }));
     expect(events()).toContain('select_promotion');
   });
 
@@ -251,5 +260,93 @@ describe('save strip and course offer', () => {
     await waitFor(() => expect(screen.getByText(/Saved to your dashboard/)).toBeTruthy());
     expect(screen.queryByRole('complementary', { name: 'Suggested course' })).toBeNull();
     expect(mockCourses.getAllCourses).not.toHaveBeenCalled();
+  });
+});
+
+describe('exam-aware recommendations', () => {
+  beforeEach(() => {
+    (globalThis as any).__course = courseAccess('none');
+    mockCourses.getAllCourses.mockResolvedValue([
+      { courseId: 'ssc-cgl', title: 'SSC CGL Course', discountedPrice: 137, isActive: true },
+      { courseId: 'ssc-chsl', title: 'SSC CHSL Course', discountedPrice: 163, isActive: true },
+      { courseId: 'upsssc-ja', title: 'UPSSSC Junior Assistant Course', discountedPrice: 181, isActive: true },
+    ]);
+    mockCourses.getActiveCoupons.mockResolvedValue([]);
+  });
+  afterEach(() => { delete (globalThis as any).__course; });
+
+  test('CGL speed alone cannot claim a pass when accuracy or attempt length fails', async () => {
+    const result = { ...report, summary: { ...report.summary, netWpm: 45, characterAccuracy: 70, durationSeconds: 20, isQualified: false } };
+    render(<Harness signedIn={false} path="/ssc-cgl-test" result={result} testConfig={{ ...config, testName: 'SSC CGL', qualificationCriteria: { minWpm: 27, minAccuracy: 85 } }} />);
+    openSheet();
+    const card = await screen.findByRole('complementary', { name: 'Suggested course' });
+    expect(card.textContent).toContain('Practice target not met yet: Accuracy');
+    expect(card.textContent).toContain('2,000 key depressions in 15 minutes');
+    expect(card.textContent).toContain('200+ premium English passages');
+    expect(card.textContent).toContain('45 WPM net · 70% character accuracy');
+    expect(card.textContent).not.toMatch(/You cleared|Practice target met\.|7%|exact TCS/i);
+    expect(card.querySelector('.report-offer-gap')).toBeNull();
+    expect(screen.getByRole('link', { name: /Explore SSC CGL Course/ }).getAttribute('href')).toBe('/courses/ssc-cgl');
+    expect(card.textContent).toContain('₹137');
+  });
+
+  test('a failed full-window criterion stays a failure even with high speed and accuracy', async () => {
+    const result = { ...report, summary: { ...report.summary, isQualified: false }, evaluation: {
+      isQualified: false, criteria: [{ label: 'Attempt length', achieved: '20s', required: '15 min', met: false }],
+      detail: 'Finish the practice window.', formulaNote: 'Practice evaluation.',
+    } };
+    render(<Harness signedIn={false} path="/ssc-cgl-test" result={result} />);
+    openSheet();
+    const card = await screen.findByRole('complementary', { name: 'Suggested course' });
+    expect(card.textContent).toContain('Practice target not met yet: Attempt length');
+    expect(card.textContent).not.toContain('Practice target met.');
+  });
+
+  test('a passed CGL mock encourages consistency and keeps the course landing-page route', async () => {
+    render(<Harness signedIn={false} path="/ssc-cgl-test" />);
+    openSheet();
+    const card = await screen.findByRole('complementary', { name: 'Suggested course' });
+    expect(card.textContent).toContain('Practice target met.');
+    fireEvent.click(screen.getByRole('link', { name: /Explore SSC CGL Course/ }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(events()).toContain('select_promotion');
+  });
+
+  test.each([false, true])('CHSL Hindi uses its exam copy, passage counts and a live coupon (passed=%s)', async passed => {
+    mockCourses.getActiveCoupons.mockResolvedValue([
+      { code: 'AUTUMN23', title: 'Practice offer', discountType: 'flat', discountValue: 23, validTo: '2099-12-01T00:00:00Z' },
+    ]);
+    render(<Harness signedIn={false} path="/ssc-chsl-test" language="hindi"
+      result={{ ...report, summary: { ...report.summary, netWpm: passed ? 32 : 24, isQualified: passed } }}
+      testConfig={{ ...config, qualificationCriteria: { minWpm: 30, minAccuracy: 93 } }} />);
+    openSheet();
+    const card = await screen.findByRole('complementary', { name: 'Suggested course' });
+    expect(card.textContent).toContain(passed ? 'Practice target met.' : 'Practice target not met yet');
+    expect(card.textContent).toContain('35 WPM English or 30 WPM Hindi (Mangal)');
+    expect(card.textContent).toContain('300+ premium passages (200+ English, 100+ Hindi)');
+    expect(card.textContent).toContain('DEO has a separate skill-test pattern');
+    expect(card.textContent).toContain('₹163');
+    expect(card.textContent).toContain('₹140');
+    expect(card.textContent).toContain('AUTUMN23');
+    expect(screen.getByRole('link', { name: /Explore SSC CHSL Course/ }).getAttribute('href')).toBe('/courses/ssc-chsl');
+    if (!passed) expect(card.querySelector('.report-offer-gap')?.textContent).toContain('30 WPM');
+  });
+
+  test('other exams use their own name, not an SSC sales pitch', async () => {
+    render(<Harness signedIn={false} path="/upsssc-junior-assistant-test" testConfig={{ ...config, testName: 'UPSSSC Junior Assistant' }} />);
+    openSheet();
+    const card = await screen.findByRole('complementary', { name: 'Suggested course' });
+    expect(card.textContent).toContain('Continue your UPSSSC Junior Assistant preparation');
+    expect(screen.getByRole('link', { name: /View Course & Passages/ }).getAttribute('href')).toBe('/courses/upsssc-ja');
+  });
+
+  test.each(['admin', 'owned', 'course-page', 'purchases-loading', 'catalog-error'])('%s never gets a misleading purchase offer', async state => {
+    if (state === 'owned') (globalThis as any).__course = courseAccess('live');
+    if (state === 'purchases-loading') (globalThis as any).__course = { ...courseAccess('none'), purchasesLoaded: false };
+    if (state === 'catalog-error') mockCourses.getAllCourses.mockRejectedValue(new Error('Offline'));
+    render(<Harness signedIn={false} admin={state === 'admin'} path={state === 'course-page' ? '/courses/ssc-cgl' : '/ssc-cgl-test'} />);
+    openSheet();
+    await act(async () => { await Promise.resolve(); });
+    expect(screen.queryByRole('complementary', { name: 'Suggested course' })).toBeNull();
   });
 });

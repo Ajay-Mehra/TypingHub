@@ -16,9 +16,14 @@ import {
   formatPeriodRangeSuffix,
   formatPeriodSuffix,
   getCatalogPrice,
+  getCourseSlug,
+  isSingleExamCourse,
   summarizeExamPlans,
   validityFaqCopy
 } from '../../utils/coursePlans';
+import { TRACK_LEVEL_COUNTS } from '../../utils/courseProgressSync';
+
+const TOTAL_COURSE_LEVELS = Object.values(TRACK_LEVEL_COUNTS).reduce((sum, count) => sum + count, 0);
 
 /**
  * Course sections shared by the Typing Course page and the user dashboard:
@@ -29,26 +34,31 @@ import {
 
 /** Live catalog prices and validity for the three plan cards. */
 export const usePlanPricing = (courses: any[]) => {
-  const examPlan = summarizeExamPlans(courses);
-  const completePlan = courses.find((course) => course.id === COMPLETE_COURSE_ID);
-  const allAccessPlan = courses.find((course) => course.id === ALL_ACCESS_COURSE_ID);
+  const catalog = Array.from(new Map(courses
+    .filter((course) => course.isActive !== false && getCourseSlug(course))
+    .map((course) => [getCourseSlug(course), course])).values());
+  const examPlan = summarizeExamPlans(catalog);
+  const examCount = catalog.filter(isSingleExamCourse).length;
+  const completePlan = catalog.find((course) => getCourseSlug(course) === COMPLETE_COURSE_ID);
+  const allAccessPlan = catalog.find((course) => getCourseSlug(course) === ALL_ACCESS_COURSE_ID);
   return {
     examPlan,
+    examCount,
     completePlan,
     allAccessPlan,
-    completePrice: completePlan ? getCatalogPrice(completePlan) : 199,
-    completeOriginal: Number(completePlan?.originalPrice || 599),
-    completeMonths: Number(completePlan?.validityMonths || 12),
-    allAccessPrice: allAccessPlan ? getCatalogPrice(allAccessPlan) : 299,
-    allAccessOriginal: Number(allAccessPlan?.originalPrice || 899),
-    allAccessMonths: Number(allAccessPlan?.validityMonths || 12)
+    completePrice: completePlan ? getCatalogPrice(completePlan) : 0,
+    completeOriginal: Number(completePlan?.originalPrice ?? 0),
+    completeMonths: Number(completePlan?.validityMonths ?? 0),
+    allAccessPrice: allAccessPlan ? getCatalogPrice(allAccessPlan) : 0,
+    allAccessOriginal: Number(allAccessPlan?.originalPrice ?? 0),
+    allAccessMonths: Number(allAccessPlan?.validityMonths ?? 0)
   };
 };
 
 export type PlanPricing = ReturnType<typeof usePlanPricing>;
 
-export const buildCourseFaqs = ({ examPlan, completePlan, allAccessPlan }: PlanPricing) => [
-  { topic: 'Validity', q: 'Course validity kitni hai?', a: validityFaqCopy(examPlan, completePlan, allAccessPlan) },
+export const buildCourseFaqs = ({ examPlan, examCount, completePlan, allAccessPlan }: PlanPricing) => [
+  { topic: 'Validity', q: 'Course validity kitni hai?', a: examCount > 0 ? validityFaqCopy(examPlan, completePlan, allAccessPlan) : 'Current price aur validity course page aur checkout par payment se pehle dikhte hain. Catalog load hone par yahan bhi wahi details aati hain.' },
   { topic: 'Mock Tests', q: 'Mock tests kitne hain?', a: 'Har exam course ke apne premium passages hain, us exam ki length aur us exam ki bhasha mein: English test wale exam mein English, Hindi test wale mein Hindi, dono wale mein dono. Har course page par exact ginti likhi hai. Dashboard par jo list hai wahi live set hai.' },
   { topic: 'Mobile', q: 'Kya phone par practice ho sakti hai?', a: 'Alag app nahi hai; TypingHub browser mein chalta hai, phone aur tablet par bhi. Asli exam full-size keyboard par hota hai, isliye USB ya OTG keyboard lagakar practice karein.' },
   { topic: 'Payment', q: 'Payment options kya hain?', a: 'Aap UPI (GPay, PhonePe, Paytm), Credit Card, Debit Card ya Net Banking se secure payment kar sakte hain.' },
@@ -80,7 +90,7 @@ export const WhyChooseSection: React.FC<SectionProps> = ({ idPrefix }) => (
         <div className="th-icon orange"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></div>
         <span className="th-pill">Certificate</span>
         <h3>Verified Certificate</h3>
-        <p>Record your TypingHub results on a certificate with a verification QR code. This is not a government-issued credential.</p>
+        <p>Pass the Complete Typing Course's English Level 30 assessment to earn a TypingHub certificate with a verification QR code. This is not a government-issued credential.</p>
       </div>
       <div className="th-card th-feature-card why-feature-pill-card purple">
         <div className="th-icon purple"><FontAwesomeIcon icon={faShieldAlt} aria-hidden="true" /></div>
@@ -101,14 +111,14 @@ interface PricingSectionProps extends SectionProps {
 
 export const PricingSection: React.FC<PricingSectionProps> = ({ idPrefix, pricing, isCoursePurchased, onPlanPurchase }) => {
   const {
-    examPlan, completePrice, completeOriginal, completeMonths,
+    examPlan, examCount, completePrice, completeOriginal, completeMonths,
     allAccessPrice, allAccessOriginal, allAccessMonths
   } = pricing;
   const sectionRef = React.useRef<HTMLElement>(null);
   const viewedRef = React.useRef(false);
   // view_item for the three plans once the cards are actually on screen and
-  // the live catalog has loaded (never the fallback prices).
-  const catalogReady = !!(pricing.completePlan && pricing.allAccessPlan);
+  // the live catalog has loaded; missing plans never produce guessed prices.
+  const catalogReady = !!(examCount && pricing.completePlan && pricing.allAccessPlan);
   const completeName = String(pricing.completePlan?.title || 'Complete Typing Course');
   const allAccessName = String(pricing.allAccessPlan?.title || 'All Courses Access');
   React.useEffect(() => {
@@ -140,111 +150,127 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ idPrefix, pricin
   }, [catalogReady, examPlan.minPrice, completePrice, allAccessPrice, completeName, allAccessName]);
   return (
     <section ref={sectionRef} className="resources-section-clean" style={{ marginTop: '16px' }}>
-      <SectionHead id={`${idPrefix}-pricing-heading`} icon={faRocket} title="Simple Pricing / मूल्य" sub="Pick one exam, the Complete Typing Course, or everything together." badge="3 Plans" />
+      <SectionHead id={`${idPrefix}-pricing-heading`} icon={faRocket} title="Simple Pricing / मूल्य" sub="Choose one exam course, guided typing lessons, or both with All Access." badge="3 Plans" />
+      <p className="tcl-pricing-note">Prices below are before coupon discounts. Apply an eligible coupon in checkout before payment.</p>
 
-      <div className="tcl-pricing-cards" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', width: '100%' }}>
+      <div className="tcl-pricing-cards">
         {/* Plan 1: Individual Exam Mock Course */}
-        <div className="tcl-pricing-card">
-          {examPlan.samePrice && examPlan.minOriginal > examPlan.minPrice && (
-            <span className="tcl-pricing-discount-badge">Save {discountPercent(examPlan.minOriginal, examPlan.minPrice)}%</span>
-          )}
+        <div className="tcl-pricing-card tcl-card-single">
           <div className="tcl-plan-header">
-            <span className="faq-pill" style={{ marginBottom: '6px' }}>SINGLE EXAM</span>
             <h3>Individual Exam Plan</h3>
-            <p className="tcl-plan-desc">Targeted practice for one selected government exam course</p>
+            <p className="tcl-plan-desc">{examCount > 0 ? `Choose one of ${examCount} exam courses for focused typing practice` : 'Focused typing practice for one selected government exam'}</p>
           </div>
           <div className="tcl-price-display">
-            {/* Always one M.R.P. line, so the feature lists of all three cards start level. */}
-            <span className="tcl-mrp">M.R.P. {examPlan.sameOriginal ? '' : 'from '}<span>₹{examPlan.minOriginal}</span></span>
+            {examCount > 0 ? <>
+            <div className="tcl-mrp-row">
+              <span className="tcl-mrp">M.R.P. {examPlan.sameOriginal ? '' : 'from '}<span>₹{examPlan.minOriginal}</span></span>
+              {examPlan.samePrice && examPlan.minOriginal > examPlan.minPrice && (
+                <span className="tcl-discount-chip">Save {discountPercent(examPlan.minOriginal, examPlan.minPrice)}%</span>
+              )}
+            </div>
             <div className="tcl-price-row">
-              {!examPlan.samePrice && <span className="tcl-period" style={{ marginRight: '6px' }}>from</span>}
-              <span className="tcl-currency">₹</span>
-              <span className="tcl-amount">{examPlan.minPrice}</span>
+              <span className="tcl-price-main">
+                {!examPlan.samePrice && <span className="tcl-price-prefix">from </span>}
+                <span className="tcl-currency">₹</span>
+                <span className="tcl-amount">{examPlan.minPrice}</span>
+              </span>
               <span className="tcl-period">{formatPeriodRangeSuffix(examPlan.minMonths, examPlan.maxMonths)}</span>
             </div>
             <span className="tcl-savings">
               {examPlan.samePrice
-                ? `You Save ₹${examPlan.minOriginal - examPlan.minPrice}!`
+                ? (examPlan.minOriginal > examPlan.minPrice ? `You Save ₹${examPlan.minOriginal - examPlan.minPrice}!` : 'Current catalog price')
                 : 'Prices vary by exam'}
             </span>
+            </> : <span className="tcl-price-unavailable">See current price &amp; validity on the course page</span>}
           </div>
           <ul className="tcl-plan-features">
             <li><FontAwesomeIcon icon={faCheck} /> 1 Specific Exam Course (SSC / RRB / Court / Police)</li>
             <li><FontAwesomeIcon icon={faCheck} /> Exam-length premium passages in the exam's own language (count on each course page)</li>
-            <li><FontAwesomeIcon icon={faCheck} /> Detailed Speed &amp; Accuracy Diagnostic Reports</li>
-            <li><FontAwesomeIcon icon={faCheck} /> {examPlan.sameMonths
+            <li><FontAwesomeIcon icon={faCheck} /> Exam-specific speed, accuracy &amp; mistake breakdowns</li>
+            <li><FontAwesomeIcon icon={faCheck} /> {examCount === 0 ? 'Access period shown on the selected course page' : examPlan.sameMonths
               ? `${formatAccessPeriod(examPlan.minMonths)} access to chosen course`
               : `${examPlan.minMonths}–${examPlan.maxMonths} months access, depending on exam`}</li>
           </ul>
-          <button type="button" className="tcl-btn btn-outline" onClick={() => onPlanPurchase('individual-exam')}>
-            Enroll Now
+          <button type="button" className="tcl-btn btn-outline" onClick={() => onPlanPurchase('individual-exam')} disabled={examCount === 0}>
+            Choose Your Exam
           </button>
         </div>
 
         {/* Plan 2: Complete Typing Course - Popular */}
         <div className="tcl-pricing-card tcl-popular">
-          <div className="tcl-popular-badge">⭐ BEST VALUE</div>
-          {completeOriginal > completePrice && (
-            <span className="tcl-pricing-discount-badge bg-orange">Save {discountPercent(completeOriginal, completePrice)}%</span>
-          )}
+          <div className="tcl-popular-badge">⭐ MOST POPULAR</div>
           <div className="tcl-plan-header">
-            <span className="faq-pill" style={{ marginBottom: '6px' }}>TYPING COURSE</span>
             <h3>Complete Typing Course</h3>
-            <p className="tcl-plan-desc">Full access to the 30-level interactive typing lessons, plus two Hindi tracks</p>
+            <p className="tcl-plan-desc">{TOTAL_COURSE_LEVELS} guided levels · 30-level interactive typing lessons across English &amp; two Hindi tracks</p>
           </div>
           <div className="tcl-price-display">
-            <span className="tcl-mrp">M.R.P. <span>₹{completeOriginal}</span></span>
+            {pricing.completePlan ? <>
+            <div className="tcl-mrp-row">
+              <span className="tcl-mrp">M.R.P. <span>₹{completeOriginal}</span></span>
+              {completeOriginal > completePrice && (
+                <span className="tcl-discount-chip tcl-chip-orange">Save {discountPercent(completeOriginal, completePrice)}%</span>
+              )}
+            </div>
             <div className="tcl-price-row">
-              <span className="tcl-currency">₹</span>
-              <span className="tcl-amount">{completePrice}</span>
+              <span className="tcl-price-main">
+                <span className="tcl-currency">₹</span>
+                <span className="tcl-amount">{completePrice}</span>
+              </span>
               <span className="tcl-period">{formatPeriodSuffix(completeMonths)}</span>
             </div>
             {completeOriginal > completePrice && (
               <span className="tcl-savings">You Save ₹{completeOriginal - completePrice}!</span>
             )}
+            </> : <span className="tcl-price-unavailable">See current price &amp; validity on the course page</span>}
           </div>
           <ul className="tcl-plan-features">
-            <li><FontAwesomeIcon icon={faCheck} /> 30 English levels, home row to a full exam mock</li>
-            <li><FontAwesomeIcon icon={faCheck} /> Hindi tracks: Remington GAIL / Kruti Dev and Inscript</li>
+            <li><FontAwesomeIcon icon={faCheck} /> {TRACK_LEVEL_COUNTS.english} English levels, home row to a full exam mock</li>
+            <li><FontAwesomeIcon icon={faCheck} /> {TRACK_LEVEL_COUNTS['hindi-remington']} Hindi Remington / Kruti Dev levels + {TRACK_LEVEL_COUNTS['hindi-inscript']} Hindi Inscript levels</li>
             <li><FontAwesomeIcon icon={faCheck} /> Accuracy-first stars and weak-key practice</li>
-            <li><FontAwesomeIcon icon={faCheck} /> TypingHub certificate with QR verification</li>
-            <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(completeMonths)} unlimited access to course</li>
+            <li><FontAwesomeIcon icon={faCheck} /> QR-verifiable TypingHub certificate after passing English Level 30</li>
+            <li><FontAwesomeIcon icon={faCheck} /> {pricing.completePlan ? `${formatAccessPeriod(completeMonths)} access to all three tracks` : 'Access period shown on the course page'}</li>
           </ul>
-          {/* Checkout opens only at the live catalog price, never the fallback above. */}
+          {/* Checkout opens only when the live catalog contains this plan. */}
           <button type="button" className="tcl-btn btn-primary" onClick={() => onPlanPurchase(COMPLETE_COURSE_ID)} disabled={!pricing.completePlan}>
             {isCoursePurchased(COMPLETE_COURSE_ID) ? 'Go to Course' : 'Start Learning Now'}
           </button>
         </div>
 
         {/* Plan 3: All Courses Access Pass */}
-        <div className="tcl-pricing-card" style={{ border: '2px solid #8e24aa' }}>
-          {allAccessOriginal > allAccessPrice && (
-            <span className="tcl-pricing-discount-badge" style={{ backgroundColor: '#8e24aa' }}>Save {discountPercent(allAccessOriginal, allAccessPrice)}%</span>
-          )}
+        <div className="tcl-pricing-card tcl-all-access">
+          <div className="tcl-all-access-badge">👑 ALL-IN-ONE PASS</div>
           <div className="tcl-plan-header">
-            <span className="faq-pill" style={{ marginBottom: '6px', backgroundColor: '#faf5ff', color: '#8e24aa', border: '1px solid #e9d5ff' }}>ULTIMATE PASS</span>
             <h3>All Courses Access Pass</h3>
-            <p className="tcl-plan-desc">Ultimate premium pass to access everything on TypingHub</p>
+            <p className="tcl-plan-desc">{examCount > 0 ? `All ${examCount} exam courses plus the Complete Typing Course in one pass` : 'Every available exam course plus the Complete Typing Course in one pass'}</p>
           </div>
           <div className="tcl-price-display">
-            <span className="tcl-mrp">M.R.P. <span>₹{allAccessOriginal}</span></span>
+            {pricing.allAccessPlan ? <>
+            <div className="tcl-mrp-row">
+              <span className="tcl-mrp">M.R.P. <span>₹{allAccessOriginal}</span></span>
+              {allAccessOriginal > allAccessPrice && (
+                <span className="tcl-discount-chip tcl-chip-purple">Save {discountPercent(allAccessOriginal, allAccessPrice)}%</span>
+              )}
+            </div>
             <div className="tcl-price-row">
-              <span className="tcl-currency">₹</span>
-              <span className="tcl-amount">{allAccessPrice}</span>
+              <span className="tcl-price-main">
+                <span className="tcl-currency">₹</span>
+                <span className="tcl-amount">{allAccessPrice}</span>
+              </span>
               <span className="tcl-period">{formatPeriodSuffix(allAccessMonths)}</span>
             </div>
             {allAccessOriginal > allAccessPrice && (
-              <span className="tcl-savings" style={{ color: '#8e24aa' }}>You Save ₹{allAccessOriginal - allAccessPrice}!</span>
+              <span className="tcl-savings tcl-savings-purple">You Save ₹{allAccessOriginal - allAccessPrice}!</span>
             )}
+            </> : <span className="tcl-price-unavailable">See current price &amp; validity in the catalog</span>}
           </div>
           <ul className="tcl-plan-features">
-            <li><FontAwesomeIcon icon={faCheck} /> Access to ALL 20+ Govt Exam Mock Test Courses</li>
-            <li><FontAwesomeIcon icon={faCheck} /> Complete Typing Course (English + Hindi tracks)</li>
-            <li><FontAwesomeIcon icon={faCheck} /> Advanced Speed &amp; Error Diagnostic Engine</li>
-            <li><FontAwesomeIcon icon={faCheck} /> TypingHub certificate with QR verification</li>
-            <li><FontAwesomeIcon icon={faCheck} /> {formatAccessPeriod(allAccessMonths)} full unlimited access &amp; support</li>
+            <li><FontAwesomeIcon icon={faCheck} /> {examCount > 0 ? `All ${examCount} government exam mock courses` : 'All available government exam mock courses'}</li>
+            <li><FontAwesomeIcon icon={faCheck} /> Complete Typing Course: all {TOTAL_COURSE_LEVELS} English &amp; Hindi levels</li>
+            <li><FontAwesomeIcon icon={faCheck} /> Exam mistake reports + guided-course weak-key practice</li>
+            <li><FontAwesomeIcon icon={faCheck} /> QR-verifiable TypingHub certificate after passing English Level 30</li>
+            <li><FontAwesomeIcon icon={faCheck} /> {pricing.allAccessPlan ? `${formatAccessPeriod(allAccessMonths)} course access, with course & payment support` : 'Access period shown in the catalog before payment'}</li>
           </ul>
-          <button type="button" className="tcl-btn btn-outline" style={{ borderColor: '#8e24aa', color: '#8e24aa' }} onClick={() => onPlanPurchase(ALL_ACCESS_COURSE_ID)} disabled={!pricing.allAccessPlan}>
+          <button type="button" className="tcl-btn btn-purple" onClick={() => onPlanPurchase(ALL_ACCESS_COURSE_ID)} disabled={!pricing.allAccessPlan}>
             {isCoursePurchased(ALL_ACCESS_COURSE_ID) ? 'Go to Courses' : 'Get All Access'}
           </button>
         </div>
@@ -254,7 +280,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ idPrefix, pricin
 };
 
 export const PlanComparisonSection: React.FC<SectionProps & { pricing: PlanPricing }> = ({ idPrefix, pricing }) => {
-  const { examPlan, completePrice, completeMonths, allAccessPrice, allAccessMonths } = pricing;
+  const { examPlan, examCount, completePrice, completeMonths, allAccessPrice, allAccessMonths } = pricing;
   return (
     <section className="resources-section-clean" style={{ marginTop: '16px' }}>
       <SectionHead id={`${idPrefix}-compare-heading`} icon={faTasks} title="Plan Comparison Details" sub="What each plan includes, side by side." badge="Compare" />
@@ -264,47 +290,47 @@ export const PlanComparisonSection: React.FC<SectionProps & { pricing: PlanPrici
           <thead>
             <tr>
                 <th>Feature Details</th>
-                <th>Single Exam Plan (₹{examPlan.samePrice ? examPlan.minPrice : `${examPlan.minPrice}+`})</th>
-                <th>Complete Course (₹{completePrice})</th>
-                <th>All Access Pass (₹{allAccessPrice})</th>
+                <th>Single Exam Plan{examCount > 0 ? ` (₹${examPlan.samePrice ? examPlan.minPrice : `${examPlan.minPrice}+`})` : ''}</th>
+                <th>Complete Course{pricing.completePlan ? ` (₹${completePrice})` : ''}</th>
+                <th>All Access Pass{pricing.allAccessPlan ? ` (₹${allAccessPrice})` : ''}</th>
             </tr>
           </thead>
           <tbody>
             <tr>
                 <td>Validity Period</td>
-                <td><span className="tcl-cell-yes">{examPlan.sameMonths ? `${formatAccessPeriod(examPlan.minMonths)} access` : `${examPlan.minMonths}–${examPlan.maxMonths} months`}</span></td>
-                <td><span className="tcl-cell-yes">{formatAccessPeriod(completeMonths)} access</span></td>
-                <td><span className="tcl-cell-yes-premium">{formatAccessPeriod(allAccessMonths)} access</span></td>
+                <td><span className="tcl-cell-yes">{examCount === 0 ? 'See course page' : examPlan.sameMonths ? `${formatAccessPeriod(examPlan.minMonths)} access` : `${examPlan.minMonths}–${examPlan.maxMonths} months`}</span></td>
+                <td><span className="tcl-cell-yes">{pricing.completePlan ? `${formatAccessPeriod(completeMonths)} access` : 'See course page'}</span></td>
+                <td><span className="tcl-cell-yes-premium">{pricing.allAccessPlan ? `${formatAccessPeriod(allAccessMonths)} access` : 'See current catalog'}</span></td>
             </tr>
             <tr>
               <td>Targeted Exam Mock Tests</td>
               <td><span className="tcl-cell-yes">1 Selected Exam</span></td>
               <td><span className="tcl-cell-no">—</span></td>
-              <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> All 20+ Exams</span></td>
+              <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> {examCount > 0 ? `All ${examCount} exam courses` : 'All available exam courses'}</span></td>
             </tr>
             <tr>
               <td>Complete Typing Course</td>
               <td><span className="tcl-cell-no">—</span></td>
-              <td><span className="tcl-cell-yes"><FontAwesomeIcon icon={faCheck} /> English + Hindi tracks</span></td>
-              <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> English + Hindi tracks</span></td>
+              <td><span className="tcl-cell-yes"><FontAwesomeIcon icon={faCheck} /> {TOTAL_COURSE_LEVELS} levels · English + Hindi tracks</span></td>
+              <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> {TOTAL_COURSE_LEVELS} levels · English + Hindi tracks</span></td>
             </tr>
             <tr>
               <td>Accuracy Diagnostics</td>
-              <td><span className="tcl-cell-yes">Basic Stats Report</span></td>
+              <td><span className="tcl-cell-yes">Speed, accuracy &amp; mistake report</span></td>
               <td><span className="tcl-cell-yes"><FontAwesomeIcon icon={faCheck} /> Weak-key heatmap</span></td>
-              <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> Full Diagnostic Suite</span></td>
+              <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> Exam reports + weak-key heatmap</span></td>
             </tr>
             <tr>
-              <td>Verified Certificate PDF</td>
+              <td>Course Certificate PDF (after English Level 30 pass)</td>
               <td><span className="tcl-cell-no">—</span></td>
               <td><span className="tcl-cell-yes"><FontAwesomeIcon icon={faCheck} /> QR Certificate</span></td>
               <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> QR Certificate</span></td>
             </tr>
             <tr>
-              <td>Priority Mentor Support</td>
-              <td><span className="tcl-cell-yes">Standard Support</span></td>
-              <td><span className="tcl-cell-yes">Standard Support</span></td>
-              <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> Priority support (1 working day)</span></td>
+              <td>Course &amp; Payment Support</td>
+              <td><span className="tcl-cell-yes">Email / contact form</span></td>
+              <td><span className="tcl-cell-yes">Email / contact form</span></td>
+              <td><span className="tcl-cell-yes-premium"><FontAwesomeIcon icon={faCheck} /> Email / contact form</span></td>
             </tr>
           </tbody>
         </table>

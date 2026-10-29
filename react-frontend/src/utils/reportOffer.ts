@@ -3,6 +3,8 @@
 import { courseService, Coupon } from '../services/courseService';
 import { courseForTestPath } from './examCourseMap';
 import { COMPLETE_COURSE_ID, getCatalogPrice } from './coursePlans';
+import { coursePassageSummary } from './coursePassages';
+import type { ForensicReport } from '../typing/alignmentTypes';
 
 export interface ReportOffer {
   courseId: string;
@@ -20,6 +22,37 @@ export const isCoursePath = (pathname: string): boolean =>
 /** The exam's own course on a free exam test, else the Complete Typing Course. */
 export const offerCourseFor = (pathname: string): string =>
   courseForTestPath(pathname) || COMPLETE_COURSE_ID;
+
+/** Copy follows the scored verdict, never speed alone or a guessed official cut-off. */
+export const reportRecommendation = ({ courseId, testName, summary, unmetCriteria }: {
+  courseId: string;
+  testName: string;
+  summary: ForensicReport['summary'];
+  unmetCriteria: string[];
+}): { text: string; resultText: string; ctaLabel: string } => {
+  const progress = summary.isQualified
+    ? 'Practice target met. Keep that consistency on unfamiliar passages.'
+    : `Practice target not met yet${unmetCriteria.length ? `: ${unmetCriteria.join(', ')}` : ''}. Review this report before your next attempt.`;
+  const passages = coursePassageSummary(courseId);
+  let practice: string;
+  let ctaLabel = 'View Course & Passages';
+  if (courseId === 'ssc-cgl') {
+    practice = `SSC CGL DEST uses about 2,000 key depressions in 15 minutes. Build a daily routine with ${passages}, including practice with punctuation and numbers.`;
+    ctaLabel = 'Explore SSC CGL Course';
+  } else if (courseId === 'ssc-chsl') {
+    practice = `SSC CHSL LDC/JSA uses a 10-minute test: 35 WPM English or 30 WPM Hindi (Mangal). Prepare in your chosen language with ${passages}. DEO has a separate skill-test pattern.`;
+    ctaLabel = 'Explore SSC CHSL Course';
+  } else if (courseId === COMPLETE_COURSE_ID) {
+    practice = 'Build a daily routine through 66 guided levels in English, Hindi Remington and Hindi Inscript, from the home row to the certificate test.';
+  } else {
+    practice = `Continue your ${testName} preparation with ${passages}, with speed, accuracy and mistake reports on each attempt.`;
+  }
+  return {
+    text: `${progress} ${practice}`,
+    resultText: `This attempt: ${summary.netWpm} WPM net · ${summary.characterAccuracy}% character accuracy.`,
+    ctaLabel,
+  };
+};
 
 // Same rounding as the server's order (courseController create-order).
 export const couponDiscount = (price: number, coupon: Pick<Coupon, 'discountType' | 'discountValue'>): number => {

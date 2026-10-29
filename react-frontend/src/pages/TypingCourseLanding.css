@@ -1038,124 +1038,268 @@
   background: rgba(255, 255, 255, 0.98);
 }
 
+.typing-course-landing .tcl-pricing-note {
+  margin: 0 0 20px;
+  padding: 10px 12px;
+  color: var(--tcl-subtext);
+  font-size: 12px;
+  line-height: 1.6;
+  background: #f8fafc;
+  border: 1px solid var(--tcl-border);
+  border-radius: 8px;
+}
+
+.typing-course-landing .tcl-price-unavailable {
+  display: flex;
+  align-items: center;
+  min-height: 70px;
+  color: var(--tcl-subtext);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.typing-course-landing .tcl-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .typing-course-landing .tcl-pricing-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--tcl-gap);
+  gap: 24px;
   max-width: 100%;
-  margin: 0 auto;
+  margin: 24px auto 0;
+  align-items: stretch;
 }
 
 .typing-course-landing .tcl-pricing-card {
-  background: var(--tcl-surface);
-  border: 1px solid var(--tcl-border);
-  border-radius: var(--tcl-radius);
-  padding: var(--tcl-card-pad) clamp(14px, 2.8vw, 20px);
-  padding-top: 28px;         /* room for absolute badge */
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 28px 22px 24px;
   position: relative;
   display: flex;
   flex-direction: column;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .typing-course-landing .tcl-pricing-card:hover {
+  transform: translateY(-4px);
   border-color: #94a3b8;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+  box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.12);
 }
 
+/* Card 1: Single Exam */
+.typing-course-landing .tcl-pricing-card.tcl-card-single {
+  border-color: #cbd5e1;
+}
+.typing-course-landing .tcl-pricing-card.tcl-card-single:hover {
+  border-color: #0d9488;
+}
+
+/* Card 2: Popular Complete Course */
 .typing-course-landing .tcl-pricing-card.tcl-popular {
-  border-color: var(--tcl-primary);
-  background: var(--tcl-primary-lt);
-  box-shadow: 0 2px 8px rgba(30, 58, 138, 0.1);
+  border: 2px solid #2563eb;
+  background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 32%);
+  box-shadow: 0 8px 30px -4px rgba(37, 99, 235, 0.16);
+}
+.typing-course-landing .tcl-pricing-card.tcl-popular:hover {
+  border-color: #1d4ed8;
+  box-shadow: 0 20px 42px -6px rgba(37, 99, 235, 0.24);
 }
 
-/* Badge — ExamWiseTest .tip-number style */
+/* Card 3: All Access Pass */
+.typing-course-landing .tcl-pricing-card.tcl-all-access {
+  border: 2px solid #8b5cf6;
+  background: linear-gradient(180deg, #faf5ff 0%, #ffffff 32%);
+  box-shadow: 0 8px 30px -4px rgba(139, 92, 246, 0.14);
+}
+.typing-course-landing .tcl-pricing-card.tcl-all-access:hover {
+  border-color: #7c3aed;
+  box-shadow: 0 20px 42px -6px rgba(139, 92, 246, 0.22);
+}
+
+/* Ribbons for Popular & All Access */
 .typing-course-landing .tcl-popular-badge {
   position: absolute;
-  top: -12px;
+  top: -13px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--tcl-primary);
-  color: #fff;
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  color: #ffffff;
   font-size: 11px;
-  font-weight: 700;
-  padding: 3px 14px;
+  font-weight: 800;
+  padding: 4px 16px;
   border-radius: 999px;
   white-space: nowrap;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+.typing-course-landing .tcl-all-access-badge {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 16px;
+  border-radius: 999px;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 12px rgba(109, 40, 217, 0.35);
 }
 
 .typing-course-landing .tcl-plan-header {
-  margin-bottom: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--tcl-border);
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
 }
 
 .typing-course-landing .tcl-pricing-card h3 {
-  margin: 0 0 2px;
-  font-size: var(--tcl-h2);
-  font-weight: 700;
-  color: var(--tcl-text);
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.3px;
 }
 
 .typing-course-landing .tcl-plan-desc {
   margin: 0;
-  font-size: 12px;
-  color: var(--tcl-subtext);
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.45;
 }
 
 .typing-course-landing .tcl-price-display {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 12px 0 16px;
+  padding: 10px 0;
+  border-radius: 12px;
+  background: rgba(248, 250, 252, 0.7);
+}
+
+.typing-course-landing .tcl-mrp-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.typing-course-landing .tcl-mrp span {
+  text-decoration: line-through;
+  font-weight: 600;
+}
+
+.typing-course-landing .tcl-discount-chip {
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #15803d;
+  background: #dcfce7;
+  border-radius: 999px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.typing-course-landing .tcl-discount-chip.tcl-chip-orange {
+  color: #c2410c;
+  background: #ffedd5;
+}
+
+.typing-course-landing .tcl-discount-chip.tcl-chip-purple {
+  color: #6d28d9;
+  background: #ede9fe;
+}
+
+.typing-course-landing .tcl-price-row {
+  display: flex;
   align-items: baseline;
-  gap: 2px;
-  margin: 8px 0 10px;
-  font-family: 'Montserrat', sans-serif;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.typing-course-landing .tcl-price-main {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.typing-course-landing .tcl-price-prefix {
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+  margin-right: 4px;
 }
 
 .typing-course-landing .tcl-currency {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--tcl-text);
-}
-
-.typing-course-landing .tcl-amount {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
-  color: var(--tcl-text);
+  color: #0f172a;
   line-height: 1;
 }
 
+.typing-course-landing .tcl-amount {
+  font-size: 34px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+
 .typing-course-landing .tcl-period {
-  font-size: 12px;
-  color: var(--tcl-subtext);
-  margin-left: 2px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #64748b;
+  margin-left: 3px;
+}
+
+.typing-course-landing .tcl-savings {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #16a34a;
+  background: #f0fdf4;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px dashed rgba(22, 163, 74, 0.4);
+}
+
+.typing-course-landing .tcl-savings.tcl-savings-purple {
+  color: #7c3aed;
+  background: #faf5ff;
+  border-color: rgba(124, 58, 237, 0.4);
 }
 
 .typing-course-landing .tcl-plan-features {
   list-style: none;
   padding: 0;
-  margin: 0 0 12px;
+  margin: 8px 0 20px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 10px;
   flex: 1;
 }
 
 .typing-course-landing .tcl-plan-features li {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  font-size: var(--tcl-body);
-  color: var(--tcl-text);
-  padding: 5px 8px;
-  background: #fff;
-  border: 1px solid var(--tcl-border);
-  border-radius: 5px;
+  gap: 9px;
+  font-size: 12.5px;
+  color: #334155;
   line-height: 1.45;
 }
 
 .typing-course-landing .tcl-plan-features li svg {
-  color: var(--icon-green);
+  color: #10b981;
   flex-shrink: 0;
   margin-top: 3px;
   font-size: 11px;
@@ -1166,34 +1310,53 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 36px;
-  border-radius: var(--r-sm, 8px);
-  font-size: 13px;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 13.5px;
   font-weight: 700;
   font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   cursor: pointer;
   border: none;
-  transition: background 0.15s;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
   margin-top: auto;
 }
 
+.typing-course-landing .tcl-btn:hover {
+  transform: translateY(-1px);
+}
+
 .typing-course-landing .tcl-btn.btn-outline {
-  background: #fff;
-  color: var(--tcl-primary);
-  border: 1px solid var(--tcl-border);
+  background: #ffffff;
+  color: #1e3a8a;
+  border: 1.5px solid #cbd5e1;
 }
 
 .typing-course-landing .tcl-btn.btn-outline:hover {
-  background: var(--tcl-primary-lt);
-  border-color: var(--tcl-primary);
+  background: #f8fafc;
+  border-color: #1e3a8a;
 }
 
 .typing-course-landing .tcl-btn.btn-primary {
-  background: var(--tcl-primary);
-  color: #fff;
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
 }
 
-.typing-course-landing .tcl-btn.btn-primary:hover { background: var(--tcl-primary-hover); }
+.typing-course-landing .tcl-btn.btn-primary:hover {
+  background: linear-gradient(135deg, #1e40af, #1d4ed8);
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38);
+}
+
+.typing-course-landing .tcl-btn.btn-purple {
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(109, 40, 217, 0.28);
+}
+
+.typing-course-landing .tcl-btn.btn-purple:hover {
+  background: linear-gradient(135deg, #6d28d9, #5b21b6);
+  box-shadow: 0 6px 18px rgba(109, 40, 217, 0.38);
+}
 
 /* ============================================================
    SHARED CLEAN DESIGN SYSTEM (Identical to Home.css / CreateTest.css)
@@ -1715,68 +1878,6 @@
 
 @media (max-width: 600px) {
   .typing-course-landing .tcl-roadmap-grid { grid-template-columns: 1fr; }
-}
-
-/* ============================================================
-   UPGRADED PRICING CARDS & COMPARISON GRID
-   ============================================================ */
-.typing-course-landing .tcl-pricing-card {
-  position: relative;
-}
-
-.typing-course-landing .tcl-pricing-discount-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: #22c55e;
-  color: #ffffff;
-  font-size: 10.5px;
-  font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 4px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.typing-course-landing .tcl-pricing-discount-badge.bg-orange {
-  background: #f97316;
-}
-
-.typing-course-landing .tcl-price-display {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  margin: 10px 0 16px;
-  font-family: 'Montserrat', sans-serif;
-}
-
-.typing-course-landing .tcl-mrp {
-  font-size: 12px;
-  color: #64748b;
-  font-family: 'Montserrat', sans-serif;
-}
-
-.typing-course-landing .tcl-mrp span {
-  text-decoration: line-through;
-  font-weight: 600;
-}
-
-.typing-course-landing .tcl-price-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-}
-
-.typing-course-landing .tcl-savings {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #22c55e;
-  background: #f0fdf4;
-  padding: 2px 8px;
-  border-radius: 99px;
-  border: 1px dashed rgba(34, 197, 94, 0.4);
 }
 
 /* Features Comparison Matrix */

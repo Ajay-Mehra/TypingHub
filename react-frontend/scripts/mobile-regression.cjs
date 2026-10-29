@@ -10,6 +10,13 @@ const frontend = path.resolve(__dirname, '..');
 const build = path.resolve(frontend, process.env.BUILD_PATH || 'build');
 const passage = 'The quick brown fox jumps over the lazy dog. '.repeat(45).trim();
 const course = { _id: 'test-course', courseId: 'ssc-chsl', title: 'SSC CHSL', description: 'Test course', category: 'SSC', originalPrice: 199, discountedPrice: 79, validityMonths: 6, isActive: true, features: [], featured: true };
+const cglCourse = { ...course, _id: 'test-cgl', courseId: 'ssc-cgl', title: 'SSC CGL', discountedPrice: 137 };
+const sscLiveSchedule = {
+  serverNow: '2026-10-29T08:00:00Z',
+  exams: ['/ssc-cgl-test', '/ssc-chsl-test'].map(practicePath => ({
+    practicePath, status: 'later-today', startTime: '19:00', endTime: '21:00', allDay: false,
+  })),
+};
 const article = { _id: 'test-article', slug: 'test-article', title: 'Typing practice guide', content: '<p>A local article fixture for checking card controls.</p>', createdAt: '2026-09-29', updatedAt: '2026-09-29', category: 'typing-tips', views: 1234, likes: 123 };
 const product = { _id: 'test-product', slug: 'test-product', title: 'Test keyboard', description: 'Local test fixture', images: ['/images/Main_LOGO.webp'], features: [], specs: {}, originalPrice: 100, discountedPrice: 90, currency: 'INR', rating: 0, reviewCount: 0, isActive: true, productType: 'affiliate', affiliateUrl: 'https://example.com', category: 'keyboard' };
 const mime = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
@@ -35,32 +42,37 @@ async function main() {
   let productStatus = 200;
   let courseStatus = 200;
   try {
-    const page = await browser.newPage();
-    page.on('pageerror', err => failures.push(err.message));
-    await page.setRequestInterception(true);
-    page.on('request', req => {
-      const url = new URL(req.url());
-      if (url.pathname.startsWith('/api/')) {
-        const headers = { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true', 'Access-Control-Allow-Headers': req.headers()['access-control-request-headers'] || 'content-type', 'Access-Control-Allow-Methods': 'GET, OPTIONS' };
-        if (req.method() === 'OPTIONS') return req.respond({ status: 204, headers });
-        let body = {}, status = 200;
-        if (url.pathname.includes('/passages/')) body = [{ id: 1, title: 'Practice passage', content: passage }];
-        else if (url.pathname === '/api/courses') { body = courseStatus === 200 ? [course] : { message: 'Unavailable' }; status = courseStatus; }
-        else if (url.pathname.includes('/coupons/')) body = [];
-        else if (url.pathname.includes('/hero-slides/')) body = [];
-        else if (url.pathname.includes('/products/slug/')) { body = productStatus === 200 ? product : { message: 'Fixture error' }; status = productStatus; }
-        else if (url.pathname.includes('/products/')) { body = { message: 'Unavailable' }; status = 503; }
-        else if (url.pathname.includes('/blogs/categories')) body = [];
-        else if (url.pathname.includes('/blogs')) body = { blogs: [article], totalPages: 1, total: 1 };
-        else if (url.pathname.includes('/certificates/verify/')) body = { success: true, certificate: { userName: 'Local Test Candidate', fatherName: 'Local Test Parent', typingSpeed: 40, accuracy: 98, testDate: '2026-09-28', certificateId: 'LOCAL-TEST', verificationCode: 'VC-LOCAL' } };
-        return req.respond({ status, contentType: 'application/json', headers, body: JSON.stringify(body) });
-      }
-      return url.origin === origin || ['data:', 'blob:'].includes(url.protocol) ? req.continue() : req.abort();
-    });
     const pending = new Set();
-    page.on('request', request => pending.add(request));
-    page.on('requestfinished', request => pending.delete(request));
-    page.on('requestfailed', request => pending.delete(request));
+    const createPage = async () => {
+      const target = await browser.newPage();
+      target.on('pageerror', err => failures.push(err.message));
+      await target.setRequestInterception(true);
+      target.on('request', req => {
+        const url = new URL(req.url());
+        if (url.pathname.startsWith('/api/')) {
+          const headers = { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true', 'Access-Control-Allow-Headers': req.headers()['access-control-request-headers'] || 'content-type', 'Access-Control-Allow-Methods': 'GET, OPTIONS' };
+          if (req.method() === 'OPTIONS') return req.respond({ status: 204, headers });
+          let body = {}, status = 200;
+          if (url.pathname.includes('/passages/')) body = [{ id: 1, title: 'Practice passage', content: passage }];
+          else if (url.pathname === '/api/courses') { body = courseStatus === 200 ? [course, cglCourse] : { message: 'Unavailable' }; status = courseStatus; }
+          else if (url.pathname === '/api/live-exams') body = sscLiveSchedule;
+          else if (url.pathname.includes('/coupons/')) body = [];
+          else if (url.pathname.includes('/hero-slides/')) body = [];
+          else if (url.pathname.includes('/products/slug/')) { body = productStatus === 200 ? product : { message: 'Fixture error' }; status = productStatus; }
+          else if (url.pathname.includes('/products/')) { body = { message: 'Unavailable' }; status = 503; }
+          else if (url.pathname.includes('/blogs/categories')) body = [];
+          else if (url.pathname.includes('/blogs')) body = { blogs: [article], totalPages: 1, total: 1 };
+          else if (url.pathname.includes('/certificates/verify/')) body = { success: true, certificate: { userName: 'Local Test Candidate', fatherName: 'Local Test Parent', typingSpeed: 40, accuracy: 98, testDate: '2026-09-28', certificateId: 'LOCAL-TEST', verificationCode: 'VC-LOCAL' } };
+          return req.respond({ status, contentType: 'application/json', headers, body: JSON.stringify(body) });
+        }
+        return url.origin === origin || ['data:', 'blob:'].includes(url.protocol) ? req.continue() : req.abort();
+      });
+      target.on('request', request => pending.add(request));
+      target.on('requestfinished', request => pending.delete(request));
+      target.on('requestfailed', request => pending.delete(request));
+      return target;
+    };
+    let page = await createPage();
     const go = async route => {
       try {
         await page.goto(origin + route, { waitUntil: 'networkidle0' });
@@ -101,6 +113,9 @@ async function main() {
     for (const width of (process.env.MOBILE_WIDTHS || '320,360,390,430').split(',').map(Number)) {
       await page.setViewport({ width, height: 780, isMobile: true, hasTouch: true });
       await go('/');
+      const ticker = await page.$eval('.home-hero-ticker-group:not([aria-hidden])', el => el.textContent);
+      assert.ok(ticker.includes('December 2026 (tentative)') && ticker.includes('7:00 PM – 9:00 PM IST'), 'SSC spotlight must show tentative dates and the API-provided live window');
+      assert.equal(await page.$eval('.home-hero-ticker-group a', el => el.getAttribute('href')), '/ssc-cgl-test');
       await fits('header .brand-logo-lockup,header .mobile-menu-btn,header .header-telegram-mobile');
       await page.click('.mobile-menu-btn');
       assert.equal(await page.$eval('.mobile-menu-btn', e => e.getAttribute('aria-expanded')), 'true');
@@ -220,6 +235,60 @@ async function main() {
     await page.waitForSelector('.typing-report-modal');
     assert.ok(await page.$eval('.typing-report-modal', e => e.textContent.includes('Gross')));
     console.log(`Typing/keyboard viewport passed; ${state.mutations} highlight mutations for one word`);
+
+    // The longer exam-specific offer must fit small phones and desktop, keep a
+    // failed short attempt failed, and lead through the course landing page.
+    for (const [route, courseId, label] of [
+      ['/ssc-cgl-test', 'ssc-cgl', 'Explore SSC CGL Course'],
+      ['/ssc-chsl-test', 'ssc-chsl', 'Explore SSC CHSL Course'],
+    ]) {
+      for (const width of [320, 390, 1365]) {
+        // A fresh page avoids carrying a mobile-emulation reload and cancelled
+        // font requests into the next desktop navigation on Windows Chromium.
+        await page.close();
+        pending.clear();
+        page = await createPage();
+        await page.setViewport({ width, height: 844, isMobile: width < 900, hasTouch: width < 900 });
+        await go(route);
+        await page.type('.typing-area', 'The quick brown fox ', { delay: 40 });
+        const buttons = await page.$$('.control-buttons .btn-danger');
+        let submitTest;
+        for (const button of buttons) if (await button.evaluate(el => el.textContent.includes('Submit'))) submitTest = button;
+        assert.ok(submitTest, 'Test submission stays available');
+        // Keyboard activation also verifies the button remains accessible;
+        // Puppeteer 22's pointer coordinates predate standard CSS zoom bounds.
+        await submitTest.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('.typing-report-modal');
+        await fits('.typing-report-offer');
+        await fits('.report-offer-btn');
+        const offer = await page.$eval('.typing-report-offer', el => ({
+          text: el.textContent, overflows: el.scrollWidth > el.clientWidth + 1,
+          href: el.querySelector('.report-offer-btn').getAttribute('href'),
+        }));
+        assert.ok(offer.text.includes('Practice target not met yet') && !offer.text.includes('Practice target met.'), 'Speed alone must not claim a pass');
+        assert.ok(offer.text.includes(label) && !offer.overflows, `Offer must fit at ${width}px`);
+        assert.equal(offer.href, `/courses/${courseId}`);
+        if (process.env.SSC_PREVIEW_DIR) {
+          fs.mkdirSync(process.env.SSC_PREVIEW_DIR, { recursive: true });
+          await page.screenshot({ path: path.join(process.env.SSC_PREVIEW_DIR, `${courseId}-${width}.png`) });
+        }
+        await page.focus('.report-offer-btn');
+        await page.keyboard.press('Enter');
+        try { await page.waitForSelector('.course-enroll-actions'); }
+        catch (error) {
+          console.error('Course CTA diagnostic:', await page.evaluate(() => ({
+            url: location.href, dialog: Boolean(document.querySelector('[role="dialog"]')),
+            text: document.body.innerText.slice(0, 700),
+          })));
+          throw error;
+        }
+        assert.equal(new URL(page.url()).pathname, `/courses/${courseId}`);
+        assert.equal(await page.$('.typing-report-modal'), null);
+        assert.equal(await page.$('[role="dialog"]'), null, 'Course CTA must open details before sign-in or checkout');
+      }
+    }
+    console.log('CGL/CHSL scorecard offers and landing-page navigation passed at 320/390/1365px.');
 
     // A temporary catalogue failure must not invent a price or enable checkout.
     for (const status of [503, 200]) {

@@ -1,113 +1,75 @@
 /* ============================================================
-   ScrollToTopButton.css — Modern Floating Scroll-to-Top Button
-   Ultra-clean, modern glass-elevated design matching TypingHub
+   ScrollToTopButton.css — Clean & Professional Floating Button
+   Matches TypingHub.in Signature Blue Design Tokens & Aesthetics
    ============================================================ */
 
 .scroll-to-top-button {
   position: fixed;
-  bottom: 28px;
-  right: 28px;
-  width: 44px;
-  height: 44px;
+  bottom: 26px;
+  right: 26px;
+  width: 42px;
+  height: 42px;
   background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(191, 219, 254, 0.5);
   border-radius: 50%;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  box-shadow: 0 6px 20px -2px rgba(30, 58, 138, 0.4), 0 2px 6px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), 
-              background 0.25s ease, 
-              box-shadow 0.25s ease;
-  z-index: 9999;
-  opacity: 0;
-  animation: scrollFadeInUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  padding: 0;
+  box-shadow: 0 3px 10px rgba(30, 58, 138, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              background 0.2s ease,
+              box-shadow 0.2s ease,
+              border-color 0.2s ease;
+  z-index: 999;
+  animation: scrollFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .scroll-arrow-icon {
   font-size: 14px;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.scroll-tooltip {
-  position: absolute;
-  right: 54px;
-  background: #0f172a;
   color: #ffffff;
-  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  padding: 5px 10px;
-  border-radius: 6px;
-  white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
-  border: 1px solid #334155;
-  opacity: 0;
-  transform: translateX(6px);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.scroll-tooltip::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  right: -5px;
-  transform: translateY(-50%);
-  border-width: 5px 0 5px 5px;
-  border-style: solid;
-  border-color: transparent transparent transparent #0f172a;
 }
 
 .scroll-to-top-button:hover {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  transform: translateY(-3px) scale(1.04);
-  box-shadow: 0 10px 24px -2px rgba(37, 99, 235, 0.5), 0 4px 10px rgba(15, 23, 42, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  border-color: rgba(255, 255, 255, 0.45);
+  background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+  border-color: rgba(255, 255, 255, 0.38);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -2px rgba(30, 58, 138, 0.45), 0 2px 6px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .scroll-to-top-button:hover .scroll-arrow-icon {
-  transform: translateY(-2px);
-}
-
-.scroll-to-top-button:hover .scroll-tooltip {
-  opacity: 1;
-  transform: translateX(0);
+  transform: translateY(-1.5px);
 }
 
 .scroll-to-top-button:active {
-  transform: translateY(-1px) scale(0.98);
-  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.35);
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(30, 58, 138, 0.35);
 }
 
-@keyframes scrollFadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.scroll-to-top-button:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+@keyframes scrollFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Mobile responsive */
 @media (max-width: 768px) {
-  .scroll-to-top-button {
-    bottom: 20px;
-    right: 18px;
-    width: 42px;
-    height: 42px;
-    font-size: 13px;
-  }
-  .scroll-tooltip {
-    display: none;
+  .scroll-to-top-button { bottom: 20px; right: 18px; width: 38px; height: 38px; }
+  .scroll-arrow-icon { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-to-top-button,
+  .scroll-arrow-icon {
+    animation: none;
+    transition: none;
   }
 }

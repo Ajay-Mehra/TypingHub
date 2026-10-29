@@ -2,13 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faWhatsapp, faInstagram, faYoutube, faTelegram } from '@fortawesome/free-brands-svg-icons';
-import { faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 
 import './Footer.css';
 
 const Footer: React.FC = () => {
   return (
-    <footer>
+    <footer id="site-footer">
       <div className="footer-container">
         {/* Column 1: Brand Info & Badges */}
         <div className="footer-section logo-section">
@@ -65,7 +64,7 @@ const Footer: React.FC = () => {
             <Link to="/exam-wise-test"><span className="link-arrow">›</span> Exam Wise Test</Link>
             <Link to="/create-test"><span className="link-arrow">›</span> AI Custom Test</Link>
             <Link to="/typing-course"><span className="link-arrow">›</span> Typing Courses</Link>
-            <Link to="/courses/complete-typing-course"><span className="link-arrow">›</span> Complete Course (30 Levels)</Link>
+            <Link to="/courses/complete-typing-course"><span className="link-arrow">›</span> Complete Typing Course</Link>
             <Link to="/certificate-verification"><span className="link-arrow">›</span> Verify Certificate</Link>
             <Link to="/typegear"><span className="link-arrow">›</span> TypeGear Store</Link>
             <Link to="/blog"><span className="link-arrow">›</span> Blog</Link>
@@ -134,23 +133,11 @@ const Footer: React.FC = () => {
         </div>
       </div>
 
-      {/* Disclaimer Box. data-nosnippet keeps this footer text out of Google
-          snippets: for brand searches Google showed it under every sitelink
-          instead of each page's own description. It stays visible and indexed. */}
-      <div className="disclaimer-card-wrapper" data-nosnippet>
-        <div className="disclaimer-card">
-          <div className="disclaimer-header">
-            <FontAwesomeIcon icon={faExclamationTriangle} className="disclaimer-icon" />
-            <strong>Disclaimer:</strong>
-          </div>
-          <p>
-            TypingHub.in is an independent informational and typing practice platform. We are not affiliated with, authorized, or endorsed by SSC, Indian Railways, UPSC, or any Government of India organization. All trademarks, logos, and brand names belong to their respective owners and are used solely for identification, educational, informational, or affiliate purposes.
-          </p>
-        </div>
-      </div>
-
       {/* Footer Bottom Bar */}
       <div className="footer-bottom">
+        <p className="footer-disclaimer">
+          <strong>Disclaimer:</strong> TypingHub is an independent practice platform, not affiliated with any government body. Check official exam notifications for final rules.
+        </p>
         <p className="copyright">© 2026 TypingHub.in — All Rights Reserved</p>
       </div>
     </footer>

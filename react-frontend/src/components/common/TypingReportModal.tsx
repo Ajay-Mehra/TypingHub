@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faTimes, faCheckCircle, faTimesCircle, faShieldAlt, faAward,
-  faFloppyDisk, faShareNodes, faDownload, faArrowRight
+  faFloppyDisk, faShareNodes, faDownload, faArrowRight, faGraduationCap, faTicket, faClock
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 import { ForensicReport } from '../../typing/alignmentTypes';
@@ -14,10 +14,9 @@ import { currentPagePath, trackEvent } from '../../utils/analytics';
 import { newAttemptId, saveTypingResult } from '../../services/typingResults';
 import { canShareImage, downloadBlob, drawShareCard } from '../../utils/shareCard';
 import { useOptionalCourse } from '../../contexts/CourseContext';
-import { COMPLETE_COURSE_ID, getCourseRoute } from '../../utils/coursePlans';
-import { coursePassageSummary } from '../../utils/coursePassages';
+import { getCourseRoute } from '../../utils/coursePlans';
 import {
-  ReportOffer, isCoursePath, loadReportOffer, offerCourseFor, shortDate
+  ReportOffer, isCoursePath, loadReportOffer, offerCourseFor, reportRecommendation, shortDate
 } from '../../utils/reportOffer';
 import './TypingReportModal.css';
 
@@ -337,10 +336,10 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
   const showStrip = !authLoading && !isAdmin && !isAuthenticated && !stripHidden;
   const requiredWpm = Number(config?.qualificationCriteria?.minWpm) || 0;
   const gapPct = requiredWpm > 0 ? Math.max(4, Math.min(100, Math.round((summary.netWpm / requiredWpm) * 100))) : 0;
-  const offerReached = !!summary.isQualified || (requiredWpm > 0 && summary.netWpm >= requiredWpm);
-  const offerText = !offer ? '' : offer.courseId === COMPLETE_COURSE_ID
-    ? '66 guided levels in English, Hindi Remington and Hindi Inscript, from the home row to the certificate test.'
-    : `Fresh exam-pattern text every day: ${coursePassageSummary(offer.courseId)}, each scored on a sheet like this one.`;
+  const offerReached = !!summary.isQualified;
+  const recommendation = offer ? reportRecommendation({
+    courseId: offer.courseId, testName, summary, unmetCriteria: failed.map(c => c.label),
+  }) : null;
 
   const handleOfferClick = () => {
     if (!offer) return;
@@ -373,7 +372,7 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
         <div className="typing-report-fixed-header">
           <div className="typing-report-header">
             <div className="gov-portal-header-single">
-              <FontAwesomeIcon icon={faShieldAlt} className="icon-gold" style={{ marginRight: '8px' }} aria-hidden="true" />
+              <FontAwesomeIcon icon={faShieldAlt} className="report-header-icon" aria-hidden="true" />
               <span id={TITLE_ID}>TypingHub Candidate Evaluation Sheet — <strong>{testName}</strong></span>
             </div>
             <button type="button" className="typing-report-close" onClick={onClose} aria-label="Close evaluation sheet">
@@ -436,7 +435,7 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
               <FontAwesomeIcon icon={faAward} style={{ marginRight: '8px', color: '#1a365d' }} />
               Performance Summary
             </h3>
-            <div className="typing-report-grid">
+            <div className="typing-report-grid report-summary-grid">
               <div><span>Gross WPM</span><strong>{summary.grossWpm} WPM</strong></div>
               <div><span>Net WPM</span><strong>{summary.netWpm} WPM</strong></div>
               <div><span>Character Accuracy</span><strong>{summary.characterAccuracy}%</strong></div>
@@ -455,36 +454,44 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
             </p>
           </section>
 
-          {offer && (
+          {offer && recommendation && (
             <aside className="typing-report-offer" aria-label="Suggested course">
-              <img className="report-offer-logo" src="/logo192.png" alt="" width={44} height={44} />
               <div className="report-offer-body">
-                <span className="report-offer-kicker">Your next step for {testName}</span>
-                <strong className="report-offer-title">{offer.title}</strong>
-                <p className="report-offer-text">
-                  {offerReached
-                    ? `You cleared this test. Keep the speed on passages you have not seen yet. ${offerText}`
-                    : offerText}
-                </p>
-                {!offerReached && requiredWpm > 0 && (
+                <div className="report-offer-heading">
+                  <span className="report-offer-icon" aria-hidden="true"><FontAwesomeIcon icon={faGraduationCap} /></span>
+                  <div>
+                    <span className="report-offer-kicker">Your next step for {testName}</span>
+                    <strong className="report-offer-title">{offer.title}</strong>
+                  </div>
+                </div>
+                <p className="report-offer-text">{recommendation.text}</p>
+                <p className="report-offer-result">{recommendation.resultText}</p>
+                {!offerReached && requiredWpm > 0 && summary.netWpm < requiredWpm && (
                   <div className="report-offer-gap">
                     <span>{summary.netWpm} WPM</span>
                     <span className="report-offer-bar" aria-hidden="true"><i style={{ width: `${gapPct}%` }} /></span>
-                    <span><strong>{requiredWpm} WPM</strong> needed</span>
+                    <span><strong>{requiredWpm} WPM</strong> target</span>
                   </div>
                 )}
               </div>
               <div className="report-offer-price">
-                {offer.finalPrice < offer.price && <s>₹{offer.price}</s>}
-                <span className="report-offer-now">₹{offer.finalPrice}</span>
+                <div className="report-offer-amount">
+                  <span className="report-offer-now">₹{offer.finalPrice}</span>
+                  {offer.finalPrice < offer.price && <s>₹{offer.price}</s>}
+                  {offer.coupon && <span className="report-offer-discount">{offer.coupon.label}</span>}
+                </div>
                 {offer.coupon && (
-                  <span className="report-offer-code">{offer.coupon.code} · {offer.coupon.label}</span>
+                  <div className="report-offer-code">
+                    <FontAwesomeIcon icon={faTicket} aria-hidden="true" />
+                    <span>Coupon</span>
+                    <strong>{offer.coupon.code}</strong>
+                  </div>
                 )}
                 <Link to={getCourseRoute(offer.courseId)} className="report-offer-btn" onClick={handleOfferClick}>
-                  View course <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+                  {recommendation.ctaLabel} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
                 </Link>
                 {offer.coupon && (
-                  <span className="report-offer-ends">{offer.coupon.title} ends {shortDate(offer.coupon.validTo)}</span>
+                  <span className="report-offer-ends"><FontAwesomeIcon icon={faClock} aria-hidden="true" /> {offer.coupon.title} ends {shortDate(offer.coupon.validTo)}</span>
                 )}
               </div>
             </aside>

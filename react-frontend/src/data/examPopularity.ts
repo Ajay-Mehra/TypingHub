@@ -7,13 +7,14 @@
 // placed high: BSSC Inter Level (about 24,000 posts reported) and UPSSSC JA
 // (typing test reported from 13 Nov 2026) right after the four national
 // exams, then UKSSSC JA, Agniveer Clerk and MP Police ASI (new pages).
+// 29 Oct 2026 (owner): CGL and CHSL lead the exam-season priorities.
 import { EXAM_TEST_COURSE } from '../utils/examCourseMap';
 
 export const TRENDING_EXAMS: string[] = [
-  'mp-cpct',
   'ssc-cgl',
-  'rrb-ntpc',
   'ssc-chsl',
+  'mp-cpct',
+  'rrb-ntpc',
   'bssc-inter-level',
   'upsssc-ja',
   'psssb-clerk',

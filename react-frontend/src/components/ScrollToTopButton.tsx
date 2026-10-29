@@ -1,46 +1,46 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronUp } from '@fortawesome/free-solid-svg-icons';
 import { scrollToTop } from '../utils/scrollUtils';
 import './ScrollToTopButton.css';
 
-const ScrollToTopButton = () => {
+const ScrollToTopButton: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const toggleVisibility = () => {
-      if (window.pageYOffset > 250) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
+    let ticking = false;
+
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+          setIsVisible(scrollTop > 280);
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
-    window.addEventListener('scroll', toggleVisibility, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    const initialScroll = window.pageYOffset || document.documentElement.scrollTop;
+    setIsVisible(initialScroll > 280);
 
     return () => {
-      window.removeEventListener('scroll', toggleVisibility);
+      window.removeEventListener('scroll', handleScroll);
     };
   }, []);
 
-  const handleClick = () => {
-    scrollToTop();
-  };
+  if (!isVisible) return null;
 
   return (
-    <>
-      {isVisible && (
-        <button
-          className="scroll-to-top-button"
-          onClick={handleClick}
-          aria-label="Scroll to top"
-          title="Back to Top"
-        >
-          <FontAwesomeIcon icon={faChevronUp} className="scroll-arrow-icon" />
-          <span className="scroll-tooltip">Top</span>
-        </button>
-      )}
-    </>
+    <button
+      type="button"
+      className="scroll-to-top-button"
+      onClick={scrollToTop}
+      aria-label="Back to top"
+    >
+      <FontAwesomeIcon icon={faChevronUp} className="scroll-arrow-icon" aria-hidden="true" />
+    </button>
   );
 };
 

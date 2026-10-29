@@ -367,13 +367,12 @@ const TypingCourseLanding: React.FC = () => {
     "name": "Government Exam Typing Course",
     "description": "Comprehensive typing course for SSC, RRB, Police and other government exam preparation.",
     "provider": { "@type": "Organization", "name": "TypingHub", "url": "https://typinghub.in" },
-    "offers": {
+    ...(pricing.examCount > 0 ? { "offers": {
       "@type": "Offer",
       "price": String(examPlan.minPrice),
       "priceCurrency": "INR",
-      "availability": "https://schema.org/InStock",
-      "validFrom": "2026-01-01"
-    },
+      "availability": "https://schema.org/InStock"
+    } } : {}),
     "hasCourseInstance": {
       "@type": "CourseInstance",
       "courseMode": "Online",
@@ -773,8 +772,8 @@ const TypingCourseLanding: React.FC = () => {
             <div className="th-card th-feature-card blue">
               <div className="th-icon blue"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
               <span className="th-pill">Typing Course</span>
-              <h3>30 English levels + Hindi tracks</h3>
-              <p>Home row to a full exam mock, with stars for first-try accuracy and weak-key drills; Hindi Remington GAIL / Kruti Dev and Inscript tracks come with it. Core exam tests on the site stay free.</p>
+              <h3>English + two Hindi learning tracks</h3>
+              <p>Learn from the home row to a full exam mock, with stars for first-try accuracy and weak-key drills. English, Hindi Remington / Kruti Dev and Hindi Inscript tracks are included. Core exam tests on the site stay free.</p>
             </div>
             <div className="th-card th-feature-card green">
               <div className="th-icon green"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
@@ -808,6 +807,7 @@ const TypingCourseLanding: React.FC = () => {
             <p>Practise typing for government exams with structured lessons and exam-style mocks.</p>
           </div>
         </footer>
+
       </div>
     </>
   );

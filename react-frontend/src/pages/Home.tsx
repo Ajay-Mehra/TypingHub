@@ -48,6 +48,7 @@ import { HOME_FEATURED_GUIDES } from '../data/examRelatedGuides';
 import ExamCardArt from '../components/common/ExamCardArt';
 import { artForTestPath } from '../data/examCardArt';
 import { trendRankForTestPath } from '../data/examPopularity';
+import { homeExamSpotlight } from '../data/homeExamSpotlight';
 import AdSlot from '../components/common/AdSlot';
 import './Home.css';
 
@@ -707,6 +708,7 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
 }) => {
   const [customSlides, setCustomSlides] = useState<HeroSlide[]>([]);
   const [activeCoupons, setActiveCoupons] = useState<ActiveCoupon[]>([]);
+  const [examSpotlight, setExamSpotlight] = useState(homeExamSpotlight);
   const [tickerPaused, setTickerPaused] = useState(false);
   const tickerGroupRef = useRef<HTMLDivElement>(null);
   const tickerTrackRef = useRef<HTMLDivElement>(null);
@@ -736,15 +738,21 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
     };
 
     fetchTickerData();
+    // Independent of news/coupons: a slow live schedule must not delay them.
+    axios.get(`${API_CONFIG.BASE_URL}/live-exams`, { timeout: 6000 })
+      .then(response => {
+        if (isMounted) setExamSpotlight(homeExamSpotlight(response.data));
+      })
+      .catch(() => { /* The timeless practice links remain available. */ });
 
     return () => {
       isMounted = false;
     };
   }, []);
 
-  // Build ticker items from custom slides, active coupons, and competition status
+  // SSC practice and the live schedule lead; admin news/coupons follow.
   const tickerItems = useMemo(() => {
-    const items: TickerItem[] = [];
+    const items: TickerItem[] = [...examSpotlight];
 
     // Add custom slides (News & Announcements → Hero News & Slides)
     customSlides.forEach(slide => {
@@ -803,7 +811,7 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
     }
 
     return items;
-  }, [customSlides, activeCoupons, competitionStatus, onRegisterClick, onJoinClick]);
+  }, [examSpotlight, customSlides, activeCoupons, competitionStatus, onRegisterClick, onJoinClick]);
 
   const hasTicker = tickerItems.length > 0;
 
@@ -831,9 +839,8 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
         <HeroTypingMascot />
       </div>
 
-      {/* Hero ticker. The bar is always rendered so its 34px band is reserved at
-          first paint — the items arrive from the API afterwards and must not
-          push the rest of the page down (cumulative layout shift). */}
+      {/* The fixed ticker band starts with stable exam links. The API fills in
+          live times and news without pushing the rest of the page down. */}
       <div
         className={`home-hero-ticker-bar${hasTicker ? '' : ' is-empty'}${tickerPaused ? ' is-paused' : ''}`}
         {...(hasTicker
