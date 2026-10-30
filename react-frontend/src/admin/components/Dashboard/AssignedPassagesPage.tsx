@@ -16,8 +16,7 @@ import { getAccessToken } from '../../../utils/authToken';
 import { 
   TEST_CATEGORIES, 
   COURSE_CATEGORIES,
-  TestCategory,
-  CourseCategory
+  passageMatchesCategory
 } from '../../constants/passageCategories';
 
 interface Passage {
@@ -34,6 +33,9 @@ const AssignedPassagesPage: React.FC = () => {
   const [assignedPassages, setAssignedPassages] = useState<Passage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isUnassigning, setIsUnassigning] = useState(false);
+  const selectedCategoryName = [...TEST_CATEGORIES, ...COURSE_CATEGORIES]
+    .find(category => category.id === selectedTestType)?.name || selectedTestType;
   
   // Dropdown states
   const [isCourseDropdownOpen, setIsCourseDropdownOpen] = useState(false);
@@ -72,6 +74,7 @@ const AssignedPassagesPage: React.FC = () => {
   };
 
   const handleTestTypeClick = (testType: string) => {
+    if (isUnassigning) return;
     setSelectedTestType(testType);
     setIsTestDropdownOpen(false);
     setIsCourseDropdownOpen(false);
@@ -79,10 +82,13 @@ const AssignedPassagesPage: React.FC = () => {
   };
 
   const handleUnassign = async (passageId: string, testType: string) => {
-    if (!window.confirm(`Are you sure you want to unassign this passage from ${testType}?`)) {
+    if (isUnassigning) return;
+    if (!window.confirm(`Are you sure you want to unassign this passage from ${selectedCategoryName}?`)) {
       return;
     }
 
+    setIsUnassigning(true);
+    setError(null);
     try {
       const token = getAccessToken();
       if (!token) throw new Error('No authentication token found');
@@ -90,18 +96,22 @@ const AssignedPassagesPage: React.FC = () => {
       const passage = assignedPassages.find(p => p._id === passageId);
       if (!passage) throw new Error('Passage not found');
 
-      const updatedTestTypes = passage.testTypes.filter(t => t !== testType);
+      // Remove the actual stored aliases for this category only. Display labels
+      // are not stored IDs, and a free test must never match its paid course.
+      const categories = Array.from(new Set(passage.testTypes.filter(
+        category => passageMatchesCategory([category], testType)
+      )));
+      if (!categories.length) throw new Error('Assignment changed. Reload this category before trying again.');
       
-      const response = await fetch(`${API_BASE_URL}/passages/${passageId}`, {
-        method: 'PUT',
+      const response = await fetch(`${API_BASE_URL}/passages/unassign`, {
+        method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          title: passage.title,
-          content: passage.content,
-          testTypes: updatedTestTypes
+          passageId,
+          categories
         })
       });
 
@@ -110,9 +120,11 @@ const AssignedPassagesPage: React.FC = () => {
       }
 
       // Refresh the passages list
-      fetchPassagesByTestType(testType);
+      await fetchPassagesByTestType(testType);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to unassign passage');
+    } finally {
+      setIsUnassigning(false);
     }
   };
 
@@ -164,8 +176,8 @@ const AssignedPassagesPage: React.FC = () => {
                   onClick={() => setIsCourseDropdownOpen(!isCourseDropdownOpen)}
                 >
                   <div className="dropdown-header-text">
-                    {selectedTestType && COURSE_CATEGORIES.some(cat => cat.name === selectedTestType) 
-                      ? selectedTestType 
+                    {selectedTestType && COURSE_CATEGORIES.some(cat => cat.id === selectedTestType)
+                      ? selectedCategoryName
                       : 'Select Course'}
                   </div>
                   <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
@@ -187,14 +199,14 @@ const AssignedPassagesPage: React.FC = () => {
                       {filteredCourseCategories.map((category) => (
                         <div 
                           key={category.id} 
-                          className={`option-item ${selectedTestType === category.name ? 'selected' : ''}`}
+                          className={`option-item ${selectedTestType === category.id ? 'selected' : ''}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleTestTypeClick(category.name);
+                            handleTestTypeClick(category.id);
                           }}
                         >
-                          <div className={`checkbox ${selectedTestType === category.name ? 'checked' : ''}`}>
-                            {selectedTestType === category.name && (
+                          <div className={`checkbox ${selectedTestType === category.id ? 'checked' : ''}`}>
+                            {selectedTestType === category.id && (
                               <FontAwesomeIcon icon={faCheck} />
                             )}
                           </div>
@@ -219,8 +231,8 @@ const AssignedPassagesPage: React.FC = () => {
                   onClick={() => setIsTestDropdownOpen(!isTestDropdownOpen)}
                 >
                   <div className="dropdown-header-text">
-                    {selectedTestType && TEST_CATEGORIES.some(cat => cat.name === selectedTestType) 
-                      ? selectedTestType 
+                    {selectedTestType && TEST_CATEGORIES.some(cat => cat.id === selectedTestType)
+                      ? selectedCategoryName
                       : 'Select Test'}
                   </div>
                   <FontAwesomeIcon icon={faChevronDown} className="dropdown-arrow" />
@@ -242,14 +254,14 @@ const AssignedPassagesPage: React.FC = () => {
                       {filteredTestCategories.map((category) => (
                         <div 
                           key={category.id} 
-                          className={`option-item ${selectedTestType === category.name ? 'selected' : ''}`}
+                          className={`option-item ${selectedTestType === category.id ? 'selected' : ''}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleTestTypeClick(category.name);
+                            handleTestTypeClick(category.id);
                           }}
                         >
-                          <div className={`checkbox ${selectedTestType === category.name ? 'checked' : ''}`}>
-                            {selectedTestType === category.name && (
+                          <div className={`checkbox ${selectedTestType === category.id ? 'checked' : ''}`}>
+                            {selectedTestType === category.id && (
                               <FontAwesomeIcon icon={faCheck} />
                             )}
                           </div>
@@ -270,23 +282,24 @@ const AssignedPassagesPage: React.FC = () => {
         {selectedTestType && (
           <div className="form-section">
             <div className="section-title">
-              <h3>{selectedTestType} - Assigned Passages</h3>
+              <h3>{selectedCategoryName} - Assigned Passages</h3>
             </div>
 
+            {error && (
+              <div className="error-container" role="alert">
+                <FontAwesomeIcon icon={faExclamationTriangle} size="2x" />
+                <p>Error: {error}</p>
+              </div>
+            )}
             {isLoading ? (
               <div className="loading-container">
                 <LoadingSpinner text="Loading assigned passages..." />
               </div>
-            ) : error ? (
-              <div className="error-container">
-                <FontAwesomeIcon icon={faExclamationTriangle} size="2x" />
-                <p>Error: {error}</p>
-              </div>
             ) : assignedPassages.length === 0 ? (
-              <div className="empty-container">
+              !error && <div className="empty-container">
                 <FontAwesomeIcon icon={faFileAlt} size="3x" />
                 <h3>No Passages Assigned</h3>
-                <p>No passages have been assigned to {selectedTestType} yet.</p>
+                <p>No passages have been assigned to {selectedCategoryName} yet.</p>
               </div>
             ) : (
               <>
@@ -303,6 +316,7 @@ const AssignedPassagesPage: React.FC = () => {
                       <div className="passage-actions">
                         <button 
                           className="unassign-btn"
+                          disabled={isUnassigning}
                           onClick={() => handleUnassign(passage._id, selectedTestType)}
                         >
                           <FontAwesomeIcon icon={faUnlink} />

@@ -8,6 +8,7 @@ The user requested a reusable project study on 2026-09-08 to avoid repeating bro
 - Before editing, check current changes and the relevant source files. Reuse the study to narrow reads; do not promise to edit safely without reading changed code.
 - Keep study notes current after meaningful changes. `docs/refresh-project-index.ps1` regenerates the static inventory without running the application.
 - `docs/` is gitignored. These notes exist in this local workspace and will not automatically follow a clone or deployment. Do not infer architecture from placeholder examples in older docs.
+- Passage policy (owner, 31 Oct 2026): paid courses must use distinct actual content; changing a title alone does not make a shared text unique. An exam's own free test may deliberately offer three samples from its own paid course (one Easy, Medium and Hard). Create separate free-only records for these samples: never add a free category to a paid record, because the public API excludes every record with a paid assignment. Preserve source attribution and label judgment excerpts separately from actual previous-year typing papers. Check content hashes before future imports; the current API does not globally enforce cross-course uniqueness. Do not mass-unassign legacy shared inventory without a current complete export.
 
 ## Compact orientation (updated 2026-10-17, base commit 5b2117e)
 
