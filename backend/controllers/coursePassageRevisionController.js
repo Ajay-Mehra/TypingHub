@@ -8,6 +8,9 @@ const { passageSourceFields } = require('../utils/passageSource');
 const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const validTitle = title => typeof title === 'string' && title.trim() === title && title.length >= 3 && title.length <= 200 && !/[<>{}[\]\\|`~@#$%^*+=]/.test(title);
 const belongs = (row, courseId) => (row.testTypes || []).some(category => coursePassageCourseId(category) === courseId);
+// A request is bounded, but a course is not capped at 200 English / 100 Hindi.
+// Match the normal bulk-import batch size; larger libraries can grow in batches.
+const MAX_REVISION_BATCH = 1000;
 
 /** Authenticated, course-scoped replacement of a passage set. No deletion or
  * cross-course reassignment. Preview first; originals are returned as backup.
@@ -28,8 +31,11 @@ async function coursePassageRevision(req, res) {
     }
     const additions = revision.additions;
     const removals = revision.unassign;
-    if (!additions.length || additions.length + removals.length > 500 || removals.length > additions.length) {
-      return res.status(400).json({ message: 'A revision needs new passages, at most 500 operations, and cannot retire more passages than it adds.' });
+    // A reviewed full replacement can consolidate a larger old set. It still
+    // has to account for every current course passage and each content hash.
+    if (!additions.length || additions.length > MAX_REVISION_BATCH || removals.length > MAX_REVISION_BATCH ||
+        (removals.length > additions.length && revision.requireOriginalSet !== true)) {
+      return res.status(400).json({ message: 'A revision needs 1–1000 additions and at most 1000 unassignments per batch. Retiring more passages than it adds requires a full replacement from the current course export.' });
     }
     const titles = new Set();
     for (const item of [...additions, ...removals]) {
