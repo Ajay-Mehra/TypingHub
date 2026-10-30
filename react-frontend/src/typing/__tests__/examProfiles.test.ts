@@ -17,6 +17,24 @@ const base: EvaluationInput = {
 };
 
 describe('exam evaluation profiles', () => {
+  it('judges DEST practice by completion, time and training accuracy rather than rounded WPM', () => {
+    const evaluation = { profile: { kind: 'completion' as const, source: 'DEST practice' }, fixedWindow: true, practiceTarget: true };
+    const complete = { ...base, timeSeconds: 900, timeLimitSeconds: 900, passageFinished: true, totalTypedWords: 400, weightedMistakes: 0, netWpm: 26, characterAccuracy: 100, minWpm: 27, minAccuracy: 98 };
+    const result = evaluateAttempt(complete, evaluation);
+    expect(result.isQualified).toBe(true);
+    expect(result.criteria.map(c => c.label)).toEqual(['Passage completion', 'Practice accuracy', 'Practice word errors', 'Time used']);
+    expect(result.formulaNote).toContain("not SSC's");
+    expect(result.detail).toContain('practice target');
+    expect(evaluateAttempt({ ...complete, passageFinished: false, netWpm: 60 }, evaluation).isQualified).toBe(false);
+    expect(evaluateAttempt({ ...complete, passageFinished: undefined, totalTypedWords: 999 }, evaluation).isQualified).toBe(false);
+    expect(evaluateAttempt({ ...complete, characterAccuracy: 97.9 }, evaluation).isQualified).toBe(false);
+    expect(evaluateAttempt({ ...complete, timeSeconds: 903 }, evaluation).isQualified).toBe(false);
+    expect(evaluateAttempt({ ...complete, timeSeconds: 0 }, evaluation).isQualified).toBe(false);
+    expect(evaluateAttempt({ ...complete, timeSeconds: 720 }, evaluation).isQualified).toBe(true);
+    expect(evaluateAttempt({ ...complete, totalTypedWords: 2, weightedMistakes: 398 }, evaluation).isQualified).toBe(false);
+    expect(evaluateAttempt({ ...complete, totalTypedWords: 395, weightedMistakes: 5 }, evaluation).isQualified).toBe(true);
+    expect(evaluateAttempt({ ...complete, weightedMistakes: 9 }, evaluation).isQualified).toBe(false);
+  });
   it('keeps the generic rule for pages without a profile', () => {
     const r = evaluateAttempt(base);
     expect(r.isQualified).toBe(true);

@@ -4,7 +4,16 @@ const Passage = require('../models/Passage');
 const { passageSourceFields } = require('../utils/passageSource');
 
 async function runPassageMetadataTests() {
+  assert.deepEqual(passageSourceFields({practiceSource:'original-practice'}), {practiceSource:'original-practice'});
+  const original = new Passage({ title: 'Original general practice', content: 'A new training passage.', practiceSource: 'original-practice' });
+  await original.validate();
+  assert.equal(original.practiceSource, 'original-practice');
   const attributed = {practiceSource:'official-judgment',source:{url:'https://delhihighcourt.nic.in/app/showFileJudgment/test.pdf',title:'Court record',pages:'2-4'}};
+  const sscPast = {practiceSource:'previous-year-typing',source:{url:'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/example.pdf',title:'Source-validation test fixture, not an actual paper',pages:'1',exam:'SSC CGL',testDate:'Example date'}};
+  assert.equal(passageSourceFields(sscPast).source.exam,'SSC CGL');
+  assert.throws(()=>passageSourceFields({...sscPast,source:{...sscPast.source,url:'https://ssc.gov.in.evil.example/paper.pdf'}}),/official HTTPS/);
+  assert.throws(()=>passageSourceFields({...sscPast,practiceSource:'official-judgment'}),/Delhi High Court/);
+  assert.throws(()=>passageSourceFields({...sscPast,source:{...sscPast.source,testDate:''}}),/exam and actual test date/);
   assert.equal(passageSourceFields(attributed).source.pages,'2-4');
   assert.throws(()=>passageSourceFields({...attributed,source:{...attributed.source,url:'https://evil.example/test.pdf'}}),/Delhi High Court/);
   assert.throws(()=>passageSourceFields({...attributed,source:{...attributed.source,url:'javascript:alert(1)'}}),/Delhi High Court/);

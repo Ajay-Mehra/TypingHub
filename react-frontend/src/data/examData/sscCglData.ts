@@ -96,14 +96,14 @@ export const sscCglData: ExamInfoData = {
       },
       {
         "category": "Practice result",
-        "requirement": "Net WPM and accuracy from this tool",
+        "requirement": "Whole passage within 15 minutes; 98% character accuracy; at most 2% weighted word errors",
         "statusBadge": {
           "text": "Not official marks",
           "type": "blue"
         }
       }
     ],
-    "tableFooter": "There is no universal 20%, 25% or 30% error allowance presented here. Use the cutoff and evaluation instructions for your actual recruitment.",
+    "tableFooter": "The 98% character accuracy and 2% weighted word-error limits are TypingHub training targets, not SSC's error-percentage formula or category/post cutoffs. About 2,000 characters in 15 minutes is roughly 26.7 five-character words per minute; rounded WPM is not a separate qualification rule here.",
     "notes": [
       {
         "text": "A practice pass does not establish eligibility for any SSC post."
@@ -207,7 +207,7 @@ export const sscCglData: ExamInfoData = {
       { num: 1, title: 'Accuracy first', text: 'Aim for less than 5% errors before trying to increase speed' },
       { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions' },
       { num: 3, title: 'Touch typing', text: 'Learn home row position and avoid looking at the keyboard' },
-      { num: 4, title: 'Target speed', text: 'Aim for 35–40 WPM for comfortable qualification' },
+      { num: 4, title: 'Target speed', text: 'Build towards 35–40 WPM as a personal training buffer while preserving accuracy; this is not an SSC cutoff.' },
       { num: 5, title: 'Mock tests', text: 'Practice full 15-minute timed sessions regularly' }
     ],
     col2Title: 'Content & Keyboard Tips',
@@ -215,7 +215,7 @@ export const sscCglData: ExamInfoData = {
       { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing' },
       { num: 2, title: 'Special characters', text: 'Practice commas, full stops, apostrophes, and capital letters' },
       { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses' },
-      { num: 4, title: 'Familiar content', text: 'Practice with government-style passages — similar to actual DEST content' },
+      { num: 4, title: 'Varied content', text: 'Use general English and formal reports, then add numeric drills. Difficulty labels estimate typing effort; they do not predict the next examination passage.' },
       { num: 5, title: 'Error correction', text: 'Practice using Backspace efficiently without breaking rhythm' }
     ]
   },
@@ -348,7 +348,11 @@ export const sscCglData: ExamInfoData = {
     },
     {
       "q": "Does TypingHub use the official SSC marking system?",
-      "a": "The report is TypingHub practice feedback. Character alignment, net speed and practice thresholds do not certify your SSC score or qualification."
+      "a": "The report is TypingHub practice feedback. It checks passage completion within 15 minutes, at least 98% character accuracy and at most 2% weighted word errors against the reference word count. The accuracy and error limits are training targets, not SSC's category/post cutoffs. Net WPM remains feedback rather than a separate qualifying threshold."
+    },
+    {
+      "q": "Are these authenticated SSC CGL previous-year passages?",
+      "a": "Passages marked Original practice are independently prepared training material. They follow the official approximate length and duration, but are not claimed to be SSC previous-year papers. A genuine past paper needs a verifiable examination source, year and shift before it receives a previous-year label."
     },
     {
       "q": "How should I improve if I finish slowly?",
@@ -368,8 +372,8 @@ export const sscCglData: ExamInfoData = {
     { title: '2000 Key Depressions Test', sub: 'DEST standard in WPM', path: '/2000-key-depressions-typing-test' }
   ],
   disclaimer: {
-    "text": "Independent preparation guidance. Source checked 30 September 2026: the SSC URL below currently serves the CGL 2026 notice, despite its filename. Read paragraphs 13.9.9–13.9.10 and the applicable regional instructions. Later notices and corrigenda take precedence.",
-    "officialUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2025.pdf",
+    "text": "Independent preparation guidance. SSC CGL 2026 notice checked 31 October 2026, paragraphs 13.9.9–13.9.10: about 2,000 key depressions in 15 minutes; qualifying, with post-specific higher standards and defined accommodations. Later notices, evaluation guidelines and regional instructions take precedence. Original practice material is not an authenticated previous-year paper.",
+    "officialUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf",
     "officialLabel": "SSC CGL notice — DEST provisions"
   },
 };

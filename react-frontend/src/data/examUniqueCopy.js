@@ -7,8 +7,8 @@
 const examUniqueCopy = {
   'ssc-cgl-test': {
     "heading": "SSC CGL DEST",
-    "pageTitle": "SSC CGL DEST Typing Test 2026 [TCS iON Pattern] — Free 2000 Keys Mock | TypingHub",
-    "description": "Free SSC CGL DEST typing test practice 2026: 15-minute 2,000 key depressions (27 WPM). Real TCS iON layout, gross/net speed and official SSC error calculation.",
+    "pageTitle": "SSC CGL DEST Typing Test 2026 — Free 2000 Keys Practice | TypingHub",
+    "description": "Practise SSC CGL DEST with English passages of about 2,000 characters, a 15-minute timer, coloured difficulty levels, completion tracking and detailed practice error reports.",
     "whatDiffers": [
       "DEST is a longer data-entry task than CHSL LDC/JSA typing: the cited CGL notice specifies about 2000 key depressions over 15 minutes.",
       "DEST is qualifying and applies to all CGL posts under the cited notice, with specific exemption conditions. Higher standards apply to some posts.",

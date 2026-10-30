@@ -1,18 +1,20 @@
-const PRACTICE_SOURCES = ['original-fictional', 'official-judgment', 'previous-year-typing'];
+const PRACTICE_SOURCES = ['original-fictional', 'original-practice', 'official-judgment', 'previous-year-typing'];
 
-// Only allow court-hosted source links, never javascript URLs or arbitrary
+// Only allow authority-hosted source links, never javascript URLs or arbitrary
 // user-controlled hosts. A source label records admin attribution; it is not
 // an automatic authenticity judgement by this endpoint.
 function passageSourceFields(item) {
   if (!item.practiceSource) return {};
   if (!PRACTICE_SOURCES.includes(item.practiceSource)) throw new Error('Unknown passage source type.');
-  if (item.practiceSource === 'original-fictional') return { practiceSource: item.practiceSource };
+  if (['original-fictional', 'original-practice'].includes(item.practiceSource)) return { practiceSource: item.practiceSource };
   const source = item.source;
   if (!source || typeof source.url !== 'string') throw new Error('An attributed passage needs an official source link.');
   let url;
   try { url = new URL(source.url); } catch { throw new Error('Invalid passage source URL.'); }
-  if (url.protocol !== 'https:' || !['delhihighcourt.nic.in', 'www.delhihighcourt.nic.in'].includes(url.hostname) || url.username || url.password || url.port || !/\.pdf(?:\/|$)/i.test(url.pathname)) {
-    throw new Error('Use the HTTPS Delhi High Court PDF source URL.');
+  const hosts = ['delhihighcourt.nic.in', 'www.delhihighcourt.nic.in'];
+  if (item.practiceSource === 'previous-year-typing') hosts.push('ssc.gov.in', 'www.ssc.gov.in', 'ssc.nic.in', 'www.ssc.nic.in', 'doc.ssc.nic.in');
+  if (url.protocol !== 'https:' || !hosts.includes(url.hostname) || url.username || url.password || url.port || !/\.pdf(?:\/|$)/i.test(url.pathname)) {
+    throw new Error(item.practiceSource === 'previous-year-typing' ? 'Use an official HTTPS SSC or Delhi High Court PDF source URL.' : 'Use the HTTPS Delhi High Court PDF source URL.');
   }
   const clean = {};
   for (const [key, max] of Object.entries({ title: 300, pages: 40, exam: 150, testDate: 80, note: 600 })) {

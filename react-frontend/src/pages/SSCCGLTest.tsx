@@ -3,15 +3,15 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { sscCglData } from '../data/examData/sscCglData';
+import { SSC_CGL_EVALUATION, SSC_CGL_PRACTICE_CRITERIA } from '../utils/sscCglPractice';
 
 const config = {
   testName: 'SSC CGL',
   timeLimit: 900,
   passageCategory: 'SSC CGL',
-  qualificationCriteria: {
-    minWpm: 27,
-    minAccuracy: 85
-  }
+  qualificationCriteria: SSC_CGL_PRACTICE_CRITERIA,
+  evaluation: SSC_CGL_EVALUATION,
+  showPassageLibrary: true,
 };
 
 const SSCCGLTest: React.FC = () => {
@@ -19,7 +19,7 @@ const SSCCGLTest: React.FC = () => {
     <div id="ssc-cgl-test-page">
       <Helmet>
         <title>SSC CGL Typing Test 2026 (DEST) — Free 2000 Keystrokes Mock Test | TypingHub</title>
-        <meta name="description" content="Free SSC CGL DEST typing test practice 2026: 15-minute 2,000 key depressions (27 WPM). Real TCS iON layout, gross/net speed and official SSC error calculation." />
+        <meta name="description" content="Practise SSC CGL DEST with English passages of about 2,000 characters, a 15-minute timer, coloured difficulty levels, completion tracking and detailed practice error reports." />
         <meta name="keywords" content="SSC CGL typing test, DEST practice, SSC CGL DEST online, free typing test SSC, Tax Assistant typing, SSC CGL typing speed" />
         <link rel="canonical" href="https://typinghub.in/ssc-cgl-test" />
         <meta property="og:title" content="SSC CGL Typing Test 2026 (DEST) — Free 2000 Keystrokes Mock Test | TypingHub" />

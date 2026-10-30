@@ -110,6 +110,8 @@ const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, on
           </li>)}
         </ul> : <p className="th-passage-empty" role="status">No passages match these filters</p>}
         <p className="th-passage-library-note">Passages are ordered Easy → Medium → Hard. Difficulty estimates typing effort, not an exam cut-off. New and updated content is marked for 14 days.</p>
+        {selected?.content && <p className="th-passage-library-note">Selected passage: {selected.content.length.toLocaleString('en-IN')} characters including spaces. This reference length is different from the number of physical keys you press while correcting mistakes.</p>}
+        {selected?.practiceSource === 'original-practice' && <p className="th-passage-library-note">Original practice passage, prepared for training. It is not an authenticated previous-year examination paper.</p>}
         {selected?.practiceSource === 'original-fictional' && <p className="th-passage-library-note">Original practice scenario: its case numbers, parties and facts are fictional. It is not a past examination paper or a reported judgment.</p>}
         {selected?.source && <p className="th-passage-library-note">
           <a href={selected.source.url} target="_blank" rel="noopener noreferrer">Official source · PDF page {selected.source.pages}</a>

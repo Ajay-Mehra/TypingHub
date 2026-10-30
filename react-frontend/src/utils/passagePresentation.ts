@@ -1,16 +1,17 @@
 export interface PassageDetails {
   title?: string;
+  content?: string;
   difficulty?: 'easy' | 'medium' | 'hard';
   wordCount?: number;
   language?: 'english' | 'hindi';
   contentCreatedAt?: string;
   contentUpdatedAt?: string;
-  practiceSource?: 'original-fictional' | 'official-judgment' | 'previous-year-typing';
+  practiceSource?: 'original-fictional' | 'original-practice' | 'official-judgment' | 'previous-year-typing';
   source?: { url: string; title: string; pages: string; exam?: string; testDate?: string; note?: string };
 }
 
 export const DIFFICULTY_LABELS = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
-export const SOURCE_LABELS = { 'original-fictional': 'Original mock', 'official-judgment': 'Judgment extract', 'previous-year-typing': 'Previous-year matter' };
+export const SOURCE_LABELS = { 'original-fictional': 'Original mock', 'original-practice': 'Original practice', 'official-judgment': 'Judgment extract', 'previous-year-typing': 'Previous-year matter' };
 export function passageChoiceOrder(a: { passage: PassageDetails; index: number }, b: { passage: PassageDetails; index: number }): number {
   const rank = { easy: 0, medium: 1, hard: 2 };
   return (a.passage.difficulty ? rank[a.passage.difficulty] : 3) - (b.passage.difficulty ? rank[b.passage.difficulty] : 3) || a.index - b.index;

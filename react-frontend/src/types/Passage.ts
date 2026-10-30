@@ -8,7 +8,7 @@ export interface Passage {
   contentCreatedAt?: string;
   contentUpdatedAt?: string;
   contentHash?: string;
-  practiceSource?: 'original-fictional' | 'official-judgment' | 'previous-year-typing';
+  practiceSource?: 'original-fictional' | 'original-practice' | 'official-judgment' | 'previous-year-typing';
   source?: { url: string; title: string; pages: string; exam?: string; testDate?: string; note?: string };
   assignedTo?: string[];
   testType?: string;

@@ -22,6 +22,7 @@ export type EvaluationProfile =
   | { kind: 'generic' }
   | { kind: 'allowance'; allowancePct: number; wordsPerMistake: number; source: string }
   | { kind: 'nwpm'; source: string }
+  | { kind: 'completion'; source: string; maxMistakePct?: number }
   | { kind: 'mistakePct'; maxPct: number; source: string };
 
 export interface ExamEvaluation {
@@ -114,7 +115,23 @@ export function evaluateAttempt(input: EvaluationInput, evaluation: ExamEvaluati
   let criteria: EvaluationCriterion[];
   let formulaNote: string;
 
-  if (profile.kind === 'allowance') {
+  if (profile.kind === 'completion') {
+    // DEST specifies a passage, not a universal rounded WPM cut-off. A short,
+    // perfect 2,000-key passage must not fail merely because WPM rounds down.
+    // Accuracy here is explicitly a training target, not SSC's error formula.
+    const referenceWords = input.passageWords && input.passageWords > 0 ? input.passageWords : input.totalTypedWords;
+    const finished = input.passageFinished === true && referenceWords > 0 && input.totalTypedWords >= referenceWords * 0.9;
+    const errorPct = referenceWords > 0 ? input.weightedMistakes / referenceWords * 100 : 100;
+    const maxMistakePct = profile.maxMistakePct ?? 2;
+    const limit = input.timeLimitSeconds ?? 900;
+    criteria = [
+      { label: 'Passage completion', achieved: finished ? 'Complete' : 'Incomplete', required: 'Whole passage', met: finished },
+      { label: 'Practice accuracy', achieved: `${input.characterAccuracy}%`, required: `${input.minAccuracy}%`, met: input.characterAccuracy >= input.minAccuracy },
+      { label: 'Practice word errors', achieved: `${round2(errorPct)}%`, required: `At most ${maxMistakePct}%`, met: errorPct <= maxMistakePct },
+      { label: 'Time used', achieved: formatDuration(input.timeSeconds), required: `Within ${formatDuration(limit)}`, met: input.timeSeconds > 0 && input.timeSeconds <= limit + 2 },
+    ];
+    formulaNote = `${profile.source}: finish the reference passage within ${formatDuration(limit)}, with at least ${input.minAccuracy}% character accuracy and at most ${maxMistakePct}% weighted word errors (mistakes ÷ reference words × 100). These are TypingHub training targets, not SSC's category/post cutoffs or official marks. WPM is feedback, not a separate qualifying cut-off. Full/half mistakes remain practice analysis.`;
+  } else if (profile.kind === 'allowance') {
     // Words are key depressions ÷ 5, as in the CBTST/skill-test notices, and
     // speed is over the test's own minutes (CSIR: "words ÷ 10 minutes"), so
     // finishing early does not inflate it.

@@ -628,7 +628,9 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
               <div className="gov-control-badge">
                 {ICON_SHIELD_ALT_GOLD}
                 <span>Evaluation Panel</span>
-                <span className="badge-benchmark">({criteria.minWpm} WPM • {criteria.minAccuracy}% Target)</span>
+                <span className="badge-benchmark">{config.evaluation?.profile?.kind === 'completion'
+                  ? `(Complete • ${criteria.minAccuracy}% Target)`
+                  : `(${criteria.minWpm} WPM • ${criteria.minAccuracy}% Target)`}</span>
               </div>
             </div>
 

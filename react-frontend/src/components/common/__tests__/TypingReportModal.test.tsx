@@ -63,7 +63,7 @@ const Harness: React.FC<{
   signedIn: boolean;
   path?: string;
   result?: typeof report;
-  testConfig?: typeof config;
+  testConfig?: typeof config & { evaluation?: { practiceTarget?: boolean } };
   language?: 'english' | 'hindi';
   admin?: boolean;
 }> = ({ signedIn, path = '/', result = report, testConfig = config, language = 'english', admin = false }) => {
@@ -107,6 +107,13 @@ const openSheet = () => {
   fireEvent.click(opener);
   return opener;
 };
+
+test('a practice-target report never labels its outcome as official qualification', () => {
+  render(<Harness signedIn={false} testConfig={{ ...config, testName: 'SSC CGL', evaluation: { practiceTarget: true } }} />);
+  openSheet();
+  expect(screen.getByText('Practice target met')).toBeTruthy();
+  expect(screen.queryByText('Qualified')).toBeNull();
+});
 
 test('is a labelled modal dialog that takes focus, traps Tab, closes on Escape and restores focus', async () => {
   const { container } = render(<Harness signedIn={false} />);

@@ -8,6 +8,15 @@ const passages = [
   { title: '3. Filing note', difficulty: 'medium' as const },
 ];
 
+test('original general practice has a clear source label and reference-character count', () => {
+  render(<PassageLibrary passages={[{title:'1. A public-service report',content:'A'.repeat(2000),difficulty:'easy',practiceSource:'original-practice'}]} selectedIndex={0} disabled={false} onChange={jest.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Open passage library' }));
+  expect(screen.getByText(/2,000 characters including spaces/)).toBeTruthy();
+  expect(screen.getByText(/not an authenticated previous-year/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText('Source'),{target:{value:'original-practice'}});
+  expect(screen.getByRole('list', { name: 'Choose a passage' }).children).toHaveLength(1);
+});
+
 test('filters preserve the original selected index and disclose fictional practice', () => {
   const onChange = jest.fn();
   render(<PassageLibrary passages={passages} selectedIndex={1} disabled={false} onChange={onChange} />);

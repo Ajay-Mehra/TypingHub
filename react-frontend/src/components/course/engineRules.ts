@@ -39,6 +39,12 @@ export function explainProfile(p: EvaluationProfile | undefined): string[] {
       'A wrong word earns nothing, and there is no separate deduction.',
     ];
   }
+  if (p.kind === 'completion') {
+    return [
+      'Complete the reference passage within the selected time and meet the displayed character-accuracy and word-error training targets.',
+      'WPM is practice feedback. This target does not reproduce SSC category/post error cutoffs or certify official qualification.',
+    ];
+  }
   return [
     `Mistakes are counted per word (full 1, half ½) and may not exceed ${p.maxPct}% of the words you type.`,
     'Net speed must also reach the cut-off.',

@@ -57,14 +57,31 @@ function attemptCriterion(input, fixedWindow) {
     };
 }
 function evaluateAttempt(input, evaluation = {}) {
-    var _a, _b;
+    var _a, _b, _c, _d;
     const profile = (_a = evaluation.profile) !== null && _a !== void 0 ? _a : { kind: 'generic' };
     const fixedWindow = !!evaluation.fixedWindow;
     const minutes = input.timeSeconds > 0 ? Math.max(input.timeSeconds / 60, 1 / 60) : 0;
     const attempt = attemptCriterion(input, fixedWindow);
     let criteria;
     let formulaNote;
-    if (profile.kind === 'allowance') {
+    if (profile.kind === 'completion') {
+        // DEST specifies a passage, not a universal rounded WPM cut-off. A short,
+        // perfect 2,000-key passage must not fail merely because WPM rounds down.
+        // Accuracy here is explicitly a training target, not SSC's error formula.
+        const referenceWords = input.passageWords && input.passageWords > 0 ? input.passageWords : input.totalTypedWords;
+        const finished = input.passageFinished === true && referenceWords > 0 && input.totalTypedWords >= referenceWords * 0.9;
+        const errorPct = referenceWords > 0 ? input.weightedMistakes / referenceWords * 100 : 100;
+        const maxMistakePct = (_b = profile.maxMistakePct) !== null && _b !== void 0 ? _b : 2;
+        const limit = (_c = input.timeLimitSeconds) !== null && _c !== void 0 ? _c : 900;
+        criteria = [
+            { label: 'Passage completion', achieved: finished ? 'Complete' : 'Incomplete', required: 'Whole passage', met: finished },
+            { label: 'Practice accuracy', achieved: `${input.characterAccuracy}%`, required: `${input.minAccuracy}%`, met: input.characterAccuracy >= input.minAccuracy },
+            { label: 'Practice word errors', achieved: `${round2(errorPct)}%`, required: `At most ${maxMistakePct}%`, met: errorPct <= maxMistakePct },
+            { label: 'Time used', achieved: formatDuration(input.timeSeconds), required: `Within ${formatDuration(limit)}`, met: input.timeSeconds > 0 && input.timeSeconds <= limit + 2 },
+        ];
+        formulaNote = `${profile.source}: finish the reference passage within ${formatDuration(limit)}, with at least ${input.minAccuracy}% character accuracy and at most ${maxMistakePct}% weighted word errors (mistakes ÷ reference words × 100). These are TypingHub training targets, not SSC's category/post cutoffs or official marks. WPM is feedback, not a separate qualifying cut-off. Full/half mistakes remain practice analysis.`;
+    }
+    else if (profile.kind === 'allowance') {
         // Words are key depressions ÷ 5, as in the CBTST/skill-test notices, and
         // speed is over the test's own minutes (CSIR: "words ÷ 10 minutes"), so
         // finishing early does not inflate it.
@@ -114,7 +131,7 @@ function evaluateAttempt(input, evaluation = {}) {
             : `All ${input.testName} qualifying criteria met.`;
     }
     else if (failed.length === 1 && failed[0].label === 'Attempt length' && fixedWindow) {
-        detail = `Submitted before the ${formatDuration((_b = input.timeLimitSeconds) !== null && _b !== void 0 ? _b : 0)} window ended: ${input.testName} scores the full time or the whole passage.`;
+        detail = `Submitted before the ${formatDuration((_d = input.timeLimitSeconds) !== null && _d !== void 0 ? _d : 0)} window ended: ${input.testName} scores the full time or the whole passage.`;
     }
     else if (failed.length === 1) {
         detail = evaluation.practiceTarget

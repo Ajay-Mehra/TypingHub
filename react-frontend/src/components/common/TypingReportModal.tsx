@@ -28,6 +28,7 @@ interface TypingReportModalProps {
     testName: string;
     timeLimit: number;
     passageCategory: string;
+    evaluation?: { practiceTarget?: boolean; profile?: { kind: string } };
     qualificationCriteria: {
       minWpm: number;
       minAccuracy: number;
@@ -385,11 +386,15 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
               <div className="qualify-status-text">
                 <div className="status-main-title">
                   <FontAwesomeIcon icon={summary.isQualified ? faCheckCircle : faTimesCircle} aria-hidden="true" />
-                  {summary.isQualified ? 'Qualified' : 'Not Qualified'}
+                  {config?.evaluation?.practiceTarget
+                    ? summary.isQualified ? 'Practice target met' : 'Practice target not met'
+                    : summary.isQualified ? 'Qualified' : 'Not Qualified'}
                 </div>
                 <span className="typing-report-qualify-detail">
                   {evaluation
                     ? evaluation.detail
+                    : config?.evaluation?.practiceTarget
+                      ? summary.isQualified ? `This page's ${testName} practice target is met.` : `This page's ${testName} practice target is not met yet.`
                     : summary.isQualified
                       ? `All ${testName} qualifying criteria met.`
                       : failed.length === 1
@@ -466,7 +471,7 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
                 </div>
                 <p className="report-offer-text">{recommendation.text}</p>
                 <p className="report-offer-result">{recommendation.resultText}</p>
-                {!offerReached && requiredWpm > 0 && summary.netWpm < requiredWpm && (
+                {config?.evaluation?.profile?.kind !== 'completion' && !offerReached && requiredWpm > 0 && summary.netWpm < requiredWpm && (
                   <div className="report-offer-gap">
                     <span>{summary.netWpm} WPM</span>
                     <span className="report-offer-bar" aria-hidden="true"><i style={{ width: `${gapPct}%` }} /></span>
