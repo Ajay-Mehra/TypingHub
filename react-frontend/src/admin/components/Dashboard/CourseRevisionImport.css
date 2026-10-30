@@ -1,0 +1,60 @@
+/* Portal escapes the directory's scaled/animated containers. Only the title
+   review body scrolls; backup/apply controls stay inside the viewport. */
+.course-revision-overlay { box-sizing: border-box; }
+.course-revision-modal {
+  min-height: 0 !important;
+  max-height: calc(100dvh - 48px) !important;
+  overflow: hidden !important;
+  color: #172d4d;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.course-revision-modal .modal-header-modern,
+.course-revision-modal .modal-actions-modern { flex-shrink: 0; }
+.course-revision-modal .modal-header-modern button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #c5d2e4;
+  border-radius: 6px;
+  background: #fff;
+  color: #172d4d;
+  font-size: 20px;
+  cursor: pointer;
+}
+.course-revision-modal .modal-actions-modern button,
+.course-revision-modal .modal-body-modern > button {
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid #c5d2e4;
+  border-radius: 6px;
+  background: #fff;
+  color: #172d4d;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.course-revision-modal .modal-actions-modern button { flex: 1; }
+.course-revision-modal .modal-actions-modern button:last-child {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+.course-revision-modal button:disabled { opacity: .5; cursor: not-allowed; }
+.course-revision-modal button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.course-revision-modal .modal-body-modern {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.course-revision-modal input[type="file"] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}

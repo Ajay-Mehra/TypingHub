@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { API_CONFIG } from '../../../config/api';
 import { getAccessToken } from '../../../utils/authToken';
+import './CourseRevisionImport.css';
 
 interface Preview {
   digest: string;
@@ -66,7 +68,7 @@ const CourseRevisionImport: React.FC<{ onApplied: () => void }> = ({ onApplied }
   };
   return <>
     <button type="button" className="directory-top-btn directory-import-btn" onClick={() => setOpen(true)}>Course revision</button>
-    {open && <div className="modal-overlay"><section ref={dialogRef} className="modal-content export-modal-modern" role="dialog" aria-modal="true" aria-labelledby="course-revision-title">
+    {open && createPortal(<div className="modal-overlay course-revision-overlay"><section ref={dialogRef} className="modal-content export-modal-modern course-revision-modal" role="dialog" aria-modal="true" aria-labelledby="course-revision-title">
       <div className="modal-header-modern"><h3 id="course-revision-title">Apply course passage revision</h3><button type="button" disabled={busy} onClick={() => setOpen(false)} aria-label="Close course revision">×</button></div>
       <div className="modal-body-modern">
         <p>Upload a TypingHub revision JSON, preview its exact additions and unassignments, then save the backup before applying. Other course assignments are preserved.</p>
@@ -92,7 +94,7 @@ const CourseRevisionImport: React.FC<{ onApplied: () => void }> = ({ onApplied }
         <button type="button" disabled={busy || !revision} onClick={() => request(false)}>Preview revision</button>
         <button type="button" disabled={busy || !preview || !backupSaved} onClick={() => request(true)}>{busy ? 'Working…' : 'Apply reviewed revision'}</button>
       </div>
-    </section></div>}
+    </section></div>, document.body)}
   </>;
 };
 export default CourseRevisionImport;
