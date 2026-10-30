@@ -42,6 +42,9 @@ import './ViewPassages.css';
 import './AssignPassage.css'; // Import assign styles for import category dropdown
 import { Passage } from '../../../types/Passage';
 import { API_CONFIG } from '../../../config/api';
+import CourseRevisionImport from './CourseRevisionImport';
+import { compareManagedPassages, PassageSortField } from '../../../utils/passageManagement';
+import { DIFFICULTY_LABELS, SOURCE_LABELS } from '../../../utils/passagePresentation';
 import {
   TEST_CATEGORIES,
   COURSE_CATEGORIES,
@@ -86,7 +89,7 @@ interface FilterOptions {
 }
 
 interface SortOptions {
-  field: 'title' | 'content' | 'createdAt' | 'wordCount';
+  field: PassageSortField;
   direction: 'asc' | 'desc';
 }
 
@@ -180,8 +183,8 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
     isActive: ''
   });
   const [sortOptions, setSortOptions] = useState<SortOptions>({
-    field: 'createdAt',
-    direction: 'desc'
+    field: 'title',
+    direction: 'asc'
   });
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -306,25 +309,8 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
 
         // Apply sorting
         filtered.sort((a, b) => {
-          let aValue: any = a[sortOptions.field];
-          let bValue: any = b[sortOptions.field];
-
-          if (sortOptions.field === 'wordCount') {
-            aValue = aValue || 0;
-            bValue = bValue || 0;
-          } else if (sortOptions.field === 'createdAt') {
-            aValue = new Date(aValue).getTime();
-            bValue = new Date(bValue).getTime();
-          } else {
-            aValue = String(aValue || '').toLowerCase();
-            bValue = String(bValue || '').toLowerCase();
-          }
-
-          if (sortOptions.direction === 'asc') {
-            return aValue > bValue ? 1 : -1;
-          } else {
-            return aValue < bValue ? 1 : -1;
-          }
+          const order = compareManagedPassages(a, b, sortOptions.field);
+          return sortOptions.direction === 'asc' ? order : -order;
         });
 
         setFilteredPassages(filtered);
@@ -681,6 +667,15 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
       title: passage.title,
       content: passage.content,
       categories: getUniqueDisplayCategories(passage.testTypes),
+      testTypes: passage.testTypes,
+      _id: passage._id,
+      difficulty: passage.difficulty,
+      language: passage.language,
+      contentHash: passage.contentHash,
+      contentCreatedAt: passage.contentCreatedAt,
+      contentUpdatedAt: passage.contentUpdatedAt,
+      practiceSource: passage.practiceSource,
+      source: passage.source,
       createdAt: passage.createdAt
     }));
 
@@ -857,6 +852,7 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
           </div>
 
           <div className="view-passages-top-actions">
+            <CourseRevisionImport onApplied={fetchPassages} />
             <button
               type="button"
               onClick={() => setShowImportModal(true)}
@@ -1086,6 +1082,18 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
             </div>
           </div>
 
+          <div className="header-control-item">
+            <label htmlFor="passage-directory-order">Passage order</label>
+            <select id="passage-directory-order" className="custom-filter-dropdown-btn" value={`${sortOptions.field}:${sortOptions.direction}`} onChange={event => {
+              const [field, direction] = event.target.value.split(':');
+              setSortOptions({ field: field as PassageSortField, direction: direction as 'asc' | 'desc' });
+            }}>
+              <option value="title:asc">Number / title: 1, 2, 3…</option>
+              <option value="difficulty:asc">Easy → Medium → Hard</option>
+              <option value="createdAt:desc">Newest first</option>
+              <option value="wordCount:asc">Shortest first</option>
+            </select>
+          </div>
           {/* Bulk Delete Button */}
           <div className="header-control-item delete-control-item">
             <label style={{ visibility: 'hidden' }}>Action</label>
@@ -1171,6 +1179,8 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
                               {isHindi ? 'Hindi' : 'English'}
                             </span>
                             <span className="p-word-count">{wordCount} words</span>
+                            {passage.difficulty && <span className="p-word-count">{DIFFICULTY_LABELS[passage.difficulty]}</span>}
+                            {passage.practiceSource && <span className="p-word-count">{SOURCE_LABELS[passage.practiceSource]}</span>}
                           </div>
                         </div>
                       </td>

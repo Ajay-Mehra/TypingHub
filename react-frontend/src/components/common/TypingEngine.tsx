@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faPlay,
@@ -24,6 +24,8 @@ import { ExamEvaluation } from '../../typing/examProfiles';
 import TypingReportModal from './TypingReportModal';
 import { accuracyBucket, currentPagePath, trackEvent, wpmBucket } from '../../utils/analytics';
 import AdSlot from './AdSlot';
+import PassageLibrary from './PassageLibrary';
+import { passageOptionLabel, passageChoiceOrder } from '../../utils/passagePresentation';
 import './TypingEngine.css';
 
 // Icon elements are created once: React skips identical elements, so a
@@ -68,6 +70,8 @@ export interface TypingEngineConfig {
   hindiMinAccuracy?: number;
   /** How the exam judges an attempt (see typing/examProfiles.ts). */
   evaluation?: ExamEvaluation;
+  showPassageLibrary?: boolean;
+  practiceTargets?: Array<{ id: string; label: string; testName: string; minWpm: number; minAccuracy: number }>;
   onTestComplete?: (results: Record<string, unknown>) => void;
 }
 
@@ -90,9 +94,10 @@ export interface TypingEngineProps {
   onTestComplete?: (results: Record<string, unknown>) => void;
   /** Hides the ad banner below the test (courses, competition). */
   hideBelowTestAd?: boolean;
+  onRunningChange?: (running: boolean) => void;
 }
 
-const TypingEngine: React.FC<TypingEngineProps> = ({
+const TypingEngineCore: React.FC<TypingEngineProps> = ({
   config,
   backButton,
   hideDurationSelector,
@@ -106,6 +111,7 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
   onStart,
   onTestComplete,
   hideBelowTestAd,
+  onRunningChange,
 }) => {
   const [showReportModal, setShowReportModal] = useState(false);
   // A test with a fixed duration is an exam window: its verdict needs the full
@@ -159,6 +165,17 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
     handleDragStart,
     handleDrop,
   } = useTypingTest(engineConfig);
+
+  useEffect(() => { onRunningChange?.(isRunning); }, [isRunning, onRunningChange]);
+  const passageChangeRef = useRef(handlePassageChange);
+  passageChangeRef.current = handlePassageChange;
+  const selectPassage = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => passageChangeRef.current(event), []);
+  const passageOptions = useMemo(() => {
+    const now = Date.now();
+    const choices = passages.map((passage, index) => ({ passage, index }));
+    if (config.showPassageLibrary) choices.sort(passageChoiceOrder);
+    return choices.map(({passage, index}) => <option key={index} value={index}>{passageOptionLabel(passage, index, now)}</option>);
+  }, [passages, config.showPassageLibrary]);
 
   const autoStartedRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -368,16 +385,10 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                     <select
                       id="passage-selector"
                       value={selectedPassageIndex}
-                      onChange={handlePassageChange}
+                      onChange={selectPassage}
                       disabled={isRunning}
                     >
-                      {passages.map((passage, index) => (
-                        <option key={index} value={index}>
-                          {/* A passage shared by several courses cannot carry each course's
-                              number in its title, so the menu numbers by position. */}
-                          {`${index + 1}. ${(passage.title || 'Passage').replace(/^\d+\.\s*/, '')}`}
-                        </option>
-                      ))}
+                      {passageOptions}
                     </select>
                   </div>
                 )}
@@ -479,6 +490,10 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
                 </div>
               </div>
             </div>
+
+            {config.showPassageLibrary && passageAccess === 'ok' && !hidePassageSelector && <PassageLibrary
+              passages={passages} selectedIndex={selectedPassageIndex} disabled={isRunning} onChange={selectPassage}
+            />}
 
             <div
               ref={sampleTextContainerRef}
@@ -694,5 +709,33 @@ const TypingEngine: React.FC<TypingEngineProps> = ({
     </>
   );
 };
+
+const TargetedTypingEngine: React.FC<TypingEngineProps> = props => {
+  const targets = props.config.practiceTargets!;
+  const [selected, setSelected] = useState(targets[0].id);
+  const [running, setRunning] = useState(false);
+  const target = targets.find(item => item.id === selected) || targets[0];
+  const parentRunningChange = props.onRunningChange;
+  const onRunningChange = useCallback((value: boolean) => {
+    setRunning(value);
+    parentRunningChange?.(value);
+  }, [parentRunningChange]);
+  const config = useMemo(() => ({ ...props.config,
+    testName: target.testName,
+    qualificationCriteria: { minWpm: target.minWpm, minAccuracy: target.minAccuracy },
+  }), [props.config, target]);
+  return <>
+    <section className="typing-practice-target" aria-label="Choose typing practice target">
+      <label>Target post<select value={target.id} onChange={event => setSelected(event.target.value)} disabled={running}>
+        {targets.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+      </select></label>
+      <p>Choose before starting. Changing the post starts a fresh practice screen; check your own recruitment notice for final rules.</p>
+    </section>
+    <TypingEngineCore {...props} key={target.id} config={config} onRunningChange={onRunningChange} />
+  </>;
+};
+
+const TypingEngine: React.FC<TypingEngineProps> = props => props.config.practiceTargets?.length
+  ? <TargetedTypingEngine {...props} /> : <TypingEngineCore {...props} />;
 
 export default TypingEngine;

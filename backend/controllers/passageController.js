@@ -2,6 +2,8 @@ const mongoose = require('mongoose');
 const Passage = require('../models/Passage');
 const cache = require('../utils/cache');
 const { publicError } = require('../utils/safeError');
+const { decoratePassage } = require('../utils/passageMetadata');
+const { passageSourceFields } = require('../utils/passageSource');
 
 // Validation helper functions
 const validateTitle = (title) => {
@@ -369,7 +371,7 @@ const getAllPassages = async (req, res) => {
     // Sort on the indexed _id (same order as createdAt). Sorting ~9,000
     // passages on the unindexed createdAt ran past MongoDB's in-memory sort
     // limit and the admin list answered 500 (19 Oct 2026).
-    const passages = await Passage.find().sort({ _id: -1 }).lean();
+    const passages = (await Passage.find().sort({ _id: -1 }).lean()).map(decoratePassage);
     cache.set(cacheKey, passages, 1800); // 30 minutes cache
     res.status(200).json(passages);
   } catch (error) {
@@ -389,7 +391,7 @@ const getPassageById = async (req, res) => {
     if (!passage) {
       return res.status(404).json({ message: 'Passage not found' });
     }
-    res.status(200).json(passage);
+    res.status(200).json(decoratePassage(passage));
   } catch (error) {
     console.error('Error fetching passage by ID:', error.message);
     res.status(500).json({ message: 'Server error' });
@@ -400,6 +402,8 @@ const getPassageById = async (req, res) => {
 const createPassage = async (req, res) => {
   try {
     const { title, content, testTypes } = req.body;
+    let sourceFields;
+    try { sourceFields = passageSourceFields(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
 
     const titleValidation = validateTitle(title);
     if (!titleValidation.isValid) {
@@ -440,7 +444,8 @@ const createPassage = async (req, res) => {
     const passage = new Passage({ 
       title: sanitizedTitle, 
       content: sanitizedContent, 
-      testTypes: finalTestTypes 
+      testTypes: finalTestTypes,
+      ...sourceFields
     });
     await passage.save();
     cache.invalidatePattern(/^passages:/);
@@ -480,7 +485,7 @@ const updatePassage = async (req, res) => {
     }
 
     const existingPassage = await Passage.findOne({
-      title: { $regex: new RegExp(`^${sanitizedTitle}$`, 'i') },
+      title: { $regex: new RegExp(`^${escapeRegex(sanitizedTitle)}$`, 'i') },
       _id: { $ne: id }
     });
 
@@ -488,6 +493,12 @@ const updatePassage = async (req, res) => {
       return res.status(409).json({ message: 'A passage with this title already exists' });
     }
 
+    // A manually edited excerpt is no longer the same verified source text.
+    // Keep the old attribution only for title/assignment-only edits.
+    if (passage.content !== sanitizedContent && passage.practiceSource !== 'original-fictional') {
+      passage.practiceSource = undefined;
+      passage.source = undefined;
+    }
     passage.title = sanitizedTitle;
     passage.content = sanitizedContent;
     if (testTypes && Array.isArray(testTypes)) {
@@ -562,6 +573,7 @@ const getPassagesByTestType = async (req, res) => {
       passages = passages.filter((p) => !isCoursePassage(p, memo));
     }
 
+    passages = passages.map(decoratePassage);
     cache.set(cacheKey, passages, 600); // 10 minutes cache
     res.status(200).json(passages);
   } catch (error) {
@@ -719,7 +731,7 @@ const bulkImportPassages = async (req, res) => {
 
         // Check for duplicate title
         const existingPassage = await Passage.findOne({ 
-          title: { $regex: new RegExp(`^${title}$`, 'i') }
+          title: { $regex: new RegExp(`^${escapeRegex(title)}$`, 'i') }
         });
 
         if (existingPassage) {
@@ -759,7 +771,8 @@ const bulkImportPassages = async (req, res) => {
         const newPassage = new Passage({
           title,
           content,
-          testTypes: finalTestTypes
+          testTypes: finalTestTypes,
+          ...passageSourceFields(passageData)
         });
 
         const savedPassage = await newPassage.save();

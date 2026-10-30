@@ -7,9 +7,10 @@ import { alignmentToTypingStats, buildForensicReport } from '../typing/buildFore
 import { ForensicReport, PassageHighlight, SscTypingStats } from '../typing/alignmentTypes';
 import { applyHindiKey, HindiLayout, isDevanagariText } from '../typing/hindiKeymaps';
 import { readInitialPassages } from '../utils/initialPassages';
+import { PassageDetails } from '../utils/passagePresentation';
 
 export type TypingLanguage = 'english' | 'hindi';
-interface PassageItem {
+interface PassageItem extends PassageDetails {
   id?: number;
   title?: string;
   content: string;

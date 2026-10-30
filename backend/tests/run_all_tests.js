@@ -14,6 +14,8 @@ const { runCertificateAttemptTests } = require('./certificate_attempts.test');
 const { runCourseLevelAttemptTests } = require('./course_level_attempts.test');
 const { runTypingScoringSyncTests } = require('./typing_scoring_sync.test');
 const { runSecurityParityTests } = require('./security_parity.test');
+const { runPassageMetadataTests } = require('./passage_metadata.test');
+const { runCoursePassageRevisionTests } = require('./course_passage_revision.test');
 
 // Helper to make async HTTP GET requests
 const getJson = (url) => {
@@ -41,6 +43,11 @@ async function runTests() {
 
   let passed = 0;
   let failed = 0;
+
+  for (const run of [runPassageMetadataTests, runCoursePassageRevisionTests]) {
+    try { await run(); passed++; }
+    catch (error) { failed++; console.error(error); }
+  }
 
   function assert(condition, message) {
     if (condition) {

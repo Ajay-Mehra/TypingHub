@@ -17,6 +17,7 @@ const {
 const { verifySuperAdmin, requireDepartment } = require('../middleware/authMiddleware');
 const { DEPARTMENTS } = require('../constants/adminDepartments');
 const { gateCoursePassages } = require('../middleware/coursePassageGate');
+const { coursePassageRevision } = require('../controllers/coursePassageRevisionController');
 
 const passagesDept = DEPARTMENTS.PASSAGE_MANAGEMENT;
 
@@ -28,6 +29,7 @@ router.get('/test/:testType', gateCoursePassages, getPassagesByTestType);
 router.post('/assign', requireDepartment(passagesDept), assignPassage);
 router.post('/unassign', requireDepartment(passagesDept), unassignPassage);
 router.post('/bulk-import', requireDepartment(passagesDept), bulkImportPassages);
+router.post('/course-revision', requireDepartment(passagesDept), coursePassageRevision);
 router.post('/bulk-unassign', requireDepartment(passagesDept), bulkUnassignPassages);
 router.post('/bulk-rename', requireDepartment(passagesDept), bulkRenamePassages);
 router.post('/bulk-delete', verifySuperAdmin, bulkDeletePassages);

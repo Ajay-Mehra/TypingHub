@@ -46,6 +46,8 @@ export interface CoursePageLayoutProps {
   hindiMinWpm?: number;
   hindiLayout?: 'remington' | 'krutidev' | 'inscript';
   defaultLanguage?: 'english' | 'hindi';
+  evaluation?: TypingEngineConfig['evaluation'];
+  practiceTargets?: TypingEngineConfig['practiceTargets'];
 }
 
 export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
@@ -65,7 +67,9 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   lockBackspaceSetting,
   hindiMinWpm,
   hindiLayout,
-  defaultLanguage
+  defaultLanguage,
+  evaluation,
+  practiceTargets
 }) => {
   const { user } = useAuth();
   const { isCoursePurchased, isCourseExpired, getCourseAccess, purchasesLoaded } = useCourse();
@@ -231,6 +235,9 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
     hindiMinWpm,
     hindiLayout,
     defaultLanguage,
+    evaluation,
+    practiceTargets,
+    showPassageLibrary: true,
     onTestComplete: handleTestComplete
   };
 

@@ -279,7 +279,7 @@ const examUniqueCopy = {
   },
   'delhi-high-court-test': {
     heading: 'Delhi High Court SPA & JJA Typing Test',
-    pageTitle: 'Delhi High Court Typing Test 2026 — Free 40 WPM JJA & SPA Practice | TypingHub',
+    pageTitle: 'Delhi High Court Typing Test 2026 — 35 / 40 WPM JJA, SPA & PA Practice | TypingHub',
     description: 'Delhi High Court 2026 notices use a qualifying 10-minute English typing test: 40 WPM for SPA/PA and 35 WPM for Junior Judicial Assistant or Restorer, with 3% mistakes allowed.',
     whatDiffers: [
       'The 2026 Delhi High Court notices make the 10-minute English typing test qualifying. SPA and PA need 40 WPM; Junior Judicial Assistant and Restorer need 35 WPM. Speed is counted as characters with space for SPA/PA as well as JJA.',
