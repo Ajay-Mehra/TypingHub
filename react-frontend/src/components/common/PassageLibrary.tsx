@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { DIFFICULTY_LABELS, SOURCE_LABELS, PassageDetails, passageFreshness, passageOptionLabel, passageChoiceOrder } from '../../utils/passagePresentation';
 import './PassageLibrary.css';
 
@@ -6,17 +7,30 @@ interface Props {
   passages: PassageDetails[];
   selectedIndex: number;
   disabled: boolean;
-  onChange: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  onChange: (index: number) => void;
+  children?: React.ReactNode;
 }
 
-const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, onChange }) => {
+const passageTitle = (passage: PassageDetails, index: number) => `${index + 1}. ${(passage.title || 'Passage').replace(/^\d+\.\s*/, '')}`;
+const PassageTags: React.FC<{ passage?: PassageDetails; now: number }> = ({ passage, now }) => {
+  const fresh = passage && passageFreshness(passage, now);
+  return <span className="th-passage-tags">
+    {passage?.difficulty && <span className={`th-passage-tag th-passage-tag--${passage.difficulty}`}>{DIFFICULTY_LABELS[passage.difficulty]}</span>}
+    {fresh && <span className="th-passage-tag th-passage-tag--fresh">{fresh}</span>}
+  </span>;
+};
+
+const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, onChange, children }) => {
+  const [open, setOpen] = useState(false);
+  const dialogId = useId();
+  const dialogRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [difficulty, setDifficulty] = useState('');
   const [freshness, setFreshness] = useState('');
   const [query, setQuery] = useState('');
   const [sourceType, setSourceType] = useState('');
   const [now] = useState(() => Date.now());
   const selected = passages[selectedIndex];
-  const fresh = selected && passageFreshness(selected, now);
   const choices = useMemo(() => passages.map((passage, index) => ({ passage, index }))
     .filter(({ passage }) => (!difficulty || passage.difficulty === difficulty) &&
       (!freshness || passageFreshness(passage, now) === freshness) &&
@@ -25,17 +39,54 @@ const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, on
     .sort(passageChoiceOrder),
   [passages, difficulty, freshness, query, sourceType, now]);
 
-  return (
-    <details className="th-passage-library">
-      <summary>
-        <span>Passage library <span className="th-passage-count">({passages.length})</span></span>
-        <span className="th-passage-tags">
-          {selected?.difficulty && <span className={`th-passage-tag th-passage-tag--${selected.difficulty}`}>{DIFFICULTY_LABELS[selected.difficulty]}</span>}
-          {fresh && <span className="th-passage-tag th-passage-tag--fresh">{fresh}</span>}
-          {selected?.practiceSource && <span className="th-passage-tag">{SOURCE_LABELS[selected.practiceSource]}</span>}
-        </span>
-      </summary>
-      <div className="th-passage-library-body">
+  useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
+  useEffect(() => {
+    if (!open || disabled) return;
+    const dialog = dialogRef.current;
+    const trigger = triggerRef.current;
+    const overlay = dialog?.parentElement;
+    const madeInert = Array.from(document.body.children).filter(element => element !== overlay &&
+      !element.hasAttribute('inert') && !/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(element.tagName));
+    madeInert.forEach(element => element.setAttribute('inert', ''));
+    dialog?.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); setOpen(false); }
+      if (event.key !== 'Tab') return;
+      const items = Array.from(dialog?.querySelectorAll<HTMLElement>('button:not(:disabled), select:not(:disabled), input:not(:disabled), a[href]') || []);
+      const first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog?.contains(document.activeElement))) {
+        event.preventDefault(); last?.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog?.contains(document.activeElement))) {
+        event.preventDefault(); first?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      madeInert.forEach(element => element.removeAttribute('inert'));
+      if (trigger?.isConnected) trigger.focus();
+    };
+  }, [open, disabled]);
+
+  return <>
+    <div className="selector-group selector-group--shrink th-passage-picker">
+      <span className="selector-label">Passage</span>
+      <button type="button" ref={triggerRef} className="th-passage-picker-button" disabled={disabled}
+        aria-label="Open passage library" aria-haspopup="dialog" aria-expanded={open && !disabled} aria-controls={open ? dialogId : undefined}
+        title={selected ? passageOptionLabel(selected, selectedIndex, now) : 'Choose a passage'} onClick={() => setOpen(true)}>
+        <span className="th-passage-title">{selected ? passageTitle(selected, selectedIndex) : 'Choose a passage'}</span>
+        <PassageTags passage={selected} now={now} />
+        <span className="th-passage-caret" aria-hidden="true">▾</span>
+      </button>
+    </div>
+    {open && !disabled && createPortal(<div className="th-passage-library-overlay" onClick={event => { if (event.target === event.currentTarget) setOpen(false); }}>
+      <section id={dialogId} ref={dialogRef} className="th-passage-library" role="dialog" aria-modal="true" aria-labelledby={`${dialogId}-title`}>
+        <div className="th-passage-library-header">
+          <h2 id={`${dialogId}-title`}>Passage library <span className="th-passage-count">({passages.length})</span></h2>
+          <button type="button" className="th-passage-library-close" aria-label="Close passage library" onClick={() => setOpen(false)}>×</button>
+        </div>
+        <div className="th-passage-library-body">
+          {children}
         <div className="th-passage-filters">
           <label>Difficulty<select value={difficulty} onChange={e => setDifficulty(e.target.value)} disabled={disabled}>
             <option value="">All levels</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
@@ -48,21 +99,26 @@ const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, on
           </select></label>
           <label>Find a passage<input type="search" placeholder="Search titles" value={query} onChange={e => setQuery(e.target.value)} disabled={disabled} /></label>
         </div>
-        <label className="th-passage-library-choice">Choose passage · {choices.length} matching
-          <select value={choices.some(choice => choice.index === selectedIndex) ? selectedIndex : ''} onChange={onChange} disabled={disabled || choices.length === 0}>
-            <option value="" disabled>{choices.length ? 'Choose a matching passage' : 'No passages match these filters'}</option>
-            {choices.map(({ passage, index }) => <option key={index} value={index}>{passageOptionLabel(passage, index, now)}</option>)}
-          </select>
-        </label>
-        <p className="th-passage-library-note">Difficulty estimates typing effort, not an exam cut-off. New and updated content is marked for 14 days. Filters never change a running attempt.</p>
+        <p className="th-passage-list-label">Choose passage · {choices.length} matching</p>
+        {choices.length ? <ul className="th-passage-list" aria-label="Choose a passage">
+          {choices.map(({ passage, index }) => <li key={index}>
+            <button type="button" className="th-passage-choice" data-passage-index={index} disabled={disabled}
+              aria-pressed={index === selectedIndex} title={passageOptionLabel(passage, index, now)} onClick={() => { onChange(index); setOpen(false); }}>
+              <span className="th-passage-title">{passageTitle(passage, index)}</span>
+              <PassageTags passage={passage} now={now} />
+            </button>
+          </li>)}
+        </ul> : <p className="th-passage-empty" role="status">No passages match these filters</p>}
+        <p className="th-passage-library-note">Passages are ordered Easy → Medium → Hard. Difficulty estimates typing effort, not an exam cut-off. New and updated content is marked for 14 days.</p>
         {selected?.practiceSource === 'original-fictional' && <p className="th-passage-library-note">Original practice scenario: its case numbers, parties and facts are fictional. It is not a past examination paper or a reported judgment.</p>}
         {selected?.source && <p className="th-passage-library-note">
           <a href={selected.source.url} target="_blank" rel="noopener noreferrer">Official source · PDF page {selected.source.pages}</a>
           {` · ${selected.source.title}${selected.source.exam ? ` · ${selected.source.exam}` : ''}${selected.source.testDate ? ` · ${selected.source.testDate}` : ''}. ${selected.source.note || ''}`}
         </p>}
-      </div>
-    </details>
-  );
+        </div>
+      </section>
+    </div>, document.body)}
+  </>;
 };
 
 export default React.memo(PassageLibrary);

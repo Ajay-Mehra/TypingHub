@@ -711,9 +711,10 @@ export const useTypingTest = (config: TestConfig) => {
     submitTestRef.current = submitTest;
   }, [submitTest]);
 
-  const handlePassageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    if (!isRunning) {
-      setSelectedPassageIndex(parseInt(e.target.value, 10));
+  const handlePassageChange = (selection: React.ChangeEvent<HTMLSelectElement> | number) => {
+    const index = typeof selection === 'number' ? selection : parseInt(selection.target.value, 10);
+    if (!isRunning && Number.isInteger(index) && index >= 0 && index < passages.length) {
+      setSelectedPassageIndex(index);
       resetCounters();
     }
   };

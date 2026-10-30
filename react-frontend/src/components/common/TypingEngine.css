@@ -1649,6 +1649,7 @@ body.feedback-open {
     min-width: 66px !important;
     font-size: 13px !important;
     padding: 4px 5px !important;
+    margin-inline-start: 8px !important;
   }
 }
 
