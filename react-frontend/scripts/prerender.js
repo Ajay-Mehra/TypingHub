@@ -3,7 +3,7 @@ const http = require('http');
 const path = require('path');
 const puppeteer = require('puppeteer');
 const { execFileSync } = require('child_process');
-const { withRouteAssets, deferSnapshotMain, compactPassageMarkup } = require('./route-assets');
+const { withRouteAssets, deferSnapshotMain, compactPassageMarkup, withVisiblePassageFallback } = require('./route-assets');
 const {
   applyBlogArticleSnapshot,
   articleSeo,
@@ -227,13 +227,17 @@ const prerenderApiData = (pathname) => {
 // later renders the same passage at the same size. Course categories answer
 // 401/403 and stay empty, as before (the page then shows its built-in passage).
 const passageLists = new Map();
+const deniedPassageCategories = new Set();
 const loadFreePassages = (pathname) => {
   if (!passageLists.has(pathname)) {
     passageLists.set(pathname, (async () => {
       for (const origin of [process.env.PASSAGE_PRERENDER_API, 'http://127.0.0.1:9501', 'https://typinghub.in'].filter(Boolean)) {
         try {
           const response = await fetchWithTimeout(`${origin}${pathname}`);
-          if (response.status === 401 || response.status === 403) return [];
+          if (response.status === 401 || response.status === 403) {
+            deniedPassageCategories.add(decodeURIComponent(pathname.slice('/api/passages/test/'.length)));
+            return [];
+          }
           if (!response.ok) continue;
           const data = await response.json();
           if (Array.isArray(data)) return data;
@@ -1091,6 +1095,7 @@ const prerenderCrawlerPages = async (pageDefs) => {
       }
       const snapshot = await page.$eval('#root', (root) => ({
         markup: root.innerHTML,
+        visiblePassage: root.querySelector('.sample-text')?.textContent?.trim() || '',
         heading: root.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim() || '',
         text: (root.textContent || '').replace(/\s+/g, ' '),
         // Copy checks below skip the typing passage (exam text, not site claims).
@@ -1147,7 +1152,7 @@ const prerenderCrawlerPages = async (pageDefs) => {
       // request finishes, making that later paint the mobile LCP again.
       // Anonymous requests only; paid courses and custom input are excluded.
       if (!pageDef.route.startsWith('courses/') && pageDef.route !== 'custom-typing-test' && capture.passageFetches.length) {
-        const categories = await Promise.all([...new Set(capture.passageFetches)].map(async pathname => ({
+        const loadedCategories = await Promise.all([...new Set(capture.passageFetches)].map(async pathname => ({
           category: decodeURIComponent(pathname.slice('/api/passages/test/'.length)),
           passages: (await loadFreePassages(pathname)).slice(0, 100).map(p => ({
             content: p.content,
@@ -1155,6 +1160,7 @@ const prerenderCrawlerPages = async (pageDefs) => {
             ...(typeof p.id === 'number' ? { id: p.id } : {})
           }))
         })));
+        const categories = withVisiblePassageFallback(pageDef.route, loadedCategories, snapshot.visiblePassage, [...deniedPassageCategories]);
         const json = JSON.stringify({ route: `/${pageDef.route}`, categories })
           .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
         html = html.replace('</body>', () => `<script id="th-initial-passages" type="application/json">${json}</script></body>`);

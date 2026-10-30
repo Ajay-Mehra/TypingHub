@@ -25,3 +25,18 @@ const compact = '<p class="sample-text is-hindi" lang="hi"><span class="word">рд
 assert.equal(compactPassageMarkup(marked), compact, 'Keep Unicode, encoded text, spaces, paragraph styles and unrelated markup');
 assert.equal(compactPassageMarkup(compact), compact);
 console.log('Route stylesheet, script and passage discovery checks passed.');
+
+const { withVisiblePassageFallback } = require('./route-assets');
+const emptyLists = [{category:'RSMSSB LDC',passages:[]},{category:'Hindi Typing Test',passages:[]}];
+const fallback = withVisiblePassageFallback('rsmssb-ldc-test',emptyLists,'  The existing visible practice text.  ');
+assert.equal(fallback[0].passages[0].content,'The existing visible practice text.');
+assert.equal(emptyLists[0].passages.length,0,'never mutate the fetched catalogue');
+assert.equal(fallback[1].passages.length,0,'do not put English fallback into the Hindi category');
+const realLists=[{category:'RSMSSB LDC',passages:[{content:'Real public matter.'}]}];
+assert.deepEqual(withVisiblePassageFallback('rsmssb-ldc-test',realLists,'Fallback'),realLists);
+assert.deepEqual(withVisiblePassageFallback('rsmssb-ldc-test',emptyLists,'Fallback',['RSMSSB LDC']),emptyLists,'do not override explicit access denial');
+assert.deepEqual(withVisiblePassageFallback('courses/delhi-high-court',emptyLists,'Private'),[]);
+assert.deepEqual(withVisiblePassageFallback('custom-typing-test',emptyLists,'Personal'),[]);
+const paid=[{category:'Delhi High Court Course',passages:[]}];
+assert.deepEqual(withVisiblePassageFallback('unexpected-route',paid,'Private'),paid,'never bootstrap a course alias');
+console.log('Passage bootstrap checks passed: visible public fallback, real catalogue, denial and private-input boundaries.');

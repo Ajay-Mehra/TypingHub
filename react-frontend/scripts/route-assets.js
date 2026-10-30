@@ -49,4 +49,15 @@ function compactPassageMarkup(html) {
     (_, attrs, content) => `<p${attrs}>${content.replace(/<span class="passage-char(?: [^"]*)?">([\s\S]*?)<\/span>/g, '$1')}</p>`);
 }
 
-module.exports = { withRouteAssets, deferSnapshotMain, compactPassageMarkup };
+// A failed anonymous API fetch must not turn a visible built-in passage into
+// an empty React startup. Reuse only the text already rendered on this public
+// route. Explicit access denials, courses and personal input never fall back.
+function withVisiblePassageFallback(route, categories, visiblePassage, deniedCategories = []) {
+  if (route.startsWith('courses/') || route === 'custom-typing-test') return [];
+  if (!categories.length || typeof visiblePassage !== 'string' || !visiblePassage.trim()) return categories;
+  const primary = categories[0];
+  if (!primary || primary.passages.length || deniedCategories.includes(primary.category) || /course|level[\s-]*\d/i.test(primary.category)) return categories;
+  return [{ ...primary, passages: [{ title: 'Practice Passage', content: visiblePassage.trim() }] }, ...categories.slice(1)];
+}
+
+module.exports = { withRouteAssets, deferSnapshotMain, compactPassageMarkup, withVisiblePassageFallback };
