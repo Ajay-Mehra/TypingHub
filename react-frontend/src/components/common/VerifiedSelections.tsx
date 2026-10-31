@@ -35,24 +35,24 @@ export const VerifiedSelections: React.FC<VerifiedSelectionsProps> = ({
   }
 
   return (
-    <ContainerTag className="verified-selections-block" aria-labelledby={`${id}-heading`}>
+    <ContainerTag className="verified-selections-block" aria-labelledby={`${id}-heading`} suppressHydrationWarning>
       <div className="vs-header-wrap">
         <div className="vs-title-group">
           <h3 id={`${id}-heading`}>
             <FontAwesomeIcon icon={faAward} className="vs-head-icon" aria-hidden="true" />
-            {title}
+            <span>{title}</span>
           </h3>
           <p>{sub}</p>
         </div>
-        <span className="vs-badge-pill">
-          <FontAwesomeIcon icon={faCheck} style={{ marginRight: 5, color: '#16a34a' }} />
-          {badge}
+        <span className="vs-badge-pill" suppressHydrationWarning>
+          <FontAwesomeIcon icon={faCheck} className="vs-badge-check-icon" aria-hidden="true" />
+          <span>{badge}</span>
         </span>
       </div>
 
       <div className="vs-cards-grid">
         {displayList.map((item) => (
-          <article key={item.id} className="vs-candidate-card" aria-labelledby={`${id}-${item.id}`}>
+          <article key={item.id} className="vs-candidate-card" aria-labelledby={`${id}-${item.id}`} suppressHydrationWarning>
             <div className="vs-photo-box">
               <img
                 src={item.image}
@@ -64,16 +64,15 @@ export const VerifiedSelections: React.FC<VerifiedSelectionsProps> = ({
                 height={175}
                 style={{ objectPosition: item.imagePosition }}
               />
-              <span className="vs-photo-verified-tag" title="Verified Qualification">
-                <FontAwesomeIcon icon={faCheckCircle} /> Qualified
+              <span className="vs-photo-verified-tag" title="Verified Qualification" suppressHydrationWarning>
+                <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
+                <span>Qualified</span>
               </span>
             </div>
 
-            <div className="vs-details">
+            <div className="vs-details" suppressHydrationWarning>
               <div className="vs-badge-row">
-                <span className="vs-qualification-pill">
-                  🏆 {item.exam} Qualified
-                </span>
+                <span className="vs-qualification-pill" suppressHydrationWarning>{`🏆 ${item.exam} Qualified`}</span>
               </div>
               <h4 className="vs-name" id={`${id}-${item.id}`}>{item.name}</h4>
               <span className="vs-post-line">{item.post}</span>

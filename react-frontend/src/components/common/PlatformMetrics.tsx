@@ -9,14 +9,14 @@ const COLORS = ['kpi-blue', 'kpi-green', 'kpi-orange', 'kpi-purple'];
 
 export default function PlatformMetrics() {
   return (
-    <div className="platform-metrics-wrapper">
-      <div className="master-kpi-grid">
+    <div className="platform-metrics-wrapper" suppressHydrationWarning>
+      <div className="master-kpi-grid" suppressHydrationWarning>
         {PLATFORM_METRICS_DATA.map((metric, idx) => (
-          <div className={`kpi-card ${COLORS[idx % COLORS.length]}`} key={metric.label}>
+          <div className={`kpi-card ${COLORS[idx % COLORS.length]}`} key={metric.label} suppressHydrationWarning>
             <div className="kpi-icon-tile">
               <FontAwesomeIcon icon={ICONS[idx % ICONS.length]} aria-hidden="true" />
             </div>
-            <div className="kpi-body">
+            <div className="kpi-body" suppressHydrationWarning>
               <span className="kpi-label">{metric.label}</span>
               <div className="kpi-value">{metric.value}</div>
               <span className="kpi-sub">{metric.subtext}</span>

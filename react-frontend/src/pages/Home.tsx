@@ -1789,7 +1789,7 @@ const Home: React.FC = () => {
       {/* Section 9 was What You Practise Here, removed per candidate review */}
 
       {/* 10. Platform achievements */}
-      <section className="home-section achievements-section-clean" aria-labelledby="home-achievements-heading">
+      <section className="home-section achievements-section-clean" aria-labelledby="home-achievements-heading" suppressHydrationWarning>
         <div className="about-section-head">
           <div className="section-head-title-wrap">
             <h2 id="home-achievements-heading">
