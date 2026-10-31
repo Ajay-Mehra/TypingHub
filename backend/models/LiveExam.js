@@ -30,7 +30,8 @@ const liveExamSchema = new mongoose.Schema({
   priority: { type: Number, default: 999 },
   announceOnTelegram: { type: Boolean, default: true },
   // IST date of the last automatic Telegram post; claimed atomically.
-  lastAnnouncedOn: { type: String, default: '' }
+  lastAnnouncedOn: { type: String, default: '' },
+  lastDigestAnnouncedOn: { type: String, default: '' }
 }, {
   timestamps: true
 });

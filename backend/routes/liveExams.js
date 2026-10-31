@@ -14,7 +14,7 @@ const {
   validateExamInput
 } = require('../utils/liveExamSchedule');
 const { validateLiveExamRequest } = require('../utils/liveExamRequest');
-const { announceExamNow, getTelegramConfig } = require('../utils/liveExamTelegram');
+const { announceExamNow, announceDailySchedule, getTelegramConfig } = require('../utils/liveExamTelegram');
 
 const examAdmin = requireDepartment(DEPARTMENTS.EXAM_COMPETITION);
 
@@ -165,6 +165,24 @@ router.patch('/:id/toggle-live', examAdmin, async (req, res) => {
 });
 
 // Manual Telegram post.
+// Manual Telegram Daily Schedule Digest post (Admin button).
+router.post('/announce-digest', examAdmin, async (req, res) => {
+  try {
+    const result = await announceDailySchedule({ Model: LiveExam, force: true });
+    if (result.ok) return res.json({ message: `Daily schedule posted to ${result.sent} Telegram chat(s).`, ...result });
+    const messages = {
+      'not-configured': 'Telegram is not configured on the server (TELEGRAM_BOT_TOKEN / TELEGRAM_CHANNEL_IDS).',
+      'no-active-exams': 'No active live exams scheduled for today.',
+      'already-announced': 'Daily schedule has already been posted for today.',
+      'send-failed': 'Telegram rejected the message. Check the bot token and that the bot is an admin of the channel.'
+    };
+    const status = result.reason === 'send-failed' ? 502 : 400;
+    res.status(status).json({ message: messages[result.reason] || 'Could not announce daily digest.', reason: result.reason });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: publicError(err) });
+  }
+});
+
 router.post('/:id/announce', examAdmin, async (req, res) => {
   try {
     if (!isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Exam not found' });

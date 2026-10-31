@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
@@ -7,18 +7,28 @@ import {
   faAward,
   faBell,
   faBookOpen,
+  faBuilding,
   faCalendar,
   faCertificate,
   faCheckCircle,
   faClipboardCheck,
   faClock,
   faFileAlt,
+  faGavel,
   faGraduationCap,
   faHourglassHalf,
   faKeyboard,
+  faLandmark,
+  faMapMarkedAlt,
   faPaperPlane,
-  faPlay
+  faPlay,
+  faSearch,
+  faShieldAlt,
+  faThLarge,
+  faTimes,
+  faTrain
 } from '@fortawesome/free-solid-svg-icons';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faTelegram } from '@fortawesome/free-brands-svg-icons';
 import SectionHead from '../components/common/SectionHead';
 import FaqList from '../components/common/FaqList';
@@ -40,6 +50,34 @@ import './LiveTypingTest.css';
 const TELEGRAM_URL = 'https://t.me/TypingHubOfficial';
 const PAGE_TITLE = 'Live Typing Test 2026 — Free Daily Scheduled Exam Mocks (SSC, Court & Police) | TypingHub';
 const PAGE_DESCRIPTION = 'Free daily live typing test in fixed IST windows for upcoming exams (SSC, High Court, Railway, Police). Same daily passage, real exam timer, and instant TCS iON Net WPM evaluation.';
+
+const CATEGORY_ICONS: Record<string, IconDefinition> = {
+  All: faThLarge,
+  Court: faGavel,
+  SSC: faGraduationCap,
+  Police: faShieldAlt,
+  State: faMapMarkedAlt,
+  Central: faBuilding,
+  Railway: faTrain,
+  Government: faLandmark
+};
+
+const TRUST_PERKS = [
+  { icon: faClock, text: 'Fixed IST Exam Time Windows' },
+  { icon: faFileAlt, text: 'Same Daily Passage for Each Exam' },
+  { icon: faAward, text: 'TCS iON Standard Net WPM' }
+];
+
+const inferLiveExamCategory = (exam: PublicLiveExam): string => {
+  const t = `${exam.name} ${exam.practicePath || ''}`.toLowerCase();
+  if (t.includes('court') || t.includes('jca') || t.includes('spa') || t.includes('judiciary')) return 'Court';
+  if (t.includes('ssc cgl') || t.includes('ssc chsl') || t.includes('ssc')) return 'SSC';
+  if (t.includes('police') || t.includes('bsf') || t.includes('capf')) return 'Police';
+  if (t.includes('rrb') || t.includes('railway') || t.includes('ntpc')) return 'Railway';
+  if (t.includes('dsssb') || t.includes('csir') || t.includes('kvs') || t.includes('nvs') || t.includes('emrs') || t.includes('epfo') || t.includes('aiims')) return 'Central';
+  if (t.includes('upsssc') || t.includes('uksssc') || t.includes('rssb') || t.includes('rsmssb') || t.includes('bssc') || t.includes('psssb') || t.includes('hprca') || t.includes('wbpsc') || t.includes('cpct')) return 'State';
+  return 'Government';
+};
 
 // Live-test FAQ — one source for the visible list and the FAQPage schema.
 const liveFaqs = [
@@ -93,13 +131,71 @@ const LiveTypingTest: React.FC = () => {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const refetching = useRef(false);
 
+  // Search & Filter States
+  const [searchTerm, setSearchTerm] = useState('');
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [activeLang, setActiveLang] = useState<'All' | 'English' | 'Hindi'>('All');
+  const [onlyOpenNow, setOnlyOpenNow] = useState(false);
+  const [trustIndex, setTrustIndex] = useState(0);
+  const scheduleTableRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const trustTimer = setInterval(() => {
+      setTrustIndex(prev => (prev + 1) % TRUST_PERKS.length);
+    }, 3000);
+    return () => clearInterval(trustTimer);
+  }, []);
+
+  const categories = useMemo(() => ['All', 'Court', 'SSC', 'Police', 'State', 'Central', 'Railway', 'Government'], []);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: exams.length };
+    for (const cat of categories) {
+      if (cat === 'All') continue;
+      counts[cat] = exams.filter(e => inferLiveExamCategory(e) === cat).length;
+    }
+    return counts;
+  }, [exams, categories]);
+
+  const openNowCount = useMemo(() => exams.filter(e => e.status === 'live').length, [exams]);
+
+  const filteredExams = useMemo(() => {
+    return exams.filter(exam => {
+      if (searchTerm.trim()) {
+        const term = searchTerm.toLowerCase();
+        const matchesName = exam.name.toLowerCase().includes(term);
+        const matchesLang = exam.language.toLowerCase().includes(term);
+        const matchesCat = inferLiveExamCategory(exam).toLowerCase().includes(term);
+        if (!matchesName && !matchesLang && !matchesCat) return false;
+      }
+      if (activeCategory !== 'All' && inferLiveExamCategory(exam) !== activeCategory) {
+        return false;
+      }
+      if (activeLang !== 'All' && exam.language !== activeLang) {
+        return false;
+      }
+      if (onlyOpenNow && exam.status !== 'live') {
+        return false;
+      }
+      return true;
+    });
+  }, [exams, searchTerm, activeCategory, activeLang, onlyOpenNow]);
+
+  const hasActiveFilters = Boolean(searchTerm.trim() || activeCategory !== 'All' || activeLang !== 'All' || onlyOpenNow);
+
+  const resetFilters = () => {
+    setSearchTerm('');
+    setActiveCategory('All');
+    setActiveLang('All');
+    setOnlyOpenNow(false);
+  };
+
   const fetchExams = useCallback(async () => {
     if (refetching.current) return;
     refetching.current = true;
     try {
       const res = await axios.get(`${API_CONFIG.BASE_URL}/live-exams`);
       const data = res.data || {};
-      // A non-list body (proxy error page, prerender stub) must not crash the page.
       setExams(Array.isArray(data.exams) ? data.exams as PublicLiveExam[] : []);
       setOffset(clockOffset(data.serverNow));
       setLoadFailed(false);
@@ -117,7 +213,6 @@ const LiveTypingTest: React.FC = () => {
     return () => clearInterval(interval);
   }, [fetchExams]);
 
-  // A one-second clock for the countdowns, only while one is on screen.
   const needsClock = exams.some(e => e.status === 'live' || e.status === 'later-today');
   useEffect(() => {
     if (!needsClock) return undefined;
@@ -180,18 +275,154 @@ const LiveTypingTest: React.FC = () => {
         </script>
       </Helmet>
 
+      {/* Store Header Strip - Matches Exam Wise Test & Typing Course bar */}
+      <div className="lt-store-header-wrap">
+        <div className="lt-top-bar">
+          <div className="lt-top-bar-inner">
+            <div className="lt-location-box">
+              <FontAwesomeIcon icon={faClock} className="lt-location-icon" aria-hidden="true" />
+              <div className="lt-location-text">
+                <span className="lt-subtext">Government Exam Standards</span>
+                <strong className="lt-maintext">Daily Live Timed Tests</strong>
+              </div>
+            </div>
+
+            <form
+              className="lt-search-container"
+              role="search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                scheduleTableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+            >
+              <select
+                className="lt-category-dropdown"
+                value={activeCategory}
+                onChange={(e) => setActiveCategory(e.target.value)}
+                aria-label="Select exam category"
+              >
+                {categories.map(cat => (
+                  <option key={cat} value={cat}>
+                    {cat === 'All' ? 'All Exams' : `${cat} (${categoryCounts[cat] || 0})`}
+                  </option>
+                ))}
+              </select>
+
+              <input
+                type="text"
+                className="lt-search-input"
+                placeholder="Search live tests — SSC CGL, High Court, Delhi Police, DSSSB..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                aria-label="Search live tests by name or category"
+              />
+
+              {searchTerm && (
+                <button
+                  type="button"
+                  className="lt-clear-search"
+                  onClick={() => setSearchTerm('')}
+                  aria-label="Clear search keyword"
+                >
+                  <FontAwesomeIcon icon={faTimes} aria-hidden="true" />
+                </button>
+              )}
+
+              <button type="submit" className="lt-search-submit-btn" aria-label="Search">
+                <FontAwesomeIcon icon={faSearch} aria-hidden="true" />
+              </button>
+            </form>
+
+            <div className="lt-top-bar-trust" aria-live="polite">
+              <FontAwesomeIcon icon={TRUST_PERKS[trustIndex].icon} className="lt-trust-icon" aria-hidden="true" />
+              <span className="lt-trust-text">{TRUST_PERKS[trustIndex].text}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Subbar with Category Pills & Quick Filter Toggles */}
+        <div className="lt-subbar-nav">
+          <div className="lt-subbar-inner">
+            <div className="lt-category-pill-list">
+              {categories.map(cat => {
+                const Icon = CATEGORY_ICONS[cat] || faThLarge;
+                const count = categoryCounts[cat] || 0;
+                const isActive = activeCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    className={`lt-subbar-pill ${isActive ? 'active' : ''}`}
+                    onClick={() => setActiveCategory(cat)}
+                  >
+                    <FontAwesomeIcon icon={Icon} className="lt-subbar-icon" aria-hidden="true" />
+                    <span>{cat}</span>
+                    <span className="lt-pill-count">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="lt-subbar-quick-filters">
+              {/* Open Now Live Toggle */}
+              <button
+                type="button"
+                className={`lt-quick-pill lt-quick-pill--live ${onlyOpenNow ? 'active' : ''}`}
+                onClick={() => setOnlyOpenNow(prev => !prev)}
+                title="Filter tests open right now"
+              >
+                <span className="lt-live-dot" aria-hidden="true"></span>
+                <span>Open Now</span>
+                <span className="lt-pill-count">{openNowCount}</span>
+              </button>
+
+              {/* Language Pills */}
+              <div className="lt-lang-filter-group" role="group" aria-label="Filter by language">
+                {(['All', 'English', 'Hindi'] as const).map(lang => (
+                  <button
+                    key={lang}
+                    type="button"
+                    className={`lt-lang-pill ${activeLang === lang ? 'active' : ''}`}
+                    onClick={() => setActiveLang(lang)}
+                  >
+                    {lang === 'All' ? 'All Lang' : lang}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className="live-typing-test-page lt-page--list th-scope">
         <div className="lt-inner">
 
           {/* 1. Today's and upcoming live tests. Carries the page's only h1. */}
-          <section className="lt-section" aria-labelledby="lt-exams-heading">
+          <section className="lt-section" aria-labelledby="lt-exams-heading" ref={scheduleTableRef}>
             <SectionHead
               as="h1"
               id="lt-exams-heading"
               icon={faAward}
+              badge="Daily Scheduled Mock Tests"
               title="Live Typing Test"
-              sub="A free timed test for exams whose typing test is coming up. Each one opens every day in a fixed window until its last day. Attempt it and see your report straight away."
+              sub="Attempt free daily typing mocks under authentic exam clocks. Practice on identical passages with official Net WPM, accuracy, and TCS iON half/full mistake evaluation."
             />
+
+            {/* Filter status banner when search or category filter is active */}
+            {hasActiveFilters && (
+              <div className="lt-filter-status-bar">
+                <span>
+                  Showing <strong>{filteredExams.length}</strong> of {exams.length} live tests
+                  {activeCategory !== 'All' && ` in ${activeCategory}`}
+                  {activeLang !== 'All' && ` (${activeLang})`}
+                  {onlyOpenNow && ' (Open Now)'}
+                  {searchTerm && ` matching "${searchTerm}"`}
+                </span>
+                <button type="button" className="lt-filter-reset-btn" onClick={resetFilters}>
+                  Clear all filters
+                </button>
+              </div>
+            )}
 
             {loading ? (
               <div className="lt-skeleton-list" aria-busy="true" aria-live="polite">
@@ -216,6 +447,21 @@ const LiveTypingTest: React.FC = () => {
                   <a href="#lt-request-heading" className="th-btn th-btn--sm th-btn--secondary">Request your exam</a>
                 </div>
               </div>
+            ) : filteredExams.length === 0 ? (
+              <div className="lt-empty lt-empty--no-match">
+                <div className="lt-empty-icon">
+                  <FontAwesomeIcon icon={faSearch} aria-hidden="true" />
+                </div>
+                <div className="lt-empty-title">No live tests match your search</div>
+                <p className="lt-empty-desc">
+                  Try clearing your search term, switching categories, or clearing active language filters.
+                </p>
+                <div className="lt-empty-actions">
+                  <button type="button" className="th-btn th-btn--sm th-btn--primary" onClick={resetFilters}>
+                    Clear filters &amp; show all tests
+                  </button>
+                </div>
+              </div>
             ) : (
               <div className="gov-table-responsive">
                 <table className="gov-exam-details-table">
@@ -229,7 +475,7 @@ const LiveTypingTest: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {exams.map((exam, index) => {
+                    {filteredExams.map((exam, index) => {
                       const open = exam.status === 'live';
                       return (
                         <tr key={exam._id} className={open ? 'live-row' : 'closed-row'}>
@@ -350,51 +596,32 @@ const LiveTypingTest: React.FC = () => {
           <AdSlot kind="display" />
 
           <section className="lt-section" aria-labelledby="lt-diff-heading">
-            <SectionHead as="h2" id="lt-diff-heading" icon={faClipboardCheck} title="Live Test vs Practice Test" sub="Same engine and same scoring. What changes is the fixed time window and the exam's own settings." badge="Live vs Practice" />
+            <SectionHead as="h2" id="lt-diff-heading" icon={faFileAlt} title="Live Tests and Practice Tests: What Differs" sub="Both use the same engine and scoring. The differences are about realistic exam pressure." badge="Comparison" />
 
-            <div className="lt-compare-wrap">
-              <div className="lt-compare-scroll">
-                <table className="lt-compare-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">&nbsp;</th>
-                      <th scope="col">Live test</th>
-                      <th scope="col">Practice test</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td className="lt-compare-label">Passage</td>
-                      <td>Set for the day, the same for everyone that day</td>
-                      <td>You choose from the passage list</td>
-                    </tr>
-                    <tr>
-                      <td className="lt-compare-label">Duration</td>
-                      <td>Set for the exam</td>
-                      <td>You choose the duration</td>
-                    </tr>
-                    <tr>
-                      <td className="lt-compare-label">Availability</td>
-                      <td>Daily window in IST, until the exam&apos;s last day</td>
-                      <td>Any time</td>
-                    </tr>
-                    <tr>
-                      <td className="lt-compare-label">Scoring</td>
-                      <td>Gross and Net WPM, accuracy, mistake breakdown</td>
-                      <td>Identical</td>
-                    </tr>
-                    <tr>
-                      <td className="lt-compare-label">Results</td>
-                      <td>Shown only to you, no ranking</td>
-                      <td>Shown only to you, no ranking</td>
-                    </tr>
-                    <tr>
-                      <td className="lt-compare-label">Best used for</td>
-                      <td>A daily timed check before your exam</td>
-                      <td>Building speed and fixing habits</td>
-                    </tr>
-                  </tbody>
-                </table>
+            <div className="th-grid lt-diff-grid">
+              <div className="th-card th-feature-card blue">
+                <div className="th-icon blue"><FontAwesomeIcon icon={faCalendar} aria-hidden="true" /></div>
+                <span className="th-pill">Schedule</span>
+                <h3>Fixed time window</h3>
+                <p>A live test is open only during its daily window. The practice test is open 24/7. Having to show up at a set time mirrors the routine of exam day.</p>
+              </div>
+              <div className="th-card th-feature-card green">
+                <div className="th-icon green"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
+                <span className="th-pill">Timer</span>
+                <h3>Set duration</h3>
+                <p>Live tests run for the exact duration set for that exam (such as 10 or 15 minutes). The practice test lets you choose from 1 to 15 minutes.</p>
+              </div>
+              <div className="th-card th-feature-card purple">
+                <div className="th-icon purple"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
+                <span className="th-pill">Content</span>
+                <h3>Same passage for everyone</h3>
+                <p>Everyone taking that exam&apos;s live test on a given day gets the same passage. The practice test draws randomly from the full question bank.</p>
+              </div>
+              <div className="th-card th-feature-card orange">
+                <div className="th-icon orange"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
+                <span className="th-pill">Lock-in</span>
+                <h3>No restarts</h3>
+                <p>Once you press Start, the clock runs. The practice test can be reset at any time; the live test is an attempt under real discipline.</p>
               </div>
             </div>
           </section>
@@ -473,7 +700,7 @@ const LiveTypingTest: React.FC = () => {
             <div className="lt-support-copy">
               <span className="lt-support-eyebrow">Announcements</span>
               <h2 id="lt-community-heading">Know when the next live exam opens</h2>
-              <p>When a live test opens, the TypingHub Telegram channel posts the exam, its time window and the link.</p>
+              <p>Every morning at 09:00 AM IST, the TypingHub Telegram channel posts the day&apos;s full live exam schedule and time windows.</p>
             </div>
             <div className="lt-support-actions">
               <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="th-btn th-btn--sm th-btn--primary">

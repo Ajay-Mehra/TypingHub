@@ -1,17 +1,17 @@
-// Posts "this live test is open now" to Telegram once per exam per IST day.
+// Posts daily schedule digest (at 9:00 AM IST) and live test announcements to Telegram.
 //
 // Configuration (both optional; without them every function is a no-op):
 //   TELEGRAM_BOT_TOKEN    token from @BotFather
 //   TELEGRAM_CHANNEL_IDS  comma-separated chat ids, e.g. @TypingHubOfficial
 //
-// Several PM2 instances may run the timer at once. Each one claims the day
-// with a single findOneAndUpdate on `lastAnnouncedOn != today`, so only the
-// instance whose update matched sends the message.
+// Several PM2 instances may run the timer at once. Each claims the day
+// atomically with findOneAndUpdate so only one instance sends the digest.
 
 const { examStatus, istNow, istInstant } = require('./liveExamSchedule');
 
 const SITE_URL = 'https://typinghub.in';
 const DEFAULT_INTERVAL_MS = 60 * 1000;
+const DIGEST_START_MINUTES = 9 * 60; // 09:00 AM IST
 
 const getTelegramConfig = (env = process.env) => {
   const token = String(env.TELEGRAM_BOT_TOKEN || '').trim();
@@ -31,10 +31,25 @@ const formatIstDate = (dateStr) => istInstant(dateStr, 12 * 60)
   .toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
 const windowText = (schedule) => (schedule.allDay
-  ? 'all day'
+  ? 'All Day IST'
   : `${formatIstTime(schedule.startMin)} to ${formatIstTime(Math.min(schedule.endMin, 24 * 60 - 1))} IST`);
 
-// Short, factual, plain text (no parse_mode, so nothing needs escaping).
+const cleanExamTitle = (name) => {
+  return String(name || '')
+    .replace(/\s*-\s*Daily Live Practice.*$/i, '')
+    .replace(/\s*\(Daily Live Practice.*$/i, '')
+    .trim();
+};
+
+const cleanBaseName = (name) => {
+  return cleanExamTitle(name)
+    .replace(/\s*(English|Hindi)\s*Typing\s*Test/i, '')
+    .replace(/\s*\(Mangal\)/i, '')
+    .replace(/\s*Typing\s*Test/i, '')
+    .trim();
+};
+
+// Short, factual, plain text per-exam announcement.
 const buildAnnouncement = (exam, now = new Date()) => {
   const state = examStatus(exam, now);
   const { schedule, status, today } = state;
@@ -54,6 +69,66 @@ const buildAnnouncement = (exam, now = new Date()) => {
   if (schedule.endDate && schedule.endDate !== today) lines.push(`Runs daily until ${formatIstDate(schedule.endDate)}.`);
   lines.push('Free. Your report appears as soon as you submit.');
   lines.push(`${SITE_URL}/live-exam/${exam._id}`);
+  return lines.join('\n');
+};
+
+// Consolidated Daily Schedule Digest for Telegram (Subah 9:00 AM IST)
+const buildDailyDigestAnnouncement = (exams, now = new Date()) => {
+  const today = istNow(now).date;
+  const activeToday = exams.filter(exam => {
+    const status = examStatus(exam, now).status;
+    return status === 'live' || status === 'later-today' || status === 'closed-today';
+  });
+
+  if (!activeToday.length) return null;
+
+  // Group by window
+  const byWindow = new Map();
+  for (const exam of activeToday) {
+    const status = examStatus(exam, now);
+    const win = windowText(status.schedule);
+    if (!byWindow.has(win)) byWindow.set(win, []);
+    byWindow.get(win).push(exam);
+  }
+
+  const lines = [
+    '🎯 Today\'s Live Typing Tests Schedule | TypingHub',
+    `📅 ${formatIstDate(today)}`,
+    '',
+    'Aaj ke live mock tests ka schedule:'
+  ];
+
+  for (const [win, list] of byWindow) {
+    lines.push('');
+    lines.push(`⏰ Window: ${win}`);
+
+    // Consolidate English and Hindi variants of the same exam
+    const byBase = new Map();
+    for (const ex of list) {
+      const base = cleanBaseName(ex.name);
+      if (!byBase.has(base)) {
+        byBase.set(base, { name: base, timeLimit: Number(ex.timeLimit) || 10, langs: new Set() });
+      }
+      byBase.get(base).langs.add(ex.language || 'English');
+    }
+
+    for (const [, item] of byBase) {
+      const langStr = Array.from(item.langs).join(' / ');
+      lines.push(`🔹 ${item.name} — (${item.timeLimit} Min, ${langStr})`);
+    }
+  }
+
+  lines.push('');
+  lines.push('━━━━━━━━━━━━━━━━━━━━━');
+  lines.push('✨ Live Test Key Rules:');
+  lines.push('• Har exam ka apna authentic exam passage hota hai');
+  lines.push('• Us exam ke sabhi students ko us din SAME passage milta hai (Fair Testing)');
+  lines.push('• Real exam duration, Backspace rule & TCS iON Net WPM calculation');
+  lines.push('• 100% Free — Submit karte hi detailed error report milti hai');
+  lines.push('');
+  lines.push('👉 Choose your exam & start live mock:');
+  lines.push(`${SITE_URL}/live-typing-test`);
+
   return lines.join('\n');
 };
 
@@ -82,11 +157,53 @@ const sendToAll = async ({ config, text, fetchImpl, logger }) => {
   return { sent: results.length - failed.length, failed: failed.length, results };
 };
 
-// A retryable failure (network, 429, 5xx) on every chat releases the claim so
-// a later tick can try again. Permanent errors (bad token, bot not admin) keep
-// the claim, so a misconfiguration does not retry every minute all day.
 const isRetryable = (reason) => !reason || !reason.status || reason.status === 429 || reason.status >= 500;
 
+// Posts Daily Schedule Digest at 9:00 AM IST (or on demand)
+const announceDailySchedule = async ({ Model, now = new Date(), force = false, fetchImpl, env = process.env, logger = console } = {}) => {
+  const config = getTelegramConfig(env);
+  if (!config || !Model) return { ok: false, reason: 'not-configured' };
+
+  const today = istNow(now).date;
+  const exams = await Model.find({
+    isLive: true,
+    announceOnTelegram: { $ne: false }
+  }).sort({ priority: 1 }).select('-passage -passages').lean();
+
+  if (!exams.length) return { ok: false, reason: 'no-active-exams' };
+
+  if (!force) {
+    // Atomically claim today's digest lock
+    const claim = await Model.findOneAndUpdate(
+      { isLive: true, lastDigestAnnouncedOn: { $ne: today } },
+      { $set: { lastDigestAnnouncedOn: today } },
+      { new: false }
+    );
+    if (!claim) return { ok: false, reason: 'already-announced' };
+  }
+
+  const text = buildDailyDigestAnnouncement(exams, now);
+  if (!text) {
+    if (!force) {
+      await Model.updateMany({ isLive: true, lastDigestAnnouncedOn: today }, { $set: { lastDigestAnnouncedOn: '' } });
+    }
+    return { ok: false, reason: 'no-active-exams' };
+  }
+
+  const outcome = await sendToAll({ config, text, fetchImpl, logger });
+  if (outcome.sent === 0) {
+    if (!force && outcome.results.every(r => isRetryable(r.reason))) {
+      await Model.updateMany({ isLive: true, lastDigestAnnouncedOn: today }, { $set: { lastDigestAnnouncedOn: '' } });
+    }
+    return { ok: false, reason: 'send-failed' };
+  }
+
+  // Update all participating exams
+  await Model.updateMany({ isLive: true }, { $set: { lastDigestAnnouncedOn: today } });
+  return { ok: true, sent: outcome.sent, failed: outcome.failed };
+};
+
+// Kept for backward compatibility and test runner
 const announceDueExams = async ({ Model, now = new Date(), fetchImpl, env = process.env, logger = console } = {}) => {
   const config = getTelegramConfig(env);
   if (!config || !Model) return { skipped: 'not-configured', announced: [] };
@@ -105,7 +222,7 @@ const announceDueExams = async ({ Model, now = new Date(), fetchImpl, env = proc
       { $set: { lastAnnouncedOn: today } },
       { new: false, projection: { lastAnnouncedOn: 1 } }
     ).lean();
-    if (!claimed) continue; // another instance won the race
+    if (!claimed) continue;
 
     const text = buildAnnouncement(exam, now);
     const outcome = await sendToAll({ config, text, fetchImpl, logger });
@@ -121,8 +238,7 @@ const announceDueExams = async ({ Model, now = new Date(), fetchImpl, env = proc
   return { announced };
 };
 
-// Admin "Announce now". Sends regardless of the daily claim; when the window
-// is open it also records today so the automatic post does not repeat it.
+// Admin "Announce now" for a single exam.
 const announceExamNow = async ({ Model, exam, now = new Date(), fetchImpl, env = process.env, logger = console }) => {
   const config = getTelegramConfig(env);
   if (!config) return { ok: false, reason: 'not-configured' };
@@ -147,9 +263,14 @@ const startLiveExamAnnouncer = ({ Model, intervalMs = DEFAULT_INTERVAL_MS, env =
     if (running) return;
     running = true;
     try {
-      await announceDueExams({ Model, env, logger });
+      const now = new Date();
+      const ist = istNow(now);
+      // Run daily digest at 09:00 AM IST or later
+      if (ist.minutes >= DIGEST_START_MINUTES) {
+        await announceDailySchedule({ Model, now, env, logger });
+      }
     } catch (err) {
-      logger.error('[LiveExamTelegram] announce tick failed:', err && err.message);
+      logger.error('[LiveExamTelegram] daily digest tick failed:', err && err.message);
     } finally {
       running = false;
     }
@@ -164,8 +285,10 @@ const startLiveExamAnnouncer = ({ Model, intervalMs = DEFAULT_INTERVAL_MS, env =
 module.exports = {
   getTelegramConfig,
   buildAnnouncement,
+  buildDailyDigestAnnouncement,
   sendTelegramMessage,
   announceDueExams,
   announceExamNow,
+  announceDailySchedule,
   startLiveExamAnnouncer
 };
