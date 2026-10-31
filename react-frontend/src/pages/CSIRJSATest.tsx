@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
+import VerifiedSelections from '../components/common/VerifiedSelections';
 import { csirJsaData } from '../data/examData/csirJsaData';
 
 const config = {
@@ -52,6 +53,13 @@ const CSIRJSATest: React.FC = () => (
       ])}</script>
     </Helmet>
     <TypingEngine config={config} hideDurationSelector={true} />
+    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 16px' }}>
+      <VerifiedSelections
+        id="csir-candidate-achievements"
+        examFilter="CSIR JSA"
+        title="CSIR JSA Achievers"
+      />
+    </div>
     <ExamInfoContent data={csirJsaData} />
   </div>
 );

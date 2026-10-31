@@ -6,9 +6,9 @@ import {
 	faSearch, faKeyboard, faLightbulb, faChair,
 	faHeadphones, faBook, faLaptop, faShieldAlt,
 	faQuestionCircle, faRocket, faShoppingCart, faTrash,
-	faPlus, faMinus, faUser, faSignOutAlt, faTimes,
+	faPlus, faMinus, faUser, faUserCheck, faSignOutAlt, faTimes,
 	faTruckFast, faTag, faMapMarkerAlt, faBox,
-	faChevronDown, faGraduationCap, faBoxOpen, faCreditCard, faExternalLinkAlt, faClipboardCheck
+	faChevronDown, faChevronRight, faAward, faGraduationCap, faBoxOpen, faCreditCard, faExternalLinkAlt, faClipboardCheck
 } from '@fortawesome/free-solid-svg-icons';
 import StoreFront from '../components/Store/StoreFront';
 import SectionHead from '../components/common/SectionHead';
@@ -672,55 +672,133 @@ const TypeGear: React.FC = () => {
 						<div className="amazon-right-actions">
 							{/* Account & Orders Menu */}
 							{isAuthenticated && user ? (
-								<div className="typegear-account-dropdown-wrap">
-									<button
-										className="amazon-action-btn account-btn"
+								<div className="typegear-account-dropdown-wrap" onClick={e => e.stopPropagation()}>
+									<button 
+										className="amazon-action-btn account-btn typegear-account-logged-in" 
 										onClick={() => setIsAccountDropdownOpen(!isAccountDropdownOpen)}
-										title="My Account Options & Orders"
+										title="My Profile Options & Orders"
 									>
-										<span className="amazon-subtext">Hello, {user.name?.split(' ')[0] || 'User'}</span>
-										<strong className="amazon-maintext">
-											My Account <FontAwesomeIcon icon={faChevronDown} style={{ fontSize: 10, marginLeft: 4 }} />
-										</strong>
+										<span className="typegear-account-avatar-badge" aria-hidden="true">
+											{user.name ? user.name.trim().charAt(0).toUpperCase() : <FontAwesomeIcon icon={faUserCheck} />}
+										</span>
+										<div className="typegear-account-text-wrap">
+											<span className="amazon-subtext">Hello, {user.name?.split(' ')[0] || 'User'}</span>
+											<strong className="amazon-maintext">
+												My Account <FontAwesomeIcon icon={faChevronDown} style={{ fontSize: 9, marginLeft: 4 }} />
+											</strong>
+										</div>
 									</button>
 
 									{isAccountDropdownOpen && (
 										<div className="typegear-account-dropdown" onClick={e => e.stopPropagation()}>
+											{/* User Identity Header Card */}
 											<div className="dropdown-user-header">
-												<strong>{user.name || 'User Candidate'}</strong>
-												<span>{user.email || user.mobile}</span>
+												<div className="dropdown-user-avatar-wrap">
+													<div className="dropdown-user-avatar">
+														{user.name ? user.name.trim().charAt(0).toUpperCase() : <FontAwesomeIcon icon={faUser} />}
+													</div>
+													<span className="dropdown-user-verified-badge" title="Verified Customer">
+														<FontAwesomeIcon icon={faShieldAlt} />
+													</span>
+												</div>
+												<div className="dropdown-user-meta">
+													<strong className="dropdown-user-name">{user.name || 'Candidate'}</strong>
+													<span className="dropdown-user-email">{user.email || user.mobile}</span>
+													<span className="dropdown-student-pill">
+														<FontAwesomeIcon icon={faAward} /> Verified Customer
+													</span>
+												</div>
 											</div>
+
+											<div className="dropdown-section-label">Account Options</div>
+
+											{/* Interactive Navigation Items */}
+											<div className="dropdown-items-list">
+												<button 
+													type="button" 
+													className="dropdown-nav-card" 
+													onClick={() => { setIsAccountDropdownOpen(false); setShowProfileModal(true); }}
+												>
+													<div className="dnc-icon-box dnc-icon-blue">
+														<FontAwesomeIcon icon={faUser} />
+													</div>
+													<div className="dnc-text-wrap">
+														<span className="dnc-title">My Profile &amp; Details</span>
+														<span className="dnc-desc">Name, email &amp; saved shipping info</span>
+													</div>
+													<FontAwesomeIcon icon={faChevronRight} className="dnc-arrow" />
+												</button>
+
+												<button 
+													type="button" 
+													className="dropdown-nav-card" 
+													onClick={() => { setIsAccountDropdownOpen(false); setIsUserOrdersModalOpen(true); }}
+												>
+													<div className="dnc-icon-box dnc-icon-emerald">
+														<FontAwesomeIcon icon={faBox} />
+													</div>
+													<div className="dnc-text-wrap">
+														<span className="dnc-title">My Orders &amp; Invoices</span>
+														<span className="dnc-desc">Order tracking &amp; delivery updates</span>
+													</div>
+													<FontAwesomeIcon icon={faChevronRight} className="dnc-arrow" />
+												</button>
+
+												<button 
+													type="button" 
+													className="dropdown-nav-card" 
+													onClick={() => { setIsAccountDropdownOpen(false); navigate('/typing-course'); }}
+												>
+													<div className="dnc-icon-box dnc-icon-purple">
+														<FontAwesomeIcon icon={faGraduationCap} />
+													</div>
+													<div className="dnc-text-wrap">
+														<span className="dnc-title">Typing Courses</span>
+														<span className="dnc-desc">Access typing test preparations</span>
+													</div>
+													<FontAwesomeIcon icon={faChevronRight} className="dnc-arrow" />
+												</button>
+											</div>
+
 											<div className="dropdown-divider" />
 
-											<button className="dropdown-item" onClick={() => { setIsAccountDropdownOpen(false); setShowProfileModal(true); }}>
-												<FontAwesomeIcon icon={faUser} /> My Profile
-											</button>
-
-											<button className="dropdown-item" onClick={() => { setIsAccountDropdownOpen(false); setIsUserOrdersModalOpen(true); }}>
-												<FontAwesomeIcon icon={faBox} /> My Orders
-											</button>
-
-											<div className="dropdown-divider" />
-
-											<button className="dropdown-item logout-item" onClick={() => {
-												setIsAccountDropdownOpen(false);
-												logout();
-												setCartItems([]);
-												localStorage.removeItem('typegear_cart_items');
-											}}>
-												<FontAwesomeIcon icon={faSignOutAlt} /> Logout
-											</button>
+											{/* Logout Option */}
+											<div className="dropdown-footer">
+												<button 
+													type="button" 
+													className="dropdown-logout-btn" 
+													onClick={() => {
+														setIsAccountDropdownOpen(false);
+														logout();
+														setCartItems([]);
+														localStorage.removeItem('typegear_cart_items');
+													}}
+												>
+													<div className="dnc-icon-box dnc-icon-red">
+														<FontAwesomeIcon icon={faSignOutAlt} />
+													</div>
+													<div className="dnc-text-wrap">
+														<span className="dnc-title">Log Out</span>
+														<span className="dnc-desc">Sign out of store session</span>
+													</div>
+												</button>
+											</div>
 										</div>
 									)}
 								</div>
 							) : (
 								<button
-									className="amazon-action-btn account-btn"
+									className="amazon-action-btn account-btn typegear-account-logged-out"
 									onClick={() => { setAuthModalType('login'); setIsAuthModalOpen(true); }}
 									title="Click to Sign In / Register"
 								>
-									<span className="amazon-subtext">Hello, sign in</span>
-									<strong className="amazon-maintext">Account &amp; Orders</strong>
+									<span className="typegear-account-avatar-badge" aria-hidden="true">
+										<FontAwesomeIcon icon={faUser} />
+									</span>
+									<div className="typegear-account-text-wrap">
+										<span className="amazon-subtext">Hello, Sign In</span>
+										<strong className="amazon-maintext">Account &amp; Orders</strong>
+									</div>
 								</button>
 							)}
 

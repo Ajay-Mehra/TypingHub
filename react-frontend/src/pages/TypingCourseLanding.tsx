@@ -5,8 +5,7 @@ import {
   faRocket,
   faShieldAlt, faSearch,
   faAward,
-  faChevronDown, faUser,
-  faSignOutAlt, faChevronLeft, faChevronRight,
+  faChevronLeft, faChevronRight,
   faClock, faFileAlt, faTrain, faGavel, faBookOpen,
   faGraduationCap, faUniversity, faUserTie, faBriefcase, faHospital, faBox,
   faStar, faGlobe, faDesktop, faDatabase, faCode, faPercent,
@@ -34,7 +33,7 @@ import {
   COMPLETE_COURSE_ID,
   getOwnedCourseRoute
 } from '../utils/coursePlans';
-import { useDashboardPath } from '../components/common/DashboardLink';
+import CourseStoreHeader from '../components/common/CourseStoreHeader';
 
 const iconMap: Record<string, any> = {
   faKeyboard,
@@ -217,18 +216,15 @@ const TypingCourseLanding: React.FC = () => {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [isAccountDropdownOpen, setIsAccountDropdownOpen] = useState(false);
-  const [trustIndex, setTrustIndex] = useState(0);
   const [isHoveringCourses, setIsHoveringCourses] = useState(false);
   const coursesSliderRef = useRef<HTMLDivElement>(null);
   
   const [courses, setCourses] = useState<any[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
   
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { isCoursePurchased, getCourseAccess, purchasesLoaded } = useCourse();
   const navigate = useNavigate();
-  const dashboardPath = useDashboardPath();
   const isAdminUser = user?.role === 'super_admin' || user?.role === 'sub_admin';
   // Signed in and still loading purchases: cards show neither prices nor "Enroll Now".
   const cardsLoading = !!user && !purchasesLoaded;
@@ -236,30 +232,6 @@ const TypingCourseLanding: React.FC = () => {
   const handleAuthClose = useCallback(() => setIsAuthModalOpen(false), []);
   const handleSignUpClick = useCallback(() => { setAuthMode('register'); setIsAuthModalOpen(true); }, []);
   const handleLoginClick = useCallback(() => { setAuthMode('login'); setIsAuthModalOpen(true); }, []);
-
-  // Course categories mapping matching data/coursesData.ts
-  const courseCategories = [
-    { id: 'all', name: 'All Courses', icon: faGlobe },
-    { id: 'Complete', name: 'Complete Course', icon: faKeyboard },
-    { id: 'SSC', name: 'SSC Exams', icon: faFileAlt },
-    { id: 'Railway', name: 'Railway NTPC', icon: faTrain },
-    { id: 'Court', name: 'High Court', icon: faAward },
-    { id: 'Police', name: 'Police Exams', icon: faShieldAlt }
-  ];
-
-  const TRUST_PERKS = [
-    { icon: faKeyboard, text: "TCS iON Standard Layouts" },
-    { icon: faAward, text: "Instant Download Certificate" },
-    { icon: faShieldAlt, text: "7-Day Refund Window — Eligibility Applies" }
-  ];
-
-  // Auto-switching trust index timer
-  useEffect(() => {
-    const trustTimer = setInterval(() => {
-      setTrustIndex(prev => (prev + 1) % TRUST_PERKS.length);
-    }, 3000);
-    return () => clearInterval(trustTimer);
-  }, []);
 
   // Map category to FontAwesome icon and format prices for backward compatibility
   const mapCourseData = (rawCourses: any[]) => {
@@ -340,14 +312,7 @@ const TypingCourseLanding: React.FC = () => {
     return () => clearInterval(autoScrollTimer);
   }, [isHoveringCourses]);
 
-  // Close account dropdown on click outside
-  useEffect(() => {
-    const closeDropdown = () => setIsAccountDropdownOpen(false);
-    window.addEventListener('click', closeDropdown);
-    return () => window.removeEventListener('click', closeDropdown);
-  }, []);
-
-  // Filter only featured courses, then apply category and search
+  // Apply the shared header's category and search to the catalog.
   const filteredCourses = courses.filter(course => {
     const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          course.category.toLowerCase().includes(searchTerm.toLowerCase());
@@ -506,6 +471,7 @@ const TypingCourseLanding: React.FC = () => {
         isOpen={isAuthModalOpen}
         onClose={handleAuthClose}
         modalType={authMode}
+        redirectOnSuccess={false}
       />
 
       <CourseCheckoutModal
@@ -520,128 +486,13 @@ const TypingCourseLanding: React.FC = () => {
 
       <div id="typing-course-page" className="typing-course-landing">
         
-        {/* Amazon-Style Top Bar & Categories Navigation */}
-        <div className="tcl-store-header-wrap">
-          {/* Top Main Navigation Bar */}
-          <div className="tcl-top-bar">
-            <div className="tcl-top-bar-inner">
-              {/* Left: Location Widget / Exam standards badge */}
-              <div className="tcl-location-box" title="Prepare for Government Exams">
-                <FontAwesomeIcon icon={faAward} className="tcl-location-icon" />
-                <div className="tcl-location-text">
-                  <span className="tcl-subtext">Government Exam Standards</span>
-                  <strong className="tcl-maintext">Exam Skills Preparation</strong>
-                </div>
-              </div>
-
-              {/* Center: Integrated Merged Search Bar with Category Dropdown */}
-              <div className="tcl-search-container">
-                <select 
-                  className="tcl-category-dropdown"
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  aria-label="Select course category"
-                >
-                  {courseCategories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>{cat.name}</option>
-                  ))}
-                </select>
-
-                <input
-                  type="text"
-                  placeholder="Search premium courses — SSC CGL, RRB NTPC Mock Tests, Complete Typing Course..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="tcl-search-input"
-                />
-
-                {searchTerm && (
-                  <button type="button" className="tcl-clear-search" onClick={() => setSearchTerm('')}>×</button>
-                )}
-
-                <button type="button" className="tcl-search-submit-btn" title="Search Courses">
-                  <FontAwesomeIcon icon={faSearch} />
-                </button>
-              </div>
-
-              {/* Right: Account Widget */}
-              <div className="tcl-right-actions">
-                {user ? (
-                  <div className="tcl-account-dropdown-wrap" onClick={e => e.stopPropagation()}>
-                    <button 
-                      type="button"
-                      className="tcl-action-btn account-btn" 
-                      onClick={() => setIsAccountDropdownOpen(!isAccountDropdownOpen)}
-                      title="My Profile Options & Progress"
-                    >
-                      <span className="tcl-subtext">Hello, {user.name?.split(' ')[0] || 'User'}</span>
-                      <strong className="tcl-maintext">
-                        My Account <FontAwesomeIcon icon={faChevronDown} style={{ fontSize: 10, marginLeft: 4 }} />
-                      </strong>
-                    </button>
-
-                    {isAccountDropdownOpen && (
-                      <div className="tcl-account-dropdown">
-                        <div className="dropdown-user-header">
-                          <strong>{user.name || 'User Candidate'}</strong>
-                          <span>{user.email || user.mobile}</span>
-                        </div>
-                        <div className="dropdown-divider" />
-
-                        <button type="button" className="dropdown-item" onClick={() => { setIsAccountDropdownOpen(false); navigate(dashboardPath || '/user/dashboard'); }}>
-                          <FontAwesomeIcon icon={faUser} /> Go to Dashboard
-                        </button>
-
-                        <div className="dropdown-divider" />
-
-                        <button type="button" className="dropdown-item logout-item" onClick={() => {
-                          setIsAccountDropdownOpen(false);
-                          logout();
-                        }}>
-                          <FontAwesomeIcon icon={faSignOutAlt} /> Logout
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <button 
-                    type="button"
-                    className="tcl-action-btn account-btn"
-                    onClick={() => { setAuthMode('login'); setIsAuthModalOpen(true); }}
-                    title="Click to Sign In / Register"
-                  >
-                    <span className="tcl-subtext">Hello, sign in</span>
-                    <strong className="tcl-maintext">Account &amp; Progress</strong>
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Subbar: Horizontal Categories Bar */}
-          <div className="tcl-subbar-nav">
-            <div className="tcl-subbar-inner">
-              <div className="tcl-category-pill-list">
-                {courseCategories.map(category => (
-                  <button
-                    key={category.id}
-                    type="button"
-                    className={`tcl-subbar-pill ${selectedCategory === category.id ? 'active' : ''}`}
-                    onClick={() => setSelectedCategory(category.id)}
-                  >
-                    <FontAwesomeIcon icon={category.icon} className="subbar-icon" />
-                    <span>{category.name}</span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="tcl-subbar-trust-tag">
-                <FontAwesomeIcon icon={TRUST_PERKS[trustIndex].icon} className="trust-tag-icon" />
-                <span className="trust-tag-text">{TRUST_PERKS[trustIndex].text}</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <CourseStoreHeader
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+          selectedCategory={selectedCategory}
+          onCategoryChange={setSelectedCategory}
+          onSignIn={handleLoginClick}
+        />
 
         {/* Courses Section - Redesigned as Horizontal Sliding Carousel */}
         <section className="tcl-section tcl-courses-section" id="courses-list-section">

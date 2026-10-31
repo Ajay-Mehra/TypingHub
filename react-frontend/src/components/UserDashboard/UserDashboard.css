@@ -81,221 +81,30 @@
 
 .user-dashboard-landing * { box-sizing: border-box; }
 
-/* ============================================================
-   HEADER — same card style as ExamWiseTest .panel
-   ============================================================ */
-.user-dashboard-landing .udb-header {
-  width: 100%;
-  max-width: min(var(--home-container), 100%);
-  margin: 0 auto;
-  padding: 10px clamp(14px, 2.8vw, 22px);
-  background: #0f172a; /* Dark slate matching landing page top bar */
-  border: 1px solid rgba(255, 255, 255, 0.15); /* Sleek white borders */
-  border-radius: var(--udb-radius);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+/* Dashboard views stay separate from the shared course-category filters. */
+.user-dashboard-landing .udb-view-nav {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  
-  /* Reset global header tag styles from Header.css to prevent double-zoom and overlap */
-  zoom: 1 !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
-}
-
-.user-dashboard-landing .udb-header-left {
-  display: flex;
-  align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-  flex: 1;
+  margin: 14px auto 0;
+  max-width: min(var(--home-container), 100%);
 }
-
-/* Nav tabs — matching landing page button styles */
 .user-dashboard-landing .udb-nav-tab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 34px;
   padding: 6px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: var(--r-sm, 8px);
-  background: rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
-  white-space: nowrap;
-}
-
-.user-dashboard-landing .udb-nav-tab:hover {
-  border-color: rgba(255, 255, 255, 0.4);
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.15);
-}
-
-.user-dashboard-landing .udb-nav-tab.active {
-  background: #2563eb;
-  color: #ffffff;
-  border-color: #2563eb;
-}
-
-.user-dashboard-landing .udb-welcome-pill {
-  font-size: 12px;
-  font-weight: 600;
-  color: #38bdf8; /* sky blue */
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.2);
-  border-radius: 999px;
-  padding: 4px 14px;
-  white-space: nowrap;
-  margin-left: 4px;
-}
-
-.user-dashboard-landing .udb-header-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-/* Search inside header */
-.user-dashboard-landing .udb-header-search {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  background: rgba(255, 255, 255, 0.08); /* Transparent dark background matching header buttons */
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: var(--r-sm, 8px);
-  padding: 0 10px;
-  height: 32px;
-  width: 220px;
-  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
-}
-
-.user-dashboard-landing .udb-header-search:focus-within {
-  background: #ffffff;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
-}
-
-.user-dashboard-landing .udb-header-search-icon {
-  color: #94a3b8;
-  font-size: 12px;
-  flex-shrink: 0;
-}
-
-.user-dashboard-landing .udb-header-search:focus-within .udb-header-search-icon {
-  color: #2563eb;
-}
-
-.user-dashboard-landing .udb-header-search-input {
-  flex: 1;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-size: 13px;
-  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  color: #ffffff; /* White text on dark transparent background */
-  padding: 0 6px;
-}
-
-.user-dashboard-landing .udb-header-search:focus-within .udb-header-search-input {
-  color: #0f172a; /* Dark text when search is focused and background becomes white */
-}
-
-.user-dashboard-landing .udb-header-search-input::placeholder { color: #94a3b8; }
-
-.user-dashboard-landing .udb-search-count {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--udb-primary);
-  background: var(--udb-primary-lt);
-  border: 1px solid #bfdbfe;
-  border-radius: 999px;
-  padding: 1px 6px;
-  white-space: nowrap;
-}
-
-/* Profile dropdown */
-.user-dashboard-landing .udb-profile-wrap {
-  position: relative;
-  cursor: pointer;
-}
-
-.user-dashboard-landing .udb-profile-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  padding: 6px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: var(--r-sm, 8px);
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  white-space: nowrap;
-  transition: background 0.15s, border-color 0.15s;
-}
-
-.user-dashboard-landing .udb-profile-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.4);
-}
-
-.user-dashboard-landing .udb-dropdown {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
+  border: 1px solid var(--gov-border-strong);
+  border-radius: 8px;
   background: #fff;
-  border: 1px solid var(--udb-border);
-  border-radius: var(--udb-radius);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
-  z-index: 200;
-  min-width: 220px;
-  overflow: hidden;
-}
-
-.user-dashboard-landing .udb-dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 14px;
-  background: none;
-  border: none;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-  color: var(--udb-text);
+  color: var(--gov-primary);
+  font: 600 12.5px 'Montserrat', 'Inter', sans-serif;
   cursor: pointer;
-  text-align: left;
-  transition: background 0.15s;
-  white-space: nowrap;
 }
-
-.user-dashboard-landing .udb-dropdown-item:hover {
-  background: var(--udb-surface);
-  color: var(--udb-primary);
-}
-
-.user-dashboard-landing .udb-logout-item { color: #dc2626; }
-.user-dashboard-landing .udb-logout-item:hover { background: #fef2f2; color: #dc2626; }
-
-.user-dashboard-landing .udb-dropdown-divider {
-  height: 1px;
-  background: var(--udb-border);
-  margin: 2px 0;
-}
+.user-dashboard-landing .udb-nav-tab:hover { border-color: #2563eb; background: #eff6ff; }
+.user-dashboard-landing .udb-nav-tab.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+.user-dashboard-landing .udb-nav-tab:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 
 /* ============================================================
    MAIN AREA
@@ -884,17 +693,13 @@
 }
 
 @media (max-width: 768px) {
-  .user-dashboard-landing { padding: 0 12px 32px; }
+  .user-dashboard-landing { --udb-page-pad: 12px; padding: 0 var(--udb-page-pad) 32px; }
   .user-dashboard-landing .udb-cards-grid { grid-template-columns: repeat(2, 1fr); }
-  .user-dashboard-landing .udb-header { flex-direction: column; align-items: stretch; }
-  .user-dashboard-landing .udb-header-right { justify-content: flex-end; }
-  .user-dashboard-landing .udb-header-search { width: 100%; }
 }
 
 @media (max-width: 480px) {
-  .user-dashboard-landing { padding: 0 8px 24px; }
+  .user-dashboard-landing { --udb-page-pad: 8px; padding: 0 var(--udb-page-pad) 24px; }
   .user-dashboard-landing .udb-cards-grid { grid-template-columns: 1fr; }
-  .user-dashboard-landing .udb-header-left { gap: 4px; }
   .user-dashboard-landing .udb-nav-tab { font-size: 12px; padding: 5px 9px; }
 }
 

@@ -5,7 +5,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowRight,
   faBook,
-  faCalendarAlt,
   faChartLine,
   faChevronRight,
   faClock,
@@ -17,13 +16,14 @@ import {
   faLayerGroup,
   faMapMarkerAlt,
   faQrcode,
-  faRupeeSign,
   faShieldAlt
 } from '@fortawesome/free-solid-svg-icons';
 import '../styles/th-system.css';
 import './AboutUs.css';
 import TrustExploreLinks from '../components/common/TrustExploreLinks';
 import AdSlot from '../components/common/AdSlot';
+import VerifiedSelections from '../components/common/VerifiedSelections';
+import PlatformMetrics from '../components/common/PlatformMetrics';
 
 const REVIEWED_ON = '1 October 2026';
 const REVIEWED_ISO = '2026-10-01';
@@ -72,38 +72,6 @@ const AboutUs: React.FC = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-
-  // 4 Master KPI metrics (DepartmentHome style)
-  const masterKpis = [
-    {
-      icon: faCalendarAlt,
-      value: '2023',
-      label: 'Platform Established',
-      sub: 'Founded in New Delhi, India',
-      tone: 'blue'
-    },
-    {
-      icon: faLaptopCode,
-      value: '20+',
-      label: 'Active Exam Mocks',
-      sub: 'SSC, RRB, Courts & Police',
-      tone: 'green'
-    },
-    {
-      icon: faKeyboard,
-      value: '3 Engines',
-      label: 'Hindi Font Layouts',
-      sub: 'Krutidev 010, Inscript, Remington',
-      tone: 'orange'
-    },
-    {
-      icon: faRupeeSign,
-      value: '100% Free',
-      label: 'Universal Core Access',
-      sub: 'Unlimited mocks & certificate PDFs',
-      tone: 'purple'
-    }
-  ];
 
 
   // Technical Registry Specifications (clean icon + label + value)
@@ -256,22 +224,9 @@ const AboutUs: React.FC = () => {
           </div>
         </section>
 
-        {/* 2. Admin 4-Pillar KPI Metrics Grid */}
-        <section className="about-section about-kpi-section">
-          <div className="master-kpi-grid">
-            {masterKpis.map((kpi, idx) => (
-              <div key={idx} className={`kpi-card kpi-${kpi.tone}`}>
-                <div className="kpi-icon-tile">
-                  <FontAwesomeIcon icon={kpi.icon} />
-                </div>
-                <div className="kpi-body">
-                  <span className="kpi-label">{kpi.label}</span>
-                  <div className="kpi-value">{kpi.value}</div>
-                  <span className="kpi-sub">{kpi.sub}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+        {/* 2. Audited activity snapshot and available practice options */}
+        <section className="about-section about-kpi-section" aria-label="TypingHub activity and practice options">
+          <PlatformMetrics />
         </section>
         <AdSlot kind="display" />
 
@@ -362,6 +317,10 @@ const AboutUs: React.FC = () => {
             ))}
           </div>
         </section>
+
+        <VerifiedSelections
+          id="about-candidate-achievements"
+        />
 
         {/* 5. Evolution Journey & Milestones (Interactive Connected Timeline) */}
         <section className="about-section about-timeline-section">

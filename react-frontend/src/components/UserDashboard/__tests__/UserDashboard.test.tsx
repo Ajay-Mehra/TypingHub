@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import Dashboard from '../UserDashboard';
@@ -38,6 +38,7 @@ jest.mock('../../../services/courseService', () => ({
   courseService: {
     getAllCourses: () => Promise.resolve([
       { courseId: 'ssc-cgl', title: 'SSC CGL Typing Course', description: 'SSC CGL DEST practice', discountedPrice: 79, originalPrice: 249, validityMonths: 6, category: 'SSC' },
+      { courseId: 'rrb-ntpc', title: 'RRB NTPC Typing Course', description: 'Railway practice', discountedPrice: 79, originalPrice: 249, validityMonths: 6, category: 'Railway' },
     ]),
   },
 }));
@@ -74,7 +75,7 @@ jest.mock('../../Checkout/CourseCheckoutModal', () => ({
 
 jest.mock('../../Certificate/CourseCertificateModal', () => ({
   __esModule: true,
-  CourseCertificateModal: () => null,
+  CourseCertificateModal: ({ isOpen }: { isOpen: boolean }) => isOpen ? <div role="dialog" aria-label="Course certificate" /> : null,
 }));
 
 const Where: React.FC = () => {
@@ -144,4 +145,46 @@ test('saved results are not requested without a student token', async () => {
   expect(await screen.findByRole('heading', { name: /Our Premium Courses/ })).toBeTruthy();
   await new Promise((r) => setTimeout(r, 20));
   expect(counts.results).toBe(0);
+});
+
+test('shared categories and search filter the dashboard catalog together', async () => {
+  state.auth = { user: { id: 'u1', role: 'user', name: 'Asha' }, isLoading: false, isAdmin: false, logout: async () => {} };
+  renderAt('/user/dashboard');
+  await screen.findByRole('heading', { name: 'SSC CGL Typing Course' });
+  const categories = screen.getByRole('navigation', { name: 'Course categories' });
+  expect(screen.getAllByRole('navigation', { name: 'Course categories' })).toHaveLength(1);
+  fireEvent.click(within(categories).getByRole('button', { name: 'Railway NTPC' }));
+  expect(screen.queryByRole('heading', { name: 'SSC CGL Typing Course' })).toBeNull();
+  expect(screen.getByRole('heading', { name: 'RRB NTPC Typing Course' })).toBeTruthy();
+  expect((screen.getByLabelText('Select course category') as HTMLSelectElement).value).toBe('Railway');
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Search courses' }), { target: { value: 'SSC' } });
+  expect(screen.queryByRole('heading', { name: 'RRB NTPC Typing Course' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Clear course search' }));
+  expect(screen.getByRole('heading', { name: 'RRB NTPC Typing Course' })).toBeTruthy();
+});
+
+test('account controls keep profile access and close with Escape; no mocks shortcut or unearned download', async () => {
+  state.auth = { user: { id: 'u1', role: 'user', name: 'Asha' }, isLoading: false, isAdmin: false, logout: async () => {} };
+  renderAt('/user/dashboard');
+  await screen.findByRole('heading', { name: 'Our Premium Courses' });
+  expect(screen.queryByRole('button', { name: 'Download Certificate' })).toBeNull();
+  expect(screen.getByRole('button', { name: /Certificate after course completion/ })).toBeTruthy();
+  const account = screen.getByRole('button', { name: /Hello, Asha My Account/ });
+  fireEvent.click(account);
+  expect(screen.queryByText('Exam Typing Mocks')).toBeNull();
+  expect(screen.getByRole('button', { name: 'View Profile' })).toBeTruthy();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(account.getAttribute('aria-expanded')).toBe('false');
+  expect(document.activeElement).toBe(account);
+  fireEvent.click(account);
+  fireEvent.click(screen.getByRole('button', { name: 'View Profile' }));
+  expect(screen.getByRole('dialog', { name: 'View Profile' })).toBeTruthy();
+});
+
+test('a completed course exposes the certificate shortcut and opens the existing certificate flow', async () => {
+  state.auth = { user: { id: 'u1', role: 'user', name: 'Asha' }, isLoading: false, isAdmin: false, logout: async () => {} };
+  localStorage.setItem('completeTypingCourseProgress', JSON.stringify({ level30Result: { wpm: 40, accuracy: 98 } }));
+  renderAt('/user/dashboard?view=my-courses');
+  fireEvent.click(await screen.findByRole('button', { name: 'Download Certificate' }));
+  expect(screen.getByRole('dialog', { name: 'Course certificate' })).toBeTruthy();
 });

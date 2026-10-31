@@ -15,9 +15,11 @@ import { freeTestForCourse } from '../../utils/examCourseMap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faGraduationCap, faFileLines, faStopwatch, faChartBar, faBullseye,
-  faCalendarCheck, faScaleBalanced, faInfoCircle, faListCheck
+  faCalendarCheck, faScaleBalanced, faInfoCircle, faListCheck, faUserCheck, faUser
 } from '@fortawesome/free-solid-svg-icons';
 import SectionHead from './SectionHead';
+import VerifiedSelections from './VerifiedSelections';
+import { getSelectionsForExam } from '../../data/verifiedSelections';
 import { coursePassageSummary } from '../../utils/coursePassages';
 import { trackEvent } from '../../utils/analytics';
 import '../../styles/th-system.css';
@@ -312,6 +314,28 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
                     {freeTestPath ? 'Try the Free Test First' : 'Try Free General Test'}
                   </Link>
                 </div>
+                {!user && (
+                  <div className="course-enrolled-unlock-box">
+                    <div className="ceu-icon-wrap" aria-hidden="true">
+                      <FontAwesomeIcon icon={faUserCheck} />
+                    </div>
+                    <div className="ceu-text-wrap">
+                      <strong className="ceu-eyebrow">Already Purchased This Course?</strong>
+                      <p className="ceu-subnote">Access is linked to your Google / Email account. Sign in to start practicing immediately.</p>
+                      <button
+                        type="button"
+                        className="ceu-signin-btn"
+                        onClick={() => {
+                          sessionStorage.setItem('intendedCourseId', courseId);
+                          setIsAuthModalOpen(true);
+                        }}
+                      >
+                        <FontAwesomeIcon icon={faUser} style={{ marginRight: 6 }} />
+                        Sign in to unlock all practice mocks &rarr;
+                      </button>
+                    </div>
+                  </div>
+                )}
                 {catalogCourse && renewPass && access.expiryDate && (
                   <p className="course-enroll-validity">
                     <FontAwesomeIcon icon={faCalendarCheck} aria-hidden="true" />
@@ -438,6 +462,15 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
             <p>The course provides practice access, not an official SSC assessment or a guarantee of qualification. Enrollment details come from the current catalogue; an unavailable price means checkout is unavailable until that information loads.</p>
             <p><Link to={`/${courseId}-test`}>Try the free {courseId === 'ssc-cgl' ? 'CGL DEST' : 'CHSL'} test first</Link>{' · '}<Link to="/refund-policy">Read the refund policy</Link></p>
           </section>
+        </div>
+      )}
+      {getSelectionsForExam(courseId).length > 0 && (
+        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 16px' }}>
+          <VerifiedSelections
+            id={`course-${courseId}-candidate-achievements`}
+            examFilter={courseId}
+            title={`${testName.replace('Mock Test', '').trim()} Achievers`}
+          />
         </div>
       )}
       <ExamInfoContent data={examData} />

@@ -2898,3 +2898,330 @@ body:has(.cart-modal-overlay) #typegear-store-page .sf-cartbar {
 #typegear-store-page .tg-guide-links a:hover {
   color: #1e3a8a;
 }
+
+
+/* Prominent Account Sign-in Button & Dropdown */
+#typegear-store-page .amazon-action-btn.account-btn {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 9999px;
+  padding: 4px 14px 4px 6px;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#typegear-store-page .amazon-action-btn.account-btn:hover {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.35) 0%, rgba(30, 58, 138, 0.45) 100%);
+  border-color: #60a5fa;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+  transform: translateY(-1px);
+}
+
+#typegear-store-page .typegear-account-avatar-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 2px 5px rgba(37, 99, 235, 0.4);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+
+#typegear-store-page .typegear-account-logged-in .typegear-account-avatar-badge {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 2px 5px rgba(16, 185, 129, 0.4);
+}
+
+#typegear-store-page .typegear-account-text-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  line-height: 1.25;
+}
+
+#typegear-store-page .amazon-subtext {
+  font-size: 10px;
+  color: #93c5fd;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+#typegear-store-page .amazon-maintext {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.1px;
+}
+
+/* Modern Account Dropdown for TypeGear */
+#typegear-store-page .typegear-account-dropdown-wrap {
+  position: relative;
+}
+
+#typegear-store-page .typegear-account-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px -8px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.05);
+  width: 300px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: tgDropdownPop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top right;
+}
+
+@keyframes tgDropdownPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+#typegear-store-page .dropdown-user-header {
+  padding: 16px;
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#typegear-store-page .dropdown-user-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+#typegear-store-page .dropdown-user-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-weight: 750;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+  border: 2px solid #ffffff;
+}
+
+#typegear-store-page .dropdown-user-verified-badge {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+#typegear-store-page .dropdown-user-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+#typegear-store-page .dropdown-user-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#typegear-store-page .dropdown-user-email {
+  font-size: 11.5px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+#typegear-store-page .dropdown-student-pill {
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  width: fit-content;
+  border: 1px solid #bbf7d0;
+}
+
+#typegear-store-page .dropdown-section-label {
+  padding: 10px 16px 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #94a3b8;
+}
+
+#typegear-store-page .dropdown-items-list {
+  padding: 4px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#typegear-store-page .dropdown-nav-card {
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+#typegear-store-page .dropdown-nav-card:hover {
+  background: #f1f5f9;
+  transform: translateX(2px);
+}
+
+#typegear-store-page .dnc-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+#typegear-store-page .dropdown-nav-card:hover .dnc-icon-box {
+  transform: scale(1.06);
+}
+
+#typegear-store-page .dnc-icon-blue {
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #dbeafe;
+}
+
+#typegear-store-page .dnc-icon-emerald {
+  background: #f0fdf4;
+  color: #16a34a;
+  border: 1px solid #dcfce7;
+}
+
+#typegear-store-page .dnc-icon-purple {
+  background: #faf5ff;
+  color: #7c3aed;
+  border: 1px solid #f3e8ff;
+}
+
+#typegear-store-page .dnc-icon-red {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fee2e2;
+}
+
+#typegear-store-page .dnc-text-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+#typegear-store-page .dnc-title {
+  font-size: 13px;
+  font-weight: 650;
+  color: #1e293b;
+  line-height: 1.25;
+}
+
+#typegear-store-page .dnc-desc {
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.2;
+}
+
+#typegear-store-page .dnc-arrow {
+  font-size: 11px;
+  color: #94a3b8;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+#typegear-store-page .dropdown-nav-card:hover .dnc-arrow {
+  color: #2563eb;
+  transform: translateX(2px);
+}
+
+#typegear-store-page .dropdown-divider {
+  height: 1px;
+  background: #f1f5f9;
+  margin: 4px 8px;
+}
+
+#typegear-store-page .dropdown-footer {
+  padding: 4px 8px 8px;
+}
+
+#typegear-store-page .dropdown-logout-btn {
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+#typegear-store-page .dropdown-logout-btn:hover {
+  background: #fef2f2;
+}
+
+#typegear-store-page .dropdown-logout-btn:hover .dnc-title {
+  color: #dc2626;
+}

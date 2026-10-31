@@ -22,9 +22,7 @@ import {
   faHeadset,
   faGraduationCap,
   faLandmark,
-  faUserGraduate,
   faStopwatch,
-  faInfinity,
   faPause,
   faPlay,
   faArrowRight,
@@ -50,6 +48,8 @@ import { artForTestPath } from '../data/examCardArt';
 import { trendRankForTestPath } from '../data/examPopularity';
 import { homeExamSpotlight } from '../data/homeExamSpotlight';
 import AdSlot from '../components/common/AdSlot';
+import VerifiedSelections from '../components/common/VerifiedSelections';
+import PlatformMetrics from '../components/common/PlatformMetrics';
 import './Home.css';
 
 // These dialogs are sizeable and are never visible during the initial page
@@ -1796,57 +1796,17 @@ const Home: React.FC = () => {
               <FontAwesomeIcon icon={faChartBar} className="about-head-icon" aria-hidden="true" />
               Our Platform Achievements
             </h2>
-            <p>Exam-pattern practice and verified certification, used across India.</p>
+            <p>Built for everyday practice and government exam preparation.</p>
           </div>
-          <span className="about-count-badge">Platform Metrics</span>
+          <span className="about-count-badge">TypingHub Community</span>
         </div>
 
-        <div className="master-kpi-grid">
-          <div className="kpi-card kpi-blue">
-            <div className="kpi-icon-tile">
-              <FontAwesomeIcon icon={faUserGraduate} />
-            </div>
-            <div className="kpi-body">
-              <span className="kpi-label">Interactive Course Levels</span>
-              <div className="kpi-value">30</div>
-              <span className="kpi-sub">Home row to exam speed</span>
-            </div>
-          </div>
-          <div className="kpi-card kpi-green">
-            <div className="kpi-icon-tile">
-              <FontAwesomeIcon icon={faClipboardCheck} />
-            </div>
-            <div className="kpi-body">
-              <span className="kpi-label">Exam Patterns Covered</span>
-              <div className="kpi-value">20+</div>
-              <span className="kpi-sub">SSC, RRB, Police, Courts</span>
-            </div>
-          </div>
-          <div className="kpi-card kpi-orange">
-            <div className="kpi-icon-tile">
-              <FontAwesomeIcon icon={faStopwatch} />
-            </div>
-            <div className="kpi-body">
-              <span className="kpi-label">Real Exam Sessions</span>
-              <div className="kpi-value">10 Min</div>
-              <span className="kpi-sub">Same as the live test</span>
-            </div>
-          </div>
-          <div className="kpi-card kpi-purple">
-            <div className="kpi-icon-tile">
-              <FontAwesomeIcon icon={faInfinity} />
-            </div>
-            <div className="kpi-body">
-              <span className="kpi-label">Universal Core Access</span>
-              <div className="kpi-value">100% Free</div>
-              <span className="kpi-sub">No attempt cap on mocks</span>
-            </div>
-          </div>
-        </div>
+        <PlatformMetrics />
 
-        <p className="home-rating-line">
-          {`Counts on this page are what the platform actually offers today, not unverified user totals. Last reviewed: ${contentReviewedLabel}.`}
-        </p>
+        <VerifiedSelections
+          id="home-candidate-achievements"
+          as="div"
+        />
       </section>
 
       <AdSlot kind="display" />

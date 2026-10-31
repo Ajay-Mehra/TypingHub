@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faUser, faSignOutAlt, faChevronDown, faKey,
+  faUser, faKey,
   faUserCircle, faHeadset, faFileAlt,
   faSearch, faGraduationCap, faHome,
   faTimes, faLock, faBookOpen, faShieldAlt,
@@ -32,6 +32,7 @@ import { readJSON, readJSONArray } from '../../utils/safeStorage';
 import { passedLevel30Result } from '../../typing/courseCompletion';
 import { syncCourseProgress } from '../../utils/courseProgressSync';
 import SectionHead from '../common/SectionHead';
+import CourseStoreHeader from '../common/CourseStoreHeader';
 import {
   usePlanPricing, WhyChooseSection, PricingSection, PlanComparisonSection,
   CourseFaqSection, CommunitySection
@@ -133,7 +134,6 @@ const Dashboard: React.FC = () => {
   const isStudent = !!user && !isAdmin;
 
   const [courses, setCourses] = useState<any[]>([]);
-  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [currentView, setCurrentView] = useState<DashboardView>(() => viewFromLocation(location.search, location.state) || 'home');
   // A link to My Courses opens that view, also when the dashboard is already open.
   React.useEffect(() => {
@@ -146,22 +146,6 @@ const Dashboard: React.FC = () => {
   const [userOrders, setUserOrders] = useState<any[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [showCourseCertModal, setShowCourseCertModal] = useState(false);
-
-  // The profile menu only toggled on its own button; close it on an outside
-  // click or Escape like the site header menus.
-  React.useEffect(() => {
-    if (!showProfileDropdown) return;
-    const onDown = (e: MouseEvent) => {
-      if (!(e.target as Element).closest?.('.udb-profile-wrap')) setShowProfileDropdown(false);
-    };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowProfileDropdown(false); };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [showProfileDropdown]);
 
   // Signed out: offer sign-in here and stay on the dashboard afterwards (it
   // used to render nothing and silently replace the page with the sales page).
@@ -364,6 +348,7 @@ const Dashboard: React.FC = () => {
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const [paymentStatus, setPaymentStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
@@ -380,12 +365,12 @@ const Dashboard: React.FC = () => {
 
   const handleLogout = () => { logout(); navigate('/typing-course'); };
 
-  // All courses from shared database source
-  const filteredCourses = courses.filter(c =>
-    c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.description.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // The same category/search controls filter the catalog and enrolled courses.
+  const matchesCourse = (course: { title?: string; category?: string; description?: string }) =>
+    (selectedCategory === 'all' || course.category === selectedCategory) &&
+    [course.title, course.category, course.description].some(value =>
+      (value || '').toLowerCase().includes(searchTerm.trim().toLowerCase()));
+  const filteredCourses = courses.filter(matchesCourse);
 
   // With a live All Courses Access pass every catalog course is open, so My
   // Courses lists each of them with the pass's dates (getPurchasedCourse).
@@ -404,12 +389,10 @@ const Dashboard: React.FC = () => {
     return {
       ...c,
       icon: refCourse ? refCourse.icon : faKeyboard,
+      category: refCourse?.category || c.category || '',
       viaPass: access.status === 'live' && access.source === 'pass'
     };
-  }).filter((c: any) =>
-    c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.category.toLowerCase().includes(searchTerm.toLowerCase())
-  ).sort((a: any, b: any) => trendRankForCourse(a.id) - trendRankForCourse(b.id));
+  }).filter(matchesCourse).sort((a: any, b: any) => trendRankForCourse(a.id) - trendRankForCourse(b.id));
 
   // Purchase history: the buyer's own entitlements (not the courses a pass opens).
   const purchaseHistory = isStudent
@@ -596,80 +579,39 @@ const Dashboard: React.FC = () => {
 
       <div className="user-dashboard-landing">
 
-        {/* ── Header ── */}
-        <header className="udb-header">
-          <div className="udb-header-left">
-            <button className={`udb-nav-tab${currentView === 'home' ? ' active' : ''}`} onClick={() => setCurrentView('home')}>
-              <FontAwesomeIcon icon={faHome} /> Home
-            </button>
-            <button className={`udb-nav-tab${currentView === 'my-courses' ? ' active' : ''}`} onClick={() => setCurrentView('my-courses')}>
-              <FontAwesomeIcon icon={faGraduationCap} /> My Courses
-            </button>
-            <button className={`udb-nav-tab${currentView === 'my-orders' ? ' active' : ''}`} onClick={() => setCurrentView('my-orders')}>
-              <FontAwesomeIcon icon={faBox} /> My TypeGear Orders
-            </button>
-            <span className="udb-welcome-pill">
-              Welcome, {user?.name || 'User'}!
-            </span>
-          </div>
-
-          <div className="udb-header-right">
-            {/* Search */}
-            <div className="udb-header-search">
-              <FontAwesomeIcon icon={faSearch} className="udb-header-search-icon" />
-              <input
-                type="text"
-                placeholder="Search courses..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="udb-header-search-input"
-              />
-              {searchTerm && (
-                <span className="udb-search-count">{filteredCourses.length} found</span>
-              )}
-            </div>
-
-            {/* Profile dropdown */}
-            <div className="udb-profile-wrap">
-              <button
-                type="button"
-                className="udb-profile-btn"
-                aria-haspopup="true"
-                aria-expanded={showProfileDropdown}
-                onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-              >
-                <FontAwesomeIcon icon={faUserCircle} />
-                <span>{user?.name?.split(' ')[0] || 'Profile'}</span>
-                <FontAwesomeIcon icon={faChevronDown} style={{ fontSize: 10 }} />
-              </button>
-              {showProfileDropdown && (
-                <div className="udb-dropdown">
-                  <button className="udb-dropdown-item" onClick={() => { setShowViewProfileModal(true); setShowProfileDropdown(false); }}>
-                    <FontAwesomeIcon icon={faUser} /> View Profile
-                  </button>
-                  <button className="udb-dropdown-item" onClick={() => { setCurrentView('my-orders'); setShowProfileDropdown(false); }}>
-                    <FontAwesomeIcon icon={faBox} /> My TypeGear Orders
-                  </button>
-                  <div className="udb-dropdown-divider" />
-                  <button className="udb-dropdown-item" onClick={() => { setShowChangePasswordModal(true); setShowProfileDropdown(false); }}>
-                    <FontAwesomeIcon icon={faKey} /> Change Password
-                  </button>
-                  <div className="udb-dropdown-divider" />
-                  <button className="udb-dropdown-item" onClick={() => { setShowHelpModal(true); setShowProfileDropdown(false); }}>
-                    <FontAwesomeIcon icon={faHeadset} /> Help &amp; Support
-                  </button>
-                  <button className="udb-dropdown-item" onClick={() => { setShowTermsModal(true); setShowProfileDropdown(false); }}>
-                    <FontAwesomeIcon icon={faFileAlt} /> Terms &amp; Conditions
-                  </button>
-                  <div className="udb-dropdown-divider" />
-                  <button className="udb-dropdown-item udb-logout-item" onClick={handleLogout}>
-                    <FontAwesomeIcon icon={faSignOutAlt} /> Logout
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </header>
+        <CourseStoreHeader
+          searchTerm={searchTerm}
+          onSearchChange={value => { setSearchTerm(value); if (currentView === 'my-orders') setCurrentView('home'); }}
+          selectedCategory={selectedCategory}
+          onCategoryChange={value => { setSelectedCategory(value); if (currentView === 'my-orders') setCurrentView('home'); }}
+          onSignOut={handleLogout}
+          certificateReady={isCompleteCourseFinished}
+          onCertificateClick={() => isCompleteCourseFinished ? setShowCourseCertModal(true) : navigate('/courses/complete-typing-course')}
+          accountActions={[
+            {
+              label: 'View Profile',
+              icon: faUser,
+              onSelect: () => setShowViewProfileModal(true)
+            },
+            {
+              label: 'All Typing Courses',
+              description: 'Explore all 20+ exam courses',
+              icon: faBookOpen,
+              onSelect: () => navigate('/typing-course')
+            },
+          ]}
+        />
+        <nav className="udb-view-nav" aria-label="Candidate dashboard">
+          <button type="button" className={`udb-nav-tab${currentView === 'home' ? ' active' : ''}`} aria-pressed={currentView === 'home'} onClick={() => setCurrentView('home')}>
+            <FontAwesomeIcon icon={faHome} aria-hidden="true" /> Home
+          </button>
+          <button type="button" className={`udb-nav-tab${currentView === 'my-courses' ? ' active' : ''}`} aria-pressed={currentView === 'my-courses'} onClick={() => setCurrentView('my-courses')}>
+            <FontAwesomeIcon icon={faGraduationCap} aria-hidden="true" /> My Courses
+          </button>
+          <button type="button" className={`udb-nav-tab${currentView === 'my-orders' ? ' active' : ''}`} aria-pressed={currentView === 'my-orders'} onClick={() => setCurrentView('my-orders')}>
+            <FontAwesomeIcon icon={faBox} aria-hidden="true" /> My TypeGear Orders
+          </button>
+        </nav>
 
         {/* ── Main ── */}
         <main className="udb-main">
@@ -954,9 +896,9 @@ const Dashboard: React.FC = () => {
               {filteredEnrolled.length === 0 && (
                 <div className="udb-no-results">
                   <span className="udb-empty-icon"><FontAwesomeIcon icon={faGraduationCap} /></span>
-                  <h3 className="udb-empty-title">No enrolled courses yet</h3>
-                  <p>Enroll in a course and it will appear here with your progress and validity.</p>
-                  <button className="udb-action-btn" onClick={() => setCurrentView('home')}>
+                  <h3 className="udb-empty-title">{enrolledList.length ? 'No enrolled courses match these filters' : 'No enrolled courses yet'}</h3>
+                  <p>{enrolledList.length ? 'Choose All Courses or clear your search to see your enrolled courses.' : 'Enroll in a course and it will appear here with your progress and validity.'}</p>
+                  <button className="udb-action-btn" onClick={() => { setSearchTerm(''); setSelectedCategory('all'); setCurrentView('home'); }}>
                     <FontAwesomeIcon icon={faGraduationCap} />
                     Browse Courses
                   </button>
