@@ -124,7 +124,7 @@ export default function CourseStoreHeader({
             value={selectedCategory}
             onChange={event => onCategoryChange(event.target.value)}
             aria-label="Select course category"
-            className="csh-category-select"
+            className="csh-category-select tcl-category-dropdown"
           >
             {COURSE_CATEGORIES.map(category => (
               <option key={category.id} value={category.id}>
@@ -139,7 +139,7 @@ export default function CourseStoreHeader({
             onChange={event => onSearchChange(event.target.value)}
             aria-label="Search courses"
             placeholder="Search premium courses — SSC CGL, RRB NTPC, Complete Typing Course…"
-            className="csh-search-input"
+            className="csh-search-input tcl-search-input"
           />
           {searchTerm && (
             <button
@@ -154,7 +154,7 @@ export default function CourseStoreHeader({
               ×
             </button>
           )}
-          <button className="csh-search-submit" type="submit" aria-label="Search courses">
+          <button className="csh-search-submit tcl-search-submit-btn" type="submit" aria-label="Search courses">
             <FontAwesomeIcon icon={faSearch} aria-hidden="true" />
           </button>
         </form>
