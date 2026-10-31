@@ -130,8 +130,8 @@ const pages = {
     canonical: 'https://typinghub.in/certificate-verification'
   },
   'live-typing-test': {
-    title: 'Live Typing Test Today – Free Daily Mock for SSC, Court & Police',
-    description: 'Free live typing test every day in a fixed IST window for exams whose skill test is coming up. Same passage for everyone, instant speed and accuracy report.',
+    title: 'Live Typing Test 2026 — Free Daily Scheduled Exam Mocks (SSC, Court & Police) | TypingHub',
+    description: 'Free daily live typing test in fixed IST windows for upcoming exams (SSC, High Court, Railway, Police). Same daily passage, real exam timer, and instant TCS iON Net WPM evaluation.',
     canonical: 'https://typinghub.in/live-typing-test'
   },
   'partners': {

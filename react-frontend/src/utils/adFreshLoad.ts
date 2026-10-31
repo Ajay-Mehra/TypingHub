@@ -20,7 +20,7 @@
 // gutter) and clicks through to one of these one-column pages never gets a
 // rail, so on desktops wide enough for one (AdSense: 1200px+) they open with
 // a fresh page load. Phones and narrow windows keep the in-app switch.
-const SIDE_RAIL_PAGE = /^\/live-typing-test$/;
+const SIDE_RAIL_PAGE = /(?!)/; // side rails disabled; live-typing-test uses standard container
 const SIDE_RAIL_MIN_WIDTH = 1200;
 
 // Every page that runs the typing engine. /exam-wise-test only lists tests.

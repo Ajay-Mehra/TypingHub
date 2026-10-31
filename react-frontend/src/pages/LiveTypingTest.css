@@ -41,14 +41,8 @@
   box-sizing: border-box;
 }
 
-/* Schedule page on desktop: every section shares one 1100px column, so the
-   free space on both sides runs the whole page and AdSense side rail ads,
-   which scroll with the page, never overlap a section (owner, 16 Oct 2026).
-   The live exam's own test page keeps the full width. */
+/* Schedule page on desktop: standard full-width layout matching other pages. */
 @media (min-width: 1024px) {
-  .live-typing-test-page.lt-page--list .lt-inner {
-    max-width: 1100px;
-  }
 
   .live-typing-test-page.lt-page--list .gov-exam-details-table th,
   .live-typing-test-page.lt-page--list .gov-table-time,
@@ -140,14 +134,6 @@
   }
 }
 
-/* Wide screens: a slightly narrower column, so each side keeps about 320px
-   for AdSense side rails, which showed no impressions with the 1100px column
-   (owner, 17 Oct 2026). 1366px screens keep 1100px. */
-@media (min-width: 1536px) {
-  .live-typing-test-page.lt-page--list .lt-inner {
-    max-width: 1000px;
-  }
-}
 
 /* Section shell — identical recipe to the home page */
 .live-typing-test-page .lt-section {

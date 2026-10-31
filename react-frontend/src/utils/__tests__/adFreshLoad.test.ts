@@ -61,9 +61,9 @@ describe('needsFreshAdPage', () => {
     expect(needsFreshAdPage('/typing-test', win('/blog'), withScript)).toBe(false);
   });
 
-  test('side rail pages reload on wide desktops only', () => {
+  test('side rail reload is disabled and live-typing-test opens in-app', () => {
     const wide = (loadedAt: string, innerWidth: number) => ({ ...win(loadedAt), innerWidth }) as unknown as Window;
-    expect(needsFreshAdPage('/live-typing-test', wide('/', 1920), withScript)).toBe(true);
+    expect(needsFreshAdPage('/live-typing-test', wide('/', 1920), withScript)).toBe(false);
     expect(needsFreshAdPage('/create-test/', wide('/blog', 1280), withScript)).toBe(false);
     expect(needsFreshAdPage('/create-test', wide('/', 1100), withScript)).toBe(false);
     expect(needsFreshAdPage('/live-typing-test', wide('/live-typing-test', 1920), withScript)).toBe(false);
