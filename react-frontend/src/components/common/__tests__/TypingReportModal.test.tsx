@@ -66,7 +66,9 @@ const Harness: React.FC<{
   testConfig?: typeof config & { evaluation?: { practiceTarget?: boolean } };
   language?: 'english' | 'hindi';
   admin?: boolean;
-}> = ({ signedIn, path = '/', result = report, testConfig = config, language = 'english', admin = false }) => {
+  typedText?: string;
+  passageText?: string;
+}> = ({ signedIn, path = '/', result = report, testConfig = config, language = 'english', admin = false, typedText, passageText }) => {
   const [auth, setAuth] = useState(signedIn);
   const [open, setOpen] = useState(false);
   (globalThis as any).__signIn = () => setAuth(true);
@@ -74,7 +76,7 @@ const Harness: React.FC<{
     <MockAuthCtx.Provider value={{ isAuthenticated: auth, isAdmin: admin, isLoading: false }}>
       <MemoryRouter initialEntries={[path]}>
         <button type="button" onClick={() => setOpen(true)}>Open report</button>
-        <TypingReportModal report={result} isOpen={open} onClose={() => setOpen(false)} config={testConfig} language={language} layout={language} />
+        <TypingReportModal report={result} isOpen={open} onClose={() => setOpen(false)} config={testConfig} language={language} layout={language} typedText={typedText} passageText={passageText} />
       </MemoryRouter>
     </MockAuthCtx.Provider>
   );
@@ -108,6 +110,33 @@ const openSheet = () => {
   return opener;
 };
 
+
+test('renders interactive paragraph review when typedText and passageText are provided', () => {
+  const passage = 'The supreme court of india declared results.';
+  const typed = 'The suprme court of declared results.'; // 'suprme' is wrong, 'india' skipped
+  render(<Harness signedIn={false} typedText={typed} passageText={passage} />);
+  openSheet();
+
+  expect(screen.getByText('Typed Passage & Mistake Review')).toBeTruthy();
+  expect(screen.getByText('Your Typed Text')).toBeTruthy();
+  expect(screen.getByText('Original Exam Passage')).toBeTruthy();
+  expect(screen.getAllByText('suprme').length).toBeGreaterThanOrEqual(1);
+});
+
+test('hovering a misspelled word applies smart bottom placement without clipping near the top', () => {
+  const passage = 'The supreme court of india declared results.';
+  const typed = 'The suprme court of declared results.';
+  render(<Harness signedIn={false} typedText={typed} passageText={passage} />);
+  openSheet();
+
+  const wrongWord = screen.getAllByText('suprme')[0].closest('.rep-tok');
+  expect(wrongWord).toBeTruthy();
+  fireEvent.mouseEnter(wrongWord!);
+  expect(wrongWord!.className).toContain('has-active-tooltip');
+  const tooltip = wrongWord!.querySelector('.rep-tooltip');
+  expect(tooltip).toBeTruthy();
+  expect(tooltip!.className).toContain('rep-tooltip--bottom');
+});
 test('a practice-target report never labels its outcome as official qualification', () => {
   render(<Harness signedIn={false} testConfig={{ ...config, testName: 'SSC CGL', evaluation: { practiceTarget: true } }} />);
   openSheet();
@@ -129,12 +158,13 @@ test('is a labelled modal dialog that takes focus, traps Tab, closes on Escape a
   expect(container.getAttribute('aria-hidden')).toBe('true');
 
   // Tab from the last control wraps to the first, Shift+Tab the other way.
-  const closeBtn = screen.getByRole('button', { name: 'Close Evaluation Sheet' });
-  closeBtn.focus();
+  const lastBtn = screen.getByRole('button', { name: 'Download PDF' });
+  const firstBtn = screen.getByRole('button', { name: 'Close evaluation sheet' });
+  lastBtn.focus();
   fireEvent.keyDown(document, { key: 'Tab' });
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close evaluation sheet' }));
+  expect(document.activeElement).toBe(firstBtn);
   fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
-  expect(document.activeElement).toBe(closeBtn);
+  expect(document.activeElement).toBe(lastBtn);
 
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(screen.queryByRole('dialog')).toBeNull();
@@ -173,7 +203,7 @@ test('signed in: saves quietly once, even when the sheet is reopened', async () 
   openSheet();
   await waitFor(() => expect(screen.getByText(/Saved to your dashboard/)).toBeTruthy());
   expect(screen.queryByRole('button', { name: /Save this score/ })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Close Evaluation Sheet' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Close evaluation sheet' }));
   // The page behind stays inert until the frame after the close.
   await waitFor(() => expect(screen.getByRole('button', { name: 'Open report' })).toBeTruthy());
   openSheet();
@@ -191,6 +221,7 @@ test('share offers WhatsApp with a link back to the same test, and a PNG downloa
   expect(text).toContain('38 WPM');
   expect(text).toContain(`${window.location.origin}${window.location.pathname}`);
   expect(screen.getByRole('button', { name: /Download PNG/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /Download PDF/ })).toBeTruthy();
   expect(document.body.innerHTML).not.toMatch(/twitter\.com|x\.com\/intent/);
   fireEvent.click(whatsapp);
   expect(events()).toContain('share_click');

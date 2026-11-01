@@ -122,6 +122,12 @@
   justify-self: start;
 }
 
+.exam-wise-test-page .ewt-account {
+  justify-self: end;
+  position: relative;
+  z-index: 120;
+}
+
 .exam-wise-test-page .ewt-location-box {
   display: flex;
   align-items: center;
@@ -381,6 +387,37 @@
   min-height: 210px;
   padding: 22px 16px;
   text-decoration: none;
+  position: relative;
+}
+
+/* Golden course badge pill on the top-right of exam cards */
+.exam-wise-test-page .ewt-card-course-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  border-radius: 9999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.25);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  letter-spacing: -0.1px;
+}
+
+.exam-wise-test-page .ewt-card-course-pill:hover {
+  background: linear-gradient(135deg, #fde68a 0%, #fcd34d 100%);
+  color: #78350f;
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.4);
 }
 
 /* Full-colour exam cover (components/common/ExamCardArt) above the title */
@@ -783,11 +820,46 @@
 /* Store header on phones — mirrors TypingCourseLanding.css at 600px: the
    search drops to its own row, the dropdown above the input, 44px targets and
    16px text so iOS does not zoom on focus. */
+@media (max-width: 1100px) {
+  .exam-wise-test-page .ewt-top-bar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .exam-wise-test-page .ewt-location-box {
+    order: 1;
+  }
+
+  .exam-wise-test-page .ewt-account {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .exam-wise-test-page .ewt-search-container {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: none;
+  }
+}
+
 @media (max-width: 600px) {
   .exam-wise-test-page .ewt-top-bar-inner {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 10px;
+  }
+
+  .exam-wise-test-page .ewt-location-box {
+    order: 1;
+  }
+
+  .exam-wise-test-page .ewt-account {
+    order: 2;
+    margin-left: auto;
   }
 
   .exam-wise-test-page .ewt-search-container {

@@ -13,6 +13,7 @@ import {
   faShoppingBag,
   faBook,
   faTimes,
+  faUser,
   faWandMagicSparkles
 } from '@fortawesome/free-solid-svg-icons';
 import { faTelegram, faYoutube } from '@fortawesome/free-brands-svg-icons';
@@ -34,6 +35,7 @@ const ICON_MORE_CARET = <FontAwesomeIcon icon={faChevronDown} className="nav-mor
 const ICON_BLOG = <FontAwesomeIcon icon={faBook} className="nav-icon" aria-hidden="true" />;
 const ICON_YOUTUBE = <FontAwesomeIcon icon={faYoutube} className="nav-icon" aria-hidden="true" />;
 const ICON_PARTNER = <FontAwesomeIcon icon={faHandshake} className="nav-icon" aria-hidden="true" />;
+const ICON_USER = <FontAwesomeIcon icon={faUser} className="nav-icon" aria-hidden="true" />;
 const ICON_TELEGRAM = <FontAwesomeIcon icon={faTelegram} className="nav-icon" aria-hidden="true" />;
 const ICON_MENU = <FontAwesomeIcon icon={faBars} className="hamburger-icon" aria-hidden="true" />;
 const ICON_CLOSE = <FontAwesomeIcon icon={faTimes} className="hamburger-icon" aria-hidden="true" />;
@@ -351,6 +353,10 @@ const Header: React.FC = () => {
                 {ICON_MORE_CARET}
               </button>
               <div id="nav-more-menu" className="nav-dropdown-menu">
+                <Link to="/user/dashboard" className={`nav-dropdown-item${location.pathname.startsWith('/user') ? ' active' : ''}`} aria-current={location.pathname.startsWith('/user') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+                  {ICON_USER}
+                  <span>Candidate Dashboard</span>
+                </Link>
                 <Link to="/blog" className={`nav-dropdown-item${isActive('/blog') ? ' active' : ''}`} aria-current={isActive('/blog') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
                   {ICON_BLOG}
                   <span>Blog</span>

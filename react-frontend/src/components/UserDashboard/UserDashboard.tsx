@@ -48,9 +48,9 @@ import {
   getOwnedCourseRoute
 } from '../../utils/coursePlans';
 
-type DashboardView = 'home' | 'my-courses' | 'my-orders';
+type DashboardView = 'home' | 'my-courses' | 'my-reports' | 'my-orders';
 
-/** ?view=my-courses (links from checkout, emails, "Go to dashboard") or router state. */
+/** ?view=my-courses, ?view=my-reports, ?view=results or router state. */
 const viewFromLocation = (search: string, state: unknown): DashboardView | null => {
   let view: string | null = null;
   try {
@@ -59,6 +59,7 @@ const viewFromLocation = (search: string, state: unknown): DashboardView | null 
     view = null;
   }
   if (!view && state && typeof state === 'object') view = String((state as { view?: unknown }).view || '');
+  if (view === 'my-reports' || view === 'results' || view === 'saved-results') return 'my-reports';
   return view === 'my-courses' || view === 'my-orders' || view === 'home' ? view : null;
 };
 
@@ -608,6 +609,9 @@ const Dashboard: React.FC = () => {
           <button type="button" className={`udb-nav-tab${currentView === 'my-courses' ? ' active' : ''}`} aria-pressed={currentView === 'my-courses'} onClick={() => setCurrentView('my-courses')}>
             <FontAwesomeIcon icon={faGraduationCap} aria-hidden="true" /> My Courses
           </button>
+          <button type="button" className={`udb-nav-tab${currentView === 'my-reports' ? ' active' : ''}`} aria-pressed={currentView === 'my-reports'} onClick={() => setCurrentView('my-reports')}>
+            <FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /> My Saved Reports {savedResults.length > 0 && <span className="udb-nav-pill">{savedResults.length}</span>}
+          </button>
           <button type="button" className={`udb-nav-tab${currentView === 'my-orders' ? ' active' : ''}`} aria-pressed={currentView === 'my-orders'} onClick={() => setCurrentView('my-orders')}>
             <FontAwesomeIcon icon={faBox} aria-hidden="true" /> My TypeGear Orders
           </button>
@@ -901,6 +905,67 @@ const Dashboard: React.FC = () => {
                   <button className="udb-action-btn" onClick={() => { setSearchTerm(''); setSelectedCategory('all'); setCurrentView('home'); }}>
                     <FontAwesomeIcon icon={faGraduationCap} />
                     Browse Courses
+                  </button>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* My Saved Reports View */}
+          {currentView === 'my-reports' && (
+            <section className="udb-section" aria-labelledby="udb-reports-heading">
+              <SectionHead
+                id="udb-reports-heading"
+                icon={faKeyboard}
+                title="Saved Typing Test Reports"
+                sub="Scores you saved from free tests and mock exams, newest first."
+                badge={savedResults.length > 0 ? `${savedResults.length} Saved` : undefined}
+              />
+
+              {savedResults.length > 0 ? (
+                <div className="udb-results-wrap">
+                  <table className="udb-results-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Test / Examination</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Net WPM</th>
+                        <th scope="col">Gross WPM</th>
+                        <th scope="col">Accuracy</th>
+                        <th scope="col">Mistakes</th>
+                        <th scope="col">Result</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {savedResults.map((r) => (
+                        <tr key={r.id}>
+                          <td>
+                            {/^\/[A-Za-z0-9\-_/]*$/.test(r.pagePath)
+                              ? <Link to={r.pagePath}>{r.testName}</Link>
+                              : r.testName}
+                            {r.language === 'hindi' ? ' (Hindi)' : ''}
+                          </td>
+                          <td>{new Date(r.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                          <td><strong>{r.netWpm} WPM</strong></td>
+                          <td>{r.grossWpm || r.netWpm} WPM</td>
+                          <td>{r.accuracy}%</td>
+                          <td>{r.mistakes ?? 0}</td>
+                          <td className={r.qualified ? 'is-pass' : 'is-fail'}>
+                            {r.qualified ? 'Qualified ✓' : 'Practice Target Feedback'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="udb-no-results">
+                  <span className="udb-empty-icon"><FontAwesomeIcon icon={faKeyboard} /></span>
+                  <h3 className="udb-empty-title">No saved test reports yet</h3>
+                  <p>When you finish any typing test, click &ldquo;Save this score&rdquo; on the evaluation sheet to track your practice history here.</p>
+                  <button className="udb-action-btn" onClick={() => navigate('/typing-test')}>
+                    <FontAwesomeIcon icon={faKeyboard} />
+                    Take a Free Typing Test
                   </button>
                 </div>
               )}

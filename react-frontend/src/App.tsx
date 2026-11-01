@@ -488,6 +488,7 @@ const App = () => {
                           <Route path="/admin.html" element={<Navigate to="/admin-secret-9382xj" replace />} />
 
                           <Route path="/user/dashboard" element={<UserDashboard />} />
+                          <Route path="/dashboard" element={<Navigate to="/user/dashboard" replace />} />
                           <Route path="/courses/ssc-cgl" element={<SSCCGLCourse />} />
                           <Route path="/courses/ssc-chsl" element={<SSCCHSLCourse />} />
                           <Route path="/courses/rrb-ntpc" element={<RRBNTPCCourse />} />

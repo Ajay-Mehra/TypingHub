@@ -1030,6 +1030,7 @@ export const useTypingTest = (config: TestConfig) => {
     typingStats,
     forensicReport,
     typedText,
+    currentPassage: runPassageRef.current || getPassageContent(),
     examMode,
     backspaceEnabled,
     language: (isHindi ? 'hindi' : 'english') as TypingLanguage,

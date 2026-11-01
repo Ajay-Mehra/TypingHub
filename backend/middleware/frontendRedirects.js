@@ -23,6 +23,7 @@ const LEGACY_PATHS = {
   '/mangal-to-kruti': '/unicode-to-kruti-dev-converter',
   '/kruti-dev-to-mangal-converter': '/kruti-dev-to-unicode-converter',
   '/kruti-to-mangal': '/kruti-dev-to-unicode-converter',
+  '/dashboard': '/user/dashboard',
   '/faqs': '/faq'
 };
 

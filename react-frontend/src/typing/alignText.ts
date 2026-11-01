@@ -288,7 +288,7 @@ function markMissingWord(
   }
 }
 
-type WordStep =
+export type WordStep =
   | { kind: 'match' | 'sub'; p: number; t: number }
   | { kind: 'del'; p: number }
   | { kind: 'ins'; t: number }
@@ -679,7 +679,7 @@ function segmentSteps(
  * Because the band is relative to each stretch, a skip or a repeat of any
  * length costs exactly its words and never shifts the rest of the test.
  */
-function alignWords(P: string[], T: string[], lastWordIncomplete: boolean, passageKey: string): WordStep[] {
+export function alignWords(P: string[], T: string[], lastWordIncomplete: boolean, passageKey: string): WordStep[] {
   const c = wordCodes(P, T, lastWordIncomplete, passageKey);
   const n = P.length;
   const m = T.length;

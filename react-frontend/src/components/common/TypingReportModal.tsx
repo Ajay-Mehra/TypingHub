@@ -3,8 +3,9 @@ import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faTimes, faCheckCircle, faTimesCircle, faShieldAlt, faAward,
-  faFloppyDisk, faShareNodes, faDownload, faArrowRight, faGraduationCap, faTicket, faClock
+  faTimes, faCheckCircle, faTimesCircle, faShieldAlt, faAward, faKeyboard,
+  faFloppyDisk, faShareNodes, faDownload, faFilePdf, faArrowRight, faGraduationCap, faTicket, faClock,
+  faCopy, faCheck, faInfoCircle
 } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 import { ForensicReport } from '../../typing/alignmentTypes';
@@ -13,11 +14,13 @@ import UserAuthModal from '../Auth/UserAuthModal';
 import { currentPagePath, trackEvent } from '../../utils/analytics';
 import { newAttemptId, saveTypingResult } from '../../services/typingResults';
 import { canShareImage, downloadBlob, drawShareCard } from '../../utils/shareCard';
+import { downloadFullReportPdf } from '../../utils/evaluationReportPdf';
 import { useOptionalCourse } from '../../contexts/CourseContext';
 import { getCourseRoute } from '../../utils/coursePlans';
 import {
   ReportOffer, isCoursePath, loadReportOffer, offerCourseFor, reportRecommendation, shortDate
 } from '../../utils/reportOffer';
+import { buildParagraphReview } from '../../utils/paragraphReview';
 import './TypingReportModal.css';
 
 interface TypingReportModalProps {
@@ -37,6 +40,8 @@ interface TypingReportModalProps {
   /** Language and keyboard layout of the attempt (saved with the result). */
   language?: 'english' | 'hindi';
   layout?: string;
+  typedText?: string;
+  passageText?: string;
 }
 
 const TITLE_ID = 'typing-report-title';
@@ -53,7 +58,7 @@ const FOCUSABLE = [
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
 const TypingReportModal: React.FC<TypingReportModalProps> = ({
-  report, isOpen, onClose, config, language = 'english', layout
+  report, isOpen, onClose, config, language = 'english', layout, typedText = '', passageText = ''
 }) => {
   const { isAuthenticated, isAdmin, isLoading: authLoading } = useAuth();
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -70,6 +75,96 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
   const course = useOptionalCourse();
   const open = isOpen && !!report;
   const testName = config?.testName || 'Typing Skill Examination';
+
+  const [reviewTab, setReviewTab] = useState<'typed' | 'passage'>('typed');
+  const [activeTokenId, setActiveTokenId] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const reviewBoxRef = useRef<HTMLDivElement>(null);
+
+  const isMobileDevice = typeof window !== 'undefined' && (
+    window.matchMedia?.('(pointer: coarse) and (max-width: 900px)').matches ||
+    (window.innerWidth <= 768 && 'ontouchstart' in window)
+  );
+  const showNativeShare = !!isMobileDevice && canShareImage();
+
+  const handleCopyLink = async () => {
+    trackEvent('share_click', { channel: 'copy_link', test_name: testName, page_path: currentPagePath() });
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareText);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = shareText;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch (err) {
+      console.error('Failed to copy score link:', err);
+    }
+  };
+  const [activeTooltip, setActiveTooltip] = useState<{
+    id: string;
+    placement: 'top' | 'bottom';
+    align: 'center' | 'left' | 'right';
+  } | null>(null);
+
+  const handleTokenHover = useCallback((
+    e: React.MouseEvent<HTMLElement> | React.FocusEvent<HTMLElement>,
+    tokId: string
+  ) => {
+    const el = e.currentTarget;
+    const box = reviewBoxRef.current;
+    let placement: 'top' | 'bottom' = 'top';
+    let align: 'center' | 'left' | 'right' = 'center';
+
+    if (box) {
+      const elRect = el.getBoundingClientRect();
+      const boxRect = box.getBoundingClientRect();
+
+      // If word is within 85px of the visible top edge of the scroll box, open downward
+      // so it is never clipped against the top boundary of the overflow container.
+      if (elRect.top - boxRect.top < 85) {
+        placement = 'bottom';
+      } else {
+        placement = 'top';
+      }
+
+      // Horizontal alignment to prevent clipping on left or right borders
+      const distFromLeft = elRect.left - boxRect.left;
+      const distFromRight = boxRect.right - elRect.right;
+
+      if (distFromLeft < 75) {
+        align = 'left';
+      } else if (distFromRight < 75) {
+        align = 'right';
+      }
+    }
+
+    setActiveTooltip({ id: tokId, placement, align });
+  }, []);
+
+  const handleTokenLeave = useCallback(() => {
+    setActiveTooltip(null);
+  }, []);
+
+  const handleTokenClick = useCallback((
+    e: React.MouseEvent<HTMLElement>,
+    tokId: string
+  ) => {
+    handleTokenHover(e, tokId);
+    setActiveTokenId((prev) => (prev === tokId ? null : tokId));
+  }, [handleTokenHover]);
+
+  const reviewData = useMemo(() => {
+    if (!open || !typedText || !passageText) return null;
+    return buildParagraphReview(passageText, typedText);
+  }, [open, typedText, passageText]);
 
   // One id per finished attempt: the server ignores a second save of it, so
   // auto-save, a Save click and reopening the sheet never duplicate a row.
@@ -240,23 +335,57 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
     }
   };
 
-  // --- Share card ---
+  // --- Share card & formatted message ---
   const shareUrl = typeof window !== 'undefined'
     ? `${window.location.origin}${currentPagePath()}`
     : 'https://typinghub.in/';
-  const shareText = report
-    ? `I scored ${report.summary.netWpm} WPM net with ${report.summary.characterAccuracy}% accuracy on the ${testName} typing test at TypingHub. Try the same test: ${shareUrl}`
-    : '';
 
-  const getCard = async (): Promise<Blob | null> => {
+  const shareText = useMemo(() => {
+    if (!report) return '';
+    const { summary } = report;
+    const testTitle = language === 'hindi' ? `${testName} (Hindi)` : testName;
+    const duration = summary.durationSeconds >= 60
+      ? `${Math.round(summary.durationSeconds / 60)} min`
+      : `${Math.round(summary.durationSeconds)}s`;
+    const qualifiedStatus = summary.isQualified ? 'Qualified ✅' : 'Practice Target Feedback 🎯';
+
+    return [
+      `🎯 *TypingHub.in — Candidate Result Card*`,
+      `━━━━━━━━━━━━━━━━━━━━━`,
+      `📝 *Exam:* ${testTitle}`,
+      `⚡ *Net Speed:* ${summary.netWpm} WPM`,
+      `🎯 *Accuracy:* ${summary.characterAccuracy}%`,
+      `⏱️ *Time Used:* ${duration}`,
+      `❌ *Mistakes:* ${summary.totalMistakes}`,
+      `📊 *Status:* ${qualifiedStatus}`,
+      `━━━━━━━━━━━━━━━━━━━━━`,
+      `🔥 Test your typing speed & accuracy for free:`,
+      `👉 ${shareUrl}`,
+    ].join('\n');
+  }, [report, testName, language, shareUrl]);
+
+  const cardPayload = useMemo(() => {
     if (!report) return null;
-    if (shareBlobRef.current?.id === attemptId) return shareBlobRef.current.blob;
-    const blob = await drawShareCard({
+    return {
       testName: language === 'hindi' ? `${testName} (Hindi)` : testName,
       netWpm: report.summary.netWpm,
+      grossWpm: report.summary.grossWpm,
       accuracy: report.summary.characterAccuracy,
+      wordAccuracy: report.summary.wordAccuracy,
+      mistakes: report.summary.totalMistakes,
+      durationSeconds: report.summary.durationSeconds,
+      isQualified: report.summary.isQualified,
+      verdictLabel: report.summary.isQualified ? 'Qualified' : 'Practice Evaluation',
+      language,
+      layout,
       date: new Date(),
-    });
+    };
+  }, [report, testName, language, layout]);
+
+  const getCard = async (): Promise<Blob | null> => {
+    if (!cardPayload) return null;
+    if (shareBlobRef.current?.id === attemptId) return shareBlobRef.current.blob;
+    const blob = await drawShareCard(cardPayload);
     if (blob) shareBlobRef.current = { id: attemptId, blob };
     return blob;
   };
@@ -274,19 +403,44 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
       }
       await navigator.share(data);
     } catch {
-      /* Cancelled, or the share sheet failed: Download PNG stays available. */
+      /* Cancelled, or the share sheet failed: Download stays available. */
     } finally {
       setShareBusy(false);
     }
   };
 
   const handleDownload = async () => {
-    if (shareBusy) return;
+    if (shareBusy || !report) return;
     setShareBusy(true);
     trackEvent('share_click', { channel: 'download', test_name: testName, page_path: currentPagePath() });
     try {
       const blob = await getCard();
-      if (blob) downloadBlob(blob, 'typinghub-result.png');
+      const sanitizedName = (testName || 'TypingHub')
+        .replace(/[^a-zA-Z0-9_-]/g, '_')
+        .replace(/_+/g, '_');
+      if (blob) downloadBlob(blob, `TypingHub_${sanitizedName}_Result.png`);
+    } finally {
+      setShareBusy(false);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    if (shareBusy || !report) return;
+    setShareBusy(true);
+    trackEvent('share_click', { channel: 'download_pdf', test_name: testName, page_path: currentPagePath() });
+    try {
+      await downloadFullReportPdf({
+        report,
+        testName,
+        language,
+        layout,
+        typedText,
+        passageText,
+        reviewData,
+        date: new Date(),
+      });
+    } catch (err) {
+      console.error('Failed to generate full evaluation report PDF:', err);
     } finally {
       setShareBusy(false);
     }
@@ -404,7 +558,7 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
               </div>
             </div>
 
-            <ul className="qualify-criteria">
+            <ul className="qualify-criteria" data-cols={criteria.length} style={{ '--criteria-cols': criteria.length } as React.CSSProperties}>
               {criteria.map((c) => (
                 <li key={c.label} className={c.met ? 'is-met' : 'is-unmet'}>
                   <FontAwesomeIcon icon={c.met ? faCheckCircle : faTimesCircle} aria-hidden="true" />
@@ -452,11 +606,17 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
               <div><span>Duration</span><strong>{summary.durationSeconds}s</strong></div>
               <div><span>Typed Characters</span><strong>{summary.totalTypedChars}</strong></div>
             </div>
-            <p className="typing-report-formula-note">
-              {evaluation
-                ? evaluation.formulaNote
-                : 'Practice evaluation used here: Net WPM = Gross WPM − (Weighted Error Penalties ÷ Duration Minutes). Full mistakes count as 1.0, Half mistakes count as 0.5.'}
-            </p>
+            <details className="rep-formula-details">
+              <summary className="rep-formula-summary">
+                <FontAwesomeIcon icon={faInfoCircle} aria-hidden="true" />
+                <span>Practice scoring target &amp; formula rules</span>
+              </summary>
+              <p className="typing-report-formula-note">
+                {evaluation
+                  ? evaluation.formulaNote
+                  : 'Practice evaluation used here: Net WPM = Gross WPM − (Weighted Error Penalties ÷ Duration Minutes). Full mistakes count as 1.0, Half mistakes count as 0.5.'}
+              </p>
+            </details>
           </section>
 
           {offer && recommendation && (
@@ -502,6 +662,187 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
             </aside>
           )}
 
+          {reviewData && reviewData.hasData && (
+            <section className="typing-report-section rep-review-section" aria-label="Paragraph error review">
+              <div className="rep-review-header">
+                <div className="rep-review-title">
+                  <FontAwesomeIcon icon={faKeyboard} className="rep-review-icon" aria-hidden="true" />
+                  <div>
+                    <h3>Typed Passage &amp; Mistake Review</h3>
+                    <p className="rep-review-sub">
+                      Hover or tap highlighted words to inspect expected vs typed.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rep-review-tabs" role="tablist" aria-label="Review view mode">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={reviewTab === 'typed'}
+                    className={`rep-review-tab${reviewTab === 'typed' ? ' is-active' : ''}`}
+                    onClick={() => setReviewTab('typed')}
+                  >
+                    Your Typed Text
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={reviewTab === 'passage'}
+                    className={`rep-review-tab${reviewTab === 'passage' ? ' is-active' : ''}`}
+                    onClick={() => setReviewTab('passage')}
+                  >
+                    Original Exam Passage
+                  </button>
+                </div>
+              </div>
+
+              <div className="rep-review-pills-bar">
+                <span className="rep-pill-stat is-neutral">
+                  Total Typed: <strong>{reviewData.stats.totalTypedWords} words</strong>
+                </span>
+                <span className="rep-pill-stat is-correct">
+                  <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />{' '}
+                  <strong>{reviewData.stats.correctWords} Correct</strong>
+                </span>
+                {reviewData.stats.wrongWords > 0 && (
+                  <span className="rep-pill-stat is-wrong">
+                    <FontAwesomeIcon icon={faTimesCircle} aria-hidden="true" />{' '}
+                    <strong>{reviewData.stats.wrongWords} Misspelled / Wrong</strong>
+                  </span>
+                )}
+                {reviewData.stats.missingWords > 0 && (
+                  <span className="rep-pill-stat is-missing">
+                    <strong>{reviewData.stats.missingWords} Skipped</strong>
+                  </span>
+                )}
+                {reviewData.stats.extraWords > 0 && (
+                  <span className="rep-pill-stat is-extra">
+                    <strong>{reviewData.stats.extraWords} Extra</strong>
+                  </span>
+                )}
+              </div>
+
+              <div
+                ref={reviewBoxRef}
+                className={`rep-review-box${language === 'hindi' ? ' is-hindi' : ''}`}
+                tabIndex={0}
+                aria-label="Passage review text"
+                onScroll={() => setActiveTooltip(null)}
+              >
+                {reviewTab === 'typed' ? (
+                  <div className="rep-tokens-flow">
+                    {reviewData.typedTokens.map((tok) => {
+                      if (tok.kind === 'missing') {
+                        return (
+                          <span
+                            key={tok.id}
+                            className="rep-tok rep-tok--missing"
+                          >
+                            <span className="rep-tok-tag">⌃ Skipped: &ldquo;{tok.text}&rdquo;</span>
+                          </span>
+                        );
+                      }
+
+                      const isWrong = tok.status === 'wrong';
+                      const isExtra = tok.status === 'extra';
+                      const isHighlighted = isWrong || isExtra;
+                      const isActive = activeTokenId === tok.id;
+                      const isTooltipActive = activeTooltip?.id === tok.id;
+                      const tooltipClass = isTooltipActive
+                        ? ` rep-tooltip--${activeTooltip.placement} rep-tooltip--align-${activeTooltip.align}`
+                        : '';
+
+                      return (
+                        <span
+                          key={tok.id}
+                          className={`rep-tok rep-tok--${tok.status}${isActive ? ' is-active' : ''}${isTooltipActive ? ' has-active-tooltip' : ''}`}
+                          onClick={(e) => isHighlighted && handleTokenClick(e, tok.id)}
+                          onMouseEnter={(e) => isHighlighted && handleTokenHover(e, tok.id)}
+                          onMouseLeave={handleTokenLeave}
+                          onFocus={(e) => isHighlighted && handleTokenHover(e, tok.id)}
+                          onBlur={handleTokenLeave}
+                          tabIndex={isHighlighted ? 0 : undefined}
+                          onKeyDown={(e) => {
+                            if (isHighlighted && (e.key === 'Enter' || e.key === ' ')) {
+                              e.preventDefault();
+                              handleTokenClick(e as any, tok.id);
+                            }
+                          }}
+                        >
+                          {tok.text}
+                          {isHighlighted && (
+                            <span className={`rep-tooltip${tooltipClass}`} role="tooltip">
+                              {tok.expected ? (
+                                <>
+                                  <span className="rep-tooltip-expected">
+                                    Expected: <strong>{tok.expected}</strong>
+                                  </span>
+                                  <span className="rep-tooltip-typed">
+                                    Typed: <del>{tok.text}</del>
+                                  </span>
+                                </>
+                              ) : (
+                                <span className="rep-tooltip-typed">
+                                  Extra word: <mark>{tok.text}</mark>
+                                </span>
+                              )}
+                              {tok.errorLabel && <span className="rep-tooltip-label">{tok.errorLabel}</span>}
+                            </span>
+                          )}
+                        </span>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="rep-tokens-flow">
+                    {reviewData.passageTokens.map((tok) => {
+                      const hasError = tok.status === 'wrong' || tok.status === 'missing';
+                      const isTooltipActive = activeTooltip?.id === tok.id;
+                      const tooltipClass = isTooltipActive
+                        ? ` rep-tooltip--${activeTooltip.placement} rep-tooltip--align-${activeTooltip.align}`
+                        : '';
+
+                      return (
+                        <span
+                          key={tok.id}
+                          className={`rep-tok rep-tok-passage--${tok.status}${activeTokenId === tok.id ? ' is-active' : ''}${isTooltipActive ? ' has-active-tooltip' : ''}`}
+                          onClick={(e) => hasError && handleTokenClick(e, tok.id)}
+                          onMouseEnter={(e) => hasError && handleTokenHover(e, tok.id)}
+                          onMouseLeave={handleTokenLeave}
+                          onFocus={(e) => hasError && handleTokenHover(e, tok.id)}
+                          onBlur={handleTokenLeave}
+                          tabIndex={hasError ? 0 : undefined}
+                        >
+                          {tok.text}
+                          {tok.status === 'wrong' && tok.typed && (
+                            <span className={`rep-tooltip${tooltipClass}`} role="tooltip">
+                              <span className="rep-tooltip-expected">
+                                Expected: <strong>{tok.text}</strong>
+                              </span>
+                              <span className="rep-tooltip-typed">
+                                You typed: <del>{tok.typed}</del>
+                              </span>
+                              <span className="rep-tooltip-label">{tok.errorLabel || 'Misspelled / Wrong Word'}</span>
+                            </span>
+                          )}
+                          {tok.status === 'missing' && (
+                            <span className={`rep-tooltip${tooltipClass}`} role="tooltip">
+                              <span className="rep-tooltip-expected">
+                                Original word: <strong>{tok.text}</strong>
+                              </span>
+                              <span className="rep-tooltip-label">Skipped in your attempt</span>
+                            </span>
+                          )}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
           <section className="typing-report-section">
             <h3>Error Breakdown</h3>
             <div className="typing-report-grid">
@@ -519,30 +860,34 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
           </section>
 
           {errorLog.length > 0 && (
-            <section className="typing-report-section">
-              <h3>Detailed Error Forensic Log</h3>
-              <div className="typing-report-log-wrap">
-                <table className="typing-report-log">
-                  <thead>
-                    <tr>
-                      <th>Position</th>
-                      <th>Expected Text</th>
-                      <th>Typed Text</th>
-                      <th>Error Classification</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {errorLog.map((entry, i) => (
-                      <tr key={`${entry.position}-${entry.errorType}-${i}`}>
-                        <td>{entry.position}</td>
-                        <td>{entry.expected}</td>
-                        <td>{entry.typed}</td>
-                        <td>{entry.errorType}</td>
+            <section className="typing-report-section rep-forensic-accordion-section">
+              <details className="rep-forensic-details">
+                <summary className="rep-forensic-summary">
+                  <span>Detailed Error Forensic Log ({errorLog.length} events)</span>
+                </summary>
+                <div className="typing-report-log-wrap">
+                  <table className="typing-report-log">
+                    <thead>
+                      <tr>
+                        <th>Position</th>
+                        <th>Expected Text</th>
+                        <th>Typed Text</th>
+                        <th>Error Classification</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {errorLog.map((entry, i) => (
+                        <tr key={`${entry.position}-${entry.errorType}-${i}`}>
+                          <td>{entry.position}</td>
+                          <td>{entry.expected}</td>
+                          <td>{entry.typed}</td>
+                          <td>{entry.errorType}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             </section>
           )}
 
@@ -559,34 +904,41 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
                   <FontAwesomeIcon icon={faFloppyDisk} aria-hidden="true" /> Save this score
                 </button>
               )}
-              {nativeShare ? (
+              <a
+                className="typing-report-action-btn is-whatsapp"
+                href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent('share_click', { channel: 'whatsapp', test_name: testName, page_path: currentPagePath() })}
+              >
+                <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" /> WhatsApp
+              </a>
+              <button type="button" className={`typing-report-action-btn${copied ? ' is-copied' : ''}`} onClick={handleCopyLink}>
+                <FontAwesomeIcon icon={copied ? faCheck : faCopy} aria-hidden="true" /> {copied ? 'Copied!' : 'Copy Link'}
+              </button>
+              {showNativeShare && (
                 <button type="button" className="typing-report-action-btn" onClick={handleNativeShare} disabled={shareBusy}>
                   <FontAwesomeIcon icon={faShareNodes} aria-hidden="true" /> Share
                 </button>
-              ) : (
-                <a
-                  className="typing-report-action-btn"
-                  href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackEvent('share_click', { channel: 'whatsapp', test_name: testName, page_path: currentPagePath() })}
-                >
-                  <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" /> WhatsApp
-                </a>
               )}
               <button type="button" className="typing-report-action-btn" onClick={handleDownload} disabled={shareBusy}>
                 <FontAwesomeIcon icon={faDownload} aria-hidden="true" /> Download PNG
               </button>
+              <button type="button" className="typing-report-action-btn is-pdf" onClick={handleDownloadPdf} disabled={shareBusy}>
+                <FontAwesomeIcon icon={faFilePdf} aria-hidden="true" /> Download PDF
+              </button>
               <span className="typing-report-save-status" role="status">
                 {saveState === 'saved' && (
-                  <><FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /> Saved to your dashboard</>
+                  <>
+                    <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /> Saved to your dashboard
+                    <Link to="/user/dashboard?view=my-reports" className="typing-report-dashboard-link" onClick={onClose}>
+                      View in Dashboard →
+                    </Link>
+                  </>
                 )}
                 {saveState === 'error' && saveAsked && 'Could not save right now.'}
               </span>
             </div>
-            <button type="button" className="typing-report-close-btn" onClick={onClose}>
-              Close Evaluation Sheet
-            </button>
           </div>
         </div>
       </div>

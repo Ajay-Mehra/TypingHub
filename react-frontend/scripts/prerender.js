@@ -798,8 +798,9 @@ const prerenderHomepage = async () => {
       const link = document.querySelector('footer a[href="/privacy-policy"]');
       return link && link.getBoundingClientRect().height > 0;
     }, { timeout: 10000 });
-    if (await verificationPage.$eval('#root', root => Boolean(root.dataset.hydrationError))) {
-      throw new Error('Mobile homepage failed hydration after revealing deferred content.');
+    const hydErr = await verificationPage.$eval('#root', (root) => root.dataset.hydrationError || '');
+    if (hydErr) {
+      throw new Error(`Mobile homepage failed hydration after revealing deferred content: ${hydErr}`);
     }
 
     const desktopVerification = await createVerificationPage({ width: 1365, height: 768, deviceScaleFactor: 1 });

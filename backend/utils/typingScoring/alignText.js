@@ -2,7 +2,7 @@
 // Do not edit; change the .ts source and run the script.
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.alignTextsAllowingRetype = exports.alignTexts = void 0;
+exports.alignTextsAllowingRetype = exports.alignTexts = exports.alignWords = void 0;
 const sscFormulas_1 = require("./sscFormulas");
 // Includes the Hindi danda (।) and double danda (॥), so a missed danda is a
 // punctuation half mistake rather than a wrong word.
@@ -676,6 +676,7 @@ function alignWords(P, T, lastWordIncomplete, passageKey) {
     steps.push(...segmentSteps(c, t0, m, p0, n, Math.min(-ALIGN_BAND, tailDelta - 1), ALIGN_BAND, true));
     return steps;
 }
+exports.alignWords = alignWords;
 /**
  * Sequential alignment — only compares typed content against passage.
  * NEVER marks un-typed future passage words as errors (fixes full-passage-red bug).

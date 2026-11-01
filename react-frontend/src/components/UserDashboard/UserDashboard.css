@@ -105,6 +105,22 @@
 .user-dashboard-landing .udb-nav-tab:hover { border-color: #2563eb; background: #eff6ff; }
 .user-dashboard-landing .udb-nav-tab.active { background: #2563eb; border-color: #2563eb; color: #fff; }
 .user-dashboard-landing .udb-nav-tab:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.user-dashboard-landing .udb-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  margin-left: 4px;
+}
+.user-dashboard-landing .udb-nav-tab.active .udb-nav-pill {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
 
 /* ============================================================
    MAIN AREA

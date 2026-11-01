@@ -514,7 +514,7 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
 
         {/* 12b. Shared guide: scoring, 4-week plan, how to use the mock */}
         <div className="exam-shared-guide" id={sectionId('practice')}>
-          <ExamGuideCommon examName={data.examName} coursePath={coursePath} />
+          <ExamGuideCommon examName={data.examName} coursePath={coursePath} courseId={examCourseId} />
         </div>
 
         {/* 13. FAQs — the shared Home-style FAQ cards */}

@@ -16,7 +16,10 @@ import {
   faShieldAlt,
   faLanguage,
 } from '@fortawesome/free-solid-svg-icons';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { courseForTestPath } from '../../utils/examCourseMap';
+import { getCourseRoute } from '../../utils/coursePlans';
+import { coursePassageTotal } from '../../utils/coursePassages';
 import { useTypingTest } from '../../hooks/useTypingTest';
 import { useAuth } from '../../contexts/AuthContext';
 import UserAuthModal from '../Auth/UserAuthModal';
@@ -119,6 +122,10 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
   practiceTargetControl,
 }) => {
   const [showReportModal, setShowReportModal] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const examCourseId = useMemo(() => courseForTestPath(location.pathname), [location.pathname]);
+  const examCourseTotal = useMemo(() => (examCourseId ? coursePassageTotal(examCourseId) : null), [examCourseId]);
   // A test with a fixed duration is an exam window: its verdict needs the full
   // time or the whole passage, unless the page says otherwise.
   const engineConfig = useMemo(
@@ -139,6 +146,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
     typingStats,
     forensicReport,
     typedText,
+    currentPassage,
     examMode,
     backspaceEnabled,
     language,
@@ -174,11 +182,36 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
   useEffect(() => { onRunningChange?.(isRunning); }, [isRunning, onRunningChange]);
   const passageChangeRef = useRef(handlePassageChange);
   passageChangeRef.current = handlePassageChange;
-  const selectPassage = useCallback((selection: React.ChangeEvent<HTMLSelectElement> | number) => passageChangeRef.current(selection), []);
+  const selectPassage = useCallback(
+    (selection: React.ChangeEvent<HTMLSelectElement> | number) => {
+      if (typeof selection !== 'number' && selection.target.value === '__unlock_course__') {
+        if (examCourseId) {
+          navigate(getCourseRoute(examCourseId));
+        } else {
+          navigate('/typing-course');
+        }
+        return;
+      }
+      passageChangeRef.current(selection);
+    },
+    [examCourseId, navigate]
+  );
   const passageOptions = useMemo(() => {
     const now = Date.now();
-    return passages.map((passage, index) => <option key={index} value={index}>{passageOptionLabel(passage, index, now)}</option>);
-  }, [passages]);
+    const opts = passages.map((passage, index) => (
+      <option key={index} value={index}>
+        {passageOptionLabel(passage, index, now)}
+      </option>
+    ));
+    if (examCourseId) {
+      opts.push(
+        <option key="__unlock_course__" value="__unlock_course__">
+          🔒 Unlock {examCourseTotal || '200+'} Passages in Full Course →
+        </option>
+      );
+    }
+    return opts;
+  }, [passages, examCourseId, examCourseTotal]);
 
   const autoStartedRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -710,6 +743,8 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
         config={reportConfig}
         language={language}
         layout={isHindi ? hindiLayout : 'english'}
+        typedText={typedText}
+        passageText={currentPassage || passages[selectedPassageIndex]?.content || ''}
       />
     </>
   );

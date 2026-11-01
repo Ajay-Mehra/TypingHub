@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -8,19 +8,27 @@ import {
   faChartLine, faBullseye, faCertificate, faMobileAlt, faBook, faKeyboard,
   faLaptopCode, faExclamationTriangle, faLightbulb, faQuestionCircle, faUsers,
   faClipboardCheck, faHourglassHalf, faAward, faThLarge, faLandmark,
-  faBuilding, faMapMarkedAlt
+  faBuilding, faMapMarkedAlt, faUser, faChevronDown, faChevronRight, faSignOutAlt
 } from '@fortawesome/free-solid-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faWhatsapp, faTelegramPlane, faYoutube } from '@fortawesome/free-brands-svg-icons';
+import { useAuth } from '../contexts/AuthContext';
+import { useCourse } from '../contexts/CourseContext';
+import { useDashboardPath } from '../components/common/DashboardLink';
+import UserAuthModal from '../components/Auth/UserAuthModal';
 import { relatedGuidesForRoute } from '../data/examRelatedGuides';
 import SectionHead from '../components/common/SectionHead';
 import FaqList from '../components/common/FaqList';
 import ExamCardArt from '../components/common/ExamCardArt';
 import { artForTestPath } from '../data/examCardArt';
 import { trendRankForTestPath } from '../data/examPopularity';
+import { courseForTestPath } from '../utils/examCourseMap';
+import { getCourseRoute } from '../utils/coursePlans';
+import { coursePassageTotal } from '../utils/coursePassages';
 
 import '../styles/th-system.css';
 import AdSlot from '../components/common/AdSlot';
+import '../components/common/CourseStoreHeader.css';
 import './ExamWiseTest.css';
 
 // FAQ content — one source for the visible cards and the FAQPage schema.
@@ -81,6 +89,37 @@ const ExamWiseTest: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState('All');
   const [trustIndex, setTrustIndex] = useState(0);
   const examGridRef = useRef<HTMLDivElement>(null);
+
+  const { user, logout } = useAuth();
+  const { purchasedCourses } = useCourse();
+  const navigate = useNavigate();
+  const dashboardPath = useDashboardPath();
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+  const isAdmin = user?.role === 'super_admin' || user?.role === 'sub_admin';
+  const firstName = user?.name?.trim().split(/\s+/)[0] || 'Candidate';
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onDown = (event: PointerEvent) => {
+      if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setAccountOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [accountOpen]);
 
   useEffect(() => {
     const trustTimer = setInterval(() => {
@@ -624,7 +663,14 @@ const ExamWiseTest: React.FC = () => {
         </script>
       </Helmet>
 
-      {/* Store header — same strip as the Typing Course page, without the account box */}
+      <UserAuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+        modalType="login"
+        redirectOnSuccess={true}
+      />
+
+      {/* Store header — with candidate account box */}
       <div className="ewt-store-header-wrap">
         <div className="ewt-top-bar">
           <div className="ewt-top-bar-inner">
@@ -676,6 +722,102 @@ const ExamWiseTest: React.FC = () => {
                 <FontAwesomeIcon icon={faSearch} aria-hidden="true" />
               </button>
             </form>
+
+            {/* Right: Account Widget */}
+            <div
+              className="csh-account ewt-account"
+              ref={accountRef}
+              onBlur={event => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node)) setAccountOpen(false);
+              }}
+            >
+              <button
+                ref={triggerRef}
+                type="button"
+                className={`csh-account-trigger${user ? ' is-logged-in' : ''}`}
+                aria-expanded={user ? accountOpen : undefined}
+                aria-controls={user && accountOpen ? panelId : undefined}
+                onClick={() => (user ? setAccountOpen(!accountOpen) : setIsAuthOpen(true))}
+                title={user ? 'My Profile Options & Progress' : 'Sign In / Candidate Account'}
+              >
+                <span className={`csh-avatar${user ? ' is-signed-in' : ''}`} aria-hidden="true">
+                  {user ? firstName.charAt(0).toUpperCase() : <FontAwesomeIcon icon={faUser} />}
+                </span>
+                <span className="csh-account-copy">
+                  <span className="csh-subtext">{user ? `Hello, ${firstName}` : 'Hello, Sign In'}</span>
+                  <strong className="csh-maintext">
+                    {user ? 'My Account' : 'Account & Courses'}
+                    {user && <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" style={{ fontSize: 9, marginLeft: 4 }} />}
+                  </strong>
+                </span>
+              </button>
+
+              {/* Account Dropdown Drawer */}
+              {user && accountOpen && (
+                <div className="csh-account-panel" id={panelId}>
+                  {/* User Identity Header Card */}
+                  <div className="csh-profile-summary">
+                    <div className="csh-avatar-wrap">
+                      <span className="csh-avatar-large" aria-hidden="true">
+                        {firstName.charAt(0).toUpperCase()}
+                      </span>
+                      <span className="csh-verified-badge" title="Verified Candidate">
+                        <FontAwesomeIcon icon={faShieldAlt} />
+                      </span>
+                    </div>
+                    <div className="csh-profile-meta">
+                      <strong className="csh-user-name">{user.name || 'Candidate'}</strong>
+                      <span className="csh-user-email">{user.email || user.mobile}</span>
+                      <span className="csh-student-pill">
+                        <FontAwesomeIcon icon={faAward} style={{ marginRight: 4 }} />
+                        {isAdmin ? 'Administrator' : purchasedCourses?.length ? 'Enrolled Student' : 'Candidate Account'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="csh-dropdown-label">ACCOUNT OPTIONS</div>
+
+                  <div className="csh-account-actions">
+                    <button
+                      type="button"
+                      className="csh-action-btn"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        navigate(dashboardPath || '/user/dashboard');
+                      }}
+                    >
+                      <span className="csh-action-icon-tile csh-icon-blue" aria-hidden="true">
+                        <FontAwesomeIcon icon={faGraduationCap} />
+                      </span>
+                      <span className="csh-action-text">
+                        <strong>{isAdmin ? 'Admin Dashboard' : 'Candidate Dashboard'}</strong>
+                        <small>{isAdmin ? 'Manage platform' : 'Courses, validity & certificates'}</small>
+                      </span>
+                      <FontAwesomeIcon icon={faChevronRight} className="csh-action-arrow" aria-hidden="true" />
+                    </button>
+
+                    <div className="csh-divider" />
+
+                    <button
+                      type="button"
+                      className="csh-action-btn csh-logout-btn"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        logout();
+                      }}
+                    >
+                      <span className="csh-action-icon-tile csh-icon-red" aria-hidden="true">
+                        <FontAwesomeIcon icon={faSignOutAlt} />
+                      </span>
+                      <span className="csh-action-text">
+                        <strong>Sign Out</strong>
+                        <small>End session</small>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -720,19 +862,46 @@ const ExamWiseTest: React.FC = () => {
         <div className="exams-section" ref={examGridRef}>
           <section className="panel-container">
             {filteredExams.length > 0 ? (
-              filteredExams.map(exam => (
-                <Link
-                  key={exam.id}
-                  to={exam.link}
-                  className="th-card exam-card has-exam-art"
-                  data-exam={exam.id}
-                >
-                  <ExamCardArt scene={artForTestPath(exam.link)} />
-                  <h3 className="exam-title">{exam.title}</h3>
-                  <p className="exam-desc">{exam.description}</p>
-                  <span className="exam-start">Start Mock Test</span>
-                </Link>
-              ))
+              filteredExams.map(exam => {
+                const courseId = courseForTestPath(exam.link);
+                const courseRoute = courseId ? getCourseRoute(courseId) : null;
+                const passageCount = courseId ? coursePassageTotal(courseId) : null;
+                return (
+                  <Link
+                    key={exam.id}
+                    to={exam.link}
+                    className="th-card exam-card has-exam-art"
+                    data-exam={exam.id}
+                  >
+                    {courseRoute && (
+                      <span
+                        role="link"
+                        tabIndex={0}
+                        className="ewt-card-course-pill"
+                        title={`View ${exam.title} course with ${passageCount || '200+'} passages`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          navigate(courseRoute);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            navigate(courseRoute);
+                          }
+                        }}
+                      >
+                        ⭐ {passageCount ? `${passageCount} ` : '200+ '}Passages Course
+                      </span>
+                    )}
+                    <ExamCardArt scene={artForTestPath(exam.link)} />
+                    <h3 className="exam-title">{exam.title}</h3>
+                    <p className="exam-desc">{exam.description}</p>
+                    <span className="exam-start">Start Mock Test</span>
+                  </Link>
+                );
+              })
             ) : (
               <div className="no-results">
                 <FontAwesomeIcon icon={faSearch} />
