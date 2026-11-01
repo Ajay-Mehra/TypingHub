@@ -18,8 +18,8 @@ const examUniqueCopy = {
   },
   'ssc-chsl-test': {
     "heading": "SSC CHSL Typing Test",
-    "pageTitle": "SSC CHSL Typing Test 2026 [TCS iON Pattern] — Free 10-Min Mock (35 WPM Mangal) | TypingHub",
-    "description": "Free SSC CHSL typing test practice for LDC/JSA: 10 minutes at 35 WPM English or 30 WPM Hindi in Mangal. Instant net speed, accuracy & official mistake evaluation.",
+    "pageTitle": "SSC CHSL Typing Test 2026 — Free 10-Min Mock Practice (35 WPM LDC & JSA) | TypingHub",
+    "description": "Free SSC CHSL LDC/JSA typing practice: 10 minutes, 35 WPM English or 30 WPM Hindi in Unicode. Choose Easy, Medium or Hard passages and review practice speed, accuracy and mistakes.",
     "whatDiffers": [
       "LDC/JSA and DEO have different patterns: the cited CHSL 2026 notice gives LDC/JSA a 10-minute typing task and DEO a 15-minute skill test.",
       "From CHSL 2026, Hindi-medium LDC/JSA candidates must type in Mangal font only; using any other font means non-qualification (notice para 13.9.13.7(viii)). TypingHub’s Hindi output is Unicode, which is what a Mangal console records.",
@@ -34,10 +34,10 @@ const examUniqueCopy = {
   },
   'rrb-ntpc-test': {
     heading: 'RRB NTPC Typing Test',
-    pageTitle: 'RRB NTPC Typing Test 2026 [TCS CBTST Pattern] — Free 10-Min Mock (5% Mistake Rule) | TypingHub',
-    description: "Free RRB NTPC typing test practice 2026 (CBTST): 10-minute 30 WPM English / 25 WPM Hindi in Kruti Dev & Mangal, Backspace disabled, scored strictly by RRB 5% error rule.",
+    pageTitle: 'RRB NTPC Typing Test — Free 10-Min CBTST Practice (30/25 WPM) | TypingHub',
+    description: 'Free RRB NTPC CBTST-style practice for applicable CENs: 10 minutes, 30 WPM English / 25 WPM Hindi, no-Backspace practice and Easy-to-Hard passages. Read the 2026 notification update.',
     whatDiffers: [
-      'Railway CBTST turns Backspace and most editing keys off. SSC and most court pages still allow correction. If you practise only with Backspace, the railway hall feels like a different exam.',
+      'Earlier CBTST notices prohibit editing tools. This practice locks Backspace and Delete and allows retyping after completing the passage; use the instructions for your own CEN.',
       'Hindi practice here uses Kruti Dev or Mangal fonts; confirm the keyboard layout in your CEN. Speed is 30 WPM English or 25 WPM Hindi over 10 minutes for clerk-typist posts.',
       'The test is qualifying for typist posts: Junior Accounts Assistant cum Typist and Senior Clerk cum Typist (graduate, CEN 05/2024), and Accounts Clerk cum Typist and Junior Clerk cum Typist (undergraduate, CEN 06/2024). Net speed after locked keys matters more than pretty formatting.'
     ],
@@ -45,7 +45,7 @@ const examUniqueCopy = {
       { tag: "HINDI", q: "Can I practise the RRB NTPC Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. RRB notices name Kruti Dev or Mangal; the Remington layout here uses the Kruti Dev keys." },
       { tag: 'BACKSPACE', q: 'Can I correct a typo in RRB NTPC CBTST?', a: 'In the live railway skill test Backspace is disabled. Train without editing keys, not only on SSC-style engines that allow delete.' },
       { tag: 'HINDI', q: 'Which Hindi keyboard does NTPC use?', a: 'Kruti Dev or Mangal fonts are commonly listed. The keyboard layout is set by the notice for your CBTST cycle, so check it before practising.' },
-      { tag: "2026 STATUS", q: "Which RRB NTPC typing test cycle is current?", a: "For graduate posts under CEN 06/2025, the RRBs' notice of 27.08.2026 published the CBT-II result and scheduled the typing skill test (CBTST) tentatively on 24.09.2026 for shortlisted candidates. As of October 2026, check your own RRB website for the next update on that stage." }
+      { tag: '2026 CEN UPDATE', q: 'Does every RRB NTPC 2026 notification require CBTST?', a: 'No. Railway Board RBE 82/2026, dated 7 October 2026, removes the pre-joining qualifying typing test for the specified NTPC typist posts under CENs notified in 2026. This does not retroactively cancel CBTST in every earlier recruitment whose test happens during 2026. Check your CEN before enrolling in CBTST preparation.' }
     ]
   },
   'junior-assistant-test': {
@@ -163,15 +163,15 @@ const examUniqueCopy = {
     description: 'Delhi Police Head Constable (Ministerial) typing under the HCM 2025 notice: 10 minutes, minimum 30 WPM English or 25 WPM Hindi, scored up to 25 marks.',
     whatDiffers: [
       'HCM typing carries up to 25 marks under the HCM 2025 notice. SSC conducts the computer-based exam, while Delhi Police conducts the typing and computer formatting tests. Faster clean speed can raise the ministerial rank; SSC DEST never does that.',
-      'One word is deducted for each mistake, so net words matter more than raw speed. The 400-word English and 350-word Hindi figures are passage lengths, not words you must finish.',
+      'The official example subtracts 10 mistakes from 40 WPM to give 30 WPM. This page uses that speed deduction with platform weighted diagnostic errors; it does not award official marks. The 400-word English and 350-word Hindi figures are passage lengths, not words you must finish.',
       'Minimum speed is 30 WPM English or 25 WPM Hindi in 10 minutes, below the 35 WPM English bar used for CHSL LDC/JSA. Below the minimum the notice says the candidate is disqualified, not just unmarked.'
     ],
     uniqueFaqs: [
-      { tag: "HINDI", q: "Can I practise the Delhi Police HCM Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. In this exam Hindi speed is scored out of 25 marks, so practise above the 25 WPM minimum." },
-      { tag: 'MARKS', q: 'Does HCM typing add marks?', a: 'Yes. The HCM 2025 notice scores the typing test, conducted by Delhi Police, up to 25 marks, after deducting one word per mistake.' },
+      { tag: "HINDI", q: "Can I practise the Delhi Police HCM Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, defaults to Remington GAIL; select the layout in your recruitment instructions and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. In this exam Hindi speed is scored out of 25 marks, so practise above the 25 WPM minimum." },
+      { tag: 'MARKS', q: 'Does HCM typing add marks?', a: 'Yes. The HCM 2025 notice scores the typing test, conducted by Delhi Police, up to 25 marks using its speed bands. The notice’s example is 40 WPM minus 10 mistakes = 30 WPM; this practice report is not an official marks calculator.' },
       { tag: 'PASSAGE', q: 'Do I have to type all 400 words?', a: 'No. About 400 words (English) or 350 words (Hindi) is the passage length. The requirement is a minimum of 30 or 25 WPM over 10 minutes.' },
-      { tag: 'MISTAKES', q: 'What counts as a mistake in the Delhi Police HCM typing test?', a: 'The HCM 2025 notice lists omission, substitution, added punctuation, a wrong capital or small letter, a gap inside a word, extra gaps between words and not making paragraphs. Each mistake deducts one word.' },
-      { tag: 'DATE', q: 'When is the Delhi Police HCM 2025 typing test?', a: 'Delhi Police conducts it after the PE&MT, which SSC (NR) scheduled for 31 July to 1 August 2026. No typing-test date had been published by 17 October 2026; check delhipolice.gov.in and sscnr.nic.in.' },
+      { tag: 'MISTAKES', q: 'What counts as a mistake in the Delhi Police HCM typing test?', a: 'The HCM 2025 notice lists omission, substitution, added punctuation, a wrong capital or small letter, a gap inside a word, extra gaps between words and not making paragraphs. The notice’s speed example subtracts the counted mistakes from WPM. The platform uses shared full/half diagnostic estimates and does not reproduce that official error count.' },
+      { tag: 'DATE', q: 'When is the Delhi Police HCM 2025 typing test?', a: 'Delhi Police conducts the typing stage after PE&MT. Check the latest recruitment notice and admit card on delhipolice.gov.in; an older schedule is not confirmation of your current test date.' },
       { tag: 'VACANCIES', q: 'How many posts are there in HCM 2025?', a: '509: 341 for men (including 46 for ex-servicemen) and 168 for women, according to the HCM 2025 notice.' }
     ]
   },
@@ -377,17 +377,17 @@ const examUniqueCopy = {
   // (official notices); where a notice is silent, the copy says so.
   'capf-hcm-test': {
     heading: 'CAPF HCM Typing Test',
-    pageTitle: 'CAPF HCM Typing Test 2026 — Free 35 WPM English & 30 WPM Hindi Mock | TypingHub',
-    description: 'CAPF Head Constable (Ministerial) typing practice: 35 WPM English in 10 minutes, mistakes up to 5% allowed, per the 2024 MHA common recruitment notice.',
+    pageTitle: 'CAPF HCM Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub',
+    description: 'Free CAPF HC Ministerial typing practice: 10 minutes, 35 WPM English / 30 WPM Hindi, Easy-to-Hard passages and a 5% allowance training preset. Check your force notice.',
     whatDiffers: [
       'One rule set covers HC (Ministerial) in BSF, CRPF, ITBP, CISF and SSB and Havildar (Clerk) in Assam Rifles, because the 2024 recruitment is a single MHA notice with BSF as the nodal force. Older force-specific notices used different rules.',
       'Mistakes up to 5% of the words typed are allowed. For each mistake beyond that, 10 words are taken off the total typed, so a few extra errors cost far more than a slower pace.',
       'The speed is 35 WPM English (10,500 KDPH) or 30 WPM Hindi in Mangal, against 30 / 25 WPM for Delhi Police HCM. The test is qualifying; ranking comes from the CBT.'
     ],
     uniqueFaqs: [
-      { tag: "HINDI", q: "Can I practise the CAPF HCM Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The CRPF notice allows Mangal with the Remington GAIL layout only." },
+      { tag: "HINDI", q: "Can I practise the CAPF HCM Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target and lists Hindi passages. The practice default is Remington GAIL; select the layout required by your force and recruitment cycle. Keep your hardware keyboard on English when using a built-in layout. CRPF’s 2022 notice specified Mangal with Remington GAIL; that does not establish the layout for every CAPF cycle." },
       { tag: 'VS DELHI POLICE', q: 'Is CAPF HCM typing the same as Delhi Police HCM?', a: 'No. CAPF HC (Ministerial) needs 35 WPM English or 30 WPM Hindi and the test is qualifying. Delhi Police HCM needs 30 / 25 WPM and its typing test carries marks. Practise the one you applied for.' },
-      { tag: 'DATE', q: 'When is the CAPF HCM typing test?', a: 'The skill test is the stage after the CBT, which was held on 2 and 3 September 2026. Its date had not been announced when this page was checked on 9 October 2026; watch the BSF recruitment portal.' }
+      { tag: 'DATE', q: 'When is the CAPF HCM typing test?', a: 'The skill test follows the recruitment stages specified in your force notice. Check the current BSF recruitment portal notice and admit card for its date; an older CBT schedule does not confirm the current skill-test date.' }
     ]
   },
   'dsssb-jja-test': {
@@ -480,17 +480,17 @@ const examUniqueCopy = {
   },
   'csir-jsa-test': {
     heading: 'CSIR JSA Typing Test',
-    pageTitle: 'CSIR JSA Typing Test 2026 — Free 35 WPM Hindi & English Practice | TypingHub',
-    description: 'CSIR Junior Secretariat Assistant typing practice: 35 WPM English or 30 WPM Hindi in 10 minutes, with 5% (or 7%) of mistakes ignored under CSIR rules.',
+    pageTitle: 'CSIR JSA Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub',
+    description: "Free CSIR JSA typing practice: 10 minutes, 35 WPM English / 30 WPM Hindi, Easy-to-Hard passages and a 5% allowance training preset. Check your lab's rules.",
     whatDiffers: [
       'CSIR follows SSC methodology. Words are key strokes divided by 5, and net speed is words per minute minus mistakes beyond the allowance: 5% for UR/OBC/SC/OH/VH and 7% for ST/HH/ESM candidates.',
       'CSIR’s worked example: 1,600 strokes is 320 words, or 32 WPM. With 19 mistakes, 16 are ignored and 3 count, so the net speed is 29 WPM, short of 35.',
-      'Each lab advertises and runs its own test, and the format differs. CSIR-CDRI’s 2025 instructions disallowed Backspace, so practise with it off if your lab’s instructions say so.'
+      'Each lab runs its own test: NAL’s October 2025 notice allowed Backspace and used screen-to-screen typing; CDRI’s June 2025 notice prohibited Backspace and used paper-to-screen typing. This page uses a 5% allowance practice preset; it does not automatically apply the 7% category relaxation.'
     ],
     uniqueFaqs: [
-      { tag: "HINDI", q: "Can I practise the CSIR JSA Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. CSIR notices have offered Mangal (Remington, GAIL, CBI) and Kruti Dev; check your laboratory's notice." },
+      { tag: "HINDI", q: "Can I practise the CSIR JSA Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, defaults to Remington GAIL and lists Hindi passages. Choose the layout specified in your laboratory notice; Remington GAIL and Kruti Dev are separate choices. Keep your hardware keyboard on English when using the built-in layout. NAL’s October 2025 instructions specified Mangal Remington GAIL; other lab notices can differ." },
       { tag: 'MISTAKES', q: 'What is a full and a half mistake in CSIR JSA typing?', a: 'CSIR-CMERI’s 2025 instructions count an omitted, substituted or added word as a full mistake, and spacing, spelling or capitalisation errors as half mistakes.' },
-      { tag: 'BACKSPACE', q: 'Is Backspace allowed in the CSIR JSA typing test?', a: 'It depends on the lab. CSIR-CDRI’s 2025 instructions said Backspace was not allowed; the other lab instructions read for this page do not say. Check your lab’s notice.' }
+      { tag: 'BACKSPACE', q: 'Is Backspace allowed in the CSIR JSA typing test?', a: 'It depends on the lab. NAL’s October 2025 instructions allowed Backspace, while CDRI’s June 2025 instructions prohibited it. Match the Backspace and mode controls to your own laboratory notice before starting.' }
     ]
   },
   'emrs-jsa-test': {

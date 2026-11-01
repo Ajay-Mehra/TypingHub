@@ -7,6 +7,7 @@ export const rrbNtpcData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'pwdAccommodations'],
   ...examUniqueCopy['rrb-ntpc-test'],
   overview: [
+    '<strong>2026-notified CEN update:</strong> Railway Board RBE 82/2026, dated 7 October 2026, removes the pre-joining qualifying typing test for the specified NTPC graduate and undergraduate typist posts under notifications issued in 2026. This is not a cancellation of every earlier CEN whose examination happens in 2026. Check your own recruitment notice before choosing a practice course.',
     'The <strong>RRB NTPC Computer Based Typing Skill Test (CBTST)</strong> is a qualifying stage for typist posts in Indian Railways: Junior Accounts Assistant-cum-Typist and Senior Clerk-cum-Typist (graduate posts, CEN 05/2024), and Accounts Clerk-cum-Typist and Junior Clerk-cum-Typist (undergraduate posts, CEN 06/2024).',
     'As described in the CBTST instructions for CEN 06/2024, candidates need <strong>30 WPM in English</strong> or <strong>25 WPM in Hindi</strong> over <strong>10 minutes</strong>, and editing tools such as <strong>Backspace and Delete are not permitted</strong>. Hindi typists are reported to need familiarity with Kruti Dev or Mangal font; the keyboard layout is not confirmed here. Later NTPC CENs (including those notified in 2025) get their own CBTST instructions, and no rule change for them is confirmed on this page — check the instructions for your own CEN.'
   ],
@@ -236,8 +237,8 @@ export const rrbNtpcData: ExamInfoData = {
     { title: '10 Minute Hindi Test', sub: '25 / 30 WPM Hindi', path: '/10-minute-hindi-typing-test' }
   ],
   disclaimer: {
-    text: 'Rules on this page follow reported CBTST instructions for CEN 06/2024. Speed, editing and evaluation rules can change with each CEN, so always check the CEN notice and CBTST instructions on your RRB’s website.',
-    officialUrl: 'https://www.rrbcdg.gov.in/',
-    officialLabel: 'rrbcdg.gov.in — check your CEN notice'
+    text: 'The practice preset follows earlier CBTST instructions, including CEN 05/2024 and 06/2024. RBE 82/2026 removes the pre-joining test for the specified posts under CENs notified in 2026; this does not retroactively apply to every earlier recruitment. TypingHub practice reports are not an official RRB result.',
+    officialUrl: 'https://rb.indianrailways.gov.in/uploads/directorate/establishment/ENG-II/2026/typing%20test_English%20and%20Hindi%20version_07_10_2026.pdf',
+    officialLabel: 'Railway Board RBE 82/2026 — notification-specific change'
   }
 };

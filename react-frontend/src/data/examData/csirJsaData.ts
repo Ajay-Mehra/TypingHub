@@ -4,14 +4,14 @@ import { examUniqueCopy } from '../examUniqueCopy';
 
 // Source: CSIR-CMERI typing-test instructions under Advt 02/2025 (annexing CSIR
 // letters 5-1(116)/2011-PD of 23 Apr 2014 and 13 Jul 2015) and CSIR-CDRI's
-// 2025 proficiency-test instructions. Researched 9 Oct 2026.
+// 2025 proficiency-test instructions. NAL/IMTECH sources rechecked 1 Nov 2026.
 export const csirJsaData: ExamInfoData = {
   examName: 'CSIR JSA Typing Test',
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['csir-jsa-test'],
   overview: [
     'The <strong>CSIR Junior Secretariat Assistant (JSA) typing test</strong> is the skill test for JSA (General, F&amp;A and S&amp;P) posts at Level 2 in CSIR laboratories. Each lab advertises separately, but the rule comes from CSIR’s letters of 23 April 2014 and 13 July 2015, which adopt the Staff Selection Commission’s methodology: <strong>35 WPM in English</strong> (10,500 key depressions per hour) or <strong>30 WPM in Hindi</strong> (9,000), in <strong>10 minutes</strong>, in the language chosen in the application.',
-    'Words are counted as key strokes divided by 5. Mistakes up to <strong>5%</strong> (UR/OBC/SC/OH/VH) or <strong>7%</strong> (ST/HH/ESM) are ignored, and net speed is reduced by the mistakes beyond that allowance. The test is qualifying; merit comes from Paper-II. Labs differ on format and keys: CSIR-CDRI’s 2025 instructions said Backspace is not allowed. This page practises the English test with a 10-minute timer and a 35 WPM, 95% accuracy target.'
+    'Words are counted as key strokes divided by 5. Mistakes up to <strong>5%</strong> (UR/OBC/SC/OH/VH) or <strong>7%</strong> (ST/HH/ESM) are ignored, and net speed is reduced by the mistakes beyond that allowance. The test is qualifying; merit comes from Paper-II. Labs differ on format and keys: NAL’s October 2025 notice allowed Backspace with screen-to-screen typing, while CDRI’s June 2025 instructions prohibited it with paper-to-screen typing. This page offers English and Hindi practice using a 10-minute, 5% allowance preset; it does not automatically switch to the 7% relaxation.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -30,7 +30,7 @@ export const csirJsaData: ExamInfoData = {
       'Junior Secretariat Assistant (Finance & Accounts)',
       'Junior Secretariat Assistant (Stores & Purchase)'
     ],
-    footerNote: 'Each CSIR laboratory publishes its own advertisement and typing-test instructions. Use your lab’s notice for the date, format and keys.'
+    footerNote: 'Each laboratory publishes its own instructions. This simulator uses the 5% allowance practice preset; it does not automatically switch to the 7% category relaxation. Match the format and editing keys to your lab notice.'
   },
   qualifyingStandards: {
     title: 'How CSIR Works Out Net Speed',
@@ -63,9 +63,9 @@ export const csirJsaData: ExamInfoData = {
     card2: {
       title: 'Varies by Lab',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Backspace: not allowed in CSIR-CDRI’s 2025 instructions; other labs not stated' },
+        { badge: 'i', badgeType: 'info', text: 'Backspace: NAL October 2025 allowed it; CDRI June 2025 prohibited it' },
         { badge: 'i', badgeType: 'info', text: 'Test format and conducting agency' },
-        { badge: 'i', badgeType: 'info', text: 'Test date: no lab typing test found for October–December 2026' },
+        { badge: 'i', badgeType: 'info', text: 'Test date and accommodations: check the current laboratory notice' },
         { badge: 'i', badgeType: 'info', text: 'Read the notice issued by the lab you applied to' }
       ]
     }
@@ -112,8 +112,8 @@ export const csirJsaData: ExamInfoData = {
     { title: '35 WPM Typing Test', sub: '350 words / 10 min', path: '/35-wpm-typing-test' }
   ],
   disclaimer: {
-    text: 'Independent preparation guidance based on the CSIR-CMERI typing-test instructions under Advt 02/2025 (with the CSIR letters of 23 April 2014 and 13 July 2015) and CSIR-CDRI’s 2025 instructions, checked 9 October 2026. Each lab issues its own notice; read yours.',
-    officialUrl: 'https://www.csir.res.in',
-    officialLabel: 'CSIR official website'
+    text: 'Independent practice guidance. Speed and allowance rules were cross-checked against CSIR-IMTECH Advt 02/2025; format/editing differences against NAL October 2025 and CDRI June 2025 instructions on 1 November 2026. Check your own laboratory notice for final rules, category relaxation and accommodations.',
+    officialUrl: 'https://www.csir.res.in/sites/default/files/2025-06/advt_02_2025_csir-imtech_jht_jsa_jst.pdf',
+    officialLabel: 'CSIR-IMTECH official notice'
   }
 };

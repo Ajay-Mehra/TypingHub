@@ -50,6 +50,7 @@ export interface CoursePageLayoutProps {
   defaultLanguage?: 'english' | 'hindi';
   evaluation?: TypingEngineConfig['evaluation'];
   practiceTargets?: TypingEngineConfig['practiceTargets'];
+  recruitmentNotice?: React.ReactNode;
 }
 
 export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
@@ -71,7 +72,8 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   hindiLayout,
   defaultLanguage,
   evaluation,
-  practiceTargets
+  practiceTargets,
+  recruitmentNotice
 }) => {
   const { user } = useAuth();
   const { isCoursePurchased, isCourseExpired, getCourseAccess, purchasesLoaded } = useCourse();
@@ -268,6 +270,8 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
           "provider": { "@type": "Organization", "name": "TypingHub", "url": "https://typinghub.in" }
         })}</script>
       </Helmet>
+
+      {recruitmentNotice}
 
       {awaitingPurchases ? (
         <div className="th-scope course-enroll-scope">

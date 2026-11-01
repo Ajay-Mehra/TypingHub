@@ -1,5 +1,6 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
+import { CAPF_HCM_PRACTICE_CRITERIA, CAPF_HCM_EVALUATION } from '../../utils/capfHcmPractice';
 import { capfHcmData } from '../../data/examData/capfHcmData';
 import { coursePassageTotal } from '../../utils/coursePassages';
 
@@ -12,13 +13,11 @@ const CAPFHCMCourse: React.FC = () => {
       passageCategory="CAPF HCM Course"
       hindiMinWpm={30}
       hindiLayout="remington"
-      qualificationCriteria={{
-        minWpm: 35,
-        minAccuracy: 95
-      }}
+      qualificationCriteria={CAPF_HCM_PRACTICE_CRITERIA}
+      evaluation={CAPF_HCM_EVALUATION}
       examData={capfHcmData}
-      seoTitle="CAPF HCM Typing Course 2026 — 35 WPM English & 30 WPM Hindi (300+ Tests) | TypingHub"
-      seoDescription={`CAPF Head Constable (Ministerial) typing course with ${coursePassageTotal('capf-hcm')} premium English and Hindi passages toward 35 WPM English in 10 minutes under the 5% mistake rule, with error reports.`}
+      seoTitle="CAPF HCM Typing Course — English & Hindi Practice Passages | TypingHub"
+      seoDescription={`CAPF Head Constable (Ministerial) typing course with ${coursePassageTotal('capf-hcm')} English and Hindi practice passages for the 10-minute 35/30 WPM target, with 5% allowance training reports. Check your force and recruitment-cycle instructions.`}
       canonicalPath="/courses/capf-hcm"
     />
   );

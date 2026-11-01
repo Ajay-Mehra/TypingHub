@@ -11,7 +11,7 @@ export const capfHcmData: ExamInfoData = {
   ...examUniqueCopy['capf-hcm-test'],
   overview: [
     'The <strong>CAPF Head Constable (Ministerial) typing test</strong> is the skill test in the 2024 common recruitment run by the Ministry of Home Affairs, with BSF as the nodal force. It covers HC (Ministerial) in BSF, CRPF, ITBP, CISF and SSB and Havildar (Clerk) in Assam Rifles. The detailed advertisement dated 9 June 2024 asks for <strong>35 WPM in English</strong> on computer or <strong>30 WPM in Hindi</strong> in Mangal, with <strong>10 minutes</strong> allowed.',
-    'Mistakes up to <strong>5% of the words typed</strong> are allowed; for each mistake beyond 5%, <strong>10 words</strong> are deducted from the total typed. The skill test is qualifying, and ranking comes from the CBT. The notice does not state whether Backspace works or how long the passage is. This page practises the English test with a 10-minute timer, a 35 WPM target and a 95% accuracy target.'
+    'Mistakes up to <strong>5% of the words typed</strong> are allowed; for each mistake beyond 5%, <strong>10 words</strong> are deducted from the total typed. The skill test is qualifying, and ranking comes from the CBT. The notice does not state whether Backspace works or how long the passage is. This page offers English and Hindi practice using a fixed 10-minute, 5% allowance preset. Shared full/half diagnostic errors are practice estimates, not official error counting or qualification.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -21,7 +21,7 @@ export const capfHcmData: ExamInfoData = {
     { icon: '🌐', label: 'Hindi option', value: '30 WPM in Mangal', sub: '9,000 key depressions per hour' },
     { icon: '🎯', label: 'Mistakes allowed', value: 'Up to 5% of words typed', sub: '10 words deducted per mistake beyond 5%' },
     { icon: '🏆', label: 'Nature of test', value: 'Qualifying', sub: 'Merit comes from the CBT' },
-    { icon: '📢', label: 'Next stage', value: 'Date not announced', sub: 'CBT held 2–3 September 2026' }
+    { icon: '📢', label: 'Next stage', value: 'Check current notice', sub: 'Force, cycle and admit-card instructions govern' }
   ],
   eligiblePosts: {
     title: 'Posts Covered by the 2024 Common Recruitment',
@@ -121,7 +121,7 @@ export const capfHcmData: ExamInfoData = {
     { title: '35 WPM Typing Test', sub: '350 words / 10 min', path: '/35-wpm-typing-test' }
   ],
   disclaimer: {
-    text: 'Independent preparation guidance based on the CAPF HC (Ministerial) and Assam Rifles Havildar (Clerk) detailed advertisement dated 9 June 2024 and its corrigenda of 6 and 13 March 2025, checked 9 October 2026. Confirm the rules in the skill-test instructions for your cycle.',
+    text: 'Independent practice based on published CAPF and Assam Rifles recruitment guidance. Check your force and recruitment-cycle notice for the Hindi layout, editing keys and dates. Platform diagnostics do not certify official qualification.',
     officialUrl: 'https://rectt.bsf.gov.in',
     officialLabel: 'BSF recruitment portal'
   }

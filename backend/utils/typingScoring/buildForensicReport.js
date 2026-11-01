@@ -66,7 +66,7 @@ function buildForensicReport(alignment, timeSeconds, backspaces, minWpm, minAccu
     return {
         summary: {
             grossWpm,
-            netWpm,
+            netWpm: evaluation.assessedNetWpm === undefined ? netWpm : Math.round(evaluation.assessedNetWpm * 10) / 10,
             characterAccuracy,
             wordAccuracy,
             totalMistakes,

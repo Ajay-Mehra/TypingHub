@@ -185,4 +185,19 @@ describe('word alignment counts each slip once', () => {
     expect(rep.breakdown.extraWords).toBe(50);
     expect(rep.breakdown.totalWeightedErrors).toBe(50);
   });
+  it('keeps the retype boundary when Hindi endings recur in the opening', () => {
+    const words = Array.from({length: 100}, (_, i) => `शब्द${i}`);
+    words.splice(14, 3, 'होती', 'है', 'यहाँ।');
+    words.splice(97, 3, 'होती', 'है', 'यहाँ।');
+    const passage = words.join(' ');
+    const tail = words.slice(0, 35).join(' ');
+    const perfect = alignTextsAllowingRetype(passage, passage + '  ' + tail);
+    expect(perfect.breakdown.totalWeightedErrors).toBe(0);
+    expect(perfect.totalTypedWords).toBe(135);
+    const wrong = [...words]; wrong[50] = 'गलत';
+    const imperfect = alignTextsAllowingRetype(passage, wrong.join(' ') + ' ' + tail);
+    expect(imperfect.breakdown.totalWeightedErrors).toBe(1);
+    expect(imperfect.breakdown.wrongWords).toBe(1);
+  });
+
 });

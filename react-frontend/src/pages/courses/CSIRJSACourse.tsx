@@ -1,5 +1,6 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
+import { CSIR_JSA_EVALUATION, CSIR_JSA_PRACTICE_CRITERIA } from '../../utils/csirJsaPractice';
 import { csirJsaData } from '../../data/examData/csirJsaData';
 import { coursePassageTotal } from '../../utils/coursePassages';
 
@@ -11,13 +12,11 @@ const CSIRJSACourse: React.FC = () => {
       timeLimit={600}
       passageCategory="CSIR JSA Course"
       hindiMinWpm={30}
-      qualificationCriteria={{
-        minWpm: 35,
-        minAccuracy: 95
-      }}
+      qualificationCriteria={CSIR_JSA_PRACTICE_CRITERIA}
+      evaluation={CSIR_JSA_EVALUATION}
       examData={csirJsaData}
-      seoTitle="CSIR JSA Typing Course 2026 — 35 WPM Hindi & English 300+ Mocks | TypingHub"
-      seoDescription={`CSIR Junior Secretariat Assistant typing course with ${coursePassageTotal('csir-jsa')} premium English and Hindi passages toward 35 WPM English in 10 minutes under CSIR net-speed rules, with error reports.`}
+      seoTitle="CSIR JSA Typing Course — English & Hindi Practice Passages | TypingHub"
+      seoDescription={`CSIR Junior Secretariat Assistant typing course with ${coursePassageTotal('csir-jsa')} English and Hindi practice passages, a 10-minute 35/30 WPM target and 5% allowance training reports. Check your laboratory notice for category allowances, format and editing keys.`}
       canonicalPath="/courses/csir-jsa"
     />
   );

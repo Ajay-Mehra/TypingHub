@@ -23,6 +23,12 @@ async function runPassageMetadataTests() {
   const legal = analysePassage('In CS(COMM) No. 472/2025, I.A. No. 918/2025 under Section 9, the respondent disputed Rs. 4,85,000 on 24.03.2025; Annexure P-4 (pp. 18-23) identified contractual indemnification. '.repeat(12));
   assert.equal(easy.difficulty, 'easy');
   assert(legal.score > easy.score + 25, 'dense references and numbers materially increase typing-effort estimate');
+  const prose = analysePassage('Institutional accountability requires transparent communication, comprehensive documentation and independent verification; administrative responsibilities cannot be discharged through superficial assurances when implementation deficiencies remain unresolved. '.repeat(10));
+  assert.equal(prose.difficulty, 'hard', 'formal vocabulary and sentence structure can be hard without digits');
+  const simpleWithFigures = analysePassage('We read a short note and type it with care. '.repeat(12) + ' 12 24 36 48 50 60 72 84 96 100.');
+  assert.notEqual(simpleWithFigures.difficulty, 'hard', 'adding a run of numbers cannot manufacture a hard prose label');
+  const stale = decoratePassage({ content: 'We read a short note.', analysis: { algorithmVersion: 1, difficulty: 'hard' }, contentHash: hashContent('We read a short note.') });
+  assert.equal(stale.analysis.algorithmVersion, 2, 'old analysis is re-evaluated without rewriting passage records');
   assert.equal(analysePassage('किसी व्यक्ति को न्याय मिलने में अनावश्यक देरी नहीं होनी चाहिए।').language, 'hindi');
   const old = decoratePassage({ title: 'Old passage', content: 'A plain sample.', createdAt: '2026-10-29', updatedAt: '2026-10-30' });
   assert.equal(old.contentCreatedAt, undefined, 'reading old rows never stamps creation dates');

@@ -2,6 +2,8 @@ import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { rrbNtpcData } from '../../data/examData/rrbNtpcData';
 import { coursePassageTotal } from '../../utils/coursePassages';
+import { RRB_NTPC_EVALUATION, RRB_NTPC_PRACTICE_CRITERIA } from '../../utils/rrbNtpcPractice';
+import RRBCycleNotice from '../../components/common/RRBCycleNotice';
 
 const RRBNTPCCourse: React.FC = () => {
   return (
@@ -11,16 +13,15 @@ const RRBNTPCCourse: React.FC = () => {
       timeLimit={600}
       passageCategory="RRB NTPC Course"
       hindiMinWpm={25}
-      qualificationCriteria={{
-        minWpm: 30,
-        minAccuracy: 95
-      }}
+      qualificationCriteria={RRB_NTPC_PRACTICE_CRITERIA}
+      evaluation={RRB_NTPC_EVALUATION}
+      recruitmentNotice={<RRBCycleNotice />}
       // The CBTST disables Backspace (CEN 06/2024), as on the free RRB NTPC test.
       disableBackspace
       lockBackspaceSetting
       examData={rrbNtpcData}
-      seoTitle="RRB NTPC Typing Course 2026 — CBTST No-Backspace Practice (300+ Tests) | TypingHub"
-      seoDescription={`RRB NTPC typing course: ${coursePassageTotal('rrb-ntpc')} premium English and Hindi passages for the 10-minute CBTST (30 WPM English / 25 WPM Hindi, CEN 06/2024) with Backspace-off practice and reports.`}
+      seoTitle="RRB NTPC Typing Course — English & Hindi CBTST Practice | TypingHub"
+      seoDescription={`RRB NTPC CBTST-style course for applicable earlier CENs: ${coursePassageTotal('rrb-ntpc')} English and Hindi practice passages, a 10-minute timer, retyping and allowance-style reports. Check the 2026 notification update before enrolling.`}
       canonicalPath="/courses/rrb-ntpc"
     />
   );

@@ -958,21 +958,40 @@ export function alignTextsAllowingRetype(
   typed: string,
   lastWordIncomplete = false
 ): AlignmentResult {
-  const whole = alignTexts(passage, typed, lastWordIncomplete);
-  if (!whole.reachedEnd) return whole;
-  const lastStart = passage.trimEnd().lastIndexOf(' ') + 1;
-  let lastTyped = -1;
-  for (const op of whole.ops) {
-    if (op.passageIndex !== null && op.passageIndex >= lastStart && op.typedIndex !== null && op.typedIndex > lastTyped) {
-      lastTyped = op.typedIndex;
+  // Repeated tails can align common endings to the second pass. Prefer a
+  // verified end-to-start boundary, preserving all first-pass error penalties.
+  const referenceWords = passage.trim().split(/\s+/);
+  const typedTokens = Array.from(typed.matchAll(/\S+/g));
+  let cut = -1;
+  if (referenceWords.length >= 6) {
+    for (let i = Math.ceil(referenceWords.length * 0.9); i + 2 < typedTokens.length; i++) {
+      const matchesStart = [0, 1, 2].every(k => typedTokens[i + k][0] === referenceWords[k]);
+      const matchesEnd = [1, 2, 3].every(k => typedTokens[i - k]?.[0] === referenceWords[referenceWords.length - k]);
+      if (!matchesStart || !matchesEnd) continue;
+      const candidate = typedTokens[i].index!;
+      if (alignTexts(passage, typed.slice(0, candidate), false).reachedEnd) {
+        cut = candidate;
+        break;
+      }
     }
   }
-  if (lastTyped < 0) return whole;
-  const cut = typed.indexOf(' ', lastTyped);
-  if (cut < 0) return whole;
+  if (cut < 0) {
+    const whole = alignTexts(passage, typed, lastWordIncomplete);
+    if (!whole.reachedEnd) return whole;
+    const lastStart = passage.trimEnd().lastIndexOf(' ') + 1;
+    let lastTyped = -1;
+    for (const op of whole.ops) {
+      if (op.passageIndex !== null && op.passageIndex >= lastStart && op.typedIndex !== null && op.typedIndex > lastTyped) {
+        lastTyped = op.typedIndex;
+      }
+    }
+    if (lastTyped < 0) return whole;
+    cut = typed.indexOf(' ', lastTyped);
+    if (cut < 0) return whole;
+  }
   let restStart = cut;
   while (restStart < typed.length && /\s/.test(typed[restStart])) restStart++;
-  if (restStart >= typed.length) return whole;
+  if (restStart >= typed.length) return alignTexts(passage, typed, lastWordIncomplete);
   const first = alignTexts(passage, typed.slice(0, cut), false);
   const second = alignTexts(passage, typed.slice(restStart), lastWordIncomplete);
   const breakdown = { ...first.breakdown };

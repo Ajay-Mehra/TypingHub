@@ -146,12 +146,12 @@ const pages = {
   },
   'ssc-chsl-test': {
     title: 'SSC CHSL Typing Test 2026 – Free LDC/JSA Mock, 10 Min',
-    description: 'Free SSC CHSL typing test for LDC/JSA: 10 minutes at 35 WPM English or 30 WPM Hindi in Mangal. DEO data-entry practice too. Instant WPM, accuracy and mistakes report.',
+    description: 'Free SSC CHSL LDC/JSA typing practice: 10 minutes, 35 WPM English or 30 WPM Hindi in Unicode. Choose Easy, Medium or Hard passages and review practice speed, accuracy and mistakes.',
     canonical: 'https://typinghub.in/ssc-chsl-test'
   },
   'rrb-ntpc-test': {
-    title: 'RRB NTPC Typing Test 2026 – Free CBTST Mock, 10 Min',
-    description: "Free RRB NTPC typing test (CBTST): 10 minutes at 30 WPM English or 25 WPM Hindi in Kruti Dev or Mangal, Backspace off, scored by RRB's 5% rule. Instant report.",
+    title: 'RRB NTPC Typing Test — Free 10-Min CBTST Practice (30/25 WPM) | TypingHub',
+    description: 'Free RRB NTPC CBTST-style practice for applicable CENs: 10 minutes, 30 WPM English / 25 WPM Hindi, no-Backspace practice and Easy-to-Hard passages. Read the 2026 notification update.',
     canonical: 'https://typinghub.in/rrb-ntpc-test'
   },
   'typing-test': {

@@ -64,7 +64,17 @@ function evaluateAttempt(input, evaluation = {}) {
     const attempt = attemptCriterion(input, fixedWindow);
     let criteria;
     let formulaNote;
-    if (profile.kind === 'completion') {
+    let assessedNetWpm;
+    if (profile.kind === 'wpmPenalty') {
+        const window = fixedWindow && input.timeLimitSeconds ? input.timeLimitSeconds / 60 : minutes;
+        assessedNetWpm = window > 0 ? Math.max(0, input.totalTypedChars / sscFormulas_1.SSC_TYPING.CHARS_PER_WORD / window - input.weightedMistakes) : 0;
+        criteria = [
+            { label: 'Net speed after deductions', achieved: `${round1(assessedNetWpm)} WPM`, required: `${input.minWpm} WPM`, met: assessedNetWpm >= input.minWpm },
+            attempt,
+        ];
+        formulaNote = `${profile.source}: net speed = (reference characters ÷ 5 ÷ ${round1(window)} minutes) − weighted diagnostic mistakes. Each weighted mistake deducts one WPM; no percentage allowance. Full/half diagnostics are TypingHub practice estimates, not the official error count or awarded marks.`;
+    }
+    else if (profile.kind === 'completion') {
         // DEST specifies a passage, not a universal rounded WPM cut-off. A short,
         // perfect 2,000-key passage must not fail merely because WPM rounds down.
         // Accuracy here is explicitly a training target, not SSC's error formula.
@@ -90,6 +100,7 @@ function evaluateAttempt(input, evaluation = {}) {
         const counted = Math.max(0, input.weightedMistakes - allowed);
         const window = fixedWindow && input.timeLimitSeconds ? input.timeLimitSeconds / 60 : minutes;
         const speed = window > 0 ? Math.max(0, (words - profile.wordsPerMistake * counted) / window) : 0;
+        assessedNetWpm = speed;
         criteria = [
             { label: 'Speed after deductions', achieved: `${round1(speed)} WPM`, required: `${input.minWpm} WPM`, met: speed >= input.minWpm },
             attempt,
@@ -141,6 +152,6 @@ function evaluateAttempt(input, evaluation = {}) {
     else {
         detail = `${failed.length} of the ${input.testName} ${target} were not met.`;
     }
-    return { isQualified, criteria, detail, formulaNote };
+    return { isQualified, criteria, detail, formulaNote, ...(assessedNetWpm === undefined ? {} : { assessedNetWpm }) };
 }
 exports.evaluateAttempt = evaluateAttempt;

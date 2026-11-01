@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import VerifiedSelections from '../components/common/VerifiedSelections';
+import { CSIR_JSA_EVALUATION, CSIR_JSA_PRACTICE_CRITERIA } from '../utils/csirJsaPractice';
 import { csirJsaData } from '../data/examData/csirJsaData';
 
 const config = {
@@ -10,22 +11,19 @@ const config = {
   timeLimit: 600,
   passageCategory: 'CSIR JSA',
   hindiMinWpm: 30,
-  qualificationCriteria: {
-    minWpm: 35,
-    minAccuracy: 95
-  },
-  // CSIR's worked example: 5% (UR) of words ignored, then one word a minute per mistake.
-  evaluation: { profile: { kind: 'allowance' as const, allowancePct: 5, wordsPerMistake: 10, source: 'CSIR JSA typing test (UR allowance)' } },
+  qualificationCriteria: CSIR_JSA_PRACTICE_CRITERIA,
+  evaluation: CSIR_JSA_EVALUATION,
+  showPassageLibrary: true,
 };
 
 const PAGE_TITLE = 'CSIR JSA Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub';
-const PAGE_DESCRIPTION = 'CSIR Junior Secretariat Assistant typing practice: 35 WPM English or 30 WPM Hindi in 10 minutes, with 5% (or 7%) of mistakes ignored under CSIR rules.';
+const PAGE_DESCRIPTION = "Free CSIR JSA typing practice: 10 minutes, 35 WPM English / 30 WPM Hindi, Easy-to-Hard passages and a 5% allowance training preset. Check your lab's rules.";
 const PAGE_URL = 'https://typinghub.in/csir-jsa-test';
 
 const CSIRJSATest: React.FC = () => (
   <div id="csir-jsa-test-page">
     <Helmet>
-      <title>CSIR JSA Typing Test 2026 — Free 35 WPM Hindi &amp; English Practice | TypingHub</title>
+      <title>{PAGE_TITLE}</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

@@ -3,16 +3,16 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { sscChslData } from '../data/examData/sscChslData';
+import { SSC_CHSL_EVALUATION, SSC_CHSL_PRACTICE_CRITERIA } from '../utils/sscChslPractice';
 
 const config = {
   testName: 'SSC CHSL',
   timeLimit: 600, // 10 minutes (600s) for LDC/JSA
   passageCategory: 'SSC CHSL',
   hindiMinWpm: 30,
-  qualificationCriteria: {
-    minWpm: 35,
-    minAccuracy: 93
-  }
+  qualificationCriteria: SSC_CHSL_PRACTICE_CRITERIA,
+  evaluation: SSC_CHSL_EVALUATION,
+  showPassageLibrary: true,
 };
 
 const SSCCHSLTest: React.FC = () => {
@@ -20,7 +20,7 @@ const SSCCHSLTest: React.FC = () => {
     <div id="ssc-chsl-test-page">
       <Helmet>
         <title>SSC CHSL Typing Test 2026 — Free 10-Min Mock Practice (35 WPM LDC &amp; JSA) | TypingHub</title>
-        <meta name="description" content="Free SSC CHSL typing test practice for LDC/JSA: 10 minutes at 35 WPM English or 30 WPM Hindi in Mangal. Instant net speed, accuracy & official mistake evaluation." />
+        <meta name="description" content="Free SSC CHSL LDC/JSA typing practice: 10 minutes, 35 WPM English or 30 WPM Hindi in Unicode. Choose Easy, Medium or Hard passages and review practice speed, accuracy and mistakes." />
         <meta name="keywords" content="SSC CHSL typing test, SSC CHSL skill test, LDC typing test 35 wpm, JSA typing practice, DEO skill test, SSC CHSL error evaluation rules" />
         <link rel="canonical" href="https://typinghub.in/ssc-chsl-test" />
         <meta property="og:title" content="SSC CHSL Typing Test 2026 — Free 10-Min Mock Practice (35 WPM LDC &amp; JSA) | TypingHub" />

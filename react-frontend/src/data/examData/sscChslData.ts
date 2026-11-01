@@ -351,7 +351,7 @@ export const sscChslData: ExamInfoData = {
   ],
   disclaimer: {
     "text": "Independent preparation guidance based on the CHSL 2026 notice (published 07-09-2026), para 13.9.13, checked 2 October 2026. This is a dated source, not a claim about every future recruitment. Check subsequent SSC instructions and corrigenda.",
-    "officialUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsl_2026.pdf",
+    "officialUrl": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsle_2026.pdf",
     "officialLabel": "SSC CHSL 2026 — typing and skill-test notice"
   },
 };

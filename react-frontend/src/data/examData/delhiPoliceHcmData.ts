@@ -8,8 +8,8 @@ export const delhiPoliceHcmData: ExamInfoData = {
   ...examUniqueCopy['delhi-police-hcm-test'],
   overview: [
     'The <strong>Delhi Police Head Constable (Ministerial) Typing Test</strong> is conducted by Delhi Police (SSC conducts the computer-based exam) and is marks-bearing: up to <strong>25 marks</strong> from the typing test are counted in the final result. Higher typing speed moves you into a higher marks slab.',
-    'According to the SSC notice for the 2025 examination (<strong>509 vacancies</strong>), the test lasts <strong>10 minutes</strong> on computer, typed from a printed passage. The minimum speed is <strong>30 w.p.m.</strong> in English or <strong>25 w.p.m.</strong> in Hindi; below it the candidate is disqualified. One word is deducted for each mistake. A separate Computer (Formatting) Test is qualifying in nature. Check your own notice for the current cycle.',
-    'The stages run in this order: CBT (SSC, 100 marks), PE&amp;MT (qualifying), the typing test (Delhi Police, 25 marks) and the Computer (Formatting) Test (qualifying). SSC (NR) scheduled the PE&amp;MT for 31 July to 1 August 2026. No typing-test date had been published by 17 October 2026; check delhipolice.gov.in.'
+    'According to the SSC notice for the 2025 examination (<strong>509 vacancies</strong>), the test lasts <strong>10 minutes</strong> on computer, typed from a printed passage. The minimum speed is <strong>30 w.p.m.</strong> in English or <strong>25 w.p.m.</strong> in Hindi; below it the candidate is disqualified. The notice’s speed example is 40 WPM minus 10 mistakes = 30 WPM; this is not a 5% allowance rule. A separate Computer (Formatting) Test is qualifying in nature. Check your own notice for the current cycle.',
+    'The stages run in this order: CBT (SSC, 100 marks), PE&amp;MT (qualifying), the typing test (Delhi Police, 25 marks) and the Computer (Formatting) Test (qualifying). Use the current Delhi Police recruitment notice for dates; older schedules are not a reliable statement of your current typing-test date.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -18,7 +18,7 @@ export const delhiPoliceHcmData: ExamInfoData = {
     { icon: '⌨️', label: 'Minimum Speed', value: '30 WPM (Eng) / 25 WPM (Hin)', sub: 'Below the minimum is disqualified' },
     { icon: '📄', label: 'Passage Length', value: '400 words (Eng) / 350 words (Hin)', sub: 'At least 2000 / 1750 strokes — passage size, not required output' },
     { icon: '🏆', label: 'Nature of Test', value: 'Marks-Bearing (up to 25)', sub: 'Slabs from 10 to 25 marks; counted in final result' },
-    { icon: '❌', label: 'Mistakes', value: 'One word per mistake', sub: 'Omissions, substitutions, added punctuation, case, spacing and paragraph errors' },
+    { icon: '❌', label: 'Mistakes', value: '1 WPM per mistake', sub: 'Omissions, substitutions, added punctuation, case, spacing and paragraph errors' },
     { icon: '🌐', label: 'Language Options', value: 'English or Hindi', sub: 'Separate speed slabs for each language' },
     { icon: '💻', label: 'Computer (Formatting) Test', value: 'Qualifying', sub: 'MS Word, PowerPoint and Excel, 10 minutes each' },
     { icon: '⚙️', label: 'Marks Slabs', value: 'Speed-based Marks', sub: 'English and Hindi have different slabs' }
@@ -48,7 +48,7 @@ export const delhiPoliceHcmData: ExamInfoData = {
       { text: 'Minimum speed is 30 w.p.m. in English or 25 w.p.m. in Hindi', isWarning: false },
       { text: 'The printed passage is at least 400 words (2000 strokes) in English or 350 words (1750 strokes) in Hindi', isWarning: false },
       { text: 'A separate Computer (Formatting) Test is qualifying in nature', isWarning: false },
-      { text: 'One word is deducted from your typed words for each mistake', isWarning: true }
+      { text: 'Notice example: 40 WPM − 10 mistakes = 30 WPM; do not divide the error deduction by 10 again', isWarning: true }
     ]
   },
   testPattern: {
@@ -60,7 +60,7 @@ export const delhiPoliceHcmData: ExamInfoData = {
         { badge: '2', badgeType: 'info', text: 'Candidates type from a printed passage' },
         { badge: '3', badgeType: 'info', text: 'English passage: at least 400 words (2000 strokes); Hindi: at least 350 words (1750 strokes)' },
         { badge: '4', badgeType: 'info', text: 'Duration is 10 minutes' },
-        { badge: '5', badgeType: 'info', text: 'Speed is worked out after deducting one word per mistake, then placed in a marks slab' }
+        { badge: '5', badgeType: 'info', text: 'Net speed follows the notice’s 40 − 10 = 30 WPM example, then maps to the published marks table' }
       ]
     },
     card2: {
@@ -98,7 +98,7 @@ export const delhiPoliceHcmData: ExamInfoData = {
     title: 'Preparation Tips & Strategy',
     col1Title: 'Speed & Accuracy Strategy',
     col1Tips: [
-      { num: 1, title: 'Accuracy first', text: 'Each mistake costs one word, so careless errors pull you into a lower slab' },
+      { num: 1, title: 'Accuracy first', text: 'The notice subtracts each counted mistake from WPM; clean typing protects your speed band' },
       { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions' },
       { num: 3, title: 'Touch typing', text: 'Learn home row position and avoid looking at the keyboard' },
       { num: 4, title: 'Target speed', text: 'Aim a little above the top slab (50 WPM English / 45 WPM Hindi) to allow for exam pressure' },
@@ -130,7 +130,7 @@ export const delhiPoliceHcmData: ExamInfoData = {
       items: [
         { badge: '✓', badgeType: 'ok', text: 'Check your details on screen carefully if asked to confirm them' },
         { badge: '✓', badgeType: 'ok', text: 'Maintain proper posture — feet flat, back straight, wrists relaxed' },
-        { badge: '✓', badgeType: 'ok', text: 'Type steadily — every mistake costs a word' },
+        { badge: '✓', badgeType: 'ok', text: 'Type steadily — errors reduce the assessed speed' },
         { badge: '✓', badgeType: 'ok', text: 'Do not panic if you make errors — stay focused on rhythm and accuracy' }
       ]
     }
@@ -184,7 +184,7 @@ export const delhiPoliceHcmData: ExamInfoData = {
     tips: [
       { num: 1, title: 'Simulate exam conditions', text: "Practice with 10-min timed printed-sheet tests — don't just do casual drills" },
       { num: 2, title: 'Know your slab', text: 'The top slab (25 marks) is above 50 WPM in English or above 45 WPM in Hindi' },
-      { num: 3, title: 'Count your mistakes', text: 'One word is deducted per mistake, so check how errors change your net speed in practice' },
+      { num: 3, title: 'Count your mistakes', text: 'Use the notice’s speed example to understand deductions; platform weighted diagnostic mistakes remain practice estimates' },
       { num: 4, title: 'Steady speed', text: 'Practise until you clear your target slab consistently, not just on your best day' },
       { num: 5, title: 'Read from paper', text: 'The passage is printed, so practise keeping your place on a sheet while typing' },
       { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
@@ -237,8 +237,8 @@ export const delhiPoliceHcmData: ExamInfoData = {
     { title: 'Typing Test Paragraphs', sub: '6 English passages', path: '/typing-test-paragraph' }
   ],
   disclaimer: {
-    text: 'Speed slabs and marks on this page follow the SSC notice for the Head Constable (Ministerial) in Delhi Police Examination, 2025. Patterns can change with each recruitment cycle, so always check the notice for your exam.',
-    officialUrl: 'https://ssc.gov.in',
+    text: 'Speed slabs and marks on this page follow the SSC notice for the Head Constable (Ministerial) in Delhi Police Examination, 2025. This simulator uses weighted full/half diagnostic errors and does not reproduce the official error count or award official marks. Match the printed-passage mode and final keyboard instructions to your recruitment notice.',
+    officialUrl: 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_DPHCM_2025.pdf',
     officialLabel: 'ssc.gov.in — check your exam notice'
   }
 };

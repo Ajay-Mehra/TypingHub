@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
+import { CAPF_HCM_PRACTICE_CRITERIA, CAPF_HCM_EVALUATION } from '../utils/capfHcmPractice';
 import { capfHcmData } from '../data/examData/capfHcmData';
 
 const config = {
@@ -10,22 +11,19 @@ const config = {
   passageCategory: 'CAPF HCM',
   hindiMinWpm: 30,
   hindiLayout: 'remington' as const,
-  qualificationCriteria: {
-    minWpm: 35,
-    minAccuracy: 95
-  },
-  // Mistakes up to 5% of words typed are allowed; 10 words off for each one beyond.
-  evaluation: { profile: { kind: 'allowance' as const, allowancePct: 5, wordsPerMistake: 10, source: 'CAPF HC (Ministerial) skill test' } },
+  qualificationCriteria: CAPF_HCM_PRACTICE_CRITERIA,
+  evaluation: CAPF_HCM_EVALUATION,
+  showPassageLibrary: true,
 };
 
 const PAGE_TITLE = 'CAPF HCM Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub';
-const PAGE_DESCRIPTION = 'CAPF Head Constable (Ministerial) typing practice: 35 WPM English in 10 minutes, mistakes up to 5% allowed, per the 2024 MHA common recruitment notice.';
+const PAGE_DESCRIPTION = 'Free CAPF HC Ministerial typing practice: 10 minutes, 35 WPM English / 30 WPM Hindi, Easy-to-Hard passages and a 5% allowance training preset. Check your force notice.';
 const PAGE_URL = 'https://typinghub.in/capf-hcm-test';
 
 const CAPFHCMTest: React.FC = () => (
   <div id="capf-hcm-test-page">
     <Helmet>
-      <title>CAPF HCM Typing Test 2026 — Free 35 WPM English &amp; 30 WPM Hindi Mock | TypingHub</title>
+      <title>{PAGE_TITLE}</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

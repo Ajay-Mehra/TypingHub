@@ -27,6 +27,7 @@ const passageSchema = new mongoose.Schema({
     algorithmVersion: Number, language: String, wordCount: Number,
     characterCount: Number, avgWordLength: Number, longWordRatio: Number,
     digitRatio: Number, punctuationRatio: Number, shiftedRatio: Number,
+    avgSentenceWords: Number, conjunctWordRatio: Number,
     score: Number, difficulty: String,
   },
   // Assignment/title changes must not produce a misleading UPDATED badge.

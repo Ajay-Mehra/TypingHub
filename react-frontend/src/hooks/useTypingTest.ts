@@ -469,7 +469,10 @@ export const useTypingTest = (config: TestConfig) => {
         idleTime,
         criteria.minWpm,
         criteria.minAccuracy,
-        config.timeLimit
+        config.timeLimit,
+        (['wpmPenalty', 'allowance'].includes(config.evaluation?.profile?.kind || ''))
+          ? { evaluation: { ...config.evaluation, fixedWindow: false }, passageWords: passage.trim().split(/\s+/).length, withErrorLog: false }
+          : {}
       );
 
       return { alignment, stats };
