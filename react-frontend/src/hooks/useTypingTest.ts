@@ -470,7 +470,7 @@ export const useTypingTest = (config: TestConfig) => {
         criteria.minWpm,
         criteria.minAccuracy,
         config.timeLimit,
-        (['wpmPenalty', 'allowance'].includes(config.evaluation?.profile?.kind || ''))
+        (['wpmPenalty', 'allowance', 'fixedAllowance', 'nwpm'].includes(config.evaluation?.profile?.kind || ''))
           ? { evaluation: { ...config.evaluation, fixedWindow: false }, passageWords: passage.trim().split(/\s+/).length, withErrorLog: false }
           : {}
       );

@@ -3,18 +3,17 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { mpCpctData } from '../data/examData/mpCpctData';
+import { MP_CPCT_EVALUATION, MP_CPCT_PRACTICE_CRITERIA } from '../utils/mpCpctPractice';
 
 const config = {
   testName: 'MP CPCT',
   timeLimit: 900,
   passageCategory: 'MP CPCT',
   hindiMinWpm: 20,
-  qualificationCriteria: {
-    minWpm: 30,
-    minAccuracy: 85
-  },
-  // CPCT counts only correctly typed words: NWPM = correct words ÷ minutes.
-  evaluation: { profile: { kind: 'nwpm' as const, source: 'MP CPCT assessment formula' } },
+  qualificationCriteria: MP_CPCT_PRACTICE_CRITERIA,
+  evaluation: MP_CPCT_EVALUATION,
+  hindiLayout: 'remington' as const,
+  showPassageLibrary: true,
 };
 
 const MPCPCTTest: React.FC = () => (

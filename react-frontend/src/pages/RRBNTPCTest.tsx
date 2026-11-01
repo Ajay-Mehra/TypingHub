@@ -4,7 +4,6 @@ import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { rrbNtpcData } from '../data/examData/rrbNtpcData';
 import { RRB_NTPC_EVALUATION, RRB_NTPC_PRACTICE_CRITERIA } from '../utils/rrbNtpcPractice';
-import RRBCycleNotice from '../components/common/RRBCycleNotice';
 
 const config = {
   testName: 'RRB NTPC Typing Test',
@@ -38,7 +37,6 @@ const RRBNTPCTest: React.FC = () => (
         "url": "https://typinghub.in/rrb-ntpc-test"
       })}</script>
     </Helmet>
-    <RRBCycleNotice />
     <TypingEngine config={config} hideDurationSelector={true} />
     <ExamInfoContent data={rrbNtpcData} />
   </div>

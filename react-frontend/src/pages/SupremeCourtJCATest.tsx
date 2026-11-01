@@ -3,17 +3,15 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { supremeCourtJcaData } from '../data/examData/supremeCourtJcaData';
+import { SUPREME_COURT_JCA_CRITERIA, SUPREME_COURT_JCA_EVALUATION } from '../utils/supremeCourtJcaPractice';
 
 const config = {
   testName: 'Supreme Court JCA',
   timeLimit: 600,
   passageCategory: 'supreme-court-jca',
-  qualificationCriteria: {
-    minWpm: 35,
-    minAccuracy: 97
-  },
-  // The notice allows mistakes up to 3% of the total words typed.
-  evaluation: { profile: { kind: 'mistakePct' as const, maxPct: 3, source: 'Supreme Court JCA notice (practice estimate)' } },
+  qualificationCriteria: SUPREME_COURT_JCA_CRITERIA,
+  evaluation: SUPREME_COURT_JCA_EVALUATION,
+  showPassageLibrary: true,
 };
 
 const SupremeCourtJCATest: React.FC = () => (

@@ -7,8 +7,8 @@ export const upssscJaData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'pwdAccommodations'],
   ...examUniqueCopy['upsssc-junior-assistant-test'],
   overview: [
-    "<strong>UPSSSC Junior Assistant typing practice</strong> provides short Hindi and English sessions for building speed and accuracy. For Advertisement 12-Exam/2024, the typing test is reported to start on <strong>13 November 2026</strong> (moved from 30 October), with admit cards issued separately; confirm on upsssc.gov.in. Use the advertisement number on your application to find the correct skill-test instructions.",
-    "This tool uses a 5-minute timer with a 30 WPM and 85% accuracy practice target. Hindi preparation at 25 WPM is a useful separate drill. These settings are not a verified cutoff for every UPSSSC recruitment; confirm the required languages, duration, fonts and error penalties in the original notice."
+    "<strong>UPSSSC Junior Assistant typing practice</strong> offers separate 5-minute English and Hindi drills. The December 2024 candidate instructions required both languages: 30 WPM English and 25 WPM Hindi. Check the instructions for your own advertisement before the examination.",
+    "This practice preset ignores the first 5 weighted mistakes, then deducts 5 words per excess mistake. The allowance is a fixed count, not 5%. Complete the timed window in each language; this page does not combine two attempts into an official qualification."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -34,20 +34,20 @@ export const upssscJaData: ExamInfoData = {
     {
       "icon": "⌨️",
       "label": "Practice accuracy",
-      "value": "85%",
-      "sub": "Not an official qualifying threshold"
+      "value": "Review every error",
+      "sub": "No separate 85% qualifying gate in this preset"
     },
     {
       "icon": "⌨️",
       "label": "Hindi input layout",
-      "value": "Check your notice",
-      "sub": "Confirm font and keyboard separately"
+      "value": "Inscript / Kruti Dev",
+      "sub": "Historical instructions; Unicode practice output"
     },
     {
       "icon": "⌨️",
       "label": "Editing and penalties",
-      "value": "Recruitment-specific",
-      "sub": "Do not infer official rules from practice controls"
+      "value": "5 mistakes ignored",
+      "sub": "Then 5 words deducted per excess weighted mistake"
     }
   ],
   eligiblePosts: {
@@ -62,13 +62,13 @@ export const upssscJaData: ExamInfoData = {
     "title": "Practice Targets and Official Standards",
     "notes": [
       {
-        "text": "Confirm whether both languages must be qualified and the allotted time for each."
+        "text": "The December 2024 instructions required both languages, with 5 minutes for each: English 30 WPM and Hindi 25 WPM."
       },
       {
-        "text": "Verify the permitted Hindi input layout and editing keys."
+        "text": "Those instructions permitted Mangal Inscript or Kruti Dev 010. Hindi starts on Inscript here; choose the layout named in your current instructions."
       },
       {
-        "text": "This practice report does not reproduce a UPSSSC word-deduction scheme.",
+        "text": "The fixed-count deduction preset uses TypingHub weighted diagnostics. Paragraph handling and physical Hindi keystroke counts are approximations; the report is not an official UPSSSC result.",
         "isWarning": true
       }
     ]
@@ -85,7 +85,7 @@ export const upssscJaData: ExamInfoData = {
           "text": "Track errors in each language instead of averaging them together."
         },
         {
-          "text": "Match the session length to the instructions once confirmed."
+          "text": "Use the full 5-minute window in each drill. Finishing a short passage early does not satisfy this practice target."
         }
       ]
     },
@@ -225,7 +225,7 @@ export const upssscJaData: ExamInfoData = {
       {
         "num": 2,
         "title": "Confirm correction rules",
-        "text": "Use the editing settings to rehearse the rule in your own notice, once verified."
+        "text": "The historical instructions limited Backspace to the current and preceding word. This practice screen offers configurable editing and does not enforce that two-word restriction."
       }
     ]
   },
@@ -234,12 +234,12 @@ export const upssscJaData: ExamInfoData = {
     {
       "tag": "RULES",
       "q": "Are the targets here official UPSSSC cutoffs?",
-      "a": "No. They are practice settings. Read your advertisement and later skill-test instructions for mandatory speeds and evaluation."
+      "a": "This preset follows the December 2024 candidate instructions for five-minute language drills, 30/25 WPM and the first-five-mistakes allowance. Current recruitment instructions take precedence; weighted error diagnostics and Hindi keystroke counts are practice estimates."
     },
     {
       "tag": "NOTICE",
       "q": "Where should I check the test date and Hindi font?",
-      "a": "Use the UPSSSC website and your admit card for the matching advertisement number. For Advertisement 12-Exam/2024, UPSSSC’s 15 September 2026 notice shortlisted 46,282 candidates for the typing test; the test is reported to start on 13 November 2026 (moved from 30 October) — confirm in your notice and admit card."
+      "a": "Use upsssc.gov.in and your admit card for the matching advertisement number. An earlier instruction sheet establishes the historical practice pattern here; it does not establish your current examination date or font permission."
     }
   ],
   relatedTests: [
@@ -251,7 +251,7 @@ export const upssscJaData: ExamInfoData = {
     { title: 'Hindi Typing Paragraphs', sub: '10 passages in full', path: '/hindi-typing-paragraph' }
   ],
   disclaimer: {
-    "text": "Independent preparation guidance. Current UPSSSC notice text could not be independently retrieved during this update. The typing-test start date is reported, not confirmed from an official notice; no free-error allowance, word-deduction rule, per-language duration or Hindi font is asserted here.",
+    "text": "Independent historical-pattern practice, based on the December 2024 candidate instructions. Current recruitment notices take precedence. Separate language drills, weighted mistakes, paragraph handling and Unicode Hindi counts do not reproduce every official input or evaluation rule.",
     "officialUrl": "https://upsssc.gov.in",
     "officialLabel": "UPSSSC official notices"
   }

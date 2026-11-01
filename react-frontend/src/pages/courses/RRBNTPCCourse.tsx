@@ -3,7 +3,6 @@ import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { rrbNtpcData } from '../../data/examData/rrbNtpcData';
 import { coursePassageTotal } from '../../utils/coursePassages';
 import { RRB_NTPC_EVALUATION, RRB_NTPC_PRACTICE_CRITERIA } from '../../utils/rrbNtpcPractice';
-import RRBCycleNotice from '../../components/common/RRBCycleNotice';
 
 const RRBNTPCCourse: React.FC = () => {
   return (
@@ -15,7 +14,6 @@ const RRBNTPCCourse: React.FC = () => {
       hindiMinWpm={25}
       qualificationCriteria={RRB_NTPC_PRACTICE_CRITERIA}
       evaluation={RRB_NTPC_EVALUATION}
-      recruitmentNotice={<RRBCycleNotice />}
       // The CBTST disables Backspace (CEN 06/2024), as on the free RRB NTPC test.
       disableBackspace
       lockBackspaceSetting

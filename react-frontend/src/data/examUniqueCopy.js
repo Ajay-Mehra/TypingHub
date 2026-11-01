@@ -207,18 +207,18 @@ const examUniqueCopy = {
     ]
   },
   'upsssc-junior-assistant-test': {
-    "heading": "UPSSSC Junior Assistant Test",
-    "pageTitle": "UPSSSC Junior Assistant Typing Test 2026 — 25 WPM Hindi & 30 WPM English Mock | TypingHub",
-    "description": "UPSSSC Junior Assistant typing practice in Hindi and English. Coverage of Advt 12-Exam/2024 gives 30 WPM English and 25 WPM Hindi; the typing test is reported to start on 13 November 2026.",
-    "whatDiffers": [
-      "Advertisement 12-Exam/2024 shortlisted 46,282 candidates for 3,284 posts. The typing test is reported to start on 13 November 2026 (moved from 30 October), with admit cards issued separately; confirm on upsssc.gov.in.",
-      "Coverage of this advertisement gives 25 WPM Hindi and 30 WPM English, and calls the typing test qualifying (merit comes from the written exam). Practise both languages until your admit card confirms which applies.",
-      "UPSSSC recruitment-specific input and evaluation instructions take precedence over this practice report."
+    heading: 'UPSSSC Junior Assistant Test',
+    pageTitle: 'UPSSSC Junior Assistant Typing Test — Hindi & English Practice | TypingHub',
+    description: 'Free UPSSSC Junior Assistant typing practice: separate 5-minute English and Hindi drills, 30/25 WPM targets and historical first-five-mistakes deductions.',
+    whatDiffers: [
+      'December 2024 candidate instructions specified English 30 WPM and Hindi 25 WPM, five minutes for each language. Current recruitment instructions take precedence.',
+      'The historical allowance is the first five mistakes, not five percent. This practice preset deducts five words per excess weighted diagnostic mistake.',
+      'Hindi starts on Inscript with Kruti Dev also selectable. Independent language drills and configurable editing do not reproduce a combined official examination.'
     ],
-    "uniqueFaqs": [
-      { tag: "HINDI", q: "Can I practise the UPSSSC Junior Assistant Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. Published coverage mentions Kruti Dev 010 or Mangal Inscript; switch Layout to Inscript if you chose Mangal." },
-      { tag: "ADMIT CARD", q: "When will the UPSSSC Junior Assistant typing admit card come?", a: "Published coverage says UPSSSC will issue the typing-test admit card separately; no release date had been announced by 17 October 2026. Check upsssc.gov.in with your registration number." },
-      { tag: "MERIT", q: "Do typing marks count in the final merit?", a: "Coverage of Advt 12-Exam/2024 describes the typing test as qualifying, with merit from the written exam. Confirm this in your admit-card instructions on upsssc.gov.in." },
+    uniqueFaqs: [
+      { tag: 'HINDI', q: 'Which Hindi layout can I practise?', a: 'Select Hindi, then Inscript or Kruti Dev. The December 2024 instructions named Mangal Inscript and Kruti Dev 010. This screen produces Unicode Hindi; check the layout allowed by your own recruitment notice.' },
+      { tag: 'SCORING', q: 'Is the error allowance five percent?', a: 'No. The historical instruction sheet allows the first five mistakes, then deducts five words per excess mistake. This report applies that fixed allowance to weighted practice diagnostics and requires the full timed window.' },
+      { tag: 'NOTICE', q: 'Where do I check my typing date and current rules?', a: 'Use upsssc.gov.in and the admit card for your advertisement. Earlier candidate instructions establish a historical practice pattern, not the date or final rules for a later recruitment.' }
     ]
   },
   'mp-cpct-test': {

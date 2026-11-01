@@ -27,6 +27,10 @@ const SSC_EXPLAIN = [
 
 export function explainProfile(p: EvaluationProfile | undefined): string[] {
   if (!p || p.kind === 'generic') return SSC_EXPLAIN;
+  if (p.kind === 'fixedAllowance') return [
+    `First ${p.freeMistakes} weighted diagnostic mistakes are ignored; each extra mistake deducts ${p.wordsPerMistake} words.`,
+    'This is a fixed-count practice allowance, not a percentage or official qualification certificate.',
+  ];
   if (p.kind === 'wpmPenalty') return [
     'Net practice speed = reference characters ÷ 5 ÷ minutes, minus weighted diagnostic mistakes.',
     'Each weighted mistake deducts one WPM. Platform full/half diagnostics do not reproduce the official error count or awarded marks.',

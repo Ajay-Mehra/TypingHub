@@ -46,7 +46,7 @@ export const mpCpctData: ExamInfoData = {
     notes: [
       { text: 'Score card is valid for 7 years from the exam date as per the official CPCT Rule Book; the CPCT portal points to its “Orders for CPCT” for the government orders', isWarning: false },
       { text: 'Candidates can qualify in English only, Hindi only, or both typing sections', isWarning: false },
-      { text: 'Candidates can use remaining time to review and correct mistakes with Backspace', isWarning: false },
+      { text: 'CPCT permits unrestricted editing. Its instructions say to submit once the passage is complete; elapsed time is used for NWPM. Incomplete text auto-submits at the time limit.', isWarning: false },
       { text: 'Short official mock tests are offered; check the CPCT site for the current format', isWarning: false },
       { text: 'Computer theory test requires minimum 38 out of 75 marks (50%) to qualify', isWarning: true },
       { text: 'Your post’s recruitment notice states which CPCT skills it requires', isWarning: true }
@@ -70,7 +70,7 @@ export const mpCpctData: ExamInfoData = {
       items: [
         { badge: 'i', badgeType: 'info', text: 'MAP_IT uses official online computer-based evaluation software' },
         { badge: '✓', badgeType: 'ok', text: 'Backspace and delete keys are allowed to correct errors during test' },
-        { badge: '✓', badgeType: 'ok', text: 'After completing passage, remaining time can be used for proofreading' },
+        { badge: '✓', badgeType: 'ok', text: 'Review while typing; submit the completed passage as instructed. This drill does not award marks for retyping it.' },
         { badge: '✗', badgeType: 'warn', text: 'Candidates cannot retype completed text once 15-minute timer expires' },
         { badge: 'i', badgeType: 'info', text: 'Both typed text and mistakes are evaluated automatically by algorithm' },
         { badge: 'i', badgeType: 'info', text: 'Score card with WPM breakdown is available for download online' }
@@ -194,7 +194,7 @@ export const mpCpctData: ExamInfoData = {
       { num: 2, title: 'Know score card validity', text: 'CPCT score card is valid for 7 years — qualifying with high WPM opens 7 years of MP jobs' },
       { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
       { num: 4, title: 'Consistent WPM target', text: 'Practising toward 40 WPM Eng / 30 WPM Hin gives a margin above the 30 / 20 NWPM minimums' },
-      { num: 5, title: 'Know the passage type', text: 'CPCT passages consist of general administrative and Hindi official content' },
+      { num: 5, title: 'Vary your reading', text: 'Practise general, cultural, scientific and administrative prose. Historical CPCT Hindi typing papers are not limited to office vocabulary.' },
       { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 2 minutes, then maintain steady pace through remaining 13 minutes' }
     ]
   },
@@ -218,7 +218,7 @@ export const mpCpctData: ExamInfoData = {
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed in MP CPCT typing test?',
-      a: 'Whether Backspace and Delete may be used is set by your recruitment\u2019s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
+      a: 'Yes. CPCT publishes an unrestricted typing assessment that permits editing and deleting typed text. This drill enables Backspace by default. Follow the current centre instructions for your session.'
     },
     {
       tag: 'THEORY TEST',
@@ -228,7 +228,7 @@ export const mpCpctData: ExamInfoData = {
     {
       tag: 'EVALUATION RULES',
       q: 'How is net typing speed calculated in MP CPCT?',
-      a: 'Net speed is calculated by deducting wrong words from total gross words typed over 15 minutes. Software generates the final certified net WPM.'
+      a: 'CPCT defines NWPM as correctly typed space-separated words divided by elapsed minutes. Wrong words earn no credit, with no five-mistake allowance or extra deduction. The published instructions allow submission after the whole passage is typed; incomplete text auto-submits at 15 minutes. TypingHub alignment and full/half error rows are practice diagnostics, not certified CPCT marks. The 85% screen benchmark is training feedback, not an extra qualifying gate.'
     }
   ],
   relatedTests: [

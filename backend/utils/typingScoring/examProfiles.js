@@ -34,7 +34,7 @@ function formatDuration(seconds) {
 }
 const GENERIC_NOTE = 'Practice evaluation used here: Net WPM = Gross WPM − (Weighted Error Penalties ÷ Duration Minutes). Full mistakes count as 1.0, Half mistakes count as 0.5.';
 /** The attempt-length rule: one minute for drills, the whole window for exams. */
-function attemptCriterion(input, fixedWindow) {
+function attemptCriterion(input, fixedWindow, requireFullDuration = false) {
     var _a, _b;
     const limit = (_a = input.timeLimitSeconds) !== null && _a !== void 0 ? _a : sscFormulas_1.SSC_TYPING.MIN_TEST_SECONDS;
     if (!fixedWindow) {
@@ -48,7 +48,7 @@ function attemptCriterion(input, fixedWindow) {
     }
     // Two seconds of slack for the auto-submit landing a moment early.
     const fullTime = input.timeSeconds >= limit - 2;
-    const finished = (_b = input.passageFinished) !== null && _b !== void 0 ? _b : (!!input.passageWords && input.totalTypedWords >= input.passageWords);
+    const finished = !requireFullDuration && ((_b = input.passageFinished) !== null && _b !== void 0 ? _b : (!!input.passageWords && input.totalTypedWords >= input.passageWords));
     return {
         label: 'Attempt length',
         achieved: finished && !fullTime ? 'Whole passage' : formatDuration(input.timeSeconds),
@@ -61,11 +61,21 @@ function evaluateAttempt(input, evaluation = {}) {
     const profile = (_a = evaluation.profile) !== null && _a !== void 0 ? _a : { kind: 'generic' };
     const fixedWindow = !!evaluation.fixedWindow;
     const minutes = input.timeSeconds > 0 ? Math.max(input.timeSeconds / 60, 1 / 60) : 0;
-    const attempt = attemptCriterion(input, fixedWindow);
+    const attempt = attemptCriterion(input, fixedWindow, evaluation.requireFullDuration);
     let criteria;
     let formulaNote;
     let assessedNetWpm;
-    if (profile.kind === 'wpmPenalty') {
+    if (profile.kind === 'fixedAllowance') {
+        const window = fixedWindow && input.timeLimitSeconds ? input.timeLimitSeconds / 60 : minutes;
+        const charged = Math.max(0, input.weightedMistakes - profile.freeMistakes);
+        assessedNetWpm = window > 0 ? Math.max(0, (input.totalTypedChars / sscFormulas_1.SSC_TYPING.CHARS_PER_WORD - profile.wordsPerMistake * charged) / window) : 0;
+        criteria = [
+            { label: 'Net speed after deductions', achieved: `${round1(assessedNetWpm)} WPM`, required: `${input.minWpm} WPM`, met: assessedNetWpm >= input.minWpm },
+            attempt,
+        ];
+        formulaNote = `${profile.source}: first ${profile.freeMistakes} weighted diagnostic mistakes ignored; each excess mistake deducts ${profile.wordsPerMistake} words. Net speed = (reference characters ÷ 5 − deducted words) ÷ ${round1(window)} minutes. This is an absolute mistake allowance, not a percentage. Paragraph and physical Hindi keystroke handling are practice approximations; check your current instructions.`;
+    }
+    else if (profile.kind === 'wpmPenalty') {
         const window = fixedWindow && input.timeLimitSeconds ? input.timeLimitSeconds / 60 : minutes;
         assessedNetWpm = window > 0 ? Math.max(0, input.totalTypedChars / sscFormulas_1.SSC_TYPING.CHARS_PER_WORD / window - input.weightedMistakes) : 0;
         criteria = [
@@ -109,6 +119,7 @@ function evaluateAttempt(input, evaluation = {}) {
     }
     else if (profile.kind === 'nwpm') {
         const nwpm = minutes > 0 ? input.correctWords / minutes : 0;
+        assessedNetWpm = nwpm;
         criteria = [
             { label: 'Net speed (NWPM)', achieved: `${round1(nwpm)} NWPM`, required: `${input.minWpm} NWPM`, met: nwpm >= input.minWpm },
             attempt,
@@ -142,7 +153,7 @@ function evaluateAttempt(input, evaluation = {}) {
             : `All ${input.testName} qualifying criteria met.`;
     }
     else if (failed.length === 1 && failed[0].label === 'Attempt length' && fixedWindow) {
-        detail = `Submitted before the ${formatDuration((_d = input.timeLimitSeconds) !== null && _d !== void 0 ? _d : 0)} window ended: ${input.testName} scores the full time or the whole passage.`;
+        detail = `Submitted before the ${formatDuration((_d = input.timeLimitSeconds) !== null && _d !== void 0 ? _d : 0)} window ended: ${input.testName} ${evaluation.requireFullDuration ? 'requires the full timed window' : 'scores the full time or the whole passage'}.`;
     }
     else if (failed.length === 1) {
         detail = evaluation.practiceTarget
